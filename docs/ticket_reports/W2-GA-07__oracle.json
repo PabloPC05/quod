@@ -1,0 +1,145 @@
+{
+  "ticket_id": "W2-GA-07",
+  "role": "oracle",
+  "module": "Galicia_new_company_deductions",
+  "thresholds_verified": [
+    "$6,000.00",
+    "$9,000.00",
+    "$20,000.00",
+    "$35,000.00",
+    "$15,000.00",
+    "$5,999.99",
+    "$6,000.01",
+    "$8,999.99",
+    "$9,000.01",
+    "$19,999.99",
+    "$20,000.01",
+    "$0.00",
+    "1 %",
+    "40 %",
+    "30 %",
+    "15 %",
+    "20 %",
+    "un año",
+    "dos años",
+    "tres años",
+    "cinco años",
+    "diez años",
+    "veinticuatro meses",
+    "doce meses"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "5.Nueve.1",
+      "summary": "El límite de 6.000 euros acota la cuantía deducible y no la base («con límite de 6.000 euros, el 30 % de las cantidades invertidas»). Se prueba expresamente con una base de $6,000.01, cuyo 30 % es $1,800.00 y no toca el tope, porque la lectura contraria es el error de moldeado más probable del artículo.",
+      "adr": null
+    },
+    {
+      "article": "5.Nueve.2",
+      "summary": "El 15 % adicional se calcula sobre las cantidades invertidas y no sobre la deducción ya calculada: si se aplicara a la deducción, el máximo posible sería 15 % de 6.000 = 900 euros y el tope de 9.000 euros sería inalcanzable, de modo que la letra declararía un límite muerto. Se prueba 0,15 × base con tope de $9,000.00.",
+      "adr": null
+    },
+    {
+      "article": "5.Nueve.1 y 5.Nueve.2",
+      "summary": "La deducción del número 1 y el incremento del número 2 se suman en el único output del scope, cada uno convertido a money una sola vez por ser él mismo un importe legal, y la suma en money sin redondeo adicional. Máximo legal probado: 6.000 + 9.000 = $15,000.00.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Diez.1",
+      "summary": "Los dos treinta por ciento del número 1 (inversión y préstamo o garantía) comparten un único límite conjunto de 20.000 euros, así que la magnitud legal es una sola: 0,30 × (invertido + prestado), con un solo redondeo. El caso 1.000,01 + 1.000,01 = 2.000,02 distingue las dos lecturas: el redondeo único da $600.01 y el redondeo por concepto daría $600.00; se espera $600.01.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Nueve.1 y 5.Diez.1",
+      "summary": "Los requisitos de las letras a) a d) del número 1 y a) a e) del art. 5.Diez son hechos acreditados del llamador y entran como una sola condición (participation_and_entity_requirements_met), como exige el Planner en la spec congelada y permite el ADR 003 §4.2. Se prueban los dos lados del booleano en los dos scopes, con y sin importe.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Nueve.1 y 5.Diez.1",
+      "summary": "El importe exactamente igual a cada tope cabe entero, porque el texto dice «con límite de» y no «inferior a»: $20,000.00 de base con $6,000.00 de producto, $60,000.00 con $9,000.00 y $66,666.66 con $20,000.00 se aceptan sin recorte (ADR 003 §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "5.Diez.1",
+      "summary": "El límite conjunto no tiene frontera exacta en céntimos porque 20.000 ÷ 0,30 = 66.666,666…: $66,666.66 de base ya da $20,000.00 sin que el tope muerda y $66,666.67 es el primer céntimo en que el producto (20.000,001) queda recortado. Se documenta y se añade un caso de $100,000.00 de base para que el tope muerda sin ambigüedad de redondeo.",
+      "adr": null
+    },
+    {
+      "article": "5.Nueve.1 y 5.Diez.1",
+      "summary": "Una base negativa es un valor fuera de contrato que la ley no regula y no manda acotar a $0, así que el signo se conserva: 0,30 × (-1.000,00) = -$300.00 en los dos scopes, y $0.00 cuando además fallan los requisitos. El caso sirve para descubrir un recorte silencioso.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Diez, último párrafo; 5.Once.4; 5.Quince",
+      "summary": "No hay cadena de label y exception dentro de los dos scopes y la catala-metadata congelada no declara ninguno: las incompatibilidades del artículo son entre números (el 10 con el 9 y el 11, el 11 con el 9 y el 10, y el 15 con los tres), cada una declarada en su propio número, y el llamador aplica una sola deducción. Los scopes calculan su importe sin mirar a los demás y ningún caso espera Conflict.",
+      "adr": null
+    },
+    {
+      "article": "5.Nueve, 5.Diez",
+      "summary": "Este ticket no toca ninguna escala autonómica, así que los tramos y la coherencia de la columna «cuota íntegra» del cuadro del BOE no se duplican aquí: corresponden al ticket de la escala (W2-GA-01). La regla del límite en el tramo inferior se aplica donde este fichero sí tiene frontera, que es el importe exactamente igual a cada tope.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.Diez.2",
+      "summary": "La spec congelada no modela el 15 % adicional del art. 5.Diez.2, que la ley reconoce «con límite de 35.000 euros» para las mismas circunstancias de pyme innovadora, iniciativa de empleo de base tecnológica o participación de universidades. El scope GaliciaNewCompanyFinancingDeduction solo declara coefficient y un tope conjunto de 20.000 euros, de modo que un contribuyente que cumpla la letra a) del número 2 obtendría 20.000 en lugar de 35.000 euros. Los boundary_thresholds del backlog tampoco incluyen $35,000.00, lo que confirma que la omisión es de la spec y no del módulo. Falta un ADR o una enmienda de la spec congelada que añada la entrada booleana y el segundo tope antes de fusionar.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "5.Nueve.2",
+      "summary": "La spec declara un único output (new_company_investment_deduction) y un internal additional_coefficient, pero el llamador no puede leer un internal: o la salida ya incluye el incremento del 15 % (lectura que se prueba en este fichero, con máximos de $15,000.00) o el incremento es inaplicable desde fuera. Hace falta que el módulo o la spec digan expresamente que la salida suma los dos conceptos, o bien un segundo output para el incremento.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Nueve.1.a) y 5.Diez.1.a)",
+      "summary": "Los umbrales del 1 % y del 40 % no se pueden probar numéricamente contra la catala-metadata congelada porque las tres desigualdades del texto viajan dentro de un solo booleano del llamador: 1 % ≤ participación ≤ 40 % (rango cerrado), participación ≤ 40 % en préstamos y garantías, e importe prestado o garantizado estrictamente superior al 1 % del patrimonio neto, más la excepción del límite máximo en sociedades laborales y cooperativas de dos socios. El contrato del módulo debería decir que el llamador aplica las tres por separado, con el 1 % incluido en la participación y excluido en el importe prestado; hoy la frontera queda sin red de test.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Nueve.1 y 5.Diez.1",
+      "summary": "El importe esperado con base negativa (-$300.00) es una decisión de este Oracle, tomada de la convención de no acotar a $0 donde la ley no lo dice (ADR 003 §4.1). La auditoría debe confirmar que la implementación conserva el signo en vez de recortarlo, o documentar en el módulo que el llamador no pasa bases negativas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Diez, último párrafo; 5.Once.4; 5.Quince",
+      "summary": "La cabecera de la spec congelada dice que «los números 9, 10 y 11 son incompatibles entre sí», pero el BOE no lo declara desde el número 9: el número 10 solo se declara incompatible con el 9 y el 11, el número 11 con el 9 y el 10, y el número 15 con los tres. El efecto práctico coincide (el llamador aplica una sola deducción por las mismas inversiones), pero el integrador que implemente ese llamador debe reproducir las tres declaraciones con su dirección literal y no una regla simétrica inventada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-GA-07",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-07 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
