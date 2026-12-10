@@ -1,0 +1,105 @@
+{
+  "id": "aeat_2026_c15_cuota_integra_estatal",
+  "tax_year": 2026,
+  "source": "AEAT, Manual práctico de Renta 2025. Parte 1, capítulo 15 «Cálculo del impuesto: determinación de las cuotas íntegras», apartado «Ejemplo práctico: cálculo de las cuotas íntegras estatal y autonómica» (don A.B.C., residente en Aragón). Ejercicio de la fuente: 2025.",
+  "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/ejemplo-practico-calculo-cuotas-integras-autonomica.html",
+  "source_section": "«Solución», apartados 1 a 5 (aplicación de la escala a la base liquidable general, aplicación a la parte correspondiente al mínimo, cuota íntegra general estatal, gravamen de la base del ahorro y determinación de las cuotas íntegras). Página actualizada: 17/marzo/2026.",
+  "source_exercise": 2025,
+  "source_parameters_checked_against_2026_text": {
+    "art_63_1_escala_general": "Tramos 0 / 12.450 / 20.200 / 35.200 / 60.000 / 300.000 y tipos 9,50 / 12 / 15 / 18,50 / 22,50 / 24,50 por 100: tabla del art. 63.1 del texto fijado en `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`, idéntica a la que aplica el ejemplo (2.112,75 hasta 20.200 y 15 por 100 del resto).",
+    "art_66_1_escala_ahorro": "Primer tramo 6.000 euros al 9,50 por 100: tabla del art. 66.1 del mismo fichero.",
+    "art_63_1_numero_2": "Minoración por la escala aplicada a la parte de la base correspondiente al mínimo: art. 63.1.2.º del mismo fichero y apartado «En general» del capítulo 15 del Manual («el mínimo… forma parte de la base liquidable general hasta el importe de esta última y, en su caso, de la base liquidable del ahorro por el resto», arts. 63.1.2.º y 74.1.2º).",
+    "art_57_1_minimo": "5.550 euros: art. 57.1 del mismo fichero."
+  },
+  "chain": "Modelo100StateReturn alimentado con el rendimiento neto del trabajo y el rendimiento neto del capital mobiliario (arts. 45 a 49) → TaxableBases (arts. 50 a 55) → StateGrossTax con el reparto del mínimo del art. 56.2 y las escalas de los arts. 63.1 y 66.1 → StateNetTaxLiability (art. 67) → Modelo100StateReturn (art. 79).",
+  "inputs": {
+    "Modelo100StateReturn.net_employment_income": {
+      "value": 23900.0,
+      "note": "El ejemplo parte de una base liquidable general de 23.900 euros sin reducciones de los arts. 50 a 55, de modo que la base imponible general es la misma cifra y su única renta es la del trabajo."
+    },
+    "Modelo100StateReturn.net_movable_capital_income": {
+      "value": 2800.0,
+      "note": "Base liquidable del ahorro de 2.800 euros del ejemplo, sin compensaciones pendientes."
+    },
+    "Modelo100StateReturn.state_personal_and_family_allowance": 5550.0,
+    "Modelo100StateReturn.filing_mode": "Individual",
+    "Modelo100StateReturn.family_unit_modality": "NotInFamilyUnit",
+    "Modelo100StateReturn.regional_net_tax_liability": {
+      "value": 2360.64,
+      "note": "Cuota íntegra autonómica que publica el mismo ejemplo para Aragón («Cuota íntegra autonómica (2.094,64 + 266) = 2.360,64»). Se toma como cuota líquida autonómica porque el ejemplo no menciona deducciones autonómicas; la parte autonómica es materia de la Oleada 2 y entra como input."
+    }
+  },
+  "expected_boxes": {
+    "Modelo100StateReturn.general_tax_base": {
+      "value": 23900.0,
+      "aeat_line": "ha obtenido en el ejercicio 2025 una base liquidable general de 23.900 euros"
+    },
+    "Modelo100StateReturn.savings_tax_base": {
+      "value": 2800.0,
+      "aeat_line": "y una base liquidable del ahorro de 2.800 euros"
+    },
+    "Modelo100StateReturn.general_taxable_base": {
+      "value": 23900.0,
+      "aeat_line": "base liquidable general (23.900) — sin reducciones de los arts. 50 a 55 en el ejemplo"
+    },
+    "Modelo100StateReturn.savings_taxable_base": {
+      "value": 2800.0,
+      "aeat_line": "base liquidable del ahorro (2.800)"
+    },
+    "State_gross_tax.StateGeneralScale.general_base_gross_tax": {
+      "value": 2140.5,
+      "aeat_line": "Cuota íntegra general estatal (Cuota 1 - Cuota 3): 2.667,75 − 527,25 = 2.140,50"
+    },
+    "State_gross_tax.StateGrossTax.minimum_in_general_base": {
+      "value": 5550.0,
+      "aeat_line": "Dado que el importe de la base liquidable general (23.900) es superior al del mínimo personal y familiar (5.550), este forma parte en su integridad de la base liquidable general"
+    },
+    "State_gross_tax.StateGrossTax.minimum_in_savings_base": {
+      "value": 0.0,
+      "aeat_line": "El mínimo forma parte íntegramente de la base liquidable general, de modo que la base del ahorro no absorbe ninguna parte (art. 56.2, párrafo primero)."
+    },
+    "State_gross_tax.StateSavingsScale.savings_base_gross_tax": {
+      "value": 266.0,
+      "aeat_line": "Gravamen estatal 2.800 x 9,50% = 266"
+    },
+    "State_gross_tax.StateGrossTax.state_gross_tax": {
+      "value": 2406.5,
+      "aeat_line": "Cuota íntegra estatal (2.140,50 + 266) = 2.406,50"
+    },
+    "State_deductions.StateNetTaxLiability.state_net_tax_liability": {
+      "value": 2406.5,
+      "aeat_line": "No hay deducciones de los arts. 67 a 70: la cuota líquida estatal es la cuota íntegra estatal (2.406,50)."
+    }
+  },
+  "derived_boxes": {
+    "Modelo100StateReturn.state_net_tax_liability": {
+      "value": 2406.5,
+      "operation": "Art. 67.1 sin deducciones: cuota líquida estatal = cuota íntegra estatal impresa en el ejemplo (2.406,50)."
+    },
+    "Modelo100StateReturn.total_net_tax_liability": {
+      "value": 4767.14,
+      "operation": "Art. 79: 2.406,50 (cuota líquida estatal impresa) + 2.360,64 (cuota íntegra autonómica impresa en el mismo ejemplo)."
+    },
+    "Modelo100StateReturn.payments_on_account": {
+      "value": 0.0,
+      "operation": "El ejemplo no menciona retenciones, ingresos a cuenta ni pagos fraccionados."
+    },
+    "Modelo100StateReturn.final_tax_due": {
+      "value": 4767.14,
+      "operation": "Art. 79: 4.767,14 − 0 de pagos a cuenta."
+    },
+    "Modelo100StateReturn.self_assessment_result": {
+      "value": 4767.14,
+      "operation": "Art. 97.1 sin deducciones de los arts. 81 y 81 bis."
+    }
+  },
+  "assumptions": {
+    "no_regional_deductions": "La cuota íntegra autonómica del ejemplo se toma como cuota líquida autonómica porque el ejemplo no aplica deducciones autonómicas.",
+    "no_pagos_a_cuenta": "El ejemplo no cuantifica retenciones; la cuota diferencial coincide con la cuota líquida total y es un importe derivado, no una cifra del Manual."
+  },
+  "open_questions": {
+    "art_56_2_y_63_1": "Valida al céntimo el reparto del mínimo del art. 56.2 (mínimo íntegro en la base general cuando esta lo supera; nada en la base del ahorro) y la doble aplicación de la escala del art. 63.1 —a la base y a la parte de la base correspondiente al mínimo—: 2.667,75 − 527,25 = 2.140,50.",
+    "art_66_1_primer_tramo": "Valida el primer tramo de la escala estatal del ahorro (9,50 por 100 hasta 6.000 euros) sobre una base de 2.800 euros sin mínimo en la base del ahorro.",
+    "redondeo_por_operacion": "No valida la hipótesis de `docs/ADR/003` §3.d: todas las operaciones del ejemplo dan céntimos exactos (3.700 × 15 % = 555,00; 5.550 × 9,50 % = 527,25; 2.800 × 9,50 % = 266,00), así que un redondeo distinto del nativo de `money` no se distinguiría aquí."
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "id": "aeat_2026_c03_caso_practico_rendimientos_trabajo",
+  "tax_year": 2026,
+  "source": "AEAT, Manual práctico de Renta 2025. Parte 1, capítulo 3 «Rendimientos del trabajo», apartado «Caso práctico» (don L.M.H., discapacidad del 33 por 100, despido improcedente de 12-03-2025). Ejercicio de la fuente: 2025.",
+  "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/caso-practico.html",
+  "source_section": "«Caso práctico», Solución, apartados 1 a 3 y notas (1), (2) y (3). Página actualizada: 17/marzo/2026.",
+  "source_exercise": 2025,
+  "source_parameters_checked_against_2026_text": {
+    "art_18_2_porcentaje_y_limite": "30 por 100 y 300.000 euros: `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md` art. 18.2 (sin reforma con efectos 2027, `sources/README.md`).",
+    "art_19_2_f_otros_gastos": "2.000 euros anuales e incremento de 3.500 euros para personas con discapacidad que obtengan rendimientos del trabajo como trabajadores activos: art. 19.2.f) del mismo fichero.",
+    "art_20_tramos": "19.747,5 / 14.852 / 7.302 / 1,75 / 17.673,52 / 2.364,34 / 1,14: art. 20 del mismo fichero, idéntico a la tabla del Manual para 2025.",
+    "art_57_1_minimo": "5.550 euros: art. 57.1 del mismo fichero."
+  },
+  "chain": "GrossEmploymentIncome (art. 17) → IrregularWorkReduction (art. 18.2) → DeductibleEmploymentExpenses (art. 19.2) → EmploymentIncomeReduction (art. 20) → NetEmploymentIncome (arts. 19.1 y 20) → GeneralTaxBase (arts. 45 y 48) → TaxableBases (art. 50) → StateGrossTax (arts. 56.2, 62 y 63.1) → StateNetTaxLiability (art. 67) → Modelo100StateReturn (art. 79).",
+  "inputs": {
+    "GrossEmploymentIncome.monetary_compensations": {
+      "value": 20300.0,
+      "note": "10.100 de retribuciones ordinarias más 10.200 de exceso de la indemnización sobre la cuantía obligatoria del Estatuto de los Trabajadores (75.000 − 64.800). La parte exenta del art. 7.e) (64.800) no es rendimiento y no entra."
+    },
+    "GrossEmploymentIncome.taxable_travel_and_subsistence_allowances": 0.0,
+    "GrossEmploymentIncome.reclassified_as_business_income": false,
+    "GrossEmploymentIncome.in_kind_income": 0.0,
+    "IrregularWorkReduction.gross_amount": {
+      "value": 10200.0,
+      "note": "Exceso no exento de la indemnización; el Manual le aplica el 30 por 100 del art. 18.2 por período de generación superior a dos años."
+    },
+    "IrregularWorkReduction.generation_period_over_two_years": true,
+    "IrregularWorkReduction.notoriously_irregular_in_time": false,
+    "IrregularWorkReduction.imputed_in_single_tax_period": true,
+    "IrregularWorkReduction.paid_as_income_stream": false,
+    "IrregularWorkReduction.article_17_2_a_benefit": false,
+    "IrregularWorkReduction.reduction_applied_in_previous_five_tax_periods": false,
+    "IrregularWorkReduction.derives_from_termination_of_employment_or_mercantile_relationship": true,
+    "IrregularWorkReduction.is_article_17_2_a_1_or_2_benefit": false,
+    "IrregularWorkReduction.received_in_capital_form": false,
+    "IrregularWorkReduction.more_than_two_years_since_first_contribution": false,
+    "IrregularWorkReduction.invalidity_benefit": false,
+    "IrregularWorkReduction.employer_contributions_imputed_reducing_tax_base": false,
+    "DeductibleEmploymentExpenses.gross_employment_income": {
+      "value": 17240.0,
+      "note": "20.300 − 3.060 de reducción del art. 18.2: es el «total ingresos computables» del ejemplo, y el Manual calcula con él tanto el límite del art. 19.2.f) como el rendimiento neto del art. 20."
+    },
+    "DeductibleEmploymentExpenses.social_security_contributions": 3600.0,
+    "DeductibleEmploymentExpenses.passive_rights_deductions": 0.0,
+    "DeductibleEmploymentExpenses.orphan_school_contributions": 0.0,
+    "DeductibleEmploymentExpenses.union_fees": 0.0,
+    "DeductibleEmploymentExpenses.professional_college_fees": 0.0,
+    "DeductibleEmploymentExpenses.legal_defence_expenses": 0.0,
+    "DeductibleEmploymentExpenses.disability_level": "Between33And65",
+    "DeductibleEmploymentExpenses.active_worker": true,
+    "DeductibleEmploymentExpenses.requires_assistance_or_reduced_mobility": false,
+    "DeductibleEmploymentExpenses.unemployed_registered_at_employment_office": false,
+    "DeductibleEmploymentExpenses.relocation_requires_change_of_residence": false,
+    "DeductibleEmploymentExpenses.relocation_period_offset": "Absent",
+    "EmploymentIncomeReduction.gross_employment_income": 17240.0,
+    "EmploymentIncomeReduction.expenses_excluding_other_expenses": 3600.0,
+    "EmploymentIncomeReduction.non_employment_income_excluding_exempt": {
+      "value": 5500.0,
+      "note": "«Las restantes rentas no exentas del IRPF… ascendieron a 5.500 euros»: no superan 6.500, requisito del art. 20 primer párrafo."
+    },
+    "NetEmploymentIncome.gross_employment_income": 17240.0,
+    "NetEmploymentIncome.deductible_employment_expenses": 9100.0,
+    "NetEmploymentIncome.employment_income_reduction": 7302.0,
+    "Modelo100StateReturn.net_employment_income": 838.0,
+    "Modelo100StateReturn.state_personal_and_family_allowance": {
+      "value": 5550.0,
+      "note": "Supuesto de trabajo, no cifra del ejemplo: el Manual no cuantifica el mínimo de don L.M.H. Se usa el mínimo general del art. 57.1 para poder ejecutar la cadena; no se afirma ninguna cuota."
+    }
+  },
+  "expected_boxes": {
+    "Employment_gross.GrossEmploymentIncome.gross_employment_income": {
+      "value": 20300.0,
+      "aeat_line": "Rendimientos íntegros: (10.100 + 10.200) = 20.300"
+    },
+    "Employment_gross.IrregularWorkReduction.irregular_work_reduction": {
+      "value": 3060.0,
+      "aeat_line": "Reducción artículo 18.2 Ley del IRPF: (30% s/ 10.200) = 3.060"
+    },
+    "Employment_net.DeductibleEmploymentExpenses.expenses_excluding_other_expenses": {
+      "value": 3600.0,
+      "aeat_line": "Gastos deducibles: (Seguridad Social) artículo 19.2.a) Ley del IRPF: 3.600"
+    },
+    "Employment_net.DeductibleEmploymentExpenses.other_deductible_expenses": {
+      "value": 5500.0,
+      "aeat_line": "Otros Gastos deducibles artículo 19.2.f): por obtención de rendimientos de trabajo 2.000 + trabajadores activos con discapacidad 3.500"
+    },
+    "Employment_net.EmploymentIncomeReduction.employment_income_reduction": {
+      "value": 7302.0,
+      "aeat_line": "Reducción por obtención de rendimientos del trabajo (3) 7.302"
+    },
+    "Employment_net.NetEmploymentIncome.net_employment_income": {
+      "value": 838.0,
+      "aeat_line": "Rendimiento neto reducido: (8.140 - 7.302) = 838"
+    }
+  },
+  "aeat_intermediate_values_not_bound_to_a_scope_output": {
+    "income_computed_after_article_18_2": {
+      "value": 17240.0,
+      "aeat_line": "Total ingresos computables (20.300 - 3.060) = 17.240",
+      "note": "Paso del llamador: el art. 18.2 no es un scope de la cadena, que recibe el rendimiento íntegro ya reducido."
+    },
+    "net_employment_income_before_article_20": {
+      "value": 8140.0,
+      "aeat_line": "Rendimiento neto: (13.640 - 2.000 - 3.500) = 8.140",
+      "note": "Magnitud `internal` de NetEmploymentIncome; se reproduce como comprobación del contrato del scope (17.240 − 9.100)."
+    },
+    "net_employment_income_for_article_20": {
+      "value": 13640.0,
+      "aeat_line": "Rendimiento neto previo (17.240 - 3.600) = 13.640",
+      "note": "Magnitud `internal` de EmploymentIncomeReduction."
+    }
+  },
+  "derived_boxes": {
+    "Employment_net.DeductibleEmploymentExpenses.deductible_employment_expenses": {
+      "value": 9100.0,
+      "operation": "3.600 (letras a a e del art. 19.2) + 5.500 (letra f): suma de dos cifras impresas en el ejemplo."
+    },
+    "Modelo100StateReturn.general_tax_base": {
+      "value": 838.0,
+      "operation": "Identidad: el rendimiento neto reducido del trabajo es la única renta del ejemplo (arts. 45 y 48 LIRPF), sin rentas exentas con progresividad ni imputaciones."
+    },
+    "Modelo100StateReturn.general_taxable_base": {
+      "value": 838.0,
+      "operation": "Identidad: el ejemplo no aplica reducciones de los arts. 50 a 55 ni reducción por tributación conjunta (art. 84.2.3.º y 4.º)."
+    },
+    "Modelo100StateReturn.savings_taxable_base": {
+      "value": 0.0,
+      "operation": "El ejemplo no declara rentas del ahorro."
+    },
+    "State_gross_tax.StateGrossTax.minimum_in_general_base": {
+      "value": 838.0,
+      "operation": "Art. 56.2, párrafo segundo: el mínimo (5.550) supera la base liquidable general (838), así que forma parte de ella solo por el importe de la base."
+    },
+    "State_gross_tax.StateGrossTax.minimum_in_savings_base": {
+      "value": 0.0,
+      "operation": "Art. 56.2, párrafo segundo: el resto del mínimo (4.712) no cabe en una base del ahorro de cero (Money.min)."
+    },
+    "Modelo100StateReturn.state_gross_tax": {
+      "value": 0.0,
+      "operation": "Art. 63.1, números 1.º y 2.º: la escala se aplica a 838 y a la parte de la base correspondiente al mínimo, que es la misma 838; la diferencia es cero. No es una cifra publicada por la AEAT."
+    },
+    "Modelo100StateReturn.state_net_tax_liability": {
+      "value": 0.0,
+      "operation": "Art. 67.1 sin deducciones de los arts. 68 a 70 ni de la DA 50.ª y la DA 58.ª."
+    },
+    "Modelo100StateReturn.final_tax_due": {
+      "value": 0.0,
+      "operation": "Art. 79 sin deducciones ni pagos a cuenta."
+    }
+  },
+  "unasserted_boxes": {
+    "cuota_integra_estatal": "El ejemplo de la AEAT termina en el rendimiento neto reducido: no publica cuota íntegra, cuota líquida ni cuota diferencial, así que el test no las compara contra la AEAT. Los ceros de la cadena los fija el texto del art. 63.1 aplicado a 838 (base igual al mínimo) y están marcados como derivados."
+  },
+  "open_questions": {
+    "art_20_tramo_a": "Valida el tramo a) del art. 20 (7.302 euros) con rentas distintas de las del trabajo de 5.500 euros, por debajo del límite de 6.500.",
+    "art_19_2_f_discapacidad": "Valida el incremento de 3.500 euros del art. 19.2.f) para trabajador activo con discapacidad del 33 por 100 y que el límite del último párrafo (rendimiento íntegro menos el resto de gastos) no recorta los 5.500 euros.",
+    "art_18_2": "Valida la reducción del 30 por 100 sobre el exceso no exento de la indemnización por despido, con el límite de 300.000 euros sin efecto en esta cuantía."
+  }
+}

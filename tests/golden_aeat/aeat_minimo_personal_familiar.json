@@ -1,0 +1,105 @@
+{
+  "id": "aeat_2026_c14_minimo_personal_familiar_65_75",
+  "tax_year": 2026,
+  "source": "AEAT, Manual práctico de Renta 2025. Parte 1, capítulo 14 «Adecuación del impuesto a las circunstancias personales y familiares del contribuyente: mínimo personal y familiar», apartados «Ejemplos prácticos» (ejemplo 3: matrimonio con el que convive un nieto y el padre de uno de los cónyuges, residentes en Aragón) y «Cuadro-resumen del mínimo personal, por descendientes, por ascendientes y por discapacidad». Ejercicio de la fuente: 2025.",
+  "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/ejemplos-practicos/ejemplo-3.html",
+  "secondary_source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/cuadro-resumen-minimo-personal-familiar.html",
+  "source_section": "Ejemplo 3, «Solución»: tabla del mínimo estatal con el mínimo del contribuyente (5.550, + 1.150 por el marido de 67 años, + 1.150 por la mujer de 65 años, total 7.850), el mínimo por descendientes (total 16.400), el mínimo por ascendientes (padre de 95 años, 2.550) y el mínimo por discapacidad (total 27.000), con el «Total mínimo personal y familiar (2)» de 53.800 y las notas (1) y (2). Cuadro-resumen: «5.550 euros anuales, en general. + 1.150 euros anuales, si tiene más de 65 años. + 1.400 euros anuales, si tiene más de 75 años».",
+  "source_exercise": 2025,
+  "source_parameters_checked_against_2026_text": {
+    "art_57_1_y_57_2": "5.550 euros de mínimo general, incremento de 1.150 con edad superior a 65 años y de 1.400 adicional con edad superior a 75: art. 57.1 y 57.2 del texto fijado en `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`.",
+    "art_59_1_y_59_2": "1.150 euros por ascendiente mayor de 65 años y 1.400 adicional si es mayor de 75: arts. 59.1 y 59.2 del mismo fichero; la nota (1) del ejemplo aplica 1.150 + 1.400 = 2.550 al ascendiente de 95 años.",
+    "art_58_1_y_58_2": "2.400 / 2.700 / 4.000 / 4.500 euros por el primero, segundo, tercero y cuarto y siguientes descendientes y 2.800 euros de incremento por menor de tres años: arts. 58.1 y 58.2 del mismo fichero.",
+    "art_60_1": "3.000 euros de mínimo por discapacidad del contribuyente con grado igual o mayor del 33 por 100 y 9.000 con grado igual o superior al 65 por 100, más 3.000 por ayuda de terceras personas o movilidad reducida o grado igual o superior al 65 por 100: art. 60.1 del mismo fichero.",
+    "art_56_3": "El mínimo personal y familiar es la suma de los mínimos del contribuyente, por descendientes, por ascendientes y por discapacidad: art. 56.3 del mismo fichero."
+  },
+  "chain": "TaxpayerPersonalAllowance (art. 57) y TotalPersonalAndFamilyAllowance (art. 56.3) → StateGrossTax con el reparto del mínimo del art. 56.2 y la escala del art. 63.1 → StateNetTaxLiability (art. 67) → Modelo100StateReturn (art. 79).",
+  "inputs": {
+    "TaxpayerPersonalAllowance.taxpayer_birth_date": {
+      "value": "1961-03-20",
+      "note": "Contribuyente que cumple 65 años dentro del ejercicio 2026 y los tiene cumplidos a la fecha de devengo (art. 61.3.ª): es el supuesto de la mujer del ejemplo 3, «de 65 años de edad», a la que la AEAT aplica el incremento de 1.150 euros."
+    },
+    "TaxpayerPersonalAllowance.accrual_date": "2026-12-31",
+    "TotalPersonalAndFamilyAllowance.taxpayer_personal_allowance": {
+      "value": 7850.0,
+      "note": "«Total mínimo por contribuyente 7.850» del ejemplo 3 (5.550 + 1.150 del marido de 67 años + 1.150 de la mujer de 65 años)."
+    },
+    "TotalPersonalAndFamilyAllowance.descendants_allowance": {
+      "value": 16400.0,
+      "note": "«Total mínimo por descendientes 16.400» del ejemplo 3 (2.400 + 2.700 + 4.000 + 4.500 + 2.800)."
+    },
+    "TotalPersonalAndFamilyAllowance.ascendants_allowance": {
+      "value": 2550.0,
+      "note": "«Mínimo por ascendientes (1) - Padre de Don S.C.B. (95 años) 2.550» del ejemplo 3, con la nota (1): 1.150 por mayor de 65 + 1.400 por mayor de 75."
+    },
+    "TotalPersonalAndFamilyAllowance.disability_allowance": {
+      "value": 27000.0,
+      "note": "«Total mínimo por discapacidad 27.000» del ejemplo 3 (3.000 del contribuyente + 9.000 del descendiente + 9.000 del ascendiente + 3.000 y 3.000 de gastos de asistencia)."
+    },
+    "TotalPersonalAndFamilyAllowance.regional_allowance_adjustment": {
+      "value": 0.0,
+      "note": "El ejemplo 3 indica que Aragón no ha ejercido competencias normativas sobre las cuantías del mínimo, así que el importe de la Ley del IRPF sirve para los dos gravámenes."
+    },
+    "Modelo100StateReturn.net_employment_income": {
+      "value": 57200.0,
+      "note": "Supuesto de trabajo, no cifra del ejemplo: 53.800 de mínimo más la reducción por tributación conjunta de 3.400 euros del art. 84.2.3.º que la nota (2) del ejemplo declara aplicable a esta declaración conjunta. Así la base liquidable general coincide con el mínimo y se puede comprobar el reparto del art. 56.2 y la anulación de la cuota en el art. 63.1. El ejemplo no publica ninguna liquidación."
+    },
+    "Modelo100StateReturn.state_personal_and_family_allowance": 53800.0,
+    "Modelo100StateReturn.filing_mode": "Joint",
+    "Modelo100StateReturn.family_unit_modality": "SpousesModality"
+  },
+  "expected_boxes": {
+    "Minimo_personal.TaxpayerPersonalAllowance.taxpayer_personal_allowance": {
+      "value": 6700.0,
+      "aeat_line": "Mínimo del contribuyente general 5.550 + «Incremento por edad superior a 65 años de la mujer 1.150» del ejemplo 3 (la mujer tiene 65 años) y del cuadro-resumen («+ 1.150 euros anuales, si tiene más de 65 años»)."
+    },
+    "Minimo_personal.TotalPersonalAndFamilyAllowance.state_personal_and_family_allowance": {
+      "value": 53800.0,
+      "aeat_line": "Total mínimo personal y familiar (2) 53.800"
+    }
+  },
+  "aeat_printed_components_of_the_minimum": {
+    "taxpayer_total": 7850.0,
+    "descendants_total": 16400.0,
+    "ascendants_total": 2550.0,
+    "disability_total": 27000.0,
+    "total": 53800.0,
+    "aeat_line": "Tabla del ejemplo 3, mínimo estatal y mínimo autonómico (idénticos): 7.850 + 16.400 + 2.550 + 27.000 = 53.800"
+  },
+  "derived_boxes": {
+    "Minimo_personal.TaxpayerPersonalAllowance.taxpayer_personal_allowance_recomposed": {
+      "value": 6700.0,
+      "operation": "5.550 (mínimo general impreso) + 1.150 (incremento por edad superior a 65 años impreso en el cuadro-resumen y aplicado a la mujer de 65 años del ejemplo 3)."
+    },
+    "Modelo100StateReturn.general_tax_base": {
+      "value": 57200.0,
+      "operation": "Supuesto de trabajo: 53.800 (total mínimo impreso) + 3.400 (reducción por tributación conjunta del art. 84.2.3.º, nota (2) del ejemplo)."
+    },
+    "Modelo100StateReturn.general_taxable_base": {
+      "value": 53800.0,
+      "operation": "Art. 84.2.3.º y art. 50.1: 57.200 − 3.400 de reducción por tributación conjunta, sin otras reducciones de los arts. 51 a 55."
+    },
+    "State_gross_tax.StateGrossTax.minimum_in_general_base": {
+      "value": 53800.0,
+      "operation": "Art. 56.2, párrafo primero: la base liquidable general (53.800) no es inferior al mínimo (53.800), así que el mínimo forma parte de ella en su integridad."
+    },
+    "State_gross_tax.StateGrossTax.minimum_in_savings_base": {
+      "value": 0.0,
+      "operation": "Art. 56.2: no queda resto de mínimo que imputar a la base del ahorro."
+    },
+    "Modelo100StateReturn.state_gross_tax": {
+      "value": 0.0,
+      "operation": "Art. 63.1, números 1.º y 2.º: la escala se aplica al mismo importe (53.800) como base y como parte correspondiente al mínimo, y la diferencia es cero. No es una cifra publicada por la AEAT."
+    },
+    "Modelo100StateReturn.final_tax_due": {
+      "value": 0.0,
+      "operation": "Arts. 67 y 79 sin deducciones, sin parte autonómica y sin pagos a cuenta."
+    }
+  },
+  "open_questions": {
+    "adr_002_umbral_65": "Valida el criterio del ADR 002 («edad superior a 65 años» = 65 o más años cumplidos) con una cifra de la AEAT: la mujer del ejemplo 3 tiene 65 años y la Administración le aplica el incremento de 1.150 euros, no 66. Refuta la lectura estricta que modelaba la Oleada 1.",
+    "adr_002_devengo": "Refuerza que el cómputo es a la fecha de devengo (art. 61.3.ª): el incremento se aplica a quien tiene 65 años en el período, sin prorrateo por días (el propio apartado «Condiciones de aplicación» del capítulo 14 lo dice para el fallecimiento).",
+    "art_59_2_umbral_75": "El ascendiente de 95 años recibe 2.550 euros (1.150 + 1.400), coherente con «mayor de 75 años» del art. 59.2; el ejemplo no prueba el valor exacto 75 porque el ascendiente tiene 95.",
+    "art_56_3_suma": "Valida que el mínimo personal y familiar es la suma de los cuatro mínimos y que la modulación autonómica del art. 56.3 no altera ninguna de las cuatro cuantías en una Comunidad que no ha ejercido la competencia."
+  }
+}
