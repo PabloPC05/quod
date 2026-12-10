@@ -225,7 +225,7 @@ scope StartupReinvestmentExemption:
 
 Art. 38.3 LIRPF con el art. 42 RIRPF. Exige contribuyente mayor de 65 años, destino del importe total obtenido a una renta vitalicia asegurada en el plazo de seis meses y los requisitos del art. 42.3 RIRPF. La cantidad máxima destinable a rentas vitalicias es de 240.000 euros y el límite es acumulativo: el art. 42.4 RIRPF, párrafo tercero, solo considera reinvertido lo que reste hasta 240.000 euros descontadas las reinversiones anteriores. Cadena: `maximum_reinvestment_amount_rule_art_38_3` → `previous_reinvestments_rule_reglamento_42_4` para `maximum_reinvestment_amount` y `available_reinvestment_amount`; `full_exemption_rule_art_38_3` → `partial_reinvestment_rule_art_38_3` → `under_65_age_exclusion_rule_art_38_3` → `unmet_conditions_rule_reglamento_42_2_42_3` → `advance_of_rights_rule_art_38_3` para `exempt_capital_gain`.
 
-Ambigüedad detectada: el art. 38.3 LIRPF y el art. 42.1 RIRPF dicen «contribuyentes mayores de 65 años», mientras que el art. 57.2 LIRPF usa «una edad superior a 65 años». Se modela la lectura literal de «mayores de» (edad estrictamente superior a 65 años), la más fiel al texto fijado; si el proyecto adopta el criterio de la AEAT de admitir la exención desde los 65 años cumplidos, solo cambia la comparación de `under_65_age_exclusion_rule_art_38_3`.
+Edad: el art. 38.3 LIRPF y el art. 42.1 RIRPF dicen «contribuyentes mayores de 65 años». Se aplica el criterio común del proyecto (`docs/ADR/002-umbrales-de-edad.md`): «mayor de» o «superior a» N años equivale a N años cumplidos o más a la fecha de referencia, como hace la AEAT; por eso la exclusión `under_65_age_exclusion_rule_art_38_3` solo opera por debajo de 65.
 
 ```catala-metadata
 declaration scope Over65AnnuityReinvestment:
@@ -279,7 +279,7 @@ scope Over65AnnuityReinvestment:
   label under_65_age_exclusion_rule_art_38_3
   exception partial_reinvestment_rule_art_38_3
   definition exempt_capital_gain
-  under condition taxpayer_age <= 65
+  under condition taxpayer_age < 65
   consequence equals $0
 
   # Art. 42.2 y 42.3 RIRPF: plazo y requisitos del contrato; art. 42.5 RIRPF.

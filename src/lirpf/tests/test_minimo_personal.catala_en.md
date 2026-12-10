@@ -33,10 +33,10 @@ scope Test_Art57_Age_64:
 declaration scope Test_Art57_Age_65:
   output result scope Minimo_personal.TaxpayerPersonalAllowance
 scope Test_Art57_Age_65:
-  # u del umbral 65: «superior a 65» no incluye los 65.
+  # u del umbral 65: con 65 cumplidos aplica el incremento (ADR 002: «superior a 65» = 65 o más, criterio AEAT).
   definition result.taxpayer_birth_date equals |1961-01-01|
   definition result.accrual_date equals |2026-12-31|
-  assertion result.taxpayer_personal_allowance = $5,550
+  assertion result.taxpayer_personal_allowance = $6,700
 ```
 ```catala
 #[test]
@@ -63,10 +63,10 @@ scope Test_Art57_Age_74:
 declaration scope Test_Art57_Age_75:
   output result scope Minimo_personal.TaxpayerPersonalAllowance
 scope Test_Art57_Age_75:
-  # u del umbral 75: no es «superior a 75».
+  # u del umbral 75: con 75 cumplidos aplica el incremento adicional (ADR 002).
   definition result.taxpayer_birth_date equals |1951-01-01|
   definition result.accrual_date equals |2026-12-31|
-  assertion result.taxpayer_personal_allowance = $6,700
+  assertion result.taxpayer_personal_allowance = $8,100
 ```
 ```catala
 #[test]
@@ -83,10 +83,10 @@ scope Test_Art57_Age_76:
 declaration scope Test_Art57_Age_Day_Before_65:
   output result scope Minimo_personal.TaxpayerPersonalAllowance
 scope Test_Art57_Age_Day_Before_65:
-  # Art. 61.3.ª: el devengo un día antes del 65.º cumpleaños deja la edad en 65.
+  # Art. 61.3.ª: nacido el 31-12-1960, a 30-12-2026 tiene 65 cumplidos: aplica el incremento (ADR 002).
   definition result.taxpayer_birth_date equals |1960-12-31|
   definition result.accrual_date equals |2026-12-30|
-  assertion result.taxpayer_personal_allowance = $5,550
+  assertion result.taxpayer_personal_allowance = $6,700
 ```
 ```catala
 #[test]
@@ -418,13 +418,13 @@ scope Test_Art59_Age_64:
 declaration scope Test_Art59_Age_65:
   output result scope Minimo_personal.AscendantsAllowance
 scope Test_Art59_Age_65:
-  # u del umbral 65: «mayor de 65» no incluye los 65.
+  # u del umbral 65: con 65 cumplidos genera el mínimo (ADR 002).
   definition result.period_start equals |2026-01-01|
   definition result.accrual_date equals |2026-12-31|
   definition result.ascendants equals
       [Minimo_personal.Ascendant { -- ascendant_birth_date: |1961-01-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- cohabitation_period: Period { -- begin: |2026-01-01| -- end: |2026-12-31| } -- death_date: Absent }]
   definition result.taxpayers_sharing_minimum equals 1
-  assertion result.ascendants_allowance = $0
+  assertion result.ascendants_allowance = $1,150
 ```
 ```catala
 #[test]
@@ -444,13 +444,13 @@ scope Test_Art59_Age_66:
 declaration scope Test_Art59_Age_75:
   output result scope Minimo_personal.AscendantsAllowance
 scope Test_Art59_Age_75:
-  # u del umbral 75: no es «mayor de 75».
+  # u del umbral 75: con 75 cumplidos aplica el aumento del art. 59.2 (ADR 002).
   definition result.period_start equals |2026-01-01|
   definition result.accrual_date equals |2026-12-31|
   definition result.ascendants equals
       [Minimo_personal.Ascendant { -- ascendant_birth_date: |1951-01-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- cohabitation_period: Period { -- begin: |2026-01-01| -- end: |2026-12-31| } -- death_date: Absent }]
   definition result.taxpayers_sharing_minimum equals 1
-  assertion result.ascendants_allowance = $1,150
+  assertion result.ascendants_allowance = $2,550
 ```
 ```catala
 #[test]

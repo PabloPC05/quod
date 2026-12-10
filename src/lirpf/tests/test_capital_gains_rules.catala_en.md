@@ -351,7 +351,7 @@ scope Test_Over65_Age_65_Exact:
   definition result.taxpayer_age equals 65
   definition result.dependency_situation equals NotDependent
   definition result.capital_gain_or_loss equals $100,000
-  assertion result.exempt_capital_gain = $0
+  assertion result.exempt_capital_gain = $100,000
 ```
 
 ```catala

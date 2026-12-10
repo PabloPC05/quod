@@ -317,7 +317,7 @@ scope Test_Over65_Annuity_Age_65:
   definition result.previous_reinvested_amount equals $0
   definition result.annuity_conditions_met equals true
   definition result.annuity_rights_advanced equals false
-  assertion result.exempt_capital_gain = $0
+  assertion result.exempt_capital_gain = $240,000.00
 
 #[test]
 declaration scope Test_Over65_Annuity_Age_66:

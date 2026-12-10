@@ -94,7 +94,17 @@ python3 scripts/check_repo.py
 python3 scripts/orchestrate_wave1.py verify-scope W1-XX
 ```
 
-## 6. Antipatrones prohibidos
+## 6. Trampas comprobadas en la Oleada 1 (Batch 1)
+
+- **Precedencia de `Money.min` / `Money.max`:** `Money.max of $0, a - b` se lee como `(Money.max of $0, a) - b`, y `Money.min of a, b * 3.0` como `(Money.min of a, b) * 3.0`. Pon siempre entre paréntesis el segundo argumento: `Money.max of $0, (a - b)`.
+- **Excepciones hermanas:** si dos `exception` del mismo `label` se cumplen a la vez, Catala lanza `Conflict` aunque den el mismo valor. Cuando dos supuestos legales pueden concurrir, encadénalos (cada uno con su `label`, el siguiente `exception` del anterior) en el orden de prelación del texto.
+- **Comparaciones con porcentajes:** `money * decimal` redondea a céntimos antes de comparar, y desplaza umbrales como «el 85 por ciento de la suma». Para condiciones del tipo «X supera el N % de Y», compara en `decimal` (`decimal of x > (decimal of y) * 85%`). Los importes que se pagan o se suman sí se quedan en `money`.
+- **Aritmética de fechas:** `fecha + 2 month` lanza `ambiguous date computation` si el día no existe (31-12 + 2 meses). Usa `Date.add_round_down` / `Date.sub_round_down` (último día del mes, como el art. 5.1 del Código Civil).
+- **Tests que usan constructores de `Fiscal_types`** (`None`, `Individual`, `CommonRegime content Madrid`…) necesitan también `> Using Fiscal_types` en el fichero de test.
+- **Sub-scopes:** quien llama a un sub-scope debe definir todas sus entradas, no solo las de la rama que le interesa. Para encadenar módulos de tandas distintas, pasa los valores como `input`.
+- **Umbrales de edad:** «edad superior a N años» y «mayor de N años» se modelan como `completed_age >= N` (ADR 002).
+
+## 7. Antipatrones prohibidos
 
 - Redefinir tipos o *scopes* de `Fiscal_types` / `Fiscal_math` (`TaxPeriod`, `CompletedAge`, `ResidenceTerritory`, `CommonRegimeAutonomousCommunity`, `FilingMode`, `DisabilityLevel`…). `AutonomousCommunity` ya no existe.
 - `> Using` de otro módulo de tu misma tanda: los datos que vengan de otro ticket entran como `input` con el nombre del glosario; la integración se hace en la tanda siguiente.

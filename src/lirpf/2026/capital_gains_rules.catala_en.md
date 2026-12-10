@@ -253,8 +253,8 @@ declaration scope Over65PrimaryResidenceExemption:
 
 ```catala
 scope Over65PrimaryResidenceExemption:
-  # Art. 33.4.b): "mayores de 65 años", en sentido estricto: 66 años cumplidos.
-  definition age_requirement_met equals taxpayer_age > 65
+  # Art. 33.4.b): "mayores de 65 años" = 65 años cumplidos o más (ADR 002, criterio AEAT).
+  definition age_requirement_met equals taxpayer_age >= 65
 
   # Art. 33.4.b): dependencia severa (grado II) o gran dependencia (grado III)
   # de la Ley de promoción de la autonomía personal y atención a las personas en

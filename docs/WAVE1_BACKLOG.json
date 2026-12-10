@@ -273,10 +273,14 @@
         "BusinessIncomeReductions"
       ],
       "boundary_thresholds": [
-        "$0",
+        "$75,000.00",
+        "$150,000.00",
+        "$250,000.00",
+        "$300,000.00",
         "$100,000.00",
-        "$125,000.00",
-        "$250,000.00"
+        "$19,747.50",
+        "$14,047.50",
+        "$6,500.00"
       ],
       "extra_files": [],
       "notes": [],
@@ -360,9 +364,11 @@
         "ImageRightsAndCFC"
       ],
       "boundary_thresholds": [
-        "$0",
-        "1.1%",
-        "2%"
+        "50%",
+        "75%",
+        "15%",
+        "85%",
+        "$3,000.00"
       ],
       "extra_files": [],
       "notes": [
@@ -466,7 +472,9 @@
         "25%"
       ],
       "extra_files": [],
-      "notes": [],
+      "notes": [
+        "Integra salidas de Batch-1 con `> Using` de cada módulo. Pendiente de fuente: cuantías de dietas y kilometraje (art. 9 RIRPF remite a Orden HFP/792/2023, no fijada en sources/): W1-02 recibe el exceso ya calculado."
+      ],
       "glossary_proposal_file": "docs/glossary_proposals/W1-13.md"
     },
     {
@@ -642,7 +650,8 @@
       "notes": [
         "Contiene preceptos con reforma de efectos 1-1-2027 (art. 24 / art. 85 / art. 101.11 LIRPF y arts. 85, 109.2, 110.5 RIRPF): usar la redacción 2026 de sources/.../pre2027/.",
         "Usa la escala progresiva genérica de Fiscal_math; no declara su propio tipo de escala.",
-        "RIRPF 74-112 es muy amplio: modelar solo el procedimiento general de retención del trabajo (cálculo del tipo), los tipos fijos y el pago fraccionado del Modelo 130."
+        "RIRPF 74-112 es muy amplio: modelar solo el procedimiento general de retención del trabajo (cálculo del tipo), los tipos fijos y el pago fraccionado del Modelo 130.",
+        "Usa Fiscal_math.ProgressiveScale con la escala de retención del art. 85.1 RIRPF."
       ],
       "glossary_proposal_file": "docs/glossary_proposals/W1-18.md"
     },
@@ -713,9 +722,13 @@
   "contract_rules": [
     "Cada ticket solo edita target_file, test_file, extra_files y docs/glossary_proposals/<id>.md (verify-scope lo bloquea).",
     "Los esqueletos ya existen y están registrados en clerk.toml: conserva la cabecera `> Module`.",
-    "Batch-1 solo usa `> Using Fiscal_types` (y Fiscal_math si existe); nunca otro módulo de la misma tanda. Los datos de otro ticket entran como input con el nombre del glosario.",
+    "Cada ticket puede usar `> Using` de Fiscal_types, Fiscal_math y de los módulos de tandas anteriores ya fusionados en main; nunca de un módulo de su misma tanda. Los datos de otro ticket de la misma tanda entran como input con el nombre del glosario.",
     "boundary_thresholds son orientativos: los umbrales válidos son los del texto legal fijado en sources/. Si difieren, manda el texto y se avisa en el informe.",
     "Si un artículo tiene nota de reforma con efectos 1-1-2027, se usa la redacción vigente en 2026 de sources/lirpf_35_2006/2026/pre2027/ (ticket B0-01).",
     "Alcance acotado: de rangos largos del RIRPF solo se modela lo necesario para los scopes del ticket; 150-400 líneas por módulo."
-  ]
+  ],
+  "wave_gate_1": {
+    "fecha": "2026-12-10",
+    "resultado": "Batch-0 y Batch-1 auditados y fusionados; 695/695 tests; ADR 002 (umbrales de edad >= N)."
+  }
 }

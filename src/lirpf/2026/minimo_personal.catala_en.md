@@ -94,7 +94,7 @@ scope TotalPersonalAndFamilyAllowance:
 
 2\. Cuando el contribuyente tenga una edad superior a 65 años, el mínimo se aumentará en 1.150 euros anuales. Si la edad es superior a 75 años, el mínimo se aumentará adicionalmente en 1.400 euros anuales.
 
-El art. 57.2 exige una edad superior a 65 y superior a 75: los 65 y los 75 años cumplidos no activan el aumento. La edad se toma a la fecha de devengo (art. 61.3.ª).
+Edad (art. 57.2): «superior a 65» y «superior a 75» se aplican con 65 y 75 años cumplidos o más a la fecha de devengo (art. 61.3.ª), criterio común del proyecto en `docs/ADR/002-umbrales-de-edad.md`, que sigue al Manual Práctico de la AEAT. Lo mismo vale para «mayor de 65/75» de los arts. 59.1 y 59.2.
 
 ```catala-metadata
 declaration scope TaxpayerPersonalAllowance:
@@ -120,13 +120,13 @@ scope TaxpayerPersonalAllowance:
   label over_65_increase_art_57_2
   exception general_allowance_art_57_1
   definition taxpayer_personal_allowance
-  under condition taxpayer_age > 65
+  under condition taxpayer_age >= 65
   consequence equals $5,550 + $1,150
 
   label over_75_additional_increase_art_57_2
   exception over_65_increase_art_57_2
   definition taxpayer_personal_allowance
-  under condition taxpayer_age > 75
+  under condition taxpayer_age >= 75
   consequence equals $5,550 + $1,150 + $1,400
 ```
 
@@ -378,7 +378,7 @@ scope AllowanceGeneratingAscendants:
         or (output of Fiscal_types.CompletedAge with {
               -- birth_date: a.ascendant_birth_date
               -- reference_date: accrual_date
-            }).completed_age > 65)
+            }).completed_age >= 65)
       and a.non_exempt_annual_income <= $8,000
       and (let reference_end equals
              match a.death_date with pattern
@@ -446,7 +446,7 @@ scope AscendantsAllowance:
       $1,150 + (if (output of Fiscal_types.CompletedAge with {
                     -- birth_date: a.ascendant_birth_date
                     -- reference_date: accrual_date
-                  }).completed_age > 75
+                  }).completed_age >= 75
                 then $1,400 else $0)
 
   # Art. 61.4.ª: por el ascendiente fallecido la cuantía es de 1.150 euros.
@@ -462,7 +462,7 @@ scope AscendantsAllowance:
         $1,150 + (if (output of Fiscal_types.CompletedAge with {
                        -- birth_date: a.ascendant_birth_date
                        -- reference_date: accrual_date
-                     }).completed_age > 75
+                     }).completed_age >= 75
                    then $1,400 else $0)
 
   # Art. 61.1.ª: prorrateo por partes iguales entre los contribuyentes con
