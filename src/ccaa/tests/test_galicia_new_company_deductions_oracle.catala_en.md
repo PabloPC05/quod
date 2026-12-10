@@ -421,12 +421,14 @@ scope Test_Oracle_Galicia_W2GA07_Inversion_Tope_Muy_Superado:
 declaration scope Test_Oracle_Galicia_W2GA07_Inversion_Tope_Incremento_Menos_Un_Centimo:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyInvestmentDeduction
 scope Test_Oracle_Galicia_W2GA07_Inversion_Tope_Incremento_Menos_Un_Centimo:
+  # Auditoría tanda 2: con las circunstancias del art. 5.Nueve.2 la deducción es
+  # min(45 % × base, 9.000) (Manual de ayuda Renta 2025, Galicia 10.11.9); frontera en base 20.000.
   # u − 0,01 del tope del incremento: B = 59.999,93 → 30 % = 17.999,979 → 17.999,98 recortado a
   # 6.000,00; 15 % = 8.999,9895 → 8.999,99, un céntimo por debajo de 9.000,00; total 14.999,99.
-  definition result.investment_deduction_base equals $59,999.93
+  definition result.investment_deduction_base equals $19,999.97
   definition result.participation_and_entity_requirements_met equals true
   definition result.innovative_technology_or_university_entity equals true
-  assertion result.new_company_investment_deduction = $14,999.99
+  assertion result.new_company_investment_deduction = $8,999.99
 ```
 
 ```catala
@@ -434,12 +436,14 @@ scope Test_Oracle_Galicia_W2GA07_Inversion_Tope_Incremento_Menos_Un_Centimo:
 declaration scope Test_Oracle_Galicia_W2GA07_Inversion_Tope_Incremento_Exacto:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyInvestmentDeduction
 scope Test_Oracle_Galicia_W2GA07_Inversion_Tope_Incremento_Exacto:
+  # Auditoría tanda 2: con las circunstancias del art. 5.Nueve.2 la deducción es
+  # min(45 % × base, 9.000) (Manual de ayuda Renta 2025, Galicia 10.11.9); frontera en base 20.000.
   # u del tope del incremento: B = 60.000,00 → 0,15 × 60.000,00 = 9.000,00 exacto, que cabe entero
   # («con límite de 9.000 euros»), más los 6.000,00 del número 1: 15.000,00.
-  definition result.investment_deduction_base equals $60,000.00
+  definition result.investment_deduction_base equals $20,000.00
   definition result.participation_and_entity_requirements_met equals true
   definition result.innovative_technology_or_university_entity equals true
-  assertion result.new_company_investment_deduction = $15,000.00
+  assertion result.new_company_investment_deduction = $9,000.00
 ```
 
 ```catala
@@ -447,12 +451,14 @@ scope Test_Oracle_Galicia_W2GA07_Inversion_Tope_Incremento_Exacto:
 declaration scope Test_Oracle_Galicia_W2GA07_Inversion_Tope_Incremento_Mas_Un_Centimo:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyInvestmentDeduction
 scope Test_Oracle_Galicia_W2GA07_Inversion_Tope_Incremento_Mas_Un_Centimo:
+  # Auditoría tanda 2: con las circunstancias del art. 5.Nueve.2 la deducción es
+  # min(45 % × base, 9.000) (Manual de ayuda Renta 2025, Galicia 10.11.9); frontera en base 20.000.
   # u + 0,01 del tope del incremento: B = 60.000,01 → 0,15 × 60.000,01 = 9.000,0015 → 9.000,00,
   # que el tope vuelve a dejar en 9.000,00; total 6.000,00 + 9.000,00 = 15.000,00.
-  definition result.investment_deduction_base equals $60,000.01
+  definition result.investment_deduction_base equals $20,000.03
   definition result.participation_and_entity_requirements_met equals true
   definition result.innovative_technology_or_university_entity equals true
-  assertion result.new_company_investment_deduction = $15,000.00
+  assertion result.new_company_investment_deduction = $9,000.00
 ```
 
 ```catala
@@ -460,12 +466,14 @@ scope Test_Oracle_Galicia_W2GA07_Inversion_Tope_Incremento_Mas_Un_Centimo:
 declaration scope Test_Oracle_Galicia_W2GA07_Inversion_Doble_Tope:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyInvestmentDeduction
 scope Test_Oracle_Galicia_W2GA07_Inversion_Doble_Tope:
+  # Auditoría tanda 2: con las circunstancias del art. 5.Nueve.2 la deducción es
+  # min(45 % × base, 9.000) (Manual de ayuda Renta 2025, Galicia 10.11.9); frontera en base 20.000.
   # Máximo legal del artículo: los dos topes mordiendo a la vez. 30 % × 100.000,00 = 30.000,00 →
   # 6.000,00 y 15 % × 100.000,00 = 15.000,00 → 9.000,00; total 6.000 + 9.000 = 15.000,00.
   definition result.investment_deduction_base equals $100,000.00
   definition result.participation_and_entity_requirements_met equals true
   definition result.innovative_technology_or_university_entity equals true
-  assertion result.new_company_investment_deduction = $15,000.00
+  assertion result.new_company_investment_deduction = $9,000.00
 ```
 
 ## GaliciaNewCompanyFinancingDeduction — art. 5.Diez
@@ -475,6 +483,7 @@ scope Test_Oracle_Galicia_W2GA07_Inversion_Doble_Tope:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Base_Cero:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Base_Cero:
+  definition result.innovative_technology_or_university_entity equals false
   # Clase `zero_divisor` en las dos bases: 0,00 invertido y 0,00 prestado o garantizado con los
   # requisitos del art. 5.Diez.1.a) a e) cumplidos dan 0,00.
   definition result.investment_deduction_base equals $0.00
@@ -488,6 +497,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Base_Cero:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Base_Cero_Sin_Requisitos:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Base_Cero_Sin_Requisitos:
+  definition result.innovative_technology_or_university_entity equals false
   # Las dos bases a cero y los requisitos incumplidos: 0,00 por los dos lados.
   definition result.investment_deduction_base equals $0.00
   definition result.loaned_or_guaranteed_deduction_base equals $0.00
@@ -500,6 +510,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Base_Cero_Sin_Requisitos:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Solo_Inversion:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Solo_Inversion:
+  definition result.innovative_technology_or_university_entity equals false
   # Art. 5.Diez.1.a): 30 % × 10.000,00 invertidos = 3.000,00, sin préstamo; el 30 % de la base
   # prestada vacía no aporta nada.
   definition result.investment_deduction_base equals $10,000.00
@@ -513,6 +524,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Solo_Inversion:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Solo_Prestamo:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Solo_Prestamo:
+  definition result.innovative_technology_or_university_entity equals false
   # Art. 5.Diez.1.b): 30 % × 10.000,00 prestados o garantizados = 3.000,00, sin inversión en capital.
   definition result.investment_deduction_base equals $0.00
   definition result.loaned_or_guaranteed_deduction_base equals $10,000.00
@@ -525,6 +537,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Solo_Prestamo:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Inversion_Y_Prestamo:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Inversion_Y_Prestamo:
+  definition result.innovative_technology_or_university_entity equals false
   # Los dos conceptos del número 1 suman la misma base con límite conjunto: 30 % × (10.000,00 +
   # 10.000,00) = 30 % × 20.000,00 = 6.000,00, por debajo del tope de 20.000,00.
   definition result.investment_deduction_base equals $10,000.00
@@ -538,6 +551,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Inversion_Y_Prestamo:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Redondeo_Unico_De_La_Suma:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Redondeo_Unico_De_La_Suma:
+  definition result.innovative_technology_or_university_entity equals false
   # Un solo producto y un solo redondeo sobre la base conjunta (ADR 003 §3.d.1): 30 % × 2.000,02 =
   # 600,006 → 600,01. Redondear cada treinta por ciento por separado daría 300,00 + 300,00 = 600,00,
   # que es la cifra que este caso descarta.
@@ -552,6 +566,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Redondeo_Unico_De_La_Suma:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Redondeo_Al_Alza:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Redondeo_Al_Alza:
+  definition result.innovative_technology_or_university_entity equals false
   # Tercer decimal 7: 0,30 × 19.999,99 = 5.999,997 → 6.000,00 (al céntimo más próximo, mitad
   # alejándose de cero). No es el tope de 6.000 del art. 5.Nueve, que no existe en el art. 5.Diez:
   # aquí el único tope es el conjunto de 20.000,00 y no muerde.
@@ -566,6 +581,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Redondeo_Al_Alza:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Redondeo_A_La_Baja:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Redondeo_A_La_Baja:
+  definition result.innovative_technology_or_university_entity equals false
   # Tercer decimal 3: 0,30 × 20.000,01 = 6.000,003 → 6.000,00. Confirma que el redondeo de la base
   # se hace sobre la base conjunta y no sobre cada concepto por separado.
   definition result.investment_deduction_base equals $20,000.01
@@ -579,6 +595,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Redondeo_A_La_Baja:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Inversion_Negativa:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Inversion_Negativa:
+  definition result.innovative_technology_or_university_entity equals false
   # Importe negativo fuera de contrato: el art. 5.Diez habla de «cantidades invertidas» y no manda
   # acotar a $0, así que el signo se conserva (ADR 003 §4.1). 0,30 × (-1.000,00) = -300,00.
   definition result.investment_deduction_base equals -$1,000.00
@@ -592,6 +609,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Inversion_Negativa:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Por_Debajo_Del_Tope:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Por_Debajo_Del_Tope:
+  definition result.innovative_technology_or_university_entity equals false
   # 30 % × 40.000,00 = 12.000,00, todavía por debajo del límite conjunto de 20.000,00.
   definition result.investment_deduction_base equals $40,000.00
   definition result.loaned_or_guaranteed_deduction_base equals $0.00
@@ -604,6 +622,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Por_Debajo_Del_Tope:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Sin_Requisitos:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Sin_Requisitos:
+  definition result.innovative_technology_or_university_entity equals false
   # «Para tener derecho a estas deducciones habrán de cumplirse los siguientes requisitos»: con las
   # letras a) a e) del art. 5.Diez.1 incumplidas no hay deducción aunque el 30 % dé 30.000,00. 0,00.
   definition result.investment_deduction_base equals $50,000.00
@@ -617,6 +636,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Sin_Requisitos:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Tope_Menos_Un_Centimo:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Tope_Menos_Un_Centimo:
+  definition result.innovative_technology_or_university_entity equals false
   # u − 0,01 del límite conjunto: la base es 33.333,31 + 33.333,32 = 66.666,63 y su 30 % es
   # 19.999,989 → 19.999,99, un céntimo por debajo de 20.000,00.
   definition result.investment_deduction_base equals $33,333.31
@@ -630,6 +650,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Tope_Menos_Un_Centimo:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Tope_Exacto:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Tope_Exacto:
+  definition result.innovative_technology_or_university_entity equals false
   # u del límite conjunto: 33.333,33 + 33.333,33 = 66.666,66 y su 30 % es 19.999,998 → 20.000,00;
   # el importe exactamente igual al límite cabe entero (ADR 003 §1.2).
   definition result.investment_deduction_base equals $33,333.33
@@ -643,6 +664,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Tope_Exacto:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Tope_Mas_Un_Centimo:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Tope_Mas_Un_Centimo:
+  definition result.innovative_technology_or_university_entity equals false
   # u + 0,01 del límite conjunto: 33.333,33 + 33.333,34 = 66.666,67 y su 30 % es 20.000,001 →
   # 20.000,00, que el «límite conjunto de 20.000 euros» no deja superar.
   definition result.investment_deduction_base equals $33,333.33
@@ -656,6 +678,7 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Tope_Mas_Un_Centimo:
 declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Tope_Muy_Superado:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Tope_Muy_Superado:
+  definition result.innovative_technology_or_university_entity equals false
   # El límite conjunto mordiendo sin ambigüedad de redondeo: 30 % × 100.000,00 = 30.000,00 deja la
   # deducción en 20.000,00 y no en 30.000,00.
   definition result.investment_deduction_base equals $50,000.00

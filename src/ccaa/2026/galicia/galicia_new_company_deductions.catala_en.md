@@ -89,6 +89,9 @@ declaration scope GaliciaNewCompanyFinancingDeduction:
   input loaned_or_guaranteed_deduction_base content money
   # Art. 5.Diez, requisitos de las letras a) a e) del número 1.
   input participation_and_entity_requirements_met content boolean
+  # Art. 5.Diez.2 (añadido por el Integrador, auditoría tanda 2): circunstancias del
+  # 15 % adicional (pyme innovadora, IEBT o participada por universidades).
+  input innovative_technology_or_university_entity content boolean
   internal coefficient content decimal
   output new_company_financing_deduction content money
 ```
@@ -155,9 +158,15 @@ scope GaliciaNewCompanyInvestmentDeduction:
   exception no_right_to_new_company_investment_deduction_art_5_nueve
   definition new_company_investment_deduction
   under condition participation_and_entity_requirements_met
+  # Art. 5.Nueve.2: con las circunstancias, la deducción «podrá incrementarse en un 15 %
+  # adicional» y el límite máximo de la deducción pasa a 9.000 euros para el total
+  # (Manual de ayuda de Renta 2025 de la AEAT, Galicia 10.11.9: «El límite máximo de la
+  # deducción en este caso es de 9.000 euros»). Corregido en la auditoría de la tanda 2:
+  # el Coder y el Oracle sumaban 6.000 + 9.000.
   consequence equals
-    (Money.min of ($6,000, (investment_deduction_base * coefficient)))
-    + (Money.min of ($9,000, (investment_deduction_base * additional_coefficient)))
+    if innovative_technology_or_university_entity
+    then Money.min of ($9,000, (investment_deduction_base * (coefficient + additional_coefficient)))
+    else Money.min of ($6,000, (investment_deduction_base * coefficient))
 ```
 
 ## Artículo 5.Diez. Deducción por inversión en la adquisición de acciones o participaciones sociales en entidades nuevas o de reciente creación y su financiación
@@ -225,8 +234,20 @@ scope GaliciaNewCompanyFinancingDeduction:
   exception no_right_to_new_company_financing_deduction_art_5_diez
   definition new_company_financing_deduction
   under condition participation_and_entity_requirements_met
+  # Art. 5.Diez.2 y Manual práctico de Renta 2025 de la AEAT (Galicia, «Por inversión en la
+  # adquisición de acciones o participaciones sociales en entidades nuevas o de reciente
+  # creación y su financiación»): con las circunstancias, «el porcentaje de deducción
+  # aplicable para las inversiones [...] será del 45 por 100 (30 por 100 + 15 por 100) y el
+  # límite de 35.000 euros [...] es independiente del límite general de 20.000 euros». Las
+  # circunstancias solo alcanzan a la adquisición de acciones o participaciones; el préstamo
+  # o la garantía siguen al 30 % con el límite general.
   consequence equals
-    Money.min of ($20,000,
-                  ((investment_deduction_base + loaned_or_guaranteed_deduction_base)
-                   * coefficient))
+    if innovative_technology_or_university_entity
+    then
+      (Money.min of ($35,000, (investment_deduction_base * (coefficient + 15%))))
+      + (Money.min of ($20,000, (loaned_or_guaranteed_deduction_base * coefficient)))
+    else
+      Money.min of ($20,000,
+                    ((investment_deduction_base + loaned_or_guaranteed_deduction_base)
+                     * coefficient))
 ```

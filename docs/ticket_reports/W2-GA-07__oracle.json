@@ -86,9 +86,9 @@
   "open_doubts": [
     {
       "article": "5.Diez.2",
-      "summary": "La spec congelada no modela el 15 % adicional del art. 5.Diez.2, que la ley reconoce «con límite de 35.000 euros» para las mismas circunstancias de pyme innovadora, iniciativa de empleo de base tecnológica o participación de universidades. El scope GaliciaNewCompanyFinancingDeduction solo declara coefficient y un tope conjunto de 20.000 euros, de modo que un contribuyente que cumpla la letra a) del número 2 obtendría 20.000 en lugar de 35.000 euros. Los boundary_thresholds del backlog tampoco incluyen $35,000.00, lo que confirma que la omisión es de la spec y no del módulo. Falta un ADR o una enmienda de la spec congelada que añada la entrada booleana y el segundo tope antes de fusionar.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "La spec congelada no modela el 15 % adicional del art. 5.Diez.2, que la ley reconoce «con límite de 35.000 euros» para las mismas circunstancias de pyme innovadora, iniciativa de empleo de base tecnológica o participación de universidades. El scope GaliciaNewCompanyFinancingDeduction solo declara coefficient y un tope conjunto de 20.000 euros, de modo que un contribuyente que cumpla la letra a) del número 2 obtendría 20.000 en lugar de 35.000 euros. Los boundary_thresholds del backlog tampoco incluyen $35,000.00, lo que confirma que la omisión es de la spec y no del módulo. Falta un ADR o una enmienda de la spec congelada que añada la entrada booleana y el segundo tope antes de fusionar. — RESUELTA por el Integrador: docs/ADR/004-dudas-planner-oleada-2a.md §6 (spec enmendada con la entrada de circunstancias y el límite de 35.000).",
+      "severity": "media",
+      "needs_adr": false
     },
     {
       "article": "5.Nueve.2",

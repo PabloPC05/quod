@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 13 |
 | Enumeraciones | 22 |
 | Variantes de enumeración | 96 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 1721 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 1722 |
 
 ## 1. Resumen por módulo
 
@@ -301,7 +301,7 @@ Dependencias: —
 
 **`GaliciaNewCompanyFinancingDeduction`**
 
-- entradas: `investment_deduction_base` (money), `loaned_or_guaranteed_deduction_base` (money), `participation_and_entity_requirements_met` (boolean)
+- entradas: `innovative_technology_or_university_entity` (boolean), `investment_deduction_base` (money), `loaned_or_guaranteed_deduction_base` (money), `participation_and_entity_requirements_met` (boolean)
 - internos: `coefficient` (decimal)
 - sub-scopes: —
 - salidas: `new_company_financing_deduction` (money)

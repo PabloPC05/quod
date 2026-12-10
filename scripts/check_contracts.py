@@ -352,11 +352,14 @@ def _resolve_producer(
         (t for t in backlog.get("tickets", []) if t.get("id") == from_ticket), None
     )
     if producer_ticket is None:
-        report.error(
-            ticket_id,
-            f"consumes {_describe(entry)}: `from` cita el ticket inexistente `{from_ticket}`",
-            module.rel(),
-        )
+        problem = f"`from` cita el ticket inexistente `{from_ticket}`"
+        status = entry.get("status")
+        if status in MARKED_STATUSES:
+            # Productor aún no integrado (p. ej. un ticket de la Oleada 2 pendiente de fusión):
+            # se registra, no bloquea.
+            report.marked(status, ticket_id, f"consumes {_describe(entry)}", [problem], module.rel())
+        else:
+            report.error(ticket_id, f"consumes {_describe(entry)}: {problem}", module.rel())
         return None
     if producer_ticket.get("id") == ticket_id:
         return producer_ticket, module

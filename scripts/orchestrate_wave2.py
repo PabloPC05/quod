@@ -405,7 +405,9 @@ Cualquier otro cambio hace fallar `verify-scope`. **No escribas ni leas el fiche
 Escribe `{report_path(ticket_id, 'coder')}` con el esquema de `docs/ticket_reports/schema.json`:
 `thresholds_verified`, `edge_classes_verified` (solo las cuatro clases cerradas), `decisions`
 (con `adr` cuando la decisión se apoye en un ADR), `open_doubts` y `checks_run` con `status` y
-`duration_seconds` medidos. Commits en español en la rama del worktree; sin push ni PR."""
+`duration_seconds` medidos.
+**No uses ficheros compartidos en `/tmp`** (copias de seguridad, sondas, borradores): otros agentes trabajan en paralelo y se pisan. Usa un directorio propio creado con `mktemp -d` o uno dentro de tu worktree que no commitees. Antes de commitear, comprueba que tu fichero empieza por `> Using` de TU módulo y que sus scopes llevan TU prefijo.
+Commits en español en la rama del worktree; sin push ni PR."""
 
 
 def build_oracle_prompt(root: Path, ticket: dict, backlog: dict) -> str:
@@ -464,6 +466,7 @@ Un fichero `.catala_en.md` de tests con escenarios `#[test]` independientes y va
    `open_doubts` para cada discrepancia entre la spec congelada y el texto legal (severidad
    `alta` y `needs_adr: true` si la spec contradice el BOE).
 
+**No uses ficheros compartidos en `/tmp`** (copias de seguridad, sondas, borradores): otros agentes trabajan en paralelo y se pisan. Usa un directorio propio creado con `mktemp -d` o uno dentro de tu worktree que no commitees. Antes de commitear, comprueba que tu fichero empieza por `> Using` de TU módulo y que sus scopes llevan TU prefijo.
 Commits en español en la rama del worktree; sin push ni PR. En el informe, di qué casos escribiste,
 con el cálculo a mano de cada valor esperado desde el BOE, para que la auditoría *streaming* los
 cruce con la implementación."""

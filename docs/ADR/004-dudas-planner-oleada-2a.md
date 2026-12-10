@@ -41,6 +41,16 @@ El art. 58.2, párrafo segundo, extiende el aumento del mínimo por descendiente
 
 **Decisión:** el aumento autonómico se aplica también en la ventana de adopción o acogimiento (`Descendant.adoption_or_foster_care_increase_period`), en Galicia (W2-GA-02) y en Madrid (W2-M-03, corregido en la auditoría de la tanda 2). **Pendiente de contraste** con un caso de Renta WEB.
 
+
+### 6. Galicia, arts. 5.Nueve.2 y 5.Diez.2: el «15 % adicional, con límite de…»
+
+El Coder y el Oracle de W2-GA-07 coincidieron en sumar los dos topes del art. 5.Nueve (6.000 + 9.000 = 15.000), y la spec no modelaba el art. 5.Diez.2. La AEAT lo lee de otra forma:
+
+- **Art. 5.Nueve.2:** «El límite máximo de la deducción en este caso es de 9.000 euros» (Manual de ayuda Renta 2025, Galicia 10.11.9). Con las circunstancias, la deducción es `min(45 % × base, 9.000)`.
+- **Art. 5.Diez.2:** «el porcentaje de deducción aplicable para las inversiones en las que se den estas circunstancias será del 45 por 100 (30 por 100 + 15 por 100) y el límite de 35.000 euros aplicable para el cálculo de la deducción, en estos casos, es independiente del límite general de 20.000 euros» (Manual práctico Renta 2025, Galicia, <https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-galicia/inversion-adquisicion-acciones-participaciones.html>). La inversión en acciones deduce `min(45 % × base, 35.000)` y el préstamo o garantía sigue al 30 % con el límite de 20.000.
+
+**Decisión:** se aplica el criterio de la AEAT. La spec de W2-GA-07 añade la entrada de las circunstancias al scope de financiación. **Lección para las tandas siguientes:** un cruce Coder/Oracle al 100 % no garantiza la lectura correcta si los dos comparten la misma interpretación; los topes «adicionales» se contrastan siempre con el Manual de la AEAT.
+
 ## Consecuencias y pruebas asociadas (`tests/golden_aeat/`)
 
 - Los Coders y los Oracles de `W2-GA-04`, `W2-GA-02`, `W2-M-02`, `W2-M-03` y `W2-M-14` implementan y prueban estas reglas. Las notas de cada ticket remiten a este ADR.

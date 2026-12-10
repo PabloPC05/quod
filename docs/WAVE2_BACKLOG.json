@@ -1,0 +1,1392 @@
+{
+  "wave": 2,
+  "note": "Fusión mantenida por el Integrador: solo tickets auditados (Coder + Oracle cruzados). Los fragmentos completos del Planner están en docs/wave2_backlog/.",
+  "tickets": [
+    {
+      "id": "W2-GA-01",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_scale",
+      "title": "Escala autonómica del IRPF: cuota íntegra de la base general y del ahorro",
+      "articles": [
+        "Galicia 4",
+        "LIRPF 74",
+        "LIRPF 76"
+      ],
+      "additional_articles": [
+        "LIRPF 56.2",
+        "LIRPF 73",
+        "LIRPF 75"
+      ],
+      "module_header": "> Module Galicia_scale\n> Using Fiscal_types\n> Using Fiscal_math",
+      "source_lines": {
+        "escala_autonomica": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:217-228",
+        "escala_ahorro_art_76": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2668-2702",
+        "escala_autonomica_art_74": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2634-2654",
+        "anualidades_art_75": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2656-2666",
+        "minimo_art_56_2": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2104-2110"
+      },
+      "scopes": [
+        "GaliciaMinimumAllocation",
+        "GaliciaGeneralScale",
+        "GaliciaSavingsScale",
+        "GaliciaGrossTax"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$12,985.35",
+        "$21,068.60",
+        "$35,200.00",
+        "$60,000.00",
+        "$6,000.00",
+        "$50,000.00",
+        "$200,000.00",
+        "$300,000.00",
+        "$1,980.00",
+        "9 %",
+        "11,65 %",
+        "14,90 %",
+        "18,40 %",
+        "22,50 %",
+        "9,5 %",
+        "10,5 %",
+        "11,5 %",
+        "13,5 %",
+        "15 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 4 (primer tramo) y art. 76.1.º LIRPF",
+        "$12,985.35": "art. 4, tramo 1 «Resto base liquidable – Hasta euros»",
+        "$21,068.60": "art. 4, tramo 2 «Hasta euros» y «Resto» del tramo 1",
+        "$35,200.00": "art. 4, tramo 3 «Hasta euros»",
+        "$60,000.00": "art. 4, tramo 4 «Hasta euros»",
+        "$6,000.00": "art. 76.1.º LIRPF, tramo 1 «Resto»",
+        "$50,000.00": "art. 76.1.º LIRPF, tramo 2 «Hasta euros»",
+        "$200,000.00": "art. 76.1.º LIRPF, tramo 3 «Hasta euros»",
+        "$300,000.00": "art. 76.1.º LIRPF, tramo 4 «Hasta euros»",
+        "$1,980.00": "art. 75 LIRPF (incremento del mínimo en anualidades)",
+        "9 %": "art. 4, tramo 1 «Tipo aplicable – Porcentaje»",
+        "11,65 %": "art. 4, tramo 2",
+        "14,90 %": "art. 4, tramo 3",
+        "18,40 %": "art. 4, tramo 4",
+        "22,50 %": "art. 4, tramo 5 («En adelante»)",
+        "9,5 %": "art. 76.1.º LIRPF, tramo 1",
+        "10,5 %": "art. 76.1.º LIRPF, tramo 2",
+        "11,5 %": "art. 76.1.º LIRPF, tramo 3",
+        "13,5 %": "art. 76.1.º LIRPF, tramo 4",
+        "15 %": "art. 76.1.º LIRPF, tramo 5 («En adelante»)"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaMinimumAllocation",
+          "name": "regional_minimum_in_general_base",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaMinimumAllocation",
+          "name": "regional_minimum_in_savings_base",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "regional_general_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "GaliciaSavingsScale",
+          "name": "regional_savings_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "GaliciaSavingsScale",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaGrossTax",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaGrossTax",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaGrossTax",
+          "name": "regional_gross_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaMinimumAllocation",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "GaliciaMinimumAllocation",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "GaliciaSavingsScale",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-GA-02",
+          "from_scope": "GaliciaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        }
+      ],
+      "rounding_notes": [
+        "La cuota es una resta de dos importes de escala: ambos son importes legales (`scale_gross_tax` de `Fiscal_math.ProgressiveScale`, que ya redondea al céntimo) y la resta es exacta; no hay cadena en `decimal` que arrastrar (ADR 003 §3.c.2).",
+        "`regional_general_average_tax_rate` se calcula en `decimal` y se redondea una sola vez a cuatro decimales de fracción (`Decimal.round_to_decimal`, ADR 003 §3.e.2); es un tipo, no un importe.",
+        "`GaliciaMinimumAllocation` no multiplica ni divide: solo resta importes en `money` y acota con `Money.max`/`Money.min` (art. 56.2)."
+      ],
+      "notes": [
+        "Copia literal de la tabla del art. 4 (cuatro columnas, incluida la de «Cuota íntegra – Euros»). El límite de cada tramo pertenece al tramo inferior: la columna «Cuota íntegra» cierra al céntimo (12.985,35 × 9 % = 1.168,68; 8.083,25 × 11,65 % = 941,70 y 1.168,68 + 941,70 = 2.110,38; 14.131,40 × 14,90 % = 2.105,58 y 2.110,38 + 2.105,58 = 4.215,96; 24.800 × 18,40 % = 4.563,20 y 4.215,96 + 4.563,20 = 8.779,16), que es la prueba aritmética de ADR 003 §1.2.",
+        "Ningún tipo de escala propio: la tabla se declara como `list of Fiscal_math.ScaleBracket` y se aplica con `Fiscal_math.ProgressiveScale` (AGENTS.md §5 y `docs/GLOSSARY.md` § Aritmética fiscal).",
+        "La cuota íntegra autonómica de la base general es `escala(base) − escala(parte de la base correspondiente al mínimo autonómico)` (art. 74.1.1.º y 2.º), el mismo esquema que el art. 63.1 estatal ya modelado en `State_gross_tax.StateGeneralScale` (W1-15).",
+        "El art. 75 LIRPF (anualidades por alimentos) es la versión autonómica del art. 64 estatal: escala aplicada por separado a las anualidades y al resto, mínimo incrementado en 1.980 euros y suelo en $0 «sin que pueda resultar negativa como consecuencia de tal minoración». Se calca la estructura ya auditada de `StateGeneralScale`, cambiando el mínimo estatal por el autonómico.",
+        "`GaliciaGrossTax` suma las dos cuotas íntegras en la cuota íntegra autonómica del art. 73 LIRPF, que es la magnitud que necesita el límite del art. 5.Doce (10 % de «dicha cuota»).",
+        "La escala del ahorro (art. 76 LIRPF) no es competencia de la Comunidad Autónoma: se transcribe la del texto estatal fijado, modulada por la parte del mínimo autonómico que corresponde a la base del ahorro (art. 56.2).",
+        "El tipo medio del art. 74.2 se devuelve como fracción en [0, 1] y `Absent` con base cero (ADR 003 §3.e.2 y §3.e.4, divergencias D-4 y D-5).",
+        "Precondición del llamador: `general_taxable_base` puede ser negativa (arts. 48.a y 50.3) y la escala se aplica a la parte positiva; el contrato de `GaliciaMinimumAllocation` documenta ese caso, igual que `StateGrossTax.minimum_in_general_base`."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_scale_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaMinimumAllocation:\n  # Art. 56.2 LIRPF, aplicado al mínimo personal y familiar modulado por el art. 56.3:\n  # el mínimo forma parte primero de la base liquidable general y, por el resto, de la\n  # del ahorro (el párrafo tercero es el caso de base general cero).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 4 bis del Decreto Legislativo 1/2011: mínimo personal y familiar autonómico.\n  input regional_personal_and_family_allowance content money\n  internal minimum_not_in_general_base content money\n  output regional_minimum_in_general_base content money\n  output regional_minimum_in_savings_base content money\n\ndeclaration scope GaliciaGeneralScale:\n  # Art. 4 del Decreto Legislativo 1/2011: escala autonómica de la base liquidable\n  # general. Art. 74.1.1.º LIRPF: se aplican los tipos aprobados por la Comunidad.\n  input general_taxable_base content money\n  # Art. 4 bis del Decreto Legislativo 1/2011: mínimo autonómico total.\n  input regional_personal_and_family_allowance content money\n  # Art. 74.1.2.º LIRPF: parte de la base liquidable general correspondiente al mínimo.\n  input regional_minimum_in_general_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k) y derecho\n  # de los hijos al mínimo por descendientes del art. 58.\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  internal food_annuities_allowance_increase content money\n  internal art_75_minimum_subtraction_base content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  food_annuities_scale scope Fiscal_math.ProgressiveScale\n  remaining_general_base_scale scope Fiscal_math.ProgressiveScale\n  art_75_minimum_scale scope Fiscal_math.ProgressiveScale\n  # La cuota es la resta de dos importes de escala: dos importes legales ya redondeados\n  # al céntimo por `Fiscal_math.ProgressiveScale`, sin cadena en `decimal` (ADR 003 §3.c.2).\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output regional_general_gross_tax content money\n  # Art. 74.2 LIRPF: tipo medio de gravamen general autonómico, «expresado con dos\n  # decimales»; se devuelve como fracción en [0, 1] (ADR 003 §3.e.2) y `Absent` si la\n  # base liquidable general es cero (ADR 003 §3.e.4).\n  output regional_general_average_tax_rate content optional of decimal\n\ndeclaration scope GaliciaSavingsScale:\n  # Art. 76 LIRPF: la escala del ahorro no es competencia autonómica; se aplica la del\n  # texto estatal fijado, modulada por el mínimo del art. 56.3.\n  input savings_taxable_base content money\n  # Art. 56.2 y 76.2.º LIRPF: parte de la base liquidable del ahorro correspondiente al\n  # mínimo autonómico.\n  input regional_minimum_in_savings_base content money\n  internal regional_savings_scale_tax content money\n  internal regional_savings_minimum_tax content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  output regional_savings_scale content list of Fiscal_math.ScaleBracket\n  output regional_savings_gross_tax content money\n\ndeclaration scope GaliciaGrossTax:\n  # Art. 73 LIRPF: «La cuota íntegra autonómica del Impuesto será la suma de las cuantías\n  # resultantes de aplicar los tipos de gravamen, a los que se refieren los artículos 74 y\n  # 76 de esta Ley, a la base liquidable general y del ahorro, respectivamente».\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 4 bis del Decreto Legislativo 1/2011: mínimo autonómico.\n  input regional_personal_and_family_allowance content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  minimum_allocation_scope scope GaliciaMinimumAllocation\n  general_scale_scope scope GaliciaGeneralScale\n  savings_scale_scope scope GaliciaSavingsScale\n  # Parte de cada base que corresponde al mínimo autonómico (art. 56.2), tal como la\n  # reparte `GaliciaMinimumAllocation`, para alimentar las dos escalas.\n  internal regional_minimum_in_general_base content money\n  internal regional_minimum_in_savings_base content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money",
+      "catala_metadata_sha256": "9f41e399385d0990344dadc3953d8733ec9444528081170a8961003ddb867bec",
+      "scope_count": 4
+    },
+    {
+      "id": "W2-GA-02",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_minimum",
+      "title": "Mínimo personal y familiar autonómico: contribuyente, descendientes, ascendientes y discapacidad",
+      "articles": [
+        "Galicia 4 bis"
+      ],
+      "additional_articles": [
+        "LIRPF 57",
+        "LIRPF 58",
+        "LIRPF 59",
+        "LIRPF 60",
+        "LIRPF 61"
+      ],
+      "module_header": "> Module Galicia_minimum\n> Using Fiscal_types\n> Using Minimo_personal",
+      "source_lines": {
+        "minimo_autonomico": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:237-283",
+        "minimos_estatales": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2116-2200",
+        "prorrateo_art_61_1": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2255-2270"
+      },
+      "scopes": [
+        "GaliciaTaxpayerAllowance",
+        "GaliciaDescendantsAllowance",
+        "GaliciaAscendantsAllowance",
+        "GaliciaDisabilityAllowance",
+        "GaliciaPersonalAndFamilyAllowance"
+      ],
+      "boundary_thresholds": [
+        "65 años",
+        "75 años",
+        "tres años",
+        "33 %",
+        "65 %"
+      ],
+      "threshold_articles": {
+        "65 años": "art. 4 bis.Uno.b) «edad superior a 65 años» y art. 4 bis.Cuatro (grado igual o superior al 65 %)",
+        "75 años": "art. 4 bis.Uno.b) «edad superior a 75 años» y art. 4 bis.Tres.b)",
+        "tres años": "art. 4 bis.Dos.b) «menor de tres años»",
+        "33 %": "art. 4 bis.Cuatro y art. 60.3 LIRPF (grado igual o superior al 33 %)",
+        "65 %": "art. 4 bis.Cuatro.a).1.º y 2.º y b).1.º y 2.º (grado igual o superior al 65 %)"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaTaxpayerAllowance",
+          "name": "regional_taxpayer_personal_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaDescendantsAllowance",
+          "name": "regional_descendants_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaAscendantsAllowance",
+          "name": "regional_ascendants_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaDisabilityAllowance",
+          "name": "regional_contributor_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaDisabilityAllowance",
+          "name": "regional_descendants_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaDisabilityAllowance",
+          "name": "regional_ascendants_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaDisabilityAllowance",
+          "name": "regional_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaPersonalAndFamilyAllowance",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaDescendantsAllowance",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants",
+          "status": "mismatch",
+          "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`: el Integrador debe añadirla para que el contrato quede declarado por las dos partes."
+        },
+        {
+          "scope": "GaliciaAscendantsAllowance",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingAscendants",
+          "from_name": "allowance_generating_ascendants",
+          "status": "mismatch",
+          "note": "Mismo hueco que `allowance_generating_descendants`: existe en el módulo de W1-11 y no figura en su `produces`."
+        },
+        {
+          "scope": "GaliciaDisabilityAllowance",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants",
+          "status": "mismatch",
+          "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`."
+        },
+        {
+          "scope": "GaliciaDisabilityAllowance",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingAscendants",
+          "from_name": "allowance_generating_ascendants",
+          "status": "mismatch",
+          "note": "Mismo hueco que `allowance_generating_descendants`."
+        }
+      ],
+      "rounding_notes": [
+        "El prorrateo del art. 61.1.ª (número de contribuyentes con derecho a cada mínimo) se hace en `decimal`: cada cuantía prorrateada es `decimal of importe / decimal of (Integer.max of taxpayers_sharing_minimum, 1)`, se suma en `decimal` y se convierte a `money` una sola vez con `$1.00 * …` (ADR 003 §3.c.1 y §3.d.1). Es la misma cadena que `Minimo_personal.DisabilityAllowance` y `AscendantsAllowance`, ya auditada.",
+        "Las cuantías del art. 4 bis son importes legales en `money` redondos (múltiplos de 1 euro); el único redondeo es el final del prorrateo.",
+        "`regional_personal_and_family_allowance` es una suma de importes legales ya redondeados (art. 56.3): no hay cadena que arrastrar."
+      ],
+      "notes": [
+        "Copia literal del art. 4 bis completo: los cuatro apartados con sus letras, y las cuantías 5.789 / 1.199 / 1.460 / 2.503 / 2.816 / 4.172 / 4.694 / 2.920 / 1.199 / 1.460 / 3.129 / 9.387 / 3.129.",
+        "El art. 4 bis sustituye las **cuantías** de los arts. 57, 58, 59 y 60 LIRPF, no sus supuestos: la edad «superior a 65/75 años», el requisito de convivencia y rentas del art. 58.1, la ventana de adopción o acogimiento del art. 58.2 y el aumento por ayuda de terceras personas del art. 60.1 y 60.2 siguen rigiendo. Por eso este módulo **no** reclasifica a las personas: recibe de `Minimo_personal` (W1-11) las listas `allowance_generating_descendants` y `allowance_generating_ascendants` ya depuradas y se limita a cambiar los importes.",
+        "El mínimo del contribuyente y el de discapacidad del propio contribuyente no se prorratean (art. 61.1.ª); los de descendientes, ascendientes y discapacidad de unos y otros sí, con `taxpayers_sharing_minimum` (art. 61.1.ª y nota 3 de `Minimo_personal`).",
+        "Aumento por ayuda de terceras personas: el art. 60.1 y el art. 60.2 lo conceden cuando se acredita necesitar ayuda de terceras personas o movilidad reducida **o** un grado igual o superior al 65 %; el art. 4 bis.Cuatro lo cifra en 3.129 euros. Se modela con la misma condición doble que `Minimo_personal.DisabilityAllowance`.",
+        "`> Using Minimo_personal` está permitido: es un módulo de una tanda anterior ya fusionado en `main` (`docs/CATALA_1X_SPEC.md` §7). No se redefinen `Descendant` ni `Ascendant` (AGENTS.md §1.3).",
+        "La suma de los cuatro mínimos es el mínimo personal y familiar autonómico; su diferencia con `state_personal_and_family_allowance` es el `regional_allowance_adjustment` del art. 56.3, que publica el ticket de cierre W2-GA-15.",
+        "ADR 004 §4: descendiente o ascendiente fallecido computa en el mínimo autonómico por la cuantía del art. 61.4.ª LIRPF (2.400 / 1.150), salvo cuantía autonómica propia (Galicia no la fija)."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_minimum_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaTaxpayerAllowance:\n  # Art. 4 bis.Uno del Decreto Legislativo 1/2011 y art. 61.3.ª LIRPF: la edad se\n  # determina a la fecha de devengo.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  internal taxpayer_age content integer\n  output regional_taxpayer_personal_allowance content money\n\ndeclaration scope GaliciaDescendantsAllowance:\n  # Arts. 58 y 61 LIRPF: la lista llega ya depurada por Minimo_personal\n  # (AllowanceGeneratingDescendants, W1-11) con los requisitos de derecho al mínimo,\n  # así que este módulo solo sustituye las cuantías del art. 4 bis.Dos.\n  input accrual_date content date\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  # Aumento del art. 4 bis.Dos.b): 2.920 euros cuando el descendiente es menor de tres\n  # años o cuando se está en la ventana de adopción o acogimiento del art. 58.2, párrafo\n  # segundo (el art. 4 bis sustituye cuantías, no supuestos).\n  internal regional_descendant_amounts content list of money\n  # Prorrateo del art. 61.1.ª en `decimal`, con un único redondeo final (ADR 003 §3.c.1).\n  internal regional_descendants_prorated_amounts content list of decimal\n  output regional_descendants_allowance content money\n\ndeclaration scope GaliciaAscendantsAllowance:\n  # Arts. 59 y 61 LIRPF: la lista llega depurada por Minimo_personal\n  # (AllowanceGeneratingAscendants, W1-11); las cuantías son las del art. 4 bis.Tres.\n  input accrual_date content date\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal regional_ascendant_amounts content list of money\n  internal regional_ascendants_prorated_amounts content list of decimal\n  output regional_ascendants_allowance content money\n\ndeclaration scope GaliciaDisabilityAllowance:\n  # Art. 4 bis.Cuatro del Decreto Legislativo 1/2011 y art. 60 LIRPF.\n  input contributor_disability_level content Fiscal_types.DisabilityLevel\n  input contributor_requires_assistance_or_reduced_mobility content boolean\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal contributor_disability_minimum content money\n  internal contributor_assistance_expenses content money\n  internal disability_descendants content list of Minimo_personal.Descendant\n  internal disability_ascendants content list of Minimo_personal.Ascendant\n  internal descendants_prorated_disability_amounts content list of decimal\n  internal ascendants_prorated_disability_amounts content list of decimal\n  output regional_contributor_disability_allowance content money\n  output regional_descendants_disability_allowance content money\n  output regional_ascendants_disability_allowance content money\n  output regional_disability_allowance content money\n\ndeclaration scope GaliciaPersonalAndFamilyAllowance:\n  input regional_taxpayer_personal_allowance content money\n  input regional_descendants_allowance content money\n  input regional_ascendants_allowance content money\n  input regional_disability_allowance content money\n  output regional_personal_and_family_allowance content money",
+      "catala_metadata_sha256": "cdb0f19f223d271756fc1d4a65c1f4ecb77cf24739679e0b674f76ad31b4707c",
+      "scope_count": 5
+    },
+    {
+      "id": "W2-GA-03",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_birth_deduction",
+      "title": "Deducción por nacimiento o adopción de hijos",
+      "articles": [
+        "Galicia 5.Dos"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_birth_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "nacimiento_o_adopcion": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:291-309"
+      },
+      "scopes": [
+        "GaliciaBirthOrAdoptionDeduction"
+      ],
+      "boundary_thresholds": [
+        "$22,000.00",
+        "$22,000.01",
+        "$31,000.00",
+        "5.000 habitantes",
+        "20 %",
+        "33 %"
+      ],
+      "threshold_articles": {
+        "$22,000.00": "art. 5.Dos.1.b) y 2.b) «menor o igual a 22.000 euros»",
+        "$22,000.01": "art. 5.Dos.1.a) «mayor o igual de 22.000,01 euros» y 2.a) «comprendida entre 22.000,01 y 31.000 euros»",
+        "$31,000.00": "art. 5.Dos.2.a) límite superior del tramo",
+        "5.000 habitantes": "art. 5.Dos.1, último párrafo, incremento del 20 %",
+        "20 %": "art. 5.Dos.1, último párrafo",
+        "33 %": "art. 5.Dos.4 «grado de discapacidad igual o superior al 33 %»"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaBirthOrAdoptionDeduction",
+          "name": "birth_or_adoption_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaBirthOrAdoptionDeduction",
+          "name": "tax_base_minus_personal_and_family_allowance",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«La base imponible total menos los mínimos personal y familiar para los efectos del IRPF»: la resta la aporta el llamador con las magnitudes del art. 5.Uno; ningún ticket de la Oleada 1 publica ese cociente ya restado."
+        }
+      ],
+      "rounding_notes": [
+        "La cuantía base (300, 360, 1.200 o 2.400 euros) es un importe legal en `money`. El incremento del 20 % del último párrafo, la duplicación del apartado 4 y el prorrateo del apartado 3 se componen en un solo coeficiente `decimal` (`increment_coefficient` × duplicación ÷ cotitulares) y se aplican con un único producto `$1.00 * (decimal of base_deduction_amount * coeficiente)` (ADR 003 §3.d.1). Prohibido encadenar `money * 20%` y luego dividir.",
+        "El reparto entre los dos progenitores (apartado 3) es un prorrateo «por partes iguales»: divisor = `Integer.max of taxpayers_sharing_deduction, 1`, documentado como precondición ≥ 1."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Dos entero, incluidos los cuatro apartados y los dos tramos de renta del apartado 2.",
+        "El tramo de renta es una cadena de excepciones: 300 euros por encima de 22.000 euros, 360 euros hasta 22.000 euros, y dentro de ese tramo 1.200 euros para el segundo hijo y 2.400 para el tercero y siguientes (apartado 1.b) y 2.b), que comparten redacción). En el período del nacimiento (apartado 1) el tramo superior no tiene techo; en los dos siguientes (apartado 2) está acotado entre 22.000,01 y 31.000 euros, de modo que por encima de 31.000 euros no hay deducción.",
+        "El parto múltiple solo incrementa la cuantía del tramo superior (apartado 1.a): «En caso de parto múltiple, esta deducción ascenderá a 360 euros por cada hijo».",
+        "El incremento del 20 % se aplica a los contribuyentes residentes en municipios de menos de 5.000 habitantes y a los resultantes de procedimientos de fusión o incorporación (dos hechos: `municipality_population` y `municipality_from_merger_or_incorporation`).",
+        "Requisito del apartado 1: convivencia con el contribuyente en la fecha de devengo (art. 61.3.ª); es precondición del llamador, que solo invoca el scope por cada hijo que la cumpla (art. 5.Uno: justificación documental).",
+        "`periods_since_birth_or_adoption` codifica el apartado 2: 0 = período del nacimiento o adopción, 1 y 2 = los dos siguientes. El llamador lo determina con la fecha del hecho; el módulo no calcula plazos."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_birth_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_birth_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_birth_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaBirthOrAdoptionDeduction:\n  # Art. 5.Dos.1: «por cada hijo nacido o adoptado en el período impositivo». 0 es el\n  # período del nacimiento o adopción; 1 y 2, los dos períodos siguientes (apartado 2).\n  input periods_since_birth_or_adoption content integer\n  # Art. 5.Dos.1.a): «En caso de parto múltiple, esta deducción ascenderá a 360 euros\n  # por cada hijo».\n  input multiple_birth content boolean\n  # Art. 5.Dos.1.b): «Esta cuantía será de 1.200 euros si se trata del segundo hijo y de\n  # 2.400 si se trata del tercer hijo o siguientes».\n  input child_position_among_qualifying_children content integer\n  # Art. 5.Dos.1: «la base imponible total menos los mínimos personal y familiar para los\n  # efectos del IRPF».\n  input tax_base_minus_personal_and_family_allowance content money\n  # Art. 5.Dos.1, último párrafo: residentes en municipios de menos de 5.000 habitantes y\n  # en los resultantes de procedimientos de la fusión o incorporación.\n  input municipality_population content integer\n  input municipality_from_merger_or_incorporation content boolean\n  # Art. 5.Dos.3: «la deducción se practicará por partes iguales en la declaración de\n  # cada uno de ellos».\n  input taxpayers_sharing_deduction content integer\n  # Art. 5.Dos.4: «se duplicarán en el caso de que el nacido o adoptado tenga reconocido\n  # un grado de discapacidad igual o superior al 33 %».\n  input child_disability_level content Fiscal_types.DisabilityLevel\n  internal base_deduction_amount content money\n  # Incremento del 20 % (último párrafo), duplicación por discapacidad (apartado 4) y\n  # prorrateo entre progenitores (apartado 3) en un solo coeficiente `decimal`: un único\n  # producto y un único redondeo final (ADR 003 §3.d.1).\n  internal increment_coefficient content decimal\n  internal sharing_share content decimal\n  output birth_or_adoption_deduction content money",
+      "catala_metadata_sha256": "740a3443223ec2f8ccfaa476810874b5c042b860907e8bb547ace8174ca92cf3",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-GA-04",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_family_deductions",
+      "title": "Deducción para familias con hijos e hijas y deducción por acogimiento",
+      "articles": [
+        "Galicia 5.Tres",
+        "Galicia 5.Cuatro"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_family_deductions",
+      "source_lines": {
+        "familias_con_hijos": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:311-327",
+        "acogimiento": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:329-335"
+      },
+      "scopes": [
+        "GaliciaChildrenFamilyDeduction",
+        "GaliciaFosterCareDeduction"
+      ],
+      "boundary_thresholds": [
+        "65 %",
+        "dos descendientes",
+        "dos hijos"
+      ],
+      "threshold_articles": {
+        "65 %": "art. 5.Tres.1 y 2, párrafos segundos («grado de discapacidad igual o superior al 65 %»)",
+        "dos descendientes": "art. 5.Tres.1 (umbral de número de descendientes)",
+        "dos hijos": "art. 5.Tres.2.a) («familias de hasta dos hijos/as»)"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaChildrenFamilyDeduction",
+          "name": "two_descendants_family_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaChildrenFamilyDeduction",
+          "name": "large_family_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaFosterCareDeduction",
+          "name": "foster_care_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaChildrenFamilyDeduction",
+          "name": "descendants_generating_allowance",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Número de descendientes que generan derecho al mínimo por descendientes (art. 58): lo cuenta el llamador a partir de `Minimo_personal.AllowanceGeneratingDescendants`, que publica la lista y no el número."
+        }
+      ],
+      "rounding_notes": [
+        "Las cuantías (250, 400 y 250 adicionales por hijo) son importes legales; la duplicación por discapacidad del 65 % (coeficiente 2.0) y el prorrateo por cotitulares se componen en `decimal` y se aplican con un único producto `$1.00 * (decimal of importe * coeficiente)` (ADR 003 §3.d.1).",
+        "`large_family_deduction` incluye el incremento de 250 euros por cada hijo del art. 5.Tres.2.b) compuesto también en `decimal`, antes del prorrateo: un solo redondeo final."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Tres (cuatro apartados) y del art. 5.Cuatro (tres párrafos).",
+        "El art. 5.Tres.4 declara incompatibles entre sí las deducciones de su apartado; por eso el scope devuelve las dos (dos descendientes y familia numerosa) por separado y no elige: la elección es del contribuyente y el llamador entrega $0 en la que no aplique al cierre (art. 77.1.b), sin que el modelo silencie un conflicto (AGENTS.md §1.2).",
+        "Lectura adoptada del art. 5.Tres.2.b) («en el resto de los casos, la deducción se incrementará en 250 euros adicionales por cada hijo/a»): 250 euros más 250 por cada hijo de la unidad familiar. Queda como duda abierta en el fragmento.",
+        "La condición de familia numerosa se acredita con el título oficial (art. 3.Cuatro) y la categoría especial es un hecho del título: ambos entran como datos del llamador (art. 5.Uno).",
+        "Art. 5.Cuatro: el acogimiento preadoptivo no da derecho a la deducción cuando en el mismo período se produce la adopción; y en acogimiento por matrimonios o parejas de hecho la deducción se prorratea por partes iguales en declaración individual.",
+        "La equiparación al matrimonio del art. 3 bis **no** alcanza al IRPF: su ámbito son los capítulos II y IV del título II (sucesiones y donaciones y transmisiones patrimoniales), de modo que las parejas de hecho solo se tienen en cuenta donde el art. 5 las nombra expresamente (art. 5.Cuatro).",
+        "ADR 004 §1: art. 5.Tres.2.b) = cuantía de la letra a) (250 o 400) + 250 × (hijos − 2) con más de dos hijos; duplicado por discapacidad. Sustituye la lectura congelada por el Planner (250 + 250 × hijos).",
+        "Integrador (auditoría streaming): el art. 5.Cuatro, párrafo segundo, excluye la deducción por cada menor adoptado («de la menor o del menor»), no todo el acogimiento; el booleano `adoption_of_fostered_minor_in_period` pasa a ser el contador `preadoptive_fostered_minors_adopted_in_period`. Deducción = 300 × max(acogidos − adoptados, 0) ÷ cotitulares. Además, «dos descendientes» del art. 5.Tres.1 son exactamente dos (Manual AEAT: «pensada para familias con dos hijos»)."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_family_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaChildrenFamilyDeduction:\n  # Art. 5.Tres.1: «tenga dos descendientes que generen a su favor el derecho a la\n  # aplicación del correspondiente mínimo por descendientes».\n  input descendants_generating_allowance content integer\n  # Art. 5.Tres.2: título de familia numerosa y su categoría especial.\n  input large_family_title content boolean\n  input large_family_special_category content boolean\n  input qualifying_children_count content integer\n  # Art. 5.Tres.1 y 2, párrafos segundos: «un grado de discapacidad igual o superior al\n  # 65 %».\n  input taxpayer_or_descendant_disability_at_least_65 content boolean\n  # Art. 5.Tres.3: «su importe será prorrateado entre ellos por partes iguales».\n  input taxpayers_sharing_deduction content integer\n  # Lectura de la letra b) del número 2: la deducción de familia numerosa de tres o más\n  # hijos es 250 euros más 250 por cada hijo. Queda como duda abierta del fragmento.\n  internal disability_coefficient content decimal\n  internal sharing_share content decimal\n  # El apartado 4 declara incompatibles entre sí las deducciones de este apartado: se\n  # calculan las dos y el llamador entrega $0 en la que no aplique (art. 77.1.b).\n  output two_descendants_family_deduction content money\n  output large_family_deduction content money\n\ndeclaration scope GaliciaFosterCareDeduction:\n  # Art. 5.Cuatro: «la cantidad de 300 euros por cada menor en régimen de acogimiento\n  # familiar simple, permanente, provisional o preadoptivo, administrativo o judicial».\n  input fostered_minors_count content integer\n  # Art. 5.Cuatro, párrafo segundo: el acogimiento preadoptivo no da derecho cuando se\n  # produce la adopción del menor durante el período impositivo.\n  input preadoptive_fostered_minors_adopted_in_period content integer\n  # Art. 5.Cuatro, párrafo tercero: prorrateo «por partes iguales» entre los cónyuges o\n  # miembros de la pareja de hecho en declaración individual.\n  input taxpayers_sharing_deduction content integer\n  internal sharing_share content decimal\n  output foster_care_deduction content money",
+      "catala_metadata_sha256": "b170ff95959579c1303a6a233b1270b8d4fb903ae41cdade45488a9b586ef614",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-05",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_care_and_rent_deductions",
+      "title": "Deducción por cuidado de hijos menores y deducción por alquiler de vivienda habitual",
+      "articles": [
+        "Galicia 5.Cinco",
+        "Galicia 5.Siete"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_care_and_rent_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "cuidado_de_hijos": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:337-349",
+        "alquiler_vivienda_habitual": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:361-377"
+      },
+      "scopes": [
+        "GaliciaChildcareDeduction",
+        "GaliciaPrimaryResidenceRentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$22,000.00",
+        "$31,000.00",
+        "$400.00",
+        "$600.00",
+        "$300.00",
+        "tres años",
+        "35 años",
+        "33 %",
+        "1 de enero de 2003",
+        "dos o más hijos menores de edad"
+      ],
+      "threshold_articles": {
+        "$22,000.00": "art. 5.Cinco.d) (individual) y art. 5.Siete.d)",
+        "$31,000.00": "art. 5.Cinco.d) (tributación conjunta)",
+        "$400.00": "art. 5.Cinco, límite máximo general",
+        "$600.00": "art. 5.Cinco (dos o más hijos) y art. 5.Siete (20 % con dos o más hijos menores de edad)",
+        "$300.00": "art. 5.Siete, límite por contrato de arrendamiento",
+        "tres años": "art. 5.Cinco.a) «los hijos tengan tres o menos años de edad»",
+        "35 años": "art. 5.Siete.a) «igual o inferior a 35 años»",
+        "33 %": "art. 5.Siete, párrafo quinto (discapacidad del arrendatario igual o superior al 33 %)",
+        "1 de enero de 2003": "art. 5.Siete.b) «posterior al 1 de enero de 2003»",
+        "dos o más hijos menores de edad": "art. 5.Siete, primer párrafo (20 % y 600 euros)"
+      },
+      "edge_classes": [
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaChildcareDeduction",
+          "name": "childcare_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaPrimaryResidenceRentDeduction",
+          "name": "primary_residence_rent_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaChildcareDeduction",
+          "name": "tax_base_minus_personal_and_family_allowance",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Resta que aporta el llamador (art. 5.Cinco.d); ningún ticket de la Oleada 1 la publica ya practicada."
+        },
+        {
+          "scope": "GaliciaPrimaryResidenceRentDeduction",
+          "name": "tax_base_before_minimum_reductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Base imponible del período antes de las reducciones por mínimo (art. 5.Siete.d): la aporta el llamador desde Tax_bases_integration (W1-13), que publica las bases imponibles."
+        }
+      ],
+      "rounding_notes": [
+        "Los dos scopes son porcentaje × importe con tope en euros: el porcentaje (30 %, 10 % o 20 %), el coeficiente de duplicación por discapacidad y el prorrateo entre cotitulares se componen en un solo `decimal` y se aplican con un único producto `$1.00 * (decimal of base * coeficiente)`; el tope se aplica después con `Money.min` (ADR 003 §3.d.1).",
+        "El tope de 600 euros del art. 5.Siete se duplica a 1.200 en el mismo coeficiente cuando el arrendatario tiene reconocido un grado igual o superior al 33 %: duplicar la cuantía y duplicar el tope dan el mismo resultado, así que no hay doble redondeo."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Cinco (cuatro requisitos y prorrateo final) y del art. 5.Siete (cinco párrafos).",
+        "Art. 5.Cinco: el límite es 400 euros, y 600 euros «si tienen dos o más hijos»; el requisito de edad es que los hijos tengan tres o menos años en la fecha de devengo (art. 61.3.ª).",
+        "Art. 5.Siete: la edad («igual o inferior a 35 años») se computa a la fecha de devengo con `Fiscal_types.CompletedAge` (ADR 002 y ADR 003 §1.3); en tributación conjunta basta que la cumpla uno de los cónyuges, y eso lo resuelve el llamador al elegir la fecha de nacimiento que pasa.",
+        "El requisito del art. 5.Siete.c) (fianza depositada en el Instituto Gallego de la Vivienda y Suelo o copia compulsada de la denuncia) entra como hecho acreditado: el módulo no puede comprobarlo (ADR 003 §4.2).",
+        "`tax_base_before_minimum_reductions` es la base **imponible** del período antes de las reducciones por mínimo, no la base liquidable: el art. 5.Siete.d) usa una magnitud distinta de la del art. 5.Cinco.d)."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_care_and_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_care_and_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_care_and_rent_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaChildcareDeduction:\n  # Art. 5.Cinco: «el 30 % de las cantidades satisfechas en el período, con el límite\n  # máximo de 400 euros, y 600 euros si tienen dos o más hijos».\n  input childcare_deduction_base content money\n  input children_aged_three_or_less content integer\n  # Art. 5.Cinco.b) y c): altas en la Seguridad Social de los progenitores y de la\n  # persona empleada del hogar.\n  input both_parents_registered_in_social_security content boolean\n  input household_employee_registered_in_social_security content boolean\n  # Art. 5.Cinco.d): «la base imponible total menos los mínimos personal y familiar para\n  # efectos del IRPF no exceda 22.000 euros en tributación individual o 31.000 euros en\n  # tributación conjunta».\n  input tax_base_minus_personal_and_family_allowance content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 5.Cinco, párrafo final: prorrateo entre los contribuyentes con derecho.\n  input taxpayers_sharing_deduction content integer\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  internal sharing_share content decimal\n  output childcare_deduction content money\n\ndeclaration scope GaliciaPrimaryResidenceRentDeduction:\n  # Art. 5.Siete: «el 10 %, con un límite de 300 euros por contrato de arrendamiento, que\n  # será del 20 % con un límite de 600 euros si tiene dos o más hijos menores de edad».\n  input rent_deduction_base content money\n  input minor_children_count content integer\n  # Art. 5.Siete.a) y del último párrafo: edad «igual o inferior a 35 años» en la fecha\n  # de devengo (en tributación conjunta basta uno de los cónyuges).\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Art. 5.Siete.b): «la fecha del contrato de arrendamiento sea posterior al 1 de enero\n  # de 2003».\n  input lease_contract_date content date\n  # Art. 5.Siete.c): depósito de la fianza en el Instituto Gallego de la Vivienda y Suelo\n  # o copia compulsada de la denuncia.\n  input deposit_or_denunciation_evidence content boolean\n  # Art. 5.Siete.d): «la base imponible del período, antes de la aplicación de las\n  # reducciones por mínimo personal o familiar, no sea superior a 22.000 euros».\n  input tax_base_before_minimum_reductions content money\n  # Art. 5.Siete, párrafo quinto: «Las cuantías [...] se duplicarán en el caso de que el\n  # arrendatario tenga reconocido un grado de discapacidad igual o superior al 33 %».\n  input tenant_disability_level content Fiscal_types.DisabilityLevel\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 5.Siete, párrafo sexto: prorrateo por partes iguales entre dos contribuyentes.\n  input taxpayers_sharing_deduction content integer\n  internal taxpayer_age content integer\n  internal maximum_deduction content money\n  # Porcentaje, duplicación por discapacidad y prorrateo en un solo coeficiente `decimal`\n  # y un solo producto sobre la base (ADR 003 §3.d.1). Duplicar el resultado y duplicar\n  # porcentaje y tope dan el mismo importe.\n  internal coefficient content decimal\n  internal disability_coefficient content decimal\n  internal sharing_share content decimal\n  output primary_residence_rent_deduction content money",
+      "catala_metadata_sha256": "da98485406d42a30059639f00a588ab3b0ec02b596f84f5a7bfc22318637fedf",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-06",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_assistance_and_internet_deductions",
+      "title": "Deducción por ayuda de terceras personas a mayores con discapacidad y deducción por nuevas tecnologías",
+      "articles": [
+        "Galicia 5.Seis",
+        "Galicia 5.Ocho"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_assistance_and_internet_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "ayuda_de_terceras_personas": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:351-359",
+        "nuevas_tecnologias": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:379-389"
+      },
+      "scopes": [
+        "GaliciaDisabledSeniorAssistanceDeduction",
+        "GaliciaHighSpeedInternetDeduction"
+      ],
+      "boundary_thresholds": [
+        "$22,000.00",
+        "$31,000.00",
+        "$600.00",
+        "$100.00",
+        "65 años",
+        "65 %"
+      ],
+      "threshold_articles": {
+        "$22,000.00": "art. 5.Seis.a) (tributación individual)",
+        "$31,000.00": "art. 5.Seis.a) (tributación conjunta)",
+        "$600.00": "art. 5.Seis, límite máximo",
+        "$100.00": "art. 5.Ocho, límite máximo",
+        "65 años": "art. 5.Seis «edad igual o superior a sesenta y cinco años»",
+        "65 %": "art. 5.Seis «grado de discapacidad igual o superior al 65 %»"
+      },
+      "edge_classes": [
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaDisabledSeniorAssistanceDeduction",
+          "name": "disabled_senior_assistance_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaHighSpeedInternetDeduction",
+          "name": "high_speed_internet_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaDisabledSeniorAssistanceDeduction",
+          "name": "tax_base_minus_personal_and_family_allowance",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Resta que aporta el llamador (art. 5.Seis.a)."
+        }
+      ],
+      "rounding_notes": [
+        "10 % de las cantidades con tope de 600 euros y 30 % con tope de 100 euros: el porcentaje se aplica en un único producto sobre `decimal` y la conversión a `money` es final; el tope se aplica con `Money.min` (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Seis (tres requisitos) y del art. 5.Ocho (cuatro requisitos).",
+        "Art. 5.Seis: la edad (65 años o más) y el grado (65 % o más) se miden a la fecha de devengo; la necesidad de ayuda de terceras personas es un hecho acreditado (letra b) que entra como dato del llamador.",
+        "Art. 5.Seis.c) es una exclusión: el contribuyente no puede ser usuario de residencias públicas o concertadas de la Comunidad Autónoma de Galicia.",
+        "Art. 5.Ocho.c) es también una exclusión doble: no se aplica si el contrato es un simple cambio de compañía con contrato anterior en otro ejercicio, ni cuando se mantienen otras líneas contratadas en ejercicios anteriores. Los dos supuestos comparten una única entrada booleana documentada.",
+        "Art. 5.Ocho.d): el límite de 100 euros es único para todas las cantidades del ejercicio, con uno o varios contratos."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_assistance_and_internet_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_assistance_and_internet_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaDisabledSeniorAssistanceDeduction:\n  # Art. 5.Seis: «contribuyentes de edad igual o superior a sesenta y cinco años\n  # afectados por un grado de discapacidad igual o superior al 65 %».\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  input requires_assistance_or_reduced_mobility content boolean\n  # Art. 5.Seis: «el 10 % de las cantidades satisfechas a los terceros, con un límite\n  # máximo de 600 euros».\n  input third_party_assistance_deduction_base content money\n  # Art. 5.Seis.a): límites de 22.000 euros en individual y 31.000 en conjunta.\n  input tax_base_minus_personal_and_family_allowance content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 5.Seis.c): «no sea usuario de residencias públicas o concertadas de la\n  # Comunidad Autónoma de Galicia».\n  input public_or_concerted_residence_user content boolean\n  internal taxpayer_age content integer\n  internal coefficient content decimal\n  output disabled_senior_assistance_deduction content money\n\ndeclaration scope GaliciaHighSpeedInternetDeduction:\n  # Art. 5.Ocho: «el 30% de las cantidades satisfechas en concepto de cuota de alta y\n  # cuotas mensuales, con un límite máximo de 100 euros».\n  input internet_deduction_base content money\n  # Art. 5.Ocho.a) y c): contrato suscrito en el ejercicio, uso exclusivo del hogar y no\n  # ser un simple cambio de compañía ni convivir con otras líneas anteriores.\n  input contract_subscribed_in_period content boolean\n  input line_for_sole_household_use content boolean\n  input provider_change_or_previous_lines content boolean\n  internal coefficient content decimal\n  output high_speed_internet_deduction content money",
+      "catala_metadata_sha256": "05a1e6bb361c9611eaf5c7f4d327d01af7790c6b2399e3f7b7ed2608a32b54a9",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-07",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_new_company_deductions",
+      "title": "Deducción por inversión en entidades nuevas o de reciente creación y por su financiación",
+      "articles": [
+        "Galicia 5.Nueve",
+        "Galicia 5.Diez"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_new_company_deductions",
+      "source_lines": {
+        "entidades_nuevas": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:391-419",
+        "financiacion": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:421-459"
+      },
+      "scopes": [
+        "GaliciaNewCompanyInvestmentDeduction",
+        "GaliciaNewCompanyFinancingDeduction"
+      ],
+      "boundary_thresholds": [
+        "1 %",
+        "40 %"
+      ],
+      "threshold_articles": {
+        "$6,000.00": "art. 5.Nueve.1, límite de la deducción",
+        "$9,000.00": "art. 5.Nueve.2, límite del incremento del 15 %",
+        "$20,000.00": "art. 5.Diez.1, límite conjunto",
+        "1 %": "art. 5.Nueve.1.a) y art. 5.Diez, requisito a) (participación mínima y préstamo superior al 1 % del patrimonio neto)",
+        "40 %": "art. 5.Nueve.1.a) y art. 5.Diez, requisito a) (participación máxima)"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaNewCompanyInvestmentDeduction",
+          "name": "new_company_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaNewCompanyFinancingDeduction",
+          "name": "new_company_financing_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "30 % con tope de 6.000 euros, 15 % adicional con tope de 9.000 euros y 30 % con tope conjunto de 20.000 euros: cada porcentaje es un producto único sobre `decimal` y una sola conversión a `money`; los topes se aplican con `Money.min` (ADR 003 §3.d.1).",
+        "En art. 5.Diez la base es la suma de dos conceptos (cantidades invertidas y cantidades prestadas o garantizadas) que se suman en `money` antes de aplicar el porcentaje, porque la ley describe una sola base con límite conjunto."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Nueve (dos números con sus letras) y del art. 5.Diez (un número con sus letras y el párrafo de incompatibilidad).",
+        "Todos los requisitos de las letras a) a e) (participación entre el 1 % y el 40 %, domicilio y actividad en Galicia, persona ocupada a jornada completa, tres años de mantenimiento y escritura pública) son hechos acreditados: entran como una sola condición del llamador (ADR 003 §4.2) para no convertir el módulo en un comprobador de la sociedad.",
+        "Art. 5.Nueve y art. 5.Diez son incompatibles con el art. 5.Once «para las mismas inversiones» (art. 5.Diez, último párrafo), y el art. 5.Quince con los números nueve, diez y once. El modelo calcula cada deducción y el llamador aplica una sola (política del fragmento, duda abierta sobre su encaje en un ADR).",
+        "El incremento del 15 % del art. 5.Nueve.2 se calcula como deducción adicional con su propio tope, no como aumento del tope de la deducción general: la letra dice «podrá incrementarse en un 15 % adicional, con límite de 9.000 euros».",
+        "Integrador (auditoría tanda 2, Manual AEAT Renta 2025, Galicia): art. 5.Nueve con las circunstancias del apartado 2 = min(45 % × base, 9.000) —el límite de 9.000 es el total, no se suma a los 6.000—; art. 5.Diez.2 = min(45 % × inversión en acciones, 35.000), límite «independiente del límite general de 20.000», que sigue aplicándose al préstamo o garantía (30 %). La spec añade la entrada de las circunstancias al scope de financiación.",
+        "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_new_company_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_new_company_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaNewCompanyInvestmentDeduction:\n  # Art. 5.Nueve.1: «con límite de 6.000 euros, el 30 % de las cantidades invertidas\n  # durante el ejercicio en la adquisición de acciones o participaciones sociales».\n  input investment_deduction_base content money\n  # Art. 5.Nueve.1.a) a d): participación entre el 1 % y el 40 %, domicilio y actividad en\n  # Galicia, una persona ocupada, tres años de mantenimiento y escritura pública.\n  input participation_and_entity_requirements_met content boolean\n  # Art. 5.Nueve.2: «podrá incrementarse en un 15 % adicional, con límite de 9.000 euros»\n  # cuando concurra alguna de las circunstancias de sus letras a), b) y c).\n  input innovative_technology_or_university_entity content boolean\n  internal coefficient content decimal\n  # El incremento del 15 % es una deducción adicional con su propio tope de 9.000 euros.\n  internal additional_coefficient content decimal\n  # Los números 9, 10 y 11 son incompatibles entre sí y el 15 con los tres: se calculan\n  # todos y el llamador aplica uno (art. 77.1.b) sin silenciar el conflicto.\n  output new_company_investment_deduction content money\n\ndeclaration scope GaliciaNewCompanyFinancingDeduction:\n  # Art. 5.Diez.1.a) y b): el 30 % de las cantidades invertidas y el 30 % de las\n  # cantidades prestadas o garantizadas, «con límite conjunto de 20.000 euros».\n  input investment_deduction_base content money\n  input loaned_or_guaranteed_deduction_base content money\n  # Art. 5.Diez, requisitos de las letras a) a e) del número 1.\n  input participation_and_entity_requirements_met content boolean\n  # Art. 5.Diez.2 (añadido por el Integrador, auditoría tanda 2): circunstancias del\n  # 15 % adicional (pyme innovadora, IEBT o participada por universidades).\n  input innovative_technology_or_university_entity content boolean\n  internal coefficient content decimal\n  output new_company_financing_deduction content money",
+      "catala_metadata_sha256": "8af460752a22599473743cea81461778c47f66da547841941171427d5ff373ec",
+      "scope_count": 2,
+      "fixed_amounts": [
+        "$20,000.00",
+        "$35,000.00",
+        "$6,000.00",
+        "$9,000.00"
+      ]
+    },
+    {
+      "id": "W2-M-01",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Escala autonómica, cuota íntegra autonómica general y del ahorro y modulación del mínimo (art. 1 del Decreto Legislativo 1/2010 y arts. 73, 74 y 76 LIRPF)",
+      "module_name": "Madrid_regional_gross_tax",
+      "target_file": "src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_regional_gross_tax.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_regional_gross_tax_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 1",
+        "LIRPF 74",
+        "LIRPF 76"
+      ],
+      "scopes": [
+        "MadridGeneralScale",
+        "MadridSavingsScale",
+        "MadridGrossTax"
+      ],
+      "using_modules": [
+        "Fiscal_math",
+        "State_gross_tax"
+      ],
+      "produces": [
+        {
+          "scope": "MadridGeneralScale",
+          "name": "regional_general_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "MadridGeneralScale",
+          "name": "general_base_regional_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MadridGeneralScale",
+          "name": "general_average_tax_rate",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "MadridSavingsScale",
+          "name": "savings_base_regional_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MadridGrossTax",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "MadridGrossTax",
+          "name": "minimum_in_general_base",
+          "type": "money"
+        },
+        {
+          "scope": "MadridGrossTax",
+          "name": "minimum_in_savings_base",
+          "type": "money"
+        },
+        {
+          "scope": "MadridGrossTax",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MadridGrossTax",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MadridGrossTax",
+          "name": "regional_gross_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MadridGeneralScale",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "MadridSavingsScale",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "MadridSavingsScale",
+          "name": "savings_scale_source",
+          "type": "list of Fiscal_math.ScaleBracket",
+          "from": "W1-15",
+          "from_scope": "StateSavingsScale",
+          "from_name": "state_savings_scale",
+          "via": "subscope"
+        },
+        {
+          "scope": "MadridGrossTax",
+          "name": "regional_taxpayer_personal_allowance",
+          "type": "money",
+          "from": "W2-M-02",
+          "from_scope": "MadridTaxpayerPersonalAllowance",
+          "from_name": "regional_taxpayer_personal_allowance"
+        },
+        {
+          "scope": "MadridGrossTax",
+          "name": "regional_ascendants_allowance",
+          "type": "money",
+          "from": "W2-M-02",
+          "from_scope": "MadridAscendantsAllowance",
+          "from_name": "regional_ascendants_allowance"
+        },
+        {
+          "scope": "MadridGrossTax",
+          "name": "regional_descendants_allowance",
+          "type": "money",
+          "from": "W2-M-03",
+          "from_scope": "MadridDescendantsAllowance",
+          "from_name": "regional_descendants_allowance"
+        },
+        {
+          "scope": "MadridGrossTax",
+          "name": "regional_disability_allowance",
+          "type": "money",
+          "from": "W2-M-04",
+          "from_scope": "MadridDisabilityAllowance",
+          "from_name": "regional_disability_allowance"
+        },
+        {
+          "scope": "MadridGrossTax",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "status": "mismatch",
+          "note": "Dato del llamador (mismo que en StateGrossTax): lo encamina el Modelo 100 en la integración de la Oleada 2."
+        },
+        {
+          "scope": "MadridGrossTax",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "status": "mismatch",
+          "note": "Dato del llamador (mismo que en StateGrossTax): lo encamina el Modelo 100 en la integración de la Oleada 2."
+        }
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$13,362.22",
+        "$19,004.63",
+        "$35,425.68",
+        "$57,320.40"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "La escala del art. 1 se aporta como `list of Fiscal_math.ScaleBracket` y se aplica con `Fiscal_math.ProgressiveScale`: prohibido un tipo de escala propio (`docs/CATALA_1X_SPEC.md` §3 y el prompt de la oleada). Tramos del art. 1, fila a fila: 0 | 13.362,22 al 8,50 % | 19.004,63 al 10,70 % | 35.425,68 al 12,80 % | 57.320,40 al 17,40 % | en adelante al 20,50 %. La columna «Cuota íntegra» no se guarda (es redundante y se contrasta en los tests).",
+        "Art. 74.1 LIRPF: cuota = escala(base liquidable general) − escala(parte de la base correspondiente al mínimo autonómico). No se simplifica a escala(base − mínimo): el texto manda aplicar la escala dos veces, igual que el art. 63.1 estatal.",
+        "Art. 76 LIRPF: la escala del ahorro no está cedida y su tabla es la del art. 66.1 LIRPF. Se reutiliza `State_gross_tax.StateSavingsScale` como sub-scope (no se copia la tabla en el módulo autonómico) pasándole la base del ahorro y la parte del mínimo que le corresponde.",
+        "Art. 56.2 LIRPF: el reparto del mínimo entre la base general y la del ahorro se calcula una sola vez en `MadridGrossTax`, con el patrón de `State_gross_tax.StateGrossTax`: `Money.min` acota la parte del ahorro a la propia base y una base general negativa (arts. 48.a y 50.3) hace que el mínimo pase íntegro al ahorro.",
+        "Art. 74.2 LIRPF: `general_average_tax_rate` se devuelve como fracción de `[0, 1]` redondeada a cuatro decimales de fracción (ADR 003 §3.e.2) y es `Absent` cuando la base liquidable general es cero (ADR 003 §3.e.4).",
+        "Escala del ahorro: el límite de 57.320,40 euros y los demás de `boundary_thresholds` pertenecen al tramo inferior (ADR 003 §1.2); 0, 13.362,22, 19.004,63, 35.425,68 y 57.320,40 se prueban en `u-0.01`, `u` y `u+0.01`.",
+        "Los 0 euros exactos de base general y del ahorro son el caso de `zero_divisor` (sin base no existe tipo medio) y la base negativa el de `negative_money`.",
+        "Integrador (Oleada 2A): añadido el art. 75 LIRPF (anualidades por alimentos a hijos sin derecho al mínimo por descendientes) con la misma interfaz que W2-GA-01: escala aplicada por separado a anualidades y resto, mínimo incrementado en 1.980 € y suelo en cero (arts. 75 y 64). Fronteras: anualidades = 0 y anualidades frente a la base liquidable general (u-0.01/u/u+0.01)."
+      ],
+      "catala_metadata": "declaration scope MadridGeneralScale:\n  # Art. 74.1.1.º LIRPF: escala autonómica del art. 1 de la norma fijada.\n  input general_taxable_base content money\n  # Art. 74.1.2.º LIRPF y art. 56.2: parte de la base liquidable general que\n  # corresponde al mínimo personal y familiar autonómico.\n  input minimum_in_general_base content money\n  # Art. 75 LIRPF (anualidades por alimentos a favor de los hijos), espejo autonómico\n  # del art. 64 estatal: mismo patrón que `GaliciaGeneralScale` (añadido por el\n  # Integrador, Oleada 2A).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  internal food_annuities_allowance_increase content money\n  internal art_75_minimum_subtraction_base content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  food_annuities_scale scope Fiscal_math.ProgressiveScale\n  remaining_general_base_scale scope Fiscal_math.ProgressiveScale\n  art_75_minimum_scale scope Fiscal_math.ProgressiveScale\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output general_base_regional_gross_tax content money\n  # Art. 74.2 LIRPF: tipo medio de gravamen general autonómico, en fracción.\n  output general_average_tax_rate content optional of decimal\n\ndeclaration scope MadridSavingsScale:\n  # Art. 76 LIRPF: la escala del ahorro no está cedida; su tabla es la del\n  # art. 66.1 y la publica State_gross_tax.StateSavingsScale.\n  input savings_taxable_base content money\n  input minimum_in_savings_base content money\n  savings_scale_source scope State_gross_tax.StateSavingsScale\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  internal regional_savings_scale content list of Fiscal_math.ScaleBracket\n  output savings_base_regional_gross_tax content money\n\ndeclaration scope MadridGrossTax:\n  # Art. 73 LIRPF: cuota íntegra autonómica = cuota de la base general\n  # (art. 74) + cuota de la base del ahorro (art. 76).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 56.3 LIRPF: los cuatro mínimos autonómicos de los arts. 2 a 2 quater.\n  input regional_taxpayer_personal_allowance content money\n  input regional_descendants_allowance content money\n  input regional_ascendants_allowance content money\n  input regional_disability_allowance content money\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal minimum_not_in_general_base content money\n  general_base_scale scope MadridGeneralScale\n  savings_base_scale scope MadridSavingsScale\n  output regional_personal_and_family_allowance content money\n  output minimum_in_general_base content money\n  output minimum_in_savings_base content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money\n",
+      "catala_metadata_sha256": "25ab5e00f27e7312fac4ce20b9133bf14bba812e235992e4b5e2b1dc2d686257",
+      "additional_articles": [
+        "LIRPF 75"
+      ]
+    },
+    {
+      "id": "W2-M-02",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Mínimo del contribuyente y mínimo por ascendientes con las cuantías autonómicas (arts. 2 y 2 ter)",
+      "module_name": "Madrid_taxpayer_and_ascendants_minimum",
+      "target_file": "src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_taxpayer_and_ascendants_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_taxpayer_and_ascendants_minimum_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 2",
+        "CCAA_MADRID 2 ter"
+      ],
+      "scopes": [
+        "MadridTaxpayerPersonalAllowance",
+        "MadridAscendantsAllowance"
+      ],
+      "using_modules": [
+        "Fiscal_types",
+        "Minimo_personal"
+      ],
+      "produces": [
+        {
+          "scope": "MadridTaxpayerPersonalAllowance",
+          "name": "regional_taxpayer_personal_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "MadridAscendantsAllowance",
+          "name": "regional_ascendants_allowance",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "boundary_thresholds": [
+        "65",
+        "75"
+      ],
+      "edge_classes": [
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Arts. 2 y 2 ter: las cuantías sustituyen a las de los arts. 57 y 59 LIRPF, no se suman a ellas. Mínimo del contribuyente: 5.956,65 euros; +1.234,26 con edad superior a 65 años; +1.502,58 adicionales con edad superior a 75. Mínimo por ascendientes: 1.234,26 por ascendiente, +1.502,58 si es mayor de 75 años.",
+        "Edad: `Fiscal_types.CompletedAge` a `accrual_date` (art. 61.3.ª LIRPF y ADR 002). «superior a 65 años» y «mayor de 75 años» son `completed_age >= 65` y `completed_age >= 75`: el año exacto cumple (ADR 002 y ADR 003 §1.3).",
+        "Prorrateo del art. 61.1.ª: cada ascendiente lleva su `taxpayers_sharing_minimum` (entero >= 1, precondición del scope) y la división se protege con `Integer.max of 1, …` para que un valor fuera de contrato no divida por cero. Esa protección es la que fija la clase `zero_divisor`.",
+        "`Minimo_personal.Ascendant` es el tipo compartido del glosario (§5): se reutiliza en lugar de declarar otra estructura de ascendiente. La lista que recibe el scope es la de ascendientes con derecho al mínimo del art. 59 LIRPF, que determina la Oleada 1; este ticket solo sustituye las cuantías.",
+        "Importes compuestos: la cuantía por ascendiente se compone en `decimal` (`$1.00 * (cuantía / contribuyentes)`) y el total se obtiene con `Money.sum` sobre importes ya legales por persona; un solo redondeo por importe legal (ADR 003 §3.c.2 y §3.d.1).",
+        "ADR 004 §4: ascendiente fallecido computa en el mínimo autonómico por 1.150 € (art. 61.4.ª LIRPF); Madrid no fija cuantía propia.",
+        "Integrador (Oleada 2A): la entrada se llama `allowance_generating_ascendants`, como en Galicia, y llega YA DEPURADA por `Minimo_personal.AllowanceGeneratingAscendants` (art. 59.1: convivencia al menos la mitad del período y rentas ≤ 8.000 €; art. 61.2.ª: declaración con rentas > 1.800 €; art. 61.5.ª). El scope autonómico NO vuelve a filtrar: aplica los importes autonómicos por edad, el prorrateo del art. 61.1.ª y el art. 61.4.ª (ADR 004 §4).",
+        "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
+      ],
+      "catala_metadata": "declaration scope MadridTaxpayerPersonalAllowance:\n  # Art. 2 a) y b): 5.956,65 euros anuales y los aumentos de 1.234,26 euros\n  # (más de 65 años) y 1.502,58 euros (más de 75 años).\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  internal taxpayer_age content integer\n  output regional_taxpayer_personal_allowance content money\n\ndeclaration scope MadridAscendantsAllowance:\n  # Art. 2 ter: 1.234,26 euros anuales por ascendiente, con un aumento de\n  # 1.502,58 euros cuando es mayor de 75 años.\n  input accrual_date content date\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal ascendant_ages content list of integer\n  internal amount_per_ascendant content list of decimal\n  output regional_ascendants_allowance content money\n",
+      "catala_metadata_sha256": "c0e8a98ace8fd31cdd40453db9a06ad1a0ce4b4c04b1bec96e3cc1210653be32",
+      "fixed_amounts": [
+        "$1,234.26",
+        "$1,502.58",
+        "$5,956.65"
+      ]
+    },
+    {
+      "id": "W2-M-03",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Mínimo por descendientes con las cuantías autonómicas (art. 2 bis)",
+      "module_name": "Madrid_descendants_minimum",
+      "target_file": "src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_descendants_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_descendants_minimum_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 2 bis"
+      ],
+      "scopes": [
+        "MadridDescendantsAllowance"
+      ],
+      "using_modules": [
+        "Fiscal_types",
+        "Minimo_personal"
+      ],
+      "produces": [
+        {
+          "scope": "MadridDescendantsAllowance",
+          "name": "regional_descendants_allowance",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MadridDescendantsAllowance",
+          "name": "descendants_generating_allowance",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants",
+          "via": "subscope",
+          "status": "pending",
+          "note": "Minimo_personal.AllowanceGeneratingDescendants publica `allowance_generating_descendants`, pero W1-11 no lo declara en su lista `produces`: el Integrador debe añadirlo al contrato de la Oleada 1. La salida existe en el módulo fusionado, de modo que el enlace no es un hueco de cálculo, solo de contrato."
+        }
+      ],
+      "boundary_thresholds": [
+        "3"
+      ],
+      "edge_classes": [
+        "zero_divisor",
+        "empty_and_singleton_list",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 2 bis: 2.575,85 euros por el primer descendiente, 2.897,83 por el segundo, 4.400 por el tercero y 4.950 por el cuarto y siguientes, con un aumento de 3.005,16 euros cuando el descendiente es menor de tres años.",
+        "Orden de los descendientes: ni el art. 58.1 LIRPF ni el art. 2 bis fijan el criterio del ordinal. Se toma el orden de la lista que aporta el llamador, igual que `Minimo_personal.DescendantsAllowance` (nota 2 de su cabecera y glosario §6).",
+        "El derecho al mínimo (arts. 58.1 y 61.2.ª LIRPF) no se reimplementa: se consume `Minimo_personal.AllowanceGeneratingDescendants.allowance_generating_descendants` como sub-scope con los mismos `descendants` y `accrual_date`. El módulo autonómico solo sustituye las cuantías. Esa salida existe en el módulo fusionado pero no figura en la lista `produces` de W1-11, de ahí que el `consumes` vaya marcado `pending`: el Integrador debe añadirla al contrato de la Oleada 1 antes de fusionar la oleada.",
+        "«menor de tres años» es `completed_age < 3` a la fecha de devengo (ADR 002 y ADR 003 §2.3).",
+        "Prorrateo del art. 61.1.ª por `taxpayers_sharing_minimum` con `Integer.max of 1, …`; cadena en `decimal` y un solo redondeo por importe legal (ADR 003 §3.d.1).",
+        "Duda abierta D-1 del fragmento: el art. 61.4.ª LIRPF (cuantía de 2.400 euros por descendiente fallecido) no se aplica aquí porque el art. 2 bis solo sustituye las cuantías de los arts. 57 a 60; su aplicación al mínimo autonómico exige ADR.",
+        "ADR 004 §4: descendiente fallecido computa en el mínimo autonómico por 2.400 € (art. 61.4.ª LIRPF); Madrid no fija cuantía propia.",
+        "Integrador (Oleada 2A): las listas se llaman `allowance_generating_descendants` / `allowance_generating_ascendants`, como en Galicia, y llegan YA DEPURADAS por `Minimo_personal.AllowanceGeneratingDescendants` / `AllowanceGeneratingAscendants` (arts. 58.1, 59.1, 61.2.ª y 61.5.ª). El scope autonómico no vuelve a filtrar: aplica importes autonómicos, el prorrateo del art. 61.1.ª y el art. 61.4.ª (ADR 004 §4).",
+        "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
+      ],
+      "catala_metadata": "declaration scope MadridDescendantsAllowance:\n  # Art. 2 bis: 2.575,85 euros por el primero, 2.897,83 por el segundo, 4.400\n  # por el tercero y 4.950 por el cuarto y siguientes, con un aumento de\n  # 3.005,16 euros cuando el descendiente es menor de tres años.\n  input accrual_date content date\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  descendants_generating_allowance scope Minimo_personal.AllowanceGeneratingDescendants\n  internal entitled_descendants content list of Minimo_personal.Descendant\n  internal amount_per_descendant content list of decimal\n  output regional_descendants_allowance content money\n",
+      "catala_metadata_sha256": "8c87516331f58d5097bb2e2f63086bc5ee4932a256167a92f7dda658975ea025",
+      "fixed_amounts": [
+        "$2,575.85",
+        "$2,897.83",
+        "$3,005.16",
+        "$4,400.00",
+        "$4,950.00"
+      ]
+    },
+    {
+      "id": "W2-M-04",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Mínimo por discapacidad del contribuyente, ascendientes y descendientes (art. 2 quater)",
+      "module_name": "Madrid_disability_minimum",
+      "target_file": "src/ccaa/2026/madrid/madrid_disability_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_disability_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_disability_minimum_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 2 quater"
+      ],
+      "scopes": [
+        "MadridDisabilityAllowance"
+      ],
+      "using_modules": [
+        "Fiscal_types",
+        "Minimo_personal"
+      ],
+      "produces": [
+        {
+          "scope": "MadridDisabilityAllowance",
+          "name": "regional_disability_allowance",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "boundary_thresholds": [
+        "33%",
+        "65%"
+      ],
+      "edge_classes": [
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 2 quater a): 3.219,81 euros cuando el contribuyente es persona con discapacidad y 9.659,44 euros cuando acredita un grado igual o superior al 65 por ciento. b): aumento de 3.219,81 euros por gastos de asistencia cuando necesita ayuda de terceras personas o movilidad reducida, o acredita el 65 por ciento.",
+        "Art. 2 quater c) y d): las mismas cuantías por cada ascendiente o descendiente con discapacidad que genere derecho al mínimo de los arts. 58 y 59 LIRPF, y el mismo aumento por gastos de asistencia por cada uno.",
+        "`Fiscal_types.DisabilityLevel` es el tipo del glosario: `None` no genera mínimo, `Between33And65` son 3.219,81 euros y `AtLeast65` son 9.659,44. No se declara un grado propio.",
+        "El aumento del apartado b) es una regla con `label` y `exception` sobre la cuantía del apartado a); el del apartado d) se aplica por persona con la misma regla. No se usa `not` para resolver la concurrencia entre «ayuda de terceras personas» y «grado igual o superior al 65 %» (ADR 003 §4.3).",
+        "9.659,44 euros no se obtiene multiplicando 3.219,81 por tres (el producto daría 9.659,43): se toma el literal del BOE.",
+        "Prorrateo del art. 61.1.ª por `taxpayers_sharing_minimum` con `Integer.max of 1, …`; cadena en `decimal` y un solo redondeo (ADR 003 §3.d.1).",
+        "Integrador (Oleada 2A): las listas se llaman `allowance_generating_descendants` / `allowance_generating_ascendants`, como en Galicia, y llegan YA DEPURADAS por `Minimo_personal.AllowanceGeneratingDescendants` / `AllowanceGeneratingAscendants` (arts. 58.1, 59.1, 61.2.ª y 61.5.ª). El scope autonómico no vuelve a filtrar: aplica importes autonómicos, el prorrateo del art. 61.1.ª y el art. 61.4.ª (ADR 004 §4).",
+        "Integrador (precisión ADR 004 §4): el art. 61.4.ª NO afecta al mínimo por discapacidad del art. 60 (2 quater): el descendiente o ascendiente fallecido computa su mínimo por discapacidad íntegro. La nota anterior que decía «aplica el art. 61.4.ª» se refiere solo a los mínimos por descendientes y ascendientes (W2-M-02 y W2-M-03).",
+        "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
+      ],
+      "catala_metadata": "declaration scope MadridDisabilityAllowance:\n  # Art. 2 quater a) y b): 3.219,81 euros anuales, 9.659,44 euros desde el 65 %\n  # y un aumento de 3.219,81 euros por gastos de asistencia.\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  input taxpayer_requires_assistance_or_reduced_mobility content boolean\n  # Art. 2 quater c) y d): por cada ascendiente o descendiente con discapacidad.\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  internal taxpayer_amount content decimal\n  internal taxpayer_assistance_increase content decimal\n  internal relative_amounts content list of decimal\n  output regional_disability_allowance content money\n",
+      "catala_metadata_sha256": "b79f7e7dc8d58f94f20578b615be87c7b1f3783ba4efbe70b1809e0fbe60bda8",
+      "fixed_amounts": [
+        "$3,219.81",
+        "$9,659.44"
+      ]
+    },
+    {
+      "id": "W2-M-05",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Deducción por nacimiento o adopción de hijos y por adopción internacional (arts. 4 y 5)",
+      "module_name": "Madrid_birth_and_adoption_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_birth_and_adoption_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_birth_and_adoption_deductions_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 4",
+        "CCAA_MADRID 5"
+      ],
+      "scopes": [
+        "MadridBirthOrAdoptionDeduction",
+        "MadridInternationalAdoptionDeduction"
+      ],
+      "using_modules": [
+        "Fiscal_types"
+      ],
+      "produces": [
+        {
+          "scope": "MadridBirthOrAdoptionDeduction",
+          "name": "birth_or_adoption_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MadridInternationalAdoptionDeduction",
+          "name": "international_adoption_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MadridBirthOrAdoptionDeduction",
+          "name": "article_4_income_limit_met",
+          "type": "boolean",
+          "from": "W2-M-17",
+          "from_scope": "MadridDeductionsIncomeLimits",
+          "from_name": "article_4_income_limit_met",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        },
+        {
+          "scope": "MadridBirthOrAdoptionDeduction",
+          "name": "family_unit_income_limit_met",
+          "type": "boolean",
+          "from": "W2-M-17",
+          "from_scope": "MadridDeductionsIncomeLimits",
+          "from_name": "family_unit_income_limit_met",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        }
+      ],
+      "boundary_thresholds": [
+        "50%"
+      ],
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 4.1: 721,70 euros por cada hijo nacido o adoptado, en el período del nacimiento o adopción y en los dos siguientes. Art. 4.2: en partos o adopciones múltiples, la cuantía del primer período en que se aplica la deducción se incrementa en 721,70 euros por cada hijo, es decir, se duplica.",
+        "Art. 4.3: solo tienen derecho los padres que convivan con los hijos; si conviven con ambos progenitores el importe se prorratea por partes iguales cuando opten por tributación individual (`Fiscal_types.FilingMode.Individual`). El prorrateo solo se aplica, por tanto, cuando `lives_with_both_parents` y la modalidad es individual.",
+        "Art. 5.1 y 5.3: 721,70 euros por cada hijo adoptado en el período; si el niño adoptado convive con ambos padres adoptivos el importe se incrementa un 50 % (1.082,55 euros) y se prorratea por partes iguales en tributación individual. El incremento y el prorrateo se componen en `decimal` y se convierten a `money` una sola vez (ADR 003 §3.d.1).",
+        "Art. 5.2: la deducción por adopción internacional es compatible con la del art. 4; no hay `exception` entre ellas.",
+        "Los límites de base imponible del art. 18.1 (30.930 euros individuales y 37.322,20 conjuntos en el párrafo segundo, y suma de bases de la unidad familiar de 61.860 euros en el párrafo tercero) llegan como los booleanos `article_4_income_limit_met` y `family_unit_income_limit_met` del ticket W2-M-17 (art. 18) y se aplican como `exception` de la regla general, nunca como condición negativa.",
+        "`taxpayers_sharing_deduction` es un entero >= 1 (precondición): la división se protege con `Integer.max of 1, …` (clase `zero_divisor`).",
+        "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
+      ],
+      "catala_metadata": "declaration scope MadridBirthOrAdoptionDeduction:\n  # Art. 4.1 y 4.2: 721,70 euros por hijo nacido o adoptado, duplicados en el\n  # primer período cuando el parto o la adopción es múltiple.\n  input children_count content integer\n  input multiple_birth_or_adoption content boolean\n  input first_period content boolean\n  input lives_with_both_parents content boolean\n  input filing_mode content Fiscal_types.FilingMode\n  input taxpayers_sharing_deduction content integer\n  # Art. 18.1, párrafos segundo y tercero: límites de base imponible del art. 4.\n  input article_4_income_limit_met content boolean\n  input family_unit_income_limit_met content boolean\n  internal amount_coefficient content decimal\n  output birth_or_adoption_deduction content money\n\ndeclaration scope MadridInternationalAdoptionDeduction:\n  # Art. 5.1 y 5.3: 721,70 euros por hijo adoptado, incrementados un 50 %\n  # cuando convive con ambos padres adoptivos.\n  input adopted_children_count content integer\n  input lives_with_both_adoptive_parents content boolean\n  input filing_mode content Fiscal_types.FilingMode\n  input taxpayers_sharing_deduction content integer\n  internal amount_coefficient content decimal\n  output international_adoption_deduction content money\n",
+      "catala_metadata_sha256": "38dd7e29e69b0cb5dd62c94d8826bbae67501566cc9c83afa1931de88c1ab9f3",
+      "fixed_amounts": [
+        "$721.70"
+      ]
+    },
+    {
+      "id": "W2-M-07",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Deducción por arrendamiento de vivienda habitual y por gastos derivados del arrendamiento de viviendas (arts. 8 y 8 bis)",
+      "module_name": "Madrid_housing_lease_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_housing_lease_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_housing_lease_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_housing_lease_deductions_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 8",
+        "CCAA_MADRID 8 bis"
+      ],
+      "scopes": [
+        "MadridPrimaryResidenceLeaseDeduction",
+        "MadridLeaseExpensesDeduction"
+      ],
+      "using_modules": [],
+      "produces": [
+        {
+          "scope": "MadridPrimaryResidenceLeaseDeduction",
+          "name": "primary_residence_lease_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MadridLeaseExpensesDeduction",
+          "name": "lease_expenses_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MadridPrimaryResidenceLeaseDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MadridPrimaryResidenceLeaseDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "MadridPrimaryResidenceLeaseDeduction",
+          "name": "articles_6_7_8_income_limit_met",
+          "type": "boolean",
+          "from": "W2-M-17",
+          "from_scope": "MadridDeductionsIncomeLimits",
+          "from_name": "articles_6_7_8_income_limit_met",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        },
+        {
+          "scope": "MadridPrimaryResidenceLeaseDeduction",
+          "name": "family_unit_income_limit_met",
+          "type": "boolean",
+          "from": "W2-M-17",
+          "from_scope": "MadridDeductionsIncomeLimits",
+          "from_name": "family_unit_income_limit_met",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        }
+      ],
+      "boundary_thresholds": [
+        "$1,237.20",
+        "$154.65",
+        "30%",
+        "20%",
+        "40",
+        "10%"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 8: 30 por ciento de las cantidades satisfechas por el arrendamiento de la vivienda habitual, con un máximo de deducción de 1.237,20 euros, para contribuyentes menores de cuarenta años; solo hay derecho cuando lo abonado supera el 20 por ciento de la base imponible (suma de la general y la del ahorro).",
+        "La comparación con el 20 por ciento se hace en `decimal` (`decimal of rent_amounts_paid > (decimal of (general_tax_base + savings_tax_base)) * 20%`), nunca con un producto en `money`, que redondearía antes de comparar y desplazaría el umbral un céntimo (ADR 003 §3.a).",
+        "Una base imponible negativa (arts. 48.a y 50.3) entra por la clase `negative_money`: el umbral del 20 por ciento se cumple y el 30 por ciento se aplica a las cantidades satisfechas con el tope de 1.237,20 euros. «menores de cuarenta años» es `taxpayer_age < 40` (ADR 003 §1.1).",
+        "Art. 8 bis: 10 por ciento de las cantidades satisfechas por conservación y reparación, formalización de contratos, primas de seguros por daños e impagos y certificados de eficiencia energética, con un límite de 154,65 euros anuales. El art. 18 no le impone límite de base imponible: no se le pasa el booleano del art. 18.2.",
+        "Ambos topes se aplican con `Money.min` sobre `money` (ADR 003 §3.b) y el porcentaje se compone en `decimal` con un solo redondeo final (ADR 003 §3.d.1)."
+      ],
+      "catala_metadata": "declaration scope MadridPrimaryResidenceLeaseDeduction:\n  # Art. 8: 30 % de las cantidades satisfechas, con un máximo de 1.237,20\n  # euros, para menores de cuarenta años y solo si lo abonado supera el 20 %\n  # de la base imponible (suma de la general y la del ahorro).\n  input taxpayer_age content integer\n  input rent_amounts_paid content money\n  input general_tax_base content money\n  input savings_tax_base content money\n  # Art. 18.1: límites de base imponible de la deducción del art. 8.\n  input articles_6_7_8_income_limit_met content boolean\n  input family_unit_income_limit_met content boolean\n  internal rent_over_twenty_percent content boolean\n  internal deduction_amount content decimal\n  output primary_residence_lease_deduction content money\n\ndeclaration scope MadridLeaseExpensesDeduction:\n  # Art. 8 bis: 10 % de los gastos satisfechos, con un límite de 154,65 euros\n  # anuales.\n  input lease_expenses_amount content money\n  internal deduction_amount content decimal\n  output lease_expenses_deduction content money\n",
+      "catala_metadata_sha256": "aff187ad7b9ce3f3c768a9ea22122e5cd9d978d3d233531af7d11c25ebab1317"
+    },
+    {
+      "id": "W2-M-08",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Deducción por cuidado de ascendientes y para el fomento del autoempleo de jóvenes menores de 35 años (arts. 7 bis y 16)",
+      "module_name": "Madrid_ascendants_and_selfemployment_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_ascendants_and_selfemployment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_ascendants_and_selfemployment_deductions_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 7 bis",
+        "CCAA_MADRID 16"
+      ],
+      "scopes": [
+        "MadridAscendantsCareDeduction",
+        "MadridYoungSelfEmploymentDeduction"
+      ],
+      "using_modules": [],
+      "produces": [
+        {
+          "scope": "MadridAscendantsCareDeduction",
+          "name": "ascendants_care_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MadridYoungSelfEmploymentDeduction",
+          "name": "young_selfemployment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "boundary_thresholds": [
+        "65",
+        "35"
+      ],
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 7 bis.1: 515,50 euros por cada ascendiente mayor de 65 años o con discapacidad por el que el contribuyente pueda aplicar el mínimo por ascendientes del art. 59 LIRPF. El derecho al mínimo lo determina la Oleada 1: el scope recibe el número de ascendientes con derecho, no reconstruye la elegibilidad.",
+        "Art. 7 bis.2: cuando dos o más contribuyentes tengan derecho respecto de los mismos ascendientes, el importe se prorratea por partes iguales. La cuantía se compone en `decimal` (número de ascendientes y cotitulares) y se convierte a `money` una sola vez (ADR 003 §3.d.1); `taxpayers_sharing_deduction` se protege con `Integer.max of 1, …`.",
+        "Art. 16: 1.031 euros por el alta por primera vez en el Censo de Empresarios, Profesionales y Retenedores, para menores de treinta y cinco años (`taxpayer_age < 35`, ADR 003 §1.1), con la actividad desarrollada principalmente en la Comunidad de Madrid y un año de permanencia en el censo.",
+        "El art. 18 no impone límite de base imponible a las deducciones de los arts. 7 bis y 16: no se les pasa ningún booleano del ticket W2-M-17.",
+        "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
+      ],
+      "catala_metadata": "declaration scope MadridAscendantsCareDeduction:\n  # Art. 7 bis.1: 515,50 euros por ascendiente mayor de 65 años o con\n  # discapacidad por el que se aplique el mínimo del art. 59 LIRPF.\n  input entitled_ascendants_count content integer\n  input taxpayers_sharing_deduction content integer\n  internal deduction_amount content decimal\n  output ascendants_care_deduction content money\n\ndeclaration scope MadridYoungSelfEmploymentDeduction:\n  # Art. 16: 1.031 euros por el alta censal, para menores de treinta y cinco\n  # años que se mantengan un año en el censo.\n  input taxpayer_age content integer\n  input first_census_registration content boolean\n  input activity_mainly_in_madrid content boolean\n  input registered_for_one_year content boolean\n  output young_selfemployment_deduction content money\n",
+      "catala_metadata_sha256": "032a864ed9aab623b0d4fa6279ddc4e5ac0a983112e01b5be27a705467ea9bf0",
+      "fixed_amounts": [
+        "$1,031.00",
+        "$515.50"
+      ]
+    }
+  ]
+}

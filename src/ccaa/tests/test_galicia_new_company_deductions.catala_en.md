@@ -139,12 +139,14 @@ scope Test_W2GA07_Nueve_Incremento_No_Concurre:
 declaration scope Test_W2GA07_Nueve_Tope_Nueve_Mil_U_Menos:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyInvestmentDeduction
 scope Test_W2GA07_Nueve_Tope_Nueve_Mil_U_Menos:
+  # Auditoría tanda 2: con las circunstancias del art. 5.Nueve.2 la deducción es
+  # min(45 % × base, 9.000) (Manual de ayuda Renta 2025, Galicia 10.11.9); frontera en base 20.000.
   # u - 0.01 del tope del incremento: el 15 % de 59.999,93 son 8.999,99, que sumados a los 6.000
   # euros del tope del número 1 dan 14.999,99.
-  definition result.investment_deduction_base equals $59,999.93
+  definition result.investment_deduction_base equals $19,999.97
   definition result.participation_and_entity_requirements_met equals true
   definition result.innovative_technology_or_university_entity equals true
-  assertion result.new_company_investment_deduction = $14,999.99
+  assertion result.new_company_investment_deduction = $8,999.99
 ```
 
 ```catala
@@ -152,11 +154,13 @@ scope Test_W2GA07_Nueve_Tope_Nueve_Mil_U_Menos:
 declaration scope Test_W2GA07_Nueve_Tope_Nueve_Mil_U:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyInvestmentDeduction
 scope Test_W2GA07_Nueve_Tope_Nueve_Mil_U:
+  # Auditoría tanda 2: con las circunstancias del art. 5.Nueve.2 la deducción es
+  # min(45 % × base, 9.000) (Manual de ayuda Renta 2025, Galicia 10.11.9); frontera en base 20.000.
   # u del tope del incremento: el 15 % de 60.000 son exactamente los 9.000 euros del límite.
-  definition result.investment_deduction_base equals $60,000
+  definition result.investment_deduction_base equals $20,000.00
   definition result.participation_and_entity_requirements_met equals true
   definition result.innovative_technology_or_university_entity equals true
-  assertion result.new_company_investment_deduction = $15,000
+  assertion result.new_company_investment_deduction = $9,000.00
 ```
 
 ```catala
@@ -164,13 +168,15 @@ scope Test_W2GA07_Nueve_Tope_Nueve_Mil_U:
 declaration scope Test_W2GA07_Nueve_Tope_Nueve_Mil_U_Mas:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyInvestmentDeduction
 scope Test_W2GA07_Nueve_Tope_Nueve_Mil_U_Mas:
+  # Auditoría tanda 2: con las circunstancias del art. 5.Nueve.2 la deducción es
+  # min(45 % × base, 9.000) (Manual de ayuda Renta 2025, Galicia 10.11.9); frontera en base 20.000.
   # u + 0.01 del tope del incremento: el 15 % de 60.000,07 sería 9.000,01 y el límite lo devuelve a
   # 9.000, así que el total vuelve a ser 15.000. El incremento es una deducción adicional con su
   # propio tope: no eleva el de 6.000 euros del número 1.
-  definition result.investment_deduction_base equals $60,000.07
+  definition result.investment_deduction_base equals $20,000.03
   definition result.participation_and_entity_requirements_met equals true
   definition result.innovative_technology_or_university_entity equals true
-  assertion result.new_company_investment_deduction = $15,000
+  assertion result.new_company_investment_deduction = $9,000.00
 ```
 
 ```catala
@@ -194,6 +200,7 @@ scope Test_W2GA07_Nueve_Redondeo_Unico_Porcentajes:
 declaration scope Test_W2GA07_Diez_Sin_Requisitos:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_W2GA07_Diez_Sin_Requisitos:
+  definition result.innovative_technology_or_university_entity equals false
   definition result.investment_deduction_base equals $100,000
   definition result.loaned_or_guaranteed_deduction_base equals $50,000
   # Sin los requisitos de las letras a) a e) del número 1 no hay deducción.
@@ -206,6 +213,7 @@ scope Test_W2GA07_Diez_Sin_Requisitos:
 declaration scope Test_W2GA07_Diez_Bases_Cero:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_W2GA07_Diez_Bases_Cero:
+  definition result.innovative_technology_or_university_entity equals false
   # Las dos cantidades a cero (clase `zero_divisor`): sin base no hay deducción.
   definition result.investment_deduction_base equals $0
   definition result.loaned_or_guaranteed_deduction_base equals $0
@@ -218,6 +226,7 @@ scope Test_W2GA07_Diez_Bases_Cero:
 declaration scope Test_W2GA07_Diez_Base_Un_Centimo:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_W2GA07_Diez_Base_Un_Centimo:
+  definition result.innovative_technology_or_university_entity equals false
   definition result.investment_deduction_base equals $0.01
   definition result.loaned_or_guaranteed_deduction_base equals $0
   definition result.participation_and_entity_requirements_met equals true
@@ -231,6 +240,7 @@ scope Test_W2GA07_Diez_Base_Un_Centimo:
 declaration scope Test_W2GA07_Diez_Solo_Inversion:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_W2GA07_Diez_Solo_Inversion:
+  definition result.innovative_technology_or_university_entity equals false
   # Art. 5.Diez.1.a): el 30 % de las cantidades invertidas, sin ninguna cantidad prestada.
   definition result.investment_deduction_base equals $10,000
   definition result.loaned_or_guaranteed_deduction_base equals $0
@@ -243,6 +253,7 @@ scope Test_W2GA07_Diez_Solo_Inversion:
 declaration scope Test_W2GA07_Diez_Solo_Prestamo:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_W2GA07_Diez_Solo_Prestamo:
+  definition result.innovative_technology_or_university_entity equals false
   # Art. 5.Diez.1.b): el 30 % de las cantidades prestadas o garantizadas, sin inversión.
   definition result.investment_deduction_base equals $0
   definition result.loaned_or_guaranteed_deduction_base equals $10,000
@@ -255,6 +266,7 @@ scope Test_W2GA07_Diez_Solo_Prestamo:
 declaration scope Test_W2GA07_Diez_Tope_Conjunto_U_Menos:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_W2GA07_Diez_Tope_Conjunto_U_Menos:
+  definition result.innovative_technology_or_university_entity equals false
   # u - 0.01 del límite conjunto de 20.000 euros: las dos cantidades suman 66.666,63 y su 30 % son
   # 19.999,99.
   definition result.investment_deduction_base equals $30,000
@@ -268,6 +280,7 @@ scope Test_W2GA07_Diez_Tope_Conjunto_U_Menos:
 declaration scope Test_W2GA07_Diez_Tope_Conjunto_U:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_W2GA07_Diez_Tope_Conjunto_U:
+  definition result.innovative_technology_or_university_entity equals false
   # u del límite conjunto: las dos cantidades suman 66.666,66 y su 30 % son 19.999,998, que el
   # redondeo único lleva a 20.000, es decir, al límite exacto.
   definition result.investment_deduction_base equals $30,000
@@ -281,6 +294,7 @@ scope Test_W2GA07_Diez_Tope_Conjunto_U:
 declaration scope Test_W2GA07_Diez_Tope_Conjunto_U_Mas:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_W2GA07_Diez_Tope_Conjunto_U_Mas:
+  definition result.innovative_technology_or_university_entity equals false
   # u + 0.01 del límite conjunto: las dos cantidades suman 66.666,70 y su 30 % serían 20.000,01,
   # que el límite devuelve a 20.000.
   definition result.investment_deduction_base equals $30,000.03
@@ -294,6 +308,7 @@ scope Test_W2GA07_Diez_Tope_Conjunto_U_Mas:
 declaration scope Test_W2GA07_Diez_Redondeo_Unico_Sobre_La_Suma:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_W2GA07_Diez_Redondeo_Unico_Sobre_La_Suma:
+  definition result.innovative_technology_or_university_entity equals false
   # Las dos cantidades suman 2.000,02 y su 30 % son 600,006, que con un solo redondeo dan 600,01.
   # Redondear cada cantidad por separado (300,003 y 300,003) daría 600 en lugar de 600,01: la ley
   # describe una sola base con límite conjunto.
@@ -301,4 +316,60 @@ scope Test_W2GA07_Diez_Redondeo_Unico_Sobre_La_Suma:
   definition result.loaned_or_guaranteed_deduction_base equals $1,000.01
   definition result.participation_and_entity_requirements_met equals true
   assertion result.new_company_financing_deduction = $600.01
+```
+
+## Art. 5.Diez.2: 45 % con límite independiente de 35.000 (auditoría tanda 2)
+
+Manual práctico de Renta 2025 de la AEAT (Galicia): con las circunstancias del número 2 la
+inversión en acciones deduce el 45 % con límite de 35.000 euros, «independiente del límite
+general de 20.000 euros», que sigue aplicándose al préstamo o garantía al 30 %.
+
+```catala
+#[test]
+declaration scope Test_W2GA07_Diez_Dos_Tope_35000_U_Menos:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
+
+scope Test_W2GA07_Diez_Dos_Tope_35000_U_Menos:
+  # 77.777,75 × 45 % = 34.999,9875 → 34.999,99.
+  definition result.investment_deduction_base equals $77,777.75
+  definition result.loaned_or_guaranteed_deduction_base equals $0.00
+  definition result.participation_and_entity_requirements_met equals true
+  definition result.innovative_technology_or_university_entity equals true
+  assertion result.new_company_financing_deduction = $34,999.99
+
+#[test]
+declaration scope Test_W2GA07_Diez_Dos_Tope_35000_U:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
+
+scope Test_W2GA07_Diez_Dos_Tope_35000_U:
+  # 77.777,78 × 45 % = 35.000,001 → 35.000,00.
+  definition result.investment_deduction_base equals $77,777.78
+  definition result.loaned_or_guaranteed_deduction_base equals $0.00
+  definition result.participation_and_entity_requirements_met equals true
+  definition result.innovative_technology_or_university_entity equals true
+  assertion result.new_company_financing_deduction = $35,000.00
+
+#[test]
+declaration scope Test_W2GA07_Diez_Dos_Tope_35000_U_Mas:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
+
+scope Test_W2GA07_Diez_Dos_Tope_35000_U_Mas:
+  # 77.777,80 × 45 % = 35.000,01 → tope 35.000,00.
+  definition result.investment_deduction_base equals $77,777.80
+  definition result.loaned_or_guaranteed_deduction_base equals $0.00
+  definition result.participation_and_entity_requirements_met equals true
+  definition result.innovative_technology_or_university_entity equals true
+  assertion result.new_company_financing_deduction = $35,000.00
+
+#[test]
+declaration scope Test_W2GA07_Diez_Dos_Con_Prestamo:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
+
+scope Test_W2GA07_Diez_Dos_Con_Prestamo:
+  # Inversión 100.000 al 45 % → tope 35.000; préstamo 10.000 al 30 % = 3.000 (límite general).
+  definition result.investment_deduction_base equals $100,000.00
+  definition result.loaned_or_guaranteed_deduction_base equals $10,000.00
+  definition result.participation_and_entity_requirements_met equals true
+  definition result.innovative_technology_or_university_entity equals true
+  assertion result.new_company_financing_deduction = $38,000.00
 ```

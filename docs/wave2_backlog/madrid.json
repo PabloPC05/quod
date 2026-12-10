@@ -681,9 +681,6 @@
       ],
       "consumes": [],
       "boundary_thresholds": [
-        "$5,956.65",
-        "$1,234.26",
-        "$1,502.58",
         "65",
         "75"
       ],
@@ -699,10 +696,16 @@
         "`Minimo_personal.Ascendant` es el tipo compartido del glosario (§5): se reutiliza en lugar de declarar otra estructura de ascendiente. La lista que recibe el scope es la de ascendientes con derecho al mínimo del art. 59 LIRPF, que determina la Oleada 1; este ticket solo sustituye las cuantías.",
         "Importes compuestos: la cuantía por ascendiente se compone en `decimal` (`$1.00 * (cuantía / contribuyentes)`) y el total se obtiene con `Money.sum` sobre importes ya legales por persona; un solo redondeo por importe legal (ADR 003 §3.c.2 y §3.d.1).",
         "ADR 004 §4: ascendiente fallecido computa en el mínimo autonómico por 1.150 € (art. 61.4.ª LIRPF); Madrid no fija cuantía propia.",
-        "Integrador (Oleada 2A): la entrada se llama `allowance_generating_ascendants`, como en Galicia, y llega YA DEPURADA por `Minimo_personal.AllowanceGeneratingAscendants` (art. 59.1: convivencia al menos la mitad del período y rentas ≤ 8.000 €; art. 61.2.ª: declaración con rentas > 1.800 €; art. 61.5.ª). El scope autonómico NO vuelve a filtrar: aplica los importes autonómicos por edad, el prorrateo del art. 61.1.ª y el art. 61.4.ª (ADR 004 §4)."
+        "Integrador (Oleada 2A): la entrada se llama `allowance_generating_ascendants`, como en Galicia, y llega YA DEPURADA por `Minimo_personal.AllowanceGeneratingAscendants` (art. 59.1: convivencia al menos la mitad del período y rentas ≤ 8.000 €; art. 61.2.ª: declaración con rentas > 1.800 €; art. 61.5.ª). El scope autonómico NO vuelve a filtrar: aplica los importes autonómicos por edad, el prorrateo del art. 61.1.ª y el art. 61.4.ª (ADR 004 §4).",
+        "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
       ],
       "catala_metadata": "declaration scope MadridTaxpayerPersonalAllowance:\n  # Art. 2 a) y b): 5.956,65 euros anuales y los aumentos de 1.234,26 euros\n  # (más de 65 años) y 1.502,58 euros (más de 75 años).\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  internal taxpayer_age content integer\n  output regional_taxpayer_personal_allowance content money\n\ndeclaration scope MadridAscendantsAllowance:\n  # Art. 2 ter: 1.234,26 euros anuales por ascendiente, con un aumento de\n  # 1.502,58 euros cuando es mayor de 75 años.\n  input accrual_date content date\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal ascendant_ages content list of integer\n  internal amount_per_ascendant content list of decimal\n  output regional_ascendants_allowance content money\n",
-      "catala_metadata_sha256": "c0e8a98ace8fd31cdd40453db9a06ad1a0ce4b4c04b1bec96e3cc1210653be32"
+      "catala_metadata_sha256": "c0e8a98ace8fd31cdd40453db9a06ad1a0ce4b4c04b1bec96e3cc1210653be32",
+      "fixed_amounts": [
+        "$1,234.26",
+        "$1,502.58",
+        "$5,956.65"
+      ]
     },
     {
       "id": "W2-M-03",
@@ -744,11 +747,6 @@
         }
       ],
       "boundary_thresholds": [
-        "$2,575.85",
-        "$2,897.83",
-        "$4,400.00",
-        "$4,950.00",
-        "$3,005.16",
         "3"
       ],
       "edge_classes": [
@@ -765,10 +763,18 @@
         "Prorrateo del art. 61.1.ª por `taxpayers_sharing_minimum` con `Integer.max of 1, …`; cadena en `decimal` y un solo redondeo por importe legal (ADR 003 §3.d.1).",
         "Duda abierta D-1 del fragmento: el art. 61.4.ª LIRPF (cuantía de 2.400 euros por descendiente fallecido) no se aplica aquí porque el art. 2 bis solo sustituye las cuantías de los arts. 57 a 60; su aplicación al mínimo autonómico exige ADR.",
         "ADR 004 §4: descendiente fallecido computa en el mínimo autonómico por 2.400 € (art. 61.4.ª LIRPF); Madrid no fija cuantía propia.",
-        "Integrador (Oleada 2A): las listas se llaman `allowance_generating_descendants` / `allowance_generating_ascendants`, como en Galicia, y llegan YA DEPURADAS por `Minimo_personal.AllowanceGeneratingDescendants` / `AllowanceGeneratingAscendants` (arts. 58.1, 59.1, 61.2.ª y 61.5.ª). El scope autonómico no vuelve a filtrar: aplica importes autonómicos, el prorrateo del art. 61.1.ª y el art. 61.4.ª (ADR 004 §4)."
+        "Integrador (Oleada 2A): las listas se llaman `allowance_generating_descendants` / `allowance_generating_ascendants`, como en Galicia, y llegan YA DEPURADAS por `Minimo_personal.AllowanceGeneratingDescendants` / `AllowanceGeneratingAscendants` (arts. 58.1, 59.1, 61.2.ª y 61.5.ª). El scope autonómico no vuelve a filtrar: aplica importes autonómicos, el prorrateo del art. 61.1.ª y el art. 61.4.ª (ADR 004 §4).",
+        "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
       ],
       "catala_metadata": "declaration scope MadridDescendantsAllowance:\n  # Art. 2 bis: 2.575,85 euros por el primero, 2.897,83 por el segundo, 4.400\n  # por el tercero y 4.950 por el cuarto y siguientes, con un aumento de\n  # 3.005,16 euros cuando el descendiente es menor de tres años.\n  input accrual_date content date\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  descendants_generating_allowance scope Minimo_personal.AllowanceGeneratingDescendants\n  internal entitled_descendants content list of Minimo_personal.Descendant\n  internal amount_per_descendant content list of decimal\n  output regional_descendants_allowance content money\n",
-      "catala_metadata_sha256": "8c87516331f58d5097bb2e2f63086bc5ee4932a256167a92f7dda658975ea025"
+      "catala_metadata_sha256": "8c87516331f58d5097bb2e2f63086bc5ee4932a256167a92f7dda658975ea025",
+      "fixed_amounts": [
+        "$2,575.85",
+        "$2,897.83",
+        "$3,005.16",
+        "$4,400.00",
+        "$4,950.00"
+      ]
     },
     {
       "id": "W2-M-04",
@@ -798,8 +804,6 @@
       ],
       "consumes": [],
       "boundary_thresholds": [
-        "$3,219.81",
-        "$9,659.44",
         "33%",
         "65%"
       ],
@@ -816,10 +820,15 @@
         "9.659,44 euros no se obtiene multiplicando 3.219,81 por tres (el producto daría 9.659,43): se toma el literal del BOE.",
         "Prorrateo del art. 61.1.ª por `taxpayers_sharing_minimum` con `Integer.max of 1, …`; cadena en `decimal` y un solo redondeo (ADR 003 §3.d.1).",
         "Integrador (Oleada 2A): las listas se llaman `allowance_generating_descendants` / `allowance_generating_ascendants`, como en Galicia, y llegan YA DEPURADAS por `Minimo_personal.AllowanceGeneratingDescendants` / `AllowanceGeneratingAscendants` (arts. 58.1, 59.1, 61.2.ª y 61.5.ª). El scope autonómico no vuelve a filtrar: aplica importes autonómicos, el prorrateo del art. 61.1.ª y el art. 61.4.ª (ADR 004 §4).",
-        "Integrador (precisión ADR 004 §4): el art. 61.4.ª NO afecta al mínimo por discapacidad del art. 60 (2 quater): el descendiente o ascendiente fallecido computa su mínimo por discapacidad íntegro. La nota anterior que decía «aplica el art. 61.4.ª» se refiere solo a los mínimos por descendientes y ascendientes (W2-M-02 y W2-M-03)."
+        "Integrador (precisión ADR 004 §4): el art. 61.4.ª NO afecta al mínimo por discapacidad del art. 60 (2 quater): el descendiente o ascendiente fallecido computa su mínimo por discapacidad íntegro. La nota anterior que decía «aplica el art. 61.4.ª» se refiere solo a los mínimos por descendientes y ascendientes (W2-M-02 y W2-M-03).",
+        "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
       ],
       "catala_metadata": "declaration scope MadridDisabilityAllowance:\n  # Art. 2 quater a) y b): 3.219,81 euros anuales, 9.659,44 euros desde el 65 %\n  # y un aumento de 3.219,81 euros por gastos de asistencia.\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  input taxpayer_requires_assistance_or_reduced_mobility content boolean\n  # Art. 2 quater c) y d): por cada ascendiente o descendiente con discapacidad.\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  internal taxpayer_amount content decimal\n  internal taxpayer_assistance_increase content decimal\n  internal relative_amounts content list of decimal\n  output regional_disability_allowance content money\n",
-      "catala_metadata_sha256": "b79f7e7dc8d58f94f20578b615be87c7b1f3783ba4efbe70b1809e0fbe60bda8"
+      "catala_metadata_sha256": "b79f7e7dc8d58f94f20578b615be87c7b1f3783ba4efbe70b1809e0fbe60bda8",
+      "fixed_amounts": [
+        "$3,219.81",
+        "$9,659.44"
+      ]
     },
     {
       "id": "W2-M-05",
@@ -872,7 +881,6 @@
         }
       ],
       "boundary_thresholds": [
-        "$721.70",
         "50%"
       ],
       "edge_classes": [
@@ -885,10 +893,14 @@
         "Art. 5.1 y 5.3: 721,70 euros por cada hijo adoptado en el período; si el niño adoptado convive con ambos padres adoptivos el importe se incrementa un 50 % (1.082,55 euros) y se prorratea por partes iguales en tributación individual. El incremento y el prorrateo se componen en `decimal` y se convierten a `money` una sola vez (ADR 003 §3.d.1).",
         "Art. 5.2: la deducción por adopción internacional es compatible con la del art. 4; no hay `exception` entre ellas.",
         "Los límites de base imponible del art. 18.1 (30.930 euros individuales y 37.322,20 conjuntos en el párrafo segundo, y suma de bases de la unidad familiar de 61.860 euros en el párrafo tercero) llegan como los booleanos `article_4_income_limit_met` y `family_unit_income_limit_met` del ticket W2-M-17 (art. 18) y se aplican como `exception` de la regla general, nunca como condición negativa.",
-        "`taxpayers_sharing_deduction` es un entero >= 1 (precondición): la división se protege con `Integer.max of 1, …` (clase `zero_divisor`)."
+        "`taxpayers_sharing_deduction` es un entero >= 1 (precondición): la división se protege con `Integer.max of 1, …` (clase `zero_divisor`).",
+        "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
       ],
       "catala_metadata": "declaration scope MadridBirthOrAdoptionDeduction:\n  # Art. 4.1 y 4.2: 721,70 euros por hijo nacido o adoptado, duplicados en el\n  # primer período cuando el parto o la adopción es múltiple.\n  input children_count content integer\n  input multiple_birth_or_adoption content boolean\n  input first_period content boolean\n  input lives_with_both_parents content boolean\n  input filing_mode content Fiscal_types.FilingMode\n  input taxpayers_sharing_deduction content integer\n  # Art. 18.1, párrafos segundo y tercero: límites de base imponible del art. 4.\n  input article_4_income_limit_met content boolean\n  input family_unit_income_limit_met content boolean\n  internal amount_coefficient content decimal\n  output birth_or_adoption_deduction content money\n\ndeclaration scope MadridInternationalAdoptionDeduction:\n  # Art. 5.1 y 5.3: 721,70 euros por hijo adoptado, incrementados un 50 %\n  # cuando convive con ambos padres adoptivos.\n  input adopted_children_count content integer\n  input lives_with_both_adoptive_parents content boolean\n  input filing_mode content Fiscal_types.FilingMode\n  input taxpayers_sharing_deduction content integer\n  internal amount_coefficient content decimal\n  output international_adoption_deduction content money\n",
-      "catala_metadata_sha256": "38dd7e29e69b0cb5dd62c94d8826bbae67501566cc9c83afa1931de88c1ab9f3"
+      "catala_metadata_sha256": "38dd7e29e69b0cb5dd62c94d8826bbae67501566cc9c83afa1931de88c1ab9f3",
+      "fixed_amounts": [
+        "$721.70"
+      ]
     },
     {
       "id": "W2-M-06",
@@ -941,10 +953,6 @@
         }
       ],
       "boundary_thresholds": [
-        "$618.60",
-        "$773.25",
-        "$927.90",
-        "$1,546.50",
         "183",
         "65",
         "33%",
@@ -962,10 +970,17 @@
         "Art. 7.1: 1.546,50 euros por cada persona mayor de 65 años o con discapacidad igual o superior al 33 por 100 que conviva más de 183 días en régimen de acogimiento sin contraprestación y no haya dado lugar a ayudas o subvenciones de la Comunidad de Madrid.",
         "Art. 7.2: no procede la deducción en el acogimiento de mayores de 65 años cuando el acogido esté ligado al contribuyente por consanguinidad o afinidad de grado igual o inferior al cuarto. Es una `exception` de la regla general (label propio), no una condición negativa; la exclusión alcanza solo al supuesto de mayores de 65 años, de modo que una persona con discapacidad menor de 65 años ligada por parentesco sí genera derecho.",
         "Art. 7.3: prorrateo por partes iguales cuando la persona acogida genera derecho para más de un contribuyente. Cadena en `decimal` y un solo redondeo (ADR 003 §3.d.1); `taxpayers_sharing_deduction` se protege con `Integer.max of 1, …`.",
-        "El límite de base imponible del art. 18.1 llega como booleano del ticket W2-M-17 y se aplica como `exception`."
+        "El límite de base imponible del art. 18.1 llega como booleano del ticket W2-M-17 y se aplica como `exception`.",
+        "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
       ],
       "catala_metadata": "declaration structure MadridFosteredMinor:\n  data foster_care_days content integer\n  data adopted_during_period content boolean\n  data taxpayers_sharing_deduction content integer\n\ndeclaration structure MadridFosteredPerson:\n  data age content integer\n  data disability_level content Fiscal_types.DisabilityLevel\n  data foster_care_days content integer\n  data received_regional_grants content boolean\n  data relationship_degree content integer\n  data taxpayers_sharing_deduction content integer\n\ndeclaration scope MadridFamilyFosterCareDeduction:\n  # Art. 6.1 y 6.2: 618,60 euros por el primer menor, 773,25 por el segundo y\n  # 927,90 por el tercero y siguientes, con más de 183 días de acogimiento.\n  input fostered_minors content list of MadridFosteredMinor\n  # Art. 18.1: límite de base imponible de las deducciones de los arts. 6 y 7.\n  input articles_6_7_8_income_limit_met content boolean\n  internal qualifying_minors content list of MadridFosteredMinor\n  internal amount_per_minor content list of decimal\n  output family_foster_care_deduction content money\n\ndeclaration scope MadridUnpaidElderlyFosterCareDeduction:\n  # Art. 7.1: 1.546,50 euros por persona acogida; el art. 7.2 excluye al\n  # acogido mayor de 65 años con parentesco de grado igual o inferior al cuarto.\n  input fostered_persons content list of MadridFosteredPerson\n  # Art. 18.1: límite de base imponible de las deducciones de los arts. 6 y 7.\n  input articles_6_7_8_income_limit_met content boolean\n  internal qualifying_persons content list of MadridFosteredPerson\n  internal amount_per_person content list of decimal\n  output unpaid_elderly_foster_care_deduction content money\n",
-      "catala_metadata_sha256": "0dc288cab9f1d83fe513244f6474013707b190322de5401dc252e0d5f95485ca"
+      "catala_metadata_sha256": "0dc288cab9f1d83fe513244f6474013707b190322de5401dc252e0d5f95485ca",
+      "fixed_amounts": [
+        "$1,546.50",
+        "$618.60",
+        "$773.25",
+        "$927.90"
+      ]
     },
     {
       "id": "W2-M-07",
@@ -1085,8 +1100,6 @@
       ],
       "consumes": [],
       "boundary_thresholds": [
-        "$515.50",
-        "$1,031.00",
         "65",
         "35"
       ],
@@ -1098,10 +1111,15 @@
         "Art. 7 bis.1: 515,50 euros por cada ascendiente mayor de 65 años o con discapacidad por el que el contribuyente pueda aplicar el mínimo por ascendientes del art. 59 LIRPF. El derecho al mínimo lo determina la Oleada 1: el scope recibe el número de ascendientes con derecho, no reconstruye la elegibilidad.",
         "Art. 7 bis.2: cuando dos o más contribuyentes tengan derecho respecto de los mismos ascendientes, el importe se prorratea por partes iguales. La cuantía se compone en `decimal` (número de ascendientes y cotitulares) y se convierte a `money` una sola vez (ADR 003 §3.d.1); `taxpayers_sharing_deduction` se protege con `Integer.max of 1, …`.",
         "Art. 16: 1.031 euros por el alta por primera vez en el Censo de Empresarios, Profesionales y Retenedores, para menores de treinta y cinco años (`taxpayer_age < 35`, ADR 003 §1.1), con la actividad desarrollada principalmente en la Comunidad de Madrid y un año de permanencia en el censo.",
-        "El art. 18 no impone límite de base imponible a las deducciones de los arts. 7 bis y 16: no se les pasa ningún booleano del ticket W2-M-17."
+        "El art. 18 no impone límite de base imponible a las deducciones de los arts. 7 bis y 16: no se les pasa ningún booleano del ticket W2-M-17.",
+        "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
       ],
       "catala_metadata": "declaration scope MadridAscendantsCareDeduction:\n  # Art. 7 bis.1: 515,50 euros por ascendiente mayor de 65 años o con\n  # discapacidad por el que se aplique el mínimo del art. 59 LIRPF.\n  input entitled_ascendants_count content integer\n  input taxpayers_sharing_deduction content integer\n  internal deduction_amount content decimal\n  output ascendants_care_deduction content money\n\ndeclaration scope MadridYoungSelfEmploymentDeduction:\n  # Art. 16: 1.031 euros por el alta censal, para menores de treinta y cinco\n  # años que se mantengan un año en el censo.\n  input taxpayer_age content integer\n  input first_census_registration content boolean\n  input activity_mainly_in_madrid content boolean\n  input registered_for_one_year content boolean\n  output young_selfemployment_deduction content money\n",
-      "catala_metadata_sha256": "032a864ed9aab623b0d4fa6279ddc4e5ac0a983112e01b5be27a705467ea9bf0"
+      "catala_metadata_sha256": "032a864ed9aab623b0d4fa6279ddc4e5ac0a983112e01b5be27a705467ea9bf0",
+      "fixed_amounts": [
+        "$1,031.00",
+        "$515.50"
+      ]
     },
     {
       "id": "W2-M-09",
