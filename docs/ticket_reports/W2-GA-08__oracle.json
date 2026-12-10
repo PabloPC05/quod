@@ -1,0 +1,132 @@
+{
+  "ticket_id": "W2-GA-08",
+  "role": "oracle",
+  "module": "Galicia_market_and_project_deductions",
+  "thresholds_verified": [
+    "$4,000.00",
+    "$10,000.00",
+    "$26,666.40",
+    "$26,666.60",
+    "$26,666.66",
+    "$26,666.67",
+    "$9,999.99",
+    "$10,000.01",
+    "$999.99",
+    "$1,000.00",
+    "$2,000.00",
+    "$0.00",
+    "10 %",
+    "20 %",
+    "15 %",
+    "tres años",
+    "cuatro ejercicios"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "5.Once.1",
+      "summary": "El límite de 4.000 euros acota la deducción y no la base («con un límite de 4.000 euros, el 15 % de las cantidades invertidas»). Se prueba con una base de $26,666.40 y $26,666.60, muy por encima de 4.000 euros, cuyas deducciones son $3,999.96 y $3,999.99 y no topan; la lectura contraria es el error de moldeado más probable del artículo.",
+      "adr": null
+    },
+    {
+      "article": "5.Once.1",
+      "summary": "El orden legal es producto, tope y prorrateo: el párrafo segundo prorratea «la deducción total calculada conforme al párrafo anterior», y el párrafo anterior es el que lleva el límite de 4.000 euros. La deducción máxima por ejercicio es por tanto 4.000 ÷ 4 = $1,000.00 y no $4,000.00. El caso de base $40,000.00 lo discrimina: producto $6,000.00, tope $4,000.00, salida $1,000.00; prorratear antes de topar daría $1,500.00 y no prorratear, $4,000.00.",
+      "adr": null
+    },
+    {
+      "article": "5.Once.1, párrafo segundo",
+      "summary": "«En el ejercicio en que se realice la inversión y en los tres ejercicios siguientes» son cuatro ejercicios, así que el divisor es 4, literal del texto, y el output del scope es el importe de un solo ejercicio: con base $10,000.00 la salida es $375.00 y no $1,500.00; con $20,000.00 es $750.00 (con 3 ejercicios daría $1,000.00 y con 5, $600.00).",
+      "adr": null
+    },
+    {
+      "article": "5.Once.1 y 5.Veintiuno",
+      "summary": "El prorrateo se compone en decimal y se convierte a money una sola vez («$1.00 * (decimal of total / 4.0)», rounding_notes del ticket y ADR 003 §3.d.1), con un único redondeo intermedio legitimado por ser la deducción total un importe legal (ADR 003 §3.c.2). Los casos $10,000.13 (1.500,0195 → 1.500,02 → 375,005 → $375.01) y $10,000.07 (1.500,0105 → 1.500,01 → 375,0025 → $375.00) fijan ese único redondeo; el 20 % del art. 5.Veintiuno se fija con $1,000.01 → $200.00 y $1,000.03 → $200.01.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veintiuno",
+      "summary": "El tope de 10.000 euros del art. 5.Veintiuno acota la base y no la deducción («se aplicará sobre una base máxima de 10.000 euros para cada entidad»), al contrario que el art. 5.Once. La deducción máxima por entidad es 0,20 × 10.000,00 = $2,000.00, y el artículo no prorratea: la base de $8,000.00 da $1,600.00 enteros en el ejercicio de la inversión. El importe exactamente igual al límite cabe entero (ADR 003 §1.2): $10,000.00 → $2,000.00.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Once.2 y 5.Veintiuno",
+      "summary": "La spec congelada colapsa las letras a) a d) del art. 5.Once.2 y los requisitos del art. 5.Veintiuno (proyecto de los arts. 17 y 20 de la Ley 2/2024 y objeto social exclusivo) en un solo input requirements_met boolean. El 10 % de participación y el plazo de tres años no son magnitudes computables desde un test: se prueban las dos polaridades y una por cada letra (cuatro casos del art. 5.Once.2, todos con $0.00, «pérdida del beneficio fiscal» del art. 5.Once.3) y el umbral en sí queda documentado como contrato del llamador.",
+      "adr": null
+    },
+    {
+      "article": "5.Once.1 y 5.Veintiuno",
+      "summary": "Las cantidades invertidas negativas están fuera de dominio y el texto no manda acotar, pero la regla de deducciones de la Oleada 2 (ADR 003 §4.1, redacción del 2026-12-10) es explícita —«toda deducción en cuota […] nunca es negativo: […] la salida se acota en $0»—, así que los casos negativos se esperan en $0.00 y no en -$37.50 ni -$200.00.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Once.2 y 5.Veintiuno",
+      "summary": "zero_divisor_fields está vacío y con razón: el único divisor del artículo es el 4 del prorrateo, constante y nunca cero. La evidencia de la clase es la base a $0.00 con el divisor 4 en juego en los dos scopes (0,00 ÷ 4 = 0,00 sin cociente indefinido), que además hace visible el defecto de un reparto implementado como «base entre total».",
+      "adr": null
+    },
+    {
+      "article": "5.Once.4 y 5.Veintiuno, último párrafo",
+      "summary": "Las incompatibilidades no se modelan en los scopes, en línea con ADR 004 §2: cada scope calcula su deducción y la elección entre incompatibles entra como dato del llamador. El art. 5.Once es incompatible «con las deducciones previstas en los apartados 9 y 10» para las mismas inversiones y el art. 5.Veintiuno «con cualquier otra prevista en este artículo» por la misma inversión en capital; sin un scope que reciba las dos deducciones no hay caso de test posible.",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.Once.1",
+      "summary": "El cierre del ticket W2-GA-07 (oracle) deja dos aserciones de deducción negativa (-$300.00) apoyadas en la lectura de que el signo se conserva donde la ley no manda acotar, mientras que ADR 003 §4.1 fija desde el 2026-12-10 que «toda deducción en cuota (estatal o autonómica) es una minoración y su importe nunca es negativo» y manda acotar en $0. Este fichero espera $0.00 en los cuatro casos negativos. Una de las dos lecturas sobra: o se revisa el test de W2-GA-07 o se matiza la regla del ADR para distinguir bases de deducciones.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Once.1",
+      "summary": "El límite de 4.000 euros admite una lectura anual (el ejercicio deduce hasta 4.000 y el resto de la deducción se reparte) que el texto no sostiene, porque el párrafo segundo prorratea «la deducción total calculada conforme al párrafo anterior». Como los campos intermedios son internal (total_deduction, instalment_share), el test solo puede observar la salida: los casos de $40,000.00 y $100,000.00 fallan si el módulo aplica el tope por ejercicio en lugar de sobre el total. Es el punto donde el cruce con la implementación tiene más valor.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Once.2 y 5.Veintiuno",
+      "summary": "Los umbrales del 10 % de participación y del plazo de tres años del art. 5.Once.2, y los arts. 17 y 20 de la Ley 2/2024 con el «objeto social exclusivo» del art. 5.Veintiuno, viajan dentro de un booleano del llamador y quedan sin red de test numérica: la frontera (participación igual al 10 % del capital, mantenimiento de exactamente tres años, y las letras a) y c) cumplidas «durante todo el plazo de mantenimiento» del párrafo final del apartado 2) la resuelve quien construye el booleano, fuera de este módulo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Veintiuno",
+      "summary": "El tope de la base es «para cada entidad, con independencia de que la inversión se realice en uno o en varios periodos impositivos», y el módulo no tiene historial: el consumo plurianual de los 10.000 euros y el número de entidades distintas son del llamador. Falta fijar en el contrato del integrador cómo se acumula la base por entidad entre ejercicios, porque hoy nada impide reaplicar los 2.000 euros cada año a la misma entidad.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-GA-08",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 23.0
+    },
+    {
+      "command": "control negativo: una aserción no tipada (assertion … = 42) en el fichero del oracle debe romper el typecheck; el typecheck lo detectó en src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md:639 y se restauró el fichero",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-08 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
