@@ -140,12 +140,27 @@ a) Los contribuyentes que tengan su residencia habitual y efectiva en Ceuta o Me
 
 La escala autonómica aplicable a los contribuyentes que tengan su residencia habitual en Ceuta o Melilla será la prevista en el artículo 65 de esta Ley.
 
-El territorio se modela en tres capas, sin duplicar ningún valor:
+### Artículo 8. Contribuyentes.
+
+1\. Son contribuyentes por este impuesto:
+
+a) Las personas físicas que tengan su residencia habitual en territorio español.
+
+b) Las personas físicas que tuviesen su residencia habitual en el extranjero por alguna de las circunstancias previstas en el artículo 10 de esta Ley.
+
+2\. No perderán la condición de contribuyentes por este impuesto las personas físicas de nacionalidad española que acrediten su nueva residencia fiscal en un país o territorio considerado como paraíso fiscal. Esta regla se aplicará en el período impositivo en que se efectúe el cambio de residencia y durante los cuatro períodos impositivos siguientes.
+
+### Artículo 65. Escala aplicable a los residentes en el extranjero.
+
+En el caso de los contribuyentes que tuviesen su residencia habitual en el extranjero por concurrir alguna de las circunstancias a las que se refieren el apartado 2 del artículo 8 y el apartado 1 del artículo 10 de esta Ley, las escalas aplicables serán la establecida en el apartado 1 del artículo 63 y la siguiente:
+
+El territorio se modela en cuatro capas, sin duplicar ningún valor:
 
 - `CommonRegimeAutonomousCommunity`: las 15 comunidades autónomas de régimen común (las 17 menos el País Vasco y Navarra). Es el dominio de la escala y las deducciones autonómicas de las Oleadas 2A y 2B. Canarias pertenece aquí: sus especialidades fiscales (REF) son materia de otra norma, no un régimen foral (art. 4.3).
 - `ForalTerritory`: los territorios con régimen foral del art. 4.2, separando el convenio económico navarro del concierto vasco, que se despliega por territorio histórico (`BasqueHistoricalTerritory`: Álava, Bizkaia, Gipuzkoa). Es el dominio de la Oleada 2C.
 - `AutonomousCity`: Ceuta y Melilla, que no son comunidades autónomas, tienen escala autonómica propia por DA 32.ª y deducción por rentas obtenidas allí (art. 68.4).
-- `ResidenceTerritory`: unión de las tres capas anteriores, para los *scopes* que necesitan un único dato de residencia (p. ej. el mapeo del Modelo 100) sin perder el régimen.
+- `AbroadRegime` (constructor sin contenido de `ResidenceTerritory`): contribuyentes con residencia habitual en el extranjero por los arts. 8.2 y 10.1, que no residen en ninguna comunidad ni ciudad autónoma y aplican la escala del art. 65 en lugar de una escala autonómica. La tabla del art. 65 se copiará literalmente en el módulo que la use (Oleada 1), no aquí.
+- `ResidenceTerritory`: unión de las capas anteriores, para los *scopes* que necesitan un único dato de residencia (p. ej. el mapeo del Modelo 100) sin perder el régimen.
 
 ```catala-metadata
 declaration enumeration CommonRegimeAutonomousCommunity:
@@ -182,6 +197,7 @@ declaration enumeration ResidenceTerritory:
   -- CommonRegime content CommonRegimeAutonomousCommunity
   -- ForalRegime content ForalTerritory
   -- CityRegime content AutonomousCity
+  -- AbroadRegime
 ```
 
 ## 4. Redondeos de `money`

@@ -290,6 +290,8 @@ declaration scope Test_Territory_Regime_Discrimination:
   output residence_of_madrid content Fiscal_types.ResidenceTerritory
   output residence_of_gipuzkoa content Fiscal_types.ResidenceTerritory
   output residence_of_ceuta content Fiscal_types.ResidenceTerritory
+  output residence_abroad content Fiscal_types.ResidenceTerritory
+  output abroad_is_abroad_regime content boolean
   output madrid_is_common_regime content boolean
   output gipuzkoa_is_foral_regime content boolean
   output ceuta_is_autonomous_city content boolean
@@ -301,24 +303,35 @@ scope Test_Territory_Regime_Discrimination:
   definition residence_of_madrid equals CommonRegime content Madrid
   definition residence_of_gipuzkoa equals ForalRegime content (Basque content Gipuzkoa)
   definition residence_of_ceuta equals CityRegime content Ceuta
+  definition residence_abroad equals AbroadRegime
+
+  definition abroad_is_abroad_regime equals
+    match residence_abroad with pattern
+    -- CommonRegime content community: false
+    -- ForalRegime content foral: false
+    -- CityRegime content city: false
+    -- AbroadRegime: true
 
   definition madrid_is_common_regime equals
     match residence_of_madrid with pattern
     -- CommonRegime content community: true
     -- ForalRegime content foral: false
     -- CityRegime content city: false
+    -- AbroadRegime: false
 
   definition gipuzkoa_is_foral_regime equals
     match residence_of_gipuzkoa with pattern
     -- CommonRegime content community: false
     -- ForalRegime content foral: true
     -- CityRegime content city: false
+    -- AbroadRegime: false
 
   definition ceuta_is_autonomous_city equals
     match residence_of_ceuta with pattern
     -- CommonRegime content community: false
     -- ForalRegime content foral: false
     -- CityRegime content city: true
+    -- AbroadRegime: false
 
   definition foral_territories_distinct equals
     Navarre != (Basque content Gipuzkoa)
@@ -329,5 +342,7 @@ scope Test_Territory_Regime_Discrimination:
   assertion foral_territories_distinct = true
   assertion residence_of_madrid != residence_of_gipuzkoa
   assertion residence_of_gipuzkoa != residence_of_ceuta
+  assertion abroad_is_abroad_regime = true
+  assertion residence_abroad != residence_of_ceuta
   assertion (CommonRegime content Galicia) != (CommonRegime content Madrid)
 ```

@@ -28,7 +28,7 @@ Se sustituye `AutonomousCommunity` por cuatro enumeraciones, sin duplicar ningú
 | `BasqueHistoricalTerritory` | `Alava`, `Bizkaia`, `Gipuzkoa` | Territorios históricos del concierto económico (2C) |
 | `ForalTerritory` | `Navarre`, `Basque content BasqueHistoricalTerritory` | Convenio navarro frente a concierto vasco desplegado por territorio histórico (2C) |
 | `AutonomousCity` | `Ceuta`, `Melilla` | Ciudades con Estatuto de Autonomía: escala de la DA 32.ª y deducción del art. 68.4 |
-| `ResidenceTerritory` | `CommonRegime content …`, `ForalRegime content …`, `CityRegime content …` | Unión de las tres capas para *scopes* con un único dato de residencia |
+| `ResidenceTerritory` | `CommonRegime content …`, `ForalRegime content …`, `CityRegime content …`, `AbroadRegime` | Unión de las capas para *scopes* con un único dato de residencia. `AbroadRegime` cubre a los contribuyentes con residencia habitual en el extranjero de los arts. 8.2 y 10.1, a los que el art. 65 aplica la escala del art. 63.1 y la del propio art. 65 en lugar de una autonómica |
 
 Se usa una enumeración con *payload* (soportada en Catala 1.3.2) en lugar de campos opcionales en una `structure`, para que el compilador garantice que todo territorio pertenece a exactamente un régimen. Los constructores de `ResidenceTerritory` (`CommonRegime`, `ForalRegime`, `CityRegime`) se han nombrado distintos de los nombres de enumeración porque Catala 1.3.2 resuelve constructores por nombre y un constructor homónimo de una enumeración rompe el *pattern matching*.
 
@@ -37,7 +37,7 @@ Migración: `Navarre` y `BasqueCountry` desaparecen de la enumeración común; l
 ### Devengo y edad
 
 - `scope TaxPeriod`: entradas `tax_year` y `deceased_on` (`optional of date`); salidas `period_start`, `accrual_date` y `period_end`. Regla general el 31 de diciembre (art. 12.2), excepción por fallecimiento en día distinto al 31 de diciembre (arts. 13.1 y 13.2) con `label`/`exception`. `period_end` se deriva de `accrual_date` porque el art. 13.2 hace coincidir fin del período y devengo.
-- `scope CompletedAge`: entradas `birth_date` y `reference_date`; salida `completed_age`. El aniversario se calcula sobre el año de la fecha de referencia y se recorta al último día del mes cuando el día de nacimiento no existe en ese año. Para los 29 de febrero el aniversario es el 28 de febrero en años no bisiestos; esa convención es coherente con `Date.is_old_enough_rounding_down` de la biblioteca estándar y con el cómputo civil de años, y es la que queda fijada mientras no haya fuente en contrario.
+- `scope CompletedAge`: entradas `birth_date` y `reference_date`; salida `completed_age`. El aniversario se calcula sobre el año de la fecha de referencia y se recorta al último día del mes cuando el día de nacimiento no existe en ese año. Para los 29 de febrero el aniversario es el 28 de febrero en años no bisiestos; esa convención es coherente con `Date.is_old_enough_rounding_down` de la biblioteca estándar y con el cómputo civil de plazos (art. 5.1 del Código Civil: si en el mes del vencimiento no hay día equivalente al inicial, el plazo expira el último día del mes). La LIRPF fijada en `sources/` no contiene regla propia (verificado), así que rige el cómputo civil.
 - El uso previsto es `reference_date = TaxPeriod.accrual_date`, que se prueba en `src/core/tests/test_fiscal_types.catala_en.md` (fallecimiento el 30-12 frente a devengo el 31-12).
 - `FilingMode` y `DisabilityLevel` se mantienen sin cambios. `None` no colisiona en Catala 1.3.2: los tipos opcionales usan `Present`/`Absent`.
 
