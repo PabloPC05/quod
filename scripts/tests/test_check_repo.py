@@ -1,0 +1,470 @@
+"""Tests de `scripts/check_repo.py` (puerta de cierres de la Oleada 2).
+
+La regla que se prueba: todo ticket de la Oleada 2 cuyo `target_file` ya lleva código Catala
+efectivo debe tener `docs/ticket_reports/<ticket_id>__coder.json`,
+`docs/ticket_reports/<ticket_id>__oracle.json` y al menos un `#[test]` de código en el
+`oracle_test_file` declarado. Un esqueleto de Oracle con «Pendiente» ya no cierra el ticket.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import check_repo  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+TICKET_ID = "W2-M-99"
+TARGET = "src/ccaa/2026/madrid/madrid_module.catala_en.md"
+ORACLE = "src/ccaa/tests/test_madrid_module_oracle.catala_en.md"
+CODER_TEST = "src/ccaa/tests/test_madrid_module.catala_en.md"
+
+IMPLEMENTED_MODULE = """\
+> Module Madrid_module
+
+Texto literal copiado de la norma.
+
+```catala-metadata
+declaration scope Madrid_module.Deduction:
+  input base_amount content money
+  output deduction content money
+```
+
+```catala
+declaration scope Madrid_module.Deduction:
+  input base_amount content money
+  output deduction content money
+
+scope Madrid_module.Deduction:
+  definition deduction equals $0.00
+```
+"""
+
+SKELETON_MODULE = """\
+> Module Madrid_module
+
+Pendiente de implementación.
+
+```catala-metadata
+declaration scope Madrid_module.Deduction:
+  input base_amount content money
+  output deduction content money
+```
+"""
+
+ORACLE_WITH_TESTS = """\
+> Using Madrid_module
+
+# Tests (Oracle) — W2-M-99
+
+```catala
+#[test]
+declaration scope Test_Oracle_Base_Cero:
+  output result scope Madrid_module.Deduction
+scope Test_Oracle_Base_Cero:
+  definition result.base_amount equals $0.00
+  assertion result.deduction = $0.00
+```
+"""
+
+# El esqueleto que depositaba el Oracle: cinco líneas y «Pendiente», sin ni un `#[test]`.
+ORACLE_PENDING = """\
+> Using Madrid_module
+
+# Tests (Oracle) — W2-M-99 Deducción por acogimiento familiar
+
+Pendiente.
+"""
+
+# Prosa que menciona el atributo y un atributo comentado dentro de un bloque `catala`.
+ORACLE_TEST_ONLY_IN_PROSE = """\
+> Using Madrid_module
+
+# Tests (Oracle) — W2-M-99
+
+Queda un `#[test]` por escribir; esta prosa menciona #[test] pero no lo ejecuta.
+
+```catala
+# #[test]
+declaration scope Test_Oracle_Pendiente:
+  output result scope Madrid_module.Deduction
+```
+"""
+
+
+def closure_report(ticket_id: str = TICKET_ID, role: str = "coder") -> dict:
+    """Cierre mínimo con la forma del esquema, suficiente para la puerta."""
+    return {
+        "ticket_id": ticket_id,
+        "role": role,
+        "module": "Madrid_module",
+        "thresholds_verified": ["$0.00"],
+        "edge_classes_verified": [],
+        "decisions": [],
+        "open_doubts": [],
+        "checks_run": [{"command": "clerk typecheck", "status": "ok", "duration_seconds": None}],
+    }
+
+
+def write(root: Path, relative: str, text: str) -> None:
+    path = root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def write_json(root: Path, relative: str, payload: object) -> None:
+    write(root, relative, json.dumps(payload, ensure_ascii=False))
+
+
+def wave2_ticket(**overrides: object) -> dict:
+    ticket: dict = {
+        "id": TICKET_ID,
+        "wave": 2,
+        "module_name": "Madrid_module",
+        "target_file": TARGET,
+        "test_file": CODER_TEST,
+        "oracle_test_file": ORACLE,
+    }
+    ticket.update(overrides)
+    return ticket
+
+
+class FenceDetectionTest(unittest.TestCase):
+    """Detección de «implementado» y de `#[test]`: solo cuenta el código, no la prosa."""
+
+    def test_metadata_sola_no_es_codigo(self) -> None:
+        self.assertFalse(check_repo.has_effective_catala(SKELETON_MODULE))
+
+    def test_bloque_catala_vacio_o_de_comentarios_no_es_codigo(self) -> None:
+        self.assertFalse(check_repo.has_effective_catala("```catala\n\n```\n"))
+        self.assertFalse(check_repo.has_effective_catala("```catala\n# solo un comentario\n```\n"))
+
+    def test_bloque_catala_con_codigo_es_implementado(self) -> None:
+        self.assertTrue(check_repo.has_effective_catala(IMPLEMENTED_MODULE))
+
+    def test_el_test_debe_estar_solo_en_su_linea(self) -> None:
+        self.assertTrue(check_repo.has_oracle_test(ORACLE_WITH_TESTS))
+        self.assertFalse(check_repo.has_oracle_test(ORACLE_PENDING))
+        self.assertFalse(check_repo.has_oracle_test(ORACLE_TEST_ONLY_IN_PROSE))
+
+    def test_un_fichero_sin_cercas_es_codigo_a_secas(self) -> None:
+        self.assertTrue(check_repo.has_oracle_test("> Using Madrid_module\n\n#[test]\n"))
+
+
+class Wave2ClosureGateTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def build(
+        self,
+        ticket: dict | None = None,
+        *,
+        module_text: str = IMPLEMENTED_MODULE,
+        oracle_text: str = ORACLE_WITH_TESTS,
+        reports: tuple[str, ...] = ("coder", "oracle"),
+        backlog: str = "WAVE2_BACKLOG.json",
+        wave: object = 2,
+        module: bool = True,
+        oracle: bool = True,
+    ) -> dict:
+        data = wave2_ticket() if ticket is None else ticket
+        write_json(self.root, f"docs/{backlog}", {"wave": wave, "tickets": [data]})
+        if module:
+            write(self.root, str(data["target_file"]), module_text)
+        if oracle:
+            write(self.root, str(data["oracle_test_file"]), oracle_text)
+        for role in reports:
+            write_json(
+                self.root,
+                f"docs/ticket_reports/{data['id']}__{role}.json",
+                closure_report(str(data["id"]), role),
+            )
+        return data
+
+    def check(self) -> tuple[list[str], list[str]]:
+        errors: list[str] = []
+        warnings: list[str] = []
+        check_repo.check_wave2_closures(self.root, errors, warnings)
+        return errors, warnings
+
+    def test_esqueleto_sin_catala_no_exige_cierre(self) -> None:
+        self.build(module_text=SKELETON_MODULE, reports=())
+        errors, warnings = self.check()
+        self.assertEqual((errors, warnings), ([], []))
+
+    def test_backlog_por_delante_del_codigo_no_falla(self) -> None:
+        self.build(module=False, oracle=False, reports=())
+        self.assertEqual(self.check(), ([], []))
+
+    def test_modulo_implementado_completo_pasa(self) -> None:
+        self.build()
+        self.assertEqual(self.check(), ([], []))
+
+    def test_falta_el_cierre_del_coder(self) -> None:
+        self.build(reports=("oracle",))
+        errors, _ = self.check()
+        self.assertEqual(len(errors), 1)
+        self.assertIn(f"docs/ticket_reports/{TICKET_ID}__coder.json (no existe)", errors[0])
+        self.assertIn(TICKET_ID, errors[0])
+        self.assertIn(TARGET, errors[0])
+
+    def test_falta_el_cierre_del_oracle(self) -> None:
+        self.build(reports=("coder",))
+        errors, _ = self.check()
+        self.assertEqual(len(errors), 1)
+        self.assertIn(f"docs/ticket_reports/{TICKET_ID}__oracle.json (no existe)", errors[0])
+        self.assertNotIn("__coder.json", errors[0])
+
+    def test_falta_el_fichero_de_tests_del_oracle(self) -> None:
+        self.build(oracle=False)
+        errors, _ = self.check()
+        self.assertEqual(len(errors), 1)
+        self.assertIn(f"falta el fichero de tests del Oracle {ORACLE}", errors[0])
+
+    def test_oracle_con_pendiente_falla(self) -> None:
+        self.build(oracle_text=ORACLE_PENDING)
+        errors, _ = self.check()
+        self.assertEqual(len(errors), 1)
+        self.assertIn("no tiene ningún `#[test]` de código", errors[0])
+        self.assertIn(ORACLE, errors[0])
+
+    def test_test_solo_en_comentario_o_prosa_no_cuenta(self) -> None:
+        self.build(oracle_text=ORACLE_TEST_ONLY_IN_PROSE)
+        errors, _ = self.check()
+        self.assertEqual(len(errors), 1)
+        self.assertIn("no tiene ningún `#[test]` de código", errors[0])
+
+    def test_un_cierre_vacio_o_que_no_es_objeto_no_vale(self) -> None:
+        for payload, expected in (("{}", "está vacío"), ("[]", "no es un objeto JSON")):
+            with self.subTest(payload=payload):
+                self.build(reports=("oracle",))
+                write(self.root, f"docs/ticket_reports/{TICKET_ID}__coder.json", payload)
+                errors, _ = self.check()
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn(expected, errors[0])
+
+    def test_un_cierre_de_otro_ticket_no_vale(self) -> None:
+        self.build(reports=("oracle",))
+        write_json(
+            self.root,
+            f"docs/ticket_reports/{TICKET_ID}__coder.json",
+            closure_report("W2-M-01", "coder"),
+        )
+        errors, _ = self.check()
+        self.assertEqual(len(errors), 1)
+        self.assertIn("declara ticket_id 'W2-M-01'", errors[0])
+
+    def test_el_ticket_duplicado_en_fragmento_y_fusion_se_diagnostica_una_vez(self) -> None:
+        self.build(reports=("coder",))
+        write_json(
+            self.root,
+            "docs/wave2_backlog/madrid.json",
+            {"ccaa": "madrid", "wave": 2, "tickets": [wave2_ticket()]},
+        )
+        errors, _ = self.check()
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("docs/WAVE2_BACKLOG.json", errors[0])
+
+    def test_otras_oleadas_no_se_comprueban(self) -> None:
+        wave1 = {
+            "id": "W1-99",
+            "target_file": TARGET,
+            "test_file": CODER_TEST,
+            "oracle_test_file": ORACLE,
+        }
+        self.build(ticket=wave1, reports=(), backlog="WAVE1_BACKLOG.json", wave="Oleada 1")
+        self.assertEqual(self.check(), ([], []))
+
+
+class RealImplementedModuleNegativeControlTest(unittest.TestCase):
+    """Control negativo con los módulos reales de W2-GA-08 y W2-M-06.
+
+    Los dos tickets llegaron con el módulo implementado y un Oracle de cinco líneas con
+    «Pendiente»: la puerta debe rechazarlos. El mismo módulo con un Oracle de verdad pasa, de
+    modo que el único cambio que decide el veredicto es el contenido del Oracle.
+    """
+
+    CASES = (
+        (
+            "W2-GA-08",
+            "galicia",
+            "src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md",
+            "src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md",
+            "src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md",
+        ),
+        (
+            "W2-M-06",
+            "madrid",
+            "src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md",
+            "src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md",
+            "src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md",
+        ),
+    )
+
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def build(self, cases, *, reports: tuple[str, ...] = ("coder", "oracle"), oracle_text=None) -> None:
+        for ccaa in {case[1] for case in cases}:
+            tickets = [
+                {
+                    "id": ticket_id,
+                    "wave": 2,
+                    "module_name": ticket_id,
+                    "target_file": target,
+                    "test_file": coder_test,
+                    "oracle_test_file": oracle,
+                }
+                for ticket_id, case_ccaa, target, coder_test, oracle in cases
+                if case_ccaa == ccaa
+            ]
+            write_json(
+                self.root, f"docs/wave2_backlog/{ccaa}.json", {"ccaa": ccaa, "wave": 2, "tickets": tickets}
+            )
+        for ticket_id, _ccaa, target, _coder_test, oracle in cases:
+            destination = self.root / target
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REPO_ROOT / target, destination)
+            write(self.root, oracle, ORACLE_PENDING if oracle_text is None else oracle_text)
+            for role in reports:
+                write_json(
+                    self.root,
+                    f"docs/ticket_reports/{ticket_id}__{role}.json",
+                    closure_report(ticket_id, role),
+                )
+
+    def check(self) -> list[str]:
+        errors: list[str] = []
+        warnings: list[str] = []
+        check_repo.check_wave2_closures(self.root, errors, warnings)
+        return errors
+
+    def test_modulo_real_con_oracle_pendiente_se_rechaza(self) -> None:
+        self.build(self.CASES)
+        errors = self.check()
+        for ticket_id, _ccaa, _target, _coder_test, oracle in self.CASES:
+            with self.subTest(ticket=ticket_id):
+                mine = [error for error in errors if f"({ticket_id})" in error]
+                self.assertEqual(len(mine), 1, errors)
+                self.assertIn("no tiene ningún `#[test]` de código", mine[0])
+                self.assertIn(oracle, mine[0])
+        self.assertEqual(len(errors), len(self.CASES))
+
+    def test_el_mismo_modulo_con_oracle_de_verdad_pasa(self) -> None:
+        self.build(self.CASES, oracle_text=ORACLE_WITH_TESTS)
+        self.assertEqual(self.check(), [])
+
+    def test_sin_cierre_del_oracle_tambien_se_rechaza(self) -> None:
+        self.build(self.CASES, reports=("coder",), oracle_text=ORACLE_WITH_TESTS)
+        errors = self.check()
+        for ticket_id, *_ in self.CASES:
+            with self.subTest(ticket=ticket_id):
+                mine = [error for error in errors if f"({ticket_id})" in error]
+                self.assertEqual(len(mine), 1, errors)
+                self.assertIn(f"docs/ticket_reports/{ticket_id}__oracle.json (no existe)", mine[0])
+
+
+class MainWiringTest(unittest.TestCase):
+    """La puerta está enganchada en `main()` y sigue activa con los flags existentes."""
+
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def run_main(self, *argv: str) -> tuple[int, str]:
+        stubs = (
+            mock.patch.object(check_repo, "ROOT", self.root),
+            mock.patch.object(check_repo, "check_required_files", lambda errors: None),
+            mock.patch.object(check_repo, "check_sources_manifest", lambda errors: None),
+            mock.patch.object(check_repo, "check_catala_modules_and_duplicates", lambda errors: None),
+            mock.patch.object(check_repo, "check_backlogs", lambda root, errors, warnings: None),
+            mock.patch.object(
+                check_repo, "check_legal_and_boundaries", lambda errors, warnings, **kwargs: None
+            ),
+        )
+        for stub in stubs:
+            stub.start()
+        try:
+            stderr = io.StringIO()
+            with redirect_stderr(stderr), redirect_stdout(io.StringIO()):
+                code = check_repo.main(list(argv))
+            return code, stderr.getvalue()
+        finally:
+            for stub in reversed(stubs):
+                stub.stop()
+
+    def build(self, *, reports: tuple[str, ...]) -> None:
+        write_json(
+            self.root, "docs/wave2_backlog/madrid.json", {"ccaa": "madrid", "wave": 2, "tickets": [wave2_ticket()]}
+        )
+        write(self.root, TARGET, IMPLEMENTED_MODULE)
+        write(self.root, ORACLE, ORACLE_WITH_TESTS)
+        for role in reports:
+            write_json(
+                self.root, f"docs/ticket_reports/{TICKET_ID}__{role}.json", closure_report(TICKET_ID, role)
+            )
+
+    def test_main_falla_por_la_puerta_aunque_se_omitan_reports_e_indice(self) -> None:
+        self.build(reports=("coder",))
+        code, stderr = self.run_main("--skip-symbol-index", "--skip-reports")
+        self.assertEqual(code, 1)
+        self.assertIn(f"docs/ticket_reports/{TICKET_ID}__oracle.json (no existe)", stderr)
+
+    def test_main_pasa_con_el_cierre_completo(self) -> None:
+        self.build(reports=("coder", "oracle"))
+        code, stderr = self.run_main("--skip-symbol-index", "--skip-reports")
+        self.assertEqual((code, stderr), (0, ""))
+
+
+class IndependentFixtureSmokeTest(unittest.TestCase):
+    """Humo de la fixture independiente: mismo módulo, dos Oracles, dos veredictos."""
+
+    def test_humo_de_la_fixture(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_json(
+                root,
+                "docs/wave2_backlog/madrid.json",
+                {"ccaa": "madrid", "wave": 2, "tickets": [wave2_ticket()]},
+            )
+            write(root, TARGET, IMPLEMENTED_MODULE)
+            for role in ("coder", "oracle"):
+                write_json(
+                    root, f"docs/ticket_reports/{TICKET_ID}__{role}.json", closure_report(TICKET_ID, role)
+                )
+
+            write(root, ORACLE, ORACLE_WITH_TESTS)
+            errors: list[str] = []
+            check_repo.check_wave2_closures(root, errors, [])
+            self.assertEqual(errors, [])
+
+            write(root, ORACLE, ORACLE_PENDING)
+            errors = []
+            check_repo.check_wave2_closures(root, errors, [])
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("`#[test]`", errors[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -16,6 +16,16 @@ Los backlogs se leen todos (`docs/WAVE*_BACKLOG.json`): la Oleada 1 y la Oleada 
 mismo contrato de forma. Cada ticket declara sus ficheros de tests con `test_file` (una ruta),
 `test_files` (lista) o el par de la Oleada 2 `test_file` + `oracle_test_file`, y ninguno de
 ellos puede repetirse entre tickets ni confundirse con el del Oracle.
+
+Desde la Oleada 2 hay además una puerta de cierre por ticket: **todo ticket cuyo `target_file`
+ya contiene un bloque ```` ```catala ```` con código efectivo** (un esqueleto con la
+`catala-metadata` congelada y nada más no cuenta) debe tener
+`docs/ticket_reports/<ticket_id>__coder.json`, `docs/ticket_reports/<ticket_id>__oracle.json`
+y al menos un `#[test]` de código en el `oracle_test_file` declarado. Un esqueleto de Oracle de
+cinco líneas con «Pendiente» ya no cierra un ticket. La comprobación lee tanto la fusión
+(`docs/WAVE2_BACKLOG.json`) como los fragmentos del Planner (`docs/wave2_backlog/*.json`) y
+deduplica por `id`, para que la fusión parcial no deje tickets sin puerta ni produzca el mismo
+error dos veces; el backlog puede seguir por delante del código y las demás oleadas no se tocan.
 """
 
 from __future__ import annotations
@@ -45,6 +55,18 @@ DECL_RE = re.compile(
 )
 COMMIT_RE = re.compile(r"[0-9a-f]{40}")
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
+
+# Bloques cercados del Markdown: (lenguaje de la cerca, cuerpo). El cierre va a columna 0.
+FENCED_BLOCK_RE = re.compile(
+    r"^```(?P<lang>[^\s`]*)[ \t]*\n(?P<body>.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL
+)
+CATALA_LANG = "catala"
+TEST_ATTRIBUTE = "#[test]"
+
+WAVE2_ROLES = {"coder": "Coder", "oracle": "Oracle"}
+WAVE2_CLOSURE_HINT = (
+    "la Oleada 2 exige cierre del Coder, cierre del Oracle y un `#[test]` real en el oracle_test_file"
+)
 
 
 def check_required_files(errors: list[str]) -> None:
@@ -237,6 +259,190 @@ def check_backlogs(root: Path, errors: list[str], warnings: list[str]) -> None:
                     seen_modules[module] = tid
 
 
+def fenced_blocks(text: str) -> list[tuple[str, str]]:
+    """(lenguaje, cuerpo) de cada bloque cercado del Markdown, en orden de aparición."""
+    return [
+        (match.group("lang"), match.group("body")) for match in FENCED_BLOCK_RE.finditer(text)
+    ]
+
+
+def catala_code_blocks(text: str) -> list[str]:
+    """Cuerpos de los bloques ```` ```catala ````; ```` ```catala-metadata ```` queda fuera."""
+    return [body for lang, body in fenced_blocks(text) if lang == CATALA_LANG]
+
+
+def has_effective_catala(text: str) -> bool:
+    """El fichero tiene un bloque ```` ```catala ```` con código efectivo.
+
+    Vale cualquier línea que no sea un comentario ni espacio en blanco. La `catala-metadata`
+    congelada por el Planner no cuenta: un módulo que solo la lleva es un esqueleto y el
+    backlog va por delante del código.
+    """
+    for block in catala_code_blocks(text):
+        for line in block.splitlines():
+            stripped = line.strip()
+            if stripped and not stripped.startswith("#"):
+                return True
+    return False
+
+
+def test_code_lines(text: str) -> list[str]:
+    """Líneas donde puede vivir un `#[test]` de código en un fichero de tests.
+
+    Si el fichero tiene bloques ```` ```catala ````, solo cuentan esos: la prosa del Markdown,
+    las cercas de otros lenguajes y la `catala-metadata` no son código. Si no tiene ninguna
+    cerca, el fichero es código a secas y se lee entero.
+    """
+    blocks = catala_code_blocks(text)
+    if blocks:
+        return [line for block in blocks for line in block.splitlines()]
+    if "```" in text:
+        return []
+    return text.splitlines()
+
+
+def has_oracle_test(text: str) -> bool:
+    """El fichero declara al menos un `#[test]` de código.
+
+    Se exige el atributo solo en su línea, así que ni la prosa que lo menciona ni un
+    `# #[test]` comentado cuentan como test.
+    """
+    return any(line.strip() == TEST_ATTRIBUTE for line in test_code_lines(text))
+
+
+def closure_problem(path: Path, ticket_id: str, role: str) -> str | None:
+    """Motivo por el que un cierre no vale, o `None` si vale.
+
+    No repite la validación de `collect_reports`: solo exige que exista, que sea un objeto JSON
+    no vacío y que, si declara `ticket_id` o `role`, coincidan con el ticket.
+    """
+    if not path.is_file():
+        return "no existe"
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return f"no es JSON válido: {exc.msg}"
+    if not isinstance(report, dict):
+        return f"no es un objeto JSON (es {type(report).__name__})"
+    if not report:
+        return "está vacío"
+    declared_ticket = report.get("ticket_id")
+    if isinstance(declared_ticket, str):
+        declared_ticket = declared_ticket.strip()
+        if declared_ticket and declared_ticket != ticket_id:
+            return f"declara ticket_id '{declared_ticket}' en vez de '{ticket_id}'"
+    declared_role = report.get("role")
+    if isinstance(declared_role, str):
+        declared_role = declared_role.strip()
+        if declared_role and declared_role != role:
+            return f"declara role '{declared_role}' en vez de '{role}'"
+    return None
+
+
+def implemented_target_files(root: Path, ticket: dict) -> list[str]:
+    """`target_file`/`target_files` del ticket que ya contienen código Catala efectivo."""
+    implemented: list[str] = []
+    for name in declared_target_files(ticket):
+        path = root / name
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if has_effective_catala(text):
+            implemented.append(name)
+    return implemented
+
+
+def wave_backlog_paths(root: Path) -> list[Path]:
+    """Backlogs a recorrer: la fusión de cada oleada y los fragmentos del Planner de la 2."""
+    docs = root / "docs"
+    paths = sorted(path for path in docs.glob(BACKLOG_GLOB) if path.is_file())
+    fragments = docs / "wave2_backlog"
+    if fragments.is_dir():
+        paths.extend(sorted(path for path in fragments.glob("*.json") if path.is_file()))
+    return paths
+
+
+def is_wave2_ticket(backlog: dict, ticket: dict) -> bool:
+    """El ticket es de la Oleada 2: manda su `wave`; si no lo declara, el del backlog."""
+    wave = ticket.get("wave")
+    if wave is None:
+        wave = backlog.get("wave")
+    return wave is not None and str(wave).strip() == "2"
+
+
+def check_wave2_closures(root: Path, errors: list[str], warnings: list[str]) -> None:
+    """Puerta de cierre de la Oleada 2: módulo implementado con Coder, Oracle y un `#[test]`.
+
+    Un ticket está implementado cuando su `target_file` existe y lleva al menos un bloque
+    ```` ```catala ```` con código efectivo; la sola `catala-metadata` no lo está. Para esos
+    tickets se exige el cierre del Coder, el del Oracle y al menos un `#[test]` de código en el
+    `oracle_test_file` declarado. Los fragmentos del Planner y la fusión declaran los mismos
+    tickets: se diagnostica una vez por `id`. Los tickets sin módulo implementado no se tocan,
+    de modo que el backlog puede ir por delante del código.
+    """
+    reports_dir = root / collect_reports.REPORTS_DIR_NAME
+    checked: set[str] = set()
+
+    for path in wave_backlog_paths(root):
+        rel = path.relative_to(root).as_posix()
+        try:
+            backlog = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            warnings.append(f"{rel}: no se pudo leer para la puerta de cierres de la Oleada 2: {exc}")
+            continue
+        if not isinstance(backlog, dict) or not isinstance(backlog.get("tickets"), list):
+            continue
+
+        for ticket in backlog["tickets"]:
+            if not isinstance(ticket, dict) or not is_wave2_ticket(backlog, ticket):
+                continue
+            ticket_id = str(ticket.get("id") or "").strip()
+            implemented = implemented_target_files(root, ticket) if ticket_id else []
+            if not implemented:
+                continue
+            if ticket_id in checked:
+                continue
+            checked.add(ticket_id)
+
+            where = f"{rel} ({ticket_id})"
+            target = ", ".join(implemented)
+            for role, label in WAVE2_ROLES.items():
+                report = reports_dir / f"{ticket_id}__{role}.json"
+                report_rel = (collect_reports.REPORTS_DIR_NAME / report.name).as_posix()
+                problem = closure_problem(report, ticket_id, role)
+                if problem is not None:
+                    errors.append(
+                        f"{where}: {target} ya está implementado y falta el cierre del {label} "
+                        f"{report_rel} ({problem}); {WAVE2_CLOSURE_HINT}."
+                    )
+
+            oracle = ticket.get("oracle_test_file")
+            oracle_rel = oracle.strip() if isinstance(oracle, str) else ""
+            if not oracle_rel:
+                errors.append(
+                    f"{where}: {target} ya está implementado y el ticket no declara "
+                    f"'oracle_test_file', así que no hay dónde exigir el `#[test]` del Oracle; "
+                    f"{WAVE2_CLOSURE_HINT}."
+                )
+                continue
+            oracle_path = root / oracle_rel
+            if not oracle_path.is_file():
+                errors.append(
+                    f"{where}: {target} ya está implementado y falta el fichero de tests del "
+                    f"Oracle {oracle_rel} (lo declara 'oracle_test_file'); {WAVE2_CLOSURE_HINT}."
+                )
+                continue
+            if not has_oracle_test(oracle_path.read_text(encoding="utf-8")):
+                errors.append(
+                    f"{where}: {target} ya está implementado y {oracle_rel} no tiene ningún "
+                    f"`#[test]` de código: un esqueleto «Pendiente» o un `#[test]` dentro de un "
+                    f"comentario o de la prosa no cierra el ticket; {WAVE2_CLOSURE_HINT}."
+                )
+
+
 def check_legal_and_boundaries(
     errors: list[str], warnings: list[str], *, literal_text: bool = True
 ) -> None:
@@ -288,6 +494,7 @@ def main(argv: list[str] | None = None) -> int:
     check_sources_manifest(errors)
     check_catala_modules_and_duplicates(errors)
     check_backlogs(ROOT, errors, warnings)
+    check_wave2_closures(ROOT, errors, warnings)
     if not args.skip_symbol_index:
         check_symbol_index(errors)
     if not args.skip_reports:
@@ -303,8 +510,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(
         "check_repo.py OK: estructura, módulos y declaraciones sin duplicados ni huérfanos; "
-        "backlogs, índice de símbolos y cierres de ticket en regla; "
-        f"texto legal y fronteras en regla ({len(warnings)} avisos)."
+        "backlogs, cierres de la Oleada 2 (Coder, Oracle y `#[test]`), índice de símbolos y "
+        f"cierres de ticket en regla; texto legal y fronteras en regla ({len(warnings)} avisos)."
     )
     return 0
 
