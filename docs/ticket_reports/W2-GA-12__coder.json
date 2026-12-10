@@ -1,0 +1,130 @@
+{
+  "ticket_id": "W2-GA-12",
+  "role": "coder",
+  "module": "Galicia_empty_dwelling_deductions",
+  "thresholds_verified": [
+    "$9,000.00",
+    "$6,000.00",
+    "$3,000.00",
+    "$700.00",
+    "$500.00",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "5.Veintidós.2, 3 y 5",
+      "summary": "Los 9.000 euros del apartado 2 y los 3.000 del apartado 3 son el mismo techo de la base leído en dos horizontes, no dos topes acumulativos del período: el Manual práctico de Renta 2025 de la AEAT (Galicia, «Por gastos derivados de la adecuación de un inmueble vacío con destino al arrendamiento como vivienda», «Cuantía y base máxima de la deducción») reproduce los dos importes y manda arrastrar el exceso de la base anual «en los 2 ejercicios siguientes», de donde 3.000 × 3 = 9.000. El módulo acota la base del período en el tope anual —3.000 euros con una vivienda y 6.000 con dos o las tres del apartado 5— y deja el tope de 9.000 y el arrastre al llamador (ADR 003 §4.2). Leerlo al revés habría multiplicado por tres la deducción máxima del ejercicio, de 450 a 1.350 euros; los tests de 8.999,99, 9.000,00 y 9.000,01 euros de base con una vivienda fijan los 450,00.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veintidós.5",
+      "summary": "El tope de 6.000 euros es total y anual, no por vivienda: el texto eleva «hasta 6.000 euros la base máxima total anual» cuando conviven en el tiempo la deducción «para dos o para las tres viviendas». Con tres viviendas y 7.000,00 euros de base la deducción es de 900,00 euros y no de 1.050,00 ni de 1.350,00, que es lo que daría un tope de 3.000 euros por cada vivienda. Los dos importes son iguales en tributación individual y conjunta, así que la modalidad de declaración no los duplica y el contrato congelado no la recibe.",
+      "adr": null
+    },
+    {
+      "article": "5.Veintidós.1",
+      "summary": "Sin vivienda arrendada en el período la base máxima vale `$0`: el apartado 1 limita la deducción al «periodo impositivo en que se constituya el arrendamiento» y el apartado 5 solo eleva el tope «para dos o para las tres viviendas». La deducción nula sale así del propio tope, sin una segunda regla ni una condición negativa sobre `requirements_met` (AGENTS.md §1.2), y el caso tiene test con `dwellings_leased_in_period` = 0.",
+      "adr": null
+    },
+    {
+      "article": "5.Veintidós.3 y 5",
+      "summary": "La base llega atribuida por vivienda: el límite de 3.000 euros del apartado 3 es «por vivienda» y el contrato congelado recibe un solo importe agregado más el número de viviendas, de modo que el llamador aporta la suma de las bases de cada vivienda ya acotadas en sus 3.000 euros del período y el módulo aplica el tope total. Sin ese reparto, dos viviendas con 5.500 y 500 euros de obras darían 900,00 euros en lugar de los 525,00 que resultan de acotar la primera. Queda como duda 1 del cierre.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veintidós.1 y 3",
+      "summary": "Redondeo único (ADR 003 §3.d.1): la base se acota con `Money.min` —comparación exacta entre importes, ADR 003 §3.b— y el 15 % se aplica después con un solo producto sobre `money`, sin cadena que arrastrar en `decimal`. El test de 2.345,67 euros fija 351,85 (351,8505 redondeado una sola vez).",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veintitrés.1 y 2",
+      "summary": "Redondeo único en la segunda deducción: la cuantía legal de 500 euros por vivienda se suma en `money` —un entero por 500, sin fracción de céntimo, es exacto— y el único redondeo de la cadena es el producto por el porcentaje de participación. El `money` intermedio `deduction_before_share` es legítimo porque es él mismo un importe legal (ADR 003 §3.c.2). Los tests de dos viviendas al 49,999 %, 50 % y 50,001 % fijan 499,99, 500,00 y 500,01.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veintitrés.3.b)",
+      "summary": "La letra b) se compara dentro del módulo porque el contrato congelado recibe `monthly_rent` en vez de agregarla en `requirements_met`: «no supere los 700 euros» es `<= $700` (ADR 003 §1.1) y el precio es, según el Manual práctico de Renta 2025, «la renta mensual pactada inicialmente en el contrato [...] sin tener en cuenta las actualizaciones anuales». Frontera probada en 699,99, 700,00 y 700,01 euros.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veintitrés.2",
+      "summary": "El prorrateo se hace por el «porcentaje de participación en la propiedad del inmueble», que el Manual concreta en «el porcentaje de participación en la plena propiedad o en el usufructo del inmueble»: el usufructuario también prorratea y el dato entra como `ownership_share` `decimal` que el llamador calcula con el título que corresponda. Precondición documentada: el porcentaje está en [0, 1].",
+      "adr": null
+    },
+    {
+      "article": "5.Veintidós.1 y 7, 5.Veintitrés.5",
+      "summary": "El suelo de la cuota autonómica lo manda el texto: `Money.min of (…, regional_gross_tax)` deja la deducción sin generar cuota negativa. Encima se aplica la regla de las deducciones de la Oleada 2 con `Money.max of $0, …` (ADR 003 §4.1), de modo que una base fuera de dominio negativa no devuelve un importe negativo; el test de −1.000,00 euros de base fija el `$0`. Los paréntesis evitan la precedencia de `Money.min` y `Money.max` sobre la aritmética (docs/CATALA_1X_SPEC.md §6).",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veintidós.4 y 5.Veintitrés.3",
+      "summary": "Los requisitos son derecho a la deducción y no un tramo del importe: una regla general de `$0` y una sola `exception` con el hecho acreditado, sin condiciones negativas en la regla general (AGENTS.md §1.2 y ADR 003 §4.3). En `requirements_met` entran los presupuestos que el módulo no puede comprobar (ADR 003 §4.2): la vacancia de un año, las obras concluidas en dos años, el arrendamiento en seis meses, el valor de referencia del inmueble sin superar 250.000 euros, el parentesco hasta el tercer grado, el máximo de tres viviendas y la duración de tres años.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veintidós.3, 5 y 7; 5.Veintitrés.5",
+      "summary": "El arrastre a los dos o cuatro ejercicios siguientes y el orden entre las dos deducciones cuando concurren —el Manual manda aplicar primero «aquella cuyo importe sea inferior»— son del llamador: el módulo no guarda historial ni elige entre deducciones (ADR 003 §4.2 y ADR 004 §2), y la aplicación a la cuota líquida es del ticket de cierre W2-GA-15.",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.Veintidós.3 y 5",
+      "summary": "El contrato congelado recibe una sola base agregada y el número de viviendas, así que el tope de 3.000 euros «por vivienda» no se puede comprobar dentro del módulo: el llamador debe atribuir y acotar la base de cada vivienda antes de invocarlo. Si pasara el total de las obras sin acotar, el tope total de 6.000 euros daría 900,00 euros donde la ley da 525,00. Un caso de Renta WEB con dos viviendas de obra desigual lo cerraría.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Veintidós.4.d)",
+      "summary": "El valor del inmueble de la letra d) —cuyos tres puntos del umbral son $250,000.00 y sus dos céntimos vecinos— entra agregado en `requirements_met` por la catala-metadata congelada: el módulo no recibe el valor de referencia ni puede compararlo. Si el llamador acreditara mal ese hecho, la deducción saldría como si el inmueble cumpliera, y no hay comprobación posible dentro del scope.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Veintidós.4.a), b), c) y 6; 5.Veintitrés.3.a) y 4",
+      "summary": "La clase de entrada `boundary_dates` que declara el ticket (vacancia de un año, obras en dos años, arrendamiento en seis meses, duración de tres años) no se puede ejercitar con aserciones: la spec congelada agrega esos plazos en `requirements_met` y el scope no recibe fechas. Los tests documentan el cómputo «de fecha a fecha» del Manual con fechas fin de mes, pero la frontera real la acredita el llamador. Se declara verificada solo `zero_divisor`.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 37.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test src/ccaa/tests/test_galicia_empty_dwelling_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 13.2
+    },
+    {
+      "command": "for b in ocaml python c; do LD_LIBRARY_PATH= nix develop --command bash -c \"clerk test --backend $b src/ccaa/tests/test_galicia_empty_dwelling_deductions.catala_en.md\"; done",
+      "status": "ok",
+      "duration_seconds": 12.0
+    },
+    {
+      "command": "QUOD_FUZZ_PROFILE=fast LD_LIBRARY_PATH= nix develop --command bash -c 'clerk build >/dev/null && python3 -m pytest tests/fuzzing -n auto -q'",
+      "status": "ok",
+      "duration_seconds": 45.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 27.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-12 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}
