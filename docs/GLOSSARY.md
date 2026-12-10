@@ -6,12 +6,48 @@ Toda declaración (`scope`, `structure`, `enumeration`, campo o variable) en `sr
 
 | Término BOE / AEAT | Identificador Catala | Tipo / Notas |
 | :--- | :--- | :--- |
-| Ejercicio fiscal | `tax_year` | `integer` (ej. `2026`) |
-| Fecha de devengo | `accrual_date` | `date` (art. 12/13 LIRPF; por defecto 31-12) |
-| Comunidad Autónoma | `AutonomousCommunity` | `enumeration` en `Fiscal_types` |
+| Período impositivo (arts. 12 y 13 LIRPF) | `TaxPeriod` | `scope` con `tax_year`, `deceased_on`, `period_start`, `accrual_date`, `period_end` |
+| Ejercicio fiscal | `tax_year` | `integer` (ej. `2026`); entrada de `TaxPeriod` |
+| Fecha de fallecimiento del contribuyente | `deceased_on` | `optional of date`; entrada de `TaxPeriod` (art. 13 LIRPF) |
+| Inicio del período impositivo | `period_start` | `date`; salida de `TaxPeriod` (1 de enero del ejercicio) |
+| Fecha de devengo | `accrual_date` | `date`; salida de `TaxPeriod` (31-12 o fecha de fallecimiento, arts. 12.2 y 13.2) |
+| Fin del período impositivo | `period_end` | `date`; salida de `TaxPeriod` (coincide con `accrual_date`) |
+| Edad cumplida a una fecha (art. 61.3.ª LIRPF) | `CompletedAge` | `scope` con `birth_date`, `reference_date` y `completed_age` |
+| Fecha de nacimiento | `birth_date` | `date`; entrada de `CompletedAge` |
+| Fecha de referencia del cómputo | `reference_date` | `date`; entrada de `CompletedAge` (usar `TaxPeriod.accrual_date`) |
+| Edad cumplida | `completed_age` | `integer`; salida de `CompletedAge` |
+| Comunidad Autónoma de régimen común | `CommonRegimeAutonomousCommunity` | `enumeration` de 15 valores (tabla siguiente) |
+| Territorio Histórico del País Vasco | `BasqueHistoricalTerritory` | `Alava` / `Bizkaia` / `Gipuzkoa` |
+| Territorio foral | `ForalTerritory` | `Navarre` / `Basque content BasqueHistoricalTerritory` |
+| Ciudad con Estatuto de Autonomía | `AutonomousCity` | `Ceuta` / `Melilla` (art. 68.4 y DA 32.ª LIRPF) |
+| Territorio de residencia habitual (art. 72 LIRPF) | `ResidenceTerritory` | `CommonRegime content …` / `ForalRegime content …` / `CityRegime content …` |
 | Modalidad de tributación | `FilingMode` | `Individual` / `Joint` |
 | Grado de discapacidad | `DisabilityLevel` | `None` / `Between33And65` / `AtLeast65` |
 | Ayuda de terceras personas / movilidad reducida | `requires_assistance_or_reduced_mobility` | `boolean` |
+
+La enumeración antigua `AutonomousCommunity` está retirada: mezclaba regímenes y territorios. Las decisiones están en `docs/ADR/001-territorio-fiscal.md`.
+
+## Comunidades Autónomas de régimen común (`CommonRegimeAutonomousCommunity`)
+
+Las 15 comunidades autónomas del art. 4.1 LIRPF con régimen común (las 17 menos el País Vasco y Navarra):
+
+| Término BOE | Identificador Catala |
+| :--- | :--- |
+| Andalucía | `Andalusia` |
+| Aragón | `Aragon` |
+| Asturias | `Asturias` |
+| Illes Balears | `BalearicIslands` |
+| Canarias | `CanaryIslands` |
+| Cantabria | `Cantabria` |
+| Castilla y León | `CastileAndLeon` |
+| Castilla-La Mancha | `CastileLaMancha` |
+| Cataluña | `Catalonia` |
+| Extremadura | `Extremadura` |
+| Galicia | `Galicia` |
+| La Rioja | `LaRioja` |
+| Madrid | `Madrid` |
+| Murcia | `Murcia` |
+| Comunidad Valenciana | `ValencianCommunity` |
 
 ## LIRPF — Ley 35/2006
 
