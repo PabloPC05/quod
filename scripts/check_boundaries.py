@@ -1,20 +1,54 @@
 #!/usr/bin/env python3
-"""Fronteras de los umbrales del backlog de Quod (docs/PLAN.md §3.E, punto 6).
+"""Fronteras de los umbrales y clases de entrada obligatorias de los backlogs de Quod.
 
-Por cada ticket de ``docs/WAVE1_BACKLOG.json`` con umbrales en dinero (``$…``), comprueba
-que su ``test_file`` contiene los tres puntos de frontera de AGENTS.md §3: ``u - 0.01``,
-``u`` y ``u + 0.01``. Los importes se normalizan a céntimos, de modo que ``$12,450``,
-``$12,450.00``, ``$12450`` y ``$12,450,00`` cuentan igual.
+Recorre todos los backlogs ``docs/WAVE*_BACKLOG.json`` (hoy ``docs/WAVE1_BACKLOG.json``; la
+Oleada 2 añadirá el suyo) y, por cada ticket, comprueba dos cosas independientes.
 
-Todo lo que falte se informa como **WARNING**, no como error: el backlog declara umbrales
-que no son fronteras legales (edades, porcentajes, importes de referencia) y la cobertura
-exacta la decide el Test & Oracle al cerrar la oleada. ``$0`` se prueba en ``$0`` y
-``$0.01``: el punto inferior sería un importe negativo, que no es una base liquidable.
+**1. Fronteras de los umbrales en dinero** (``docs/PLAN.md`` §3.E, punto 6). Por cada ticket
+con umbrales en dinero (``$…``), comprueba que sus ficheros de tests contienen los tres puntos
+de frontera de ``AGENTS.md`` §3: ``u - 0.01``, ``u`` y ``u + 0.01``. Los importes se normalizan
+a céntimos, de modo que ``$12,450``, ``$12,450.00``, ``$12450`` y ``$12,450,00`` cuentan igual.
+Todo lo que falte se informa como **WARNING**: el backlog declara umbrales que no son fronteras
+legales (edades, porcentajes, importes de referencia) y la cobertura exacta la decide el
+Test & Oracle al cerrar la oleada. ``$0`` se prueba en ``$0`` y ``$0.01``: el punto inferior
+sería un importe negativo, que no es una base liquidable.
+
+**2. Clases de entrada obligatorias** (``docs/PLAN.md`` §3.E, punto 12). Un ticket puede
+declarar ``edge_classes`` con las clases cerradas de esta lista; cualquier otro nombre es un
+**ERROR** (la lista es cerrada, para que el Planner de la Oleada 2 no invente categorías):
+
+- ``negative_money``: al menos un importe negativo literal (``-$1,234.56``).
+- ``zero_divisor``: al menos una ``definition <campo> equals`` con valor cero (``$0``, ``0`` o
+  ``0.0``) sobre un campo cuyo nombre termina en una base, un divisor, un denominador o los
+  cotitulares (``…base``, ``…divisor``, ``…denominator``, ``…cotitular…``, ``…sharing…``), que es
+  el denominador que hay que blindar antes de dividir.
+- ``empty_and_singleton_list``: al menos una lista vacía (``[]``) **y** al menos una lista de
+  un solo elemento (``[$1,000.00]``, sin ``;``): los dos extremos del recorrido de una lista.
+- ``boundary_dates``: al menos una fecha literal que sea fin de mes (``|2026-12-31|``,
+  ``|2026-06-30|``, ``|2026-01-31|``) o el 29 de febrero de un año bisiesto (``|2024-02-29|``),
+  que es donde se rompen los cómputos de plazos (ADR 003, divergencia D-2).
+
+Una falta de ``edge_classes`` es **ERROR** si el ticket declara ``edge_classes_strict: true``
+(estándar de la Oleada 2) y **WARNING** en caso contrario, para que un backlog en construcción
+pueda adoptar la regla sin bloquear la tanda. Un ticket sin ``edge_classes`` no se comprueba, y
+si no aparece ningún ``docs/WAVE*_BACKLOG.json`` la comprobación es un **ERROR**: sin backlog no
+hay nada que verificar.
+
+**Ficheros de tests:** ``test_file`` (una ruta) se mantiene por compatibilidad con
+``docs/WAVE1_BACKLOG.json`` y ``test_files`` (lista) permite separar los tests del Coder y los
+del Oracle. Si un ticket declara las dos claves, se comprueban todos los ficheros declarados: los
+umbrales en dinero se dan por cubiertos si el conjunto de importes de todos los ficheros cubre
+los tres puntos, y las clases de entrada se buscan en cualquiera de ellos.
+
+Las evidencias se buscan dentro de los bloques ```` ```catala ```` de cada fichero (si el
+fichero no tiene ninguno, en todo su texto), para que un enlace Markdown ``[texto](url)`` en la
+prosa no cuente como lista de un elemento.
 """
 
 from __future__ import annotations
 
 import argparse
+import calendar
 import json
 import re
 import sys
@@ -23,7 +57,40 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+BACKLOG_GLOB = "WAVE*_BACKLOG.json"
+
 MONEY_RE = re.compile(r"\$\s*(-?\d[\d.,]*)")
+
+CATALA_FENCE_RE = re.compile(r"^```catala[ \t]*$(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL)
+
+NEGATIVE_MONEY_RE = re.compile(r"-[ \t]*\$[ \t]*\d")
+
+ZERO_LITERAL = r"(?:\$\s*0(?:[.,]0{1,2})?|0(?:[.,]0+)?)"
+
+ZERO_DIVISOR_RE = re.compile(
+    r"^[ \t]*definition[ \t]+([A-Za-z_][\w.]*)[ \t]+equals[ \t]+" + ZERO_LITERAL + r"(?![\d.,])",
+    re.MULTILINE,
+)
+ZERO_DIVISOR_FIELDS = ("base", "divisor", "denominator", "cotitular", "sharing")
+
+EMPTY_LIST_RE = re.compile(r"\[\s*\]")
+SINGLETON_LIST_RE = re.compile(r"(?<!#)\[(?!\s*\])([^\[\];]*)\]")
+
+DATE_RE = re.compile(r"\|(\d{4})-(\d{2})-(\d{2})\|")
+
+EDGE_CLASSES = (
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates",
+)
+
+EDGE_CLASS_HINTS = {
+    "negative_money": "un importe negativo -$…",
+    "zero_divisor": "una definition de base/divisor/cotitulares a $0, 0 o 0.0",
+    "empty_and_singleton_list": "una lista [] y otra de un solo elemento [ … ] sin ;",
+    "boundary_dates": "una fecha de fin de mes o un 29 de febrero bisiesto",
+}
 
 
 def parse_money(token: str) -> int | None:
@@ -75,64 +142,233 @@ def test_file_amounts(path: Path) -> set[int]:
     return amounts
 
 
-def tickets_with_money_thresholds(backlog: dict) -> list[tuple[dict, list[str]]]:
-    selected: list[tuple[dict, list[str]]] = []
-    for ticket in backlog.get("tickets", []):
-        money = [t for t in ticket.get("boundary_thresholds") or [] if str(t).strip().startswith("$")]
-        if money:
-            selected.append((ticket, money))
-    return selected
+def backlog_paths(root: Path) -> list[Path]:
+    """Todos los backlogs de oleada del repo, en orden estable."""
+    docs = root / "docs"
+    if not docs.is_dir():
+        return []
+    return sorted(path for path in docs.glob(BACKLOG_GLOB) if path.is_file())
+
+
+def money_thresholds(ticket: dict) -> list[str]:
+    return [str(t) for t in ticket.get("boundary_thresholds") or [] if str(t).strip().startswith("$")]
+
+
+def ticket_test_files(ticket: dict) -> list[str]:
+    """Rutas de los tests del ticket: `test_file` y/o `test_files`, sin repetir."""
+    declared: list[str] = []
+    single = ticket.get("test_file")
+    if isinstance(single, str) and single.strip():
+        declared.append(single.strip())
+    many = ticket.get("test_files") or []
+    if isinstance(many, str):
+        many = [many]
+    if isinstance(many, list):
+        declared.extend(entry.strip() for entry in many if isinstance(entry, str) and entry.strip())
+    return list(dict.fromkeys(declared))
+
+
+def catala_code(text: str) -> str:
+    """Solo los bloques ```catala del fichero; si no hay ninguno, todo el texto."""
+    blocks = CATALA_FENCE_RE.findall(text)
+    return "\n".join(blocks) if blocks else text
+
+
+def edge_classes_of(ticket: dict, where: str, errors: list[str]) -> list[str]:
+    """Normaliza `edge_classes`; un nombre fuera de la lista cerrada es un ERROR."""
+    raw = ticket.get("edge_classes")
+    if raw is None:
+        return []
+    if isinstance(raw, str):
+        raw = [raw]
+    if not isinstance(raw, list):
+        errors.append(f"{where}: 'edge_classes' debe ser una lista de clases, no {type(raw).__name__}")
+        return []
+    names: list[str] = []
+    for entry in raw:
+        name = str(entry).strip()
+        if not name:
+            continue
+        if name not in EDGE_CLASSES:
+            errors.append(
+                f"{where}: clase de entrada desconocida '{name}' "
+                f"(clases cerradas: {', '.join(EDGE_CLASSES)})"
+            )
+            continue
+        if name not in names:
+            names.append(name)
+    return names
+
+
+def has_zero_divisor(code: str) -> bool:
+    for match in ZERO_DIVISOR_RE.finditer(code):
+        field = match.group(1).rsplit(".", 1)[-1].lower()
+        if any(keyword in field for keyword in ZERO_DIVISOR_FIELDS):
+            return True
+    return False
+
+
+def has_empty_and_singleton_list(code: str) -> bool:
+    return EMPTY_LIST_RE.search(code) is not None and SINGLETON_LIST_RE.search(code) is not None
+
+
+def has_boundary_date(code: str) -> bool:
+    """Una fecha literal que sea fin de mes (incluye el 29 de febrero bisiesto)."""
+    for match in DATE_RE.finditer(code):
+        year, month, day = (int(group) for group in match.groups())
+        if not 1 <= month <= 12:
+            continue
+        if day == calendar.monthrange(year, month)[1]:
+            return True
+    return False
+
+
+def edge_class_present(edge_class: str, code: str) -> bool:
+    if edge_class == "negative_money":
+        return NEGATIVE_MONEY_RE.search(code) is not None
+    if edge_class == "zero_divisor":
+        return has_zero_divisor(code)
+    if edge_class == "empty_and_singleton_list":
+        return has_empty_and_singleton_list(code)
+    if edge_class == "boundary_dates":
+        return has_boundary_date(code)
+    return False
+
+
+def existing_test_files(root: Path, files: list[str]) -> tuple[list[str], list[str]]:
+    existing = [name for name in files if (root / name).is_file()]
+    missing = [name for name in files if name not in existing]
+    return existing, missing
+
+
+def check_money_boundaries(
+    ticket: dict, where: str, root: Path, warnings: list[str]
+) -> bool:
+    """Comprueba los tres puntos de cada umbral en dinero. Devuelve si están todos."""
+    money = money_thresholds(ticket)
+    if not money:
+        return False
+    files = ticket_test_files(ticket)
+    if not files:
+        warnings.append(f"{where}: declara umbrales en dinero y no declara 'test_file' ni 'test_files'")
+        return False
+    existing, missing_files = existing_test_files(root, files)
+    for name in missing_files:
+        warnings.append(f"{where}: no existe el fichero de tests {name}")
+    if not existing:
+        return False
+    amounts: set[int] = set()
+    for name in existing:
+        amounts |= test_file_amounts(root / name)
+    missing: list[str] = []
+    for threshold in money:
+        points = boundary_points(threshold)
+        if not points:
+            warnings.append(f"{where}: umbral '{threshold}' no se puede interpretar como importe en euros")
+            continue
+        for point in points:
+            if point not in amounts:
+                missing.append(format_money(point))
+    if missing:
+        warnings.append(
+            f"{where}: fronteras incompletas en {', '.join(existing)}: falta "
+            + ", ".join(dict.fromkeys(missing))
+            + f" (umbrales del backlog: {', '.join(money)})"
+        )
+        return False
+    return True
+
+
+def check_edge_classes(
+    ticket: dict, where: str, root: Path, errors: list[str], warnings: list[str]
+) -> bool:
+    """Comprueba las `edge_classes` declaradas. Devuelve si están todas cubiertas."""
+    edges = edge_classes_of(ticket, where, errors)
+    if not edges:
+        return False
+    report = errors if ticket.get("edge_classes_strict", False) else warnings
+    files = ticket_test_files(ticket)
+    if not files:
+        report.append(
+            f"{where}: declara 'edge_classes' ({', '.join(edges)}) y no declara "
+            "'test_file' ni 'test_files'"
+        )
+        return False
+    existing, missing_files = existing_test_files(root, files)
+    for name in missing_files:
+        report.append(f"{where}: no existe el fichero de tests {name}")
+    if not existing:
+        return False
+    code = "\n".join(catala_code((root / name).read_text(encoding="utf-8")) for name in existing)
+    absent = [edge_class for edge_class in edges if not edge_class_present(edge_class, code)]
+    if absent:
+        report.append(
+            f"{where}: sin evidencia de las clases de entrada "
+            + ", ".join(f"{edge_class} ({EDGE_CLASS_HINTS[edge_class]})" for edge_class in absent)
+            + f" en {', '.join(existing)}"
+        )
+        return False
+    return True
+
+
+def check_backlog(root: Path, path: Path, errors: list[str], warnings: list[str], stats: dict) -> None:
+    rel = path.relative_to(root).as_posix()
+    try:
+        backlog = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        errors.append(f"{rel} no es JSON válido: {exc}")
+        return
+    if not isinstance(backlog, dict) or not isinstance(backlog.get("tickets"), list):
+        errors.append(f"{rel} no declara la lista 'tickets'")
+        return
+
+    for ticket in backlog["tickets"]:
+        if not isinstance(ticket, dict):
+            errors.append(f"{rel}: entrada de 'tickets' que no es un objeto JSON")
+            continue
+        where = f"{rel}:{ticket.get('id', '?')}"
+        if money_thresholds(ticket):
+            stats["tickets_con_umbrales"] += 1
+            if check_money_boundaries(ticket, where, root, warnings):
+                stats["tickets_fronteras_completas"] += 1
+        if ticket.get("edge_classes"):
+            stats["tickets_con_edge_classes"] += 1
+            if check_edge_classes(ticket, where, root, errors, warnings):
+                stats["tickets_edge_classes_completas"] += 1
 
 
 def check_boundaries(root: Path, errors: list[str], warnings: list[str], *, stats: dict | None = None) -> None:
     started = time.perf_counter()
-    backlog_path = root / "docs" / "WAVE1_BACKLOG.json"
-    if not backlog_path.exists():
-        errors.append("Falta docs/WAVE1_BACKLOG.json: no hay umbrales de frontera que comprobar")
-        return
-    try:
-        backlog = json.loads(backlog_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        errors.append(f"docs/WAVE1_BACKLOG.json no es JSON válido: {exc}")
+    counters = {
+        "backlogs": 0,
+        "tickets_con_umbrales": 0,
+        "tickets_fronteras_completas": 0,
+        "tickets_con_edge_classes": 0,
+        "tickets_edge_classes_completas": 0,
+    }
+
+    paths = backlog_paths(root)
+    if not paths:
+        errors.append(
+            f"No hay ningún backlog docs/{BACKLOG_GLOB} en docs/ "
+            "(falta al menos docs/WAVE1_BACKLOG.json): no hay umbrales de frontera que comprobar"
+        )
+        if stats is not None:
+            stats.update(counters)
+            stats["segundos_fronteras"] = time.perf_counter() - started
         return
 
-    covered = 0
-    for ticket, money in tickets_with_money_thresholds(backlog):
-        ticket_id = ticket.get("id", "?")
-        test_file = ticket.get("test_file")
-        if not test_file:
-            warnings.append(f"{ticket_id}: declara umbrales en dinero y no declara 'test_file'")
-            continue
-        amounts = test_file_amounts(root / test_file)
-        if not (root / test_file).is_file():
-            warnings.append(f"{ticket_id}: no existe el fichero de tests {test_file}")
-            continue
-        missing: list[str] = []
-        for threshold in money:
-            points = boundary_points(str(threshold))
-            if not points:
-                warnings.append(f"{ticket_id}: umbral '{threshold}' no se puede interpretar como importe en euros")
-                continue
-            for point in points:
-                if point not in amounts:
-                    missing.append(format_money(point))
-        if missing:
-            warnings.append(
-                f"{ticket_id}: fronteras incompletas en {test_file}: falta "
-                + ", ".join(dict.fromkeys(missing))
-                + f" (umbrales del backlog: {', '.join(money)})"
-            )
-        else:
-            covered += 1
+    counters["backlogs"] = len(paths)
+    for path in paths:
+        check_backlog(root, path, errors, warnings, counters)
 
     if stats is not None:
-        stats["tickets_con_umbrales"] = len(tickets_with_money_thresholds(backlog))
-        stats["tickets_fronteras_completas"] = covered
+        stats.update(counters)
         stats["segundos_fronteras"] = time.perf_counter() - started
 
 
 def run(root: Path = ROOT, *, stats: dict | None = None) -> tuple[list[str], list[str]]:
-    """Devuelve (errores, avisos) de la comprobación de fronteras."""
+    """Devuelve (errores, avisos) de la comprobación de fronteras y clases de entrada."""
     errors: list[str] = []
     warnings: list[str] = []
     check_boundaries(root, errors, warnings, stats=stats)
@@ -153,7 +389,10 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"check_boundaries.py {('ERRORES' if errors else 'OK')}: "
         f"{stats.get('tickets_fronteras_completas', 0)}/"
-        f"{stats.get('tickets_con_umbrales', 0)} tickets con las tres fronteras cubiertas "
+        f"{stats.get('tickets_con_umbrales', 0)} tickets con las tres fronteras cubiertas, "
+        f"{stats.get('tickets_edge_classes_completas', 0)}/"
+        f"{stats.get('tickets_con_edge_classes', 0)} tickets con sus clases de entrada cubiertas "
+        f"en {stats.get('backlogs', 0)} backlog(s) "
         f"({stats.get('segundos_fronteras', 0.0):.2f}s)."
     )
     return 1 if errors else 0

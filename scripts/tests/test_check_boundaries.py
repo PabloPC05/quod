@@ -1,4 +1,4 @@
-"""Tests de `scripts/check_boundaries.py` (fronteras de los umbrales del backlog)."""
+"""Tests de `scripts/check_boundaries.py` (fronteras de umbrales y clases de entrada)."""
 
 from __future__ import annotations
 
@@ -13,6 +13,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import check_boundaries  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+
+CODER_TEST_FILE = "src/lirpf/tests/test_x.catala_en.md"
+ORACLE_TEST_FILE = "src/lirpf/tests/test_x_oracle.catala_en.md"
+
+ALL_EDGE_CLASSES = """```catala
+#[test]
+declaration scope Test_All_Edges:
+  output result scope Module.Scope
+scope Test_All_Edges:
+  definition result.taxable_base equals $0
+  definition result.compensation_balance equals -$1,500.00
+  definition result.large_family_situations equals []
+  definition result.disabled_relatives equals [Disabled_relatives]
+  definition result.accrual_date equals |2024-02-29|
+  assertion result.quota = $0.00
+```
+"""
 
 
 class ParseMoneyTest(unittest.TestCase):
@@ -46,28 +63,136 @@ class BoundaryPointsTest(unittest.TestCase):
         self.assertEqual(check_boundaries.boundary_points("$0"), [0, 1])
 
 
-def build_repo(root: Path, *, amounts: str) -> None:
+class EdgeClassDetectionTest(unittest.TestCase):
+    def test_negative_money(self) -> None:
+        self.assertTrue(
+            check_boundaries.edge_class_present("negative_money", "assertion unit.result = -$5,000.00")
+        )
+        self.assertTrue(check_boundaries.edge_class_present("negative_money", "equals -$0.01"))
+        self.assertFalse(
+            check_boundaries.edge_class_present("negative_money", "assertion unit.result = $5,000.00")
+        )
+        # Un guion de fin de línea no se convierte en importe negativo con el `$` de la siguiente.
+        self.assertFalse(check_boundaries.edge_class_present("negative_money", "# comentario-\n$5,000"))
+
+    def test_zero_divisor_acepta_los_tres_literales(self) -> None:
+        for literal in ("$0", "$0.00", "$0,00", "0", "0.0"):
+            with self.subTest(literal=literal):
+                code = f"definition result.taxable_base equals {literal}\n"
+                self.assertTrue(check_boundaries.edge_class_present("zero_divisor", code))
+
+    def test_zero_divisor_reconoce_base_divisor_y_cotitulares(self) -> None:
+        fields = ("taxable_base", "divisor", "denominator", "taxpayers_sharing_minimum", "cotitulares")
+        for field in fields:
+            with self.subTest(field=field):
+                code = f"definition unit.{field} equals $0\n"
+                self.assertTrue(check_boundaries.edge_class_present("zero_divisor", code))
+
+    def test_zero_divisor_ignora_campos_ajenos_y_valores_no_nulos(self) -> None:
+        self.assertFalse(
+            check_boundaries.edge_class_present("zero_divisor", "definition unit.interest equals $0\n")
+        )
+        self.assertFalse(
+            check_boundaries.edge_class_present("zero_divisor", "definition unit.taxable_base equals $0.01\n")
+        )
+        self.assertFalse(
+            check_boundaries.edge_class_present(
+                "zero_divisor", "definition unit.taxable_base equals $10,000.00\n"
+            )
+        )
+        self.assertFalse(
+            check_boundaries.edge_class_present("zero_divisor", "assertion result.taxable_base = $0\n")
+        )
+
+    def test_empty_and_singleton_list(self) -> None:
+        both = "definition x equals []\ndefinition y equals [Disabled_relatives]\n"
+        self.assertTrue(check_boundaries.has_empty_and_singleton_list(both))
+        self.assertFalse(check_boundaries.has_empty_and_singleton_list("definition x equals []\n"))
+        self.assertFalse(
+            check_boundaries.has_empty_and_singleton_list("definition y equals [Disabled_relatives]\n")
+        )
+        self.assertFalse(
+            check_boundaries.has_empty_and_singleton_list("[a; b]\n[]\n"),
+            "una lista con ; no es de un solo elemento (y la de un elemento falta)",
+        )
+        self.assertTrue(check_boundaries.has_empty_and_singleton_list("[]\n[a; b]\n[c]\n"))
+        self.assertFalse(
+            check_boundaries.has_empty_and_singleton_list("#[test]\ndefinition x equals []\n"),
+            "el atributo #[test] no es una lista de un elemento",
+        )
+
+    def test_boundary_dates(self) -> None:
+        for date in ("|2026-12-31|", "|2026-06-30|", "|2026-01-31|", "|2024-02-29|"):
+            with self.subTest(date=date):
+                self.assertTrue(check_boundaries.has_boundary_date(f"equals {date}\n"))
+        self.assertFalse(check_boundaries.has_boundary_date("equals |2026-06-15|\n"))
+        self.assertFalse(
+            check_boundaries.has_boundary_date("equals |2026-02-29|\n"),
+            "2026 no es bisiesto: ese 29 de febrero no es un fin de mes válido",
+        )
+        self.assertFalse(check_boundaries.has_boundary_date("equals |2026-02-03|\n"))
+
+    def test_clase_desconocida_no_esta_en_la_lista_cerrada(self) -> None:
+        self.assertFalse(check_boundaries.edge_class_present("rounding", "equals $0"))
+        self.assertEqual(
+            check_boundaries.EDGE_CLASSES,
+            ("negative_money", "zero_divisor", "empty_and_singleton_list", "boundary_dates"),
+        )
+
+
+class CatalaCodeTest(unittest.TestCase):
+    def test_solo_bloques_catala(self) -> None:
+        text = (
+            "Prosa con un enlace [ADR](x.md) y una lista [suelta].\n"
+            "```catala\n"
+            "definition x.base equals $0\n"
+            "```\n"
+        )
+        code = check_boundaries.catala_code(text)
+        self.assertIn("definition x.base equals $0", code)
+        self.assertNotIn("[ADR](x.md)", code)
+
+    def test_fichero_sin_bloques_usa_todo_el_texto(self) -> None:
+        self.assertEqual(check_boundaries.catala_code("equals $0"), "equals $0")
+
+
+def write_backlog(root: Path, name: str, tickets: list[dict]) -> None:
     (root / "docs").mkdir(parents=True, exist_ok=True)
-    (root / "docs" / "WAVE1_BACKLOG.json").write_text(
-        json.dumps(
-            {
-                "tickets": [
-                    {
-                        "id": "T-01",
-                        "test_file": "src/lirpf/tests/test_x.catala_en.md",
-                        "boundary_thresholds": ["$0", "$12,450.00", "3%"],
-                    }
-                ]
-            }
-        ),
-        encoding="utf-8",
-    )
-    test_file = root / "src" / "lirpf" / "tests" / "test_x.catala_en.md"
-    test_file.parent.mkdir(parents=True, exist_ok=True)
-    test_file.write_text(amounts, encoding="utf-8")
+    (root / "docs" / name).write_text(json.dumps({"tickets": tickets}), encoding="utf-8")
 
 
-class CheckBoundariesTest(unittest.TestCase):
+def write_test_file(root: Path, name: str, text: str) -> None:
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def money_ticket(*, ticket_id: str = "T-01", **extra) -> dict:
+    ticket = {
+        "id": ticket_id,
+        "test_file": CODER_TEST_FILE,
+        "boundary_thresholds": ["$0", "$12,450.00", "3%"],
+    }
+    ticket.update(extra)
+    return ticket
+
+
+def edge_ticket(*, ticket_id: str = "T-02", **extra) -> dict:
+    ticket = {
+        "id": ticket_id,
+        "test_file": CODER_TEST_FILE,
+        "edge_classes": list(check_boundaries.EDGE_CLASSES),
+    }
+    ticket.update(extra)
+    return ticket
+
+
+COMPLETE_AMOUNTS = (
+    "equals $0.00\nequals $0.01\nequals $12,449.99\nequals $12,450.00\nequals $12,450.01\n"
+)
+
+
+class TemporaryRepoTest(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
@@ -75,16 +200,17 @@ class CheckBoundariesTest(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
+
+class CheckBoundariesTest(TemporaryRepoTest):
     def test_fronteras_completas_no_avisan(self) -> None:
-        build_repo(
-            self.root,
-            amounts="equals $0.00\nequals $0.01\nequals $12,449.99\nequals $12,450.00\nequals $12,450.01\n",
-        )
+        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual((errors, warnings), ([], []))
 
     def test_fronteras_incompletas_avisan_sin_bloquear(self) -> None:
-        build_repo(self.root, amounts="equals $12,450.00\n")
+        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_test_file(self.root, CODER_TEST_FILE, "equals $12,450.00\n")
         errors, warnings = check_boundaries.run(self.root)
         self.assertEqual(errors, [])
         self.assertEqual(len(warnings), 1)
@@ -100,11 +226,267 @@ class CheckBoundariesTest(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("WAVE1_BACKLOG.json", errors[0])
 
+    def test_ticket_sin_fichero_de_tests_avisa(self) -> None:
+        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket(test_file=None)])
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("test_files", warnings[0])
+
+    def test_fichero_de_tests_inexistente_avisa(self) -> None:
+        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("no existe el fichero de tests", warnings[0])
+
+    def test_backlog_sin_clave_tickets_es_error(self) -> None:
+        (self.root / "docs").mkdir()
+        (self.root / "docs" / "WAVE1_BACKLOG.json").write_text(json.dumps({"wave": 1}), encoding="utf-8")
+        errors, _warnings = check_boundaries.run(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("'tickets'", errors[0])
+
+    def test_estadisticas(self) -> None:
+        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
+        stats: dict = {}
+        check_boundaries.run(self.root, stats=stats)
+        self.assertEqual(stats["backlogs"], 1)
+        self.assertEqual(stats["tickets_con_umbrales"], 1)
+        self.assertEqual(stats["tickets_fronteras_completas"], 1)
+        self.assertEqual(stats["tickets_con_edge_classes"], 0)
+        self.assertIn("segundos_fronteras", stats)
+
+
+class MultiBacklogTest(TemporaryRepoTest):
+    def test_comprueba_todos_los_backlogs_de_oleada(self) -> None:
+        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_backlog(
+            self.root,
+            "WAVE2_BACKLOG.json",
+            [money_ticket(ticket_id="W2-01", test_file="src/lirpf/ccaa/tests/test_galicia.catala_en.md")],
+        )
+        write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
+        write_test_file(self.root, "src/lirpf/ccaa/tests/test_galicia.catala_en.md", "equals $0\n")
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("docs/WAVE2_BACKLOG.json:W2-01", warnings[0])
+
+    def test_sin_wave1_se_comprueba_la_oleada_que_haya(self) -> None:
+        write_backlog(self.root, "WAVE2_BACKLOG.json", [money_ticket(ticket_id="W2-06")])
+        write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual((errors, warnings), ([], []))
+
+    def test_los_dos_backlogs_en_verde_no_producen_nada(self) -> None:
+        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_backlog(self.root, "WAVE2_BACKLOG.json", [money_ticket(ticket_id="W2-01")])
+        write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual((errors, warnings), ([], []))
+
+    def test_otros_backlogs_no_se_tocan(self) -> None:
+        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
+        # Un backlog de fase con tickets sin tests ni edge_classes no entra en el patrón.
+        (self.root / "docs" / "PHASE3_BACKLOG.json").write_text("no es json", encoding="utf-8")
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual((errors, warnings), ([], []))
+
+    def test_json_invalido_nombra_el_fichero(self) -> None:
+        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
+        (self.root / "docs" / "WAVE3_BACKLOG.json").write_text("{ roto", encoding="utf-8")
+        errors, _warnings = check_boundaries.run(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("docs/WAVE3_BACKLOG.json", errors[0])
+        self.assertIn("no es JSON válido", errors[0])
+
+
+class MultipleTestFilesTest(TemporaryRepoTest):
+    def test_test_files_reparte_los_umbrales(self) -> None:
+        write_backlog(
+            self.root,
+            "WAVE2_BACKLOG.json",
+            [
+                money_ticket(
+                    ticket_id="W2-02",
+                    test_file=CODER_TEST_FILE,
+                    test_files=[ORACLE_TEST_FILE],
+                )
+            ],
+        )
+        write_test_file(self.root, CODER_TEST_FILE, "equals $0.00\nequals $0.01\nequals $12,449.99\n")
+        write_test_file(self.root, ORACLE_TEST_FILE, "equals $12,450.00\nequals $12,450.01\n")
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual((errors, warnings), ([], []))
+
+    def test_test_files_solo_lista(self) -> None:
+        ticket = money_ticket(ticket_id="W2-03")
+        del ticket["test_file"]
+        ticket["test_files"] = [CODER_TEST_FILE, ORACLE_TEST_FILE]
+        write_backlog(self.root, "WAVE2_BACKLOG.json", [ticket])
+        write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
+        write_test_file(self.root, ORACLE_TEST_FILE, "equals $0.00\n")
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual((errors, warnings), ([], []))
+
+    def test_un_fichero_declarado_que_falta_avisa(self) -> None:
+        write_backlog(
+            self.root,
+            "WAVE2_BACKLOG.json",
+            [money_ticket(ticket_id="W2-04", test_files=[ORACLE_TEST_FILE])],
+        )
+        write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn(ORACLE_TEST_FILE, warnings[0])
+
+    def test_si_faltan_todos_los_ficheros_no_se_avisa_de_fronteras(self) -> None:
+        write_backlog(
+            self.root,
+            "WAVE2_BACKLOG.json",
+            [money_ticket(ticket_id="W2-05", test_file=None, test_files=[ORACLE_TEST_FILE])],
+        )
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("no existe el fichero de tests", warnings[0])
+
+
+class EdgeClassesTest(TemporaryRepoTest):
+    def test_todas_las_clases_cubiertas_no_avisan(self) -> None:
+        write_backlog(self.root, "WAVE2_BACKLOG.json", [edge_ticket(edge_classes_strict=True)])
+        write_test_file(self.root, CODER_TEST_FILE, ALL_EDGE_CLASSES)
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual((errors, warnings), ([], []))
+
+    def test_clases_repartidas_entre_coder_y_oracle(self) -> None:
+        write_backlog(
+            self.root,
+            "WAVE2_BACKLOG.json",
+            [
+                edge_ticket(
+                    test_file=None,
+                    test_files=[CODER_TEST_FILE, ORACLE_TEST_FILE],
+                    edge_classes_strict=True,
+                )
+            ],
+        )
+        write_test_file(
+            self.root,
+            CODER_TEST_FILE,
+            "```catala\ndefinition result.taxable_base equals $0\n"
+            "definition result.situations equals []\n```\n",
+        )
+        write_test_file(
+            self.root,
+            ORACLE_TEST_FILE,
+            "```catala\ndefinition balance equals -$500.00\n"
+            "definition relatives equals [Disabled_relatives]\n"
+            "definition date equals |2028-02-29|\n```\n",
+        )
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual((errors, warnings), ([], []))
+
+    def test_strict_reporta_error(self) -> None:
+        write_backlog(self.root, "WAVE2_BACKLOG.json", [edge_ticket(edge_classes_strict=True)])
+        write_test_file(self.root, CODER_TEST_FILE, "```catala\ndefinition x equals $1\n```\n")
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual(warnings, [])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("docs/WAVE2_BACKLOG.json:T-02", errors[0])
+        for edge_class in check_boundaries.EDGE_CLASSES:
+            self.assertIn(edge_class, errors[0])
+
+    def test_sin_strict_reporta_aviso(self) -> None:
+        write_backlog(self.root, "WAVE2_BACKLOG.json", [edge_ticket()])
+        write_test_file(self.root, CODER_TEST_FILE, "```catala\ndefinition x equals $1\n```\n")
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("negative_money", warnings[0])
+
+    def test_solo_se_reportan_las_clases_que_faltan(self) -> None:
+        write_backlog(
+            self.root,
+            "WAVE2_BACKLOG.json",
+            [edge_ticket(edge_classes_strict=True)],
+        )
+        write_test_file(
+            self.root,
+            CODER_TEST_FILE,
+            "```catala\ndefinition balance equals -$10.00\ndefinition date equals |2026-12-31|\n```\n",
+        )
+        errors, _warnings = check_boundaries.run(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("zero_divisor", errors[0])
+        self.assertIn("empty_and_singleton_list", errors[0])
+        self.assertNotIn("negative_money", errors[0])
+        self.assertNotIn("boundary_dates", errors[0])
+
+    def test_clase_desconocida_es_error_siempre(self) -> None:
+        write_backlog(
+            self.root,
+            "WAVE2_BACKLOG.json",
+            [edge_ticket(edge_classes=["negative_money", "rounding"])],
+        )
+        write_test_file(self.root, CODER_TEST_FILE, ALL_EDGE_CLASSES)
+        errors, _warnings = check_boundaries.run(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("rounding", errors[0])
+        self.assertIn("clase de entrada desconocida", errors[0])
+
+    def test_edge_classes_sin_fichero_de_tests(self) -> None:
+        write_backlog(
+            self.root,
+            "WAVE2_BACKLOG.json",
+            [edge_ticket(test_file=None, edge_classes_strict=True)],
+        )
+        errors, _warnings = check_boundaries.run(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("edge_classes", errors[0])
+
+    def test_edge_classes_no_estrictas_sin_fichero_avisan(self) -> None:
+        write_backlog(self.root, "WAVE2_BACKLOG.json", [edge_ticket(test_file=None)])
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1)
+
+    def test_fichero_de_tests_inexistente_en_modo_estricto(self) -> None:
+        write_backlog(self.root, "WAVE2_BACKLOG.json", [edge_ticket(edge_classes_strict=True)])
+        errors, _warnings = check_boundaries.run(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("no existe el fichero de tests", errors[0])
+
+    def test_ticket_sin_edge_classes_no_se_comprueba(self) -> None:
+        write_backlog(self.root, "WAVE1_BACKLOG.json", [money_ticket()])
+        write_test_file(self.root, CODER_TEST_FILE, COMPLETE_AMOUNTS)
+        stats: dict = {}
+        check_boundaries.run(self.root, stats=stats)
+        self.assertEqual(stats["tickets_con_edge_classes"], 0)
+
+    def test_la_prosa_no_cuenta_como_evidencia(self) -> None:
+        write_backlog(self.root, "WAVE2_BACKLOG.json", [edge_ticket(edge_classes_strict=True)])
+        write_test_file(
+            self.root,
+            CODER_TEST_FILE,
+            "Prosa con [enlace](x.md) y un importe -$5,000.00 citado en el texto.\n"
+            "```catala\ndefinition x equals $1\n```\n",
+        )
+        errors, _warnings = check_boundaries.run(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("negative_money", errors[0])
+
 
 class RepositorioActualTest(unittest.TestCase):
-    def test_el_repositorio_actual_no_tiene_errores(self) -> None:
-        errors, _warnings = check_boundaries.run(REPO_ROOT)
+    def test_el_repositorio_actual_esta_en_verde(self) -> None:
+        errors, warnings = check_boundaries.run(REPO_ROOT)
         self.assertEqual(errors, [])
+        self.assertEqual(warnings, [], "docs/WAVE*_BACKLOG.json debe seguir en 0 errores y 0 avisos")
 
 
 if __name__ == "__main__":
