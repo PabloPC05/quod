@@ -1,0 +1,480 @@
+{
+  "id": "aeat_2026_redondeo_operaciones_manual_2025",
+  "tax_year": 2026,
+  "purpose": "Contrastar la hipótesis del ADR 003 §3.d —que el redondeo por operación de `money` coincide al céntimo con el cálculo de la AEAT en las magnitudes de varios pasos— con ejemplos numéricos publicados por la AEAT en los que algún producto o cociente intermedio NO es un número exacto de céntimos. Los cuatro casos de `test_golden_aeat.catala_en.md` no la ponen a prueba porque todos sus productos dan céntimos exactos.",
+  "source": "AEAT, Manual práctico de Renta 2025. Parte 1 (ejercicio 2025). Cuatro ejemplos de cuatro capítulos distintos, localizados página a página tras descargar y revisar las 1.110 páginas del índice del Manual en la sede electrónica: capítulo 2 («Rendimientos del trabajo percibidos por trabajos efectivamente realizados en el extranjero», ejemplo de don J.L.M.), capítulo 10 («Ejemplo: Imputación de rentas inmobiliarias», don J.V.C.), capítulo 13 («Caso práctico. Aportaciones a plan de pensiones y patrimonio protegido de hijo con discapacidad», don P.J.J.) y capítulo 4 («Caso práctico», matrimonio don R.J.R. y doña M.A.T.).",
+  "source_url": [
+    "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c02-irpf-cuestiones-generales/sujecion-irpf-aspectos-materiales/delimitacion-negativa-hecho-imponible-rentas-sujetas/rentas-exentas-articulo-7-ley-irpf/rendimientos-trabajo-percibidos-trabajos-efectivamente-realizados.html",
+    "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c10-regimenes-especiales-imputacion-atribucion-rentas/regimen-imputacion-rentas-inmobiliarias/ejemplo-imputacion-rentas-inmobiliarias.html",
+    "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c13-determinacion-renta-contribuyente-sujeta-gravamen/caso-practico.html",
+    "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c04-rendimientos-capital-inmobiliario/caso-practico.html"
+  ],
+  "source_exercise": 2025,
+  "source_parameters_checked_against_2026_text": {
+    "art_6_2_y_7_p_RIRPF": "El reparto proporcional por días del art. 6.2 RIRPF y el límite de 60.100 euros del art. 7.p) LIRPF no dependen de importes anuales indexados; el texto aplicable es el de `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md` (art. 7.p) y su desarrollo reglamentario, ya copiado en `exemptions_and_accrual.catala_en.md`).",
+    "art_85_1": "El 1,1 por 100 del párrafo tercero y la base del 50 por 100 del mayor de los valores comprobado y de adquisición son idénticos en la redacción vigente durante 2026 (`sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md`, entrada `LIRPF_35_2006_PRE2027_A`).",
+    "art_54_1": "Límite de 10.000 euros por aportante y de 24.250 euros conjuntos, con minoración «de forma proporcional», del art. 54.1 en `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`.",
+    "art_23_1_b_y_14_2_a_RIRPF": "3 por 100 sobre el mayor del coste de adquisición satisfecho y del valor catastral sin incluir el suelo: art. 23.1.b) LIRPF y art. 14.2.a) RIRPF, ya copiados en `real_estate_income.catala_en.md`."
+  },
+  "method": "Para cada cifra publicada se calculan cuatro variantes y se compara con la del Manual, sin ajustar nada después: (a) el *scope* real de Quod ejecutado con los datos del ejemplo; (b) el valor exacto de la cadena redondeado una sola vez al final, en `decimal`; (c) el valor exacto truncado a céntimos; y (a′) el redondeo por operación en sentido literal, solo donde Catala permite expresarlo con dos operaciones sobre `money` encadenadas sin pasar por `decimal` (caso 1).",
+  "cases": [
+    {
+      "case": "c01_art_6_2_RIRPF_prorrateo_por_dias",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c02-irpf-cuestiones-generales/sujecion-irpf-aspectos-materiales/delimitacion-negativa-hecho-imponible-rentas-sujetas/rentas-exentas-articulo-7-ley-irpf/rendimientos-trabajo-percibidos-trabajos-efectivamente-realizados.html",
+      "source_section": "«Ejemplo» (don J.L.M., desplazado a Canadá del 1 de abril al 30 de junio de 2025), «Solución», apartado a) «Retribuciones devengadas durante los días de estancia en el extranjero».",
+      "aeat_line": "Correspondiente al salario: (75.000 ÷ 365) x 91 = 18.698,63",
+      "operation": "prorrateo del salario anual por los días de estancia en el extranjero (art. 6.2 RIRPF, sobre el art. 7.p) LIRPF)",
+      "exact_value": "18698.6301369863",
+      "rounding_comparison": {
+        "a_quod_module": 18698.63,
+        "b_single_final_rounding": 18698.63,
+        "c_truncation": 18698.63,
+        "a_prime_literal_per_operation_money": 18698.68,
+        "official": 18698.63,
+        "discriminates": "a′ frente a (a), (b) y (c): el importe diario redondeado a céntimos (205,48) multiplicado por 91 da cinco céntimos más que la cifra oficial, que es la de la cadena exacta."
+      }
+    },
+    {
+      "case": "c02_art_85_1_tercer_parrafo_renta_imputada",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c10-regimenes-especiales-imputacion-atribucion-rentas/regimen-imputacion-rentas-inmobiliarias/ejemplo-imputacion-rentas-inmobiliarias.html",
+      "source_section": "«Ejemplo: Imputación de rentas inmobiliarias» (don J.V.C.), «Solución», apartado del apartamento adquirido el 1 de julio de 2025, y nota (2).",
+      "aeat_line": "1,1 por 100 s/ (50% x 105.000) x 62 ÷ 365 = 98,10",
+      "operation": "renta imputada de inmueble sin valor catastral notificado, prorrateada por los 62 días en que estuvo a disposición del titular (art. 85.1, párrafo tercero, LIRPF)",
+      "exact_value": "98.0958904109",
+      "rounding_comparison": {
+        "a_quod_module": 98.1,
+        "b_single_final_rounding": 98.1,
+        "c_truncation": 98.09,
+        "a_prime_literal_per_operation_money": 98.1,
+        "official": 98.1,
+        "discriminates": "el truncamiento (c): se separa un céntimo de la cifra oficial, que coincide con el redondeo al céntimo más próximo."
+      }
+    },
+    {
+      "case": "c03_art_54_1_reparto_proporcional_padre",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c13-determinacion-renta-contribuyente-sujeta-gravamen/caso-practico.html",
+      "source_section": "«Caso práctico. Aportaciones a plan de pensiones y patrimonio protegido de hijo con discapacidad» (don P.J.J.), «Solución», apartado 2.3 y nota (2).",
+      "aeat_line": "Aportación reducible proporcional (24.250 ÷ 26.250) x 6.250 (2) = 5.773,81",
+      "operation": "minoración proporcional de la reducción por aportaciones a un patrimonio protegido cuando concurren varios aportantes (art. 54.1, párrafo tercero, LIRPF)",
+      "exact_value": "5773.8095238095",
+      "rounding_comparison": {
+        "a_quod_module": 5773.81,
+        "b_single_final_rounding": 5773.81,
+        "c_truncation": 5773.8,
+        "a_double_rounding_ratio_as_money": 5750.0,
+        "official": 5773.81,
+        "discriminates": "el truncamiento (c) y, sobre todo, el reparto hecho con el cociente redondeado a céntimos (0,92 × 6.250 = 5.750,00): la AEAT arrastra la proporción exacta y redondea una sola vez."
+      }
+    },
+    {
+      "case": "c03b_art_54_1_reparto_proporcional_hermano",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c13-determinacion-renta-contribuyente-sujeta-gravamen/caso-practico.html",
+      "source_section": "Misma página, nota (2): «Para las aportaciones realizadas por cada uno de los hermanos, dicha cantidad es el resultado de la siguiente operación: (24.250 ÷ 26.250) x 5.000 = 4.619,05».",
+      "aeat_line": "(24.250 ÷ 26.250) x 5.000 = 4.619,05",
+      "operation": "misma minoración proporcional del art. 54.1 aplicada a otro aportante del mismo patrimonio protegido",
+      "exact_value": "4619.0476190476",
+      "rounding_comparison": {
+        "a_quod_module": 4619.05,
+        "b_single_final_rounding": 4619.05,
+        "c_truncation": 4619.04,
+        "official": 4619.05,
+        "discriminates": "el truncamiento (c)."
+      }
+    },
+    {
+      "case": "c04_art_23_1_b_techo_amortizacion",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c04-rendimientos-capital-inmobiliario/caso-practico.html",
+      "source_section": "«Caso práctico» (matrimonio don R.J.R. y doña M.A.T.), solución de la vivienda arrendada en zona no tensionada, apartado de amortización y nota (2).",
+      "aeat_line": "* Vivienda (3% x 66.228,60) (2) = 1.986,86",
+      "operation": "techo anual de la amortización del inmueble arrendado (art. 23.1.b) LIRPF y art. 14.2.a) RIRPF)",
+      "exact_value": "1986.858",
+      "rounding_comparison": {
+        "a_quod_module": 1986.86,
+        "b_single_final_rounding": 1986.86,
+        "c_truncation": 1986.85,
+        "official": 1986.86,
+        "discriminates": "el truncamiento (c)."
+      }
+    },
+    {
+      "case": "c04b_art_23_1_b_prorrateo_medio_centimo",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c04-rendimientos-capital-inmobiliario/caso-practico.html",
+      "source_section": "Misma página, solución de la vivienda arrendada en zona tensionada, apartado de amortización y nota (2).",
+      "aeat_line": "* Vivienda (3% x 45.990) x 9/12 (2) = 1.034,78",
+      "operation": "mismo techo sobre 45.990 euros prorrateado por los nueve meses de alquiler: deja exactamente medio céntimo (1.034,775)",
+      "exact_value": "1034.775",
+      "rounding_comparison": {
+        "a_quod_module": 1034.78,
+        "b_single_final_rounding": 1034.78,
+        "c_truncation": 1034.77,
+        "official": 1034.78,
+        "discriminates": "el truncamiento (c) y confirma la regla de la mitad al alza que el ADR 003 §3.d cita de la FAQ de la AEAT."
+      }
+    }
+  ],
+  "inputs": {
+    "ForeignWorkExemption.annual_fixed_employment_income": {
+      "value": 75000.0,
+      "note": "«el salario anual que percibe de su empresa asciende a 75.000 euros»."
+    },
+    "ForeignWorkExemption.specific_foreign_services_income": {
+      "value": 15200.0,
+      "note": "«Como retribución especifica por los servicios prestados en el extranjero don J.L.M percibió la cantidad de 15.200 euros»."
+    },
+    "ForeignWorkExemption.days_abroad": {
+      "value": 91,
+      "note": "«desde el día 1 de abril a 30 de junio de 2025»: 30 + 31 + 30 = 91 días."
+    },
+    "ForeignWorkExemption.days_in_year": {
+      "value": 365,
+      "note": "El propio ejemplo divide entre 365."
+    },
+    "ForeignWorkExemption.works_for_non_resident_entity": {
+      "value": true,
+      "note": "Trabajos realizados para una empresa situada en Canadá."
+    },
+    "ForeignWorkExemption.taxed_abroad_on_identical_or_analogous_tax": {
+      "value": true,
+      "note": "«Al cumplirse, según los datos del ejemplo, los requisitos establecidos por la normativa del IRPF»."
+    },
+    "ForeignWorkExemption.excess_regime_applies": {
+      "value": false,
+      "note": "El ejemplo aplica la exención del art. 7.p) y no el régimen de excesos."
+    },
+    "ImputedRealEstateIncome.is_urban_estate": {
+      "value": true,
+      "note": "Apartamento."
+    },
+    "ImputedRealEstateIncome.is_rustic_estate_with_non_essential_constructions": {
+      "value": false
+    },
+    "ImputedRealEstateIncome.affected_to_economic_activity": {
+      "value": false
+    },
+    "ImputedRealEstateIncome.generates_capital_income": {
+      "value": false,
+      "note": "En los 62 días imputados el inmueble está a disposición del titular; los rendimientos del capital inmobiliario se declaran aparte, como dice la nota (2)."
+    },
+    "ImputedRealEstateIncome.is_habitual_dwelling": {
+      "value": false
+    },
+    "ImputedRealEstateIncome.is_non_built_land": {
+      "value": false
+    },
+    "ImputedRealEstateIncome.under_construction_or_not_susceptible_of_use": {
+      "value": false
+    },
+    "ImputedRealEstateIncome.cadastral_value": {
+      "value": null,
+      "optional": "Absent",
+      "note": "«A 31 de diciembre de 2025, no le ha sido notificado el valor catastral del inmueble»."
+    },
+    "ImputedRealEstateIncome.cadastral_value_notified": {
+      "value": false
+    },
+    "ImputedRealEstateIncome.value_verified_by_administration": {
+      "value": 0.0,
+      "note": "Sin comprobación administrativa: la nota (2) dice que el valor «no ha sido modificado por la Administración»."
+    },
+    "ImputedRealEstateIncome.acquisition_or_consideration_value": {
+      "value": 105000.0,
+      "note": "«Apartamento adquirido por 105.000 euros el día 1 de julio de 2025»."
+    },
+    "ImputedRealEstateIncome.periods_since_collective_valuation_in_force": {
+      "value": null,
+      "optional": "Absent",
+      "note": "La base y el tipo los fija el párrafo tercero del art. 85.1, que no depende de una valoración colectiva."
+    },
+    "ImputedRealEstateIncome.imputed_days": {
+      "value": 62,
+      "note": "«del 1 de julio al 31 de agosto»: 31 + 31 = 62 días."
+    },
+    "ImputedRealEstateIncome.tax_period_days": {
+      "value": 365,
+      "note": "El propio ejemplo divide entre 365."
+    },
+    "ImputedRealEstateIncome.is_shared_use_right": {
+      "value": false
+    },
+    "ImputedRealEstateIncome.shared_use_right_annual_days": {
+      "value": 0
+    },
+    "ImputedRealEstateIncome.shared_use_right_acquisition_price": {
+      "value": 0.0
+    },
+    "PensionPlanReductionLimit.net_employment_and_business_income": {
+      "value": 55500.0,
+      "note": "«el rendimiento neto de trabajo de don. P.J.J., que coincide con su la base imponible general es de 61.000 euros y 55.500 euros»: 55.500 es el rendimiento neto."
+    },
+    "PensionPlanReductionLimit.business_contributions": {
+      "value": 2500.0,
+      "note": "«ascendiendo las contribuciones empresariales que le han sido imputadas por la empresa en el ejercicio a 2.500 euros»."
+    },
+    "PensionPlanReductionLimit.employee_contributions_to_same_instrument": {
+      "value": 1500.0,
+      "note": "«ha aportado a un plan de pensiones del sistema de empleo ... la cantidad de 1.500 euros»."
+    },
+    "PensionPlanReductionLimit.gross_employment_income_from_contributing_employer": {
+      "value": 61000.0,
+      "note": "«los rendimientos íntegros del trabajo de este último (don. P.J.J.) ... de 61.000 euros»."
+    },
+    "PensionPlanReductionLimit.sectoral_and_own_business_plan_contributions": {
+      "value": 0.0
+    },
+    "PensionPlanReductionLimit.pension_plan_contributions": {
+      "value": 4000.0,
+      "note": "«Aportaciones y contribuciones del ejercicio 2025 (1.500 aportados por él + 2.500 contribuciones por parte de su empresa) = 4.000»."
+    },
+    "PensionPlanReductionLimit.carried_forward_contributions": {
+      "value": 0.0
+    },
+    "PensionPlanReductionLimit.dependency_insurance_premiums": {
+      "value": 0.0
+    },
+    "PensionPlanReductionLimit.company_collective_dependency_premiums": {
+      "value": 0.0
+    },
+    "PensionPlanReductionLimit.spouse_prevision_social_contributions": {
+      "value": 0.0,
+      "note": "«Don P.J.J., viudo»: no hay aportaciones al sistema del cónyuge."
+    },
+    "PensionPlanReductionLimit.spouse_net_employment_and_business_income": {
+      "value": 0.0
+    },
+    "PensionPlanReductionLimit.disability_plan_contributions_by_taxpayer": {
+      "value": 0.0,
+      "note": "Las 20.000 aportadas en representación del hijo reducen la base del hijo, no la del padre."
+    },
+    "PensionPlanReductionLimit.disability_plan_contributions_by_related_persons": {
+      "value": 4250.0,
+      "note": "«ha aportado a un plan de pensiones constituido a favor de su hijo con discapacidad la cantidad de 4.250 euros»."
+    },
+    "PensionPlanReductionLimit.other_declarants_disability_plan_reductions": {
+      "value": 20000.0,
+      "note": "«ha aportado al citado plan de pensiones en representación de su hijo con discapacidad y de las rentas obtenidas por este la cantidad de 20.000 euros»: es la reducción que reclama la declaración del hijo."
+    },
+    "PensionPlanReductionLimit.protected_patrimony_contributions": {
+      "value": 6250.0,
+      "note": "«ha aportado de forma gratuita al mismo la cantidad de 6.250 euros»."
+    },
+    "PensionPlanReductionLimit.other_declarants_protected_patrimony_reductions": {
+      "value": 20000.0,
+      "note": "«sus cuatro restantes hijos han aportado al patrimonio protegido de su hermano la cantidad de 5.000 euros cada uno»: 4 × 5.000 = 20.000."
+    },
+    "PensionPlanReductionLimit_hermano.protected_patrimony_contributions": {
+      "value": 5000.0,
+      "note": "Segunda invocación del mismo scope, para uno de los cuatro hermanos."
+    },
+    "PensionPlanReductionLimit_hermano.other_declarants_protected_patrimony_reductions": {
+      "value": 21250.0,
+      "note": "Los 6.250 del padre más los 5.000 de cada uno de los otros tres hermanos."
+    },
+    "RealEstateDeductibleExpenses.gross_real_estate_income": {
+      "value": 11500.0,
+      "note": "Vivienda 1 del caso: «Total ingresos: 4.500 + 7.000 = 11.500»."
+    },
+    "RealEstateDeductibleExpenses.financing_and_repair_expenses": {
+      "value": 900.0,
+      "note": "«Intereses de los capitales invertidos en la adquisición de la vivienda (préstamo hipotecario) (1) : 400» más «Gastos de reparación y conservación (1) : 500»."
+    },
+    "RealEstateDeductibleExpenses.non_state_taxes_and_charges": {
+      "value": 320.0,
+      "note": "«Tributos, recargos y tasas (IBI): 320»."
+    },
+    "RealEstateDeductibleExpenses.doubtful_balances": {
+      "value": 0.0
+    },
+    "RealEstateDeductibleExpenses.doubtful_balances_meet_requirements": {
+      "value": false
+    },
+    "RealEstateDeductibleExpenses.third_party_personal_services": {
+      "value": 900.0,
+      "note": "«Gastos de Comunidad: 900»."
+    },
+    "RealEstateDeductibleExpenses.other_necessary_expenses": {
+      "value": 0.0
+    },
+    "RealEstateDeductibleExpenses.claimed_amortization": {
+      "value": 5000.0,
+      "note": "Importe reclamado por encima del techo, para que la salida sea el techo del art. 23.1.b) y no la cantidad reclamada."
+    },
+    "RealEstateDeductibleExpenses.asset": {
+      "value": "Property"
+    },
+    "RealEstateDeductibleExpenses.acquisition_cost_satisfied": {
+      "value": 66228.6,
+      "note": "«Coste de adquisición, excluido el valor del suelo (129.000 x 51,34%) = 66.228,60 euros»."
+    },
+    "RealEstateDeductibleExpenses.cadastral_value_excluding_land": {
+      "value": 39120.0,
+      "note": "«39.120 euros al valor de construcción»."
+    },
+    "RealEstateDeductibleExpenses.simplified_amortization_coefficient": {
+      "value": 0.1,
+      "note": "No se usa para la clase Property: el coeficiente simplificado es el del mobiliario (art. 14.2.b) RIRPF)."
+    },
+    "RealEstateDeductibleExpenses.use_right_term_years": {
+      "value": 1,
+      "note": "No se usa para la clase Property."
+    },
+    "RealEstateDeductibleExpenses.use_right_is_lifelong": {
+      "value": false
+    },
+    "RealEstateDeductibleExpenses_2.acquisition_cost_satisfied": {
+      "value": 45990.0,
+      "note": "Vivienda de Granollers: «Coste de adquisición, excluido el valor del suelo (73.000 x 63%) = 45.990 euros»."
+    },
+    "RealEstateDeductibleExpenses_2.cadastral_value_excluding_land": {
+      "value": 29120.0,
+      "note": "«29.120 euros al valor de construcción»."
+    },
+    "RealEstateDeductibleExpenses_2.gross_real_estate_income": {
+      "value": 5850.0,
+      "note": "«Ingresos íntegros (650 x 9) = 5.850»."
+    },
+    "RealEstateDeductibleExpenses_2.financing_and_repair_expenses": {
+      "value": 410.0,
+      "note": "200 de intereses más 210 de reparaciones, sin prorratear: el scope recibe importes anuales y el prorrateo por meses de la parte alquilada lo hace quien llama."
+    },
+    "RealEstateDeductibleExpenses_2.non_state_taxes_and_charges": {
+      "value": 260.0,
+      "note": "«Tributos, recargos y tasas (IBI): 260»."
+    },
+    "RealEstateDeductibleExpenses_2.third_party_personal_services": {
+      "value": 850.0,
+      "note": "«Gastos de Comunidad: 850»."
+    },
+    "RealEstateDeductibleExpenses_2.claimed_amortization": {
+      "value": 5000.0
+    },
+    "RealEstateDeductibleExpenses_2.asset": {
+      "value": "Property"
+    },
+    "RealEstateDeductibleExpenses_2.doubtful_balances": {
+      "value": 0.0
+    },
+    "RealEstateDeductibleExpenses_2.doubtful_balances_meet_requirements": {
+      "value": false
+    },
+    "RealEstateDeductibleExpenses_2.other_necessary_expenses": {
+      "value": 0.0
+    },
+    "RealEstateDeductibleExpenses_2.simplified_amortization_coefficient": {
+      "value": 0.1
+    },
+    "RealEstateDeductibleExpenses_2.use_right_term_years": {
+      "value": 1
+    },
+    "RealEstateDeductibleExpenses_2.use_right_is_lifelong": {
+      "value": false
+    }
+  },
+  "expected_boxes": {
+    "ForeignWorkExemption.prorated_foreign_income": {
+      "value": 18698.63,
+      "aeat_line": "Correspondiente al salario: (75.000 ÷ 365) x 91 = 18.698,63",
+      "note": "Cociente exacto 18.698,6301...; el truncamiento coincide aquí con el redondeo, pero el redondeo por operación literal (205,48 x 91) daría 18.698,68."
+    },
+    "ForeignWorkExemption.foreign_work_income": {
+      "value": 33898.63,
+      "aeat_line": "Total (18.698,63 + 15.200) = 33.898,63"
+    },
+    "ForeignWorkExemption.foreign_work_exempt_income": {
+      "value": 33898.63,
+      "aeat_line": "b) Importe de la exención: (18.698,63 + 15.200) = 33.898,63",
+      "note": "Por debajo del límite de 60.100 euros del art. 7.p), párrafo tercero."
+    },
+    "ImputedRealEstateIncome.imputed_real_estate_income": {
+      "value": 98.1,
+      "aeat_line": "1,1 por 100 s/ (50% x 105.000) x 62 ÷ 365 = 98,10",
+      "note": "Cociente exacto 98,0958...; el truncamiento daría 98,09."
+    },
+    "PensionPlanReductionLimit.net_income_percentage_limit": {
+      "value": 16650.0,
+      "aeat_line": "Límite porcentual de reducción (30% s/55.500) = 16.650"
+    },
+    "PensionPlanReductionLimit.prevision_social_reduction": {
+      "value": 4000.0,
+      "aeat_line": "Reducción aplicable por aportaciones y contribuciones 2025: 4.000"
+    },
+    "PensionPlanReductionLimit.disability_plan_reduction": {
+      "value": 4250.0,
+      "aeat_line": "Reducción aplicable (1) = 4.250"
+    },
+    "PensionPlanReductionLimit.protected_patrimony_reduction": {
+      "value": 5773.81,
+      "aeat_line": "Aportación reducible proporcional (24.250 ÷ 26.250) x 6.250 (2) = 5.773,81",
+      "note": "Cociente exacto 5.773,8095...; el truncamiento daría 5.773,80 y el reparto con el cociente redondeado a céntimos, 5.750,00."
+    },
+    "PensionPlanReductionLimit_hermano.protected_patrimony_reduction": {
+      "value": 4619.05,
+      "aeat_line": "(24.250 ÷ 26.250) x 5.000 = 4.619,05",
+      "note": "Segunda invocación del mismo scope, para uno de los cuatro hermanos."
+    },
+    "RealEstateDeductibleExpenses.deductible_amortization": {
+      "value": 1986.86,
+      "aeat_line": "* Vivienda (3% x 66.228,60) (2) = 1.986,86",
+      "note": "Producto con tres decimales (1.986,858): el truncamiento daría 1.986,85. La amortización reclamada se deja por encima del techo para que la salida sea el techo del art. 23.1.b)."
+    },
+    "RealEstateDeductibleExpenses_2.deductible_amortization": {
+      "value": 1379.7,
+      "aeat_line": "Techo anual de la vivienda de Granollers: 3% x 45.990 = 1.379,70",
+      "note": "Exacto en céntimos: el prorrateo por los nueve meses de alquiler es el paso siguiente."
+    }
+  },
+  "derived_boxes": {
+    "ForeignWorkExemption.foreign_work_taxable_income": {
+      "value": 0.0,
+      "operation": "Cifra derivada: la exención cubre todo el rendimiento del ejemplo."
+    },
+    "RealEstateDeductibleExpenses.total_deductible_expenses": {
+      "value": 4106.86,
+      "operation": "Cifra derivada: 900 + 320 + 900 + 1.986,86."
+    },
+    "RealEstateDeductibleExpenses_2.prorated_amortization_9_of_12": {
+      "value": 1034.78,
+      "operation": "Techo anual de la vivienda de Granollers multiplicado por 75 % (los nueve meses de alquiler del art. 23.1.b): 45.990 x 3% = 1.379,70 y 1.379,70 x 75% = 1.034,775, que redondeado es 1.034,78 y truncado 1.034,77. El prorrateo por meses es de quien llama, no del scope."
+    }
+  },
+  "reviewed_not_promoted": [
+    {
+      "precept": "Art. 41.1 LIRPF (cesión de capitales propios a entidad vinculada)",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c05-rendimientos-capital-mobiliario/rendimientos-integrar-base-imponible-ahorro/rendimientos-procedentes-cesion-terceros-capitales-propios/ejemplo-rendimientos-procedentes-cesion-terceros.html",
+      "aeat_line": "10.000 / 70.000 x 100 = 14,29% y 5.000 x 14,29% = 714,50",
+      "reason": "La proporción exacta es 714,2857..., es decir 714,29: los 714,50 publicados salen de redondear el porcentaje a dos decimales (14,29 %) y aplicarlo después. No se convierte en caso porque el art. 41.1 no se modela en `movable_capital_income`; es la evidencia de que la AEAT sí redondea los tipos antes de aplicarlos (ADR 003 §3.e.2).",
+      "source_section": "«Ejemplo: Rendimientos procedentes de la cesión a terceros de capitales propios», nota (1) del apartado de rendimientos del capital mobiliario."
+    },
+    {
+      "precept": "Art. 14.2.a) RIRPF (proporción construcción/suelo del valor catastral)",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c04-rendimientos-capital-inmobiliario/caso-practico.html",
+      "aeat_line": "39.120 ÷ 76.200 x 100 = 51,34% y 29.120 ÷ 46.200 x 100 = 63%, aplicadas como 129.000 x 51,34% = 66.228,60 y 73.000 x 63% = 45.990",
+      "reason": "Con la proporción exacta saldrían 66.226,77 y 46.012,12. Quod no puede divergir porque `acquisition_cost_satisfied` es una entrada, pero queda escrito que el Manual trunca o redondea la proporción antes de multiplicar."
+    },
+    {
+      "precept": "Disposición transitoria 9.ª LIRPF (coeficientes de abatimiento)",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c11-ganancias-perdidas-patrimoniales/determinacion-importe-ganancias-perdidas-patrimon-especificas/transmisiones-onerosas-valores-no-admitidos/ejemplo-transmisiones-onerosas-valores-no-cotizados.html",
+      "aeat_line": "Ganancia generada hasta 20-01-2006: (28.500 ÷ 12.725 días) x 5.496 días (2) = 12.309,31",
+      "reason": "Cociente exacto 12.309,3124...; el cociente diario redondeado a céntimos (2,24) daría 12.311,04. Se descarta porque el régimen es anterior a 2015 y no se modela.",
+      "source_section": "«Ejemplo: Transmisiones onerosas de valores no admitidos a negociación», solución con los coeficientes de abatimiento."
+    },
+    {
+      "precept": "Art. 85.1, párrafo segundo, LIRPF (valor catastral revisado)",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c04-rendimientos-capital-inmobiliario/caso-practico.html",
+      "aeat_line": "1,1% (46.200 euros x (90/365) = 125,31",
+      "reason": "Cociente exacto 125,3095...; el truncamiento daría 125,30. No se convierte en aserción porque el hecho del ejemplo —valor catastral revisado en 2012— no encaja con la regla de los «diez períodos impositivos anteriores» del art. 85.1 tal como está fijado para 2026: el scope devolvería el 2 por 100 y 227,84 euros. La nota (1) del ejemplo del capítulo 10 atribuye el 1,1 por 100 a la disposición adicional 55.ª modificada por el Real Decreto-ley 16/2025 («revisión posterior a 1 de enero de 2012»), criterio distinto del texto fijado. Es una divergencia de hecho, no de redondeo."
+    },
+    {
+      "precept": "Prorrateos por meses de la deducción por maternidad y de las deducciones autonómicas",
+      "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/resultado-declaracion/deducciones-familia-numerosa-personas-discapacidad-cargo/ejemplos/ejemplo-2-deduccion-ascendientes-discapacidad-cargo.html",
+      "aeat_line": "600 ÷ 12 meses x 10 meses = 500; 1.000 euros ÷ 12 meses x 2 meses = 166,67; (7.200 euros x 3) ÷ 12 x 6 = 10.800 euros",
+      "reason": "Cocientes con fracción de céntimo (166,67) en magnitudes que no se modelan en esta oleada (disposición adicional 61.ª LIRPF y deducciones autonómicas).",
+      "source_section": "«Ejemplo 2: deducción por ascendientes con discapacidad a cargo», notas sobre el prorrateo por meses."
+    }
+  ],
+  "conclusion": {
+    "afirmado_confirmado": "Para importes positivos, el redondeo de `money` al céntimo más próximo y al alza en el medio céntimo coincide con la AEAT en los seis contrastes de los casos 2, 3, 3b, 4 y 4b: el truncamiento se separa un céntimo en todos ellos y el redondeo coincide.",
+    "hipotesis_refutada_en_su_letra": "La parte hipotética del ADR 003 §3.d —que el redondeo POR OPERACIÓN coincide con la AEAT en cálculos de varios pasos— no se sostiene tal como está redactada. En el caso 1, único en que la variante literal se puede escribir con dos operaciones de `money` encadenadas, da 18.698,68 frente a los 18.698,63 publicados; el caso 3 (reparto con el cociente redondeado a céntimos) daría 5.750,00 frente a 5.773,81. La AEAT arrastra la proporción exacta y redondea una sola vez, al final.",
+    "sin_cambio_de_modulos": "La conclusión no obliga a cambiar ningún módulo: es exactamente lo que manda el ADR 003 §3.c.1 (componer el coeficiente en `decimal` y convertir a `money` en el último producto) y lo que hacen los cuatro scopes ejercitados. Lo que procede es corregir la redacción del §3.d: el redondeo por operación describe cómo se comporta `money`, no cómo calcula la AEAT.",
+    "exposicion_residual": "Los scopes que hoy encadenan dos productos sobre `money` quedan expuestos a la variante literal. El único de la Oleada 1 con esa forma es `ResidentialLeaseReduction` (`net_income_before_reduction * age_qualifying_tenant_share * 85%`) y el Manual no publica ningún ejemplo de la reducción del art. 23.2 con cotitulares y tipo con decimales, así que no hay cifra oficial que lo discrimine."
+  }
+}
