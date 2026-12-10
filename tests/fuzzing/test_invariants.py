@@ -772,25 +772,6 @@ def test_donations_deduction_respects_the_art_69_1_limit(inputs):
     assert cents(result.donations_deduction) <= base
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason=(
-        "Art. 69.1 LIRPF: `DonationsDeduction` calcula el techo como "
-        "`contributor_taxable_base * 10%` sin suelo, y la base liquidable "
-        "general puede ser negativa (art. 50.3), de modo que el límite sale "
-        "negativo y con él la base aplicada y la deducción. Contraejemplo del "
-        "fuzzing: `savings_taxable_base` de -20.000.000 céntimos (-200.000,00 "
-        "euros) con las tres letras del art. 68.3 a cero devuelve "
-        "`applied_deduction_base` = -2.000.000 céntimos (-20.000,00 euros). Con "
-        "bases de donación reales el importe también se hace negativo: 1.000,00 "
-        "euros con derecho a la Ley 49/2002, 500,00 a fundaciones y 700,00 a "
-        "partidos (600,00 tras el máximo del 68.3.c) al 10 % sobre una base "
-        "liquidable de -5.000,00 euros da -500,00 euros de base aplicada y "
-        "-64,28 euros de deducción. El 10 por ciento de una base liquidable "
-        "negativa es cero, no una deducción negativa. Es un fallo de "
-        "`State_deductions`, fuera de los arts. 38.2.a) y 92.3 de este ticket."
-    ),
-)
 @given(gen.donations_deduction_inputs(negative_bases=True))
 def test_donations_deduction_is_not_negative_with_a_negative_taxable_base(inputs):
     """Art. 69.1: el techo del 10 % no puede generar una deducción negativa."""

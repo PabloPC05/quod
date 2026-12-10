@@ -630,3 +630,21 @@ scope Test_State_Net_Tax_Liability_Additional_Deductions_Have_No_Floor:
   assertion unit.state_net_tax_liability = $0.00
   assertion unit.state_net_tax_liability_after_additional_state_deductions = $0.00
 ```
+
+## Base liquidable negativa y techo del art. 69.1 (cierre de la Oleada 1)
+
+```catala
+#[test]
+declaration scope Test_Donations_Negative_Taxable_Base:
+  output unit scope State_deductions.DonationsDeduction
+
+scope Test_Donations_Negative_Taxable_Base:
+  definition unit.general_taxable_base equals -$5,000.00
+  definition unit.savings_taxable_base equals $0.00
+  definition unit.ley_49_2002_deduction_base equals $1,000.00
+  definition unit.ley_49_2002_effective_rate equals 0.8
+  definition unit.donations_to_foundations_and_public_utility_associations equals $500.00
+  definition unit.political_party_dues_and_contributions equals $700.00
+  assertion unit.applied_deduction_base = $0.00
+  assertion unit.donations_deduction = $0.00
+```

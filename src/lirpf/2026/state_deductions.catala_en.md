@@ -262,8 +262,11 @@ scope DonationsDeduction:
   # por ciento de la base liquidable del contribuyente». «Para cada una de ellas»
   # son los apartados 3 y 5, no las letras del apartado 3: hay un solo techo para
   # el conjunto a) + b) + c).
+  # La base liquidable general puede ser negativa (arts. 48.a y 50.3, ADR 003
+  # §4.1): el 10 % de una base negativa no habilita deducción alguna, así que el
+  # techo se acota en cero (hallazgo del fuzzing en el cierre de la Oleada 1).
   definition deduction_base_limit equals
-    contributor_taxable_base * 10%
+    Money.max of $0, (contributor_taxable_base * 10%)
 
   definition applied_deduction_base equals
     Money.min of donations_deduction_base, deduction_base_limit
