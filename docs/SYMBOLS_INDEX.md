@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 13 |
 | Enumeraciones | 22 |
 | Variantes de enumeración | 96 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 1700 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 1720 |
 
 ## 1. Resumen por módulo
 
@@ -323,14 +323,14 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
 - internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
-- sub-scopes: —
+- sub-scopes: `art_75_minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `base_scale` (scope `Fiscal_math.ProgressiveScale`), `food_annuities_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `remaining_general_base_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
 
 **`GaliciaGrossTax`**
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
 - internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
-- sub-scopes: —
+- sub-scopes: `general_scale_scope` (scope `GaliciaGeneralScale`), `minimum_allocation_scope` (scope `GaliciaMinimumAllocation`), `savings_scale_scope` (scope `GaliciaSavingsScale`)
 - salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
 
 **`GaliciaMinimumAllocation`**
@@ -344,7 +344,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
 - internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
-- sub-scopes: —
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
 
 ### `Galicia_school_materials_deduction` — `src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md`
@@ -677,21 +677,21 @@ Dependencias: `Fiscal_math`, `State_gross_tax`
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `minimum_in_general_base` (money)
 - internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
-- sub-scopes: —
+- sub-scopes: `art_75_minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `base_scale` (scope `Fiscal_math.ProgressiveScale`), `food_annuities_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `remaining_general_base_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `general_average_tax_rate` (optional of decimal), `general_base_regional_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
 
 **`MadridGrossTax`**
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_ascendants_allowance` (money), `regional_descendants_allowance` (money), `regional_disability_allowance` (money), `regional_taxpayer_personal_allowance` (money), `savings_taxable_base` (money)
 - internos: `minimum_not_in_general_base` (money)
-- sub-scopes: —
+- sub-scopes: `general_base_scale` (scope `MadridGeneralScale`), `savings_base_scale` (scope `MadridSavingsScale`)
 - salidas: `minimum_in_general_base` (money), `minimum_in_savings_base` (money), `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_personal_and_family_allowance` (money), `regional_savings_gross_tax` (money)
 
 **`MadridSavingsScale`**
 
 - entradas: `minimum_in_savings_base` (money), `savings_taxable_base` (money)
 - internos: `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
-- sub-scopes: —
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `savings_scale_source` (scope `State_gross_tax.StateSavingsScale`)
 - salidas: `savings_base_regional_gross_tax` (money)
 
 ### `Madrid_regional_settlement` — `src/ccaa/2026/madrid/madrid_regional_settlement.catala_en.md`

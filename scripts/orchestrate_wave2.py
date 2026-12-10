@@ -295,7 +295,10 @@ Tu entrega es UN fichero: `docs/wave2_backlog/{ccaa}.json`. No escribes Catala n
      `src/ccaa/tests/`;
    - `scopes` con sus entradas y salidas, tomados de la `catala-metadata` congelada;
    - `boundary_thresholds`: los umbrales en dinero del texto literal (`"$0"`, `"$12,450.00"`, …)
-     y los umbrales de edad o porcentaje tal como los escribe el BOE;
+     y los umbrales de edad o porcentaje tal como los escribe el BOE. Solo son umbrales los
+     **límites con los que se compara una entrada** (base, renta, importe pagado): esos llevan
+     `u-0.01`, `u` y `u+0.01`. Una **cuantía fija** que el scope devuelve (p. ej. el mínimo de
+     5.956,65 €) no es un umbral: va en `fixed_amounts`, no en `boundary_thresholds`;
    - `edge_classes`: las clases de `scripts/check_boundaries.py`
      (`negative_money`, `zero_divisor`, `empty_and_singleton_list`, `boundary_dates`) más
      `zero_divisor_fields` si esta comunidad divide por meses, días, períodos o miembros con un
