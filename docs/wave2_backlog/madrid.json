@@ -1238,13 +1238,8 @@
         "10",
         "12"
       ],
-      "edge_classes": [
-        "zero_divisor"
-      ],
+      "edge_classes": [],
       "edge_classes_strict": true,
-      "zero_divisor_fields": [
-        "tenth"
-      ],
       "notes": [
         "Art. 10 ter.1: 10 por ciento del precio de adquisición (importe real más gastos y tributos inherentes, excluidos los intereses, art. 10 ter.2) de la vivienda habitual en un municipio de menos de 2.500 habitantes, para menores de treinta y cinco años, manteniendo la residencia.",
         "Art. 10 ter.1, párrafo segundo: el importe se prorratea por décimas partes y se aplica en el período de la adquisición y los nueve siguientes, sin que la deducción anual pueda superar 1.546,50 euros. `deduction_tenths` es el número de décimas (10 por defecto) y el divisor se declara en `zero_divisor_fields` como `tenth`.",

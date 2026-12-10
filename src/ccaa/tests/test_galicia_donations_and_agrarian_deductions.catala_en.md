@@ -267,6 +267,19 @@ scope Test_W2GA09_Quince_Tope_20000_U_Mas:
 
 ```catala
 #[test]
+declaration scope Test_W2GA09_Quince_Tope_20000_U_Mas_Un_Centimo:
+  output result scope Galicia_donations_and_agrarian_deductions.GaliciaAgrarianCompanyInvestmentDeduction
+scope Test_W2GA09_Quince_Tope_20000_U_Mas_Un_Centimo:
+  # Frontera por el lado de la entrada: 20.000,01 × 20 % = 4.000,002, que redondea una sola vez a
+  # 4.000,00. El literal del umbral más un céntimo queda cubierto sin que el tope de 20.000,00 lo
+  # absorba (el tope muerde desde 100.000,00 de base).
+  definition result.investment_deduction_base equals $20,000.01
+  definition result.requirements_met equals true
+  assertion result.agrarian_company_investment_deduction = $4,000.00
+```
+
+```catala
+#[test]
 declaration scope Test_W2GA09_Quince_Base_Negativa:
   output result scope Galicia_donations_and_agrarian_deductions.GaliciaAgrarianCompanyInvestmentDeduction
 scope Test_W2GA09_Quince_Base_Negativa:

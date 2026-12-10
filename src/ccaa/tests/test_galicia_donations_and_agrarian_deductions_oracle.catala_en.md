@@ -257,12 +257,12 @@ scope Test_Oracle_Galicia_W2GA09_Donaciones_Cuota_Cero:
 declaration scope Test_Oracle_Galicia_W2GA09_Donaciones_Base_Negativa:
   output result scope Galicia_donations_and_agrarian_deductions.GaliciaResearchDonationsDeduction
 scope Test_Oracle_Galicia_W2GA09_Donaciones_Base_Negativa:
-  # Importe fuera de contrato: la ley no regula «donativos monetarios» negativos y no manda acotar
-  # a $0 donde no lo dice, así que el signo se conserva (ADR 003 §4.1). 0,25 × (-1.000,00) =
-  # -250,00 y el tope de 10.000,00 no muerde. -$250.00.
+  # Importe fuera de contrato: la ley no regula «donativos monetarios» negativos. El 25 % daría
+  # -250,00, pero ADR 003 §4.1 (regla de las deducciones) fija que el importe de una deducción en
+  # cuota nunca es negativo y se acota en $0.00. Recálculo de auditoría (2026-12-11).
   definition result.donation_deduction_base equals -$1,000.00
   definition result.regional_gross_tax equals $100,000.00
-  assertion result.research_donations_deduction = -$250.00
+  assertion result.research_donations_deduction = $0.00
 ```
 
 ```catala
@@ -502,11 +502,12 @@ scope Test_Oracle_Galicia_W2GA09_Agrarias_Base_Cero_Sin_Requisitos:
 declaration scope Test_Oracle_Galicia_W2GA09_Agrarias_Base_Negativa:
   output result scope Galicia_donations_and_agrarian_deductions.GaliciaAgrarianCompanyInvestmentDeduction
 scope Test_Oracle_Galicia_W2GA09_Agrarias_Base_Negativa:
-  # Valor fuera de contrato: 0,20 × (-1.000,00) = -200,00 conserva el signo y el tope de 20.000,00
-  # no muerde (ADR 003 §4.1). -$200.00.
+  # Valor fuera de contrato: 0,20 × (-1.000,00) = -200,00, que ADR 003 §4.1 acota en $0.00 porque
+  # una deducción en cuota es una minoración y su importe nunca es negativo. El tope de 20.000,00 no
+  # muerde. Recálculo de auditoría (2026-12-11).
   definition result.investment_deduction_base equals -$1,000.00
   definition result.requirements_met equals true
-  assertion result.agrarian_company_investment_deduction = -$200.00
+  assertion result.agrarian_company_investment_deduction = $0.00
 ```
 
 ```catala

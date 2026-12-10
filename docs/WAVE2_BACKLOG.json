@@ -884,6 +884,225 @@
       "scope_count": 2
     },
     {
+      "id": "W2-GA-09",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_donations_and_agrarian_deductions",
+      "title": "Deducción por donaciones para investigación e innovación y por inversión en empresas agrarias",
+      "articles": [
+        "Galicia 5.Doce",
+        "Galicia 5.Quince"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_donations_and_agrarian_deductions",
+      "source_lines": {
+        "donaciones_id": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:483-487",
+        "empresas_agrarias": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:529-553"
+      },
+      "scopes": [
+        "GaliciaResearchDonationsDeduction",
+        "GaliciaAgrarianCompanyInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$20,000.00",
+        "10 %",
+        "25 %",
+        "20 %"
+      ],
+      "threshold_articles": {
+        "$20,000.00": "art. 5.Quince.1, límite conjunto",
+        "10 %": "art. 5.Doce.1 «hasta el límite del 10 % de dicha cuota»",
+        "25 %": "art. 5.Doce.1, porcentaje de deducción",
+        "20 %": "art. 5.Quince.1, porcentaje de deducción"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaResearchDonationsDeduction",
+          "name": "research_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaAgrarianCompanyInvestmentDeduction",
+          "name": "agrarian_company_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaResearchDonationsDeduction",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-GA-01",
+          "from_scope": "GaliciaGrossTax",
+          "from_name": "regional_gross_tax",
+          "note": "El límite del art. 5.Doce.1 es el 10 % de «dicha cuota», es decir de la cuota íntegra autonómica completa del art. 73 (general más ahorro), que publica GaliciaGrossTax."
+        }
+      ],
+      "rounding_notes": [
+        "Art. 5.Doce: el 25 % de los donativos y el límite del 10 % de la cuota son dos operaciones sobre la misma magnitud; el límite se calcula en `decimal` y se compara con `Money.min` sobre el importe ya convertido una sola vez (ADR 003 §3.a y §3.d.1).",
+        "Art. 5.Quince: 20 % de la base con tope conjunto de 20.000 euros, un solo producto y un solo redondeo."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Doce (dos números) y del art. 5.Quince (dos números con sus letras y el párrafo de incompatibilidad).",
+        "Art. 5.Doce: las entidades beneficiarias y el envío de la relación de donantes a la Agencia Tributaria de Galicia son requisitos acreditados por el llamador (art. 5.Uno y art. 5.Doce.2).",
+        "El límite del art. 5.Doce es una décima parte de la cuota íntegra autonómica total (general más ahorro): se consume `regional_gross_tax` de `GaliciaGrossTax` (art. 73 LIRPF, W2-GA-01), no la cuota de una sola base.",
+        "Art. 5.Quince: en las aportaciones no dinerarias la base es el valor de los bienes; el llamador aporta el valor ya determinado."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_donations_and_agrarian_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_donations_and_agrarian_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_donations_and_agrarian_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaResearchDonationsDeduction:\n  # Art. 5.Doce.1: «el 25 %, hasta el límite del 10 % de dicha cuota, de los donativos\n  # monetarios» a centros de investigación y entidades asimiladas.\n  input donation_deduction_base content money\n  # Art. 5.Doce.1: «dicha cuota» es la cuota íntegra autonómica (art. 73 LIRPF).\n  input regional_gross_tax content money\n  internal coefficient content decimal\n  internal donation_limit content money\n  output research_donations_deduction content money\n\ndeclaration scope GaliciaAgrarianCompanyInvestmentDeduction:\n  # Art. 5.Quince.1: «con un límite conjunto de 20.000 euros, el 20 % de las cantidades o,\n  # en caso de aportaciones no dinerarias, del valor de los bienes».\n  input investment_deduction_base content money\n  # Art. 5.Quince.2: requisitos de las letras a) a c) (escritura pública, mantenimiento de\n  # cinco años y ausencia de funciones ejecutivas).\n  input requirements_met content boolean\n  internal coefficient content decimal\n  # Incompatible con los números nueve, diez y once de este artículo: se calcula y el\n  # llamador decide cuál aplica.\n  output agrarian_company_investment_deduction content money",
+      "catala_metadata_sha256": "1d9c72f9f73ca148f292fbf8ef2a95ac8fe170d972af20eae2199d7300803b0c",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-10",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_energy_deductions",
+      "title": "Deducción por climatización con energías renovables y por obras de mejora de eficiencia energética",
+      "articles": [
+        "Galicia 5.Trece",
+        "Galicia 5.Dieciocho"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_energy_deductions",
+      "source_lines": {
+        "climatizacion_renovable": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:489-515",
+        "eficiencia_energetica": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:563-593"
+      },
+      "scopes": [
+        "GaliciaRenewableClimatizationDeduction",
+        "GaliciaEnergyEfficiencyWorksDeduction"
+      ],
+      "boundary_thresholds": [
+        "$280.00",
+        "$9,000.00",
+        "$150.00",
+        "5 %",
+        "15 %"
+      ],
+      "threshold_articles": {
+        "$280.00": "art. 5.Trece.1, límite por sujeto pasivo",
+        "$9,000.00": "art. 5.Dieciocho.1.a), base máxima por sujeto pasivo",
+        "$150.00": "art. 5.Dieciocho.1.b), límite único de honorarios y tasas",
+        "5 %": "art. 5.Trece.1, porcentaje de deducción",
+        "15 %": "art. 5.Dieciocho.1.a), porcentaje de deducción"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaRenewableClimatizationDeduction",
+          "name": "renewable_climatization_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaEnergyEfficiencyWorksDeduction",
+          "name": "energy_efficiency_works_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Art. 5.Trece: 5 % con tope de 280 euros; en propiedad horizontal la base se multiplica por la cuota de participación, que se compone en `decimal` con el porcentaje antes del único producto y del único redondeo (ADR 003 §3.d.1).",
+        "Art. 5.Dieciocho: dos magnitudes distintas (15 % de la base con tope de 9.000 euros y honorarios y tasas con tope de 150 euros prorrateado por titularidad). Cada una se calcula con su propio redondeo final porque la ley las describe como dos importes separados (ADR 003 §3.c.2)."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Trece (cuatro números) y del art. 5.Dieciocho (cinco números).",
+        "Art. 5.Dieciocho.5 declara incompatible esta deducción con la del art. 5.Trece: el modelo calcula las dos y el llamador aplica una sola.",
+        "Art. 5.Dieciocho.1.b): el tope de 150 euros «será prorrateado en función del porcentaje de titularidad de la vivienda»; el prorrateo se hace en `decimal` sobre la suma de honorarios y tasas.",
+        "Los requisitos documentales (registro OVI, certificado de eficiencia energética inscrito, facturas y justificantes) son hechos acreditados por el llamador (art. 5.Uno)."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_energy_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_energy_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_energy_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaRenewableClimatizationDeduction:\n  # Art. 5.Trece.1: «el 5 % de las cantidades satisfechas en el ejercicio por la\n  # instalación en la vivienda habitual [...] con un límite de 280 euros por sujeto\n  # pasivo».\n  input installation_deduction_base content money\n  # Art. 5.Trece.1, párrafo tercero: en propiedad horizontal, cada propietario aplica la\n  # deducción «en el porcentaje que le corresponda en la comunidad de propietarios».\n  input ownership_share content decimal\n  # Art. 5.Trece.3 y 4: registro en la OVI y código de la instalación en la declaración.\n  input requirements_met content boolean\n  internal coefficient content decimal\n  output renewable_climatization_deduction content money\n\ndeclaration scope GaliciaEnergyEfficiencyWorksDeduction:\n  # Art. 5.Dieciocho.1.a): «el 15 % de las cantidades totales invertidas» con una base\n  # máxima de 9.000 € por sujeto pasivo.\n  input works_deduction_base content money\n  # Art. 5.Dieciocho.1.b): «el coste de los honorarios para la obtención del certificado\n  # [...] así como las tasas [...] con un límite único de 150 € que será prorrateado en\n  # función del porcentaje de titularidad de la vivienda».\n  input certificate_fees_and_rates content money\n  input ownership_share content decimal\n  # Art. 5.Dieciocho.1, párrafos finales, y números 3 y 4: salto de letra, certificado\n  # inscrito, facturas y número de inscripción en la declaración.\n  input requirements_met content boolean\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  internal prorated_certificate_fees content money\n  output energy_efficiency_works_deduction content money",
+      "catala_metadata_sha256": "2473a371ea80184518959e41ea9468955a6d67fc1c0ab3d80dcef78f6665b22b",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-11",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_heritage_and_village_deductions",
+      "title": "Deducción por rehabilitación en centros históricos y por viviendas en aldeas modelo",
+      "articles": [
+        "Galicia 5.Catorce",
+        "Galicia 5.Veinte"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_heritage_and_village_deductions",
+      "source_lines": {
+        "centros_historicos": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:517-527",
+        "aldeas_modelo": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:603-621"
+      },
+      "scopes": [
+        "GaliciaHistoricCentreRehabilitationDeduction",
+        "GaliciaModelVillageHousingDeduction"
+      ],
+      "boundary_thresholds": [
+        "$9,000.00",
+        "$4,500.00",
+        "25 %",
+        "dos años"
+      ],
+      "threshold_articles": {
+        "$9,000.00": "art. 5.Catorce, límite de la deducción y art. 5.Veinte.1, base máxima de la vivienda habitual",
+        "$4,500.00": "art. 5.Veinte.1, base máxima cuando no es vivienda habitual",
+        "25 %": "art. 5.Catorce.b) y art. 5.Veinte.2.b), coste global de las obras frente al precio de adquisición o valor de mercado",
+        "dos años": "art. 5.Catorce.b) (adquisición en los dos años inmediatamente anteriores al inicio de las obras)"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaHistoricCentreRehabilitationDeduction",
+          "name": "historic_centre_rehabilitation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaModelVillageHousingDeduction",
+          "name": "model_village_housing_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Los dos scopes son un porcentaje (15 %) sobre una base acotada: la acotación se hace en `money` y el producto es único, con una sola conversión a `money` (ADR 003 §3.d.1).",
+        "El 25 % del coste global frente al precio o al valor de mercado es un requisito de cualificación, no una magnitud de la cuota: entra como hecho acreditado y no se redondea."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Catorce (dos párrafos y dos letras) y del art. 5.Veinte (dos números con sus letras y el párrafo de incompatibilidad).",
+        "Art. 5.Catorce: la delimitación de los centros históricos se hace por orden de la consejería y no está en `sources/`; entra como hecho acreditado, igual que el requisito del 25 % y el descuento de la parte proporcional del suelo.",
+        "Art. 5.Veinte: la base máxima depende del destino de la vivienda (9.000 euros anuales si es la habitual del contribuyente y 4.500 en otro caso).",
+        "Art. 5.Veinte es incompatible, para las mismas inversiones, con el art. 5.Trece y el art. 5.Dieciocho: el modelo calcula y el llamador elige."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_heritage_and_village_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_heritage_and_village_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaHistoricCentreRehabilitationDeduction:\n  # Art. 5.Catorce: «el 15 % de las cantidades invertidas en el ejercicio en la\n  # rehabilitación de inmuebles situados en los centros históricos [...] con un límite de\n  # 9.000 euros».\n  input rehabilitation_deduction_base content money\n  # Art. 5.Catorce, letras a) y b): permisos y autorizaciones y coste global de las\n  # operaciones superior al 25 % del precio de adquisición o del valor de mercado.\n  input requirements_met content boolean\n  internal coefficient content decimal\n  output historic_centre_rehabilitation_deduction content money\n\ndeclaration scope GaliciaModelVillageHousingDeduction:\n  # Art. 5.Veinte.1: «el 15 % de las cantidades satisfechas en el ejercicio para la\n  # adquisición o rehabilitación de viviendas» en proyectos de aldeas modelo.\n  input acquisition_deduction_base content money\n  # Art. 5.Veinte.1, párrafo tercero: base máxima de 9.000 euros anuales si la vivienda es\n  # la habitual del contribuyente y de 4.500 euros anuales en otro caso.\n  input housing_is_habitual_residence content boolean\n  # Art. 5.Veinte.1.a) y b) y número 2: terreno integrado en el proyecto, destino a\n  # residencia y requisitos de las obras de rehabilitación.\n  input requirements_met content boolean\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  output model_village_housing_deduction content money",
+      "catala_metadata_sha256": "c5136097953c856d2d31b262b5aabdb0df27ae99487e077a8bb786d9bce3f973",
+      "scope_count": 2
+    },
+    {
       "id": "W2-M-01",
       "ccaa": "madrid",
       "wave": 2,
@@ -1547,6 +1766,142 @@
         "$1,031.00",
         "$515.50"
       ]
+    },
+    {
+      "id": "W2-M-09",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Deducción por el arrendamiento de viviendas vacías y por cambio de residencia a un municipio en riesgo de despoblación (arts. 8 ter y 10 bis)",
+      "module_name": "Madrid_vacant_and_depopulation_housing_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_vacant_and_depopulation_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_vacant_and_depopulation_housing_deductions_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 8 ter",
+        "CCAA_MADRID 10 bis"
+      ],
+      "scopes": [
+        "MadridVacantHousingLeaseDeduction",
+        "MadridDepopulationResidenceChangeDeduction"
+      ],
+      "using_modules": [],
+      "produces": [
+        {
+          "scope": "MadridVacantHousingLeaseDeduction",
+          "name": "vacant_housing_lease_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MadridDepopulationResidenceChangeDeduction",
+          "name": "depopulation_residence_change_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MadridDepopulationResidenceChangeDeduction",
+          "name": "articles_10_to_13_bis_income_limit_met",
+          "type": "boolean",
+          "from": "W2-M-17",
+          "from_scope": "MadridDeductionsIncomeLimits",
+          "from_name": "articles_10_to_13_bis_income_limit_met",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        }
+      ],
+      "boundary_thresholds": [
+        "$1,000.00",
+        "35",
+        "2,500 habitantes",
+        "5",
+        "3"
+      ],
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 8 ter.1: 1.000 euros por cada inmueble destinado al arrendamiento de una vivienda que haya estado vacío al menos un año antes del contrato, en el ejercicio en que se formaliza el contrato. El apartado 3 ordena prorratear el importe «en función del porcentaje de participación en la propiedad»: `property_ownership_share` es una fracción en `[0, 1]`, la cadena se hace en `decimal` y se redondea una sola vez (ADR 003 §3.d.1).",
+        "Art. 8 ter.3 y 4: el prorrateo por cuota de propiedad y los requisitos del contrato (tres años, arrendatario no cónyuge ni pariente hasta el tercer grado, máximo cinco inmuebles) llegan como datos del llamador; los umbrales 5 y 3 son los del texto y se declaran para que el Oracle los pruebe en su valor exacto.",
+        "Art. 8 ter.5: el incumplimiento de los requisitos obliga a regularizar según la normativa estatal; no se modela aquí como cálculo.",
+        "Art. 10 bis.1: 1.000 euros por el cambio de residencia habitual a un municipio de menos de 2.500 habitantes a 1 de enero del ejercicio anterior al del devengo, para menores de treinta y cinco años, en el período del traslado y en el siguiente, manteniendo la residencia tres períodos más. `taxpayer_age < 35` y `municipality_population < 2500` (ADR 003 §1.1: «inferior a»).",
+        "El límite de base imponible del art. 18.2 se aplica solo a la deducción del art. 10 bis, que es el que el precepto enumera; el art. 8 ter no está en esa lista y no recibe el booleano."
+      ],
+      "catala_metadata": "declaration scope MadridVacantHousingLeaseDeduction:\n  # Art. 8 ter: 1.000 euros por inmueble, prorrateados en función del\n  # porcentaje de participación en la propiedad.\n  input leased_dwellings_count content integer\n  input property_ownership_share content decimal\n  input owned_dwelling_count content integer\n  input lease_requirements_met content boolean\n  internal deduction_amount content decimal\n  output vacant_housing_lease_deduction content money\n\ndeclaration scope MadridDepopulationResidenceChangeDeduction:\n  # Art. 10 bis: 1.000 euros por el cambio de residencia, para menores de\n  # treinta y cinco años en municipios de menos de 2.500 habitantes.\n  input taxpayer_age content integer\n  input municipality_population content integer\n  input residence_maintained content boolean\n  input articles_10_to_13_bis_income_limit_met content boolean\n  output depopulation_residence_change_deduction content money\n",
+      "catala_metadata_sha256": "26e1ece37bee4ee9734a23153f5dc137dc3f9bf1187362db48a6aa03887446d7"
+    },
+    {
+      "id": "W2-M-10",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Deducción por adquisición de vivienda habitual en municipios en riesgo de despoblación y por adquisición de vivienda habitual por nacimiento o adopción de hijos (arts. 10 ter y 13)",
+      "module_name": "Madrid_deferred_housing_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_deferred_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_deferred_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_deferred_housing_deductions_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 10 ter",
+        "CCAA_MADRID 13"
+      ],
+      "scopes": [
+        "MadridDepopulationHousingAcquisitionDeduction",
+        "MadridBirthOrAdoptionHousingDeduction"
+      ],
+      "using_modules": [],
+      "produces": [
+        {
+          "scope": "MadridDepopulationHousingAcquisitionDeduction",
+          "name": "depopulation_housing_acquisition_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MadridBirthOrAdoptionHousingDeduction",
+          "name": "birth_or_adoption_housing_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MadridDepopulationHousingAcquisitionDeduction",
+          "name": "articles_10_to_13_bis_income_limit_met",
+          "type": "boolean",
+          "from": "W2-M-17",
+          "from_scope": "MadridDeductionsIncomeLimits",
+          "from_name": "articles_10_to_13_bis_income_limit_met",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        },
+        {
+          "scope": "MadridBirthOrAdoptionHousingDeduction",
+          "name": "articles_10_to_13_bis_income_limit_met",
+          "type": "boolean",
+          "from": "W2-M-17",
+          "from_scope": "MadridDeductionsIncomeLimits",
+          "from_name": "articles_10_to_13_bis_income_limit_met",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        }
+      ],
+      "boundary_thresholds": [
+        "$1,546.50",
+        "10%",
+        "35",
+        "2,500 habitantes",
+        "10",
+        "12"
+      ],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 10 ter.1: 10 por ciento del precio de adquisición (importe real más gastos y tributos inherentes, excluidos los intereses, art. 10 ter.2) de la vivienda habitual en un municipio de menos de 2.500 habitantes, para menores de treinta y cinco años, manteniendo la residencia.",
+        "Art. 10 ter.1, párrafo segundo: el importe se prorratea por décimas partes y se aplica en el período de la adquisición y los nueve siguientes, sin que la deducción anual pueda superar 1.546,50 euros. `deduction_tenths` es el número de décimas (10 por defecto) y el divisor se declara en `zero_divisor_fields` como `tenth`.",
+        "Art. 13.1: 10 por ciento del precio de adquisición de la vivienda adquirida como consecuencia del nacimiento o adopción, prorrateado por décimas partes en el período y los nueve siguientes, con el mismo tope anual de 1.546,50 euros.",
+        "Cadena en `decimal` (porcentaje × precio ÷ décimas) y un solo redondeo a `money` (ADR 003 §3.d.1); el tope se aplica con `Money.min`.",
+        "Art. 13.2.a): la vivienda debe adquirirse en los tres años siguientes, contados de fecha a fecha, desde el nacimiento o adopción, y habitarse en los doce meses siguientes a la adquisición. Los plazos se aportan ya resueltos por el llamador y se documentan con `Date.add_round_down` cuando algún día los calcule el módulo (ADR 003 §2.1 y §2.2).",
+        "Art. 13.4 y 10 ter.3: la pérdida de la deducción por incumplimiento genera regularización, no un cálculo: queda como requisito documentado del llamador."
+      ],
+      "catala_metadata": "declaration scope MadridDepopulationHousingAcquisitionDeduction:\n  # Art. 10 ter: 10 % del precio de adquisición, prorrateado por décimas\n  # partes en el período y los nueve siguientes, con el límite anual de\n  # 1.546,50 euros.\n  input taxpayer_age content integer\n  input acquisition_price content money\n  input municipality_population content integer\n  input residence_maintained content boolean\n  input articles_10_to_13_bis_income_limit_met content boolean\n  internal deduction_tenths content integer\n  internal deduction_amount content decimal\n  output depopulation_housing_acquisition_deduction content money\n\ndeclaration scope MadridBirthOrAdoptionHousingDeduction:\n  # Art. 13.1: 10 % del precio de adquisición, prorrateado por décimas partes\n  # en el período y los nueve siguientes, con el límite anual de 1.546,50 euros.\n  input acquisition_price content money\n  input articles_10_to_13_bis_income_limit_met content boolean\n  internal deduction_tenths content integer\n  internal deduction_amount content decimal\n  output birth_or_adoption_housing_deduction content money\n",
+      "catala_metadata_sha256": "d14afb12916bf534333faaa15687ed2ff7afdafa921574bee38c818dc7344757"
     }
   ]
 }

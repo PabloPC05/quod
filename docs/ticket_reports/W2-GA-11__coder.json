@@ -64,6 +64,12 @@
       "summary": "El texto fijado no acota la base sino la deducción, de modo que a partir de 60.000 euros de inversión el exceso no se arrastra a ejercicios siguientes. El precepto no prevé arrastre alguno y el módulo no tiene historial, pero conviene contrastar con Renta WEB que la AEAT no prorratea las obras que abarcan varios ejercicios ni aplica un límite por inmueble en lugar de por declaración.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "5.Catorce",
+      "summary": "El Manual práctico de Renta 2025 limita la deducción del art. 5.Catorce a no superar «el resultado de aplicar a las cantidades totales invertidas el porcentaje que el contribuyente tenga en la titularidad del inmueble». La catala-metadata congelada no recibe ese porcentaje: `rehabilitation_deduction_base` debe llegar ya atribuido al contribuyente (solo la parte de las obras que pagó). El contrato queda escrito aquí; si el llamador pasara el total de la comunidad, la deducción saldría multiplicada.",
+      "severity": "media",
+      "needs_adr": false
     }
   ],
   "checks_run": [
