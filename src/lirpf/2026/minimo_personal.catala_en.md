@@ -18,16 +18,16 @@ declaration scope TaxpayerPersonalAllowance:
 ```catala
 scope TaxpayerPersonalAllowance:
   label base_rule
-  definition taxpayer_personal_allowance equals €5,550
+  definition taxpayer_personal_allowance equals $5,550
 
   label over_65_rule
   exception base_rule
   definition taxpayer_personal_allowance
   under condition taxpayer_age > 65
-  consequence equals €5,550 + €1,150
+  consequence equals $5,550 + $1,150
 
   exception over_65_rule
   definition taxpayer_personal_allowance
   under condition taxpayer_age > 75
-  consequence equals €5,550 + €1,150 + €1,400
+  consequence equals $5,550 + $1,150 + $1,400
 ```
