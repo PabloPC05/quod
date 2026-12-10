@@ -1,22 +1,31 @@
 {
   "source_repo": "https://github.com/legalize-dev/legalize-es",
-  "pinned_commit": "PENDIENTE_FIJAR_COMMIT",
+  "pinned_commit": null,
   "norms": [
     {
       "id": "LIRPF_35_2006",
       "boe_id": "BOE-A-2006-20764",
-      "legalize_path": "es/BOE-A-2006-20764.md",
+      "legalize_path": "es/7f/BOE-A-2006-20764.md",
       "tax_year": 2026,
       "local_path": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md",
-      "sha256": null
+      "sha256": "37c43499c50d45cb82a18330281d91de82840cc4073a2faac854fadf1db07347",
+      "commit": "688dc2066620c95c604b1d2673bcc8e1b8c5386b",
+      "bytes": 1189742,
+      "source_updated_at": "2026-11-25T11:55:41Z",
+      "source_effective_date": "2027-01-01"
     },
     {
       "id": "RIRPF_439_2007",
       "boe_id": "BOE-A-2007-6820",
-      "legalize_path": "es/BOE-A-2007-6820.md",
+      "legalize_path": "es/34/BOE-A-2007-6820.md",
       "tax_year": 2026,
       "local_path": "sources/lirpf_35_2006/2026/BOE-A-2007-6820.md",
-      "sha256": null
+      "sha256": "475b41ff1678c27a334e833ac2afcb607addb961c059aa5b2d6eb177bd3b48d6",
+      "commit": "d21982c4b567d6ec3694c18ed93c3e5fbf1ad76d",
+      "bytes": 609718,
+      "source_updated_at": "2026-11-25T12:21:45Z",
+      "source_effective_date": null
     }
-  ]
+  ],
+  "pinned_commit_note": "Cada norma se fija al último commit de legalize-es que tocó su fichero, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."
 }
