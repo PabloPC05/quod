@@ -166,7 +166,15 @@
         "scripts/tests/test_orchestrate_wave2.py",
         "AGENTS.md",
         "docs/GLOSSARY.md",
-        "docs/PLAN.md"
+        "docs/PLAN.md",
+        "docs/ticket_reports/schema.json",
+        "docs/ticket_reports/README.md",
+        "scripts/collect_reports.py",
+        "scripts/tests/test_collect_reports.py",
+        "scripts/check_boundaries.py",
+        "scripts/tests/test_check_boundaries.py",
+        "tests/fuzzing/test_invariants.py",
+        "docs/SYMBOLS_INDEX.md"
       ],
       "deliverables": [
         "Integrar en `scripts/check_repo.py`: `generate_symbol_index.py --check`, `collect_reports.py --strict`, soporte multi-backlog (`docs/WAVE*_BACKLOG.json`) y doble fichero de test por ticket (`test_file` + `oracle_test_file`).",
@@ -185,7 +193,13 @@
       ],
       "notes": [
         "Corre en serial tras fusionar `F3-01`..`F3-04` en `main`.",
-        "`orchestrate_wave2.py` debe exigir `catala-metadata` congelada por el Planner antes de lanzar Coder y Oracle en paralelo sobre el mismo ticket."
+        "`orchestrate_wave2.py` debe exigir `catala-metadata` congelada por el Planner antes de lanzar Coder y Oracle en paralelo sobre el mismo ticket.",
+        "Hallazgos de F3-A que este ticket debe resolver: (a) check_legal_text.py trata cualquier snapshot_of como redacción previa a 2027; distinguir snapshot_of (pre2027) de historical_of (instantánea 2012 de la LIRPF, tax_year 2012) y no marcar como 2027 la LIRPF posterior a 2012; vigilar memoria (61 → 172 MB) y tiempo (~4,5 s) con sources/aux y sources/ccaa.",
+        "(b) Cerrar `edge_classes_verified` del esquema de informes a enum con las 4 clases de check_boundaries (negative_money, zero_divisor, empty_and_singleton_list, boundary_dates) y ampliar test.",
+        "(c) check_boundaries: ampliar ZERO_DIVISOR_FIELDS con divisores habituales de la Oleada 2 (months, days, period, members, share) o hacerlo configurable por ticket (`zero_divisor_fields`).",
+        "(d) test_invariants.py: documentar tiempos serie/paralelo (fast ~20 s serie / ~14 s -n auto; ci ~7 min serie / ~3 min -n auto en 6 núcleos) y el uso de `-n auto`.",
+        "(e) Enganchar generate_symbol_index.py --check y collect_reports.py --strict dentro de check_repo.py (la CI ya ejecuta check_repo.py).",
+        "(f) Castilla-La Mancha: la Ley 9/2008 de deducciones autonómicas no está en legalize-es; Cataluña y C. Valenciana tienen redacción 2027 solo en notas «Téngase en cuenta»: el prompt del Planner debe exigir leerlas y excluirlas."
       ]
     }
   ]
