@@ -51,6 +51,12 @@ El Coder y el Oracle de W2-GA-07 coincidieron en sumar los dos topes del art. 5.
 
 **Decisión:** se aplica el criterio de la AEAT. La spec de W2-GA-07 añade la entrada de las circunstancias al scope de financiación. **Lección para las tandas siguientes:** un cruce Coder/Oracle al 100 % no garantiza la lectura correcta si los dos comparten la misma interpretación; los topes «adicionales» se contrastan siempre con el Manual de la AEAT.
 
+### 7. Galicia, art. 5.Once.1: la «deducción total» no se redondea antes de prorratear
+
+El Coder y el Oracle de W2-GA-08 modelaban `total_deduction` en `money`: el 15 % se redondeaba a céntimos y después se dividía por cuatro. Con una base de $0.90 daba 0,14 ÷ 4 = 0,035 → $0.04, frente a 0,135 ÷ 4 = 0,03375 → $0.03. El texto no fija esa «deducción total» en euros —el párrafo segundo la define por remisión («La deducción total calculada conforme al párrafo anterior se prorrateará por partes iguales…»)— y el Manual práctico de Renta 2025 (Galicia, 10.11.11) solo añade el tope de 4.000 euros, sin importe intermedio ni ejemplo con dos decimales.
+
+**Decisión:** toda la cadena —el 15 % y el prorrateo en cuatro— se arrastra en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.c.2, §3.c.3, §3.d.1 y AGENTS.md §5.4). Base de $0.90 → $0.03; $10,000.13 → $375.00 (no $375.01); $10,000.40 → $375.02 (medio céntimo exacto al alza). La `catala-metadata` de W2-GA-08 se recongela con `total_deduction` en `decimal` (huella `dcf22dac…4480ff`) y los casos del Oracle afectados se recalculan con el cálculo a la vista, anotados como recálculo de auditoría.
+
 ## Consecuencias y pruebas asociadas (`tests/golden_aeat/`)
 
 - Los Coders y los Oracles de `W2-GA-04`, `W2-GA-02`, `W2-M-02`, `W2-M-03` y `W2-M-14` implementan y prueban estas reglas. Las notas de cada ticket remiten a este ADR.

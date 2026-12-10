@@ -69,7 +69,7 @@
     },
     {
       "article": "5.Nueve.1 y 5.Diez.1",
-      "summary": "Una base negativa es un valor fuera de contrato que la ley no regula y no manda acotar a $0, así que el signo se conserva: 0,30 × (-1.000,00) = -$300.00 en los dos scopes, y $0.00 cuando además fallan los requisitos. El caso sirve para descubrir un recorte silencioso.",
+      "summary": "Una base negativa es un valor fuera de contrato que la ley no regula, pero ADR 003 §4.1 (regla de las deducciones, redacción del 2026-12-10) fija que toda deducción en cuota es una minoración y su importe nunca es negativo: 0,30 × (-1.000,00) = -$300,00 se acota a $0.00 en los dos scopes, y $0.00 también cuando fallan los requisitos. El caso se conserva como frontera del suelo, no del signo.",
       "adr": "003"
     },
     {
@@ -103,12 +103,6 @@
       "needs_adr": false
     },
     {
-      "article": "5.Nueve.1 y 5.Diez.1",
-      "summary": "El importe esperado con base negativa (-$300.00) es una decisión de este Oracle, tomada de la convención de no acotar a $0 donde la ley no lo dice (ADR 003 §4.1). La auditoría debe confirmar que la implementación conserva el signo en vez de recortarlo, o documentar en el módulo que el llamador no pasa bases negativas.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
       "article": "5.Diez, último párrafo; 5.Once.4; 5.Quince",
       "summary": "La cabecera de la spec congelada dice que «los números 9, 10 y 11 son incompatibles entre sí», pero el BOE no lo declara desde el número 9: el número 10 solo se declara incompatible con el 9 y el 11, el número 11 con el 9 y el 10, y el número 15 con los tres. El efecto práctico coincide (el llamador aplica una sola deducción por las mismas inversiones), pero el integrador que implemente ese llamador debe reproducir las tres declaraciones con su dirección literal y no una regla simétrica inventada.",
       "severity": "baja",
@@ -139,6 +133,11 @@
     {
       "command": "clerk test",
       "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "cruce ADR 003 §4.1 (integración 2026-12-11): las dos aserciones del Oracle pasan de -$300.00 a $0.00",
+      "status": "ok",
       "duration_seconds": null
     }
   ]

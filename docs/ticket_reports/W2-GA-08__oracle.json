@@ -79,8 +79,8 @@
   "open_doubts": [
     {
       "article": "5.Once.1",
-      "summary": "Queda una incoherencia entre tickets, fuera del alcance de este cierre: el Oracle de W2-GA-07 mantiene dos aserciones de deducción negativa (-$300.00) apoyadas en que el signo se conserva donde la ley no manda acotar, mientras que ADR 003 §4.1 fija desde el 2026-12-10 que toda deducción en cuota se acota en $0. En W2-GA-08 la duda está resuelta (la implementación acota y los cuatro casos negativos de este fichero están verdes), pero el test de W2-GA-07 no se ha tocado aquí porque pertenece a otro ticket y a otro cierre. Toca al integrador decidir si ese Oracle se corrige a $0.00 o si el ADR se matiza para distinguir bases de deducciones.",
-      "severity": "media",
+      "summary": "Incoherencia entre tickets, resuelta en la integración del 2026-12-11: el Oracle de W2-GA-07 esperaba -$300.00 en dos aserciones y ADR 003 §4.1 fija desde el 2026-12-10 que toda deducción en cuota se acota en $0. Se corrigió el Oracle de W2-GA-07 a $0.00 (su decisión 8 y sus dos casos) y su cierre ya no recoge la duda; no queda discrepancia entre el ADR y los dos ficheros de test.",
+      "severity": "baja",
       "needs_adr": false
     },
     {

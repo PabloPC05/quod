@@ -808,6 +808,82 @@
       ]
     },
     {
+      "id": "W2-GA-08",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_market_and_project_deductions",
+      "title": "Deducción por inversión en el mercado alternativo bolsista y en proyectos de especial interés",
+      "articles": [
+        "Galicia 5.Once",
+        "Galicia 5.Veintiuno"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_market_and_project_deductions",
+      "source_lines": {
+        "mercado_alternativo": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:461-481",
+        "especial_interes": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:623-627"
+      },
+      "scopes": [
+        "GaliciaExpansionMarketInvestmentDeduction",
+        "GaliciaSpecialInterestProjectInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$4,000.00",
+        "$10,000.00",
+        "10 %",
+        "20 %",
+        "15 %",
+        "tres años",
+        "cuatro ejercicios"
+      ],
+      "threshold_articles": {
+        "$4,000.00": "art. 5.Once.1, límite de la deducción",
+        "$10,000.00": "art. 5.Veintiuno, base máxima por entidad",
+        "10 %": "art. 5.Once.2.a) (participación máxima en el capital)",
+        "20 %": "art. 5.Veintiuno, porcentaje de deducción",
+        "15 %": "art. 5.Once.1, porcentaje de deducción",
+        "tres años": "art. 5.Once.2.b) (mantenimiento de las acciones)",
+        "cuatro ejercicios": "art. 5.Once.1, párrafo segundo (prorrateo en el ejercicio y los tres siguientes)"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaExpansionMarketInvestmentDeduction",
+          "name": "expansion_market_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaSpecialInterestProjectInvestmentDeduction",
+          "name": "special_interest_project_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Art. 5.Once: la «deducción total» del párrafo segundo no es un importe que el texto fije en euros (el BOE la define por remisión y el Manual práctico de Renta 2025 de la AEAT solo añade que el límite máximo es de 4.000 euros y que la deducción total así calculada se prorratea por partes iguales), así que toda la cadena —producto del 15 % y prorrateo en cuatro— se arrastra en `decimal` y se convierte a `money` una sola vez con `$1.00 * (total_deduction * instalment_share)` (AGENTS.md §5.4 y ADR 003 §3.d.1). El tope de 4.000 euros es un importe legal y entra con `Decimal.min` sobre esa misma cadena, sin fracción de céntimo y sin redondeo previo del producto. Caso discriminante: base 0,90 → 0,135 ÷ 4 = 0,03375 → $0.03 (la cadena que redondea primero la deducción total daría 0,14 ÷ 4 = 0,035 → $0.04).",
+        "Art. 5.Veintiuno: el 20 % se aplica sobre la base acotada a 10.000 euros por entidad, con un único producto y una sola conversión a `money`.",
+        "ADR 003 §4.1: ninguna de las dos deducciones puede ser negativa; la salida de cada scope se acota con `Money.max of $0, (…)` sin condiciones negativas ni cambios en `label`/`exception`."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Once (cuatro números) y del art. 5.Veintiuno (dos párrafos).",
+        "El prorrateo del art. 5.Once.1 en el ejercicio de la inversión y los tres siguientes es un reparto «por partes iguales» en cuatro ejercicios; el divisor 4 es literal del texto y se documenta en el módulo.",
+        "Art. 5.Veintiuno: la base máxima de 10.000 euros es «para cada entidad, con independencia de que la inversión se realice en uno o en varios periodos impositivos»; el control del consumo plurianual de la base es del llamador (no hay historial en el módulo).",
+        "Art. 5.Veintiuno es incompatible «con cualquier otra prevista en este artículo y que resulte de aplicación por la misma inversión en capital», y el art. 5.Once lo es con los números nueve y diez: el modelo calcula y el llamador elige."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaExpansionMarketInvestmentDeduction:\n  # Art. 5.Once.1: «con un límite de 4.000 euros, el 15 % de las cantidades invertidas\n  # durante el ejercicio en la adquisición de acciones [...] del mercado alternativo\n  # bolsista».\n  input investment_deduction_base content money\n  # Art. 5.Once.2: requisitos de las letras a) a d) (participación máxima del 10 %,\n  # mantenimiento de tres años, domicilio en Galicia y escritura pública).\n  input requirements_met content boolean\n  internal coefficient content decimal\n  # Art. 5.Once.1, párrafo segundo: la «deducción total» es el antecedente del reparto y no un\n  # importe que el texto fije en euros, así que se arrastra en `decimal` y no se redondea antes de\n  # dividir (nota 2).\n  internal total_deduction content decimal\n  # Art. 5.Once.1, párrafo segundo: la deducción total «se prorrateará por partes iguales\n  # en el ejercicio en que se realice la inversión y en los tres ejercicios siguientes».\n  internal instalment_share content decimal\n  output expansion_market_investment_deduction content money\n\ndeclaration scope GaliciaSpecialInterestProjectInvestmentDeduction:\n  # Art. 5.Veintiuno: «el 20 % de las cantidades invertidas [...] sobre una base máxima de\n  # 10.000 euros para cada entidad».\n  input investment_deduction_base content money\n  # Art. 5.Veintiuno: proyecto declarado de especial interés público, social o económico\n  # (arts. 17 y 20 de la Ley 2/2024) y objeto social exclusivo de la entidad.\n  input requirements_met content boolean\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  output special_interest_project_investment_deduction content money",
+      "catala_metadata_sha256": "dcf22dacdceab0ff83387754f4f005a3f42e7eb46984c926d34f527a8a4480ff",
+      "scope_count": 2
+    },
+    {
       "id": "W2-M-01",
       "ccaa": "madrid",
       "wave": 2,
@@ -1075,14 +1151,14 @@
       "consumes": [
         {
           "scope": "MadridDescendantsAllowance",
-          "name": "descendants_generating_allowance",
+          "name": "allowance_generating_descendants",
           "type": "list of Minimo_personal.Descendant",
           "from": "W1-11",
           "from_scope": "AllowanceGeneratingDescendants",
           "from_name": "allowance_generating_descendants",
-          "via": "subscope",
+          "via": "input",
           "status": "pending",
-          "note": "Minimo_personal.AllowanceGeneratingDescendants publica `allowance_generating_descendants`, pero W1-11 no lo declara en su lista `produces`: el Integrador debe añadirlo al contrato de la Oleada 1. La salida existe en el módulo fusionado, de modo que el enlace no es un hueco de cálculo, solo de contrato."
+          "note": "Minimo_personal.AllowanceGeneratingDescendants publica `allowance_generating_descendants`, pero W1-11 no lo declara en su lista `produces`: el Integrador debe añadirlo al contrato de la Oleada 1. La salida existe en el módulo fusionado, de modo que el enlace no es un hueco de cálculo, solo de contrato. El canal es la entrada `allowance_generating_descendants`: el sub-scope `descendants_generating_allowance` se retiró por redundante y muerto (la entrada ya repite su resultado), simétrico a `Galicia_minimum`."
         }
       ],
       "boundary_thresholds": [
@@ -1097,7 +1173,7 @@
       "notes": [
         "Art. 2 bis: 2.575,85 euros por el primer descendiente, 2.897,83 por el segundo, 4.400 por el tercero y 4.950 por el cuarto y siguientes, con un aumento de 3.005,16 euros cuando el descendiente es menor de tres años.",
         "Orden de los descendientes: ni el art. 58.1 LIRPF ni el art. 2 bis fijan el criterio del ordinal. Se toma el orden de la lista que aporta el llamador, igual que `Minimo_personal.DescendantsAllowance` (nota 2 de su cabecera y glosario §6).",
-        "El derecho al mínimo (arts. 58.1 y 61.2.ª LIRPF) no se reimplementa: se consume `Minimo_personal.AllowanceGeneratingDescendants.allowance_generating_descendants` como sub-scope con los mismos `descendants` y `accrual_date`. El módulo autonómico solo sustituye las cuantías. Esa salida existe en el módulo fusionado pero no figura en la lista `produces` de W1-11, de ahí que el `consumes` vaya marcado `pending`: el Integrador debe añadirla al contrato de la Oleada 1 antes de fusionar la oleada.",
+        "El derecho al mínimo (arts. 58.1 y 61.2.ª LIRPF) no se reimplementa: se consume `Minimo_personal.AllowanceGeneratingDescendants.allowance_generating_descendants` como entrada del `scope`, tal como la recibe `Galicia_minimum`; el sub-scope `descendants_generating_allowance` de la primera congelación se retiró por redundante (la entrada ya repite su resultado) y el módulo autonómico solo sustituye las cuantías. Esa salida existe en el módulo fusionado pero no figura en la lista `produces` de W1-11, de ahí que el `consumes` vaya marcado `pending`: el Integrador debe añadirla al contrato de la Oleada 1 antes de fusionar la oleada.",
         "«menor de tres años» es `completed_age < 3` a la fecha de devengo (ADR 002 y ADR 003 §2.3).",
         "Prorrateo del art. 61.1.ª por `taxpayers_sharing_minimum` con `Integer.max of 1, …`; cadena en `decimal` y un solo redondeo por importe legal (ADR 003 §3.d.1).",
         "Duda abierta D-1 del fragmento: el art. 61.4.ª LIRPF (cuantía de 2.400 euros por descendiente fallecido) no se aplica aquí porque el art. 2 bis solo sustituye las cuantías de los arts. 57 a 60; su aplicación al mínimo autonómico exige ADR.",
@@ -1105,8 +1181,8 @@
         "Integrador (Oleada 2A): las listas se llaman `allowance_generating_descendants` / `allowance_generating_ascendants`, como en Galicia, y llegan YA DEPURADAS por `Minimo_personal.AllowanceGeneratingDescendants` / `AllowanceGeneratingAscendants` (arts. 58.1, 59.1, 61.2.ª y 61.5.ª). El scope autonómico no vuelve a filtrar: aplica importes autonómicos, el prorrateo del art. 61.1.ª y el art. 61.4.ª (ADR 004 §4).",
         "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
       ],
-      "catala_metadata": "declaration scope MadridDescendantsAllowance:\n  # Art. 2 bis: 2.575,85 euros por el primero, 2.897,83 por el segundo, 4.400\n  # por el tercero y 4.950 por el cuarto y siguientes, con un aumento de\n  # 3.005,16 euros cuando el descendiente es menor de tres años.\n  input accrual_date content date\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  descendants_generating_allowance scope Minimo_personal.AllowanceGeneratingDescendants\n  internal entitled_descendants content list of Minimo_personal.Descendant\n  internal amount_per_descendant content list of decimal\n  output regional_descendants_allowance content money\n",
-      "catala_metadata_sha256": "8c87516331f58d5097bb2e2f63086bc5ee4932a256167a92f7dda658975ea025",
+      "catala_metadata": "declaration scope MadridDescendantsAllowance:\n  # Art. 2 bis: 2.575,85 euros por el primero, 2.897,83 por el segundo, 4.400\n  # por el tercero y 4.950 por el cuarto y siguientes, con un aumento de\n  # 3.005,16 euros cuando el descendiente es menor de tres años.\n  input accrual_date content date\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  internal entitled_descendants content list of Minimo_personal.Descendant\n  internal amount_per_descendant content list of decimal\n  output regional_descendants_allowance content money\n",
+      "catala_metadata_sha256": "7336206f17be623388055db4f53d502f2dcf0d9381c2d9615a4bf05515ebd51c",
       "fixed_amounts": [
         "$2,575.85",
         "$2,897.83",
@@ -1243,6 +1319,90 @@
       "catala_metadata_sha256": "38dd7e29e69b0cb5dd62c94d8826bbae67501566cc9c83afa1931de88c1ab9f3",
       "fixed_amounts": [
         "$721.70"
+      ]
+    },
+    {
+      "id": "W2-M-06",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Deducción por acogimiento familiar de menores y por acogimiento no remunerado de mayores de 65 años y/o con discapacidad (arts. 6 y 7)",
+      "module_name": "Madrid_foster_care_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 6",
+        "CCAA_MADRID 7"
+      ],
+      "scopes": [
+        "MadridFamilyFosterCareDeduction",
+        "MadridUnpaidElderlyFosterCareDeduction"
+      ],
+      "using_modules": [
+        "Fiscal_types"
+      ],
+      "produces": [
+        {
+          "scope": "MadridFamilyFosterCareDeduction",
+          "name": "family_foster_care_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MadridUnpaidElderlyFosterCareDeduction",
+          "name": "unpaid_elderly_foster_care_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MadridFamilyFosterCareDeduction",
+          "name": "articles_6_7_8_income_limit_met",
+          "type": "boolean",
+          "from": "W2-M-17",
+          "from_scope": "MadridDeductionsIncomeLimits",
+          "from_name": "articles_6_7_8_income_limit_met",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        },
+        {
+          "scope": "MadridUnpaidElderlyFosterCareDeduction",
+          "name": "articles_6_7_8_income_limit_met",
+          "type": "boolean",
+          "from": "W2-M-17",
+          "from_scope": "MadridDeductionsIncomeLimits",
+          "from_name": "articles_6_7_8_income_limit_met",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        }
+      ],
+      "boundary_thresholds": [
+        "183",
+        "65",
+        "33%",
+        "4"
+      ],
+      "edge_classes": [
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 6.1: 618,60 euros por el primer menor en acogimiento familiar, 773,25 por el segundo y 927,90 por el tercero y sucesivos, siempre que conviva con el menor más de ciento ochenta y tres días del período impositivo. Art. 6.2: solo computan los menores que han permanecido más de 183 días y no se computan los adoptados en el período; el orden lo fija la lista del llamador.",
+        "Art. 6.3: el acogimiento preadoptivo en el que se produce la adopción durante el período no da derecho a esta deducción (sí a la del art. 4). Art. 6.4: prorrateo por partes iguales en tributación individual.",
+        "«más de ciento ochenta y tres días» es `foster_care_days > 183`: los 183 exactos no dan derecho (ADR 003 §1.1, fórmula «superior a»).",
+        "Art. 7.1: 1.546,50 euros por cada persona mayor de 65 años o con discapacidad igual o superior al 33 por 100 que conviva más de 183 días en régimen de acogimiento sin contraprestación y no haya dado lugar a ayudas o subvenciones de la Comunidad de Madrid.",
+        "Art. 7.2: no procede la deducción en el acogimiento de mayores de 65 años cuando el acogido esté ligado al contribuyente por consanguinidad o afinidad de grado igual o inferior al cuarto. Es una `exception` de la regla general (label propio), no una condición negativa; la exclusión alcanza solo al supuesto de mayores de 65 años, de modo que una persona con discapacidad menor de 65 años ligada por parentesco sí genera derecho.",
+        "Art. 7.3: prorrateo por partes iguales cuando la persona acogida genera derecho para más de un contribuyente. Cadena en `decimal` y un solo redondeo (ADR 003 §3.d.1); `taxpayers_sharing_deduction` se protege con `Integer.max of 1, …`.",
+        "El límite de base imponible del art. 18.1 llega como booleano del ticket W2-M-17 y se aplica como `exception`.",
+        "Integrador: las cuantías fijas y los topes del resultado pasan a `fixed_amounts` (no son límites de comparación de una entrada; regla de la plantilla del Planner)."
+      ],
+      "catala_metadata": "declaration structure MadridFosteredMinor:\n  data foster_care_days content integer\n  data adopted_during_period content boolean\n  data taxpayers_sharing_deduction content integer\n\ndeclaration structure MadridFosteredPerson:\n  data age content integer\n  data disability_level content Fiscal_types.DisabilityLevel\n  data foster_care_days content integer\n  data received_regional_grants content boolean\n  data relationship_degree content integer\n  data taxpayers_sharing_deduction content integer\n\ndeclaration scope MadridFamilyFosterCareDeduction:\n  # Art. 6.1 y 6.2: 618,60 euros por el primer menor, 773,25 por el segundo y\n  # 927,90 por el tercero y siguientes, con más de 183 días de acogimiento.\n  input fostered_minors content list of MadridFosteredMinor\n  # Art. 18.1: límite de base imponible de las deducciones de los arts. 6 y 7.\n  input articles_6_7_8_income_limit_met content boolean\n  internal qualifying_minors content list of MadridFosteredMinor\n  internal amount_per_minor content list of decimal\n  output family_foster_care_deduction content money\n\ndeclaration scope MadridUnpaidElderlyFosterCareDeduction:\n  # Art. 7.1: 1.546,50 euros por persona acogida; el art. 7.2 excluye al\n  # acogido mayor de 65 años con parentesco de grado igual o inferior al cuarto.\n  input fostered_persons content list of MadridFosteredPerson\n  # Art. 18.1: límite de base imponible de las deducciones de los arts. 6 y 7.\n  input articles_6_7_8_income_limit_met content boolean\n  internal qualifying_persons content list of MadridFosteredPerson\n  internal amount_per_person content list of decimal\n  output unpaid_elderly_foster_care_deduction content money\n",
+      "catala_metadata_sha256": "0dc288cab9f1d83fe513244f6474013707b190322de5401dc252e0d5f95485ca",
+      "fixed_amounts": [
+        "$1,546.50",
+        "$618.60",
+        "$773.25",
+        "$927.90"
       ]
     },
     {

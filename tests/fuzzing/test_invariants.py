@@ -1677,7 +1677,9 @@ def test_galicia_family_and_foster_care_deductions(children, foster):
     assert 0 <= cents(result.two_descendants_family_deduction) <= 50_000
 
     qualifying = int(children.qualifying_children_count_in)
-    if not children.large_family_title_in:
+    # Art. 5.tres.2.a): «familias de hasta dos hijos/as» exige al menos uno; con
+    # un contador fuera de dominio (0 o negativo) el tramo no da derecho a nada.
+    if not children.large_family_title_in or qualifying < 1:
         expected_large = 0
     else:
         amount = 40_000 if children.large_family_special_category_in else 25_000
@@ -1891,23 +1893,31 @@ def test_galicia_company_and_market_deductions(investment, financing, expansion,
     if not financing.participation_and_entity_requirements_met_in:
         expected = 0
     elif innovative:
-        expected = min(
-            3_500_000, rounded_cents(Fraction(base) * Fraction(45, 100))
-        ) + min(2_000_000, rounded_cents(Fraction(loaned) * Fraction(3, 10)))
+        investment_part = max(
+            0, min(3_500_000, rounded_cents(Fraction(base) * Fraction(45, 100)))
+        )
+        loan_part = max(
+            0, min(2_000_000, rounded_cents(Fraction(loaned) * Fraction(3, 10)))
+        )
+        expected = investment_part + loan_part
     else:
+        # Las dos bases se acotan en cero antes de sumarse: una base fuera de
+        # dominio no resta de la otra (ADR 003 §4.1).
         expected = min(
-            2_000_000, rounded_cents(Fraction(base + loaned) * Fraction(3, 10))
+            2_000_000,
+            rounded_cents(Fraction(max(base, 0) + max(loaned, 0)) * Fraction(3, 10)),
         )
     result = gen.galicia_new_company.galicia_new_company_financing_deduction(financing)
     assert cents(result.new_company_financing_deduction) == max(0, expected)
     assert 0 <= cents(result.new_company_financing_deduction) <= 5_500_000
 
-    # Art. 5.once: un cuarto del 15 % de la inversión, con tope de 4.000 euros.
+    # Art. 5.once: la «deducción total» se arrastra en `decimal` (15 % con tope de
+    # 4.000 euros) y se prorratea en cuatro con un único redondeo final (ADR 004 §7).
     base = cents(expansion.investment_deduction_base_in)
-    total = min(400_000, rounded_cents(Fraction(base) * Fraction(15, 100)))
-    expected = 0
-    if expansion.requirements_met_in:
-        expected = rounded_cents(Fraction(total) * Fraction(1, 4))
+    total = min(Fraction(base) * Fraction(15, 100), Fraction(400_000))
+    expected = (
+        rounded_cents(total * Fraction(1, 4)) if expansion.requirements_met_in else 0
+    )
     result = gen.galicia_market_and_project.galicia_expansion_market_investment_deduction(
         expansion
     )
