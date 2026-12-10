@@ -1,0 +1,127 @@
+{
+  "ticket_id": "W2-GA-04",
+  "role": "coder",
+  "module": "Galicia_family_deductions",
+  "thresholds_verified": [
+    "65 %",
+    "dos descendientes",
+    "dos hijos",
+    "250 euros",
+    "400 euros",
+    "300 euros",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "Galicia 5.Tres.1",
+      "summary": "«Tenga dos descendientes» se lee como dos o más: el número dos es el umbral de una magnitud contable y quien tiene tres descendientes con derecho al mínimo tiene dos, de modo que la deducción de 250 euros no se pierde por tener más. El umbral se prueba con uno, dos y tres descendientes, y el número lo aporta el llamador ya contado desde `Minimo_personal.AllowanceGeneratingDescendants`, que publica la lista.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 5.Tres.2.b)",
+      "summary": "«En el resto de los casos, la deducción se incrementará en 250 euros adicionales por cada hijo/a» se modela como la cuantía de la letra a) según la categoría del título (250 euros, o 400 con categoría especial) más 250 euros por cada hijo que exceda de dos: tres hijos son 500 euros y tres con categoría especial 650. Se descarta la lectura «250 más 250 por todos los hijos», que contaría dos veces el importe de los dos primeros, y el módulo lo documenta pese a que el comentario de la `catala-metadata` congelada conserve la lectura anterior, que no se toca.",
+      "adr": "004"
+    },
+    {
+      "article": "Galicia 5.Tres.4",
+      "summary": "Las dos deducciones del apartado son incompatibles entre sí, pero el `scope` publica las dos —`two_descendants_family_deduction` y `large_family_deduction`— sin elegir y sin condiciones negativas: la elección es del contribuyente y el llamador entrega $0 en la que no aplique al llevarlas al cierre del art. 77.1.b). Un test fija el caso en que las dos valen 250 euros a la vez.",
+      "adr": "004"
+    },
+    {
+      "article": "Galicia 5.Tres.2.a)",
+      "summary": "«Familias de hasta dos hijos/as» es `qualifying_children_count <= 2`, porque «hasta U» cierra el tramo por arriba con el valor exacto incluido, y la letra b) cubre el resto con `> 2`: las dos condiciones son disjuntas por el propio texto y no dejan hueco ni solape.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 5.Tres.1 y 5.Tres.2, párrafos segundos",
+      "summary": "El grado de discapacidad igual o superior al 65 % del contribuyente o de alguno de los descendientes con derecho duplica la deducción. El hecho acreditado entra como dato del llamador (art. 5.Uno y art. 3.Tres) y el factor 2 se compone en `decimal` junto con el incremento por hijo y el prorrateo, en un único producto.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 5.Tres.3 y 5.Cuatro, párrafo tercero",
+      "summary": "El prorrateo «por partes iguales» es `sharing_share = 1 / contribuyentes`, con el divisor acotado a 1: un número de contribuyentes fuera de contrato no llega nunca al denominador y la deducción no se divide. En el acogimiento el prorrateo solo se aplica en el supuesto del párrafo tercero, de modo que el llamador pasa 1 cuando no hay reparto.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 5.Cuatro, párrafo segundo",
+      "summary": "La exclusión del acogimiento preadoptivo cuando se produce la adopción durante el período se modela como excepción con `label` de la regla del párrafo primero, no como condición negativa sobre ella: el resultado del período es $0 y el llamador cuenta en `fostered_minors_count` solo los menores que generan el derecho.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 5.Tres.2",
+      "summary": "El número 2 exige «posea el título de familia numerosa», así que la regla base del apartado es $0 (sin título no hay deducción) y cada letra es una excepción encadenada en el orden del texto, la letra b) como excepción de la a). Las condiciones son positivas y la ausencia del título no se expresa con un `not`.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 5 (redondeo)",
+      "summary": "Redondeo único: las cuantías legales (250, 400 y 300 euros), el incremento de 250 euros por hijo, la duplicación por discapacidad y el prorrateo se componen íntegramente en `decimal` y se convierten a `money` una sola vez con `$1.00 * (…)`, sin dos productos ni dos divisiones encadenados sobre `money`. Los tests de 250 entre 3 (83,33) y 500 entre 3 (166,67) fijan el céntimo.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Galicia 5.Tres.2.b)",
+      "summary": "La lectura del incremento por hijo que fija el ADR 004 §1 (cuantía de la letra a) más 250 por cada hijo que exceda de dos) queda pendiente del contraste con un caso de Renta WEB que el propio ADR declara: los manuales de la AEAT no publican ningún ejemplo numérico de familia numerosa de Galicia. Si el caso oficial contradice la lectura, el ADR pasa a «Reemplazado» y se corrige la consecuencia de la letra b), que hoy da 500 euros con tres hijos y 650 con tres y categoría especial.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Galicia 5.Cuatro, párrafo segundo",
+      "summary": "El precepto excluye la deducción por el menor acogido en régimen preadoptivo que se adopta en el período, es decir, por menor; el dato congelado del ticket es un booleano del período y no distingue cuántos ni cuáles menores se adoptan. Se modela el supuesto como deducción de $0 en el período, que es la lectura literal de «no dará lugar a esta deducción», y se documenta que el llamador ha de contar en `fostered_minors_count` solo los menores que generan el derecho. Una lectura por menor exigiría cambiar la `catala-metadata` congelada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Galicia 5.Tres.1",
+      "summary": "«Tenga dos descendientes» se ha leído como dos o más, no como exactamente dos: el texto no cierra el umbral por arriba y privar de la deducción a quien tiene tres descendientes con derecho al mínimo no tiene encaje en la letra. La duda es de lectura, no de importe, y solo cambia el resultado en el contribuyente con tres o más descendientes que no tenga título de familia numerosa, que hoy recibe 250 euros.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Galicia 5.Tres.1 y 5.Tres.2, párrafos segundos",
+      "summary": "La spec congelada reúne en un solo booleano la discapacidad del 65 % que duplica la deducción del número 1 y la del número 2, aunque cada párrafo se refiere a los descendientes que dan derecho a su propia deducción. Un contribuyente cuyo descendiente con discapacidad del 65 % genera el derecho a una de las dos deducciones y no a la otra no se puede expresar con el contrato actual; en la práctica las dos listas coinciden, pero la distinción exigiría dos entradas y un cambio de la `catala-metadata` por el Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 30.7
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_galicia_family_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 14.9
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_galicia_family_deductions.catala_en.md && clerk test --backend python src/ccaa/tests/test_galicia_family_deductions.catala_en.md && clerk test --backend c src/ccaa/tests/test_galicia_family_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 33.3
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": 24.6
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk build && QUOD_FUZZ_PROFILE=fast python3 -m pytest tests/fuzzing -n auto -q'",
+      "status": "ok",
+      "duration_seconds": 164.7
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-04 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
