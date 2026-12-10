@@ -558,5 +558,18 @@ class RepositorioActualTest(unittest.TestCase):
         self.assertEqual(warnings, [], "docs/WAVE*_BACKLOG.json debe seguir en 0 errores y 0 avisos")
 
 
+
+class ZeroDivisorStructFieldTest(unittest.TestCase):
+    """El divisor dentro de una estructura de lista también cuenta como evidencia."""
+
+    def test_campo_de_estructura_a_cero(self) -> None:
+        code = "definition result.descendants equals [ Descendant { -- taxpayers_sharing_minimum: 0 } ]"
+        self.assertTrue(check_boundaries.has_zero_divisor(code))
+
+    def test_campo_de_estructura_distinto_de_cero_no_cuenta(self) -> None:
+        code = "definition result.descendants equals [ Descendant { -- taxpayers_sharing_minimum: 2 } ]"
+        self.assertFalse(check_boundaries.has_zero_divisor(code))
+
+
 if __name__ == "__main__":
     unittest.main()

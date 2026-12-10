@@ -75,6 +75,11 @@ ZERO_DIVISOR_RE = re.compile(
     r"^[ \t]*definition[ \t]+([A-Za-z_][\w.]*)[ \t]+equals[ \t]+" + ZERO_LITERAL + r"(?![\d.,])",
     re.MULTILINE,
 )
+# El divisor también puede ser un campo de una estructura dentro de una lista
+# (`-- taxpayers_sharing_minimum: 0`), como en los mínimos por persona de la Oleada 2.
+ZERO_DIVISOR_FIELD_RE = re.compile(
+    r"--[ \t]*([A-Za-z_]\w*)[ \t]*:[ \t]*" + ZERO_LITERAL + r"(?![\d.,])"
+)
 # Palabras que identifican un denominador que hay que blindar antes de dividir. Se buscan como
 # subcadena del nombre del campo en minúsculas, así que la forma singular cubre también el plural
 # (`month` -> `months`, `day` -> `days`, `member` -> `members`).
@@ -236,10 +241,11 @@ def zero_divisor_fields_of(ticket: dict) -> tuple[str, ...]:
 
 
 def has_zero_divisor(code: str, fields: tuple[str, ...] = ZERO_DIVISOR_FIELDS) -> bool:
-    for match in ZERO_DIVISOR_RE.finditer(code):
-        field = match.group(1).rsplit(".", 1)[-1].lower()
-        if any(keyword in field for keyword in fields):
-            return True
+    for regex in (ZERO_DIVISOR_RE, ZERO_DIVISOR_FIELD_RE):
+        for match in regex.finditer(code):
+            field = match.group(1).rsplit(".", 1)[-1].lower()
+            if any(keyword in field for keyword in fields):
+                return True
     return False
 
 

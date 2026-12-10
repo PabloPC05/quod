@@ -150,8 +150,10 @@ scope MadridPrimaryResidenceLeaseDeduction:
   # «con un máximo de deducción de 1.237,20 euros»: el tope se aplica al importe ya expresado en euros
   # con dos decimales, con un único redondeo en la conversión de la cadena en `decimal` (ADR 003 §3.b
   # y §3.d.1).
+  # Una deducción en cuota no puede ser negativa (ADR 003 §4.1, regla de las
+  # deducciones): una cantidad satisfecha negativa no genera minoración alguna.
   consequence equals
-    Money.min of $1,237.20, ($1.00 * deduction_amount)
+    Money.max of $0, (Money.min of $1,237.20, ($1.00 * deduction_amount))
 ```
 
 ## Artículo 8 bis. Deducción por gastos derivados del arrendamiento de viviendas.
@@ -176,5 +178,5 @@ scope MadridLeaseExpensesDeduction:
   # Art. 8 bis: «con un límite de deducción de 154,65 euros anuales». El tope se aplica con
   # `Money.min` sobre el importe ya convertido (ADR 003 §3.b).
   definition lease_expenses_deduction equals
-    Money.min of $154.65, ($1.00 * deduction_amount)
+    Money.max of $0, (Money.min of $154.65, ($1.00 * deduction_amount))
 ```
