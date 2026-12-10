@@ -1,0 +1,1725 @@
+{
+  "ccaa": "galicia",
+  "wave": 2,
+  "source_norm": "CCAA_GALICIA",
+  "identifier": "Galicia",
+  "norm_ids": [
+    "CCAA_GALICIA",
+    "LIRPF_35_2006"
+  ],
+  "source": {
+    "local_path": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+    "boe_id": "BOE-A-2011-18161",
+    "commit": "0cf377100bb14930bea220ecc7128940ffb15f5a",
+    "sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3",
+    "tax_year": 2026,
+    "title": "Decreto Legislativo 1/2011, de 28 de julio, por el que se aprueba el texto refundido de las disposiciones legales de la Comunidad Autónoma de Galicia en materia de tributos cedidos por el Estado"
+  },
+  "planner_freeze": {
+    "catala_metadata": "declaration scope GaliciaMinimumAllocation:\n  # Art. 56.2 LIRPF, aplicado al mínimo personal y familiar modulado por el art. 56.3:\n  # el mínimo forma parte primero de la base liquidable general y, por el resto, de la\n  # del ahorro (el párrafo tercero es el caso de base general cero).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 4 bis del Decreto Legislativo 1/2011: mínimo personal y familiar autonómico.\n  input regional_personal_and_family_allowance content money\n  internal minimum_not_in_general_base content money\n  output regional_minimum_in_general_base content money\n  output regional_minimum_in_savings_base content money\n\ndeclaration scope GaliciaGeneralScale:\n  # Art. 4 del Decreto Legislativo 1/2011: escala autonómica de la base liquidable\n  # general. Art. 74.1.1.º LIRPF: se aplican los tipos aprobados por la Comunidad.\n  input general_taxable_base content money\n  # Art. 4 bis del Decreto Legislativo 1/2011: mínimo autonómico total.\n  input regional_personal_and_family_allowance content money\n  # Art. 74.1.2.º LIRPF: parte de la base liquidable general correspondiente al mínimo.\n  input regional_minimum_in_general_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k) y derecho\n  # de los hijos al mínimo por descendientes del art. 58.\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  internal food_annuities_allowance_increase content money\n  internal art_75_minimum_subtraction_base content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  food_annuities_scale scope Fiscal_math.ProgressiveScale\n  remaining_general_base_scale scope Fiscal_math.ProgressiveScale\n  art_75_minimum_scale scope Fiscal_math.ProgressiveScale\n  # La cuota es la resta de dos importes de escala: dos importes legales ya redondeados\n  # al céntimo por `Fiscal_math.ProgressiveScale`, sin cadena en `decimal` (ADR 003 §3.c.2).\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output regional_general_gross_tax content money\n  # Art. 74.2 LIRPF: tipo medio de gravamen general autonómico, «expresado con dos\n  # decimales»; se devuelve como fracción en [0, 1] (ADR 003 §3.e.2) y `Absent` si la\n  # base liquidable general es cero (ADR 003 §3.e.4).\n  output regional_general_average_tax_rate content optional of decimal\n\ndeclaration scope GaliciaSavingsScale:\n  # Art. 76 LIRPF: la escala del ahorro no es competencia autonómica; se aplica la del\n  # texto estatal fijado, modulada por el mínimo del art. 56.3.\n  input savings_taxable_base content money\n  # Art. 56.2 y 76.2.º LIRPF: parte de la base liquidable del ahorro correspondiente al\n  # mínimo autonómico.\n  input regional_minimum_in_savings_base content money\n  internal regional_savings_scale_tax content money\n  internal regional_savings_minimum_tax content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  output regional_savings_scale content list of Fiscal_math.ScaleBracket\n  output regional_savings_gross_tax content money\n\ndeclaration scope GaliciaGrossTax:\n  # Art. 73 LIRPF: «La cuota íntegra autonómica del Impuesto será la suma de las cuantías\n  # resultantes de aplicar los tipos de gravamen, a los que se refieren los artículos 74 y\n  # 76 de esta Ley, a la base liquidable general y del ahorro, respectivamente».\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 4 bis del Decreto Legislativo 1/2011: mínimo autonómico.\n  input regional_personal_and_family_allowance content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  minimum_allocation_scope scope GaliciaMinimumAllocation\n  general_scale_scope scope GaliciaGeneralScale\n  savings_scale_scope scope GaliciaSavingsScale\n  # Parte de cada base que corresponde al mínimo autonómico (art. 56.2), tal como la\n  # reparte `GaliciaMinimumAllocation`, para alimentar las dos escalas.\n  internal regional_minimum_in_general_base content money\n  internal regional_minimum_in_savings_base content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money\n\ndeclaration scope GaliciaTaxpayerAllowance:\n  # Art. 4 bis.Uno del Decreto Legislativo 1/2011 y art. 61.3.ª LIRPF: la edad se\n  # determina a la fecha de devengo.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  internal taxpayer_age content integer\n  output regional_taxpayer_personal_allowance content money\n\ndeclaration scope GaliciaDescendantsAllowance:\n  # Arts. 58 y 61 LIRPF: la lista llega ya depurada por Minimo_personal\n  # (AllowanceGeneratingDescendants, W1-11) con los requisitos de derecho al mínimo,\n  # así que este módulo solo sustituye las cuantías del art. 4 bis.Dos.\n  input accrual_date content date\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  # Aumento del art. 4 bis.Dos.b): 2.920 euros cuando el descendiente es menor de tres\n  # años o cuando se está en la ventana de adopción o acogimiento del art. 58.2, párrafo\n  # segundo (el art. 4 bis sustituye cuantías, no supuestos).\n  internal regional_descendant_amounts content list of money\n  # Prorrateo del art. 61.1.ª en `decimal`, con un único redondeo final (ADR 003 §3.c.1).\n  internal regional_descendants_prorated_amounts content list of decimal\n  output regional_descendants_allowance content money\n\ndeclaration scope GaliciaAscendantsAllowance:\n  # Arts. 59 y 61 LIRPF: la lista llega depurada por Minimo_personal\n  # (AllowanceGeneratingAscendants, W1-11); las cuantías son las del art. 4 bis.Tres.\n  input accrual_date content date\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal regional_ascendant_amounts content list of money\n  internal regional_ascendants_prorated_amounts content list of decimal\n  output regional_ascendants_allowance content money\n\ndeclaration scope GaliciaDisabilityAllowance:\n  # Art. 4 bis.Cuatro del Decreto Legislativo 1/2011 y art. 60 LIRPF.\n  input contributor_disability_level content Fiscal_types.DisabilityLevel\n  input contributor_requires_assistance_or_reduced_mobility content boolean\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal contributor_disability_minimum content money\n  internal contributor_assistance_expenses content money\n  internal disability_descendants content list of Minimo_personal.Descendant\n  internal disability_ascendants content list of Minimo_personal.Ascendant\n  internal descendants_prorated_disability_amounts content list of decimal\n  internal ascendants_prorated_disability_amounts content list of decimal\n  output regional_contributor_disability_allowance content money\n  output regional_descendants_disability_allowance content money\n  output regional_ascendants_disability_allowance content money\n  output regional_disability_allowance content money\n\ndeclaration scope GaliciaPersonalAndFamilyAllowance:\n  input regional_taxpayer_personal_allowance content money\n  input regional_descendants_allowance content money\n  input regional_ascendants_allowance content money\n  input regional_disability_allowance content money\n  output regional_personal_and_family_allowance content money\n\ndeclaration scope GaliciaBirthOrAdoptionDeduction:\n  # Art. 5.Dos.1: «por cada hijo nacido o adoptado en el período impositivo». 0 es el\n  # período del nacimiento o adopción; 1 y 2, los dos períodos siguientes (apartado 2).\n  input periods_since_birth_or_adoption content integer\n  # Art. 5.Dos.1.a): «En caso de parto múltiple, esta deducción ascenderá a 360 euros\n  # por cada hijo».\n  input multiple_birth content boolean\n  # Art. 5.Dos.1.b): «Esta cuantía será de 1.200 euros si se trata del segundo hijo y de\n  # 2.400 si se trata del tercer hijo o siguientes».\n  input child_position_among_qualifying_children content integer\n  # Art. 5.Dos.1: «la base imponible total menos los mínimos personal y familiar para los\n  # efectos del IRPF».\n  input tax_base_minus_personal_and_family_allowance content money\n  # Art. 5.Dos.1, último párrafo: residentes en municipios de menos de 5.000 habitantes y\n  # en los resultantes de procedimientos de la fusión o incorporación.\n  input municipality_population content integer\n  input municipality_from_merger_or_incorporation content boolean\n  # Art. 5.Dos.3: «la deducción se practicará por partes iguales en la declaración de\n  # cada uno de ellos».\n  input taxpayers_sharing_deduction content integer\n  # Art. 5.Dos.4: «se duplicarán en el caso de que el nacido o adoptado tenga reconocido\n  # un grado de discapacidad igual o superior al 33 %».\n  input child_disability_level content Fiscal_types.DisabilityLevel\n  internal base_deduction_amount content money\n  # Incremento del 20 % (último párrafo), duplicación por discapacidad (apartado 4) y\n  # prorrateo entre progenitores (apartado 3) en un solo coeficiente `decimal`: un único\n  # producto y un único redondeo final (ADR 003 §3.d.1).\n  internal increment_coefficient content decimal\n  internal sharing_share content decimal\n  output birth_or_adoption_deduction content money\n\ndeclaration scope GaliciaChildrenFamilyDeduction:\n  # Art. 5.Tres.1: «tenga dos descendientes que generen a su favor el derecho a la\n  # aplicación del correspondiente mínimo por descendientes».\n  input descendants_generating_allowance content integer\n  # Art. 5.Tres.2: título de familia numerosa y su categoría especial.\n  input large_family_title content boolean\n  input large_family_special_category content boolean\n  input qualifying_children_count content integer\n  # Art. 5.Tres.1 y 2, párrafos segundos: «un grado de discapacidad igual o superior al\n  # 65 %».\n  input taxpayer_or_descendant_disability_at_least_65 content boolean\n  # Art. 5.Tres.3: «su importe será prorrateado entre ellos por partes iguales».\n  input taxpayers_sharing_deduction content integer\n  # Lectura de la letra b) del número 2: la deducción de familia numerosa de tres o más\n  # hijos es 250 euros más 250 por cada hijo. Queda como duda abierta del fragmento.\n  internal disability_coefficient content decimal\n  internal sharing_share content decimal\n  # El apartado 4 declara incompatibles entre sí las deducciones de este apartado: se\n  # calculan las dos y el llamador entrega $0 en la que no aplique (art. 77.1.b).\n  output two_descendants_family_deduction content money\n  output large_family_deduction content money\n\ndeclaration scope GaliciaFosterCareDeduction:\n  # Art. 5.Cuatro: «la cantidad de 300 euros por cada menor en régimen de acogimiento\n  # familiar simple, permanente, provisional o preadoptivo, administrativo o judicial».\n  input fostered_minors_count content integer\n  # Art. 5.Cuatro, párrafo segundo: el acogimiento preadoptivo no da derecho cuando se\n  # produce la adopción del menor durante el período impositivo.\n  input adoption_of_fostered_minor_in_period content boolean\n  # Art. 5.Cuatro, párrafo tercero: prorrateo «por partes iguales» entre los cónyuges o\n  # miembros de la pareja de hecho en declaración individual.\n  input taxpayers_sharing_deduction content integer\n  internal sharing_share content decimal\n  output foster_care_deduction content money\n\ndeclaration scope GaliciaChildcareDeduction:\n  # Art. 5.Cinco: «el 30 % de las cantidades satisfechas en el período, con el límite\n  # máximo de 400 euros, y 600 euros si tienen dos o más hijos».\n  input childcare_deduction_base content money\n  input children_aged_three_or_less content integer\n  # Art. 5.Cinco.b) y c): altas en la Seguridad Social de los progenitores y de la\n  # persona empleada del hogar.\n  input both_parents_registered_in_social_security content boolean\n  input household_employee_registered_in_social_security content boolean\n  # Art. 5.Cinco.d): «la base imponible total menos los mínimos personal y familiar para\n  # efectos del IRPF no exceda 22.000 euros en tributación individual o 31.000 euros en\n  # tributación conjunta».\n  input tax_base_minus_personal_and_family_allowance content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 5.Cinco, párrafo final: prorrateo entre los contribuyentes con derecho.\n  input taxpayers_sharing_deduction content integer\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  internal sharing_share content decimal\n  output childcare_deduction content money\n\ndeclaration scope GaliciaPrimaryResidenceRentDeduction:\n  # Art. 5.Siete: «el 10 %, con un límite de 300 euros por contrato de arrendamiento, que\n  # será del 20 % con un límite de 600 euros si tiene dos o más hijos menores de edad».\n  input rent_deduction_base content money\n  input minor_children_count content integer\n  # Art. 5.Siete.a) y del último párrafo: edad «igual o inferior a 35 años» en la fecha\n  # de devengo (en tributación conjunta basta uno de los cónyuges).\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Art. 5.Siete.b): «la fecha del contrato de arrendamiento sea posterior al 1 de enero\n  # de 2003».\n  input lease_contract_date content date\n  # Art. 5.Siete.c): depósito de la fianza en el Instituto Gallego de la Vivienda y Suelo\n  # o copia compulsada de la denuncia.\n  input deposit_or_denunciation_evidence content boolean\n  # Art. 5.Siete.d): «la base imponible del período, antes de la aplicación de las\n  # reducciones por mínimo personal o familiar, no sea superior a 22.000 euros».\n  input tax_base_before_minimum_reductions content money\n  # Art. 5.Siete, párrafo quinto: «Las cuantías [...] se duplicarán en el caso de que el\n  # arrendatario tenga reconocido un grado de discapacidad igual o superior al 33 %».\n  input tenant_disability_level content Fiscal_types.DisabilityLevel\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 5.Siete, párrafo sexto: prorrateo por partes iguales entre dos contribuyentes.\n  input taxpayers_sharing_deduction content integer\n  internal taxpayer_age content integer\n  internal maximum_deduction content money\n  # Porcentaje, duplicación por discapacidad y prorrateo en un solo coeficiente `decimal`\n  # y un solo producto sobre la base (ADR 003 §3.d.1). Duplicar el resultado y duplicar\n  # porcentaje y tope dan el mismo importe.\n  internal coefficient content decimal\n  internal disability_coefficient content decimal\n  internal sharing_share content decimal\n  output primary_residence_rent_deduction content money\n\ndeclaration scope GaliciaDisabledSeniorAssistanceDeduction:\n  # Art. 5.Seis: «contribuyentes de edad igual o superior a sesenta y cinco años\n  # afectados por un grado de discapacidad igual o superior al 65 %».\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  input requires_assistance_or_reduced_mobility content boolean\n  # Art. 5.Seis: «el 10 % de las cantidades satisfechas a los terceros, con un límite\n  # máximo de 600 euros».\n  input third_party_assistance_deduction_base content money\n  # Art. 5.Seis.a): límites de 22.000 euros en individual y 31.000 en conjunta.\n  input tax_base_minus_personal_and_family_allowance content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 5.Seis.c): «no sea usuario de residencias públicas o concertadas de la\n  # Comunidad Autónoma de Galicia».\n  input public_or_concerted_residence_user content boolean\n  internal taxpayer_age content integer\n  internal coefficient content decimal\n  output disabled_senior_assistance_deduction content money\n\ndeclaration scope GaliciaHighSpeedInternetDeduction:\n  # Art. 5.Ocho: «el 30% de las cantidades satisfechas en concepto de cuota de alta y\n  # cuotas mensuales, con un límite máximo de 100 euros».\n  input internet_deduction_base content money\n  # Art. 5.Ocho.a) y c): contrato suscrito en el ejercicio, uso exclusivo del hogar y no\n  # ser un simple cambio de compañía ni convivir con otras líneas anteriores.\n  input contract_subscribed_in_period content boolean\n  input line_for_sole_household_use content boolean\n  input provider_change_or_previous_lines content boolean\n  internal coefficient content decimal\n  output high_speed_internet_deduction content money\n\ndeclaration scope GaliciaNewCompanyInvestmentDeduction:\n  # Art. 5.Nueve.1: «con límite de 6.000 euros, el 30 % de las cantidades invertidas\n  # durante el ejercicio en la adquisición de acciones o participaciones sociales».\n  input investment_deduction_base content money\n  # Art. 5.Nueve.1.a) a d): participación entre el 1 % y el 40 %, domicilio y actividad en\n  # Galicia, una persona ocupada, tres años de mantenimiento y escritura pública.\n  input participation_and_entity_requirements_met content boolean\n  # Art. 5.Nueve.2: «podrá incrementarse en un 15 % adicional, con límite de 9.000 euros»\n  # cuando concurra alguna de las circunstancias de sus letras a), b) y c).\n  input innovative_technology_or_university_entity content boolean\n  internal coefficient content decimal\n  # El incremento del 15 % es una deducción adicional con su propio tope de 9.000 euros.\n  internal additional_coefficient content decimal\n  # Los números 9, 10 y 11 son incompatibles entre sí y el 15 con los tres: se calculan\n  # todos y el llamador aplica uno (art. 77.1.b) sin silenciar el conflicto.\n  output new_company_investment_deduction content money\n\ndeclaration scope GaliciaNewCompanyFinancingDeduction:\n  # Art. 5.Diez.1.a) y b): el 30 % de las cantidades invertidas y el 30 % de las\n  # cantidades prestadas o garantizadas, «con límite conjunto de 20.000 euros».\n  input investment_deduction_base content money\n  input loaned_or_guaranteed_deduction_base content money\n  # Art. 5.Diez, requisitos de las letras a) a e) del número 1.\n  input participation_and_entity_requirements_met content boolean\n  internal coefficient content decimal\n  output new_company_financing_deduction content money\n\ndeclaration scope GaliciaExpansionMarketInvestmentDeduction:\n  # Art. 5.Once.1: «con un límite de 4.000 euros, el 15 % de las cantidades invertidas\n  # durante el ejercicio en la adquisición de acciones [...] del mercado alternativo\n  # bolsista».\n  input investment_deduction_base content money\n  # Art. 5.Once.2: requisitos de las letras a) a d) (participación máxima del 10 %,\n  # mantenimiento de tres años, domicilio en Galicia y escritura pública).\n  input requirements_met content boolean\n  internal coefficient content decimal\n  internal total_deduction content money\n  # Art. 5.Once.1, párrafo segundo: la deducción total «se prorrateará por partes iguales\n  # en el ejercicio en que se realice la inversión y en los tres ejercicios siguientes».\n  internal instalment_share content decimal\n  output expansion_market_investment_deduction content money\n\ndeclaration scope GaliciaSpecialInterestProjectInvestmentDeduction:\n  # Art. 5.Veintiuno: «el 20 % de las cantidades invertidas [...] sobre una base máxima de\n  # 10.000 euros para cada entidad».\n  input investment_deduction_base content money\n  # Art. 5.Veintiuno: proyecto declarado de especial interés público, social o económico\n  # (arts. 17 y 20 de la Ley 2/2024) y objeto social exclusivo de la entidad.\n  input requirements_met content boolean\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  output special_interest_project_investment_deduction content money\n\ndeclaration scope GaliciaResearchDonationsDeduction:\n  # Art. 5.Doce.1: «el 25 %, hasta el límite del 10 % de dicha cuota, de los donativos\n  # monetarios» a centros de investigación y entidades asimiladas.\n  input donation_deduction_base content money\n  # Art. 5.Doce.1: «dicha cuota» es la cuota íntegra autonómica (art. 73 LIRPF).\n  input regional_gross_tax content money\n  internal coefficient content decimal\n  internal donation_limit content money\n  output research_donations_deduction content money\n\ndeclaration scope GaliciaAgrarianCompanyInvestmentDeduction:\n  # Art. 5.Quince.1: «con un límite conjunto de 20.000 euros, el 20 % de las cantidades o,\n  # en caso de aportaciones no dinerarias, del valor de los bienes».\n  input investment_deduction_base content money\n  # Art. 5.Quince.2: requisitos de las letras a) a c) (escritura pública, mantenimiento de\n  # cinco años y ausencia de funciones ejecutivas).\n  input requirements_met content boolean\n  internal coefficient content decimal\n  # Incompatible con los números nueve, diez y once de este artículo: se calcula y el\n  # llamador decide cuál aplica.\n  output agrarian_company_investment_deduction content money\n\ndeclaration scope GaliciaRenewableClimatizationDeduction:\n  # Art. 5.Trece.1: «el 5 % de las cantidades satisfechas en el ejercicio por la\n  # instalación en la vivienda habitual [...] con un límite de 280 euros por sujeto\n  # pasivo».\n  input installation_deduction_base content money\n  # Art. 5.Trece.1, párrafo tercero: en propiedad horizontal, cada propietario aplica la\n  # deducción «en el porcentaje que le corresponda en la comunidad de propietarios».\n  input ownership_share content decimal\n  # Art. 5.Trece.3 y 4: registro en la OVI y código de la instalación en la declaración.\n  input requirements_met content boolean\n  internal coefficient content decimal\n  output renewable_climatization_deduction content money\n\ndeclaration scope GaliciaEnergyEfficiencyWorksDeduction:\n  # Art. 5.Dieciocho.1.a): «el 15 % de las cantidades totales invertidas» con una base\n  # máxima de 9.000 € por sujeto pasivo.\n  input works_deduction_base content money\n  # Art. 5.Dieciocho.1.b): «el coste de los honorarios para la obtención del certificado\n  # [...] así como las tasas [...] con un límite único de 150 € que será prorrateado en\n  # función del porcentaje de titularidad de la vivienda».\n  input certificate_fees_and_rates content money\n  input ownership_share content decimal\n  # Art. 5.Dieciocho.1, párrafos finales, y números 3 y 4: salto de letra, certificado\n  # inscrito, facturas y número de inscripción en la declaración.\n  input requirements_met content boolean\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  internal prorated_certificate_fees content money\n  output energy_efficiency_works_deduction content money\n\ndeclaration scope GaliciaHistoricCentreRehabilitationDeduction:\n  # Art. 5.Catorce: «el 15 % de las cantidades invertidas en el ejercicio en la\n  # rehabilitación de inmuebles situados en los centros históricos [...] con un límite de\n  # 9.000 euros».\n  input rehabilitation_deduction_base content money\n  # Art. 5.Catorce, letras a) y b): permisos y autorizaciones y coste global de las\n  # operaciones superior al 25 % del precio de adquisición o del valor de mercado.\n  input requirements_met content boolean\n  internal coefficient content decimal\n  output historic_centre_rehabilitation_deduction content money\n\ndeclaration scope GaliciaModelVillageHousingDeduction:\n  # Art. 5.Veinte.1: «el 15 % de las cantidades satisfechas en el ejercicio para la\n  # adquisición o rehabilitación de viviendas» en proyectos de aldeas modelo.\n  input acquisition_deduction_base content money\n  # Art. 5.Veinte.1, párrafo tercero: base máxima de 9.000 euros anuales si la vivienda es\n  # la habitual del contribuyente y de 4.500 euros anuales en otro caso.\n  input housing_is_habitual_residence content boolean\n  # Art. 5.Veinte.1.a) y b) y número 2: terreno integrado en el proyecto, destino a\n  # residencia y requisitos de las obras de rehabilitación.\n  input requirements_met content boolean\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  output model_village_housing_deduction content money\n\ndeclaration scope GaliciaEmptyDwellingRefurbishmentDeduction:\n  # Art. 5.Veintidós.1: «el 15 % de las cantidades satisfechas por las obras de reparación\n  # y conservación [...] en el periodo impositivo en que se constituya el arrendamiento».\n  input works_deduction_base content money\n  # Art. 5.Veintidós.3 y 5: base máxima anual de 3.000 euros por vivienda, ampliable a\n  # 6.000 euros cuando convivan en el tiempo dos o tres viviendas.\n  input dwellings_leased_in_period content integer\n  # Art. 5.Veintidós.4: vacía durante al menos un año, obras concluidas en dos años,\n  # arrendada en seis meses, valor no superior a 250.000 euros, arrendatario no pariente\n  # hasta el tercer grado y un máximo de tres viviendas.\n  input requirements_met content boolean\n  # Art. 5.Veintidós.1 y 7: «La aplicación de la deducción no podrá dar como resultado una\n  # cuota autonómica negativa». El suelo se aplica con `Money.min` sobre la cuota.\n  input regional_gross_tax content money\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  internal deduction_before_quota_limit content money\n  output empty_dwelling_refurbishment_deduction content money\n\ndeclaration scope GaliciaEmptyDwellingLeaseDeduction:\n  # Art. 5.Veintitrés.1: «podrán deducir 500 euros por vivienda de la cuota íntegra\n  # autonómica del primer período impositivo en que pongan en arrendamiento la vivienda».\n  input vacant_dwellings_leased content integer\n  # Art. 5.Veintitrés.2: «El importe de la deducción se prorrateará en función del\n  # porcentaje de participación en la propiedad del inmueble».\n  input ownership_share content decimal\n  # Art. 5.Veintitrés.3.b): «el precio mensual del alquiler [...] no supere los 700 euros».\n  input monthly_rent content money\n  # Art. 5.Veintitrés.3: vacía un año antes, arrendatario no pariente hasta el tercer\n  # grado y un máximo de tres viviendas.\n  input requirements_met content boolean\n  # Art. 5.Veintitrés.5: la deducción no puede generar una cuota autonómica negativa.\n  input regional_gross_tax content money\n  internal deduction_before_share content money\n  output empty_dwelling_lease_deduction content money\n\ndeclaration scope GaliciaForestFireSubsidyDeduction:\n  # Art. 5.Dieciséis: subvenciones del Decreto 76/2025 por los incendios forestales de\n  # 2025 integradas en la base imponible general.\n  input subsidy_deduction_base content money\n  # Art. 5.Dieciséis, párrafo segundo: «el resultado de aplicar los tipos medios de\n  # gravamen al importe de la subvención en la base liquidable». El tipo que corresponde\n  # es el general autonómico (Galicia_scale, art. 74.2 LIRPF).\n  input regional_general_average_tax_rate content optional of decimal\n  output forest_fire_subsidy_deduction content money\n\ndeclaration scope GaliciaAlsSubsidyDeduction:\n  # Art. 5.Veinticuatro: ayudas públicas a personas con diagnóstico de esclerosis lateral\n  # amiotrófica o con sus fenotipos, integradas en la base imponible general.\n  input subsidy_deduction_base content money\n  # Art. 5.Veinticuatro: «aplicar los tipos medios de gravamen al importe de la subvención\n  # o ayuda pública en la base liquidable» (tipo medio general autonómico).\n  input regional_general_average_tax_rate content optional of decimal\n  output als_subsidy_deduction content money\n\ndeclaration scope GaliciaThalidomideAidDeduction:\n  # Art. 5.Veintiséis: ayuda pública a las personas afectadas por la talidomida en España\n  # durante el período 1950-1985, integrada en la base imponible general.\n  input subsidy_deduction_base content money\n  # Art. 5.Veintiséis: «aplicar los tipos medios de gravamen al importe de la ayuda\n  # pública en la base liquidable» (tipo medio general autonómico).\n  input regional_general_average_tax_rate content optional of decimal\n  output thalidomide_aid_deduction content money\n\ndeclaration scope GaliciaSchoolMaterialsDeduction:\n  # Art. 5.Veinticinco.1: «el 15 % de las cantidades satisfechas en el periodo impositivo\n  # para la adquisición de libros de texto [...] y del material escolar», con un límite de\n  # 105 euros por descendiente matriculado.\n  input school_materials_deduction_base content money\n  input qualifying_descendants_count content integer\n  # Art. 5.Veinticinco.4: «la renta per cápita de la unidad familiar sea igual o inferior a\n  # 30.000 euros», calculada dividiendo la renta de la unidad familiar del ejercicio\n  # anterior entre el número de miembros computables (los que acrediten discapacidad\n  # igual o superior al 33 % computan por dos).\n  input family_income content money\n  # El cociente se calcula en `decimal` y se compara con 30.000 euros en `decimal`\n  # (ADR 003 §3.a); precondición: número de miembros computables >= 1.\n  input computable_family_members content decimal\n  # Art. 5.Veinticinco.5: incompatibilidad con becas o ayudas públicas del mismo curso.\n  input public_scholarship_for_same_school_year content boolean\n  internal per_capita_family_income content money\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output school_materials_deduction content money\n\ndeclaration scope GaliciaTaxLiability:\n  # Art. 56.3 LIRPF y art. 4 bis del Decreto Legislativo 1/2011: el mínimo autonómico y\n  # el mínimo estatal antes de la modulación. Su diferencia es el ajuste del art. 56.3.\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Arts. 50 y 56.2 LIRPF: bases liquidables general y del ahorro (W1-14).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas\n  # en los apartados 2, 3, 4 y 5 del artículo 68 de esta Ley». El otro 50 % ya lo resta\n  # el art. 67.1.b) a la cuota íntegra estatal (State_deductions, W1-16).\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas del art. 5 del Decreto Legislativo\n  # 1/2011 que el contribuyente aplica, cada una ya con sus límites y resueltas por quien\n  # llama las incompatibilidades del propio art. 5.\n  input regional_deductions content list of money\n  internal regional_half_of_article_68_deductions content money\n  internal regional_deductions_total content money\n  internal regional_net_tax_liability_before_floor content money\n  gross_tax_scope scope Galicia_scale.GaliciaGrossTax\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_net_tax_liability content money",
+    "catala_metadata_sha256": "4d29d6c769b33ccab1b42e9e5d8db892a5fae336b5c0ff13c55a6e70944be2f9",
+    "module_order": [
+      "Galicia_scale",
+      "Galicia_minimum",
+      "Galicia_birth_deduction",
+      "Galicia_family_deductions",
+      "Galicia_care_and_rent_deductions",
+      "Galicia_assistance_and_internet_deductions",
+      "Galicia_new_company_deductions",
+      "Galicia_market_and_project_deductions",
+      "Galicia_donations_and_agrarian_deductions",
+      "Galicia_energy_deductions",
+      "Galicia_heritage_and_village_deductions",
+      "Galicia_empty_dwelling_deductions",
+      "Galicia_subsidy_deductions",
+      "Galicia_school_materials_deduction",
+      "Galicia_tax_liability"
+    ],
+    "frozen_at": "2026-12-10",
+    "rule": "El Planner congela el texto de los bloques `catala-metadata` de los quince módulos, en el orden de `module_order`, unidos por una línea en blanco y sin normalizar. La huella es el SHA-256 de esa cadena en UTF-8. Si un ticket declara su propia `catala_metadata`, la del ticket es la que se pega en el módulo y su huella la que acompaña al prompt."
+  },
+  "closing_interface": {
+    "ticket": "W2-GA-15",
+    "module_name": "Galicia_tax_liability",
+    "scope": "GaliciaTaxLiability",
+    "outputs": [
+      {
+        "name": "regional_general_gross_tax",
+        "type": "money"
+      },
+      {
+        "name": "regional_savings_gross_tax",
+        "type": "money"
+      },
+      {
+        "name": "regional_net_tax_liability",
+        "type": "money"
+      },
+      {
+        "name": "regional_allowance_adjustment",
+        "type": "money"
+      }
+    ],
+    "consumers": [
+      "Filing_obligation_and_modelo100.Modelo100StateReturn (W1-20): regional_general_gross_tax, regional_savings_gross_tax y regional_net_tax_liability",
+      "Minimo_personal.TotalPersonalAndFamilyAllowance (W1-11): regional_allowance_adjustment"
+    ]
+  },
+  "batch_order": {
+    "W2-A": "paralela: W2-GA-01 a W2-GA-14, archivos disjuntos",
+    "W2-B": "serial y posterior al merge de W2-A en main: W2-GA-15 (cierre de la comunidad)"
+  },
+  "conventions": [
+    "**Interfaz de salida común.** El scope de cierre de la comunidad es `Galicia_tax_liability.GaliciaTaxLiability` y expone exactamente cuatro salidas de tipo `money`, con estos nombres: `regional_general_gross_tax` (cuota íntegra autonómica de la base liquidable general, arts. 73 y 74 LIRPF), `regional_savings_gross_tax` (cuota íntegra autonómica de la base liquidable del ahorro, arts. 73 y 76 LIRPF), `regional_net_tax_liability` (cuota líquida autonómica, art. 77 LIRPF) y `regional_allowance_adjustment` (ajuste del mínimo personal y familiar del art. 56.3 LIRPF). Son los `input` homónimos de `Filing_obligation_and_modelo100.Modelo100StateReturn` y de `Minimo_personal.TotalPersonalAndFamilyAllowance`, de modo que se enchufan sin adaptación.",
+    "**Escala autonómica con `Fiscal_math.ProgressiveScale`.** Ningún módulo declara un tipo de escala propio: la tabla del art. 4 se declara como `list of Fiscal_math.ScaleBracket` y se aplica con el scope genérico. La cuota íntegra autonómica de cada base es escala aplicada a la base menos escala aplicada a la parte de la base que corresponde al mínimo autonómico (art. 74.1.1.º y 2.º para la general, art. 76.2.º para la del ahorro), con el mismo esquema que el art. 63.1 estatal ya modelado en `State_gross_tax` (W1-15).",
+    "**Redondeo único (ADR 003 §3.d).** Toda deducción con porcentajes, duplicaciones o prorrateos compone el coeficiente en `decimal` y convierte a `money` una sola vez, en el último producto (`$1.00 * (decimal of importe * coeficiente)`); los topes, los suelos y las sumas se aplican después, en `money`. Prohibido encadenar dos productos o divisiones sobre `money`. Cada ticket lleva su cadena en `rounding_notes`.",
+    "**Umbrales con su artículo.** Cada umbral numérico del texto autonómico está en `boundary_thresholds` como literal del BOE (importes con `$` en forma canónica, y edades, porcentajes y conteos como los escribe el BOE) y su artículo en `threshold_articles`. Los importes fijos de una cuantía legal (5.789, 3.129, 300 euros…) no son umbrales: se prueban como valor esperado.",
+    "**Clases de entrada estrictas.** Todos los tickets declaran `edge_classes_strict: true` y al menos una clase de `scripts/check_boundaries.py`; las que no aplican no se declaran. Los divisores propios están cubiertos por la lista por defecto (`sharing`, `share`, `member`, `period`, `base`), así que `zero_divisor_fields` va vacío.",
+    "**Desigualdades, edades y prorrateos.** Se aplica `docs/ADR/003-convenciones-de-modelado.md`: «superior a 65/75 años» es `completed_age >= 65/75` con `Fiscal_types.CompletedAge` a la fecha de devengo (art. 61.3.ª); «no exceda» y «hasta» son `<=`; los prorrateos «por partes iguales» se hacen en `decimal` y se convierten una sola vez.",
+    "**Dos tandas.** La tanda `W2-A` (W2-GA-01 a W2-GA-14) es paralela y de archivos disjuntos. La tanda `W2-B` (W2-GA-15) se ejecuta **después de fusionar W2-A en `main`**, porque el cierre usa `> Using Galicia_scale` (prohibido entre módulos de la misma tanda, `docs/CATALA_1X_SPEC.md` §7).",
+    "**Precondiciones del llamador.** La justificación documental del art. 5.Uno, la acreditación de la discapacidad y de la familia numerosa (art. 3.Tres y Cuatro), la delimitación de los centros históricos por orden y la subsunción en el Decreto 76/2025 son hechos acreditados que el módulo recibe, no comprueba (ADR 003 §4.2).",
+    "**Sin texto de 2027.** La norma fijada de Galicia no contiene redacción con efectos 1 de enero de 2027 (comprobado en `sources/README.md` y en el cuerpo consolidado): `excluded_2027_notes` va vacío."
+  ],
+  "tickets": [
+    {
+      "id": "W2-GA-01",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_scale",
+      "title": "Escala autonómica del IRPF: cuota íntegra de la base general y del ahorro",
+      "articles": [
+        "Galicia 4",
+        "LIRPF 74",
+        "LIRPF 76"
+      ],
+      "additional_articles": [
+        "LIRPF 56.2",
+        "LIRPF 73",
+        "LIRPF 75"
+      ],
+      "module_header": "> Module Galicia_scale\n> Using Fiscal_types\n> Using Fiscal_math",
+      "source_lines": {
+        "escala_autonomica": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:217-228",
+        "escala_ahorro_art_76": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2668-2702",
+        "escala_autonomica_art_74": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2634-2654",
+        "anualidades_art_75": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2656-2666",
+        "minimo_art_56_2": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2104-2110"
+      },
+      "scopes": [
+        "GaliciaMinimumAllocation",
+        "GaliciaGeneralScale",
+        "GaliciaSavingsScale",
+        "GaliciaGrossTax"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$12,985.35",
+        "$21,068.60",
+        "$35,200.00",
+        "$60,000.00",
+        "$6,000.00",
+        "$50,000.00",
+        "$200,000.00",
+        "$300,000.00",
+        "$1,980.00",
+        "9 %",
+        "11,65 %",
+        "14,90 %",
+        "18,40 %",
+        "22,50 %",
+        "9,5 %",
+        "10,5 %",
+        "11,5 %",
+        "13,5 %",
+        "15 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 4 (primer tramo) y art. 76.1.º LIRPF",
+        "$12,985.35": "art. 4, tramo 1 «Resto base liquidable – Hasta euros»",
+        "$21,068.60": "art. 4, tramo 2 «Hasta euros» y «Resto» del tramo 1",
+        "$35,200.00": "art. 4, tramo 3 «Hasta euros»",
+        "$60,000.00": "art. 4, tramo 4 «Hasta euros»",
+        "$6,000.00": "art. 76.1.º LIRPF, tramo 1 «Resto»",
+        "$50,000.00": "art. 76.1.º LIRPF, tramo 2 «Hasta euros»",
+        "$200,000.00": "art. 76.1.º LIRPF, tramo 3 «Hasta euros»",
+        "$300,000.00": "art. 76.1.º LIRPF, tramo 4 «Hasta euros»",
+        "$1,980.00": "art. 75 LIRPF (incremento del mínimo en anualidades)",
+        "9 %": "art. 4, tramo 1 «Tipo aplicable – Porcentaje»",
+        "11,65 %": "art. 4, tramo 2",
+        "14,90 %": "art. 4, tramo 3",
+        "18,40 %": "art. 4, tramo 4",
+        "22,50 %": "art. 4, tramo 5 («En adelante»)",
+        "9,5 %": "art. 76.1.º LIRPF, tramo 1",
+        "10,5 %": "art. 76.1.º LIRPF, tramo 2",
+        "11,5 %": "art. 76.1.º LIRPF, tramo 3",
+        "13,5 %": "art. 76.1.º LIRPF, tramo 4",
+        "15 %": "art. 76.1.º LIRPF, tramo 5 («En adelante»)"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaMinimumAllocation",
+          "name": "regional_minimum_in_general_base",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaMinimumAllocation",
+          "name": "regional_minimum_in_savings_base",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "regional_general_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "GaliciaSavingsScale",
+          "name": "regional_savings_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "GaliciaSavingsScale",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaGrossTax",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaGrossTax",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaGrossTax",
+          "name": "regional_gross_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaMinimumAllocation",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "GaliciaMinimumAllocation",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "GaliciaSavingsScale",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-GA-02",
+          "from_scope": "GaliciaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "GaliciaGeneralScale",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        }
+      ],
+      "rounding_notes": [
+        "La cuota es una resta de dos importes de escala: ambos son importes legales (`scale_gross_tax` de `Fiscal_math.ProgressiveScale`, que ya redondea al céntimo) y la resta es exacta; no hay cadena en `decimal` que arrastrar (ADR 003 §3.c.2).",
+        "`regional_general_average_tax_rate` se calcula en `decimal` y se redondea una sola vez a cuatro decimales de fracción (`Decimal.round_to_decimal`, ADR 003 §3.e.2); es un tipo, no un importe.",
+        "`GaliciaMinimumAllocation` no multiplica ni divide: solo resta importes en `money` y acota con `Money.max`/`Money.min` (art. 56.2)."
+      ],
+      "notes": [
+        "Copia literal de la tabla del art. 4 (cuatro columnas, incluida la de «Cuota íntegra – Euros»). El límite de cada tramo pertenece al tramo inferior: la columna «Cuota íntegra» cierra al céntimo (12.985,35 × 9 % = 1.168,68; 8.083,25 × 11,65 % = 941,70 y 1.168,68 + 941,70 = 2.110,38; 14.131,40 × 14,90 % = 2.105,58 y 2.110,38 + 2.105,58 = 4.215,96; 24.800 × 18,40 % = 4.563,20 y 4.215,96 + 4.563,20 = 8.779,16), que es la prueba aritmética de ADR 003 §1.2.",
+        "Ningún tipo de escala propio: la tabla se declara como `list of Fiscal_math.ScaleBracket` y se aplica con `Fiscal_math.ProgressiveScale` (AGENTS.md §5 y `docs/GLOSSARY.md` § Aritmética fiscal).",
+        "La cuota íntegra autonómica de la base general es `escala(base) − escala(parte de la base correspondiente al mínimo autonómico)` (art. 74.1.1.º y 2.º), el mismo esquema que el art. 63.1 estatal ya modelado en `State_gross_tax.StateGeneralScale` (W1-15).",
+        "El art. 75 LIRPF (anualidades por alimentos) es la versión autonómica del art. 64 estatal: escala aplicada por separado a las anualidades y al resto, mínimo incrementado en 1.980 euros y suelo en $0 «sin que pueda resultar negativa como consecuencia de tal minoración». Se calca la estructura ya auditada de `StateGeneralScale`, cambiando el mínimo estatal por el autonómico.",
+        "`GaliciaGrossTax` suma las dos cuotas íntegras en la cuota íntegra autonómica del art. 73 LIRPF, que es la magnitud que necesita el límite del art. 5.Doce (10 % de «dicha cuota»).",
+        "La escala del ahorro (art. 76 LIRPF) no es competencia de la Comunidad Autónoma: se transcribe la del texto estatal fijado, modulada por la parte del mínimo autonómico que corresponde a la base del ahorro (art. 56.2).",
+        "El tipo medio del art. 74.2 se devuelve como fracción en [0, 1] y `Absent` con base cero (ADR 003 §3.e.2 y §3.e.4, divergencias D-4 y D-5).",
+        "Precondición del llamador: `general_taxable_base` puede ser negativa (arts. 48.a y 50.3) y la escala se aplica a la parte positiva; el contrato de `GaliciaMinimumAllocation` documenta ese caso, igual que `StateGrossTax.minimum_in_general_base`."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_scale_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaMinimumAllocation:\n  # Art. 56.2 LIRPF, aplicado al mínimo personal y familiar modulado por el art. 56.3:\n  # el mínimo forma parte primero de la base liquidable general y, por el resto, de la\n  # del ahorro (el párrafo tercero es el caso de base general cero).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 4 bis del Decreto Legislativo 1/2011: mínimo personal y familiar autonómico.\n  input regional_personal_and_family_allowance content money\n  internal minimum_not_in_general_base content money\n  output regional_minimum_in_general_base content money\n  output regional_minimum_in_savings_base content money\n\ndeclaration scope GaliciaGeneralScale:\n  # Art. 4 del Decreto Legislativo 1/2011: escala autonómica de la base liquidable\n  # general. Art. 74.1.1.º LIRPF: se aplican los tipos aprobados por la Comunidad.\n  input general_taxable_base content money\n  # Art. 4 bis del Decreto Legislativo 1/2011: mínimo autonómico total.\n  input regional_personal_and_family_allowance content money\n  # Art. 74.1.2.º LIRPF: parte de la base liquidable general correspondiente al mínimo.\n  input regional_minimum_in_general_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k) y derecho\n  # de los hijos al mínimo por descendientes del art. 58.\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  internal food_annuities_allowance_increase content money\n  internal art_75_minimum_subtraction_base content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  food_annuities_scale scope Fiscal_math.ProgressiveScale\n  remaining_general_base_scale scope Fiscal_math.ProgressiveScale\n  art_75_minimum_scale scope Fiscal_math.ProgressiveScale\n  # La cuota es la resta de dos importes de escala: dos importes legales ya redondeados\n  # al céntimo por `Fiscal_math.ProgressiveScale`, sin cadena en `decimal` (ADR 003 §3.c.2).\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output regional_general_gross_tax content money\n  # Art. 74.2 LIRPF: tipo medio de gravamen general autonómico, «expresado con dos\n  # decimales»; se devuelve como fracción en [0, 1] (ADR 003 §3.e.2) y `Absent` si la\n  # base liquidable general es cero (ADR 003 §3.e.4).\n  output regional_general_average_tax_rate content optional of decimal\n\ndeclaration scope GaliciaSavingsScale:\n  # Art. 76 LIRPF: la escala del ahorro no es competencia autonómica; se aplica la del\n  # texto estatal fijado, modulada por el mínimo del art. 56.3.\n  input savings_taxable_base content money\n  # Art. 56.2 y 76.2.º LIRPF: parte de la base liquidable del ahorro correspondiente al\n  # mínimo autonómico.\n  input regional_minimum_in_savings_base content money\n  internal regional_savings_scale_tax content money\n  internal regional_savings_minimum_tax content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  output regional_savings_scale content list of Fiscal_math.ScaleBracket\n  output regional_savings_gross_tax content money\n\ndeclaration scope GaliciaGrossTax:\n  # Art. 73 LIRPF: «La cuota íntegra autonómica del Impuesto será la suma de las cuantías\n  # resultantes de aplicar los tipos de gravamen, a los que se refieren los artículos 74 y\n  # 76 de esta Ley, a la base liquidable general y del ahorro, respectivamente».\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 4 bis del Decreto Legislativo 1/2011: mínimo autonómico.\n  input regional_personal_and_family_allowance content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  minimum_allocation_scope scope GaliciaMinimumAllocation\n  general_scale_scope scope GaliciaGeneralScale\n  savings_scale_scope scope GaliciaSavingsScale\n  # Parte de cada base que corresponde al mínimo autonómico (art. 56.2), tal como la\n  # reparte `GaliciaMinimumAllocation`, para alimentar las dos escalas.\n  internal regional_minimum_in_general_base content money\n  internal regional_minimum_in_savings_base content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money",
+      "catala_metadata_sha256": "9f41e399385d0990344dadc3953d8733ec9444528081170a8961003ddb867bec",
+      "scope_count": 4
+    },
+    {
+      "id": "W2-GA-02",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_minimum",
+      "title": "Mínimo personal y familiar autonómico: contribuyente, descendientes, ascendientes y discapacidad",
+      "articles": [
+        "Galicia 4 bis"
+      ],
+      "additional_articles": [
+        "LIRPF 57",
+        "LIRPF 58",
+        "LIRPF 59",
+        "LIRPF 60",
+        "LIRPF 61"
+      ],
+      "module_header": "> Module Galicia_minimum\n> Using Fiscal_types\n> Using Minimo_personal",
+      "source_lines": {
+        "minimo_autonomico": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:237-283",
+        "minimos_estatales": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2116-2200",
+        "prorrateo_art_61_1": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2255-2270"
+      },
+      "scopes": [
+        "GaliciaTaxpayerAllowance",
+        "GaliciaDescendantsAllowance",
+        "GaliciaAscendantsAllowance",
+        "GaliciaDisabilityAllowance",
+        "GaliciaPersonalAndFamilyAllowance"
+      ],
+      "boundary_thresholds": [
+        "65 años",
+        "75 años",
+        "tres años",
+        "33 %",
+        "65 %"
+      ],
+      "threshold_articles": {
+        "65 años": "art. 4 bis.Uno.b) «edad superior a 65 años» y art. 4 bis.Cuatro (grado igual o superior al 65 %)",
+        "75 años": "art. 4 bis.Uno.b) «edad superior a 75 años» y art. 4 bis.Tres.b)",
+        "tres años": "art. 4 bis.Dos.b) «menor de tres años»",
+        "33 %": "art. 4 bis.Cuatro y art. 60.3 LIRPF (grado igual o superior al 33 %)",
+        "65 %": "art. 4 bis.Cuatro.a).1.º y 2.º y b).1.º y 2.º (grado igual o superior al 65 %)"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaTaxpayerAllowance",
+          "name": "regional_taxpayer_personal_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaDescendantsAllowance",
+          "name": "regional_descendants_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaAscendantsAllowance",
+          "name": "regional_ascendants_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaDisabilityAllowance",
+          "name": "regional_contributor_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaDisabilityAllowance",
+          "name": "regional_descendants_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaDisabilityAllowance",
+          "name": "regional_ascendants_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaDisabilityAllowance",
+          "name": "regional_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaPersonalAndFamilyAllowance",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaDescendantsAllowance",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants",
+          "status": "mismatch",
+          "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`: el Integrador debe añadirla para que el contrato quede declarado por las dos partes."
+        },
+        {
+          "scope": "GaliciaAscendantsAllowance",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingAscendants",
+          "from_name": "allowance_generating_ascendants",
+          "status": "mismatch",
+          "note": "Mismo hueco que `allowance_generating_descendants`: existe en el módulo de W1-11 y no figura en su `produces`."
+        },
+        {
+          "scope": "GaliciaDisabilityAllowance",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants",
+          "status": "mismatch",
+          "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`."
+        },
+        {
+          "scope": "GaliciaDisabilityAllowance",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingAscendants",
+          "from_name": "allowance_generating_ascendants",
+          "status": "mismatch",
+          "note": "Mismo hueco que `allowance_generating_descendants`."
+        }
+      ],
+      "rounding_notes": [
+        "El prorrateo del art. 61.1.ª (número de contribuyentes con derecho a cada mínimo) se hace en `decimal`: cada cuantía prorrateada es `decimal of importe / decimal of (Integer.max of taxpayers_sharing_minimum, 1)`, se suma en `decimal` y se convierte a `money` una sola vez con `$1.00 * …` (ADR 003 §3.c.1 y §3.d.1). Es la misma cadena que `Minimo_personal.DisabilityAllowance` y `AscendantsAllowance`, ya auditada.",
+        "Las cuantías del art. 4 bis son importes legales en `money` redondos (múltiplos de 1 euro); el único redondeo es el final del prorrateo.",
+        "`regional_personal_and_family_allowance` es una suma de importes legales ya redondeados (art. 56.3): no hay cadena que arrastrar."
+      ],
+      "notes": [
+        "Copia literal del art. 4 bis completo: los cuatro apartados con sus letras, y las cuantías 5.789 / 1.199 / 1.460 / 2.503 / 2.816 / 4.172 / 4.694 / 2.920 / 1.199 / 1.460 / 3.129 / 9.387 / 3.129.",
+        "El art. 4 bis sustituye las **cuantías** de los arts. 57, 58, 59 y 60 LIRPF, no sus supuestos: la edad «superior a 65/75 años», el requisito de convivencia y rentas del art. 58.1, la ventana de adopción o acogimiento del art. 58.2 y el aumento por ayuda de terceras personas del art. 60.1 y 60.2 siguen rigiendo. Por eso este módulo **no** reclasifica a las personas: recibe de `Minimo_personal` (W1-11) las listas `allowance_generating_descendants` y `allowance_generating_ascendants` ya depuradas y se limita a cambiar los importes.",
+        "El mínimo del contribuyente y el de discapacidad del propio contribuyente no se prorratean (art. 61.1.ª); los de descendientes, ascendientes y discapacidad de unos y otros sí, con `taxpayers_sharing_minimum` (art. 61.1.ª y nota 3 de `Minimo_personal`).",
+        "Aumento por ayuda de terceras personas: el art. 60.1 y el art. 60.2 lo conceden cuando se acredita necesitar ayuda de terceras personas o movilidad reducida **o** un grado igual o superior al 65 %; el art. 4 bis.Cuatro lo cifra en 3.129 euros. Se modela con la misma condición doble que `Minimo_personal.DisabilityAllowance`.",
+        "`> Using Minimo_personal` está permitido: es un módulo de una tanda anterior ya fusionado en `main` (`docs/CATALA_1X_SPEC.md` §7). No se redefinen `Descendant` ni `Ascendant` (AGENTS.md §1.3).",
+        "La suma de los cuatro mínimos es el mínimo personal y familiar autonómico; su diferencia con `state_personal_and_family_allowance` es el `regional_allowance_adjustment` del art. 56.3, que publica el ticket de cierre W2-GA-15."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_minimum_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaTaxpayerAllowance:\n  # Art. 4 bis.Uno del Decreto Legislativo 1/2011 y art. 61.3.ª LIRPF: la edad se\n  # determina a la fecha de devengo.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  internal taxpayer_age content integer\n  output regional_taxpayer_personal_allowance content money\n\ndeclaration scope GaliciaDescendantsAllowance:\n  # Arts. 58 y 61 LIRPF: la lista llega ya depurada por Minimo_personal\n  # (AllowanceGeneratingDescendants, W1-11) con los requisitos de derecho al mínimo,\n  # así que este módulo solo sustituye las cuantías del art. 4 bis.Dos.\n  input accrual_date content date\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  # Aumento del art. 4 bis.Dos.b): 2.920 euros cuando el descendiente es menor de tres\n  # años o cuando se está en la ventana de adopción o acogimiento del art. 58.2, párrafo\n  # segundo (el art. 4 bis sustituye cuantías, no supuestos).\n  internal regional_descendant_amounts content list of money\n  # Prorrateo del art. 61.1.ª en `decimal`, con un único redondeo final (ADR 003 §3.c.1).\n  internal regional_descendants_prorated_amounts content list of decimal\n  output regional_descendants_allowance content money\n\ndeclaration scope GaliciaAscendantsAllowance:\n  # Arts. 59 y 61 LIRPF: la lista llega depurada por Minimo_personal\n  # (AllowanceGeneratingAscendants, W1-11); las cuantías son las del art. 4 bis.Tres.\n  input accrual_date content date\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal regional_ascendant_amounts content list of money\n  internal regional_ascendants_prorated_amounts content list of decimal\n  output regional_ascendants_allowance content money\n\ndeclaration scope GaliciaDisabilityAllowance:\n  # Art. 4 bis.Cuatro del Decreto Legislativo 1/2011 y art. 60 LIRPF.\n  input contributor_disability_level content Fiscal_types.DisabilityLevel\n  input contributor_requires_assistance_or_reduced_mobility content boolean\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal contributor_disability_minimum content money\n  internal contributor_assistance_expenses content money\n  internal disability_descendants content list of Minimo_personal.Descendant\n  internal disability_ascendants content list of Minimo_personal.Ascendant\n  internal descendants_prorated_disability_amounts content list of decimal\n  internal ascendants_prorated_disability_amounts content list of decimal\n  output regional_contributor_disability_allowance content money\n  output regional_descendants_disability_allowance content money\n  output regional_ascendants_disability_allowance content money\n  output regional_disability_allowance content money\n\ndeclaration scope GaliciaPersonalAndFamilyAllowance:\n  input regional_taxpayer_personal_allowance content money\n  input regional_descendants_allowance content money\n  input regional_ascendants_allowance content money\n  input regional_disability_allowance content money\n  output regional_personal_and_family_allowance content money",
+      "catala_metadata_sha256": "cdb0f19f223d271756fc1d4a65c1f4ecb77cf24739679e0b674f76ad31b4707c",
+      "scope_count": 5
+    },
+    {
+      "id": "W2-GA-03",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_birth_deduction",
+      "title": "Deducción por nacimiento o adopción de hijos",
+      "articles": [
+        "Galicia 5.Dos"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_birth_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "nacimiento_o_adopcion": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:291-309"
+      },
+      "scopes": [
+        "GaliciaBirthOrAdoptionDeduction"
+      ],
+      "boundary_thresholds": [
+        "$22,000.00",
+        "$22,000.01",
+        "$31,000.00",
+        "5.000 habitantes",
+        "20 %",
+        "33 %"
+      ],
+      "threshold_articles": {
+        "$22,000.00": "art. 5.Dos.1.b) y 2.b) «menor o igual a 22.000 euros»",
+        "$22,000.01": "art. 5.Dos.1.a) «mayor o igual de 22.000,01 euros» y 2.a) «comprendida entre 22.000,01 y 31.000 euros»",
+        "$31,000.00": "art. 5.Dos.2.a) límite superior del tramo",
+        "5.000 habitantes": "art. 5.Dos.1, último párrafo, incremento del 20 %",
+        "20 %": "art. 5.Dos.1, último párrafo",
+        "33 %": "art. 5.Dos.4 «grado de discapacidad igual o superior al 33 %»"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaBirthOrAdoptionDeduction",
+          "name": "birth_or_adoption_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaBirthOrAdoptionDeduction",
+          "name": "tax_base_minus_personal_and_family_allowance",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«La base imponible total menos los mínimos personal y familiar para los efectos del IRPF»: la resta la aporta el llamador con las magnitudes del art. 5.Uno; ningún ticket de la Oleada 1 publica ese cociente ya restado."
+        }
+      ],
+      "rounding_notes": [
+        "La cuantía base (300, 360, 1.200 o 2.400 euros) es un importe legal en `money`. El incremento del 20 % del último párrafo, la duplicación del apartado 4 y el prorrateo del apartado 3 se componen en un solo coeficiente `decimal` (`increment_coefficient` × duplicación ÷ cotitulares) y se aplican con un único producto `$1.00 * (decimal of base_deduction_amount * coeficiente)` (ADR 003 §3.d.1). Prohibido encadenar `money * 20%` y luego dividir.",
+        "El reparto entre los dos progenitores (apartado 3) es un prorrateo «por partes iguales»: divisor = `Integer.max of taxpayers_sharing_deduction, 1`, documentado como precondición ≥ 1."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Dos entero, incluidos los cuatro apartados y los dos tramos de renta del apartado 2.",
+        "El tramo de renta es una cadena de excepciones: 300 euros por encima de 22.000 euros, 360 euros hasta 22.000 euros, y dentro de ese tramo 1.200 euros para el segundo hijo y 2.400 para el tercero y siguientes (apartado 1.b) y 2.b), que comparten redacción). En el período del nacimiento (apartado 1) el tramo superior no tiene techo; en los dos siguientes (apartado 2) está acotado entre 22.000,01 y 31.000 euros, de modo que por encima de 31.000 euros no hay deducción.",
+        "El parto múltiple solo incrementa la cuantía del tramo superior (apartado 1.a): «En caso de parto múltiple, esta deducción ascenderá a 360 euros por cada hijo».",
+        "El incremento del 20 % se aplica a los contribuyentes residentes en municipios de menos de 5.000 habitantes y a los resultantes de procedimientos de fusión o incorporación (dos hechos: `municipality_population` y `municipality_from_merger_or_incorporation`).",
+        "Requisito del apartado 1: convivencia con el contribuyente en la fecha de devengo (art. 61.3.ª); es precondición del llamador, que solo invoca el scope por cada hijo que la cumpla (art. 5.Uno: justificación documental).",
+        "`periods_since_birth_or_adoption` codifica el apartado 2: 0 = período del nacimiento o adopción, 1 y 2 = los dos siguientes. El llamador lo determina con la fecha del hecho; el módulo no calcula plazos."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_birth_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_birth_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_birth_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaBirthOrAdoptionDeduction:\n  # Art. 5.Dos.1: «por cada hijo nacido o adoptado en el período impositivo». 0 es el\n  # período del nacimiento o adopción; 1 y 2, los dos períodos siguientes (apartado 2).\n  input periods_since_birth_or_adoption content integer\n  # Art. 5.Dos.1.a): «En caso de parto múltiple, esta deducción ascenderá a 360 euros\n  # por cada hijo».\n  input multiple_birth content boolean\n  # Art. 5.Dos.1.b): «Esta cuantía será de 1.200 euros si se trata del segundo hijo y de\n  # 2.400 si se trata del tercer hijo o siguientes».\n  input child_position_among_qualifying_children content integer\n  # Art. 5.Dos.1: «la base imponible total menos los mínimos personal y familiar para los\n  # efectos del IRPF».\n  input tax_base_minus_personal_and_family_allowance content money\n  # Art. 5.Dos.1, último párrafo: residentes en municipios de menos de 5.000 habitantes y\n  # en los resultantes de procedimientos de la fusión o incorporación.\n  input municipality_population content integer\n  input municipality_from_merger_or_incorporation content boolean\n  # Art. 5.Dos.3: «la deducción se practicará por partes iguales en la declaración de\n  # cada uno de ellos».\n  input taxpayers_sharing_deduction content integer\n  # Art. 5.Dos.4: «se duplicarán en el caso de que el nacido o adoptado tenga reconocido\n  # un grado de discapacidad igual o superior al 33 %».\n  input child_disability_level content Fiscal_types.DisabilityLevel\n  internal base_deduction_amount content money\n  # Incremento del 20 % (último párrafo), duplicación por discapacidad (apartado 4) y\n  # prorrateo entre progenitores (apartado 3) en un solo coeficiente `decimal`: un único\n  # producto y un único redondeo final (ADR 003 §3.d.1).\n  internal increment_coefficient content decimal\n  internal sharing_share content decimal\n  output birth_or_adoption_deduction content money",
+      "catala_metadata_sha256": "740a3443223ec2f8ccfaa476810874b5c042b860907e8bb547ace8174ca92cf3",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-GA-04",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_family_deductions",
+      "title": "Deducción para familias con hijos e hijas y deducción por acogimiento",
+      "articles": [
+        "Galicia 5.Tres",
+        "Galicia 5.Cuatro"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_family_deductions",
+      "source_lines": {
+        "familias_con_hijos": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:311-327",
+        "acogimiento": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:329-335"
+      },
+      "scopes": [
+        "GaliciaChildrenFamilyDeduction",
+        "GaliciaFosterCareDeduction"
+      ],
+      "boundary_thresholds": [
+        "65 %",
+        "dos descendientes",
+        "dos hijos"
+      ],
+      "threshold_articles": {
+        "65 %": "art. 5.Tres.1 y 2, párrafos segundos («grado de discapacidad igual o superior al 65 %»)",
+        "dos descendientes": "art. 5.Tres.1 (umbral de número de descendientes)",
+        "dos hijos": "art. 5.Tres.2.a) («familias de hasta dos hijos/as»)"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaChildrenFamilyDeduction",
+          "name": "two_descendants_family_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaChildrenFamilyDeduction",
+          "name": "large_family_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaFosterCareDeduction",
+          "name": "foster_care_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaChildrenFamilyDeduction",
+          "name": "descendants_generating_allowance",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Número de descendientes que generan derecho al mínimo por descendientes (art. 58): lo cuenta el llamador a partir de `Minimo_personal.AllowanceGeneratingDescendants`, que publica la lista y no el número."
+        }
+      ],
+      "rounding_notes": [
+        "Las cuantías (250, 400 y 250 adicionales por hijo) son importes legales; la duplicación por discapacidad del 65 % (coeficiente 2.0) y el prorrateo por cotitulares se componen en `decimal` y se aplican con un único producto `$1.00 * (decimal of importe * coeficiente)` (ADR 003 §3.d.1).",
+        "`large_family_deduction` incluye el incremento de 250 euros por cada hijo del art. 5.Tres.2.b) compuesto también en `decimal`, antes del prorrateo: un solo redondeo final."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Tres (cuatro apartados) y del art. 5.Cuatro (tres párrafos).",
+        "El art. 5.Tres.4 declara incompatibles entre sí las deducciones de su apartado; por eso el scope devuelve las dos (dos descendientes y familia numerosa) por separado y no elige: la elección es del contribuyente y el llamador entrega $0 en la que no aplique al cierre (art. 77.1.b), sin que el modelo silencie un conflicto (AGENTS.md §1.2).",
+        "Lectura adoptada del art. 5.Tres.2.b) («en el resto de los casos, la deducción se incrementará en 250 euros adicionales por cada hijo/a»): 250 euros más 250 por cada hijo de la unidad familiar. Queda como duda abierta en el fragmento.",
+        "La condición de familia numerosa se acredita con el título oficial (art. 3.Cuatro) y la categoría especial es un hecho del título: ambos entran como datos del llamador (art. 5.Uno).",
+        "Art. 5.Cuatro: el acogimiento preadoptivo no da derecho a la deducción cuando en el mismo período se produce la adopción; y en acogimiento por matrimonios o parejas de hecho la deducción se prorratea por partes iguales en declaración individual.",
+        "La equiparación al matrimonio del art. 3 bis **no** alcanza al IRPF: su ámbito son los capítulos II y IV del título II (sucesiones y donaciones y transmisiones patrimoniales), de modo que las parejas de hecho solo se tienen en cuenta donde el art. 5 las nombra expresamente (art. 5.Cuatro)."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_family_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaChildrenFamilyDeduction:\n  # Art. 5.Tres.1: «tenga dos descendientes que generen a su favor el derecho a la\n  # aplicación del correspondiente mínimo por descendientes».\n  input descendants_generating_allowance content integer\n  # Art. 5.Tres.2: título de familia numerosa y su categoría especial.\n  input large_family_title content boolean\n  input large_family_special_category content boolean\n  input qualifying_children_count content integer\n  # Art. 5.Tres.1 y 2, párrafos segundos: «un grado de discapacidad igual o superior al\n  # 65 %».\n  input taxpayer_or_descendant_disability_at_least_65 content boolean\n  # Art. 5.Tres.3: «su importe será prorrateado entre ellos por partes iguales».\n  input taxpayers_sharing_deduction content integer\n  # Lectura de la letra b) del número 2: la deducción de familia numerosa de tres o más\n  # hijos es 250 euros más 250 por cada hijo. Queda como duda abierta del fragmento.\n  internal disability_coefficient content decimal\n  internal sharing_share content decimal\n  # El apartado 4 declara incompatibles entre sí las deducciones de este apartado: se\n  # calculan las dos y el llamador entrega $0 en la que no aplique (art. 77.1.b).\n  output two_descendants_family_deduction content money\n  output large_family_deduction content money\n\ndeclaration scope GaliciaFosterCareDeduction:\n  # Art. 5.Cuatro: «la cantidad de 300 euros por cada menor en régimen de acogimiento\n  # familiar simple, permanente, provisional o preadoptivo, administrativo o judicial».\n  input fostered_minors_count content integer\n  # Art. 5.Cuatro, párrafo segundo: el acogimiento preadoptivo no da derecho cuando se\n  # produce la adopción del menor durante el período impositivo.\n  input adoption_of_fostered_minor_in_period content boolean\n  # Art. 5.Cuatro, párrafo tercero: prorrateo «por partes iguales» entre los cónyuges o\n  # miembros de la pareja de hecho en declaración individual.\n  input taxpayers_sharing_deduction content integer\n  internal sharing_share content decimal\n  output foster_care_deduction content money",
+      "catala_metadata_sha256": "204b1a5b7428fcb9975bfa4ece7d8b7f4651b589c312ff6bc543a374a9f8b103",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-05",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_care_and_rent_deductions",
+      "title": "Deducción por cuidado de hijos menores y deducción por alquiler de vivienda habitual",
+      "articles": [
+        "Galicia 5.Cinco",
+        "Galicia 5.Siete"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_care_and_rent_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "cuidado_de_hijos": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:337-349",
+        "alquiler_vivienda_habitual": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:361-377"
+      },
+      "scopes": [
+        "GaliciaChildcareDeduction",
+        "GaliciaPrimaryResidenceRentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$22,000.00",
+        "$31,000.00",
+        "$400.00",
+        "$600.00",
+        "$300.00",
+        "tres años",
+        "35 años",
+        "33 %",
+        "1 de enero de 2003",
+        "dos o más hijos menores de edad"
+      ],
+      "threshold_articles": {
+        "$22,000.00": "art. 5.Cinco.d) (individual) y art. 5.Siete.d)",
+        "$31,000.00": "art. 5.Cinco.d) (tributación conjunta)",
+        "$400.00": "art. 5.Cinco, límite máximo general",
+        "$600.00": "art. 5.Cinco (dos o más hijos) y art. 5.Siete (20 % con dos o más hijos menores de edad)",
+        "$300.00": "art. 5.Siete, límite por contrato de arrendamiento",
+        "tres años": "art. 5.Cinco.a) «los hijos tengan tres o menos años de edad»",
+        "35 años": "art. 5.Siete.a) «igual o inferior a 35 años»",
+        "33 %": "art. 5.Siete, párrafo quinto (discapacidad del arrendatario igual o superior al 33 %)",
+        "1 de enero de 2003": "art. 5.Siete.b) «posterior al 1 de enero de 2003»",
+        "dos o más hijos menores de edad": "art. 5.Siete, primer párrafo (20 % y 600 euros)"
+      },
+      "edge_classes": [
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaChildcareDeduction",
+          "name": "childcare_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaPrimaryResidenceRentDeduction",
+          "name": "primary_residence_rent_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaChildcareDeduction",
+          "name": "tax_base_minus_personal_and_family_allowance",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Resta que aporta el llamador (art. 5.Cinco.d); ningún ticket de la Oleada 1 la publica ya practicada."
+        },
+        {
+          "scope": "GaliciaPrimaryResidenceRentDeduction",
+          "name": "tax_base_before_minimum_reductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Base imponible del período antes de las reducciones por mínimo (art. 5.Siete.d): la aporta el llamador desde Tax_bases_integration (W1-13), que publica las bases imponibles."
+        }
+      ],
+      "rounding_notes": [
+        "Los dos scopes son porcentaje × importe con tope en euros: el porcentaje (30 %, 10 % o 20 %), el coeficiente de duplicación por discapacidad y el prorrateo entre cotitulares se componen en un solo `decimal` y se aplican con un único producto `$1.00 * (decimal of base * coeficiente)`; el tope se aplica después con `Money.min` (ADR 003 §3.d.1).",
+        "El tope de 600 euros del art. 5.Siete se duplica a 1.200 en el mismo coeficiente cuando el arrendatario tiene reconocido un grado igual o superior al 33 %: duplicar la cuantía y duplicar el tope dan el mismo resultado, así que no hay doble redondeo."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Cinco (cuatro requisitos y prorrateo final) y del art. 5.Siete (cinco párrafos).",
+        "Art. 5.Cinco: el límite es 400 euros, y 600 euros «si tienen dos o más hijos»; el requisito de edad es que los hijos tengan tres o menos años en la fecha de devengo (art. 61.3.ª).",
+        "Art. 5.Siete: la edad («igual o inferior a 35 años») se computa a la fecha de devengo con `Fiscal_types.CompletedAge` (ADR 002 y ADR 003 §1.3); en tributación conjunta basta que la cumpla uno de los cónyuges, y eso lo resuelve el llamador al elegir la fecha de nacimiento que pasa.",
+        "El requisito del art. 5.Siete.c) (fianza depositada en el Instituto Gallego de la Vivienda y Suelo o copia compulsada de la denuncia) entra como hecho acreditado: el módulo no puede comprobarlo (ADR 003 §4.2).",
+        "`tax_base_before_minimum_reductions` es la base **imponible** del período antes de las reducciones por mínimo, no la base liquidable: el art. 5.Siete.d) usa una magnitud distinta de la del art. 5.Cinco.d)."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_care_and_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_care_and_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_care_and_rent_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaChildcareDeduction:\n  # Art. 5.Cinco: «el 30 % de las cantidades satisfechas en el período, con el límite\n  # máximo de 400 euros, y 600 euros si tienen dos o más hijos».\n  input childcare_deduction_base content money\n  input children_aged_three_or_less content integer\n  # Art. 5.Cinco.b) y c): altas en la Seguridad Social de los progenitores y de la\n  # persona empleada del hogar.\n  input both_parents_registered_in_social_security content boolean\n  input household_employee_registered_in_social_security content boolean\n  # Art. 5.Cinco.d): «la base imponible total menos los mínimos personal y familiar para\n  # efectos del IRPF no exceda 22.000 euros en tributación individual o 31.000 euros en\n  # tributación conjunta».\n  input tax_base_minus_personal_and_family_allowance content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 5.Cinco, párrafo final: prorrateo entre los contribuyentes con derecho.\n  input taxpayers_sharing_deduction content integer\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  internal sharing_share content decimal\n  output childcare_deduction content money\n\ndeclaration scope GaliciaPrimaryResidenceRentDeduction:\n  # Art. 5.Siete: «el 10 %, con un límite de 300 euros por contrato de arrendamiento, que\n  # será del 20 % con un límite de 600 euros si tiene dos o más hijos menores de edad».\n  input rent_deduction_base content money\n  input minor_children_count content integer\n  # Art. 5.Siete.a) y del último párrafo: edad «igual o inferior a 35 años» en la fecha\n  # de devengo (en tributación conjunta basta uno de los cónyuges).\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Art. 5.Siete.b): «la fecha del contrato de arrendamiento sea posterior al 1 de enero\n  # de 2003».\n  input lease_contract_date content date\n  # Art. 5.Siete.c): depósito de la fianza en el Instituto Gallego de la Vivienda y Suelo\n  # o copia compulsada de la denuncia.\n  input deposit_or_denunciation_evidence content boolean\n  # Art. 5.Siete.d): «la base imponible del período, antes de la aplicación de las\n  # reducciones por mínimo personal o familiar, no sea superior a 22.000 euros».\n  input tax_base_before_minimum_reductions content money\n  # Art. 5.Siete, párrafo quinto: «Las cuantías [...] se duplicarán en el caso de que el\n  # arrendatario tenga reconocido un grado de discapacidad igual o superior al 33 %».\n  input tenant_disability_level content Fiscal_types.DisabilityLevel\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 5.Siete, párrafo sexto: prorrateo por partes iguales entre dos contribuyentes.\n  input taxpayers_sharing_deduction content integer\n  internal taxpayer_age content integer\n  internal maximum_deduction content money\n  # Porcentaje, duplicación por discapacidad y prorrateo en un solo coeficiente `decimal`\n  # y un solo producto sobre la base (ADR 003 §3.d.1). Duplicar el resultado y duplicar\n  # porcentaje y tope dan el mismo importe.\n  internal coefficient content decimal\n  internal disability_coefficient content decimal\n  internal sharing_share content decimal\n  output primary_residence_rent_deduction content money",
+      "catala_metadata_sha256": "da98485406d42a30059639f00a588ab3b0ec02b596f84f5a7bfc22318637fedf",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-06",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_assistance_and_internet_deductions",
+      "title": "Deducción por ayuda de terceras personas a mayores con discapacidad y deducción por nuevas tecnologías",
+      "articles": [
+        "Galicia 5.Seis",
+        "Galicia 5.Ocho"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_assistance_and_internet_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "ayuda_de_terceras_personas": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:351-359",
+        "nuevas_tecnologias": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:379-389"
+      },
+      "scopes": [
+        "GaliciaDisabledSeniorAssistanceDeduction",
+        "GaliciaHighSpeedInternetDeduction"
+      ],
+      "boundary_thresholds": [
+        "$22,000.00",
+        "$31,000.00",
+        "$600.00",
+        "$100.00",
+        "65 años",
+        "65 %"
+      ],
+      "threshold_articles": {
+        "$22,000.00": "art. 5.Seis.a) (tributación individual)",
+        "$31,000.00": "art. 5.Seis.a) (tributación conjunta)",
+        "$600.00": "art. 5.Seis, límite máximo",
+        "$100.00": "art. 5.Ocho, límite máximo",
+        "65 años": "art. 5.Seis «edad igual o superior a sesenta y cinco años»",
+        "65 %": "art. 5.Seis «grado de discapacidad igual o superior al 65 %»"
+      },
+      "edge_classes": [
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaDisabledSeniorAssistanceDeduction",
+          "name": "disabled_senior_assistance_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaHighSpeedInternetDeduction",
+          "name": "high_speed_internet_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaDisabledSeniorAssistanceDeduction",
+          "name": "tax_base_minus_personal_and_family_allowance",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Resta que aporta el llamador (art. 5.Seis.a)."
+        }
+      ],
+      "rounding_notes": [
+        "10 % de las cantidades con tope de 600 euros y 30 % con tope de 100 euros: el porcentaje se aplica en un único producto sobre `decimal` y la conversión a `money` es final; el tope se aplica con `Money.min` (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Seis (tres requisitos) y del art. 5.Ocho (cuatro requisitos).",
+        "Art. 5.Seis: la edad (65 años o más) y el grado (65 % o más) se miden a la fecha de devengo; la necesidad de ayuda de terceras personas es un hecho acreditado (letra b) que entra como dato del llamador.",
+        "Art. 5.Seis.c) es una exclusión: el contribuyente no puede ser usuario de residencias públicas o concertadas de la Comunidad Autónoma de Galicia.",
+        "Art. 5.Ocho.c) es también una exclusión doble: no se aplica si el contrato es un simple cambio de compañía con contrato anterior en otro ejercicio, ni cuando se mantienen otras líneas contratadas en ejercicios anteriores. Los dos supuestos comparten una única entrada booleana documentada.",
+        "Art. 5.Ocho.d): el límite de 100 euros es único para todas las cantidades del ejercicio, con uno o varios contratos."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_assistance_and_internet_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_assistance_and_internet_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaDisabledSeniorAssistanceDeduction:\n  # Art. 5.Seis: «contribuyentes de edad igual o superior a sesenta y cinco años\n  # afectados por un grado de discapacidad igual o superior al 65 %».\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  input requires_assistance_or_reduced_mobility content boolean\n  # Art. 5.Seis: «el 10 % de las cantidades satisfechas a los terceros, con un límite\n  # máximo de 600 euros».\n  input third_party_assistance_deduction_base content money\n  # Art. 5.Seis.a): límites de 22.000 euros en individual y 31.000 en conjunta.\n  input tax_base_minus_personal_and_family_allowance content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 5.Seis.c): «no sea usuario de residencias públicas o concertadas de la\n  # Comunidad Autónoma de Galicia».\n  input public_or_concerted_residence_user content boolean\n  internal taxpayer_age content integer\n  internal coefficient content decimal\n  output disabled_senior_assistance_deduction content money\n\ndeclaration scope GaliciaHighSpeedInternetDeduction:\n  # Art. 5.Ocho: «el 30% de las cantidades satisfechas en concepto de cuota de alta y\n  # cuotas mensuales, con un límite máximo de 100 euros».\n  input internet_deduction_base content money\n  # Art. 5.Ocho.a) y c): contrato suscrito en el ejercicio, uso exclusivo del hogar y no\n  # ser un simple cambio de compañía ni convivir con otras líneas anteriores.\n  input contract_subscribed_in_period content boolean\n  input line_for_sole_household_use content boolean\n  input provider_change_or_previous_lines content boolean\n  internal coefficient content decimal\n  output high_speed_internet_deduction content money",
+      "catala_metadata_sha256": "05a1e6bb361c9611eaf5c7f4d327d01af7790c6b2399e3f7b7ed2608a32b54a9",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-07",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_new_company_deductions",
+      "title": "Deducción por inversión en entidades nuevas o de reciente creación y por su financiación",
+      "articles": [
+        "Galicia 5.Nueve",
+        "Galicia 5.Diez"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_new_company_deductions",
+      "source_lines": {
+        "entidades_nuevas": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:391-419",
+        "financiacion": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:421-459"
+      },
+      "scopes": [
+        "GaliciaNewCompanyInvestmentDeduction",
+        "GaliciaNewCompanyFinancingDeduction"
+      ],
+      "boundary_thresholds": [
+        "$6,000.00",
+        "$9,000.00",
+        "$20,000.00",
+        "1 %",
+        "40 %"
+      ],
+      "threshold_articles": {
+        "$6,000.00": "art. 5.Nueve.1, límite de la deducción",
+        "$9,000.00": "art. 5.Nueve.2, límite del incremento del 15 %",
+        "$20,000.00": "art. 5.Diez.1, límite conjunto",
+        "1 %": "art. 5.Nueve.1.a) y art. 5.Diez, requisito a) (participación mínima y préstamo superior al 1 % del patrimonio neto)",
+        "40 %": "art. 5.Nueve.1.a) y art. 5.Diez, requisito a) (participación máxima)"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaNewCompanyInvestmentDeduction",
+          "name": "new_company_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaNewCompanyFinancingDeduction",
+          "name": "new_company_financing_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "30 % con tope de 6.000 euros, 15 % adicional con tope de 9.000 euros y 30 % con tope conjunto de 20.000 euros: cada porcentaje es un producto único sobre `decimal` y una sola conversión a `money`; los topes se aplican con `Money.min` (ADR 003 §3.d.1).",
+        "En art. 5.Diez la base es la suma de dos conceptos (cantidades invertidas y cantidades prestadas o garantizadas) que se suman en `money` antes de aplicar el porcentaje, porque la ley describe una sola base con límite conjunto."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Nueve (dos números con sus letras) y del art. 5.Diez (un número con sus letras y el párrafo de incompatibilidad).",
+        "Todos los requisitos de las letras a) a e) (participación entre el 1 % y el 40 %, domicilio y actividad en Galicia, persona ocupada a jornada completa, tres años de mantenimiento y escritura pública) son hechos acreditados: entran como una sola condición del llamador (ADR 003 §4.2) para no convertir el módulo en un comprobador de la sociedad.",
+        "Art. 5.Nueve y art. 5.Diez son incompatibles con el art. 5.Once «para las mismas inversiones» (art. 5.Diez, último párrafo), y el art. 5.Quince con los números nueve, diez y once. El modelo calcula cada deducción y el llamador aplica una sola (política del fragmento, duda abierta sobre su encaje en un ADR).",
+        "El incremento del 15 % del art. 5.Nueve.2 se calcula como deducción adicional con su propio tope, no como aumento del tope de la deducción general: la letra dice «podrá incrementarse en un 15 % adicional, con límite de 9.000 euros»."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_new_company_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_new_company_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaNewCompanyInvestmentDeduction:\n  # Art. 5.Nueve.1: «con límite de 6.000 euros, el 30 % de las cantidades invertidas\n  # durante el ejercicio en la adquisición de acciones o participaciones sociales».\n  input investment_deduction_base content money\n  # Art. 5.Nueve.1.a) a d): participación entre el 1 % y el 40 %, domicilio y actividad en\n  # Galicia, una persona ocupada, tres años de mantenimiento y escritura pública.\n  input participation_and_entity_requirements_met content boolean\n  # Art. 5.Nueve.2: «podrá incrementarse en un 15 % adicional, con límite de 9.000 euros»\n  # cuando concurra alguna de las circunstancias de sus letras a), b) y c).\n  input innovative_technology_or_university_entity content boolean\n  internal coefficient content decimal\n  # El incremento del 15 % es una deducción adicional con su propio tope de 9.000 euros.\n  internal additional_coefficient content decimal\n  # Los números 9, 10 y 11 son incompatibles entre sí y el 15 con los tres: se calculan\n  # todos y el llamador aplica uno (art. 77.1.b) sin silenciar el conflicto.\n  output new_company_investment_deduction content money\n\ndeclaration scope GaliciaNewCompanyFinancingDeduction:\n  # Art. 5.Diez.1.a) y b): el 30 % de las cantidades invertidas y el 30 % de las\n  # cantidades prestadas o garantizadas, «con límite conjunto de 20.000 euros».\n  input investment_deduction_base content money\n  input loaned_or_guaranteed_deduction_base content money\n  # Art. 5.Diez, requisitos de las letras a) a e) del número 1.\n  input participation_and_entity_requirements_met content boolean\n  internal coefficient content decimal\n  output new_company_financing_deduction content money",
+      "catala_metadata_sha256": "c92f9527c6a1c7878a7f70aa9f6a6d98cc64759dcba7b526650b8b0f365c056c",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-08",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_market_and_project_deductions",
+      "title": "Deducción por inversión en el mercado alternativo bolsista y en proyectos de especial interés",
+      "articles": [
+        "Galicia 5.Once",
+        "Galicia 5.Veintiuno"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_market_and_project_deductions",
+      "source_lines": {
+        "mercado_alternativo": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:461-481",
+        "especial_interes": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:623-627"
+      },
+      "scopes": [
+        "GaliciaExpansionMarketInvestmentDeduction",
+        "GaliciaSpecialInterestProjectInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$4,000.00",
+        "$10,000.00",
+        "10 %",
+        "20 %",
+        "15 %",
+        "tres años",
+        "cuatro ejercicios"
+      ],
+      "threshold_articles": {
+        "$4,000.00": "art. 5.Once.1, límite de la deducción",
+        "$10,000.00": "art. 5.Veintiuno, base máxima por entidad",
+        "10 %": "art. 5.Once.2.a) (participación máxima en el capital)",
+        "20 %": "art. 5.Veintiuno, porcentaje de deducción",
+        "15 %": "art. 5.Once.1, porcentaje de deducción",
+        "tres años": "art. 5.Once.2.b) (mantenimiento de las acciones)",
+        "cuatro ejercicios": "art. 5.Once.1, párrafo segundo (prorrateo en el ejercicio y los tres siguientes)"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaExpansionMarketInvestmentDeduction",
+          "name": "expansion_market_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaSpecialInterestProjectInvestmentDeduction",
+          "name": "special_interest_project_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Art. 5.Once: primero se calcula la deducción total (15 % con tope de 4.000 euros, dos productos/redondeos legales permitidos porque el tope es un importe legal) y después se prorratea en `decimal` entre 4 ejercicios con un único producto final `$1.00 * (decimal of total / 4.0)` (ADR 003 §3.d.1). Prohibido dividir el importe en `money`.",
+        "Art. 5.Veintiuno: el 20 % se aplica sobre la base acotada a 10.000 euros por entidad, con un único producto y una sola conversión a `money`."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Once (cuatro números) y del art. 5.Veintiuno (dos párrafos).",
+        "El prorrateo del art. 5.Once.1 en el ejercicio de la inversión y los tres siguientes es un reparto «por partes iguales» en cuatro ejercicios; el divisor 4 es literal del texto y se documenta en el módulo.",
+        "Art. 5.Veintiuno: la base máxima de 10.000 euros es «para cada entidad, con independencia de que la inversión se realice en uno o en varios periodos impositivos»; el control del consumo plurianual de la base es del llamador (no hay historial en el módulo).",
+        "Art. 5.Veintiuno es incompatible «con cualquier otra prevista en este artículo y que resulte de aplicación por la misma inversión en capital», y el art. 5.Once lo es con los números nueve y diez: el modelo calcula y el llamador elige."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaExpansionMarketInvestmentDeduction:\n  # Art. 5.Once.1: «con un límite de 4.000 euros, el 15 % de las cantidades invertidas\n  # durante el ejercicio en la adquisición de acciones [...] del mercado alternativo\n  # bolsista».\n  input investment_deduction_base content money\n  # Art. 5.Once.2: requisitos de las letras a) a d) (participación máxima del 10 %,\n  # mantenimiento de tres años, domicilio en Galicia y escritura pública).\n  input requirements_met content boolean\n  internal coefficient content decimal\n  internal total_deduction content money\n  # Art. 5.Once.1, párrafo segundo: la deducción total «se prorrateará por partes iguales\n  # en el ejercicio en que se realice la inversión y en los tres ejercicios siguientes».\n  internal instalment_share content decimal\n  output expansion_market_investment_deduction content money\n\ndeclaration scope GaliciaSpecialInterestProjectInvestmentDeduction:\n  # Art. 5.Veintiuno: «el 20 % de las cantidades invertidas [...] sobre una base máxima de\n  # 10.000 euros para cada entidad».\n  input investment_deduction_base content money\n  # Art. 5.Veintiuno: proyecto declarado de especial interés público, social o económico\n  # (arts. 17 y 20 de la Ley 2/2024) y objeto social exclusivo de la entidad.\n  input requirements_met content boolean\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  output special_interest_project_investment_deduction content money",
+      "catala_metadata_sha256": "4319ea307b11ff4189cd0989349548d6c5eba2ca6284c6ab39df29043294b859",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-09",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_donations_and_agrarian_deductions",
+      "title": "Deducción por donaciones para investigación e innovación y por inversión en empresas agrarias",
+      "articles": [
+        "Galicia 5.Doce",
+        "Galicia 5.Quince"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_donations_and_agrarian_deductions",
+      "source_lines": {
+        "donaciones_id": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:483-487",
+        "empresas_agrarias": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:529-553"
+      },
+      "scopes": [
+        "GaliciaResearchDonationsDeduction",
+        "GaliciaAgrarianCompanyInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$20,000.00",
+        "10 %",
+        "25 %",
+        "20 %"
+      ],
+      "threshold_articles": {
+        "$20,000.00": "art. 5.Quince.1, límite conjunto",
+        "10 %": "art. 5.Doce.1 «hasta el límite del 10 % de dicha cuota»",
+        "25 %": "art. 5.Doce.1, porcentaje de deducción",
+        "20 %": "art. 5.Quince.1, porcentaje de deducción"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaResearchDonationsDeduction",
+          "name": "research_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaAgrarianCompanyInvestmentDeduction",
+          "name": "agrarian_company_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaResearchDonationsDeduction",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-GA-01",
+          "from_scope": "GaliciaGrossTax",
+          "from_name": "regional_gross_tax",
+          "note": "El límite del art. 5.Doce.1 es el 10 % de «dicha cuota», es decir de la cuota íntegra autonómica completa del art. 73 (general más ahorro), que publica GaliciaGrossTax."
+        }
+      ],
+      "rounding_notes": [
+        "Art. 5.Doce: el 25 % de los donativos y el límite del 10 % de la cuota son dos operaciones sobre la misma magnitud; el límite se calcula en `decimal` y se compara con `Money.min` sobre el importe ya convertido una sola vez (ADR 003 §3.a y §3.d.1).",
+        "Art. 5.Quince: 20 % de la base con tope conjunto de 20.000 euros, un solo producto y un solo redondeo."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Doce (dos números) y del art. 5.Quince (dos números con sus letras y el párrafo de incompatibilidad).",
+        "Art. 5.Doce: las entidades beneficiarias y el envío de la relación de donantes a la Agencia Tributaria de Galicia son requisitos acreditados por el llamador (art. 5.Uno y art. 5.Doce.2).",
+        "El límite del art. 5.Doce es una décima parte de la cuota íntegra autonómica total (general más ahorro): se consume `regional_gross_tax` de `GaliciaGrossTax` (art. 73 LIRPF, W2-GA-01), no la cuota de una sola base.",
+        "Art. 5.Quince: en las aportaciones no dinerarias la base es el valor de los bienes; el llamador aporta el valor ya determinado."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_donations_and_agrarian_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_donations_and_agrarian_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_donations_and_agrarian_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaResearchDonationsDeduction:\n  # Art. 5.Doce.1: «el 25 %, hasta el límite del 10 % de dicha cuota, de los donativos\n  # monetarios» a centros de investigación y entidades asimiladas.\n  input donation_deduction_base content money\n  # Art. 5.Doce.1: «dicha cuota» es la cuota íntegra autonómica (art. 73 LIRPF).\n  input regional_gross_tax content money\n  internal coefficient content decimal\n  internal donation_limit content money\n  output research_donations_deduction content money\n\ndeclaration scope GaliciaAgrarianCompanyInvestmentDeduction:\n  # Art. 5.Quince.1: «con un límite conjunto de 20.000 euros, el 20 % de las cantidades o,\n  # en caso de aportaciones no dinerarias, del valor de los bienes».\n  input investment_deduction_base content money\n  # Art. 5.Quince.2: requisitos de las letras a) a c) (escritura pública, mantenimiento de\n  # cinco años y ausencia de funciones ejecutivas).\n  input requirements_met content boolean\n  internal coefficient content decimal\n  # Incompatible con los números nueve, diez y once de este artículo: se calcula y el\n  # llamador decide cuál aplica.\n  output agrarian_company_investment_deduction content money",
+      "catala_metadata_sha256": "1d9c72f9f73ca148f292fbf8ef2a95ac8fe170d972af20eae2199d7300803b0c",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-10",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_energy_deductions",
+      "title": "Deducción por climatización con energías renovables y por obras de mejora de eficiencia energética",
+      "articles": [
+        "Galicia 5.Trece",
+        "Galicia 5.Dieciocho"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_energy_deductions",
+      "source_lines": {
+        "climatizacion_renovable": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:489-515",
+        "eficiencia_energetica": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:563-593"
+      },
+      "scopes": [
+        "GaliciaRenewableClimatizationDeduction",
+        "GaliciaEnergyEfficiencyWorksDeduction"
+      ],
+      "boundary_thresholds": [
+        "$280.00",
+        "$9,000.00",
+        "$150.00",
+        "5 %",
+        "15 %"
+      ],
+      "threshold_articles": {
+        "$280.00": "art. 5.Trece.1, límite por sujeto pasivo",
+        "$9,000.00": "art. 5.Dieciocho.1.a), base máxima por sujeto pasivo",
+        "$150.00": "art. 5.Dieciocho.1.b), límite único de honorarios y tasas",
+        "5 %": "art. 5.Trece.1, porcentaje de deducción",
+        "15 %": "art. 5.Dieciocho.1.a), porcentaje de deducción"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaRenewableClimatizationDeduction",
+          "name": "renewable_climatization_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaEnergyEfficiencyWorksDeduction",
+          "name": "energy_efficiency_works_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Art. 5.Trece: 5 % con tope de 280 euros; en propiedad horizontal la base se multiplica por la cuota de participación, que se compone en `decimal` con el porcentaje antes del único producto y del único redondeo (ADR 003 §3.d.1).",
+        "Art. 5.Dieciocho: dos magnitudes distintas (15 % de la base con tope de 9.000 euros y honorarios y tasas con tope de 150 euros prorrateado por titularidad). Cada una se calcula con su propio redondeo final porque la ley las describe como dos importes separados (ADR 003 §3.c.2)."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Trece (cuatro números) y del art. 5.Dieciocho (cinco números).",
+        "Art. 5.Dieciocho.5 declara incompatible esta deducción con la del art. 5.Trece: el modelo calcula las dos y el llamador aplica una sola.",
+        "Art. 5.Dieciocho.1.b): el tope de 150 euros «será prorrateado en función del porcentaje de titularidad de la vivienda»; el prorrateo se hace en `decimal` sobre la suma de honorarios y tasas.",
+        "Los requisitos documentales (registro OVI, certificado de eficiencia energética inscrito, facturas y justificantes) son hechos acreditados por el llamador (art. 5.Uno)."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_energy_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_energy_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_energy_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaRenewableClimatizationDeduction:\n  # Art. 5.Trece.1: «el 5 % de las cantidades satisfechas en el ejercicio por la\n  # instalación en la vivienda habitual [...] con un límite de 280 euros por sujeto\n  # pasivo».\n  input installation_deduction_base content money\n  # Art. 5.Trece.1, párrafo tercero: en propiedad horizontal, cada propietario aplica la\n  # deducción «en el porcentaje que le corresponda en la comunidad de propietarios».\n  input ownership_share content decimal\n  # Art. 5.Trece.3 y 4: registro en la OVI y código de la instalación en la declaración.\n  input requirements_met content boolean\n  internal coefficient content decimal\n  output renewable_climatization_deduction content money\n\ndeclaration scope GaliciaEnergyEfficiencyWorksDeduction:\n  # Art. 5.Dieciocho.1.a): «el 15 % de las cantidades totales invertidas» con una base\n  # máxima de 9.000 € por sujeto pasivo.\n  input works_deduction_base content money\n  # Art. 5.Dieciocho.1.b): «el coste de los honorarios para la obtención del certificado\n  # [...] así como las tasas [...] con un límite único de 150 € que será prorrateado en\n  # función del porcentaje de titularidad de la vivienda».\n  input certificate_fees_and_rates content money\n  input ownership_share content decimal\n  # Art. 5.Dieciocho.1, párrafos finales, y números 3 y 4: salto de letra, certificado\n  # inscrito, facturas y número de inscripción en la declaración.\n  input requirements_met content boolean\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  internal prorated_certificate_fees content money\n  output energy_efficiency_works_deduction content money",
+      "catala_metadata_sha256": "2473a371ea80184518959e41ea9468955a6d67fc1c0ab3d80dcef78f6665b22b",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-11",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_heritage_and_village_deductions",
+      "title": "Deducción por rehabilitación en centros históricos y por viviendas en aldeas modelo",
+      "articles": [
+        "Galicia 5.Catorce",
+        "Galicia 5.Veinte"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_heritage_and_village_deductions",
+      "source_lines": {
+        "centros_historicos": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:517-527",
+        "aldeas_modelo": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:603-621"
+      },
+      "scopes": [
+        "GaliciaHistoricCentreRehabilitationDeduction",
+        "GaliciaModelVillageHousingDeduction"
+      ],
+      "boundary_thresholds": [
+        "$9,000.00",
+        "$4,500.00",
+        "25 %",
+        "dos años"
+      ],
+      "threshold_articles": {
+        "$9,000.00": "art. 5.Catorce, límite de la deducción y art. 5.Veinte.1, base máxima de la vivienda habitual",
+        "$4,500.00": "art. 5.Veinte.1, base máxima cuando no es vivienda habitual",
+        "25 %": "art. 5.Catorce.b) y art. 5.Veinte.2.b), coste global de las obras frente al precio de adquisición o valor de mercado",
+        "dos años": "art. 5.Catorce.b) (adquisición en los dos años inmediatamente anteriores al inicio de las obras)"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaHistoricCentreRehabilitationDeduction",
+          "name": "historic_centre_rehabilitation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaModelVillageHousingDeduction",
+          "name": "model_village_housing_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Los dos scopes son un porcentaje (15 %) sobre una base acotada: la acotación se hace en `money` y el producto es único, con una sola conversión a `money` (ADR 003 §3.d.1).",
+        "El 25 % del coste global frente al precio o al valor de mercado es un requisito de cualificación, no una magnitud de la cuota: entra como hecho acreditado y no se redondea."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Catorce (dos párrafos y dos letras) y del art. 5.Veinte (dos números con sus letras y el párrafo de incompatibilidad).",
+        "Art. 5.Catorce: la delimitación de los centros históricos se hace por orden de la consejería y no está en `sources/`; entra como hecho acreditado, igual que el requisito del 25 % y el descuento de la parte proporcional del suelo.",
+        "Art. 5.Veinte: la base máxima depende del destino de la vivienda (9.000 euros anuales si es la habitual del contribuyente y 4.500 en otro caso).",
+        "Art. 5.Veinte es incompatible, para las mismas inversiones, con el art. 5.Trece y el art. 5.Dieciocho: el modelo calcula y el llamador elige."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_heritage_and_village_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_heritage_and_village_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaHistoricCentreRehabilitationDeduction:\n  # Art. 5.Catorce: «el 15 % de las cantidades invertidas en el ejercicio en la\n  # rehabilitación de inmuebles situados en los centros históricos [...] con un límite de\n  # 9.000 euros».\n  input rehabilitation_deduction_base content money\n  # Art. 5.Catorce, letras a) y b): permisos y autorizaciones y coste global de las\n  # operaciones superior al 25 % del precio de adquisición o del valor de mercado.\n  input requirements_met content boolean\n  internal coefficient content decimal\n  output historic_centre_rehabilitation_deduction content money\n\ndeclaration scope GaliciaModelVillageHousingDeduction:\n  # Art. 5.Veinte.1: «el 15 % de las cantidades satisfechas en el ejercicio para la\n  # adquisición o rehabilitación de viviendas» en proyectos de aldeas modelo.\n  input acquisition_deduction_base content money\n  # Art. 5.Veinte.1, párrafo tercero: base máxima de 9.000 euros anuales si la vivienda es\n  # la habitual del contribuyente y de 4.500 euros anuales en otro caso.\n  input housing_is_habitual_residence content boolean\n  # Art. 5.Veinte.1.a) y b) y número 2: terreno integrado en el proyecto, destino a\n  # residencia y requisitos de las obras de rehabilitación.\n  input requirements_met content boolean\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  output model_village_housing_deduction content money",
+      "catala_metadata_sha256": "c5136097953c856d2d31b262b5aabdb0df27ae99487e077a8bb786d9bce3f973",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-12",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_empty_dwelling_deductions",
+      "title": "Deducción por adecuación de inmuebles vacíos y por el arrendamiento de viviendas vacías",
+      "articles": [
+        "Galicia 5.Veintidós",
+        "Galicia 5.Veintitrés"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_empty_dwelling_deductions",
+      "source_lines": {
+        "adecuacion_inmueble_vacio": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:629-657",
+        "arrendamiento_viviendas_vacias": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:659-677"
+      },
+      "scopes": [
+        "GaliciaEmptyDwellingRefurbishmentDeduction",
+        "GaliciaEmptyDwellingLeaseDeduction"
+      ],
+      "boundary_thresholds": [
+        "$9,000.00",
+        "$3,000.00",
+        "$6,000.00",
+        "$250,000.00",
+        "$700.00",
+        "$500.00",
+        "15 %",
+        "un año",
+        "dos años",
+        "seis meses",
+        "tres años",
+        "tres viviendas",
+        "tercer grado"
+      ],
+      "threshold_articles": {
+        "$9,000.00": "art. 5.Veintidós.2, base máxima por vivienda",
+        "$3,000.00": "art. 5.Veintidós.3, base máxima anual por vivienda",
+        "$6,000.00": "art. 5.Veintidós.5, base máxima total anual con dos o tres viviendas",
+        "$250,000.00": "art. 5.Veintidós.4.d), valor máximo del inmueble",
+        "$700.00": "art. 5.Veintitrés.3.b), precio mensual máximo del alquiler",
+        "$500.00": "art. 5.Veintitrés.1, importe por vivienda",
+        "15 %": "art. 5.Veintidós.1, porcentaje de deducción",
+        "un año": "art. 5.Veintidós.4.a) y art. 5.Veintitrés.3.a) (inmueble vacío al menos un año antes)",
+        "dos años": "art. 5.Veintidós.4.b) (plazo máximo de conclusión de las obras)",
+        "seis meses": "art. 5.Veintidós.4.c) y art. 5.Veintitrés.4) (plazo para arrendar o para el nuevo contrato)",
+        "tres años": "art. 5.Veintidós.6 y art. 5.Veintitrés.4) (duración mínima del arrendamiento)",
+        "tres viviendas": "art. 5.Veintidós.4.g) y art. 5.Veintitrés.3.d)",
+        "tercer grado": "art. 5.Veintidós.4.e) y art. 5.Veintitrés.3.c) (parentesco del arrendatario)"
+      },
+      "edge_classes": [
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaEmptyDwellingRefurbishmentDeduction",
+          "name": "empty_dwelling_refurbishment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaEmptyDwellingLeaseDeduction",
+          "name": "empty_dwelling_lease_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Art. 5.Veintidós: el 15 % se aplica con un solo producto sobre la base acotada (9.000 / 3.000 / 6.000 euros) y se limita después a la cuota íntegra autonómica disponible con `Money.min`, porque los apartados 1 y 7 prohíben que la deducción genere una cuota autonómica negativa.",
+        "Art. 5.Veintitrés: 500 euros por vivienda prorrateados por el porcentaje de participación en la propiedad; el porcentaje se compone en `decimal` y el producto es único (ADR 003 §3.d.1). El suelo de la cuota autonómica se aplica después, en `money`."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Veintidós (siete números con sus letras) y del art. 5.Veintitrés (cinco números con sus letras).",
+        "Los dos scopes reciben la cuota íntegra autonómica (`regional_gross_tax`) porque el texto prohíbe expresamente que la deducción la deje negativa (art. 5.Veintidós.1 y 7, art. 5.Veintitrés.5): es un suelo legal, no un criterio del módulo.",
+        "Las cantidades no deducidas por exceso de base se arrastran a ejercicios siguientes (art. 5.Veintidós.3, 5 y 7): el arrastre es del llamador, el módulo no guarda historial (ADR 003 §4.2).",
+        "`dwellings_leased_in_period` distingue el límite de 3.000 euros por vivienda del de 6.000 euros cuando conviven dos o tres viviendas; los requisitos de los apartados 4 y 3 (vacía un año, obras, plazos, valor catastral, parentesco y número de viviendas) entran como un solo hecho acreditado."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_empty_dwelling_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_empty_dwelling_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_empty_dwelling_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaEmptyDwellingRefurbishmentDeduction:\n  # Art. 5.Veintidós.1: «el 15 % de las cantidades satisfechas por las obras de reparación\n  # y conservación [...] en el periodo impositivo en que se constituya el arrendamiento».\n  input works_deduction_base content money\n  # Art. 5.Veintidós.3 y 5: base máxima anual de 3.000 euros por vivienda, ampliable a\n  # 6.000 euros cuando convivan en el tiempo dos o tres viviendas.\n  input dwellings_leased_in_period content integer\n  # Art. 5.Veintidós.4: vacía durante al menos un año, obras concluidas en dos años,\n  # arrendada en seis meses, valor no superior a 250.000 euros, arrendatario no pariente\n  # hasta el tercer grado y un máximo de tres viviendas.\n  input requirements_met content boolean\n  # Art. 5.Veintidós.1 y 7: «La aplicación de la deducción no podrá dar como resultado una\n  # cuota autonómica negativa». El suelo se aplica con `Money.min` sobre la cuota.\n  input regional_gross_tax content money\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  internal deduction_before_quota_limit content money\n  output empty_dwelling_refurbishment_deduction content money\n\ndeclaration scope GaliciaEmptyDwellingLeaseDeduction:\n  # Art. 5.Veintitrés.1: «podrán deducir 500 euros por vivienda de la cuota íntegra\n  # autonómica del primer período impositivo en que pongan en arrendamiento la vivienda».\n  input vacant_dwellings_leased content integer\n  # Art. 5.Veintitrés.2: «El importe de la deducción se prorrateará en función del\n  # porcentaje de participación en la propiedad del inmueble».\n  input ownership_share content decimal\n  # Art. 5.Veintitrés.3.b): «el precio mensual del alquiler [...] no supere los 700 euros».\n  input monthly_rent content money\n  # Art. 5.Veintitrés.3: vacía un año antes, arrendatario no pariente hasta el tercer\n  # grado y un máximo de tres viviendas.\n  input requirements_met content boolean\n  # Art. 5.Veintitrés.5: la deducción no puede generar una cuota autonómica negativa.\n  input regional_gross_tax content money\n  internal deduction_before_share content money\n  output empty_dwelling_lease_deduction content money",
+      "catala_metadata_sha256": "fb443f2a9a138f44a85ffce0246e0834affe014f98150f952d2cf57dfbb137e0",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-13",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_subsidy_deductions",
+      "title": "Deducción de subvenciones por incendios forestales, ELA y talidomida mediante los tipos medios de gravamen",
+      "articles": [
+        "Galicia 5.Dieciséis",
+        "Galicia 5.Veinticuatro",
+        "Galicia 5.Veintiséis"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_subsidy_deductions",
+      "source_lines": {
+        "incendios_forestales": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:555-559",
+        "ela": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:679-681",
+        "talidomida": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:701-703"
+      },
+      "scopes": [
+        "GaliciaForestFireSubsidyDeduction",
+        "GaliciaAlsSubsidyDeduction",
+        "GaliciaThalidomideAidDeduction"
+      ],
+      "boundary_thresholds": [],
+      "threshold_articles": {},
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaForestFireSubsidyDeduction",
+          "name": "forest_fire_subsidy_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaAlsSubsidyDeduction",
+          "name": "als_subsidy_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaThalidomideAidDeduction",
+          "name": "thalidomide_aid_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaForestFireSubsidyDeduction",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal",
+          "from": "W2-GA-01",
+          "from_scope": "GaliciaGeneralScale",
+          "from_name": "regional_general_average_tax_rate"
+        },
+        {
+          "scope": "GaliciaAlsSubsidyDeduction",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal",
+          "from": "W2-GA-01",
+          "from_scope": "GaliciaGeneralScale",
+          "from_name": "regional_general_average_tax_rate"
+        },
+        {
+          "scope": "GaliciaThalidomideAidDeduction",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal",
+          "from": "W2-GA-01",
+          "from_scope": "GaliciaGeneralScale",
+          "from_name": "regional_general_average_tax_rate"
+        }
+      ],
+      "rounding_notes": [
+        "Los tres scopes multiplican un tipo (fracción en [0, 1], cuatro decimales) por un importe: un solo producto y una sola conversión a `money` (ADR 003 §3.e.3). Si el tipo es `Absent` —base liquidable general cero (ADR 003 §3.e.4)— la deducción es $0, porque no hay cuota que devolver.",
+        "Prohibido reconstruir el tipo medio dentro del módulo: se recibe ya calculado del art. 74.2 (W2-GA-01) para que el redondeo del tipo sea el único legal."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Dieciséis (dos párrafos), del art. 5.Veinticuatro (un párrafo) y del art. 5.Veintiséis (un párrafo).",
+        "Los tres apartados describen la misma mecánica: cuando el contribuyente integra en la base imponible general una subvención o ayuda pública, la deducción es «el resultado de aplicar los tipos medios de gravamen al importe de la subvención en la base liquidable». El tipo que corresponde es el medio general autonómico (art. 74.2), porque la subvención se integra en la base general; el tipo del ahorro no interviene.",
+        "Art. 5.Dieciséis exige que la ayuda sea de las incluidas en el Decreto 76/2025, que no está fijado en `sources/`: la subsunción entra como hecho acreditado del llamador (ADR 003 §4.2).",
+        "Art. 5.Veinticinco (libros de texto) tiene su propio ticket (W2-GA-14) porque su estructura es un porcentaje con tope, no un tipo medio."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_subsidy_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_subsidy_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaForestFireSubsidyDeduction:\n  # Art. 5.Dieciséis: subvenciones del Decreto 76/2025 por los incendios forestales de\n  # 2025 integradas en la base imponible general.\n  input subsidy_deduction_base content money\n  # Art. 5.Dieciséis, párrafo segundo: «el resultado de aplicar los tipos medios de\n  # gravamen al importe de la subvención en la base liquidable». El tipo que corresponde\n  # es el general autonómico (Galicia_scale, art. 74.2 LIRPF).\n  input regional_general_average_tax_rate content optional of decimal\n  output forest_fire_subsidy_deduction content money\n\ndeclaration scope GaliciaAlsSubsidyDeduction:\n  # Art. 5.Veinticuatro: ayudas públicas a personas con diagnóstico de esclerosis lateral\n  # amiotrófica o con sus fenotipos, integradas en la base imponible general.\n  input subsidy_deduction_base content money\n  # Art. 5.Veinticuatro: «aplicar los tipos medios de gravamen al importe de la subvención\n  # o ayuda pública en la base liquidable» (tipo medio general autonómico).\n  input regional_general_average_tax_rate content optional of decimal\n  output als_subsidy_deduction content money\n\ndeclaration scope GaliciaThalidomideAidDeduction:\n  # Art. 5.Veintiséis: ayuda pública a las personas afectadas por la talidomida en España\n  # durante el período 1950-1985, integrada en la base imponible general.\n  input subsidy_deduction_base content money\n  # Art. 5.Veintiséis: «aplicar los tipos medios de gravamen al importe de la ayuda\n  # pública en la base liquidable» (tipo medio general autonómico).\n  input regional_general_average_tax_rate content optional of decimal\n  output thalidomide_aid_deduction content money",
+      "catala_metadata_sha256": "1cf13a01026435fb611f5774bd70a98e5090efdb8b40fc8b87c89131c91c4225",
+      "scope_count": 3
+    },
+    {
+      "id": "W2-GA-14",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_school_materials_deduction",
+      "title": "Deducción por adquisición de libros de texto y material escolar",
+      "articles": [
+        "Galicia 5.Veinticinco"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_school_materials_deduction",
+      "source_lines": {
+        "libros_de_texto": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:683-699"
+      },
+      "scopes": [
+        "GaliciaSchoolMaterialsDeduction"
+      ],
+      "boundary_thresholds": [
+        "$105.00",
+        "$30,000.00",
+        "15 %",
+        "33 %"
+      ],
+      "threshold_articles": {
+        "$105.00": "art. 5.Veinticinco.1, límite por descendiente matriculado",
+        "$30,000.00": "art. 5.Veinticinco.4, renta per cápita máxima de la unidad familiar",
+        "15 %": "art. 5.Veinticinco.1, porcentaje de deducción",
+        "33 %": "art. 5.Veinticinco.4 (miembros que computan por dos con discapacidad igual o superior al 33 %)"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaSchoolMaterialsDeduction",
+          "name": "school_materials_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "El 15 % se aplica con un solo producto sobre la base y el tope por descendiente (105 euros × número de descendientes) se aplica después con `Money.min` (ADR 003 §3.d.1).",
+        "La renta per cápita es un cociente: se calcula en `decimal` (`decimal of family_income / computable_family_members`), se compara con 30.000 euros en `decimal` (ADR 003 §3.a y §3.b) y no se redondea a `money` para comparar. Precondición: `computable_family_members` ≥ 1 (art. 5.Veinticinco.4: «el número de miembros computables»)."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Veinticinco (seis números).",
+        "El apartado 5 es una exclusión: la deducción es incompatible con cualquier beca o ayuda pública del mismo curso que cubra libros o material escolar, y en particular con las del fondo solidario de libros de texto.",
+        "El apartado 4 exige renta per cápita de la unidad familiar igual o inferior a 30.000 euros; la renta es la del ejercicio anterior y los miembros con discapacidad igual o superior al 33 % o pensión de incapacidad permanente computan por dos.",
+        "El apartado 3 remite al prorrateo y a las reglas de convivencia de la normativa estatal (arts. 58 y 61 LIRPF): el número de contribuyentes con derecho lo resuelve el llamador, que ya dispone de `Minimo_personal`.",
+        "La nota de consolidación del art. 5 remite la aplicación del apartado 25 a la declaración de 2025 mediante la disposición adicional quinta de la Ley 5/2025, que no está fijada en `sources/`: la deducción rige en 2026 con el texto del cuerpo y no se modela esa regla transitoria."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_school_materials_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_school_materials_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaSchoolMaterialsDeduction:\n  # Art. 5.Veinticinco.1: «el 15 % de las cantidades satisfechas en el periodo impositivo\n  # para la adquisición de libros de texto [...] y del material escolar», con un límite de\n  # 105 euros por descendiente matriculado.\n  input school_materials_deduction_base content money\n  input qualifying_descendants_count content integer\n  # Art. 5.Veinticinco.4: «la renta per cápita de la unidad familiar sea igual o inferior a\n  # 30.000 euros», calculada dividiendo la renta de la unidad familiar del ejercicio\n  # anterior entre el número de miembros computables (los que acrediten discapacidad\n  # igual o superior al 33 % computan por dos).\n  input family_income content money\n  # El cociente se calcula en `decimal` y se compara con 30.000 euros en `decimal`\n  # (ADR 003 §3.a); precondición: número de miembros computables >= 1.\n  input computable_family_members content decimal\n  # Art. 5.Veinticinco.5: incompatibilidad con becas o ayudas públicas del mismo curso.\n  input public_scholarship_for_same_school_year content boolean\n  internal per_capita_family_income content money\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output school_materials_deduction content money",
+      "catala_metadata_sha256": "886e3ab5940b233ce8b59e3a24e2e3d7a67d7798e032afe8a89002f18cac750c",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-GA-15",
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-GA-01",
+        "W2-GA-02",
+        "W2-GA-03",
+        "W2-GA-04",
+        "W2-GA-05",
+        "W2-GA-06",
+        "W2-GA-07",
+        "W2-GA-08",
+        "W2-GA-09",
+        "W2-GA-10",
+        "W2-GA-11",
+        "W2-GA-12",
+        "W2-GA-13",
+        "W2-GA-14"
+      ],
+      "module_name": "Galicia_tax_liability",
+      "title": "Cierre de la comunidad: ajuste del mínimo del art. 56.3 y cuota líquida autonómica del art. 77",
+      "articles": [
+        "LIRPF 56.3",
+        "LIRPF 73",
+        "LIRPF 77"
+      ],
+      "additional_articles": [
+        "Galicia 4 bis",
+        "LIRPF 56.2"
+      ],
+      "module_header": "> Module Galicia_tax_liability\n> Using Galicia_scale",
+      "source_lines": {
+        "ajuste_minimo": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2110-2114",
+        "suma_cuotas": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2630-2632",
+        "cuota_liquida_autonomica": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2704-2712",
+        "minimo_autonomico": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:237-283"
+      },
+      "scopes": [
+        "GaliciaTaxLiability"
+      ],
+      "boundary_thresholds": [
+        "$0"
+      ],
+      "threshold_articles": {
+        "$0": "art. 77.2 LIRPF «no podrá ser negativo»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "regional_allowance_adjustment",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "regional_net_tax_liability",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-GA-02",
+          "from_scope": "GaliciaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "state_personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "article_68_2_to_68_5_deductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 LIRPF: es input de StateNetTaxLiability (W1-16) y de Filing_obligation_and_modelo100 (W1-20), y ningún ticket lo publica; el llamador lo aporta calculado."
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 7.k y 75 LIRPF); también input de Filing_obligation_and_modelo100 (W1-20)."
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (arts. 64 y 75 LIRPF); también input de Filing_obligation_and_modelo100 (W1-20)."
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "regional_deductions",
+          "type": "list of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Agregación de las deducciones autonómicas de los tickets W2-GA-03 a W2-GA-14: cada una publica su importe y el llamador entrega la lista de las que aplica, ya resueltas las incompatibilidades del art. 5 (arts. 5.Tres.4, 5.Dieciocho.5, 5.Quince, 5.Veinte y 5.Veintiuno). La suma la hace este scope."
+        }
+      ],
+      "rounding_notes": [
+        "El ajuste del art. 56.3 y las cuotas íntegras son restas y sumas de importes legales en `money`: no hay cadena que arrastrar (ADR 003 §3.c.2). Las cuotas íntegras llegan ya redondeadas por la escala (`Fiscal_math.ProgressiveScale`).",
+        "El 50 % de las deducciones del art. 68.2 a 68.5 se calcula sobre un importe legal en `money` con un único producto (art. 77.1.a) y es el mismo importe que ya usa el art. 67 estatal.",
+        "La suma de la lista `regional_deductions` se hace con `Money.sum of (map each amount among regional_deductions to amount)`, que suma importes legales ya redondeados uno a uno."
+      ],
+      "notes": [
+        "Esta es la **interfaz de salida común** de la comunidad: publica `regional_general_gross_tax`, `regional_savings_gross_tax`, `regional_net_tax_liability` y `regional_allowance_adjustment`, los cuatro de tipo `money`, que son exactamente los `input` de `Filing_obligation_and_modelo100.Modelo100StateReturn` (tres) y de `Minimo_personal.TotalPersonalAndFamilyAllowance` (el ajuste). No se exporta ninguna otra salida: el resto son `internal`.",
+        "`regional_allowance_adjustment` = mínimo personal y familiar autonómico (art. 4 bis) − mínimo estatal antes de la modulación: es la lectura del art. 56.3 LIRPF («incrementados o disminuidos … en los importes … aprobados por la Comunidad Autónoma») cuando la Comunidad fija sus propias cuantías. El signo se conserva: Galicia tiene mínimos superiores a los estatales.",
+        "La cuota líquida es la del art. 77.1: cuota íntegra autonómica (suma de las de las bases general y del ahorro, art. 73) menos el 50 % de las deducciones de los apartados 2 a 5 del art. 68 y menos las deducciones autonómicas; con el suelo del art. 77.2 («no podrá ser negativo»), que se modela con `label`/`exception`.",
+        "El 50 % restante de las deducciones del art. 68.2 a 68.5 lo resta el art. 67.1.b) a la cuota íntegra estatal (`State_deductions.StateNetTaxLiability`, W1-16): los dos módulos consumen el mismo importe total y no se solapan.",
+        "`> Using Galicia_scale` es válido porque la tanda W2-B se ejecuta después de fusionar W2-A en `main` (`docs/CATALA_1X_SPEC.md` §7 y AGENTS.md §5). Las deducciones no se invocan como subscope: sus importes entran como datos, porque cada scope de deducción exige los hechos de su artículo y la elección entre deducciones incompatibles es del contribuyente."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_tax_liability_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaTaxLiability:\n  # Art. 56.3 LIRPF y art. 4 bis del Decreto Legislativo 1/2011: el mínimo autonómico y\n  # el mínimo estatal antes de la modulación. Su diferencia es el ajuste del art. 56.3.\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Arts. 50 y 56.2 LIRPF: bases liquidables general y del ahorro (W1-14).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas\n  # en los apartados 2, 3, 4 y 5 del artículo 68 de esta Ley». El otro 50 % ya lo resta\n  # el art. 67.1.b) a la cuota íntegra estatal (State_deductions, W1-16).\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas del art. 5 del Decreto Legislativo\n  # 1/2011 que el contribuyente aplica, cada una ya con sus límites y resueltas por quien\n  # llama las incompatibilidades del propio art. 5.\n  input regional_deductions content list of money\n  internal regional_half_of_article_68_deductions content money\n  internal regional_deductions_total content money\n  internal regional_net_tax_liability_before_floor content money\n  gross_tax_scope scope Galicia_scale.GaliciaGrossTax\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_net_tax_liability content money",
+      "catala_metadata_sha256": "0515174b57ffea27de7fca40e675d880d8067de2416a72b0fabbcdf5c0580730",
+      "scope_count": 1
+    }
+  ],
+  "excluded_2027_notes": [],
+  "excluded_2027_notes_note": "La norma fijada de Galicia no contiene redacción con efectos 1 de enero de 2027: el `source_effective_date` es 2026-03-27 y las notas «Téngase en cuenta» del art. 5 se refieren a efectos de 1 de enero de 2023 y de 2025, ya vigentes. La nota del art. 15 sobre la STC 20/2026 afecta a actos jurídicos documentados, fuera del IRPF.",
+  "out_of_scope": [
+    "Arts. 6 a 13 quater: impuesto sobre sucesiones y donaciones y sobre el patrimonio.",
+    "Arts. 14 a 20: transmisiones patrimoniales, actos jurídicos documentados, hidrocarburos, rifas y juegos.",
+    "Arts. 21 a 34: normas de gestión, comprobación y obligaciones formales.",
+    "Art. 3.Tres a Ocho: definiciones (discapacidad, familia numerosa, actividad agraria, obras de rehabilitación) que se aplican como hechos acreditados del llamador.",
+    "Art. 3 bis: la equiparación de las uniones de hecho al matrimonio no alcanza al capítulo I del título II (IRPF)."
+  ],
+  "open_doubts": [
+    {
+      "id": "D-1",
+      "article": "Galicia 5.Tres.2.b)",
+      "summary": "«En el resto de los casos, la deducción se incrementará en 250 euros adicionales por cada hijo/a»: ¿la familia numerosa de tres o más hijos deduce 250 + 250 × número de hijos, o 250 + 250 × (hijos − 2)? El Planner congela la primera lectura (250 + 250 × hijos) porque el texto no dice «por cada hijo que exceda de dos», pero la diferencia es de 250 a 750 euros por declaración y no hay instrucción de la AEAT en `sources/` que la cierre.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "id": "D-2",
+      "article": "Galicia 5 (incompatibilidades)",
+      "summary": "El art. 5 declara incompatibles varias deducciones entre sí (5.Tres.4, 5.Dieciocho.5, 5.Quince con 9, 10 y 11, 5.Veinte con 13 y 18, 5.Veintiuno con cualquier otra por la misma inversión). No son reglas de cálculo sino una elección del contribuyente: el Planner congela que cada scope calcule su deducción y que el llamador entregue $0 en las no aplicadas al cierre, sin que ningún módulo silencie el conflicto. Falta un ADR que fije esta política para las 15 comunidades.",
+      "severity": "media",
+      "needs_adr": true
+    },
+    {
+      "id": "D-3",
+      "article": "Galicia 4 bis.Dos.b)",
+      "summary": "El aumento de 2.920 euros del art. 4 bis.Dos.b) se concede «cuando el descendiente sea menor de tres años», sin reproducir la extensión del art. 58.2 LIRPF a los supuestos de adopción o acogimiento (período de inscripción y dos siguientes, con independencia de la edad). Decisión adoptada: el art. 4 bis sustituye las cuantías de los arts. 57 a 60, no sus supuestos, así que el aumento se aplica también en la ventana de adopción o acogimiento; conviene contrastarlo con la DGT.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "id": "D-4",
+      "article": "LIRPF 56.3 y Galicia 4 bis",
+      "summary": "El `regional_allowance_adjustment` se modela como la diferencia entre el mínimo autonómico y el mínimo estatal antes de la modulación (lectura del art. 56.3: los mínimos estatales se incrementan o disminuyen en los importes aprobados por la Comunidad). No hay en `sources/` ningún caso publicado de la AEAT con el mínimo autonómico de Galicia que permita contrastar la cifra al céntimo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "id": "D-5",
+      "article": "Galicia 5.Siete",
+      "summary": "«Las cuantías fijadas por esta deducción se duplicarán» cuando el arrendatario tiene un grado igual o superior al 33 %: se duplica el resultado. Duplicar el resultado y duplicar porcentaje y tope dan el mismo importe, así que la duda no cambia ningún caso, pero se documenta para que el auditor no lea una interpretación libre.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "id": "D-6",
+      "article": "Galicia 5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "Los tres apartados mandan aplicar «los tipos medios de gravamen» (en plural) al importe de la subvención en la base liquidable. Se aplica el tipo medio general autonómico del art. 74.2 porque la renta se integra en la base imponible general; el tipo del ahorro no interviene. Si la subvención se integrara en la base del ahorro el resultado cambiaría y el texto no lo prevé.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "id": "D-7",
+      "article": "LIRPF 58, 59 y 61.1.ª (contrato con la Oleada 1)",
+      "summary": "`docs/WAVE1_BACKLOG.json` no lista `allowance_generating_descendants` ni `allowance_generating_ascendants` en el `produces` del ticket W1-11, aunque el módulo `Minimo_personal` las declara y las usa. W2-GA-02 las consume: el contrato queda declarado solo por el consumidor hasta que el Integrador amplíe el `produces` de W1-11.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "id": "D-8",
+      "article": "Proceso (AGENTS.md §1.5 y §5.8)",
+      "summary": "Los quince módulos son nuevos y `clerk.toml` no los registra; `check_repo.py` marca «módulo huérfano» y el Coder no puede tocar `clerk.toml` (verify-scope solo le permite su módulo, su test y su cierre). Hay que decidir si el orquestador pre-registra los esqueletos como en la Oleada 1 o si se amplía el contrato del Coder; sin ello la Definition of Done no se puede cumplir en el worktree.",
+      "severity": "alta",
+      "needs_adr": false
+    },
+    {
+      "id": "D-9",
+      "article": "Galicia 5.Uno",
+      "summary": "Las normas generales del art. 5 (justificación documental adecuada y suficiente del supuesto de hecho y de los requisitos) no generan una magnitud: se modelan como precondición del llamador y no como scope, para que ningún módulo decida la validez de una factura o de un certificado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "id": "D-10",
+      "article": "LIRPF 77.1.b)",
+      "summary": "El cierre recibe las deducciones autonómicas como `list of money` y suma la lista él mismo. La alternativa sería una entrada nominal por deducción (23 entradas): se elige la lista para que la firma del cierre sea idéntica en las 15 comunidades, pero pierde la trazabilidad de qué productor alimenta cada elemento, que aquí solo queda documentada en el `consumes`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "decisions": [
+    {
+      "article": "Galicia 4",
+      "summary": "La tabla del art. 4 se transcribe con sus cuatro columnas y se modela como `list of Fiscal_math.ScaleBracket` aplicada con `Fiscal_math.ProgressiveScale`; el límite de cada tramo pertenece al tramo inferior y la columna «Cuota íntegra» cierra al céntimo, prueba aritmética de ADR 003 §1.2.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 4",
+      "summary": "La cuota íntegra autonómica de la base general se obtiene restando la escala aplicada al mínimo autonómico, no recalculando la base: es el mandato del art. 74.1.2.º y el mismo esquema del art. 63.1 estatal.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 76",
+      "summary": "La escala del ahorro no es competencia autonómica: se transcribe la del art. 76 LIRPF del texto estatal fijado y se modula con la parte del mínimo autonómico que corresponde a la base del ahorro (art. 56.2).",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 75",
+      "summary": "Se modela la especialidad de las anualidades por alimentos del art. 75 (escala aplicada por separado, mínimo incrementado en 1.980 euros y suelo en $0) calcando la estructura ya auditada del art. 64 estatal.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 4 bis",
+      "summary": "El módulo del mínimo autonómico no reclasifica personas: recibe las listas de `Minimo_personal` ya depuradas por los arts. 58, 59 y 61 LIRPF y sustituye solo las cuantías, porque el art. 4 bis fija importes y no supuestos.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 4 bis",
+      "summary": "El prorrateo del art. 61.1.ª se hace en `decimal` y se convierte a `money` una sola vez, con la misma cadena que `Minimo_personal` (ADR 003 §3.c.1).",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 56.3 y 77",
+      "summary": "El cierre de la comunidad publica las cuatro salidas comunes: cuota íntegra de cada base (arts. 73, 74 y 76), ajuste del mínimo del art. 56.3 y cuota líquida del art. 77 con su suelo en $0 del apartado 2.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 77.1.a)",
+      "summary": "El 50 % de las deducciones de los apartados 2 a 5 del art. 68 se resta también de la cuota íntegra autonómica; es el otro 50 % del que resta el art. 67.1.b) a la estatal, y ambos módulos consumen el mismo importe total.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 5.Dos a 5.Veintiséis",
+      "summary": "Cada deducción tiene su propio scope, con sus hechos acreditados como entradas y su coeficiente compuesto en `decimal`; ninguna deducción se resta dentro del scope que la calcula, para que el art. 77.1.b) y su suelo sean el único punto de resta.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 5.Veintidós y 5.Veintitrés",
+      "summary": "Los dos scopes que pueden dejar la cuota negativa reciben la cuota íntegra autonómica y aplican el suelo legal con `Money.min`, porque los apartados 1 y 7 del art. 5.Veintidós y el 5 del art. 5.Veintitrés lo prohíben expresamente.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 3 bis",
+      "summary": "La equiparación de las uniones estables de pareja al matrimonio no se aplica al IRPF: el art. 3 bis limita su ámbito a los capítulos II y IV del título II. Solo se tiene en cuenta donde el art. 5 nombra expresamente a las parejas de hecho (art. 5.Cuatro).",
+      "adr": null
+    }
+  ]
+}
