@@ -1,5 +1,569 @@
 > Using State_deductions
 
-# Tests W1-16 — Deducciones de la cuota integra estatal y cuota liquida estatal
+# Tests de frontera — `State_deductions` (W1-16, arts. 67, 68, 69 y 70, DT 18.ª y DA 50.ª y 58.ª LIRPF)
 
-Pendiente.
+Cubre los cuatro *scopes* del módulo y cada umbral que fija el texto legal, en los cuatro puntos `0`, `u - 0.01`, `u` y `u + 0.01`:
+
+| Umbral | Importe | Precepto |
+| :--- | :--- | :--- |
+| Base máxima de la deducción por inversión en empresas de nueva o reciente creación | `$100,000.00` | Art. 68.1.1.º, párrafo segundo |
+| Base máxima de la deducción por cuotas de afiliación y aportaciones a partidos políticos | `$600.00` | Art. 68.3.c), párrafo final |
+| Límite del 10 por ciento de la base liquidable | 10 % de la base liquidable | Art. 69.1 |
+| Base máxima anual de la deducción por inversión en vivienda habitual | `$9,040.00` | DT 18.ª.2, por remisión al art. 68.1 de 2012 |
+| Suelo no negativo de la cuota líquida estatal | `$0.00` | Art. 67.2 |
+| Incremento del patrimonio igual a la inversión realizada | Cuantía de la inversión | Art. 70.1 |
+
+El umbral `$250.00` que anota el backlog no se prueba: es el primer tramo de la escala de donativos de la Ley 49/2002, que no está fijada en `sources/` y cuyo importe entra como dato (nota de modelado 4 y duda abierta 1). El umbral `$9,040.00` tampoco consta en `sources/` —procede de la redacción del art. 68.1 a 31-12-2012, a la que remite la DT 18.ª.2— y se prueba como valor de la entrada `maximum_annual_deduction_base` (nota de modelado 3).
+
+## 1. `StartupInvestmentDeduction` (art. 68.1.1.º y art. 70)
+
+```catala
+#[test]
+declaration scope Test_Startup_Deduction_Half_Of_Amounts_Paid:
+  output unit scope State_deductions.StartupInvestmentDeduction
+
+#[test]
+declaration scope Test_Startup_Deduction_Excludes_Amounts_With_Regional_Deduction:
+  output unit scope State_deductions.StartupInvestmentDeduction
+
+#[test]
+declaration scope Test_Startup_Deduction_Base_Boundary_Zero:
+  output unit scope State_deductions.StartupInvestmentDeduction
+
+#[test]
+declaration scope Test_Startup_Deduction_Base_Boundary_Below_Maximum:
+  output unit scope State_deductions.StartupInvestmentDeduction
+
+#[test]
+declaration scope Test_Startup_Deduction_Base_Boundary_At_Maximum:
+  output unit scope State_deductions.StartupInvestmentDeduction
+
+#[test]
+declaration scope Test_Startup_Deduction_Base_Boundary_Above_Maximum:
+  output unit scope State_deductions.StartupInvestmentDeduction
+
+#[test]
+declaration scope Test_Startup_Deduction_Patrimony_Increase_Boundary_Zero:
+  output unit scope State_deductions.StartupInvestmentDeduction
+
+#[test]
+declaration scope Test_Startup_Deduction_Patrimony_Increase_Boundary_Below_Investment:
+  output unit scope State_deductions.StartupInvestmentDeduction
+
+#[test]
+declaration scope Test_Startup_Deduction_Patrimony_Increase_Boundary_At_Investment:
+  output unit scope State_deductions.StartupInvestmentDeduction
+
+#[test]
+declaration scope Test_Startup_Deduction_Patrimony_Increase_Boundary_Above_Investment:
+  output unit scope State_deductions.StartupInvestmentDeduction
+
+#[test]
+declaration scope Test_Startup_Deduction_Denied_Without_Entity_Requirements:
+  output unit scope State_deductions.StartupInvestmentDeduction
+```
+
+```catala
+scope Test_Startup_Deduction_Half_Of_Amounts_Paid:
+  definition unit.subscription_amounts_paid equals $10,000.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_met equals true
+  definition unit.patrimony_at_period_start equals $0.00
+  definition unit.patrimony_at_period_end equals $50,000.00
+  assertion unit.startup_investment_deduction_base = $10,000.00
+  assertion unit.startup_investment_deduction = $5,000.00
+
+scope Test_Startup_Deduction_Excludes_Amounts_With_Regional_Deduction:
+  definition unit.subscription_amounts_paid equals $20,000.00
+  definition unit.amounts_with_regional_deduction equals $5,000.00
+  definition unit.entity_and_holding_requirements_met equals true
+  definition unit.patrimony_at_period_start equals $0.00
+  definition unit.patrimony_at_period_end equals $100,000.00
+  assertion unit.startup_investment_deduction_base = $15,000.00
+  assertion unit.startup_investment_deduction = $7,500.00
+
+scope Test_Startup_Deduction_Base_Boundary_Zero:
+  definition unit.subscription_amounts_paid equals $0.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_met equals true
+  definition unit.patrimony_at_period_start equals $0.00
+  definition unit.patrimony_at_period_end equals $0.00
+  assertion unit.startup_investment_deduction_base = $0.00
+  assertion unit.startup_investment_deduction = $0.00
+
+scope Test_Startup_Deduction_Base_Boundary_Below_Maximum:
+  definition unit.subscription_amounts_paid equals $99,999.99
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_met equals true
+  definition unit.patrimony_at_period_start equals $0.00
+  definition unit.patrimony_at_period_end equals $200,000.00
+  assertion unit.startup_investment_deduction_base = $99,999.99
+  assertion unit.startup_investment_deduction = $50,000.00
+
+scope Test_Startup_Deduction_Base_Boundary_At_Maximum:
+  definition unit.subscription_amounts_paid equals $100,000.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_met equals true
+  definition unit.patrimony_at_period_start equals $0.00
+  definition unit.patrimony_at_period_end equals $200,000.00
+  assertion unit.startup_investment_deduction_base = $100,000.00
+  assertion unit.startup_investment_deduction = $50,000.00
+
+scope Test_Startup_Deduction_Base_Boundary_Above_Maximum:
+  definition unit.subscription_amounts_paid equals $100,000.01
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_met equals true
+  definition unit.patrimony_at_period_start equals $0.00
+  definition unit.patrimony_at_period_end equals $200,000.00
+  assertion unit.startup_investment_deduction_base = $100,000.00
+  assertion unit.startup_investment_deduction = $50,000.00
+
+scope Test_Startup_Deduction_Patrimony_Increase_Boundary_Zero:
+  definition unit.subscription_amounts_paid equals $10,000.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_met equals true
+  definition unit.patrimony_at_period_start equals $100,000.00
+  definition unit.patrimony_at_period_end equals $100,000.00
+  assertion unit.startup_investment_deduction = $0.00
+
+scope Test_Startup_Deduction_Patrimony_Increase_Boundary_Below_Investment:
+  definition unit.subscription_amounts_paid equals $10,000.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_met equals true
+  definition unit.patrimony_at_period_start equals $100,000.00
+  definition unit.patrimony_at_period_end equals $109,999.99
+  assertion unit.startup_investment_deduction = $0.00
+
+scope Test_Startup_Deduction_Patrimony_Increase_Boundary_At_Investment:
+  definition unit.subscription_amounts_paid equals $10,000.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_met equals true
+  definition unit.patrimony_at_period_start equals $100,000.00
+  definition unit.patrimony_at_period_end equals $110,000.00
+  assertion unit.startup_investment_deduction = $5,000.00
+
+scope Test_Startup_Deduction_Patrimony_Increase_Boundary_Above_Investment:
+  definition unit.subscription_amounts_paid equals $10,000.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_met equals true
+  definition unit.patrimony_at_period_start equals $100,000.00
+  definition unit.patrimony_at_period_end equals $110,000.01
+  assertion unit.startup_investment_deduction = $5,000.00
+
+scope Test_Startup_Deduction_Denied_Without_Entity_Requirements:
+  definition unit.subscription_amounts_paid equals $10,000.00
+  definition unit.amounts_with_regional_deduction equals $0.00
+  definition unit.entity_and_holding_requirements_met equals false
+  definition unit.patrimony_at_period_start equals $0.00
+  definition unit.patrimony_at_period_end equals $50,000.00
+  assertion unit.startup_investment_deduction_base = $10,000.00
+  assertion unit.startup_investment_deduction = $0.00
+```
+
+## 2. `DonationsDeduction` (art. 68.3 y art. 69.1)
+
+```catala
+#[test]
+declaration scope Test_Donations_Ten_Percent_Of_Donations:
+  output unit scope State_deductions.DonationsDeduction
+
+#[test]
+declaration scope Test_Donations_Party_Contribution_Base_Boundary_Zero:
+  output unit scope State_deductions.DonationsDeduction
+
+#[test]
+declaration scope Test_Donations_Party_Contribution_Base_Boundary_Below_Maximum:
+  output unit scope State_deductions.DonationsDeduction
+
+#[test]
+declaration scope Test_Donations_Party_Contribution_Base_Boundary_At_Maximum:
+  output unit scope State_deductions.DonationsDeduction
+
+#[test]
+declaration scope Test_Donations_Party_Contribution_Base_Boundary_Above_Maximum:
+  output unit scope State_deductions.DonationsDeduction
+
+#[test]
+declaration scope Test_Donations_Limit_Boundary_Zero:
+  output unit scope State_deductions.DonationsDeduction
+
+#[test]
+declaration scope Test_Donations_Limit_Boundary_Below_Ten_Percent:
+  output unit scope State_deductions.DonationsDeduction
+
+#[test]
+declaration scope Test_Donations_Limit_Boundary_At_Ten_Percent:
+  output unit scope State_deductions.DonationsDeduction
+
+#[test]
+declaration scope Test_Donations_Limit_Boundary_Above_Ten_Percent:
+  output unit scope State_deductions.DonationsDeduction
+
+#[test]
+declaration scope Test_Donations_Limit_Binds_Proportionally_Across_Letters:
+  output unit scope State_deductions.DonationsDeduction
+
+#[test]
+declaration scope Test_Donations_Ley_49_2002_Amount_Enters_Whole:
+  output unit scope State_deductions.DonationsDeduction
+```
+
+```catala
+scope Test_Donations_Ten_Percent_Of_Donations:
+  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.donations_to_foundations_and_public_utility_associations equals $1,000.00
+  definition unit.political_party_dues_and_contributions equals $0.00
+  definition unit.general_taxable_base equals $10,000.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $1,000.00
+  assertion unit.donations_deduction = $100.00
+
+scope Test_Donations_Party_Contribution_Base_Boundary_Zero:
+  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.donations_to_foundations_and_public_utility_associations equals $0.00
+  definition unit.political_party_dues_and_contributions equals $0.00
+  definition unit.general_taxable_base equals $100,000.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $0.00
+  assertion unit.donations_deduction = $0.00
+
+scope Test_Donations_Party_Contribution_Base_Boundary_Below_Maximum:
+  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.donations_to_foundations_and_public_utility_associations equals $0.00
+  definition unit.political_party_dues_and_contributions equals $599.99
+  definition unit.general_taxable_base equals $100,000.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $599.99
+  assertion unit.donations_deduction = $120.00
+
+scope Test_Donations_Party_Contribution_Base_Boundary_At_Maximum:
+  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.donations_to_foundations_and_public_utility_associations equals $0.00
+  definition unit.political_party_dues_and_contributions equals $600.00
+  definition unit.general_taxable_base equals $100,000.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $600.00
+  assertion unit.donations_deduction = $120.00
+
+scope Test_Donations_Party_Contribution_Base_Boundary_Above_Maximum:
+  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.donations_to_foundations_and_public_utility_associations equals $0.00
+  definition unit.political_party_dues_and_contributions equals $600.01
+  definition unit.general_taxable_base equals $100,000.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $600.00
+  assertion unit.donations_deduction = $120.00
+
+scope Test_Donations_Limit_Boundary_Zero:
+  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.donations_to_foundations_and_public_utility_associations equals $0.00
+  definition unit.political_party_dues_and_contributions equals $0.00
+  definition unit.general_taxable_base equals $0.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $0.00
+  assertion unit.donations_deduction = $0.00
+
+scope Test_Donations_Limit_Boundary_Below_Ten_Percent:
+  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.donations_to_foundations_and_public_utility_associations equals $999.99
+  definition unit.political_party_dues_and_contributions equals $0.00
+  definition unit.general_taxable_base equals $10,000.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $999.99
+  assertion unit.donations_deduction = $100.00
+
+scope Test_Donations_Limit_Boundary_At_Ten_Percent:
+  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.donations_to_foundations_and_public_utility_associations equals $1,000.00
+  definition unit.political_party_dues_and_contributions equals $0.00
+  definition unit.general_taxable_base equals $10,000.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $1,000.00
+  assertion unit.donations_deduction = $100.00
+
+scope Test_Donations_Limit_Boundary_Above_Ten_Percent:
+  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.donations_to_foundations_and_public_utility_associations equals $1,000.01
+  definition unit.political_party_dues_and_contributions equals $0.00
+  definition unit.general_taxable_base equals $10,000.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $1,000.00
+  assertion unit.donations_deduction = $100.00
+
+scope Test_Donations_Limit_Binds_Proportionally_Across_Letters:
+  # Base del art. 68.3: 1.400 al 10 % + 600 al 20 % = 2.000; el 10 por ciento de
+  # la base liquidable son 1.000, así que el exceso recorta ambas letras a la
+  # mitad: 70,00 + 60,00 = 130,00.
+  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.donations_to_foundations_and_public_utility_associations equals $1,400.00
+  definition unit.political_party_dues_and_contributions equals $600.00
+  definition unit.general_taxable_base equals $10,000.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $1,000.00
+  assertion unit.donations_deduction = $130.00
+
+scope Test_Donations_Ley_49_2002_Amount_Enters_Whole:
+  definition unit.ley_49_2002_deduction equals $300.00
+  definition unit.donations_to_foundations_and_public_utility_associations equals $0.00
+  definition unit.political_party_dues_and_contributions equals $0.00
+  definition unit.general_taxable_base equals $0.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.donations_deduction = $300.00
+```
+
+## 3. `PrimaryResidenceTransitionalDeduction` (DT 18.ª)
+
+```catala
+#[test]
+declaration scope Test_Transitional_Housing_Acquisition_Route:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Rehabilitation_Route:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Disability_Adaptation_Route:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_No_Route_Denies_Deduction:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Requirement_Not_Met:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Requirement_Saved_By_2012_Wording:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Base_Boundary_Zero:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Base_Boundary_Below_Maximum:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Base_Boundary_At_Maximum:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Base_Boundary_Above_Maximum:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+```
+
+```catala
+scope Test_Transitional_Housing_Acquisition_Route:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  assertion unit.primary_residence_transitional_deduction_base = $5,000.00
+  assertion unit.primary_residence_transitional_deduction = $750.00
+
+scope Test_Transitional_Housing_Rehabilitation_Route:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals false
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals true
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  assertion unit.primary_residence_transitional_deduction = $750.00
+
+scope Test_Transitional_Housing_Disability_Adaptation_Route:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals false
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals true
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  assertion unit.primary_residence_transitional_deduction = $750.00
+
+scope Test_Transitional_Housing_No_Route_Denies_Deduction:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals false
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  assertion unit.primary_residence_transitional_deduction = $0.00
+
+scope Test_Transitional_Housing_Requirement_Not_Met:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals false
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  assertion unit.primary_residence_transitional_deduction_base = $5,000.00
+  assertion unit.primary_residence_transitional_deduction = $0.00
+
+scope Test_Transitional_Housing_Requirement_Saved_By_2012_Wording:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals false
+  definition unit.article_68_1_2_2012_wording_applied equals true
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  assertion unit.primary_residence_transitional_deduction = $750.00
+
+scope Test_Transitional_Housing_Base_Boundary_Zero:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $0.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  assertion unit.primary_residence_transitional_deduction_base = $0.00
+  assertion unit.primary_residence_transitional_deduction = $0.00
+
+scope Test_Transitional_Housing_Base_Boundary_Below_Maximum:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $9,039.99
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  assertion unit.primary_residence_transitional_deduction_base = $9,039.99
+  assertion unit.primary_residence_transitional_deduction = $1,356.00
+
+scope Test_Transitional_Housing_Base_Boundary_At_Maximum:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $9,040.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  assertion unit.primary_residence_transitional_deduction_base = $9,040.00
+  assertion unit.primary_residence_transitional_deduction = $1,356.00
+
+scope Test_Transitional_Housing_Base_Boundary_Above_Maximum:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $9,040.01
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  assertion unit.primary_residence_transitional_deduction_base = $9,040.00
+  assertion unit.primary_residence_transitional_deduction = $1,356.00
+```
+
+## 4. `StateNetTaxLiability` (art. 67 y DA 50.ª.6 y DA 58.ª.5)
+
+```catala
+#[test]
+declaration scope Test_State_Net_Tax_Liability_Hundred_And_Half_Share:
+  output unit scope State_deductions.StateNetTaxLiability
+
+#[test]
+declaration scope Test_State_Net_Tax_Liability_Non_Negative_Boundary_At_Zero:
+  output unit scope State_deductions.StateNetTaxLiability
+
+#[test]
+declaration scope Test_State_Net_Tax_Liability_Non_Negative_Boundary_Below_Zero:
+  output unit scope State_deductions.StateNetTaxLiability
+
+#[test]
+declaration scope Test_State_Net_Tax_Liability_Non_Negative_Boundary_Above_Zero:
+  output unit scope State_deductions.StateNetTaxLiability
+
+#[test]
+declaration scope Test_State_Net_Tax_Liability_Halves_Deductions_Of_68_2_To_68_5:
+  output unit scope State_deductions.StateNetTaxLiability
+
+#[test]
+declaration scope Test_State_Net_Tax_Liability_Subtracts_Additional_Deductions_After_68:
+  output unit scope State_deductions.StateNetTaxLiability
+
+#[test]
+declaration scope Test_State_Net_Tax_Liability_Additional_Deductions_Have_No_Floor:
+  output unit scope State_deductions.StateNetTaxLiability
+```
+
+```catala
+scope Test_State_Net_Tax_Liability_Hundred_And_Half_Share:
+  definition unit.state_gross_tax equals $10,000.00
+  definition unit.article_68_1_and_68_6_deductions equals $1,000.00
+  definition unit.article_68_2_to_68_5_deductions equals $2,000.00
+  definition unit.energy_efficiency_housing_deduction equals $0.00
+  definition unit.electric_vehicle_and_charging_point_deduction equals $0.00
+  assertion unit.state_net_tax_liability = $8,000.00
+  assertion unit.state_net_tax_liability_after_additional_state_deductions = $8,000.00
+
+scope Test_State_Net_Tax_Liability_Non_Negative_Boundary_At_Zero:
+  definition unit.state_gross_tax equals $1,000.00
+  definition unit.article_68_1_and_68_6_deductions equals $1,000.00
+  definition unit.article_68_2_to_68_5_deductions equals $0.00
+  definition unit.energy_efficiency_housing_deduction equals $0.00
+  definition unit.electric_vehicle_and_charging_point_deduction equals $0.00
+  assertion unit.state_net_tax_liability = $0.00
+
+scope Test_State_Net_Tax_Liability_Non_Negative_Boundary_Below_Zero:
+  definition unit.state_gross_tax equals $999.99
+  definition unit.article_68_1_and_68_6_deductions equals $1,000.00
+  definition unit.article_68_2_to_68_5_deductions equals $0.00
+  definition unit.energy_efficiency_housing_deduction equals $0.00
+  definition unit.electric_vehicle_and_charging_point_deduction equals $0.00
+  assertion unit.state_net_tax_liability = $0.00
+
+scope Test_State_Net_Tax_Liability_Non_Negative_Boundary_Above_Zero:
+  definition unit.state_gross_tax equals $1,000.01
+  definition unit.article_68_1_and_68_6_deductions equals $1,000.00
+  definition unit.article_68_2_to_68_5_deductions equals $0.00
+  definition unit.energy_efficiency_housing_deduction equals $0.00
+  definition unit.electric_vehicle_and_charging_point_deduction equals $0.00
+  assertion unit.state_net_tax_liability = $0.01
+
+scope Test_State_Net_Tax_Liability_Halves_Deductions_Of_68_2_To_68_5:
+  definition unit.state_gross_tax equals $1,000.00
+  definition unit.article_68_1_and_68_6_deductions equals $0.00
+  definition unit.article_68_2_to_68_5_deductions equals $400.00
+  definition unit.energy_efficiency_housing_deduction equals $0.00
+  definition unit.electric_vehicle_and_charging_point_deduction equals $0.00
+  assertion unit.state_net_tax_liability = $800.00
+
+scope Test_State_Net_Tax_Liability_Subtracts_Additional_Deductions_After_68:
+  definition unit.state_gross_tax equals $1,000.00
+  definition unit.article_68_1_and_68_6_deductions equals $600.00
+  definition unit.article_68_2_to_68_5_deductions equals $400.00
+  definition unit.energy_efficiency_housing_deduction equals $50.00
+  definition unit.electric_vehicle_and_charging_point_deduction equals $30.00
+  assertion unit.state_net_tax_liability = $200.00
+  assertion unit.state_net_tax_liability_after_additional_state_deductions = $120.00
+
+scope Test_State_Net_Tax_Liability_Additional_Deductions_Have_No_Floor:
+  # El art. 67.2 solo impone el suelo al resultado de su apartado 1; la DA 50.ª.6
+  # y la DA 58.ª.5 no fijan suelo para su propia resta y el módulo no lo inventa.
+  definition unit.state_gross_tax equals $1,000.00
+  definition unit.article_68_1_and_68_6_deductions equals $1,000.00
+  definition unit.article_68_2_to_68_5_deductions equals $0.00
+  definition unit.energy_efficiency_housing_deduction equals $10.00
+  definition unit.electric_vehicle_and_charging_point_deduction equals $0.00
+  assertion unit.state_net_tax_liability = $0.00
+  assertion unit.state_net_tax_liability_after_additional_state_deductions = -$10.00
+```
