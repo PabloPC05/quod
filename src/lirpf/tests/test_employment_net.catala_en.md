@@ -1,5 +1,777 @@
 > Using Employment_net
+> Using Fiscal_types
 
-# Tests W1-03 — Rendimiento neto del trabajo, gastos deducibles y reduccion art. 20
+# Tests de frontera — `Employment_net` (W1-03)
 
-Pendiente.
+_Arts. 19 y 20 LIRPF y arts. 10 y 11 RIRPF. Cada umbral del texto legal se prueba en `0`, `u - 0.01`, `u` y `u + 0.01`. Los importes esperados se calculan con la aritmética de `money` documentada en `src/core/fiscal_types.catala_en.md` §4 (dos decimales, redondeo alejándose de cero en cada operación)._
+
+## 1. Gastos deducibles del trabajo (`DeductibleEmploymentExpenses`)
+
+```catala
+#[test]
+declaration scope Test_EmploymentNet_Expenses_Only_Standard:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Expenses_All_Letters:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_College_Fees_499_99:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_College_Fees_500_00:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_College_Fees_500_01:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Legal_Defence_299_99:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Legal_Defence_300_00:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Legal_Defence_300_01:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Other_Expenses_Limit_Below:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Other_Expenses_Limit_At:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Other_Expenses_Limit_Above:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Other_Expenses_Limit_Gross_Zero:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Other_Expenses_Limit_Exhausted:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Disability_Between_33_And_65:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Disability_Mobility_Reduced:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Disability_At_Least_65:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Disability_Not_Active_Worker:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Relocation_Year_Of_Change:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Relocation_Next_Year:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Relocation_Out_Of_Window:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Relocation_Not_Registered:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Relocation_No_Residence_Change:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+
+#[test]
+declaration scope Test_EmploymentNet_Relocation_No_Change_Declared:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses```
+
+```catala
+scope Test_EmploymentNet_Expenses_Only_Standard:
+  definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.other_deductible_expenses = $2,000.00
+  assertion expenses.expenses_excluding_other_expenses = $0.00
+  assertion expenses.deductible_employment_expenses = $2,000.00
+
+scope Test_EmploymentNet_Expenses_All_Letters:
+  definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.social_security_contributions equals $2,000.00
+  definition expenses.passive_rights_deductions equals $100.00
+  definition expenses.orphan_school_contributions equals $50.00
+  definition expenses.union_fees equals $200.00
+  definition expenses.professional_college_fees equals $800.00
+  definition expenses.legal_defence_expenses equals $500.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.expenses_excluding_other_expenses = $3,150.00
+  assertion expenses.other_deductible_expenses = $2,000.00
+  assertion expenses.deductible_employment_expenses = $5,150.00
+
+scope Test_EmploymentNet_College_Fees_499_99:
+  definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $499.99
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.expenses_excluding_other_expenses = $499.99
+  assertion expenses.deductible_employment_expenses = $2,499.99
+
+scope Test_EmploymentNet_College_Fees_500_00:
+  definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $500.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.expenses_excluding_other_expenses = $500.00
+  assertion expenses.deductible_employment_expenses = $2,500.00
+
+scope Test_EmploymentNet_College_Fees_500_01:
+  definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $500.01
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.expenses_excluding_other_expenses = $500.00
+  assertion expenses.deductible_employment_expenses = $2,500.00
+
+scope Test_EmploymentNet_Legal_Defence_299_99:
+  definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $299.99
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.expenses_excluding_other_expenses = $299.99
+  assertion expenses.deductible_employment_expenses = $2,299.99
+
+scope Test_EmploymentNet_Legal_Defence_300_00:
+  definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $300.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.expenses_excluding_other_expenses = $300.00
+  assertion expenses.deductible_employment_expenses = $2,300.00
+
+scope Test_EmploymentNet_Legal_Defence_300_01:
+  definition expenses.gross_employment_income equals $40,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $300.01
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.expenses_excluding_other_expenses = $300.00
+  assertion expenses.deductible_employment_expenses = $2,300.00
+
+scope Test_EmploymentNet_Other_Expenses_Limit_Below:
+  definition expenses.gross_employment_income equals $5,000.00
+  definition expenses.social_security_contributions equals $3,000.01
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.other_deductible_expenses = $1,999.99
+  assertion expenses.deductible_employment_expenses = $5,000.00
+
+scope Test_EmploymentNet_Other_Expenses_Limit_At:
+  definition expenses.gross_employment_income equals $5,000.00
+  definition expenses.social_security_contributions equals $3,000.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.other_deductible_expenses = $2,000.00
+  assertion expenses.deductible_employment_expenses = $5,000.00
+
+scope Test_EmploymentNet_Other_Expenses_Limit_Above:
+  definition expenses.gross_employment_income equals $5,000.00
+  definition expenses.social_security_contributions equals $2,999.99
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.other_deductible_expenses = $2,000.00
+  assertion expenses.deductible_employment_expenses = $4,999.99
+
+scope Test_EmploymentNet_Other_Expenses_Limit_Gross_Zero:
+  definition expenses.gross_employment_income equals $0.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.other_deductible_expenses = $0.00
+  assertion expenses.deductible_employment_expenses = $0.00
+
+scope Test_EmploymentNet_Other_Expenses_Limit_Exhausted:
+  definition expenses.gross_employment_income equals $0.00
+  definition expenses.social_security_contributions equals $100.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.expenses_excluding_other_expenses = $100.00
+  assertion expenses.other_deductible_expenses = $0.00
+  assertion expenses.deductible_employment_expenses = $100.00
+
+scope Test_EmploymentNet_Disability_Between_33_And_65:
+  definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals Between33And65
+  definition expenses.active_worker equals true
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.other_deductible_expenses = $5,500.00
+  assertion expenses.deductible_employment_expenses = $5,500.00
+
+scope Test_EmploymentNet_Disability_Mobility_Reduced:
+  definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals Between33And65
+  definition expenses.active_worker equals true
+  definition expenses.requires_assistance_or_reduced_mobility equals true
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.other_deductible_expenses = $9,750.00
+  assertion expenses.deductible_employment_expenses = $9,750.00
+
+scope Test_EmploymentNet_Disability_At_Least_65:
+  definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals AtLeast65
+  definition expenses.active_worker equals true
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.other_deductible_expenses = $9,750.00
+  assertion expenses.deductible_employment_expenses = $9,750.00
+
+scope Test_EmploymentNet_Disability_Not_Active_Worker:
+  definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals AtLeast65
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.other_deductible_expenses = $2,000.00
+  assertion expenses.deductible_employment_expenses = $2,000.00
+
+scope Test_EmploymentNet_Relocation_Year_Of_Change:
+  definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals true
+  definition expenses.relocation_requires_change_of_residence equals true
+  definition expenses.relocation_period_offset equals Present content 0
+  assertion expenses.other_deductible_expenses = $4,000.00
+  assertion expenses.deductible_employment_expenses = $4,000.00
+
+scope Test_EmploymentNet_Relocation_Next_Year:
+  definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals true
+  definition expenses.relocation_requires_change_of_residence equals true
+  definition expenses.relocation_period_offset equals Present content 1
+  assertion expenses.other_deductible_expenses = $4,000.00
+  assertion expenses.deductible_employment_expenses = $4,000.00
+
+scope Test_EmploymentNet_Relocation_Out_Of_Window:
+  definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals true
+  definition expenses.relocation_requires_change_of_residence equals true
+  definition expenses.relocation_period_offset equals Present content 2
+  assertion expenses.other_deductible_expenses = $2,000.00
+  assertion expenses.deductible_employment_expenses = $2,000.00
+
+scope Test_EmploymentNet_Relocation_Not_Registered:
+  definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals true
+  definition expenses.relocation_period_offset equals Present content 0
+  assertion expenses.other_deductible_expenses = $2,000.00
+  assertion expenses.deductible_employment_expenses = $2,000.00
+
+scope Test_EmploymentNet_Relocation_No_Residence_Change:
+  definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals true
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Present content 0
+  assertion expenses.other_deductible_expenses = $2,000.00
+  assertion expenses.deductible_employment_expenses = $2,000.00
+
+scope Test_EmploymentNet_Relocation_No_Change_Declared:
+  definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals true
+  definition expenses.relocation_requires_change_of_residence equals true
+  definition expenses.relocation_period_offset equals Absent
+  assertion expenses.other_deductible_expenses = $2,000.00
+  assertion expenses.deductible_employment_expenses = $2,000.00
+```
+
+## 2. Reducción por obtención de rendimientos del trabajo (`EmploymentIncomeReduction`)
+
+```catala
+#[test]
+declaration scope Test_EmploymentNet_Reduction_Net_Zero:
+  output reduction scope Employment_net.EmploymentIncomeReduction
+
+#[test]
+declaration scope Test_EmploymentNet_Reduction_Other_Income_6499_99:
+  output reduction scope Employment_net.EmploymentIncomeReduction
+
+#[test]
+declaration scope Test_EmploymentNet_Reduction_Other_Income_6500_00:
+  output reduction scope Employment_net.EmploymentIncomeReduction
+
+#[test]
+declaration scope Test_EmploymentNet_Reduction_Other_Income_6500_01:
+  output reduction scope Employment_net.EmploymentIncomeReduction
+
+#[test]
+declaration scope Test_EmploymentNet_Reduction_Bracket_A_14851_99:
+  output reduction scope Employment_net.EmploymentIncomeReduction
+
+#[test]
+declaration scope Test_EmploymentNet_Reduction_Bracket_A_14852_00:
+  output reduction scope Employment_net.EmploymentIncomeReduction
+
+#[test]
+declaration scope Test_EmploymentNet_Reduction_Bracket_B_14852_01:
+  output reduction scope Employment_net.EmploymentIncomeReduction
+
+#[test]
+declaration scope Test_EmploymentNet_Reduction_Bracket_B_17673_51:
+  output reduction scope Employment_net.EmploymentIncomeReduction
+
+#[test]
+declaration scope Test_EmploymentNet_Reduction_Bracket_B_17673_52:
+  output reduction scope Employment_net.EmploymentIncomeReduction
+
+#[test]
+declaration scope Test_EmploymentNet_Reduction_Bracket_C_17673_53:
+  output reduction scope Employment_net.EmploymentIncomeReduction
+
+#[test]
+declaration scope Test_EmploymentNet_Reduction_Bracket_C_19747_49:
+  output reduction scope Employment_net.EmploymentIncomeReduction
+
+#[test]
+declaration scope Test_EmploymentNet_Reduction_Net_19747_50:
+  output reduction scope Employment_net.EmploymentIncomeReduction
+
+#[test]
+declaration scope Test_EmploymentNet_Reduction_Net_19747_51:
+  output reduction scope Employment_net.EmploymentIncomeReduction```
+
+```catala
+scope Test_EmploymentNet_Reduction_Net_Zero:
+  definition reduction.gross_employment_income equals $0.00
+  definition reduction.expenses_excluding_other_expenses equals $0.00
+  definition reduction.non_employment_income_excluding_exempt equals $0.00
+  assertion reduction.employment_income_reduction = $7,302.00
+
+scope Test_EmploymentNet_Reduction_Other_Income_6499_99:
+  definition reduction.gross_employment_income equals $10,000.00
+  definition reduction.expenses_excluding_other_expenses equals $0.00
+  definition reduction.non_employment_income_excluding_exempt equals $6,499.99
+  assertion reduction.employment_income_reduction = $7,302.00
+
+scope Test_EmploymentNet_Reduction_Other_Income_6500_00:
+  definition reduction.gross_employment_income equals $10,000.00
+  definition reduction.expenses_excluding_other_expenses equals $0.00
+  definition reduction.non_employment_income_excluding_exempt equals $6,500.00
+  assertion reduction.employment_income_reduction = $7,302.00
+
+scope Test_EmploymentNet_Reduction_Other_Income_6500_01:
+  definition reduction.gross_employment_income equals $10,000.00
+  definition reduction.expenses_excluding_other_expenses equals $0.00
+  definition reduction.non_employment_income_excluding_exempt equals $6,500.01
+  assertion reduction.employment_income_reduction = $0.00
+
+scope Test_EmploymentNet_Reduction_Bracket_A_14851_99:
+  definition reduction.gross_employment_income equals $14,851.99
+  definition reduction.expenses_excluding_other_expenses equals $0.00
+  definition reduction.non_employment_income_excluding_exempt equals $0.00
+  assertion reduction.employment_income_reduction = $7,302.00
+
+scope Test_EmploymentNet_Reduction_Bracket_A_14852_00:
+  definition reduction.gross_employment_income equals $14,852.00
+  definition reduction.expenses_excluding_other_expenses equals $0.00
+  definition reduction.non_employment_income_excluding_exempt equals $0.00
+  assertion reduction.employment_income_reduction = $7,302.00
+
+scope Test_EmploymentNet_Reduction_Bracket_B_14852_01:
+  definition reduction.gross_employment_income equals $14,852.01
+  definition reduction.expenses_excluding_other_expenses equals $0.00
+  definition reduction.non_employment_income_excluding_exempt equals $0.00
+  assertion reduction.employment_income_reduction = $7,301.98
+
+scope Test_EmploymentNet_Reduction_Bracket_B_17673_51:
+  definition reduction.gross_employment_income equals $17,673.51
+  definition reduction.expenses_excluding_other_expenses equals $0.00
+  definition reduction.non_employment_income_excluding_exempt equals $0.00
+  assertion reduction.employment_income_reduction = $2,364.36
+
+scope Test_EmploymentNet_Reduction_Bracket_B_17673_52:
+  definition reduction.gross_employment_income equals $17,673.52
+  definition reduction.expenses_excluding_other_expenses equals $0.00
+  definition reduction.non_employment_income_excluding_exempt equals $0.00
+  assertion reduction.employment_income_reduction = $2,364.34
+
+scope Test_EmploymentNet_Reduction_Bracket_C_17673_53:
+  definition reduction.gross_employment_income equals $17,673.53
+  definition reduction.expenses_excluding_other_expenses equals $0.00
+  definition reduction.non_employment_income_excluding_exempt equals $0.00
+  assertion reduction.employment_income_reduction = $2,364.33
+
+scope Test_EmploymentNet_Reduction_Bracket_C_19747_49:
+  definition reduction.gross_employment_income equals $19,747.49
+  definition reduction.expenses_excluding_other_expenses equals $0.00
+  definition reduction.non_employment_income_excluding_exempt equals $0.00
+  assertion reduction.employment_income_reduction = $0.01
+
+scope Test_EmploymentNet_Reduction_Net_19747_50:
+  definition reduction.gross_employment_income equals $19,747.50
+  definition reduction.expenses_excluding_other_expenses equals $0.00
+  definition reduction.non_employment_income_excluding_exempt equals $0.00
+  assertion reduction.employment_income_reduction = $0.00
+
+scope Test_EmploymentNet_Reduction_Net_19747_51:
+  definition reduction.gross_employment_income equals $19,747.51
+  definition reduction.expenses_excluding_other_expenses equals $0.00
+  definition reduction.non_employment_income_excluding_exempt equals $0.00
+  assertion reduction.employment_income_reduction = $0.00
+```
+
+## 3. Rendimiento neto del trabajo (`NetEmploymentIncome`)
+
+```catala
+#[test]
+declaration scope Test_EmploymentNet_Chain_No_Reduction:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+  output reduction scope Employment_net.EmploymentIncomeReduction
+  output result scope Employment_net.NetEmploymentIncome
+
+#[test]
+declaration scope Test_EmploymentNet_Chain_With_Bracket_C_Reduction:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+  output reduction scope Employment_net.EmploymentIncomeReduction
+  output result scope Employment_net.NetEmploymentIncome
+
+#[test]
+declaration scope Test_EmploymentNet_Chain_Reduction_Floor_Zero:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+  output reduction scope Employment_net.EmploymentIncomeReduction
+  output result scope Employment_net.NetEmploymentIncome
+
+#[test]
+declaration scope Test_EmploymentNet_Chain_Negative_Without_Reduction:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+  output reduction scope Employment_net.EmploymentIncomeReduction
+  output result scope Employment_net.NetEmploymentIncome
+
+#[test]
+declaration scope Test_EmploymentNet_Chain_Negative_With_Reduction:
+  output expenses scope Employment_net.DeductibleEmploymentExpenses
+  output reduction scope Employment_net.EmploymentIncomeReduction
+  output result scope Employment_net.NetEmploymentIncome```
+
+```catala
+scope Test_EmploymentNet_Chain_No_Reduction:
+  definition expenses.gross_employment_income equals $30,000.00
+  definition expenses.social_security_contributions equals $1,500.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $100.00
+  definition expenses.professional_college_fees equals $600.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  definition reduction.gross_employment_income equals $30,000.00
+  definition reduction.expenses_excluding_other_expenses equals expenses.expenses_excluding_other_expenses
+  definition reduction.non_employment_income_excluding_exempt equals $0.00
+  definition result.gross_employment_income equals $30,000.00
+  definition result.deductible_employment_expenses equals expenses.deductible_employment_expenses
+  definition result.employment_income_reduction equals reduction.employment_income_reduction
+  assertion result.net_employment_income = $25,900.00
+
+scope Test_EmploymentNet_Chain_With_Bracket_C_Reduction:
+  definition expenses.gross_employment_income equals $20,000.00
+  definition expenses.social_security_contributions equals $1,500.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  definition reduction.gross_employment_income equals $20,000.00
+  definition reduction.expenses_excluding_other_expenses equals expenses.expenses_excluding_other_expenses
+  definition reduction.non_employment_income_excluding_exempt equals $0.00
+  definition result.gross_employment_income equals $20,000.00
+  definition result.deductible_employment_expenses equals expenses.deductible_employment_expenses
+  definition result.employment_income_reduction equals reduction.employment_income_reduction
+  assertion result.net_employment_income = $15,077.85
+
+scope Test_EmploymentNet_Chain_Reduction_Floor_Zero:
+  definition expenses.gross_employment_income equals $3,000.00
+  definition expenses.social_security_contributions equals $0.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  definition reduction.gross_employment_income equals $3,000.00
+  definition reduction.expenses_excluding_other_expenses equals expenses.expenses_excluding_other_expenses
+  definition reduction.non_employment_income_excluding_exempt equals $0.00
+  definition result.gross_employment_income equals $3,000.00
+  definition result.deductible_employment_expenses equals expenses.deductible_employment_expenses
+  definition result.employment_income_reduction equals reduction.employment_income_reduction
+  assertion result.net_employment_income = $0.00
+
+scope Test_EmploymentNet_Chain_Negative_Without_Reduction:
+  definition expenses.gross_employment_income equals $1,000.00
+  definition expenses.social_security_contributions equals $2,000.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  definition reduction.gross_employment_income equals $1,000.00
+  definition reduction.expenses_excluding_other_expenses equals expenses.expenses_excluding_other_expenses
+  definition reduction.non_employment_income_excluding_exempt equals $7,000.00
+  definition result.gross_employment_income equals $1,000.00
+  definition result.deductible_employment_expenses equals expenses.deductible_employment_expenses
+  definition result.employment_income_reduction equals reduction.employment_income_reduction
+  assertion result.net_employment_income = -$1,000.00
+
+scope Test_EmploymentNet_Chain_Negative_With_Reduction:
+  definition expenses.gross_employment_income equals $1,000.00
+  definition expenses.social_security_contributions equals $2,000.00
+  definition expenses.passive_rights_deductions equals $0.00
+  definition expenses.orphan_school_contributions equals $0.00
+  definition expenses.union_fees equals $0.00
+  definition expenses.professional_college_fees equals $0.00
+  definition expenses.legal_defence_expenses equals $0.00
+  definition expenses.disability_level equals None
+  definition expenses.active_worker equals false
+  definition expenses.requires_assistance_or_reduced_mobility equals false
+  definition expenses.unemployed_registered_at_employment_office equals false
+  definition expenses.relocation_requires_change_of_residence equals false
+  definition expenses.relocation_period_offset equals Absent
+  definition reduction.gross_employment_income equals $1,000.00
+  definition reduction.expenses_excluding_other_expenses equals expenses.expenses_excluding_other_expenses
+  definition reduction.non_employment_income_excluding_exempt equals $6,500.00
+  definition result.gross_employment_income equals $1,000.00
+  definition result.deductible_employment_expenses equals expenses.deductible_employment_expenses
+  definition result.employment_income_reduction equals reduction.employment_income_reduction
+  assertion result.net_employment_income = $0.00
+```
