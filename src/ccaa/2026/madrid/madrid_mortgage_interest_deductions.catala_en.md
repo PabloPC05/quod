@@ -7,11 +7,7 @@ Esqueleto creado por el Integrador con la `catala-metadata` congelada por el Pla
 texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
 modifica sin pasar por el Planner.
 
-Este ticket declara sub-scopes cuyas entradas solo puede definir la implementación, así que la
-`catala-metadata` congelada va aquí como texto literal (huella `db63784b286be9dce5235afc9fb82beeddd14575e5e79a20a6f07c4b129e27cc`): el Coder la
-pega **sin cambios** en un bloque `catala-metadata` al escribir el bloque `catala` que define esas entradas.
-
-```text
+```catala-metadata
 declaration scope MadridMortgageCostIncreaseDeduction:
   # Art. 10: 25 % del exceso de intereses sobre los que resultarían del euríbor
   # de diciembre de 2022, con el límite de 300 euros anuales y precio de

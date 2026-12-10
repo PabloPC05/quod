@@ -8,11 +8,7 @@ Esqueleto creado por el Integrador con la `catala-metadata` congelada por el Pla
 texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
 modifica sin pasar por el Planner.
 
-Este ticket declara sub-scopes cuyas entradas solo puede definir la implementación, así que la
-`catala-metadata` congelada va aquí como texto literal (huella `0dc288cab9f1d83fe513244f6474013707b190322de5401dc252e0d5f95485ca`): el Coder la
-pega **sin cambios** en un bloque `catala-metadata` al escribir el bloque `catala` que define esas entradas.
-
-```text
+```catala-metadata
 declaration structure MadridFosteredMinor:
   data foster_care_days content integer
   data adopted_during_period content boolean

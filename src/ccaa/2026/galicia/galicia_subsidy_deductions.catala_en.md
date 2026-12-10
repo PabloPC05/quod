@@ -7,11 +7,7 @@ Esqueleto creado por el Integrador con la `catala-metadata` congelada por el Pla
 texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
 modifica sin pasar por el Planner.
 
-Este ticket declara sub-scopes cuyas entradas solo puede definir la implementación, así que la
-`catala-metadata` congelada va aquí como texto literal (huella `1cf13a01026435fb611f5774bd70a98e5090efdb8b40fc8b87c89131c91c4225`): el Coder la
-pega **sin cambios** en un bloque `catala-metadata` al escribir el bloque `catala` que define esas entradas.
-
-```text
+```catala-metadata
 declaration scope GaliciaForestFireSubsidyDeduction:
   # Art. 5.Dieciséis: subvenciones del Decreto 76/2025 por los incendios forestales de
   # 2025 integradas en la base imponible general.

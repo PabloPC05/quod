@@ -8,11 +8,7 @@ Esqueleto creado por el Integrador con la `catala-metadata` congelada por el Pla
 texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
 modifica sin pasar por el Planner.
 
-Este ticket declara sub-scopes cuyas entradas solo puede definir la implementación, así que la
-`catala-metadata` congelada va aquí como texto literal (huella `da98485406d42a30059639f00a588ab3b0ec02b596f84f5a7bfc22318637fedf`): el Coder la
-pega **sin cambios** en un bloque `catala-metadata` al escribir el bloque `catala` que define esas entradas.
-
-```text
+```catala-metadata
 declaration scope GaliciaChildcareDeduction:
   # Art. 5.Cinco: «el 30 % de las cantidades satisfechas en el período, con el límite
   # máximo de 400 euros, y 600 euros si tienen dos o más hijos».

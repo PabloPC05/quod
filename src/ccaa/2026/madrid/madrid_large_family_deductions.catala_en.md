@@ -8,11 +8,7 @@ Esqueleto creado por el Integrador con la `catala-metadata` congelada por el Pla
 texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
 modifica sin pasar por el Planner.
 
-Este ticket declara sub-scopes cuyas entradas solo puede definir la implementación, así que la
-`catala-metadata` congelada va aquí como texto literal (huella `b6cf3042923bb9e89d930895a791b30df1ac17ef5a4c74f38e4523e62f6c7b1b`): el Coder la
-pega **sin cambios** en un bloque `catala-metadata` al escribir el bloque `catala` que define esas entradas.
-
-```text
+```catala-metadata
 declaration enumeration MadridLargeFamilyCategory:
   -- General
   -- Special

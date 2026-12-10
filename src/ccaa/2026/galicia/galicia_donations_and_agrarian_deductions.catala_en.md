@@ -7,11 +7,7 @@ Esqueleto creado por el Integrador con la `catala-metadata` congelada por el Pla
 texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
 modifica sin pasar por el Planner.
 
-Este ticket declara sub-scopes cuyas entradas solo puede definir la implementación, así que la
-`catala-metadata` congelada va aquí como texto literal (huella `1d9c72f9f73ca148f292fbf8ef2a95ac8fe170d972af20eae2199d7300803b0c`): el Coder la
-pega **sin cambios** en un bloque `catala-metadata` al escribir el bloque `catala` que define esas entradas.
-
-```text
+```catala-metadata
 declaration scope GaliciaResearchDonationsDeduction:
   # Art. 5.Doce.1: «el 25 %, hasta el límite del 10 % de dicha cuota, de los donativos
   # monetarios» a centros de investigación y entidades asimiladas.

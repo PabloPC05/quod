@@ -5,15 +5,11 @@
 # W2-GA-02 — Mínimo personal y familiar autonómico: contribuyente, descendientes, ascendientes y discapacidad
 
 Esqueleto creado por el Integrador con la `catala-metadata` congelada por el Planner
-(`docs/wave2_backlog/galicia.json`, ticket `W2-GA-02`; artículos: Galicia 4 bis). La implementación, el
+(`docs/wave2_backlog/galicia.json`, ticket `W2-GA-02`; artículos: Galicia 4 bis, LIRPF 57, LIRPF 58, LIRPF 59, LIRPF 60, LIRPF 61). La implementación, el
 texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
 modifica sin pasar por el Planner.
 
-Este ticket declara sub-scopes cuyas entradas solo puede definir la implementación, así que la
-`catala-metadata` congelada va aquí como texto literal (huella `cdb0f19f223d271756fc1d4a65c1f4ecb77cf24739679e0b674f76ad31b4707c`): el Coder la
-pega **sin cambios** en un bloque `catala-metadata` al escribir el bloque `catala` que define esas entradas.
-
-```text
+```catala-metadata
 declaration scope GaliciaTaxpayerAllowance:
   # Art. 4 bis.Uno del Decreto Legislativo 1/2011 y art. 61.3.ª LIRPF: la edad se
   # determina a la fecha de devengo.

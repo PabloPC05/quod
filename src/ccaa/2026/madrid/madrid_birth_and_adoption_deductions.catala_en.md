@@ -8,11 +8,7 @@ Esqueleto creado por el Integrador con la `catala-metadata` congelada por el Pla
 texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
 modifica sin pasar por el Planner.
 
-Este ticket declara sub-scopes cuyas entradas solo puede definir la implementación, así que la
-`catala-metadata` congelada va aquí como texto literal (huella `38dd7e29e69b0cb5dd62c94d8826bbae67501566cc9c83afa1931de88c1ab9f3`): el Coder la
-pega **sin cambios** en un bloque `catala-metadata` al escribir el bloque `catala` que define esas entradas.
-
-```text
+```catala-metadata
 declaration scope MadridBirthOrAdoptionDeduction:
   # Art. 4.1 y 4.2: 721,70 euros por hijo nacido o adoptado, duplicados en el
   # primer período cuando el parto o la adopción es múltiple.

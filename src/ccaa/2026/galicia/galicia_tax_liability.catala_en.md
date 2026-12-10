@@ -4,15 +4,16 @@
 # W2-GA-15 — Cierre de la comunidad: ajuste del mínimo del art. 56.3 y cuota líquida autonómica del art. 77
 
 Esqueleto creado por el Integrador con la `catala-metadata` congelada por el Planner
-(`docs/wave2_backlog/galicia.json`, ticket `W2-GA-15`; artículos: LIRPF 56.3, LIRPF 73, LIRPF 77). La implementación, el
+(`docs/wave2_backlog/galicia.json`, ticket `W2-GA-15`; artículos: LIRPF 56.3, LIRPF 73, LIRPF 77, Galicia 4 bis, LIRPF 56.2). La implementación, el
 texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
 modifica sin pasar por el Planner.
 
-Este ticket declara sub-scopes cuyas entradas solo puede definir la implementación, así que la
-`catala-metadata` congelada va aquí como texto literal (huella `0515174b57ffea27de7fca40e675d880d8067de2416a72b0fabbcdf5c0580730`): el Coder la
-pega **sin cambios** en un bloque `catala-metadata` al escribir el bloque `catala` que define esas entradas.
+Las 1 líneas de sub-scope de la spec van comentadas en este esqueleto: el Coder pega la
+`catala-metadata` congelada **completa y sin cambios** (huella `0515174b57ffea27de7fca40e675d880d8067de2416a72b0fabbcdf5c0580730`) al escribir
+el bloque `catala` que alimenta esos sub-scopes. La interfaz pública (`input`/`output`) ya está
+expuesta para que el Oracle pueda escribir sus tests en paralelo.
 
-```text
+```catala-metadata
 declaration scope GaliciaTaxLiability:
   # Art. 56.3 LIRPF y art. 4 bis del Decreto Legislativo 1/2011: el mínimo autonómico y
   # el mínimo estatal antes de la modulación. Su diferencia es el ajuste del art. 56.3.
@@ -35,7 +36,7 @@ declaration scope GaliciaTaxLiability:
   internal regional_half_of_article_68_deductions content money
   internal regional_deductions_total content money
   internal regional_net_tax_liability_before_floor content money
-  gross_tax_scope scope Galicia_scale.GaliciaGrossTax
+  # [sub-scope de la spec congelada; lo declara el Coder] gross_tax_scope scope Galicia_scale.GaliciaGrossTax
   output regional_allowance_adjustment content money
   output regional_general_gross_tax content money
   output regional_savings_gross_tax content money

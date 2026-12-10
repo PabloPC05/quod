@@ -7,11 +7,7 @@ Esqueleto creado por el Integrador con la `catala-metadata` congelada por el Pla
 texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
 modifica sin pasar por el Planner.
 
-Este ticket declara sub-scopes cuyas entradas solo puede definir la implementación, así que la
-`catala-metadata` congelada va aquí como texto literal (huella `aff187ad7b9ce3f3c768a9ea22122e5cd9d978d3d233531af7d11c25ebab1317`): el Coder la
-pega **sin cambios** en un bloque `catala-metadata` al escribir el bloque `catala` que define esas entradas.
-
-```text
+```catala-metadata
 declaration scope MadridPrimaryResidenceLeaseDeduction:
   # Art. 8: 30 % de las cantidades satisfechas, con un máximo de 1.237,20
   # euros, para menores de cuarenta años y solo si lo abonado supera el 20 %

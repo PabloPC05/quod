@@ -16,8 +16,8 @@ declaration scope MadridDisabilityAllowance:
   input taxpayer_disability_level content Fiscal_types.DisabilityLevel
   input taxpayer_requires_assistance_or_reduced_mobility content boolean
   # Art. 2 quater c) y d): por cada ascendiente o descendiente con discapacidad.
-  input ascendants content list of Minimo_personal.Ascendant
-  input descendants content list of Minimo_personal.Descendant
+  input allowance_generating_ascendants content list of Minimo_personal.Ascendant
+  input allowance_generating_descendants content list of Minimo_personal.Descendant
   internal taxpayer_amount content decimal
   internal taxpayer_assistance_increase content decimal
   internal relative_amounts content list of decimal

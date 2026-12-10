@@ -353,9 +353,10 @@ parafrasear (`scripts/check_legal_text.py` compara párrafo a párrafo contra `s
 Esta es la `catala-metadata` congelada del ticket, con su huella
 `{ticket.get('catala_metadata_sha256') or backlog.get('freeze', {}).get('catala_metadata_sha256')}`.
 Si crees que está mal, **no la edites**: cierra el ticket con la duda en `open_doubts`.
-Tu módulo ya existe como esqueleto en `main`. Si el esqueleto guarda esta spec en un bloque
-```` ```text ```` (porque declara sub-scopes cuyas entradas solo puede definir la implementación),
-pégala **sin cambios** en un bloque ```` ```catala-metadata ```` y borra el bloque `text`.
+Tu módulo ya existe como esqueleto en `main`, con la interfaz pública de esta spec. Si el
+esqueleto lleva líneas de sub-scope comentadas (`# [sub-scope de la spec congelada; …]`), sustituye
+su bloque `catala-metadata` por la spec de aquí **completa y sin cambios** al escribir el bloque
+`catala` que define las entradas de esos sub-scopes.
 
 ```catala-metadata
 {metadata}

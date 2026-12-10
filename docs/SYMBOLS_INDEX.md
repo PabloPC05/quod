@@ -11,49 +11,49 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Magnitud | Total |
 | :--- | ---: |
 | Módulos | 55 |
-| Scopes | 79 |
-| Estructuras | 8 |
-| Enumeraciones | 21 |
-| Variantes de enumeración | 94 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 1292 |
+| Scopes | 139 |
+| Estructuras | 13 |
+| Enumeraciones | 22 |
+| Variantes de enumeración | 96 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 1700 |
 
 ## 1. Resumen por módulo
 
 | Módulo | Archivo | Scopes | Estructuras | Enumeraciones | Dependencias (`> Using`) |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| `Galicia_assistance_and_internet_deductions` | `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md` | 0 | 0 | 0 | `Fiscal_types` |
+| `Galicia_assistance_and_internet_deductions` | `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Galicia_birth_deduction` | `src/ccaa/2026/galicia/galicia_birth_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
-| `Galicia_care_and_rent_deductions` | `src/ccaa/2026/galicia/galicia_care_and_rent_deductions.catala_en.md` | 0 | 0 | 0 | `Fiscal_types` |
-| `Galicia_donations_and_agrarian_deductions` | `src/ccaa/2026/galicia/galicia_donations_and_agrarian_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Galicia_empty_dwelling_deductions` | `src/ccaa/2026/galicia/galicia_empty_dwelling_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Galicia_energy_deductions` | `src/ccaa/2026/galicia/galicia_energy_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Galicia_family_deductions` | `src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Galicia_heritage_and_village_deductions` | `src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Galicia_market_and_project_deductions` | `src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` | 0 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
-| `Galicia_new_company_deductions` | `src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` | 0 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Galicia_care_and_rent_deductions` | `src/ccaa/2026/galicia/galicia_care_and_rent_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Galicia_donations_and_agrarian_deductions` | `src/ccaa/2026/galicia/galicia_donations_and_agrarian_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Galicia_empty_dwelling_deductions` | `src/ccaa/2026/galicia/galicia_empty_dwelling_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Galicia_energy_deductions` | `src/ccaa/2026/galicia/galicia_energy_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Galicia_family_deductions` | `src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Galicia_heritage_and_village_deductions` | `src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Galicia_market_and_project_deductions` | `src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `Galicia_new_company_deductions` | `src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Galicia_school_materials_deduction` | `src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md` | 1 | 0 | 0 | — |
-| `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Galicia_tax_liability` | `src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md` | 0 | 0 | 0 | `Galicia_scale` |
-| `Madrid_ascendants_and_selfemployment_deductions` | `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Madrid_birth_and_adoption_deductions` | `src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md` | 0 | 0 | 0 | `Fiscal_types` |
+| `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` | 3 | 0 | 0 | — |
+| `Galicia_tax_liability` | `src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md` | 1 | 0 | 0 | `Galicia_scale` |
+| `Madrid_ascendants_and_selfemployment_deductions` | `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Madrid_birth_and_adoption_deductions` | `src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Madrid_deduction_limits` | `src/ccaa/2026/madrid/madrid_deduction_limits.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
-| `Madrid_deferred_housing_deductions` | `src/ccaa/2026/madrid/madrid_deferred_housing_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Madrid_descendants_minimum` | `src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md` | 0 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `Madrid_deferred_housing_deductions` | `src/ccaa/2026/madrid/madrid_deferred_housing_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Madrid_descendants_minimum` | `src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Madrid_disability_minimum` | `src/ccaa/2026/madrid/madrid_disability_minimum.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Madrid_donations_deduction` | `src/ccaa/2026/madrid/madrid_donations_deduction.catala_en.md` | 1 | 0 | 0 | — |
-| `Madrid_education_deductions` | `src/ccaa/2026/madrid/madrid_education_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Madrid_foster_care_deductions` | `src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md` | 0 | 0 | 0 | `Fiscal_types` |
-| `Madrid_housing_lease_deductions` | `src/ccaa/2026/madrid/madrid_housing_lease_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Madrid_investment_deductions` | `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Madrid_large_family_deductions` | `src/ccaa/2026/madrid/madrid_large_family_deductions.catala_en.md` | 0 | 0 | 0 | `Fiscal_types` |
-| `Madrid_mortgage_interest_deductions` | `src/ccaa/2026/madrid/madrid_mortgage_interest_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Madrid_regional_gross_tax` | `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md` | 0 | 0 | 0 | `Fiscal_math`, `State_gross_tax` |
+| `Madrid_education_deductions` | `src/ccaa/2026/madrid/madrid_education_deductions.catala_en.md` | 2 | 1 | 0 | — |
+| `Madrid_foster_care_deductions` | `src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md` | 2 | 2 | 0 | `Fiscal_types` |
+| `Madrid_housing_lease_deductions` | `src/ccaa/2026/madrid/madrid_housing_lease_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Madrid_investment_deductions` | `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md` | 3 | 1 | 0 | — |
+| `Madrid_large_family_deductions` | `src/ccaa/2026/madrid/madrid_large_family_deductions.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
+| `Madrid_mortgage_interest_deductions` | `src/ccaa/2026/madrid/madrid_mortgage_interest_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Madrid_regional_gross_tax` | `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md` | 3 | 0 | 0 | `Fiscal_math`, `State_gross_tax` |
 | `Madrid_regional_settlement` | `src/ccaa/2026/madrid/madrid_regional_settlement.catala_en.md` | 1 | 0 | 0 | — |
-| `Madrid_studies_deductions` | `src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md` | 0 | 0 | 0 | — |
-| `Madrid_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md` | 0 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
-| `Madrid_vacant_and_depopulation_housing_deductions` | `src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md` | 0 | 0 | 0 | — |
+| `Madrid_studies_deductions` | `src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md` | 2 | 1 | 0 | — |
+| `Madrid_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `Madrid_vacant_and_depopulation_housing_deductions` | `src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 2 | 0 | 7 | — |
 | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` | 4 | 0 | 2 | `Differential_deductions`, `Fiscal_math`, `Fiscal_types` |
@@ -83,7 +83,21 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 Dependencias: `Fiscal_types`
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`GaliciaDisabledSeniorAssistanceDeduction`**
+
+- entradas: `accrual_date` (date), `filing_mode` (Fiscal_types.FilingMode), `public_or_concerted_residence_user` (boolean), `requires_assistance_or_reduced_mobility` (boolean), `tax_base_minus_personal_and_family_allowance` (money), `taxpayer_birth_date` (date), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `third_party_assistance_deduction_base` (money)
+- internos: `coefficient` (decimal), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `disabled_senior_assistance_deduction` (money)
+
+**`GaliciaHighSpeedInternetDeduction`**
+
+- entradas: `contract_subscribed_in_period` (boolean), `internet_deduction_base` (money), `line_for_sole_household_use` (boolean), `provider_change_or_previous_lines` (boolean)
+- internos: `coefficient` (decimal)
+- sub-scopes: —
+- salidas: `high_speed_internet_deduction` (money)
 
 ### `Galicia_birth_deduction` — `src/ccaa/2026/galicia/galicia_birth_deduction.catala_en.md`
 
@@ -102,61 +116,236 @@ Dependencias: `Fiscal_types`
 
 Dependencias: `Fiscal_types`
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`GaliciaChildcareDeduction`**
+
+- entradas: `both_parents_registered_in_social_security` (boolean), `childcare_deduction_base` (money), `children_aged_three_or_less` (integer), `filing_mode` (Fiscal_types.FilingMode), `household_employee_registered_in_social_security` (boolean), `tax_base_minus_personal_and_family_allowance` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `coefficient` (decimal), `maximum_deduction` (money), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `childcare_deduction` (money)
+
+**`GaliciaPrimaryResidenceRentDeduction`**
+
+- entradas: `accrual_date` (date), `deposit_or_denunciation_evidence` (boolean), `filing_mode` (Fiscal_types.FilingMode), `lease_contract_date` (date), `minor_children_count` (integer), `rent_deduction_base` (money), `tax_base_before_minimum_reductions` (money), `taxpayer_birth_date` (date), `taxpayers_sharing_deduction` (integer), `tenant_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: `coefficient` (decimal), `disability_coefficient` (decimal), `maximum_deduction` (money), `sharing_share` (decimal), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `primary_residence_rent_deduction` (money)
 
 ### `Galicia_donations_and_agrarian_deductions` — `src/ccaa/2026/galicia/galicia_donations_and_agrarian_deductions.catala_en.md`
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`GaliciaAgrarianCompanyInvestmentDeduction`**
+
+- entradas: `investment_deduction_base` (money), `requirements_met` (boolean)
+- internos: `coefficient` (decimal)
+- sub-scopes: —
+- salidas: `agrarian_company_investment_deduction` (money)
+
+**`GaliciaResearchDonationsDeduction`**
+
+- entradas: `donation_deduction_base` (money), `regional_gross_tax` (money)
+- internos: `coefficient` (decimal), `donation_limit` (money)
+- sub-scopes: —
+- salidas: `research_donations_deduction` (money)
 
 ### `Galicia_empty_dwelling_deductions` — `src/ccaa/2026/galicia/galicia_empty_dwelling_deductions.catala_en.md`
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`GaliciaEmptyDwellingLeaseDeduction`**
+
+- entradas: `monthly_rent` (money), `ownership_share` (decimal), `regional_gross_tax` (money), `requirements_met` (boolean), `vacant_dwellings_leased` (integer)
+- internos: `deduction_before_share` (money)
+- sub-scopes: —
+- salidas: `empty_dwelling_lease_deduction` (money)
+
+**`GaliciaEmptyDwellingRefurbishmentDeduction`**
+
+- entradas: `dwellings_leased_in_period` (integer), `regional_gross_tax` (money), `requirements_met` (boolean), `works_deduction_base` (money)
+- internos: `coefficient` (decimal), `deduction_before_quota_limit` (money), `maximum_deduction_base` (money)
+- sub-scopes: —
+- salidas: `empty_dwelling_refurbishment_deduction` (money)
 
 ### `Galicia_energy_deductions` — `src/ccaa/2026/galicia/galicia_energy_deductions.catala_en.md`
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`GaliciaEnergyEfficiencyWorksDeduction`**
+
+- entradas: `certificate_fees_and_rates` (money), `ownership_share` (decimal), `requirements_met` (boolean), `works_deduction_base` (money)
+- internos: `coefficient` (decimal), `maximum_deduction_base` (money), `prorated_certificate_fees` (money)
+- sub-scopes: —
+- salidas: `energy_efficiency_works_deduction` (money)
+
+**`GaliciaRenewableClimatizationDeduction`**
+
+- entradas: `installation_deduction_base` (money), `ownership_share` (decimal), `requirements_met` (boolean)
+- internos: `coefficient` (decimal)
+- sub-scopes: —
+- salidas: `renewable_climatization_deduction` (money)
 
 ### `Galicia_family_deductions` — `src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md`
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`GaliciaChildrenFamilyDeduction`**
+
+- entradas: `descendants_generating_allowance` (integer), `large_family_special_category` (boolean), `large_family_title` (boolean), `qualifying_children_count` (integer), `taxpayer_or_descendant_disability_at_least_65` (boolean), `taxpayers_sharing_deduction` (integer)
+- internos: `disability_coefficient` (decimal), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `large_family_deduction` (money), `two_descendants_family_deduction` (money)
+
+**`GaliciaFosterCareDeduction`**
+
+- entradas: `adoption_of_fostered_minor_in_period` (boolean), `fostered_minors_count` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `foster_care_deduction` (money)
 
 ### `Galicia_heritage_and_village_deductions` — `src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md`
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`GaliciaHistoricCentreRehabilitationDeduction`**
+
+- entradas: `rehabilitation_deduction_base` (money), `requirements_met` (boolean)
+- internos: `coefficient` (decimal)
+- sub-scopes: —
+- salidas: `historic_centre_rehabilitation_deduction` (money)
+
+**`GaliciaModelVillageHousingDeduction`**
+
+- entradas: `acquisition_deduction_base` (money), `housing_is_habitual_residence` (boolean), `requirements_met` (boolean)
+- internos: `coefficient` (decimal), `maximum_deduction_base` (money)
+- sub-scopes: —
+- salidas: `model_village_housing_deduction` (money)
 
 ### `Galicia_market_and_project_deductions` — `src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md`
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`GaliciaExpansionMarketInvestmentDeduction`**
+
+- entradas: `investment_deduction_base` (money), `requirements_met` (boolean)
+- internos: `coefficient` (decimal), `instalment_share` (decimal), `total_deduction` (money)
+- sub-scopes: —
+- salidas: `expansion_market_investment_deduction` (money)
+
+**`GaliciaSpecialInterestProjectInvestmentDeduction`**
+
+- entradas: `investment_deduction_base` (money), `requirements_met` (boolean)
+- internos: `coefficient` (decimal), `maximum_deduction_base` (money)
+- sub-scopes: —
+- salidas: `special_interest_project_investment_deduction` (money)
 
 ### `Galicia_minimum` — `src/ccaa/2026/galicia/galicia_minimum.catala_en.md`
 
 Dependencias: `Fiscal_types`, `Minimo_personal`
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`GaliciaAscendantsAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_ascendants` (list of Minimo_personal.Ascendant)
+- internos: `regional_ascendant_amounts` (list of money), `regional_ascendants_prorated_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_ascendants_allowance` (money)
+
+**`GaliciaDescendantsAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_descendants` (list of Minimo_personal.Descendant)
+- internos: `regional_descendant_amounts` (list of money), `regional_descendants_prorated_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_descendants_allowance` (money)
+
+**`GaliciaDisabilityAllowance`**
+
+- entradas: `allowance_generating_ascendants` (list of Minimo_personal.Ascendant), `allowance_generating_descendants` (list of Minimo_personal.Descendant), `contributor_disability_level` (Fiscal_types.DisabilityLevel), `contributor_requires_assistance_or_reduced_mobility` (boolean)
+- internos: `ascendants_prorated_disability_amounts` (list of decimal), `contributor_assistance_expenses` (money), `contributor_disability_minimum` (money), `descendants_prorated_disability_amounts` (list of decimal), `disability_ascendants` (list of Minimo_personal.Ascendant), `disability_descendants` (list of Minimo_personal.Descendant)
+- sub-scopes: —
+- salidas: `regional_ascendants_disability_allowance` (money), `regional_contributor_disability_allowance` (money), `regional_descendants_disability_allowance` (money), `regional_disability_allowance` (money)
+
+**`GaliciaPersonalAndFamilyAllowance`**
+
+- entradas: `regional_ascendants_allowance` (money), `regional_descendants_allowance` (money), `regional_disability_allowance` (money), `regional_taxpayer_personal_allowance` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_personal_and_family_allowance` (money)
+
+**`GaliciaTaxpayerAllowance`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `regional_taxpayer_personal_allowance` (money)
 
 ### `Galicia_new_company_deductions` — `src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md`
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`GaliciaNewCompanyFinancingDeduction`**
+
+- entradas: `investment_deduction_base` (money), `loaned_or_guaranteed_deduction_base` (money), `participation_and_entity_requirements_met` (boolean)
+- internos: `coefficient` (decimal)
+- sub-scopes: —
+- salidas: `new_company_financing_deduction` (money)
+
+**`GaliciaNewCompanyInvestmentDeduction`**
+
+- entradas: `innovative_technology_or_university_entity` (boolean), `investment_deduction_base` (money), `participation_and_entity_requirements_met` (boolean)
+- internos: `additional_coefficient` (decimal), `coefficient` (decimal)
+- sub-scopes: —
+- salidas: `new_company_investment_deduction` (money)
 
 ### `Galicia_scale` — `src/ccaa/2026/galicia/galicia_scale.catala_en.md`
 
 Dependencias: `Fiscal_math`, `Fiscal_types`
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`GaliciaGeneralScale`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
+- internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
+- sub-scopes: —
+- salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`GaliciaGrossTax`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+- sub-scopes: —
+- salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
+
+**`GaliciaMinimumAllocation`**
+
+- entradas: `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `minimum_not_in_general_base` (money)
+- sub-scopes: —
+- salidas: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+
+**`GaliciaSavingsScale`**
+
+- entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
+- internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
+- sub-scopes: —
+- salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
 
 ### `Galicia_school_materials_deduction` — `src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md`
 
@@ -175,25 +364,81 @@ Dependencias: —
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`GaliciaAlsSubsidyDeduction`**
+
+- entradas: `regional_general_average_tax_rate` (optional of decimal), `subsidy_deduction_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `als_subsidy_deduction` (money)
+
+**`GaliciaForestFireSubsidyDeduction`**
+
+- entradas: `regional_general_average_tax_rate` (optional of decimal), `subsidy_deduction_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `forest_fire_subsidy_deduction` (money)
+
+**`GaliciaThalidomideAidDeduction`**
+
+- entradas: `regional_general_average_tax_rate` (optional of decimal), `subsidy_deduction_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `thalidomide_aid_deduction` (money)
 
 ### `Galicia_tax_liability` — `src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md`
 
 Dependencias: `Galicia_scale`
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`GaliciaTaxLiability`**
+
+- entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
+- sub-scopes: —
+- salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
 ### `Madrid_ascendants_and_selfemployment_deductions` — `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md`
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridAscendantsCareDeduction`**
+
+- entradas: `entitled_ascendants_count` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `deduction_amount` (decimal)
+- sub-scopes: —
+- salidas: `ascendants_care_deduction` (money)
+
+**`MadridYoungSelfEmploymentDeduction`**
+
+- entradas: `activity_mainly_in_madrid` (boolean), `first_census_registration` (boolean), `registered_for_one_year` (boolean), `taxpayer_age` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `young_selfemployment_deduction` (money)
 
 ### `Madrid_birth_and_adoption_deductions` — `src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md`
 
 Dependencias: `Fiscal_types`
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridBirthOrAdoptionDeduction`**
+
+- entradas: `article_4_income_limit_met` (boolean), `children_count` (integer), `family_unit_income_limit_met` (boolean), `filing_mode` (Fiscal_types.FilingMode), `first_period` (boolean), `lives_with_both_parents` (boolean), `multiple_birth_or_adoption` (boolean), `taxpayers_sharing_deduction` (integer)
+- internos: `amount_coefficient` (decimal)
+- sub-scopes: —
+- salidas: `birth_or_adoption_deduction` (money)
+
+**`MadridInternationalAdoptionDeduction`**
+
+- entradas: `adopted_children_count` (integer), `filing_mode` (Fiscal_types.FilingMode), `lives_with_both_adoptive_parents` (boolean), `taxpayers_sharing_deduction` (integer)
+- internos: `amount_coefficient` (decimal)
+- sub-scopes: —
+- salidas: `international_adoption_deduction` (money)
 
 ### `Madrid_deduction_limits` — `src/ccaa/2026/madrid/madrid_deduction_limits.catala_en.md`
 
@@ -212,13 +457,34 @@ Dependencias: `Fiscal_types`
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridBirthOrAdoptionHousingDeduction`**
+
+- entradas: `acquisition_price` (money), `articles_10_to_13_bis_income_limit_met` (boolean)
+- internos: `deduction_amount` (decimal), `deduction_tenths` (integer)
+- sub-scopes: —
+- salidas: `birth_or_adoption_housing_deduction` (money)
+
+**`MadridDepopulationHousingAcquisitionDeduction`**
+
+- entradas: `acquisition_price` (money), `articles_10_to_13_bis_income_limit_met` (boolean), `municipality_population` (integer), `residence_maintained` (boolean), `taxpayer_age` (integer)
+- internos: `deduction_amount` (decimal), `deduction_tenths` (integer)
+- sub-scopes: —
+- salidas: `depopulation_housing_acquisition_deduction` (money)
 
 ### `Madrid_descendants_minimum` — `src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md`
 
 Dependencias: `Fiscal_types`, `Minimo_personal`
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridDescendantsAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_descendants` (list of Minimo_personal.Descendant)
+- internos: `amount_per_descendant` (list of decimal), `entitled_descendants` (list of Minimo_personal.Descendant)
+- sub-scopes: —
+- salidas: `regional_descendants_allowance` (money)
 
 ### `Madrid_disability_minimum` — `src/ccaa/2026/madrid/madrid_disability_minimum.catala_en.md`
 
@@ -228,7 +494,7 @@ Dependencias: `Fiscal_types`, `Minimo_personal`
 
 **`MadridDisabilityAllowance`**
 
-- entradas: `ascendants` (list of Minimo_personal.Ascendant), `descendants` (list of Minimo_personal.Descendant), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `taxpayer_requires_assistance_or_reduced_mobility` (boolean)
+- entradas: `allowance_generating_ascendants` (list of Minimo_personal.Ascendant), `allowance_generating_descendants` (list of Minimo_personal.Descendant), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `taxpayer_requires_assistance_or_reduced_mobility` (boolean)
 - internos: `relative_amounts` (list of decimal), `taxpayer_amount` (decimal), `taxpayer_assistance_increase` (decimal)
 - sub-scopes: —
 - salidas: `regional_disability_allowance` (money)
@@ -250,43 +516,183 @@ Dependencias: —
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridEducationExpensesDeduction`**
+
+- entradas: `articles_10_to_13_bis_income_limit_met` (boolean), `students` (list of MadridStudentEducationExpenses)
+- internos: `amount_per_student` (list of decimal)
+- sub-scopes: —
+- salidas: `education_expenses_deduction` (money)
+
+**`MadridHouseholdEmployeeContributionsDeduction`**
+
+- entradas: `articles_10_to_13_bis_income_limit_met` (boolean), `household_employee_contributions` (money), `large_family_titleholder` (boolean)
+- internos: `deduction_amount` (decimal)
+- sub-scopes: —
+- salidas: `household_employee_contributions_deduction` (money)
+
+#### Estructuras
+
+**`MadridStudentEducationExpenses`**
+
+- datos: `first_cycle_infant_education` (boolean), `grants_covering_expenses` (money), `school_uniform_amount` (money), `schooling_and_languages_amount` (money), `taxpayers_sharing_deduction` (integer)
 
 ### `Madrid_foster_care_deductions` — `src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md`
 
 Dependencias: `Fiscal_types`
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridFamilyFosterCareDeduction`**
+
+- entradas: `articles_6_7_8_income_limit_met` (boolean), `fostered_minors` (list of MadridFosteredMinor)
+- internos: `amount_per_minor` (list of decimal), `qualifying_minors` (list of MadridFosteredMinor)
+- sub-scopes: —
+- salidas: `family_foster_care_deduction` (money)
+
+**`MadridUnpaidElderlyFosterCareDeduction`**
+
+- entradas: `articles_6_7_8_income_limit_met` (boolean), `fostered_persons` (list of MadridFosteredPerson)
+- internos: `amount_per_person` (list of decimal), `qualifying_persons` (list of MadridFosteredPerson)
+- sub-scopes: —
+- salidas: `unpaid_elderly_foster_care_deduction` (money)
+
+#### Estructuras
+
+**`MadridFosteredMinor`**
+
+- datos: `adopted_during_period` (boolean), `foster_care_days` (integer), `taxpayers_sharing_deduction` (integer)
+
+**`MadridFosteredPerson`**
+
+- datos: `age` (integer), `disability_level` (Fiscal_types.DisabilityLevel), `foster_care_days` (integer), `received_regional_grants` (boolean), `relationship_degree` (integer), `taxpayers_sharing_deduction` (integer)
 
 ### `Madrid_housing_lease_deductions` — `src/ccaa/2026/madrid/madrid_housing_lease_deductions.catala_en.md`
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridLeaseExpensesDeduction`**
+
+- entradas: `lease_expenses_amount` (money)
+- internos: `deduction_amount` (decimal)
+- sub-scopes: —
+- salidas: `lease_expenses_deduction` (money)
+
+**`MadridPrimaryResidenceLeaseDeduction`**
+
+- entradas: `articles_6_7_8_income_limit_met` (boolean), `family_unit_income_limit_met` (boolean), `general_tax_base` (money), `rent_amounts_paid` (money), `savings_tax_base` (money), `taxpayer_age` (integer)
+- internos: `deduction_amount` (decimal), `rent_over_twenty_percent` (boolean)
+- sub-scopes: —
+- salidas: `primary_residence_lease_deduction` (money)
 
 ### `Madrid_investment_deductions` — `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md`
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridMabInvestmentDeduction`**
+
+- entradas: `investment_amount` (money), `requirements_met` (boolean)
+- internos: `deduction_amount` (decimal)
+- sub-scopes: —
+- salidas: `mab_investment_deduction` (money)
+
+**`MadridNewEntityInvestmentDeduction`**
+
+- entradas: `investments` (list of MadridEntityInvestment)
+- internos: `amount_per_investment` (list of decimal)
+- sub-scopes: —
+- salidas: `new_entity_investment_deduction` (money)
+
+**`MadridNewResidentInvestmentDeduction`**
+
+- entradas: `acquisition_value` (money), `articles_15_and_17_deductions_applied` (boolean), `requirements_met` (boolean)
+- internos: `deduction_amount` (decimal)
+- sub-scopes: —
+- salidas: `new_resident_investment_deduction` (money)
+
+#### Estructuras
+
+**`MadridEntityInvestment`**
+
+- datos: `investment_amount` (money), `requirements_met` (boolean), `university_or_research_entity` (boolean)
 
 ### `Madrid_large_family_deductions` — `src/ccaa/2026/madrid/madrid_large_family_deductions.catala_en.md`
 
 Dependencias: `Fiscal_types`
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridLargeFamilyDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `large_family_category` (MadridLargeFamilyCategory), `regional_gross_tax` (money)
+- internos: `annual_cap` (money), `deduction_amount` (decimal)
+- sub-scopes: —
+- salidas: `large_family_deduction` (money)
+
+**`MadridLowIncomeLargeFamilyDeduction`**
+
+- entradas: `entitled_descendants_count` (integer), `general_tax_base` (money), `other_regional_deductions` (money), `regional_gross_tax` (money), `savings_tax_base` (money), `state_deductions_against_regional_gross_tax` (money)
+- internos: `deduction_amount` (decimal), `remaining_regional_gross_tax` (decimal)
+- sub-scopes: —
+- salidas: `low_income_large_family_deduction` (money)
+
+#### Enumeraciones
+
+**`MadridLargeFamilyCategory`**
+
+- variantes: `General`, `Special`
 
 ### `Madrid_mortgage_interest_deductions` — `src/ccaa/2026/madrid/madrid_mortgage_interest_deductions.catala_en.md`
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridMortgageCostIncreaseDeduction`**
+
+- entradas: `acquisition_price` (money), `article_12_deduction_applied` (boolean), `articles_10_to_13_bis_income_limit_met` (boolean), `interest_at_december_2022_euribor` (money), `interest_paid` (money)
+- internos: `deduction_amount` (decimal), `excess_interest` (decimal)
+- sub-scopes: —
+- salidas: `mortgage_cost_increase_deduction` (money)
+
+**`MadridYoungMortgageInterestDeduction`**
+
+- entradas: `interest_paid` (money), `taxpayer_age` (integer)
+- internos: `deduction_amount` (decimal)
+- sub-scopes: —
+- salidas: `young_mortgage_interest_deduction` (money)
 
 ### `Madrid_regional_gross_tax` — `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md`
 
 Dependencias: `Fiscal_math`, `State_gross_tax`
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridGeneralScale`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `minimum_in_general_base` (money)
+- internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
+- sub-scopes: —
+- salidas: `general_average_tax_rate` (optional of decimal), `general_base_regional_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`MadridGrossTax`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_ascendants_allowance` (money), `regional_descendants_allowance` (money), `regional_disability_allowance` (money), `regional_taxpayer_personal_allowance` (money), `savings_taxable_base` (money)
+- internos: `minimum_not_in_general_base` (money)
+- sub-scopes: —
+- salidas: `minimum_in_general_base` (money), `minimum_in_savings_base` (money), `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_personal_and_family_allowance` (money), `regional_savings_gross_tax` (money)
+
+**`MadridSavingsScale`**
+
+- entradas: `minimum_in_savings_base` (money), `savings_taxable_base` (money)
+- internos: `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
+- sub-scopes: —
+- salidas: `savings_base_regional_gross_tax` (money)
 
 ### `Madrid_regional_settlement` — `src/ccaa/2026/madrid/madrid_regional_settlement.catala_en.md`
 
@@ -305,19 +711,67 @@ Dependencias: —
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridStudiesLoanInterestDeduction`**
+
+- entradas: `study_loans` (list of MadridStudyLoan)
+- internos: `interest_total` (decimal)
+- sub-scopes: —
+- salidas: `studies_loan_interest_deduction` (money)
+
+**`MadridYoungStudiesDeduction`**
+
+- entradas: `full_course_enrolled` (boolean), `registration_fees_paid` (money), `social_security_registered_days` (integer), `taxpayer_age` (integer)
+- internos: `deduction_amount` (decimal)
+- sub-scopes: —
+- salidas: `young_studies_deduction` (money)
+
+#### Estructuras
+
+**`MadridStudyLoan`**
+
+- datos: `granted_by_credit_entity` (boolean), `interest_paid` (money)
 
 ### `Madrid_taxpayer_and_ascendants_minimum` — `src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md`
 
 Dependencias: `Fiscal_types`, `Minimo_personal`
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridAscendantsAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_ascendants` (list of Minimo_personal.Ascendant)
+- internos: `amount_per_ascendant` (list of decimal), `ascendant_ages` (list of integer)
+- sub-scopes: —
+- salidas: `regional_ascendants_allowance` (money)
+
+**`MadridTaxpayerPersonalAllowance`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `regional_taxpayer_personal_allowance` (money)
 
 ### `Madrid_vacant_and_depopulation_housing_deductions` — `src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md`
 
 Dependencias: —
 
-Sin declaraciones `scope`, `structure` ni `enumeration`.
+#### Scopes
+
+**`MadridDepopulationResidenceChangeDeduction`**
+
+- entradas: `articles_10_to_13_bis_income_limit_met` (boolean), `municipality_population` (integer), `residence_maintained` (boolean), `taxpayer_age` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `depopulation_residence_change_deduction` (money)
+
+**`MadridVacantHousingLeaseDeduction`**
+
+- entradas: `lease_requirements_met` (boolean), `leased_dwellings_count` (integer), `owned_dwelling_count` (integer), `property_ownership_share` (decimal)
+- internos: `deduction_amount` (decimal)
+- sub-scopes: —
+- salidas: `vacant_housing_lease_deduction` (money)
 
 ### `Fiscal_math` — `src/core/fiscal_math.catala_en.md`
 
@@ -1155,8 +1609,39 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `FixedWithholdings` | scope | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
 | `ForalTerritory` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `ForeignWorkExemption` | scope | `Exemptions_and_accrual` | `src/lirpf/2026/exemptions_and_accrual.catala_en.md` |
+| `GaliciaAgrarianCompanyInvestmentDeduction` | scope | `Galicia_donations_and_agrarian_deductions` | `src/ccaa/2026/galicia/galicia_donations_and_agrarian_deductions.catala_en.md` |
+| `GaliciaAlsSubsidyDeduction` | scope | `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` |
+| `GaliciaAscendantsAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
 | `GaliciaBirthOrAdoptionDeduction` | scope | `Galicia_birth_deduction` | `src/ccaa/2026/galicia/galicia_birth_deduction.catala_en.md` |
+| `GaliciaChildcareDeduction` | scope | `Galicia_care_and_rent_deductions` | `src/ccaa/2026/galicia/galicia_care_and_rent_deductions.catala_en.md` |
+| `GaliciaChildrenFamilyDeduction` | scope | `Galicia_family_deductions` | `src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md` |
+| `GaliciaDescendantsAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaDisabilityAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaDisabledSeniorAssistanceDeduction` | scope | `Galicia_assistance_and_internet_deductions` | `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md` |
+| `GaliciaEmptyDwellingLeaseDeduction` | scope | `Galicia_empty_dwelling_deductions` | `src/ccaa/2026/galicia/galicia_empty_dwelling_deductions.catala_en.md` |
+| `GaliciaEmptyDwellingRefurbishmentDeduction` | scope | `Galicia_empty_dwelling_deductions` | `src/ccaa/2026/galicia/galicia_empty_dwelling_deductions.catala_en.md` |
+| `GaliciaEnergyEfficiencyWorksDeduction` | scope | `Galicia_energy_deductions` | `src/ccaa/2026/galicia/galicia_energy_deductions.catala_en.md` |
+| `GaliciaExpansionMarketInvestmentDeduction` | scope | `Galicia_market_and_project_deductions` | `src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md` |
+| `GaliciaForestFireSubsidyDeduction` | scope | `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` |
+| `GaliciaFosterCareDeduction` | scope | `Galicia_family_deductions` | `src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md` |
+| `GaliciaGeneralScale` | scope | `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` |
+| `GaliciaGrossTax` | scope | `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` |
+| `GaliciaHighSpeedInternetDeduction` | scope | `Galicia_assistance_and_internet_deductions` | `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md` |
+| `GaliciaHistoricCentreRehabilitationDeduction` | scope | `Galicia_heritage_and_village_deductions` | `src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md` |
+| `GaliciaMinimumAllocation` | scope | `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` |
+| `GaliciaModelVillageHousingDeduction` | scope | `Galicia_heritage_and_village_deductions` | `src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md` |
+| `GaliciaNewCompanyFinancingDeduction` | scope | `Galicia_new_company_deductions` | `src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md` |
+| `GaliciaNewCompanyInvestmentDeduction` | scope | `Galicia_new_company_deductions` | `src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md` |
+| `GaliciaPersonalAndFamilyAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaPrimaryResidenceRentDeduction` | scope | `Galicia_care_and_rent_deductions` | `src/ccaa/2026/galicia/galicia_care_and_rent_deductions.catala_en.md` |
+| `GaliciaRenewableClimatizationDeduction` | scope | `Galicia_energy_deductions` | `src/ccaa/2026/galicia/galicia_energy_deductions.catala_en.md` |
+| `GaliciaResearchDonationsDeduction` | scope | `Galicia_donations_and_agrarian_deductions` | `src/ccaa/2026/galicia/galicia_donations_and_agrarian_deductions.catala_en.md` |
+| `GaliciaSavingsScale` | scope | `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` |
 | `GaliciaSchoolMaterialsDeduction` | scope | `Galicia_school_materials_deduction` | `src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md` |
+| `GaliciaSpecialInterestProjectInvestmentDeduction` | scope | `Galicia_market_and_project_deductions` | `src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md` |
+| `GaliciaTaxLiability` | scope | `Galicia_tax_liability` | `src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md` |
+| `GaliciaTaxpayerAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |
+| `GaliciaThalidomideAidDeduction` | scope | `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` |
 | `GeneralExemptions` | scope | `Exemptions_and_accrual` | `src/lirpf/2026/exemptions_and_accrual.catala_en.md` |
 | `GeneralMovableCapital` | scope | `Movable_capital_income` | `src/lirpf/2026/movable_capital_income.catala_en.md` |
 | `GeneralTaxBase` | scope | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` |
@@ -1172,10 +1657,45 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `LargeFamilyAndDisabilityDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `LargeFamilyDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `LargeFamilySituation` | structure | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `MadridAscendantsAllowance` | scope | `Madrid_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md` |
+| `MadridAscendantsCareDeduction` | scope | `Madrid_ascendants_and_selfemployment_deductions` | `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md` |
+| `MadridBirthOrAdoptionDeduction` | scope | `Madrid_birth_and_adoption_deductions` | `src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md` |
+| `MadridBirthOrAdoptionHousingDeduction` | scope | `Madrid_deferred_housing_deductions` | `src/ccaa/2026/madrid/madrid_deferred_housing_deductions.catala_en.md` |
 | `MadridDeductionsIncomeLimits` | scope | `Madrid_deduction_limits` | `src/ccaa/2026/madrid/madrid_deduction_limits.catala_en.md` |
+| `MadridDepopulationHousingAcquisitionDeduction` | scope | `Madrid_deferred_housing_deductions` | `src/ccaa/2026/madrid/madrid_deferred_housing_deductions.catala_en.md` |
+| `MadridDepopulationResidenceChangeDeduction` | scope | `Madrid_vacant_and_depopulation_housing_deductions` | `src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md` |
+| `MadridDescendantsAllowance` | scope | `Madrid_descendants_minimum` | `src/ccaa/2026/madrid/madrid_descendants_minimum.catala_en.md` |
 | `MadridDisabilityAllowance` | scope | `Madrid_disability_minimum` | `src/ccaa/2026/madrid/madrid_disability_minimum.catala_en.md` |
 | `MadridDonationsDeduction` | scope | `Madrid_donations_deduction` | `src/ccaa/2026/madrid/madrid_donations_deduction.catala_en.md` |
+| `MadridEducationExpensesDeduction` | scope | `Madrid_education_deductions` | `src/ccaa/2026/madrid/madrid_education_deductions.catala_en.md` |
+| `MadridEntityInvestment` | structure | `Madrid_investment_deductions` | `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md` |
+| `MadridFamilyFosterCareDeduction` | scope | `Madrid_foster_care_deductions` | `src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md` |
+| `MadridFosteredMinor` | structure | `Madrid_foster_care_deductions` | `src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md` |
+| `MadridFosteredPerson` | structure | `Madrid_foster_care_deductions` | `src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md` |
+| `MadridGeneralScale` | scope | `Madrid_regional_gross_tax` | `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md` |
+| `MadridGrossTax` | scope | `Madrid_regional_gross_tax` | `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md` |
+| `MadridHouseholdEmployeeContributionsDeduction` | scope | `Madrid_education_deductions` | `src/ccaa/2026/madrid/madrid_education_deductions.catala_en.md` |
+| `MadridInternationalAdoptionDeduction` | scope | `Madrid_birth_and_adoption_deductions` | `src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md` |
+| `MadridLargeFamilyCategory` | enumeration | `Madrid_large_family_deductions` | `src/ccaa/2026/madrid/madrid_large_family_deductions.catala_en.md` |
+| `MadridLargeFamilyDeduction` | scope | `Madrid_large_family_deductions` | `src/ccaa/2026/madrid/madrid_large_family_deductions.catala_en.md` |
+| `MadridLeaseExpensesDeduction` | scope | `Madrid_housing_lease_deductions` | `src/ccaa/2026/madrid/madrid_housing_lease_deductions.catala_en.md` |
+| `MadridLowIncomeLargeFamilyDeduction` | scope | `Madrid_large_family_deductions` | `src/ccaa/2026/madrid/madrid_large_family_deductions.catala_en.md` |
+| `MadridMabInvestmentDeduction` | scope | `Madrid_investment_deductions` | `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md` |
+| `MadridMortgageCostIncreaseDeduction` | scope | `Madrid_mortgage_interest_deductions` | `src/ccaa/2026/madrid/madrid_mortgage_interest_deductions.catala_en.md` |
+| `MadridNewEntityInvestmentDeduction` | scope | `Madrid_investment_deductions` | `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md` |
+| `MadridNewResidentInvestmentDeduction` | scope | `Madrid_investment_deductions` | `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md` |
+| `MadridPrimaryResidenceLeaseDeduction` | scope | `Madrid_housing_lease_deductions` | `src/ccaa/2026/madrid/madrid_housing_lease_deductions.catala_en.md` |
 | `MadridRegionalSettlement` | scope | `Madrid_regional_settlement` | `src/ccaa/2026/madrid/madrid_regional_settlement.catala_en.md` |
+| `MadridSavingsScale` | scope | `Madrid_regional_gross_tax` | `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md` |
+| `MadridStudentEducationExpenses` | structure | `Madrid_education_deductions` | `src/ccaa/2026/madrid/madrid_education_deductions.catala_en.md` |
+| `MadridStudiesLoanInterestDeduction` | scope | `Madrid_studies_deductions` | `src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md` |
+| `MadridStudyLoan` | structure | `Madrid_studies_deductions` | `src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md` |
+| `MadridTaxpayerPersonalAllowance` | scope | `Madrid_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md` |
+| `MadridUnpaidElderlyFosterCareDeduction` | scope | `Madrid_foster_care_deductions` | `src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md` |
+| `MadridVacantHousingLeaseDeduction` | scope | `Madrid_vacant_and_depopulation_housing_deductions` | `src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md` |
+| `MadridYoungMortgageInterestDeduction` | scope | `Madrid_mortgage_interest_deductions` | `src/ccaa/2026/madrid/madrid_mortgage_interest_deductions.catala_en.md` |
+| `MadridYoungSelfEmploymentDeduction` | scope | `Madrid_ascendants_and_selfemployment_deductions` | `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md` |
+| `MadridYoungStudiesDeduction` | scope | `Madrid_studies_deductions` | `src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md` |
 | `MaternityChild` | structure | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `MaternityDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `MinimumWithholdingRateCase` | enumeration | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
