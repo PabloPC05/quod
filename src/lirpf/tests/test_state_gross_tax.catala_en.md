@@ -1043,3 +1043,26 @@ scope Test_Gross_Tax_At_Upper_General_Bracket_Limit:
 
 ```
 
+
+## Base liquidable general negativa (arts. 48.a, 50.3 y 56.2, párrafo tercero)
+
+```catala
+#[test]
+declaration scope Test_Minimum_Split_Negative_General_Base:
+  output result scope State_gross_tax.StateGrossTax
+
+scope Test_Minimum_Split_Negative_General_Base:
+  # Sin base liquidable general (negativa por el art. 50.3), el mínimo pasa íntegro
+  # a la base del ahorro y la cuota de la base general es cero.
+  definition result.general_taxable_base equals -$5,000.00
+  definition result.savings_taxable_base equals $10,000.00
+  definition result.state_personal_and_family_allowance equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.minimum_in_general_base = $0.00
+  assertion result.minimum_in_savings_base = $5,550.00
+  assertion result.general_base_gross_tax = $0.00
+  # Ahorro: escala del art. 66.1 sobre 10.000 menos escala sobre 5.550 (todo al 9,50 %
+  # hasta 6.000 y al 10,50 % el resto): 570 + 420 - 527,25 = 462,75.
+  assertion result.savings_base_gross_tax = $462.75
+```

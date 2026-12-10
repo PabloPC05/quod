@@ -137,7 +137,7 @@ scope StateGeneralScale:
   # que el art. 63.1.2.º solo alcanza a «la parte de la base liquidable general
   # correspondiente al mínimo».
   definition art_64_minimum_subtraction_base equals
-    Money.min of (state_personal_and_family_allowance + food_annuities_allowance_increase), general_taxable_base
+    Money.min of (state_personal_and_family_allowance + food_annuities_allowance_increase), (Money.max of $0, general_taxable_base)
 
   # Art. 63.1.1.º: la escala sobre toda la base liquidable general.
   definition base_scale.scale_brackets equals state_general_scale
@@ -314,7 +314,10 @@ scope StateGrossTax:
   exception minimum_in_general_base_rule_art_56_2
   definition minimum_in_general_base
   under condition state_personal_and_family_allowance > general_taxable_base
-  consequence equals general_taxable_base
+  # Una base liquidable general negativa (arts. 48.a y 50.3) es el supuesto del
+  # párrafo tercero, «cuando no exista base liquidable general»: el mínimo no puede
+  # formar parte de ella por un importe negativo, y pasa íntegro al ahorro.
+  consequence equals Money.max of $0, general_taxable_base
 
   # Art. 56.2, párrafo segundo: «y de la base liquidable del ahorro por el resto».
   definition minimum_not_in_general_base equals
