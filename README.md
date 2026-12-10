@@ -16,3 +16,26 @@ python3 scripts/check_repo.py   # Comprobaciones estructurales (sin Catala)
 clerk typecheck && clerk test && clerk build
 pytest tests/
 ```
+
+## Entorno de desarrollo reproducible (Catala 1.3.2)
+
+El *toolchain* se instala con Nix; no requiere `opam` ni paquetes del sistema:
+
+```bash
+nix develop                        # devShell con clerk, catala, ocaml, python3, gcc y gmp
+clerk typecheck && clerk test --backend ocaml
+clerk test --backend python
+clerk test --backend c
+clerk build
+```
+
+- `flake.nix` + `flake.lock` fijan `nixpkgs`. nixpkgs no empaqueta Catala, así que
+  `nix/catala.nix` lo compila desde el tag oficial con versión y hash verificados.
+- `nix/ocaml-libdir.nix` compone el directorio de librerías OCaml que `clerk`
+  espera (`$(ocamlc -where)`, con `zarith`) para poder compilar los tests del
+  backend OCaml.
+- Backends cubiertos: `ocaml`, `python` y `c` (los declarados en `clerk.toml`).
+  El backend `java` no está incluido en el devShell.
+- CI usa exactamente el mismo entorno (`nix develop`), sin pasos de instalación
+  propios.
+
