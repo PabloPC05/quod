@@ -697,7 +697,9 @@
       ],
       "extra_files": [],
       "notes": [
-        "Amplía el módulo existente Minimo_personal (art. 57) en lugar de crear otro: evita duplicar TaxpayerPersonalAllowance. La edad pasa a calcularse con Fiscal_types.CompletedAge a TaxPeriod.accrual_date (art. 61.3.ª)."
+        "Amplía el módulo existente Minimo_personal (art. 57) en lugar de crear otro: evita duplicar TaxpayerPersonalAllowance. La edad pasa a calcularse con Fiscal_types.CompletedAge a TaxPeriod.accrual_date (art. 61.3.ª).",
+        "Art. 61.1.ª: el prorrateo por partes iguales es por persona. `Descendant` y `Ascendant` llevan un campo propio `taxpayers_sharing_minimum` (entero >= 1, precondición del scope) en lugar de un único escalar por declaración, porque el precepto prorratea «respecto de los mismos ascendientes o descendientes»: un hijo compartido por 2 progenitores puede convivir en la misma declaración con un padre compartido por 3 hermanos. La división se aplica por individuo en DescendantsAllowance, AscendantsAllowance y DisabilityAllowance, en `decimal` con un solo redondeo final a `money` (ADR 003 §3.c.1).",
+        "Arts. 61.3.ª y 61.4.ª: la edad de un descendiente o ascendiente fallecido se computa a la fecha de fallecimiento y no a la de devengo, porque un fallecido no cumple años después de morir. Afecta a los umbrales de 25 años (art. 58.1), 65 (art. 59.1), 75 (art. 59.2) y 3 (art. 58.2) cuando `death_date` está presente."
       ],
       "glossary_proposal_file": "docs/glossary_proposals/W1-11.md"
     },
