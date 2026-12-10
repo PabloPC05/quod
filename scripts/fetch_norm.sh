@@ -12,6 +12,13 @@
 # Sin commit explícito se resuelve el SHA del último commit de legalize-es que tocó
 # <legalize_path>, de modo que la fijación nunca apunta a una rama móvil.
 #
+# Una misma ruta de legalize-es puede estar fijada en varios destinos: la redacción vigente de la
+# norma y una o más instantáneas históricas (p. ej. sources/lirpf_35_2006/2026/pre2027/). Cada
+# destino es una entrada propia del MANIFEST con su id, su commit y su SHA-256; el emparejamiento
+# va por `local_path` y solo recurre a `legalize_path` si ningún destino coincide. En las
+# instantáneas históricas (campo `snapshot_of`) el commit es obligatorio: sin él el script
+# resolvería el último commit del fichero, que ya es la redacción posterior.
+#
 # Idempotente: si el fichero local ya tiene el SHA-256 del commit fijado no se reescribe y el
 # MANIFEST conserva sus valores. Cada norma guarda su propio campo `commit`; el campo global
 # `pinned_commit` solo se rellena cuando todas las normas coinciden en commit, y si difieren
@@ -36,7 +43,8 @@ Uso:
   <local_path>     ruta destino relativa a la raíz del repo, dentro de sources/,
                    p. ej. sources/lirpf_35_2006/2026/BOE-A-2006-20764.md
   [commit]         SHA completo (40 hex) del commit de legalize-es. Si se omite se
-                   resuelve el último commit que tocó <legalize_path>.
+                   resuelve el último commit que tocó <legalize_path>; es obligatorio
+                   en las instantáneas históricas (campo 'snapshot_of').
 
   --verify         recomprueba el SHA-256 de todo lo listado en sources/MANIFEST.json
                    y falla si algún fichero no coincide o no existe.
@@ -97,11 +105,19 @@ normas = datos.get("norms")
 if not isinstance(normas, list):
     sys.exit("fetch_norm: sources/MANIFEST.json no tiene una lista 'norms'")
 
+# El destino manda: si el fichero local es el de esta entrada, se anota en ella. Solo si ningún
+# `local_path` coincide se recurre a `legalize_path`, que puede estar compartida por varias
+# entradas (la redacción vigente y sus instantáneas históricas).
 objetivo = None
 for norma in normas:
-    if norma.get("local_path") == local_path or norma.get("legalize_path") == legalize_path:
+    if norma.get("local_path") == local_path:
         objetivo = norma
         break
+if objetivo is None:
+    for norma in normas:
+        if norma.get("legalize_path") == legalize_path:
+            objetivo = norma
+            break
 if objetivo is None:
     sys.exit(
         "fetch_norm: ninguna entrada de MANIFEST.json coincide con "
@@ -140,7 +156,8 @@ if commits and all(c == commits[0] for c in commits):
 else:
     datos["pinned_commit"] = None
     datos["pinned_commit_note"] = (
-        "Cada norma se fija al último commit de legalize-es que tocó su fichero, y esos commits "
+        "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, "
+        "en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits "
         "difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su "
         "campo 'commit'."
     )
@@ -151,6 +168,24 @@ with open(manifest_path, encoding="utf-8") as fh:
 if nuevo != actual:
     with open(manifest_path, "w", encoding="utf-8") as fh:
         fh.write(nuevo)
+PY
+}
+
+# Indica si el destino es una instantánea histórica (campo 'snapshot_of'): 'si' o 'no'.
+destino_es_instantanea() {
+  python3 - "$MANIFEST" "$1" <<'PY'
+import json
+import sys
+
+manifest_path, local_path = sys.argv[1], sys.argv[2]
+with open(manifest_path, encoding="utf-8") as fh:
+    datos = json.load(fh)
+for norma in datos.get("norms", []):
+    if norma.get("local_path") == local_path:
+        print("si" if norma.get("snapshot_of") else "no")
+        break
+else:
+    print("no")
 PY
 }
 
@@ -226,6 +261,9 @@ principal() {
   command -v curl >/dev/null 2>&1 || fallo "necesito curl para descargar"
 
   if [ -z "$commit" ]; then
+    if [ "$(destino_es_instantanea "$local_path")" = "si" ]; then
+      fallo "$local_path es una instantánea histórica: indica el commit explícitamente"
+    fi
     commit="$(resolver_commit "$legalize_path")"
     printf 'Commit resuelto: %s (último que tocó %s)\n' "$commit" "$legalize_path"
   fi
