@@ -1,0 +1,176 @@
+{
+  "ticket_id": "W2-M-11",
+  "role": "coder",
+  "module": "Madrid_education_deductions",
+  "thresholds_verified": [
+    "$412.40",
+    "$927.90",
+    "$1,031.00",
+    "$463.95",
+    "$618.60",
+    "15%",
+    "5%",
+    "25%",
+    "40%"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MADRID 11.2",
+      "summary": "La base de deducción de cada hijo es la suma de escolaridad, enseñanza de idiomas y vestuario de uso exclusivo escolar, minorada en las becas y ayudas que cubran esos gastos. La base se acota en cero con `Decimal.max of 0.00, (…)` porque el precepto habla de una base de deducción y no de un importe que conserve el signo: una beca superior a los gastos deja la deducción en cero y no en un importe negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 11.2",
+      "summary": "La beca se imputa primero al bloque que se deduce al 15 % (escolaridad e idiomas) y solo el exceso al vestuario. Ni el precepto ni el Manual práctico de Renta 2025 de la AEAT (Parte 2, «Por gastos educativos», Comunidad de Madrid) fijan el orden de imputación: el Manual reproduce la regla de la minoración sin repartirla. Se elige este orden porque la beca educativa cubre la escolarización —el primero de los conceptos citados— y porque no introduce ningún coeficiente de reparto que la norma no prevé. La lectura alternativa (reparto proporcional entre los dos bloques) queda como duda abierta.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 11.2, párrafo segundo",
+      "summary": "En el primer ciclo de Educación Infantil la base es «exclusivamente» la escolaridad no abonada mediante precios públicos ni precios privados autorizados: el *scope* pone a cero el bloque de vestuario de ese hijo y el llamador declara en `schooling_and_languages_amount` solo la escolaridad que cumple el requisito. Es una precondición documentada del llamador, no un cálculo que el módulo pueda reconstruir.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 11.4",
+      "summary": "Los tres topes conviven y se eligen por hijo: 412,40 euros cuando no hay gastos de escolaridad, 927,90 euros cuando los hay —el Manual precisa que basta con tener derecho a la deducción «además de por los gastos del párrafo anterior o exclusivamente, por gastos de escolaridad»— y 1.031 euros para el hijo del primer ciclo de Educación Infantil, que sustituye a los dos anteriores. Se aplican por hijo y antes del prorrateo del art. 11.5.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 11.4",
+      "summary": "El aumento a 927,90 euros se decide con `schooling_base > 0.00`, es decir, con el agregado `schooling_and_languages_amount` ya minorado en becas. La spec congelada funde escolaridad e idiomas en un solo campo y el precepto solo eleva el tope por «gastos de escolaridad», de modo que el módulo no puede distinguirlos: la limitación se documenta en la nota 4 del módulo y en las dudas abiertas.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 11.3",
+      "summary": "El 15 por ciento se aplica a la escolaridad y a la enseñanza de idiomas y el 5 por ciento al vestuario, cada uno sobre su bloque ya minorado por la beca. El porcentaje se escribe con el literal `%` de Catala (0,15 y 0,05) y se compone en `decimal` sobre la base, nunca sobre un `money` intermedio.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 11.5",
+      "summary": "El prorrateo «por partes iguales» se hace en `decimal` con `taxpayers_sharing_deduction` como número de contribuyentes de ese hijo (1 si tributa un solo progenitor o la tributación es conjunta, 2 cuando convive con ambos y tributan individualmente) y el divisor se protege con `Integer.max of (…, 1)`: un 0 o un negativo están fuera de contrato y no pueden dividir por cero.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 11.1 a 11.5",
+      "summary": "Un solo redondeo: base, porcentajes, tope y prorrateo se componen en `decimal`, la lista `amount_per_student` (decimal, como fija la spec congelada) se suma con `Decimal.sum` y la conversión a `money` se hace una única vez con `$1.00 * …`. Dos tests discriminan la cadena de la del redondeo por hijo: tres hijos con 33,33 euros de vestuario dan 5,00 euros y no 5,01, y el 15 por ciento de 100,05 euros entre dos progenitores da 7,50 y no 7,51.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 11 bis.1",
+      "summary": "El 25 por ciento con el tope de 463,95 euros y el 40 por ciento con el tope de 618,60 euros son alternativas y no sumandos: `large_family_titleholder` elige a la vez el porcentaje y el límite, y el precepto no permite escoger el par más favorable. Los dos tests de 2.000 euros de cuotas fijan que ninguno de los dos topes se puede intercambiar.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 11 bis.2 a 11 bis.4",
+      "summary": "El reparto mensual de las cotizaciones —solo los meses en que concurre alguna de las circunstancias de las letras a) a d) del apartado 2— y los requisitos de hecho del apartado 3 (183 días, rentas no superiores a 8.000 euros) y del apartado 4 (alta como empleador, 40 horas mensuales, 183 días de alta de los progenitores, prestaciones del apartado 4.c) llegan resueltos por el llamador en `household_employee_contributions` y en sus precondiciones: `sources/` no contiene esos datos y el módulo no los reconstruye.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 18.2",
+      "summary": "El límite de base imponible —30.930 euros multiplicados por el número de miembros de la unidad familiar— llega como `articles_10_to_13_bis_income_limit_met` de `Madrid_deduction_limits.MadridDeductionsIncomeLimits` (ticket W2-M-17) en los dos *scope*, porque el apartado 2 cita los arts. 11 y 11 bis. El módulo no recalcula la base ni el umbral.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 11 y 11 bis",
+      "summary": "Ninguna condición negativa: cada *scope* tiene una regla general con `label` —«sin el límite del art. 18.2 no hay deducción»— y una sola `exception` que computa cuando el límite se cumple. Los requisitos son acumulativos y no hay dos supuestos legales que puedan concurrir sobre la misma salida, así que no hace falta ningún `not` que esquive un `Conflict`.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 11 y 11 bis",
+      "summary": "Las dos salidas se acotan en `$0` con `Money.max of $0, (…)`: una beca superior a los gastos o unas cuotas ingresadas negativas son datos fuera de dominio del llamador y no pueden producir una minoración mayor que cero, y los tests lo fijan con una escolaridad de −1.000,00 euros y con unas cuotas de −1.000,00 euros.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 18.4.d)",
+      "summary": "No se modela: la posesión de los justificantes acreditativos del pago de los conceptos objeto de deducción es un requisito de acreditación del expediente del contribuyente y no un dato que module el importe de la deducción.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 11 y 11 bis",
+      "summary": "Texto literal: los 27 párrafos de los dos artículos se han insertado en el módulo leyéndolos directamente de `sources/ccaa/2026/madrid/BOCM-m-2010-90068.md` (líneas 515 a 591), sin resumir ni parafrasear, y se han omitido las notas `<small>` de consolidación. El bloque `catala-metadata` es idéntico byte a byte al congelado por el Planner y su SHA-256 vuelve a dar `24d3820ff8840273a66c6517a939a0ee4980b7445941d919a106c3ae866b3fd5`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "CCAA_MADRID 11.2",
+      "summary": "La beca se imputa primero al bloque del 15 por ciento (escolaridad e idiomas) y el exceso al vestuario, porque ni el BOE ni el Manual práctico de Renta 2025 de la AEAT fijan el orden de imputación. La lectura alternativa —reparto proporcional entre los dos bloques, sin coeficiente inventado pero con una división que la norma no prevé— da 151,67 euros en el caso del test `Test_Art11_Grants_Reduce_The_Two_Blocks` (escolaridad 1.000,00, vestuario 500,00, beca 200,00) donde este módulo da 145,00. Si el Oracle lee el reparto pro rata hay que alinear las dos ramas antes de fusionar; una consulta a la DGT o un ADR de la Oleada 2 lo cerraría.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 11.4",
+      "summary": "El aumento del tope a 927,90 euros exige «derecho a practicar deducción por gastos de escolaridad», pero la spec congelada funde escolaridad y enseñanza de idiomas en `schooling_and_languages_amount`, de modo que un hijo con gastos solo de idiomas recibe el tope de 927,90 y no el de 412,40 (con 3.000,00 euros de idiomas la deducción son 450,00 euros aquí y 412,40 en la lectura literal). Separarlo exige partir el campo en dos, que es una decisión del Planner sobre la `catala-metadata` congelada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 11.2, párrafo segundo",
+      "summary": "Para el hijo del primer ciclo de Educación Infantil el llamador debe declarar en `schooling_and_languages_amount` solo la escolaridad que no se abona mediante precios públicos ni precios privados autorizados, sin la enseñanza de idiomas: el precepto dice «exclusivamente por el concepto de escolaridad». El *scope* no puede verificarlo con un test porque no recibe el desglose; queda como contrato escrito al lado de la entrada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 11.4, párrafo segundo",
+      "summary": "El Manual añade al tope de 1.031 euros la condición «y cuyos gastos den derecho a esta deducción», que el BOE no repite en ese párrafo. El módulo aplica el tope sin condición adicional porque un hijo sin base ya da una deducción de cero y el tope no puede alterar el resultado; se deja anotado por si el Oracle construye el supuesto al revés.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 11 y 11 bis",
+      "summary": "`docs/WAVE2_BACKLOG.json` (la fusión que leen `check_repo.py` y `check_boundaries.py`) no incluye el ticket W2-M-11 —21 tickets en la fusión, ninguno de ellos este—, así que `check_boundaries.py` no verifica mecánicamente sus nueve umbrales ni sus dos clases de entrada. La cobertura de este ticket queda acreditada por sus 41 tests hasta que el Integrador regenere la fusión.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 17.97
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_madrid_education_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.43
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend ocaml src/ccaa/tests/test_madrid_education_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.1
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python src/ccaa/tests/test_madrid_education_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 1.23
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend c src/ccaa/tests/test_madrid_education_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.92
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.21
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 16.95
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-11 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.39
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.39
+    }
+  ]
+}
