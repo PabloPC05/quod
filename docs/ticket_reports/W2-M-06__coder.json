@@ -1,0 +1,170 @@
+{
+  "ticket_id": "W2-M-06",
+  "role": "coder",
+  "module": "Madrid_foster_care_deductions",
+  "thresholds_verified": [
+    "$618.60",
+    "$773.25",
+    "$927.90",
+    "$1,546.50",
+    "183",
+    "65",
+    "33%",
+    "4"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MADRID 6.1, letras a) a c)",
+      "summary": "Las cuantías de 618,60, 773,25 y 927,90 euros se aplican al primer, segundo y tercer menor «o sucesivo» según la posición del menor en la lista `fostered_minors` ya depurada por el art. 6.2; el precepto no fija ningún otro criterio de ordenación y el ordinal lo aporta el llamador.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 6.1, 6.2 y 7.1",
+      "summary": "«Más de ciento ochenta y tres días» se modela como `foster_care_days > 183`: los 183 exactos no dan derecho ni computan para el número de orden. El umbral se prueba con 182, 183 y 184, que es el `u-1` / `u` / `u+1` de un umbral entero.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 6.2, párrafo segundo, y 6.3",
+      "summary": "El menor adoptado durante el período impositivo se excluye de `qualifying_minors`: el art. 6.2 dispone que «en ningún caso» computa para el número de orden y el art. 6.3 niega la deducción al acogimiento preadoptivo en que se produce la adopción. Sin esa exclusión, el menor adoptado desplazaría el ordinal de los demás. La condición negativa es literal del precepto y no silencia ningún `Conflict`: el art. 6 no tiene dos reglas que concedan la misma deducción.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 6.4 y 7.3",
+      "summary": "El prorrateo «por partes iguales» entra como dato del llamador en `taxpayers_sharing_deduction`, porque la `catala-metadata` congelada no recibe `filing_mode` y el precepto solo prorratea «si optaran por tributación individual». Es una precondición (entero ≥ 1) que se protege con `Integer.max of (…, 1)` para no dividir por cero.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 6.1 a 6.4 y 7.1 y 7.3",
+      "summary": "Un solo redondeo: las cuantías y el prorrateo se componen en `decimal` en `amount_per_minor` y `amount_per_person` y la deducción se convierte a `money` una sola vez con `$1.00 * (Decimal.sum of …)`. Dos divisiones encadenadas sobre `money` redondearían por persona y se apartarían del céntimo de la AEAT.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 6.1 a 6.4",
+      "summary": "Los cuatro importes legales del ticket son sumandos fijos que se suman y se prorratean, no umbrales de comparación: no hay operador de desigualdad que traducir ni frontera de céntimo que desplazar, y los tests afirman el importe exacto de cada supuesto (618,60; 773,25; 927,90; 1.391,85; 2.319,75; 1.546,50; 515,50; 309,30; 695,93).",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 7.1 y 7.2",
+      "summary": "«Mayor de sesenta y cinco años» es edad cumplida `age >= 65` (65 años exactos dan derecho) y «discapacidad igual o superior al 33 por 100» es `Fiscal_types.DisabilityLevel` distinto de `None` (art. 60.3 LIRPF). Los dos supuestos se unen con «o»: la edad no es una condición acumulativa de la discapacidad. Fronteras probadas con 64, 65 y 66 años y con los tres constructores de `DisabilityLevel`.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 7.2",
+      "summary": "La exclusión se limita al «supuesto de acogimiento de mayores de sesenta y cinco años» ligado por consanguinidad o afinidad de grado igual o inferior al cuarto, de modo que una persona con discapacidad menor de 65 años ligada por parentesco de grado 2 sí genera derecho. El grado entra como `relationship_degree` con la precondición del llamador (0 o más de 4 = sin vínculo) y se prueba en 3, 4, 5 y 0.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 7.1",
+      "summary": "«Cuando no diera lugar a la obtención de ayudas o subvenciones de la Comunidad de Madrid» entra como `received_regional_grants`: si el acogimiento dio lugar a esas ayudas, la persona no genera derecho. Es una condición negativa literal del precepto y no silencia ningún `Conflict`. El certificado que el art. 18.4.b) exige es un requisito formal y no se modela.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 18.1, párrafo primero",
+      "summary": "El límite de base imponible de las deducciones de los arts. 6 y 7 (26.414,22 euros individuales y 37.322,20 conjuntas) no se recalcula aquí: llega resuelto como el booleano `articles_6_7_8_income_limit_met` de `Madrid_deduction_limits.MadridDeductionsIncomeLimits` (W2-M-17) y se aplica como `exception` encadenada de la regla general en los dos `scope`. El `not` de la excepción es la rama «no tener derecho» del propio precepto.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 6 y 7",
+      "summary": "Las listas vacías dan `$0.00` sin regla aparte, porque `Decimal.sum` de una lista vacía es cero: ni el art. 6 ni el art. 7 necesitan un supuesto de «ningún menor o persona acogida», y una lista de un solo elemento que cumpla los requisitos da la cuantía de su ordinal.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 6.1, 6.4, 7.1 y 7.2",
+      "summary": "Los contadores negativos quedan acotados sin inventar recortes: un `foster_care_days` negativo no alcanza el umbral de 183 días, un `taxpayers_sharing_deduction` negativo se lleva a 1 con la misma guarda que protege el divisor y un `relationship_degree` negativo se lee como ausencia de vínculo. Ningún contador negativo produce un importe negativo ni invierte el signo de la deducción.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "CCAA_MADRID 7.2",
+      "summary": "La spec congelada no fija qué valor de `relationship_degree` declara la ausencia de vínculo. El módulo interpreta que solo los grados 1 a 4 activan la exclusión, de modo que `0` y cualquier grado mayor que 4 cuentan como «sin vínculo de consanguinidad o afinidad» y el acogido mayor de 65 años sí genera la deducción. Si el llamador (o el Oracle) codificara la ausencia de vínculo con un valor de 1 a 4, el resultado cambiaría en ese caso de esquina. Conviene que el Planner fije la convención en la spec o en el glosario.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 7.2",
+      "summary": "La nota del Planner pide modelar el art. 7.2 como `exception` con label propio. Al ser una exclusión por persona dentro de una lista, se ha aplicado como condición del perímetro en el filtro de `qualifying_persons`, con la etiqueta `qualifying_persons_art_7_1` y el razonamiento escrito en el módulo (decisión 9): `label`/`exception` de Catala operan sobre definiciones completas, no sobre elementos de una lista, y duplicar la cadena en una excepción habría dejado dos copias predictivas del mismo cálculo. Queda a la consideración del auditor.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 6.2 y 6.3",
+      "summary": "La spec congelada solo distingue `adopted_during_period`, sin campo para el tipo de acogimiento, así que un acogimiento no preadoptivo que termina en adopción durante el período recibe el mismo trato que el preadoptivo del art. 6.3: el menor no computa ni genera deducción, que es el «en ningún caso» del art. 6.2. La lectura es literal, pero el texto solo niega expresamente la deducción al supuesto preadoptivo; una spec con el tipo de acogimiento permitiría separar los dos casos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 18.1, párrafo primero",
+      "summary": "`scripts/check_legal_text.py` avisa de las dos condiciones negativas (`under condition not articles_6_7_8_income_limit_met`, una por `scope`) porque solo el auditor puede decidir si son literales del BOE. No silencian ningún `Conflict`: la entrada es el resultado del test del precepto que publicará W2-M-17 y la excepción es su otra rama. El razonamiento está escrito en los comentarios del módulo y en la decisión 10.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 6 y 7",
+      "summary": "`docs/WAVE2_BACKLOG.json` (la fusión que leen `check_repo.py` y `check_boundaries.py`) todavía no existe en esta rama, así que `check_boundaries.py` no comprueba ni los umbrales ni las clases de este ticket. Además, la clase `zero_divisor` se acredita con `taxpayers_sharing_deduction = 0` dentro de los literales de estructura de los tests, y el patrón de `check_boundaries.py` busca `definition <campo> equals 0` en una línea: cuando el Integrador regenere la fusión, la evidencia de esta clase en un ticket con listas de estructuras no la verá y habrá que ajustar el script o el backlog. La cobertura real queda acreditada por los 33 tests del módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 52.14
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 9.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 1.11
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 0.8
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 0.76
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 32.59
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.7
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.58
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": 9.01
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-06 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.44
+    },
+    {
+      "command": "QUOD_FUZZ_PROFILE=fast LD_LIBRARY_PATH= nix develop --command bash -c 'clerk build && python3 -m pytest tests/fuzzing -n auto'",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
