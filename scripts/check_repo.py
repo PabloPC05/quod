@@ -270,6 +270,12 @@ def main(argv: list[str] | None = None) -> int:
         help="omite la comparación párrafo a párrafo contra sources/ (es la comprobación lenta)",
     )
     parser.add_argument(
+        "--skip-symbol-index",
+        action="store_true",
+        help="omite la comprobación de docs/SYMBOLS_INDEX.md (en los worktrees de la Oleada 2 el "
+        "índice lo regenera el Integrador al fusionar)",
+    )
+    parser.add_argument(
         "--skip-reports",
         action="store_true",
         help="omite la validación estricta de los cierres de docs/ticket_reports/",
@@ -282,7 +288,8 @@ def main(argv: list[str] | None = None) -> int:
     check_sources_manifest(errors)
     check_catala_modules_and_duplicates(errors)
     check_backlogs(ROOT, errors, warnings)
-    check_symbol_index(errors)
+    if not args.skip_symbol_index:
+        check_symbol_index(errors)
     if not args.skip_reports:
         check_ticket_reports(errors, warnings)
     check_legal_and_boundaries(errors, warnings, literal_text=not args.skip_legal_text)

@@ -74,6 +74,9 @@ python3 scripts/orchestrate_wave1.py prompt W1-03
 python3 scripts/orchestrate_wave1.py verify-scope W1-03
 ```
 
+#### Integración previa a los Coders de la Oleada 2A (paso del orquestador, obligatorio)
+Tras revisar y fusionar los fragmentos del Planner (`docs/wave2_backlog/<ccaa>.json`) y **antes** de lanzar Coder + Oracle: crear en `main` los esqueletos de cada módulo con la `catala-metadata` congelada, registrar los módulos y `src/ccaa/tests/` en `clerk.toml` (target propio de la Oleada 2), regenerar `docs/SYMBOLS_INDEX.md`, fusionar los fragmentos en `docs/WAVE2_BACKLOG.json` y comprobar `check_repo.py`, `check_boundaries.py` y `check_contracts.py`. Así ningún worktree necesita tocar `clerk.toml` ni el índice (los Coders usan `check_repo.py --skip-symbol-index`).
+
 ### Oleada 2 — Capa Territorial IRPF (CCAA régimen común -> Forales)
 
 Protocolo de ejecución fijado en `AGENTS.md` §5 y automatizado en `scripts/orchestrate_wave2.py`:

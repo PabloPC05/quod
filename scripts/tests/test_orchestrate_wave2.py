@@ -203,7 +203,12 @@ class AllowedFilesTest(unittest.TestCase):
     def test_coder_solo_su_modulo_su_test_y_su_cierre(self) -> None:
         self.assertEqual(
             ow.allowed_files(self.ticket, self.backlog, "coder"),
-            [TARGET_FILE, CODER_TEST_FILE, "docs/ticket_reports/W2-GA-01__coder.json"],
+            [
+                TARGET_FILE,
+                CODER_TEST_FILE,
+                "docs/ticket_reports/W2-GA-01__coder.json",
+                "docs/glossary_proposals/W2-GA-01.md",
+            ],
         )
 
     def test_oracle_solo_su_fichero_y_su_cierre(self) -> None:
@@ -278,6 +283,17 @@ class PromptsTest(TemporaryRepoTest):
         self.assertNotIn(CODER_TEST_FILE, prompt)
         self.assertNotIn("No escribas", prompt)
         self.assertIn("No leas ni abras el módulo del Coder", prompt)
+        # Trabaja en paralelo sobre un esqueleto: su puerta es el typecheck, no `clerk test`.
+        self.assertIn("Tu puerta es `clerk typecheck` en verde", prompt)
+        self.assertIn("NO ejecutes `clerk test` como criterio de entrega", prompt)
+
+    def test_prompt_del_coder_permite_su_propuesta_de_glosario(self) -> None:
+        build_repo(self.root, backlog=backlog_payload())
+        ticket, backlog = ow.find_ticket(self.root, "W2-GA-01")
+        prompt = ow.build_coder_prompt(self.root, ticket, backlog)
+        self.assertIn("docs/glossary_proposals/W2-GA-01.md", prompt)
+        self.assertIn("docs/glossary_proposals/W2-GA-01.md", ow.allowed_files(ticket, backlog, "coder"))
+        self.assertIn("check_repo.py --skip-symbol-index", prompt)
 
     def test_prompt_coder_y_oracle_exigen_la_congelacion(self) -> None:
         backlog = backlog_payload()

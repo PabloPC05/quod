@@ -214,7 +214,11 @@ def allowed_files(ticket: dict, backlog: dict, role: str) -> list[str]:
         return [backlog["path"]]
     if role == "coder":
         allowed = [str(ticket.get("target_file") or ""), str(ticket.get("test_file") or "")]
-        return [path for path in allowed if path] + [report_path(str(ticket["id"]), "coder")]
+        # El prompt del Coder le pide proponer los términos nuevos en su fichero de glosario.
+        return [path for path in allowed if path] + [
+            report_path(str(ticket["id"]), "coder"),
+            f"docs/glossary_proposals/{ticket['id']}.md",
+        ]
     if role == "oracle":
         # El Oracle no escribe ni el módulo ni los tests del Coder: solo su propio fichero (y su
         # cierre). Si el prefijo del módulo aparece aquí, el Oracle podría ver la implementación.
@@ -386,7 +390,7 @@ Cualquier otro cambio hace fallar `verify-scope`. **No escribas ni leas el fiche
    typecheck es del proyecto entero, no de tu módulo.
 2. `LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test'` **solo de tu
    módulo**: los tests de los demás módulos son de sus tickets y no bloquean tu entrega.
-3. `python3 scripts/check_repo.py` y `python3 scripts/check_contracts.py`.
+3. `python3 scripts/check_repo.py --skip-symbol-index` (el índice lo regenera el Integrador al fusionar) y `python3 scripts/check_contracts.py`.
 4. `python3 scripts/orchestrate_wave2.py verify-scope {ticket_id} --role coder`.
 
 ## Cierre JSON obligatorio
@@ -442,15 +446,20 @@ Un fichero `.catala_en.md` de tests con escenarios `#[test]` independientes y va
 ## Comprobaciones y cierre
 
 1. `LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'`.
-2. `LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test'` sobre tu fichero.
+2. **Tu puerta es `clerk typecheck` en verde**, que prueba que tus tests encajan con la
+   `catala-metadata` congelada. NO ejecutes `clerk test` como criterio de entrega: trabajas en
+   paralelo al Coder sobre un esqueleto sin lógica y tus aserciones fallarían por construcción.
+   El cruce de tus tests contra la implementación lo hace la auditoría *streaming* al juntar las
+   dos ramas.
 3. `python3 scripts/orchestrate_wave2.py verify-scope {ticket_id} --role oracle`: solo puedes
    haber tocado `{ticket.get('oracle_test_file')}` y `{report_path(ticket_id, 'oracle')}`.
 4. Escribe `{report_path(ticket_id, 'oracle')}` con `docs/ticket_reports/schema.json`, con
    `open_doubts` para cada discrepancia entre la spec congelada y el texto legal (severidad
    `alta` y `needs_adr: true` si la spec contradice el BOE).
 
-Commits en español en la rama del worktree; sin push ni PR. En el informe, di qué casos escribiste
-y cuáles fallaron contra la implementación —sin abrirla— para que la auditoría *streaming* decida."""
+Commits en español en la rama del worktree; sin push ni PR. En el informe, di qué casos escribiste,
+con el cálculo a mano de cada valor esperado desde el BOE, para que la auditoría *streaming* los
+cruce con la implementación."""
 
 
 # --------------------------------------------------------------------------------------------
