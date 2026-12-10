@@ -15,29 +15,41 @@ ejecución completa de la Wave Gate—, `ci` = 4.000 por test para el paso de CI
 `fast` = 200 para iterar. `QUOD_FUZZ_EXAMPLES` pone el techo que se quiera y
 `HYPOTHESIS_PROFILE` funciona como alias de `QUOD_FUZZ_PROFILE`.
 
-Paralelismo: `-n auto` de `pytest-xdist` reparte los 22 tests entre los núcleos y
+Paralelismo: `-n auto` de `pytest-xdist` reparte los 39 tests entre los núcleos y
 NO toca ni los invariantes ni el número de ejemplos de cada test, así que un
 fallo sigue siendo reproducible en serie con el mismo perfil. En los worktrees de
 los agentes se usa siempre `QUOD_FUZZ_PROFILE=fast` y `-n auto`; el perfil
 `default` (18 min) es solo para el cierre de la Wave Gate, nunca para iterar.
 
-Tiempos medidos con los 22 tests de este fichero en el portátil de desarrollo
-(6 núcleos), serie frente a `-n auto`:
+Tiempos medidos en el portátil de desarrollo (6 núcleos). Las tres primeras
+cifras son de los 22 tests de la Oleada 1, que es con los que se midió el cierre
+de la Wave Gate 3; la última es la tanda completa con la Oleada 2:
 
 - `fast`, 200 ejemplos por test: 23 s en serie y 9 s con `-n auto` (la pared del
   `nix develop` añade ~2 s a cada ejecución de las dos).
 - `ci`, 4.000 por test: 7 min 02 s en serie y 3 min 19 s con `-n auto` en los 6
   núcleos del portátil, que es lo que corre el paso de fuzzing de
   `.github/workflows/ci.yml` (`-n auto` sobre los 4 núcleos de `ubuntu-latest`).
-- `default`, 10.000 por test: 18 min 00 s en serie, exit 0 (21 passed y el
-  `xfail` del art. 69.1). No se lanza en paralelo en la Wave Gate: el objetivo es
-  dejar el contraejemplo encogido en `_target/hypothesis-examples/`.
+- `default`, 10.000 por test: 18 min 00 s en serie con los 22 tests de la Oleada
+  1. No se lanza en paralelo en la Wave Gate: el objetivo es dejar el
+  contraejemplo encogido en `_target/hypothesis-examples/`.
+- `fast` con los 39 tests (Oleada 1 + autonómica): 15-21 s con `-n auto`; el
+  coste de la Oleada 2 lo dominan los dos tests de la cuota íntegra autonómica.
 
 Los tests más lentos son el del mínimo personal y familiar y el del prorrateo
 por persona (66 s y 61 s en el perfil `ci`), seguidos de las dos identidades del
 Modelo 100 (53 s y 51 s): cada uno invoca varios `scope` que encadenan subscopes.
 Con `-n auto` el cuello de botella deja de ser el reloj y pasa a ser el test más
 lento de la tanda.
+
+Los 17 tests de la Oleada 2 fuzzean los 16 módulos implementados de `ccaa_2026`
+—Galicia W2-GA-01..08 y Madrid W2-M-01..08, ver el mapa de cobertura de la
+sección «Oleada 2» de este fichero— con entradas válidas del runtime de Catala:
+`Money` con signo, `Integer` fuera de dominio, `Bool`, `Date` en el aniversario
+del devengo, `Option`, `Array` de 0 a 3 elementos y las enumeraciones con `Unit`
+del paquete autonómico (`FilingMode`, `DisabilityLevel`), que son clases distintas
+de las de `lirpf_2026`. Ningún test captura `Conflict`, `DivisionByZero` ni
+`NoValue`: cualquiera de los tres hace fallar el test con su contraejemplo.
 
 Las estrategias gastan un solo sorteo de `integer` por importe para no
 multiplicar el coste. Los invariantes cubren las bases de los arts. 48 a 55
@@ -54,6 +66,25 @@ backend OCaml es `ConflictError`). Ningún test lo captura: un conflicto, una
 división por cero o un `NoValue` hacen fallar el test con el contraejemplo que
 encoge Hypothesis.
 
+Fallos esperados hasta que se integren las correcciones de los tickets de la
+Oleada 2 (ADR 003 §4.1): los tests de la capa autonómica que exigían el suelo en
+cero de las deducciones y el del mínimo del ahorro no negativo fallan todavía
+contra el código actual, a propósito y sin `xfail` ni invariantes rebajados:
+
+- `test_galicia_minimum_allocation_...` y `test_madrid_gross_tax_...`: el mínimo
+  del art. 56.2 que pasa a la base del ahorro puede salir negativo con base del
+  ahorro negativa (falta `Money.max of $0, …`).
+- `test_galicia_childcare_and_rent_deductions`, `..._assistance_and_internet_...`,
+  `..._company_and_market_...` y `test_madrid_birth_and_adoption_deductions`: la
+  deducción puede salir negativa con la base monetaria o el contador de hijos
+  negativos (falta acotar la salida en `$0`).
+- `test_regional_deductions_are_not_negative_with_out_of_domain_inputs` enumera
+  los diez *scope* afectados con su importe.
+
+Cuando las correcciones entren, esos siete tests tienen que pasar sin tocar este
+fichero. El resto de la Oleada 2 (mínimos de Galicia y Madrid, W2-GA-03, W2-GA-04,
+W2-M-06, W2-M-07, W2-M-08 y las dos escalas) ya está en verde.
+
 Los tests marcados `xfail(strict=False)` reproducen fallos ya conocidos del
 código actual; cada uno cita el precepto y el contraejemplo mínimo que da
 Hypothesis. Fuera de ellos, un `xfail` que pase a `XPASS` es una corrección que
@@ -62,7 +93,9 @@ hay que desmarcar.
 
 from __future__ import annotations
 
+import datetime as dt
 import os
+from fractions import Fraction
 
 import pytest
 
@@ -914,4 +947,1453 @@ def test_modelo100_total_liability_is_state_plus_regional(inputs):
     result = gen.modelo100.modelo100_state_return(inputs)
     assert cents(result.total_net_tax_liability) == (
         cents(result.state_net_tax_liability) + cents(inputs.regional_net_tax_liability_in)
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Oleada 2 — capa autonómica: Galicia (W2-GA-01..08) y Madrid (W2-M-01..08)
+#
+# Los 16 módulos implementados de `ccaa_2026` tienen su estrategia en
+# `strategies.py` y su test aquí. Mapa de cobertura ticket -> test:
+#
+# | Ticket   | Módulo                                    | Test                                        |
+# | :------- | :---------------------------------------- | :------------------------------------------ |
+# | W2-GA-01 | `Galicia_scale`                           | `test_galicia_minimum_allocation_*`,         |
+# |          |                                           | `test_galicia_gross_tax_*`, `..._monotone`   |
+# | W2-GA-02 | `Galicia_minimum`                         | `test_galicia_taxpayer_minimum_by_age`,      |
+# |          |                                           | `test_galicia_family_minimums_*`             |
+# | W2-GA-03 | `Galicia_birth_deduction`                 | `test_galicia_birth_or_adoption_deduction`   |
+# | W2-GA-04 | `Galicia_family_deductions`               | `test_galicia_family_and_foster_care_*`      |
+# | W2-GA-05 | `Galicia_care_and_rent_deductions`        | `test_galicia_childcare_and_rent_*`          |
+# | W2-GA-06 | `Galicia_assistance_and_internet_*`       | `test_galicia_assistance_and_internet_*`     |
+# | W2-GA-07 | `Galicia_new_company_deductions`          | `test_galicia_company_and_market_*`          |
+# | W2-GA-08 | `Galicia_market_and_project_deductions`   | `test_galicia_company_and_market_*`          |
+# | W2-M-01  | `Madrid_regional_gross_tax`               | `test_madrid_gross_tax_*`, `..._monotone`    |
+# | W2-M-02  | `Madrid_taxpayer_and_ascendants_minimum`  | `test_madrid_minimums_are_non_negative_*`    |
+# | W2-M-03  | `Madrid_descendants_minimum`              | `test_madrid_minimums_are_non_negative_*`    |
+# | W2-M-04  | `Madrid_disability_minimum`               | `test_madrid_minimums_are_non_negative_*`    |
+# | W2-M-05  | `Madrid_birth_and_adoption_deductions`    | `test_madrid_birth_and_adoption_*`           |
+# | W2-M-06  | `Madrid_foster_care_deductions`           | `test_madrid_foster_care_deductions`         |
+# | W2-M-07  | `Madrid_housing_lease_deductions`         | `test_madrid_lease_and_expenses_*`           |
+# | W2-M-08  | `Madrid_ascendants_and_selfemployment_*`  | `test_madrid_ascendants_care_and_..._*`      |
+#
+# La regla que comparten las diecinueve deducciones en cuota de la capa
+# autonómica (diez tickets de la Oleada 2) —ADR 003 §4.1, «Regla de las
+# deducciones»—: una deducción en cuota es una minoración y su importe **nunca
+# es negativo**, así que el suelo en `$0` se comprueba en todas, también con las
+# bases monetarias y los contadores negativos de las estrategias. No es una
+# excepción a la conservación del signo de las bases de los arts. 48.a y 50.3, que
+# se sigue midiendo en los tests de la Oleada 1.
+# --------------------------------------------------------------------------- #
+
+ACCRUAL_YEAR = gen.ACCRUAL.year
+CCAA_INDIVIDUAL_FILING = gen.CCAA_INDIVIDUAL_FILING
+CCAA_NO_DISABILITY = gen.CCAA_NO_DISABILITY
+CCAA_DISABILITY_AT_LEAST_65 = gen.CCAA_DISABILITY_AT_LEAST_65
+
+
+def rounded_cents(value: Fraction) -> int:
+    """Redondeo al céntimo del runtime de Catala 1.3.2.
+
+    `catala_runtime.round` redondea la mitad **alejándose de cero**
+    (`(2n + d) // (2d)` sobre el valor absoluto), no al par como el `round` de
+    Python. Se reproduce sobre `Fraction` exacta para que los importes esperados
+    de los tests no dependan del backend: si el redondeo cambiara, fallarían en
+    lugar de adaptarse.
+    """
+    magnitude = abs(Fraction(value))
+    rounded = (2 * magnitude.numerator + magnitude.denominator) // (
+        2 * magnitude.denominator
+    )
+    return int(rounded) if value >= 0 else -int(rounded)
+
+
+def accrued_age(birth: Date) -> int:
+    """Edad cumplida a la fecha de devengo (31 de diciembre).
+
+    Las estrategias de la Oleada 2 solo generan cumpleaños del 1 de enero, del 15
+    de junio y del 31 de diciembre —el propio día del devengo—, más el 29 de
+    febrero de 1960, que en 2026 se recorta al 28: en los cuatro casos el
+    aniversario ya ha llegado y la edad es la diferencia de años (art. 61.3.ª
+    LIRPF y ADR 002).
+    """
+    return ACCRUAL_YEAR - birth.value.year
+
+
+def sharing_divisor(counter: Integer) -> int:
+    """`Integer.max of (contador, 1)`: el divisor protegido del prorrateo."""
+    return max(int(counter), 1)
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-01 — cuota íntegra autonómica de Galicia (arts. 56.2 y 73 a 76 LIRPF)
+# --------------------------------------------------------------------------- #
+
+
+@given(gen.galicia_minimum_allocation_inputs())
+def test_galicia_minimum_allocation_never_exceeds_each_taxable_base(inputs):
+    """W2-GA-01 · art. 56.2 LIRPF: reparto del mínimo autonómico entre las bases.
+
+    Los tres párrafos del art. 56.2 son un solo reparto continuo: el mínimo forma
+    parte de la base general por el importe de esta y, por el resto, de la del
+    ahorro. Una base general negativa (arts. 48.a y 50.3) es el supuesto del
+    párrafo tercero —«cuando no exista base liquidable general»— y una base del
+    ahorro negativa no puede convertir la parte del mínimo que se le atribuye en
+    un importe negativo: el mínimo se acota a la parte positiva de cada base
+    (ADR 003 §4.1).
+    """
+    result = gen.galicia_scale.galicia_minimum_allocation(inputs)
+
+    general_base = cents(inputs.general_taxable_base_in)
+    savings_base = cents(inputs.savings_taxable_base_in)
+    allowance = cents(inputs.regional_personal_and_family_allowance_in)
+
+    in_general = cents(result.regional_minimum_in_general_base)
+    in_savings = cents(result.regional_minimum_in_savings_base)
+
+    assert in_general == min(allowance, max(0, general_base))
+    assert in_general >= 0
+    assert in_savings >= 0
+    assert in_savings <= max(0, savings_base)
+    assert in_savings <= allowance - in_general
+
+
+@given(gen.galicia_gross_tax_inputs())
+def test_galicia_gross_tax_is_non_negative_and_sums_the_two_bases(inputs):
+    """W2-GA-01 · arts. 73 a 76: cuota autonómica no negativa y suma por bases.
+
+    La escala del art. 4 del Decreto Legislativo 1/2011 solo grava importes
+    positivos (`Fiscal_math.ProgressiveScale`) y la cuota del art. 74.1.2.º resta
+    dos aplicaciones de esa misma escala sobre bases ordenadas, así que la cuota
+    de cada base es no negativa aunque la base liquidable lo sea. La del ahorro
+    (art. 76) tampoco puede serlo con la parte del mínimo que reparte el art.
+    56.2. Sin base de ningún tipo no hay cuota.
+    """
+    result = gen.galicia_scale.galicia_gross_tax(inputs)
+
+    general = cents(result.regional_general_gross_tax)
+    savings = cents(result.regional_savings_gross_tax)
+    assert general >= 0
+    assert savings >= 0
+    # Art. 73: la cuota íntegra autonómica es la suma de las dos cuotas.
+    assert cents(result.regional_gross_tax) == general + savings
+
+    # Art. 76: la cuota del ahorro es la escala menos la cuota del mínimo, con la
+    # parte del mínimo que el art. 56.2 atribuye a la base del ahorro.
+    allocation = gen.galicia_scale.galicia_minimum_allocation(
+        gen.galicia_scale.GaliciaMinimumAllocationIn(
+            general_taxable_base_in=inputs.general_taxable_base_in,
+            savings_taxable_base_in=inputs.savings_taxable_base_in,
+            regional_personal_and_family_allowance_in=(
+                inputs.regional_personal_and_family_allowance_in
+            ),
+        )
+    )
+    savings_scale = gen.galicia_scale.galicia_savings_scale(
+        gen.galicia_scale.GaliciaSavingsScaleIn(
+            savings_taxable_base_in=inputs.savings_taxable_base_in,
+            regional_minimum_in_savings_base_in=(
+                allocation.regional_minimum_in_savings_base
+            ),
+        )
+    )
+    assert cents(savings_scale.regional_savings_gross_tax) >= 0
+
+    if (
+        cents(inputs.general_taxable_base_in) <= 0
+        and cents(inputs.savings_taxable_base_in) <= 0
+    ):
+        assert cents(result.regional_gross_tax) == 0
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-01 — cuota íntegra autonómica de Madrid (arts. 56.2 y 73 a 76 LIRPF)
+# --------------------------------------------------------------------------- #
+
+
+@given(gen.madrid_gross_tax_inputs())
+def test_madrid_gross_tax_minimums_and_non_negative(inputs):
+    """W2-M-01 · arts. 56.2, 73, 74 y 76 LIRPF con la escala de la Ley 5/2024.
+
+    `MadridGrossTax` calcula el mínimo autonómico del art. 2 de la Ley 5/2024 y
+    lo reparte con el art. 56.2 LIRPF antes de aplicar las dos escalas, así que
+    el suelo no negativo y el tope de cada base se comprueban aquí una sola vez
+    para los tres *scope* del ticket.
+    """
+    result = gen.madrid_regional_gross_tax.madrid_gross_tax(inputs)
+
+    general_base = cents(inputs.general_taxable_base_in)
+    savings_base = cents(inputs.savings_taxable_base_in)
+    allowance = cents(result.regional_personal_and_family_allowance)
+    minimum_general = cents(result.minimum_in_general_base)
+    minimum_savings = cents(result.minimum_in_savings_base)
+
+    # Arts. 2 y 2 ter de la Ley 5/2024: el mínimo autonómico suma sus cuatro
+    # componentes (contribuyente, descendientes, ascendientes y discapacidad).
+    assert allowance == (
+        cents(inputs.regional_taxpayer_personal_allowance_in)
+        + cents(inputs.regional_descendants_allowance_in)
+        + cents(inputs.regional_ascendants_allowance_in)
+        + cents(inputs.regional_disability_allowance_in)
+    )
+    assert allowance >= 0
+
+    # Art. 56.2, con la base general negativa como «no existe base liquidable
+    # general» y la del ahorro acotada a su parte positiva (ADR 003 §4.1).
+    assert minimum_general == min(allowance, max(0, general_base))
+    assert minimum_general >= 0
+    assert minimum_savings >= 0
+    assert minimum_savings <= max(0, savings_base)
+    assert minimum_savings <= allowance - minimum_general
+
+    general = cents(result.regional_general_gross_tax)
+    savings = cents(result.regional_savings_gross_tax)
+    assert general >= 0
+    assert savings >= 0
+    assert cents(result.regional_gross_tax) == general + savings
+    if general_base <= 0 and savings_base <= 0:
+        assert cents(result.regional_gross_tax) == 0
+
+    # Los dos *scope* de escala publican su propia cuota: ninguna es negativa.
+    savings_scale = gen.madrid_regional_gross_tax.madrid_savings_scale(
+        gen.madrid_regional_gross_tax.MadridSavingsScaleIn(
+            savings_taxable_base_in=inputs.savings_taxable_base_in,
+            minimum_in_savings_base_in=result.minimum_in_savings_base,
+        )
+    )
+    assert cents(savings_scale.savings_base_regional_gross_tax) >= 0
+    general_scale = gen.madrid_regional_gross_tax.madrid_general_scale(
+        gen.madrid_regional_gross_tax.MadridGeneralScaleIn(
+            general_taxable_base_in=inputs.general_taxable_base_in,
+            minimum_in_general_base_in=result.minimum_in_general_base,
+            food_annuities_to_children_in=inputs.food_annuities_to_children_in,
+            children_entitled_to_descendants_allowance_in=(
+                inputs.children_entitled_to_descendants_allowance_in
+            ),
+        )
+    )
+    assert cents(general_scale.general_base_regional_gross_tax) >= 0
+
+
+@given(
+    galicia=gen.galicia_gross_tax_inputs(with_food_annuities=False),
+    madrid=gen.madrid_gross_tax_inputs(with_food_annuities=False),
+    delta=st.integers(min_value=1, max_value=1_000_000),
+)
+def test_regional_gross_tax_is_monotone_without_food_annuities(
+    galicia, madrid, delta
+):
+    """W2-GA-01 y W2-M-01 · arts. 63, 66, 74 y 76 LIRPF: la escala no baja.
+
+    Se excluyen las anualidades por alimentos (art. 75 LIRPF): su régimen aplica
+    la escala por separado con el mínimo incrementado en 1.980 euros y suelo en
+    cero, y puede rebajar la cuota al cruzar `anualidades < base liquidable
+    general`. Es una discontinuidad de la ley, no de la escala, así que la
+    monotonía se mide solo sobre la escala autonómica de cada Comunidad.
+    """
+    _assert_cuota_is_monotone(gen.galicia_scale.galicia_gross_tax, galicia, delta)
+    _assert_cuota_is_monotone(
+        gen.madrid_regional_gross_tax.madrid_gross_tax, madrid, delta
+    )
+
+
+def _assert_cuota_is_monotone(scope, inputs, delta):
+    """Un céntimo más de base de cada tipo nunca rebaja la cuota autonómica."""
+    base_result = scope(inputs)
+    for field in ("general_taxable_base_in", "savings_taxable_base_in"):
+        bigger = scope(
+            rebuild(inputs, **{field: Money(cents(getattr(inputs, field)) + delta)})
+        )
+        assert cents(bigger.regional_gross_tax) >= cents(
+            base_result.regional_gross_tax
+        )
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-02 — mínimo personal y familiar autonómico de Galicia (art. 4 bis)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    taxpayer=gen.galicia_taxpayer_allowance_inputs(),
+    total=gen.galicia_personal_and_family_allowance_inputs(),
+)
+def test_galicia_taxpayer_minimum_by_age(taxpayer, total):
+    """W2-GA-02 · art. 4 bis.uno: 5.789 euros y los dos incrementos por edad.
+
+    El mínimo del contribuyente es el del art. 4 bis.uno.a) con los incrementos
+    de la letra b) a partir de 65 y de 75 años cumplidos a la fecha de devengo, y
+    el mínimo total (art. 56.3 LIRPF) suma los cuatro componentes sin tocar su
+    signo, que es no negativo por construcción.
+    """
+    result = gen.galicia_minimum.galicia_taxpayer_allowance(taxpayer)
+    age = accrued_age(taxpayer.taxpayer_birth_date_in)
+
+    expected = 578_900
+    if age >= 65:
+        expected += 119_900
+    if age >= 75:
+        expected += 146_000
+    assert cents(result.regional_taxpayer_personal_allowance) == expected
+    assert cents(result.regional_taxpayer_personal_allowance) >= 0
+
+    total_result = gen.galicia_minimum.galicia_personal_and_family_allowance(total)
+    assert cents(total_result.regional_personal_and_family_allowance) == (
+        cents(total.regional_taxpayer_personal_allowance_in)
+        + cents(total.regional_descendants_allowance_in)
+        + cents(total.regional_ascendants_allowance_in)
+        + cents(total.regional_disability_allowance_in)
+    )
+    assert cents(total_result.regional_personal_and_family_allowance) >= 0
+
+
+def galicia_descendants_expected(descendants) -> int:
+    """Importe del art. 4 bis.dos: peso por posición, incremento y prorrateo.
+
+    Es la suma de los importes íntegros divididos entre los contribuyentes con
+    derecho de cada persona (`Integer.max of (…, 1)`), con un solo redondeo al
+    céntimo al final, como el `$1.00 * (Decimal.sum of …)` del módulo.
+    """
+    total = Fraction(0)
+    for position, descendant in enumerate(descendants, start=1):
+        if descendant.death_date.value is not None:
+            # Art. 61.4.ª LIRPF: 2.400 euros si el hijo ha fallecido.
+            amount = 240_000
+        else:
+            amount = {1: 250_300, 2: 281_600, 3: 417_200}.get(position, 469_400)
+            if (
+                descendant.adoption_or_foster_care_increase_period
+                or accrued_age(descendant.descendant_birth_date) < 3
+            ):
+                amount += 292_000
+        total += Fraction(amount, sharing_divisor(descendant.taxpayers_sharing_minimum))
+    return rounded_cents(total)
+
+
+def galicia_ascendants_expected(ascendants) -> int:
+    """Importe del art. 4 bis.tres: 1.199 euros y +1.460 a partir de 75 años."""
+    total = Fraction(0)
+    for ascendant in ascendants:
+        if ascendant.death_date.value is not None:
+            # Art. 61.4.ª LIRPF: 1.150 euros si el ascendiente ha fallecido.
+            amount = 115_000
+        else:
+            amount = 119_900
+            if accrued_age(ascendant.ascendant_birth_date) >= 75:
+                amount += 146_000
+        total += Fraction(amount, sharing_divisor(ascendant.taxpayers_sharing_minimum))
+    return rounded_cents(total)
+
+
+def galicia_disability_expected(disability) -> tuple[int, int, int, int]:
+    """Art. 4 bis.cuatro: mínimo por discapacidad del contribuyente y de los suyos."""
+    level = disability.contributor_disability_level_in
+    minimum = 0
+    if level == CCAA_DISABILITY_AT_LEAST_65:
+        minimum = 938_700
+    elif level != CCAA_NO_DISABILITY:
+        minimum = 312_900
+    assistance = 0
+    if level == CCAA_DISABILITY_AT_LEAST_65:
+        assistance = 312_900
+    elif (
+        level != CCAA_NO_DISABILITY
+        and disability.contributor_requires_assistance_or_reduced_mobility_in
+    ):
+        assistance = 312_900
+    contributor = minimum + assistance
+
+    def relatives(people) -> int:
+        total = Fraction(0)
+        for person in people:
+            if person.disability_level == CCAA_NO_DISABILITY:
+                continue
+            amount = (
+                938_700
+                if person.disability_level == CCAA_DISABILITY_AT_LEAST_65
+                else 312_900
+            )
+            if (
+                person.disability_level == CCAA_DISABILITY_AT_LEAST_65
+                or person.requires_assistance_or_reduced_mobility
+            ):
+                amount += 312_900
+            total += Fraction(amount, sharing_divisor(person.taxpayers_sharing_minimum))
+        return rounded_cents(total)
+
+    descendants = relatives(disability.allowance_generating_descendants_in)
+    ascendants = relatives(disability.allowance_generating_ascendants_in)
+    return contributor, descendants, ascendants, contributor + descendants + ascendants
+
+
+def _fixed_descendant(sharing: int = 1):
+    """Descendiente de juguete de seis años, sin discapacidad ni fallecimiento."""
+    return gen.ccaa_minimo_personal.Descendant(
+        descendant_birth_date=date(2020, 6, 15),
+        disability_level=CCAA_NO_DISABILITY,
+        requires_assistance_or_reduced_mobility=Bool(False),
+        lives_with_taxpayer=Bool(True),
+        non_exempt_annual_income=Money(0),
+        files_declaration=Bool(False),
+        declaration_income=Money(0),
+        adoption_or_foster_care_increase_period=Bool(False),
+        death_date=Option(None),
+        taxpayers_sharing_minimum=Integer(sharing),
+    )
+
+
+@given(
+    descendants=gen.galicia_descendants_allowance_inputs(),
+    ascendants=gen.galicia_ascendants_allowance_inputs(),
+    disability=gen.galicia_disability_allowance_inputs(),
+)
+def test_galicia_family_minimums_prorate_and_add_up(descendants, ascendants, disability):
+    """W2-GA-02 · arts. 4 bis.dos a 4 bis.cuatro: mínimos por familia y discapacidad.
+
+    Los tres mínimos son no negativos, se prorratean por persona con el divisor
+    protegido (`Integer.max of (taxpayers_sharing_minimum, 1)`, `edge_class
+    zero_divisor`) y sus componentes suman exactamente el total. Las tres clases
+    de lista (`empty_and_singleton_list`) caen dentro del mismo importe esperado,
+    que se calcula desde el texto y no desde la implementación.
+    """
+    descendant_result = gen.galicia_minimum.galicia_descendants_allowance(descendants)
+    descendant_cents = cents(descendant_result.regional_descendants_allowance)
+    assert descendant_cents >= 0
+    assert descendant_cents == galicia_descendants_expected(
+        descendants.allowance_generating_descendants_in
+    )
+
+    ascendant_result = gen.galicia_minimum.galicia_ascendants_allowance(ascendants)
+    ascendant_cents = cents(ascendant_result.regional_ascendants_allowance)
+    assert ascendant_cents >= 0
+    assert ascendant_cents == galicia_ascendants_expected(
+        ascendants.allowance_generating_ascendants_in
+    )
+
+    disability_result = gen.galicia_minimum.galicia_disability_allowance(disability)
+    contributor, of_descendants, of_ascendants, total = galicia_disability_expected(
+        disability
+    )
+    assert cents(disability_result.regional_contributor_disability_allowance) == (
+        contributor
+    )
+    assert cents(disability_result.regional_descendants_disability_allowance) == (
+        of_descendants
+    )
+    assert cents(disability_result.regional_ascendants_disability_allowance) == (
+        of_ascendants
+    )
+    assert cents(disability_result.regional_disability_allowance) == total
+    assert 0 <= contributor <= total
+
+    # Lista vacía: sin personas a cargo el mínimo es cero, no un importe latente.
+    empty = gen.galicia_minimum.GaliciaDescendantsAllowanceIn(
+        accrual_date_in=date(2026, 12, 31),
+        allowance_generating_descendants_in=Array([]),
+    )
+    assert (
+        cents(
+            gen.galicia_minimum.galicia_descendants_allowance(
+                empty
+            ).regional_descendants_allowance
+        )
+        == 0
+    )
+
+    # Lista de un solo elemento: el importe íntegro del primer hijo (2.503 euros)
+    # y su mitad con dos contribuyentes; con el contador a cero el divisor
+    # protegido lo deja en el importe íntegro en lugar de lanzar la división.
+    for sharing, expected in ((1, 250_300), (2, 125_150), (0, 250_300), (-3, 250_300)):
+        singleton = gen.galicia_minimum.GaliciaDescendantsAllowanceIn(
+            accrual_date_in=date(2026, 12, 31),
+            allowance_generating_descendants_in=Array([_fixed_descendant(sharing)]),
+        )
+        assert (
+            cents(
+                gen.galicia_minimum.galicia_descendants_allowance(
+                    singleton
+                ).regional_descendants_allowance
+            )
+            == expected
+        )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-02, W2-M-03 y W2-M-04 — mínimos autonómicos de Madrid (arts. 2 a 2 quater)
+# --------------------------------------------------------------------------- #
+
+
+def madrid_descendants_expected(descendants) -> int:
+    """Art. 2 bis de la Ley 5/2024: peso por posición, incremento y prorrateo."""
+    total = Fraction(0)
+    for position, descendant in enumerate(descendants, start=1):
+        if descendant.death_date.value is not None:
+            amount = 240_000
+        else:
+            amount = {1: 257_585, 2: 289_783, 3: 440_000}.get(position, 495_000)
+            if (
+                descendant.adoption_or_foster_care_increase_period
+                or accrued_age(descendant.descendant_birth_date) < 3
+            ):
+                amount += 300_516
+        total += Fraction(amount, sharing_divisor(descendant.taxpayers_sharing_minimum))
+    return rounded_cents(total)
+
+
+def madrid_ascendants_expected(ascendants) -> int:
+    """Art. 2 ter de la Ley 5/2024: 1.234,26 euros y +1.502,58 desde 75 años."""
+    total = Fraction(0)
+    for ascendant in ascendants:
+        if ascendant.death_date.value is not None:
+            # Art. 61.4.ª LIRPF: 1.150 euros si el ascendiente ha fallecido.
+            amount = 115_000
+        else:
+            amount = 123_426
+            if accrued_age(ascendant.ascendant_birth_date) >= 75:
+                amount += 150_258
+        total += Fraction(amount, sharing_divisor(ascendant.taxpayers_sharing_minimum))
+    return rounded_cents(total)
+
+
+def madrid_disability_expected(disability):
+    """Art. 2 quater: mínimo del contribuyente, gastos de asistencia y allegados."""
+    level = disability.taxpayer_disability_level_in
+    if level == CCAA_DISABILITY_AT_LEAST_65:
+        taxpayer = 965_944
+    elif level != CCAA_NO_DISABILITY:
+        taxpayer = 321_981
+    else:
+        taxpayer = 0
+    if level == CCAA_DISABILITY_AT_LEAST_65:
+        assistance = 321_981
+    elif (
+        level != CCAA_NO_DISABILITY
+        and disability.taxpayer_requires_assistance_or_reduced_mobility_in
+    ):
+        assistance = 321_981
+    else:
+        assistance = 0
+
+    relatives = Fraction(0)
+    for person in list(disability.allowance_generating_descendants_in) + list(
+        disability.allowance_generating_ascendants_in
+    ):
+        if person.disability_level == CCAA_NO_DISABILITY:
+            continue
+        amount = (
+            965_944
+            if person.disability_level == CCAA_DISABILITY_AT_LEAST_65
+            else 321_981
+        )
+        if (
+            person.disability_level == CCAA_DISABILITY_AT_LEAST_65
+            or person.requires_assistance_or_reduced_mobility
+        ):
+            amount += 321_981
+        relatives += Fraction(amount, sharing_divisor(person.taxpayers_sharing_minimum))
+
+    # El módulo redondea una sola vez la suma completa de los tres bloques.
+    return rounded_cents(taxpayer + assistance + relatives)
+
+
+@given(
+    taxpayer=gen.madrid_taxpayer_allowance_inputs(),
+    ascendants=gen.madrid_ascendants_allowance_inputs(),
+    descendants=gen.madrid_descendants_allowance_inputs(),
+    disability=gen.madrid_disability_allowance_inputs(),
+)
+def test_madrid_minimums_are_non_negative_and_add_up(
+    taxpayer, ascendants, descendants, disability
+):
+    """W2-M-02, W2-M-03 y W2-M-04 · arts. 2, 2 bis, 2 ter y 2 quater de la Ley 5/2024.
+
+    Los cuatro mínimos de Madrid son no negativos, prorratean con el divisor
+    protegido y no dependen del signo de la base liquidable. Los dos mínimos con
+    lista (descendientes y ascendientes) devuelven cero con la lista vacía y el
+    importe íntegro del primer elemento con la de un solo contribuyente.
+    """
+    taxpayer_result = gen.madrid_taxpayer_minimum.madrid_taxpayer_personal_allowance(
+        taxpayer
+    )
+    age = accrued_age(taxpayer.taxpayer_birth_date_in)
+    expected = 595_665
+    if age >= 65:
+        expected += 123_426
+    if age >= 75:
+        expected += 150_258
+    assert cents(taxpayer_result.regional_taxpayer_personal_allowance) == expected
+    assert cents(taxpayer_result.regional_taxpayer_personal_allowance) >= 0
+
+    ascendant_result = gen.madrid_taxpayer_minimum.madrid_ascendants_allowance(
+        ascendants
+    )
+    ascendant_cents = cents(ascendant_result.regional_ascendants_allowance)
+    assert ascendant_cents >= 0
+    assert ascendant_cents == madrid_ascendants_expected(
+        ascendants.allowance_generating_ascendants_in
+    )
+
+    descendant_result = gen.madrid_descendants_minimum.madrid_descendants_allowance(
+        descendants
+    )
+    descendant_cents = cents(descendant_result.regional_descendants_allowance)
+    assert descendant_cents >= 0
+    assert descendant_cents == madrid_descendants_expected(
+        descendants.allowance_generating_descendants_in
+    )
+
+    disability_result = gen.madrid_disability_minimum.madrid_disability_allowance(
+        disability
+    )
+    assert cents(disability_result.regional_disability_allowance) == (
+        madrid_disability_expected(disability)
+    )
+    assert cents(disability_result.regional_disability_allowance) >= 0
+
+    # `edge_class empty_and_singleton_list` en el mínimo por descendientes.
+    empty = gen.madrid_descendants_minimum.MadridDescendantsAllowanceIn(
+        accrual_date_in=date(2026, 12, 31),
+        allowance_generating_descendants_in=Array([]),
+    )
+    assert (
+        cents(
+            gen.madrid_descendants_minimum.madrid_descendants_allowance(
+                empty
+            ).regional_descendants_allowance
+        )
+        == 0
+    )
+    for sharing, expected_singleton in ((1, 257_585), (2, 128_793), (0, 257_585)):
+        # 257.585 / 2 = 128.792,5 céntimos: el runtime redondea la mitad hacia
+        # arriba en valor absoluto, así que el reparto da 128.793.
+        singleton = gen.madrid_descendants_minimum.MadridDescendantsAllowanceIn(
+            accrual_date_in=date(2026, 12, 31),
+            allowance_generating_descendants_in=Array([_fixed_descendant(sharing)]),
+        )
+        assert (
+            cents(
+                gen.madrid_descendants_minimum.madrid_descendants_allowance(
+                    singleton
+                ).regional_descendants_allowance
+            )
+            == expected_singleton
+        )
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-03 — deducción por nacimiento o adopción de hijos (art. 5.dos)
+# --------------------------------------------------------------------------- #
+
+
+def galicia_birth_base_amount(inputs) -> int:
+    """Importe del art. 5.dos.1 antes del coeficiente y del reparto entre padres.
+
+    Devuelve el importe en céntimos que la ley asigna al período según la base
+    del art. 5.dos: 300 euros (360 con parto múltiple) hasta 22.000 euros y 360,
+    1.200 o 2.400 según la posición del hijo por debajo de ese umbral; por encima
+    de 22.000 euros la deducción desaparece a partir del segundo período cuando
+    la base supera los 31.000 (art. 5.dos.2).
+    """
+    base = cents(inputs.tax_base_minus_personal_and_family_allowance_in)
+    periods = int(inputs.periods_since_birth_or_adoption_in)
+    position = int(inputs.child_position_among_qualifying_children_in)
+
+    # Art. 5.dos.2: la deducción se aplica en el período del nacimiento y en los
+    # dos siguientes. Fuera de ese dominio —incluido un contador negativo— el
+    # importe es cero y nunca negativo.
+    if periods > 2 or periods < 0:
+        return 0
+    if base >= 2_200_001:
+        if periods >= 1 and base > 3_100_000:
+            return 0
+        return 36_000 if (inputs.multiple_birth_in and periods == 0) else 30_000
+    if position >= 3:
+        return 240_000
+    if position >= 2:
+        return 120_000
+    return 36_000
+
+
+@given(gen.galicia_birth_or_adoption_deduction_inputs())
+def test_galicia_birth_or_adoption_deduction(inputs):
+    """W2-GA-03 · art. 5.dos del Decreto Legislativo 1/2011.
+
+    Cubre las dos clases `edge` del ticket: el prorrateo con `zero_divisor`
+    (`Integer.max of (taxpayers_sharing_deduction, 1)`, sin excepción con el
+    contador a cero o negativo) y el importe nunca negativo de ADR 003 §4.1 con
+    las dos bases del art. 5.dos y un contador de períodos fuera de dominio.
+    """
+    result = gen.galicia_birth_deduction.galicia_birth_or_adoption_deduction(inputs)
+    deduction = cents(result.birth_or_adoption_deduction)
+
+    amount = galicia_birth_base_amount(inputs)
+    coefficient = Fraction(1)
+    if int(inputs.municipality_population_in) < 5_000 or (
+        inputs.municipality_from_merger_or_incorporation_in
+    ):
+        coefficient = Fraction(12, 10)
+    if inputs.child_disability_level_in != CCAA_NO_DISABILITY:
+        coefficient *= 2
+    share = Fraction(1, sharing_divisor(inputs.taxpayers_sharing_deduction_in))
+
+    assert deduction >= 0
+    assert deduction == max(0, rounded_cents(Fraction(amount) * coefficient * share))
+    # Tope legal: 2.400 euros del tercer hijo, 1,2 del municipio pequeño y 2,0 de
+    # la discapacidad, sin reparto (art. 5.dos.1).
+    assert deduction <= 576_000
+    if amount == 0:
+        assert deduction == 0
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-04 — deducciones por hijos y por acogimiento (art. 5.tres y 5.cuatro)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    children=gen.galicia_children_family_deduction_inputs(),
+    foster=gen.galicia_foster_care_deduction_inputs(),
+)
+def test_galicia_family_and_foster_care_deductions(children, foster):
+    """W2-GA-04 · arts. 5.tres y 5.cuatro: 250 euros por hijo y acogimiento.
+
+    `edge_class zero_divisor` en los dos contadores de reparto, `negative_money`
+    en los topes y contadores negativos fuera de dominio (`qualifying_children_count`,
+    `fostered_minors_count`, `preadoptive_fostered_minors_adopted_in_period`): la
+    salida nunca es negativa y el tope del art. 5.tres.2.b) —250 euros por cada
+    hijo a partir del tercero— no se supera.
+    """
+    result = gen.galicia_family_deductions.galicia_children_family_deduction(children)
+    share = Fraction(1, sharing_divisor(children.taxpayers_sharing_deduction_in))
+    coefficient = (
+        2 if children.taxpayer_or_descendant_disability_at_least_65_in else 1
+    )
+
+    # Art. 5.tres.1: 250 euros por el segundo descendiente que genere el mínimo.
+    expected_two = 0
+    if int(children.descendants_generating_allowance_in) == 2:
+        expected_two = rounded_cents(Fraction(25_000) * share * coefficient)
+    assert cents(result.two_descendants_family_deduction) == max(0, expected_two)
+    assert 0 <= cents(result.two_descendants_family_deduction) <= 50_000
+
+    qualifying = int(children.qualifying_children_count_in)
+    if not children.large_family_title_in:
+        expected_large = 0
+    else:
+        amount = 40_000 if children.large_family_special_category_in else 25_000
+        if qualifying > 2:
+            amount += 25_000 * (qualifying - 2)
+        expected_large = rounded_cents(Fraction(amount) * share * coefficient)
+    assert cents(result.large_family_deduction) == max(0, expected_large)
+    assert 0 <= cents(result.large_family_deduction) <= (
+        80_000 + 50_000 * max(qualifying - 2, 0)
+    )
+
+    # Art. 5.cuatro: 300 euros por menor acogido, sin contar los ya adoptados.
+    foster_result = gen.galicia_family_deductions.galicia_foster_care_deduction(foster)
+    remaining = max(
+        max(int(foster.fostered_minors_count_in), 0)
+        - max(int(foster.preadoptive_fostered_minors_adopted_in_period_in), 0),
+        0,
+    )
+    expected_foster = rounded_cents(
+        Fraction(30_000) * remaining * Fraction(
+            1, sharing_divisor(foster.taxpayers_sharing_deduction_in)
+        )
+    )
+    assert cents(foster_result.foster_care_deduction) == max(0, expected_foster)
+    assert 0 <= cents(foster_result.foster_care_deduction) <= (
+        30_000 * max(int(foster.fostered_minors_count_in), 0)
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-05 — guardería y alquiler de vivienda habitual (art. 5.cinco y 5.siete)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    childcare=gen.galicia_childcare_deduction_inputs(),
+    rent=gen.galicia_primary_residence_rent_deduction_inputs(),
+)
+def test_galicia_childcare_and_rent_deductions(childcare, rent):
+    """W2-GA-05 · arts. 5.cinco y 5.siete: 30 % de guardería y 10 o 20 % del alquiler.
+
+    Los dos *scope* tienen la misma forma —un porcentaje del importe satisfecho
+    con tope y reparto entre contribuyentes— y los dos reciben bases monetarias y
+    bases liquidables con signo (`negative_money`), así que se comprueban juntos:
+    la deducción nunca es negativa (ADR 003 §4.1), nunca supera el tope legal
+    (600 y 400 euros de guardería; 1.200 y 600 del alquiler con discapacidad) ni
+    el importe satisfecho, y los requisitos booleanos se respetan en las dos
+    polaridades. `boundary_dates` entra en la fecha de nacimiento (35 años) y en
+    la fecha del contrato (`> |2003-01-01|`).
+    """
+    result = gen.galicia_care_and_rent.galicia_childcare_deduction(childcare)
+    share = Fraction(1, sharing_divisor(childcare.taxpayers_sharing_deduction_in))
+    children = int(childcare.children_aged_three_or_less_in)
+    limit = 2_200_000 if childcare.filing_mode_in == CCAA_INDIVIDUAL_FILING else 3_100_000
+    entitled = (
+        children >= 1
+        and childcare.both_parents_registered_in_social_security_in
+        and childcare.household_employee_registered_in_social_security_in
+        and cents(childcare.tax_base_minus_personal_and_family_allowance_in) <= limit
+    )
+    if entitled:
+        maximum = 60_000 if children >= 2 else 40_000
+        expected = rounded_cents(
+            min(
+                Fraction(maximum) * share,
+                Fraction(cents(childcare.childcare_deduction_base_in))
+                * Fraction(3, 10)
+                * share,
+            )
+        )
+    else:
+        expected = 0
+    assert cents(result.childcare_deduction) == max(0, expected)
+    assert 0 <= cents(result.childcare_deduction) <= 60_000
+
+    rent_result = gen.galicia_care_and_rent.galicia_primary_residence_rent_deduction(
+        rent
+    )
+    rent_share = Fraction(1, sharing_divisor(rent.taxpayers_sharing_deduction_in))
+    disability = 2 if rent.tenant_disability_level_in != CCAA_NO_DISABILITY else 1
+    minor_children = int(rent.minor_children_count_in)
+    entitled = (
+        accrued_age(rent.taxpayer_birth_date_in) <= 35
+        and rent.lease_contract_date_in.value > dt.date(2003, 1, 1)
+        and rent.deposit_or_denunciation_evidence_in
+        and cents(rent.tax_base_before_minimum_reductions_in) <= 2_200_000
+    )
+    if entitled:
+        maximum = (60_000 if minor_children >= 2 else 30_000) * disability
+        rate = Fraction(2, 10) if minor_children >= 2 else Fraction(1, 10)
+        expected = rounded_cents(
+            min(
+                Fraction(maximum) * rent_share,
+                Fraction(cents(rent.rent_deduction_base_in))
+                * rate
+                * disability
+                * rent_share,
+            )
+        )
+    else:
+        expected = 0
+    assert cents(rent_result.primary_residence_rent_deduction) == max(0, expected)
+    assert 0 <= cents(rent_result.primary_residence_rent_deduction) <= 120_000
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-06 — asistencia a mayores y banda ancha (art. 5.seis y 5.ocho)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    senior=gen.galicia_disabled_senior_assistance_deduction_inputs(),
+    internet=gen.galicia_high_speed_internet_deduction_inputs(),
+)
+def test_galicia_assistance_and_internet_deductions(senior, internet):
+    """W2-GA-06 · arts. 5.seis y 5.ocho: 10 % de asistencia y 30 % de banda ancha.
+
+    Las dos son un porcentaje del importe satisfecho con tope (600 y 100 euros) y
+    sin reparto, con cinco requisitos acumulativos en el art. 5.seis (65 años,
+    discapacidad del 65 %, asistencia, límite de base por modalidad y no ser
+    usuario de residencia pública) que se comprueban en las dos polaridades.
+    `boundary_dates` entra en la fecha de nacimiento; la base del gasto y la base
+    liquidable van con signo (`negative_money`), así que el suelo en cero de ADR
+    003 §4.1 es lo que separa un gasto negativo de una deducción negativa.
+    """
+    result = gen.galicia_assistance.galicia_disabled_senior_assistance_deduction(
+        senior
+    )
+    limit = 2_200_000 if senior.filing_mode_in == CCAA_INDIVIDUAL_FILING else 3_100_000
+    entitled = (
+        accrued_age(senior.taxpayer_birth_date_in) >= 65
+        and senior.taxpayer_disability_level_in == CCAA_DISABILITY_AT_LEAST_65
+        and senior.requires_assistance_or_reduced_mobility_in
+        and cents(senior.tax_base_minus_personal_and_family_allowance_in) <= limit
+        and not senior.public_or_concerted_residence_user_in
+    )
+    if entitled:
+        expected = rounded_cents(
+            min(
+                Fraction(60_000),
+                Fraction(cents(senior.third_party_assistance_deduction_base_in))
+                * Fraction(1, 10),
+            )
+        )
+    else:
+        expected = 0
+    assert cents(result.disabled_senior_assistance_deduction) == max(0, expected)
+    assert 0 <= cents(result.disabled_senior_assistance_deduction) <= 60_000
+
+    internet_result = gen.galicia_assistance.galicia_high_speed_internet_deduction(
+        internet
+    )
+    entitled = (
+        internet.contract_subscribed_in_period_in
+        and internet.line_for_sole_household_use_in
+        and not internet.provider_change_or_previous_lines_in
+    )
+    if entitled:
+        expected = rounded_cents(
+            min(
+                Fraction(10_000),
+                Fraction(cents(internet.internet_deduction_base_in))
+                * Fraction(3, 10),
+            )
+        )
+    else:
+        expected = 0
+    assert cents(internet_result.high_speed_internet_deduction) == max(0, expected)
+    assert 0 <= cents(internet_result.high_speed_internet_deduction) <= 10_000
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-07 y W2-GA-08 — empresa nueva, mercado y proyectos (art. 5.nueve a 5.veintiuno)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    investment=gen.galicia_new_company_investment_deduction_inputs(),
+    financing=gen.galicia_new_company_financing_deduction_inputs(),
+    expansion=gen.galicia_expansion_market_deduction_inputs(),
+    project=gen.galicia_special_interest_project_deduction_inputs(),
+)
+def test_galicia_company_and_market_deductions(investment, financing, expansion, project):
+    """W2-GA-07 y W2-GA-08 · arts. 5.nueve, 5.diez, 5.once y 5.veintiuno.
+
+    Las cuatro deducciones de inversión comparten la misma estructura: un
+    porcentaje de la base con tope, condicionado a `requirements_met` (o a
+    `participation_and_entity_requirements_met`) en las dos polaridades. Con la
+    base monetaria negativa (`negative_money`) el porcentaje da un importe
+    negativo, así que el suelo en cero de ADR 003 §4.1 es el que se comprueba
+    aquí, junto con los topes legales de 9.000, 35.000 + 20.000, 4.000 (repartido
+    en cuatro ejercicios, un cuarto cada uno) y 10.000 euros al 20 %.
+    """
+    innovative = investment.innovative_technology_or_university_entity_in
+    base = cents(investment.investment_deduction_base_in)
+    if not investment.participation_and_entity_requirements_met_in:
+        expected = 0
+    elif innovative:
+        expected = min(900_000, rounded_cents(Fraction(base) * Fraction(45, 100)))
+    else:
+        expected = min(600_000, rounded_cents(Fraction(base) * Fraction(3, 10)))
+    result = gen.galicia_new_company.galicia_new_company_investment_deduction(
+        investment
+    )
+    assert cents(result.new_company_investment_deduction) == max(0, expected)
+    assert 0 <= cents(result.new_company_investment_deduction) <= 900_000
+
+    base = cents(financing.investment_deduction_base_in)
+    loaned = cents(financing.loaned_or_guaranteed_deduction_base_in)
+    innovative = financing.innovative_technology_or_university_entity_in
+    if not financing.participation_and_entity_requirements_met_in:
+        expected = 0
+    elif innovative:
+        expected = min(
+            3_500_000, rounded_cents(Fraction(base) * Fraction(45, 100))
+        ) + min(2_000_000, rounded_cents(Fraction(loaned) * Fraction(3, 10)))
+    else:
+        expected = min(
+            2_000_000, rounded_cents(Fraction(base + loaned) * Fraction(3, 10))
+        )
+    result = gen.galicia_new_company.galicia_new_company_financing_deduction(financing)
+    assert cents(result.new_company_financing_deduction) == max(0, expected)
+    assert 0 <= cents(result.new_company_financing_deduction) <= 5_500_000
+
+    # Art. 5.once: un cuarto del 15 % de la inversión, con tope de 4.000 euros.
+    base = cents(expansion.investment_deduction_base_in)
+    total = min(400_000, rounded_cents(Fraction(base) * Fraction(15, 100)))
+    expected = 0
+    if expansion.requirements_met_in:
+        expected = rounded_cents(Fraction(total) * Fraction(1, 4))
+    result = gen.galicia_market_and_project.galicia_expansion_market_investment_deduction(
+        expansion
+    )
+    assert cents(result.expansion_market_investment_deduction) == max(0, expected)
+    assert 0 <= cents(result.expansion_market_investment_deduction) <= 100_000
+
+    # Art. 5.veintiuno: el 20 % de la inversión con tope de base de 10.000 euros.
+    base = cents(project.investment_deduction_base_in)
+    expected = 0
+    if project.requirements_met_in:
+        expected = rounded_cents(Fraction(min(base, 1_000_000)) * Fraction(2, 10))
+    result = gen.galicia_market_and_project.galicia_special_interest_project_investment_deduction(
+        project
+    )
+    assert cents(result.special_interest_project_investment_deduction) == max(
+        0, expected
+    )
+    assert 0 <= cents(result.special_interest_project_investment_deduction) <= 200_000
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-05 — nacimiento, adopción y adopción internacional (arts. 4 y 5)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    birth=gen.madrid_birth_or_adoption_deduction_inputs(),
+    international=gen.madrid_international_adoption_deduction_inputs(),
+)
+def test_madrid_birth_and_adoption_deductions(birth, international):
+    """W2-M-05 · arts. 4 y 5 de la Ley 5/2024: 721,70 euros por hijo.
+
+    El importe es un producto por el contador de hijos, así que un contador
+    negativo saldría negativo: ADR 003 §4.1 exige el suelo en cero. El reparto
+    entre los dos padres solo se aplica en tributación individual y con
+    convivencia con ambos (`zero_divisor` en `taxpayers_sharing_deduction`), y
+    los dos límites de renta del art. 18.1 se comprueban en las dos polaridades.
+    """
+    result = gen.madrid_birth_and_adoption.madrid_birth_or_adoption_deduction(birth)
+    divisor = 1
+    if (
+        birth.lives_with_both_parents_in
+        and birth.filing_mode_in == CCAA_INDIVIDUAL_FILING
+    ):
+        divisor = sharing_divisor(birth.taxpayers_sharing_deduction_in)
+    coefficient = Fraction(int(birth.children_count_in), divisor)
+    if birth.multiple_birth_or_adoption_in and birth.first_period_in:
+        coefficient *= 2
+    if not (
+        birth.article_4_income_limit_met_in and birth.family_unit_income_limit_met_in
+    ):
+        expected = 0
+    else:
+        expected = rounded_cents(Fraction(72_170) * coefficient)
+
+    deduction = cents(result.birth_or_adoption_deduction)
+    assert deduction == max(0, expected)
+    assert deduction >= 0
+    # Art. 4.2: el parto múltiple duplica el importe; nunca supera 721,70 euros
+    # por hijo y por el coeficiente máximo del reparto sin división.
+    assert deduction <= 144_340 * max(int(birth.children_count_in), 0)
+
+    international_result = (
+        gen.madrid_birth_and_adoption.madrid_international_adoption_deduction(
+            international
+        )
+    )
+    divisor = 1
+    if (
+        international.lives_with_both_adoptive_parents_in
+        and international.filing_mode_in == CCAA_INDIVIDUAL_FILING
+    ):
+        divisor = sharing_divisor(international.taxpayers_sharing_deduction_in)
+    coefficient = Fraction(int(international.adopted_children_count_in), divisor)
+    if international.lives_with_both_adoptive_parents_in:
+        coefficient *= Fraction(3, 2)
+    expected = rounded_cents(Fraction(72_170) * coefficient)
+    deduction = cents(international_result.international_adoption_deduction)
+    assert deduction == max(0, expected)
+    assert deduction >= 0
+    assert deduction <= 108_255 * max(int(international.adopted_children_count_in), 0)
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-06 — acogimiento familiar y de mayores (arts. 6 y 7)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    minors=gen.madrid_family_foster_care_deduction_inputs(),
+    persons=gen.madrid_unpaid_elderly_foster_care_deduction_inputs(),
+)
+def test_madrid_foster_care_deductions(minors, persons):
+    """W2-M-06 · arts. 6 y 7 de la Ley 5/2024: 618,60 a 1.546,50 euros por acogido.
+
+    `edge_class empty_and_singleton_list` en las dos listas y `zero_divisor` en
+    el reparto por acogido. El filtro de los arts. 6.1 y 7.1 (más de 183 días,
+    edad o discapacidad, grado de parentesco y no haber recibido subvención)
+    decide qué personas cuentan, y un contador de días negativo solo puede dejar
+    la deducción en cero.
+    """
+    qualifying = [
+        minor
+        for minor in minors.fostered_minors_in
+        if int(minor.foster_care_days) > 183 and not minor.adopted_during_period
+    ]
+    total = Fraction(0)
+    for position, minor in enumerate(qualifying, start=1):
+        amount = 61_860 if position == 1 else 77_325 if position == 2 else 92_790
+        total += Fraction(
+            amount, sharing_divisor(minor.taxpayers_sharing_deduction)
+        )
+    result = gen.madrid_foster_care.madrid_family_foster_care_deduction(minors)
+    deduction = cents(result.family_foster_care_deduction)
+    expected = 0 if not minors.articles_6_7_8_income_limit_met_in else rounded_cents(total)
+    assert deduction == expected
+    assert 0 <= deduction <= 92_790 * len(minors.fostered_minors_in)
+
+    eligible = [
+        person
+        for person in persons.fostered_persons_in
+        if int(person.foster_care_days) > 183
+        and (int(person.age) >= 65 or person.disability_level != CCAA_NO_DISABILITY)
+        and not person.received_regional_grants
+        and (
+            int(person.age) < 65
+            or int(person.relationship_degree) < 1
+            or int(person.relationship_degree) > 4
+        )
+    ]
+    total = sum(
+        (
+            Fraction(154_650, sharing_divisor(person.taxpayers_sharing_deduction))
+            for person in eligible
+        ),
+        Fraction(0),
+    )
+    result = gen.madrid_foster_care.madrid_unpaid_elderly_foster_care_deduction(
+        persons
+    )
+    deduction = cents(result.unpaid_elderly_foster_care_deduction)
+    expected = (
+        0 if not persons.articles_6_7_8_income_limit_met_in else rounded_cents(total)
+    )
+    assert deduction == expected
+    assert 0 <= deduction <= 154_650 * len(persons.fostered_persons_in)
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-07 — arrendamiento de vivienda habitual y gastos de arrendamiento (art. 8)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    lease=gen.madrid_primary_residence_lease_deduction_inputs(),
+    expenses=gen.madrid_lease_expenses_deduction_inputs(),
+)
+def test_madrid_lease_and_expenses_deductions(lease, expenses):
+    """W2-M-07 · arts. 8 y 8 bis de la Ley 5/2024: 30 % y 10 % con topes.
+
+    Los dos *scope* acotan su resultado con `Money.max of $0, …` —el único suelo
+    en cero que el texto legal no pide expresamente pero que ADR 003 §4.1 fija
+    para toda deducción en cuota—, así que aquí se comprueba también que un
+    importe satisfecho negativo (`negative_money`) no produce una deducción
+    negativa. La base del art. 8 compara el alquiler con el 20 % de las dos bases
+    liquidables juntas, y las dos bases entran con signo.
+    """
+    result = gen.madrid_housing_lease.madrid_primary_residence_lease_deduction(lease)
+    tax_bases = cents(lease.general_tax_base_in) + cents(lease.savings_tax_base_in)
+    rent = cents(lease.rent_amounts_paid_in)
+    entitled = (
+        int(lease.taxpayer_age_in) < 40
+        and Fraction(rent) > Fraction(tax_bases) * Fraction(2, 10)
+        and lease.articles_6_7_8_income_limit_met_in
+        and lease.family_unit_income_limit_met_in
+    )
+    expected = 0
+    if entitled:
+        expected = max(
+            0, min(123_720, rounded_cents(Fraction(rent) * Fraction(3, 10)))
+        )
+    deduction = cents(result.primary_residence_lease_deduction)
+    assert deduction == expected
+    assert 0 <= deduction <= 123_720
+
+    expenses_result = gen.madrid_housing_lease.madrid_lease_expenses_deduction(
+        expenses
+    )
+    amount = cents(expenses.lease_expenses_amount_in)
+    expected = max(0, min(15_465, rounded_cents(Fraction(amount) * Fraction(1, 10))))
+    assert cents(expenses_result.lease_expenses_deduction) == expected
+    assert 0 <= cents(expenses_result.lease_expenses_deduction) <= 15_465
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-08 — cuidado de ascendientes y jóvenes autónomos (arts. 7 bis y 16)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    care=gen.madrid_ascendants_care_deduction_inputs(),
+    selfemployment=gen.madrid_young_selfemployment_deduction_inputs(),
+)
+def test_madrid_ascendants_care_and_young_selfemployment_deductions(
+    care, selfemployment
+):
+    """W2-M-08 · arts. 7 bis y 16 de la Ley 5/2024: 515,50 euros y 1.031 euros.
+
+    El art. 7 bis protege el contador de ascendientes con `Integer.max of (…, 0)`
+    y solo divide cuando hay más de un contribuyente con derecho, así que el
+    `zero_divisor` del ticket no puede lanzar la división; el art. 16 solo admite
+    la deducción con los cuatro requisitos cumplidos, que se comprueban en las
+    dos polaridades.
+    """
+    result = (
+        gen.madrid_ascendants_and_selfemployment.madrid_ascendants_care_deduction(care)
+    )
+    count = max(int(care.entitled_ascendants_count_in), 0)
+    amount = Fraction(51_550) * count
+    sharing = int(care.taxpayers_sharing_deduction_in)
+    if sharing > 1:
+        amount /= sharing
+    deduction = cents(result.ascendants_care_deduction)
+    assert deduction == max(0, rounded_cents(amount))
+    assert 0 <= deduction <= 51_550 * count
+
+    selfemployment_result = (
+        gen.madrid_ascendants_and_selfemployment.madrid_young_self_employment_deduction(
+            selfemployment
+        )
+    )
+    entitled = (
+        int(selfemployment.taxpayer_age_in) < 35
+        and selfemployment.first_census_registration_in
+        and selfemployment.activity_mainly_in_madrid_in
+        and selfemployment.registered_for_one_year_in
+    )
+    assert cents(selfemployment_result.young_selfemployment_deduction) == (
+        103_100 if entitled else 0
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Contrato de las deducciones autonómicas (ADR 003 §4.1)
+# --------------------------------------------------------------------------- #
+
+
+def test_regional_deductions_are_not_negative_with_out_of_domain_inputs():
+    """Las diecinueve deducciones en cuota de la capa autonómica no son negativas.
+
+    ADR 003 §4.1, «Regla de las deducciones»: toda deducción en cuota es una
+    minoración y su importe nunca es negativo; si una entrada fuera de dominio
+    (cantidad satisfecha o base de la deducción negativa, contador de hijos o de
+    ascendientes negativo) diera un resultado negativo, la salida se acota en
+    `$0`. El caso se construye a mano —sin `@given`— para que el defecto, si lo
+    hay, se reporte siempre y con la lista exacta de *scope* afectados.
+
+    Cubre W2-GA-03, W2-GA-04, W2-GA-05, W2-GA-06, W2-GA-07, W2-GA-08, W2-M-05,
+    W2-M-06, W2-M-07 y W2-M-08.
+    """
+    negative = {
+        "W2-GA-05 GaliciaChildcareDeduction": cents(
+            gen.galicia_care_and_rent.galicia_childcare_deduction(
+                gen.galicia_care_and_rent.GaliciaChildcareDeductionIn(
+                    childcare_deduction_base_in=Money(-1_000_000),
+                    children_aged_three_or_less_in=Integer(1),
+                    both_parents_registered_in_social_security_in=Bool(True),
+                    household_employee_registered_in_social_security_in=Bool(True),
+                    tax_base_minus_personal_and_family_allowance_in=Money(0),
+                    filing_mode_in=CCAA_INDIVIDUAL_FILING,
+                    taxpayers_sharing_deduction_in=Integer(0),
+                )
+            ).childcare_deduction
+        ),
+        "W2-GA-05 GaliciaPrimaryResidenceRentDeduction": cents(
+            gen.galicia_care_and_rent.galicia_primary_residence_rent_deduction(
+                gen.galicia_care_and_rent.GaliciaPrimaryResidenceRentDeductionIn(
+                    rent_deduction_base_in=Money(-1_000_000),
+                    minor_children_count_in=Integer(3),
+                    taxpayer_birth_date_in=date(1995, 6, 15),
+                    accrual_date_in=date(2026, 12, 31),
+                    lease_contract_date_in=date(2018, 6, 15),
+                    deposit_or_denunciation_evidence_in=Bool(True),
+                    tax_base_before_minimum_reductions_in=Money(0),
+                    tenant_disability_level_in=CCAA_NO_DISABILITY,
+                    filing_mode_in=CCAA_INDIVIDUAL_FILING,
+                    taxpayers_sharing_deduction_in=Integer(0),
+                )
+            ).primary_residence_rent_deduction
+        ),
+        "W2-GA-06 GaliciaDisabledSeniorAssistanceDeduction": cents(
+            gen.galicia_assistance.galicia_disabled_senior_assistance_deduction(
+                gen.galicia_assistance.GaliciaDisabledSeniorAssistanceDeductionIn(
+                    taxpayer_birth_date_in=date(1956, 6, 15),
+                    accrual_date_in=date(2026, 12, 31),
+                    taxpayer_disability_level_in=CCAA_DISABILITY_AT_LEAST_65,
+                    requires_assistance_or_reduced_mobility_in=Bool(True),
+                    third_party_assistance_deduction_base_in=Money(-1_000_000),
+                    tax_base_minus_personal_and_family_allowance_in=Money(0),
+                    filing_mode_in=CCAA_INDIVIDUAL_FILING,
+                    public_or_concerted_residence_user_in=Bool(False),
+                )
+            ).disabled_senior_assistance_deduction
+        ),
+        "W2-GA-06 GaliciaHighSpeedInternetDeduction": cents(
+            gen.galicia_assistance.galicia_high_speed_internet_deduction(
+                gen.galicia_assistance.GaliciaHighSpeedInternetDeductionIn(
+                    internet_deduction_base_in=Money(-1_000_000),
+                    contract_subscribed_in_period_in=Bool(True),
+                    line_for_sole_household_use_in=Bool(True),
+                    provider_change_or_previous_lines_in=Bool(False),
+                )
+            ).high_speed_internet_deduction
+        ),
+        "W2-GA-07 GaliciaNewCompanyInvestmentDeduction": cents(
+            gen.galicia_new_company.galicia_new_company_investment_deduction(
+                gen.galicia_new_company.GaliciaNewCompanyInvestmentDeductionIn(
+                    investment_deduction_base_in=Money(-1_000_000),
+                    participation_and_entity_requirements_met_in=Bool(True),
+                    innovative_technology_or_university_entity_in=Bool(False),
+                )
+            ).new_company_investment_deduction
+        ),
+        "W2-GA-07 GaliciaNewCompanyFinancingDeduction": cents(
+            gen.galicia_new_company.galicia_new_company_financing_deduction(
+                gen.galicia_new_company.GaliciaNewCompanyFinancingDeductionIn(
+                    investment_deduction_base_in=Money(-1_000_000),
+                    loaned_or_guaranteed_deduction_base_in=Money(-1_000_000),
+                    participation_and_entity_requirements_met_in=Bool(True),
+                    innovative_technology_or_university_entity_in=Bool(False),
+                )
+            ).new_company_financing_deduction
+        ),
+        "W2-GA-08 GaliciaExpansionMarketInvestmentDeduction": cents(
+            gen.galicia_market_and_project.galicia_expansion_market_investment_deduction(
+                gen.galicia_market_and_project.GaliciaExpansionMarketInvestmentDeductionIn(
+                    investment_deduction_base_in=Money(-1_000_000),
+                    requirements_met_in=Bool(True),
+                )
+            ).expansion_market_investment_deduction
+        ),
+        "W2-GA-08 GaliciaSpecialInterestProjectInvestmentDeduction": cents(
+            gen.galicia_market_and_project.galicia_special_interest_project_investment_deduction(
+                gen.galicia_market_and_project.GaliciaSpecialInterestProjectInvestmentDeductionIn(
+                    investment_deduction_base_in=Money(-1_000_000),
+                    requirements_met_in=Bool(True),
+                )
+            ).special_interest_project_investment_deduction
+        ),
+        "W2-M-05 MadridBirthOrAdoptionDeduction (contador)": cents(
+            gen.madrid_birth_and_adoption.madrid_birth_or_adoption_deduction(
+                gen.madrid_birth_and_adoption.MadridBirthOrAdoptionDeductionIn(
+                    children_count_in=Integer(-2),
+                    multiple_birth_or_adoption_in=Bool(False),
+                    first_period_in=Bool(True),
+                    lives_with_both_parents_in=Bool(True),
+                    filing_mode_in=CCAA_INDIVIDUAL_FILING,
+                    taxpayers_sharing_deduction_in=Integer(0),
+                    article_4_income_limit_met_in=Bool(True),
+                    family_unit_income_limit_met_in=Bool(True),
+                )
+            ).birth_or_adoption_deduction
+        ),
+        "W2-M-05 MadridInternationalAdoptionDeduction (contador)": cents(
+            gen.madrid_birth_and_adoption.madrid_international_adoption_deduction(
+                gen.madrid_birth_and_adoption.MadridInternationalAdoptionDeductionIn(
+                    adopted_children_count_in=Integer(-2),
+                    lives_with_both_adoptive_parents_in=Bool(True),
+                    filing_mode_in=CCAA_INDIVIDUAL_FILING,
+                    taxpayers_sharing_deduction_in=Integer(0),
+                )
+            ).international_adoption_deduction
+        ),
+        "W2-M-07 MadridPrimaryResidenceLeaseDeduction": cents(
+            gen.madrid_housing_lease.madrid_primary_residence_lease_deduction(
+                gen.madrid_housing_lease.MadridPrimaryResidenceLeaseDeductionIn(
+                    taxpayer_age_in=Integer(30),
+                    rent_amounts_paid_in=Money(-1_000_000),
+                    general_tax_base_in=Money(-3_000_000),
+                    savings_tax_base_in=Money(-3_000_000),
+                    articles_6_7_8_income_limit_met_in=Bool(True),
+                    family_unit_income_limit_met_in=Bool(True),
+                )
+            ).primary_residence_lease_deduction
+        ),
+        "W2-M-07 MadridLeaseExpensesDeduction": cents(
+            gen.madrid_housing_lease.madrid_lease_expenses_deduction(
+                gen.madrid_housing_lease.MadridLeaseExpensesDeductionIn(
+                    lease_expenses_amount_in=Money(-1_000_000)
+                )
+            ).lease_expenses_deduction
+        ),
+    }
+
+    out_of_domain_counters = {
+        "W2-GA-03 GaliciaBirthOrAdoptionDeduction (períodos)": cents(
+            gen.galicia_birth_deduction.galicia_birth_or_adoption_deduction(
+                gen.galicia_birth_deduction.GaliciaBirthOrAdoptionDeductionIn(
+                    periods_since_birth_or_adoption_in=Integer(-3),
+                    multiple_birth_in=Bool(False),
+                    child_position_among_qualifying_children_in=Integer(-1),
+                    tax_base_minus_personal_and_family_allowance_in=Money(0),
+                    municipality_population_in=Integer(4_000),
+                    municipality_from_merger_or_incorporation_in=Bool(False),
+                    taxpayers_sharing_deduction_in=Integer(-2),
+                    child_disability_level_in=CCAA_NO_DISABILITY,
+                )
+            ).birth_or_adoption_deduction
+        ),
+        "W2-GA-04 GaliciaChildrenFamilyDeduction": cents(
+            gen.galicia_family_deductions.galicia_children_family_deduction(
+                gen.galicia_family_deductions.GaliciaChildrenFamilyDeductionIn(
+                    descendants_generating_allowance_in=Integer(2),
+                    large_family_title_in=Bool(True),
+                    large_family_special_category_in=Bool(False),
+                    qualifying_children_count_in=Integer(-3),
+                    taxpayer_or_descendant_disability_at_least_65_in=Bool(False),
+                    taxpayers_sharing_deduction_in=Integer(-2),
+                )
+            ).large_family_deduction
+        ),
+        "W2-GA-04 GaliciaFosterCareDeduction": cents(
+            gen.galicia_family_deductions.galicia_foster_care_deduction(
+                gen.galicia_family_deductions.GaliciaFosterCareDeductionIn(
+                    fostered_minors_count_in=Integer(2),
+                    preadoptive_fostered_minors_adopted_in_period_in=Integer(-3),
+                    taxpayers_sharing_deduction_in=Integer(-2),
+                )
+            ).foster_care_deduction
+        ),
+        "W2-M-06 MadridFamilyFosterCareDeduction (días)": cents(
+            gen.madrid_foster_care.madrid_family_foster_care_deduction(
+                gen.madrid_foster_care.MadridFamilyFosterCareDeductionIn(
+                    fostered_minors_in=Array(
+                        [
+                            gen.madrid_foster_care.MadridFosteredMinor(
+                                foster_care_days=Integer(-5),
+                                adopted_during_period=Bool(False),
+                                taxpayers_sharing_deduction=Integer(-2),
+                            )
+                        ]
+                    ),
+                    articles_6_7_8_income_limit_met_in=Bool(True),
+                )
+            ).family_foster_care_deduction
+        ),
+        "W2-M-06 MadridUnpaidElderlyFosterCareDeduction (días)": cents(
+            gen.madrid_foster_care.madrid_unpaid_elderly_foster_care_deduction(
+                gen.madrid_foster_care.MadridUnpaidElderlyFosterCareDeductionIn(
+                    fostered_persons_in=Array(
+                        [
+                            gen.madrid_foster_care.MadridFosteredPerson(
+                                age=Integer(70),
+                                disability_level=CCAA_NO_DISABILITY,
+                                foster_care_days=Integer(-5),
+                                received_regional_grants=Bool(False),
+                                relationship_degree=Integer(2),
+                                taxpayers_sharing_deduction=Integer(-2),
+                            )
+                        ]
+                    ),
+                    articles_6_7_8_income_limit_met_in=Bool(True),
+                )
+            ).unpaid_elderly_foster_care_deduction
+        ),
+        "W2-M-08 MadridAscendantsCareDeduction": cents(
+            gen.madrid_ascendants_and_selfemployment.madrid_ascendants_care_deduction(
+                gen.madrid_ascendants_and_selfemployment.MadridAscendantsCareDeductionIn(
+                    entitled_ascendants_count_in=Integer(-2),
+                    taxpayers_sharing_deduction_in=Integer(3),
+                )
+            ).ascendants_care_deduction
+        ),
+    }
+
+    negative_deductions = {
+        name: value for name, value in negative.items() if value < 0
+    }
+    assert not negative_deductions, (
+        "ADR 003 §4.1: una deducción en cuota no puede ser negativa; importes "
+        f"negativos con la base monetaria fuera de dominio: {negative_deductions}"
+    )
+    negative_counters = {
+        name: value for name, value in out_of_domain_counters.items() if value < 0
+    }
+    assert not negative_counters, (
+        "un contador fuera de dominio no puede producir una deducción negativa; "
+        f"importes negativos: {negative_counters}"
     )

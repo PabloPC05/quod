@@ -1,12 +1,13 @@
 """Acceso al backend Python que genera `clerk build` en `_target/python`.
 
-`clerk build` deja dos paquetes en `_target/python`: `lirpf_2026` (los módulos
-generados del proyecto) y `libcatala` (el runtime de Catala 1.3.2). Los módulos
-generados importan el runtime con imports relativos a su propio paquete
-(`from . import Stdlib_en`), pero `clerk` solo copia el runtime dentro del
-paquete en los artefactos de `clerk test`, no en los de `clerk build`. Este
-módulo resuelve esa diferencia registrando cada módulo de `libcatala` como
-submódulo de `lirpf_2026`, sin tocar los artefactos generados.
+`clerk build` deja un paquete por cada `[[target]]` de `clerk.toml` en
+`_target/python` —`lirpf_2026` (Oleada 1) y `ccaa_2026` (Oleada 2)— más
+`libcatala` (el runtime de Catala 1.3.2). Los módulos generados importan el
+runtime con imports relativos a su propio paquete (`from . import Stdlib_en`),
+pero `clerk` solo copia el runtime dentro del paquete en los artefactos de
+`clerk test`, no en los de `clerk build`. Este módulo resuelve esa diferencia
+registrando cada módulo de `libcatala` como submódulo de `lirpf_2026` y de
+`ccaa_2026`, sin tocar los artefactos generados.
 
 El runtime usa además `import dates` en términos absolutos, así que
 `_target/python/libcatala` debe estar en `sys.path`.
@@ -22,8 +23,13 @@ from types import ModuleType
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TARGET_DIR = REPO_ROOT / "_target" / "python"
 PACKAGE = "lirpf_2026"
+CCAA_PACKAGE = "ccaa_2026"
 
-_loaded = False
+# Los dos `[[target]]` de `clerk.toml` (`default_targets`) generan un paquete
+# cada uno, y cada uno lleva su propia copia de `libcatala` y de los módulos
+# compartidos (`Fiscal_types`, `Fiscal_math`, `Minimo_personal`…). Son clases
+# distintas: el `DisabilityLevel` de `ccaa_2026` no es el de `lirpf_2026`.
+_loaded: set[str] = set()
 
 
 class TargetUnavailable(RuntimeError):
@@ -31,9 +37,10 @@ class TargetUnavailable(RuntimeError):
 
 
 def target_available() -> bool:
-    return (TARGET_DIR / PACKAGE / "__init__.py").is_file() and (
-        TARGET_DIR / "libcatala" / "catala_runtime.py"
-    ).is_file()
+    return all(
+        (TARGET_DIR / package / "__init__.py").is_file()
+        for package in (PACKAGE, CCAA_PACKAGE)
+    ) and (TARGET_DIR / "libcatala" / "catala_runtime.py").is_file()
 
 
 def build_command() -> str:
@@ -41,13 +48,19 @@ def build_command() -> str:
 
 
 def bootstrap() -> None:
-    """Deja `lirpf_2026` y el runtime importables. Idempotente."""
-    global _loaded
-    if _loaded:
+    """Deja `lirpf_2026`, `ccaa_2026` y el runtime importables. Idempotente."""
+    _register(PACKAGE)
+    _register(CCAA_PACKAGE)
+
+
+def _register(package: str) -> None:
+    """Registra los módulos de `libcatala` como submódulos del paquete dado."""
+    if package in _loaded:
         return
     if not target_available():
         raise TargetUnavailable(
-            f"No existe {TARGET_DIR / PACKAGE} ni {TARGET_DIR / 'libcatala'}; "
+            f"No existe {TARGET_DIR / PACKAGE} ni {TARGET_DIR / CCAA_PACKAGE} "
+            f"con {TARGET_DIR / 'libcatala'}; "
             f"ejecuta `{build_command()}` antes del fuzzing."
         )
     for path in (TARGET_DIR / "libcatala", TARGET_DIR):
@@ -57,13 +70,13 @@ def bootstrap() -> None:
     # El runtime generado usa imports relativos entre sus propios módulos
     # (`from . import Date_internal`), así que se carga primero como paquete.
     libcatala = importlib.import_module("libcatala")
-    package = importlib.import_module(PACKAGE)
+    generated = importlib.import_module(package)
     for name in libcatala.__all__:
         module = importlib.import_module(f"libcatala.{name}")
-        sys.modules[f"{PACKAGE}.{name}"] = module
-        setattr(package, name, module)
+        sys.modules[f"{package}.{name}"] = module
+        setattr(generated, name, module)
     _install_readable_repr(importlib.import_module("catala_runtime"))
-    _loaded = True
+    _loaded.add(package)
 
 
 def _install_readable_repr(runtime: ModuleType) -> None:
@@ -93,3 +106,14 @@ def module(name: str) -> ModuleType:
     """Módulo generado del proyecto (`Tax_bases_integration`, `Minimo_personal`…)."""
     bootstrap()
     return importlib.import_module(f"{PACKAGE}.{name}")
+
+
+def ccaa_module(name: str) -> ModuleType:
+    """Módulo generado de la capa autonómica (`Galicia_scale`, `Madrid_minimum`…).
+
+    Cada copia de `ccaa_2026` trae sus propios `Fiscal_types` y `Minimo_personal`,
+    así que las enumeraciones y estructuras que reciben estos *scope* son las de
+    este paquete y no las de `lirpf_2026`.
+    """
+    bootstrap()
+    return importlib.import_module(f"{CCAA_PACKAGE}.{name}")
