@@ -971,3 +971,109 @@ scope Test_W2GA05_Siete_Base_De_La_Deduccion_Un_Centimo:
   # Un céntimo de base: el 10 % son 0,001 y el redondeo a céntimos deja $0.
   assertion result.primary_residence_rent_deduction = $0
 ```
+
+## Saneamiento de la tanda 2B (ADR 003 §4.1) — la base negativa no genera deducción negativa
+
+Los dos artículos describen un gasto —«las cantidades satisfechas»— y un tope positivo; una base
+negativa es un dato fuera de dominio del llamador (ADR 003 §4.4) que no puede ni producir una
+deducción negativa ni vencer al tope legal. La cadena `Decimal.min of (tope × parte, base ×
+coeficiente × parte)` se acota por abajo con `Decimal.max of (0.0, …)`, de modo que el importe que
+llega a la cuota líquida autonómica nunca es negativo.
+
+```catala
+#[test]
+declaration scope Test_W2GA05_Cinco_Base_Negativa:
+  output result scope Galicia_care_and_rent_deductions.GaliciaChildcareDeduction
+scope Test_W2GA05_Cinco_Base_Negativa:
+  definition result.childcare_deduction_base equals -$1,000
+  definition result.children_aged_three_or_less equals 1
+  definition result.both_parents_registered_in_social_security equals true
+  definition result.household_employee_registered_in_social_security equals true
+  definition result.tax_base_minus_personal_and_family_allowance equals $20,000
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  # 30 % de (-1.000) son -300,00: sin el suelo, la deducción restaría 300 euros de la
+  # cuota en lugar de añadir nada.
+  assertion result.childcare_deduction = $0.00
+
+#[test]
+declaration scope Test_W2GA05_Cinco_Base_Negativa_Dos_Hijos:
+  output result scope Galicia_care_and_rent_deductions.GaliciaChildcareDeduction
+scope Test_W2GA05_Cinco_Base_Negativa_Dos_Hijos:
+  definition result.childcare_deduction_base equals -$2,500
+  definition result.children_aged_three_or_less equals 2
+  definition result.both_parents_registered_in_social_security equals true
+  definition result.household_employee_registered_in_social_security equals true
+  definition result.tax_base_minus_personal_and_family_allowance equals $20,000
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  # Con dos hijos el tope es 600: una base negativa no puede vencerlo, y la deducción es 0.
+  assertion result.childcare_deduction = $0.00
+
+#[test]
+declaration scope Test_W2GA05_Cinco_Base_Negativa_Prorrateo_Dos:
+  output result scope Galicia_care_and_rent_deductions.GaliciaChildcareDeduction
+scope Test_W2GA05_Cinco_Base_Negativa_Prorrateo_Dos:
+  definition result.childcare_deduction_base equals -$1,000
+  definition result.children_aged_three_or_less equals 1
+  definition result.both_parents_registered_in_social_security equals true
+  definition result.household_employee_registered_in_social_security equals true
+  definition result.tax_base_minus_personal_and_family_allowance equals $20,000
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 2
+  # El prorrateo no cambia el resultado de una base negativa: la parte del tope sigue
+  # siendo 200,00 y el producto de la base es negativo, luego la deducción es 0,00.
+  assertion result.childcare_deduction = $0.00
+
+#[test]
+declaration scope Test_W2GA05_Siete_Base_Negativa:
+  output result scope Galicia_care_and_rent_deductions.GaliciaPrimaryResidenceRentDeduction
+scope Test_W2GA05_Siete_Base_Negativa:
+  definition result.rent_deduction_base equals -$1,000
+  definition result.minor_children_count equals 0
+  definition result.taxpayer_birth_date equals |1992-01-01|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.lease_contract_date equals |2010-05-01|
+  definition result.deposit_or_denunciation_evidence equals true
+  definition result.tax_base_before_minimum_reductions equals $20,000
+  definition result.tenant_disability_level equals None
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  # 10 % de (-1.000) son -100,00 y el tope por contrato es 300: la deducción es 0,00.
+  assertion result.primary_residence_rent_deduction = $0.00
+
+#[test]
+declaration scope Test_W2GA05_Siete_Base_Negativa_Dos_Hijos:
+  output result scope Galicia_care_and_rent_deductions.GaliciaPrimaryResidenceRentDeduction
+scope Test_W2GA05_Siete_Base_Negativa_Dos_Hijos:
+  definition result.rent_deduction_base equals -$5,000
+  definition result.minor_children_count equals 2
+  definition result.taxpayer_birth_date equals |1992-01-01|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.lease_contract_date equals |2010-05-01|
+  definition result.deposit_or_denunciation_evidence equals true
+  definition result.tax_base_before_minimum_reductions equals $20,000
+  definition result.tenant_disability_level equals None
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  # Con dos hijos menores el porcentaje es el 20 % y el tope 600; la base negativa da
+  # -1.000,00 y la deducción queda en 0,00 sin vencer el tope.
+  assertion result.primary_residence_rent_deduction = $0.00
+
+#[test]
+declaration scope Test_W2GA05_Siete_Base_Negativa_Discapacidad_Prorrateo_Dos:
+  output result scope Galicia_care_and_rent_deductions.GaliciaPrimaryResidenceRentDeduction
+scope Test_W2GA05_Siete_Base_Negativa_Discapacidad_Prorrateo_Dos:
+  definition result.rent_deduction_base equals -$1,000
+  definition result.minor_children_count equals 0
+  definition result.taxpayer_birth_date equals |1992-01-01|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.lease_contract_date equals |2010-05-01|
+  definition result.deposit_or_denunciation_evidence equals true
+  definition result.tax_base_before_minimum_reductions equals $20,000
+  definition result.tenant_disability_level equals Between33And65
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 2
+  # La duplicación del 33 % y el prorrateo entre dos tampoco rescatan el signo: 0,00.
+  assertion result.primary_residence_rent_deduction = $0.00
+```

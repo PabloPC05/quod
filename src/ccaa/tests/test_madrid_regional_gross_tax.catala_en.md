@@ -746,3 +746,79 @@ scope Test_Art_73_Regional_Gross_Tax_With_Annuities:
   assertion result.regional_gross_tax = $4,093.38
 
 ```
+
+## 7. Saneamiento de la tanda 2B (ADR 003 §4.1) — la parte del mínimo del ahorro nunca es negativa
+
+El art. 56.2 reparte el mínimo autonómico entre las dos bases y el art. 76 resta la cuota de la escala
+sobre la parte del ahorro. `minimum_in_savings_base` se acota por arriba con la base del ahorro y por
+abajo con `$0`: una base del ahorro negativa —dato fuera de dominio de los arts. 50.1 y 50.2 LIRPF— no
+puede convertir la minoración del art. 76 en una suma, y un mínimo que supera la base del ahorro deja
+la parte del mínimo en toda la base, con cuota cero.
+
+```catala
+#[test]
+declaration scope Test_Art_56_2_Negative_Savings_Base:
+  output result scope Madrid_regional_gross_tax.MadridGrossTax
+
+scope Test_Art_56_2_Negative_Savings_Base:
+  # Base del ahorro negativa: el resto del mínimo no cabe en ella y la parte del mínimo
+  # no puede quedarse en un importe negativo. Sin el suelo, el importe que resta el
+  # art. 76 sería negativo y la cuota del ahorro se sumaría a la general.
+  definition result.general_taxable_base equals -$1,000.00
+  definition result.savings_taxable_base equals -$2,000.00
+  definition result.regional_taxpayer_personal_allowance equals $5,956.65
+  definition result.regional_descendants_allowance equals $2,575.85
+  definition result.regional_ascendants_allowance equals $0.00
+  definition result.regional_disability_allowance equals $0.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_personal_and_family_allowance = $8,532.50
+  assertion result.minimum_in_general_base = $0.00
+  assertion result.minimum_in_savings_base = $0.00
+  assertion result.regional_general_gross_tax = $0.00
+  assertion result.regional_savings_gross_tax = $0.00
+  assertion result.regional_gross_tax = $0.00
+
+#[test]
+declaration scope Test_Art_76_Savings_Negative_Base:
+  output result scope Madrid_regional_gross_tax.MadridSavingsScale
+
+scope Test_Art_76_Savings_Negative_Base:
+  # La escala del art. 66.1 no grava por debajo de $0: la base negativa deja la cuota
+  # del ahorro en cero.
+  definition result.savings_taxable_base equals -$2,000.00
+  definition result.minimum_in_savings_base equals $0.00
+  assertion result.savings_base_regional_gross_tax = $0.00
+
+#[test]
+declaration scope Test_Art_56_2_Minimum_Exceeding_Savings_Base:
+  output result scope Madrid_regional_gross_tax.MadridGrossTax
+
+scope Test_Art_56_2_Minimum_Exceeding_Savings_Base:
+  # Mínimo de 8.532,50 con base general 0 y base del ahorro 1.000: el resto (8.532,50)
+  # supera la base del ahorro y la parte del mínimo es toda la base, no el resto.
+  definition result.general_taxable_base equals $0.00
+  definition result.savings_taxable_base equals $1,000.00
+  definition result.regional_taxpayer_personal_allowance equals $5,956.65
+  definition result.regional_descendants_allowance equals $2,575.85
+  definition result.regional_ascendants_allowance equals $0.00
+  definition result.regional_disability_allowance equals $0.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.minimum_in_general_base = $0.00
+  assertion result.minimum_in_savings_base = $1,000.00
+  assertion result.regional_general_gross_tax = $0.00
+  assertion result.regional_savings_gross_tax = $0.00
+  assertion result.regional_gross_tax = $0.00
+
+#[test]
+declaration scope Test_Art_76_Minimum_Equals_Savings_Base:
+  output result scope Madrid_regional_gross_tax.MadridSavingsScale
+
+scope Test_Art_76_Minimum_Equals_Savings_Base:
+  # Art. 76.1.º y 2.º con la parte del mínimo igual a toda la base del ahorro: las dos
+  # aplicaciones de la escala dan 1.000 × 9,5 % = 95,00 y la cuota es 0.
+  definition result.savings_taxable_base equals $1,000.00
+  definition result.minimum_in_savings_base equals $1,000.00
+  assertion result.savings_base_regional_gross_tax = $0.00
+```

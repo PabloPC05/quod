@@ -22,7 +22,9 @@ Decisiones de modelado que la letra de los dos artículos no cierra y que se apl
    solo producto, el tope legal entra con `Decimal.min` sobre esa misma cadena y la conversión a
    `money` es única (AGENTS.md §5.4, ADR 003 §3.c.1 y §3.d.1). Los dos importes legales del ticket
    —600 euros en el art. 5.Seis y 100 en el art. 5.Ocho— son topes del resultado, no umbrales que se
-   comparen con nada: cortan el importe por arriba una sola vez.
+   comparen con nada: cortan el importe por arriba una sola vez. La misma cadena se acota por abajo
+   con `Decimal.max of (0.0, …)`, de modo que el importe de la deducción nunca es negativo (ADR 003
+   §4.1) y una base negativa del llamador no puede vencer al tope positivo del artículo.
 3. **La edad y el grado se miden a la fecha de devengo.** `taxpayer_age` sale de
    `Fiscal_types.CompletedAge` sobre `taxpayer_birth_date` y `accrual_date` (art. 61.3.ª LIRPF y
    ADR 003 §1.3), de modo que «edad igual o superior a sesenta y cinco años» es `completed_age >= 65`
@@ -40,7 +42,9 @@ Decisiones de modelado que la letra de los dos artículos no cierra y que se apl
    Entra como `input` documentado y la modalidad de tributación decide el tope: 22.000 euros en
    individual y 31.000 en conjunta. «No exceda de» se traduce a `<=` (ADR 003 §1.1), así que el
    importe exacto del límite todavía tiene derecho. Una diferencia negativa no se acota a `$0` —el
-   artículo no lo manda (ADR 003 §4.1)— y cumple el requisito.
+   artículo no lo manda (ADR 003 §4.1)— y cumple el requisito. El suelo de `0` de la nota 2 alcanza
+   al importe de la deducción, no a esta base: el artículo compara la diferencia con los mínimos tal
+   cual llega y recortarla ocultaría un dato fuera de dominio del llamador.
 6. **Las dos letras c) son exclusiones y se escriben negadas.** El art. 5.Seis.c) («no sea usuario de
    residencias públicas o concertadas») y el art. 5.Ocho.c) («No resultará de aplicación») niegan el
    supuesto en el propio BOE: la condición negativa es literal y por eso no es el atajo que prohíbe
@@ -153,11 +157,14 @@ scope GaliciaDisabledSeniorAssistanceDeduction:
          then tax_base_minus_personal_and_family_allowance <= $22,000
          else tax_base_minus_personal_and_family_allowance <= $31,000)
     and not public_or_concerted_residence_user
-  # El 10 % en un solo producto sobre `decimal` y el tope legal de 600 euros con `Decimal.min` sobre
-  # esa misma cadena: una sola conversión a `money` (nota 2 y ADR 003 §3.d.1).
+  # El 10 % en un solo producto sobre `decimal`, el tope legal de 600 euros con `Decimal.min` sobre
+  # esa misma cadena y el suelo de 0 en `Decimal.max` para que un importe fuera de dominio no genere
+  # una deducción negativa ni venza al tope: una sola conversión a `money` (nota 2 y ADR 003 §3.d.1
+  # y §4.1).
   consequence equals
-    $1.00 * (Decimal.min of
-               (600.0, (decimal of third_party_assistance_deduction_base) * coefficient))
+    $1.00 * (Decimal.max of
+               (0.0, Decimal.min of
+                       (600.0, (decimal of third_party_assistance_deduction_base) * coefficient)))
 ```
 
 ## Artículo 5.Ocho. Deducción por gastos dirigidos al uso de nuevas tecnologías en los hogares gallegos.
@@ -201,10 +208,12 @@ scope GaliciaHighSpeedInternetDeduction:
     contract_subscribed_in_period
     and line_for_sole_household_use
     and not provider_change_or_previous_lines
-  # El 30 % en un solo producto sobre `decimal` y el tope legal de 100 euros, único para todas las
-  # cantidades del ejercicio (letra d, nota 10), con `Decimal.min` sobre esa misma cadena: una sola
-  # conversión a `money` (nota 2 y ADR 003 §3.d.1).
+  # El 30 % en un solo producto sobre `decimal`, el tope legal de 100 euros, único para todas las
+  # cantidades del ejercicio (letra d, nota 10), con `Decimal.min` sobre esa misma cadena y el suelo
+  # de 0 en `Decimal.max` para que un importe fuera de dominio no genere una deducción negativa ni
+  # venza al tope: una sola conversión a `money` (nota 2 y ADR 003 §3.d.1 y §4.1).
   consequence equals
-    $1.00 * (Decimal.min of
-               (100.0, (decimal of internet_deduction_base) * coefficient))
+    $1.00 * (Decimal.max of
+               (0.0, Decimal.min of
+                       (100.0, (decimal of internet_deduction_base) * coefficient)))
 ```

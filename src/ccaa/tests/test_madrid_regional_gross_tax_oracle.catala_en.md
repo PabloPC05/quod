@@ -763,7 +763,98 @@ ninguna fecha ni ninguna lista como entrada; la única lista, `regional_general_
 salida) y las anualidades por alimentos se reciben ya calculadas. No se inventan casos de esas dos
 clases.
 
-## 8. Qué no se prueba aquí
+## 8. Saneamiento de la tanda 2B — la parte del mínimo del ahorro nunca es negativa
+
+El art. 56.2 reparte el mínimo entre las dos bases y el art. 76.1.2.º resta la cuota de la escala sobre
+la parte del ahorro. Esa parte se acota por arriba con la base del ahorro —es, por definición, una
+parte de la base— y por abajo con `$0`: el importe que restan los arts. 76 y 74.1.2.º no puede
+convertirse en una suma cuando el dato del llamador llega fuera de dominio. Los arts. 50.1 y 50.2
+LIRPF describen la base del ahorro como un saldo positivo, así que una base del ahorro negativa es la
+clase de entrada `negative_money` y no un supuesto regulado.
+
+Cálculo a mano con el mínimo del contribuyente `$5,956.65` (art. 2 a), base general `$30,000.00` y
+base del ahorro `$1,000.00`:
+
+- La base general supera el mínimo, luego el mínimo forma parte de la general por sus `$5,956.65` y
+  el resto es `$0.00`; `minimum_in_savings_base = $0.00` (art. 56.2, párrafo primero).
+- Cuota general `escala(30.000,00) − escala(5.956,65) = 3.146,94 − 506,32 = $2,640.62`, con
+  escala(30.000,00) = 1.135,79 + 603,74 + (30.000,00 − 19.004,63) × 12,8 % = 3.146,94.
+- Cuota del ahorro `escala(1.000,00) − escala(0) = 95,00 − 0,00 = $95.00`; cuota íntegra `$2,735.62`.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Madrid_Savings_Minimum_At_Zero:
+  output result scope Madrid_regional_gross_tax.MadridGrossTax
+
+scope Test_Oracle_Madrid_Savings_Minimum_At_Zero:
+  definition result.general_taxable_base equals $30,000.00
+  definition result.savings_taxable_base equals $1,000.00
+  definition result.regional_taxpayer_personal_allowance equals $5,956.65
+  definition result.regional_descendants_allowance equals $0.00
+  definition result.regional_ascendants_allowance equals $0.00
+  definition result.regional_disability_allowance equals $0.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.minimum_in_general_base = $5,956.65
+  assertion result.minimum_in_savings_base = $0.00
+  assertion result.regional_general_gross_tax = $2,640.62
+  assertion result.regional_savings_gross_tax = $95.00
+  assertion result.regional_gross_tax = $2,735.62
+```
+
+Base del ahorro negativa (`-$3,000.00`) sin base general y con el mínimo de `$5,956.65`: el párrafo
+tercero del art. 56.2 manda el mínimo íntegro al ahorro y la parte que cabe en una base negativa es
+`$0.00`; con solo el recorte superior el importe sería `-$3,000.00` y la cuota del art. 76 se sumaría
+a la íntegra. Las dos cuotas quedan en `$0.00`.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Madrid_Savings_Negative_Base:
+  output result scope Madrid_regional_gross_tax.MadridGrossTax
+
+scope Test_Oracle_Madrid_Savings_Negative_Base:
+  definition result.general_taxable_base equals $0.00
+  definition result.savings_taxable_base equals -$3,000.00
+  definition result.regional_taxpayer_personal_allowance equals $5,956.65
+  definition result.regional_descendants_allowance equals $0.00
+  definition result.regional_ascendants_allowance equals $0.00
+  definition result.regional_disability_allowance equals $0.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.minimum_in_general_base = $0.00
+  assertion result.minimum_in_savings_base = $0.00
+  assertion result.regional_general_gross_tax = $0.00
+  assertion result.regional_savings_gross_tax = $0.00
+  assertion result.regional_gross_tax = $0.00
+```
+
+Mínimo que supera una base del ahorro positiva: `$5,956.65` de mínimo con base general `$0.00` y base
+del ahorro `$4,000.00` dejan la parte del mínimo en toda la base y la cuota del ahorro en
+`380,00 − 380,00 = $0.00`.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Madrid_Savings_Minimum_Above_Base:
+  output result scope Madrid_regional_gross_tax.MadridSavingsScale
+
+scope Test_Oracle_Madrid_Savings_Minimum_Above_Base:
+  definition result.savings_taxable_base equals $4,000.00
+  definition result.minimum_in_savings_base equals $4,000.00
+  assertion result.savings_base_regional_gross_tax = $0.00
+
+#[test]
+declaration scope Test_Oracle_Madrid_Savings_Negative_Base_Scale:
+  output result scope Madrid_regional_gross_tax.MadridSavingsScale
+
+scope Test_Oracle_Madrid_Savings_Negative_Base_Scale:
+  # La escala del art. 66.1 no aporta cuota por debajo de $0: base del ahorro negativa y
+  # parte del mínimo a $0 dejan la cuota del ahorro en cero.
+  definition result.savings_taxable_base equals -$3,000.00
+  definition result.minimum_in_savings_base equals $0.00
+  assertion result.savings_base_regional_gross_tax = $0.00
+```
+
+## 9. Qué no se prueba aquí
 
 - La tabla de tramos como lista (`regional_general_scale`): es una salida de tipo
   `list of Fiscal_math.ScaleBracket` y el lenguaje de tests del proyecto no expresa aserciones

@@ -778,3 +778,61 @@ scope Test_Oracle_Galicia_Acogimiento_Divisor_Negativo:
   definition result.taxpayers_sharing_deduction equals -2
   assertion result.foster_care_deduction = $300
 ```
+
+## Saneamiento de la tanda 2B — «hasta dos hijos/as» exige al menos uno
+
+El art. 5.Tres.2.a) limita el tramo a «familias **de hasta dos hijos/as**». El título de familia
+numerosa no se expide sin hijos, así que el tramo se cierra por abajo en uno y por arriba en dos: los
+supuestos de las letras a) y b) —esta empieza en tres hijos— quedan excluyentes, sin `Conflict`, y con
+el título y cero hijos la respuesta es `$0.00` en lugar de los 250,00 (o 400,00 con categoría especial)
+que se cobraban con el tramo abierto por abajo.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Familia_Numerosa_Cero_Hijos:
+  output result scope Galicia_family_deductions.GaliciaChildrenFamilyDeduction
+scope Test_Oracle_Galicia_Familia_Numerosa_Cero_Hijos:
+  # Un hijo menos que el extremo inferior del tramo: 0,00 y el número 1 tampoco llega a dos.
+  definition result.descendants_generating_allowance equals 0
+  definition result.large_family_title equals true
+  definition result.large_family_special_category equals false
+  definition result.qualifying_children_count equals 0
+  definition result.taxpayer_or_descendant_disability_at_least_65 equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.large_family_deduction = $0
+  assertion result.two_descendants_family_deduction = $0
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Familia_Numerosa_Cero_Hijos_Especial:
+  output result scope Galicia_family_deductions.GaliciaChildrenFamilyDeduction
+scope Test_Oracle_Galicia_Familia_Numerosa_Cero_Hijos_Especial:
+  # La categoría especial solo cambia la cuantía de la letra a) (400 en lugar de 250); no abre el
+  # tramo sin hijos: 0,00.
+  definition result.descendants_generating_allowance equals 0
+  definition result.large_family_title equals true
+  definition result.large_family_special_category equals true
+  definition result.qualifying_children_count equals 0
+  definition result.taxpayer_or_descendant_disability_at_least_65 equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.large_family_deduction = $0
+  assertion result.two_descendants_family_deduction = $0
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Familia_Numerosa_Descendientes_Negativos_Con_Titulo:
+  output result scope Galicia_family_deductions.GaliciaChildrenFamilyDeduction
+scope Test_Oracle_Galicia_Familia_Numerosa_Descendientes_Negativos_Con_Titulo:
+  # Contador fuera de contrato (-2) con título: no hay hijos que cuenten, luego 0,00 en las dos
+  # deducciones y ninguna `Conflict` entre las letras a) y b).
+  definition result.descendants_generating_allowance equals -2
+  definition result.large_family_title equals true
+  definition result.large_family_special_category equals false
+  definition result.qualifying_children_count equals -2
+  definition result.taxpayer_or_descendant_disability_at_least_65 equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.large_family_deduction = $0
+  assertion result.two_descendants_family_deduction = $0
+```

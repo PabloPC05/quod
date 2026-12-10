@@ -59,15 +59,17 @@ Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
    prorrateo del art. 61.1.ª se aplica también a esa cuantía.
 7. **Lista vacía.** Sin descendientes con derecho al mínimo no hay importe que sustituir: la lista de
    entrada puede venir vacía y el mínimo autonómico por descendientes es `$0`.
-8. **Interfaz congelada.** La `catala-metadata` de la spec declara el sub-scope
-   `descendants_generating_allowance` (`Minimo_personal.AllowanceGeneratingDescendants`) como canal
-   de consumo y, a la vez, la entrada `allowance_generating_descendants`, que ya trae el resultado de
-   ese mismo `scope`. Para que el módulo esté bien formado se declaran las dos entradas del
-   sub-scope —`accrual_date` y `descendants`, este último alimentado con la lista depurada— y el
-   cálculo lee la entrada, de modo que el módulo no vuelve a recorrer ni a filtrar la lista: aplicarla
-   otra vez al propio resultado es idempotente y no reclasifica a nadie. Por eso el compilador informa
-   `descendants_generating_allowance` como variable que no contribuye a las salidas: es un efecto de la
-   interfaz congelada (la entrada repite el resultado del sub-scope), no una omisión del cálculo.
+8. **Interfaz congelada: una sola entrada, simétrica a `Galicia_minimum`.** La `catala-metadata` de
+   la spec declara la entrada `allowance_generating_descendants`, que ya trae la lista depurada por
+   `Minimo_personal.AllowanceGeneratingDescendants`, y el cálculo lee esa entrada: el módulo no
+   vuelve a recorrer ni a filtrar la lista, porque aplicarla otra vez a su propio resultado es
+   idempotente y no reclasifica a nadie. Una versión anterior de la spec declaraba además el
+   sub-scope `descendants_generating_allowance` (`Minimo_personal.AllowanceGeneratingDescendants`)
+   como canal de consumo; era un canal muerto —la entrada repite el resultado de ese mismo `scope` y
+   el compilador lo informaba como variable que no contribuye a las salidas— y se ha retirado, igual
+   que en `Galicia_minimum`, que recibe la misma lista como entrada y no declara el sub-scope. El
+   `consumes` del ticket (`docs/wave2_backlog/madrid.json`, W2-M-03) queda como entrada con el nombre
+   de la lista.
 
 ## Artículo 2 bis. Mínimo por descendientes.
 
@@ -94,7 +96,6 @@ declaration scope MadridDescendantsAllowance:
   # 3.005,16 euros cuando el descendiente es menor de tres años.
   input accrual_date content date
   input allowance_generating_descendants content list of Minimo_personal.Descendant
-  descendants_generating_allowance scope Minimo_personal.AllowanceGeneratingDescendants
   internal entitled_descendants content list of Minimo_personal.Descendant
   internal amount_per_descendant content list of decimal
   output regional_descendants_allowance content money
@@ -102,15 +103,10 @@ declaration scope MadridDescendantsAllowance:
 
 ```catala
 scope MadridDescendantsAllowance:
-  # Decisión 8: las dos entradas del sub-scope congelado. La lista llega ya
-  # depurada por `Minimo_personal.AllowanceGeneratingDescendants`, así que se le
-  # pasa tal cual y el cálculo no la vuelve a recorrer.
-  definition descendants_generating_allowance.accrual_date equals accrual_date
-  definition descendants_generating_allowance.descendants equals
-    allowance_generating_descendants
-
-  # Decisión 1: la lista de entrada es la de descendientes con derecho al mínimo;
-  # este módulo solo sustituye sus importes.
+  # Decisiones 1 y 8: la lista de entrada llega ya depurada por
+  # `Minimo_personal.AllowanceGeneratingDescendants`, así que se lee tal cual —el
+  # módulo no la vuelve a recorrer— y este módulo solo sustituye sus importes. No
+  # hay sub-scope: la entrada repite su resultado (simétrico a `Galicia_minimum`).
   definition entitled_descendants equals allowance_generating_descendants
 
   # Art. 2 bis: cuantía del ordinal de cada descendiente (decisiones 2 y 3), el

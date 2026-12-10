@@ -162,11 +162,16 @@ scope GaliciaNewCompanyInvestmentDeduction:
   # adicional» y el límite máximo de la deducción pasa a 9.000 euros para el total
   # (Manual de ayuda de Renta 2025 de la AEAT, Galicia 10.11.9: «El límite máximo de la
   # deducción en este caso es de 9.000 euros»). Corregido en la auditoría de la tanda 2:
-  # el Coder y el Oracle sumaban 6.000 + 9.000.
+  # el Coder y el Oracle sumaban 6.000 + 9.000. Cada rama se acota además por abajo con
+  # `Money.max of $0`: el importe de una deducción en cuota nunca es negativo (ADR 003
+  # §4.1) y una base negativa del llamador no puede vencer al tope positivo del precepto.
   consequence equals
     if innovative_technology_or_university_entity
-    then Money.min of ($9,000, (investment_deduction_base * (coefficient + additional_coefficient)))
-    else Money.min of ($6,000, (investment_deduction_base * coefficient))
+    then Money.max of ($0,
+                       Money.min of ($9,000,
+                                     (investment_deduction_base
+                                      * (coefficient + additional_coefficient))))
+    else Money.max of ($0, Money.min of ($6,000, (investment_deduction_base * coefficient)))
 ```
 
 ## Artículo 5.Diez. Deducción por inversión en la adquisición de acciones o participaciones sociales en entidades nuevas o de reciente creación y su financiación
@@ -240,14 +245,23 @@ scope GaliciaNewCompanyFinancingDeduction:
   # aplicable para las inversiones [...] será del 45 por 100 (30 por 100 + 15 por 100) y el
   # límite de 35.000 euros [...] es independiente del límite general de 20.000 euros». Las
   # circunstancias solo alcanzan a la adquisición de acciones o participaciones; el préstamo
-  # o la garantía siguen al 30 % con el límite general.
+  # o la garantía siguen al 30 % con el límite general. Cada sumando se acota por abajo con
+  # `Money.max of $0` antes de sumarse: el importe de una deducción en cuota nunca es
+  # negativo (ADR 003 §4.1) y una base prestada negativa fuera de dominio no puede restar de
+  # la inversión en acciones en ninguna de las dos ramas.
   consequence equals
     if innovative_technology_or_university_entity
     then
-      (Money.min of ($35,000, (investment_deduction_base * (coefficient + 15%))))
-      + (Money.min of ($20,000, (loaned_or_guaranteed_deduction_base * coefficient)))
+      (Money.max of ($0,
+                     Money.min of ($35,000,
+                                   (investment_deduction_base * (coefficient + 15%)))))
+      + (Money.max of ($0,
+                       Money.min of ($20,000,
+                                     (loaned_or_guaranteed_deduction_base * coefficient))))
     else
-      Money.min of ($20,000,
-                    ((investment_deduction_base + loaned_or_guaranteed_deduction_base)
-                     * coefficient))
+      Money.max of ($0,
+                    Money.min of ($20,000,
+                                  ((Money.max of ($0, investment_deduction_base)
+                                    + Money.max of ($0, loaned_or_guaranteed_deduction_base))
+                                   * coefficient)))
 ```

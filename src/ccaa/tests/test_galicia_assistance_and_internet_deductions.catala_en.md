@@ -534,3 +534,67 @@ scope Test_W2GA06_Ocho_Varios_Contratos_Un_Solo_Limite:
   # 30 % de 2.000 euros (600) se corta en 100 y no se aplica contrato a contrato.
   assertion result.high_speed_internet_deduction = $100.00
 ```
+
+## Saneamiento de la tanda 2B (ADR 003 §4.1) — la base negativa no genera deducción negativa
+
+Los dos artículos cuentan un gasto satisfecho a un tercero y un tope positivo; una base negativa es un
+dato fuera de dominio del llamador (ADR 003 §4.4) que no puede ni producir una deducción negativa ni
+vencer al tope legal. La cadena `Decimal.min of (tope, base × coeficiente)` se acota por abajo con
+`Decimal.max of (0.0, …)`, de modo que el importe que llega a la cuota líquida autonómica nunca es
+negativo.
+
+```catala
+#[test]
+declaration scope Test_W2GA06_Seis_Base_Negativa:
+  output result scope Galicia_assistance_and_internet_deductions.GaliciaDisabledSeniorAssistanceDeduction
+scope Test_W2GA06_Seis_Base_Negativa:
+  definition result.taxpayer_birth_date equals |1950-06-30|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.taxpayer_disability_level equals AtLeast65
+  definition result.requires_assistance_or_reduced_mobility equals true
+  definition result.third_party_assistance_deduction_base equals -$1,000.00
+  definition result.tax_base_minus_personal_and_family_allowance equals $20,000.00
+  definition result.filing_mode equals Individual
+  definition result.public_or_concerted_residence_user equals false
+  # 10 % de (-1.000) son -100,00: sin el suelo, la deducción restaría 100 euros de la cuota.
+  assertion result.disabled_senior_assistance_deduction = $0.00
+
+#[test]
+declaration scope Test_W2GA06_Seis_Base_Negativa_Mayor_Que_El_Tope:
+  output result scope Galicia_assistance_and_internet_deductions.GaliciaDisabledSeniorAssistanceDeduction
+scope Test_W2GA06_Seis_Base_Negativa_Mayor_Que_El_Tope:
+  definition result.taxpayer_birth_date equals |1950-06-30|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.taxpayer_disability_level equals AtLeast65
+  definition result.requires_assistance_or_reduced_mobility equals true
+  definition result.third_party_assistance_deduction_base equals -$6,000.00
+  definition result.tax_base_minus_personal_and_family_allowance equals $20,000.00
+  definition result.filing_mode equals Individual
+  definition result.public_or_concerted_residence_user equals false
+  # El 10 % de (-6.000) son -600,00, el mismo importe que el tope con el signo cambiado:
+  # el mínimo sigue siendo negativo y la deducción es 0,00.
+  assertion result.disabled_senior_assistance_deduction = $0.00
+
+#[test]
+declaration scope Test_W2GA06_Ocho_Base_Negativa:
+  output result scope Galicia_assistance_and_internet_deductions.GaliciaHighSpeedInternetDeduction
+scope Test_W2GA06_Ocho_Base_Negativa:
+  definition result.internet_deduction_base equals -$500.00
+  definition result.contract_subscribed_in_period equals true
+  definition result.line_for_sole_household_use equals true
+  definition result.provider_change_or_previous_lines equals false
+  # 30 % de (-500) son -150,00: sin el suelo, la deducción restaría 150 euros de la cuota.
+  assertion result.high_speed_internet_deduction = $0.00
+
+#[test]
+declaration scope Test_W2GA06_Ocho_Base_Negativa_Casi_El_Tope:
+  output result scope Galicia_assistance_and_internet_deductions.GaliciaHighSpeedInternetDeduction
+scope Test_W2GA06_Ocho_Base_Negativa_Casi_El_Tope:
+  definition result.internet_deduction_base equals -$333.33
+  definition result.contract_subscribed_in_period equals true
+  definition result.line_for_sole_household_use equals true
+  definition result.provider_change_or_previous_lines equals false
+  # El 30 % de (-333,33) son -99,999, que redondeado al céntimo es -100,00, el importe del
+  # tope con el signo cambiado; la deducción es 0,00.
+  assertion result.high_speed_internet_deduction = $0.00
+```

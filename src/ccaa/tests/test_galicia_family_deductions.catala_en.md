@@ -560,3 +560,70 @@ scope Test_W2GA04_Coder_Cuatro_Cero_Cotitulares:
   definition result.taxpayers_sharing_deduction equals 0
   assertion result.foster_care_deduction = $600
 ```
+
+## Saneamiento de la tanda 2B — «hasta dos hijos/as» exige al menos uno
+
+El art. 5.Tres.2.a) dice «en caso de que se trate de familias **de hasta dos hijos/as**» y el título de
+familia numerosa no se expide sin hijos: el tramo se cierra por abajo (`>= 1`) y por arriba (`<= 2`),
+de modo que la letra a) y la b) —que empieza en tres hijos— son supuestos excluyentes y no hay
+`Conflict` entre ellas. Con el título y cero hijos no hay deducción: la regla general del
+art. 5.Tres.2, que exige el título, no aporta importe por sí sola.
+
+```catala
+#[test]
+declaration scope Test_W2GA04_Coder_Tres_Dos_Cero_Hijos:
+  output result scope Galicia_family_deductions.GaliciaChildrenFamilyDeduction
+scope Test_W2GA04_Coder_Tres_Dos_Cero_Hijos:
+  definition result.descendants_generating_allowance equals 0
+  definition result.large_family_title equals true
+  definition result.large_family_special_category equals false
+  definition result.qualifying_children_count equals 0
+  definition result.taxpayer_or_descendant_disability_at_least_65 equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  # Un título de familia numerosa con cero hijos no existe: la letra a) no aplica y el importe es
+  # 0,00 y no los 250,00 que se cobraban con el tramo abierto por abajo.
+  assertion result.large_family_deduction = $0
+  assertion result.two_descendants_family_deduction = $0
+
+#[test]
+declaration scope Test_W2GA04_Coder_Tres_Dos_Cero_Hijos_Categoria_Especial:
+  output result scope Galicia_family_deductions.GaliciaChildrenFamilyDeduction
+scope Test_W2GA04_Coder_Tres_Dos_Cero_Hijos_Categoria_Especial:
+  definition result.descendants_generating_allowance equals 0
+  definition result.large_family_title equals true
+  definition result.large_family_special_category equals true
+  definition result.qualifying_children_count equals 0
+  definition result.taxpayer_or_descendant_disability_at_least_65 equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  # La categoría especial no abre la letra a) sin hijos: 0,00 y no los 400,00 anteriores.
+  assertion result.large_family_deduction = $0
+  assertion result.two_descendants_family_deduction = $0
+
+#[test]
+declaration scope Test_W2GA04_Coder_Tres_Dos_Un_Hijo_Sin_Categoria:
+  output result scope Galicia_family_deductions.GaliciaChildrenFamilyDeduction
+scope Test_W2GA04_Coder_Tres_Dos_Un_Hijo_Sin_Categoria:
+  definition result.descendants_generating_allowance equals 1
+  definition result.large_family_title equals true
+  definition result.large_family_special_category equals false
+  definition result.qualifying_children_count equals 1
+  definition result.taxpayer_or_descendant_disability_at_least_65 equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  # u del extremo inferior del tramo: un hijo con título cobra los 250,00 de la letra a).
+  assertion result.large_family_deduction = $250
+  assertion result.two_descendants_family_deduction = $0
+
+#[test]
+declaration scope Test_W2GA04_Coder_Tres_Dos_Contador_Negativo_Con_Titulo:
+  output result scope Galicia_family_deductions.GaliciaChildrenFamilyDeduction
+scope Test_W2GA04_Coder_Tres_Dos_Contador_Negativo_Con_Titulo:
+  definition result.descendants_generating_allowance equals -1
+  definition result.large_family_title equals true
+  definition result.large_family_special_category equals false
+  definition result.qualifying_children_count equals -1
+  definition result.taxpayer_or_descendant_disability_at_least_65 equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  # Un contador negativo fuera de dominio no entra en el tramo de «hasta dos hijos/as»: 0,00.
+  assertion result.large_family_deduction = $0
+  assertion result.two_descendants_family_deduction = $0
+```

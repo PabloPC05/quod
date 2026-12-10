@@ -202,9 +202,13 @@ scope GaliciaMinimumAllocation:
 
   # El resto no puede exceder de la base a la que se aplica: si el mínimo supera
   # también la base del ahorro, la parte correspondiente al mínimo es toda la base.
-  # Es el mismo recorte que aplica `StateGrossTax` al mínimo estatal.
+  # Es el mismo recorte que aplica `StateGrossTax` al mínimo estatal. El suelo de $0
+  # cierra los dos flancos: la parte del mínimo nunca es negativa —ni cuando el resto
+  # lo es, por un mínimo autonómico fuera de dominio, ni cuando la base del ahorro
+  # llega negativa— y nunca supera la base positiva a la que se aplica (ADR 003 §4.1).
   definition regional_minimum_in_savings_base equals
-    Money.min of minimum_not_in_general_base, savings_taxable_base
+    Money.max of ($0,
+                  (Money.min of minimum_not_in_general_base, savings_taxable_base))
 ```
 
 ## 2. Escala autonómica sobre la base liquidable general (art. 4 y arts. 74 y 75 LIRPF)

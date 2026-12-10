@@ -412,3 +412,98 @@ scope Test_Art5_Single_Parent_Individual_Not_Prorated:
   definition result.taxpayers_sharing_deduction equals 2
   assertion result.international_adoption_deduction = $721.70
 ```
+
+## Saneamiento de la tanda 2B (ADR 003 §4.1) — contadores de hijos negativos
+
+El número de hijos es una precondición del llamador (entero ≥ 0) y, además, se acota con
+`Integer.max of (…, 0)` en las cuatro ramas del `amount_coefficient`: el importe de una deducción en
+cuota nunca es negativo, y en la rama del art. 4.2 el factor 2,0 del incremento amplificaría el signo.
+El recorte no toca el prorrateo de los arts. 4.3 y 5.3 ni las excepciones de los límites del art. 18.1,
+de modo que ningún caso genera `Conflict`.
+
+```catala
+#[test]
+declaration scope Test_Art4_Negative_Children_Count:
+  output result scope Madrid_birth_and_adoption_deductions.MadridBirthOrAdoptionDeduction
+scope Test_Art4_Negative_Children_Count:
+  definition result.children_count equals -1
+  definition result.multiple_birth_or_adoption equals false
+  definition result.first_period equals false
+  definition result.lives_with_both_parents equals false
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.article_4_income_limit_met equals true
+  definition result.family_unit_income_limit_met equals true
+  # 721,70 × (-1) serían -721,70: el contador acotado a 0 deja la deducción en 0,00.
+  assertion result.birth_or_adoption_deduction = $0.00
+
+#[test]
+declaration scope Test_Art4_Negative_Children_Count_Multiple_First_Period:
+  output result scope Madrid_birth_and_adoption_deductions.MadridBirthOrAdoptionDeduction
+scope Test_Art4_Negative_Children_Count_Multiple_First_Period:
+  definition result.children_count equals -2
+  definition result.multiple_birth_or_adoption equals true
+  definition result.first_period equals true
+  definition result.lives_with_both_parents equals false
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.article_4_income_limit_met equals true
+  definition result.family_unit_income_limit_met equals true
+  # La rama del art. 4.2 duplica la cuantía (2,0 × -2 = -4) y el contador acotado a 0 la deja en
+  # 0,00, sin que el incremento multiplique el signo.
+  assertion result.birth_or_adoption_deduction = $0.00
+
+#[test]
+declaration scope Test_Art4_Negative_Children_Count_Prorated:
+  output result scope Madrid_birth_and_adoption_deductions.MadridBirthOrAdoptionDeduction
+scope Test_Art4_Negative_Children_Count_Prorated:
+  definition result.children_count equals -1
+  definition result.multiple_birth_or_adoption equals false
+  definition result.first_period equals false
+  definition result.lives_with_both_parents equals true
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 2
+  definition result.article_4_income_limit_met equals true
+  definition result.family_unit_income_limit_met equals true
+  # El prorrateo del art. 4.3 se mantiene: -1 ÷ 2 = -0,5 y el contador acotado da 0,00.
+  assertion result.birth_or_adoption_deduction = $0.00
+
+#[test]
+declaration scope Test_Art4_Negative_Children_Count_Limit_Not_Met:
+  output result scope Madrid_birth_and_adoption_deductions.MadridBirthOrAdoptionDeduction
+scope Test_Art4_Negative_Children_Count_Limit_Not_Met:
+  definition result.children_count equals -1
+  definition result.multiple_birth_or_adoption equals false
+  definition result.first_period equals true
+  definition result.lives_with_both_parents equals false
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.article_4_income_limit_met equals false
+  definition result.family_unit_income_limit_met equals true
+  # La excepción del art. 18.1 sigue siendo la que fija el resultado y no hay `Conflict` con la
+  # regla general del art. 4.1: las dos condiciones no se solapan.
+  assertion result.birth_or_adoption_deduction = $0.00
+
+#[test]
+declaration scope Test_Art5_Negative_Adopted_Children_Count:
+  output result scope Madrid_birth_and_adoption_deductions.MadridInternationalAdoptionDeduction
+scope Test_Art5_Negative_Adopted_Children_Count:
+  definition result.adopted_children_count equals -1
+  definition result.lives_with_both_adoptive_parents equals false
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  # 721,70 × (-1) serían -721,70: el contador acotado a 0 deja la deducción en 0,00.
+  assertion result.international_adoption_deduction = $0.00
+
+#[test]
+declaration scope Test_Art5_Negative_Adopted_Children_Count_Both_Parents:
+  output result scope Madrid_birth_and_adoption_deductions.MadridInternationalAdoptionDeduction
+scope Test_Art5_Negative_Adopted_Children_Count_Both_Parents:
+  definition result.adopted_children_count equals -2
+  definition result.lives_with_both_adoptive_parents equals true
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 2
+  # La rama del art. 5.3 incrementa un 50 % (1,5 × -2 = -3) y prorratea entre dos: 1,5 × 0 ÷ 2 =
+  # 0,00.
+  assertion result.international_adoption_deduction = $0.00
+```

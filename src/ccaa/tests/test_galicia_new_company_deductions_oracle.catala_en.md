@@ -87,7 +87,7 @@ queda en $20,000.00.
 | Base cero | $0.00 | sí | no | 0,00 | — | — | — | $0.00 |
 | Base cero e incremento | $0.00 | sí | sí | 0,00 | — | 0,00 | — | $0.00 |
 | Base cero sin requisitos | $0.00 | no | no | 0,00 | — | — | — | $0.00 |
-| Base negativa | -$1,000.00 | sí | no | -300,00 | — | — | — | -$300.00 |
+| Base negativa | -$1,000.00 | sí | no | -300,00 | — | — | — | $0.00 |
 | Base negativa sin requisitos | -$1,000.00 | no | no | -300,00 | — | — | — | $0.00 |
 | Sin requisitos | $20,000.00 | no | no | 6.000,00 | — | — | — | $0.00 |
 | Sin requisitos, con incremento | $50,000.00 | no | sí | 15.000,00 | — | 7.500,00 | — | $0.00 |
@@ -118,7 +118,7 @@ queda en $20,000.00.
 | Redondeo único de la suma | $1,000.01 | $1,000.01 | sí | 2.000,02 | 600,006 → 600,01 | — | $600.01 |
 | Redondeo al alza del producto | $19,999.99 | $0.00 | sí | 19.999,99 | 5.999,997 → 6.000,00 | — | $6,000.00 |
 | Redondeo a la baja del producto | $20,000.01 | $0.00 | sí | 20.000,01 | 6.000,003 → 6.000,00 | — | $6,000.00 |
-| Inversión negativa | -$1,000.00 | $0.00 | sí | -1.000,00 | -300,00 | — | -$300.00 |
+| Inversión negativa | -$1,000.00 | $0.00 | sí | -1.000,00 | -300,00 | — | $0.00 |
 | Por debajo del tope | $40,000.00 | $0.00 | sí | 40.000,00 | 12.000,00 | no llega | $12,000.00 |
 | Sin requisitos | $50,000.00 | $50,000.00 | no | 100.000,00 | 30.000,00 | — | $0.00 |
 | u − 0,01 del tope conjunto | $33,333.31 | $33,333.32 | sí | 66.666,63 | 19.999,989 → 19.999,99 | no llega | $19,999.99 |
@@ -187,10 +187,22 @@ los divisores que el módulo tendría que blindar si algún día reparte la base
 hay división, así que la clase se cubre por equivalencia: base cero con requisitos cumplidos y sin
 ellos, e incremento del 15 % con base cero (0 × 15 % = 0: el incremento no crea derecho por sí solo).
 Se añade además un importe negativo literal (-$1,000.00) en los dos `scopes` como valor fuera de
-contrato. Las otras tres clases cerradas de `scripts/check_boundaries.py` no son representables contra
-esta `catala-metadata`: no hay listas en las entradas (`empty_and_singleton_list`) ni fechas de
+contrato, que devuelve `$0.00` porque el importe de una deducción en cuota no puede ser negativo
+(ADR 003 §4.1). Las otras tres clases cerradas de `scripts/check_boundaries.py` no son representables
+contra esta `catala-metadata`: no hay listas en las entradas (`empty_and_singleton_list`) ni fechas de
 devengo, alta o baja (`boundary_dates`), y `negative_money` no es clase declarada del ticket (se cubre,
-no obstante, por equivalencia).
+no obstante, por equivalencia, incluidos el préstamo negativo con inversión positiva y las dos bases
+negativas).
+
+### Saneamiento de la tanda 2B: la deducción en cuota nunca es negativa
+
+Las tres cuantías de los arts. 5.Nueve y 5.Diez son deducciones **en la cuota íntegra autonómica**: un
+importe negativo no minoraría la cuota, la aumentaría, y además vencería al tope positivo del precepto
+(6.000, 9.000, 20.000 y 35.000 euros). Por eso las dos bases se acotan por abajo con `Money.max of $0`
+antes de multiplicarse y cada sumando del art. 5.Diez se acota por separado: una base de préstamo o
+garantía negativa no puede restar de la inversión en acciones, ni en la rama general ni en la del
+número 2. Las tablas de §«Cálculo a mano» conservan el producto negativo como aritmética de partida y
+fijan como esperado `$0.00`.
 
 ## GaliciaNewCompanyInvestmentDeduction — art. 5.Nueve
 
@@ -237,13 +249,13 @@ scope Test_Oracle_Galicia_W2GA07_Inversion_Base_Cero_Sin_Requisitos:
 declaration scope Test_Oracle_Galicia_W2GA07_Inversion_Base_Negativa:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyInvestmentDeduction
 scope Test_Oracle_Galicia_W2GA07_Inversion_Base_Negativa:
-  # Importe fuera de contrato: la ley no regula «cantidades invertidas» negativas y no manda acotar
-  # a $0 donde no lo dice, así que el signo se conserva y se ve (ADR 003 §4.1). 0,30 × (-1.000) =
-  # -300,00 y el tope de 6.000 no llega a morder.
+  # Importe fuera de contrato: la ley no regula «cantidades invertidas» negativas. La deducción se
+  # aplica en la cuota y no puede aumentarla (ADR 003 §4.1), así que el suelo en $0 devuelve 0,00 en
+  # lugar de los -300,00 del 30 % de (-1.000). El tope de 6.000 no llega a morder.
   definition result.investment_deduction_base equals -$1,000.00
   definition result.participation_and_entity_requirements_met equals true
   definition result.innovative_technology_or_university_entity equals false
-  assertion result.new_company_investment_deduction = -$300.00
+  assertion result.new_company_investment_deduction = $0.00
 ```
 
 ```catala
@@ -596,12 +608,13 @@ declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Inversion_Negativa:
   output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
 scope Test_Oracle_Galicia_W2GA07_Financiacion_Inversion_Negativa:
   definition result.innovative_technology_or_university_entity equals false
-  # Importe negativo fuera de contrato: el art. 5.Diez habla de «cantidades invertidas» y no manda
-  # acotar a $0, así que el signo se conserva (ADR 003 §4.1). 0,30 × (-1.000,00) = -300,00.
+  # Importe negativo fuera de contrato: el art. 5.Diez habla de «cantidades invertidas» y la
+  # deducción se aplica en la cuota, que no puede aumentar (ADR 003 §4.1). La base se acota a $0 y el
+  # resultado es 0,00 en lugar de los -300,00 del 30 % de (-1.000,00).
   definition result.investment_deduction_base equals -$1,000.00
   definition result.loaned_or_guaranteed_deduction_base equals $0.00
   definition result.participation_and_entity_requirements_met equals true
-  assertion result.new_company_financing_deduction = -$300.00
+  assertion result.new_company_financing_deduction = $0.00
 ```
 
 ```catala
@@ -685,4 +698,73 @@ scope Test_Oracle_Galicia_W2GA07_Financiacion_Tope_Muy_Superado:
   definition result.loaned_or_guaranteed_deduction_base equals $50,000.00
   definition result.participation_and_entity_requirements_met equals true
   assertion result.new_company_financing_deduction = $20,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Prestamo_Negativo_Inversion_Positiva:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
+scope Test_Oracle_Galicia_W2GA07_Financiacion_Prestamo_Negativo_Inversion_Positiva:
+  definition result.innovative_technology_or_university_entity equals false
+  # Un préstamo negativo fuera de contrato no resta de la inversión en acciones: la base del
+  # préstamo se acota a 0,00 antes de sumarse (ADR 003 §4.1) y el 30 % de 10.000,00 son 3.000,00,
+  # no el 30 % de (10.000,00 − 5.000,00) = 1.500,00.
+  definition result.investment_deduction_base equals $10,000.00
+  definition result.loaned_or_guaranteed_deduction_base equals -$5,000.00
+  definition result.participation_and_entity_requirements_met equals true
+  assertion result.new_company_financing_deduction = $3,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Ambas_Bases_Negativas:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
+scope Test_Oracle_Galicia_W2GA07_Financiacion_Ambas_Bases_Negativas:
+  definition result.innovative_technology_or_university_entity equals false
+  # Las dos bases negativas: 30 % de (-1.000,00 − 2.000,00) daría -900,00; con las dos acotadas a
+  # 0,00 el resultado es 0,00.
+  definition result.investment_deduction_base equals -$1,000.00
+  definition result.loaned_or_guaranteed_deduction_base equals -$2,000.00
+  definition result.participation_and_entity_requirements_met equals true
+  assertion result.new_company_financing_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Innovadora_Prestamo_Negativo:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
+scope Test_Oracle_Galicia_W2GA07_Financiacion_Innovadora_Prestamo_Negativo:
+  definition result.innovative_technology_or_university_entity equals true
+  # Art. 5.Diez.2: la inversión va al 45 % con tope de 35.000 (10.000,00 × 45 % = 4.500,00) y el
+  # préstamo, al 30 % con el límite general, aporta 0,00 porque su base negativa se acota a $0.
+  definition result.investment_deduction_base equals $10,000.00
+  definition result.loaned_or_guaranteed_deduction_base equals -$5,000.00
+  definition result.participation_and_entity_requirements_met equals true
+  assertion result.new_company_financing_deduction = $4,500.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_W2GA07_Financiacion_Innovadora_Ambas_Bases_Negativas:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
+scope Test_Oracle_Galicia_W2GA07_Financiacion_Innovadora_Ambas_Bases_Negativas:
+  definition result.innovative_technology_or_university_entity equals true
+  # Los dos sumandos de la rama del número 2 se acotan por separado: 0,00 + 0,00 = 0,00.
+  definition result.investment_deduction_base equals -$1,000.00
+  definition result.loaned_or_guaranteed_deduction_base equals -$2,000.00
+  definition result.participation_and_entity_requirements_met equals true
+  assertion result.new_company_financing_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_W2GA07_Inversion_Base_Negativa_Innovadora:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyInvestmentDeduction
+scope Test_Oracle_Galicia_W2GA07_Inversion_Base_Negativa_Innovadora:
+  # La rama del número 2 (45 % con tope de 9.000) también se acota por abajo: 0,45 × (-1.000,00) =
+  # -450,00, que el suelo devuelve a 0,00.
+  definition result.investment_deduction_base equals -$1,000.00
+  definition result.participation_and_entity_requirements_met equals true
+  definition result.innovative_technology_or_university_entity equals true
+  assertion result.new_company_investment_deduction = $0.00
 ```

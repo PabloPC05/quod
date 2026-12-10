@@ -73,8 +73,11 @@ Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
    para que un valor fuera de contrato no divida por cero (clase `zero_divisor` del ticket). Un
    prorrateo entre tres contribuyentes con un solo hijo da 240,57 euros (240,5666… antes del único
    redondeo), no 240,56. `children_count` y `adopted_children_count` son también precondiciones
-   (enteros ≥ 0): un número negativo de hijos es un error de quien llama y el *scope* no inventa un
-   recorte que el texto no manda (ADR 003 §4.4).
+   (enteros ≥ 0) y, además, se acotan con `Integer.max of (…, 0)` en las cuatro ramas del
+   `amount_coefficient` —las dos del art. 4 y las dos del art. 5—: un número negativo de hijos es un
+   error de quien llama, pero el importe de una deducción en cuota nunca es negativo (ADR 003 §4.1) y
+   en la rama del art. 4.2 el factor 2,0 del incremento amplificaría el signo. El recorte no toca el
+   prorrateo del art. 4.3 ni del art. 5.3 ni las excepciones de los límites del art. 18.1.
 6. **Los límites de base imponible del art. 18.1 no se recalculan aquí.** Llegan como los booleanos
    `article_4_income_limit_met` (párrafo segundo: 30.930 euros individuales y 37.322,20 conjuntos) y
    `family_unit_income_limit_met` (párrafo tercero: 61.860 euros de suma de bases de la unidad
@@ -118,7 +121,7 @@ scope MadridBirthOrAdoptionDeduction:
   # (entero ≥ 1) y se acota a 1 para que ningún valor fuera de contrato divida por cero.
   label amount_coefficient_art_4_1
   definition amount_coefficient equals
-    (decimal of children_count)
+    (decimal of (Integer.max of (children_count, 0)))
     / (decimal of (if lives_with_both_parents and filing_mode = Individual
                    then Integer.max of (taxpayers_sharing_deduction, 1)
                    else 1))
@@ -132,7 +135,7 @@ scope MadridBirthOrAdoptionDeduction:
   definition amount_coefficient
   under condition multiple_birth_or_adoption and first_period
   consequence equals
-    2.0 * (decimal of children_count)
+    2.0 * (decimal of (Integer.max of (children_count, 0)))
       / (decimal of (if lives_with_both_parents and filing_mode = Individual
                      then Integer.max of (taxpayers_sharing_deduction, 1)
                      else 1))
@@ -196,7 +199,7 @@ scope MadridInternationalAdoptionDeduction:
   # a 1 para no dividir por cero.
   label amount_coefficient_art_5_1
   definition amount_coefficient equals
-    (decimal of adopted_children_count)
+    (decimal of (Integer.max of (adopted_children_count, 0)))
     / (decimal of (if lives_with_both_adoptive_parents and filing_mode = Individual
                    then Integer.max of (taxpayers_sharing_deduction, 1)
                    else 1))
@@ -211,7 +214,7 @@ scope MadridInternationalAdoptionDeduction:
   definition amount_coefficient
   under condition lives_with_both_adoptive_parents
   consequence equals
-    1.5 * (decimal of adopted_children_count)
+    1.5 * (decimal of (Integer.max of (adopted_children_count, 0)))
       / (decimal of (if lives_with_both_adoptive_parents and filing_mode = Individual
                      then Integer.max of (taxpayers_sharing_deduction, 1)
                      else 1))

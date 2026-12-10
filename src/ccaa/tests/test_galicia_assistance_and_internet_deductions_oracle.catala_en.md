@@ -107,10 +107,13 @@ simultáneamente.
     no hay tramos que probar ni columna «Cuota íntegra» del BOE que contrastar. La comprobación de
     los tramos del art. 4 y de su columna de cuota es del ticket `W2-GA-01`
     (`test_galicia_scale_oracle.catala_en.md`).
-12. **Sin `negative_money`.** El ticket no declara esa clase de entrada y los tres importes de
-    entrada son cantidades satisfechas a terceros, cantidades satisfechas a un operador y una base
-    imponible ya practicada: un importe negativo en ellos es un dato fuera de dominio (ADR 003
-    §4.4), no un supuesto regulado. Por eso no hay ningún literal negativo en este fichero.
+12. **`negative_money` solo en las dos bases de la deducción (§12).** El ticket no declara esa clase
+    de entrada y los importes de entrada son cantidades satisfechas a terceros, cantidades
+    satisfechas a un operador y una base imponible ya practicada: un importe negativo en ellos es un
+    dato fuera de dominio (ADR 003 §4.4), no un supuesto regulado. La §12 fija el resultado del
+    modelo para esas dos bases negativas —`$0.00`, nunca un importe que reste de la cuota— porque el
+    importe de una deducción en cuota no puede ser negativo (ADR 003 §4.1). La base imponible de la
+    letra a) del art. 5.Seis se sigue probando solo en positivo.
 
 ## 2. Aritmética a mano de los dos apartados
 
@@ -795,7 +798,91 @@ scope Test_Oracle_Galicia_W2GA06_Art5Ocho_Zero_Base:
   assertion result.high_speed_internet_deduction = $0.00
 ```
 
-## 12. Resumen de cobertura
+## 12. Saneamiento de la tanda 2B — la base negativa y el tope positivo
+
+Los dos apartados aplican «un porcentaje de las cantidades satisfechas» con un tope en euros. Un
+importe satisfecho negativo no es un supuesto que la ley regule —los arts. 5.Seis y 5.Ocho cuentan un
+gasto—, de modo que el dato negativo es la clase de entrada `negative_money` fuera de dominio
+(ADR 003 §4.4). Lo que el modelo no puede hacer es devolver una deducción negativa: restaría euros de
+la cuota íntegra autonómica en lugar de minorarla, y una base negativa vencería al tope positivo del
+artículo si el recorte solo tuviera cota superior.
+
+Aritmética a mano, sin ejecutar el módulo:
+
+- Art. 5.Seis, 10 % de `-$1,234.56` = `-123,456` → `-123,46` al céntimo; con el tope de `$600.00` el
+  mínimo sigue siendo negativo y el suelo en `0` lo devuelve a `$0.00`.
+- Art. 5.Seis, 10 % de `-$6,000.00` = `-600,00`, que es justo el tope con el signo cambiado; el
+  resultado es `$0.00` y no `-$600.00`.
+- Art. 5.Ocho, 30 % de `-$250.00` = `-75,00` con el tope de `$100.00`; resultado `$0.00`.
+- Art. 5.Ocho, 30 % de `-$333.33` = `-99,999` → `-100,00`, el tope con el signo cambiado; resultado
+  `$0.00`.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Art5Seis_Negative_Base:
+  output result scope Galicia_assistance_and_internet_deductions.GaliciaDisabledSeniorAssistanceDeduction
+scope Test_Oracle_Galicia_Art5Seis_Negative_Base:
+  definition result.taxpayer_birth_date equals |1958-02-28|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.taxpayer_disability_level equals AtLeast65
+  definition result.requires_assistance_or_reduced_mobility equals true
+  definition result.third_party_assistance_deduction_base equals -$1,234.56
+  definition result.tax_base_minus_personal_and_family_allowance equals $21,999.99
+  definition result.filing_mode equals Individual
+  definition result.public_or_concerted_residence_user equals false
+  assertion result.disabled_senior_assistance_deduction = $0.00
+
+#[test]
+declaration scope Test_Oracle_Galicia_Art5Seis_Negative_Base_At_The_Cap:
+  output result scope Galicia_assistance_and_internet_deductions.GaliciaDisabledSeniorAssistanceDeduction
+scope Test_Oracle_Galicia_Art5Seis_Negative_Base_At_The_Cap:
+  definition result.taxpayer_birth_date equals |1958-02-28|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.taxpayer_disability_level equals AtLeast65
+  definition result.requires_assistance_or_reduced_mobility equals true
+  definition result.third_party_assistance_deduction_base equals -$6,000.00
+  definition result.tax_base_minus_personal_and_family_allowance equals $21,999.99
+  definition result.filing_mode equals Individual
+  definition result.public_or_concerted_residence_user equals false
+  assertion result.disabled_senior_assistance_deduction = $0.00
+
+#[test]
+declaration scope Test_Oracle_Galicia_Art5Seis_Negative_Base_Joint_Filing:
+  output result scope Galicia_assistance_and_internet_deductions.GaliciaDisabledSeniorAssistanceDeduction
+scope Test_Oracle_Galicia_Art5Seis_Negative_Base_Joint_Filing:
+  # La modalidad conjunta decide el tope de la letra a) (31.000), no el signo de la base: 0,00.
+  definition result.taxpayer_birth_date equals |1958-02-28|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.taxpayer_disability_level equals AtLeast65
+  definition result.requires_assistance_or_reduced_mobility equals true
+  definition result.third_party_assistance_deduction_base equals -$1,234.56
+  definition result.tax_base_minus_personal_and_family_allowance equals $30,999.99
+  definition result.filing_mode equals Joint
+  definition result.public_or_concerted_residence_user equals false
+  assertion result.disabled_senior_assistance_deduction = $0.00
+
+#[test]
+declaration scope Test_Oracle_Galicia_Art5Ocho_Negative_Base:
+  output result scope Galicia_assistance_and_internet_deductions.GaliciaHighSpeedInternetDeduction
+scope Test_Oracle_Galicia_Art5Ocho_Negative_Base:
+  definition result.internet_deduction_base equals -$250.00
+  definition result.contract_subscribed_in_period equals true
+  definition result.line_for_sole_household_use equals true
+  definition result.provider_change_or_previous_lines equals false
+  assertion result.high_speed_internet_deduction = $0.00
+
+#[test]
+declaration scope Test_Oracle_Galicia_Art5Ocho_Negative_Base_At_The_Cap:
+  output result scope Galicia_assistance_and_internet_deductions.GaliciaHighSpeedInternetDeduction
+scope Test_Oracle_Galicia_Art5Ocho_Negative_Base_At_The_Cap:
+  definition result.internet_deduction_base equals -$333.33
+  definition result.contract_subscribed_in_period equals true
+  definition result.line_for_sole_household_use equals true
+  definition result.provider_change_or_previous_lines equals false
+  assertion result.high_speed_internet_deduction = $0.00
+```
+
+## 13. Resumen de cobertura
 
 | Umbral del backlog | Artículo | Casos de frontera | Clase de entrada |
 | :--- | :--- | :--- | :--- |

@@ -373,3 +373,90 @@ scope Test_W2GA07_Diez_Dos_Con_Prestamo:
   definition result.innovative_technology_or_university_entity equals true
   assertion result.new_company_financing_deduction = $38,000.00
 ```
+
+## Saneamiento de la tanda 2B (ADR 003 §4.1) — bases negativas
+
+Los tres importes de los arts. 5.Nueve y 5.Diez son deducciones en la cuota íntegra autonómica: un
+importe negativo no minoraría la cuota, la aumentaría, y vencería además al tope positivo del precepto.
+Las bases se acotan por abajo con `Money.max of $0` antes de multiplicarse y cada sumando del
+art. 5.Diez se acota por separado, de modo que un préstamo o garantía negativo no resta de la inversión
+en acciones.
+
+```catala
+#[test]
+declaration scope Test_W2GA07_Nueve_Base_Negativa:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyInvestmentDeduction
+scope Test_W2GA07_Nueve_Base_Negativa:
+  definition result.investment_deduction_base equals -$1,000.00
+  definition result.participation_and_entity_requirements_met equals true
+  definition result.innovative_technology_or_university_entity equals false
+  # 30 % de (-1.000) son -300,00 y el tope de 6.000 no llega a morder: la deducción es 0,00.
+  assertion result.new_company_investment_deduction = $0.00
+
+#[test]
+declaration scope Test_W2GA07_Nueve_Base_Negativa_Innovadora:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyInvestmentDeduction
+scope Test_W2GA07_Nueve_Base_Negativa_Innovadora:
+  definition result.investment_deduction_base equals -$1,000.00
+  definition result.participation_and_entity_requirements_met equals true
+  definition result.innovative_technology_or_university_entity equals true
+  # La rama del 45 % con tope de 9.000 también se acota: 0,45 × (-1.000) = -450,00 → 0,00.
+  assertion result.new_company_investment_deduction = $0.00
+
+#[test]
+declaration scope Test_W2GA07_Diez_Inversion_Negativa:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
+scope Test_W2GA07_Diez_Inversion_Negativa:
+  definition result.investment_deduction_base equals -$1,000.00
+  definition result.loaned_or_guaranteed_deduction_base equals $0.00
+  definition result.participation_and_entity_requirements_met equals true
+  definition result.innovative_technology_or_university_entity equals false
+  # 30 % de (-1.000) son -300,00: la deducción es 0,00 y no un importe que sume a la cuota.
+  assertion result.new_company_financing_deduction = $0.00
+
+#[test]
+declaration scope Test_W2GA07_Diez_Prestamo_Negativo_Inversion_Positiva:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
+scope Test_W2GA07_Diez_Prestamo_Negativo_Inversion_Positiva:
+  definition result.investment_deduction_base equals $10,000.00
+  definition result.loaned_or_guaranteed_deduction_base equals -$5,000.00
+  definition result.participation_and_entity_requirements_met equals true
+  definition result.innovative_technology_or_university_entity equals false
+  # La base prestada negativa no resta de la inversión: 30 % de 10.000 = 3.000,00 y no el 30 %
+  # de (10.000 - 5.000) = 1.500,00.
+  assertion result.new_company_financing_deduction = $3,000.00
+
+#[test]
+declaration scope Test_W2GA07_Diez_Ambas_Bases_Negativas:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
+scope Test_W2GA07_Diez_Ambas_Bases_Negativas:
+  definition result.investment_deduction_base equals -$1,000.00
+  definition result.loaned_or_guaranteed_deduction_base equals -$2,000.00
+  definition result.participation_and_entity_requirements_met equals true
+  definition result.innovative_technology_or_university_entity equals false
+  # 30 % de (-1.000 - 2.000) daría -900,00; con las dos bases acotadas a 0,00 el resultado es 0,00.
+  assertion result.new_company_financing_deduction = $0.00
+
+#[test]
+declaration scope Test_W2GA07_Diez_Dos_Prestamo_Negativo_Inversion_Positiva:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
+scope Test_W2GA07_Diez_Dos_Prestamo_Negativo_Inversion_Positiva:
+  definition result.investment_deduction_base equals $10,000.00
+  definition result.loaned_or_guaranteed_deduction_base equals -$5,000.00
+  definition result.participation_and_entity_requirements_met equals true
+  definition result.innovative_technology_or_university_entity equals true
+  # Rama del número 2: 45 % de 10.000 = 4.500,00 con el tope de 35.000, más el 30 % de una base
+  # prestada acotada a 0,00 = 4.500,00.
+  assertion result.new_company_financing_deduction = $4,500.00
+
+#[test]
+declaration scope Test_W2GA07_Diez_Dos_Ambas_Bases_Negativas:
+  output result scope Galicia_new_company_deductions.GaliciaNewCompanyFinancingDeduction
+scope Test_W2GA07_Diez_Dos_Ambas_Bases_Negativas:
+  definition result.investment_deduction_base equals -$1,000.00
+  definition result.loaned_or_guaranteed_deduction_base equals -$2,000.00
+  definition result.participation_and_entity_requirements_met equals true
+  definition result.innovative_technology_or_university_entity equals true
+  # Los dos sumandos de la rama innovadora se acotan por separado: 0,00 + 0,00 = 0,00.
+  assertion result.new_company_financing_deduction = $0.00
+```

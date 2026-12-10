@@ -172,11 +172,18 @@ scope GaliciaChildrenFamilyDeduction:
 
   # Art. 5.Tres.2.a): «en caso de que se trate de familias de hasta dos hijos/as, 250
   # euros, salvo que disfruten del título de categoría especial, en cuyo caso será de
-  # 400 euros».
+  # 400 euros». «Familias de hasta dos hijos/as» exige al menos uno: el título de familia
+  # numerosa no se expide sin hijos y un contador a 0 o negativo es un dato fuera de
+  # dominio que no puede cobrar la cuantía de la letra a) (ADR 003 §4.4). El tramo queda
+  # cerrado por abajo y por arriba, de modo que los dos supuestos del número 2 son
+  # excluyentes y no hay `Conflict` entre las letras a) y b).
   label up_to_two_children_art_5_tres_2_a
   exception no_large_family_title_art_5_tres_2
   definition large_family_deduction
-  under condition large_family_title and (qualifying_children_count <= 2)
+  under condition
+    large_family_title
+    and qualifying_children_count >= 1
+    and qualifying_children_count <= 2
   consequence equals
     $1.00 * ((if large_family_special_category then 400.00 else 250.00)
              * sharing_share * disability_coefficient)
