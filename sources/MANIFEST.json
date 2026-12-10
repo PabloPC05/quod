@@ -5,8 +5,17 @@
     {
       "id": "LIRPF_35_2006",
       "boe_id": "BOE-A-2006-20764",
+      "legalize_path": "es/BOE-A-2006-20764.md",
       "tax_year": 2026,
-      "local_path": "sources/lirpf_35_2006/2026/",
+      "local_path": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md",
+      "sha256": null
+    },
+    {
+      "id": "RIRPF_439_2007",
+      "boe_id": "BOE-A-2007-6820",
+      "legalize_path": "es/BOE-A-2007-6820.md",
+      "tax_year": 2026,
+      "local_path": "sources/lirpf_35_2006/2026/BOE-A-2007-6820.md",
       "sha256": null
     }
   ]
