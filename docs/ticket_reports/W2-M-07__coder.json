@@ -1,0 +1,142 @@
+{
+  "ticket_id": "W2-M-07",
+  "role": "coder",
+  "module": "Madrid_housing_lease_deductions",
+  "thresholds_verified": [
+    "$1,237.20",
+    "$154.65",
+    "30%",
+    "20%",
+    "40",
+    "10%",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MADRID 8, párrafo primero",
+      "summary": "«Menores de cuarenta años» es `taxpayer_age < 40` (ADR 003 §1.1): 40 años cumplidos quedan fuera de la deducción y 39 dentro. El *scope* recibe la edad cumplida, que el llamador calcula con `Fiscal_types.CompletedAge` a la fecha de devengo del art. 61.3.ª LIRPF (ADR 003 §1.3); la `catala-metadata` congelada no lleva fecha de nacimiento.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 8, párrafo segundo",
+      "summary": "La condición «las cantidades abonadas … superen el 20 por ciento de la base imponible» se evalúa en `decimal` (`decimal of rent_amounts_paid > (decimal of (general_tax_base + savings_tax_base)) * 20%`): `money * decimal` redondea antes de comparar y desplaza el umbral, como fija el test de 1.000,03 euros de base y 200,01 abonados.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 8 y 8 bis",
+      "summary": "Un solo redondeo (ADR 003 §3.c.1 y §3.d.1): cada deducción es una sola magnitud, así que el porcentaje se compone en `decimal` (`deduction_amount`, interno de la spec) y la conversión a `money` se hace una única vez con `$1.00 * …`. El porcentaje y el tope no se encadenan sobre `money`, que redondearía en cada paso.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 8 y 8 bis",
+      "summary": "Los dos topes —«un máximo de deducción de 1.237,20 euros» y «un límite de deducción de 154,65 euros anuales»— se aplican con `Money.min` sobre el importe ya expresado en `money`, con el segundo argumento entre paréntesis (ADR 003 §3.b y `docs/CATALA_1X_SPEC.md` §6).",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 18.1, párrafos primero y tercero",
+      "summary": "Los límites de base imponible del art. 8 (26.414,22 euros individuales o 37.322,20 conjuntos en el párrafo primero, y 61.860 euros de suma de bases de la unidad familiar en el párrafo tercero) no se recalculan: llegan como `articles_6_7_8_income_limit_met` y `family_unit_income_limit_met` de `Madrid_deduction_limits.MadridDeductionsIncomeLimits` (W2-M-17) y se exigen como requisito acumulativo de la deducción.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 8 bis",
+      "summary": "El art. 8 bis no tiene límite de base imponible: el art. 18.1 solo somete a límite los arts. 4, 6, 7 y 8 y el art. 18.2 los arts. 10 a 13 bis, así que el *scope* de los gastos del arrendamiento no recibe ningún booleano de límite y su único requisito cuantitativo es el tope de 154,65 euros.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 8 y 8 bis",
+      "summary": "Los importes negativos no se acotan (ADR 003 §4.1): una base imponible general negativa (arts. 48.a y 50.3 LIRPF) se conserva con su signo, el 20 % es negativo, el requisito se cumple y la deducción es el 30 % de lo abonado con su tope. Una cantidad satisfecha negativa es un dato fuera de dominio del llamador y no se enmascara (ADR 003 §4.4): el *scope* documenta la precondición y no la corrige.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 8 bis",
+      "summary": "La base del art. 8 bis entra agregada en `lease_expenses_amount`: los cuatro conceptos del precepto —conservación y reparación, formalización de contratos, primas de seguros por daños e impagos y certificados de eficiencia energética— no añaden ninguna condición propia ni cambian el porcentaje o el tope, y la spec congelada tiene una sola entrada de importe.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 18.4.c)",
+      "summary": "El resguardo del depósito de la fianza en la Agencia de Vivienda Social —o la copia de la denuncia por no haberlo recibido— es un requisito de justificación documental, no una condición de cálculo: no modula el importe de ninguna de las dos deducciones y `sources/` no contiene ningún dato que lo resuelva.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 8, párrafos primero y segundo",
+      "summary": "El art. 8 se modela con una regla general «sin derecho no hay deducción» y una sola excepción que exige los cuatro requisitos juntos (edad, 20 % y los dos límites del art. 18.1). No hay condición negativa ni dos excepciones hermanas, así que no se silencia ningún `Conflict` (`AGENTS.md` §1.2 y ADR 003 §4.3): los requisitos son acumulativos y no hay supuestos que puedan concurrir sobre la misma salida.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "CCAA_MADRID 8 y 8 bis",
+      "summary": "`docs/WAVE2_BACKLOG.json` (la fusión que leen `check_repo.py` y `check_boundaries.py`) todavía no existe en esta rama, así que `check_boundaries.py` no verifica los umbrales ni la clase `negative_money` de W2-M-07: comprueba solo los tickets de la Oleada 1. La cobertura de este ticket queda acreditada por sus 27 tests hasta que el Integrador regenere la fusión.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 8 y 8 bis",
+      "summary": "Los dos umbrales en dinero del ticket son topes de la deducción, no cotas que se puedan rebasar: `$1,237.21` y `$154.66` no existen, así que el punto `u + 0,01` se prueba en el espacio de la entrada (4.124,01 y 1.546,51 euros satisfechos, que el tope absorbe) y el `u - 0,01` se prueba además en el de la salida (1.237,19 y 154,64 euros). Si el Integrador espera los tres puntos en el espacio de la salida para un tope, la cobertura no es escribible.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 8, párrafo primero",
+      "summary": "El anclaje temporal de la edad queda en el contrato del `scope` y no en el código: la `catala-metadata` congelada recibe `taxpayer_age` como entero, de modo que el cálculo con `Fiscal_types.CompletedAge` a la fecha de devengo del art. 61.3.ª LIRPF (ADR 003 §1.3) es responsabilidad del llamador y el módulo no puede verificarlo con un test. Mismo patrón que `Capital_gains_exemptions` (divergencia D-1 del ADR 003).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 8, párrafo primero",
+      "summary": "La condición de que el inmueble sea la «vivienda habitual» del contribuyente arrendatario no se modela: `sources/` no contiene el concepto del art. 41 bis RIRPF y el *scope* recibe las cantidades satisfechas por ese arrendamiento ya calificadas. Si el integrador autonómico necesita la calificación como dato propio, es un ticket del Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 53.14
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_madrid_housing_lease_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 17.45
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_madrid_housing_lease_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 13.21
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_madrid_housing_lease_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 5.83
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_madrid_housing_lease_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 16.65
+    },
+    {
+      "command": "QUOD_FUZZ_PROFILE=fast LD_LIBRARY_PATH= nix develop --command bash -c 'clerk build && python3 -m pytest tests/fuzzing -n auto -q'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": 31.99
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.82
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-07 --role coder",
+      "status": "ok",
+      "duration_seconds": 2.0
+    }
+  ]
+}
