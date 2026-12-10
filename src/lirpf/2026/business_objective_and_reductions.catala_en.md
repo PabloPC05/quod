@@ -407,7 +407,7 @@ declaration scope BusinessIncomeReductions:
   internal art_20_combined_limit content money
   internal low_total_income_activity_reduction content money
   internal computed_activity_income_reduction content money
-  internal startup_reduction_base content money
+  output startup_reduction_base content money
   output generation_period_reduction content money
   output activity_income_reduction content money
   output startup_reduction content money
@@ -499,7 +499,9 @@ scope BusinessIncomeReductions:
     Money.min of computed_activity_income_reduction, (Money.max of business_net_income, $0)
 
   # Art. 32.3: rendimiento neto positivo minorado por las reducciones de los apartados 1 y 2,
-  # con el límite de 100.000 euros sobre la base de la reducción.
+  # con el límite de 100.000 euros sobre la base de la reducción. Se publica la base
+  # porque es la magnitud sobre la que la ley fija el límite y la que el test de
+  # frontera de los 100.000 euros debe comprobar en 99.999,99, 100.000 y 100.000,01.
   definition startup_reduction_base equals
     Money.max of (business_net_income - generation_period_reduction - activity_income_reduction), $0
 

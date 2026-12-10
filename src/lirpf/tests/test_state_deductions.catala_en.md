@@ -13,7 +13,7 @@ Cubre los cuatro *scopes* del módulo y cada umbral que fija el texto legal, en 
 | Suelo no negativo de la cuota líquida estatal | `$0.00` | Art. 67.2 |
 | Incremento del patrimonio igual a la inversión realizada | Cuantía de la inversión | Art. 70.1 |
 
-El umbral `$250.00` que anota el backlog no se prueba: es el primer tramo de la escala de donativos de la Ley 49/2002, que no está fijada en `sources/` y cuyo importe entra como dato (nota de modelado 4 y duda abierta 1). El umbral `$9,040.00` tampoco consta en `sources/` —procede de la redacción del art. 68.1 a 31-12-2012, a la que remite la DT 18.ª.2— y se prueba como valor de la entrada `maximum_annual_deduction_base` (nota de modelado 3).
+El backlog anotaba dos umbrales más que no son fronteras de este módulo y que se han retirado de `docs/WAVE1_BACKLOG.json` por no estar en `sources/`: los `$250.00` son el primer tramo de la escala de donativos de la Ley 49/2002, cuyo importe entra como dato (nota de modelado 4 y duda abierta 1), y los `$9,040.00` proceden de la redacción del art. 68.1 a 31-12-2012, a la que remite la DT 18.ª.2, sin que esa redacción esté fijada (nota de modelado 3): se prueban como valor de la entrada `maximum_annual_deduction_base`, no como umbral del *scope*.
 
 ## 1. `StartupInvestmentDeduction` (art. 68.1.1.º y art. 70)
 

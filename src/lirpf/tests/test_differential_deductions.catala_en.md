@@ -492,6 +492,14 @@ declaration scope Test_W117_Large_Family_Special_Category_With_Contributions_Lim
   output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
 
 #[test]
+declaration scope Test_W117_Large_Family_Special_Category_Below_Two_Thousand_Four_Hundred:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Large_Family_Special_Category_Above_Two_Thousand_Four_Hundred:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
 declaration scope Test_W117_Large_Family_No_Child_Exceeding_The_Minimum:
   output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
 
@@ -533,6 +541,10 @@ declaration scope Test_W117_Disabled_Spouse_Absent:
 
 #[test]
 declaration scope Test_W117_Disabled_Spouse_With_Contributions_Limit:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Spouse_First_Cent:
   output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
 
 #[test]
@@ -705,6 +717,35 @@ scope Test_W117_Large_Family_Special_Category_With_Contributions_Limit:
   definition deduction.advance_payment_received equals $0
   assertion deduction.large_family_deduction = $1,700.00
 
+scope Test_W117_Large_Family_Special_Category_Below_Two_Thousand_Four_Hundred:
+  # u-0,01 del máximo del art. 81 bis.1 c) en categoría especial: el límite de
+  # cotizaciones del art. 81 bis.2 recorta solo la cuantía base (1.199,99) y el
+  # incremento del 100 por ciento sigue siendo 1.200, así que la deducción queda
+  # un céntimo por debajo de 2.400.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals
+    [Differential_deductions.LargeFamilySituation { -- large_family_member: true -- separated_or_unmarried_ascendant_with_two_children: false -- special_category: true -- children_exceeding_minimum_number: 0 -- months_meeting_requirements: 12 -- social_security_contributions: $1,199.99 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.large_family_deduction = $2,399.99
+
+scope Test_W117_Large_Family_Special_Category_Above_Two_Thousand_Four_Hundred:
+  # u+0,01: con cotizaciones por encima de 1.200 euros el límite no recorta la
+  # cuantía base y la deducción se queda en el máximo legal de 2.400 euros: nunca
+  # lo supera.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals
+    [Differential_deductions.LargeFamilySituation { -- large_family_member: true -- separated_or_unmarried_ascendant_with_two_children: false -- special_category: true -- children_exceeding_minimum_number: 0 -- months_meeting_requirements: 12 -- social_security_contributions: $2,400.01 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.large_family_deduction = $2,400.00
+
 scope Test_W117_Large_Family_No_Child_Exceeding_The_Minimum:
   # Art. 81 bis.1 c), párrafo segundo: sin hijos que excedan del mínimo, no hay
   # incremento de 600 euros.
@@ -836,6 +877,20 @@ scope Test_W117_Disabled_Spouse_With_Contributions_Limit:
   definition deduction.advance_payment_requested equals false
   definition deduction.advance_payment_received equals $0
   assertion deduction.disabled_spouse_deduction = $600.00
+
+scope Test_W117_Disabled_Spouse_First_Cent:
+  # Frontera superior del $0 de las deducciones del art. 81 bis: con un céntimo
+  # de cotizaciones devengadas el límite del art. 81 bis.2 deja la deducción en un
+  # céntimo.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals
+    Present content Differential_deductions.DisabledSpouse { -- spouse_disability_level: Between33And65 -- spouse_legally_separated: false -- spouse_non_exempt_annual_income: $0 -- spouse_generates_disability_relative_deduction: false -- months_meeting_requirements: 12 -- social_security_contributions: $0.01 -- taxpayers_sharing_deduction: 1 }
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_spouse_deduction = $0.01
 
 scope Test_W117_Large_Family_Advance_Payment_Regularization:
   # Art. 81 bis.3 y RIRPF 60 bis.5.3.º: con abono anticipado de 1.000 euros sobre

@@ -264,8 +264,12 @@ scope Test_Expenses_At_Cap:
   assertion expenses.provisions_and_hard_to_justify_expenses = $2,000.00
 
 scope Test_Expenses_Above_Cap_By_Cent:
+  # u+0,01 del tope del art. 30.2.4.ª LIRPF: el 5 por ciento de 40.000,20 euros
+  # es $2,000.01, un céntimo por encima de los 2.000 euros anuales, así que la
+  # minoración se queda en el tope.
   definition expenses.net_income_before_provisions equals $40,000.20
   definition expenses.opts_for_art_26_1_reduction equals false
+  assertion expenses.five_percent_of_net_income = $2,000.01
   assertion expenses.provisions_and_hard_to_justify_expenses = $2,000.00
 
 scope Test_Expenses_Art_26_1_Option:
