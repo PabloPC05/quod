@@ -1,0 +1,113 @@
+{
+  "ticket_id": "W2-GA-03",
+  "role": "oracle",
+  "module": "Galicia_birth_deduction",
+  "thresholds_verified": [
+    "$22,000.00",
+    "$22,000.01",
+    "$31,000.00",
+    "5.000 habitantes",
+    "20 %",
+    "33 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "5.Dos.1.a) y 1.b)",
+      "summary": "El límite de 22.000 euros pertenece al tramo inferior: 1.b) cierra por arriba con «menor o igual a 22.000 euros» y 1.a) abre en 22.000,01, de modo que $22,000.00 da 360 y $22,000.01 da 300. Cubierto en los tres puntos de frontera más $0.00 y $0.01.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dos.1.a) y 5.Dos.2.a)",
+      "summary": "El techo de 31.000 euros existe solo en los dos períodos siguientes: en el período 0 la letra 1.a) no tiene límite superior ($31,000.00, $31,000.01 y $200,000.00 dan 300). En los períodos 1 y 2, «comprendida entre 22.000,01 y 31.000 euros» incluye el extremo superior y $31,000.01 no tiene deducción (0,00).",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dos.1.b) y 5.Dos.2.b)",
+      "summary": "El ordinal del hijo solo incrementa la cuantía del tramo de 22.000 euros (360 primero, 1.200 segundo, 2.400 tercero y siguientes). Por encima de 22.000,01 la cuantía es 300 cualquiera que sea el ordinal.",
+      "adr": null
+    },
+    {
+      "article": "5.Dos.1.a)",
+      "summary": "El parto múltiple es una cláusula de la letra a): solo eleva los 300 a 360. No altera la letra b) (un segundo hijo de parto múltiple en el tramo de 22.000 sigue valiendo 1.200) ni los períodos 1 y 2, que no lo mencionan; con base por encima del techo de 31.000 el resultado sigue siendo 0.",
+      "adr": null
+    },
+    {
+      "article": "5.Dos.1, último párrafo",
+      "summary": "El incremento del 20 % se aplica por dos hechos alternativos (municipio de menos de 5.000 habitantes o municipio resultante de fusión o incorporación). Frontera en 0, 4.999, 5.000 y 5.001 habitantes: 5.000 no incrementa por población, pero sí si viene de una fusión.",
+      "adr": null
+    },
+    {
+      "article": "5.Dos.3 y 5.Dos.4",
+      "summary": "El 20 %, la duplicación por discapacidad y el prorrateo entre cotitulares se componen en un solo coeficiente decimal con un único producto y un único redondeo final. El caso de 7 cotitulares lo fija al céntimo: 360 × 1,20 ÷ 7 = 61,71 (el redondeo intermedio daría 61,72). El grado igual o superior al 65 % duplica una sola vez, y el doble de una deducción nula sigue siendo 0.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dos.3",
+      "summary": "El divisor del prorrateo se blinda a 1 cuando no hay cotitulares (zero_divisor): cero cotitulares no reduce la cuantía legal, que se queda en la de la letra que corresponda (360, y 2.880 con el segundo hijo, el incremento y la duplicación).",
+      "adr": null
+    },
+    {
+      "article": "5.Dos.2",
+      "summary": "El alcance temporal del apartado 2 se agota en los dos períodos siguientes: en periods_since_birth_or_adoption = 3 no hay deducción, ni siquiera con el 20 %, la duplicación y el ordinal encendidos.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.Dos.1, último párrafo, y 5.Dos.2",
+      "summary": "El BOE coloca el incremento del 20 % dentro del apartado 1, mientras que la especificación congelada lo aplica a `base_deduction_amount` sin distinguir período. El Manual de ayuda de Renta 2025 de la AEAT (10.11.1, «Por nacimiento o adopción de hijos») lo reformula como «Las anteriores cuantías se incrementarán en un 20 %…» después de exponer las cuantías del período del nacimiento y las de los dos siguientes, lo que respalda la lectura de la spec. El test `Test_Oracle_Galicia_Birth_Deduction_Increment_Period2` fija 360 (300 × 1,20) en el período 2. Contraste con un caso de Renta WEB pendiente.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Dos.1.b) y 5.Dos.2.b)",
+      "summary": "El texto solo regula dos ordinales («segundo hijo» y «tercer hijo o siguientes») y no dice nada de un ordinal 0 o negativo. La lectura aplicada es la literal: un ordinal que no es segundo ni tercero o siguientes deja la cuantía general de la letra b) (360). El llamador debe aportar un ordinal ≥ 1; el módulo no debería inventar un tramo para el 0.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Dos.1.b)",
+      "summary": "Con una base imponible (menos mínimos) negativa literal, la condición de 1.b) «menor o igual a 22.000 euros» se cumple y la cuantía es 360. El texto no exige que la base sea positiva ni acota por abajo; el módulo no debe añadir un supuesto de exclusión que la ley no escribe.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Dos.2",
+      "summary": "`periods_since_birth_or_adoption` no está acotado por la especificación congelada ni por el BOE por abajo: la ley solo nombra el período del nacimiento (0) y los dos siguientes (1 y 2). Un valor negativo queda sin regular y el módulo no puede deducir cuantía alguna; conviene documentarlo como precondición del llamador antes del cierre de la oleada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Dos.1, último párrafo",
+      "summary": "El BOE no fija la fecha de referencia del padrón para «municipios de menos de 5.000 habitantes» (¿1 de enero, fecha de devengo?). Entra como dato del llamador (`municipality_population`), pero el criterio temporal queda sin fuente en `sources/` y no se puede contrastar con la AEAT desde aquí.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-03 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend all",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
