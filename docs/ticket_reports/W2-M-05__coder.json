@@ -1,0 +1,133 @@
+{
+  "ticket_id": "W2-M-05",
+  "role": "coder",
+  "module": "Madrid_birth_and_adoption_deductions",
+  "thresholds_verified": [
+    "$721.70",
+    "50%",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MADRID 4.1 y 4.2",
+      "summary": "El incremento del art. 4.2 —«se incrementará en 721,70 euros por cada hijo» en el primer período de un parto o adopción múltiple— duplica la cuantía del art. 4.1 y se modela como `exception` de su regla general, no como resta ni como condición negativa del caso base; el coeficiente que multiplica a los 721,70 euros pasa de 1 a 2 por hijo.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 4.3 y 5.3",
+      "summary": "El prorrateo «por partes iguales» se aplica solo cuando los hijos conviven con ambos progenitores (o con ambos padres adoptivos) y la modalidad es individual; en tributación conjunta, o con un solo progenitor, la deducción es única aunque el número de contribuyentes sea mayor. El divisor se acota con `Integer.max of (…, 1)` porque `taxpayers_sharing_deduction` es una precondición (entero ≥ 1).",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 4.1 a 4.3 y 5.1 y 5.3",
+      "summary": "Un solo redondeo: el número de hijos, el incremento y el prorrateo se componen en `decimal` en el interno `amount_coefficient` y la cuantía legal se obtiene con un único producto sobre `money` (`$721.70 * amount_coefficient`). Dos productos encadenados sobre `money` redondearían dos veces: el prorrateo entre tres contribuyentes con un solo hijo da 240,57 euros y no 240,56.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 18.1, párrafos segundo y tercero",
+      "summary": "Los límites de base imponible del art. 4 (30.930 euros individuales y 37.322,20 conjuntos, y 61.860 euros de suma de bases de la unidad familiar) no se recalculan aquí: llegan como los booleanos `article_4_income_limit_met` y `family_unit_income_limit_met` de `Madrid_deduction_limits.MadridDeductionsIncomeLimits` (W2-M-17) y se aplican como excepciones encadenadas de la regla general, en el orden del texto. El `not` de las dos excepciones es la rama «no tener derecho» del propio precepto y no un atajo contra un `Conflict`.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 5.2",
+      "summary": "La deducción por adopción internacional es compatible con la del art. 4: no hay `exception` ni exclusión entre los dos `scope`, y la suma se cierra en el integrador autonómico.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 5.1, párrafo segundo",
+      "summary": "La calificación de la adopción como internacional remite a normas y convenios que no están en `sources/`; entra como dato del llamador en `adopted_children_count` y no se modela en el `scope`.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 4.1",
+      "summary": "El período en que se practica la deducción —el del nacimiento o adopción y los dos siguientes— entra como `first_period` marcado por el llamador: el `scope` calcula un ejercicio y el art. 4.1 no fija ninguna regla de cómputo de la serie que se pueda resolver con los datos de un solo período.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 4 y 5",
+      "summary": "Las cuantías de 721,70 euros y el incremento del 50 % son sumandos y multiplicadores fijos, no umbrales de comparación: no hay operador de desigualdad que traducir ni frontera de céntimo que desplazar, y los tests afirman el importe exacto de cada supuesto (721,70; 1.443,40; 1.082,55; 541,28; 240,57).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "CCAA_MADRID 18.1, párrafos segundo y tercero",
+      "summary": "`scripts/check_legal_text.py` avisa de las dos condiciones negativas (`under condition not article_4_income_limit_met` y `not family_unit_income_limit_met`) porque solo el auditor puede decidir si son literales del BOE. Aquí no silencian ningún `Conflict`: la entrada es el resultado del test del precepto que publica W2-M-17 y la excepción es su otra rama. Queda a la consideración del auditor, con el razonamiento escrito en las decisiones 4 y 7 del módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 4.3 y 5.3",
+      "summary": "El modelo solo prorratea en tributación individual, que es lo que dice el texto («si optaran por tributación individual»). Si la AEAT admitiera además un prorrateo entre los cónyuges en tributación conjunta —no hay fuente en `sources/` que lo sostenga— habría que cambiar el divisor; hoy el módulo aplica la letra.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 4 y 5",
+      "summary": "`docs/WAVE2_BACKLOG.json` (la fusión que leen `check_repo.py` y `check_boundaries.py`) todavía no existe en esta rama, así que `check_boundaries.py` no comprueba los umbrales ni la clase `zero_divisor` de W2-M-05: verifica solo los 21 tickets de la Oleada 1. La cobertura de este ticket queda acreditada por sus 23 tests hasta que el Integrador regenere la fusión; además, `$721.70` y `50%` son cuantías fijas y no admiten los puntos `u ± 0,01`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 4.3 y 5.3",
+      "summary": "`taxpayers_sharing_deduction` es el nombre de la spec congelada, pero el mismo concepto se llama `taxpayers_sharing_minimum` en `Minimo_personal` y en `Madrid_taxpayer_and_ascendants_minimum`. La unificación del nombre entre el mínimo y las deducciones es del Integrador; el módulo no puede cambiarlo sin romper la congelación. La propuesta está en `docs/glossary_proposals/W2-M-05.md`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 30.16
+    },
+    {
+      "command": "nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_madrid_birth_and_adoption_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 10.69
+    },
+    {
+      "command": "nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_madrid_birth_and_adoption_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 11.8
+    },
+    {
+      "command": "nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_madrid_birth_and_adoption_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.49
+    },
+    {
+      "command": "nix develop --command bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_madrid_birth_and_adoption_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 12.93
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.17
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": 32.48
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.34
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-05 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.41
+    },
+    {
+      "command": "QUOD_FUZZ_PROFILE=fast LD_LIBRARY_PATH= nix develop --command bash -c 'clerk build && python3 -m pytest tests/fuzzing -n auto'",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
