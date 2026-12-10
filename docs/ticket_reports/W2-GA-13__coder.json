@@ -1,0 +1,120 @@
+{
+  "ticket_id": "W2-GA-13",
+  "role": "coder",
+  "module": "Galicia_subsidy_deductions",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "El «tipo medio de gravamen» que la letra aplica a la ayuda es el medio general autonómico del art. 74.2 LIRPF (`regional_general_average_tax_rate` de `Galicia_scale`), no el estatal ni el del ahorro: los tres apartados conceden la deducción «en la cuota íntegra autonómica», que es la única que la comunidad puede minorar (art. 77.1.b) LIRPF), y el tipo que mide esa carga sobre la base liquidable general es el del art. 74.2. El módulo no reconstruye el tipo: lo recibe ya calculado, como exige la `rounding_notes` del backlog, para que su único redondeo legal sea el del art. 74.2.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "Lectura contrastada con el Manual práctico de Renta 2025 de la AEAT (las tres fichas de Galicia repiten la fórmula legal, sin ejemplo numérico, y precisan que la base es «el importe de la subvención o ayuda pública que se integre en la base liquidable»; el apartado «Gravamen autonómico» define el tipo medio general autonómico como cuota de la escala autonómica entre base liquidable general) y con el preámbulo de la Ley 5/2025 (BOE-A-2026-3385), que al describir las deducciones por la ELA y por la talidomida concreta que son «los tipos medios de gravamen de la base imponible general», de modo que el tipo del ahorro no interviene. La alternativa de sumar el tipo medio estatal no se adopta y queda como duda abierta.",
+      "adr": null
+    },
+    {
+      "article": "5.Dieciséis, párrafo segundo, y 5.Veinticuatro y 5.Veintiséis",
+      "summary": "La base de la deducción es el importe de la ayuda que llega a la base liquidable, no el total percibido: la letra dice «al importe de la subvención en la base liquidable» y el Manual de la AEAT, «que se integre en la base liquidable». `subsidy_deduction_base` es ese importe ya determinado por el llamador, sin prorrateo ni reconstrucción dentro del módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "Un tipo medio `Absent` da una deducción de `$0`. El art. 74.2 LIRPF no define tipo medio cuando la base liquidable general es cero o negativa y `Galicia_scale` devuelve `Absent` en lugar de inventar un tipo cero (divergencia D-5); sin base liquidable general no hay cuota íntegra autonómica sobre la que la ayuda haya tributado ni que devolver, de forma que el `$0` es el suelo de la deducción y no un tipo supuesto.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dieciséis, párrafo segundo, y 5.Veinticuatro y 5.Veintiséis",
+      "summary": "Redondeo único: la deducción es un solo producto del tipo medio (cuatro decimales de fracción, dos del porcentaje) por el importe de la ayuda, convertido a `money` una única vez al final. No hay cadena de dos productos o divisiones y el redondeo del tipo (art. 74.2) y el del importe son dos operaciones legales distintas que se conservan. Dos tests fijan la mitad al alza en ese único redondeo: 50,00 × 0,0973 = 4,865 → 4,87 y 0,05 × 0,1000 = 0,005 → 0,01.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "Toda deducción en cuota es una minoración y se acota en `$0` con `Money.max of $0, (…)`: una base negativa —dato fuera de dominio de quien llama— devuelve `$0` en los tres scopes, y el paréntesis del segundo argumento fija la precedencia de `Money.max` sobre el producto.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "Ninguno de los tres apartados tiene excepción legal: la única bifurcación es la del `optional of decimal` del tipo, que se resuelve con `match` y sus dos ramas explícitas. No se declara ningún `label`/`exception` ni ninguna condición `not`, porque el texto no regula ningún supuesto alternativo sobre el importe; `check_repo.py` no emite ningún aviso por este módulo.",
+      "adr": null
+    },
+    {
+      "article": "5.Dieciséis y 5.Veinticuatro",
+      "summary": "La subsunción de la ayuda y la procedencia del órgano que la concede no se modelan: el Decreto 76/2025 no está fijado en `sources/` y la `catala-metadata` congelada no declara entradas booleanas para los requisitos (ayuda incluida en el Decreto y obtenida de la Administración general de la Comunidad Autónoma, destino a personas con diagnóstico de ELA o con sus fenotipos, personas afectadas por la talidomida entre 1950 y 1985). Son hechos acreditados que el llamador resuelve antes de invocar el scope y el importe no cambia con ellos.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dieciséis y 5.Veintiséis",
+      "summary": "El ejercicio fiscal en que se practica la deducción lo aporta el llamador: las ayudas del Decreto 76/2025 por los incendios de 2025 surten efectos desde el 1 de enero de 2025 y la deducción de la talidomida desde el 1 de enero de 2023 (disposición final tercera de la Ley 5/2025), pero ninguno de los tres scopes recibe `tax_year`; la deducción se practica en el período en que la ayuda se integra y esa comprobación no está en el contrato congelado.",
+      "adr": null
+    },
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "Los tres scopes publican el importe de la deducción y no la aplican: la minoración de la cuota líquida autonómica, las incompatibilidades del art. 5 y la suma de todas las deducciones del artículo son del ticket de cierre W2-GA-15, que además decide el suelo de la cuota.",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "La letra dice «los tipos medios de gravamen» en plural y el preámbulo de la Ley 5/2025 habla de «los tipos medios de gravamen de la base imponible general», lo que admite leer que se suman el tipo medio general estatal y el autonómico. La spec congelada aplica solo el autonómico y el módulo la sigue: la deducción se concede «en la cuota íntegra autonómica» y el estatal mide una cuota que la comunidad no puede minorar. Ninguna de las tres fichas del Manual práctico de Renta 2025 de la AEAT trae un ejemplo numérico que discrimine las dos lecturas; un caso de Renta WEB o una consulta de la Axencia Tributaria de Galicia lo cerrarían.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "Si la deducción supera la cuota líquida autonómica, el exceso no se arrastra: los tres apartados no traen cláusula de arrastre, a diferencia del art. 5.Veintidós.5 para el arrendamiento de viviendas vacías. El módulo no lo modela porque publica el importe de la deducción; queda para el cierre W2-GA-15, que debe aplicar el suelo de la cuota sin presumir arrastre.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 15.1
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test src/ccaa/tests/test_galicia_subsidy_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.7
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend ocaml src/ccaa/tests/test_galicia_subsidy_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.5
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python src/ccaa/tests/test_galicia_subsidy_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 1.9
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend c src/ccaa/tests/test_galicia_subsidy_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 25.7
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-13 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.5
+    }
+  ]
+}
