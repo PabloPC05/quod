@@ -18,7 +18,7 @@ Decisiones de modelado que la letra de la ley no cierra, y que se aplican aquí:
 7. **Abono anticipado (arts. 81.4 y 81 bis.3; RIRPF 60.5.3.º y 60 bis.5.3.º).** Cuando se solicita el abono anticipado, la deducción no minora la cuota diferencial y la diferencia entre la deducción y lo percibido se regulariza en la declaración. Los *scopes* devuelven la deducción legal en un campo y, aparte, el importe que minora la cuota diferencial: sin abono anticipado coincide con la deducción; con abono anticipado es la diferencia, que puede ser negativa (cantidades percibidas en exceso, que se ingresan).
 8. **Prorrateo (art. 81 bis.1, párrafo octavo, y RIRPF 60.4).** `taxpayers_sharing_deduction` es el número de contribuyentes con derecho a la deducción respecto del mismo descendiente, ascendiente, familia numerosa o menor de tres años; el importe se reparte por partes iguales. La cesión del derecho del art. 81 bis.4 y del RIRPF 60 bis.5 no se modela (ver §6).
 9. **Límite de cotizaciones (art. 81 bis.2 y RIRPF 60 bis.1).** Entra por persona en `social_security_contributions` y ya referido a las cotizaciones devengadas con posterioridad al momento en que se cumplen los requisitos y por sus importes íntegros, sin bonificaciones, como fija el RIRPF. No se aplica a los contribuyentes que perciben las prestaciones del párrafo séptimo del art. 81 bis.1.
-10. **Redondeos.** No hay regla de redondeo del BOE para estos preceptos: rige el redondeo nativo de `money` de `src/core/fiscal_types.catala_en.md` §4, que redondea a céntimos en cada operación. Las cuantías del art. 81 y del art. 81 bis que se prorratean por meses y por cotitulares se componen en `decimal` y se redondean una sola vez (ADR 003 §3.c, divergencia D-3b); los importes del art. 81 bis.1 a) a d) no encadenan una división inexacta porque 1.200 y 600 euros entre 12 son 100 y 50 euros exactos.
+10. **Redondeos.** No hay regla de redondeo del BOE para estos preceptos: rige el redondeo nativo de `money` de `src/core/fiscal_types.catala_en.md` §4, que redondea a céntimos en cada operación. Las cuantías del art. 81 y del art. 81 bis que se prorratean por meses y por cotitulares se componen en `decimal` y se redondean una sola vez (ADR 003 §3.c, divergencia D-3b); las del art. 81 bis.1 a) a d) y el incremento de 600 euros por hijo que excede del mínimo siguen la misma composición, y el incremento del 100 por ciento de la categoría especial se aplica a la cuantía base ya redondeada una sola vez, de modo que no añade un redondeo; el límite de cotizaciones del apartado 2 compara esa misma cuantía con las cotizaciones, que son a su vez un importe legal en `money`, y tampoco añade ninguno (ADR 003 §3.b y §3.c.2). Con las cuantías que fija la ley la cadena anterior —`$1,200.00 * (decimal of meses) / 12 / cotitulares`— solo era exacta por casualidad: 1.200, 2.400 y 600 euros entre 12 son 100, 200 y 50 euros exactos, así que el primer redondeo nunca llegaba a desviarse y el error quedaba latente hasta que un importe no divisible por 12 entrara en la fórmula (barrido de la divergencia D-3b, ADR 003).
 
 ## 1. Estructuras propias del módulo
 
@@ -426,11 +426,22 @@ scope DisabledRelativeDeduction:
 
   # Art. 81 bis.1 a) y b) y 81 bis.2: hasta 1.200 euros anuales por cada
   # descendiente o ascendiente con discapacidad, proporcionales al número de meses
-  # en que se cumplen los requisitos y prorrateados por partes iguales.
+  # en que se cumplen los requisitos y prorrateados por partes iguales. La cuantía
+  # es una sola magnitud —el importe anual prorrateado por meses y por
+  # cotitulares—, así que la cadena se compone en `decimal` y se redondea una sola
+  # vez al convertir los euros a `money` (`$1.00 * …`), igual que el art. 81
+  # (ADR 003 §3.c.1 y §3.c.3, divergencia D-3b): la forma anterior encadenaba dos
+  # divisiones sobre `money`, que redondean en cada paso.
   definition computed_deduction equals
-    $1,200.00 * (decimal of relative.months_meeting_requirements) / 12
-    / relative.taxpayers_sharing_deduction
+    let amount_in_euros equals
+      1200.0 * (decimal of relative.months_meeting_requirements) / 12.0
+        / (decimal of relative.taxpayers_sharing_deduction)
+    in $1.00 * amount_in_euros
 
+  # El límite del art. 81 bis.2 se compara con la cuantía ya redondeada una sola
+  # vez por la definición anterior, de modo que no añade un tercer redondeo: las
+  # cotizaciones son a su vez un importe legal en `money` (ADR 003 §3.c.2) y la
+  # comparación es `money` con `money`, exacta (ADR 003 §3.b).
   definition limit_shortens_deduction equals
     contributions_limit_applies
     and computed_deduction > relative.social_security_contributions
@@ -479,10 +490,20 @@ scope LargeFamilyDeduction:
 
   definition requirements_not_met equals not requirements_met
 
+  # Art. 81 bis.1 c) y 81 bis.2: hasta 1.200 euros anuales por familia numerosa,
+  # proporcionales a los meses en que se cumplen los requisitos y prorrateados por
+  # partes iguales. La cuantía se compone en `decimal` y se redondea una sola vez
+  # (ADR 003 §3.c.1 y §3.c.3, divergencia D-3b).
   definition proportional_base_amount equals
-    $1,200.00 * (decimal of situation.months_meeting_requirements) / 12
-    / situation.taxpayers_sharing_deduction
+    let amount_in_euros equals
+      1200.0 * (decimal of situation.months_meeting_requirements) / 12.0
+        / (decimal of situation.taxpayers_sharing_deduction)
+    in $1.00 * amount_in_euros
 
+  # La cuantía base ya está redondeada una sola vez y las cotizaciones son un
+  # importe legal en `money`: el límite del art. 81 bis.2 no añade ningún
+  # redondeo y la comparación es `money` con `money`, exacta (ADR 003 §3.b y
+  # §3.c.2).
   definition limit_shortens_base_amount equals
     contributions_limit_applies
     and proportional_base_amount > situation.social_security_contributions
@@ -503,7 +524,10 @@ scope LargeFamilyDeduction:
   definition special_category_increment equals $0
 
   # Art. 81 bis.1 c), párrafo primero: «En caso de familias numerosas de categoría
-  # especial, esta deducción se incrementará en un 100 por ciento».
+  # especial, esta deducción se incrementará en un 100 por ciento». El incremento
+  # es la cuantía base del art. 81 bis.1 c) —ya redondeada una sola vez— aplicada
+  # al 100 %, producto exacto que no introduce ningún redondeo adicional
+  # (ADR 003 §3.c.1).
   label special_category_increase_art_81_bis_1_c
   exception special_category_increase_not_applicable_art_81_bis_1_c
   definition special_category_increment
@@ -512,12 +536,17 @@ scope LargeFamilyDeduction:
 
   # Art. 81 bis.1 c), párrafo segundo: 600 euros anuales por cada hijo que exceda
   # del número mínimo exigido para que la familia haya adquirido la condición de
-  # familia numerosa de la categoría que corresponda.
+  # familia numerosa de la categoría que corresponda. Como en las demás cuantías
+  # del artículo, la cadena —meses, número de hijos y prorrateo— se compone en
+  # `decimal` y se redondea una sola vez al pasar a `money` (ADR 003 §3.c.1 y
+  # §3.c.3, divergencia D-3b).
   label children_exceeding_minimum_increase_art_81_bis_1_c
   definition children_exceeding_minimum_increment equals
-    $600.00 * (decimal of situation.months_meeting_requirements) / 12
-    * (decimal of situation.children_exceeding_minimum_number)
-    / situation.taxpayers_sharing_deduction
+    let amount_in_euros equals
+      600.0 * (decimal of situation.months_meeting_requirements) / 12.0
+        * (decimal of situation.children_exceeding_minimum_number)
+        / (decimal of situation.taxpayers_sharing_deduction)
+    in $1.00 * amount_in_euros
 
   label large_family_deduction_art_81_bis_1_c
   definition deduction equals
@@ -561,10 +590,19 @@ scope DisabledSpouseDeduction:
 
   definition requirements_not_met equals not requirements_met
 
+  # Art. 81 bis.1 d): hasta 1.200 euros anuales, proporcionales a los meses en que
+  # se cumplen los requisitos y prorrateados por partes iguales. La cuantía se
+  # compone en `decimal` y se redondea una sola vez (ADR 003 §3.c.1 y §3.c.3,
+  # divergencia D-3b).
   definition computed_deduction equals
-    $1,200.00 * (decimal of spouse.months_meeting_requirements) / 12
-    / spouse.taxpayers_sharing_deduction
+    let amount_in_euros equals
+      1200.0 * (decimal of spouse.months_meeting_requirements) / 12.0
+        / (decimal of spouse.taxpayers_sharing_deduction)
+    in $1.00 * amount_in_euros
 
+  # La cuantía ya está redondeada una sola vez y las cotizaciones son un importe
+  # legal en `money`: el límite del art. 81 bis.2 no añade ningún redondeo
+  # (ADR 003 §3.b y §3.c.2).
   definition limit_shortens_deduction equals
     contributions_limit_applies
     and computed_deduction > spouse.social_security_contributions
