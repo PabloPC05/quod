@@ -260,8 +260,9 @@ scope Test_General_Scale_Without_Minimum:
 
 ```
 
-Tipo medio de gravamen del art. 63.2 (cuota del apartado 1 dividida por la base liquidable general,
-multiplicada por 100 y redondeada a dos decimales):
+Tipo medio de gravamen del art. 63.2 (cuota del apartado 1 dividida por la base liquidable general y
+expresada como fracción con cuatro decimales, que son los dos decimales del porcentaje que pide el
+precepto; ADR 003 §3.e.2 y divergencia D-4):
 
 ```catala
 #[test]
@@ -274,7 +275,7 @@ scope Test_Average_Rate_Art_63_2_Base_12450_00:
   definition result.minimum_in_general_base equals $0.00
   definition result.food_annuities_to_children equals $0.00
   definition result.children_entitled_to_descendants_allowance equals false
-  assertion result.general_average_tax_rate = Present content 9.5
+  assertion result.general_average_tax_rate = Present content 0.095
 
 #[test]
 declaration scope Test_Average_Rate_Art_63_2_Base_20000_00:
@@ -286,7 +287,7 @@ scope Test_Average_Rate_Art_63_2_Base_20000_00:
   definition result.minimum_in_general_base equals $5,550.00
   definition result.food_annuities_to_children equals $0.00
   definition result.children_entitled_to_descendants_allowance equals false
-  assertion result.general_average_tax_rate = Present content 7.81
+  assertion result.general_average_tax_rate = Present content 0.0781
 
 #[test]
 declaration scope Test_Average_Rate_Art_63_2_Base_10000_00:
@@ -298,7 +299,7 @@ scope Test_Average_Rate_Art_63_2_Base_10000_00:
   definition result.minimum_in_general_base equals $5,550.00
   definition result.food_annuities_to_children equals $0.00
   definition result.children_entitled_to_descendants_allowance equals false
-  assertion result.general_average_tax_rate = Present content 4.23
+  assertion result.general_average_tax_rate = Present content 0.0423
 
 #[test]
 declaration scope Test_Average_Rate_Art_63_2_Base_300000_00:
@@ -310,7 +311,7 @@ scope Test_Average_Rate_Art_63_2_Base_300000_00:
   definition result.minimum_in_general_base equals $5,550.00
   definition result.food_annuities_to_children equals $0.00
   definition result.children_entitled_to_descendants_allowance equals false
-  assertion result.general_average_tax_rate = Present content 20.81
+  assertion result.general_average_tax_rate = Present content 0.2081
 
 #[test]
 declaration scope Test_Average_Rate_Art_63_2_Without_Base:

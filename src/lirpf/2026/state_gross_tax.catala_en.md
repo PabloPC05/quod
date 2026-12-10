@@ -180,17 +180,22 @@ scope StateGeneralScale:
         + remaining_general_base_scale.scale_gross_tax
         - art_64_minimum_scale.scale_gross_tax)
 
-  # Art. 63.2: tipo medio de gravamen general estatal, con dos decimales. El
-  # cociente no existe cuando no hay base liquidable general (denominador cero) y
-  # el artículo no define el tipo medio en ese supuesto: se devuelve `Absent` en
-  # lugar de inventar un valor.
+  # Art. 63.2: tipo medio de gravamen general estatal, «expresado con dos
+  # decimales». El tipo se devuelve como fracción en [0, 1] —dos decimales del
+  # porcentaje son cuatro de la fracción—, que es la única representación del tipo
+  # en todo el proyecto: así lo hacen ya
+  # `Differential_deductions.InternationalDoubleTaxation.effective_average_tax_rate`
+  # y `Withholdings.EmploymentWithholdingRate.general_withholding_rate`, y así lo
+  # fija el ADR 003 §3.e.2 (divergencia D-4). El cociente no existe cuando no hay
+  # base liquidable general (denominador cero) y el artículo no define el tipo
+  # medio en ese supuesto: se devuelve `Absent` en lugar de inventar un valor
+  # (ADR 003 §3.e.4 y divergencia D-5).
   definition general_average_tax_rate equals
     if general_taxable_base = $0 then Absent
     else
-      let average_tax_rate_percent equals
-        Decimal.round_to_decimal of
-          (100.0 * (decimal of general_base_gross_tax) / (decimal of general_taxable_base)), 2
-      in Present content average_tax_rate_percent
+      Present content
+        (Decimal.round_to_decimal of
+          ((decimal of general_base_gross_tax) / (decimal of general_taxable_base)), 4)
 ```
 
 ## 2. Escala del ahorro estatal sobre la base liquidable del ahorro (art. 66.1)
@@ -342,7 +347,7 @@ scope StateGrossTax:
 
 1. **Art. 56.2 — reparto del mínimo entre las dos bases.** El mínimo se reparte según el art. 56.2 y no según el art. 63.1 o el 66.1, que solo lo consumen. El reparto se calcula una sola vez en `StateGrossTax` y se pasa a los dos *scope* de escala como entrada. La aplicación del mínimo a la base del ahorro se recorta con `Money.min` a la propia base por la misma razón por la que el art. 63.1.2.º habla de «la parte de la base liquidable general correspondiente al mínimo personal y familiar»: esa parte es, por definición, una parte de la base y no puede excederla.
 2. **Art. 63.1.2.º — cuota de la base menos cuota del mínimo.** La cuota de la base liquidable general es `escala(base) − escala(parte de la base correspondiente al mínimo)`, literalmente el número 1.º seguido del número 2.º. No se simplifica a `escala(base − mínimo)` aunque el resultado coincida para una escala progresiva: el texto manda aplicar la escala dos veces y la diferencia es lo que `Fiscal_math.ProgressiveScale` devuelve en cada aplicación (con su redondeo por tramo, `docs/CATALA_1X_SPEC.md` §6).
-3. **Art. 63.2 — tipo medio de gravamen.** Se divide la cuota del apartado 1 por la base liquidable general, se multiplica por 100 y se redondea a dos decimales con `Decimal.round_to_decimal`, que es lo que el precepto expresa. El cociente no existe cuando la base es cero y la ley no fija entonces ningún tipo medio, así que la salida es `optional of decimal` (`Absent` en ese único caso); no se inventa un tipo.
+3. **Art. 63.2 — tipo medio de gravamen.** Se divide la cuota del apartado 1 por la base liquidable general y se expresa el cociente como fracción en `[0, 1]`, redondeada a cuatro decimales de fracción con `Decimal.round_to_decimal`: los dos decimales del porcentaje que pide el precepto son cuatro de la fracción (`19,25 %` = `0.1925`), de modo que el resultado es el mismo y la unidad es la única que usa el proyecto (ADR 003 §3.e.2, divergencia D-4). El cociente no existe cuando la base es cero y la ley no fija entonces ningún tipo medio, así que la salida es de tipo `optional of decimal` (`Absent` en ese único caso); no se inventa un tipo (ADR 003 §3.e.4, divergencia D-5).
 4. **Art. 64 — anualidades por alimentos.** Se aplica solo a la base liquidable general (es una especialidad de la escala del art. 63.1) y exige tres hechos: que se satisfagan anualidades a los hijos del art. 7.k (importe positivo), que los hijos no tengan derecho al mínimo por descendientes del art. 58 (`children_entitled_to_descendants_allowance`) y que el importe sea inferior a la base liquidable general. El mínimo de la minoración se incrementa en 1.980 euros y se recorta a la base. La cláusula «sin que pueda resultar negativa» se aplica con `Money.max`, no con una condición negativa sobre otra regla.
 5. **Art. 62 — alcance de la cuota íntegra estatal.** `StateGrossTax` es la suma del art. 62 con las escalas de los arts. 63.1 y 66.1, que son las que el propio art. 62 nombra. Este *scope* no reparte la cuota entre el Estado y las Comunidades Autónomas ni calcula la cuota íntegra autonómica (arts. 73 a 77, Oleada 2): el mínimo que aquí se usa es el del art. 56.3 antes de la modulación autonómica, porque los arts. 63 y 66 aplican sus escalas al mínimo «a que se refiere el artículo 56» sin ese incremento o disminución, que el art. 56.3 reserva al cálculo del gravamen autonómico.
 6. **Arts. 65 y 66.2 — residentes en el extranjero.** Se fijan las dos tablas, sin decidir su combinación con las de los arts. 63.1 y 66.1: el art. 65 dice que las escalas aplicables son «la establecida en el apartado 1 del artículo 63 y la siguiente», pero no incorpora el número 2.º de minoración del mínimo, y el art. 66.2 no aclara si su tabla sustituye o acompaña a la del art. 66.1. Esa integración es del régimen especial de trabajadores desplazados (W1-19) y de la Oleada 2, y queda como duda abierta en el informe del ticket en lugar de resolverse aquí en silencio.

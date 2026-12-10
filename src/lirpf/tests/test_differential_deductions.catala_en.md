@@ -58,7 +58,7 @@ scope Test_W117_Double_Taxation_No_Foreign_Income:
   definition deduction.net_tax_liability equals $0
   definition deduction.taxable_base equals $0
   definition deduction.foreign_taxed_taxable_base equals $0
-  assertion deduction.effective_average_tax_rate = 0.0
+  assertion deduction.effective_average_tax_rate = Absent
   assertion deduction.effective_rate_limit = $0
   assertion deduction.international_double_taxation_deduction = $0
 
@@ -69,7 +69,7 @@ scope Test_W117_Double_Taxation_Below_Rate_Limit:
   definition deduction.net_tax_liability equals $190.00
   definition deduction.taxable_base equals $1,000.00
   definition deduction.foreign_taxed_taxable_base equals $1,000.00
-  assertion deduction.effective_average_tax_rate = 0.19
+  assertion deduction.effective_average_tax_rate = Present content 0.19
   assertion deduction.effective_rate_limit = $190.00
   assertion deduction.international_double_taxation_deduction = $189.99
 
@@ -96,7 +96,7 @@ scope Test_W117_Double_Taxation_Rate_Rounded_To_Two_Decimals:
   definition deduction.net_tax_liability equals $190.05
   definition deduction.taxable_base equals $1,000.00
   definition deduction.foreign_taxed_taxable_base equals $1,000.00
-  assertion deduction.effective_average_tax_rate = 0.1901
+  assertion deduction.effective_average_tax_rate = Present content 0.1901
   assertion deduction.effective_rate_limit = $190.10
   assertion deduction.international_double_taxation_deduction = $190.10
 
@@ -107,17 +107,19 @@ scope Test_W117_Double_Taxation_Savings_Rate_Applied_Separately:
   definition deduction.net_tax_liability equals $200.00
   definition deduction.taxable_base equals $1,000.00
   definition deduction.foreign_taxed_taxable_base equals $500.00
-  assertion deduction.effective_average_tax_rate = 0.2
+  assertion deduction.effective_average_tax_rate = Present content 0.2
   assertion deduction.effective_rate_limit = $100.00
   assertion deduction.international_double_taxation_deduction = $100.00
 
 scope Test_W117_Double_Taxation_Zero_Taxable_Base:
-  # Base liquidable nula: el art. 80.2 no prevé la división; el tipo medio es 0.
+  # Base liquidable nula: el art. 80.2 no prevé la división y la ley no fija un
+  # tipo medio, así que es `Absent` y el límite de la letra b) es $0 (D-5).
   definition deduction.foreign_tax_paid equals $50.00
   definition deduction.net_tax_liability equals $0
   definition deduction.taxable_base equals $0
   definition deduction.foreign_taxed_taxable_base equals $0
-  assertion deduction.effective_average_tax_rate = 0.0
+  assertion deduction.effective_average_tax_rate = Absent
+  assertion deduction.effective_rate_limit = $0
   assertion deduction.international_double_taxation_deduction = $0
 ```
 

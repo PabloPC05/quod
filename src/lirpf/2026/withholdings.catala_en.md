@@ -324,7 +324,10 @@ scope EmploymentWithholdingRate:
 
   # Art. 86.1, párrafo primero: 100 por el cociente, expresado con dos
   # decimales. El tipo se devuelve como fracción (19 % = 0.19), de modo que
-  # «dos decimales» del porcentaje son cuatro de la fracción.
+  # «dos decimales» del porcentaje son cuatro de la fracción: es la unidad única
+  # del proyecto y la que fija el ADR 003 §3.e.2 (divergencia D-4), compartida con
+  # el tipo medio del art. 63.2 de `State_gross_tax` y el del art. 80.2 de
+  # `Differential_deductions`.
   label withholding_rate_general_rule_art_86_1
   definition general_withholding_rate equals
     (Decimal.round_to_decimal of (100.0 * (withholding_quota / total_remuneration)), 2) / 100.0
