@@ -932,7 +932,14 @@ scope Test_Gross_Tax_General_And_Savings_Bases:
   definition result.state_personal_and_family_allowance equals $5,550.00
   definition result.food_annuities_to_children equals $0.00
   definition result.children_entitled_to_descendants_allowance equals false
+  # Art. 62: la cuota íntegra estatal de cada tipo de renta y su suma. La general es
+  # escala(30.000) - escala(5.550) = 3.582,75 - 527,25; la del ahorro,
+  # 6.000 x 9,5 % + 14.000 x 10,5 % = 570 + 1.470.
+  assertion result.general_base_gross_tax = $3,055.50
+  assertion result.savings_base_gross_tax = $2,040.00
   assertion result.state_gross_tax = $5,095.50
+  assertion result.state_gross_tax
+    = result.general_base_gross_tax + result.savings_base_gross_tax
 
 #[test]
 declaration scope Test_Gross_Tax_General_Base_Below_Minimum:
@@ -956,6 +963,10 @@ scope Test_Gross_Tax_Without_General_Base:
   definition result.state_personal_and_family_allowance equals $5,550.00
   definition result.food_annuities_to_children equals $0.00
   definition result.children_entitled_to_descendants_allowance equals false
+  # Art. 62: sin base liquidable general, la cuota de ese tipo de renta es cero y toda
+  # la cuota es la del ahorro, 6.000 x 9,5 % + 4.000 x 10,5 % = 570 + 420.
+  assertion result.general_base_gross_tax = $0.00
+  assertion result.savings_base_gross_tax = $462.75
   assertion result.state_gross_tax = $462.75
 
 #[test]

@@ -1117,6 +1117,16 @@
           "scope": "AbroadTaxScales",
           "name": "abroad_savings_scale",
           "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "StateGrossTax",
+          "name": "general_base_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "StateGrossTax",
+          "name": "savings_base_gross_tax",
+          "type": "money"
         }
       ],
       "consumes": [
@@ -1661,6 +1671,26 @@
           "scope": "Modelo100StateReturn",
           "name": "self_assessment_result",
           "type": "money"
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "state_net_tax_liability",
+          "type": "money"
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "international_double_taxation_deduction",
+          "type": "money"
         }
       ],
       "consumes": [
@@ -1870,36 +1900,6 @@
         },
         {
           "scope": "Modelo100StateReturn",
-          "name": "regional_gross_tax",
-          "type": "money",
-          "from": null,
-          "from_scope": null,
-          "from_name": null,
-          "note": "Cuota íntegra autonómica: la suma con la estatal da la cuota íntegra total con la que el art. 80.2 reparte la cuota líquida. Oleada 2 (CCAA).",
-          "status": "mismatch"
-        },
-        {
-          "scope": "Modelo100StateReturn",
-          "name": "foreign_income",
-          "type": "money",
-          "from": null,
-          "from_scope": null,
-          "from_name": null,
-          "note": "Art. 80.1 b) y Manual práctico de Renta 2025, cap. 18, B.3 y B.4: rentas obtenidas y gravadas en el extranjero integradas en las bases imponibles de los dos tipos de renta, ya sumadas (nota 7 del integrador).",
-          "status": "mismatch"
-        },
-        {
-          "scope": "Modelo100StateReturn",
-          "name": "positive_income_components",
-          "type": "money",
-          "from": null,
-          "from_scope": null,
-          "from_name": null,
-          "note": "Art. 80.1 b): componentes positivos de las bases imponibles de los dos tipos de renta, ya sumados. Ningún ticket publica esa magnitud.",
-          "status": "mismatch"
-        },
-        {
-          "scope": "Modelo100StateReturn",
           "name": "maternity_deduction_against_final_tax_due",
           "type": "money",
           "from": "W1-17",
@@ -1921,6 +1921,106 @@
           "from": "W1-02",
           "from_scope": "GrossEmploymentIncome",
           "from_name": "gross_employment_income"
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "state_gross_tax_scope",
+          "type": "money",
+          "from": "W1-15",
+          "from_scope": "StateGrossTax",
+          "from_name": "general_base_gross_tax",
+          "note": "Art. 62 y 80.2: cuota íntegra estatal de la base general, a la que este integrador suma la autonómica del mismo tipo de renta.",
+          "via": "subscope"
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "state_gross_tax_scope",
+          "type": "money",
+          "from": "W1-15",
+          "from_scope": "StateGrossTax",
+          "from_name": "savings_base_gross_tax",
+          "note": "Art. 62 y 80.2: cuota íntegra estatal de la base del ahorro, a la que este integrador suma la autonómica del mismo tipo de renta.",
+          "via": "subscope"
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "regional_general_gross_tax",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Cuota íntegra autonómica de las rentas generales: el art. 80.2 reparte la cuota líquida total en proporción a la cuota íntegra del tipo de renta, así que la estatal y la autonómica entran diferenciadas. Oleada 2 (CCAA)."
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "regional_savings_gross_tax",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Cuota íntegra autonómica de las rentas del ahorro. Oleada 2 (CCAA)."
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "foreign_tax_paid_general",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Art. 80.1 a): impuesto satisfecho en el extranjero por las rentas generales. Ningún ticket publica ese dato: entra del llamador."
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "foreign_tax_paid_savings",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Art. 80.1 a): impuesto satisfecho en el extranjero por las rentas del ahorro."
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "foreign_income_general",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Art. 80.1 b) y Manual práctico de Renta 2025, cap. 18, B.3: rentas obtenidas y gravadas en el extranjero integradas en la base imponible general."
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "foreign_income_savings",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Art. 80.1 b) y Manual, cap. 18, B.4: rentas obtenidas y gravadas en el extranjero integradas en la base imponible del ahorro."
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "positive_income_components_general",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Art. 80.1 b) y Manual, cap. 18, B.3: componentes positivos de la base imponible general, con los que se obtiene la parte de base liquidable gravada en el extranjero. Ningún ticket publica esa magnitud."
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "positive_income_components_savings",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Art. 80.1 b) y Manual, cap. 18, B.4: componentes positivos de la base imponible del ahorro."
         }
       ],
       "boundary_thresholds": [
@@ -1935,7 +2035,8 @@
       "notes": [
         "Encadena los módulos de Batch 1 y 2 con `> Using`: bases (Tax_bases_integration) → reducciones (Tax_base_reductions) → cuota íntegra (State_gross_tax) → cuota líquida (State_deductions) → cuota diferencial (art. 79: Differential_deductions, Withholdings, arts. 91-92 de Imputed_income).",
         "Residentes en el extranjero (Fiscal_types.AbroadRegime, arts. 8.2 y 10): escala del art. 63.1 + escala del art. 65 en lugar de la autonómica, y 66.1 + 66.2 en el ahorro (State_gross_tax.AbroadTaxScales). No es materia de Beckham.",
-        "Contratos `produces`/`consumes` marcados `pending` mientras el módulo no esté fusionado en `main`: `scripts/check_contracts.py` los informa sin bloquear."
+        "Contratos `produces`/`consumes` marcados `pending` mientras el módulo no esté fusionado en `main`: `scripts/check_contracts.py` los informa sin bloquear.",
+        "Art. 80.2: la deducción por doble imposición internacional se calcula con dos invocaciones de `InternationalDoubleTaxation`, una por tipo de renta, porque el precepto ordena diferenciar el tipo de las rentas generales y del ahorro (Manual práctico de Renta 2025, cap. 18, B.1 a B.5). De ahí que la cuota íntegra autonómica y los datos de rentas extranjeras entren por tipo de renta."
       ],
       "glossary_proposal_file": "docs/glossary_proposals/W1-20.md"
     }

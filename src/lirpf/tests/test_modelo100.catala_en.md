@@ -928,11 +928,15 @@ scope Test_Modelo100_No_Income:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
-  definition result.regional_gross_tax equals $0.00
+  definition result.regional_general_gross_tax equals $0.00
+  definition result.regional_savings_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
-  definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_income equals $0.00
-  definition result.positive_income_components equals $0.00
+  definition result.foreign_tax_paid_general equals $0.00
+  definition result.foreign_tax_paid_savings equals $0.00
+  definition result.foreign_income_general equals $0.00
+  definition result.foreign_income_savings equals $0.00
+  definition result.positive_income_components_general equals $0.00
+  definition result.positive_income_components_savings equals $0.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -987,11 +991,15 @@ scope Test_Modelo100_Employment_Only:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
-  definition result.regional_gross_tax equals $0.00
+  definition result.regional_general_gross_tax equals $0.00
+  definition result.regional_savings_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
-  definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_income equals $0.00
-  definition result.positive_income_components equals $30,000.00
+  definition result.foreign_tax_paid_general equals $0.00
+  definition result.foreign_tax_paid_savings equals $0.00
+  definition result.foreign_income_general equals $0.00
+  definition result.foreign_income_savings equals $0.00
+  definition result.positive_income_components_general equals $30,000.00
+  definition result.positive_income_components_savings equals $0.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -1044,11 +1052,15 @@ scope Test_Modelo100_Savings_Income:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
-  definition result.regional_gross_tax equals $0.00
+  definition result.regional_general_gross_tax equals $0.00
+  definition result.regional_savings_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
-  definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_income equals $0.00
-  definition result.positive_income_components equals $36,000.00
+  definition result.foreign_tax_paid_general equals $0.00
+  definition result.foreign_tax_paid_savings equals $0.00
+  definition result.foreign_income_general equals $0.00
+  definition result.foreign_income_savings equals $0.00
+  definition result.positive_income_components_general equals $30,000.00
+  definition result.positive_income_components_savings equals $6,000.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -1098,11 +1110,15 @@ scope Test_Modelo100_Final_Tax_Due_With_Foreign_Income:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
-  definition result.regional_gross_tax equals $0.00
+  definition result.regional_general_gross_tax equals $0.00
+  definition result.regional_savings_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
-  definition result.foreign_tax_paid equals $900.00
-  definition result.foreign_income equals $10,000.00
-  definition result.positive_income_components equals $36,000.00
+  definition result.foreign_tax_paid_general equals $900.00
+  definition result.foreign_tax_paid_savings equals $0.00
+  definition result.foreign_income_general equals $10,000.00
+  definition result.foreign_income_savings equals $0.00
+  definition result.positive_income_components_general equals $30,000.00
+  definition result.positive_income_components_savings equals $6,000.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -1150,11 +1166,15 @@ scope Test_Modelo100_Regional_Net_Tax_Liability_Sums:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
-  definition result.regional_gross_tax equals $2,000.00
+  definition result.regional_general_gross_tax equals $2,000.00
+  definition result.regional_savings_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $2,000.00
-  definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_income equals $0.00
-  definition result.positive_income_components equals $30,000.00
+  definition result.foreign_tax_paid_general equals $0.00
+  definition result.foreign_tax_paid_savings equals $0.00
+  definition result.foreign_income_general equals $0.00
+  definition result.foreign_income_savings equals $0.00
+  definition result.positive_income_components_general equals $30,000.00
+  definition result.positive_income_components_savings equals $0.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -1200,11 +1220,15 @@ scope Test_Modelo100_Prevision_Social_Reduction:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
-  definition result.regional_gross_tax equals $0.00
+  definition result.regional_general_gross_tax equals $0.00
+  definition result.regional_savings_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
-  definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_income equals $0.00
-  definition result.positive_income_components equals $30,000.00
+  definition result.foreign_tax_paid_general equals $0.00
+  definition result.foreign_tax_paid_savings equals $0.00
+  definition result.foreign_income_general equals $0.00
+  definition result.foreign_income_savings equals $0.00
+  definition result.positive_income_components_general equals $30,000.00
+  definition result.positive_income_components_savings equals $0.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -1251,11 +1275,15 @@ scope Test_Modelo100_Article_68_And_DA_50_Deductions:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $100.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
-  definition result.regional_gross_tax equals $0.00
+  definition result.regional_general_gross_tax equals $0.00
+  definition result.regional_savings_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
-  definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_income equals $0.00
-  definition result.positive_income_components equals $30,000.00
+  definition result.foreign_tax_paid_general equals $0.00
+  definition result.foreign_tax_paid_savings equals $0.00
+  definition result.foreign_income_general equals $0.00
+  definition result.foreign_income_savings equals $0.00
+  definition result.positive_income_components_general equals $30,000.00
+  definition result.positive_income_components_savings equals $0.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -1263,7 +1291,11 @@ scope Test_Modelo100_Article_68_And_DA_50_Deductions:
   definition result.maternity_deduction_against_final_tax_due equals $0.00
   definition result.large_family_and_disability_deduction_against_final_tax_due equals $0.00
   assertion result.state_gross_tax = $3,055.50
-  assertion result.state_net_tax_liability = $2,555.50
+  # Art. 67.1 y DA 50.ª.6: la cuota líquida estatal del art. 67 baja de 3.055,50 a
+  # 2.555,50 con la deducción del art. 68.1 y a 2.455,50 con la de la DA 50.ª, que es
+  # la que el art. 79 suma a la autonómica.
+  assertion result.state_net_tax_liability_art_67 = $2,555.50
+  assertion result.state_net_tax_liability = $2,455.50
   assertion result.total_net_tax_liability = $2,455.50
   assertion result.final_tax_due = $2,455.50
 
@@ -1303,11 +1335,15 @@ scope Test_Modelo100_Result_To_Be_Refunded:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
-  definition result.regional_gross_tax equals $0.00
+  definition result.regional_general_gross_tax equals $0.00
+  definition result.regional_savings_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
-  definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_income equals $0.00
-  definition result.positive_income_components equals $30,000.00
+  definition result.foreign_tax_paid_general equals $0.00
+  definition result.foreign_tax_paid_savings equals $0.00
+  definition result.foreign_income_general equals $0.00
+  definition result.foreign_income_savings equals $0.00
+  definition result.positive_income_components_general equals $30,000.00
+  definition result.positive_income_components_savings equals $0.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -1316,3 +1352,101 @@ scope Test_Modelo100_Result_To_Be_Refunded:
   definition result.large_family_and_disability_deduction_against_final_tax_due equals $0.00
   assertion result.final_tax_due = -$944.50
   assertion result.self_assessment_result = -$944.50```
+
+
+## 12. `Modelo100StateReturn` — la cuota líquida total y sus dos sumandos (arts. 67, 79, DA 58.ª)
+
+El art. 79 define la cuota líquida total como «la suma de las cuotas líquidas, estatal y autonómica». La
+estatal es la del art. 67 una vez restadas las deducciones de la DA 50.ª y de la DA 58.ª, que el art. 67 no
+incluye, y la autonómica entra como `input` de la Oleada 2. Este caso fija que `state_net_tax_liability` es
+la cuota de después de esas dos disposiciones adicionales y que la suma se cumple siempre, con una
+deducción de la DA 58.ª distinta de cero:
+`energy_efficiency_housing_deduction` y las deducciones del art. 68 valen `$0` y
+`electric_vehicle_and_charging_point_deduction` vale `$1,000.00`.
+
+Cadena (arts. 62 y 63.1 con base liquidable general de `$30,000.00` y mínimo personal de `$5,550.00`):
+escala sobre la base 3.582,75 menos escala sobre el mínimo 527,25 = cuota íntegra estatal 3.055,50, que es
+también la cuota líquida estatal del art. 67 porque no hay deducciones suyas; después de la DA 58.ª,
+2.055,50. Con una cuota líquida autonómica de `$1,200.00`, la cuota líquida total es 3.255,50.
+
+```catala
+#[test]
+declaration scope Test_Modelo100_Total_Net_Tax_Liability_Sums_After_DA_58:
+  output result scope Filing_obligation_and_modelo100.Modelo100StateReturn
+
+scope Test_Modelo100_Total_Net_Tax_Liability_Sums_After_DA_58:
+  definition result.net_employment_income equals $30,000.00
+  definition result.net_real_estate_income equals $0.00
+  definition result.net_general_movable_capital_income equals $0.00
+  definition result.business_net_income_after_reductions equals $0.00
+  definition result.imputed_real_estate_income equals $0.00
+  definition result.cfc_imputed_income equals $0.00
+  definition result.image_rights_imputed_income equals $0.00
+  definition result.tax_haven_iic_imputed_income equals $0.00
+  definition result.corporate_transparency_imputed_income equals $0.00
+  definition result.excess_related_party_income equals $0.00
+  definition result.general_capital_gain_or_loss equals $0.00
+  definition result.pending_capital_losses_from_prior_years equals $0.00
+  definition result.net_movable_capital_income equals $0.00
+  definition result.savings_capital_gain_or_loss equals $0.00
+  definition result.pending_movable_capital_income_loss_from_prior_years equals $0.00
+  definition result.pending_savings_capital_loss_from_prior_years equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.family_unit_modality equals NotInFamilyUnit
+  definition result.lives_with_parent_of_a_member_child equals false
+  definition result.prevision_social_reduction equals $0.00
+  definition result.disability_plan_reduction equals $0.00
+  definition result.protected_patrimony_reduction equals $0.00
+  definition result.compensatory_pension_and_alimony_reduction equals $0.00
+  definition result.professional_athletes_mutuality_reduction equals $0.00
+  definition result.state_personal_and_family_allowance equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  # Art. 67.1: sin deducciones propias del art. 67.
+  definition result.article_68_1_and_68_6_deductions equals $0.00
+  definition result.article_68_2_to_68_5_deductions equals $0.00
+  definition result.energy_efficiency_housing_deduction equals $0.00
+  # DA 58.ª.5: deducción por vehículos eléctricos y puntos de recarga, que resta de la
+  # cuota íntegra estatal después de las deducciones del art. 67.
+  definition result.electric_vehicle_and_charging_point_deduction equals $1,000.00
+  # Parte autonómica (Oleada 2): la cuota líquida es menor que la íntegra por las
+  # deducciones autonómicas, que no son de este *scope*.
+  definition result.regional_general_gross_tax equals $1,500.00
+  definition result.regional_savings_gross_tax equals $0.00
+  definition result.regional_net_tax_liability equals $1,200.00
+  definition result.foreign_tax_paid_general equals $0.00
+  definition result.foreign_tax_paid_savings equals $0.00
+  definition result.foreign_income_general equals $0.00
+  definition result.foreign_income_savings equals $0.00
+  definition result.positive_income_components_general equals $30,000.00
+  definition result.positive_income_components_savings equals $0.00
+  definition result.article_91_and_92_deductions equals $0.00
+  definition result.withholdings_art_99_11 equals $0.00
+  definition result.prior_regime_payments_on_residence_change equals $0.00
+  definition result.withholdings_and_payments_on_account equals $0.00
+  definition result.maternity_deduction_against_final_tax_due equals $0.00
+  definition result.large_family_and_disability_deduction_against_final_tax_due equals $0.00
+
+  # Art. 62 y 63.1: cuota íntegra estatal de la base general, 3.582,75 - 527,25.
+  assertion result.general_taxable_base = $30,000.00
+  assertion result.general_gross_tax = $4,555.50
+  assertion result.total_gross_tax = $4,555.50
+  assertion result.state_gross_tax = $3,055.50
+
+  # Art. 67.1 y DA 58.ª.5: la cuota líquida estatal baja de 3.055,50 a 2.055,50.
+  assertion result.state_net_tax_liability_art_67 = $3,055.50
+  assertion result.state_net_tax_liability = $2,055.50
+
+  # Art. 79: la cuota líquida total es la suma de sus dos sumandos, también cuando la
+  # cuota líquida estatal ha bajado por la DA 58.ª.
+  assertion result.total_net_tax_liability = $3,255.50
+  # El sumando autonómico es el que entra como `input`: 2.055,50 + 1.200,00.
+  assertion result.total_net_tax_liability
+    = result.state_net_tax_liability + $1,200.00
+
+  # Art. 79: sin deducciones ni retenciones, la cuota diferencial es la cuota líquida
+  # total, y no la que había antes de la DA 58.ª.
+  assertion result.international_double_taxation_deduction = $0.00
+  assertion result.payments_on_account = $0.00
+  assertion result.final_tax_due = $3,255.50
+```
