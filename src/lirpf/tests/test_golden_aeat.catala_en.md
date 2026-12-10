@@ -152,11 +152,15 @@ scope Test_Golden_Aeat_Caso_Practico_Trabajo:
   definition declaracion.article_68_2_to_68_5_deductions equals $0.00
   definition declaracion.energy_efficiency_housing_deduction equals $0.00
   definition declaracion.electric_vehicle_and_charging_point_deduction equals $0.00
-  definition declaracion.regional_gross_tax equals $0.00
+  definition declaracion.regional_general_gross_tax equals $0.00
+  definition declaracion.regional_savings_gross_tax equals $0.00
   definition declaracion.regional_net_tax_liability equals $0.00
-  definition declaracion.foreign_tax_paid equals $0.00
-  definition declaracion.foreign_income equals $0.00
-  definition declaracion.positive_income_components equals $838.00
+  definition declaracion.foreign_tax_paid_general equals $0.00
+  definition declaracion.foreign_tax_paid_savings equals $0.00
+  definition declaracion.foreign_income_general equals $0.00
+  definition declaracion.foreign_income_savings equals $0.00
+  definition declaracion.positive_income_components_general equals $838.00
+  definition declaracion.positive_income_components_savings equals $0.00
   definition declaracion.article_91_and_92_deductions equals $0.00
   definition declaracion.withholdings_art_99_11 equals $0.00
   definition declaracion.prior_regime_payments_on_residence_change equals $0.00
@@ -266,11 +270,15 @@ scope Test_Golden_Aeat_Cuota_Integra_Estatal:
   definition declaracion.article_68_2_to_68_5_deductions equals $0.00
   definition declaracion.energy_efficiency_housing_deduction equals $0.00
   definition declaracion.electric_vehicle_and_charging_point_deduction equals $0.00
-  definition declaracion.regional_gross_tax equals $2,360.64
+  definition declaracion.regional_general_gross_tax equals $2,360.64
+  definition declaracion.regional_savings_gross_tax equals $0.00
   definition declaracion.regional_net_tax_liability equals $2,360.64
-  definition declaracion.foreign_tax_paid equals $0.00
-  definition declaracion.foreign_income equals $0.00
-  definition declaracion.positive_income_components equals $26,700.00
+  definition declaracion.foreign_tax_paid_general equals $0.00
+  definition declaracion.foreign_tax_paid_savings equals $0.00
+  definition declaracion.foreign_income_general equals $0.00
+  definition declaracion.foreign_income_savings equals $0.00
+  definition declaracion.positive_income_components_general equals $23,900.00
+  definition declaracion.positive_income_components_savings equals $2,800.00
   definition declaracion.article_91_and_92_deductions equals $0.00
   definition declaracion.withholdings_art_99_11 equals $0.00
   definition declaracion.prior_regime_payments_on_residence_change equals $0.00
@@ -372,11 +380,15 @@ scope Test_Golden_Aeat_Minimo_Personal_Familiar:
   definition declaracion.article_68_2_to_68_5_deductions equals $0.00
   definition declaracion.energy_efficiency_housing_deduction equals $0.00
   definition declaracion.electric_vehicle_and_charging_point_deduction equals $0.00
-  definition declaracion.regional_gross_tax equals $0.00
+  definition declaracion.regional_general_gross_tax equals $0.00
+  definition declaracion.regional_savings_gross_tax equals $0.00
   definition declaracion.regional_net_tax_liability equals $0.00
-  definition declaracion.foreign_tax_paid equals $0.00
-  definition declaracion.foreign_income equals $0.00
-  definition declaracion.positive_income_components equals $57,200.00
+  definition declaracion.foreign_tax_paid_general equals $0.00
+  definition declaracion.foreign_tax_paid_savings equals $0.00
+  definition declaracion.foreign_income_general equals $0.00
+  definition declaracion.foreign_income_savings equals $0.00
+  definition declaracion.positive_income_components_general equals $57,200.00
+  definition declaracion.positive_income_components_savings equals $0.00
   definition declaracion.article_91_and_92_deductions equals $0.00
   definition declaracion.withholdings_art_99_11 equals $0.00
   definition declaracion.prior_regime_payments_on_residence_change equals $0.00
