@@ -13,7 +13,7 @@ Cubre los cuatro *scopes* del módulo y cada umbral que fija el texto legal, en 
 | Suelo no negativo de la cuota líquida estatal | `$0.00` | Art. 67.2 |
 | Incremento del patrimonio igual a la inversión realizada | Cuantía de la inversión | Art. 70.1 |
 
-El backlog anotaba dos umbrales más que no son fronteras de este módulo y que se han retirado de `docs/WAVE1_BACKLOG.json` por no estar en `sources/`: los `$250.00` son el primer tramo de la escala de donativos de la Ley 49/2002, cuyo importe entra como dato (nota de modelado 4 y duda abierta 1), y los `$9,040.00` proceden de la redacción del art. 68.1 a 31-12-2012, a la que remite la DT 18.ª.2, sin que esa redacción esté fijada (nota de modelado 3): se prueban como valor de la entrada `maximum_annual_deduction_base`, no como umbral del *scope*.
+El backlog anotaba dos umbrales más que no son fronteras de este módulo y que se han retirado de `docs/WAVE1_BACKLOG.json` por no estar en `sources/`: los `$250.00` son el primer tramo de la escala de donativos de la Ley 49/2002, que no está fijada, y por eso la letra a) del art. 68.3 entra por su base de deducción y por su tipo efectivo (nota de modelado 4 y duda abierta 1); los `$9,040.00`, en cambio, proceden de la redacción del art. 68.1 a 31-12-2012, a la que remite la DT 18.ª.2, sin que esa redacción esté fijada (nota de modelado 3), y se prueban como valor de la entrada `maximum_annual_deduction_base`, no como umbral del *scope*.
 
 ## 1. `StartupInvestmentDeduction` (art. 68.1.1.º y art. 70)
 
@@ -204,13 +204,22 @@ declaration scope Test_Donations_Limit_Binds_Proportionally_Across_Letters:
   output unit scope State_deductions.DonationsDeduction
 
 #[test]
-declaration scope Test_Donations_Ley_49_2002_Amount_Enters_Whole:
+declaration scope Test_Donations_Ley_49_2002_Base_Counts_Toward_The_Limit:
+  output unit scope State_deductions.DonationsDeduction
+
+#[test]
+declaration scope Test_Donations_Ley_49_2002_Letter_Uses_Base_And_Effective_Rate:
+  output unit scope State_deductions.DonationsDeduction
+
+#[test]
+declaration scope Test_Donations_Single_Rounding_On_Cents:
   output unit scope State_deductions.DonationsDeduction
 ```
 
 ```catala
 scope Test_Donations_Ten_Percent_Of_Donations:
-  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.ley_49_2002_deduction_base equals $0.00
+  definition unit.ley_49_2002_effective_rate equals 0.0
   definition unit.donations_to_foundations_and_public_utility_associations equals $1,000.00
   definition unit.political_party_dues_and_contributions equals $0.00
   definition unit.general_taxable_base equals $10,000.00
@@ -219,7 +228,8 @@ scope Test_Donations_Ten_Percent_Of_Donations:
   assertion unit.donations_deduction = $100.00
 
 scope Test_Donations_Party_Contribution_Base_Boundary_Zero:
-  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.ley_49_2002_deduction_base equals $0.00
+  definition unit.ley_49_2002_effective_rate equals 0.0
   definition unit.donations_to_foundations_and_public_utility_associations equals $0.00
   definition unit.political_party_dues_and_contributions equals $0.00
   definition unit.general_taxable_base equals $100,000.00
@@ -228,7 +238,8 @@ scope Test_Donations_Party_Contribution_Base_Boundary_Zero:
   assertion unit.donations_deduction = $0.00
 
 scope Test_Donations_Party_Contribution_Base_Boundary_Below_Maximum:
-  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.ley_49_2002_deduction_base equals $0.00
+  definition unit.ley_49_2002_effective_rate equals 0.0
   definition unit.donations_to_foundations_and_public_utility_associations equals $0.00
   definition unit.political_party_dues_and_contributions equals $599.99
   definition unit.general_taxable_base equals $100,000.00
@@ -237,7 +248,8 @@ scope Test_Donations_Party_Contribution_Base_Boundary_Below_Maximum:
   assertion unit.donations_deduction = $120.00
 
 scope Test_Donations_Party_Contribution_Base_Boundary_At_Maximum:
-  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.ley_49_2002_deduction_base equals $0.00
+  definition unit.ley_49_2002_effective_rate equals 0.0
   definition unit.donations_to_foundations_and_public_utility_associations equals $0.00
   definition unit.political_party_dues_and_contributions equals $600.00
   definition unit.general_taxable_base equals $100,000.00
@@ -246,7 +258,8 @@ scope Test_Donations_Party_Contribution_Base_Boundary_At_Maximum:
   assertion unit.donations_deduction = $120.00
 
 scope Test_Donations_Party_Contribution_Base_Boundary_Above_Maximum:
-  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.ley_49_2002_deduction_base equals $0.00
+  definition unit.ley_49_2002_effective_rate equals 0.0
   definition unit.donations_to_foundations_and_public_utility_associations equals $0.00
   definition unit.political_party_dues_and_contributions equals $600.01
   definition unit.general_taxable_base equals $100,000.00
@@ -255,7 +268,8 @@ scope Test_Donations_Party_Contribution_Base_Boundary_Above_Maximum:
   assertion unit.donations_deduction = $120.00
 
 scope Test_Donations_Limit_Boundary_Zero:
-  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.ley_49_2002_deduction_base equals $0.00
+  definition unit.ley_49_2002_effective_rate equals 0.0
   definition unit.donations_to_foundations_and_public_utility_associations equals $0.00
   definition unit.political_party_dues_and_contributions equals $0.00
   definition unit.general_taxable_base equals $0.00
@@ -264,7 +278,8 @@ scope Test_Donations_Limit_Boundary_Zero:
   assertion unit.donations_deduction = $0.00
 
 scope Test_Donations_Limit_Boundary_Below_Ten_Percent:
-  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.ley_49_2002_deduction_base equals $0.00
+  definition unit.ley_49_2002_effective_rate equals 0.0
   definition unit.donations_to_foundations_and_public_utility_associations equals $999.99
   definition unit.political_party_dues_and_contributions equals $0.00
   definition unit.general_taxable_base equals $10,000.00
@@ -273,7 +288,8 @@ scope Test_Donations_Limit_Boundary_Below_Ten_Percent:
   assertion unit.donations_deduction = $100.00
 
 scope Test_Donations_Limit_Boundary_At_Ten_Percent:
-  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.ley_49_2002_deduction_base equals $0.00
+  definition unit.ley_49_2002_effective_rate equals 0.0
   definition unit.donations_to_foundations_and_public_utility_associations equals $1,000.00
   definition unit.political_party_dues_and_contributions equals $0.00
   definition unit.general_taxable_base equals $10,000.00
@@ -282,7 +298,8 @@ scope Test_Donations_Limit_Boundary_At_Ten_Percent:
   assertion unit.donations_deduction = $100.00
 
 scope Test_Donations_Limit_Boundary_Above_Ten_Percent:
-  definition unit.ley_49_2002_deduction equals $0.00
+  definition unit.ley_49_2002_deduction_base equals $0.00
+  definition unit.ley_49_2002_effective_rate equals 0.0
   definition unit.donations_to_foundations_and_public_utility_associations equals $1,000.01
   definition unit.political_party_dues_and_contributions equals $0.00
   definition unit.general_taxable_base equals $10,000.00
@@ -291,24 +308,70 @@ scope Test_Donations_Limit_Boundary_Above_Ten_Percent:
   assertion unit.donations_deduction = $100.00
 
 scope Test_Donations_Limit_Binds_Proportionally_Across_Letters:
-  # Base del art. 68.3: 1.400 al 10 % + 600 al 20 % = 2.000; el 10 por ciento de
-  # la base liquidable son 1.000, así que el exceso recorta ambas letras a la
-  # mitad: 70,00 + 60,00 = 130,00.
-  definition unit.ley_49_2002_deduction equals $0.00
+  # Base del art. 68.3: 500 al 20 % (Ley 49/2002) + 1.400 al 10 % + 600 al 20 %
+  # = 2.500; el 10 por ciento de la base liquidable son 1.000, así que el exceso
+  # recorta las tres letras al 40 %: 40,00 + 56,00 + 48,00 = 144,00.
+  definition unit.ley_49_2002_deduction_base equals $500.00
+  definition unit.ley_49_2002_effective_rate equals 20%
   definition unit.donations_to_foundations_and_public_utility_associations equals $1,400.00
   definition unit.political_party_dues_and_contributions equals $600.00
   definition unit.general_taxable_base equals $10,000.00
   definition unit.savings_taxable_base equals $0.00
   assertion unit.applied_deduction_base = $1,000.00
-  assertion unit.donations_deduction = $130.00
+  assertion unit.ley_49_2002_deduction = $40.00
+  assertion unit.donations_deduction = $144.00
 
-scope Test_Donations_Ley_49_2002_Amount_Enters_Whole:
-  definition unit.ley_49_2002_deduction equals $300.00
+scope Test_Donations_Ley_49_2002_Base_Counts_Toward_The_Limit:
+  # Art. 69.1: hay un solo techo del 10 por ciento para el conjunto a) + b) + c).
+  # La base de la letra a) (3.000) agota ella sola el límite de 3.000, así que
+  # las letras b) y c) —1.200 al 10 % y 600 al 20 %— no pueden deducirse además
+  # hasta otro 10 por ciento: las tres se recortan al 62,5 % (3.000 / 4.800) y
+  # suman 525,00. Con la letra a) entrando como cuota ya calculada, b) y c)
+  # habrían quedado sin recorte y el total habría sido 600 + 120 + 120 = 840,00,
+  # por encima de los 600 euros que permite el 20 % de la base de la letra a).
+  definition unit.ley_49_2002_deduction_base equals $3,000.00
+  definition unit.ley_49_2002_effective_rate equals 20%
+  definition unit.donations_to_foundations_and_public_utility_associations equals $1,200.00
+  definition unit.political_party_dues_and_contributions equals $600.00
+  definition unit.general_taxable_base equals $30,000.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $3,000.00
+  assertion unit.ley_49_2002_deduction = $375.00
+  assertion unit.donations_deduction = $525.00
+
+scope Test_Donations_Ley_49_2002_Letter_Uses_Base_And_Effective_Rate:
+  # La letra a) no entra por su cuota, sino por la base de deducción y el tipo
+  # efectivo de la Ley 49/2002 que aporta el llamador: 3.000 al 10 % = 300, sin
+  # que el límite del art. 69.1 la recorte (10.000 de base liquidable).
+  definition unit.ley_49_2002_deduction_base equals $3,000.00
+  definition unit.ley_49_2002_effective_rate equals 10%
   definition unit.donations_to_foundations_and_public_utility_associations equals $0.00
   definition unit.political_party_dues_and_contributions equals $0.00
-  definition unit.general_taxable_base equals $0.00
+  definition unit.general_taxable_base equals $100,000.00
   definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $3,000.00
+  assertion unit.ley_49_2002_deduction = $300.00
   assertion unit.donations_deduction = $300.00
+
+scope Test_Donations_Single_Rounding_On_Cents:
+  # Un solo redondeo por letra (ADR 003 §3.c.3). Mismo reparto que el test
+  # anterior —base 2.500, límite 1.000, prorrateo 0,4— con céntimos que hacen
+  # fracción de céntimo en el producto:
+  #   letra b): 1.399,87 × 10 % × 0,4 = 55,9948 → 55,99.
+  # La expresión anterior, (base × 10 %) × base_scale_factor, redondeaba dos
+  # veces: 139,987 → 139,99 y 139,99 × 0,4 = 55,996 → 56,00, un céntimo más.
+  #   letra a): 500,13 × 20 % × 0,4 = 40,0104 → 40,01.
+  #   letra c): 600,00 × 20 % × 0,4 = 48,00.
+  # Total 144,00; con el doble redondeo antiguo habría sido 144,01.
+  definition unit.ley_49_2002_deduction_base equals $500.13
+  definition unit.ley_49_2002_effective_rate equals 20%
+  definition unit.donations_to_foundations_and_public_utility_associations equals $1,399.87
+  definition unit.political_party_dues_and_contributions equals $600.00
+  definition unit.general_taxable_base equals $10,000.00
+  definition unit.savings_taxable_base equals $0.00
+  assertion unit.applied_deduction_base = $1,000.00
+  assertion unit.ley_49_2002_deduction = $40.01
+  assertion unit.donations_deduction = $144.00
 ```
 
 ## 3. `PrimaryResidenceTransitionalDeduction` (DT 18.ª)

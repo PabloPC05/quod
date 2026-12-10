@@ -1269,6 +1269,26 @@
           "from": "W1-14",
           "from_scope": "TaxableBases",
           "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "DonationsDeduction",
+          "name": "ley_49_2002_deduction_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 68.3.a): la Ley 49/2002 no está en sources/ y su escala no se puede reproducir. La letra a) entra por dos datos del llamador; este es el importe donado con derecho a esa ley, que computa como base en el techo del 10 por ciento del art. 69.1 junto con las letras b) y c). Ningún ticket publica ese dato."
+        },
+        {
+          "scope": "DonationsDeduction",
+          "name": "ley_49_2002_effective_rate",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 68.3.a): el tipo efectivo de la Ley 49/2002 para el importe de `ley_49_2002_deduction_base`, que aporta el llamador porque la escala de la ley del mecenazgo no está en sources/. Fracción en [0, 1], como los demás tipos del proyecto (ADR 003 §3.e.2). Ningún ticket publica ese dato."
         }
       ],
       "boundary_thresholds": [
@@ -1276,7 +1296,9 @@
         "$100,000.00"
       ],
       "extra_files": [],
-      "notes": [],
+      "notes": [
+        "DonationsDeduction (art. 68.3 y 69.1): la letra a) entra por base de deducción y tipo efectivo (`ley_49_2002_deduction_base` y `ley_49_2002_effective_rate`), no como cuota ya calculada, para que el techo del 10 por ciento del art. 69.1 se aplique al conjunto a) + b) + c) con un solo límite y el recorte proporcional alcance también a la letra a). La Ley 49/2002 no está en sources/."
+      ],
       "glossary_proposal_file": "docs/glossary_proposals/W1-16.md"
     },
     {

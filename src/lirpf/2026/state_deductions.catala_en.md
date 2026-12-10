@@ -203,14 +203,16 @@ scope StartupInvestmentDeduction:
 
 ## 2. `DonationsDeduction` — art. 68.3 y art. 69.1
 
-El art. 68.3 tiene tres letras con tres regímenes distintos. La letra a) remite a las deducciones de la Ley 49/2002, de 23 de diciembre, que no está fijada en `sources/`: su importe entra como dato. La letra c) tiene base máxima propia de 600 euros anuales. El art. 69.1 añade un límite conjunto del 10 por ciento de la base liquidable sobre la base de las deducciones del apartado 3.
+El art. 68.3 tiene tres letras con tres regímenes distintos. La letra a) remite a las deducciones de la Ley 49/2002, de 23 de diciembre, que no está fijada en `sources/`: entra por la base de deducción y por el tipo efectivo que aporta el llamador, de modo que computa en el límite del art. 69.1 como una base más y se recorta con las demás. La letra c) tiene base máxima propia de 600 euros anuales. El art. 69.1 pone un solo techo del 10 por ciento de la base liquidable sobre la base del apartado 3, es decir sobre la suma de las letras a), b) y c).
 
 ```catala-metadata
 declaration scope DonationsDeduction:
   # Art. 68.3.a): «Las deducciones previstas en la Ley 49/2002, de 23 de
-  # diciembre». La ley del mecenazgo no está en sources/: su importe entra como
-  # dato, ya calculado.
-  input ley_49_2002_deduction content money
+  # diciembre». La ley del mecenazgo no está en sources/: la letra a) entra por
+  # su base de deducción (el importe donado con derecho a esa ley) y por el tipo
+  # efectivo que el llamador obtenga de su escala.
+  input ley_49_2002_deduction_base content money
+  input ley_49_2002_effective_rate content decimal
   # Art. 68.3.b): «las cantidades donadas a las fundaciones legalmente
   # reconocidas que rindan cuentas al órgano del protectorado correspondiente,
   # así como a las asociaciones declaradas de utilidad pública».
@@ -228,6 +230,7 @@ declaration scope DonationsDeduction:
   internal base_scale_factor content decimal
   internal foundations_and_associations_deduction content money
   internal political_party_contribution_deduction content money
+  output ley_49_2002_deduction content money
   output applied_deduction_base content money
   output donations_deduction content money
 ```
@@ -246,15 +249,19 @@ scope DonationsDeduction:
   definition political_party_contribution_base equals
     Money.min of political_party_dues_and_contributions, $600
 
-  # Base conjunta de las deducciones del apartado 3 que este módulo puede
-  # construir con las cantidades que recibe.
+  # Base conjunta de las deducciones del apartado 3, que es la que el art. 69.1
+  # compara con el 10 por ciento de la base liquidable: las tres letras del art.
+  # 68.3, con la base de la letra c) ya acotada por su propio máximo.
   definition donations_deduction_base equals
-    donations_to_foundations_and_public_utility_associations
+    ley_49_2002_deduction_base
+    + donations_to_foundations_and_public_utility_associations
     + political_party_contribution_base
 
   # Art. 69.1: «La base de las deducciones a que se refieren los apartados 3 y 5
   # del artículo 68 de esta Ley, no podrá exceder para cada una de ellas del 10
-  # por ciento de la base liquidable del contribuyente».
+  # por ciento de la base liquidable del contribuyente». «Para cada una de ellas»
+  # son los apartados 3 y 5, no las letras del apartado 3: hay un solo techo para
+  # el conjunto a) + b) + c).
   definition deduction_base_limit equals
     contributor_taxable_base * 10%
 
@@ -268,15 +275,24 @@ scope DonationsDeduction:
     if donations_deduction_base = $0 then 1.0
     else (decimal of applied_deduction_base) / (decimal of donations_deduction_base)
 
-  # Art. 68.3.b): «El 10 por ciento de las cantidades donadas».
+  # Art. 68.3.a): la deducción es el tipo efectivo de la Ley 49/2002 aplicado al
+  # importe donado con derecho a ella. El porcentaje y el prorrateo del art. 69.1
+  # se multiplican en `decimal` y el resultado se convierte a `money` una sola vez
+  # (ADR 003 §3.c.1 y §3.c.3): encadenar dos productos sobre `money` redondearía
+  # dos veces.
+  definition ley_49_2002_deduction equals
+    ley_49_2002_deduction_base
+    * (ley_49_2002_effective_rate * base_scale_factor)
+
+  # Art. 68.3.b): «El 10 por ciento de las cantidades donadas». Un solo redondeo:
+  # el porcentaje y el prorrateo se multiplican antes, en `decimal`.
   definition foundations_and_associations_deduction equals
-    (donations_to_foundations_and_public_utility_associations * 10%)
-    * base_scale_factor
+    donations_to_foundations_and_public_utility_associations * (10% * base_scale_factor)
 
   # Art. 68.3.c): «El 20 por ciento de las cuotas de afiliación y las
-  # aportaciones».
+  # aportaciones». Idem: un solo redondeo.
   definition political_party_contribution_deduction equals
-    (political_party_contribution_base * 20%) * base_scale_factor
+    political_party_contribution_base * (20% * base_scale_factor)
 
   # Art. 68.3: «Los contribuyentes podrán aplicar, en este concepto: a) [...]
   # b) [...] c) [...]».
@@ -444,8 +460,9 @@ scope StateNetTaxLiability:
 1. **Art. 67.1.a) y b) — reparto del 100 / 50 por ciento.** El reparto no depende de la naturaleza de cada deducción sino de la numeración del art. 68, y por eso el *scope* recibe dos agregados: el de los apartados 1 y 6 (que minora la cuota íntegra estatal en su integridad) y el de los apartados 2, 3, 4 y 5 (del que minora la mitad). Separar las deducciones de este módulo en esos dos agregados es tarea de quien integra el Modelo 100, no de este *scope*: la deducción por inversión en empresas de nueva o reciente creación (`StartupInvestmentDeduction`) y la deducción por alquiler de la vivienda habitual (art. 68.6) van al primero; la de donativos (`DonationsDeduction`) va al segundo, y por eso solo minora la cuota líquida estatal en la mitad de su importe. La deducción de la DT 18.ª no es del art. 68 —la DT 18.ª.3 dice que su importe «minorará el importe de la suma de la cuota íntegra estatal y autonómica del Impuesto a los efectos previstos en el apartado 2 del artículo 69», regla de coordinación con el límite de las deducciones empresariales— y por eso no entra en ninguno de los dos agregados del art. 67.1.
 2. **Art. 67.2 — suelo en cero.** El apartado 2 se modela como excepción del apartado 1 con `label` y `exception`, no como condición negativa de la regla base: es una regla legal autónoma, con su propio apartado y su propio supuesto de hecho. El suelo se aplica al resultado del apartado 1 y no al resultado de restar después los importes de la DA 50.ª y de la DA 58.ª, porque el art. 67.2 se refiere literalmente a «las operaciones a que se refiere el apartado anterior». La DA 50.ª.6 y la DA 58.ª.5 no fijan suelo propio, pero restan de la cuota íntegra estatal y no son deducciones reembolsables: el Integrador (Wave Gate 2) aplica a `state_net_tax_liability_after_additional_state_deductions` el mismo suelo en cero.
 3. **DT 18.ª.2 — tipo y base máxima como entradas.** La disposición remite a los arts. 67.1, 68.1, 70.1, 77.1 y 78 «en su redacción en vigor a 31 de diciembre de 2012», y esa redacción no está entre las fuentes fijadas de `sources/` (que solo contiene la redacción vigente y la instantánea de 2026 de los preceptos reformados en 2027). `AGENTS.md` §1.1 prohíbe incorporar texto legal que no esté en `sources/`, así que el porcentaje y la base máxima anual entran como `input`. El umbral `$9,040.00` que anota el backlog de la Oleada 1 para este ticket es precisamente la base máxima del art. 68.1 en su redacción de 2012: el *scope* lo aplica cuando se le pasa ese valor, y el test de frontera lo hace explícito.
-4. **Art. 68.3.a) — Ley 49/2002 como entrada.** La letra a) no cuantifica nada: remite a las deducciones de la Ley 49/2002, de 23 de diciembre, que no está en `sources/`. Su importe entra ya calculado, y por eso el umbral `$250.00` del backlog (primer tramo de la escala de donativos de esa ley) no se modela aquí. Ver duda abierta 1 del informe.
-5. **Art. 69.1 — el límite recae sobre la base, no sobre la cuota.** El texto limita «La base de las deducciones», no su importe, y usa el plural «para cada una de ellas» para los apartados 3 y 5: el límite es propio de cada apartado, no conjunto de los dos. Cuando el 10 por ciento de la base liquidable recorta la base del apartado 3, el importe de cada letra se reduce en la misma proporción (`base_scale_factor`), porque el texto no dice cómo repartir el exceso entre letras con tipos distintos (10 y 20 por ciento). Es la única lectura que respeta a la vez el límite y la proporcionalidad de cada letra, y no privilegia ninguna.
+4. **Art. 68.3.a) — base de deducción y tipo efectivo como entradas (la Ley 49/2002 no está en `sources/`).** La letra a) no cuantifica nada: remite a las deducciones de la Ley 49/2002, de 23 de diciembre, que no está en `sources/`, de modo que su escala —los porcentajes por tramos y las bases máximas de cada modalidad de donativo— no se puede reproducir aquí. La letra a) entra por dos datos del llamador: `ley_49_2002_deduction_base`, el importe donado con derecho a esa ley, y `ley_49_2002_effective_rate`, el tipo efectivo que su escala arroje para ese importe. Con esa pareja la letra a) es una base del art. 68.3 como las otras dos y el techo del 10 por ciento la alcanza igual: si entrara solo su cuota, como en la redacción anterior de este *scope*, quedaría fuera del límite del art. 69.1 y el contribuyente podría sumar el 10 por ciento de la base liquidable dos veces, una por la letra a) y otra por las letras b) y c). El umbral `$250.00` que el backlog anota para esa ley es el primer tramo de su escala y no se modela aquí. Ver duda abierta 1 del informe.
+5. **Art. 69.1 — el límite recae sobre la base, no sobre la cuota, y es uno solo.** El texto limita «La base de las deducciones», no su importe, y usa el plural «para cada una de ellas» para los apartados 3 y 5: el límite es propio de cada apartado, no conjunto de los dos. Dentro del apartado 3 hay un único techo, porque «para cada una de ellas» se refiere a los apartados y no a las letras: la base que se compara con el 10 por ciento de la base liquidable es la suma de a) + b) + c), y por eso la letra a) computa en `donations_deduction_base` y no se suma después. Cuando el techo recorta esa base, el importe de cada letra se reduce en la misma proporción (`base_scale_factor`), porque el texto no dice cómo repartir el exceso entre letras con tipos distintos (el de la Ley 49/2002, el 10 y el 20 por ciento). Es la única lectura que respeta a la vez el límite y la proporcionalidad de cada letra, y no privilegia ninguna.
 6. **Art. 70.2 — depuración previa.** «no se computarán los incrementos o disminuciones de valor experimentados durante el período impositivo por los elementos patrimoniales que al final del mismo sigan formando parte del patrimonio del contribuyente» es una instrucción de valoración del patrimonio, no un cálculo que pueda hacerse aquí sin el detalle de los elementos patrimoniales. `patrimony_at_period_start` y `patrimony_at_period_end` llegan ya depurados.
 7. **DA 50.ª y DA 58.ª — solo el orden de imputación.** Los requisitos y las cuantías de esas dos deducciones (porcentajes del 20, 40 y 60 por ciento, bases máximas de 5.000, 7.500, 15.000, 20.000 y 4.000 euros, y remisiones a la normativa de ayudas públicas a la movilidad eléctrica, que no está en `sources/`) quedan fuera del alcance acotado de este ticket. Lo que sí se modela es su apartado 6 y su apartado 5, porque fijan el lugar de la resta respecto de las deducciones del art. 68, que es materia del art. 67.
 8. **Art. 68.6 — sin cuantificar.** La deducción por alquiler de la vivienda habitual se cita porque el art. 67.1.a) la agrupa con el art. 68.1, pero su cuantía entra en el agregado `article_68_1_and_68_6_deductions`. Cuantificarla exigiría modelar la escala de la base máxima de su párrafo segundo, que no es objeto de este ticket.
+9. **Art. 68.3, letras a), b) y c) — un solo redondeo por letra (ADR 003 §3.c.3).** El importe de cada letra es el producto de una base por un porcentaje de la ley y por el prorrateo del art. 69.1, y el texto describe una sola magnitud: encadenar dos productos sobre `money` redondearía dos veces y desplazaría el céntimo. Por eso los dos factores decimales se multiplican primero y la base —el único `money` legal de la cadena— se multiplica por su producto, de modo que hay una sola conversión a céntimos. El test `Test_Donations_Single_Rounding_On_Cents` fija el caso en que la expresión anterior, `(base * 10%) * base_scale_factor`, daba un céntimo más.
