@@ -1,0 +1,146 @@
+{
+  "ticket_id": "W2-GA-01",
+  "role": "oracle",
+  "module": "Galicia_scale",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$5,789.00",
+    "$12,985.35",
+    "$21,068.60",
+    "$35,200.00",
+    "$60,000.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "$1,980.00",
+    "9 %",
+    "11,65 %",
+    "14,90 %",
+    "18,40 %",
+    "22,50 %",
+    "9,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "4",
+      "summary": "La tabla del art. 4 se transcribe como lista de Fiscal_math.ScaleBracket (0 / 12.985,35 / 21.068,60 / 35.200,00 / 60.000,00 con 9 %, 11,65 %, 14,90 %, 18,40 % y 22,50 %) y el límite de cada tramo pertenece al inferior: la columna «Cuota íntegra» cierra al céntimo (12.985,35 × 9 % = 1.168,68; + 941,70 = 2.110,38; + 2.105,58 = 4.215,96; + 4.563,20 = 8.779,16). Se contrasta con un caso que compara la lista de tramos completa.",
+      "adr": "003"
+    },
+    {
+      "article": "56.2",
+      "summary": "El resto del mínimo que no cabe en la base liquidable general se acota en la base liquidable del ahorro, porque el precepto dice que el mínimo «formará parte de» esa base y una parte no puede exceder su todo; es el mismo criterio ya auditado de StateGrossTax (Oleada 1). Caso: general 1.000, ahorro 2.000, mínimo 5.789 → 1.000 / 2.000.",
+      "adr": null
+    },
+    {
+      "article": "56.2",
+      "summary": "Con base liquidable general negativa (arts. 48.a y 50.3 LIRPF) el mínimo va íntegro a la base del ahorro y la cuota de la base general es cero; es el párrafo tercero y la evidencia de la clase negative_money.",
+      "adr": null
+    },
+    {
+      "article": "74.1.2.º",
+      "summary": "La minoración del número 2.º se aplica a la parte del mínimo que corresponde a la base liquidable general (regional_minimum_in_general_base), no al mínimo total: con base 2.000 y mínimo 5.789 la cuota es escala(2.000) - escala(2.000) = 180,00 - 180,00 = 0,00. Restar el mínimo total daría una cuota negativa que el art. 74 no contempla.",
+      "adr": null
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio se devuelve como fracción en [0, 1] redondeada una sola vez a cuatro decimales (647,67 / 12.985,35 → 0,0499; 1.589,37 / 21.068,60 → 0,0754; 3.694,95 / 35.200 → 0,1050; 8.258,15 / 60.000 → 0,1376; 17.258,15 / 100.000 → 0,1726) y es Absent con base liquidable general cero.",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "La especialidad exige las tres condiciones del precepto a la vez: anualidades del art. 7.k) positivas e inferiores a la base liquidable general y que los hijos no tengan derecho al mínimo por descendientes del art. 58; en cualquier otro caso prevalece el art. 74.1. La cuota es escala(anualidades) + escala(resto) - escala(parte del mínimo + 1.980) con suelo en cero. Con base 40.000, mínimo 5.789 y anualidades 10.000: 900,00 + 3.441,16 - 699,21 = 3.641,95.",
+      "adr": null
+    },
+    {
+      "article": "75",
+      "summary": "El incremento de 1.980 euros anuales se suma a la parte del mínimo antes de aplicarle la escala y nunca se compara con nada: con mínimo nulo la minoración es escala(1.980,00) = 178,20, que es el valor con el que se fija ese importe.",
+      "adr": null
+    },
+    {
+      "article": "76",
+      "summary": "La escala del ahorro se transcribe del texto estatal fijado (0 / 6.000 / 50.000 / 200.000 / 300.000 con 9,5 %, 10,5 %, 11,5 %, 13,5 % y 15 %; la columna «Cuota íntegra» cierra en 570, 5.190, 22.440 y 35.940) y la cuota se minora en la escala aplicada a la parte del mínimo en la base del ahorro: 5.789 × 9,5 % = 549,955 → 549,96, con el redondeo de la mitad de céntimo alejándose de cero de money.",
+      "adr": "003"
+    },
+    {
+      "article": "73",
+      "summary": "La cuota íntegra autonómica es la suma de las dos cuotas de escala sin redondeo añadido: ambas son importes de money ya redondeados al céntimo por Fiscal_math.ProgressiveScale y la resta de la minoración del mínimo es exacta.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "76.2.º",
+      "summary": "Ni el art. 76 ni la spec congelada fijan un suelo en cero para la cuota del ahorro, mientras que el art. 75 lo dice expresamente para la general («sin que pueda resultar negativa como consecuencia de tal minoración»). Con base del ahorro cero y una parte del mínimo positiva la resta daría un importe negativo; el caso de base cero solo es coherente si GaliciaMinimumAllocation acota el mínimo en la base, como se espera en Test_Galicia_Minimum_Split_Savings_Base_Below_Remainder. Falta fijar si el scope debe acotar en $0 por sí mismo, para que un llamador que pase un mínimo mayor que la base no produzca una cuota negativa.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "56.2",
+      "summary": "La spec no dice si el «resto» del mínimo se acota en la base liquidable del ahorro. Los tests lo esperan acotado (general 1.000, ahorro 2.000, mínimo 5.789 → 1.000 / 2.000, y sin ninguna base → 0 / 0). Si la implementación devuelve 1.000 / 4.789, la discrepancia es de lectura del párrafo segundo y se escala al Coder en la auditoría streaming.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "74.1.2.º",
+      "summary": "La spec declara regional_personal_and_family_allowance como input de GaliciaGeneralScale, pero el número 2.º minora por la parte del mínimo en la base general y el mínimo total no interviene en ninguna operación del scope. El input sobrante es una invitación a restar el mínimo total; los tests fijan cuál es la magnitud correcta con base 2.000 y mínimo 5.789, donde el total daría una cuota negativa.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "75",
+      "summary": "La spec no escribe la condición de que las anualidades sean positivas. Leído al pie de la letra, unas anualidades de $0 son «inferiores a la base liquidable general» y la minoración de 1.980 euros se aplicaría sin contrapartida alguna, alterando la cuota de todo contribuyente sin anualidades. Los tests esperan la regla general en anualidades nulas, iguales o superiores a la base; si el Coder aplica el literal, Test_Galicia_Food_Annuities_Zero_Amount, Test_Galicia_Food_Annuities_Not_Applicable_Equals_General_Base y Test_Galicia_Food_Annuities_Not_Applicable_Above_General_Base fallan y la lectura se cierra con un ADR.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "75",
+      "summary": "El umbral $1.980.00 del backlog no es una frontera del texto legal: es un incremento que se suma a la parte del mínimo y nunca se compara con otra magnitud, así que no tiene sentido probarlo en u-0.01 / u / u+0.01. Se fija con la minoración escala(1.980,00) = 178,20 del caso de mínimo nulo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "74.2",
+      "summary": "El backlog declara zero_divisor_fields vacío, pero el tipo medio del art. 74.2 divide por la base liquidable general, que puede ser cero. La clase zero_divisor se cubre con base cero → Absent (ADR 003 §3.e.4); conviene que el backlog declare el campo para que check_boundaries lo vigile en los demás tickets.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Galicia_scale (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
