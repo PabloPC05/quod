@@ -1,0 +1,119 @@
+{
+  "ticket_id": "W2-GA-08",
+  "role": "coder",
+  "module": "Galicia_market_and_project_deductions",
+  "thresholds_verified": [
+    "$4,000.00",
+    "$10,000.00",
+    "15 %",
+    "20 %",
+    "cuatro ejercicios"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "5.Once.1",
+      "summary": "El límite de 4.000 euros acota la deducción total y no la base ni cada ejercicio: el apartado 1 concede la deducción «con un límite de 4.000 euros» y el párrafo segundo reparte después «la deducción total calculada conforme al párrafo anterior». El Manual práctico de Renta 2025 de la AEAT (cap. 10.11.11) confirma la estructura. El módulo acota el 15 % de la base a 4.000 euros y devuelve la cuarta parte: 1.000 euros como máximo por ejercicio, frente a los 4.000 que daría leer el tope como un máximo anual.",
+      "adr": null
+    },
+    {
+      "article": "5.Once.1, párrafo segundo",
+      "summary": "Redondeo único: la «deducción total» es un importe que la ley nombra y del que arranca el reparto, así que el producto `base × 15 %` se redondea a céntimos al calcularlo —el `money` intermedio que el ADR 003 §3.c.2 admite—, mientras que el prorrateo se compone como coeficiente `decimal` (`instalment_share`) y se convierte a `money` una sola vez con `$1.00 * …`. Dividir el importe en `money` encadenaría dos redondeos.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Once.1, párrafo segundo",
+      "summary": "El divisor del reparto es 4 y es literal del texto: «en el ejercicio en que se realice la inversión y en los tres ejercicios siguientes» son cuatro ejercicios. El `scope` devuelve la parte de uno de ellos y se invoca en cada uno de los cuatro; el reparto no se recalcula en los ejercicios siguientes porque el módulo no tiene historial.",
+      "adr": null
+    },
+    {
+      "article": "5.Once.2 y 5.Once.3",
+      "summary": "Los requisitos de las letras a) a d) y la obligación de mantener los de las letras a) y c) durante el plazo de la letra b) entran como `requirements_met`: la participación máxima del 10 %, los tres años de mantenimiento, el domicilio social y fiscal en Galicia y la escritura pública son hechos que el llamador acredita y resume, tal como los congeló el Planner. El apartado 3 se modela como `exception` de la regla del apartado 1 bajo `not requirements_met`, negación que recae sobre un agregado de requisitos de la propia letra y no sobre la condición de otra regla, patrón que `State_deductions` ya emplea.",
+      "adr": null
+    },
+    {
+      "article": "5.Once.4 y 5.Veintiuno, último párrafo",
+      "summary": "Las incompatibilidades las resuelve el llamador: las dos deducciones son incompatibles «para las mismas inversiones» con otras del mismo artículo y la elección es del contribuyente, de modo que cada `scope` calcula la suya y el llamador aporta `$0` en la base de las que no practique. No hay `label`/`exception` porque el texto no impone prelación alguna.",
+      "adr": "004"
+    },
+    {
+      "article": "5.Veintiuno",
+      "summary": "La base máxima de 10.000 euros es por entidad y se aplica antes del porcentaje, de modo que la deducción máxima son 2.000 euros por entidad y ejercicio; el consumo plurianual de esa base («con independencia de que la inversión se realice en uno o en varios periodos impositivos») exige un historial que el módulo no tiene y lo controla el llamador como precondición documentada.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veintiuno",
+      "summary": "El 20 % se aplica sobre la base acotada con un único producto y un único redondeo a céntimos, sin cadena que arrastrar en `decimal`: el tope es una frontera de la base, no del producto.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veintiuno",
+      "summary": "Los hechos subjetivos del epígrafe —inversión nacida de acuerdos de constitución o ampliación de capital en entidades cuyo objeto social exclusivo sea un proyecto declarado de especial interés de los arts. 17 y 20 de la Ley 2/2024— entran como `requirements_met` y, si no se cumplen, la deducción es `$0`.",
+      "adr": null
+    },
+    {
+      "article": "5.Once.1, 5.Once.2 y 5.Veintiuno",
+      "summary": "Qué umbrales llevan frontera: los 4.000 euros (tope de la deducción total, que en la base se alcanza en 26.666,67 euros) y los 10.000 euros (base máxima) llevan pruebas en `u - 0,01`, `u` y `u + 0,01`, y el importe `$0` en `$0` y `$0.01`. El 15 % y el 20 % son coeficientes que se prueban por el importe que producen. El 10 % de participación y los tres años del art. 5.Once.2 no pueden llevar frontera propia en este módulo porque la spec congelada los agrega en `requirements_met` y el módulo no los compara: quedan cubiertos por la acreditación del llamador y así se documenta en la nota 8 del módulo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.Once.1, párrafo segundo",
+      "summary": "«Por partes iguales» en cuatro ejercicios no siempre suma el total cuando la deducción tiene fracción de céntimo: con 3.999,99 euros de deducción total la cuarta parte redondeada es 1.000,00 y las cuatro cuotas suman 4.000,00, un céntimo más. El módulo aplica el redondeo único de cada cuota anual, que es el criterio del ADR 003 §3.d.1, y no reparte el residuo al primer ejercicio porque el texto no lo manda. Un contraste con Renta WEB cerraría si la AEAT imputa el residuo al ejercicio de la inversión.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Once.3 y 5.Once.2, párrafo final",
+      "summary": "El incumplimiento sobrevenido de los requisitos (la letra a) o la c) durante el plazo de tres años de la letra b)) obliga, según el Manual de la AEAT, a ingresar la parte del impuesto que se dejó de pagar con intereses de mora. Esa regularización de un ejercicio posterior no cabe en un `scope` que solo recibe los hechos del ejercicio: queda documentada como obligación del llamador y las cuotas ya practicadas en los ejercicios anteriores no se recalculan aquí.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Veintiuno",
+      "summary": "El Manual de la AEAT parafrasea el precepto como «la base máxima de la deducción es de 10.000 euros», mientras que el BOE dice que el porcentaje «se aplicará sobre una base máxima de 10.000 euros»: la primera redacción admitiría leer 10.000 euros como deducción máxima y la segunda fija 2.000. El módulo aplica la letra del BOE, que es la única fuente fijada en `sources/`, y la paráfrasis del Manual es coherente con ella si «base máxima de la deducción» se lee como base máxima de la magnitud sobre la que se aplica el tipo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 24.8
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 10.6
+    },
+    {
+      "command": "for b in ocaml python c; do LD_LIBRARY_PATH= nix develop --command bash -c \"clerk test --backend $b src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md\"; done",
+      "status": "ok",
+      "duration_seconds": 2.3
+    },
+    {
+      "command": "QUOD_FUZZ_PROFILE=fast LD_LIBRARY_PATH= nix develop --command bash -c 'clerk build >/dev/null && python3 -m pytest tests/fuzzing -n auto -q'",
+      "status": "ok",
+      "duration_seconds": 145.2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": 16.2
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-08 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}
