@@ -962,7 +962,7 @@ Los identificadores `taxpayer_personal_allowance`, `descendants_allowance`, `asc
 | Término BOE | Identificador Catala | Artículo |
 | :--- | :--- | :--- |
 | Fecha de nacimiento del contribuyente | `taxpayer_birth_date` | Arts. 57 y 61.3.ª |
-| Número de contribuyentes con derecho al mismo mínimo (prorrateo por partes iguales) | `taxpayers_sharing_minimum` | Art. 61.1.ª |
+| Número de contribuyentes con derecho al mínimo de esa persona (prorrateo por partes iguales); campo de cada `Descendant` y `Ascendant`, entero ≥ 1 | `taxpayers_sharing_minimum` | Art. 61.1.ª |
 | Importe aprobado por la Comunidad Autónoma que incrementa o disminuye el mínimo | `regional_allowance_adjustment` | Art. 56.3 |
 | Mínimo personal y familiar antes de la modulación autonómica | `state_personal_and_family_allowance` | Art. 56.3 |
 | Mínimo personal y familiar con la modulación autonómica | `total_personal_and_family_allowance` | Art. 56.3 |
