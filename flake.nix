@@ -45,6 +45,9 @@
                 ps: [
                   ps.hypothesis
                   ps.pytest
+                  # `pytest -n auto` en `tests/fuzzing/`: reparte los tests
+                  # entre los núcleos (local y paso de CI).
+                  ps.pytest-xdist
                 ]
               ))
               pkgs.ninja
