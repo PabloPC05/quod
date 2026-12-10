@@ -442,7 +442,8 @@
         "El mínimo del contribuyente y el de discapacidad del propio contribuyente no se prorratean (art. 61.1.ª); los de descendientes, ascendientes y discapacidad de unos y otros sí, con `taxpayers_sharing_minimum` (art. 61.1.ª y nota 3 de `Minimo_personal`).",
         "Aumento por ayuda de terceras personas: el art. 60.1 y el art. 60.2 lo conceden cuando se acredita necesitar ayuda de terceras personas o movilidad reducida **o** un grado igual o superior al 65 %; el art. 4 bis.Cuatro lo cifra en 3.129 euros. Se modela con la misma condición doble que `Minimo_personal.DisabilityAllowance`.",
         "`> Using Minimo_personal` está permitido: es un módulo de una tanda anterior ya fusionado en `main` (`docs/CATALA_1X_SPEC.md` §7). No se redefinen `Descendant` ni `Ascendant` (AGENTS.md §1.3).",
-        "La suma de los cuatro mínimos es el mínimo personal y familiar autonómico; su diferencia con `state_personal_and_family_allowance` es el `regional_allowance_adjustment` del art. 56.3, que publica el ticket de cierre W2-GA-15."
+        "La suma de los cuatro mínimos es el mínimo personal y familiar autonómico; su diferencia con `state_personal_and_family_allowance` es el `regional_allowance_adjustment` del art. 56.3, que publica el ticket de cierre W2-GA-15.",
+        "ADR 004 §4: descendiente o ascendiente fallecido computa en el mínimo autonómico por la cuantía del art. 61.4.ª LIRPF (2.400 / 1.150), salvo cuantía autonómica propia (Galicia no la fija)."
       ],
       "ccaa": "galicia",
       "wave": 2,
@@ -605,7 +606,8 @@
         "Lectura adoptada del art. 5.Tres.2.b) («en el resto de los casos, la deducción se incrementará en 250 euros adicionales por cada hijo/a»): 250 euros más 250 por cada hijo de la unidad familiar. Queda como duda abierta en el fragmento.",
         "La condición de familia numerosa se acredita con el título oficial (art. 3.Cuatro) y la categoría especial es un hecho del título: ambos entran como datos del llamador (art. 5.Uno).",
         "Art. 5.Cuatro: el acogimiento preadoptivo no da derecho a la deducción cuando en el mismo período se produce la adopción; y en acogimiento por matrimonios o parejas de hecho la deducción se prorratea por partes iguales en declaración individual.",
-        "La equiparación al matrimonio del art. 3 bis **no** alcanza al IRPF: su ámbito son los capítulos II y IV del título II (sucesiones y donaciones y transmisiones patrimoniales), de modo que las parejas de hecho solo se tienen en cuenta donde el art. 5 las nombra expresamente (art. 5.Cuatro)."
+        "La equiparación al matrimonio del art. 3 bis **no** alcanza al IRPF: su ámbito son los capítulos II y IV del título II (sucesiones y donaciones y transmisiones patrimoniales), de modo que las parejas de hecho solo se tienen en cuenta donde el art. 5 las nombra expresamente (art. 5.Cuatro).",
+        "ADR 004 §1: art. 5.Tres.2.b) = cuantía de la letra a) (250 o 400) + 250 × (hijos − 2) con más de dos hijos; duplicado por discapacidad. Sustituye la lectura congelada por el Planner (250 + 250 × hijos)."
       ],
       "ccaa": "galicia",
       "wave": 2,
@@ -1570,7 +1572,8 @@
         "`regional_allowance_adjustment` = mínimo personal y familiar autonómico (art. 4 bis) − mínimo estatal antes de la modulación: es la lectura del art. 56.3 LIRPF («incrementados o disminuidos … en los importes … aprobados por la Comunidad Autónoma») cuando la Comunidad fija sus propias cuantías. El signo se conserva: Galicia tiene mínimos superiores a los estatales.",
         "La cuota líquida es la del art. 77.1: cuota íntegra autonómica (suma de las de las bases general y del ahorro, art. 73) menos el 50 % de las deducciones de los apartados 2 a 5 del art. 68 y menos las deducciones autonómicas; con el suelo del art. 77.2 («no podrá ser negativo»), que se modela con `label`/`exception`.",
         "El 50 % restante de las deducciones del art. 68.2 a 68.5 lo resta el art. 67.1.b) a la cuota íntegra estatal (`State_deductions.StateNetTaxLiability`, W1-16): los dos módulos consumen el mismo importe total y no se solapan.",
-        "`> Using Galicia_scale` es válido porque la tanda W2-B se ejecuta después de fusionar W2-A en `main` (`docs/CATALA_1X_SPEC.md` §7 y AGENTS.md §5). Las deducciones no se invocan como subscope: sus importes entran como datos, porque cada scope de deducción exige los hechos de su artículo y la elección entre deducciones incompatibles es del contribuyente."
+        "`> Using Galicia_scale` es válido porque la tanda W2-B se ejecuta después de fusionar W2-A en `main` (`docs/CATALA_1X_SPEC.md` §7 y AGENTS.md §5). Las deducciones no se invocan como subscope: sus importes entran como datos, porque cada scope de deducción exige los hechos de su artículo y la elección entre deducciones incompatibles es del contribuyente.",
+        "ADR 004 §2: el cierre suma las deducciones que aporta el llamador (que elige entre incompatibles); documentar en comentario que no se suman dos incompatibles."
       ],
       "ccaa": "galicia",
       "wave": 2,
@@ -1599,14 +1602,16 @@
       "article": "Galicia 5.Tres.2.b)",
       "summary": "«En el resto de los casos, la deducción se incrementará en 250 euros adicionales por cada hijo/a»: ¿la familia numerosa de tres o más hijos deduce 250 + 250 × número de hijos, o 250 + 250 × (hijos − 2)? El Planner congela la primera lectura (250 + 250 × hijos) porque el texto no dice «por cada hijo que exceda de dos», pero la diferencia es de 250 a 750 euros por declaración y no hay instrucción de la AEAT en `sources/` que la cierre.",
       "severity": "alta",
-      "needs_adr": true
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/004-dudas-planner-oleada-2a.md"
     },
     {
       "id": "D-2",
       "article": "Galicia 5 (incompatibilidades)",
       "summary": "El art. 5 declara incompatibles varias deducciones entre sí (5.Tres.4, 5.Dieciocho.5, 5.Quince con 9, 10 y 11, 5.Veinte con 13 y 18, 5.Veintiuno con cualquier otra por la misma inversión). No son reglas de cálculo sino una elección del contribuyente: el Planner congela que cada scope calcule su deducción y que el llamador entregue $0 en las no aplicadas al cierre, sin que ningún módulo silencie el conflicto. Falta un ADR que fije esta política para las 15 comunidades.",
       "severity": "media",
-      "needs_adr": true
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/004-dudas-planner-oleada-2a.md"
     },
     {
       "id": "D-3",

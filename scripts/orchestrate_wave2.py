@@ -353,6 +353,9 @@ parafrasear (`scripts/check_legal_text.py` compara párrafo a párrafo contra `s
 Esta es la `catala-metadata` congelada del ticket, con su huella
 `{ticket.get('catala_metadata_sha256') or backlog.get('freeze', {}).get('catala_metadata_sha256')}`.
 Si crees que está mal, **no la edites**: cierra el ticket con la duda en `open_doubts`.
+Tu módulo ya existe como esqueleto en `main`. Si el esqueleto guarda esta spec en un bloque
+```` ```text ```` (porque declara sub-scopes cuyas entradas solo puede definir la implementación),
+pégala **sin cambios** en un bloque ```` ```catala-metadata ```` y borra el bloque `text`.
 
 ```catala-metadata
 {metadata}

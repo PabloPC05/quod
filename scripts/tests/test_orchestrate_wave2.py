@@ -399,10 +399,15 @@ class ContratoDelTicketTest(unittest.TestCase):
         self.assertEqual(ow.ROLES, ("planner", "coder", "oracle"))
         self.assertEqual(ow.MAX_ARTICLES_PER_TICKET, 3)
 
-    def test_el_repositorio_no_tiene_backlog_de_oleada_2_todavia(self) -> None:
-        """`F3-05` prepara el protocolo: el WAVE2 real lo escribe el Planner, no este ticket."""
-        self.assertFalse((ow.ROOT / "docs" / "WAVE2_BACKLOG.json").exists())
-        self.assertFalse((ow.ROOT / "docs" / "wave2_backlog").exists())
+    def test_los_fragmentos_reales_de_la_oleada_2_estan_congelados(self) -> None:
+        """Los fragmentos del Planner existen y cada ticket tiene su spec congelada y válida."""
+        fragments = sorted((ow.ROOT / "docs" / "wave2_backlog").glob("*.json"))
+        self.assertTrue(fragments)
+        for fragment in fragments:
+            backlog = json.loads(fragment.read_text(encoding="utf-8"))
+            backlog["path"] = str(fragment.relative_to(ow.ROOT))
+            for ticket in backlog["tickets"]:
+                self.assertEqual(ow.freeze_problems(ticket, backlog), [], ticket["id"])
 
 
 if __name__ == "__main__":

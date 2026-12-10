@@ -224,8 +224,22 @@ class RunTest(unittest.TestCase):
         self.assertEqual(generate_symbol_index.main(["--root", str(self.root), "--check"]), 1)
 
 
+SKELETON_MARK = "Esqueleto creado por el Integrador"
+
+
+def _is_skeleton(path) -> bool:
+    """Esqueleto de la Oleada 2 cuya spec congelada aún va en un bloque `text` (sin símbolos)."""
+    text = path.read_text(encoding="utf-8")
+    return SKELETON_MARK in text and "```text" in text
+
+
 class RealRepositoryTest(unittest.TestCase):
-    """Invariantes sobre el checkout real: el índice versionado cubre todos los módulos."""
+    """Invariantes sobre el checkout real: el índice versionado cubre todos los módulos.
+
+    Los esqueletos de la Oleada 2 que guardan la `catala-metadata` congelada en un bloque `text`
+    (porque declaran sub-scopes que solo la implementación puede alimentar) no declaran símbolos
+    todavía: se excluyen hasta que el Coder pega la spec en su bloque `catala-metadata`.
+    """
 
     def test_el_indice_versionado_esta_actualizado(self) -> None:
         self.assertEqual(generate_symbol_index.run(REPO_ROOT, check=True), [])
@@ -236,6 +250,8 @@ class RealRepositoryTest(unittest.TestCase):
         self.assertGreaterEqual(len(modules), 22)
         self.assertEqual(len(modules), len(paths))
         for path, module in zip(paths, modules):
+            if _is_skeleton(path):
+                continue
             text = path.read_text(encoding="utf-8")
             declared = sum(
                 1
@@ -246,7 +262,12 @@ class RealRepositoryTest(unittest.TestCase):
             self.assertEqual(indexed, declared, f"{module.path}: declaraciones sin indexar")
 
     def test_ningun_modulo_queda_sin_simbolos(self) -> None:
-        for module in generate_symbol_index.collect_modules(REPO_ROOT):
+        for path, module in zip(
+            generate_symbol_index.source_files(REPO_ROOT),
+            generate_symbol_index.collect_modules(REPO_ROOT),
+        ):
+            if _is_skeleton(path):
+                continue
             self.assertTrue(
                 module.scopes or module.structures or module.enumerations,
                 f"{module.path} no declara ningún símbolo",
@@ -260,6 +281,8 @@ class RealRepositoryTest(unittest.TestCase):
             generate_symbol_index.source_files(REPO_ROOT),
             generate_symbol_index.collect_modules(REPO_ROOT),
         ):
+            if _is_skeleton(path):
+                continue
             declared = sum(
                 1
                 for line in path.read_text(encoding="utf-8").splitlines()

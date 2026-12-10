@@ -3,10 +3,16 @@ name = "quod"
 include_dirs = ["src"]
 exclude_dirs = ["docs", "sources", "engine", "scripts", "tests", "_build", "_target"]
 target_dir = "_target/"
-default_targets = ["lirpf_2026"]
+default_targets = ["lirpf_2026", "ccaa_2026"]
 
 [[target]]
 name = "lirpf_2026"
 modules = ["Fiscal_types", "Fiscal_math", "Exemptions_and_accrual", "Employment_gross", "Employment_net", "Real_estate_income", "Movable_capital_income", "Business_direct_estimation", "Business_objective_and_reductions", "Capital_gains_rules", "Capital_gains_exemptions", "Imputed_income", "Minimo_personal", "Joint_filing", "Tax_bases_integration", "Tax_base_reductions", "State_gross_tax", "State_deductions", "Differential_deductions", "Withholdings", "Beckham_regime", "Filing_obligation_and_modelo100"]
 tests = ["src/core/tests/", "src/lirpf/tests/"]
+backends = ["ocaml", "python", "c"]
+
+[[target]]
+name = "ccaa_2026"
+modules = ["Galicia_scale", "Galicia_minimum", "Galicia_birth_deduction", "Galicia_family_deductions", "Galicia_care_and_rent_deductions", "Galicia_assistance_and_internet_deductions", "Galicia_new_company_deductions", "Galicia_market_and_project_deductions", "Galicia_donations_and_agrarian_deductions", "Galicia_energy_deductions", "Galicia_heritage_and_village_deductions", "Galicia_empty_dwelling_deductions", "Galicia_subsidy_deductions", "Galicia_school_materials_deduction", "Galicia_tax_liability", "Madrid_regional_gross_tax", "Madrid_taxpayer_and_ascendants_minimum", "Madrid_descendants_minimum", "Madrid_disability_minimum", "Madrid_birth_and_adoption_deductions", "Madrid_foster_care_deductions", "Madrid_housing_lease_deductions", "Madrid_ascendants_and_selfemployment_deductions", "Madrid_vacant_and_depopulation_housing_deductions", "Madrid_deferred_housing_deductions", "Madrid_education_deductions", "Madrid_mortgage_interest_deductions", "Madrid_studies_deductions", "Madrid_large_family_deductions", "Madrid_investment_deductions", "Madrid_donations_deduction", "Madrid_deduction_limits", "Madrid_regional_settlement"]
+tests = ["src/ccaa/tests/"]
 backends = ["ocaml", "python", "c"]

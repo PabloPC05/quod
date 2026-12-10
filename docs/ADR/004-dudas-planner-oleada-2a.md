@@ -1,0 +1,41 @@
+# ADR-004: Dudas de los Planners de la Oleada 2A (Galicia y Madrid)
+
+- **Fecha:** 2026-12-10
+- **Estado:** Aceptado
+- **Artículos afectados:** Galicia DL 1/2011 art. 5.Tres.2 y 5 (incompatibilidades); Madrid DL 1/2010 arts. 13 bis y 14; LIRPF arts. 56.3 y 61.4.ª (mínimo autonómico).
+- **Fuentes:** textos fijados en `sources/ccaa/2026/` y `sources/lirpf_35_2006/2026/`; Manual práctico de Renta 2025, deducciones autonómicas de Galicia, «Familia numerosa» (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-galicia/familia-numerosa.html>) y Manual de ayuda Renta 2025, apartado 10.11.3 (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_11-galicia/10_11_3-familia-numerosa.html>).
+
+## Contexto y ambigüedad detectada
+
+Los Planners de la Oleada 2A dejaron cuatro dudas con `needs_adr` o severidad alta que bloquean el arranque de Coders y Oracles (`AGENTS.md` §5.6).
+
+## Decisión adoptada
+
+### 1. Galicia, art. 5.Tres.2.b): «se incrementará en 250 euros adicionales por cada hijo/a»
+
+La letra a) fija la deducción de las familias numerosas «de hasta dos hijos/as» (250 €, o 400 € con categoría especial) y la letra b) dice que «en el resto de los casos, la deducción se incrementará en 250 euros adicionales por cada hijo/a». El Manual de la AEAT lo reformula como «Incremento adicional de 250 euros por cada hijo/a en el resto de los casos (familias numerosas con más de dos hijos/as)».
+
+**Decisión:** el incremento es por cada hijo **que excede de dos**, sobre la cuantía de la letra a) que corresponda a la categoría: `cuantía_a + 250 × (hijos − 2)` cuando hay más de dos hijos (3 hijos → 500 €; 3 hijos con categoría especial → 650 €), y duplicado si se da la discapacidad del párrafo final. «La deducción» que se incrementa es la de la letra a), y «adicionales» se refiere a los hijos que no cubre esa letra. La lectura «250 € + 250 € × todos los hijos» (3 hijos → 1.000 €) duplicaría el importe de los dos primeros, que ya está en la letra a). Se sustituye la lectura que congeló el Planner. **Pendiente de contraste** con un caso de Renta WEB; los manuales de la AEAT no publican ningún ejemplo numérico.
+
+### 2. Galicia, art. 5: incompatibilidades entre deducciones
+
+Cada scope calcula su deducción. La elección entre deducciones incompatibles la hace el contribuyente y entra como dato: el llamador aporta `$0` en las que no aplica. El cierre (`W2-GA-15`) no puede sumar dos incompatibles sin decirlo, así que lo documenta en su comentario. Cuando el art. 5 impone la incompatibilidad sin dejar elección, se modela con `label`/`exception` dentro del scope (`AGENTS.md` §1.2), no con un `not` en el llamador.
+
+### 3. Madrid, arts. 13 bis y 14: orden de las deducciones sobre la cuota
+
+- **Art. 13 bis:** «el 50 por ciento de la cuota íntegra autonómica». Se calcula sobre la **cuota íntegra autonómica**, no sobre el resultado de otras deducciones, y no depende del orden.
+- **Art. 14:** el 10 por 100 «del importe resultante de minorar la cuota íntegra autonómica en el resto de deducciones autonómicas aplicables en la Comunidad de Madrid y la parte de deducciones estatales que se apliquen sobre dicha cuota íntegra autonómica». Es **la última deducción**: su base es la cuota íntegra autonómica menos todas las demás deducciones autonómicas (incluida la del art. 13 bis) y menos el 50 % de las deducciones del art. 68.2 a 68.5 que el art. 77.1.a) imputa a la cuota autonómica. Se acota en $0 si esa diferencia es negativa.
+
+No hay circularidad: el art. 14 consume la suma de las demás deducciones y ninguna depende de él.
+
+### 4. Mínimo autonómico y art. 61.4.ª LIRPF (descendiente o ascendiente fallecido)
+
+El art. 56.3 forma el mínimo autonómico sumando los mínimos de «los artículos 57, 58, 59 y 60 de esta Ley», incrementados o disminuidos por los importes que apruebe la comunidad. Las normas para aplicarlos están en el art. 61, que forma parte de la regulación de esos mínimos y no es materia cedida. El art. 61.4.ª no modifica el importe del art. 58 o del 59: lo **sustituye** por una cuantía propia («la cuantía será de 2.400 euros anuales o 1.150 euros anuales»).
+
+**Decisión:** en el mínimo autonómico, un descendiente o ascendiente fallecido computa por la cuantía del art. 61.4.ª (2.400 € o 1.150 €), salvo que la ley autonómica fije una cuantía propia para el fallecimiento. Ni la ley de Galicia ni la de Madrid la fijan. Se sustituye la lectura del Planner de Madrid, que aplicaba el importe autonómico íntegro. **Pendiente de contraste** con un caso de Renta WEB.
+
+## Consecuencias y pruebas asociadas (`tests/golden_aeat/`)
+
+- Los Coders y los Oracles de `W2-GA-04`, `W2-GA-02`, `W2-M-02`, `W2-M-03` y `W2-M-14` implementan y prueban estas reglas. Las notas de cada ticket remiten a este ADR.
+- Los casos de frontera que piden estas decisiones son: 2 y 3 hijos (y 3 con categoría especial) en Galicia; base del art. 14 de Madrid con deducciones que superan la cuota (debe quedar en $0); y un descendiente fallecido en el mínimo autonómico.
+- Si un caso oficial contradice cualquiera de las decisiones 1, 3 o 4, este ADR pasa a «Reemplazado» y se corrige el módulo.
