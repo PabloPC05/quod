@@ -28,6 +28,8 @@ def check_required_files(errors: list[str]) -> None:
         "docs/PLAN.md",
         "docs/COVERAGE.md",
         "sources/MANIFEST.json",
+        "docs/CATALA_1X_SPEC.md",
+        "docs/WAVE1_BACKLOG.json",
     ]
     for rel in required:
         if not (ROOT / rel).exists():
@@ -87,10 +89,41 @@ def check_catala_modules_and_duplicates(errors: list[str]) -> None:
                 declarations[key] = path
 
 
+
+
+def check_wave1_backlog(errors: list[str]) -> None:
+    backlog_path = ROOT / "docs/WAVE1_BACKLOG.json"
+    if not backlog_path.exists():
+        errors.append("Falta docs/WAVE1_BACKLOG.json")
+        return
+    try:
+        data = json.loads(backlog_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        errors.append(f"docs/WAVE1_BACKLOG.json no es JSON valido: {exc}")
+        return
+
+    seen_files: set[str] = set()
+    seen_modules: set[str] = set()
+    for t in data.get("tickets", []):
+        tid = t.get("id", "?")
+        for key in ("target_file", "test_file"):
+            f = t.get(key)
+            if f in seen_files:
+                errors.append(f"Colision de archivo en WAVE1_BACKLOG.json ({tid}): {f}")
+            elif f:
+                seen_files.add(f)
+        mod = t.get("module_name")
+        if mod in seen_modules:
+            errors.append(f"Colision de modulo en WAVE1_BACKLOG.json ({tid}): {mod}")
+        elif mod:
+            seen_modules.add(mod)
+
+
 def main() -> int:
     errors: list[str] = []
     check_required_files(errors)
     check_catala_modules_and_duplicates(errors)
+    check_wave1_backlog(errors)
     if errors:
         print("ERRORES DE VERIFICACIÓN EN QUOD:", file=sys.stderr)
         for err in errors:

@@ -22,30 +22,48 @@ Nadie lanza flotas en paralelo hasta cerrar estos puntos:
 - [ ] Portar `scripts/fetch_norm.sh` (patrón `traer_norma.sh` desde `legalize-es`, sin clonar los 3,8 GB) y fijar `es/BOE-A-2006-20764.md` (LIRPF) y `es/BOE-A-2007-6820.md` (RIRPF) con commit y SHA-256 en `sources/MANIFEST.json`.
 - [ ] Congelar `src/core/fiscal_types.catala_en.md` (fechas de devengo, redondeos oficiales, enumeraciones base) para no repetir las duplicaciones de v1.
 
-### Oleada 1 — Núcleo LIRPF Estatal + RIRPF + Modelo 100
-Se construye en 5 sub-bloques ordenados por dependencia de cálculo:
+### Oleada 1 — Núcleo LIRPF Estatal + RIRPF + Modelo 100 (Plan de Flota para 20 Subagentes DeepSeek)
 
-1. **1A · Corte vertical MVP (1 agente):**
-   - [ ] Rendimientos del trabajo (arts. 17–20 LIRPF).
-   - [ ] Base imponible/liquidable general (arts. 48, 50) + Mínimo del contribuyente (art. 57 completo, incluido devengo/fallecimiento arts. 12–13).
-   - [ ] Escala general estatal (art. 63).
-   - [ ] ≥5 *golden tests* completos de Renta WEB Open / Manual Práctico AEAT + testing diferencial contra `lean-ley-espanola`.
-2. **1B · Resto de fuentes de renta (paralelizable: hasta 4 agentes en worktrees):**
-   - [ ] Capital mobiliario e inmobiliario (arts. 21–26 LIRPF).
-   - [ ] Actividades económicas: estimación directa normal/simplificada y objetiva (arts. 27–32 + RIRPF).
-   - [ ] Ganancias y pérdidas patrimoniales, reinversión vivienda habitual e imputaciones (arts. 33–43; **una sola fuente canónica para art. 38.1**).
-   - [ ] Integración y compensación de rentas general y ahorro (arts. 45–49).
-3. **1C · Cierre de liquidación estatal (paralelizable tras 1B):**
-   - [ ] Reducciones de base imponible: previsión social y tributación conjunta (arts. 51–55, 82–84).
-   - [ ] Mínimos por descendientes, ascendientes y discapacidad (arts. 58–61).
-   - [ ] Cuota íntegra y líquida estatal, deducciones estatales, maternidad y familia numerosa (arts. 62–70, 81, 81 bis).
-   - [ ] Retenciones, pagos a cuenta y cuota diferencial (arts. 79–80, 99–101 + RIRPF).
-4. **1D · Regímenes especiales de alto valor comercial (paralelizable tras 1C):**
-   - [ ] Régimen especial de impatriados — **Ley Beckham** (art. 93 LIRPF + arts. 113–120 RIRPF).
-   - [ ] Transparencia fiscal internacional y derechos de imagen (arts. 91–92).
-5. **1E · Mapeo oficial Modelo 100 (1 agente integrador):**
-   - [ ] `scope Modelo100` mapeando salidas de Catala a números de casilla oficiales de la AEAT.
-   - [ ] Suite completa `tests/golden_aeat/` (casillas intermedias y cuota final) + fuzzing `Hypothesis` (≥10.000 perfiles sin `ConflictError`).
+El backlog completo de Oleada 1 está estructurado en **`docs/WAVE1_BACKLOG.json`** (20 tickets atómicos `W1-01` .. `W1-20` con rutas y módulos 100 % disjuntos) junto con **`docs/CATALA_1X_SPEC.md`** (guía sintáctica cerrada para evitar alucinaciones de Catala 0.x en DeepSeek) y **`scripts/orchestrate_wave1.py`**.
+
+#### Por qué se divide en 3 tandas DAG (en lugar de 20 agentes a ciegas)
+Si los 20 agentes escriben a la vez sin tener compiladas las estructuras de salida de las fuentes de renta, los módulos de liquidación (`W1-13`..`W1-20`) inventarán campos incompatibles. Con el DAG de `WAVE1_BACKLOG.json`:
+- **Batch 0 (Serial · 1 agente · ~30 min):** descarga `BOE-A-2006-20764.md` y `BOE-A-2007-6820.md` en `sources/`, actualiza `sources/MANIFEST.json` y congela `src/core/fiscal_types.catala_en.md` + `src/core/fiscal_math.catala_en.md` (escala progresiva genérica y redondeos).
+- **Batch 1 (Paralelo · 12 subagentes DeepSeek simultáneos · `W1-01` .. `W1-12`):**
+  - `W1-01`: Hecho imponible, exenciones (art. 7.e/h/j/k/l/p/y) y devengo (arts. 12–14).
+  - `W1-02`: Rendimientos íntegros del trabajo, irregulares (art. 18) y especie (arts. 42–43).
+  - `W1-03`: Gastos deducibles y reducción rendimientos del trabajo (arts. 19–20).
+  - `W1-04`: Capital inmobiliario y reducciones alquiler vivienda (arts. 22–24).
+  - `W1-05`: Capital mobiliario ahorro y general (arts. 25–26).
+  - `W1-06`: Actividades económicas — Estimación Directa Normal y Simplificada (arts. 27–30).
+  - `W1-07`: Actividades económicas — Estimación Objetiva y reducciones art. 32 (arts. 31–32).
+  - `W1-08`: Ganancias y pérdidas patrimoniales, exención >65 vivienda y antiaplicación (arts. 33–37).
+  - `W1-09`: Exenciones por reinversión (art. 38 canónico único), art. 39 y DT 9ª.
+  - `W1-10`: Imputación rentas inmobiliarias (art. 85), atribución y transparencia/imagen (arts. 86–92).
+  - `W1-11`: Mínimo personal y familiar completo (arts. 56–61, ampliando `Minimo_personal`).
+  - `W1-12`: Tributación familiar: unidad familiar y opción conjunta (arts. 82–84).
+- **Wave Gate 1:** `python3 scripts/orchestrate_wave1.py verify-scope W1-XX` en cada worktree + auditoría ciega + merge en `main` + `clerk test`.
+- **Batch 2 (Paralelo · 6 subagentes DeepSeek simultáneos · `W1-13` .. `W1-18`):**
+  - `W1-13`: Integración y compensación de rentas general y ahorro (arts. 44–49).
+  - `W1-14`: Reducciones de base imponible: planes de pensiones, pensiones compensatorias y conjunta (arts. 50–55).
+  - `W1-15`: Cuota íntegra estatal: escalas general/ahorro y anualidades alimentos (arts. 62–66).
+  - `W1-16`: Deducciones de cuota íntegra estatal y cuota líquida estatal (arts. 67–70, DT 18ª, DA 50ª/58ª).
+  - `W1-17`: Deducciones sobre cuota diferencial: maternidad, familia numerosa y doble imposición (arts. 79–81 bis).
+  - `W1-18`: Retenciones, ingresos a cuenta y pagos fraccionados Mod. 130 (arts. 99–101 + RIRPF).
+- **Wave Gate 2:** verificación de scope + auditoría ciega + merge en `main` + `clerk test`.
+- **Batch 3 (Paralelo · 2 subagentes DeepSeek integradores · `W1-19` .. `W1-20`):**
+  - `W1-19`: Régimen especial de impatriados — Ley Beckham (art. 93 + RIRPF arts. 113–120).
+  - `W1-20`: Obligación de declarar (art. 96) + `scope Modelo100` integrando casillas oficiales AEAT.
+- **Wave Gate 3 (Cierre Oleada 1):** ≥15 *golden tests* en `tests/golden_aeat/` (Manual Práctico AEAT / Renta WEB Open con casillas intermedias), fuzzing `Hypothesis` (≥10.000 perfiles sin `ConflictError`) y testing diferencial contra `PabloPC05/lean-ley-espanola`.
+
+#### Cómo lanzar cada subagente sin colisiones
+```bash
+# 1. Generar comando de worktree aislado + prompt cerrado con contrato de archivos y scopes
+python3 scripts/orchestrate_wave1.py prompt W1-03
+
+# 2. Al terminar el agente, bloquear cualquier edición fuera de sus 2 archivos asignados
+python3 scripts/orchestrate_wave1.py verify-scope W1-03
+```
 
 ### Oleada 2 — Capa Territorial IRPF (CCAA régimen común -> Forales)
 1. **2A · Piloto manual (2 agentes, SIN automatización masiva todavía):**
