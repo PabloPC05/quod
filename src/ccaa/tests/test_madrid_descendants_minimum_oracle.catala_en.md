@@ -555,7 +555,8 @@ scope Test_Oracle_Madrid_Adopted_Over_Three:
   definition result.accrual_date equals |2026-12-31|
   definition result.allowance_generating_descendants equals
       [Minimo_personal.Descendant { -- descendant_birth_date: |2021-03-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: true -- death_date: Absent -- taxpayers_sharing_minimum: 1 }]
-  assertion result.regional_descendants_allowance = $2,575.85
+  # Auditoría (ADR 004 §5): el aumento del art. 58.2 LIRPF alcanza la ventana de adopción también en el mínimo autonómico; el Oracle había dejado esta alternativa como duda (5.581,01).
+  assertion result.regional_descendants_allowance = $5,581.01
 ```
 ```catala
 #[test]

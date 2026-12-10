@@ -34,6 +34,13 @@ El art. 56.3 forma el mínimo autonómico sumando los mínimos de «los artícul
 
 **Decisión:** en el mínimo autonómico, un descendiente o ascendiente fallecido computa por la cuantía del art. 61.4.ª (2.400 € o 1.150 €), salvo que la ley autonómica fije una cuantía propia para el fallecimiento. Ni la ley de Galicia ni la de Madrid la fijan. **Alcance:** el art. 61.4.ª solo sustituye la cuantía del mínimo por **descendientes o ascendientes** (arts. 58 y 59: «la cuantía será de 2.400 euros anuales o 1.150 euros anuales por ese descendiente o ascendiente»). **No toca el mínimo por discapacidad del art. 60** de ese familiar, que se computa íntegro con el grado que tuviera a la fecha de su fallecimiento (precisión de 2026-12-10, a raíz del Oracle de W2-M-04). Se sustituye la lectura del Planner de Madrid, que aplicaba el importe autonómico íntegro. **Pendiente de contraste** con un caso de Renta WEB.
 
+
+### 5. Aumento por menor de tres años en adopción o acogimiento (art. 58.2 LIRPF)
+
+El art. 58.2, párrafo segundo, extiende el aumento del mínimo por descendiente menor de tres años a la adopción o el acogimiento, sea cual sea la edad del menor, en el período de la inscripción y en los dos siguientes. Es una regla estatal de aplicación del mínimo. La comunidad que sustituye el importe del aumento (Galicia, art. 4 bis.Dos.b; Madrid, art. 2 bis) no la deroga.
+
+**Decisión:** el aumento autonómico se aplica también en la ventana de adopción o acogimiento (`Descendant.adoption_or_foster_care_increase_period`), en Galicia (W2-GA-02) y en Madrid (W2-M-03, corregido en la auditoría de la tanda 2). **Pendiente de contraste** con un caso de Renta WEB.
+
 ## Consecuencias y pruebas asociadas (`tests/golden_aeat/`)
 
 - Los Coders y los Oracles de `W2-GA-04`, `W2-GA-02`, `W2-M-02`, `W2-M-03` y `W2-M-14` implementan y prueban estas reglas. Las notas de cada ticket remiten a este ADR.

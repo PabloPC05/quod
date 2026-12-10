@@ -136,8 +136,12 @@ scope MadridDescendantsAllowance:
                  else $4,950)
                 # En esta rama no hay fallecimiento, así que la fecha de
                 # referencia de la edad es, por construcción, la de devengo
-                # (art. 61.3.ª LIRPF).
-                + (if (output of Fiscal_types.CompletedAge with {
+                # (art. 61.3.ª LIRPF). El aumento alcanza también la ventana de
+                # adopción o acogimiento del art. 58.2 LIRPF, párrafo segundo: es una
+                # regla estatal de aplicación del mínimo que la comunidad no sustituye
+                # (ADR 004 §5; mismo criterio que Galicia, W2-GA-02).
+                + (if d.adoption_or_foster_care_increase_period
+                    or (output of Fiscal_types.CompletedAge with {
                       -- birth_date: d.descendant_birth_date
                       -- reference_date: accrual_date
                     }).completed_age < 3

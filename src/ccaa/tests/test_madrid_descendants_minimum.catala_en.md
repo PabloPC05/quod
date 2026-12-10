@@ -661,3 +661,29 @@ scope Test_W2M03_Coder_Art61_4_Deceased_Shared_By_Two:
      }]
   assertion result.regional_descendants_allowance = $1,200.00
 ```
+
+## Adopción con más de tres años (art. 58.2 LIRPF, ADR 004 §5)
+
+```catala
+#[test]
+declaration scope Test_W2M03_Coder_Adopcion_Cinco_Anos:
+  output result scope Madrid_descendants_minimum.MadridDescendantsAllowance
+
+scope Test_W2M03_Coder_Adopcion_Cinco_Anos:
+  # Descendiente de 5 años adoptado en el ejercicio: 2.575,85 + 3.005,16 = 5.581,01.
+  definition result.accrual_date equals |2026-12-31|
+  definition result.allowance_generating_descendants equals
+    [Minimo_personal.Descendant {
+      -- descendant_birth_date: |2021-06-01|
+      -- disability_level: None
+      -- requires_assistance_or_reduced_mobility: false
+      -- lives_with_taxpayer: true
+      -- non_exempt_annual_income: $0
+      -- files_declaration: false
+      -- declaration_income: $0
+      -- adoption_or_foster_care_increase_period: true
+      -- death_date: Absent
+      -- taxpayers_sharing_minimum: 1
+    }]
+  assertion result.regional_descendants_allowance = $5,581.01
+```
