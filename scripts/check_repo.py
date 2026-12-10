@@ -17,6 +17,8 @@ DECL_RE = re.compile(
     r"^\s*declaration\s+(scope|structure|enumeration)\s+([A-Za-z0-9_]+)\s*:",
     re.MULTILINE,
 )
+COMMIT_RE = re.compile(r"[0-9a-f]{40}")
+SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 
 def check_required_files(errors: list[str]) -> None:
@@ -43,6 +45,34 @@ def check_required_files(errors: list[str]) -> None:
             json.loads(manifest.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
             errors.append(f"sources/MANIFEST.json no es JSON válido: {exc}")
+
+
+def check_sources_manifest(errors: list[str]) -> None:
+    """Toda norma de sources/ debe estar fijada a un commit y a una huella, y existir en disco."""
+    manifest = ROOT / "sources/MANIFEST.json"
+    if not manifest.exists():
+        return
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return
+
+    norms = data.get("norms")
+    if not isinstance(norms, list) or not norms:
+        errors.append("sources/MANIFEST.json no declara ninguna norma en 'norms'")
+        return
+
+    for norm in norms:
+        label = norm.get("id") or norm.get("local_path") or "<sin id>"
+        if not COMMIT_RE.fullmatch(str(norm.get("commit") or "")):
+            errors.append(f"{label}: 'commit' debe ser el SHA de 40 hex del commit fijado, no una rama")
+        if not SHA256_RE.fullmatch(str(norm.get("sha256") or "")):
+            errors.append(f"{label}: 'sha256' debe ser un SHA-256 de 64 hex")
+        local = norm.get("local_path")
+        if not local:
+            errors.append(f"{label}: falta 'local_path'")
+        elif not (ROOT / local).is_file():
+            errors.append(f"{label}: falta el fichero fijado {local}")
 
 
 def check_catala_modules_and_duplicates(errors: list[str]) -> None:
@@ -90,6 +120,7 @@ def check_catala_modules_and_duplicates(errors: list[str]) -> None:
 def main() -> int:
     errors: list[str] = []
     check_required_files(errors)
+    check_sources_manifest(errors)
     check_catala_modules_and_duplicates(errors)
     if errors:
         print("ERRORES DE VERIFICACIÓN EN QUOD:", file=sys.stderr)
