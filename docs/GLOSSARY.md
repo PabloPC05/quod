@@ -1450,8 +1450,19 @@ Filas nuevas que introduce `src/lirpf/2026/differential_deductions.catala_en.md`
 | Pérdida del derecho a deducir y adición de las cantidades indebidamente deducidas con intereses de demora (RIRPF 59) | Es una regularización de ejercicios posteriores, no una cuantía de la cuota diferencial del ejercicio. |
 | Obligaciones de información de comunidades autónomas, IMSERSO y contribuyentes (art. 81 bis.4, párrafo último, y RIRPF 60 bis.6) | Obligaciones formales sin importe. |
 | Fallecimiento de la madre o guarda y custodia exclusiva del padre o del tutor (art. 81.1, párrafo tercero) | Identifica a la persona que practica la deducción pendiente, no su cuantía: entra por los campos del contribuyente que la aplica. |
-| «Se deberá diferenciar el tipo de gravamen que corresponda a las rentas generales y del ahorro» (art. 80.2) | Se modela invocando `InternationalDoubleTaxation` una vez por tipo de renta, con la cuota líquida y la base liquidable de ese tipo; el tipo único sobre los totales es la otra lectura posible. |
+| «Se deberá diferenciar el tipo de gravamen que corresponda a las rentas generales y del ahorro» (art. 80.2) | Se modela invocando `InternationalDoubleTaxation` una vez por tipo de renta, con el método del Manual Práctico de la AEAT (cap. 18): cuota líquida total × (cuota íntegra del tipo ÷ cuota íntegra total) ÷ base liquidable del tipo, truncado a dos decimales de porcentaje (ADR 003 §3.e). |
 
+
+#### Entradas y salidas añadidas al aplicar el método de la AEAT (art. 80.2, Wave Gate 3)
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Cuota íntegra total (estatal + autonómica, general + ahorro) | `total_gross_tax` | Art. 80.2 LIRPF; salida también de `Modelo100StateReturn` |
+| Cuota íntegra del tipo de renta (general o del ahorro) | `income_type_gross_tax` | Art. 80.2 LIRPF |
+| Componentes positivos de la base imponible del tipo de renta | `positive_income_components` | Art. 80.1.b) LIRPF; Manual AEAT cap. 18, B.3 |
+| Rentas obtenidas y gravadas en el extranjero | `foreign_income` | Art. 80.1 LIRPF |
+| Parte de base liquidable gravada en el extranjero (salida) | `foreign_taxed_taxable_base` | Art. 80.1.b) LIRPF |
+| Cuota íntegra autonómica (entrada hasta la Oleada 2) | `regional_gross_tax` | Arts. 73-77 LIRPF |
 
 ### Withholdings (W1-18) — `src/lirpf/2026/withholdings.catala_en.md`
 
