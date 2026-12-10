@@ -1111,6 +1111,29 @@ scope Test_Zero_Bases:
 
 ```catala
 #[test]
+declaration scope Test_First_Cent_Base:
+  output unit scope Tax_base_reductions.TaxableBases
+
+scope Test_First_Cent_Base:
+  # Frontera superior del $0 del art. 50: un céntimo de base imponible general
+  # sobrevive a las reducciones del apartado 1, que es lo que la cláusula de no
+  # negatividad protege.
+  definition unit.general_tax_base equals $0.01
+  definition unit.savings_tax_base equals $0.00
+  definition unit.filing_mode equals Individual
+  definition unit.family_unit_modality equals NotInFamilyUnit
+  definition unit.lives_with_parent_of_a_member_child equals false
+  definition unit.prevision_social_reduction equals $0.00
+  definition unit.disability_plan_reduction equals $0.00
+  definition unit.protected_patrimony_reduction equals $0.00
+  definition unit.compensatory_pension_and_alimony_reduction equals $0.00
+  definition unit.professional_athletes_mutuality_reduction equals $0.00
+  assertion unit.general_taxable_base = $0.01
+  assertion unit.savings_taxable_base = $0.00
+```
+
+```catala
+#[test]
 declaration scope Test_Without_Reductions:
   output unit scope Tax_base_reductions.TaxableBases
 

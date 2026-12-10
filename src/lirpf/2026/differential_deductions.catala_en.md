@@ -11,13 +11,13 @@ Decisiones de modelado que la letra de la ley no cierra, y que se aplican aquí:
 
 1. **Cómputo mensual.** Las tres deducciones se calculan «de forma proporcional al número de meses» y el RIRPF fija cómo se cuentan esos meses a partir de hechos mensuales (la situación el último día de cada mes, el alta en cualquier día del mes, los meses completos de gasto de custodia). Este módulo no reconstruye esos hechos: el llamador aporta el número de meses ya contado con esas reglas en `months_with_entitlement`, `custody_expense_months` y `months_meeting_requirements`.
 2. **Ventana de tres años del art. 81.1.** `entitlement_start_date` es la fecha de nacimiento o, en adopción, acogimiento y delegación de guarda, la de inscripción en el Registro Civil o de la resolución judicial o administrativa (art. 81.1, párrafos primero y segundo, y RIRPF 60.1, párrafo segundo). Los tres años se computan con `Fiscal_types.CompletedAge` a la fecha de devengo, convención del ADR 001: la deducción alcanza hasta el día anterior al tercer aniversario, que es «hasta que el menor alcance los tres años de edad».
-3. **Tipo medio efectivo del art. 80.2.** «El tipo de gravamen se expresará con dos decimales»: se redondea la fracción a cuatro decimales, que es la misma magnitud que expresar el porcentaje con dos. La ley no dice si se redondea o se trunca; se aplica el redondeo nativo de `Decimal` (mitad hacia arriba en valor absoluto), coherente con el de `money` documentado en `src/core/fiscal_types.catala_en.md` §4.
+3. **Tipo medio efectivo del art. 80.2.** «El tipo de gravamen se expresará con dos decimales»: se devuelve como fracción en [0, 1] redondeada a cuatro decimales, que es la misma magnitud que expresar el porcentaje con dos, y es la unidad única del proyecto (ADR 003 §3.e.2 y divergencia D-4), igual que el tipo del art. 63.2 de `State_gross_tax` y el del art. 86.1 de `Withholdings`. La ley no dice si se redondea o se trunca; se aplica el redondeo nativo de `Decimal` (mitad hacia arriba en valor absoluto), coherente con el de `money` documentado en `src/core/fiscal_types.catala_en.md` §4.
 4. **Diferenciación de tipos del art. 80.2.** «Se deberá diferenciar el tipo de gravamen que corresponda a las rentas generales y del ahorro, según proceda»: `InternationalDoubleTaxation` recibe la cuota líquida y la base liquidable del tipo de renta al que pertenece la renta gravada en el extranjero, de modo que se invoca una vez por cada tipo de renta gravada fuera de España y los importes se suman. La otra lectura —un solo tipo calculado con los totales y aplicado a toda la base extranjera— no atiende a esa orden de diferenciación.
-5. **Base liquidable nula en el art. 80.2.** El precepto divide por la base liquidable y no prevé el caso de base cero. No se inventa un tipo: con base liquidable `$0` el tipo medio es `0.0` y el límite de la letra b) es `$0`, coherente con una cuota líquida también nula.
+5. **Base liquidable nula en el art. 80.2.** El precepto divide por la base liquidable y no prevé el caso de base cero. No se inventa un tipo: con base liquidable `$0` el tipo medio es `Absent` —un tipo cero afirmaría un gravamen que la ley no establece— y el límite de la letra b) es `$0`, porque la parte de base gravada en el extranjero es una parte de una base nula (ADR 003 §3.e.4 y divergencia D-5).
 6. **Abono anticipado (arts. 81.4 y 81 bis.3; RIRPF 60.5.3.º y 60 bis.5.3.º).** Cuando se solicita el abono anticipado, la deducción no minora la cuota diferencial y la diferencia entre la deducción y lo percibido se regulariza en la declaración. Los *scopes* devuelven la deducción legal en un campo y, aparte, el importe que minora la cuota diferencial: sin abono anticipado coincide con la deducción; con abono anticipado es la diferencia, que puede ser negativa (cantidades percibidas en exceso, que se ingresan).
 7. **Prorrateo (art. 81 bis.1, párrafo octavo, y RIRPF 60.4).** `taxpayers_sharing_deduction` es el número de contribuyentes con derecho a la deducción respecto del mismo descendiente, ascendiente, familia numerosa o menor de tres años; el importe se reparte por partes iguales. La cesión del derecho del art. 81 bis.4 y del RIRPF 60 bis.5 no se modela (ver §6).
 8. **Límite de cotizaciones (art. 81 bis.2 y RIRPF 60 bis.1).** Entra por persona en `social_security_contributions` y ya referido a las cotizaciones devengadas con posterioridad al momento en que se cumplen los requisitos y por sus importes íntegros, sin bonificaciones, como fija el RIRPF. No se aplica a los contribuyentes que perciben las prestaciones del párrafo séptimo del art. 81 bis.1.
-9. **Redondeos.** No hay regla de redondeo del BOE para estos preceptos: rige el redondeo nativo de `money` de `src/core/fiscal_types.catala_en.md` §4, que redondea a céntimos en cada operación.
+9. **Redondeos.** No hay regla de redondeo del BOE para estos preceptos: rige el redondeo nativo de `money` de `src/core/fiscal_types.catala_en.md` §4, que redondea a céntimos en cada operación. Las cuantías del art. 81 y del art. 81 bis que se prorratean por meses y por cotitulares se componen en `decimal` y se redondean una sola vez (ADR 003 §3.c, divergencia D-3b); los importes del art. 81 bis.1 a) a d) no encadenan una división inexacta porque 1.200 y 600 euros entre 12 son 100 y 50 euros exactos.
 
 ## 1. Estructuras propias del módulo
 
@@ -106,7 +106,7 @@ declaration scope InternationalDoubleTaxation:
   input net_tax_liability content money
   input taxable_base content money
   input foreign_taxed_taxable_base content money
-  output effective_average_tax_rate content decimal
+  output effective_average_tax_rate content optional of decimal
   output effective_rate_limit content money
   output international_double_taxation_deduction content money
 ```
@@ -114,20 +114,31 @@ declaration scope InternationalDoubleTaxation:
 ```catala
 scope InternationalDoubleTaxation:
   # Art. 80.2: el tipo medio efectivo es el cociente entre la cuota líquida y la
-  # base liquidable, multiplicado por 100, y «se expresará con dos decimales».
-  # Redondear la fracción a cuatro decimales es expresar el porcentaje con dos.
+  # base liquidable, y «se expresará con dos decimales». Se devuelve como fracción
+  # en [0, 1], redondeada a cuatro decimales de fracción, que son los dos
+  # decimales del porcentaje (ADR 003 §3.e.2 y divergencia D-4), igual que
+  # `State_gross_tax.StateGeneralScale.general_average_tax_rate` y
+  # `Withholdings.EmploymentWithholdingRate.general_withholding_rate`. Con base
+  # liquidable cero el cociente no existe y la ley no fija ningún tipo: `Absent`,
+  # no `0.0` (ADR 003 §3.e.4 y divergencia D-5).
   label effective_average_tax_rate_art_80_2
   definition effective_average_tax_rate equals
-    if taxable_base = $0 then 0.0
+    if taxable_base = $0 then Absent
     else
-      Decimal.round_to_decimal of
-        ((decimal of net_tax_liability) / (decimal of taxable_base)), 4
+      Present content
+        (Decimal.round_to_decimal of
+          ((decimal of net_tax_liability) / (decimal of taxable_base)), 4)
 
   # Art. 80.1 b): el resultado de aplicar el tipo medio efectivo de gravamen a la
-  # parte de base liquidable gravada en el extranjero.
+  # parte de base liquidable gravada en el extranjero. Sin tipo medio (base
+  # liquidable cero) no hay parte de base gravada en el extranjero que deducir:
+  # `foreign_taxed_taxable_base` es una parte de `taxable_base` y, con esta a cero,
+  # también vale cero, de modo que el importe de la letra b) es `$0`.
   label effective_rate_limit_art_80_1_b
   definition effective_rate_limit equals
-    foreign_taxed_taxable_base * effective_average_tax_rate
+    match effective_average_tax_rate with pattern
+    -- Absent: $0
+    -- Present content rate: foreign_taxed_taxable_base * rate
 
   # Art. 80.1: «se deducirá la menor de las cantidades siguientes».
   label international_double_taxation_deduction_art_80_1
@@ -242,26 +253,37 @@ scope MaternityDeduction:
   # requisitos. Art. 81.3, párrafo segundo: la deducción del mes en que se completa
   # el período de 30 días cotizados se incrementa en 150 euros. RIRPF 60.4: el
   # importe se prorratea por partes iguales entre los contribuyentes con derecho.
+  # La cuantía por hijo es una sola magnitud —el importe anual del art. 81.1
+  # prorrateado por meses y por cotitulares—, así que la cadena se compone en
+  # `decimal` y se redondea una sola vez, al convertir los euros a `money`
+  # (`$1.00 * …`), como exige el ADR 003 §3.c.1 y §3.c.3 y con ello se cierra la
+  # divergencia D-3b: `$1,200.00 * (decimal of meses) / 12 / cotitulares`
+  # redondeaba en la división por 12 y otra vez en la del prorrateo.
   label maternity_deduction_art_81_1_and_81_3
   definition maternity_deduction equals
     Money.sum of (map each child among children_generating_maternity_deduction to
-      ($1,200.00 * (decimal of child.months_with_entitlement) / 12
-        + (if child.social_security_registered_later_with_30_days then $150.00 else $0))
-      / child.taxpayers_sharing_deduction)
+      let amount_in_euros equals
+        (1200.0 * (decimal of child.months_with_entitlement) / 12.0
+          + (if child.social_security_registered_later_with_30_days then 150.0 else 0.0))
+        / (decimal of child.taxpayers_sharing_deduction)
+      in $1.00 * amount_in_euros)
 
   # Art. 81.2 y 81.3, párrafo tercero, y RIRPF 60.1: incremento de hasta 1.000
   # euros anuales, proporcional a los meses en que se cumplen a la vez los
   # requisitos de los apartados 1 y 2 y con el límite del gasto efectivo no
   # subvencionado satisfecho por ese hijo. Los meses posteriores al cumplimiento
   # de los tres años que admite el segundo párrafo del apartado 2 entran en
-  # custody_expense_months, no en months_with_entitlement.
+  # custody_expense_months, no en months_with_entitlement. Igual que en el art.
+  # 81.1, la cadena —meses, tope del gasto y prorrateo— se compone en `decimal` y
+  # el único redondeo es el de la conversión a `money` (ADR 003 §3.c y D-3b).
   label maternity_custody_increment_art_81_2
   definition maternity_custody_increment equals
     Money.sum of (map each child among children_meeting_requirements_except_age to
-      (Money.min of
-        ($1,000.00 * (decimal of child.custody_expense_months) / 12),
-        child.custody_expenses)
-      / child.taxpayers_sharing_deduction)
+      let amount_in_euros equals
+        Decimal.min of
+          (1000.0 * (decimal of child.custody_expense_months) / 12.0),
+          (decimal of child.custody_expenses)
+      in $1.00 * (amount_in_euros / (decimal of child.taxpayers_sharing_deduction)))
 
   label total_maternity_deduction_art_81
   definition total_maternity_deduction equals

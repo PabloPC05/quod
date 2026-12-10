@@ -1812,6 +1812,7 @@ scope Test_Reductions_Startup_Cap_Below:
   definition result.prior_employment_income_from_main_customer_over_50_percent equals false
   assertion result.generation_period_reduction = $0.00
   assertion result.activity_income_reduction = $2,000.00
+  assertion result.startup_reduction_base = $99,999.99
   assertion result.startup_reduction = $20,000.00
   assertion result.business_net_income_after_reductions = $79,999.99
 ```
@@ -1846,6 +1847,7 @@ scope Test_Reductions_Startup_Cap_Exact:
   definition result.prior_employment_income_from_main_customer_over_50_percent equals false
   assertion result.generation_period_reduction = $0.00
   assertion result.activity_income_reduction = $2,000.00
+  assertion result.startup_reduction_base = $100,000.00
   assertion result.startup_reduction = $20,000.00
   assertion result.business_net_income_after_reductions = $80,000.00
 ```
@@ -1880,6 +1882,7 @@ scope Test_Reductions_Startup_Cap_Above:
   definition result.prior_employment_income_from_main_customer_over_50_percent equals false
   assertion result.generation_period_reduction = $0.00
   assertion result.activity_income_reduction = $2,000.00
+  assertion result.startup_reduction_base = $100,000.01
   assertion result.startup_reduction = $20,000.00
   assertion result.business_net_income_after_reductions = $80,000.01
 ```

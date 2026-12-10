@@ -222,6 +222,20 @@ scope Test_Art58_Declaration_Zero:
 ```
 ```catala
 #[test]
+declaration scope Test_Art58_Declaration_First_Cent:
+  output result scope Minimo_personal.DescendantsAllowance
+scope Test_Art58_Declaration_First_Cent:
+  # Frontera inferior del $0: con un céntimo de renta en la declaración del
+  # descendiente (art. 61.2.ª, «rentas superiores a 1.800 euros») el mínimo se
+  # mantiene íntegro.
+  definition result.accrual_date equals |2026-12-31|
+  definition result.descendants equals
+      [Minimo_personal.Descendant { -- descendant_birth_date: |2016-06-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: true -- declaration_income: $0.01 -- adoption_or_foster_care_increase_period: false -- death_date: Absent }]
+  definition result.taxpayers_sharing_minimum equals 1
+  assertion result.descendants_allowance = $2,400
+```
+```catala
+#[test]
 declaration scope Test_Art58_Declaration_Below_Threshold:
   output result scope Minimo_personal.DescendantsAllowance
 scope Test_Art58_Declaration_Below_Threshold:

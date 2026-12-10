@@ -65,6 +65,22 @@ scope Test_PrimaryResidence_No_Reinvestment_Zero:
   definition result.reinvestment_within_two_years equals true
   assertion result.exempt_capital_gain = $0
 
+# Frontera inferior del umbral `$0`: la exención del art. 38.1 ya opera con un
+# céntimo de ganancia y lo excluye íntegro.
+#[test]
+declaration scope Test_PrimaryResidence_One_Cent:
+  output result scope Capital_gains_exemptions.PrimaryResidenceReinvestment
+
+scope Test_PrimaryResidence_One_Cent:
+  definition result.transmission_value equals $0.01
+  definition result.third_party_financing_used equals false
+  definition result.outstanding_loan_principal equals $0
+  definition result.capital_gain equals $0.01
+  definition result.reinvested_amount equals $0.01
+  definition result.new_home_is_primary_residence equals true
+  definition result.reinvestment_within_two_years equals true
+  assertion result.exempt_capital_gain = $0.01
+
 #[test]
 declaration scope Test_PrimaryResidence_Not_Primary_Residence:
   output result scope Capital_gains_exemptions.PrimaryResidenceReinvestment
@@ -305,9 +321,27 @@ scope Test_Over65_Annuity_Partial:
   definition result.annuity_rights_advanced equals false
   assertion result.exempt_capital_gain = $50,000.00
 
+# Frontera inferior de la edad del art. 38.3 y del art. 42.1 RIRPF, «contribuyentes
+# mayores de 65 años»: con 64 años cumplidos a la fecha de la transmisión no hay
+# exención (ADR 003 §1.1 y §1.3). El test fija además el contrato de `taxpayer_age`
+# de la divergencia D-1: la edad se mide a la fecha de la transmisión.
+#[test]
+declaration scope Test_Over65_Annuity_Age_64:
+  output result scope Capital_gains_exemptions.Over65AnnuityReinvestment
+
 #[test]
 declaration scope Test_Over65_Annuity_Age_65:
   output result scope Capital_gains_exemptions.Over65AnnuityReinvestment
+
+scope Test_Over65_Annuity_Age_64:
+  definition result.taxpayer_age equals 64
+  definition result.capital_gain equals $240,000.00
+  definition result.total_amount_obtained equals $240,000.00
+  definition result.reinvested_amount equals $240,000.00
+  definition result.previous_reinvested_amount equals $0
+  definition result.annuity_conditions_met equals true
+  definition result.annuity_rights_advanced equals false
+  assertion result.exempt_capital_gain = $0
 
 scope Test_Over65_Annuity_Age_65:
   definition result.taxpayer_age equals 65
@@ -419,6 +453,40 @@ scope Test_DT9_Accumulated_Over_Limit:
   definition result.asset_type equals RealEstate
   assertion result.protected_transmission_value = $99,999.99
   assertion result.abatement_amount = $9,999.00
+
+#[test]
+declaration scope Test_DT9_Accumulated_Over_Limit_By_Cent:
+  output result scope Capital_gains_exemptions.AbatementCoefficientsDT9
+
+# Letra d) de la regla 1.ª de la DT 9.ª: la suma de 399.999,99 euros de la letra b)
+# y 1,00 euro de valor de transmisión da 400.000,99, superior a 400.000, de modo que
+# solo queda protegido lo que resta hasta el límite: 0,01 euros. La ganancia previa
+# a 2006 se protege en la misma proporción (1,00 * 0,01 / 1,00 = 0,01).
+scope Test_DT9_Accumulated_Over_Limit_By_Cent:
+  definition result.transmission_value equals $1.00
+  definition result.pre_2006_gain equals $1.00
+  definition result.previous_transmissions_value_from_2015 equals $399,999.99
+  definition result.years_of_prior_holding equals 5
+  definition result.asset_type equals RealEstate
+  assertion result.protected_transmission_value = $0.01
+  assertion result.abatement_amount = $0.00
+  assertion result.taxable_pre_2006_gain = $1.00
+
+#[test]
+declaration scope Test_DT9_Prior_Transmissions_Over_Limit_By_Cent:
+  output result scope Capital_gains_exemptions.AbatementCoefficientsDT9
+
+# Letra e) de la regla 1.ª de la DT 9.ª: con transmisiones anteriores desde 2015 por
+# 400.000,01 euros el límite ya está agotado y no hay reducción alguna.
+scope Test_DT9_Prior_Transmissions_Over_Limit_By_Cent:
+  definition result.transmission_value equals $100,000.00
+  definition result.pre_2006_gain equals $30,000.00
+  definition result.previous_transmissions_value_from_2015 equals $400,000.01
+  definition result.years_of_prior_holding equals 5
+  definition result.asset_type equals RealEstate
+  assertion result.protected_transmission_value = $0
+  assertion result.abatement_amount = $0
+  assertion result.taxable_pre_2006_gain = $30,000.00
 
 #[test]
 declaration scope Test_DT9_Prior_Transmissions_At_Limit:

@@ -227,8 +227,13 @@ Art. 38.3 LIRPF con el art. 42 RIRPF. Exige contribuyente mayor de 65 años, des
 
 Edad: el art. 38.3 LIRPF y el art. 42.1 RIRPF dicen «contribuyentes mayores de 65 años». Se aplica el criterio común del proyecto (`docs/ADR/002-umbrales-de-edad.md`): «mayor de» o «superior a» N años equivale a N años cumplidos o más a la fecha de referencia, como hace la AEAT; por eso la exclusión `under_65_age_exclusion_rule_art_38_3` solo opera por debajo de 65.
 
+**Contrato de `taxpayer_age` y anclaje temporal (ADR 003 §1.3, §2.4 y divergencia D-1).** La edad no se mide en la fecha de devengo del art. 12.2, sino en la fecha de la transmisión del elemento patrimonial: el art. 38.3 exige ser mayor de 65 al transmitir («ganancias patrimoniales que se pongan de manifiesto con ocasión de la transmisión de elementos patrimoniales por contribuyentes mayores de 65 años») y el art. 42.2 RIRPF cuenta desde «la fecha de transmisión del elemento patrimonial» el plazo de seis meses para constituir la renta vitalicia, de modo que la misma fecha rige los dos requisitos temporales del supuesto. `taxpayer_age` entra, por tanto, como años cumplidos ya calculados por quien llama con `Fiscal_types.CompletedAge` y `reference_date` igual a la fecha de la transmisión, nunca a la del devengo; es el mismo contrato que `Capital_gains_rules.Over65PrimaryResidenceExemption` (`capital_gains_rules.catala_en.md:37`) aplica al art. 33.4.b). Un `taxpayer_age` de 65 exactos cumple el «mayor de 65 años»; la exclusión `under_65_age_exclusion_rule_art_38_3` opera con 64 o menos.
+
 ```catala-metadata
 declaration scope Over65AnnuityReinvestment:
+  # Años cumplidos a la fecha de la transmisión, calculados con
+  # `Fiscal_types.CompletedAge` (ADR 003 §1.3 y §2.4; contrato y divergencia D-1
+  # en el párrafo anterior a este bloque).
   input taxpayer_age content integer
   input capital_gain content money
   input total_amount_obtained content money

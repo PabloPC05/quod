@@ -318,6 +318,39 @@ scope Test_Art85_Proration_Half_Year:
 
 ```catala
 #[test]
+declaration scope Test_Art85_Single_Rounding_Of_The_Coefficient:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+# Divergencia D-3a del ADR 003 (§3.c): el art. 85.1 describe un solo importe —el
+# 2 por ciento del valor catastral correspondiente a los días de devengo—, así que
+# el tipo y la fracción de año se componen en `decimal` y la base se multiplica una
+# sola vez. Con 1.000,25 euros de base y medio año (183 de 366 días), el producto
+# intermedio 1.000,25 * 2 % = 20,005 euros redondearía a 20,01 y el segundo
+# producto 20,01 * 0,5 = 10,005 a 10,01; la cadena en `decimal` da 1.000,25 * 1 % =
+# 10,0025 y un único redondeo de 10,00 euros.
+scope Test_Art85_Single_Rounding_Of_The_Coefficient:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $1,000.25
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $1,000.25
+  definition result.acquisition_or_consideration_value equals $1,000.25
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 183
+  definition result.tax_period_days equals 366
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $10.00
+```
+
+```catala
+#[test]
 declaration scope Test_Art85_Excluded_Habitual_Dwelling:
   output result scope Imputed_income.ImputedRealEstateIncome
 

@@ -342,7 +342,7 @@ estos artículos.
 declaration scope SimplifiedDirectExpenses:
   input net_income_before_provisions content money
   input opts_for_art_26_1_reduction content boolean
-  internal five_percent_of_net_income content money
+  output five_percent_of_net_income content money
   internal capped_amount content money
   output provisions_and_hard_to_justify_expenses content money
 ```
@@ -350,7 +350,10 @@ declaration scope SimplifiedDirectExpenses:
 ```catala
 scope SimplifiedDirectExpenses:
   # Art. 30, regla 2.ª RIRPF: porcentaje sobre el rendimiento neto, «excluido este
-  # concepto», es decir, sobre el rendimiento previo a la propia minoración.
+  # concepto», es decir, sobre el rendimiento previo a la propia minoración. Se
+  # publica para que el test de frontera pueda comprobar el importe del 5 por
+  # ciento antes del tope del art. 30.2.4.ª LIRPF, que es la magnitud frente a la
+  # que la ley compara los 2.000 euros anuales.
   definition five_percent_of_net_income equals net_income_before_provisions * 5%
 
   # Art. 30, regla 2.ª RIRPF y art. 30.2.4.ª LIRPF: tope conjunto anual.

@@ -62,6 +62,7 @@ declaration scope ImputedRealEstateIncome:
   internal imputation_rate content decimal
   internal imputation_days content integer
   internal day_share content decimal
+  internal imputed_income_coefficient content decimal
   output imputed_real_estate_income content money
 ```
 
@@ -147,9 +148,18 @@ scope ImputedRealEstateIncome:
 
   definition day_share equals decimal of imputation_days / decimal of tax_period_days
 
+  # Art. 85.1: la renta imputada es un solo importe —el porcentaje del valor
+  # catastral correspondiente a los días de devengo—, así que el coeficiente se
+  # compone en `decimal` (tipo por fracción de año) y se aplica a la base una sola
+  # vez, con un único redondeo a céntimos (ADR 003 §3.c.1 y §3.c.3, divergencia
+  # D-3a). Encadenar `(imputation_base * imputation_rate) * day_share` redondeaba
+  # dos veces y desplazaba un céntimo cuando el primer producto tenía fracción de
+  # céntimo, por ejemplo una base con céntimos impares al 2 por ciento.
+  definition imputed_income_coefficient equals imputation_rate * day_share
+
   label imputed_income_art_85_1
   definition imputed_real_estate_income equals
-    (imputation_base * imputation_rate) * day_share
+    imputation_base * imputed_income_coefficient
 
   label no_imputed_income_art_85_1
   exception imputed_income_art_85_1
