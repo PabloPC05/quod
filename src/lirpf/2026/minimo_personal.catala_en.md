@@ -9,10 +9,10 @@ Texto literal copiado sin modificar de `sources/lirpf_35_2006/2026/BOE-A-2006-20
 
 Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
 
-1. **Edad.** Se calcula con `Fiscal_types.CompletedAge` tomando `accrual_date` como fecha de referencia (art. 61.3.ª), es decir `TaxPeriod.accrual_date`. El llamador aporta la fecha de devengo, no la edad.
+1. **Edad.** Se calcula con `Fiscal_types.CompletedAge` tomando `accrual_date` como fecha de referencia (art. 61.3.ª), es decir `TaxPeriod.accrual_date`, salvo para el descendiente o ascendiente fallecido, cuya edad se computa a la fecha de fallecimiento (nota 4). El llamador aporta la fecha de devengo, no la edad.
 2. **Orden de los descendientes (art. 58.1).** Ni el art. 58 ni el art. 61 fijan el criterio para decidir quién es «el primero», «el segundo», etc. No se inventa ninguno: el orden es el de la lista `descendants` que aporta el llamador, y los importes por tramo se asignan en ese orden.
-3. **Concurrencia entre contribuyentes (art. 61.1.ª).** El prorrateo por partes iguales entra como `taxpayers_sharing_minimum` (número de contribuyentes con derecho al mismo mínimo; 1 si no hay concurrencia, que es una precondición del `scope`). El segundo párrafo del art. 61.1.ª (grado de parentesco más cercano) exige un modelo de parentescos que no es de este módulo: queda fuera del alcance de este ticket.
-4. **Fallecimiento del descendiente o ascendiente (art. 61.4.ª).** Se aporta la fecha en `death_date` (presente = fallecimiento dentro del período impositivo) y la cuantía pasa a 2.400 euros o 1.150 euros por esa persona. El art. 61.4.ª fija «la cuantía» del mínimo de esa persona, por lo que sustituye también al aumento del art. 58.2 (menor de tres años) y al del art. 59.2 (mayor de 75 años).
+3. **Concurrencia entre contribuyentes (art. 61.1.ª).** El prorrateo por partes iguales es **por persona**: cada `Descendant` y cada `Ascendant` lleva su propio `taxpayers_sharing_minimum`, que es el número de contribuyentes con derecho al mínimo de ese descendiente o ascendiente concreto (1 si no hay concurrencia). Un único número por declaración no representa el caso del artículo, que prorratea «respecto de los mismos ascendientes o descendientes»: un hijo compartido por dos progenitores puede convivir en la misma declaración con un padre compartido por tres hermanos, y cada uno se divide entre su propio número. El valor es un entero ≥ 1, que es una precondición del `scope`; un 0 o un negativo está fuera de contrato y se acota a 1 con `Integer.max` para que ninguna división sea por cero. El segundo párrafo del art. 61.1.ª (grado de parentesco más cercano) exige un modelo de parentescos que no es de este módulo: queda fuera del alcance de este ticket.
+4. **Fallecimiento del descendiente o ascendiente (art. 61.4.ª).** Se aporta la fecha en `death_date` (presente = fallecimiento dentro del período impositivo) y la cuantía pasa a 2.400 euros o 1.150 euros por esa persona. El art. 61.4.ª fija «la cuantía» del mínimo de esa persona, por lo que sustituye también al aumento del art. 58.2 (menor de tres años) y al del art. 59.2 (mayor de 75 años). **La edad de una persona fallecida se computa a la fecha de fallecimiento, no a la de devengo:** el art. 61.3.ª ordena valorar la circunstancia «en la fecha de devengo», pero un fallecido no cumple años después de morir, de modo que computar el aniversario posterior al fallecimiento inventaría una edad que la persona nunca alcanzó (nacido el 15 de agosto de 1961 y fallecido el 10 de abril de 2026 tiene 64 años, no los 65 que cumpliría el 15 de agosto, y por tanto no genera derecho por edad; sí lo generaría por discapacidad, que no depende de la edad). Mientras la persona vive, la fecha de referencia sigue siendo `accrual_date`.
 5. **Mínimo personal y familiar del art. 56.2.** El reparto entre base liquidable general y del ahorro no se modela aquí: depende de las bases liquidables, que son de otros módulos de la Oleada 1. Este módulo fija la cuantía del art. 56.3, no su imputación.
 6. **Incremento o disminución autonómica (art. 56.3).** Los importes aprobados por cada Comunidad Autónoma no están en `sources/`; entran como `regional_allowance_adjustment` y la integración autonómica es de la Oleada 2.
 7. **Discapacidad (art. 60.3).** Ser persona con discapacidad es acreditar un grado igual o superior al 33 por ciento, que es exactamente `Fiscal_types.DisabilityLevel` distinto de `None`.
@@ -33,6 +33,7 @@ declaration structure Descendant:
   data declaration_income content money
   data adoption_or_foster_care_increase_period content boolean
   data death_date content optional of date
+  data taxpayers_sharing_minimum content integer
 
 declaration structure Ascendant:
   data ascendant_birth_date content date
@@ -43,9 +44,12 @@ declaration structure Ascendant:
   data declaration_income content money
   data cohabitation_period content Period
   data death_date content optional of date
+  data taxpayers_sharing_minimum content integer
 ```
 
 `non_exempt_annual_income` es el importe de «rentas anuales, excluidas las exentas» de los arts. 58.1 y 59.1 (umbral 8.000 euros). `declaration_income` son las rentas de la declaración del art. 61.2.ª (umbral 1.800 euros). Son dos magnitudes distintas en la ley y por eso son dos campos distintos.
+
+`taxpayers_sharing_minimum` es el número de contribuyentes con derecho al mínimo de esa persona (art. 61.1.ª), individual y no por declaración (nota 3: un hijo compartido por dos progenitores y un padre compartido por tres hermanos llevan números distintos en la misma declaración). Precondición del `scope`: entero ≥ 1; la división se protege con `Integer.max` para que un valor fuera de contrato no divida por cero.
 
 ## Artículo 56. Mínimo personal y familiar.
 
@@ -164,12 +168,21 @@ declaration scope AllowanceGeneratingDescendants:
 
 ```catala
 scope AllowanceGeneratingDescendants:
+  # Art. 61.3.ª y 61.4.ª: la edad se computa a la fecha de devengo y, si el
+  # descendiente ha fallecido, a la fecha de fallecimiento (nota 4). Un
+  # descendiente fallecido a los 24 años genera derecho aunque a 31 de diciembre
+  # habría cumplido 25.
   definition descendants_meeting_art_58_1 equals
     list of d among descendants such that
-      (d.disability_level != None
+      (let age_reference equals
+         match d.death_date with pattern
+         -- Absent: accrual_date
+         -- Present content death_day: death_day
+       in
+       d.disability_level != None
         or (output of Fiscal_types.CompletedAge with {
               -- birth_date: d.descendant_birth_date
-              -- reference_date: accrual_date
+              -- reference_date: age_reference
             }).completed_age < 25)
       and d.lives_with_taxpayer
       and d.non_exempt_annual_income <= $8,000
@@ -201,7 +214,6 @@ scope AllowanceGeneratingDescendants:
 declaration scope DescendantsAllowance:
   input accrual_date content date
   input descendants content list of Descendant
-  input taxpayers_sharing_minimum content integer
   internal allowance_generating_descendants content list of Descendant
   internal first_descendant content optional of Descendant
   internal second_descendant content optional of Descendant
@@ -214,7 +226,13 @@ declaration scope DescendantsAllowance:
   internal first_descendant_allowance content money
   internal second_descendant_allowance content money
   internal third_descendant_allowance content money
-  internal following_descendants_allowances content list of money
+  internal first_descendant_share content integer
+  internal second_descendant_share content integer
+  internal third_descendant_share content integer
+  internal first_descendant_prorated content decimal
+  internal second_descendant_prorated content decimal
+  internal third_descendant_prorated content decimal
+  internal following_descendants_prorated content list of decimal
   output descendants_allowance content money
 ```
 
@@ -244,6 +262,9 @@ scope DescendantsAllowance:
 
   # Art. 58.2: aumento de 2.800 euros por cada descendiente menor de tres años.
   # El arreglo de la lista sigue el orden de los descendientes con derecho.
+  # Por el descendiente fallecido la cuantía la fija el art. 61.4.ª, así que no
+  # hay aumento; en la rama restante no hay fallecimiento y la fecha de
+  # referencia es, por construcción, la de devengo (nota 4).
   definition under_three_increases equals
     map each d among allowance_generating_descendants to
       if d.death_date != Absent then $0
@@ -313,40 +334,84 @@ scope DescendantsAllowance:
   consequence equals $2,400
 
   label following_descendants_allowance_art_58_1
-  definition following_descendants_allowances equals
+  definition following_descendants_prorated equals
     map each d among following_descendants to
-      $4,500 + (if d.adoption_or_foster_care_increase_period
-                  or (output of Fiscal_types.CompletedAge with {
-                        -- birth_date: d.descendant_birth_date
-                        -- reference_date: accrual_date
-                      }).completed_age < 3
-                then $2,800 else $0)
+      (let age_reference equals
+         match d.death_date with pattern
+         -- Absent: accrual_date
+         -- Present content death_day: death_day
+       in
+       (decimal of ($4,500 + (if d.adoption_or_foster_care_increase_period
+                                or (output of Fiscal_types.CompletedAge with {
+                                      -- birth_date: d.descendant_birth_date
+                                      -- reference_date: age_reference
+                                    }).completed_age < 3
+                              then $2,800 else $0)))
+       / (decimal of (Integer.max of (d.taxpayers_sharing_minimum, 1))))
 
   # Art. 61.4.ª en el tramo «cuarto y siguientes».
   label following_descendants_death_allowance_art_61_4
   exception following_descendants_allowance_art_58_1
-  definition following_descendants_allowances
+  definition following_descendants_prorated
   under condition
     exists d among following_descendants such that d.death_date != Absent
   consequence equals
     map each d among following_descendants to
-      if d.death_date != Absent then $2,400
-      else
-        $4,500 + (if d.adoption_or_foster_care_increase_period
-                    or (output of Fiscal_types.CompletedAge with {
-                          -- birth_date: d.descendant_birth_date
-                          -- reference_date: accrual_date
-                        }).completed_age < 3
-                  then $2,800 else $0)
+      (let age_reference equals
+         match d.death_date with pattern
+         -- Absent: accrual_date
+         -- Present content death_day: death_day
+       in
+       (decimal of (if d.death_date != Absent then $2,400
+                    else
+                      $4,500 + (if d.adoption_or_foster_care_increase_period
+                                  or (output of Fiscal_types.CompletedAge with {
+                                        -- birth_date: d.descendant_birth_date
+                                        -- reference_date: age_reference
+                                      }).completed_age < 3
+                                then $2,800 else $0)))
+       / (decimal of (Integer.max of (d.taxpayers_sharing_minimum, 1))))
 
-  # Art. 61.1.ª: prorrateo por partes iguales entre los contribuyentes con
-  # derecho al mismo mínimo.
+  # Art. 61.1.ª: el número de contribuyentes con derecho se lee de cada persona
+  # (`Descendant.taxpayers_sharing_minimum`, nota 3) y se acota a 1 para que
+  # ningún prorrateo divida por cero.
+  definition first_descendant_share equals
+    let slot equals first_descendant in
+    match slot with pattern
+    -- Absent: 1
+    -- Present content d: Integer.max of (d.taxpayers_sharing_minimum, 1)
+
+  definition second_descendant_share equals
+    let slot equals second_descendant in
+    match slot with pattern
+    -- Absent: 1
+    -- Present content d: Integer.max of (d.taxpayers_sharing_minimum, 1)
+
+  definition third_descendant_share equals
+    let slot equals third_descendant in
+    match slot with pattern
+    -- Absent: 1
+    -- Present content d: Integer.max of (d.taxpayers_sharing_minimum, 1)
+
+  definition first_descendant_prorated equals
+    (decimal of first_descendant_allowance) / (decimal of first_descendant_share)
+
+  definition second_descendant_prorated equals
+    (decimal of second_descendant_allowance) / (decimal of second_descendant_share)
+
+  definition third_descendant_prorated equals
+    (decimal of third_descendant_allowance) / (decimal of third_descendant_share)
+
+  # Art. 61.1.ª: el prorrateo se hace por persona y la suma se lleva en `decimal`;
+  # la conversión a `money` es única (ADR 003 §3.c.1). Dos ascendientes o
+  # descendientes de 1.150 euros compartidos por tres contribuyentes suman
+  # 766,67 euros (1.150 / 3 + 1.150 / 3 = 766,666…) y no los 766,66 de redondear
+  # cada parte por separado.
   definition descendants_allowance equals
-    (first_descendant_allowance
-      + second_descendant_allowance
-      + third_descendant_allowance
-      + Money.sum of following_descendants_allowances)
-    / taxpayers_sharing_minimum
+    $1.00 * (first_descendant_prorated
+             + second_descendant_prorated
+             + third_descendant_prorated
+             + Decimal.sum of following_descendants_prorated)
 ```
 
 ## Artículo 59. Mínimo por ascendientes.
@@ -375,10 +440,18 @@ scope AllowanceGeneratingAscendants:
   definition ascendants_meeting_art_59_1 equals
     list of a among ascendants such that
       (a.disability_level != None
-        or (output of Fiscal_types.CompletedAge with {
+        # Art. 61.3.ª y 61.4.ª: la edad se computa a la fecha de devengo y, si el
+        # ascendiente ha fallecido, a la fecha de fallecimiento (nota 4): quien
+        # muere a los 64 años no cumple los 65 el 31 de diciembre.
+        or (let age_reference equals
+              match a.death_date with pattern
+              -- Absent: accrual_date
+              -- Present content death_day: death_day
+            in
+            (output of Fiscal_types.CompletedAge with {
               -- birth_date: a.ascendant_birth_date
-              -- reference_date: accrual_date
-            }).completed_age >= 65)
+              -- reference_date: age_reference
+            }).completed_age >= 65))
       and a.non_exempt_annual_income <= $8,000
       and (let reference_end equals
              match a.death_date with pattern
@@ -425,9 +498,8 @@ declaration scope AscendantsAllowance:
   input period_start content date
   input accrual_date content date
   input ascendants content list of Ascendant
-  input taxpayers_sharing_minimum content integer
   internal allowance_generating_ascendants content list of Ascendant
-  internal ascendants_allowances content list of money
+  internal ascendants_prorated_allowances content list of decimal
   output ascendants_allowance content money
 ```
 
@@ -440,35 +512,48 @@ scope AscendantsAllowance:
       -- ascendants: ascendants
     }).allowance_generating_ascendants
 
+  # Art. 61.1.ª: el prorrateo es por persona (`Ascendant.taxpayers_sharing_minimum`,
+  # nota 3) y se lleva en `decimal` hasta la conversión final a `money`
+  # (ADR 003 §3.c.1); el número se acota a 1 para no dividir por cero.
   label ascendants_allowance_art_59_1
-  definition ascendants_allowances equals
+  definition ascendants_prorated_allowances equals
     map each a among allowance_generating_ascendants to
-      $1,150 + (if (output of Fiscal_types.CompletedAge with {
-                    -- birth_date: a.ascendant_birth_date
-                    -- reference_date: accrual_date
-                  }).completed_age >= 75
-                then $1,400 else $0)
+      (let age_reference equals
+         match a.death_date with pattern
+         -- Absent: accrual_date
+         -- Present content death_day: death_day
+       in
+       (decimal of ($1,150 + (if (output of Fiscal_types.CompletedAge with {
+                                   -- birth_date: a.ascendant_birth_date
+                                   -- reference_date: age_reference
+                                 }).completed_age >= 75
+                               then $1,400 else $0)))
+       / (decimal of (Integer.max of (a.taxpayers_sharing_minimum, 1))))
 
   # Art. 61.4.ª: por el ascendiente fallecido la cuantía es de 1.150 euros.
   label deceased_ascendant_allowance_art_61_4
   exception ascendants_allowance_art_59_1
-  definition ascendants_allowances
+  definition ascendants_prorated_allowances
   under condition
     exists a among allowance_generating_ascendants such that a.death_date != Absent
   consequence equals
     map each a among allowance_generating_ascendants to
-      if a.death_date != Absent then $1,150
-      else
-        $1,150 + (if (output of Fiscal_types.CompletedAge with {
-                       -- birth_date: a.ascendant_birth_date
-                       -- reference_date: accrual_date
-                     }).completed_age >= 75
-                   then $1,400 else $0)
+      (let age_reference equals
+         match a.death_date with pattern
+         -- Absent: accrual_date
+         -- Present content death_day: death_day
+       in
+       (decimal of (if a.death_date != Absent then $1,150
+                    else
+                      $1,150 + (if (output of Fiscal_types.CompletedAge with {
+                                      -- birth_date: a.ascendant_birth_date
+                                      -- reference_date: age_reference
+                                    }).completed_age >= 75
+                                  then $1,400 else $0)))
+       / (decimal of (Integer.max of (a.taxpayers_sharing_minimum, 1))))
 
-  # Art. 61.1.ª: prorrateo por partes iguales entre los contribuyentes con
-  # derecho al mismo mínimo.
   definition ascendants_allowance equals
-    (Money.sum of ascendants_allowances) / taxpayers_sharing_minimum
+    $1.00 * (Decimal.sum of ascendants_prorated_allowances)
 ```
 
 ## Artículo 60. Mínimo por discapacidad.
@@ -497,15 +582,14 @@ declaration scope DisabilityAllowance:
   input contributor_requires_assistance_or_reduced_mobility content boolean
   input descendants content list of Descendant
   input ascendants content list of Ascendant
-  input taxpayers_sharing_minimum content integer
   internal contributor_disability_minimum content money
   internal contributor_assistance_expenses content money
   internal allowance_generating_descendants content list of Descendant
   internal allowance_generating_ascendants content list of Ascendant
   internal disability_descendants content list of Descendant
   internal disability_ascendants content list of Ascendant
-  internal descendants_disability_amounts content list of money
-  internal ascendants_disability_amounts content list of money
+  internal descendants_prorated_disability_amounts content list of decimal
+  internal ascendants_prorated_disability_amounts content list of decimal
   output contributor_disability_allowance content money
   output descendants_disability_allowance content money
   output ascendants_disability_allowance content money
@@ -572,28 +656,31 @@ scope DisabilityAllowance:
     list of a among allowance_generating_ascendants such that
       a.disability_level != None
 
-  definition descendants_disability_amounts equals
+  definition descendants_prorated_disability_amounts equals
     map each d among disability_descendants to
-      (if d.disability_level = AtLeast65 then $9,000 else $3,000)
-      + (if d.disability_level = AtLeast65
-            or d.requires_assistance_or_reduced_mobility
-         then $3,000 else $0)
+      (decimal of ((if d.disability_level = AtLeast65 then $9,000 else $3,000)
+                   + (if d.disability_level = AtLeast65
+                         or d.requires_assistance_or_reduced_mobility
+                      then $3,000 else $0)))
+      / (decimal of (Integer.max of (d.taxpayers_sharing_minimum, 1)))
 
-  definition ascendants_disability_amounts equals
+  definition ascendants_prorated_disability_amounts equals
     map each a among disability_ascendants to
-      (if a.disability_level = AtLeast65 then $9,000 else $3,000)
-      + (if a.disability_level = AtLeast65
-            or a.requires_assistance_or_reduced_mobility
-         then $3,000 else $0)
+      (decimal of ((if a.disability_level = AtLeast65 then $9,000 else $3,000)
+                   + (if a.disability_level = AtLeast65
+                         or a.requires_assistance_or_reduced_mobility
+                      then $3,000 else $0)))
+      / (decimal of (Integer.max of (a.taxpayers_sharing_minimum, 1)))
 
   # Art. 61.1.ª: el mínimo por discapacidad de los ascendientes y descendientes
-  # se prorratea entre los contribuyentes con derecho; el del contribuyente
-  # sobre sí mismo no.
+  # se prorratea entre los contribuyentes con derecho a cada persona (nota 3) y
+  # en `decimal` hasta la conversión final a `money` (ADR 003 §3.c.1); el del
+  # contribuyente sobre sí mismo no se prorratea.
   definition descendants_disability_allowance equals
-    (Money.sum of descendants_disability_amounts) / taxpayers_sharing_minimum
+    $1.00 * (Decimal.sum of descendants_prorated_disability_amounts)
 
   definition ascendants_disability_allowance equals
-    (Money.sum of ascendants_disability_amounts) / taxpayers_sharing_minimum
+    $1.00 * (Decimal.sum of ascendants_prorated_disability_amounts)
 
   definition disability_allowance equals
     contributor_disability_allowance
@@ -617,4 +704,4 @@ No obstante, cuando los contribuyentes tengan distinto grado de parentesco con e
 
 5.ª Para la aplicación del mínimo por ascendientes, será necesario que éstos convivan con el contribuyente, al menos, la mitad del período impositivo o, en el caso de fallecimiento del ascendiente antes de la finalización de este, la mitad del período transcurrido entre el inicio del período impositivo y la fecha de fallecimiento.
 
-Las cinco normas se aplican así: la 1.ª, con `taxpayers_sharing_minimum` (primer párrafo) y fuera del alcance en el segundo párrafo; la 2.ª, con la exclusión del `scope` de generación de cada mínimo; la 3.ª, con `accrual_date` como fecha de referencia de `Fiscal_types.CompletedAge`; la 4.ª, con `death_date` y las excepciones de importe; la 5.ª, con el período de convivencia del `Ascendant`.
+Las cinco normas se aplican así: la 1.ª, con el `taxpayers_sharing_minimum` de cada `Descendant` y de cada `Ascendant` (primer párrafo, prorrateo por persona) y fuera del alcance en el segundo párrafo; la 2.ª, con la exclusión del `scope` de generación de cada mínimo; la 3.ª, con `accrual_date` como fecha de referencia de `Fiscal_types.CompletedAge`, salvo para la persona fallecida, cuya edad se computa a la fecha de fallecimiento (nota 4); la 4.ª, con `death_date` y las excepciones de importe; la 5.ª, con el período de convivencia del `Ascendant`.
