@@ -17,7 +17,7 @@ Decisiones de modelado que la letra de la ley no cierra, y que se aplican aquí:
 6. **Abono anticipado (arts. 81.4 y 81 bis.3; RIRPF 60.5.3.º y 60 bis.5.3.º).** Cuando se solicita el abono anticipado, la deducción no minora la cuota diferencial y la diferencia entre la deducción y lo percibido se regulariza en la declaración. Los *scopes* devuelven la deducción legal en un campo y, aparte, el importe que minora la cuota diferencial: sin abono anticipado coincide con la deducción; con abono anticipado es la diferencia, que puede ser negativa (cantidades percibidas en exceso, que se ingresan).
 7. **Prorrateo (art. 81 bis.1, párrafo octavo, y RIRPF 60.4).** `taxpayers_sharing_deduction` es el número de contribuyentes con derecho a la deducción respecto del mismo descendiente, ascendiente, familia numerosa o menor de tres años; el importe se reparte por partes iguales. La cesión del derecho del art. 81 bis.4 y del RIRPF 60 bis.5 no se modela (ver §6).
 8. **Límite de cotizaciones (art. 81 bis.2 y RIRPF 60 bis.1).** Entra por persona en `social_security_contributions` y ya referido a las cotizaciones devengadas con posterioridad al momento en que se cumplen los requisitos y por sus importes íntegros, sin bonificaciones, como fija el RIRPF. No se aplica a los contribuyentes que perciben las prestaciones del párrafo séptimo del art. 81 bis.1.
-9. **Redondeos.** No hay regla de redondeo del BOE para estos preceptos: rige el redondeo nativo de `money` de `src/core/fiscal_types.catala_en.md` §4, que redondea a céntimos en cada operación.
+9. **Redondeos.** No hay regla de redondeo del BOE para estos preceptos: rige el redondeo nativo de `money` de `src/core/fiscal_types.catala_en.md` §4, que redondea a céntimos en cada operación. Las cuantías del art. 81 y del art. 81 bis que se prorratean por meses y por cotitulares se componen en `decimal` y se redondean una sola vez (ADR 003 §3.c, divergencia D-3b); los importes del art. 81 bis.1 a) a d) no encadenan una división inexacta porque 1.200 y 600 euros entre 12 son 100 y 50 euros exactos.
 
 ## 1. Estructuras propias del módulo
 
@@ -242,26 +242,37 @@ scope MaternityDeduction:
   # requisitos. Art. 81.3, párrafo segundo: la deducción del mes en que se completa
   # el período de 30 días cotizados se incrementa en 150 euros. RIRPF 60.4: el
   # importe se prorratea por partes iguales entre los contribuyentes con derecho.
+  # La cuantía por hijo es una sola magnitud —el importe anual del art. 81.1
+  # prorrateado por meses y por cotitulares—, así que la cadena se compone en
+  # `decimal` y se redondea una sola vez, al convertir los euros a `money`
+  # (`$1.00 * …`), como exige el ADR 003 §3.c.1 y §3.c.3 y con ello se cierra la
+  # divergencia D-3b: `$1,200.00 * (decimal of meses) / 12 / cotitulares`
+  # redondeaba en la división por 12 y otra vez en la del prorrateo.
   label maternity_deduction_art_81_1_and_81_3
   definition maternity_deduction equals
     Money.sum of (map each child among children_generating_maternity_deduction to
-      ($1,200.00 * (decimal of child.months_with_entitlement) / 12
-        + (if child.social_security_registered_later_with_30_days then $150.00 else $0))
-      / child.taxpayers_sharing_deduction)
+      let amount_in_euros equals
+        (1200.0 * (decimal of child.months_with_entitlement) / 12.0
+          + (if child.social_security_registered_later_with_30_days then 150.0 else 0.0))
+        / (decimal of child.taxpayers_sharing_deduction)
+      in $1.00 * amount_in_euros)
 
   # Art. 81.2 y 81.3, párrafo tercero, y RIRPF 60.1: incremento de hasta 1.000
   # euros anuales, proporcional a los meses en que se cumplen a la vez los
   # requisitos de los apartados 1 y 2 y con el límite del gasto efectivo no
   # subvencionado satisfecho por ese hijo. Los meses posteriores al cumplimiento
   # de los tres años que admite el segundo párrafo del apartado 2 entran en
-  # custody_expense_months, no en months_with_entitlement.
+  # custody_expense_months, no en months_with_entitlement. Igual que en el art.
+  # 81.1, la cadena —meses, tope del gasto y prorrateo— se compone en `decimal` y
+  # el único redondeo es el de la conversión a `money` (ADR 003 §3.c y D-3b).
   label maternity_custody_increment_art_81_2
   definition maternity_custody_increment equals
     Money.sum of (map each child among children_meeting_requirements_except_age to
-      (Money.min of
-        ($1,000.00 * (decimal of child.custody_expense_months) / 12),
-        child.custody_expenses)
-      / child.taxpayers_sharing_deduction)
+      let amount_in_euros equals
+        Decimal.min of
+          (1000.0 * (decimal of child.custody_expense_months) / 12.0),
+          (decimal of child.custody_expenses)
+      in $1.00 * (amount_in_euros / (decimal of child.taxpayers_sharing_deduction)))
 
   label total_maternity_deduction_art_81
   definition total_maternity_deduction equals

@@ -173,6 +173,10 @@ declaration scope Test_W117_Maternity_Custody_Increment_Six_Months:
   output deduction scope Differential_deductions.MaternityDeduction
 
 #[test]
+declaration scope Test_W117_Maternity_Custody_Increment_Shared_Single_Rounding:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
 declaration scope Test_W117_Maternity_Thirty_Day_Increase:
   output deduction scope Differential_deductions.MaternityDeduction
 
@@ -328,6 +332,21 @@ scope Test_W117_Maternity_Custody_Increment_Six_Months:
   definition deduction.advance_payment_requested equals false
   definition deduction.advance_payment_received equals $0
   assertion deduction.maternity_custody_increment = $500.00
+
+scope Test_W117_Maternity_Custody_Increment_Shared_Single_Rounding:
+  # Divergencia D-3b del ADR 003 (§3.c): el incremento del art. 81.2 es una sola
+  # magnitud —mil euros anuales por los meses en que coinciden los requisitos y
+  # prorrateados por partes iguales (RIRPF 60.4)—. Dos meses y dos contribuyentes
+  # dan 1.000 * 2 / 12 / 2 = 83,3333 euros, que con un solo redondeo son 83,33.
+  # El cálculo anterior redondeaba primero la división por 12 (166,67) y luego la
+  # del prorrateo (83,335), y daba 83,34.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 0 -- custody_expenses: $5,000.00 -- custody_expense_months: 2 -- taxpayers_sharing_deduction: 2 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_custody_increment = $83.33
+  assertion deduction.total_maternity_deduction = $83.33
 
 scope Test_W117_Maternity_Thirty_Day_Increase:
   # Art. 81.3, párrafo segundo: la deducción del mes en que se completa el período
