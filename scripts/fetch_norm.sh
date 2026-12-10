@@ -6,6 +6,8 @@
 #
 # Uso:
 #   scripts/fetch_norm.sh <legalize_path> <local_path> [commit]
+#   scripts/fetch_norm.sh --add --id <id> [--boe-id <boe>] [--tax-year <año>]
+#                          [--ccaa <ccaa>] [--title <título>] <legalize_path> <local_path> [commit]
 #   scripts/fetch_norm.sh --verify
 #   scripts/fetch_norm.sh --help
 #
@@ -16,8 +18,12 @@
 # norma y una o más instantáneas históricas (p. ej. sources/lirpf_35_2006/2026/pre2027/). Cada
 # destino es una entrada propia del MANIFEST con su id, su commit y su SHA-256; el emparejamiento
 # va por `local_path` y solo recurre a `legalize_path` si ningún destino coincide. En las
-# instantáneas históricas (campo `snapshot_of`) el commit es obligatorio: sin él el script
-# resolvería el último commit del fichero, que ya es la redacción posterior.
+# instantáneas históricas (campos `snapshot_of` o `historical_of`) el commit es obligatorio: sin
+# él el script resolvería el último commit del fichero, que ya es la redacción posterior.
+#
+# `--add` da de alta la entrada en el MANIFEST antes de descargar, para no editar el JSON a mano
+# ni depender de que la entrada exista. Si ya hay una entrada con ese `id` o ese `local_path`, no
+# la duplica: la reutiliza y solo rellena los campos que falten.
 #
 # Idempotente: si el fichero local ya tiene el SHA-256 del commit fijado no se reescribe y el
 # MANIFEST conserva sus valores. Cada norma guarda su propio campo `commit`; el campo global
@@ -36,6 +42,9 @@ uso() {
   cat <<'USO'
 Uso:
   scripts/fetch_norm.sh <legalize_path> <local_path> [commit]
+  scripts/fetch_norm.sh --add --id <id> [--boe-id <boe>] [--tax-year <año>]
+                         [--ccaa <ccaa>] [--title <título>]
+                         <legalize_path> <local_path> [commit]
   scripts/fetch_norm.sh --verify
 
   <legalize_path>  ruta del fichero dentro de legalize-es,
@@ -44,10 +53,18 @@ Uso:
                    p. ej. sources/lirpf_35_2006/2026/BOE-A-2006-20764.md
   [commit]         SHA completo (40 hex) del commit de legalize-es. Si se omite se
                    resuelve el último commit que tocó <legalize_path>; es obligatorio
-                   en las instantáneas históricas (campo 'snapshot_of').
+                   en las instantáneas históricas (campos 'snapshot_of' o
+                   'historical_of').
+
+  --add            da de alta la entrada en sources/MANIFEST.json antes de descargar.
+  --id             identificador de la entrada nueva (obligatorio con --add).
+  --boe-id         identificador del BOE de la norma (p. ej. BOE-A-2011-18161).
+  --tax-year       ejercicio al que sirve la copia (p. ej. 2026).
+  --ccaa           comunidad autónoma, solo en las normas de sources/ccaa/.
+  --title          título oficial de la norma, tal cual lo publica el BOE.
 
   --verify         recomprueba el SHA-256 de todo lo listado en sources/MANIFEST.json
-                   y falla si algún fichero no coincide o no existe.
+                   y falla si algún fichero no coincide, no existe o está duplicado.
 USO
 }
 
@@ -171,7 +188,82 @@ if nuevo != actual:
 PY
 }
 
-# Indica si el destino es una instantánea histórica (campo 'snapshot_of'): 'si' o 'no'.
+# Da de alta una norma nueva en MANIFEST.json (`--add`), con los metadatos que no se pueden
+# deducir del fichero descargado. Si la entrada ya existe —por `id` o por `local_path`— no la
+# duplica: reutiliza la que hay y solo rellena los campos que estén vacíos.
+registrar_en_manifest() {
+  local id="$1" boe_id="$2" tax_year="$3" ccaa="$4" title="$5"
+  local legalize_path="$6" local_path="$7"
+  python3 - "$MANIFEST" "$id" "$boe_id" "$tax_year" "$ccaa" "$title" \
+    "$legalize_path" "$local_path" <<'PY'
+import json
+import sys
+
+(
+    manifest_path,
+    entry_id,
+    boe_id,
+    tax_year,
+    ccaa,
+    title,
+    legalize_path,
+    local_path,
+) = sys.argv[1:9]
+
+with open(manifest_path, encoding="utf-8") as fh:
+    datos = json.load(fh)
+
+normas = datos.get("norms")
+if not isinstance(normas, list):
+    sys.exit("fetch_norm: sources/MANIFEST.json no tiene una lista 'norms'")
+
+metadatos = [
+    ("id", entry_id),
+    ("boe_id", boe_id),
+    ("ccaa", ccaa),
+    ("title", title),
+    ("tax_year", int(tax_year) if tax_year else None),
+    ("legalize_path", legalize_path),
+    ("local_path", local_path),
+]
+
+objetivo = None
+for norma in normas:
+    if norma.get("id") == entry_id or norma.get("local_path") == local_path:
+        objetivo = norma
+        break
+
+alta = "reutilizada"
+if objetivo is None:
+    objetivo = {}
+    normas.append(objetivo)
+    alta = "alta"
+
+for clave, valor in metadatos:
+    if valor is None or valor == "":
+        continue
+    if objetivo.get(clave) in (None, ""):
+        objetivo[clave] = valor
+        continue
+    if objetivo[clave] != valor:
+        print(
+            f"fetch_norm: aviso: la entrada {objetivo.get('id')} ya declaraba "
+            f"{clave}={objetivo[clave]!r}; se conserva y se ignora {valor!r}",
+            file=sys.stderr,
+        )
+
+nuevo = json.dumps(datos, indent=2, ensure_ascii=False) + "\n"
+with open(manifest_path, encoding="utf-8") as fh:
+    actual = fh.read()
+if nuevo != actual:
+    with open(manifest_path, "w", encoding="utf-8") as fh:
+        fh.write(nuevo)
+print(alta)
+PY
+}
+
+# Indica si el destino es una instantánea histórica (campos 'snapshot_of' o 'historical_of'):
+# 'si' o 'no'.
 destino_es_instantanea() {
   python3 - "$MANIFEST" "$1" <<'PY'
 import json
@@ -182,7 +274,7 @@ with open(manifest_path, encoding="utf-8") as fh:
     datos = json.load(fh)
 for norma in datos.get("norms", []):
     if norma.get("local_path") == local_path:
-        print("si" if norma.get("snapshot_of") else "no")
+        print("si" if norma.get("snapshot_of") or norma.get("historical_of") else "no")
         break
 else:
     print("no")
@@ -202,11 +294,23 @@ with open(manifest_path, encoding="utf-8") as fh:
     datos = json.load(fh)
 
 fallos = []
+vistos_local: dict[str, str] = {}
+vistos_id: dict[str, str] = {}
 for norma in datos.get("norms", []):
     etiqueta = norma.get("id") or norma.get("local_path") or "<sin id>"
     local = norma.get("local_path")
     esperado = norma.get("sha256")
     commit = norma.get("commit")
+    # Un `local_path` o un `id` repetido deja dos entradas para el mismo fichero y hace que el
+    # emparejamiento del MANIFEST sea ambiguo: es un fallo, no un aviso.
+    if local and local in vistos_local:
+        fallos.append(f"{etiqueta}: local_path duplicado con {vistos_local[local]} ({local})")
+    if norma.get("id") and norma["id"] in vistos_id:
+        fallos.append(f"{etiqueta}: id duplicado con {vistos_id[norma['id']]}")
+    if local:
+        vistos_local.setdefault(local, etiqueta)
+    if norma.get("id"):
+        vistos_id.setdefault(norma["id"], etiqueta)
     if not local:
         fallos.append(f"{etiqueta}: entrada sin local_path")
         continue
@@ -236,18 +340,42 @@ PY
 }
 
 principal() {
-  if [ "$#" -eq 1 ]; then
+  local alta="no" id="" boe_id="" tax_year="" ccaa="" title=""
+  local -a posicionales=()
+  while [ "$#" -gt 0 ]; do
     case "$1" in
       --verify) modo_verify; return 0 ;;
       -h|--help) uso; return 0 ;;
+      --add) alta="si"; shift ;;
+      --id|--boe-id|--tax-year|--ccaa|--title)
+        [ "$#" -ge 2 ] || { uso >&2; exit 2; }
+        case "$1" in
+          --id) id="$2" ;;
+          --boe-id) boe_id="$2" ;;
+          --tax-year) tax_year="$2" ;;
+          --ccaa) ccaa="$2" ;;
+          --title) title="$2" ;;
+        esac
+        shift 2
+        ;;
+      -*) uso >&2; exit 2 ;;
+      *) posicionales+=("$1"); shift ;;
     esac
-  fi
-  if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+  done
+
+  if [ "${#posicionales[@]}" -lt 2 ] || [ "${#posicionales[@]}" -gt 3 ]; then
     uso >&2
     exit 2
   fi
+  if [ "$alta" = "si" ] && [ -z "$id" ]; then
+    fallo "--add necesita --id (identificador de la entrada en el MANIFEST)"
+  fi
+  if [ "$alta" = "no" ] && [ -n "$boe_id$tax_year$ccaa$title" ]; then
+    fallo "--boe-id, --tax-year, --ccaa y --title solo valen junto a --add"
+  fi
 
-  local legalize_path="$1" local_path="$2" commit="${3:-}"
+  local legalize_path="${posicionales[0]}" local_path="${posicionales[1]}"
+  local commit="${posicionales[2]:-}"
   [ -n "$legalize_path" ] || fallo "legalize_path vacío"
   case "$local_path" in
     sources/*) ;;
@@ -259,6 +387,11 @@ principal() {
 
   exigir_json_manifest
   command -v curl >/dev/null 2>&1 || fallo "necesito curl para descargar"
+
+  if [ "$alta" = "si" ]; then
+    printf 'Alta en el MANIFEST: %s (%s)\n' "$id" "$(registrar_en_manifest \
+      "$id" "$boe_id" "$tax_year" "$ccaa" "$title" "$legalize_path" "$local_path")"
+  fi
 
   if [ -z "$commit" ]; then
     if [ "$(destino_es_instantanea "$local_path")" = "si" ]; then
