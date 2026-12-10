@@ -39,7 +39,14 @@
               # El runtime C de Catala usa GMP (entero/decimal exactos).
               pkgs.gmp
               pkgs.gnumake
-              pkgs.python3
+              # Backend Python de Catala (lo usa `clerk test --backend python`)
+              # más las dependencias del fuzzing de `tests/fuzzing/`.
+              (pkgs.python3.withPackages (
+                ps: [
+                  ps.hypothesis
+                  ps.pytest
+                ]
+              ))
               pkgs.ninja
               pkgs.git
               pkgs.bashInteractive

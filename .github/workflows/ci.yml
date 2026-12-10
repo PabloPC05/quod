@@ -50,3 +50,18 @@ jobs:
             clerk test --backend c
             clerk build
           '
+
+      # Wave Gate 3 de docs/PLAN.md: fuzzing con Hypothesis sobre el backend
+      # Python que acaba de generar `clerk build` en `_target/python`. El perfil
+      # `ci` son 4.000 ejemplos por test; el gate completo (10.000, 10 min
+      # medidos) se lanza en local con `QUOD_FUZZ_PROFILE=default` o subiendo
+      # `QUOD_FUZZ_EXAMPLES`.
+      - name: Fuzzing de invariantes (Hypothesis)
+        timeout-minutes: 30
+        env:
+          QUOD_FUZZ_PROFILE: ci
+          QUOD_FUZZ_REQUIRE_TARGET: "1"
+        run: |
+          LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c '
+            python3 -m pytest tests/fuzzing -q
+          '
