@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Tests del comprobador de contratos `produces` / `consumes` (scripts/check_contracts.py).
+
+Se ejecutan sin dependencias externas:
+
+    python3 -m unittest discover -s scripts/tests
+    python3 scripts/tests/test_check_contracts.py
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parents[1]
+ROOT = SCRIPTS_DIR.parent
+sys.path.insert(0, str(SCRIPTS_DIR))
+
+import check_contracts as cc  # noqa: E402
+
+MODULE_FIXTURE = """\
+> Module Modulo_de_prueba
+> Using Otro_modulo
+
+# Módulo de prueba
+
+```catala-metadata
+declaration scope Scope_de_prueba:
+  input entrada_a content money
+  internal intermedia content decimal
+  output salida_b content Fiscal_types.FilingMode
+  sub_scope scope Otro_modulo.Scope_ajeno
+```
+
+```catala
+scope Scope_de_prueba:
+  definition sub_scope.entrada equals entrada_a
+  definition salida_b equals
+    (output of Otro_modulo.Scope_ajeno with { -- entrada: entrada_a }).resultado
+```
+"""
+
+
+class NormalizeTypeTest(unittest.TestCase):
+    def test_quita_calificador_de_modulo(self) -> None:
+        self.assertEqual(cc.normalize_type("Joint_filing.FamilyUnitModality"), "FamilyUnitModality")
+        self.assertEqual(
+            cc.normalize_type("list of Fiscal_math.ScaleBracket"), "list of ScaleBracket"
+        )
+
+    def test_quita_comentarios_y_compacta_espacios(self) -> None:
+        self.assertEqual(cc.normalize_type("optional  of  date  # nota"), "optional of date")
+        self.assertEqual(cc.normalize_type(" money "), "money")
+
+
+class ParseModuleTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self._tmp.name) / "modulo_de_prueba.catala_en.md"
+        self.path.write_text(MODULE_FIXTURE, encoding="utf-8")
+        self.module = cc.parse_module(self.path)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_cabecera_y_using(self) -> None:
+        self.assertIsNotNone(self.module)
+        assert self.module is not None
+        self.assertEqual(self.module.name, "Modulo_de_prueba")
+        self.assertEqual(self.module.using, {"Otro_modulo"})
+
+    def test_declaraciones_con_tipo_y_kind(self) -> None:
+        assert self.module is not None
+        scope = self.module.scopes["Scope_de_prueba"]
+        self.assertEqual(scope.members["entrada_a"][0], "input")
+        self.assertEqual(scope.members["entrada_a"][1], "money")
+        self.assertEqual(scope.members["intermedia"][0], "internal")
+        self.assertEqual(scope.members["salida_b"][0], "output")
+        self.assertEqual(scope.members["salida_b"][1], "FilingMode")
+        self.assertGreater(scope.members["entrada_a"][2], 0)
+
+    def test_subscope_y_llamada_en_linea(self) -> None:
+        assert self.module is not None
+        scope = self.module.scopes["Scope_de_prueba"]
+        self.assertEqual(scope.subscopes["sub_scope"][0], "Otro_modulo.Scope_ajeno")
+        self.assertIn("Otro_modulo.Scope_ajeno", self.module.inline_calls)
+
+
+class ReportTest(unittest.TestCase):
+    def test_mismatch_registrado_no_bloquea(self) -> None:
+        report = cc.Report()
+        report.settle(
+            "mismatch",
+            "W1-00",
+            "consumes A.b (money) ← W1-99 X.y",
+            ["`A` no declara `b`"],
+            "src/x.catala_en.md:1",
+            "nota de prueba",
+        )
+        self.assertEqual(report.errors, [])
+        self.assertEqual(len(report.mismatches), 1)
+        self.assertIn("no declara", report.mismatches[0]["message"])
+        self.assertIn("nota de prueba", report.mismatches[0]["message"])
+
+    def test_error_sin_marcar_bloquea(self) -> None:
+        report = cc.Report()
+        report.settle(None, "W1-00", "produces A.b (money)", ["`A` no declara `b`"], None, None)
+        self.assertEqual(len(report.errors), 1)
+        self.assertEqual(report.mismatches, [])
+
+    def test_entrada_marcada_sin_desajuste_se_lista(self) -> None:
+        report = cc.Report()
+        report.settle("mismatch", "W1-00", "consumes A.b (money)", [], None, "solo el nombre cambia")
+        self.assertEqual(len(report.mismatches), 1)
+
+
+class BacklogContratosTest(unittest.TestCase):
+    """Guardas sobre el fichero real: forma del contrato y coherencia con el código."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.backlog = json.loads(cc.BACKLOG_PATH.read_text(encoding="utf-8"))
+
+    def test_todo_ticket_con_modulo_declara_las_dos_listas(self) -> None:
+        for ticket in self.backlog["tickets"]:
+            if not ticket.get("module_name"):
+                continue
+            with self.subTest(ticket=ticket["id"]):
+                self.assertIsInstance(ticket.get("produces"), list)
+                self.assertIsInstance(ticket.get("consumes"), list)
+
+    def test_status_solo_admite_mismatch_o_pending(self) -> None:
+        for ticket in self.backlog["tickets"]:
+            for key in ("produces", "consumes"):
+                for entry in ticket.get(key) or []:
+                    status = entry.get("status")
+                    if status is None:
+                        continue
+                    with self.subTest(ticket=ticket["id"], entry=entry.get("name")):
+                        self.assertIn(status, cc.MARKED_STATUSES)
+                        # Un `mismatch` es un hueco concreto y siempre lleva nota que lo explica;
+                        # un `pending` puede ser solo un módulo aún no fusionado en main.
+                        if status == "mismatch":
+                            self.assertTrue(entry.get("note"), "un mismatch debe llevar note")
+
+    def test_consumes_tiene_las_claves_obligatorias(self) -> None:
+        for ticket in self.backlog["tickets"]:
+            for entry in ticket.get("consumes") or []:
+                with self.subTest(ticket=ticket["id"], entry=entry.get("name")):
+                    for key in ("scope", "name", "type", "from", "from_scope", "from_name"):
+                        self.assertIn(key, entry)
+
+    def test_comprobador_en_verde(self) -> None:
+        report = cc.run()
+        self.assertEqual(
+            [f"{e['ticket']}: {e['message']}" for e in report.errors],
+            [],
+            "check_contracts.py no debe tener errores sin registrar",
+        )
+        self.assertGreater(report.stats["produces"], 0)
+        self.assertGreater(report.stats["consumes"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
