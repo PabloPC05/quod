@@ -27,7 +27,10 @@ Decisiones de modelado que la letra de los dos artículos no cierra y que se apl
    deducir dos veces el límite legal. Por eso el tope y la parte del prorrateo se combinan en
    `decimal` con `Decimal.min` —`Decimal.min of (tope × parte, base × coeficiente × parte)` es el
    tope legal repartido sin ninguna división intermedia— y la conversión a `money` es única
-   (ADR 003 §3.c.1 y §3.d.1).
+   (ADR 003 §3.c.1 y §3.d.1). Esa cadena se acota además por abajo con `Decimal.max of (0.0, …)`:
+   el importe de una deducción en cuota nunca es negativo (ADR 003 §4.1) y, sin el suelo, una base
+   negativa del llamador vencería al tope positivo del artículo y devolvería un importe negativo que
+   la cuota líquida tendría que sumar.
 3. **Redondeo único en las dos cadenas.** El porcentaje, la duplicación por discapacidad y la parte
    del prorrateo se componen en `decimal` y sobre la base hay un solo producto por rama del tope,
    con la conversión a `money` una sola vez (AGENTS.md §5.4 y ADR 003 §3.d.1). El único importe
@@ -174,11 +177,14 @@ scope GaliciaChildcareDeduction:
          else tax_base_minus_personal_and_family_allowance <= $31,000)
   # El tope del párrafo primero se aplica al importe del contribuyente y el prorrateo del párrafo
   # final después, así que los dos van en `decimal` y la conversión a `money` es única
-  # (nota 2 y ADR 003 §3.c.1).
+  # (nota 2 y ADR 003 §3.c.1). El suelo en `0.0` es de la nota 2: una base negativa del llamador no
+  # puede producir una deducción negativa ni vencer al tope positivo de 400 o 600 euros (ADR 003
+  # §4.1).
   consequence equals
-    $1.00 * (Decimal.min of
-               ((decimal of maximum_deduction) * sharing_share),
-               ((decimal of childcare_deduction_base) * coefficient * sharing_share))
+    $1.00 * (Decimal.max of
+               (0.0, Decimal.min of
+                       ((decimal of maximum_deduction) * sharing_share),
+                       ((decimal of childcare_deduction_base) * coefficient * sharing_share)))
 ```
 
 ## Artículo 5.Siete. Deducción por alquiler de vivienda habitual
@@ -251,9 +257,12 @@ scope GaliciaPrimaryResidenceRentDeduction:
     and deposit_or_denunciation_evidence
     and tax_base_before_minimum_reductions <= $22,000
   # Tope por contrato antes del prorrateo del párrafo sexto, todo en `decimal` con una sola
-  # conversión a `money` (nota 2 y ADR 003 §3.c.1).
+  # conversión a `money` (nota 2 y ADR 003 §3.c.1). El suelo en `0.0` es de la nota 2: una base
+  # negativa del llamador no puede producir una deducción negativa ni vencer al tope positivo de
+  # 300 o 600 euros (ADR 003 §4.1).
   consequence equals
-    $1.00 * (Decimal.min of
-               ((decimal of maximum_deduction) * sharing_share),
-               ((decimal of rent_deduction_base) * coefficient * sharing_share))
+    $1.00 * (Decimal.max of
+               (0.0, Decimal.min of
+                       ((decimal of maximum_deduction) * sharing_share),
+                       ((decimal of rent_deduction_base) * coefficient * sharing_share)))
 ```

@@ -992,3 +992,81 @@ scope Test_Galicia_ProgressiveScale_Single_Absent_Bracket:
   definition scale.base_amount equals $35,200.00
   assertion scale.scale_gross_tax = $7,920.00
 ```
+
+## 9. Saneamiento de la tanda 2B — el mínimo del ahorro nunca es negativo
+
+El art. 56.2 reparte el mínimo entre las dos bases y el art. 76.1.2.º resta la cuota de la escala
+sobre la parte del ahorro. Esa parte se acota por arriba con la base del ahorro —es, por definición,
+una parte de la base— y por abajo con `$0`, porque el importe que se resta en el art. 76 no puede
+convertirse en una suma cuando el dato del llamador llega fuera de dominio. Los arts. 50.1 y 50.2
+LIRPF describen la base del ahorro como un saldo positivo, de modo que una base del ahorro negativa es
+la clase de entrada `negative_money` y no un supuesto regulado.
+
+Cálculo a mano con el mínimo de `$4,000.00` y base general de `$30,000.00`: el mínimo forma parte de
+la base general por sus `$4,000.00` y el resto (`$0.00`) es la parte del ahorro. La tabla del art. 4
+da escala(30.000,00) = 1.168,68 + 941,70 + (30.000,00 − 21.068,60) × 14,9 % = 3.441,16, y
+escala(4.000,00) = 4.000,00 × 9 % = 360,00, luego la cuota general es 3.081,16.
+
+```catala
+#[test]
+declaration scope Test_Galicia_Minimum_Split_Negative_Savings_Base:
+  output result scope Galicia_scale.GaliciaMinimumAllocation
+
+scope Test_Galicia_Minimum_Split_Negative_Savings_Base:
+  # Base general −1.500,00 (párrafo tercero del art. 56.2) y base del ahorro −800,00: el
+  # mínimo de 4.000,00 pasa íntegro al ahorro y la parte que cabe en una base negativa es
+  # 0,00; con solo el recorte superior el importe sería −800,00.
+  definition result.general_taxable_base equals -$1,500.00
+  definition result.savings_taxable_base equals -$800.00
+  definition result.regional_personal_and_family_allowance equals $4,000.00
+  assertion result.regional_minimum_in_general_base = $0.00
+  assertion result.regional_minimum_in_savings_base = $0.00
+```
+
+Una base del ahorro negativa con base general positiva deja la cuota del ahorro en cero y la íntegra
+autonómica en la sola cuota general: 3.441,16 (escala de 30.000,00) − 360,00 (escala del mínimo de
+4.000,00) = 3.081,16.
+
+```catala
+#[test]
+declaration scope Test_Galicia_Gross_Tax_Negative_Savings_Base:
+  output result scope Galicia_scale.GaliciaGrossTax
+
+scope Test_Galicia_Gross_Tax_Negative_Savings_Base:
+  definition result.general_taxable_base equals $30,000.00
+  definition result.savings_taxable_base equals -$1,000.00
+  definition result.regional_personal_and_family_allowance equals $4,000.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $3,081.16
+  assertion result.regional_savings_gross_tax = $0.00
+  assertion result.regional_gross_tax = $3,081.16
+```
+
+Un mínimo que supera la base del ahorro positiva: 4.000,00 de mínimo con base general 0,00 y base
+del ahorro 2.500,00 deja la parte del mínimo en toda la base (2.500,00) y las dos aplicaciones de la
+escala del art. 76 dan el mismo importe, 2.500,00 × 9,5 % = 237,50, luego la cuota es 0,00.
+
+```catala
+#[test]
+declaration scope Test_Galicia_Savings_Minimum_Above_Savings_Base:
+  output result scope Galicia_scale.GaliciaSavingsScale
+
+scope Test_Galicia_Savings_Minimum_Above_Savings_Base:
+  definition result.savings_taxable_base equals $2,500.00
+  definition result.regional_minimum_in_savings_base equals $2,500.00
+  assertion result.regional_savings_gross_tax = $0.00
+
+#[test]
+declaration scope Test_Galicia_Minimum_Split_Exceeding_Savings_Base:
+  output result scope Galicia_scale.GaliciaMinimumAllocation
+
+scope Test_Galicia_Minimum_Split_Exceeding_Savings_Base:
+  # El resto del mínimo (4.000,00) supera la base del ahorro (2.500,00): la parte del
+  # ahorro es toda la base y no el resto.
+  definition result.general_taxable_base equals $0.00
+  definition result.savings_taxable_base equals $2,500.00
+  definition result.regional_personal_and_family_allowance equals $4,000.00
+  assertion result.regional_minimum_in_general_base = $0.00
+  assertion result.regional_minimum_in_savings_base = $2,500.00
+```

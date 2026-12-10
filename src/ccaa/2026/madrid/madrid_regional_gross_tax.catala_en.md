@@ -349,8 +349,13 @@ scope MadridGrossTax:
 
   # El resto no puede exceder de la base a la que se aplica: si el mínimo supera
   # también la base del ahorro, la parte correspondiente al mínimo es toda la base.
+  # El suelo de $0 cierra los dos flancos: la parte del mínimo nunca es negativa —ni
+  # cuando el resto lo es, por un mínimo autonómico fuera de dominio, ni cuando la
+  # base del ahorro llega negativa— y nunca supera la base positiva a la que se
+  # aplica (ADR 003 §4.1 y nota 6).
   definition minimum_in_savings_base equals
-    Money.min of minimum_not_in_general_base, savings_taxable_base
+    Money.max of ($0,
+                  (Money.min of minimum_not_in_general_base, savings_taxable_base))
 
   # Arts. 74 y 75 sobre la base liquidable general.
   definition general_base_scale.general_taxable_base equals general_taxable_base
@@ -429,7 +434,10 @@ scope MadridGrossTax:
    por la misma razón por la que el art. 74.1.2.º habla de «la parte de la base liquidable general
    correspondiente al mínimo»: esa parte es, por definición, una parte de la base. Una base
    liquidable general negativa hace que el mínimo pase íntegro al ahorro, que es la lectura del
-   párrafo tercero que fija el ADR 003 §4.1.
+   párrafo tercero que fija el ADR 003 §4.1. El recorte se completa con un suelo de `$0` en
+   `Money.max`: la parte del mínimo no puede ser negativa ni cuando el resto lo es ni cuando la base
+   del ahorro llega negativa, y el importe que se resta en el art. 76 nunca devuelve una cuota
+   negativa.
 7. **Art. 56.3 — los cuatro mínimos entran como datos.** Los importes de los arts. 2 a 2 quater los
    calculan los tickets de los mínimos autonómicos (W2-M-02, W2-M-03 y W2-M-04) y aquí solo se suman:
    este módulo no sustituye cuantías ni decide qué descendiente o ascendiente genera derecho al

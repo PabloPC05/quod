@@ -702,3 +702,84 @@ scope Test_GA_Cuota_Integra_Con_Anualidades:
   assertion result.regional_savings_gross_tax = $990.00
   assertion result.regional_gross_tax = $3,176.68
 ```
+
+## 8. Saneamiento de la tanda 2B (ADR 003 §4.1) — la parte del mínimo del ahorro nunca es negativa
+
+El art. 56.2 reparte el mínimo entre las dos bases y el art. 76 resta la cuota de la escala sobre esa
+parte. `regional_minimum_in_savings_base` se acota por arriba con la base del ahorro y por abajo con
+`$0`: una base del ahorro negativa —dato fuera de dominio de los arts. 50.1 y 50.2 LIRPF— no puede
+convertir la minoración del art. 76 en una suma, y un mínimo que supera la base del ahorro deja la
+parte del mínimo en toda la base, con cuota cero.
+
+```catala
+#[test]
+declaration scope Test_GA_Minimo_Base_Ahorro_Negativa:
+  output result scope Galicia_scale.GaliciaMinimumAllocation
+
+scope Test_GA_Minimo_Base_Ahorro_Negativa:
+  # Base del ahorro negativa: el resto del mínimo no cabe en ella y la parte del
+  # mínimo no puede quedarse en un importe negativo. Sin el suelo, el mínimo se
+  # repartiría con signo negativo y el art. 76 restaría una cuota negativa.
+  definition result.general_taxable_base equals -$1,000.00
+  definition result.savings_taxable_base equals -$2,000.00
+  definition result.regional_personal_and_family_allowance equals $5,789.00
+  assertion result.regional_minimum_in_general_base = $0.00
+  assertion result.regional_minimum_in_savings_base = $0.00
+
+#[test]
+declaration scope Test_GA_Minimo_Base_Ahorro_Negativa_Cuota_Integra:
+  output result scope Galicia_scale.GaliciaGrossTax
+
+scope Test_GA_Minimo_Base_Ahorro_Negativa_Cuota_Integra:
+  # Con la base del ahorro negativa la cuota del art. 76 es cero —la escala no grava
+  # por debajo de $0— y la cuota íntegra autonómica es solo la de la base general
+  # (2.920,15 con el mínimo de 5.789 y 30.000 de base, sección 3).
+  definition result.general_taxable_base equals $30,000.00
+  definition result.savings_taxable_base equals -$2,000.00
+  definition result.regional_personal_and_family_allowance equals $5,789.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $2,920.15
+  assertion result.regional_savings_gross_tax = $0.00
+  assertion result.regional_gross_tax = $2,920.15
+
+#[test]
+declaration scope Test_GA_Minimo_Resto_Igual_Que_La_Base_Del_Ahorro:
+  output result scope Galicia_scale.GaliciaMinimumAllocation
+
+scope Test_GA_Minimo_Resto_Igual_Que_La_Base_Del_Ahorro:
+  # Mínimo de 5.789 con base general 0 y base del ahorro 1.000: el resto (5.789) supera
+  # la base del ahorro y la parte del mínimo es toda la base, no el resto.
+  definition result.general_taxable_base equals $0.00
+  definition result.savings_taxable_base equals $1,000.00
+  definition result.regional_personal_and_family_allowance equals $5,789.00
+  assertion result.regional_minimum_in_general_base = $0.00
+  assertion result.regional_minimum_in_savings_base = $1,000.00
+
+#[test]
+declaration scope Test_GA_Ahorro_Minimo_Igual_A_La_Base_Sin_Cuota:
+  output result scope Galicia_scale.GaliciaSavingsScale
+
+scope Test_GA_Ahorro_Minimo_Igual_A_La_Base_Sin_Cuota:
+  # Art. 76.1.1.º y 2.º con la parte del mínimo igual a toda la base del ahorro: las dos
+  # aplicaciones de la escala dan el mismo importe (1.000 × 9,5 % = 95,00) y la cuota es 0.
+  definition result.savings_taxable_base equals $1,000.00
+  definition result.regional_minimum_in_savings_base equals $1,000.00
+  assertion result.regional_savings_gross_tax = $0.00
+
+#[test]
+declaration scope Test_GA_Minimo_Mayor_Que_La_Base_Del_Ahorro_Cuota_Integra:
+  output result scope Galicia_scale.GaliciaGrossTax
+
+scope Test_GA_Minimo_Mayor_Que_La_Base_Del_Ahorro_Cuota_Integra:
+  # Mínimo de 5.789 que supera la base del ahorro (1.000) sin base general: la parte del
+  # mínimo es toda la base del ahorro y la cuota íntegra autonómica queda en cero.
+  definition result.general_taxable_base equals $0.00
+  definition result.savings_taxable_base equals $1,000.00
+  definition result.regional_personal_and_family_allowance equals $5,789.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $0.00
+  assertion result.regional_savings_gross_tax = $0.00
+  assertion result.regional_gross_tax = $0.00
+```

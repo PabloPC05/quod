@@ -98,10 +98,12 @@ los cónyuges o, en su caso, el padre o la madre.
    no hay tramos que probar ni columna «Cuota íntegra» que contrastar. La comprobación de los tramos
    del art. 4 y de la coherencia de su columna de cuota es del ticket `W2-GA-01`
    (`test_galicia_scale_oracle.catala_en.md`).
-9. **Sin `negative_money`.** El ticket no declara esa clase de entrada y los dos importes de entrada
-   son cantidades satisfechas y una base imponible ya practicada: un importe negativo en ellos es un
-   dato fuera de dominio (ADR 003 §4.4), no un supuesto regulado. Por eso no hay ningún literal
-   negativo en este fichero.
+9. **`negative_money` solo en la base de la deducción (§17).** El ticket no declara esa clase de
+   entrada y los importes de entrada son cantidades satisfechas y una base imponible ya practicada: un
+   importe negativo en ellos es un dato fuera de dominio (ADR 003 §4.4), no un supuesto regulado. La
+   §17 fija el resultado del modelo para esas dos bases negativas —`$0.00`, nunca un importe que reste
+   de la cuota— porque el importe de una deducción en cuota no puede ser negativo (ADR 003 §4.1). Las
+   bases imponibles del art. 5.Cinco.d) y del art. 5.Siete.d) se siguen probando solo en positivo.
 10. **Cadena de excepciones: no hay ninguna.** Los dos apartados no tienen excepciones internas
     (ningún supuesto prevalece sobre otro): los requisitos son **copulativos**, de modo que el
     apartado se aplica solo si concurren todos y, si falla uno, el importe es `$0.00`. La prueba de
@@ -1432,7 +1434,120 @@ scope Test_Oracle_Galicia_Art5Siete_Zero_Base:
   assertion result.primary_residence_rent_deduction = $0.00
 ```
 
-## 17. Qué queda fuera de este fichero y por qué
+## 17. Saneamiento de la tanda 2B — la base negativa y el tope positivo
+
+Los dos apartados aplican «un porcentaje de las cantidades satisfechas» con un tope en euros. Un
+importe satisfecho negativo no es un supuesto que la ley regule: los arts. 5.Cinco y 5.Siete cuentan
+un gasto, de modo que el dato negativo es la clase de entrada `negative_money` fuera de dominio
+(ADR 003 §4.4). Lo que el modelo no puede hacer es devolver una deducción negativa: restaría euros de
+la cuota íntegra autonómica en lugar de minorarla, y además una base negativa vencería al tope
+positivo del artículo si el recorte solo tuviera cota superior.
+
+Aritmética a mano, sin ejecutar el módulo:
+
+- Art. 5.Cinco, 30 % de `-$1,500.00` = `-450,00`; con un hijo de tres años o menos el tope es
+  `$400.00` y el mínimo de los dos importes es `-450,00`, que el suelo en `0` devuelve a `$0.00`.
+- Art. 5.Cinco con dos hijos: el tope es `$600.00` y el 30 % de `-$1,500.00` sigue siendo `-450,00`;
+  el resultado es `$0.00` y no `-$450.00`.
+- Art. 5.Siete, 10 % de `-$2,000.00` = `-200,00` con el tope de `$300.00`; resultado `$0.00`.
+- Art. 5.Siete con dos hijos menores: 20 % de `-$2,000.00` = `-400,00` con el tope de `$600.00`;
+  resultado `$0.00`.
+- Prorrateo del párrafo sexto del art. 5.Siete entre tres contribuyentes: la parte del tope es
+  `300,00 ÷ 3 = 100,00` y el producto de la base `-200,00 ÷ 3 = -66,666…`; el mínimo es `-66,66…` y el
+  suelo lo devuelve a `$0.00`.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_Art5Cinco_Negative_Base_One_Child:
+  output result scope Galicia_care_and_rent_deductions.GaliciaChildcareDeduction
+scope Test_Oracle_Galicia_Art5Cinco_Negative_Base_One_Child:
+  definition result.childcare_deduction_base equals -$1,500.00
+  definition result.children_aged_three_or_less equals 1
+  definition result.both_parents_registered_in_social_security equals true
+  definition result.household_employee_registered_in_social_security equals true
+  definition result.tax_base_minus_personal_and_family_allowance equals $22,000.00
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.childcare_deduction = $0.00
+
+#[test]
+declaration scope Test_Oracle_Galicia_Art5Cinco_Negative_Base_Two_Children:
+  output result scope Galicia_care_and_rent_deductions.GaliciaChildcareDeduction
+scope Test_Oracle_Galicia_Art5Cinco_Negative_Base_Two_Children:
+  definition result.childcare_deduction_base equals -$1,500.00
+  definition result.children_aged_three_or_less equals 2
+  definition result.both_parents_registered_in_social_security equals true
+  definition result.household_employee_registered_in_social_security equals true
+  definition result.tax_base_minus_personal_and_family_allowance equals $22,000.00
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.childcare_deduction = $0.00
+
+#[test]
+declaration scope Test_Oracle_Galicia_Art5Cinco_Negative_Base_Zero_Children:
+  output result scope Galicia_care_and_rent_deductions.GaliciaChildcareDeduction
+scope Test_Oracle_Galicia_Art5Cinco_Negative_Base_Zero_Children:
+  # Sin hijos de tres años o menos no concurre el requisito de la letra a) y la regla
+  # general del art. 5.Cinco ya da $0.00: la base negativa no cambia nada.
+  definition result.childcare_deduction_base equals -$1,500.00
+  definition result.children_aged_three_or_less equals 0
+  definition result.both_parents_registered_in_social_security equals true
+  definition result.household_employee_registered_in_social_security equals true
+  definition result.tax_base_minus_personal_and_family_allowance equals $22,000.00
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.childcare_deduction = $0.00
+
+#[test]
+declaration scope Test_Oracle_Galicia_Art5Siete_Negative_Base:
+  output result scope Galicia_care_and_rent_deductions.GaliciaPrimaryResidenceRentDeduction
+scope Test_Oracle_Galicia_Art5Siete_Negative_Base:
+  definition result.rent_deduction_base equals -$2,000.00
+  definition result.minor_children_count equals 0
+  definition result.taxpayer_birth_date equals |1995-06-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.lease_contract_date equals |2015-03-01|
+  definition result.deposit_or_denunciation_evidence equals true
+  definition result.tax_base_before_minimum_reductions equals $20,000.00
+  definition result.tenant_disability_level equals None
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.primary_residence_rent_deduction = $0.00
+
+#[test]
+declaration scope Test_Oracle_Galicia_Art5Siete_Negative_Base_Two_Children:
+  output result scope Galicia_care_and_rent_deductions.GaliciaPrimaryResidenceRentDeduction
+scope Test_Oracle_Galicia_Art5Siete_Negative_Base_Two_Children:
+  definition result.rent_deduction_base equals -$2,000.00
+  definition result.minor_children_count equals 2
+  definition result.taxpayer_birth_date equals |1995-06-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.lease_contract_date equals |2015-03-01|
+  definition result.deposit_or_denunciation_evidence equals true
+  definition result.tax_base_before_minimum_reductions equals $20,000.00
+  definition result.tenant_disability_level equals None
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.primary_residence_rent_deduction = $0.00
+
+#[test]
+declaration scope Test_Oracle_Galicia_Art5Siete_Negative_Base_Shared_Three:
+  output result scope Galicia_care_and_rent_deductions.GaliciaPrimaryResidenceRentDeduction
+scope Test_Oracle_Galicia_Art5Siete_Negative_Base_Shared_Three:
+  definition result.rent_deduction_base equals -$2,000.00
+  definition result.minor_children_count equals 0
+  definition result.taxpayer_birth_date equals |1995-06-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.lease_contract_date equals |2015-03-01|
+  definition result.deposit_or_denunciation_evidence equals true
+  definition result.tax_base_before_minimum_reductions equals $20,000.00
+  definition result.tenant_disability_level equals None
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 3
+  assertion result.primary_residence_rent_deduction = $0.00
+```
+
+## 18. Qué queda fuera de este fichero y por qué
 
 1. **El cumplimiento de los requisitos de hecho** (que el gasto sea de escuela infantil o de una
    empleada del hogar, que los padres trabajen, que la fianza esté depositada) no se prueba: llega
@@ -1441,7 +1556,7 @@ scope Test_Oracle_Galicia_Art5Siete_Zero_Base:
 2. **El devengo**, igual que los plazos: la fecha de devengo es un `input` y el módulo no la
    recalcula (ADR 003 §2.4). Los casos la dejan en el 31 de diciembre, que es lo que fija el art.
    12.2 LIRPF, salvo los casos de frontera de fecha que necesitan otro día.
-3. **`negative_money`**: no es una clase declarada por el ticket y ninguno de los dos importes de
-   entrada admite un signo negativo con sentido legal (§1.9).
+3. **`negative_money` en las bases de la deducción**: se prueba en §17 solo para fijar que una base
+   negativa del llamador devuelve `$0.00` y no un importe negativo; no es un supuesto legal (§1.9).
 4. **La escala autonómica** y la coherencia de la columna «Cuota íntegra» del art. 4: son del ticket
    `W2-GA-01` (§1.8).

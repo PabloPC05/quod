@@ -887,3 +887,74 @@ scope Test_Oracle_Madrid_Art5_Three_Children_Not_Both_Adoptive_Parents_Individua
   definition result.taxpayers_sharing_deduction equals 3
   assertion result.international_adoption_deduction = $2,165.10
 ```
+
+## Saneamiento de la tanda 2B — contadores de hijos negativos
+
+El art. 4.1 dice «721,70 euros por cada hijo nacido o adoptado» y el art. 5.1 «721,70 euros por cada
+hijo adoptado»: un número negativo de hijos no describe ningún supuesto de la ley y es un dato fuera de
+dominio del llamador (ADR 003 §4.4). Como los dos importes son deducciones **en la cuota**, el modelo no
+puede devolver un importe negativo que la aumente (ADR 003 §4.1): el contador se acota a `0` en las
+cuatro ramas del coeficiente, de modo que un `-1` da `$0.00` y no `-$721.70`, y el factor `2,0` del
+art. 4.2 no convierte `-2` en `-4`.
+
+```catala
+#[test]
+declaration scope Test_Oracle_Madrid_Art4_Negative_Children_Count:
+  output result scope Madrid_birth_and_adoption_deductions.MadridBirthOrAdoptionDeduction
+scope Test_Oracle_Madrid_Art4_Negative_Children_Count:
+  definition result.children_count equals -3
+  definition result.multiple_birth_or_adoption equals false
+  definition result.first_period equals false
+  definition result.lives_with_both_parents equals false
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.article_4_income_limit_met equals true
+  definition result.family_unit_income_limit_met equals true
+  assertion result.birth_or_adoption_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Madrid_Art4_Negative_Children_Count_Multiple_First_Period:
+  output result scope Madrid_birth_and_adoption_deductions.MadridBirthOrAdoptionDeduction
+scope Test_Oracle_Madrid_Art4_Negative_Children_Count_Multiple_First_Period:
+  # Art. 4.2: la cuantía del primer período «se incrementará en 721,70 euros por cada hijo», es
+  # decir, se duplica. Con -4 hijos el coeficiente sería -8 y el importe -5.773,60; el contador
+  # acotado a 0 deja la deducción en 0,00.
+  definition result.children_count equals -4
+  definition result.multiple_birth_or_adoption equals true
+  definition result.first_period equals true
+  definition result.lives_with_both_parents equals false
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.article_4_income_limit_met equals true
+  definition result.family_unit_income_limit_met equals true
+  assertion result.birth_or_adoption_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Madrid_Art5_Negative_Adopted_Children_Count:
+  output result scope Madrid_birth_and_adoption_deductions.MadridInternationalAdoptionDeduction
+scope Test_Oracle_Madrid_Art5_Negative_Adopted_Children_Count:
+  definition result.adopted_children_count equals -2
+  definition result.lives_with_both_adoptive_parents equals false
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.international_adoption_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Madrid_Art5_Negative_Adopted_Children_Count_Both_Parents:
+  output result scope Madrid_birth_and_adoption_deductions.MadridInternationalAdoptionDeduction
+scope Test_Oracle_Madrid_Art5_Negative_Adopted_Children_Count_Both_Parents:
+  # Art. 5.3: con ambos padres adoptivos el importe se incrementa un 50 % y se prorratea. Con -2
+  # hijos el coeficiente sería 1,5 × (-2) ÷ 3 y el importe negativo; el contador acotado a 0 y el
+  # prorrateo del art. 5.3 sin tocar dejan el resultado en 0,00.
+  definition result.adopted_children_count equals -2
+  definition result.lives_with_both_adoptive_parents equals true
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 3
+  assertion result.international_adoption_deduction = $0.00
+```
