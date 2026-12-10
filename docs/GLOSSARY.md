@@ -27,6 +27,28 @@ Toda declaración (`scope`, `structure`, `enumeration`, campo o variable) en `sr
 
 La enumeración antigua `AutonomousCommunity` está retirada: mezclaba regímenes y territorios. Las decisiones están en `docs/ADR/001-territorio-fiscal.md`.
 
+## Aritmética fiscal (`Fiscal_math`)
+
+Escala progresiva por tramos, común a todas las escalas del Impuesto: la general del art. 63.1, las
+del ahorro de los arts. 66.1 y 66.2, la de residentes en el extranjero del art. 65, las 15 escalas
+autonómicas y la cuota de retención del art. 85.1 RIRPF. El módulo no contiene cifras legales: cada
+escala entra como lista de tramos.
+
+| Término BOE / AEAT | Identificador Catala | Tipo / Notas |
+| :--- | :--- | :--- |
+| Escala progresiva por tramos (arts. 63.1, 65 y 66 LIRPF) | `ProgressiveScale` | `scope` con `scale_brackets`, `base_amount` y `scale_gross_tax` |
+| Tramo de la escala (fila de la tabla) | `ScaleBracket` | `structure` con `bracket_floor`, `bracket_width` y `applicable_rate` |
+| Base liquidable – Hasta euros (límite inferior del tramo) | `bracket_floor` | `money`; campo de `ScaleBracket` |
+| Resto base liquidable – Hasta euros (amplitud del tramo) | `bracket_width` | `optional of money`; `Absent` = «En adelante» |
+| Tipo aplicable – Porcentaje | `applicable_rate` | `decimal`; tipo del tramo |
+| Escala aplicada (tabla de tramos completa) | `scale_brackets` | `list of ScaleBracket`; entrada de `ProgressiveScale` |
+| Base sobre la que se aplica la escala | `base_amount` | `money`; entrada de `ProgressiveScale` |
+| Cuota íntegra de la escala (columna «Cuota íntegra – Euros») | `scale_gross_tax` | `money`; salida de `ProgressiveScale` |
+
+`scale_gross_tax` no es la cuota íntegra estatal del art. 62 (`state_gross_tax`): es la cuota que
+produce una escala, que la cuota íntegra estatal suma y minora con el mínimo personal y familiar
+(art. 63.1.2.º).
+
 ## Comunidades Autónomas de régimen común (`CommonRegimeAutonomousCommunity`)
 
 Las 15 comunidades autónomas del art. 4.1 LIRPF con régimen común (las 17 menos el País Vasco y Navarra):
