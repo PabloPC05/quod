@@ -25,7 +25,46 @@
       "bytes": 609718,
       "source_updated_at": "2026-11-25T12:21:45Z",
       "source_effective_date": null
+    },
+    {
+      "id": "LIRPF_35_2006_PRE2027_A",
+      "boe_id": "BOE-A-2006-20764",
+      "legalize_path": "es/7f/BOE-A-2006-20764.md",
+      "tax_year": 2026,
+      "local_path": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+      "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2",
+      "commit": "dd330ae0614f9cf0baed9f67923437b00efbd706",
+      "bytes": 1186660,
+      "source_updated_at": "2026-11-25T11:55:41Z",
+      "source_effective_date": "2026-11-26",
+      "snapshot_of": "LIRPF_35_2006",
+      "use_for": [
+        "LIRPF art. 24",
+        "LIRPF art. 85 (apartado 1)",
+        "LIRPF art. 101.11",
+        "LIRPF DA 61.ª"
+      ],
+      "reason": "Redacción vigente durante 2026 de los cuatro preceptos de la LIRPF reformados con efectos 1 de enero de 2027. Es el commit padre inmediato de 688dc2066620c95c604b1d2673bcc8e1b8c5386b, la versión fijada en sources/lirpf_35_2006/2026/BOE-A-2006-20764.md: el diff completo entre ambos ficheros solo cambia estos cuatro preceptos, y en cada uno la única diferencia es la reforma con efectos 2027. Ya incorpora la nota de la Resolución de 2 de octubre de 2026 (derogación del Real Decreto-ley 26/2026) y no la reforma del Real Decreto-ley 29/2026."
+    },
+    {
+      "id": "RIRPF_439_2007_PRE2027_A",
+      "boe_id": "BOE-A-2007-6820",
+      "legalize_path": "es/34/BOE-A-2007-6820.md",
+      "tax_year": 2026,
+      "local_path": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2007-6820.pre2027-42269705b9fe.md",
+      "sha256": "331c1a61a17efb2813807b8a288ce7a2583ca0ad7e900906ee1108742be84be4",
+      "commit": "42269705b9fe77b1a0287b361335ad251c6f0702",
+      "bytes": 603001,
+      "source_updated_at": "2026-11-25T12:21:45Z",
+      "source_effective_date": null,
+      "snapshot_of": "RIRPF_439_2007",
+      "use_for": [
+        "RIRPF art. 85",
+        "RIRPF art. 109.2",
+        "RIRPF art. 110.5"
+      ],
+      "reason": "Redacción vigente durante 2026 de los tres preceptos del RIRPF reformados con efectos 1 de enero de 2027 que ya existían. Es el commit padre inmediato de d21982c4b567d6ec3694c18ed93c3e5fbf1ad76d, la versión fijada en sources/lirpf_35_2006/2026/BOE-A-2007-6820.md: el diff completo entre ambos ficheros solo cambia el art. 85, el art. 109.2 y el art. 110.5, y añade la disposición transitoria 22.ª, todo con efectos 2027. La disposición transitoria 22.ª no figura en 'use_for' porque es un precepto nuevo, sin redacción anterior que aislar."
     }
   ],
-  "pinned_commit_note": "Cada norma se fija al último commit de legalize-es que tocó su fichero, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."
+  "pinned_commit_note": "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."
 }
