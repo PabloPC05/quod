@@ -1273,7 +1273,9 @@ Identificadores nuevos que necesita el módulo `State_deductions` (arts. 67, 68,
 
 | Término BOE / AEAT | Identificador Catala | Artículo |
 | :--- | :--- | :--- |
-| Deducciones previstas en la Ley 49/2002, de 23 de diciembre | `ley_49_2002_deduction` | Art. 68.3.a) |
+| Deducciones previstas en la Ley 49/2002, de 23 de diciembre | `ley_49_2002_deduction` (salida, ya recortada por el art. 69.1) | Art. 68.3.a) |
+| Base de las deducciones de la Ley 49/2002 (computa en el límite del 10 % del art. 69.1) | `ley_49_2002_deduction_base` | Art. 68.3.a) y 69.1 |
+| Tipo efectivo de la escala de la Ley 49/2002 aplicado por el llamador (fracción) | `ley_49_2002_effective_rate` | Art. 68.3.a); escala fuera de `sources/` |
 | Cantidades donadas a fundaciones legalmente reconocidas que rindan cuentas al protectorado y a asociaciones declaradas de utilidad pública | `donations_to_foundations_and_public_utility_associations` | Art. 68.3.b) |
 | Cuotas de afiliación y aportaciones a partidos políticos, federaciones, coaliciones o agrupaciones de electores | `political_party_dues_and_contributions` | Art. 68.3.c) |
 | Base liquidable del contribuyente (suma de la base liquidable general y de la del ahorro) | `contributor_taxable_base` | Art. 69.1 |
