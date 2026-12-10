@@ -543,6 +543,8 @@ scope Test_W117_Maternity_Advance_Payment_Excess:
 
 ## 3. Deducciones por familia numerosa o personas con discapacidad a cargo (arts. 81 bis LIRPF y 60 bis RIRPF)
 
+Las cuantías de este artículo se componen en una sola cadena en `decimal` y se convierten a `money` una única vez (ADR 003 §3.c.1 y §3.c.3, divergencia D-3b). Los casos `..._Single_Rounding` y `..._Five_Months_Shared_Between_Three_Taxpayers` fijan al céntimo el importe que resulta de la regla del texto —importe anual × meses ÷ 12 ÷ cotitulares, redondeado una sola vez— en combinaciones con varios cotitulares, donde la división por 12 es exacta y la del prorrateo no lo es.
+
 ```catala
 #[test]
 declaration scope Test_W117_Disabled_Descendant_Full_Year:
@@ -574,6 +576,22 @@ declaration scope Test_W117_Disabled_Relative_Without_Disability_Level:
 
 #[test]
 declaration scope Test_W117_Disabled_Relative_Shared_Between_Three_Taxpayers:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Relative_Five_Months_Shared_Between_Three_Taxpayers:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Spouse_Ten_Months_Shared_Single_Rounding:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Large_Family_Two_Children_Exceeding_Shared_Single_Rounding:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Large_Family_Special_Category_Shared_Single_Rounding:
   output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
 
 #[test]
@@ -1010,4 +1028,65 @@ scope Test_W117_Large_Family_Advance_Payment_Regularization:
   definition deduction.advance_payment_received equals $1,000.00
   assertion deduction.large_family_and_disability_deduction = $1,200.00
   assertion deduction.large_family_and_disability_deduction_against_final_tax_due = $200.00
+
+scope Test_W117_Disabled_Relative_Five_Months_Shared_Between_Three_Taxpayers:
+  # Art. 81 bis.1 a) y RIRPF 60.4: 1.200 euros anuales por 5 meses son 500 euros y
+  # su prorrateo entre tres contribuyentes, 166,66…, que redondeado una sola vez da
+  # 166,67 (ADR 003 §3.c.1, divergencia D-3b).
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals
+    [Differential_deductions.DisabledRelative { -- relative_kind: Descendant -- disability_level: Between33And65 -- entitled_to_family_minimum: true -- months_meeting_requirements: 5 -- social_security_contributions: $3,000.00 -- taxpayers_sharing_deduction: 3 }]
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_descendants_deduction = $166.67
+  assertion deduction.large_family_and_disability_deduction = $166.67
+
+scope Test_W117_Disabled_Spouse_Ten_Months_Shared_Single_Rounding:
+  # Art. 81 bis.1 d) y RIRPF 60.4: 1.200 euros anuales por 10 meses son 1.000 euros
+  # y su prorrateo entre tres contribuyentes, 333,33…, que redondeado una sola vez
+  # da 333,33.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals
+    Present content Differential_deductions.DisabledSpouse { -- spouse_disability_level: Between33And65 -- spouse_legally_separated: false -- spouse_non_exempt_annual_income: $0 -- spouse_generates_disability_relative_deduction: false -- months_meeting_requirements: 10 -- social_security_contributions: $3,000.00 -- taxpayers_sharing_deduction: 3 }
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_spouse_deduction = $333.33
+  assertion deduction.large_family_and_disability_deduction = $333.33
+
+scope Test_W117_Large_Family_Two_Children_Exceeding_Shared_Single_Rounding:
+  # Art. 81 bis.1 c), párrafo segundo, con prorrateo por tres contribuyentes: la
+  # cuantía base es 1.200 × 7/12 = 700 euros entre 3, 233,33, y el incremento por
+  # dos hijos que exceden del mínimo, 600 × 7/12 × 2 = 700 euros entre 3, otros
+  # 233,33. Cada cuantía se redondea una sola vez: 466,66 en total.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals
+    [Differential_deductions.LargeFamilySituation { -- large_family_member: true -- separated_or_unmarried_ascendant_with_two_children: false -- special_category: false -- children_exceeding_minimum_number: 2 -- months_meeting_requirements: 7 -- social_security_contributions: $5,000.00 -- taxpayers_sharing_deduction: 3 }]
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.large_family_deduction = $466.66
+  assertion deduction.large_family_and_disability_deduction = $466.66
+
+scope Test_W117_Large_Family_Special_Category_Shared_Single_Rounding:
+  # Art. 81 bis.1 c), párrafo primero, con prorrateo: la cuantía base de 1.200 ×
+  # 5/12 = 500 euros entre tres contribuyentes es 166,67 y el incremento del 100 por
+  # ciento de la categoría especial, otro tanto sin un redondeo adicional: 333,34.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals
+    [Differential_deductions.LargeFamilySituation { -- large_family_member: true -- separated_or_unmarried_ascendant_with_two_children: false -- special_category: true -- children_exceeding_minimum_number: 0 -- months_meeting_requirements: 5 -- social_security_contributions: $5,000.00 -- taxpayers_sharing_deduction: 3 }]
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.large_family_deduction = $333.34
+  assertion deduction.large_family_and_disability_deduction = $333.34
 ```
