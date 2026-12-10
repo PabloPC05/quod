@@ -192,6 +192,18 @@ scope GaliciaBirthOrAdoptionDeduction:
     periods_since_birth_or_adoption >= 1
     and tax_base_minus_personal_and_family_allowance > $31,000
   consequence equals $0
+
+  # Art. 5.Dos.2: «La deducción se extenderá a los dos períodos impositivos siguientes al
+  # nacimiento o adopción»: a partir del tercer período siguiente (y con un índice
+  # negativo, fuera de dominio) no hay deducción. Añadido por el Integrador en la
+  # auditoría streaming (el Oracle lo detectó); encadenado para no crear excepciones
+  # hermanas.
+  label beyond_two_following_periods_art_5_dos_dos
+  exception income_limit_art_5_dos_dos
+  definition base_deduction_amount
+  under condition
+    periods_since_birth_or_adoption > 2 or periods_since_birth_or_adoption < 0
+  consequence equals $0
 ```
 
 ## Artículo 5.Dos.1, último párrafo, 5.Dos.3 y 5.Dos.4. Incremento, reparto y duplicación

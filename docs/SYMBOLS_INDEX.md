@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 13 |
 | Enumeraciones | 22 |
 | Variantes de enumeración | 96 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 1720 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 1721 |
 
 ## 1. Resumen por módulo
 
@@ -207,7 +207,7 @@ Dependencias: —
 
 **`GaliciaFosterCareDeduction`**
 
-- entradas: `adoption_of_fostered_minor_in_period` (boolean), `fostered_minors_count` (integer), `taxpayers_sharing_deduction` (integer)
+- entradas: `fostered_minors_count` (integer), `preadoptive_fostered_minors_adopted_in_period` (integer), `taxpayers_sharing_deduction` (integer)
 - internos: `sharing_share` (decimal)
 - sub-scopes: —
 - salidas: `foster_care_deduction` (money)
@@ -483,7 +483,7 @@ Dependencias: `Fiscal_types`, `Minimo_personal`
 
 - entradas: `accrual_date` (date), `allowance_generating_descendants` (list of Minimo_personal.Descendant)
 - internos: `amount_per_descendant` (list of decimal), `entitled_descendants` (list of Minimo_personal.Descendant)
-- sub-scopes: —
+- sub-scopes: `descendants_generating_allowance` (scope `Minimo_personal.AllowanceGeneratingDescendants`)
 - salidas: `regional_descendants_allowance` (money)
 
 ### `Madrid_disability_minimum` — `src/ccaa/2026/madrid/madrid_disability_minimum.catala_en.md`

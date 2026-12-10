@@ -105,6 +105,8 @@ python3 scripts/orchestrate_wave1.py verify-scope W1-XX
 - **Umbrales de edad:** «edad superior a N años» y «mayor de N años» se modelan como `completed_age >= N` (ADR 002).
 - **Convenciones transversales:** la tabla de desigualdades del BOE a operador Catala, el cómputo de plazos y fechas y la regla `money` frente a `decimal` están fijados en `docs/ADR/003-convenciones-de-modelado.md`; ante un umbral, un plazo o un redondeo nuevo se aplica ese ADR, no el criterio del módulo.
 
+- **`List.sequence` es semiabierto** en Catala 1.3.2 (`List.sequence of 1, n` va de 1 a n−1, aunque la documentación diga lo contrario): para recorrer los ordinales 1..n usa `List.sequence of 1, (n + 1)` (W2-GA-02 y W2-M-03 lo fijan con tests).
+
 ## 7. Antipatrones prohibidos
 
 - Redefinir tipos o *scopes* de `Fiscal_types` / `Fiscal_math` (`TaxPeriod`, `CompletedAge`, `ResidenceTerritory`, `CommonRegimeAutonomousCommunity`, `FilingMode`, `DisabilityLevel`…). `AutonomousCommunity` ya no existe.
