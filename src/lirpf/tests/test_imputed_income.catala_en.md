@@ -1692,3 +1692,116 @@ scope Test_Art92_Cession_Not_Obtained_By_Employer:
   definition result.image_rights_consideration_obtained_while_taxpayer equals true
   assertion result.image_rights_imputed_income = $0.00
 ```
+
+Fronteras del suelo en $0 del art. 92.3. El umbral es «contraprestación obtenida = contraprestación satisfecha + ingreso a cuenta»: los cuatro puntos (`0`, `u - 0.01`, `u`, `u + 0.01`) y el contraejemplo del fuzzing.
+
+
+```catala
+#[test]
+declaration scope Test_Art92_Minoration_Equals_Amount:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_Minoration_Equals_Amount:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals true
+  definition result.employment_relationship_with_paying_entity equals true
+  definition result.image_rights_obtained_by_employer_or_related_entity equals true
+  definition result.employment_income_from_paying_entity equals $80,000.00
+  definition result.image_rights_consideration_paid_by_entity equals $15,000.00
+  definition result.image_rights_payment_on_account equals $2,850.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $17,850.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals true
+  assertion result.image_rights_imputed_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art92_Minoration_Amount_Minus_0_01:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_Minoration_Amount_Minus_0_01:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals true
+  definition result.employment_relationship_with_paying_entity equals true
+  definition result.image_rights_obtained_by_employer_or_related_entity equals true
+  definition result.employment_income_from_paying_entity equals $80,000.00
+  definition result.image_rights_consideration_paid_by_entity equals $15,000.00
+  definition result.image_rights_payment_on_account equals $2,850.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $17,849.99
+  definition result.image_rights_consideration_obtained_while_taxpayer equals true
+  assertion result.image_rights_imputed_income = $0.01
+```
+
+```catala
+#[test]
+declaration scope Test_Art92_Minoration_Amount_Plus_0_01:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_Minoration_Amount_Plus_0_01:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals true
+  definition result.employment_relationship_with_paying_entity equals true
+  definition result.image_rights_obtained_by_employer_or_related_entity equals true
+  definition result.employment_income_from_paying_entity equals $80,000.00
+  definition result.image_rights_consideration_paid_by_entity equals $15,000.00
+  definition result.image_rights_payment_on_account equals $2,850.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $17,850.01
+  definition result.image_rights_consideration_obtained_while_taxpayer equals true
+  assertion result.image_rights_imputed_income = $0.00
+```
+
+Contraejemplo mínimo del fuzzing de la Wave Gate 3: un euro de contraprestación, sin ingreso a cuenta, con 99 euros obtenidos antes por el contribuyente. Antes devolvía -$98.00; el exceso no se arrastra ni resta.
+
+```catala
+#[test]
+declaration scope Test_Art92_Minoration_Exceeds_Amount:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_Minoration_Exceeds_Amount:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals true
+  definition result.employment_relationship_with_paying_entity equals true
+  definition result.image_rights_obtained_by_employer_or_related_entity equals true
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $1.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $99.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals true
+  assertion result.image_rights_imputed_income = $0.00
+```

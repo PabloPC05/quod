@@ -11,7 +11,8 @@ Precondiciones legales que no se fuzzean (documentadas en `src/`):
 
 - `tax_period_days > 0` (`Imputed_income`, arts. 12 y 13 LIRPF).
 - `members_count >= 1` (`IncomeAttributionRegime`, art. 86 LIRPF).
-- `taxpayers_sharing_minimum >= 1` (`Minimo_personal`, art. 61.1.ª).
+- `taxpayers_sharing_minimum >= 1` en cada `Descendant` y en cada
+  `Ascendant` (`Minimo_personal`, art. 61.1.ª): el prorrateo es por persona.
 Se generan dentro de esos dominios; el cero sería error de quien llama.
 """
 
@@ -41,6 +42,7 @@ joint_filing = _bridge.module("Joint_filing")
 minimo_personal = _bridge.module("Minimo_personal")
 capital_gains_exemptions = _bridge.module("Capital_gains_exemptions")
 imputed_income = _bridge.module("Imputed_income")
+state_deductions = _bridge.module("State_deductions")
 state_gross_tax = _bridge.module("State_gross_tax")
 tax_base_reductions = _bridge.module("Tax_base_reductions")
 modelo100 = _bridge.module("Filing_obligation_and_modelo100")
@@ -227,6 +229,11 @@ def _disability_level() -> st.SearchStrategy:
 # --------------------------------------------------------------------------- #
 
 
+def taxpayers_sharing_minimum() -> st.SearchStrategy:
+    """Art. 61.1.ª: contribuyentes con derecho al mínimo de una persona (≥ 1)."""
+    return st.integers(min_value=1, max_value=4).map(Integer)
+
+
 def descendant() -> st.SearchStrategy:
     @st.composite
     def _descendant(draw):
@@ -254,6 +261,7 @@ def descendant() -> st.SearchStrategy:
                 if death is None
                 else Date((death.year, death.month, death.day))
             ),
+            taxpayers_sharing_minimum=draw(taxpayers_sharing_minimum()),
         )
 
     return _descendant()
@@ -280,6 +288,7 @@ def ascendant() -> st.SearchStrategy:
             death_date=Option(
                 None if death is None else Date((death.year, death.month, death.day))
             ),
+            taxpayers_sharing_minimum=draw(taxpayers_sharing_minimum()),
         )
 
     return _ascendant()
@@ -321,7 +330,6 @@ def disability_allowance_inputs(draw):
         contributor_requires_assistance_or_reduced_mobility_in=draw(_boolean()),
         descendants_in=draw(descendants()),
         ascendants_in=draw(ascendants()),
-        taxpayers_sharing_minimum_in=Integer(draw(st.integers(1, 4))),
     )
 
 
@@ -523,6 +531,34 @@ def image_rights_and_c_f_c_inputs(draw):
 
 
 # --------------------------------------------------------------------------- #
+# Deducciones de la cuota líquida estatal (arts. 68 y 69)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def donations_deduction_inputs(draw, negative_bases: bool = True):
+    """Art. 68.3 con el límite del art. 69.1.
+
+    Las bases entran con signo por defecto: `DonationsDeduction` recibe «la base
+    liquidable del contribuyente» (arts. 50 y 51) y la general puede ser negativa
+    (art. 50.3). `negative_bases=False` deja solo el dominio en el que la ley
+    describe el límite: el 10 por ciento de una base liquidable positiva.
+    """
+    general = signed_money(50_000_000) if negative_bases else money(0, 50_000_000)
+    savings = signed_money(20_000_000) if negative_bases else money(0, 20_000_000)
+    return state_deductions.DonationsDeductionIn(
+        ley_49_2002_deduction_base_in=draw(money(0, 2_000_000)),
+        ley_49_2002_effective_rate_in=draw(percentage()),
+        donations_to_foundations_and_public_utility_associations_in=draw(
+            money(0, 2_000_000)
+        ),
+        political_party_dues_and_contributions_in=draw(money(0, 700_000)),
+        general_taxable_base_in=draw(general),
+        savings_taxable_base_in=draw(savings),
+    )
+
+
+# --------------------------------------------------------------------------- #
 # Cuota íntegra estatal (arts. 62 a 66)
 # --------------------------------------------------------------------------- #
 
@@ -586,11 +622,18 @@ def modelo100_state_return_inputs(draw):
         article_68_2_to_68_5_deductions_in=draw(money(0, 1_000_000)),
         energy_efficiency_housing_deduction_in=draw(money(0, 300_000)),
         electric_vehicle_and_charging_point_deduction_in=draw(money(0, 300_000)),
-        regional_gross_tax_in=draw(money(0, 20_000_000)),
+        regional_general_gross_tax_in=draw(money(0, 20_000_000)),
+        regional_savings_gross_tax_in=draw(money(0, 20_000_000)),
         regional_net_tax_liability_in=draw(money(0, 18_000_000)),
-        foreign_tax_paid_in=draw(money(0, 2_000_000)),
-        foreign_income_in=draw(money(0, 10_000_000)),
-        positive_income_components_in=draw(money(0, 20_000_000)),
+        # Art. 80.2: cada terna (impuesto pagado, renta extranjera y componentes
+        # positivos) es la de su tipo de renta; el *scope* invoca el art. 80 una
+        # vez por tipo y suma las dos deducciones (nota 7 del módulo).
+        foreign_tax_paid_general_in=draw(money(0, 2_000_000)),
+        foreign_tax_paid_savings_in=draw(money(0, 2_000_000)),
+        foreign_income_general_in=draw(money(0, 10_000_000)),
+        foreign_income_savings_in=draw(money(0, 10_000_000)),
+        positive_income_components_general_in=draw(money(0, 20_000_000)),
+        positive_income_components_savings_in=draw(money(0, 20_000_000)),
         article_91_and_92_deductions_in=draw(money(0, 2_000_000)),
         withholdings_art_99_11_in=draw(money(0, 2_000_000)),
         prior_regime_payments_on_residence_change_in=draw(money(0, 1_000_000)),

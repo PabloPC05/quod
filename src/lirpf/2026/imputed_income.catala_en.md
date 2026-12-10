@@ -616,7 +616,7 @@ Reglamentariamente se regulará el tipo de ingreso a cuenta.
 
 ## Modelo del artículo 92
 
-La cesión de derechos de imagen se modela en el mismo *scope* que la transparencia fiscal internacional. Se cubren las tres circunstancias del apartado 1, el límite del 85 por ciento del apartado 2 con su doble sentido (no imputar si los rendimientos del trabajo alcanzan ese porcentaje), la cantidad del apartado 3 con el ingreso a cuenta y la minoración de la contraprestación previa obtenida siendo contribuyente. La deducción en la cuota líquida del apartado 4 corresponde a los módulos de cuota de la Oleada 2 y no se calcula aquí.
+La cesión de derechos de imagen se modela en el mismo *scope* que la transparencia fiscal internacional. Se cubren las tres circunstancias del apartado 1, el límite del 85 por ciento del apartado 2 con su doble sentido (no imputar si los rendimientos del trabajo alcanzan ese porcentaje), la cantidad del apartado 3 con el ingreso a cuenta y la minoración de la contraprestación previa obtenida siendo contribuyente, con el suelo en $0 que impide que la imputación se convierta en una renta negativa cuando la minoración excede la cantidad a la que se aplica. La deducción en la cuota líquida del apartado 4 corresponde a los módulos de cuota de la Oleada 2 y no se calcula aquí.
 
 ```catala
 scope ImageRightsAndCFC:
@@ -649,10 +649,25 @@ scope ImageRightsAndCFC:
   under condition image_rights_consideration_obtained_while_taxpayer
   consequence equals image_rights_consideration_obtained_by_taxpayer
 
+  # Art. 92.3: «La cantidad a imputar será el valor de la contraprestación [...]
+  # Dicha cantidad se incrementará en el importe del ingreso a cuenta [...] y se
+  # minorará en el valor de la contraprestación obtenida por la persona física
+  # como consecuencia de la cesión [...]». La minoración devuelve una cantidad ya
+  # imputada (art. 92.6.3.º: «Una misma cuantía sólo podrá ser objeto de
+  # imputación por una sola vez») y no puede exceder la cantidad a la que se
+  # aplica: el apartado 1 ordena «imputar en su base imponible» una renta y el
+  # art. 45 la integra en la renta general como renta imputada, no como pérdida,
+  # de modo que la imputación se detiene en $0 y no resta de la base. El exceso
+  # de la contraprestación previa sobre la cantidad a imputar no se arrastra: la
+  # letra no le da otro destino, y la deducción del apartado 4 presupone una renta
+  # imputada positiva («la parte de la renta neta derivada de la cuantía que debe
+  # incluir en su base imponible»).
   label image_rights_imputation_art_92_3
   definition image_rights_imputed_income equals
-    (image_rights_consideration_paid_by_entity + image_rights_payment_on_account)
-    - deductible_image_rights_consideration
+    Money.max of $0,
+      ((image_rights_consideration_paid_by_entity
+        + image_rights_payment_on_account)
+       - deductible_image_rights_consideration)
 
   label no_image_rights_imputation_art_92_2
   exception image_rights_imputation_art_92_3

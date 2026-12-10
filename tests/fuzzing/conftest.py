@@ -6,15 +6,16 @@ genera `clerk build`. Los tests se saltan si `_target/python` no existe.
 Perfiles (`QUOD_FUZZ_PROFILE`):
 
 - `default` — 10.000 ejemplos por test: es la ejecución completa de la Wave
-  Gate 3 de `docs/PLAN.md` (10 min 13 s medidos en el portátil de desarrollo,
-  con carga de otros agentes; ver `test_invariants.py`).
-- `ci` — 4.000 por test (unos 4 min con la misma máquina): el paso de CI de
-  `.github/workflows/ci.yml` corre este perfil para no alargar cada PR, y el
-  gate completo se lanza con el perfil `default`.
-- `fast` — 200 ejemplos, para iterar en local mientras se escribe un test.
+  Gate 3 de `docs/PLAN.md` (18 min 00 s para los 22 tests de `test_invariants.py`
+  medidos en el portátil de desarrollo, 6 núcleos).
+- `ci` — 4.000 por test (7 min 02 s con la misma máquina y los mismos tests): el
+  paso de CI de `.github/workflows/ci.yml` corre este perfil para no alargar cada
+  PR, y el gate completo se lanza con el perfil `default`.
+- `fast` — 200 ejemplos, para iterar en local mientras se escribe un test (20 s).
 
 `QUOD_FUZZ_EXAMPLES` redefine el techo de ejemplos de cualquier perfil, sin
-tocar los invariantes ni las estrategias.
+tocar los invariantes ni las estrategias, y `HYPOTHESIS_PROFILE` funciona como
+alias de `QUOD_FUZZ_PROFILE`.
 """
 
 from __future__ import annotations
@@ -63,7 +64,14 @@ def _profile(max_examples: int) -> settings:
 settings.register_profile("default", _profile(EXAMPLES))
 settings.register_profile("ci", _profile(min(EXAMPLES, CI_EXAMPLES)))
 settings.register_profile("fast", _profile(min(EXAMPLES, 200)))
-settings.load_profile(os.environ.get("QUOD_FUZZ_PROFILE", "default"))
+# `QUOD_FUZZ_PROFILE` manda; `HYPOTHESIS_PROFILE` se acepta como alias porque es
+# el nombre que usa Hypothesis para lo mismo, y sin este alias un
+# `HYPOTHESIS_PROFILE=fast` se cargaba y se pisaba acto seguido con `default`.
+_PROFILES = ("default", "ci", "fast")
+_PROFILE = os.environ.get("QUOD_FUZZ_PROFILE") or os.environ.get(
+    "HYPOTHESIS_PROFILE", "default"
+)
+settings.load_profile(_PROFILE if _PROFILE in _PROFILES else "default")
 
 
 def pytest_configure(config):

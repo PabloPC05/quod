@@ -185,6 +185,76 @@ scope Test_Startup_Homogeneous_And_Partial:
   definition result.reinvestment_within_one_year equals true
   assertion result.exempt_capital_gain = $7,500.00
 
+
+# Art. 38.2, letra a): frontera del suelo en $0 de la ganancia elegible. El
+# umbral es «valores homogéneos retenidos = ganancia» y se prueban los cuatro
+# puntos (0, u - 0.01, u, u + 0.01).
+
+#[test]
+declaration scope Test_Startup_Homogeneous_Retained_Equals_Gain:
+  output result scope Capital_gains_exemptions.StartupReinvestmentExemption
+
+scope Test_Startup_Homogeneous_Retained_Equals_Gain:
+  definition result.capital_gain equals $20,000.00
+  definition result.total_amount_obtained equals $20,000.00
+  definition result.reinvested_amount equals $20,000.00
+  definition result.homogeneous_securities_acquired equals true
+  definition result.retained_homogeneous_securities_capital_gain equals $20,000.00
+  definition result.transmitted_to_related_party equals false
+  definition result.reinvestment_within_one_year equals true
+  assertion result.eligible_capital_gain = $0.00
+  assertion result.exempt_capital_gain = $0.00
+
+#[test]
+declaration scope Test_Startup_Homogeneous_Retained_Gain_Minus_0_01:
+  output result scope Capital_gains_exemptions.StartupReinvestmentExemption
+
+scope Test_Startup_Homogeneous_Retained_Gain_Minus_0_01:
+  definition result.capital_gain equals $20,000.00
+  definition result.total_amount_obtained equals $20,000.00
+  definition result.reinvested_amount equals $20,000.00
+  definition result.homogeneous_securities_acquired equals true
+  definition result.retained_homogeneous_securities_capital_gain equals $19,999.99
+  definition result.transmitted_to_related_party equals false
+  definition result.reinvestment_within_one_year equals true
+  assertion result.eligible_capital_gain = $0.01
+  assertion result.exempt_capital_gain = $0.01
+
+#[test]
+declaration scope Test_Startup_Homogeneous_Retained_Gain_Plus_0_01:
+  output result scope Capital_gains_exemptions.StartupReinvestmentExemption
+
+scope Test_Startup_Homogeneous_Retained_Gain_Plus_0_01:
+  definition result.capital_gain equals $20,000.00
+  definition result.total_amount_obtained equals $20,000.00
+  definition result.reinvested_amount equals $20,000.00
+  definition result.homogeneous_securities_acquired equals true
+  definition result.retained_homogeneous_securities_capital_gain equals $20,000.01
+  definition result.transmitted_to_related_party equals false
+  definition result.reinvestment_within_one_year equals true
+  assertion result.eligible_capital_gain = $0.00
+  assertion result.exempt_capital_gain = $0.00
+
+
+# Contraejemplo mínimo del fuzzing de la Wave Gate 3: ganancia cero con un euro
+# retenido en valores homogéneos. La exclusión no puede dar una exención
+# negativa (antes devolvía -$1.00).
+
+#[test]
+declaration scope Test_Startup_Homogeneous_Zero_Gain_One_Euro_Retained:
+  output result scope Capital_gains_exemptions.StartupReinvestmentExemption
+
+scope Test_Startup_Homogeneous_Zero_Gain_One_Euro_Retained:
+  definition result.capital_gain equals $0.00
+  definition result.total_amount_obtained equals $0.00
+  definition result.reinvested_amount equals $0.00
+  definition result.homogeneous_securities_acquired equals true
+  definition result.retained_homogeneous_securities_capital_gain equals $1.00
+  definition result.transmitted_to_related_party equals false
+  definition result.reinvestment_within_one_year equals true
+  assertion result.eligible_capital_gain = $0.00
+  assertion result.exempt_capital_gain = $0.00
+
 #[test]
 declaration scope Test_Startup_Related_Party:
   output result scope Capital_gains_exemptions.StartupReinvestmentExemption

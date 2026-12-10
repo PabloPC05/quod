@@ -163,7 +163,7 @@ scope PrimaryResidenceReinvestment:
 
 ## 2. Reinversión en entidades de nueva o reciente creación (`StartupReinvestmentExemption`)
 
-Art. 38.2 LIRPF con los arts. 41.2 a 41.5 RIRPF. La letra a) no anula la exención entera: la excluye «respecto de los valores que como consecuencia de dicha adquisición permanezcan en el patrimonio del contribuyente», de modo que la ganancia excluible se minora en la parte imputable a esos valores; la letra b) sí excluye la exención completa. Cadena: `eligible_gain_rule_art_38_2` → `homogeneous_securities_rule_art_38_2_a` para `eligible_capital_gain`; `full_exemption_rule_art_38_2` → `partial_reinvestment_rule_art_38_2` → `related_party_exclusion_rule_art_38_2_b` → `unmet_reinvestment_period_rule_reglamento_41_3` para `exempt_capital_gain`.
+Art. 38.2 LIRPF con los arts. 41.2 a 41.5 RIRPF. La letra a) no anula la exención entera: la excluye «respecto de los valores que como consecuencia de dicha adquisición permanezcan en el patrimonio del contribuyente», de modo que la ganancia excluible se minora en la parte imputable a esos valores, con el suelo en $0 que impone la propia letra (la exclusión recae sobre la exención de una ganancia y no puede excederla); la letra b) sí excluye la exención completa. Cadena: `eligible_gain_rule_art_38_2` → `homogeneous_securities_rule_art_38_2_a` para `eligible_capital_gain`; `full_exemption_rule_art_38_2` → `partial_reinvestment_rule_art_38_2` → `related_party_exclusion_rule_art_38_2_b` → `unmet_reinvestment_period_rule_reglamento_41_3` para `exempt_capital_gain`.
 
 ```catala-metadata
 declaration scope StartupReinvestmentExemption:
@@ -184,14 +184,26 @@ scope StartupReinvestmentExemption:
   label eligible_gain_rule_art_38_2
   definition eligible_capital_gain equals capital_gain
 
-  # Art. 38.2 LIRPF, letra a): la exención no procede respecto de los valores
-  # que, por la adquisición de valores homogéneos, permanecen en el patrimonio.
+  # Art. 38.2 LIRPF, letra a): «Cuando el contribuyente hubiera adquirido valores
+  # homogéneos en el año anterior o posterior a la transmisión de las acciones o
+  # participaciones. En este caso, la exención no procederá respecto de los
+  # valores que como consecuencia de dicha adquisición permanezcan en el
+  # patrimonio del contribuyente». La exclusión alcanza a la parte de la ganancia
+  # imputable a los valores retenidos y no puede excederla: lo que la letra a)
+  # excluye es la exención, y la exención del apartado 2 recae sobre «las
+  # ganancias patrimoniales que se pongan de manifiesto con ocasión de la
+  # transmisión», nunca sobre una cantidad mayor que la ganancia. Si la parte
+  # retenida absorbe la ganancia, la ganancia elegible es $0 y no un importe
+  # negativo: el precepto no convierte la exclusión de la exención en una pérdida
+  # patrimonial ni permite que minore otras rentas (ADR 003 §4.1: fuera de los
+  # supuestos que el propio texto acota, el signo se conserva y se ve; aquí el
+  # texto acota la exención, no crea una pérdida).
   label homogeneous_securities_rule_art_38_2_a
   exception eligible_gain_rule_art_38_2
   definition eligible_capital_gain
   under condition homogeneous_securities_acquired
   consequence equals
-    capital_gain - retained_homogeneous_securities_capital_gain
+    Money.max of $0, (capital_gain - retained_homogeneous_securities_capital_gain)
 
   # Art. 38.2 LIRPF, párrafo primero.
   label full_exemption_rule_art_38_2

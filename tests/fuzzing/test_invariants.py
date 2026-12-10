@@ -12,18 +12,30 @@ suite se salta, y en CI falla porque el paso define `QUOD_FUZZ_REQUIRE_TARGET`):
 
 Perfiles (ver `conftest.py`): `default` = 10.000 ejemplos por test —la
 ejecución completa de la Wave Gate—, `ci` = 4.000 por test para el paso de CI y
-`fast` = 200 para iterar. `QUOD_FUZZ_EXAMPLES` pone el techo que se quiera.
+`fast` = 200 para iterar. `QUOD_FUZZ_EXAMPLES` pone el techo que se quiera y
+`HYPOTHESIS_PROFILE` funciona como alias de `QUOD_FUZZ_PROFILE`.
 
-Tiempos medidos en el portátil de desarrollo (6 núcleos, con otros agentes de la
-Wave Gate compilando en paralelo):
+Tiempos medidos en el portátil de desarrollo (6 núcleos), con los 22 tests de
+este fichero:
 
-- `default`, 13 tests de 10.000 ejemplos: 10 min 13 s, exit 0. Los más lentos
-  son `test_minimo_personal_allowances` (167 s) y
-  `test_modelo100_core_identities` (117 s). Las estrategias gastan un solo
-  sorteo de `integer` por importe para no multiplicar el coste, y los `xfail`
-  cuya base de ejemplos ya guarda el contraejemplo fallan en el primero.
-- `ci`, 4.000 por test: 4 min 26 s.
+- `default`, 10.000 ejemplos por test: 18 min 00 s, exit 0 (21 passed y el
+  `xfail` del art. 69.1).
+- `ci`, 4.000 por test: 7 min 02 s.
 - `fast`, 200 por test: 20 s.
+
+Los tests más lentos son el del mínimo personal y familiar y el del prorrateo
+por persona (66 s y 61 s en el perfil `ci`), seguidos de las dos identidades del
+Modelo 100 (53 s y 51 s): cada uno invoca varios `scope` que encadenan subscopes.
+
+Las estrategias gastan un solo sorteo de `integer` por importe para no
+multiplicar el coste. Los invariantes cubren las bases de los arts. 48 a 55
+—incluida la base general negativa del art. 50.3, que se conserva—, la reducción
+por tributación conjunta del art. 84.2, el mínimo personal y familiar de los
+arts. 56 a 61 (prorrateo por persona y edad del fallecido a la fecha de
+fallecimiento), las ganancias excluidas de gravamen de los arts. 38 y 39, las
+imputaciones de renta de los arts. 85 a 92, el límite del 10 por ciento del art.
+69.1, la cuota íntegra estatal de los arts. 62 a 66 y las identidades del Modelo
+100 de los arts. 79 y 80.
 
 El runtime de Catala 1.3.2 llama `Conflict` al conflicto de definiciones (en el
 backend OCaml es `ConflictError`). Ningún test lo captura: un conflicto, una
@@ -31,8 +43,9 @@ división por cero o un `NoValue` hacen fallar el test con el contraejemplo que
 encoge Hypothesis.
 
 Los tests marcados `xfail(strict=False)` reproducen fallos ya conocidos del
-código actual; el orquestador los desmarcará cuando integre las correcciones en
-paralelo. Cada uno cita el precepto y el contraejemplo mínimo que da Hypothesis.
+código actual; cada uno cita el precepto y el contraejemplo mínimo que da
+Hypothesis. Fuera de ellos, un `xfail` que pase a `XPASS` es una corrección que
+hay que desmarcar.
 """
 
 from __future__ import annotations
@@ -57,16 +70,21 @@ if not _bridge.target_available():
 from hypothesis import given, strategies as st  # noqa: E402
 
 import strategies as gen  # noqa: E402
-from catala_runtime import Bool, Decimal, Money  # noqa: E402
+from catala_runtime import Array, Bool, Date, Decimal, Integer, Money, Option  # noqa: E402
 
 INDIVIDUAL_FILING = gen.INDIVIDUAL_FILING
 JOINT_FILING = gen.JOINT_FILING
 NOT_IN_FAMILY_UNIT = gen.NOT_IN_FAMILY_UNIT
+NO_DISABILITY = gen.NO_DISABILITY
 
 
 def cents(value: Money) -> int:
     """Importe en céntimos (`Money` es un entero de céntimos en el runtime)."""
     return int(value)
+
+
+def date(year: int, month: int, day: int) -> Date:
+    return Date((year, month, day))
 
 
 def rebuild(instance, **overrides):
@@ -102,8 +120,15 @@ def test_taxable_bases_reductions_are_bounded(inputs):
     applied_general = cents(result.general_reductions_applied)
     applied_savings = cents(result.reduction_applied_to_savings_base)
 
+    # `general_reductions_applied` es la traza de las reducciones de los arts. 51
+    # a 55 y la DA 11.ª, pero se obtiene por diferencia con la base que deja el
+    # art. 84.2, que este *scope* aplica «con carácter previo». Por eso el techo
+    # de la traza incluye la reducción por tributación conjunta (3.400 euros como
+    # máximo, art. 84.2.3.º) cuando procede.
+    joint_allowance = 340_000
+
     assert applied_general >= 0
-    assert applied_general <= cents(requested_general)
+    assert applied_general <= cents(requested_general) + joint_allowance
     assert applied_savings >= 0
     assert applied_savings <= cents(requested_savings)
     assert applied_savings <= cents(inputs.savings_tax_base_in)
@@ -111,10 +136,6 @@ def test_taxable_bases_reductions_are_bounded(inputs):
     assert 0 <= cents(result.general_taxable_base) <= cents(inputs.general_tax_base_in)
     assert 0 <= cents(result.savings_taxable_base) <= cents(inputs.savings_tax_base_in)
 
-    # Además de las reducciones de los arts. 51 a 55 y la DA 11.ª, la base pudo
-    # bajar por la reducción por tributación conjunta del art. 84.2 (3.400 euros
-    # como máximo), que este scope aplica «con carácter previo».
-    joint_allowance = 340_000
     assert cents(result.general_taxable_base) >= (
         cents(inputs.general_tax_base_in) - cents(requested_general) - joint_allowance
     )
@@ -129,17 +150,6 @@ def test_taxable_bases_reductions_are_bounded(inputs):
     )
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason=(
-        "Art. 50.1 y 50.3 LIRPF: `TaxableBases` aplica cada reducción con "
-        "`Money.min of reducción, base` y, con base imponible general negativa, "
-        "resta la propia base negativa, dejando la base liquidable en cero "
-        "(Money(-1) -> Money(0)) y `general_reductions_applied` negativo. "
-        "También afecta a la reducción por tributación conjunta de "
-        "`Joint_filing`, que usa el mismo patrón."
-    ),
-)
 @given(
     st.integers(min_value=-50_000_000, max_value=-1).map(Money),
     gen.money(1, 2_500_000),
@@ -170,6 +180,39 @@ def test_art_50_3_negative_general_base_is_not_raised_to_zero(
 
     assert result.general_taxable_base == general_tax_base
     assert cents(result.general_reductions_applied) == 0
+
+
+@given(gen.taxable_bases_inputs(negative_bases=True))
+def test_reductions_never_move_a_negative_general_base_towards_zero(inputs):
+    """Art. 50.1 y 50.3: el signo de la base imponible general se conserva.
+
+    La regla no es «la base liquidable general no puede ser negativa» —puede
+    serlo si lo es la imponible, y el art. 50.3 la compensa en los cuatro años
+    siguientes—, sino que ninguna minoración la acerque a cero desde abajo: con
+    base imponible general negativa la reducción practicada es $0 y la base
+    liquidable es idéntica a la imponible. Con base positiva, en cambio, el
+    art. 50.1 impide que las reducciones la dejen negativa.
+    """
+    result = gen.tax_base_reductions.taxable_bases(inputs)
+
+    base = cents(inputs.general_tax_base_in)
+    taxable = cents(result.general_taxable_base)
+    applied = cents(result.general_reductions_applied)
+
+    if base <= 0:
+        assert taxable == base
+        assert applied == 0
+        assert taxable >= base
+    else:
+        assert 0 <= taxable <= base
+        assert 0 <= applied <= base
+
+    savings_base = cents(inputs.savings_tax_base_in)
+    savings_taxable = cents(result.savings_taxable_base)
+    if savings_base <= 0:
+        assert savings_taxable == savings_base
+    else:
+        assert 0 <= savings_taxable <= savings_base
 
 
 # --------------------------------------------------------------------------- #
@@ -206,15 +249,6 @@ def test_joint_filing_reduction_is_bounded(inputs):
     )
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason=(
-        "Art. 84.2.3.º y 4.º LIRPF: `JointFilingReduction` aplica la reducción "
-        "con `Money.min of reducción, base` y, con base imponible negativa, "
-        "resta la propia base negativa: `Money(-1)` queda en `Money(0)` en "
-        "lugar de conservarse para compensarla en los cuatro años siguientes."
-    ),
-)
 @given(
     st.integers(min_value=-50_000_000, max_value=-1).map(Money),
     gen.money(0, 20_000_000),
@@ -304,6 +338,225 @@ def test_minimo_personal_allowances(total, taxpayer, disability):
     )
 
 
+def _shared_by(people, sharing_minimum: int):
+    """Copia la lista de personas con el número de contribuyentes indicado."""
+    return Array(
+        [
+            rebuild(person, taxpayers_sharing_minimum=Integer(sharing_minimum))
+            for person in people
+        ]
+    )
+
+
+@given(descendants=gen.descendants(), ascendants=gen.ascendants())
+def test_personal_minimum_prorating_never_exceeds_the_integral_minimum(
+    descendants, ascendants
+):
+    """Art. 61.1.ª: el prorrateo por persona nunca eleva el mínimo íntegro.
+
+    Cada persona divide su propio importe entre sus contribuyentes con derecho
+    (`taxpayers_sharing_minimum >= 1`), de modo que la suma prorrateada no puede
+    superar la suma de los importes íntegros: la que resulta de atribuir cada
+    persona a un único contribuyente.
+    """
+    descendant_inputs = gen.minimo_personal.DescendantsAllowanceIn(
+        accrual_date_in=date(2026, 12, 31),
+        descendants_in=descendants,
+    )
+    prorated = cents(
+        gen.minimo_personal.descendants_allowance(
+            descendant_inputs
+        ).descendants_allowance
+    )
+    integral = cents(
+        gen.minimo_personal.descendants_allowance(
+            rebuild(descendant_inputs, descendants_in=_shared_by(descendants, 1))
+        ).descendants_allowance
+    )
+    assert 0 <= prorated <= integral
+
+    ascendant_inputs = gen.minimo_personal.AscendantsAllowanceIn(
+        period_start_in=date(2026, 1, 1),
+        accrual_date_in=date(2026, 12, 31),
+        ascendants_in=ascendants,
+    )
+    prorated = cents(
+        gen.minimo_personal.ascendants_allowance(ascendant_inputs).ascendants_allowance
+    )
+    integral = cents(
+        gen.minimo_personal.ascendants_allowance(
+            rebuild(ascendant_inputs, ascendants_in=_shared_by(ascendants, 1))
+        ).ascendants_allowance
+    )
+    assert 0 <= prorated <= integral
+
+
+@given(share=st.integers(min_value=1, max_value=4))
+def test_descendant_minimum_is_divided_by_the_contributors_with_right(share):
+    """Art. 61.1.ª: un descendiente de 10 años aporta 2.400 / n euros.
+
+    Con un solo descendiente el importe íntegro del art. 58.1 es el del primer
+    tramo (2.400 euros) y no hay aumentos del art. 58.2, así que la división por
+    1, 2, 3 y 4 contribuyentes es exacta al céntimo.
+    """
+    descendant = gen.minimo_personal.Descendant(
+        descendant_birth_date=date(2016, 6, 15),
+        disability_level=NO_DISABILITY,
+        requires_assistance_or_reduced_mobility=Bool(False),
+        lives_with_taxpayer=Bool(True),
+        non_exempt_annual_income=Money(0),
+        files_declaration=Bool(False),
+        declaration_income=Money(0),
+        adoption_or_foster_care_increase_period=Bool(False),
+        death_date=Option(None),
+        taxpayers_sharing_minimum=Integer(share),
+    )
+    result = gen.minimo_personal.descendants_allowance(
+        gen.minimo_personal.DescendantsAllowanceIn(
+            accrual_date_in=date(2026, 12, 31),
+            descendants_in=Array([descendant]),
+        )
+    )
+    assert cents(result.descendants_allowance) * share == 240_000
+
+
+@given(share=st.integers(min_value=1, max_value=4))
+def test_ascendant_minimum_is_divided_by_the_contributors_with_right(share):
+    """Art. 59.1 y 61.1.ª: un ascendiente de 70 años aporta 1.150 / n euros.
+
+    El prorrateo se hace en `decimal` y se convierte a `money` una sola vez
+    (ADR 003 §3.c.1), de modo que la parte puede quedar a menos de un céntimo
+    del cociente exacto —1.150 / 3 = 383,33— pero nunca por encima del importe
+    íntegro.
+    """
+    ascendant = gen.minimo_personal.Ascendant(
+        ascendant_birth_date=date(1956, 6, 15),
+        disability_level=NO_DISABILITY,
+        requires_assistance_or_reduced_mobility=Bool(False),
+        non_exempt_annual_income=Money(0),
+        files_declaration=Bool(False),
+        declaration_income=Money(0),
+        cohabitation_period=gen.period_en.Period(
+            begin=date(2026, 1, 1), end=date(2026, 12, 31)
+        ),
+        death_date=Option(None),
+        taxpayers_sharing_minimum=Integer(share),
+    )
+    result = gen.minimo_personal.ascendants_allowance(
+        gen.minimo_personal.AscendantsAllowanceIn(
+            period_start_in=date(2026, 1, 1),
+            accrual_date_in=date(2026, 12, 31),
+            ascendants_in=Array([ascendant]),
+        )
+    )
+    allowance = cents(result.ascendants_allowance)
+    assert allowance <= 115_000
+    assert abs(allowance * share - 115_000) <= share
+
+
+def _descendant(birth: Date, death: Date | None) -> "gen.minimo_personal.Descendant":
+    return gen.minimo_personal.Descendant(
+        descendant_birth_date=birth,
+        disability_level=NO_DISABILITY,
+        requires_assistance_or_reduced_mobility=Bool(False),
+        lives_with_taxpayer=Bool(True),
+        non_exempt_annual_income=Money(0),
+        files_declaration=Bool(False),
+        declaration_income=Money(0),
+        adoption_or_foster_care_increase_period=Bool(False),
+        death_date=Option(death),
+        taxpayers_sharing_minimum=Integer(1),
+    )
+
+
+def _descendants_allowance(*people) -> int:
+    return cents(
+        gen.minimo_personal.descendants_allowance(
+            gen.minimo_personal.DescendantsAllowanceIn(
+                accrual_date_in=date(2026, 12, 31),
+                descendants_in=Array(list(people)),
+            )
+        ).descendants_allowance
+    )
+
+
+def _ascendant(
+    birth: Date, death: Date | None, cohabitation_end: Date
+) -> "gen.minimo_personal.Ascendant":
+    return gen.minimo_personal.Ascendant(
+        ascendant_birth_date=birth,
+        disability_level=NO_DISABILITY,
+        requires_assistance_or_reduced_mobility=Bool(False),
+        non_exempt_annual_income=Money(0),
+        files_declaration=Bool(False),
+        declaration_income=Money(0),
+        cohabitation_period=gen.period_en.Period(
+            begin=date(2026, 1, 1), end=cohabitation_end
+        ),
+        death_date=Option(death),
+        taxpayers_sharing_minimum=Integer(1),
+    )
+
+
+def _ascendants_allowance(*people) -> int:
+    return cents(
+        gen.minimo_personal.ascendants_allowance(
+            gen.minimo_personal.AscendantsAllowanceIn(
+                period_start_in=date(2026, 1, 1),
+                accrual_date_in=date(2026, 12, 31),
+                ascendants_in=Array(list(people)),
+            )
+        ).ascendants_allowance
+    )
+
+
+@given(st.integers(min_value=0, max_value=11))
+def test_deceased_descendant_age_is_measured_at_the_death_date(month):
+    """Art. 61.3.ª y 61.4.ª: la edad del descendiente fallecido se computa a su muerte.
+
+    Un descendiente nacido el 1 de diciembre de 2001 cumple 25 años el 1 de
+    diciembre de 2026, así que a la fecha de devengo ya no es «menor de
+    veinticinco años» (art. 58.1) y vivo no genera el mínimo. Fallecido antes de
+    su cumpleaños tiene 24 años y el art. 61.4.ª le da la cuantía de 2.400 euros;
+    fallecido después de cumplirlos, 25, y no genera nada. La nota 4 del módulo
+    fija la edad a la fecha de fallecimiento.
+    """
+    birth = date(2001, 12, 1)
+    death = date(2026, 1 + month, 15)
+    # 15 de enero a 15 de noviembre: 24 años; 15 de diciembre: 25.
+    expected = 240_000 if month < 11 else 0
+
+    assert _descendants_allowance(_descendant(birth, None)) == 0
+    assert _descendants_allowance(_descendant(birth, death)) == expected
+
+
+@given(st.integers(min_value=0, max_value=11))
+def test_deceased_ascendant_age_is_measured_at_the_death_date(month):
+    """Art. 59.1, 61.3.ª y 61.4.ª: la edad del ascendiente fallecido se computa a su muerte.
+
+    Nacido el 15 de agosto de 1961, el ascendiente cumple 65 años el 15 de agosto
+    de 2026. Fallecido antes de esa fecha —el 10 de abril, el ejemplo de la nota
+    4 del módulo— tiene 64 años y no alcanza el «mayor de 65 años» del art. 59.1,
+    de modo que no genera el mínimo de 1.150 euros, mientras que vivo sí lo
+    genera. Computar el aniversario posterior al fallecimiento inventaría una
+    edad que la persona nunca alcanzó.
+    """
+    birth = date(1961, 8, 15)
+    death = date(2026, 1 + month, 10)
+    # 10 de enero a 10 de agosto: 64 años; de 10 de septiembre en adelante: 65.
+    expected = 0 if month <= 7 else 115_000
+
+    assert _ascendants_allowance(_ascendant(birth, None, date(2026, 12, 31))) == 115_000
+    assert _ascendants_allowance(_ascendant(birth, death, death)) == expected
+
+
+def test_deceased_ascendant_over_65_keeps_the_art_59_1_minimum():
+    """Art. 59.1 y 61.4.ª: quien muere ya mayor de 65 años sí genera el mínimo."""
+    birth = date(1955, 1, 1)
+    death = date(2026, 3, 1)
+    assert _ascendants_allowance(_ascendant(birth, death, death)) == 115_000
+
+
 # --------------------------------------------------------------------------- #
 # Ganancias y pérdidas patrimoniales (arts. 38, 39 y DT 9.ª)
 # --------------------------------------------------------------------------- #
@@ -365,27 +618,23 @@ def test_capital_gains_exemptions_bounds(primary, annuity, abatement, unjustifie
         )
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason=(
-        "Art. 38.2.a) LIRPF: con valores homogéneos adquiridos, "
-        "`eligible_capital_gain = capital_gain - "
-        "retained_homogeneous_securities_capital_gain` puede quedar negativo y "
-        "arrastra la exención: con capital_gain=Money(0), "
-        "retained_homogeneous_securities_capital_gain=Money(1) y "
-        "homogeneous_securities_acquired=true devuelve "
-        "eligible_capital_gain=Money(-1) y exempt_capital_gain=Money(-1). La "
-        "parte de la ganancia que permanece en el patrimonio se deduce de la "
-        "ganancia, pero ni la base de la exención ni la exención pueden ser "
-        "negativas."
-    ),
-)
 @given(gen.startup_reinvestment_exemption_inputs())
 def test_startup_reinvestment_exemption_bounds(inputs):
-    """Art. 38.2 LIRPF: ganancia elegible y exención no negativas y acotadas."""
+    """Art. 38.2, letras a) y b): ganancia elegible y exención no negativas.
+
+    La letra a) excluye la exención «respecto de los valores que [...] permanezcan
+    en el patrimonio del contribuyente», así que la ganancia elegible se minora en
+    la parte retenida pero no puede bajar de cero: la exención recae sobre una
+    ganancia y no se convierte en una pérdida.
+    """
     result = gen.capital_gains_exemptions.startup_reinvestment_exemption(inputs)
     assert 0 <= cents(result.eligible_capital_gain) <= cents(inputs.capital_gain_in)
     assert 0 <= cents(result.exempt_capital_gain) <= cents(result.eligible_capital_gain)
+    if (
+        inputs.transmitted_to_related_party_in
+        or not inputs.reinvestment_within_one_year_in
+    ):
+        assert cents(result.exempt_capital_gain) == 0
 
 
 # --------------------------------------------------------------------------- #
@@ -461,32 +710,93 @@ def test_imputed_income_bounds(real_estate, attribution, image_rights):
         assert imputed == 0
     else:
         # Art. 92.3: contraprestación más ingreso a cuenta, minorado en lo que el
-        # contribuyente ya obtuvo en un período en el que era contribuyente.
+        # contribuyente ya obtuvo en un período en el que era contribuyente, con
+        # el suelo en cero cuando la minoración excede la cantidad a imputar.
         deductible = 0
         if image_rights.image_rights_consideration_obtained_while_taxpayer_in:
             deductible = cents(
                 image_rights.image_rights_consideration_obtained_by_taxpayer_in
             )
-        assert imputed == consideration + cents(
+        expected = consideration + cents(
             image_rights.image_rights_payment_on_account_in
         ) - deductible
+        assert imputed == max(0, expected)
+
+
+@given(gen.image_rights_and_c_f_c_inputs())
+def test_image_rights_imputed_income_is_not_negative(inputs):
+    """Art. 92.3: la imputación por derechos de imagen no es negativa."""
+    result = gen.imputed_income.image_rights_and_c_f_c(inputs)
+    assert cents(result.image_rights_imputed_income) >= 0
+
+
+# --------------------------------------------------------------------------- #
+# Deducciones de la cuota líquida estatal (arts. 68.3 y 69.1)
+# --------------------------------------------------------------------------- #
+
+
+def _donations_base(inputs) -> int:
+    """Base de las tres letras del art. 68.3, con el máximo del 68.3.c)."""
+    return (
+        cents(inputs.ley_49_2002_deduction_base_in)
+        + cents(inputs.donations_to_foundations_and_public_utility_associations_in)
+        + min(cents(inputs.political_party_dues_and_contributions_in), 60_000)
+    )
+
+
+@given(gen.donations_deduction_inputs(negative_bases=False))
+def test_donations_deduction_respects_the_art_69_1_limit(inputs):
+    """Art. 69.1: la base de las letras del art. 68.3 no excede el 10 % de la base.
+
+    El techo se aplica al conjunto a) + b) + c) —«para cada una de ellas» son los
+    apartados 3 y 5 del art. 68, no las letras del apartado 3— y la base de la
+    letra c) entra ya acotada por su máximo de 600 euros. La deducción es la parte
+    proporcional de cada letra sobre su base, de modo que sumar las tres tampoco
+    puede superar el 10 por ciento.
+    """
+    result = gen.state_deductions.donations_deduction(inputs)
+
+    base = _donations_base(inputs)
+    contributor = cents(inputs.general_taxable_base_in) + cents(
+        inputs.savings_taxable_base_in
+    )
+    # `contributor_taxable_base * 10%` redondea a céntimos: el techo exacto
+    # difiere del cociente entero en menos de un céntimo.
+    expected_limit = contributor // 10
+    applied = cents(result.applied_deduction_base)
+    assert abs(applied - min(base, expected_limit)) <= 1
+    assert 0 <= applied <= base
+    # Art. 68.3: la deducción de cada letra es un porcentaje de su base.
+    assert cents(result.ley_49_2002_deduction) >= 0
+    assert cents(result.donations_deduction) >= cents(result.ley_49_2002_deduction)
+    assert cents(result.donations_deduction) <= base
 
 
 @pytest.mark.xfail(
     strict=False,
     reason=(
-        "Art. 92.3 LIRPF: la cantidad a imputar por derechos de imagen se minora "
-        "en la contraprestación obtenida por el contribuyente, y el resultado "
-        "puede quedar negativo (Money(-98)). Una renta imputada no puede restar "
-        "de la base; el precepto no fija suelo en cero y la AEAT no admite "
-        "importes negativos en la casilla."
+        "Art. 69.1 LIRPF: `DonationsDeduction` calcula el techo como "
+        "`contributor_taxable_base * 10%` sin suelo, y la base liquidable "
+        "general puede ser negativa (art. 50.3), de modo que el límite sale "
+        "negativo y con él la base aplicada y la deducción. Contraejemplo del "
+        "fuzzing: `savings_taxable_base` de -20.000.000 céntimos (-200.000,00 "
+        "euros) con las tres letras del art. 68.3 a cero devuelve "
+        "`applied_deduction_base` = -2.000.000 céntimos (-20.000,00 euros). Con "
+        "bases de donación reales el importe también se hace negativo: 1.000,00 "
+        "euros con derecho a la Ley 49/2002, 500,00 a fundaciones y 700,00 a "
+        "partidos (600,00 tras el máximo del 68.3.c) al 10 % sobre una base "
+        "liquidable de -5.000,00 euros da -500,00 euros de base aplicada y "
+        "-64,28 euros de deducción. El 10 por ciento de una base liquidable "
+        "negativa es cero, no una deducción negativa. Es un fallo de "
+        "`State_deductions`, fuera de los arts. 38.2.a) y 92.3 de este ticket."
     ),
 )
-@given(gen.image_rights_and_c_f_c_inputs())
-def test_image_rights_imputed_income_is_not_negative(inputs):
-    """Art. 92.3 LIRPF: la imputación por derechos de imagen no es negativa."""
-    result = gen.imputed_income.image_rights_and_c_f_c(inputs)
-    assert cents(result.image_rights_imputed_income) >= 0
+@given(gen.donations_deduction_inputs(negative_bases=True))
+def test_donations_deduction_is_not_negative_with_a_negative_taxable_base(inputs):
+    """Art. 69.1: el techo del 10 % no puede generar una deducción negativa."""
+    result = gen.state_deductions.donations_deduction(inputs)
+    assert cents(result.applied_deduction_base) >= 0
+    assert cents(result.donations_deduction) >= 0
 
 
 # --------------------------------------------------------------------------- #
@@ -545,17 +855,31 @@ def test_state_gross_tax_is_monotone_in_the_general_base(inputs, delta):
 
 @given(gen.modelo100_state_return_inputs())
 def test_modelo100_core_identities(inputs):
-    """Arts. 79 y 80: sumas de cuotas y de bases, y suelo de la cuota líquida."""
+    """Arts. 62, 79 y 80: sumas de cuotas y de bases, y suelo de la cuota líquida."""
     result = gen.modelo100.modelo100_state_return(inputs)
 
+    # Art. 62: la cuota íntegra total suma las cuotas íntegras de los dos tipos de
+    # renta, cada una con su parte estatal y su parte autonómica.
+    regional_gross_tax = cents(inputs.regional_general_gross_tax_in) + cents(
+        inputs.regional_savings_gross_tax_in
+    )
     assert cents(result.total_gross_tax) == (
-        cents(result.state_gross_tax) + cents(inputs.regional_gross_tax_in)
+        cents(result.state_gross_tax) + regional_gross_tax
+    )
+    assert cents(result.total_gross_tax) == (
+        cents(result.general_gross_tax) + cents(result.savings_gross_tax)
     )
     assert cents(result.total_taxable_base) == (
         cents(result.general_taxable_base) + cents(result.savings_taxable_base)
     )
     assert cents(result.state_gross_tax) >= 0
+    # Art. 67.2: la cuota líquida estatal del art. 67 no es negativa, y las
+    # deducciones de la DA 50.ª y de la DA 58.ª solo la reducen (nunca por debajo
+    # de cero, mismo suelo).
     assert 0 <= cents(result.state_net_tax_liability) <= cents(result.state_gross_tax)
+    assert cents(result.state_net_tax_liability) <= cents(
+        result.state_net_tax_liability_art_67
+    )
     assert cents(result.final_tax_due) == (
         cents(result.total_net_tax_liability) - cents(result.payments_on_account)
     )
@@ -565,26 +889,26 @@ def test_modelo100_core_identities(inputs):
         - cents(inputs.large_family_and_disability_deduction_against_final_tax_due_in)
     )
     # Art. 50.1: sin base imponible negativa, las reducciones no elevan la base.
-    if cents(result.general_tax_base) >= 0:
-        assert 0 <= cents(result.general_taxable_base) <= cents(result.general_tax_base)
+    # Con base imponible general negativa (art. 50.3) la liquidable lo es también
+    # y ninguna reducción la acerca a cero.
+    general_base = cents(result.general_tax_base)
+    if general_base >= 0:
+        assert 0 <= cents(result.general_taxable_base) <= general_base
+    else:
+        assert cents(result.general_taxable_base) == general_base
     if cents(result.savings_tax_base) >= 0:
         assert 0 <= cents(result.savings_taxable_base) <= cents(result.savings_tax_base)
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason=(
-        "Modelo 100: `total_net_tax_liability` se calcula con "
-        "`state_net_tax_liability_after_additional_state_deductions` (DA 50.ª y "
-        "58.ª) mientras que el output `state_net_tax_liability` es la cuota "
-        "líquida estatal anterior a esas deducciones, así que la identidad del "
-        "art. 79 se rompe en cuanto hay deducción por eficiencia energética o "
-        "por vehículo eléctrico > 0 (Money(8) frente a Money(9) + Money(0))."
-    ),
-)
 @given(gen.modelo100_state_return_inputs())
 def test_modelo100_total_liability_is_state_plus_regional(inputs):
-    """Art. 79: la cuota líquida total es la suma de la estatal y la autonómica."""
+    """Art. 79: la cuota líquida total es la suma de la estatal y la autonómica.
+
+    `state_net_tax_liability` es la cuota líquida estatal después de las
+    deducciones de la DA 50.ª.6 y de la DA 58.ª.5, que el art. 79 suma; la del
+    art. 67 se publica aparte como `state_net_tax_liability_art_67` (nota 6 del
+    módulo).
+    """
     result = gen.modelo100.modelo100_state_return(inputs)
     assert cents(result.total_net_tax_liability) == (
         cents(result.state_net_tax_liability) + cents(inputs.regional_net_tax_liability_in)
