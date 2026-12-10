@@ -1,5 +1,832 @@
 > Using Differential_deductions
+> Using Fiscal_types
 
-# Tests W1-17 — Deducciones sobre cuota diferencial: maternidad, familia numerosa y doble imposicion
+# Tests de frontera — `Differential_deductions` (W1-17: arts. 79 a 81 bis LIRPF y 60 y 60 bis RIRPF)
 
-Pendiente.
+Cubre la deducción por doble imposición internacional del art. 80, la deducción por maternidad del art. 81 (con su incremento por gastos de custodia y el abono anticipado del art. 81.4) y las deducciones por familia numerosa o personas con discapacidad a cargo del art. 81 bis (con el límite de cotizaciones del apartado 2 y el abono anticipado del apartado 3).
+
+Fronteras probadas, cada una en `0`, `u - 0.01`, `u` y `u + 0.01` cuando el importe tiene céntimos:
+
+| Umbral | Artículo | Tests |
+| :--- | :--- | :--- |
+| `$0` | arts. 80.1, 81 y 81 bis | sin rentas extranjeras, sin meses, sin requisitos |
+| `$150.00` | art. 81.3, párrafo segundo | incremento del mes de los 30 días cotizados |
+| `$600.00` | art. 81 bis.1 c), párrafo segundo | incremento por hijo que excede del mínimo |
+| `$1,000.00` | art. 81.2 | incremento por gastos de custodia |
+| `$1,200.00` | arts. 81.1, 81 bis.1 a), b), c) y d) y 81 bis.2 | importe anual y límite de cotizaciones |
+| `$2,400.00` | art. 81 bis.1 c), párrafo primero | familia numerosa de categoría especial |
+| `$8,000.00` | art. 81 bis.1 d) | rentas anuales del cónyuge |
+
+Los tres umbrales del backlog del ticket (`$0`, `$1,200.00` y `$2,400.00`) coinciden con el texto legal; el texto fija además `$150.00`, `$600.00`, `$1,000.00` y `$8,000.00`, que se prueban aquí. En los importes que son una fracción entera del anual (1.200 euros en 12 meses, 600 en 12 meses) no existe un valor `u - 0.01` alcanzable: la cuantía depende de meses enteros. Esos umbrales se prueban con los meses de frontera (`0`, `11` y `12`) y con el límite de cotizaciones, que sí es una magnitud con céntimos.
+
+## 1. Deducción por doble imposición internacional (art. 80)
+
+```catala
+#[test]
+declaration scope Test_W117_Double_Taxation_No_Foreign_Income:
+  output deduction scope Differential_deductions.InternationalDoubleTaxation
+
+#[test]
+declaration scope Test_W117_Double_Taxation_Below_Rate_Limit:
+  output deduction scope Differential_deductions.InternationalDoubleTaxation
+
+#[test]
+declaration scope Test_W117_Double_Taxation_At_Rate_Limit:
+  output deduction scope Differential_deductions.InternationalDoubleTaxation
+
+#[test]
+declaration scope Test_W117_Double_Taxation_Above_Rate_Limit:
+  output deduction scope Differential_deductions.InternationalDoubleTaxation
+
+#[test]
+declaration scope Test_W117_Double_Taxation_Rate_Rounded_To_Two_Decimals:
+  output deduction scope Differential_deductions.InternationalDoubleTaxation
+
+#[test]
+declaration scope Test_W117_Double_Taxation_Savings_Rate_Applied_Separately:
+  output deduction scope Differential_deductions.InternationalDoubleTaxation
+
+#[test]
+declaration scope Test_W117_Double_Taxation_Zero_Taxable_Base:
+  output deduction scope Differential_deductions.InternationalDoubleTaxation
+```
+
+```catala
+scope Test_W117_Double_Taxation_No_Foreign_Income:
+  # Art. 80.1: sin rentas obtenidas y gravadas en el extranjero no hay deducción.
+  definition deduction.foreign_tax_paid equals $0
+  definition deduction.net_tax_liability equals $0
+  definition deduction.taxable_base equals $0
+  definition deduction.foreign_taxed_taxable_base equals $0
+  assertion deduction.effective_average_tax_rate = 0.0
+  assertion deduction.effective_rate_limit = $0
+  assertion deduction.international_double_taxation_deduction = $0
+
+scope Test_W117_Double_Taxation_Below_Rate_Limit:
+  # Tipo medio 190 / 1.000 = 0,19; límite de la letra b) = 0,19 * 1.000 = 190.
+  # El impuesto satisfecho en el extranjero, 189,99, es la menor de las cantidades.
+  definition deduction.foreign_tax_paid equals $189.99
+  definition deduction.net_tax_liability equals $190.00
+  definition deduction.taxable_base equals $1,000.00
+  definition deduction.foreign_taxed_taxable_base equals $1,000.00
+  assertion deduction.effective_average_tax_rate = 0.19
+  assertion deduction.effective_rate_limit = $190.00
+  assertion deduction.international_double_taxation_deduction = $189.99
+
+scope Test_W117_Double_Taxation_At_Rate_Limit:
+  definition deduction.foreign_tax_paid equals $190.00
+  definition deduction.net_tax_liability equals $190.00
+  definition deduction.taxable_base equals $1,000.00
+  definition deduction.foreign_taxed_taxable_base equals $1,000.00
+  assertion deduction.international_double_taxation_deduction = $190.00
+
+scope Test_W117_Double_Taxation_Above_Rate_Limit:
+  # Por encima del límite se deduce el límite del tipo medio efectivo.
+  definition deduction.foreign_tax_paid equals $190.01
+  definition deduction.net_tax_liability equals $190.00
+  definition deduction.taxable_base equals $1,000.00
+  definition deduction.foreign_taxed_taxable_base equals $1,000.00
+  assertion deduction.effective_rate_limit = $190.00
+  assertion deduction.international_double_taxation_deduction = $190.00
+
+scope Test_W117_Double_Taxation_Rate_Rounded_To_Two_Decimals:
+  # Art. 80.2: el tipo se expresa con dos decimales. 190,05 / 1.000 = 0,19005,
+  # que redondeado a cuatro decimales de fracción es 0,1901 (19,01 %).
+  definition deduction.foreign_tax_paid equals $500.00
+  definition deduction.net_tax_liability equals $190.05
+  definition deduction.taxable_base equals $1,000.00
+  definition deduction.foreign_taxed_taxable_base equals $1,000.00
+  assertion deduction.effective_average_tax_rate = 0.1901
+  assertion deduction.effective_rate_limit = $190.10
+  assertion deduction.international_double_taxation_deduction = $190.10
+
+scope Test_W117_Double_Taxation_Savings_Rate_Applied_Separately:
+  # Art. 80.2: se diferencia el tipo de las rentas del ahorro. 200 / 1.000 = 0,2
+  # aplicado a 500 de base liquidable gravada en el extranjero = 100.
+  definition deduction.foreign_tax_paid equals $300.00
+  definition deduction.net_tax_liability equals $200.00
+  definition deduction.taxable_base equals $1,000.00
+  definition deduction.foreign_taxed_taxable_base equals $500.00
+  assertion deduction.effective_average_tax_rate = 0.2
+  assertion deduction.effective_rate_limit = $100.00
+  assertion deduction.international_double_taxation_deduction = $100.00
+
+scope Test_W117_Double_Taxation_Zero_Taxable_Base:
+  # Base liquidable nula: el art. 80.2 no prevé la división; el tipo medio es 0.
+  definition deduction.foreign_tax_paid equals $50.00
+  definition deduction.net_tax_liability equals $0
+  definition deduction.taxable_base equals $0
+  definition deduction.foreign_taxed_taxable_base equals $0
+  assertion deduction.effective_average_tax_rate = 0.0
+  assertion deduction.international_double_taxation_deduction = $0
+```
+
+## 2. Deducción por maternidad (arts. 81 LIRPF y 60 RIRPF)
+
+```catala
+#[test]
+declaration scope Test_W117_Maternity_Full_Year_One_Child:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Eleven_Months:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_No_Months:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Two_Children_At_Two_Thousand_Four_Hundred:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Second_Child_Mid_Year:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Child_Reaching_Three_Years:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Child_Last_Day_Of_The_Window:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Adoption_Window_For_Older_Child:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Custody_Expenses_Below_Limit:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Custody_Expenses_At_Limit:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Custody_Expenses_Above_Limit:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Custody_Increment_Six_Months:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Thirty_Day_Increase:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Shared_Between_Two_Taxpayers:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Shared_Between_Three_Taxpayers:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Child_Without_Descendants_Minimum:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Unemployment_Benefit_Only:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_No_Requirement_Met:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Advance_Payment_Requested:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Advance_Payment_Regularization:
+  output deduction scope Differential_deductions.MaternityDeduction
+
+#[test]
+declaration scope Test_W117_Maternity_Advance_Payment_Excess:
+  output deduction scope Differential_deductions.MaternityDeduction
+```
+
+```catala
+scope Test_W117_Maternity_Full_Year_One_Child:
+  # Art. 81.1 y 81.3: 1.200 euros anuales por un hijo menor de tres años con
+  # derecho al mínimo del art. 58 y alta en la Seguridad Social al nacer.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $1,200.00
+  assertion deduction.maternity_custody_increment = $0
+  assertion deduction.total_maternity_deduction = $1,200.00
+  assertion deduction.maternity_deduction_against_final_tax_due = $1,200.00
+
+scope Test_W117_Maternity_Eleven_Months:
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 11 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $1,100.00
+
+scope Test_W117_Maternity_No_Months:
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 0 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $0
+  assertion deduction.total_maternity_deduction = $0
+
+scope Test_W117_Maternity_Two_Children_At_Two_Thousand_Four_Hundred:
+  # Dos hijos menores de tres años con derecho al mínimo, los dos todo el año.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }
+    ; Differential_deductions.MaternityChild { -- entitlement_start_date: |2025-02-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $2,400.00
+
+scope Test_W117_Maternity_Second_Child_Mid_Year:
+  # Hijo nacido en agosto: cinco meses con derecho (art. 81.3).
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }
+    ; Differential_deductions.MaternityChild { -- entitlement_start_date: |2026-08-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 5 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $1,700.00
+
+scope Test_W117_Maternity_Child_Reaching_Three_Years:
+  # Art. 81.1: la deducción dura «hasta que el menor alcance los tres años de
+  # edad». La ventana se abre el 31-12-2023: a la fecha de devengo han pasado
+  # exactamente tres años y el hijo ya no genera deducción.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2023-12-31| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $0
+
+scope Test_W117_Maternity_Child_Last_Day_Of_The_Window:
+  # Un día después del supuesto anterior: dos años cumplidos, ventana abierta.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-01-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $1,200.00
+
+scope Test_W117_Maternity_Adoption_Window_For_Older_Child:
+  # Art. 81.1, párrafo segundo: en adopción o acogimiento la deducción se practica
+  # con independencia de la edad del menor durante los tres años siguientes a la
+  # inscripción en el Registro Civil. entitlement_start_date es esa inscripción
+  # (2024-09-01), no el nacimiento, y la ventana sigue abierta en 2026.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-09-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $1,200.00
+
+scope Test_W117_Maternity_Custody_Expenses_Below_Limit:
+  # Art. 81.2: el incremento tiene como límite anual el gasto efectivo no
+  # subvencionado. Con gasto 999,99 y doce meses, el incremento es 999,99.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $999.99 -- custody_expense_months: 12 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_custody_increment = $999.99
+  assertion deduction.total_maternity_deduction = $2,199.99
+
+scope Test_W117_Maternity_Custody_Expenses_At_Limit:
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $1,000.00 -- custody_expense_months: 12 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_custody_increment = $1,000.00
+
+scope Test_W117_Maternity_Custody_Expenses_Above_Limit:
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $1,000.01 -- custody_expense_months: 12 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_custody_increment = $1,000.00
+
+scope Test_W117_Maternity_Custody_Increment_Six_Months:
+  # Art. 81.3, párrafo tercero: el incremento es proporcional a los meses en que
+  # coinciden los requisitos. Mil euros en seis meses son quinientos.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $5,000.00 -- custody_expense_months: 6 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_custody_increment = $500.00
+
+scope Test_W117_Maternity_Thirty_Day_Increase:
+  # Art. 81.3, párrafo segundo: la deducción del mes en que se completa el período
+  # de 30 días cotizados se incrementa en 150 euros.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: false -- social_security_registered_later_with_30_days: true -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $1,350.00
+
+scope Test_W117_Maternity_Shared_Between_Two_Taxpayers:
+  # RIRPF 60.4: varios contribuyentes con derecho respecto del mismo menor.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 2 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $600.00
+
+scope Test_W117_Maternity_Shared_Between_Three_Taxpayers:
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 3 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $400.00
+
+scope Test_W117_Maternity_Child_Without_Descendants_Minimum:
+  # Art. 81.1: exige «derecho a la aplicación del mínimo por descendientes».
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: false -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $0
+
+scope Test_W117_Maternity_Unemployment_Benefit_Only:
+  # Art. 81.1, primera alternativa: prestaciones del sistema de protección del
+  # desempleo en el momento del nacimiento, sin alta en la Seguridad Social.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: true -- social_security_registered_at_birth: false -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $1,200.00
+
+scope Test_W117_Maternity_No_Requirement_Met:
+  # Ninguna de las tres alternativas del art. 81.1 concurre.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: false -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.maternity_deduction = $0
+  assertion deduction.total_maternity_deduction = $0
+
+scope Test_W117_Maternity_Advance_Payment_Requested:
+  # Art. 81.4: con abono anticipado no se minora la cuota diferencial. Percibido
+  # el importe íntegro, no queda nada que regularizar.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals true
+  definition deduction.advance_payment_received equals $1,200.00
+  assertion deduction.total_maternity_deduction = $1,200.00
+  assertion deduction.maternity_deduction_against_final_tax_due = $0
+
+scope Test_W117_Maternity_Advance_Payment_Regularization:
+  # RIRPF 60.5.3.º: si lo percibido es menor, se regulariza la diferencia.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals true
+  definition deduction.advance_payment_received equals $900.00
+  assertion deduction.maternity_deduction_against_final_tax_due = $300.00
+
+scope Test_W117_Maternity_Advance_Payment_Excess:
+  # Cantidades percibidas en exceso: la regularización es negativa y se ingresa.
+  definition deduction.accrual_date equals |2026-12-31|
+  definition deduction.children equals
+    [Differential_deductions.MaternityChild { -- entitlement_start_date: |2024-06-01| -- entitled_to_descendants_minimum: true -- unemployment_benefit_at_birth: false -- social_security_registered_at_birth: true -- social_security_registered_later_with_30_days: false -- months_with_entitlement: 12 -- custody_expenses: $0 -- custody_expense_months: 0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.advance_payment_requested equals true
+  definition deduction.advance_payment_received equals $1,300.00
+  assertion deduction.maternity_deduction_against_final_tax_due = -$100.00
+```
+
+## 3. Deducciones por familia numerosa o personas con discapacidad a cargo (arts. 81 bis LIRPF y 60 bis RIRPF)
+
+```catala
+#[test]
+declaration scope Test_W117_Disabled_Descendant_Full_Year:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Descendant_Limit_Below_One_Thousand_Two_Hundred:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Descendant_Limit_At_One_Thousand_Two_Hundred:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Descendant_Limit_Above_One_Thousand_Two_Hundred:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Ascendant:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Relative_Without_Family_Minimum:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Relative_Without_Disability_Level:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Relative_Shared_Between_Three_Taxpayers:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Relative_Limit_Not_Applied_To_Benefit_Recipients:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_No_Registered_Activity_And_No_Benefits:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Large_Family_General_Category:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Large_Family_Special_Category:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Large_Family_Special_Category_With_Contributions_Limit:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Large_Family_No_Child_Exceeding_The_Minimum:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Large_Family_One_Child_Exceeding_The_Minimum:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Large_Family_Two_Children_Exceeding_The_Minimum:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Separated_Ascendant_With_Two_Children:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Spouse_Income_Below_Eight_Thousand:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Spouse_Income_At_Eight_Thousand:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Spouse_Income_Above_Eight_Thousand:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Spouse_Generating_Relative_Deduction:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Spouse_Legally_Separated:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Spouse_Absent:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Disabled_Spouse_With_Contributions_Limit:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+
+#[test]
+declaration scope Test_W117_Large_Family_Advance_Payment_Regularization:
+  output deduction scope Differential_deductions.LargeFamilyAndDisabilityDeduction
+```
+
+```catala
+scope Test_W117_Disabled_Descendant_Full_Year:
+  # Art. 81 bis.1 a) y 81 bis.2: 1.200 euros anuales por un descendiente con
+  # discapacidad con derecho al mínimo del art. 58, con cotizaciones suficientes.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals
+    [Differential_deductions.DisabledRelative { -- relative_kind: Descendant -- disability_level: Between33And65 -- entitled_to_family_minimum: true -- months_meeting_requirements: 12 -- social_security_contributions: $2,000.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_descendants_deduction = $1,200.00
+  assertion deduction.disabled_ascendants_deduction = $0
+  assertion deduction.large_family_and_disability_deduction = $1,200.00
+
+scope Test_W117_Disabled_Descendant_Limit_Below_One_Thousand_Two_Hundred:
+  # Art. 81 bis.2: las cotizaciones son el límite de la deducción.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals
+    [Differential_deductions.DisabledRelative { -- relative_kind: Descendant -- disability_level: Between33And65 -- entitled_to_family_minimum: true -- months_meeting_requirements: 12 -- social_security_contributions: $1,199.99 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_descendants_deduction = $1,199.99
+
+scope Test_W117_Disabled_Descendant_Limit_At_One_Thousand_Two_Hundred:
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals
+    [Differential_deductions.DisabledRelative { -- relative_kind: Descendant -- disability_level: AtLeast65 -- entitled_to_family_minimum: true -- months_meeting_requirements: 12 -- social_security_contributions: $1,200.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_descendants_deduction = $1,200.00
+
+scope Test_W117_Disabled_Descendant_Limit_Above_One_Thousand_Two_Hundred:
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals
+    [Differential_deductions.DisabledRelative { -- relative_kind: Descendant -- disability_level: Between33And65 -- entitled_to_family_minimum: true -- months_meeting_requirements: 12 -- social_security_contributions: $1,200.01 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_descendants_deduction = $1,200.00
+
+scope Test_W117_Disabled_Ascendant:
+  # Art. 81 bis.1 b): la deducción por ascendiente con discapacidad.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals
+    [Differential_deductions.DisabledRelative { -- relative_kind: Ascendant -- disability_level: AtLeast65 -- entitled_to_family_minimum: true -- months_meeting_requirements: 12 -- social_security_contributions: $3,000.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_ascendants_deduction = $1,200.00
+  assertion deduction.disabled_descendants_deduction = $0
+
+scope Test_W117_Disabled_Relative_Without_Family_Minimum:
+  # Art. 81 bis.1 a) y b): exige derecho al mínimo de los arts. 58 y 59.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals
+    [Differential_deductions.DisabledRelative { -- relative_kind: Descendant -- disability_level: Between33And65 -- entitled_to_family_minimum: false -- months_meeting_requirements: 12 -- social_security_contributions: $3,000.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_descendants_deduction = $0
+  assertion deduction.large_family_and_disability_deduction = $0
+
+scope Test_W117_Disabled_Relative_Without_Disability_Level:
+  # Sin grado de discapacidad acreditado (art. 60.3) no hay deducción.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals
+    [Differential_deductions.DisabledRelative { -- relative_kind: Descendant -- disability_level: None -- entitled_to_family_minimum: true -- months_meeting_requirements: 12 -- social_security_contributions: $3,000.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_descendants_deduction = $0
+
+scope Test_W117_Disabled_Relative_Shared_Between_Three_Taxpayers:
+  # Art. 81 bis.1, párrafo séptimo: prorrateo por partes iguales.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals
+    [Differential_deductions.DisabledRelative { -- relative_kind: Descendant -- disability_level: Between33And65 -- entitled_to_family_minimum: true -- months_meeting_requirements: 12 -- social_security_contributions: $3,000.00 -- taxpayers_sharing_deduction: 3 }]
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_descendants_deduction = $400.00
+
+scope Test_W117_Disabled_Relative_Limit_Not_Applied_To_Benefit_Recipients:
+  # RIRPF 60 bis.1, párrafo último: el límite no se aplica a quien percibe las
+  # prestaciones del párrafo séptimo del art. 81 bis.1.
+  definition deduction.performs_registered_activity equals false
+  definition deduction.receives_seventh_paragraph_benefits equals true
+  definition deduction.disabled_relatives equals
+    [Differential_deductions.DisabledRelative { -- relative_kind: Descendant -- disability_level: Between33And65 -- entitled_to_family_minimum: true -- months_meeting_requirements: 12 -- social_security_contributions: $0 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_descendants_deduction = $1,200.00
+
+scope Test_W117_No_Registered_Activity_And_No_Benefits:
+  # Art. 81 bis.1, párrafo primero: sin alta ni prestaciones no hay deducción.
+  definition deduction.performs_registered_activity equals false
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals
+    [Differential_deductions.DisabledRelative { -- relative_kind: Descendant -- disability_level: Between33And65 -- entitled_to_family_minimum: true -- months_meeting_requirements: 12 -- social_security_contributions: $3,000.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_descendants_deduction = $1,200.00
+  assertion deduction.large_family_and_disability_deduction = $0
+
+scope Test_W117_Large_Family_General_Category:
+  # Art. 81 bis.1 c): 1.200 euros anuales por familia numerosa de categoría general.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals
+    [Differential_deductions.LargeFamilySituation { -- large_family_member: true -- separated_or_unmarried_ascendant_with_two_children: false -- special_category: false -- children_exceeding_minimum_number: 0 -- months_meeting_requirements: 12 -- social_security_contributions: $5,000.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.large_family_deduction = $1,200.00
+  assertion deduction.large_family_and_disability_deduction = $1,200.00
+
+scope Test_W117_Large_Family_Special_Category:
+  # Art. 81 bis.1 c), párrafo primero: en categoría especial la deducción se
+  # incrementa en un 100 por ciento. 1.200 + 1.200 = 2.400.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals
+    [Differential_deductions.LargeFamilySituation { -- large_family_member: true -- separated_or_unmarried_ascendant_with_two_children: false -- special_category: true -- children_exceeding_minimum_number: 0 -- months_meeting_requirements: 12 -- social_security_contributions: $5,000.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.large_family_deduction = $2,400.00
+
+scope Test_W117_Large_Family_Special_Category_With_Contributions_Limit:
+  # Art. 81 bis.2, párrafo primero: el incremento del 100 por ciento no se tiene en
+  # cuenta a efectos del límite, que solo recorta la cuantía base: 500 + 1.200.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals
+    [Differential_deductions.LargeFamilySituation { -- large_family_member: true -- separated_or_unmarried_ascendant_with_two_children: false -- special_category: true -- children_exceeding_minimum_number: 0 -- months_meeting_requirements: 12 -- social_security_contributions: $500.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.large_family_deduction = $1,700.00
+
+scope Test_W117_Large_Family_No_Child_Exceeding_The_Minimum:
+  # Art. 81 bis.1 c), párrafo segundo: sin hijos que excedan del mínimo, no hay
+  # incremento de 600 euros.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals
+    [Differential_deductions.LargeFamilySituation { -- large_family_member: true -- separated_or_unmarried_ascendant_with_two_children: false -- special_category: false -- children_exceeding_minimum_number: 0 -- months_meeting_requirements: 12 -- social_security_contributions: $5,000.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.large_family_deduction = $1,200.00
+
+scope Test_W117_Large_Family_One_Child_Exceeding_The_Minimum:
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals
+    [Differential_deductions.LargeFamilySituation { -- large_family_member: true -- separated_or_unmarried_ascendant_with_two_children: false -- special_category: false -- children_exceeding_minimum_number: 1 -- months_meeting_requirements: 12 -- social_security_contributions: $5,000.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.large_family_deduction = $1,800.00
+
+scope Test_W117_Large_Family_Two_Children_Exceeding_The_Minimum:
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals
+    [Differential_deductions.LargeFamilySituation { -- large_family_member: true -- separated_or_unmarried_ascendant_with_two_children: false -- special_category: false -- children_exceeding_minimum_number: 2 -- months_meeting_requirements: 12 -- social_security_contributions: $5,000.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.large_family_deduction = $2,400.00
+
+scope Test_W117_Separated_Ascendant_With_Two_Children:
+  # Art. 81 bis.1 c), primera parte, segundo supuesto: ascendiente separado
+  # legalmente con dos hijos sin derecho a anualidades por alimentos.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals
+    [Differential_deductions.LargeFamilySituation { -- large_family_member: false -- separated_or_unmarried_ascendant_with_two_children: true -- special_category: false -- children_exceeding_minimum_number: 0 -- months_meeting_requirements: 12 -- social_security_contributions: $5,000.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.large_family_deduction = $1,200.00
+
+scope Test_W117_Disabled_Spouse_Income_Below_Eight_Thousand:
+  # Art. 81 bis.1 d): cónyuge con discapacidad con rentas no exentas de hasta
+  # 8.000 euros. Con 7.999,99 la deducción procede.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals
+    Present content Differential_deductions.DisabledSpouse { -- spouse_disability_level: Between33And65 -- spouse_legally_separated: false -- spouse_non_exempt_annual_income: $7,999.99 -- spouse_generates_disability_relative_deduction: false -- months_meeting_requirements: 12 -- social_security_contributions: $3,000.00 -- taxpayers_sharing_deduction: 1 }
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_spouse_deduction = $1,200.00
+
+scope Test_W117_Disabled_Spouse_Income_At_Eight_Thousand:
+  # El umbral es «superiores a 8.000 euros»: los 8.000 exactos no excluyen.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals
+    Present content Differential_deductions.DisabledSpouse { -- spouse_disability_level: AtLeast65 -- spouse_legally_separated: false -- spouse_non_exempt_annual_income: $8,000.00 -- spouse_generates_disability_relative_deduction: false -- months_meeting_requirements: 12 -- social_security_contributions: $3,000.00 -- taxpayers_sharing_deduction: 1 }
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_spouse_deduction = $1,200.00
+
+scope Test_W117_Disabled_Spouse_Income_Above_Eight_Thousand:
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals
+    Present content Differential_deductions.DisabledSpouse { -- spouse_disability_level: Between33And65 -- spouse_legally_separated: false -- spouse_non_exempt_annual_income: $8,000.01 -- spouse_generates_disability_relative_deduction: false -- months_meeting_requirements: 12 -- social_security_contributions: $3,000.00 -- taxpayers_sharing_deduction: 1 }
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_spouse_deduction = $0
+
+scope Test_W117_Disabled_Spouse_Generating_Relative_Deduction:
+  # Art. 81 bis.1 d): no procede si el cónyuge genera las deducciones a) o b).
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals
+    Present content Differential_deductions.DisabledSpouse { -- spouse_disability_level: Between33And65 -- spouse_legally_separated: false -- spouse_non_exempt_annual_income: $0 -- spouse_generates_disability_relative_deduction: true -- months_meeting_requirements: 12 -- social_security_contributions: $3,000.00 -- taxpayers_sharing_deduction: 1 }
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_spouse_deduction = $0
+
+scope Test_W117_Disabled_Spouse_Legally_Separated:
+  # Art. 81 bis.1 d): «cónyuge no separado legalmente».
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals
+    Present content Differential_deductions.DisabledSpouse { -- spouse_disability_level: Between33And65 -- spouse_legally_separated: true -- spouse_non_exempt_annual_income: $0 -- spouse_generates_disability_relative_deduction: false -- months_meeting_requirements: 12 -- social_security_contributions: $3,000.00 -- taxpayers_sharing_deduction: 1 }
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_spouse_deduction = $0
+
+scope Test_W117_Disabled_Spouse_Absent:
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_spouse_deduction = $0
+  assertion deduction.large_family_and_disability_deduction = $0
+
+scope Test_W117_Disabled_Spouse_With_Contributions_Limit:
+  # Art. 81 bis.2: la deducción por el cónyuge también tiene el límite de las
+  # cotizaciones devengadas.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals []
+  definition deduction.disabled_spouse equals
+    Present content Differential_deductions.DisabledSpouse { -- spouse_disability_level: Between33And65 -- spouse_legally_separated: false -- spouse_non_exempt_annual_income: $0 -- spouse_generates_disability_relative_deduction: false -- months_meeting_requirements: 12 -- social_security_contributions: $600.00 -- taxpayers_sharing_deduction: 1 }
+  definition deduction.advance_payment_requested equals false
+  definition deduction.advance_payment_received equals $0
+  assertion deduction.disabled_spouse_deduction = $600.00
+
+scope Test_W117_Large_Family_Advance_Payment_Regularization:
+  # Art. 81 bis.3 y RIRPF 60 bis.5.3.º: con abono anticipado de 1.000 euros sobre
+  # una deducción de 1.200, la cuota diferencial solo se minora en 200.
+  definition deduction.performs_registered_activity equals true
+  definition deduction.receives_seventh_paragraph_benefits equals false
+  definition deduction.disabled_relatives equals []
+  definition deduction.large_family_situations equals
+    [Differential_deductions.LargeFamilySituation { -- large_family_member: true -- separated_or_unmarried_ascendant_with_two_children: false -- special_category: false -- children_exceeding_minimum_number: 0 -- months_meeting_requirements: 12 -- social_security_contributions: $5,000.00 -- taxpayers_sharing_deduction: 1 }]
+  definition deduction.disabled_spouse equals Absent
+  definition deduction.advance_payment_requested equals true
+  definition deduction.advance_payment_received equals $1,000.00
+  assertion deduction.large_family_and_disability_deduction = $1,200.00
+  assertion deduction.large_family_and_disability_deduction_against_final_tax_due = $200.00
+```
