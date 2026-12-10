@@ -1,5 +1,1661 @@
 > Using Imputed_income
 
-# Tests W1-10 — Imputacion de rentas inmobiliarias, transparencia fiscal y derechos de imagen
+# Tests de frontera — W1-10: arts. 85 a 92 LIRPF
 
-Pendiente.
+Cada umbral del texto legal se prueba en `0`, `u - 0.01`, `u` y `u + 0.01` cuando tiene sentido aritmético: períodos 10, días 14, porcentajes 50, 75, 15 y 85, y el umbral de 3.000 euros del art. 90.5. El 2 por ciento y el 1,1 por ciento del art. 85.1 son tipos, no umbrales de activación: cada hipótesis tiene su propio caso con el importe exacto.
+
+```catala
+#[test]
+declaration scope Test_Art85_Urban_Two_Percent_Full_Year:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Urban_Two_Percent_Full_Year:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $2,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Rustic_With_Non_Essential_Constructions:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Rustic_With_Non_Essential_Constructions:
+  definition result.is_urban_estate equals false
+  definition result.is_rustic_estate_with_non_essential_constructions equals true
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $2,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Collective_Valuation_Period_Zero:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Collective_Valuation_Period_Zero:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Present content 0
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $1,100.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Collective_Valuation_Period_Ten_Boundary:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Collective_Valuation_Period_Ten_Boundary:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Present content 10
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $1,100.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Collective_Valuation_Period_Eleven_Outside:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Collective_Valuation_Period_Eleven_Outside:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Present content 11
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $2,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Missing_Cadastral_Value_Verified_Value_Greater:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Missing_Cadastral_Value_Verified_Value_Greater:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Absent
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $120,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $660.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Missing_Cadastral_Value_Price_Greater:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Missing_Cadastral_Value_Price_Greater:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Absent
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $120,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $660.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Missing_Cadastral_Value_Tie:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Missing_Cadastral_Value_Tie:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Absent
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $120,000.00
+  definition result.acquisition_or_consideration_value equals $120,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $660.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Cadastral_Value_Zero:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Cadastral_Value_Zero:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $0.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $0.00
+  definition result.acquisition_or_consideration_value equals $0.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Cadastral_Value_Not_Notified:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Cadastral_Value_Not_Notified:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals false
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $550.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Proration_One_Day:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Proration_One_Day:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 1
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $5.48
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Proration_Half_Year:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Proration_Half_Year:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 182
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $997.26
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Excluded_Habitual_Dwelling:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Excluded_Habitual_Dwelling:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals true
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Excluded_Economic_Activity:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Excluded_Economic_Activity:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals true
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Excluded_Capital_Income:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Excluded_Capital_Income:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals true
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Excluded_Non_Built_Land:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Excluded_Non_Built_Land:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals true
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Excluded_Neither_Urban_Nor_Rustic:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Excluded_Neither_Urban_Nor_Rustic:
+  definition result.is_urban_estate equals false
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Under_Construction_No_Income:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Under_Construction_No_Income:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals true
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals false
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Shared_Use_Right_Zero_Days:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Shared_Use_Right_Zero_Days:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals true
+  definition result.shared_use_right_annual_days equals 0
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Shared_Use_Right_Thirteen_Days:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Shared_Use_Right_Thirteen_Days:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals true
+  definition result.shared_use_right_annual_days equals 13
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Shared_Use_Right_Fourteen_Days_Boundary:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Shared_Use_Right_Fourteen_Days_Boundary:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals true
+  definition result.shared_use_right_annual_days equals 14
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Shared_Use_Right_Fifteen_Days:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Shared_Use_Right_Fifteen_Days:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Present content $100,000.00
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $100,000.00
+  definition result.acquisition_or_consideration_value equals $100,000.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals true
+  definition result.shared_use_right_annual_days equals 15
+  definition result.shared_use_right_acquisition_price equals $0.00
+  assertion result.imputed_real_estate_income = $82.19
+```
+
+```catala
+#[test]
+declaration scope Test_Art85_Shared_Use_Right_Without_Cadastral_Value:
+  output result scope Imputed_income.ImputedRealEstateIncome
+
+scope Test_Art85_Shared_Use_Right_Without_Cadastral_Value:
+  definition result.is_urban_estate equals true
+  definition result.is_rustic_estate_with_non_essential_constructions equals false
+  definition result.affected_to_economic_activity equals false
+  definition result.generates_capital_income equals false
+  definition result.is_habitual_dwelling equals false
+  definition result.is_non_built_land equals false
+  definition result.under_construction_or_not_susceptible_of_use equals false
+  definition result.cadastral_value equals Absent
+  definition result.cadastral_value_notified equals true
+  definition result.value_verified_by_administration equals $0.00
+  definition result.acquisition_or_consideration_value equals $0.00
+  definition result.periods_since_collective_valuation_in_force equals Absent
+  definition result.imputed_days equals 365
+  definition result.tax_period_days equals 365
+  definition result.is_shared_use_right equals true
+  definition result.shared_use_right_annual_days equals 365
+  definition result.shared_use_right_acquisition_price equals $50,000.00
+  assertion result.imputed_real_estate_income = $550.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art89_Equal_Parts_Two_Members:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art89_Equal_Parts_Two_Members:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $10,000.00
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $0.00
+  definition result.foreign_negative_income equals $0.00
+  definition result.exercises_economic_activity equals true
+  assertion result.income_attribution_applies = true
+  assertion result.attribution_share = 0.5
+  assertion result.attributed_income = $5,000.00
+  assertion result.member_withholding_share = $1,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art89_Pacts_Recorded:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art89_Pacts_Recorded:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $10,000.00
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals true
+  definition result.pact_attribution_share equals 0.3
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $0.00
+  definition result.foreign_negative_income equals $0.00
+  definition result.exercises_economic_activity equals true
+  assertion result.attributed_income = $3,000.00
+  assertion result.member_withholding_share = $600.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art89_Equal_Parts_Three_Members:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art89_Equal_Parts_Three_Members:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $10,000.00
+  definition result.members_count equals 3
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $0.00
+  definition result.foreign_negative_income equals $0.00
+  definition result.exercises_economic_activity equals true
+  assertion result.attributed_income = $3,333.33
+  assertion result.member_withholding_share = $666.67
+```
+
+```catala
+#[test]
+declaration scope Test_Art89_Equal_Parts_Single_Member:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art89_Equal_Parts_Single_Member:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $10,000.00
+  definition result.members_count equals 1
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $0.00
+  definition result.foreign_negative_income equals $0.00
+  definition result.exercises_economic_activity equals true
+  assertion result.attributed_income = $10,000.00
+  assertion result.member_withholding_share = $2,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art87_Agrarian_Transformation_Company_Excluded:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art87_Agrarian_Transformation_Company_Excluded:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals true
+  definition result.entity_total_income equals $10,000.00
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $0.00
+  definition result.foreign_negative_income equals $0.00
+  definition result.exercises_economic_activity equals true
+  assertion result.income_attribution_applies = false
+  assertion result.attributed_income = $0.00
+  assertion result.information_return_required = false
+```
+
+```catala
+#[test]
+declaration scope Test_Art86_Not_An_Attribution_Entity:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art86_Not_An_Attribution_Entity:
+  definition result.is_income_attribution_entity equals false
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $10,000.00
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $0.00
+  definition result.foreign_negative_income equals $0.00
+  definition result.exercises_economic_activity equals true
+  assertion result.income_attribution_applies = false
+  assertion result.attributed_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art90_Information_Return_With_Economic_Activity:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art90_Information_Return_With_Economic_Activity:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $10,000.00
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $0.00
+  definition result.foreign_negative_income equals $0.00
+  definition result.exercises_economic_activity equals true
+  assertion result.information_return_required = true
+```
+
+```catala
+#[test]
+declaration scope Test_Art90_Information_Return_Income_Zero:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art90_Information_Return_Income_Zero:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $0.00
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $0.00
+  definition result.foreign_negative_income equals $0.00
+  definition result.exercises_economic_activity equals false
+  assertion result.information_return_required = false
+```
+
+```catala
+#[test]
+declaration scope Test_Art90_Information_Return_2999_99:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art90_Information_Return_2999_99:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $2,999.99
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $0.00
+  definition result.foreign_negative_income equals $0.00
+  definition result.exercises_economic_activity equals false
+  assertion result.information_return_required = false
+```
+
+```catala
+#[test]
+declaration scope Test_Art90_Information_Return_3000_Boundary:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art90_Information_Return_3000_Boundary:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $3,000.00
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $0.00
+  definition result.foreign_negative_income equals $0.00
+  definition result.exercises_economic_activity equals false
+  assertion result.information_return_required = false
+```
+
+```catala
+#[test]
+declaration scope Test_Art90_Information_Return_3000_01:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art90_Information_Return_3000_01:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $3,000.01
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $0.00
+  definition result.foreign_negative_income equals $0.00
+  definition result.exercises_economic_activity equals false
+  assertion result.information_return_required = true
+```
+
+```catala
+#[test]
+declaration scope Test_Art90_Information_Return_3000_01_With_Activity:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art90_Information_Return_3000_01_With_Activity:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $3,000.01
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $0.00
+  definition result.foreign_negative_income equals $0.00
+  definition result.exercises_economic_activity equals true
+  assertion result.information_return_required = true
+```
+
+```catala
+#[test]
+declaration scope Test_Art89_Foreign_Negative_Income_Capped:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art89_Foreign_Negative_Income_Capped:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $10,000.00
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $1,000.00
+  definition result.foreign_negative_income equals $1,500.00
+  definition result.exercises_economic_activity equals true
+  assertion result.computable_foreign_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art89_Foreign_Negative_Income_Zero:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art89_Foreign_Negative_Income_Zero:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $10,000.00
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $1,000.00
+  definition result.foreign_negative_income equals $0.00
+  definition result.exercises_economic_activity equals true
+  assertion result.computable_foreign_income = $1,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art89_Foreign_Negative_Income_Equal_Positives:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art89_Foreign_Negative_Income_Equal_Positives:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $10,000.00
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals false
+  definition result.foreign_positive_income equals $1,000.00
+  definition result.foreign_negative_income equals $1,000.00
+  definition result.exercises_economic_activity equals true
+  assertion result.computable_foreign_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art89_Foreign_Convention_No_Limit:
+  output result scope Imputed_income.IncomeAttributionRegime
+
+scope Test_Art89_Foreign_Convention_No_Limit:
+  definition result.is_income_attribution_entity equals true
+  definition result.is_agrarian_transformation_company equals false
+  definition result.entity_total_income equals $10,000.00
+  definition result.members_count equals 2
+  definition result.attribution_pacts_recorded equals false
+  definition result.pact_attribution_share equals 0.5
+  definition result.withholding_on_entity_income equals $2,000.00
+  definition result.country_has_convention_with_information_exchange_clause equals true
+  definition result.foreign_positive_income equals $1,000.00
+  definition result.foreign_negative_income equals $1,500.00
+  definition result.exercises_economic_activity equals true
+  assertion result.computable_foreign_income = -$500.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Participation_Zero:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Participation_Zero:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $200,000.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.5
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Participation_49_99:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Participation_49_99:
+  definition result.entity_participation equals 0.4999
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $200,000.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.5
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Participation_50_Boundary:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Participation_50_Boundary:
+  definition result.entity_participation equals 0.5
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $200,000.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.5
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $100,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Participation_50_01:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Participation_50_01:
+  definition result.entity_participation equals 0.5001
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $200,000.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.5
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $100,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Tax_Paid_74999_99:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Tax_Paid_74999_99:
+  definition result.entity_participation equals 0.5
+  definition result.taxes_paid_by_non_resident_entity equals $74,999.99
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $200,000.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.5
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $100,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Tax_Paid_75000_Boundary:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Tax_Paid_75000_Boundary:
+  definition result.entity_participation equals 0.5
+  definition result.taxes_paid_by_non_resident_entity equals $75,000.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $200,000.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.5
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Tax_Paid_75000_01:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Tax_Paid_75000_01:
+  definition result.entity_participation equals 0.5
+  definition result.taxes_paid_by_non_resident_entity equals $75,000.01
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $200,000.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.5
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Total_Income_No_Means:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Total_Income_No_Means:
+  definition result.entity_participation equals 1.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $200,000.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 1.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $200,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Group_Means_Accredited:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Group_Means_Accredited:
+  definition result.entity_participation equals 1.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $200,000.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals true
+  definition result.positive_income_from_sources_art_91_3 equals $40,000.00
+  definition result.positive_income_from_source_art_91_3_i equals $10,000.00
+  definition result.participation_in_results equals 1.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $40,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Own_Means_De_Minimis_Below_14999_99:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Own_Means_De_Minimis_Below_14999_99:
+  definition result.entity_participation equals 1.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $100,000.00
+  definition result.entity_has_material_and_personal_means equals true
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $14,999.99
+  definition result.positive_income_from_source_art_91_3_i equals $2,000.00
+  definition result.participation_in_results equals 1.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $2,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Own_Means_De_Minimis_15000_Boundary:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Own_Means_De_Minimis_15000_Boundary:
+  definition result.entity_participation equals 1.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $100,000.00
+  definition result.entity_has_material_and_personal_means equals true
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $15,000.00
+  definition result.positive_income_from_source_art_91_3_i equals $2,000.00
+  definition result.participation_in_results equals 1.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $15,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Own_Means_De_Minimis_Above_15000_01:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Own_Means_De_Minimis_Above_15000_01:
+  definition result.entity_participation equals 1.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $100,000.00
+  definition result.entity_has_material_and_personal_means equals true
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $15,000.01
+  definition result.positive_income_from_source_art_91_3_i equals $2,000.00
+  definition result.participation_in_results equals 1.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $15,000.01
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Source_I_Always_Imputed:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Source_I_Always_Imputed:
+  definition result.entity_participation equals 1.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $100,000.00
+  definition result.entity_has_material_and_personal_means equals true
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $7,500.00
+  definition result.participation_in_results equals 1.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $7,500.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_De_Minimis_Zero_Income:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_De_Minimis_Zero_Income:
+  definition result.entity_participation equals 1.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals true
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 1.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Proportional_To_Participation:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Proportional_To_Participation:
+  definition result.entity_participation equals 1.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $200,000.00
+  definition result.entity_has_material_and_personal_means equals true
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $100,000.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.3
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $30,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_Capped_At_Total_Income:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_Capped_At_Total_Income:
+  definition result.entity_participation equals 1.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $200,000.00
+  definition result.entity_has_material_and_personal_means equals true
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $300,000.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 1.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $200,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art91_European_Entity_Exclusion:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art91_European_Entity_Exclusion:
+  definition result.entity_participation equals 1.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $100,000.00
+  definition result.non_resident_entity_total_income equals $200,000.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 1.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals true
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $0.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.cfc_imputed_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art92_Image_Rights_Imputation:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_Image_Rights_Imputation:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals true
+  definition result.employment_relationship_with_paying_entity equals true
+  definition result.image_rights_obtained_by_employer_or_related_entity equals true
+  definition result.employment_income_from_paying_entity equals $80,000.00
+  definition result.image_rights_consideration_paid_by_entity equals $15,000.00
+  definition result.image_rights_payment_on_account equals $2,850.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $5,000.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals true
+  assertion result.image_rights_imputed_income = $12,850.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art92_No_Prior_Consideration_Deduction:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_No_Prior_Consideration_Deduction:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals true
+  definition result.employment_relationship_with_paying_entity equals true
+  definition result.image_rights_obtained_by_employer_or_related_entity equals true
+  definition result.employment_income_from_paying_entity equals $80,000.00
+  definition result.image_rights_consideration_paid_by_entity equals $15,000.00
+  definition result.image_rights_payment_on_account equals $2,850.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $5,000.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals false
+  assertion result.image_rights_imputed_income = $17,850.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art92_Threshold_84999_99:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_Threshold_84999_99:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals true
+  definition result.employment_relationship_with_paying_entity equals true
+  definition result.image_rights_obtained_by_employer_or_related_entity equals true
+  definition result.employment_income_from_paying_entity equals $84,999.99
+  definition result.image_rights_consideration_paid_by_entity equals $15,000.00
+  definition result.image_rights_payment_on_account equals $2,850.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $5,000.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals true
+  assertion result.image_rights_imputed_income = $12,850.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art92_Threshold_85000_Boundary:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_Threshold_85000_Boundary:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals true
+  definition result.employment_relationship_with_paying_entity equals true
+  definition result.image_rights_obtained_by_employer_or_related_entity equals true
+  definition result.employment_income_from_paying_entity equals $85,000.00
+  definition result.image_rights_consideration_paid_by_entity equals $15,000.00
+  definition result.image_rights_payment_on_account equals $2,850.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $5,000.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals true
+  assertion result.image_rights_imputed_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art92_Threshold_85000_01:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_Threshold_85000_01:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals true
+  definition result.employment_relationship_with_paying_entity equals true
+  definition result.image_rights_obtained_by_employer_or_related_entity equals true
+  definition result.employment_income_from_paying_entity equals $85,000.01
+  definition result.image_rights_consideration_paid_by_entity equals $15,000.00
+  definition result.image_rights_payment_on_account equals $2,850.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $5,000.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals true
+  assertion result.image_rights_imputed_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art92_Threshold_Zero_Employment_Income:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_Threshold_Zero_Employment_Income:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals true
+  definition result.employment_relationship_with_paying_entity equals true
+  definition result.image_rights_obtained_by_employer_or_related_entity equals true
+  definition result.employment_income_from_paying_entity equals $0.00
+  definition result.image_rights_consideration_paid_by_entity equals $15,000.00
+  definition result.image_rights_payment_on_account equals $2,850.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $5,000.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals true
+  assertion result.image_rights_imputed_income = $12,850.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art92_Consideration_Zero:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_Consideration_Zero:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals true
+  definition result.employment_relationship_with_paying_entity equals true
+  definition result.image_rights_obtained_by_employer_or_related_entity equals true
+  definition result.employment_income_from_paying_entity equals $85,000.00
+  definition result.image_rights_consideration_paid_by_entity equals $0.00
+  definition result.image_rights_payment_on_account equals $0.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $5,000.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals true
+  assertion result.image_rights_imputed_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art92_No_Image_Rights_Cession:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_No_Image_Rights_Cession:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals false
+  definition result.employment_relationship_with_paying_entity equals true
+  definition result.image_rights_obtained_by_employer_or_related_entity equals true
+  definition result.employment_income_from_paying_entity equals $80,000.00
+  definition result.image_rights_consideration_paid_by_entity equals $15,000.00
+  definition result.image_rights_payment_on_account equals $2,850.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $5,000.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals true
+  assertion result.image_rights_imputed_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art92_No_Employment_Relationship:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_No_Employment_Relationship:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals true
+  definition result.employment_relationship_with_paying_entity equals false
+  definition result.image_rights_obtained_by_employer_or_related_entity equals true
+  definition result.employment_income_from_paying_entity equals $80,000.00
+  definition result.image_rights_consideration_paid_by_entity equals $15,000.00
+  definition result.image_rights_payment_on_account equals $2,850.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $5,000.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals true
+  assertion result.image_rights_imputed_income = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Art92_Cession_Not_Obtained_By_Employer:
+  output result scope Imputed_income.ImageRightsAndCFC
+
+scope Test_Art92_Cession_Not_Obtained_By_Employer:
+  definition result.entity_participation equals 0.0
+  definition result.taxes_paid_by_non_resident_entity equals $0.00
+  definition result.taxes_due_under_corporate_tax_rules equals $0.00
+  definition result.non_resident_entity_total_income equals $0.00
+  definition result.entity_has_material_and_personal_means equals false
+  definition result.accredited_group_means_or_valid_economic_motives equals false
+  definition result.positive_income_from_sources_art_91_3 equals $0.00
+  definition result.positive_income_from_source_art_91_3_i equals $0.00
+  definition result.participation_in_results equals 0.0
+  definition result.eu_or_eea_entity_with_accredited_activity_or_iic equals false
+  definition result.image_rights_ceded_or_authorised equals true
+  definition result.employment_relationship_with_paying_entity equals true
+  definition result.image_rights_obtained_by_employer_or_related_entity equals false
+  definition result.employment_income_from_paying_entity equals $80,000.00
+  definition result.image_rights_consideration_paid_by_entity equals $15,000.00
+  definition result.image_rights_payment_on_account equals $2,850.00
+  definition result.image_rights_consideration_obtained_by_taxpayer equals $5,000.00
+  definition result.image_rights_consideration_obtained_while_taxpayer equals true
+  assertion result.image_rights_imputed_income = $0.00
+```
