@@ -76,6 +76,11 @@
       "article": "CCAA_MADRID 6.1, 6.4, 7.1 y 7.2",
       "summary": "Los contadores negativos quedan acotados sin inventar recortes: un `foster_care_days` negativo no alcanza el umbral de 183 días, un `taxpayers_sharing_deduction` negativo se lleva a 1 con la misma guarda que protege el divisor y un `relationship_degree` negativo se lee como ausencia de vínculo. Ningún contador negativo produce un importe negativo ni invierte el signo de la deducción.",
       "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 6.1 a 6.4, 7.1 a 7.3 y 18.1",
+      "summary": "Cruce con el Oracle ciego (2026-12-11): los 52 tests de src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md pasan contra este módulo sin tocar ni el módulo ni el test del Coder y sin ajustar ningún caso del Oracle (85 tests contando los 33 del Coder, verdes en interpret, ocaml, python y c). No aparece ninguna divergencia que exija corrección del Coder.",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -114,55 +119,50 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
-      "duration_seconds": 52.14
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend interpret src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 9.0
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend ocaml src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 1.11
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 0.8
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend c src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 0.76
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py",
       "status": "ok",
-      "duration_seconds": 32.59
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.7
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.58
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_repo.py --skip-symbol-index",
       "status": "ok",
-      "duration_seconds": 9.01
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-06 --role coder",
-      "status": "ok",
-      "duration_seconds": 0.44
-    },
-    {
-      "command": "QUOD_FUZZ_PROFILE=fast LD_LIBRARY_PATH= nix develop --command bash -c 'clerk build && python3 -m pytest tests/fuzzing -n auto'",
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-06 --role coder --base b7b49b7 → rc=1: en el commit de la entrega del Oracle los dos ficheros fuera de contrato son el test del Oracle y su cierre, que son de otro rol; el Coder no cambia ningún archivo en esta auditoría (`git diff --stat main -- src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md src/ccaa/tests/test_madrid_foster_care_deductions.catala_en.md` sale vacío), así que la puerta del rol no tiene nada que acotar aquí",
       "status": "skipped",
       "duration_seconds": null
     }

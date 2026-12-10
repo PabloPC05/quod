@@ -23,13 +23,26 @@ Decisiones de modelado que la letra de los dos epígrafes no cierra y que se apl
    acota a 4.000 euros el 15 % de la base y devuelve la cuarta parte, es decir, como máximo 1.000
    euros por ejercicio; leer el tope como un máximo anual multiplicaría por cuatro la deducción
    legal.
-2. **Redondeo único (AGENTS.md §5.4 y ADR 003 §3.d.1).** La «deducción total» es un importe que la
-   ley nombra y del que arranca el reparto, así que el producto `base × 15 %` se redondea a céntimos
-   al calcularla, igual que el tope que la acota: es el caso que el ADR 003 §3.c.2 admite de un
-   `money` intermedio que es él mismo un importe legal. El reparto en cuatro ejercicios no crea un
-   importe legal propio, así que se compone como coeficiente `decimal` (`instalment_share`) y se
-   convierte a `money` una sola vez, con `$1.00 * …`. Dividir el importe en `money` encadenaría dos
-   redondeos.
+2. **Redondeo único y dónde cae (AGENTS.md §5.4 y ADR 003 §3.d.1).** La «deducción total» del
+   párrafo segundo no es un importe que el texto fije en euros: el BOE la define por remisión
+   («calculada conforme al párrafo anterior») y el Manual práctico de Renta 2025 de la AEAT, en el
+   apartado citado en la nota 1, solo añade que «el límite máximo de la deducción es de 4.000 euros»
+   y que «la deducción total así calculada se prorrateará por partes iguales en el ejercicio en el que
+   se realice la inversión y en los tres ejercicios siguientes»: ni el precepto ni el Manual la
+   expresan con dos decimales ni la recogen en casilla alguna. El importe legal que el contribuyente
+   aplica a la cuota es la parte de cada ejercicio, compuesta por dos operaciones —el producto del
+   15 % y el prorrateo en cuatro—, de modo que se arrastra entera en `decimal` y se convierte a
+   `money` una sola vez, en el último paso, con el tope de 4.000 euros aplicado sobre esa misma
+   cadena exacta (`Decimal.min`, sin `if`: ADR 003 §3.b). Redondear antes la deducción total a
+   céntimos encadenaría dos redondeos sobre una magnitud que el texto describe como única (§3.c.3) y
+   se apartaría de la AEAT, que arrastra la cadena exacta y redondea al céntimo una sola vez al final
+   (§3.d.1, contrastes c02, c10 y c13 del Manual). El ADR 003 §3.c.2 ampara el `money` intermedio
+   cuando el importe intermedio es un importe que la ley fija —una cuota de escala, un límite legal,
+   una base que nombra—, no el producto derivado que la ley solo divide; el tope de 4.000 euros sí es
+   un importe legal, pero compararlo en `decimal` no lo altera porque no tiene fracción de céntimo.
+   El caso que separa las dos lecturas es una base de `$0.90`: 0,15 × 0,90 = 0,135 y
+   0,135 ÷ 4 = 0,03375, que da `$0.03`; redondear antes la deducción total daría 0,14 y su cuarta
+   parte 0,035, es decir `$0.04`.
 3. **El divisor 4 es literal del texto.** «En el ejercicio en que se realice la inversión y en los
    tres ejercicios siguientes» son cuatro ejercicios, y el `scope` devuelve la parte de uno de
    ellos: el llamador lo invoca en cada uno de los cuatro y obtiene el mismo importe, porque la
@@ -75,6 +88,14 @@ Decisiones de modelado que la letra de los dos epígrafes no cierra y que se apl
    son requisitos que el llamador resume en `requirements_met` (nota 4), de modo que el módulo no
    los compara y no pueden llevar pruebas de frontera propias; los cuatro ejercicios del párrafo
    segundo del art. 5.Once.1 se fijan con el divisor literal del reparto (nota 3).
+9. **Ninguna de las dos deducciones es negativa (ADR 003 §4.1).** Una cantidad invertida negativa
+   está fuera de dominio y el texto no la regula, pero la regla de deducciones de la Oleada 2 es
+   explícita: «toda deducción en cuota (estatal o autonómica) es una minoración y su importe nunca es
+   negativo», de modo que si la entrada fuera de dominio diera un resultado negativo la salida se
+   acota en `$0`. Se acota la salida de cada `scope` con `Money.max of $0, (…)`, sin condición
+   negativa en el `label` y sin tocar la `exception` del apartado 3 del art. 5.Once ni la de los
+   requisitos del art. 5.Veintiuno: la acotación no es un supuesto legal nuevo, sino el suelo del
+   importe, y no abre ni cierra ningún conflicto de reglas.
 
 ## Artículo 5.Once. Deducción por inversión en acciones de entidades que cotizan en el segmento de empresas en expansión del mercado alternativo bolsista.
 
@@ -112,7 +133,10 @@ declaration scope GaliciaExpansionMarketInvestmentDeduction:
   # mantenimiento de tres años, domicilio en Galicia y escritura pública).
   input requirements_met content boolean
   internal coefficient content decimal
-  internal total_deduction content money
+  # Art. 5.Once.1, párrafo segundo: la «deducción total» es el antecedente del reparto y no un
+  # importe que el texto fije en euros, así que se arrastra en `decimal` y no se redondea antes de
+  # dividir (nota 2).
+  internal total_deduction content decimal
   # Art. 5.Once.1, párrafo segundo: la deducción total «se prorrateará por partes iguales
   # en el ejercicio en que se realice la inversión y en los tres ejercicios siguientes».
   internal instalment_share content decimal
@@ -141,12 +165,12 @@ scope GaliciaExpansionMarketInvestmentDeduction:
   definition coefficient equals 15%
 
   # Art. 5.Once.1: «con un límite de 4.000 euros» sobre la deducción y no sobre la base
-  # (nota 1). El producto es la «deducción total» que nombra el párrafo segundo, así que
-  # es un importe legal y se redondea a céntimos al calcularlo; el tope de 4.000 euros es
-  # otro importe legal (ADR 003 §3.b y §3.c.2). El paréntesis evita la precedencia de
-  # `Money.min` sobre el producto (docs/CATALA_1X_SPEC.md §6).
+  # (nota 1). El tope es un importe legal y entra con `Decimal.min` sobre la misma cadena
+  # exacta, igual que en `Galicia_assistance_and_internet_deductions`: 4.000,00 no tiene
+  # fracción de céntimo, así que la comparación no pierde precisión y no hace falta un
+  # redondeo previo del producto (nota 2 y ADR 003 §3.b, §3.c.3 y §3.d.1).
   definition total_deduction equals
-    Money.min of (investment_deduction_base * coefficient), $4,000
+    Decimal.min of (decimal of investment_deduction_base * coefficient, 4000.0)
 
   # Art. 5.Once.1, párrafo segundo: «en el ejercicio en que se realice la inversión y en
   # los tres ejercicios siguientes» son cuatro ejercicios, y el divisor 4 es literal del
@@ -154,10 +178,11 @@ scope GaliciaExpansionMarketInvestmentDeduction:
   definition instalment_share equals 1.0 / 4.0
 
   # La cuota del ejercicio es un solo producto en `decimal` con una única conversión a
-  # importe, `$1.00 * …` (AGENTS.md §5.4 y ADR 003 §3.d.1).
+  # importe, `$1.00 * …` (AGENTS.md §5.4 y ADR 003 §3.d.1), y nunca negativa: una deducción
+  # en cuota es una minoración y su importe no puede serlo (nota 9 y ADR 003 §4.1).
   label instalment_rule_art_5_once_uno
   definition expansion_market_investment_deduction equals
-    $1.00 * (decimal of total_deduction * instalment_share)
+    Money.max of $0, ($1.00 * (total_deduction * instalment_share))
 
   # Art. 5.Once.3: «El incumplimiento de los requisitos anteriores comporta la pérdida del
   # beneficio fiscal» (nota 4). La negación recae sobre el agregado de requisitos del
@@ -195,10 +220,12 @@ scope GaliciaSpecialInterestProjectInvestmentDeduction:
   # Art. 5.Veintiuno: «El porcentaje de deducción prevista en este epígrafe se aplicará
   # sobre una base máxima de 10.000 euros». La base acotada se multiplica una sola vez, de
   # modo que el producto sobre `money` redondea un único céntimo y no hay cadena que
-  # arrastrar en `decimal` (ADR 003 §3.d.1).
+  # arrastrar en `decimal` (ADR 003 §3.d.1). La salida no puede ser negativa: una deducción
+  # en cuota es una minoración (nota 9 y ADR 003 §4.1).
   label project_deduction_rule_art_5_veintiuno
   definition special_interest_project_investment_deduction equals
-    (Money.min of investment_deduction_base, maximum_deduction_base) * coefficient
+    Money.max of $0,
+      ((Money.min of investment_deduction_base, maximum_deduction_base) * coefficient)
 
   # Art. 5.Veintiuno: la deducción alcanza solo a las entidades «que tengan por objeto
   # social exclusivo la realización de proyectos que sean declarados de especial interés

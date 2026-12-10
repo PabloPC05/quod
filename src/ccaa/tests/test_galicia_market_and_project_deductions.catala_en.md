@@ -26,6 +26,21 @@ requisitos que el llamador resume en `requirements_met`, de modo que el módulo 
 cuatro ejercicios del reparto se fijan con el divisor literal y se ven en que la cuarta parte es el
 importe devuelto.
 
+**Redondeo único, sin importe intermedio (AGENTS.md §5.4 y ADR 003 §3.d.1).** La «deducción total» del
+art. 5.Once.1 no es un importe que el texto fije en euros —el BOE la define por remisión y el Manual
+práctico de Renta 2025 de la AEAT solo añade que «el límite máximo de la deducción es de 4.000 euros»
+y que «la deducción total así calculada se prorrateará por partes iguales»—, así que el producto del
+15 % no se redondea antes de dividir: la parte del ejercicio se compone entera en `decimal` y se
+convierte a `money` una sola vez, con el tope aplicado sobre esa misma cadena. Los casos `$0.90`
+(0,15 × 0,90 = 0,135; 0,135 ÷ 4 = 0,03375 → `$0.03`) y `$0.10` (0,015 ÷ 4 = 0,00375 → `$0.00`) son
+los que separan esta lectura de la que redondea primero la deducción total, que daría `$0.04` y
+`$0.01`. El caso de `$16.67` fija el único redondeo en su punto exacto (2,5005 ÷ 4 = 0,625125 →
+`$0.63`).
+
+**Deducciones no negativas (ADR 003 §4.1).** Una cantidad invertida negativa está fuera de dominio y
+las dos deducciones se acotan en `$0` con `Money.max`, de modo que los dos casos negativos con los
+requisitos cumplidos esperan `$0.00` y no el importe con signo.
+
 **Clase de entrada `zero_divisor`.** Las dos bases de deducción del ticket se llevan a `$0`: la base
 cero no es un supuesto con resultado propio, sino un importe que el texto permite y que da una
 deducción nula, y el divisor del reparto y el tope de 10.000 euros se comprueban con él sin que el
@@ -54,6 +69,34 @@ scope Test_W2GA08_Coder_Once_Base_Un_Centimo:
   definition result.investment_deduction_base equals $0.01
   definition result.requirements_met equals true
   assertion result.expansion_market_investment_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2GA08_Coder_Once_Base_Diez_Centimos:
+  output result scope Galicia_market_and_project_deductions.GaliciaExpansionMarketInvestmentDeduction
+scope Test_W2GA08_Coder_Once_Base_Diez_Centimos:
+  # Diez céntimos invertidos: 15 % de 0,10 es 0,015 y su cuarta parte 0,00375, que no llega
+  # al medio céntimo y da $0.00 con el redondeo único del último paso. La cadena que
+  # redondea primero la deducción total daría 0,02 ÷ 4 = 0,005 → $0.01. Art. 5.Once.1 y
+  # ADR 003 §3.d.1.
+  definition result.investment_deduction_base equals $0.10
+  definition result.requirements_met equals true
+  assertion result.expansion_market_investment_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2GA08_Coder_Once_Base_Noventa_Centimos:
+  output result scope Galicia_market_and_project_deductions.GaliciaExpansionMarketInvestmentDeduction
+scope Test_W2GA08_Coder_Once_Base_Noventa_Centimos:
+  # Caso que separa las dos lecturas del redondeo: 15 % de 0,90 es 0,135 y su cuarta parte
+  # 0,03375, que redondea a $0.03. Redondear antes la deducción total —lo que el módulo no
+  # hace (nota 2 del módulo)— daría 0,14 y 0,14 ÷ 4 = 0,035 → $0.04. Art. 5.Once.1 y
+  # ADR 003 §3.d.1.
+  definition result.investment_deduction_base equals $0.90
+  definition result.requirements_met equals true
+  assertion result.expansion_market_investment_deduction = $0.03
 ```
 
 ```catala
@@ -148,12 +191,25 @@ scope Test_W2GA08_Coder_Once_Tope_Aplicado:
 declaration scope Test_W2GA08_Coder_Once_Fraccion_De_Centimo:
   output result scope Galicia_market_and_project_deductions.GaliciaExpansionMarketInvestmentDeduction
 scope Test_W2GA08_Coder_Once_Fraccion_De_Centimo:
-  # El reparto se hace una sola vez sobre el importe legal: 15 % de 16,67 es 2,5005, que
-  # redondea a 2,50, y su cuarta parte es 0,625, que redondea a 0,63 (AGENTS.md §5.4 y
-  # ADR 003 §3.d.1). Dividir el importe en `money` encadenaría dos redondeos.
+  # El reparto se hace una sola vez sobre la cadena exacta: 15 % de 16,67 es 2,5005 y su
+  # cuarta parte 0,625125, que redondea a $0.63 (AGENTS.md §5.4 y ADR 003 §3.d.1). Aquí las
+  # dos lecturas coinciden; el caso que las separa es el de $0.90.
   definition result.investment_deduction_base equals $16.67
   definition result.requirements_met equals true
   assertion result.expansion_market_investment_deduction = $0.63
+```
+
+```catala
+#[test]
+declaration scope Test_W2GA08_Coder_Once_Base_Negativa:
+  output result scope Galicia_market_and_project_deductions.GaliciaExpansionMarketInvestmentDeduction
+scope Test_W2GA08_Coder_Once_Base_Negativa:
+  # Cantidad invertida negativa, fuera de dominio: el 15 % de -1.000,00 es -150,00 y su cuarta
+  # parte -37,50, pero una deducción en cuota es una minoración y su importe nunca es negativo
+  # (ADR 003 §4.1): la salida se acota en $0.00. Art. 5.Once.1.
+  definition result.investment_deduction_base equals -$1,000.00
+  definition result.requirements_met equals true
+  assertion result.expansion_market_investment_deduction = $0.00
 ```
 
 ```catala
@@ -265,6 +321,19 @@ scope Test_W2GA08_Coder_Veintiuno_Fraccion_De_Centimo:
   definition result.investment_deduction_base equals $9,500.03
   definition result.requirements_met equals true
   assertion result.special_interest_project_investment_deduction = $1,900.01
+```
+
+```catala
+#[test]
+declaration scope Test_W2GA08_Coder_Veintiuno_Base_Negativa:
+  output result scope Galicia_market_and_project_deductions.GaliciaSpecialInterestProjectInvestmentDeduction
+scope Test_W2GA08_Coder_Veintiuno_Base_Negativa:
+  # Cantidad invertida negativa, fuera de dominio: el 20 % de -1.000,00 es -200,00, pero una
+  # deducción en cuota es una minoración y su importe nunca es negativo (ADR 003 §4.1): la
+  # salida se acota en $0.00. Art. 5.Veintiuno.
+  definition result.investment_deduction_base equals -$1,000.00
+  definition result.requirements_met equals true
+  assertion result.special_interest_project_investment_deduction = $0.00
 ```
 
 ```catala

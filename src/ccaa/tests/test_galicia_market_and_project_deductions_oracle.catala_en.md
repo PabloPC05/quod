@@ -6,7 +6,7 @@ Oracle ciego: todos los valores esperados de este fichero están deducidos a man
 la Comunidad Autónoma de Galicia (`sources/ccaa/2026/galicia/BOE-A-2011-18161.md`, commit
 `0cf377100bb14930bea220ecc7128940ffb15f5a`), sin ejecutar el módulo. No se ha leído el código del
 Coder ni sus tests. La spec que se prueba es la `catala-metadata` congelada por el Planner (huella
-`4319ea307b11ff4189cd0989349548d6c5eba2ca6284c6ab39df29043294b859`).
+`dcf22dacdceab0ff83387754f4f005a3f42e7eb46984c926d34f527a8a4480ff`).
 
 ## Texto de partida (cita literal)
 
@@ -70,10 +70,27 @@ ejercicio**, no el total: con una base de $10,000.00 la salida es $375.00 (1.500
 $1,500.00.
 
 El reparto se compone en `decimal` y se convierte a `money` una sola vez (`rounding_notes` del ticket
-y ADR 003 §3.d.1): `$1.00 * (decimal of total / 4.0)`. Prohibido dividir un importe `money` dos
-veces. Los casos de medio céntimo (`$10,000.13` → 1.500,02 → 375,005 → $375.01 y `$10,000.07` →
-1.500,01 → 375,0025 → $375.00) fijan ese único redondeo: `money` redondea al céntimo alejándose de
-cero (ADR 003 §3).
+y ADR 003 §3.d.1), pero **también el producto del 15 % se arrastra sin redondear**: la «deducción
+total» del párrafo segundo no es un importe que el texto fije en euros —el BOE la define por remisión
+(«calculada conforme al párrafo anterior») y el Manual práctico de Renta 2025 de la AEAT solo añade
+que «el límite máximo de la deducción es de 4.000 euros» y que «la deducción total así calculada se
+prorrateará por partes iguales en el ejercicio en el que se realice la inversión y en los tres
+ejercicios siguientes», sin ejemplo y sin dos decimales—, así que el ADR 003 §3.c.2 no la alcanza: su
+`money` intermedio es un importe que la ley fija o nombra como base, no el producto derivado que la
+ley solo divide. La cadena es, por tanto, `salida = redondeo(1,00 × min(0,15 × B, 4.000,00) ÷ 4)`,
+con el tope entrando en `decimal` sobre la misma cadena exacta (4.000,00 no tiene fracción de
+céntimo, así que `Decimal.min` no pierde precisión) y con un único redondeo en el último paso.
+Redondear antes la «deducción total» encadenaría dos redondeos sobre una magnitud que el texto
+describe como única (§3.c.3) y se aparta de la AEAT, que arrastra la cadena y redondea una sola vez
+al final (§3.d.1, contrastes c02, c10 y c13 del Manual).
+
+Los casos de céntimo fijan ese único redondeo: `$10,000.13` → 1.500,0195 ÷ 4 = 375,004875 →
+$375.00 (redondear antes la deducción total daba 1.500,02 ÷ 4 = 375,005 → $375.01), `$10,000.07` →
+1.500,0105 ÷ 4 = 375,002625 → $375.00 y `$10,000.40` → 1.500,06 ÷ 4 = 375,015 → $375.02, que es el
+medio céntimo exacto redondeado alejándose de cero (ADR 003 §3). En el extremo pequeño de la tabla,
+los dos casos que separan las dos cadenas son `$0.90` (0,135 ÷ 4 = 0,03375 → $0.03 frente a
+0,14 ÷ 4 = 0,035 → $0.04) y `$0.10` (0,015 ÷ 4 = 0,00375 → $0.00 frente a 0,02 ÷ 4 = 0,005 →
+$0.01).
 
 ### El 10 % y los tres años no son magnitudes del módulo
 
@@ -111,44 +128,50 @@ de «total entre 4») dividiría por cero exactamente en ese caso.
 El tope de $4,000.00 del art. 5.Once se aplica a la deducción, así que su frontera se calcula desde
 dentro: el importe en que el producto iguala el tope.
 
-| Tope | Base en que el producto iguala el tope | u − 0,01 (producto → deducción total → salida) | u (producto) | u + 0,01 (producto → deducción total) |
+| Tope | Base en que el producto iguala el tope | u − 0,01 (producto → total exacto → salida) | u (producto) | u + 0,01 (producto → total exacto) |
 | ---: | :--- | :--- | :--- | :--- |
-| $4,000.00 (5.Once.1) | 4.000 ÷ 0,15 = 26.666,666… | B = 26.666,60 → 3.999,99 → $1,000.00 por ejercicio (26.666,40 → 3.999,96 → $999.99) | B = 26.666,66 → 3.999,999 → 4.000,00 → $1,000.00 | B = 26.666,67 → 4.000,0005 → tope 4.000,00 → $1,000.00 |
+| $4,000.00 (5.Once.1) | 4.000 ÷ 0,15 = 26.666,666… | B = 26.666,60 → 3.999,99 → $1,000.00 por ejercicio (26.666,40 → 3.999,96 → $999.99) | B = 26.666,66 → 3.999,999 → 999,99975 → $1,000.00 | B = 26.666,67 → 4.000,0005 → tope 4.000,00 → $1,000.00 |
 | $10,000.00 (5.Veintiuno) | la base es el tope | B = 9.999,99 → 1.999,998 → $2,000.00 | B = 10.000,00 → 2.000,00 → $2,000.00 | B = 10.000,01 → base topada → $2,000.00 |
 
 El tope del art. 5.Once no tiene frontera exacta en céntimos (4.000 ÷ 0,15 no es un número entero de
 céntimos) y además el prorrateo la difumina: entre 26.666,60 y 26.666,66 la salida ya es $1,000.00.
 Por eso el céntimo que se hace visible se busca por abajo, en 26.666,40, y el tope mordiendo sin
-ambigüedad en 40.000,00 y 100.000,00.
+ambigüedad en 40.000,00 y 100.000,00. En 26.666,67 el producto exacto (4.000,0005) ya supera el tope
+por su propio importe y no hace falta redondearlo: el redondeo previo del producto lo habría subido a
+4.000,01, y el tope legal lo devuelve igualmente a 4.000,00.
 
 ## Cálculo a mano: art. 5.Once (`GaliciaExpansionMarketInvestmentDeduction`)
 
-Cadena: `total = min(redondeo(0,15 × B), 4.000,00)`, `salida = redondeo(1,00 × total ÷ 4)`, con el
-único redondeo intermedio en el importe legal que es la deducción total (ADR 003 §3.c.2) y un solo
-redondeo final en el prorrateo (§3.d.1). Con `requirements_met` falso la salida es $0.00 (art.
-5.Once.3), y la deducción se acota a $0.00 si el resultado fuera negativo (ADR 003 §4.1).
+Cadena: `producto = 0,15 × B`, `total = min(producto, 4.000,00)` en `decimal` y
+`salida = redondeo(1,00 × total ÷ 4)`, con **un solo redondeo, el último**: la «deducción total» no es
+un importe que el texto fije en euros, así que no se redondea antes de dividir (ADR 003 §3.c.2 y
+§3.d.1). Con `requirements_met` falso la salida es $0.00 (art. 5.Once.3), y la deducción se acota a
+$0.00 si el resultado fuera negativo (ADR 003 §4.1).
 
 | Caso | B | Requisitos | 15 % de B | Tope 4.000 | total | total ÷ 4 | Esperado |
 | :--- | ---: | :---: | ---: | ---: | ---: | ---: | ---: |
 | Base cero | $0.00 | sí | 0,00 | — | 0,00 | 0,00 | $0.00 |
 | Base cero sin requisitos | $0.00 | no | 0,00 | — | — | — | $0.00 |
-| Base negativa | -$1,000.00 | sí | -150,00 | no llega | -150,00 | -37,50 | $0.00 |
+| Base negativa | -$1,000.00 | sí | -150,00 | no llega | -150,00 | -37,50 → acotado | $0.00 |
 | Base negativa sin requisitos | -$2,000.00 | no | -300,00 | — | — | — | $0.00 |
 | Sin requisitos (letra a) | $10,000.00 | no | 1.500,00 | no llega | — | — | $0.00 |
 | Sin requisitos (letra b) | $10,000.00 | no | 1.500,00 | no llega | — | — | $0.00 |
 | Sin requisitos (letra c) | $10,000.00 | no | 1.500,00 | no llega | — | — | $0.00 |
 | Sin requisitos (letra d) | $10,000.00 | no | 1.500,00 | no llega | — | — | $0.00 |
 | Sin requisitos, tope superado | $100,000.00 | no | 15.000,00 | muerde | — | — | $0.00 |
-| Base de un euro | $1.00 | sí | 0,15 | no llega | 0,15 | 0,0375 → 0,04 | $0.04 |
+| Base de diez céntimos | $0.10 | sí | 0,015 | no llega | 0,015 | 0,00375 | $0.00 |
+| Base de noventa céntimos | $0.90 | sí | 0,135 | no llega | 0,135 | 0,03375 | $0.03 |
+| Base de un euro | $1.00 | sí | 0,15 | no llega | 0,15 | 0,0375 | $0.04 |
 | Base intermedia exacta | $3,000.00 | sí | 450,00 | no llega | 450,00 | 112,50 | $112.50 |
 | Base de diez mil | $10,000.00 | sí | 1.500,00 | no llega | 1.500,00 | 375,00 | $375.00 |
 | Base de veinte mil | $20,000.00 | sí | 3.000,00 | no llega | 3.000,00 | 750,00 | $750.00 |
-| Medio céntimo al alza | $10,000.13 | sí | 1.500,0195 → 1.500,02 | no llega | 1.500,02 | 375,005 → 375,01 | $375.01 |
-| Medio céntimo a la baja | $10,000.07 | sí | 1.500,0105 → 1.500,01 | no llega | 1.500,01 | 375,0025 → 375,00 | $375.00 |
+| Fracción de céntimo | $10,000.13 | sí | 1.500,0195 | no llega | 1.500,0195 | 375,004875 | $375.00 |
+| Medio céntimo exacto al alza | $10,000.40 | sí | 1.500,06 | no llega | 1.500,06 | 375,015 → 375,02 | $375.02 |
+| Medio céntimo a la baja | $10,000.07 | sí | 1.500,0105 | no llega | 1.500,0105 | 375,002625 | $375.00 |
 | u − 0,01 del tope | $26,666.60 | sí | 3.999,99 | no llega | 3.999,99 | 999,9975 → 1.000,00 | $1,000.00 |
 | Frontera visible por abajo | $26,666.40 | sí | 3.999,96 | no llega | 3.999,96 | 999,99 | $999.99 |
-| u del tope | $26,666.66 | sí | 3.999,999 → 4.000,00 | no llega | 4.000,00 | 1.000,00 | $1,000.00 |
-| u + 0,01 del tope | $26,666.67 | sí | 4.000,0005 → 4.000,00 | muerde (0,0005) | 4.000,00 | 1.000,00 | $1,000.00 |
+| u del tope | $26,666.66 | sí | 3.999,999 | no llega | 3.999,999 | 999,99975 → 1.000,00 | $1,000.00 |
+| u + 0,01 del tope | $26,666.67 | sí | 4.000,0005 | muerde (0,0005) | 4.000,00 | 1.000,00 | $1,000.00 |
 | Tope mordiendo | $40,000.00 | sí | 6.000,00 | muerde | 4.000,00 | 1.000,00 | $1,000.00 |
 | Tope muy superado | $100,000.00 | sí | 15.000,00 | muerde | 4.000,00 | 1.000,00 | $1,000.00 |
 
@@ -292,11 +315,38 @@ scope Test_Oracle_Galicia_W2GA08_Mercado_Sin_Requisitos_Tope_Superado:
 declaration scope Test_Oracle_Galicia_W2GA08_Mercado_Base_Un_Euro:
   output result scope Galicia_market_and_project_deductions.GaliciaExpansionMarketInvestmentDeduction
 scope Test_Oracle_Galicia_W2GA08_Mercado_Base_Un_Euro:
-  # Base mínima con céntimos: 0,15 × 1,00 = 0,15 (importe legal, se redondea aquí) y el prorrateo
-  # 0,15 ÷ 4 = 0,0375 se redondea una sola vez al final: 0,04.
+  # Base mínima con céntimos: 0,15 × 1,00 = 0,15, el tope no llega y el prorrateo 0,15 ÷ 4 =
+  # 0,0375 se redondea una sola vez al final: 0,04. La deducción total no se redondea antes de
+  # dividir (ADR 003 §3.d.1).
   definition result.investment_deduction_base equals $1.00
   definition result.requirements_met equals true
   assertion result.expansion_market_investment_deduction = $0.04
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_W2GA08_Mercado_Base_Diez_Centimos:
+  output result scope Galicia_market_and_project_deductions.GaliciaExpansionMarketInvestmentDeduction
+scope Test_Oracle_Galicia_W2GA08_Mercado_Base_Diez_Centimos:
+  # Diez céntimos invertidos: 0,15 × 0,10 = 0,015 y 0,015 ÷ 4 = 0,00375, por debajo del medio
+  # céntimo, así que la deducción del ejercicio es 0,00. Redondear antes la deducción total daría
+  # 0,02 ÷ 4 = 0,005 → 0,01: este caso y el siguiente separan las dos lecturas (ADR 003 §3.d.1).
+  definition result.investment_deduction_base equals $0.10
+  definition result.requirements_met equals true
+  assertion result.expansion_market_investment_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_W2GA08_Mercado_Base_Noventa_Centimos:
+  output result scope Galicia_market_and_project_deductions.GaliciaExpansionMarketInvestmentDeduction
+scope Test_Oracle_Galicia_W2GA08_Mercado_Base_Noventa_Centimos:
+  # Noventa céntimos: 0,15 × 0,90 = 0,135 y 0,135 ÷ 4 = 0,03375, que redondea a 0,03. Redondear
+  # antes la deducción total (0,135 → 0,14) daría 0,14 ÷ 4 = 0,035 → 0,04. Es el caso que fija el
+  # redondeo único del último paso (ADR 003 §3.d.1).
+  definition result.investment_deduction_base equals $0.90
+  definition result.requirements_met equals true
+  assertion result.expansion_market_investment_deduction = $0.03
 ```
 
 ```catala
@@ -340,12 +390,12 @@ scope Test_Oracle_Galicia_W2GA08_Mercado_Base_Veinte_Mil:
 declaration scope Test_Oracle_Galicia_W2GA08_Mercado_Prorrateo_Medio_Centimo_Al_Alza:
   output result scope Galicia_market_and_project_deductions.GaliciaExpansionMarketInvestmentDeduction
 scope Test_Oracle_Galicia_W2GA08_Mercado_Prorrateo_Medio_Centimo_Al_Alza:
-  # Único redondeo del prorrateo en su punto exacto: 0,15 × 10.000,13 = 1.500,0195 → 1.500,02 y
-  # 1.500,02 ÷ 4 = 375,005, que se redondea alejándose de cero a 375,01 (ADR 003 §3 y §3.d.1).
-  # Dividir el importe en `money` antes del tope o redondear dos veces se aparta del céntimo.
-  definition result.investment_deduction_base equals $10,000.13
+  # Medio céntimo exacto sobre la cadena completa: 0,15 × 10.000,40 = 1.500,06 y
+  # 1.500,06 ÷ 4 = 375,015, que se redondea alejándose de cero a 375,02 (ADR 003 §3 y §3.d.1).
+  # Es el punto exacto del único redondeo, con el producto sin redondear antes de dividir.
+  definition result.investment_deduction_base equals $10,000.40
   definition result.requirements_met equals true
-  assertion result.expansion_market_investment_deduction = $375.01
+  assertion result.expansion_market_investment_deduction = $375.02
 ```
 
 ```catala
@@ -353,10 +403,23 @@ scope Test_Oracle_Galicia_W2GA08_Mercado_Prorrateo_Medio_Centimo_Al_Alza:
 declaration scope Test_Oracle_Galicia_W2GA08_Mercado_Prorrateo_Medio_Centimo_A_La_Baja:
   output result scope Galicia_market_and_project_deductions.GaliciaExpansionMarketInvestmentDeduction
 scope Test_Oracle_Galicia_W2GA08_Mercado_Prorrateo_Medio_Centimo_A_La_Baja:
-  # 0,15 × 10.000,07 = 1.500,0105 → 1.500,01 y 1.500,01 ÷ 4 = 375,0025, por debajo del medio
-  # céntimo: 375,00. Con el caso anterior deja clavado que el reparto se compone en `decimal` y se
-  # convierte una sola vez.
+  # 0,15 × 10.000,07 = 1.500,0105 y 1.500,0105 ÷ 4 = 375,002625, por debajo del medio céntimo:
+  # 375,00. Con el caso anterior deja clavado que el reparto se compone en `decimal` y se convierte
+  # una sola vez.
   definition result.investment_deduction_base equals $10,000.07
+  definition result.requirements_met equals true
+  assertion result.expansion_market_investment_deduction = $375.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Galicia_W2GA08_Mercado_Prorrateo_Redondeo_Unico:
+  output result scope Galicia_market_and_project_deductions.GaliciaExpansionMarketInvestmentDeduction
+scope Test_Oracle_Galicia_W2GA08_Mercado_Prorrateo_Redondeo_Unico:
+  # Caso que separa las dos cadenas a escala de miles: 0,15 × 10.000,13 = 1.500,0195 y
+  # 1.500,0195 ÷ 4 = 375,004875, que redondea a 375,00. Redondear antes la deducción total daría
+  # 1.500,02 ÷ 4 = 375,005 → 375,01.
+  definition result.investment_deduction_base equals $10,000.13
   definition result.requirements_met equals true
   assertion result.expansion_market_investment_deduction = $375.00
 ```
