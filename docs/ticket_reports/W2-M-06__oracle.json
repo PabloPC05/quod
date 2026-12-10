@@ -1,0 +1,190 @@
+{
+  "ticket_id": "W2-M-06",
+  "role": "oracle",
+  "module": "Madrid_foster_care_deductions",
+  "thresholds_verified": [
+    "$618.60",
+    "$773.25",
+    "$927.90",
+    "$1,546.50",
+    "$1,391.85",
+    "$2,319.75",
+    "$3,247.65",
+    "$4,175.55",
+    "$3,093.00",
+    "$4,639.50",
+    "$309.30",
+    "$206.20",
+    "$154.65",
+    "$88.37",
+    "$77.33",
+    "$1,159.88",
+    "$695.93",
+    "$198.84",
+    "$1,082.55",
+    "$515.50",
+    "$386.63",
+    "$257.75",
+    "$220.93",
+    "$193.31",
+    "$171.83",
+    "$128.88",
+    "$96.66",
+    "$1,288.75",
+    "$343.67",
+    "$441.86",
+    "$662.79",
+    "183 días",
+    "65 años",
+    "33%",
+    "65%",
+    "grado 4 de parentesco",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "6.1",
+      "summary": "Las cuantías son 618,60 por el primer menor, 773,25 por el segundo y 927,90 por el tercero y siguientes, y su suma es exacta en céntimos: 1 × 618,60 = $618.60, 618,60 + 773,25 = $1,391.85, + 927,90 = $2,319.75, + 927,90 = $3,247.65 y 2.319,75 + 2 × 927,90 = $4,175.55 con cinco menores. El cuarto y el quinto repiten la cuantía del tercero porque la letra c) dice «o sucesivo», así que no hay escala creciente a partir del tercero.",
+      "adr": null
+    },
+    {
+      "article": "6.1, 6.2 y 7.1",
+      "summary": "«más de ciento ochenta y tres días» se traduce a foster_care_days > 183 (ADR 003 §1.1, fórmula «más de»), de modo que 183 días exactos no dan derecho y 184 sí. Se prueba en los dos scopes con 182, 183 y 184 días, más los extremos 0 y 365 (la duración del período de 2026). Al ser un número de días y no una fecha, el 29 de febrero bisiesto y el fin de mes quedan fuera del contrato (ADR 003 §2.3).",
+      "adr": "003"
+    },
+    {
+      "article": "6.2",
+      "summary": "El número de orden se fija sobre los menores computables, en el orden de la lista del llamador: un menor con 183 días o adoptado en el período no se computa y no desplaza el ordinal. Escenarios: lista (200, 183, 200) → 618,60 + 773,25 = $1,391.85; lista (0, 200) → solo computa el segundo y cobra la cuantía del primero, $618.60.",
+      "adr": null
+    },
+    {
+      "article": "6.2 y 6.3",
+      "summary": "adopted_during_period = true excluye al menor de la deducción del art. 6.3 y, a la vez, del cómputo del ordinal del art. 6.2: con la lista (adoptado, no adoptado) el segundo cobra 618,60 y no 773,25, y en (200, adoptado, 200) los dos computables son primero y segundo → $1,391.85 y no 618,60 + 927,90. Un único menor adoptado en el período deja la deducción en $0.",
+      "adr": null
+    },
+    {
+      "article": "7.1",
+      "summary": "1.546,50 euros por persona, sin escala por orden: dos personas = $3,093.00 y tres = $4,639.50. Una lista de tres donde una persona no alcanza los días o está excluida por el art. 7.2 deja el importe en $3,093.00, lo que prueba que el descarte es por persona.",
+      "adr": null
+    },
+    {
+      "article": "7.1 y 7.2",
+      "summary": "«mayor de sesenta y cinco años» es age >= 65 (ADR 003 §1.1 y ADR 002): 64 años sin discapacidad es $0, 65 años es $1,546.50 y 66 años también. El mismo predicado gobierna el supuesto de exclusión del art. 7.2, de modo que 65 años con grado 4 de parentesco es $0.",
+      "adr": "003"
+    },
+    {
+      "article": "7.1",
+      "summary": "«discapacidad igual o superior al 33 por 100» es incluyente y la alternativa es disyuntiva con la edad: Between33And65 con 64 años y con 40 años, y AtLeast65 con 40 años, dan los 1.546,50 completos; None con 64 años no da nada. La frontera del 33 % se prueba con el constructor None frente a Between33And65, y la del 65 % dentro del propio enum.",
+      "adr": null
+    },
+    {
+      "article": "7.1",
+      "summary": "La falta de ayudas o subvenciones de la Comunidad de Madrid es requisito de las dos alternativas de la persona acogida: received_regional_grants = true anula la deducción tanto en el supuesto de mayores de 65 años ($0 con 70 años) como en el de discapacidad menor de 65 años ($0 con 40 años y Between33And65).",
+      "adr": null
+    },
+    {
+      "article": "7.2",
+      "summary": "La exclusión por parentesco alcanza solo al supuesto de mayores de 65 años y su frontera es el grado cuarto: grado 1, 3 y 4 con 65 o más años dan $0, grado 5 da $1,546.50, y una persona con discapacidad menor de 65 años ligada por grado 1 sigue deduciendo. Un mayor de 65 años que además tenga discapacidad sigue excluido, porque el supuesto sigue siendo «acogimiento de mayores de sesenta y cinco años».",
+      "adr": null
+    },
+    {
+      "article": "18.1",
+      "summary": "El límite de base imponible del art. 18.1, párrafo primero (26.414,22 individual / 37.322,20 conjunta) llega como el booleano articles_6_7_8_income_limit_met y es una exception común a los dos scopes: con false el resultado es $0 aunque los menores o las personas cumplan todos los requisitos. Dos escenarios disparan varias excepciones a la vez (art. 6.3 + art. 18.1, y art. 7.1 ayudas + art. 7.2 parentesco + art. 18.1) y esperan $0 sin ConflictError.",
+      "adr": null
+    },
+    {
+      "article": "6.4 y 7.3",
+      "summary": "El prorrateo «por partes iguales» se compone en decimal y se convierte a money una sola vez, ya sumada la lista, tal como declara la spec congelada (amount_per_minor y amount_per_person como list of decimal y output money). Cuatro escenarios separan esa cadena del redondeo por elemento con uno o dos céntimos de diferencia: art. 6 con 2 menores y 7 declarantes (1.391,85 ÷ 7 = 198,8357… → $198.84 frente a 88,37 + 110,46 = 198,83), y art. 7 con 2 personas y 4, 9 y 12 declarantes ($773.25 frente a 773,26; $343.67 frente a 343,66; $257.75 frente a 257,76).",
+      "adr": "003"
+    },
+    {
+      "article": "6.4 y 7.3",
+      "summary": "Las mitades exactas de céntimo se van al alza (ADR 003 §3.d.1): 618,60 ÷ 8 = 77,325 → $77.33; 1.546,50 ÷ 4 = 386,625 → $386.63; 1.546,50 ÷ 12 = 128,875 → $128.88; 2.319,75 ÷ 2 = 1.159,875 → $1.159.88; 1.391,85 ÷ 2 = 695,925 → $695.93. Los cocientes exactos de los divisores 2, 3, 4 y 6 fijan el valor sin ambigüedad de redondeo ($773.25, $515.50, $154.65, $206.20, $257.75).",
+      "adr": "003"
+    },
+    {
+      "article": "6.1, 7.1 y 18.1",
+      "summary": "Las cuatro cuantías del ticket son cuantías legales y no cotas de una magnitud de entrada: ninguna entrada del contrato está en euros (dos listas de estructuras y un booleano), así que no existe u-0,01/u/u+0,01 sobre 618,60, 773,25, 927,90 ni 1.546,50. Las fronteras reales del contrato son 182/183/184 días, 64/65/66 años, None/33 %/65 % y grado 4/5, y la frontera de céntimo se prueba donde el módulo sí puede caer a un lado u otro: el prorrateo.",
+      "adr": null
+    },
+    {
+      "article": "1 y 3",
+      "summary": "El prompt del rol pide los tramos de la escala autonómica en sus límites y la coherencia de la columna «cuota íntegra» del cuadro del BOE, pero los arts. 6 y 7 no contienen escala ni cuota y ningún scope de esta catala-metadata recibe base liquidable. Esa cobertura corresponde al ticket de la escala autonómica y aquí no se inventa; lo que sí se aplica es la regla de ADR 003 §1.2 sobre a quién pertenece el límite del tramo, que es lo que decide 183 («más de») frente a 65 («mayor de»).",
+      "adr": "003"
+    },
+    {
+      "article": "6.4 y 7.3",
+      "summary": "El divisor se blinda con Integer.max of 1, según la nota de la spec congelada: taxpayers_sharing_deduction = 0 da el importe íntegro ($618.60 con un menor, $2,319.75 con tres y $1,546.50 con una persona), no cero ni error.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Control negativo de la puerta: se sustituyó a propósito la aserción $618.60 de Test_Oracle_Madrid_W2M06_Art6_Singleton_184_Days por 618.60 (sin $) y clerk typecheck falló señalando src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md:228; restaurado el fichero, el typecheck volvió a verde. El fichero del Oracle entra en la puerta y no se ignora por ser un test.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "6.2 y 6.3",
+      "summary": "El contrato congelado funde los dos apartados en un único booleano adopted_during_period, y los escenarios asumen la lectura fuerte: el menor adoptado en el período no cobra nada y no ocupa número de orden. El art. 6.2 solo habla del cómputo del ordinal y el art. 6.3 solo excluye el acogimiento preadoptivo, de modo que un acogimiento simple o permanente seguido de adopción en el período podría, en lectura estricta, generar la deducción sin consumir ordinal. Con un solo booleano no hay forma de expresar la diferencia; si el Coder implementa lo contrario, el caso falla y hay que decidir la lectura antes de fusionar.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7.2",
+      "summary": "La spec no dice qué valor de relationship_degree representa «sin vínculo de parentesco». Los escenarios usan el grado 5 para el acogido sin parentesco y reservan el grado 0 a un supuesto en el que el art. 7.2 no interviene (discapacidad menor de 65 años), de modo que el fichero no depende de esa convención. Si el módulo interpreta 0 como grado primero, un acogido mayor de 65 años sin parentesco declarado como 0 quedaría excluido indebidamente ($0 frente a $1,546.50): hay que fijar la convención en la cabecera del módulo o en el glosario.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7.1 y 7.2",
+      "summary": "El caso de un acogido mayor de 65 años que además tiene discapacidad igual o superior al 33 por 100 no está resuelto expresamente por el texto: el art. 7.2 dice «en el supuesto de acogimiento de mayores de sesenta y cinco años» y el escenario espera $0 (el parentesco excluye aunque la persona también sume por discapacidad). Es la lectura literal y la que sigue la nota del Planner, pero conviene un caso publicado del Manual Práctico antes de pasar el módulo a validado_aeat.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "6.4 y 7.3",
+      "summary": "El prorrateo de los arts. 6.4 y 7.3 exige optar por tributación individual, pero el contrato no recibe la modalidad de tributación: el número de contribuyentes con derecho es el único dato. Si el llamador pasa 2 en una declaración conjunta, el importe se reduce a la mitad sin que proceda. Debe quedar documentado en la cabecera del módulo como precondición del llamador (ADR 003 §2.4).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "6.4 y 7.3",
+      "summary": "La clase zero_divisor no es expresable como evidencia textual para scripts/check_boundaries.py: el divisor taxpayers_sharing_deduction vive dentro de las estructuras de las listas y el comprobador exige una línea «definition <campo> equals 0» cuyo nombre contenga «sharing». Los escenarios la cubren funcionalmente (*_Zero_Divisor_*), pero cuando docs/WAVE2_BACKLOG.json incluya el ticket el script la reportará como ERROR de clase de entrada; hace falta que el comprobador acepte el divisor dentro del literal de la lista o que el ticket declare zero_divisor_fields.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18.1",
+      "summary": "El art. 18.1 fija dos límites distintos (26.414,22 en tributación individual y 37.322,20 en conjunta) y el contrato recibe un solo booleano: la comparación la hace el ticket del art. 18.1 y el Oracle no la duplica. Los escenarios solo prueban el efecto (false → $0) en los dos scopes.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 51
+    },
+    {
+      "command": "Control negativo: misma orden con la aserción $618.60 de Test_Oracle_Madrid_W2M06_Art6_Singleton_184_Days convertida en 618.60; falló en src/ccaa/tests/test_madrid_foster_care_deductions_oracle.catala_en.md:228 y el fichero se restauró",
+      "status": "ok",
+      "duration_seconds": 51
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck' (tras restaurar el fichero)",
+      "status": "ok",
+      "duration_seconds": 51
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-06 --role oracle",
+      "status": "ok",
+      "duration_seconds": 1
+    }
+  ]
+}
