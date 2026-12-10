@@ -258,6 +258,7 @@ declaration scope PensionPlanReductionLimit:
   output company_collective_dependency_premium_reduction content money
   output disability_plan_reduction content money
   output protected_patrimony_reduction content money
+  output total_prevision_social_reduction content money
 ```
 
 ```catala
@@ -342,6 +343,15 @@ scope PensionPlanReductionLimit:
   definition spouse_prevision_social_reduction
   under condition spouse_meets_income_requirement
   consequence equals Money.min of spouse_prevision_social_contributions, $1,000
+
+  # Total del art. 51 que minora la base imponible general (input `prevision_social_reduction`
+  # de `TaxableBases`): reducción del límite conjunto del art. 52.1 más la del cónyuge
+  # (art. 51.7, límite propio de 1.000 euros) y la de las primas de seguros colectivos de
+  # dependencia de la empresa (art. 52.1, último párrafo, límite propio de 5.000 euros).
+  # Añadido por el Integrador en la Wave Gate 3: antes se calculaban pero no llegaban a la base.
+  definition total_prevision_social_reduction equals
+    prevision_social_reduction + spouse_prevision_social_reduction
+    + company_collective_dependency_premium_reduction
 
   # Art. 53.1.b): aportaciones de la propia persona con discapacidad, «con el límite de 24.250 euros anuales».
   definition disability_plan_own_reduction equals

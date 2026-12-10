@@ -1591,3 +1591,220 @@ Términos nuevos de `src/lirpf/2026/withholdings.catala_en.md` (LIRPF 99, 100 y 
 1. `withholding_rate` aparece en dos *scopes* del mismo módulo (`EmploymentWithholdingRate` y `FixedWithholdings`). Es el mismo término del BOE («tipo de retención» / «porcentaje de retención») en dos procedimientos distintos; no colisiona en Catala porque cada uno es un campo de un *scope* distinto, pero el glosario debe documentarlo como un identificador con dos sedes.
 2. `withheld_income_at_least_70_percent` ya existe en el glosario para el art. 32.2.2.º f) LIRPF (renuncia a la estimación objetiva). El hecho del art. 109.2 RIRPF se propone como `prior_year_withheld_income_percentage` / `reference_withheld_income_percentage`, que son porcentajes y no un booleano, para no reutilizar un identificador con otro artículo.
 3. `income_obtained_in_ceuta_or_melilla_with_deduction` se usa en tres *scopes* del módulo con el mismo significado del art. 68.4 LIRPF; conviene fijarlo en el glosario como término transversal si otra tanda lo necesita.
+
+### Beckham_regime (W1-19) — `src/lirpf/2026/beckham_regime.catala_en.md`
+
+Filas nuevas que introduce `src/lirpf/2026/beckham_regime.catala_en.md` (art. 93 LIRPF y arts. 113 a 120 RIRPF). Todos los identificadores son nuevos salvo los que se reutilizan de `docs/GLOSSARY.md` con el nombre que allí consta: `final_tax_due` (cuota diferencial, art. 79), `ScaleBracket` con `bracket_floor`, `bracket_width` y `applicable_rate`, `ProgressiveScale` con `scale_brackets`, `base_amount` y `scale_gross_tax` (`Fiscal_math`), `CompletedAge` con `birth_date`, `reference_date` y `completed_age` (`Fiscal_types`), y `foreign_tax_paid`, `net_tax_liability`, `taxable_base`, `foreign_taxed_taxable_base`, `effective_rate_limit` e `international_double_taxation_deduction` de `Differential_deductions.InternationalDoubleTaxation` (`docs/GLOSSARY.md`, W1-17).
+
+#### 1. Scopes
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Opción por el régimen especial de los trabajadores desplazados y condiciones | `BeckhamEligibility` | Arts. 93.1 LIRPF y 113.1, 113.2, 115, 116 y 117.4 y 118.5 RIRPF |
+| Extensión del régimen al cónyuge y a los hijos | `BeckhamFamilyMemberEligibility` | Arts. 93.3 LIRPF y 113.3, 115, 116.1.b) y 118.4 RIRPF |
+| Deuda tributaria del régimen especial | `BeckhamTaxLiability` | Arts. 93.2 LIRPF y 114.1 y 114.2 RIRPF |
+| Retención sobre rendimientos del trabajo del régimen especial | `BeckhamEmploymentWithholding` | Arts. 93.2.f) LIRPF y 114.3 RIRPF |
+
+#### 2. Tipos
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Vínculo del familiar del contribuyente desplazado | `BeckhamFamilyRelationship` | Art. 93.3 LIRPF |
+| Cónyuge del contribuyente desplazado | `Spouse` (constructor de `BeckhamFamilyRelationship`) | Art. 93.3 LIRPF |
+| Hijo del contribuyente desplazado | `Child` (constructor de `BeckhamFamilyRelationship`) | Art. 93.3 LIRPF |
+| Progenitor de los hijos en el supuesto de inexistencia de vínculo matrimonial | `ParentWithoutMarriageBond` (constructor de `BeckhamFamilyRelationship`) | Art. 93.3 LIRPF |
+| Momento del desplazamiento del familiar respecto del contribuyente | `BeckhamDisplacementTiming` | Art. 113.3 RIRPF |
+| El familiar se desplaza antes que el contribuyente | `BeforeTaxpayer` (constructor de `BeckhamDisplacementTiming`) | Art. 113.3 RIRPF, párrafo segundo |
+| El familiar se desplaza con el contribuyente | `WithTaxpayer` (constructor de `BeckhamDisplacementTiming`) | Art. 93.3.a) LIRPF |
+| El familiar se desplaza después del contribuyente | `AfterTaxpayer` (constructor de `BeckhamDisplacementTiming`) | Art. 93.3.a) LIRPF y art. 113.3 RIRPF |
+
+#### 3. `Beckham_regime.BeckhamEligibility`
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Adquiere su residencia fiscal en España como consecuencia del desplazamiento | `acquires_fiscal_residence_in_spain` | Art. 93.1, párrafo primero |
+| Ha sido residente en España en alguno de los cinco períodos impositivos anteriores | `resident_in_spain_in_previous_five_tax_periods` | Art. 93.1.a) |
+| El desplazamiento se produce en el primer año de aplicación del régimen o en el año anterior | `displacement_in_application_year_or_previous` | Art. 93.1.b) |
+| Desplazamiento por una relación laboral, ordinaria o especial distinta de la de los deportistas profesionales, o estatutaria, con un empleador en España | `employment_relationship_displacement` | Art. 93.1.b).1.º |
+| Relación laboral especial de los deportistas profesionales | `professional_athlete_special_relationship` | Art. 93.1.b).1.º |
+| Desplazamiento por la adquisición de la condición de administrador de una entidad | `entity_administrator_displacement` | Art. 93.1.b).2.º |
+| Entidad patrimonial con una participación que determina la consideración de entidad vinculada | `patrimonial_entity_related_participation` | Art. 93.1.b).2.º |
+| Actividad económica calificada como actividad emprendedora con informe favorable de ENISA | `entrepreneurial_activity_with_favourable_report` | Art. 93.1.b).3.º y art. 113.2 RIRPF |
+| Profesional altamente cualificado del art. 71 de la Ley 14/2013 | `highly_qualified_professional` | Art. 93.1.b).4.º y art. 113.2 RIRPF |
+| Actividades de formación, investigación, desarrollo e innovación del art. 72.1 a) a d) de la Ley 14/2013 | `training_research_development_innovation_activity` | Art. 93.1.b).4.º y art. 113.2 RIRPF |
+| Remuneración percibida por la actividad | `activity_remuneration` | Art. 93.1.b).4.º |
+| Totalidad de los rendimientos empresariales, profesionales y del trabajo personal | `total_business_professional_and_employment_income` | Art. 93.1.b).4.º |
+| Obtiene rentas que se calificarían como obtenidas mediante un establecimiento permanente situado en territorio español | `permanent_establishment_income` | Art. 93.1.c) |
+| Se acogió al procedimiento especial para determinar las retenciones del art. 89.B) RIRPF | `art_89_b_special_procedure_applied` | Art. 116.3 RIRPF |
+| Renunció al régimen o quedó excluido de él | `previously_renounced_or_excluded` | Arts. 117.4 y 118.5 RIRPF |
+| Fecha de inicio de la actividad que conste en el alta en la Seguridad Social o en el documento justificativo | `activity_start_date` | Art. 116.1.a) RIRPF |
+| Fecha de la comunicación de la opción a la Administración tributaria | `option_communication_date` | Arts. 116.1 y 119.1 RIRPF |
+| Ejercita la opción por el régimen especial | `option_exercised` | Art. 93.1, párrafo primero |
+| Días de permanencia en territorio español tras el desplazamiento | `days_of_presence_in_spain_after_displacement` | Art. 115, párrafo segundo, RIRPF |
+| Períodos impositivos transcurridos desde el de adquisición de la residencia | `periods_elapsed_since_residence_acquisition` | Arts. 93.1 y 115 RIRPF |
+| Se cumple la circunstancia de la relación laboral | `employment_circumstance_met` (interno) | Art. 93.1.b).1.º |
+| Se cumple la circunstancia de la condición de administrador | `administrator_circumstance_met` (interno) | Art. 93.1.b).2.º |
+| La remuneración representa más del 40 por ciento de la totalidad de los rendimientos | `highly_qualified_remuneration_met` (interno) | Art. 93.1.b).4.º |
+| Se cumple la circunstancia del profesional altamente cualificado o de las actividades de formación, investigación, desarrollo e innovación | `highly_qualified_circumstance_met` (interno) | Art. 93.1.b).4.º y art. 113.2 RIRPF |
+| Se cumple alguna de las circunstancias del desplazamiento | `displacement_circumstance_met` (interno) | Art. 93.1.b) |
+| La renta del establecimiento permanente impide la opción | `permanent_establishment_exclusion_met` (interno) | Art. 93.1.c) |
+| Plazo máximo de ejercicio de la opción | `option_deadline` (interno) | Art. 116.1.a) RIRPF |
+| La opción se ejercita dentro del plazo | `option_exercised_within_deadline` (interno) | Art. 116.1.a) RIRPF |
+| La opción está disponible conforme al art. 93.1 | `regime_option_available` (salida) | Arts. 93.1, 116.3 y 117.4 y 118.5 RIRPF |
+| El régimen se aplica en el período impositivo | `regime_applies_in_tax_period` (salida) | Arts. 93.1 y 115 RIRPF |
+| El período de adquisición de la residencia es el primero con más de 183 días de permanencia | `presence_rule_art_115_2_met` (salida) | Art. 115, párrafo segundo, RIRPF |
+
+#### 4. `Beckham_regime.BeckhamFamilyMemberEligibility`
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Vínculo del familiar con el contribuyente | `relationship` | Art. 93.3 LIRPF |
+| Momento del desplazamiento del familiar | `displacement_timing` | Art. 93.3.a) LIRPF y art. 113.3 RIRPF |
+| Adquiere su residencia fiscal en España | `acquires_fiscal_residence_in_spain` | Art. 93.3.b) |
+| Ha sido residente en España en alguno de los cinco períodos anteriores | `resident_in_spain_in_previous_five_tax_periods` | Art. 93.3.c) y art. 93.1.a) |
+| Obtiene rentas de un establecimiento permanente | `permanent_establishment_income` | Art. 93.3.c) y art. 93.1.c) |
+| Fecha de nacimiento del familiar | `birth_date` | Art. 93.3, párrafo primero |
+| Fecha de devengo del Impuesto | `accrual_date` | Arts. 93.3 y 61.3.ª LIRPF |
+| Situación de discapacidad del familiar | `has_disability` | Art. 93.3, párrafo primero, y art. 119.3 RIRPF |
+| Fecha de entrada del familiar en territorio español | `spain_entry_date` | Art. 116.1.b) RIRPF |
+| Fecha de inicio de la actividad del contribuyente del apartado 1 | `taxpayer_activity_start_date` | Art. 116.1.b), en relación con la letra a) |
+| Ha finalizado el primer período impositivo del régimen del contribuyente | `taxpayer_first_regime_period_finished` | Art. 93.3.a) LIRPF y art. 113.3 RIRPF |
+| El familiar adquirió la residencia antes del primer período del régimen del contribuyente | `residence_acquired_before_taxpayer_regime_start` | Art. 113.3 RIRPF, párrafo segundo |
+| Suma de las bases liquidables de los contribuyentes del apartado 3 | `family_taxable_bases_sum` | Art. 93.3.d) |
+| Base liquidable del contribuyente del apartado 1 | `taxpayer_taxable_base` | Art. 93.3.d) |
+| El régimen se aplica en el período al contribuyente del apartado 1 | `taxpayer_regime_applies_in_tax_period` | Arts. 93.3, párrafo último, y 115 RIRPF |
+| Exclusión conjunta por incumplir la letra d) o por renuncia o exclusión del contribuyente del apartado 1 | `joint_exclusion_triggered` | Art. 118.4 RIRPF, párrafos primero y segundo |
+| Hijo menor de veinticinco años o con discapacidad a cualquier edad | `child_age_condition_met` (interno) | Art. 93.3, párrafo primero |
+| Se cumple el requisito del vínculo | `relationship_condition_met` (interno) | Art. 93.3, párrafo primero |
+| Se cumple el requisito del desplazamiento | `displacement_condition_met` (interno) | Art. 93.3.a) LIRPF y art. 113.3 RIRPF |
+| La suma de bases liquidables es inferior a la del contribuyente | `taxable_bases_condition_met` (interno) | Art. 93.3.d) |
+| Edad cumplida del familiar | `member_completed_age` (sub-*scope* `Fiscal_types.CompletedAge`) | Arts. 93.3 y 61.3.ª LIRPF |
+| El régimen especial se aplica al familiar | `family_regime_applies` (salida) | Arts. 93.3, 113.3, 115 y 118.4 RIRPF |
+
+#### 5. `Beckham_regime.BeckhamTaxLiability`
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Rentas a que se refiere el art. 25.1.f) del texto refundido de la Ley del Impuesto sobre la Renta de no Residentes | `savings_income_art_25_1_f` | Art. 93.2.d) y e).2.º |
+| Resto de rentas obtenidas en territorio español durante el año natural | `other_income` | Art. 93.2.c) y d) |
+| Rendimientos del trabajo y de actividades económicas calificadas como actividad emprendedora obtenidos en el extranjero | `foreign_employment_and_entrepreneurial_income` | Art. 114.2.b) b') RIRPF |
+| Importe satisfecho en el extranjero por esos rendimientos | `foreign_tax_paid_on_that_income` | Art. 114.2.b) b') RIRPF, en relación con el art. 80.1.a) LIRPF |
+| Deducciones de la cuota del art. 26 del texto refundido, con los pagos a cuenta y las cuotas satisfechas a cuenta del Impuesto sobre la Renta de no Residentes | `deductions_against_gross_tax_art_26` | Art. 114.2.b) a') RIRPF |
+| Escala del art. 93.2.e).1.º sobre el resto de rentas | `other_income_scale` (interno) | Art. 93.2.e).1.º |
+| Escala del art. 93.2.e).2.º sobre las rentas del art. 25.1.f) | `savings_income_scale` (interno) | Art. 93.2.e).2.º |
+| Escala del art. 93.2.e).1.º aplicada | `other_income_scale_applied` (sub-*scope* `Fiscal_math.ProgressiveScale`) | Art. 93.2.e).1.º |
+| Escala del art. 93.2.e).2.º aplicada | `savings_income_scale_applied` (sub-*scope* `Fiscal_math.ProgressiveScale`) | Art. 93.2.e).2.º |
+| Base liquidable del régimen especial | `taxable_base` (salida) | Art. 93.2.d) |
+| Cuota de la escala del art. 93.2.e).1.º | `other_income_gross_tax` (salida) | Art. 93.2.e).1.º |
+| Cuota de la escala del art. 93.2.e).2.º | `savings_income_gross_tax` (salida) | Art. 93.2.e).2.º |
+| Cuota íntegra del régimen especial | `gross_tax` (salida) | Art. 93.2.e) |
+| Límite del 30 por ciento de la parte de la cuota íntegra correspondiente a los rendimientos obtenidos en el extranjero | `double_taxation_deduction_limit` (salida) | Art. 114.2.b) b') RIRPF |
+| Deducción por doble imposición internacional aplicable al régimen | `international_double_taxation_deduction` (salida) | Art. 114.2.b) b') RIRPF y art. 80 LIRPF |
+| Cuota diferencial del régimen especial | `final_tax_due` (salida; identificador ya fijado para el art. 79) | Art. 114.2.b) RIRPF |
+| Deducción por doble imposición internacional del art. 80 LIRPF, reutilizada | `international_double_taxation` (sub-*scope* `Differential_deductions.InternationalDoubleTaxation`) | Art. 114.2.b) b') RIRPF |
+
+#### 6. `Beckham_regime.BeckhamEmploymentWithholding`
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Retribuciones satisfechas por un mismo pagador de rendimientos del trabajo durante el año natural | `employment_remunerations_from_single_payer` | Arts. 93.2.f) LIRPF y 114.3 RIRPF |
+| Escala de retención del régimen especial | `withholding_scale` (interno) | Arts. 93.2.f) LIRPF y 114.3 RIRPF |
+| Escala de retención aplicada | `withholding_scale_applied` (sub-*scope* `Fiscal_math.ProgressiveScale`) | Arts. 93.2.f) LIRPF y 114.3 RIRPF |
+| Porcentaje de retención sobre rendimientos del trabajo | `ordinary_withholding_rate` (salida) | Arts. 93.2.f), párrafo segundo, LIRPF y 114.3, párrafo segundo, RIRPF |
+| Porcentaje de retención aplicable al exceso | `excess_withholding_rate` (salida) | Arts. 93.2.f), párrafo segundo, LIRPF y 114.3, párrafo segundo, RIRPF |
+| Retribuciones del mismo pagador que marcan el exceso | `excess_remunerations_threshold` (salida) | Arts. 93.2.f), párrafo segundo, LIRPF y 114.3, párrafo segundo, RIRPF |
+| Importe de la retención sobre rendimientos del trabajo | `employment_withholding_amount` (salida) | Arts. 93.2.f) LIRPF y 114.3 RIRPF |
+
+#### 7. Colisiones a resolver por el Integrador
+
+1. **`withholding_rate` frente a `ordinary_withholding_rate` y `excess_withholding_rate`.** `Withholdings` (W1-18) usa `withholding_rate` para el tipo único de retención de sus *scopes*. Aquí el BOE fija dos porcentajes sobre la misma base (24 por ciento y 47 por ciento sobre el exceso), así que un tipo único exigiría elegir uno de los dos y perder el otro; se proponen dos identificadores con el término del BOE que los distingue («el porcentaje de retención» y «el porcentaje aplicable al exceso»).
+2. **`taxable_base` frente a `general_taxable_base` y `savings_taxable_base`.** El régimen del art. 93.2 no tiene base general y base del ahorro: tiene una sola base liquidable con dos partes gravadas por escalas distintas (`art. 93.2.d)`). Se propone `taxable_base`, y las dos partes entran como `savings_income_art_25_1_f` y `other_income`, para no reutilizar identificadores del art. 50 LIRPF con otro contenido.
+3. **`net_tax_liability` no se propone.** En `InternationalDoubleTaxation` es la cuota líquida del art. 80.2 LIRPF; el art. 114.2.b) b') RIRPF ordena calcular el tipo medio efectivo con la **cuota íntegra** del resto de rentas, de modo que el *scope* del régimen le pasa `other_income_gross_tax` a ese parámetro reutilizado. La diferencia es la que fija el Reglamento y no un cambio de nombre.
+4. **`acquires_fiscal_residence_in_spain` y `resident_in_spain_in_previous_five_tax_periods` se usan en dos *scopes* del módulo** (arts. 93.1 y 93.3.c), con el mismo significado del art. 93.1.a) y del art. 93.1, párrafo primero. Conviene fijarlos en el glosario como términos transversales si otra tanda modela la residencia fiscal.
+
+#### 8. Términos del BOE que no se modelan en este ticket
+
+| Término BOE | Motivo |
+| :--- | :--- |
+| Arts. 119 y 120 RIRPF (comunicación de la opción, documentación acreditativa, documento acreditativo del art. 119.4 y certificado de residencia fiscal) | Obligaciones formales y documentos acreditativos, sin cuantía. Solo se modela la consecuencia del art. 119.3, párrafo tercero, sobre acreditación de la discapacidad, como la condición `has_disability`. |
+| Arts. 117.1 a 117.4 y 118.1 a 118.3 RIRPF en lo relativo a plazos (meses de noviembre y diciembre, plazo de un mes desde el incumplimiento) y a la comunicación al retenedor | Plazos y comunicaciones que no alteran el resultado del cómputo: la renuncia y la exclusión entran como hecho ya producido (`previously_renounced_or_excluded`, `joint_exclusion_triggered`) y el incumplimiento se resuelve con las condiciones del art. 93.1, que se evalúan período a período. |
+| Art. 93.1, párrafos segundo y tercero, LIRPF (sujeción por obligación real en el Impuesto sobre el Patrimonio y habilitación al Ministerio de Hacienda para fijar el procedimiento de la opción) | No contienen un cómputo del Impuesto sobre la Renta de las Personas Físicas. |
+| Art. 93.2.a) y b) LIRPF (in aplicación de los arts. 5, 6, 8, 9, 10, 11 y 14 del capítulo I del texto refundido y exención del art. 14.1.a); localización en territorio español de los rendimientos del trabajo y de la actividad emprendedora) | Reglas de sujeción y de localización: determinan qué rentas entran en la base, no cuánto se ingresa, y se resuelven al clasificar las rentas antes de llamar al *scope*. |
+| Art. 114.2.a), 114.4, 114.5 y 114.6 RIRPF (rendimientos de actividad anterior al desplazamiento o posterior a la comunicación del art. 119.5; modelo especial de declaración; inmuebles; obligaciones formales del Reglamento del Impuesto sobre la Renta de no Residentes) | Delimitan qué rentas entran y cómo se declaran, no el importe a ingresar. |
+| Arts. 25.1.f) y 26 del texto refundido de la Ley del Impuesto sobre la Renta de no Residentes | No están en `sources/`: las rentas del art. 25.1.f) entran como importe (`savings_income_art_25_1_f`) y las deducciones del art. 26 como el total ya calculado (`deductions_against_gross_tax_art_26`). |
+| Art. 9.1 LIRPF y reglas de ausencias esporádicas (cómputo de la permanencia en territorio español) | El art. 115.2 RIRPF solo fija el período de adquisición de la residencia; el cómputo de la permanencia no es de este ticket y el *scope* recibe los días ya computados en `days_of_presence_in_spain_after_displacement`. |
+| Requisitos de las autorizaciones de residencia de los arts. 69, 71 y 72 de la Ley 14/2013 y del art. 3 de la Ley 28/2022, y del informe de ENISA del art. 113.2 RIRPF | Esas normas no están en `sources/`: entran al *scope* como calificación ya resuelta (`entrepreneurial_activity_with_favourable_report`, `highly_qualified_professional`, `training_research_development_innovation_activity`). |
+| Art. 118.4, párrafo cuarto, RIRPF (la extinción del vínculo matrimonial por divorcio o nulidad no incumple los requisitos) | Es una instrucción al llamador sobre cómo construir `joint_exclusion_triggered`, no una condición con cómputo propio. |
+
+
+### Filing_obligation_and_modelo100 (W1-20) — `src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md`
+
+Filas nuevas que introduce `src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md` (LIRPF arts. 79, 96 y 97; RIRPF art. 61; AEAT Modelo 100), en el formato de `docs/GLOSSARY.md`. Todos los identificadores van en inglés y ninguno redefine un tipo ni un nombre de `Fiscal_types`, de `Fiscal_math` ni de los módulos de las tandas anteriores.
+
+Los identificadores que ya figuran en `docs/GLOSSARY.md` se usan con el nombre que allí consta y **no se proponen**: `final_tax_due` (cuota diferencial, art. 79), `net_tax_liability` (cuota líquida, arts. 67 y 77, que aquí llega por `State_deductions`), `general_tax_base`, `savings_tax_base`, `general_taxable_base`, `savings_taxable_base`, `state_gross_tax`, `gross_employment_income`, `imputed_real_estate_income`, `net_movable_capital_income`, `filing_mode`, `family_unit_modality` y `FilingMode`, `ResidenceTerritory`.
+
+#### Scopes
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Obligación de declarar | `FilingObligation` | LIRPF 96 y RIRPF 61 |
+| Declaración del Impuesto sobre la Renta de las Personas Físicas (Modelo 100), estado de la liquidación | `Modelo100StateReturn` | LIRPF 96.5 y 97; AEAT Modelo 100 |
+
+#### `FilingObligation`
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Rendimientos íntegros del trabajo (importe del ejercicio) | `gross_employment_income` | LIRPF 96.2.a |
+| Rendimientos del trabajo procedentes de más de un pagador | `employment_from_more_than_one_payer` | LIRPF 96.3.a y RIRPF 61.3.A).2.º a) |
+| Suma de las cantidades percibidas del segundo y restantes pagadores, por orden de cuantía | `second_and_rest_payers_amount` | LIRPF 96.3.a.1.º y RIRPF 61.3.A).1.º a) |
+| Únicos rendimientos del trabajo consistentes en prestaciones pasivas del art. 17.2.a) con el procedimiento especial de retención | `only_passive_benefits_with_special_withholding_procedure` | LIRPF 96.3.a.2.º y RIRPF 61.3.A).1.º b) |
+| Pensiones compensatorias del cónyuge o anualidades por alimentos distintas de las del art. 7 | `compensatory_pension_or_food_annuities_received` | LIRPF 96.3.b y RIRPF 61.3.A).2.º b) |
+| Pagador de los rendimientos del trabajo no obligado a retener | `employment_payer_not_obliged_to_withhold` | LIRPF 96.3.c y RIRPF 61.3.A).2.º c) |
+| Rendimientos íntegros del trabajo sujetos a tipo fijo de retención | `employment_income_subject_to_fixed_withholding_rate` | LIRPF 96.3.d y RIRPF 61.3.A).2.º d) |
+| Límite aplicable a los rendimientos íntegros del trabajo (22.000 o 15.876 euros) | `applicable_employment_income_limit` | LIRPF 96.2.a y 96.3 |
+| Rendimientos íntegros del capital mobiliario y ganancias patrimoniales sometidos a retención o ingreso a cuenta | `movable_capital_and_withheld_gains_amount` | LIRPF 96.2.b y RIRPF 61.3.B) |
+| Rentas inmobiliarias imputadas, capital mobiliario sin retención de Letras del Tesoro y ganancias de ayudas públicas | `imputed_real_estate_and_non_withheld_income_amount` | LIRPF 96.2.c y RIRPF 61.3.C) |
+| Rentas obtenidas fuera de las fuentes de las letras a), b) y c) del art. 96.2 | `obtains_income_outside_art_96_2_letters` | LIRPF 96.2 y RIRPF 61.3 |
+| Importe conjunto de las rentas del contribuyente | `total_gross_income` | LIRPF 96.2, párrafo «En ningún caso», y RIRPF 61.2 |
+| Pérdidas patrimoniales de cuantía inferior a 500 euros | `net_capital_loss_amount` | LIRPF 96.2, párrafo «En ningún caso», y RIRPF 61.2 |
+| Rentas imputadas al contribuyente (art. 6.2) | `obtains_imputed_income` | LIRPF 6.2 y 96.2, párrafo «En ningún caso» |
+| Alta en el RETA o en el Régimen Especial de la Seguridad Social de los Trabajadores del Mar | `registered_in_reta_or_rem` | LIRPF 96.2, párrafo «No obstante lo anterior», y RIRPF 61.2, párrafo segundo |
+| Derecho a la deducción por doble imposición internacional | `entitled_to_international_double_taxation_deduction` | LIRPF 96.4 y RIRPF 61.1 |
+| Aportaciones a patrimonios protegidos y sistemas de previsión social que reducen la base imponible | `base_reducing_contributions_made` | LIRPF 96.4 y RIRPF 61.1 |
+| Solicitud de devolución por razón de los pagos a cuenta efectuados | `requests_refund_of_payments_on_account` | RIRPF 61.4 |
+| Obligación de presentar declaración | `filing_obligation` | LIRPF 96 |
+| Presentación necesaria para solicitar la devolución de los pagos a cuenta | `filing_required_to_request_refund` | RIRPF 61.4 |
+| Debe presentar declaración (obligación legal o solicitud de devolución) | `must_file` | LIRPF 96 y RIRPF 61.4 |
+| Supuesto del límite reducido de 15.876 euros | `reduced_employment_income_limit_applies` (interno) | LIRPF 96.3 |
+| Rentas exclusivamente de las fuentes de las letras a), b) y c) dentro de sus límites | `income_within_art_96_2_letter_limits` (interno) | LIRPF 96.2 |
+| Rentas y pérdidas dentro del límite conjunto de 1.000 y 500 euros | `income_and_losses_within_joint_limits` (interno) | LIRPF 96.2, párrafo «En ningún caso», y RIRPF 61.2 |
+| Derecho a la deducción por doble imposición internacional o aportaciones que reducen la base imponible | `always_obliged_case_met` (interno) | LIRPF 96.4 y RIRPF 61.1 |
+
+#### `Modelo100StateReturn`
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Base liquidable total (suma de la general y la del ahorro) | `total_taxable_base` | LIRPF 50 y 80.1.b) |
+| Cuota líquida total del Impuesto (suma de las cuotas líquidas estatal y autonómica) | `total_net_tax_liability` | LIRPF 79 |
+| Importes que minoran la cuota líquida total (letras a) a e) del art. 79) | `payments_on_account` | LIRPF 79 a) a e) |
+| Deducciones de los arts. 91.10 y 92.4 | `article_91_and_92_deductions` | LIRPF 79 b) |
+| Retenciones del apartado 11 del art. 99 | `withholdings_art_99_11` | LIRPF 79 c) |
+| Retenciones, ingresos a cuenta y cuotas del IRNR por cambio de residencia | `prior_regime_payments_on_residence_change` | LIRPF 79 d) |
+| Retenciones, ingresos a cuenta y pagos fraccionados | `withholdings_and_payments_on_account` | LIRPF 79 e) |
+| Importe de la deducción por maternidad que minora la cuota diferencial | `maternity_deduction_against_final_tax_due` | LIRPF 81.1 y 81.4 |
+| Importe de las deducciones del art. 81 bis que minora la cuota diferencial | `large_family_and_disability_deduction_against_final_tax_due` | LIRPF 81 bis.1 y 81 bis.3 |
+| Resultado de la declaración (a ingresar o a devolver) | `self_assessment_result` | LIRPF 97.1; AEAT Modelo 100 |
+
+#### Notas para el Integrador
+
+1. **`payments_on_account` no es una retención aislada.** Es la suma de las cinco letras del art. 79, que es exactamente el «total pagos a cuenta» de la casilla 0609 del Modelo 100. Las retenciones que el contribuyente sufre por cada pagador siguen llamándose `withholding_rate` / `withholding_amount` en `Withholdings`; no es el mismo concepto y no deben fusionarse.
+
+2. **`self_assessment_result` frente a `final_tax_due`.** `final_tax_due` (cuota diferencial, art. 79) ya está en el glosario y **no se sustituye**. `self_assessment_result` es el resultado de restar a esa cuota las deducciones de los arts. 81 y 81 bis, que el art. 79 no enumera sino que el propio art. 81.1 y el art. 81 bis.1 mandan minorar de la cuota diferencial. Puede ser negativo (a devolver) y conserva el signo.
+
+3. **`total_taxable_base` es suma, no una base nueva.** El art. 80.1.b) necesita «la base liquidable del artículo 50» del tipo de renta de que se trate; cuando el llamador trocea la base extranjera por tipo de renta, pasa el total aquí y el tipo medio se calcula sobre él. No colisiona con `general_taxable_base` ni con `savings_taxable_base`, que son sus sumandos.
+
+4. **`applicable_employment_income_limit` es una salida, no una constante.** Publica el umbral que el art. 96.3 rebaja de 22.000 a 15.876 euros según los hechos del contribuyente; sirve de traza para los tests de frontera y evita repetir la condición del apartado 3.
+
+5. **Colisión potencial.** `FilingObligation.total_gross_income` es el importe conjunto de rentas que exige el párrafo «En ningún caso» del art. 96.2, no la suma de rendimientos íntegros de los módulos de rentas, que se agregaría en las bases imponibles. Si la Oleada 2 necesita un total de rendimientos íntegros, debe usar otro identificador (`aggregate_gross_income` o similar) para no atribuir a este nombre dos magnitudes distintas.
+
+6. **`gross_employment_income` se reutiliza.** Ya existe en el glosario con el art. 17 LIRPF; aquí es el importe del ejercicio a efectos del umbral del art. 96.2.a) y no un rendimiento íntegro recalculado. Mismo nombre y mismo concepto: no se propone una fila nueva.

@@ -988,6 +988,11 @@
           "scope": "PensionPlanReductionLimit",
           "name": "company_collective_dependency_premium_reduction",
           "type": "money"
+        },
+        {
+          "scope": "PensionPlanReductionLimit",
+          "name": "total_prevision_social_reduction",
+          "type": "money"
         }
       ],
       "consumes": [
@@ -1043,23 +1048,12 @@
         },
         {
           "scope": "TaxableBases",
-          "name": "spouse_prevision_social_reduction",
+          "name": "prevision_social_reduction",
           "type": "money",
           "from": "W1-14",
           "from_scope": "PensionPlanReductionLimit",
-          "from_name": "spouse_prevision_social_reduction",
-          "status": "mismatch",
-          "note": "Art. 51.7: `PensionPlanReductionLimit` calcula la reducción (hasta 1.000 euros) pero `TaxableBases` no tiene input que la reciba, así que hoy no minora la base liquidable."
-        },
-        {
-          "scope": "TaxableBases",
-          "name": "company_collective_dependency_premium_reduction",
-          "type": "money",
-          "from": "W1-14",
-          "from_scope": "PensionPlanReductionLimit",
-          "from_name": "company_collective_dependency_premium_reduction",
-          "status": "mismatch",
-          "note": "Art. 52.1, último párrafo (5.000 euros): se calcula, pero ni entra en `prevision_social_reduction` ni existe input en `TaxableBases` que lo recoja."
+          "from_name": "total_prevision_social_reduction",
+          "note": "Wave Gate 3: el total del art. 51 (límite conjunto + cónyuge + primas colectivas) llega a la base."
         }
       ],
       "boundary_thresholds": [
@@ -1472,32 +1466,27 @@
         {
           "scope": "BeckhamEligibility",
           "name": "regime_applies_in_tax_period",
-          "type": "boolean",
-          "status": "pending"
+          "type": "boolean"
         },
         {
           "scope": "BeckhamFamilyMemberEligibility",
           "name": "family_regime_applies",
-          "type": "boolean",
-          "status": "pending"
+          "type": "boolean"
         },
         {
           "scope": "BeckhamTaxLiability",
           "name": "gross_tax",
-          "type": "money",
-          "status": "pending"
+          "type": "money"
         },
         {
           "scope": "BeckhamTaxLiability",
           "name": "final_tax_due",
-          "type": "money",
-          "status": "pending"
+          "type": "money"
         },
         {
           "scope": "BeckhamEmploymentWithholding",
           "name": "employment_withholding_amount",
-          "type": "money",
-          "status": "pending"
+          "type": "money"
         }
       ],
       "consumes": [
@@ -1508,8 +1497,7 @@
           "from": "B0-02",
           "from_scope": "ProgressiveScale",
           "from_name": "scale_gross_tax",
-          "via": "subscope",
-          "status": "pending"
+          "via": "subscope"
         },
         {
           "scope": "BeckhamTaxLiability",
@@ -1518,8 +1506,7 @@
           "from": "W1-17",
           "from_scope": "InternationalDoubleTaxation",
           "from_name": "international_double_taxation_deduction",
-          "via": "subscope",
-          "status": "pending"
+          "via": "subscope"
         },
         {
           "scope": "BeckhamTaxLiability",
@@ -1529,7 +1516,6 @@
           "from_scope": "AbroadTaxScales",
           "from_name": "abroad_general_scale",
           "via": "inline",
-          "status": "pending",
           "note": "El art. 93.2.e) fija escala propia (24 % y 47 %): W1-19 no usa `State_gross_tax.AbroadTaxScales` (arts. 65 y 66.2), que sigue sin consumidor mientras no lo integre la Oleada 2."
         }
       ],
@@ -1572,38 +1558,32 @@
         {
           "scope": "FilingObligation",
           "name": "filing_obligation",
-          "type": "boolean",
-          "status": "pending"
+          "type": "boolean"
         },
         {
           "scope": "FilingObligation",
           "name": "must_file",
-          "type": "boolean",
-          "status": "pending"
+          "type": "boolean"
         },
         {
           "scope": "Modelo100StateReturn",
           "name": "total_net_tax_liability",
-          "type": "money",
-          "status": "pending"
+          "type": "money"
         },
         {
           "scope": "Modelo100StateReturn",
           "name": "payments_on_account",
-          "type": "money",
-          "status": "pending"
+          "type": "money"
         },
         {
           "scope": "Modelo100StateReturn",
           "name": "final_tax_due",
-          "type": "money",
-          "status": "pending"
+          "type": "money"
         },
         {
           "scope": "Modelo100StateReturn",
           "name": "self_assessment_result",
-          "type": "money",
-          "status": "pending"
+          "type": "money"
         }
       ],
       "consumes": [
@@ -1613,8 +1593,7 @@
           "type": "money",
           "from": "W1-03",
           "from_scope": "NetEmploymentIncome",
-          "from_name": "net_employment_income",
-          "status": "pending"
+          "from_name": "net_employment_income"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1622,8 +1601,7 @@
           "type": "money",
           "from": "W1-04",
           "from_scope": "NetRealEstateIncome",
-          "from_name": "net_real_estate_income",
-          "status": "pending"
+          "from_name": "net_real_estate_income"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1631,8 +1609,7 @@
           "type": "money",
           "from": "W1-05",
           "from_scope": "NetMovableCapitalIncome",
-          "from_name": "net_general_movable_capital_income",
-          "status": "pending"
+          "from_name": "net_general_movable_capital_income"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1640,8 +1617,7 @@
           "type": "money",
           "from": "W1-05",
           "from_scope": "NetMovableCapitalIncome",
-          "from_name": "net_movable_capital_income",
-          "status": "pending"
+          "from_name": "net_movable_capital_income"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1649,8 +1625,7 @@
           "type": "money",
           "from": "W1-07",
           "from_scope": "BusinessIncomeReductions",
-          "from_name": "business_net_income_after_reductions",
-          "status": "pending"
+          "from_name": "business_net_income_after_reductions"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1658,8 +1633,7 @@
           "type": "money",
           "from": "W1-10",
           "from_scope": "ImputedRealEstateIncome",
-          "from_name": "imputed_real_estate_income",
-          "status": "pending"
+          "from_name": "imputed_real_estate_income"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1667,8 +1641,7 @@
           "type": "money",
           "from": "W1-10",
           "from_scope": "ImageRightsAndCFC",
-          "from_name": "cfc_imputed_income",
-          "status": "pending"
+          "from_name": "cfc_imputed_income"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1676,8 +1649,7 @@
           "type": "money",
           "from": "W1-10",
           "from_scope": "ImageRightsAndCFC",
-          "from_name": "image_rights_imputed_income",
-          "status": "pending"
+          "from_name": "image_rights_imputed_income"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1685,8 +1657,7 @@
           "type": "money",
           "from": "W1-13",
           "from_scope": "RelatedEntityCapitalIncomeSplit",
-          "from_name": "excess_related_party_income",
-          "status": "pending"
+          "from_name": "excess_related_party_income"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1695,7 +1666,6 @@
           "from": "W1-09",
           "from_scope": "UnjustifiedCapitalGain",
           "from_name": "unjustified_capital_gain",
-          "status": "pending",
           "note": "Mismo hueco que en W1-13: el art. 39 llega como `unjustified_capital_gain`."
         },
         {
@@ -1705,7 +1675,6 @@
           "from": "W1-08",
           "from_scope": "WashSaleLossBlock",
           "from_name": "computed_capital_gain_or_loss",
-          "status": "pending",
           "note": "Mismo hueco que en W1-13: el saldo del art. 46.b) exige restar las exenciones de W1-09 y ningún scope lo publica agregado."
         },
         {
@@ -1715,8 +1684,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": "pending",
-          "note": "Art. 95 LIRPF sin módulo en la Oleada 1."
+          "note": "Art. 95 LIRPF sin módulo en la Oleada 1: dato del llamador.",
+          "status": "mismatch"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1725,8 +1694,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": "pending",
-          "note": "Remisión al TRLIS (art. 45 LIRPF): norma fuera de sources/."
+          "note": "Transparencia fiscal del TRLIS, fuera de sources/: dato del llamador.",
+          "status": "mismatch"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1734,8 +1703,7 @@
           "type": "Fiscal_types.FilingMode",
           "from": "W1-12",
           "from_scope": "FamilyUnitEligibility",
-          "from_name": "filing_mode",
-          "status": "pending"
+          "from_name": "filing_mode"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1743,8 +1711,7 @@
           "type": "Joint_filing.FamilyUnitModality",
           "from": "W1-12",
           "from_scope": "FamilyUnitEligibility",
-          "from_name": "family_unit_modality",
-          "status": "pending"
+          "from_name": "family_unit_modality"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1752,8 +1719,7 @@
           "type": "money",
           "from": "W1-11",
           "from_scope": "TotalPersonalAndFamilyAllowance",
-          "from_name": "state_personal_and_family_allowance",
-          "status": "pending"
+          "from_name": "state_personal_and_family_allowance"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1761,8 +1727,7 @@
           "type": "money",
           "from": "W1-14",
           "from_scope": "PensionPlanReductionLimit",
-          "from_name": "prevision_social_reduction",
-          "status": "pending"
+          "from_name": "prevision_social_reduction"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1770,8 +1735,7 @@
           "type": "money",
           "from": "W1-14",
           "from_scope": "PensionPlanReductionLimit",
-          "from_name": "disability_plan_reduction",
-          "status": "pending"
+          "from_name": "disability_plan_reduction"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1779,8 +1743,7 @@
           "type": "money",
           "from": "W1-14",
           "from_scope": "PensionPlanReductionLimit",
-          "from_name": "protected_patrimony_reduction",
-          "status": "pending"
+          "from_name": "protected_patrimony_reduction"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1789,7 +1752,6 @@
           "from": "W1-16",
           "from_scope": null,
           "from_name": null,
-          "status": "pending",
           "note": "Agregado de las deducciones de los arts. 68.1 y 68.6 (inversión en empresas nuevas, donativos, vivienda habitual DT 18.ª): ningún scope lo publica como total."
         },
         {
@@ -1799,7 +1761,6 @@
           "from": "W1-16",
           "from_scope": null,
           "from_name": null,
-          "status": "pending",
           "note": "Agregado de las deducciones de los arts. 68.2 a 68.5: entra ya sumado en `StateNetTaxLiability.article_68_2_to_68_5_deductions` y ningún scope lo publica."
         },
         {
@@ -1809,7 +1770,6 @@
           "from": "W1-17",
           "from_scope": "InternationalDoubleTaxation",
           "from_name": "international_double_taxation_deduction",
-          "status": "pending",
           "note": "El nombre del input agrupa las deducciones de los arts. 91 y 92 con la doble imposición del art. 80; sólo esta última tiene scope (W1-17)."
         },
         {
@@ -1819,7 +1779,6 @@
           "from": "W1-18",
           "from_scope": null,
           "from_name": null,
-          "status": "pending",
           "note": "Agregado de retenciones (`withholding_amount`, `installment_payment`) y de los ingresos a cuenta: ningún scope publica el total."
         },
         {
@@ -1829,8 +1788,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": "pending",
-          "note": "Cuota líquida autonómica: materia de la Oleada 2."
+          "note": "Cuota líquida autonómica: Oleada 2 (CCAA).",
+          "status": "mismatch"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1838,8 +1797,7 @@
           "type": "money",
           "from": "W1-17",
           "from_scope": "MaternityDeduction",
-          "from_name": "maternity_deduction_against_final_tax_due",
-          "status": "pending"
+          "from_name": "maternity_deduction_against_final_tax_due"
         },
         {
           "scope": "Modelo100StateReturn",
@@ -1847,8 +1805,7 @@
           "type": "money",
           "from": "W1-17",
           "from_scope": "LargeFamilyAndDisabilityDeduction",
-          "from_name": "large_family_and_disability_deduction_against_final_tax_due",
-          "status": "pending"
+          "from_name": "large_family_and_disability_deduction_against_final_tax_due"
         },
         {
           "scope": "FilingObligation",
@@ -1856,8 +1813,7 @@
           "type": "money",
           "from": "W1-02",
           "from_scope": "GrossEmploymentIncome",
-          "from_name": "gross_employment_income",
-          "status": "pending"
+          "from_name": "gross_employment_income"
         }
       ],
       "boundary_thresholds": [

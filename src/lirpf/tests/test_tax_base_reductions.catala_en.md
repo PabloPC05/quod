@@ -1369,3 +1369,33 @@ scope Test_Individual_Filing_No_Joint_Reduction:
   definition unit.professional_athletes_mutuality_reduction equals $0.00
   assertion unit.general_taxable_base = $10,000.00
 ```
+
+## Total del art. 51 que llega a la base (Wave Gate 3)
+
+```catala
+#[test]
+declaration scope Test_Total_Prevision_Social_Reduction:
+  output unit scope Tax_base_reductions.PensionPlanReductionLimit
+
+scope Test_Total_Prevision_Social_Reduction:
+  # 1.500 de aportaciones propias (límite conjunto del art. 52.1) + 1.000 del cónyuge
+  # (art. 51.7) + 5.000 de primas colectivas de dependencia (art. 52.1, último párrafo).
+  definition unit.net_employment_and_business_income equals $30,000.00
+  definition unit.business_contributions equals $0.00
+  definition unit.employee_contributions_to_same_instrument equals $0.00
+  definition unit.gross_employment_income_from_contributing_employer equals $0.00
+  definition unit.sectoral_and_own_business_plan_contributions equals $0.00
+  definition unit.pension_plan_contributions equals $2,000.00
+  definition unit.carried_forward_contributions equals $0.00
+  definition unit.dependency_insurance_premiums equals $0.00
+  definition unit.company_collective_dependency_premiums equals $6,000.00
+  definition unit.spouse_prevision_social_contributions equals $1,200.00
+  definition unit.spouse_net_employment_and_business_income equals $0.00
+  definition unit.disability_plan_contributions_by_taxpayer equals $0.00
+  definition unit.disability_plan_contributions_by_related_persons equals $0.00
+  definition unit.other_declarants_disability_plan_reductions equals $0.00
+  definition unit.protected_patrimony_contributions equals $0.00
+  definition unit.other_declarants_protected_patrimony_reductions equals $0.00
+  assertion unit.prevision_social_reduction = $1,500.00
+  assertion unit.total_prevision_social_reduction = $7,500.00
+```

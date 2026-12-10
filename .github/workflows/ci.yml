@@ -18,6 +18,8 @@ jobs:
         run: python3 scripts/check_legal_text.py
       - name: Fronteras de los umbrales del backlog
         run: python3 scripts/check_boundaries.py
+      - name: Contratos produces/consumes entre tickets
+        run: python3 scripts/check_contracts.py
       - name: Estructura, huérfanos y duplicados (incluye lo anterior)
         run: python3 scripts/check_repo.py
       - name: Tests de los propios comprobadores

@@ -38,7 +38,7 @@ Estados: `pendiente` | `en_curso` | `auditado` | `validado_aeat` | `no_computaci
 | W1-16 | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` | `auditado` |
 | W1-17 | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` | `auditado` |
 | W1-18 | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` | `auditado` |
-| W1-19 | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` | `pendiente` |
-| W1-20 | `Filing_obligation_and_modelo100` | `src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md` | `pendiente` |
+| W1-19 | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` | `auditado` |
+| W1-20 | `Filing_obligation_and_modelo100` | `src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md` | `auditado` |
 
 Nota (Wave Gate 1, 2026-12-10): `auditado` = texto literal verificado contra `sources/`, sin hacks anti-conflicto, 695/695 tests en ocaml/python/c. Pendiente para `validado_aeat`: golden tests de la AEAT (Wave Gate 3).

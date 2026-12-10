@@ -411,7 +411,7 @@ scope TemporalImputation:
   # Art. 14.2.d): precio en pagos sucesivos y más de un año entre la entrega y el
   # vencimiento del último plazo.
   definition installment_price_deferral_exceeds_one_year equals
-    last_installment_due_date > (delivery_date + 1 year)
+    last_installment_due_date > (Date.add_round_down of delivery_date, 1 year)
 
   # Art. 14.2.b): autoliquidación complementaria por percepción posterior.
   definition complementary_self_assessment_required equals
