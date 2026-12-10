@@ -11,7 +11,7 @@ Catala es un motor de reglas computacionales con *default logic*, no un formaliz
 
 ## 2. Orden de conversión de la legislación tributaria y de Hacienda
 
-El orden combina **dependencias técnicas** (de abajo arriba, evitando duplicar tipos) con **valor comercial para asesorías** (llegar a un producto vendible en Oleada 3 antes de cubrir todo el sistema tributario).
+El orden combina **dependencias técnicas** (de abajo arriba, evitando duplicar tipos) con **valor comercial para asesorías** (originalmente, llegar a un producto vendible en la Oleada 3; desde el 2026-12-10 se prioriza formalizar todo el sistema y el motor de optimización de la carga total va al final, Oleada 7).
 
 ### Oleada 0 — Cimientos inmutables (BLOQUEANTE · 1 solo agente, sin paralelismo)
 Nadie lanza flotas en paralelo hasta cerrar estos puntos:
@@ -97,27 +97,15 @@ Protocolo de ejecución fijado en `AGENTS.md` §5 y automatizado en `scripts/orc
 3. **2C · Regímenes forales (bloque independiente, 4 agentes en paralelo):**
    - [ ] Navarra, Bizkaia, Gipuzkoa y Álava (leyes propias, no extensiones de la LIRPF estatal).
 
-### Oleada 3 — Motor de Optimización Fiscal (`engine/`) — Hito comercial MVP
-Se construye aquí porque con Oleadas 1 + 2 ya existe un producto completo y vendible a asesorías. Catala actúa como evaluador determinista puro ($f(x_{\text{fijo}}, u) \to \text{cuota}$); toda la búsqueda corre en `engine/` sobre el **backend C compilado por `clerk build`**:
+### Oleada 3 — Puente de evaluación y cierre de interfaces (sin optimizador)
+*Reordenado por decisión de Pablo (2026-12-10): el motor de optimización pasa a la **Oleada 7**, al final, porque optimizar solo el IRPF puede recomendar decisiones que encarecen la carga total (cotizaciones RETA, IVA, Sociedades, Patrimonio, Sucesiones…). Aquí solo queda lo barato que valida que el modelo se puede usar de extremo a extremo.*
 
-- `engine/bridge.py`: wrapper `ctypes`/`cffi` sobre la librería C de Catala.
-- `engine/levers.py`: catálogo tipado de palancas fiscales (dominio, topes legales, coste de caja, incompatibilidades).
-- `engine/solver.py`: motor de búsqueda en 3 niveles + restricción de liquidez.
-- `engine/marginal.py`: detector de tipos marginales efectivos anómalos (> 60 %) y precipicios de umbral.
-- `engine/report.py`: informe *diff* auditable (`Baseline` vs. `Óptimo`) casilla por casilla con cita literal de artículos.
-
-Entregables:
-- [ ] Puente C (`bridge.py`) con evaluación en microsegundos.
-- [ ] **Nivel 1 (discreto exacto):** enumeración exhaustiva con poda (individual vs. conjunta art. 82, reparto de mínimos, compensación vs. diferimiento de pérdidas art. 49, reinversión art. 38).
-- [ ] **Nivel 2 (continuo por tramos):** rejilla inyectando puntos de ruptura legales + Brent/bisección (planes de pensiones art. 52, retribución flexible art. 42.3, amortización hipoteca pre-2013, *tax-loss harvesting*).
-- [ ] **Presupuesto de caja (ROI fiscal):** maximizar ahorro sujeto a `CosteCaja(u) <= liquidez_disponible`.
-- [ ] **Detector de precipicios fiscales (`marginal.py`):** derivada discreta $\Delta \text{Cuota}/\Delta \text{Renta}$ en $\pm 2.000\text{ €}$.
-- [ ] **Nivel 3 (multi-ejercicio $t \dots t+4$):** programación dinámica / ventana móvil para rescates de planes de pensiones y arrastres.
-- [ ] **Informe de trazabilidad (`report.py`):** acción, fecha límite (31/12), impacto en caja, ahorro por casilla y artículos activados.
+- [ ] Cerrar los tres huecos reales de contratos (reducción del art. 18 W1-02 → W1-03, `DirectEstimationModality` frente a `boolean` W1-06 → W1-07 y scope agregador de ganancias depuradas W1-08/W1-09 → W1-13).
+- [ ] `engine/bridge.py` mínimo: evaluar `Modelo100StateReturn` + cierre autonómico desde Python sobre el backend C de `clerk build` para un perfil completo, sin búsqueda ni palancas.
 
 ### Oleada 4 — Autónomos, Pyme y Retenciones (Sinergia directa con gestorías)
 1. **4A · Autónomos y retenciones:** RETA (cotización por ingresos reales), pagos fraccionados (Modelos 130/131) y retenciones de trabajo/profesionales/alquileres (Modelos 111, 115, 180, 190).
-2. **4B · Impuesto sobre Sociedades (LIS 27/2014) + IRNR:** Base imponible, tipos (general, micropymes, nueva creación), reservas de capitalización y nivelación. **Desbloquea el optimizador cruzado Nómina vs. Dividendos en SL (`engine/`).**
+2. **4B · Impuesto sobre Sociedades (LIS 27/2014) + IRNR:** Base imponible, tipos (general, micropymes, nueva creación), reservas de capitalización y nivelación. **Prerrequisito del optimizador cruzado Nómina vs. Dividendos en SL (`engine/`, Oleada 7).**
 3. **4C · IVA e imposición indirecta (LIVA 37/1992):** Tipos, prorrata general/especial, recargo de equivalencia, regímenes especiales, Modelos 303/390 (posteriormente IGIC/IPSI si hay demanda).
 
 ### Oleada 5 — Patrimonio y Transmisiones (Alto valor patrimonial)
@@ -127,6 +115,26 @@ Entregables:
 ### Oleada 6 — LGT computacional y otros tributos (bajo demanda)
 1. **6A · Núcleo calculable de la LGT (Ley 58/2003):** Prescripción, recargos art. 27 (extemporánea), recargos art. 28 (período ejecutivo), intereses de demora art. 26 y cuantificación/reducciones de sanciones arts. 187–188.
 2. **6B · IIEE y Haciendas Locales:** Solo fórmulas de cuota (IBI, IAE, IIVTNU / plusvalía municipal) si un cliente lo solicita.
+
+
+### Oleada 7 — Motor de optimización de la carga total (`engine/`)
+Va al final (decisión de Pablo, 2026-12-10): una decisión que baja el IRPF puede subir otra parte de la carga (cuota de autónomos por ingresos reales, régimen de IVA ligado a módulos, Impuesto sobre Sociedades frente a IRPF en una SL, límite conjunto IRPF + Patrimonio del 60 %, donar en vida frente a heredar, plusvalía municipal e ITP). **El objetivo del motor es minimizar la carga total —todos los impuestos afectados más las cotizaciones a la Seguridad Social—, no el IRPF aislado.** Requiere las Oleadas 1, 2, 4 y 5 formalizadas. Catala actúa como evaluador determinista puro ($f(x_{\text{fijo}}, u) \to \text{cuota}$); toda la búsqueda corre en `engine/` sobre el **backend C compilado por `clerk build`**:
+
+- `engine/bridge.py`: wrapper `ctypes`/`cffi` sobre la librería C de Catala.
+- `engine/levers.py`: catálogo tipado de palancas fiscales (dominio, topes legales, coste de caja, incompatibilidades).
+- `engine/solver.py`: motor de búsqueda en 3 niveles + restricción de liquidez.
+- `engine/marginal.py`: detector de tipos marginales efectivos anómalos (> 60 %) y precipicios de umbral.
+- `engine/report.py`: informe *diff* auditable (`Baseline` vs. `Óptimo`) casilla por casilla con cita literal de artículos.
+
+Entregables:
+- [ ] Puente C (`bridge.py`) con evaluación en microsegundos, ampliando el puente mínimo de la Oleada 3 a todos los impuestos y cotizaciones formalizados.
+- [ ] **Función objetivo de carga total:** IRPF estatal + autonómico, cuotas RETA, IVA, Impuesto sobre Sociedades, IP/ITSGF, ISD/ITPAJD e impuestos locales afectados por cada palanca; ninguna recomendación se emite si mejora un impuesto a costa de empeorar la carga total.
+- [ ] **Nivel 1 (discreto exacto):** enumeración exhaustiva con poda (individual vs. conjunta art. 82, reparto de mínimos, compensación vs. diferimiento de pérdidas art. 49, reinversión art. 38).
+- [ ] **Nivel 2 (continuo por tramos):** rejilla inyectando puntos de ruptura legales + Brent/bisección (planes de pensiones art. 52, retribución flexible art. 42.3, amortización hipoteca pre-2013, *tax-loss harvesting*).
+- [ ] **Presupuesto de caja (ROI fiscal):** maximizar ahorro sujeto a `CosteCaja(u) <= liquidez_disponible`.
+- [ ] **Detector de precipicios fiscales (`marginal.py`):** derivada discreta $\Delta \text{Cuota}/\Delta \text{Renta}$ en $\pm 2.000\text{ €}$.
+- [ ] **Nivel 3 (multi-ejercicio $t \dots t+4$):** programación dinámica / ventana móvil para rescates de planes de pensiones y arrastres.
+- [ ] **Informe de trazabilidad (`report.py`):** acción, fecha límite (31/12), impacto en caja, ahorro por casilla y artículos activados.
 
 ---
 
@@ -164,7 +172,7 @@ Cada ticket de agente cubre **1 a 3 artículos relacionados** (o 1 CCAA en un bl
 
 **Pendientes del cierre de la Oleada 1, por prioridad (decidido el 2026-12-10):**
 - [x] **Antes de la Oleada 2 (bloqueante):** golden test oficial con productos que dejen fracción de céntimo para validar o refutar el redondeo por operación de `money` (ADR 003 §3.d). Si Renta WEB redondea distinto y se descubre con 15 CCAA hechas, el coste se multiplica por 15. **Resuelto:** 6 contrastes oficiales del Manual 2025; la AEAT redondea una sola vez al final (ADR 003 §3.d), regla obligatoria para la Oleada 2.
-- [ ] **Antes de conectar `engine/` (Oleada 3):** los tres huecos reales de contratos: reducción del art. 18 (W1-02 → W1-03), tipo `DirectEstimationModality` frente a `boolean` (W1-06 → W1-07) y scope agregador de ganancias depuradas (W1-08/W1-09 → W1-13).
+- [ ] **Oleada 3 (puente de evaluación):** los tres huecos reales de contratos: reducción del art. 18 (W1-02 → W1-03), tipo `DirectEstimationModality` frente a `boolean` (W1-06 → W1-07) y scope agregador de ganancias depuradas (W1-08/W1-09 → W1-13).
 - [ ] **Pueden esperar:** runner que lea `tests/golden_aeat/*.json` y testing diferencial contra `lean-ley-espanola`.
 
 **Fase III — antes de lanzar la Oleada 2 (plan ejecutable en `docs/PHASE3_BACKLOG.json` + `scripts/orchestrate_phase3.py`):**
