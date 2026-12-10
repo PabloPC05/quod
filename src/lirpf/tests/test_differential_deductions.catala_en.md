@@ -21,6 +21,22 @@ Los tres umbrales del backlog del ticket (`$0`, `$1,200.00` y `$2,400.00`) coinc
 
 ## 1. Deducción por doble imposición internacional (art. 80)
 
+El *scope* se invoca una vez por tipo de renta gravada en el extranjero (decisión 4 de
+`Differential_deductions`). Para aislar el tipo medio del reparto del art. 80.2, los casos sintéticos le pasan
+`total_gross_tax` igual a `income_type_gross_tax`, de modo que la proporción entre cuotas íntegras vale la
+unidad, y una base liquidable sin reducciones (`positive_income_components` igual a la base imponible), de
+modo que la parte gravada en el extranjero coincide con `foreign_income`. El ejemplo oficial del Manual
+Práctico de Renta 2025, capítulo 18, se reproduce completo en `test_golden_aeat.catala_en.md` §4.
+
+Fronteras de esta sección:
+
+| Frontera | Artículo | Tests |
+| :--- | :--- | :--- |
+| Deducción de la letra a) igual y a un céntimo del límite de la letra b) | art. 80.1 | `..._Below_Rate_Limit`, `..._At_Rate_Limit`, `..._Above_Rate_Limit` |
+| Dos decimales del tipo medio: truncamiento frente a redondeo | art. 80.2 | `..._Rate_Truncated_To_Two_Decimals` |
+| Base liquidable `$0` y cuota íntegra total `$0` | art. 80.2 | `..._Zero_Taxable_Base`, `..._Zero_Total_Gross_Tax` |
+| Componentes positivos de la base imponible `$0` | art. 80.1 b) | `..._Zero_Positive_Income_Components` |
+
 ```catala
 #[test]
 declaration scope Test_W117_Double_Taxation_No_Foreign_Income:
@@ -39,7 +55,7 @@ declaration scope Test_W117_Double_Taxation_Above_Rate_Limit:
   output deduction scope Differential_deductions.InternationalDoubleTaxation
 
 #[test]
-declaration scope Test_W117_Double_Taxation_Rate_Rounded_To_Two_Decimals:
+declaration scope Test_W117_Double_Taxation_Rate_Truncated_To_Two_Decimals:
   output deduction scope Differential_deductions.InternationalDoubleTaxation
 
 #[test]
@@ -47,7 +63,19 @@ declaration scope Test_W117_Double_Taxation_Savings_Rate_Applied_Separately:
   output deduction scope Differential_deductions.InternationalDoubleTaxation
 
 #[test]
+declaration scope Test_W117_Double_Taxation_Proportional_Foreign_Base:
+  output deduction scope Differential_deductions.InternationalDoubleTaxation
+
+#[test]
 declaration scope Test_W117_Double_Taxation_Zero_Taxable_Base:
+  output deduction scope Differential_deductions.InternationalDoubleTaxation
+
+#[test]
+declaration scope Test_W117_Double_Taxation_Zero_Total_Gross_Tax:
+  output deduction scope Differential_deductions.InternationalDoubleTaxation
+
+#[test]
+declaration scope Test_W117_Double_Taxation_Zero_Positive_Income_Components:
   output deduction scope Differential_deductions.InternationalDoubleTaxation
 ```
 
@@ -56,19 +84,28 @@ scope Test_W117_Double_Taxation_No_Foreign_Income:
   # Art. 80.1: sin rentas obtenidas y gravadas en el extranjero no hay deducción.
   definition deduction.foreign_tax_paid equals $0
   definition deduction.net_tax_liability equals $0
+  definition deduction.total_gross_tax equals $0
+  definition deduction.income_type_gross_tax equals $0
   definition deduction.taxable_base equals $0
-  definition deduction.foreign_taxed_taxable_base equals $0
+  definition deduction.positive_income_components equals $0
+  definition deduction.foreign_income equals $0
+  assertion deduction.foreign_taxed_taxable_base = $0
   assertion deduction.effective_average_tax_rate = Absent
   assertion deduction.effective_rate_limit = $0
   assertion deduction.international_double_taxation_deduction = $0
 
 scope Test_W117_Double_Taxation_Below_Rate_Limit:
-  # Tipo medio 190 / 1.000 = 0,19; límite de la letra b) = 0,19 * 1.000 = 190.
+  # Art. 80.2 con una sola cuota íntegra: tipo medio 190 / 1.000 = 19,00 %, que se
+  # devuelve como la fracción 0,19. Límite de la letra b) = 0,19 * 1.000 = 190.
   # El impuesto satisfecho en el extranjero, 189,99, es la menor de las cantidades.
   definition deduction.foreign_tax_paid equals $189.99
   definition deduction.net_tax_liability equals $190.00
+  definition deduction.total_gross_tax equals $190.00
+  definition deduction.income_type_gross_tax equals $190.00
   definition deduction.taxable_base equals $1,000.00
-  definition deduction.foreign_taxed_taxable_base equals $1,000.00
+  definition deduction.positive_income_components equals $1,000.00
+  definition deduction.foreign_income equals $1,000.00
+  assertion deduction.foreign_taxed_taxable_base = $1,000.00
   assertion deduction.effective_average_tax_rate = Present content 0.19
   assertion deduction.effective_rate_limit = $190.00
   assertion deduction.international_double_taxation_deduction = $189.99
@@ -76,49 +113,117 @@ scope Test_W117_Double_Taxation_Below_Rate_Limit:
 scope Test_W117_Double_Taxation_At_Rate_Limit:
   definition deduction.foreign_tax_paid equals $190.00
   definition deduction.net_tax_liability equals $190.00
+  definition deduction.total_gross_tax equals $190.00
+  definition deduction.income_type_gross_tax equals $190.00
   definition deduction.taxable_base equals $1,000.00
-  definition deduction.foreign_taxed_taxable_base equals $1,000.00
+  definition deduction.positive_income_components equals $1,000.00
+  definition deduction.foreign_income equals $1,000.00
+  assertion deduction.effective_rate_limit = $190.00
   assertion deduction.international_double_taxation_deduction = $190.00
 
 scope Test_W117_Double_Taxation_Above_Rate_Limit:
   # Por encima del límite se deduce el límite del tipo medio efectivo.
   definition deduction.foreign_tax_paid equals $190.01
   definition deduction.net_tax_liability equals $190.00
+  definition deduction.total_gross_tax equals $190.00
+  definition deduction.income_type_gross_tax equals $190.00
   definition deduction.taxable_base equals $1,000.00
-  definition deduction.foreign_taxed_taxable_base equals $1,000.00
+  definition deduction.positive_income_components equals $1,000.00
+  definition deduction.foreign_income equals $1,000.00
   assertion deduction.effective_rate_limit = $190.00
   assertion deduction.international_double_taxation_deduction = $190.00
 
-scope Test_W117_Double_Taxation_Rate_Rounded_To_Two_Decimals:
-  # Art. 80.2: el tipo se expresa con dos decimales. 190,05 / 1.000 = 0,19005,
-  # que redondeado a cuatro decimales de fracción es 0,1901 (19,01 %).
+scope Test_W117_Double_Taxation_Rate_Truncated_To_Two_Decimals:
+  # Art. 80.2: el tipo se expresa con dos decimales y el ejemplo oficial del Manual
+  # lo trunca (ADR 003 §3.e.1 y §3.e.6). 190,05 / 1.000 = 19,005 %: truncado es
+  # 19,00 % (fracción 0,19) y redondeado habría sido 19,01 % (0,1901). El céntimo de
+  # diferencia se ve en el límite de la letra b): 190,00 y no 190,10.
   definition deduction.foreign_tax_paid equals $500.00
   definition deduction.net_tax_liability equals $190.05
+  definition deduction.total_gross_tax equals $190.05
+  definition deduction.income_type_gross_tax equals $190.05
   definition deduction.taxable_base equals $1,000.00
-  definition deduction.foreign_taxed_taxable_base equals $1,000.00
-  assertion deduction.effective_average_tax_rate = Present content 0.1901
-  assertion deduction.effective_rate_limit = $190.10
-  assertion deduction.international_double_taxation_deduction = $190.10
+  definition deduction.positive_income_components equals $1,000.00
+  definition deduction.foreign_income equals $1,000.00
+  assertion deduction.effective_average_tax_rate = Present content 0.19
+  assertion deduction.effective_rate_limit = $190.00
+  assertion deduction.international_double_taxation_deduction = $190.00
 
 scope Test_W117_Double_Taxation_Savings_Rate_Applied_Separately:
-  # Art. 80.2: se diferencia el tipo de las rentas del ahorro. 200 / 1.000 = 0,2
+  # Art. 80.2: se diferencia el tipo de las rentas del ahorro. 200 / 1.000 = 20,00 %
   # aplicado a 500 de base liquidable gravada en el extranjero = 100.
   definition deduction.foreign_tax_paid equals $300.00
   definition deduction.net_tax_liability equals $200.00
+  definition deduction.total_gross_tax equals $200.00
+  definition deduction.income_type_gross_tax equals $200.00
   definition deduction.taxable_base equals $1,000.00
-  definition deduction.foreign_taxed_taxable_base equals $500.00
+  definition deduction.positive_income_components equals $1,000.00
+  definition deduction.foreign_income equals $500.00
+  assertion deduction.foreign_taxed_taxable_base = $500.00
   assertion deduction.effective_average_tax_rate = Present content 0.2
   assertion deduction.effective_rate_limit = $100.00
   assertion deduction.international_double_taxation_deduction = $100.00
+
+scope Test_W117_Double_Taxation_Proportional_Foreign_Base:
+  # Art. 80.1 b) y Manual, B.3: la parte de base liquidable gravada en el extranjero
+  # es una parte proporcional de la base liquidable, no la renta extranjera entera,
+  # cuando los componentes positivos de la base imponible superan la base liquidable.
+  # 1.000 * 1.000 / 2.000 = 500, y 500 al tipo medio 500 / 1.000 = 50,00 % = 250.
+  definition deduction.foreign_tax_paid equals $800.00
+  definition deduction.net_tax_liability equals $500.00
+  definition deduction.total_gross_tax equals $500.00
+  definition deduction.income_type_gross_tax equals $500.00
+  definition deduction.taxable_base equals $1,000.00
+  definition deduction.positive_income_components equals $2,000.00
+  definition deduction.foreign_income equals $1,000.00
+  assertion deduction.foreign_taxed_taxable_base = $500.00
+  assertion deduction.effective_average_tax_rate = Present content 0.5
+  assertion deduction.effective_rate_limit = $250.00
+  assertion deduction.international_double_taxation_deduction = $250.00
 
 scope Test_W117_Double_Taxation_Zero_Taxable_Base:
   # Base liquidable nula: el art. 80.2 no prevé la división y la ley no fija un
   # tipo medio, así que es `Absent` y el límite de la letra b) es $0 (D-5).
   definition deduction.foreign_tax_paid equals $50.00
   definition deduction.net_tax_liability equals $0
+  definition deduction.total_gross_tax equals $100.00
+  definition deduction.income_type_gross_tax equals $100.00
   definition deduction.taxable_base equals $0
-  definition deduction.foreign_taxed_taxable_base equals $0
+  definition deduction.positive_income_components equals $400.00
+  definition deduction.foreign_income equals $0
+  assertion deduction.foreign_taxed_taxable_base = $0
   assertion deduction.effective_average_tax_rate = Absent
+  assertion deduction.effective_rate_limit = $0
+  assertion deduction.international_double_taxation_deduction = $0
+
+scope Test_W117_Double_Taxation_Zero_Total_Gross_Tax:
+  # Sin cuota íntegra total no existe la proporción con la que el art. 80.2 reparte
+  # la cuota líquida: el tipo medio es `Absent`, no `0.0` (ADR 003 §3.e.4).
+  definition deduction.foreign_tax_paid equals $50.00
+  definition deduction.net_tax_liability equals $0
+  definition deduction.total_gross_tax equals $0
+  definition deduction.income_type_gross_tax equals $0
+  definition deduction.taxable_base equals $1,000.00
+  definition deduction.positive_income_components equals $1,000.00
+  definition deduction.foreign_income equals $1,000.00
+  assertion deduction.foreign_taxed_taxable_base = $1,000.00
+  assertion deduction.effective_average_tax_rate = Absent
+  assertion deduction.effective_rate_limit = $0
+  assertion deduction.international_double_taxation_deduction = $0
+
+scope Test_W117_Double_Taxation_Zero_Positive_Income_Components:
+  # Sin componentes positivos en la base imponible no hay renta integrada en la base
+  # liquidable y la proporción del art. 80.1 b) no se puede formar: la parte gravada
+  # en el extranjero y el límite de la letra b) son $0, y la deducción es $0.
+  definition deduction.foreign_tax_paid equals $50.00
+  definition deduction.net_tax_liability equals $100.00
+  definition deduction.total_gross_tax equals $100.00
+  definition deduction.income_type_gross_tax equals $100.00
+  definition deduction.taxable_base equals $1,000.00
+  definition deduction.positive_income_components equals $0
+  definition deduction.foreign_income equals $0
+  assertion deduction.foreign_taxed_taxable_base = $0
+  assertion deduction.effective_average_tax_rate = Present content 0.1
   assertion deduction.effective_rate_limit = $0
   assertion deduction.international_double_taxation_deduction = $0
 ```

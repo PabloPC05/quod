@@ -11,13 +11,14 @@ Decisiones de modelado que la letra de la ley no cierra, y que se aplican aquí:
 
 1. **Cómputo mensual.** Las tres deducciones se calculan «de forma proporcional al número de meses» y el RIRPF fija cómo se cuentan esos meses a partir de hechos mensuales (la situación el último día de cada mes, el alta en cualquier día del mes, los meses completos de gasto de custodia). Este módulo no reconstruye esos hechos: el llamador aporta el número de meses ya contado con esas reglas en `months_with_entitlement`, `custody_expense_months` y `months_meeting_requirements`.
 2. **Ventana de tres años del art. 81.1.** `entitlement_start_date` es la fecha de nacimiento o, en adopción, acogimiento y delegación de guarda, la de inscripción en el Registro Civil o de la resolución judicial o administrativa (art. 81.1, párrafos primero y segundo, y RIRPF 60.1, párrafo segundo). Los tres años se computan con `Fiscal_types.CompletedAge` a la fecha de devengo, convención del ADR 001: la deducción alcanza hasta el día anterior al tercer aniversario, que es «hasta que el menor alcance los tres años de edad».
-3. **Tipo medio efectivo del art. 80.2.** «El tipo de gravamen se expresará con dos decimales»: se devuelve como fracción en [0, 1] redondeada a cuatro decimales, que es la misma magnitud que expresar el porcentaje con dos, y es la unidad única del proyecto (ADR 003 §3.e.2 y divergencia D-4), igual que el tipo del art. 63.2 de `State_gross_tax` y el del art. 86.1 de `Withholdings`. La ley no dice si se redondea o se trunca; se aplica el redondeo nativo de `Decimal` (mitad hacia arriba en valor absoluto), coherente con el de `money` documentado en `src/core/fiscal_types.catala_en.md` §4.
-4. **Diferenciación de tipos del art. 80.2.** «Se deberá diferenciar el tipo de gravamen que corresponda a las rentas generales y del ahorro, según proceda»: `InternationalDoubleTaxation` recibe la cuota líquida y la base liquidable del tipo de renta al que pertenece la renta gravada en el extranjero, de modo que se invoca una vez por cada tipo de renta gravada fuera de España y los importes se suman. La otra lectura —un solo tipo calculado con los totales y aplicado a toda la base extranjera— no atiende a esa orden de diferenciación.
-5. **Base liquidable nula en el art. 80.2.** El precepto divide por la base liquidable y no prevé el caso de base cero. No se inventa un tipo: con base liquidable `$0` el tipo medio es `Absent` —un tipo cero afirmaría un gravamen que la ley no establece— y el límite de la letra b) es `$0`, porque la parte de base gravada en el extranjero es una parte de una base nula (ADR 003 §3.e.4 y divergencia D-5).
-6. **Abono anticipado (arts. 81.4 y 81 bis.3; RIRPF 60.5.3.º y 60 bis.5.3.º).** Cuando se solicita el abono anticipado, la deducción no minora la cuota diferencial y la diferencia entre la deducción y lo percibido se regulariza en la declaración. Los *scopes* devuelven la deducción legal en un campo y, aparte, el importe que minora la cuota diferencial: sin abono anticipado coincide con la deducción; con abono anticipado es la diferencia, que puede ser negativa (cantidades percibidas en exceso, que se ingresan).
-7. **Prorrateo (art. 81 bis.1, párrafo octavo, y RIRPF 60.4).** `taxpayers_sharing_deduction` es el número de contribuyentes con derecho a la deducción respecto del mismo descendiente, ascendiente, familia numerosa o menor de tres años; el importe se reparte por partes iguales. La cesión del derecho del art. 81 bis.4 y del RIRPF 60 bis.5 no se modela (ver §6).
-8. **Límite de cotizaciones (art. 81 bis.2 y RIRPF 60 bis.1).** Entra por persona en `social_security_contributions` y ya referido a las cotizaciones devengadas con posterioridad al momento en que se cumplen los requisitos y por sus importes íntegros, sin bonificaciones, como fija el RIRPF. No se aplica a los contribuyentes que perciben las prestaciones del párrafo séptimo del art. 81 bis.1.
-9. **Redondeos.** No hay regla de redondeo del BOE para estos preceptos: rige el redondeo nativo de `money` de `src/core/fiscal_types.catala_en.md` §4, que redondea a céntimos en cada operación. Las cuantías del art. 81 y del art. 81 bis que se prorratean por meses y por cotitulares se componen en `decimal` y se redondean una sola vez (ADR 003 §3.c, divergencia D-3b); los importes del art. 81 bis.1 a) a d) no encadenan una división inexacta porque 1.200 y 600 euros entre 12 son 100 y 50 euros exactos.
+3. **Tipo medio efectivo del art. 80.2.** «El tipo de gravamen se expresará con dos decimales»: se devuelve como fracción en [0, 1] con cuatro decimales, que es la misma magnitud que expresar el porcentaje con dos, y es la unidad única del proyecto (ADR 003 §3.e.2 y divergencia D-4), igual que el tipo del art. 63.2 de `State_gross_tax` y el del art. 86.1 de `Withholdings`. La ley no dice cómo se alcanzan esos dos decimales; para este artículo la evidencia oficial es el **truncamiento**: el ejemplo del Manual Práctico de Renta 2025, capítulo 18, publica `17,10 %` para un cociente exacto de 17,1087… %, que redondeado a dos decimales daría 17,11 % (ADR 003 §3.e.1 y §3.e.6, con la URL del ejemplo).
+4. **Reparto de la cuota líquida y diferenciación de tipos del art. 80.2.** El precepto divide «la cuota líquida total» —que el art. 79 define como la suma de las cuotas líquidas estatal y autonómica— por «la base liquidable», y ordena «diferenciar el tipo de gravamen que corresponda a las rentas generales y del ahorro». El Manual Práctico de Renta 2025, capítulo 18, B.1 y B.2, concreta el cociente repartiendo antes la cuota líquida total entre los dos tipos de renta en proporción a sus cuotas íntegras: cuota líquida total × (cuota íntegra del tipo ÷ cuota íntegra total) ÷ base liquidable del tipo. `InternationalDoubleTaxation` reproduce esa operación y se invoca una vez por cada tipo de renta gravada fuera de España, con la cuota íntegra y la base liquidable de ese tipo; el integrador suma los importes. La otra lectura —un solo tipo calculado con los totales y aplicado a toda la base extranjera— no atiende a esa orden de diferenciación. Como la parte autonómica de la cuota íntegra es materia de la Oleada 2, entra como `input` ya sumada a la estatal.
+5. **Parte de base liquidable gravada en el extranjero (art. 80.1 b) y Manual, B.3 y B.4).** No se recibe como dato: el Manual la obtiene «aplicando la reducción que proporcionalmente corresponde a los rendimientos obtenidos en el extranjero e integrados en la base liquidable», es decir, base liquidable del tipo de renta × rentas obtenidas y gravadas en el extranjero ÷ componentes positivos de la base imponible de ese tipo. Con todos los componentes positivos y sin reducciones esa proporción devuelve la renta extranjera íntegra, que es el resultado que el Manual publica para la base del ahorro.
+6. **Cocientes con denominador cero en el art. 80.2.** El precepto divide por la base liquidable y la proporción del reparto por la cuota íntegra total, y no prevé ningún denominador nulo. No se inventa un tipo: con base liquidable `$0` —o con cuota íntegra total `$0`, en que la proporción del reparto no existe— el tipo medio es `Absent` —un tipo cero afirmaría un gravamen que la ley no establece— y el límite de la letra b) es `$0`, porque la parte de base gravada en el extranjero es una parte de una base nula (ADR 003 §3.e.4 y divergencia D-5). Con componentes positivos `$0` no hay renta integrada en la base y la parte gravada en el extranjero es `$0`, no un cociente.
+7. **Abono anticipado (arts. 81.4 y 81 bis.3; RIRPF 60.5.3.º y 60 bis.5.3.º).** Cuando se solicita el abono anticipado, la deducción no minora la cuota diferencial y la diferencia entre la deducción y lo percibido se regulariza en la declaración. Los *scopes* devuelven la deducción legal en un campo y, aparte, el importe que minora la cuota diferencial: sin abono anticipado coincide con la deducción; con abono anticipado es la diferencia, que puede ser negativa (cantidades percibidas en exceso, que se ingresan).
+8. **Prorrateo (art. 81 bis.1, párrafo octavo, y RIRPF 60.4).** `taxpayers_sharing_deduction` es el número de contribuyentes con derecho a la deducción respecto del mismo descendiente, ascendiente, familia numerosa o menor de tres años; el importe se reparte por partes iguales. La cesión del derecho del art. 81 bis.4 y del RIRPF 60 bis.5 no se modela (ver §6).
+9. **Límite de cotizaciones (art. 81 bis.2 y RIRPF 60 bis.1).** Entra por persona en `social_security_contributions` y ya referido a las cotizaciones devengadas con posterioridad al momento en que se cumplen los requisitos y por sus importes íntegros, sin bonificaciones, como fija el RIRPF. No se aplica a los contribuyentes que perciben las prestaciones del párrafo séptimo del art. 81 bis.1.
+10. **Redondeos.** No hay regla de redondeo del BOE para estos preceptos: rige el redondeo nativo de `money` de `src/core/fiscal_types.catala_en.md` §4, que redondea a céntimos en cada operación. Las cuantías del art. 81 y del art. 81 bis que se prorratean por meses y por cotitulares se componen en `decimal` y se redondean una sola vez (ADR 003 §3.c, divergencia D-3b); los importes del art. 81 bis.1 a) a d) no encadenan una división inexacta porque 1.200 y 600 euros entre 12 son 100 y 50 euros exactos.
 
 ## 1. Estructuras propias del módulo
 
@@ -104,8 +105,12 @@ b) El resultado de aplicar el tipo medio efectivo de gravamen a la parte de base
 declaration scope InternationalDoubleTaxation:
   input foreign_tax_paid content money
   input net_tax_liability content money
+  input total_gross_tax content money
+  input income_type_gross_tax content money
   input taxable_base content money
-  input foreign_taxed_taxable_base content money
+  input positive_income_components content money
+  input foreign_income content money
+  output foreign_taxed_taxable_base content money
   output effective_average_tax_rate content optional of decimal
   output effective_rate_limit content money
   output international_double_taxation_deduction content money
@@ -113,27 +118,61 @@ declaration scope InternationalDoubleTaxation:
 
 ```catala
 scope InternationalDoubleTaxation:
-  # Art. 80.2: el tipo medio efectivo es el cociente entre la cuota líquida y la
-  # base liquidable, y «se expresará con dos decimales». Se devuelve como fracción
-  # en [0, 1], redondeada a cuatro decimales de fracción, que son los dos
-  # decimales del porcentaje (ADR 003 §3.e.2 y divergencia D-4), igual que
+  # Art. 80.1 b): «el resultado de aplicar el tipo medio efectivo de gravamen a la
+  # parte de base liquidable gravada en el extranjero». Esa parte se obtiene, según
+  # el Manual Práctico de Renta 2025, capítulo 18, B.3 y B.4, «aplicando la reducción
+  # que proporcionalmente corresponde a los rendimientos obtenidos en el extranjero
+  # e integrados en la base liquidable»: base liquidable del tipo de renta × rentas
+  # obtenidas y gravadas en el extranjero ÷ componentes positivos de la base
+  # imponible de ese tipo (decisión 5). La cadena se hace en `decimal` y se convierte
+  # a `money` una sola vez (ADR 003 §3.c.1). Con componentes positivos nulos no hay
+  # renta integrada en la base y la proporción no existe: `$0`, no un cociente.
+  label foreign_taxed_taxable_base_art_80_1_b
+  definition foreign_taxed_taxable_base equals
+    if positive_income_components = $0 then $0
+    else
+      $1.00 *
+        ((decimal of taxable_base) * (decimal of foreign_income)
+          / (decimal of positive_income_components))
+
+  # Art. 80.2: el tipo medio efectivo es el cociente entre la cuota líquida total y
+  # la base liquidable, repartida aquella entre los tipos de renta en proporción a
+  # sus cuotas íntegras (Manual, cap. 18, B.1 y B.2; decisión 4):
+  #   cuota líquida total × (cuota íntegra del tipo ÷ cuota íntegra total)
+  #   ÷ base liquidable del tipo × 100
+  # «Se expresará con dos decimales» y el ejemplo oficial publica el truncamiento:
+  # 17,1087… % se publica como 17,10 % (decisión 3 y ADR 003 §3.e.1). Se devuelve la
+  # fracción en [0, 1] con cuatro decimales, que son los dos decimales del porcentaje
+  # (ADR 003 §3.e.2 y divergencia D-4), igual que
   # `State_gross_tax.StateGeneralScale.general_average_tax_rate` y
   # `Withholdings.EmploymentWithholdingRate.general_withholding_rate`. Con base
-  # liquidable cero el cociente no existe y la ley no fija ningún tipo: `Absent`,
-  # no `0.0` (ADR 003 §3.e.4 y divergencia D-5).
+  # liquidable cero, o con cuota íntegra total cero —el reparto no existe—, la ley no
+  # fija ningún tipo: `Absent`, no `0.0` (ADR 003 §3.e.4 y divergencia D-5).
+  # `integer of` sobre un `decimal` trunca hacia cero
+  # (`src/core/fiscal_types.catala_en.md` §4.5), que es la operación que hace el
+  # truncamiento del porcentaje: se pasa el porcentaje a centésimas, se trunca a
+  # entero y se devuelve la fracción.
+  # La aritmética va en una sola expresión y no en un `internal`: un `internal` de
+  # este *scope* se evalúa aunque la rama que lo usa no se tome, y aquí el
+  # denominador puede ser cero legítimamente.
   label effective_average_tax_rate_art_80_2
   definition effective_average_tax_rate equals
-    if taxable_base = $0 then Absent
+    if taxable_base = $0 or total_gross_tax = $0 then Absent
     else
       Present content
-        (Decimal.round_to_decimal of
-          ((decimal of net_tax_liability) / (decimal of taxable_base)), 4)
+        ((decimal of
+            (integer of
+              (((decimal of net_tax_liability) * (decimal of income_type_gross_tax)
+                  * 100.0)
+                / ((decimal of total_gross_tax) * (decimal of taxable_base))
+                * 100.0)))
+          / 10000.0)
 
   # Art. 80.1 b): el resultado de aplicar el tipo medio efectivo de gravamen a la
   # parte de base liquidable gravada en el extranjero. Sin tipo medio (base
-  # liquidable cero) no hay parte de base gravada en el extranjero que deducir:
-  # `foreign_taxed_taxable_base` es una parte de `taxable_base` y, con esta a cero,
-  # también vale cero, de modo que el importe de la letra b) es `$0`.
+  # liquidable o cuota íntegra total cero) no hay parte de base gravada en el
+  # extranjero que deducir: esa parte es una parte de una base nula, de modo que el
+  # importe de la letra b) es `$0`.
   label effective_rate_limit_art_80_1_b
   definition effective_rate_limit equals
     match effective_average_tax_rate with pattern
@@ -146,7 +185,7 @@ scope InternationalDoubleTaxation:
     Money.min of foreign_tax_paid, effective_rate_limit
 ```
 
-`foreign_tax_paid` es el importe de la letra a) y `foreign_taxed_taxable_base` el de la letra b); si el contribuyente no tiene rentas obtenidas y gravadas en el extranjero, ambos entran a `$0` y la deducción es `$0`, que es el supuesto en que el art. 80.1 no se activa. `net_tax_liability` es la cuota líquida total del art. 79 y `taxable_base` la base liquidable del tipo de renta correspondiente (decisión 4). El art. 80.3 se cumple sin regla añadida: obtenida la renta a través de un establecimiento permanente se aplica este mismo artículo y no el art. 22 de la Ley del Impuesto sobre Sociedades, que no es materia de este módulo.
+`foreign_tax_paid` es el importe de la letra a) y `foreign_taxed_taxable_base`, ya calculado, el de la letra b); si el contribuyente no tiene rentas obtenidas y gravadas en el extranjero, entran a `$0` `foreign_tax_paid` y `foreign_income` y la deducción es `$0`, que es el supuesto en que el art. 80.1 no se activa. `net_tax_liability` es la cuota líquida total del art. 79 —suma de las cuotas líquidas estatal y autonómica—, `total_gross_tax` la cuota íntegra total —suma de las cuotas íntegras general y del ahorro, estatal y autonómica—, `income_type_gross_tax` la cuota íntegra del tipo de renta de que se trate y `taxable_base` su base liquidable (decisión 4). `foreign_income` son las rentas obtenidas y gravadas en el extranjero integradas en la base imponible de ese tipo de renta y `positive_income_components` los componentes positivos de esa misma base imponible (decisión 5); la precondición es que `foreign_income` no supere a `positive_income_components`, y su incumplimiento es un error de quien llama, no un supuesto regulado (ADR 003 §4.4). El art. 80.3 se cumple sin regla añadida: obtenida la renta a través de un establecimiento permanente se aplica este mismo artículo y no el art. 22 de la Ley del Impuesto sobre Sociedades, que no es materia de este módulo.
 
 ## 4. Artículo 81. Deducción por maternidad
 

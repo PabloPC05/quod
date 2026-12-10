@@ -6,13 +6,16 @@
 > Using State_deductions
 > Using Fiscal_types
 > Using Joint_filing
+> Using Differential_deductions
 
 # Golden tests AEAT — cadena completa de la parte estatal (Fase II, `docs/PLAN.md` §3.E, punto 5)
 
-Tres casos de extremo a extremo que encadenan los módulos de la Oleada 1 y fijan **casillas
+Cuatro casos de extremo a extremo que encadenan los módulos de la Oleada 1 y fijan **casillas
 intermedias**, no solo el resultado: rendimientos del trabajo (arts. 17 a 20) → base imponible general
 (arts. 45 a 49) → base liquidable general (arts. 50 a 55) → cuota íntegra estatal (arts. 56.2 y 62 a 66)
-→ cuota líquida estatal (art. 67) → cuota diferencial (art. 79).
+→ cuota líquida estatal (art. 67) → cuota diferencial (art. 79). El cuarto caso entra directamente en la
+deducción por doble imposición internacional (art. 80) porque su reparto de la cuota líquida total por
+tipos de renta se comprueba con dos invocaciones del *scope*, no con la cadena del Modelo 100.
 
 Ninguna cifra esperada se ha calculado aquí. Todas proceden de ejemplos numéricos del **Manual
 práctico de Renta 2025 de la AEAT** (ejercicio 2025) y están localizadas en el apartado que se cita en
@@ -26,6 +29,9 @@ cada caso y en el JSON correspondiente de `tests/golden_aeat/`:
 3. `aeat_minimo_personal_familiar.json` — capítulo 14, «Ejemplos prácticos», ejemplo 3, y
    «Cuadro-resumen del mínimo personal, por descendientes, por ascendientes y por discapacidad»,
    <https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/ejemplos-practicos/ejemplo-3.html>.
+4. `aeat_doble_imposicion_internacional.json` — capítulo 18, «Ejemplo: Deducción por doble imposición
+   internacional»,
+   <https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/deducciones-cuota-liquida-total/deduccion-doble-imposicion-internacional/ejemplo-deduccion-doble-imposicion-internacional.html>.
 
 El ejercicio modelado es **2026** y los ejemplos son de 2025. Antes de usarlos se ha comprobado,
 parámetro a parámetro, que los tramos de los arts. 63.1 y 66.1, la reducción del art. 20, los gastos del
@@ -146,9 +152,11 @@ scope Test_Golden_Aeat_Caso_Practico_Trabajo:
   definition declaracion.article_68_2_to_68_5_deductions equals $0.00
   definition declaracion.energy_efficiency_housing_deduction equals $0.00
   definition declaracion.electric_vehicle_and_charging_point_deduction equals $0.00
+  definition declaracion.regional_gross_tax equals $0.00
   definition declaracion.regional_net_tax_liability equals $0.00
   definition declaracion.foreign_tax_paid equals $0.00
-  definition declaracion.foreign_taxed_taxable_base equals $0.00
+  definition declaracion.foreign_income equals $0.00
+  definition declaracion.positive_income_components equals $838.00
   definition declaracion.article_91_and_92_deductions equals $0.00
   definition declaracion.withholdings_art_99_11 equals $0.00
   definition declaracion.prior_regime_payments_on_residence_change equals $0.00
@@ -258,9 +266,11 @@ scope Test_Golden_Aeat_Cuota_Integra_Estatal:
   definition declaracion.article_68_2_to_68_5_deductions equals $0.00
   definition declaracion.energy_efficiency_housing_deduction equals $0.00
   definition declaracion.electric_vehicle_and_charging_point_deduction equals $0.00
+  definition declaracion.regional_gross_tax equals $2,360.64
   definition declaracion.regional_net_tax_liability equals $2,360.64
   definition declaracion.foreign_tax_paid equals $0.00
-  definition declaracion.foreign_taxed_taxable_base equals $0.00
+  definition declaracion.foreign_income equals $0.00
+  definition declaracion.positive_income_components equals $26,700.00
   definition declaracion.article_91_and_92_deductions equals $0.00
   definition declaracion.withholdings_art_99_11 equals $0.00
   definition declaracion.prior_regime_payments_on_residence_change equals $0.00
@@ -362,9 +372,11 @@ scope Test_Golden_Aeat_Minimo_Personal_Familiar:
   definition declaracion.article_68_2_to_68_5_deductions equals $0.00
   definition declaracion.energy_efficiency_housing_deduction equals $0.00
   definition declaracion.electric_vehicle_and_charging_point_deduction equals $0.00
+  definition declaracion.regional_gross_tax equals $0.00
   definition declaracion.regional_net_tax_liability equals $0.00
   definition declaracion.foreign_tax_paid equals $0.00
-  definition declaracion.foreign_taxed_taxable_base equals $0.00
+  definition declaracion.foreign_income equals $0.00
+  definition declaracion.positive_income_components equals $57,200.00
   definition declaracion.article_91_and_92_deductions equals $0.00
   definition declaracion.withholdings_art_99_11 equals $0.00
   definition declaracion.prior_regime_payments_on_residence_change equals $0.00
@@ -387,25 +399,88 @@ scope Test_Golden_Aeat_Minimo_Personal_Familiar:
   assertion declaracion.final_tax_due = $0.00
 ```
 
-## 4. Ejemplos localizados que no se han convertido en caso
+## 4. Deducción por doble imposición internacional (capítulo 18 del Manual)
 
-Los tres casos anteriores coinciden al céntimo con la AEAT. Estos dos ejemplos del mismo Manual se han
-leído y descartado como caso por las razones que se indican; no se afirma ninguna de sus cifras.
+Don A.B.T., 30 años, soltero y residente en Málaga, declara en el ejercicio 2025 una base imponible
+general de 36.000 euros, con reducciones de 4.800, y una base imponible del ahorro de 12.000. Dentro de la
+base general, cuyos componentes son todos positivos, hay 6.000 euros obtenidos en el extranjero con 1.100
+satisfechos allí; en la base del ahorro hay 6.000 de rendimientos netos del capital mobiliario y 6.000 de
+ganancia patrimonial, por la que se han satisfecho 1.080 en el extranjero. Las deducciones de la cuota
+suman 1.500.
 
-1. **Capítulo 18, «Ejemplo: Deducción por doble imposición internacional»**
-   (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/deducciones-cuota-liquida-total/deduccion-doble-imposicion-internacional/ejemplo-deduccion-doble-imposicion-internacional.html>).
-   Sus magnitudes estatales parciales sí son comparables (base liquidable general 31.200 y del ahorro
-   12.000, cuota íntegra general estatal 3.235,50, gravamen estatal del ahorro 1.200), pero su deducción
-   del art. 80 no lo es: el Manual aplica el tipo medio efectivo del art. 80.2 repartiendo antes la cuota
-   líquida total entre la parte general y la del ahorro —`[7.330,25 × (6.430,25 ÷ 8.830,25)] ÷ 31.200 ×
-   100 = 17,10 %`—, mientras que `Differential_deductions.InternationalDoubleTaxation` recibe una sola
-   cuota líquida y una sola base y aplica un único tipo. El contrato del *scope* no reproduce esa
-   operación, así que el caso no se compara aquí (queda como divergencia D-4/D-5 ampliada en el informe
-   del ticket). Además, el 17,10 % publicado no es el redondeo a dos decimales del cociente exacto
-   (17,10878… % daría 17,11 %), dato que conviene tener en cuenta en `docs/ADR/003` §3.e antes de dar por
-   fijado el criterio de redondeo de los tipos.
-2. **Capítulo 18, «Ejemplo 3: trabajadora con pensión inferior a 6.500 euros»**
-   (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/deducciones-cuota-liquida-total/deduccion-obtencion-rendimientos-trabajo/ejemplos-deduccion-obtencion-rendimientos-trabajo/ejemplo-3-trabajadora-pension-inferior-euros.html>).
-   Es el único caso localizado de contribuyente que cumple 65 años **dentro del ejercicio** (agosto de
-   2025), pero cuantifica la deducción de la disposición adicional 61.ª LIRPF, que no está modelada en
-   `src/lirpf/2026/`, y no publica el mínimo ni ninguna cuota de la cadena.
+La cadena de cuotas de este ejemplo —escalas general y del ahorro, mínimo personal del art. 56.2— ya está
+cubierta por los casos 2 y 3 de este fichero y por `State_gross_tax`, y sus cifras se dan por reproducidas
+aquí como datos de partida: cuota íntegra general 6.430,25 (estatal 3.235,50 + autonómica 3.194,75), cuota
+íntegra del ahorro 2.400 (1.200 + 1.200), cuota íntegra total 8.830,25 y cuota líquida total 7.330,25.
+
+Lo que se comprueba es el reparto que el Manual hace en B.1 a B.5, con una invocación por tipo de renta
+(nota 4 de `Differential_deductions`): el tipo medio efectivo del art. 80.2 es la cuota líquida total
+multiplicada por la proporción de la cuota íntegra del tipo de renta sobre la cuota íntegra total y
+dividida por la base liquidable de ese tipo; la parte de base gravada en el extranjero es la reducción
+proporcional de B.3 —(31.200 × 6.000) ÷ 36.000 = 5.200 para la general— y para el ahorro coincide con la
+renta extranjera porque todos sus componentes son positivos y no hay reducciones (B.4); y la deducción es
+la menor de las dos cantidades en cada tipo de renta: 889,20 por los rendimientos y 996 por la ganancia
+patrimonial, 1.885,20 en total.
+
+El tipo publicado en B.1 es `17,10 %` y el cociente exacto es 17,1087… %: el Manual trunca a dos decimales
+y no redondea (ADR 003 §3.e.1 y §3.e.6). Este caso es la prueba de ese criterio.
+
+```catala
+#[test]
+declaration scope Test_Golden_Aeat_Doble_Imposicion_Internacional:
+  output general scope Differential_deductions.InternationalDoubleTaxation
+  output ahorro scope Differential_deductions.InternationalDoubleTaxation
+
+scope Test_Golden_Aeat_Doble_Imposicion_Internacional:
+  # Art. 80.2 y Manual, B.1: tipo medio efectivo de las rentas generales.
+  # [7.330,25 x (6.430,25 / 8.830,25)] / 31.200 x 100 = 17,1087... %, que el Manual
+  # publica truncado a dos decimales como 17,10 % (fracción 0,1710).
+  definition general.foreign_tax_paid equals $1,100.00
+  definition general.net_tax_liability equals $7,330.25
+  definition general.total_gross_tax equals $8,830.25
+  definition general.income_type_gross_tax equals $6,430.25
+  definition general.taxable_base equals $31,200.00
+  definition general.positive_income_components equals $36,000.00
+  definition general.foreign_income equals $6,000.00
+
+  # Art. 80.2 y Manual, B.2: tipo medio efectivo de las rentas del ahorro.
+  # [7.330,25 x (2.400 / 8.830,25)] / 12.000 x 100 = 16,6026... % => 16,60 %.
+  definition ahorro.foreign_tax_paid equals $1,080.00
+  definition ahorro.net_tax_liability equals $7,330.25
+  definition ahorro.total_gross_tax equals $8,830.25
+  definition ahorro.income_type_gross_tax equals $2,400.00
+  definition ahorro.taxable_base equals $12,000.00
+  definition ahorro.positive_income_components equals $12,000.00
+  definition ahorro.foreign_income equals $6,000.00
+
+  # B.1 y B.2: los dos tipos publicados, como fracciones de cuatro decimales
+  # (ADR 003 §3.e.2).
+  assertion general.effective_average_tax_rate = Present content 0.171
+  assertion ahorro.effective_average_tax_rate = Present content 0.166
+
+  # B.3: (31.200 x 6.000) / 36.000 = 5.200. B.4: 6.000, la renta extranjera del
+  # ahorro, porque todos sus componentes son positivos y no hay reducciones.
+  assertion general.foreign_taxed_taxable_base = $5,200.00
+  assertion ahorro.foreign_taxed_taxable_base = $6,000.00
+
+  # B.5: 5.200 x 17,10 % = 889,20 y 6.000 x 16,60 % = 996. El impuesto satisfecho en
+  # el extranjero (1.100 y 1.080) es mayor en los dos casos, así que la letra b) es
+  # la menor de las cantidades y la deducción coincide con el límite.
+  assertion general.effective_rate_limit = $889.20
+  assertion ahorro.effective_rate_limit = $996.00
+  assertion general.international_double_taxation_deduction = $889.20
+  assertion ahorro.international_double_taxation_deduction = $996.00
+
+  # Importe de la deducción por doble imposición internacional: «Por rendimientos
+  # (889,20) + Por ganancia patrimonial (996) = 1.885,20».
+  assertion general.international_double_taxation_deduction
+    + ahorro.international_double_taxation_deduction = $1,885.20
+```
+
+## 5. Ejemplo localizado que no se ha convertido en caso
+
+El caso del capítulo 18, «Ejemplo 3: trabajadora con pensión inferior a 6.500 euros»
+(<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/deducciones-cuota-liquida-total/deduccion-obtencion-rendimientos-trabajo/ejemplos-deduccion-obtencion-rendimientos-trabajo/ejemplo-3-trabajadora-pension-inferior-euros.html>)
+se ha leído y descartado como caso. Es el único caso localizado de contribuyente que cumple 65 años
+**dentro del ejercicio** (agosto de 2025), pero cuantifica la deducción de la disposición adicional 61.ª
+LIRPF, que no está modelada en `src/lirpf/2026/`, y no publica el mínimo ni ninguna cuota de la cadena.

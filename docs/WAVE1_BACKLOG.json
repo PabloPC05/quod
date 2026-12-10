@@ -1309,6 +1309,16 @@
           "type": "money"
         },
         {
+          "scope": "InternationalDoubleTaxation",
+          "name": "foreign_taxed_taxable_base",
+          "type": "money"
+        },
+        {
+          "scope": "InternationalDoubleTaxation",
+          "name": "effective_rate_limit",
+          "type": "money"
+        },
+        {
           "scope": "MaternityDeduction",
           "name": "maternity_deduction_against_final_tax_due",
           "type": "money"
@@ -1339,6 +1349,46 @@
           "from_name": "general_taxable_base",
           "status": "mismatch",
           "note": "El art. 80.2 pide «la base del impuesto», es decir la suma de la base liquidable general y la del ahorro: ningún scope publica ese total."
+        },
+        {
+          "scope": "InternationalDoubleTaxation",
+          "name": "total_gross_tax",
+          "type": "money",
+          "from": "W1-15",
+          "from_scope": "StateGrossTax",
+          "from_name": "state_gross_tax",
+          "status": "mismatch",
+          "note": "El art. 80.2 reparte «la cuota líquida total» en proporción a las cuotas íntegras, y la cuota íntegra total es estatal más autonómica: W1-15 publica solo la estatal y la autonómica es de la Oleada 2, que entra como input."
+        },
+        {
+          "scope": "InternationalDoubleTaxation",
+          "name": "income_type_gross_tax",
+          "type": "money",
+          "from": "W1-15",
+          "from_scope": "StateGrossTax",
+          "from_name": "state_gross_tax",
+          "status": "mismatch",
+          "note": "El art. 80.2 pide la cuota íntegra diferenciada por tipo de renta (general o del ahorro), estatal y autonómica: W1-15 publica la suma de los dos tipos y solo la parte estatal."
+        },
+        {
+          "scope": "InternationalDoubleTaxation",
+          "name": "positive_income_components",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Art. 80.1 b) y Manual práctico de Renta 2025, cap. 18, B.3: la parte de base liquidable gravada en el extranjero se obtiene dividiendo por los componentes positivos de la base imponible. Ningún ticket publica esa magnitud."
+        },
+        {
+          "scope": "InternationalDoubleTaxation",
+          "name": "foreign_income",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Art. 80.1 y Manual, cap. 18, B.3 y B.4: rentas obtenidas y gravadas en el extranjero integradas en la base imponible del tipo de renta. Ningún ticket publica ese dato; entra del llamador junto con `foreign_tax_paid`."
         }
       ],
       "boundary_thresholds": [
@@ -1570,6 +1620,11 @@
         },
         {
           "scope": "Modelo100StateReturn",
+          "name": "total_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "Modelo100StateReturn",
           "name": "payments_on_account",
           "type": "money"
         },
@@ -1787,6 +1842,36 @@
           "from_scope": null,
           "from_name": null,
           "note": "Cuota líquida autonómica: Oleada 2 (CCAA).",
+          "status": "mismatch"
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "note": "Cuota íntegra autonómica: la suma con la estatal da la cuota íntegra total con la que el art. 80.2 reparte la cuota líquida. Oleada 2 (CCAA).",
+          "status": "mismatch"
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "foreign_income",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "note": "Art. 80.1 b) y Manual práctico de Renta 2025, cap. 18, B.3 y B.4: rentas obtenidas y gravadas en el extranjero integradas en las bases imponibles de los dos tipos de renta, ya sumadas (nota 7 del integrador).",
+          "status": "mismatch"
+        },
+        {
+          "scope": "Modelo100StateReturn",
+          "name": "positive_income_components",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "note": "Art. 80.1 b): componentes positivos de las bases imponibles de los dos tipos de renta, ya sumados. Ningún ticket publica esa magnitud.",
           "status": "mismatch"
         },
         {

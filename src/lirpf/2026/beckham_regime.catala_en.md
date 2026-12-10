@@ -534,12 +534,21 @@ scope BeckhamTaxLiability:
   # efectivo de gravamen se calcula «teniendo en cuenta la cuota íntegra y la base
   # liquidable, excluida, en ambos casos, la parte de las mismas correspondiente a las
   # rentas del art. 25.1.f)»: por eso se le pasa la cuota íntegra del resto de rentas
-  # —no la cuota líquida que el art. 80.2 usa con carácter general— y la base
-  # liquidable del resto de rentas.
+  # —no la cuota líquida que el art. 80.2 usa con carácter general, porque el
+  # Reglamento manda partir de la cuota íntegra— y la base liquidable del resto de
+  # rentas. En este régimen la cuota íntegra del tipo de renta es la cuota íntegra
+  # total de la que se parte: la parte de las rentas del art. 25.1.f) queda fuera de
+  # las dos, de modo que el reparto proporcional del art. 80.2 se resuelve en la
+  # unidad. La parte de base liquidable gravada en el extranjero es la totalidad de
+  # los rendimientos obtenidos fuera de España, que es lo que devuelve la proporción
+  # del art. 80.1 b) cuando la base liquidable es la de esas mismas rentas.
   definition international_double_taxation.foreign_tax_paid equals foreign_tax_paid_on_that_income
   definition international_double_taxation.net_tax_liability equals other_income_gross_tax
+  definition international_double_taxation.total_gross_tax equals other_income_gross_tax
+  definition international_double_taxation.income_type_gross_tax equals other_income_gross_tax
   definition international_double_taxation.taxable_base equals other_income
-  definition international_double_taxation.foreign_taxed_taxable_base equals
+  definition international_double_taxation.positive_income_components equals other_income
+  definition international_double_taxation.foreign_income equals
     foreign_employment_and_entrepreneurial_income
 
   # Art. 114.2.b) b') RIRPF: la deducción tiene como límite «el 30 por ciento de la

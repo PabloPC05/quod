@@ -928,9 +928,11 @@ scope Test_Modelo100_No_Income:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
+  definition result.regional_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
   definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_taxed_taxable_base equals $0.00
+  definition result.foreign_income equals $0.00
+  definition result.positive_income_components equals $0.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -985,9 +987,11 @@ scope Test_Modelo100_Employment_Only:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
+  definition result.regional_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
   definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_taxed_taxable_base equals $0.00
+  definition result.foreign_income equals $0.00
+  definition result.positive_income_components equals $30,000.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -1040,9 +1044,11 @@ scope Test_Modelo100_Savings_Income:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
+  definition result.regional_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
   definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_taxed_taxable_base equals $0.00
+  definition result.foreign_income equals $0.00
+  definition result.positive_income_components equals $36,000.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -1092,9 +1098,11 @@ scope Test_Modelo100_Final_Tax_Due_With_Foreign_Income:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
+  definition result.regional_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
   definition result.foreign_tax_paid equals $900.00
-  definition result.foreign_taxed_taxable_base equals $10,000.00
+  definition result.foreign_income equals $10,000.00
+  definition result.positive_income_components equals $36,000.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -1142,9 +1150,11 @@ scope Test_Modelo100_Regional_Net_Tax_Liability_Sums:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
+  definition result.regional_gross_tax equals $2,000.00
   definition result.regional_net_tax_liability equals $2,000.00
   definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_taxed_taxable_base equals $0.00
+  definition result.foreign_income equals $0.00
+  definition result.positive_income_components equals $30,000.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -1190,9 +1200,11 @@ scope Test_Modelo100_Prevision_Social_Reduction:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
+  definition result.regional_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
   definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_taxed_taxable_base equals $0.00
+  definition result.foreign_income equals $0.00
+  definition result.positive_income_components equals $30,000.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -1239,9 +1251,11 @@ scope Test_Modelo100_Article_68_And_DA_50_Deductions:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $100.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
+  definition result.regional_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
   definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_taxed_taxable_base equals $0.00
+  definition result.foreign_income equals $0.00
+  definition result.positive_income_components equals $30,000.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00
@@ -1289,9 +1303,11 @@ scope Test_Modelo100_Result_To_Be_Refunded:
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.energy_efficiency_housing_deduction equals $0.00
   definition result.electric_vehicle_and_charging_point_deduction equals $0.00
+  definition result.regional_gross_tax equals $0.00
   definition result.regional_net_tax_liability equals $0.00
   definition result.foreign_tax_paid equals $0.00
-  definition result.foreign_taxed_taxable_base equals $0.00
+  definition result.foreign_income equals $0.00
+  definition result.positive_income_components equals $30,000.00
   definition result.article_91_and_92_deductions equals $0.00
   definition result.withholdings_art_99_11 equals $0.00
   definition result.prior_regime_payments_on_residence_change equals $0.00

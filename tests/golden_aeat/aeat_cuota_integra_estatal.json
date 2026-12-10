@@ -24,9 +24,13 @@
     "Modelo100StateReturn.state_personal_and_family_allowance": 5550.0,
     "Modelo100StateReturn.filing_mode": "Individual",
     "Modelo100StateReturn.family_unit_modality": "NotInFamilyUnit",
+    "Modelo100StateReturn.regional_gross_tax": {
+      "value": 2360.64,
+      "note": "Cuota íntegra autonómica que publica el mismo ejemplo para Aragón («Cuota íntegra autonómica (2.094,64 + 266) = 2.360,64»). Es el segundo sumando de la cuota íntegra total con la que el art. 80.2 reparte la cuota líquida; la parte autonómica es materia de la Oleada 2 y entra como input."
+    },
     "Modelo100StateReturn.regional_net_tax_liability": {
       "value": 2360.64,
-      "note": "Cuota íntegra autonómica que publica el mismo ejemplo para Aragón («Cuota íntegra autonómica (2.094,64 + 266) = 2.360,64»). Se toma como cuota líquida autonómica porque el ejemplo no menciona deducciones autonómicas; la parte autonómica es materia de la Oleada 2 y entra como input."
+      "note": "Se toma la cuota íntegra autonómica como cuota líquida autonómica porque el ejemplo no menciona deducciones autonómicas; la parte autonómica es materia de la Oleada 2 y entra como input."
     }
   },
   "expected_boxes": {
@@ -72,6 +76,10 @@
     }
   },
   "derived_boxes": {
+    "Modelo100StateReturn.total_gross_tax": {
+      "value": 4767.14,
+      "operation": "Art. 80.2: cuota íntegra total = cuota íntegra estatal (2.406,50) + cuota íntegra autonómica del ejemplo (2.360,64). Coincide con la cuota líquida total porque el ejemplo no aplica deducciones."
+    },
     "Modelo100StateReturn.state_net_tax_liability": {
       "value": 2406.5,
       "operation": "Art. 67.1 sin deducciones: cuota líquida estatal = cuota íntegra estatal impresa en el ejemplo (2.406,50)."
