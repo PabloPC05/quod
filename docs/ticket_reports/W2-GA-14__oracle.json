@@ -1,0 +1,142 @@
+{
+  "ticket_id": "W2-GA-14",
+  "role": "oracle",
+  "module": "Galicia_school_materials_deduction",
+  "thresholds_verified": [
+    "$105.00",
+    "$30,000.00",
+    "15 %",
+    "33 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "5.Veinticinco.1",
+      "summary": "La deducción es min(15 % × base, 105 × descendientes matriculados). El 15 % y la comparación con el tope se arrastran en decimal y el importe se convierte a money una sola vez (ADR 003 §3.c.1 y §3.d.1, rounding_notes del ticket). Los casos de redondeo están elegidos para que un truncamiento o un redondeo por operación cambien el céntimo: 0,30 × 15 % = 0,045 -> 0,05 (al par daría 0,04); 4,30 × 15 % = 0,645 -> 0,65; 33,33 × 15 % = 4,9995 -> 5,00; 699,90 × 15 % = 104,985 -> 104,99.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veinticinco.1",
+      "summary": "«La deducción tendrá como límite 105 euros por descendiente matriculado» es un tope de la DEDUCCIÓN y se multiplica por los descendientes, no un tope de la base: con un descendiente se agota en 700,00 euros de base y con dos en 1.400,00. El caso Cap_Two_Above (1.400,05 -> 210,00 frente a los 105,00 que daría la misma base con un descendiente) fija la multiplicación. El límite de 105,00 incluye el valor exacto: 700,00 × 15 % = 105,00 también da 105,00, y 105,01 es inalcanzable con una base en céntimos porque 700,01 × 15 % = 105,0015 queda recortado por el tope.",
+      "adr": null
+    },
+    {
+      "article": "5.Veinticinco.4",
+      "summary": "«sea igual o inferior a 30.000 euros» es <= (ADR 003 §1.1): 30.000,00 de renta per cápita cumple y 30.000,01 no. El cociente se compara en decimal, sin redondearlo a money (§3.a de ADR 003 y comentario de la catala-metadata congelada): 90.000,01 / 3 = 30.000,003333… no da derecho a la deducción aunque su redondeo al céntimo sea 30.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veinticinco.4",
+      "summary": "El 33 % que duplica el miembro no es una entrada del scope: computable_family_members llega ya contado por el llamador (ADR 003 §4.2). Se prueba por el efecto con el mismo hogar y la misma renta de 120.000,00: con 4 miembros computables (tres personas, una con discapacidad >= 33 %) el cociente es 30.000,00 y aplica; con 3 es 40.000,00 y no aplica.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veinticinco.5",
+      "summary": "La incompatibilidad con becas o ayudas públicas del mismo curso se modela con un booleano que anula la deducción entera, que es la lectura literal del apartado 5 en el texto fijado: el precepto no limita la incompatibilidad a un descendiente concreto y su segundo párrafo la extiende a todo el que participe en el fondo solidario de libros de texto. Los dos casos que la prueban parten de importes de 105,00 y 300,00 euros.",
+      "adr": null
+    },
+    {
+      "article": "5.Veinticinco.1",
+      "summary": "Suelo en $0 (ADR 003 §4.1, regla de las deducciones de la Oleada 2): una base negativa del llamador devuelve $0.00 y nunca un importe que reste de la cuota. Se prueba con -$1,000.00 (15 % = -150,00) con uno y con dos descendientes y con -$0.30 (15 % = -0,045).",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veinticinco.4",
+      "summary": "Divisor cero: el contrato congelado declara la precondición «número de miembros computables >= 1» y tipa la salida en money, no en optional, así que el módulo tiene que devolver un importe. Sin miembros computables no existe renta per cápita, la condición del apartado 4 no puede cumplirse y la deducción es $0.00, que es la misma lectura con la que ADR 003 §3.e.4 resuelve el cociente de denominador cero (Absent) y §4.1 el suelo de la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veinticinco.1",
+      "summary": "Contraste con el Manual práctico de Renta 2025 (AEAT, Galicia 10.11.24 y deducciones autonómicas de Galicia, consultado en el cierre): confirma el límite de 105 euros por descendiente matriculado como límite de la DEDUCCIÓN y no añade ningún otro tope ni porcentaje al 15 %. Los dos topes que sí publica —300 euros de gasto total en material escolar por período impositivo y 150 euros para la categoría de material escolar deportivo— son límites de la BASE, vienen de la Orden de la Consellería de Hacienda de 26 de marzo de 2026 (DOG de 27-03-2026) y entran por el llamador (ADR 004 §6 y ADR 003 §4.2).",
+      "adr": null
+    },
+    {
+      "article": "5.Veinticinco.2, .3 y .6",
+      "summary": "Qué descendientes dan derecho al mínimo por descendientes (apartado 2, con la salvedad del progenitor que no tiene derecho a ese mínimo), el prorrateo entre contribuyentes (apartado 3) y la acreditación del gasto con factura y medio de pago distinto del efectivo (apartado 6) son datos del llamador: el contrato congelado los resume en qualifying_descendants_count y en la base, y este fichero no los duplica (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veinticinco",
+      "summary": "El rol no ejecuta clerk test como criterio de entrega: trabaja en paralelo al Coder sobre un esqueleto sin lógica y las aserciones fallarían por construcción. La puerta de este fichero es clerk typecheck sobre la catala-metadata congelada (huella 886e3ab5940b233ce8b59e3a24e2e3d7a67d7798e032afe8a89002f18cac750c), y el cruce de los 41 escenarios contra la implementación lo hace la auditoría streaming al juntar las dos ramas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.Veinticinco.1",
+      "summary": "El tope es agregado, pero el texto lo fija por descendiente. El contrato congelado recibe una sola base y un solo contador, de modo que el módulo solo puede calcular min(15 % × base, 105 × n), mientras que el BOE dice «105 euros por descendiente matriculado» y el Manual práctico de Renta 2025 añade que «para cada descendiente consignará el importe satisfecho con derecho a deducción y el número de personas con derecho a aplicarla». Las dos lecturas coinciden cuando ningún descendiente agota su propio tope y divergen cuando uno lo agota y otro no: con dos descendientes y una base de 1.100,00 euros repartida en 1.000,00 y 100,00 el agregado da 165,00 y el reparto por descendiente min(150,00; 105,00) + 15,00 = 120,00. El caso Cap_Aggregate_Two fija la lectura del contrato congelado; si se quiere la lectura legal hace falta que el llamador reparta la base por descendiente (una lista) y hay que recongelar la catala-metadata.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "5.Veinticinco.5",
+      "summary": "El texto fijado no limita la incompatibilidad a un descendiente concreto («Esta deducción será incompatible con cualquier beca o ayuda pública percibida en el periodo impositivo del que se trate»), y así se modela con un único booleano. El Manual práctico de Renta 2025, en cambio, la enuncia «incompatible, para el mismo descendiente». La diferencia cambia el resultado en los hogares mixtos: con dos descendientes y una beca para uno solo, la lectura literal del BOE anula los 210,00 euros de tope y la del Manual anula únicamente la parte de ese descendiente. Cerrarla exige un ADR (¿se admite una beca por descendiente?) o una consulta a la DGT, y en su caso una lista de descendientes con beca en la catala-metadata.",
+      "severity": "media",
+      "needs_adr": true
+    },
+    {
+      "article": "5.Veinticinco.4",
+      "summary": "La catala-metadata declara `internal per_capita_family_income content money` y, en el comentario del mismo campo, ordena calcular el cociente en decimal y compararlo con 30.000 euros en decimal. Las dos cosas no pueden ser la misma magnitud: si el módulo materializa el cociente en money y compara ese importe con $30,000.00, el caso de 90.000,01 / 3 = 30.000,003333… concede indebidamente los 105,00 euros. No hace falta un ADR nuevo, porque ADR 003 §3.c.2 ya prohíbe el `money` intermedio cuando la magnitud no es un importe legal: procede retipar el internal como `decimal` (o retirarlo) en la próxima congelación; mientras tanto, la implementación debe comparar el cociente exacto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Veinticinco.1",
+      "summary": "Los topes de gasto del material escolar no están en el texto fijado ni en el contrato congelado: la Orden de la Consellería de Hacienda de 26 de marzo de 2026 (DOG de 27-03-2026) fija un máximo de 300 euros de gasto deducible en material escolar por período impositivo y de 150 euros para la categoría de material escolar deportivo, y el Manual práctico de Renta 2025 los reproduce. Son un límite de la BASE y entran por school_materials_deduction_base, de modo que el llamador debe aplicarlos antes (ADR 003 §4.2). Falta que el contrato del campo lo diga expresamente, porque un llamador que pase el gasto bruto de libros y material obtendrá una base por encima de la legal.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Veinticinco.4",
+      "summary": "El backlog declara el 33 % entre los umbrales de frontera del ticket, pero no es una entrada del scope: llega resuelto en computable_family_members y el extremo exacto (32,99 % del grado frente a 33 %) pertenece al mínimo por descendientes del llamador. Aquí solo se prueba el efecto (3 miembros frente a 4 con la misma renta). Si se quiere fijar el céntimo del grado, hace falta un campo de discapacidad en este contrato o un caso en el módulo del mínimo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Veinticinco.4",
+      "summary": "El divisor cero está declarado como precondición del llamador («>= 1») y no como caso regulado, pero la salida es money y no optional, de modo que el módulo no puede devolver Absent como hacen los tipos medios de ADR 003 §3.e.4: tiene que blindar la división. El fichero asevera $0.00 con el razonamiento del apartado 4 (sin miembros computables no hay renta per cápita que comparar). Conviene que el módulo lo documente en el comentario del scope para que el contrato y la implementación no se separen.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Veinticinco.6 y disposición adicional quinta de la Ley 5/2025",
+      "summary": "El apartado 6 excluye las cantidades satisfechas en efectivo, y la disposición adicional quinta de la Ley 5/2025 (aplicación del apartado 25 a la declaración de 2025) admitió excepcionalmente el efectivo y limitó las facturas al período del 1 de julio al 31 de diciembre de 2025. Esa disposición no está fijada en sources/ y no rige para el ejercicio 2026, así que no se modela (nota de consolidación del art. 5 y notas del ticket). Queda como deuda documental: si la instantánea 2026 se usa algún día para liquidar 2025, el módulo necesitaría el ejercicio como entrada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-GA-14",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-14 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test'",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
