@@ -1,0 +1,176 @@
+"""Tests de `scripts/check_legal_text.py` (comprobaciones mecánicas del texto legal)."""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import check_legal_text  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+LEGAL = (
+    "Cuando el adquirente, cesionario, arrendatario o subarrendatario del bien inmueble o del derecho "
+    "real que recaiga sobre el mismo sea el cónyuge o un pariente, incluido el afín, hasta el tercer grado "
+    "inclusive, el rendimiento neto total no podrá ser inferior al que resulte de las reglas del apartado 2."
+)
+CURRENT = "El porcentaje medio efectivo será el resultado de multiplicar por 100 el cociente de la renta imputada."
+SNAPSHOT = "La cuantía de la reducción se aplicará conforme a la redacción vigente durante el ejercicio 2026."
+
+
+def build_repo(root: Path) -> None:
+    """Repo mínimo: una norma fijada, su instantánea pre2027 y un módulo."""
+    (root / "sources").mkdir(parents=True, exist_ok=True)
+    current = root / "sources" / "ley.md"
+    current.write_text(f"# Ley\n\n{LEGAL}\n\n{CURRENT}\n", encoding="utf-8")
+    snapshot = root / "sources" / "ley.pre2027.md"
+    snapshot.write_text(f"# Ley\n\n{LEGAL}\n\n{SNAPSHOT}\n", encoding="utf-8")
+    (root / "sources" / "MANIFEST.json").write_text(
+        json.dumps(
+            {
+                "norms": [
+                    {"id": "LEY", "local_path": "sources/ley.md"},
+                    {
+                        "id": "LEY_PRE2027",
+                        "local_path": "sources/ley.pre2027.md",
+                        "snapshot_of": "LEY",
+                        "use_for": ["LEY art. 24"],
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def write_module(root: Path, body: str, *, name: str = "module.catala_en.md") -> Path:
+    path = root / "src" / "lirpf" / "2026" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body, encoding="utf-8")
+    return path
+
+
+class CheckLegalTextTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        build_repo(self.root)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def run_checks(self, *, literal_text: bool = True) -> tuple[list[str], list[str]]:
+        return check_legal_text.run(self.root, literal_text=literal_text)
+
+    def test_parrafo_identico_no_da_error(self) -> None:
+        write_module(self.root, f"> Module X\n\n## 1. Texto legal\n\n{LEGAL}\n")
+        errors, warnings = self.run_checks()
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, [])
+
+    def test_parrafo_alterado_da_error(self) -> None:
+        altered = LEGAL.replace("tercer grado", "cuarto grado")
+        write_module(self.root, f"> Module X\n\n## 1. Texto legal\n\n{altered}\n")
+        errors, _warnings = self.run_checks()
+        self.assertEqual(len(errors), 1)
+        self.assertIn("Texto legal alterado", errors[0])
+        self.assertIn("module.catala_en.md:5", errors[0])
+
+    def test_prosa_del_agente_no_se_compara(self) -> None:
+        prose = (
+            "Este módulo modela el límite del rendimiento neto del arrendamiento a familiares con las "
+            "decisiones de modelado del ticket W1-04 y remite al auditor para las dudas abiertas."
+        )
+        write_module(self.root, f"> Module X\n\n{prose}\n")
+        errors, _warnings = self.run_checks()
+        self.assertEqual(errors, [])
+
+    def test_bloques_de_codigo_encabezados_y_notas_se_ignoran(self) -> None:
+        altered = LEGAL.replace("tercer grado", "cuarto grado")
+        body = (
+            "> Module X\n\n"
+            "# Encabezado con el texto legal alterado que no se compara nunca\n\n"
+            "- <small>Se modifica el apartado 1 con efectos 1 de enero de 2027.</small>\n\n"
+            "```catala\n"
+            f"# {altered}\n"
+            "```\n"
+        )
+        write_module(self.root, body)
+        errors, _warnings = self.run_checks()
+        self.assertEqual(errors, [])
+
+    def test_parrafo_envuelto_en_varias_lineas_se_une(self) -> None:
+        wrapped = LEGAL.replace(" el cónyuge", "\n el cónyuge").replace(" tercer grado inclusive", "\n tercer grado inclusive")
+        write_module(self.root, f"> Module X\n\n{wrapped}\n")
+        errors, _warnings = self.run_checks()
+        self.assertEqual(errors, [])
+
+    def test_cita_con_adorno_markdown_cuenta_como_literal(self) -> None:
+        write_module(self.root, f"> Module X\n\n- {LEGAL}\n")
+        errors, _warnings = self.run_checks()
+        self.assertEqual(errors, [])
+
+    def test_redaccion_2027_en_un_modulo_da_error(self) -> None:
+        write_module(self.root, f"> Module X\n\n## 1. Texto legal\n\n{CURRENT}\n")
+        errors, _warnings = self.run_checks()
+        self.assertEqual(len(errors), 1)
+        self.assertIn("Redacción con efectos 2027", errors[0])
+        self.assertIn("LEY art. 24", errors[0])
+
+    def test_redaccion_2027_fuera_de_los_modulos_no_da_error(self) -> None:
+        write_module(self.root, f"> Module X\n\n## 1. Texto legal\n\n{LEGAL}\n")
+        errors, _warnings = self.run_checks()
+        self.assertEqual(errors, [])
+
+    def test_redaccion_2027_en_un_fichero_de_tests_no_da_error(self) -> None:
+        path = self.root / "src" / "lirpf" / "tests" / "test_x.catala_en.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"> Using X\n\n{CURRENT}\n", encoding="utf-8")
+        errors, _warnings = self.run_checks()
+        self.assertEqual(errors, [])
+
+    def test_condicion_negativa_solo_avisa(self) -> None:
+        body = (
+            "> Module X\n\n"
+            "```catala\n"
+            "scope S:\n"
+            "  exception e\n"
+            "  definition d\n"
+            "  under condition\n"
+            "    not some_requirement_met\n"
+            "  consequence equals $0\n"
+            "```\n"
+        )
+        write_module(self.root, body)
+        errors, warnings = self.run_checks()
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("module.catala_en.md:7", warnings[0])
+
+    def test_identificador_con_not_no_avisa(self) -> None:
+        body = (
+            "> Module X\n\n"
+            "```catala\n"
+            "scope S:\n"
+            "  definition image_rights_conditions_not_met equals\n"
+            "    not image_rights_conditions_met\n"
+            "```\n"
+        )
+        write_module(self.root, body)
+        _errors, warnings = self.run_checks()
+        self.assertEqual(warnings, [])
+
+
+class RepositorioActualTest(unittest.TestCase):
+    def test_el_repositorio_actual_no_tiene_errores(self) -> None:
+        errors, _warnings = check_legal_text.run(REPO_ROOT)
+        self.assertEqual(errors, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
