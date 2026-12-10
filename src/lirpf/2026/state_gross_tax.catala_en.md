@@ -291,6 +291,11 @@ declaration scope StateGrossTax:
   savings_base_scale scope StateSavingsScale
   output minimum_in_general_base content money
   output minimum_in_savings_base content money
+  # Art. 62: cuota íntegra estatal de cada uno de los dos tipos de renta, además
+  # de su suma. El art. 80.2 necesita la cuota íntegra del tipo de renta por
+  # separado para repartir la cuota líquida total (nota 8).
+  output general_base_gross_tax content money
+  output savings_base_gross_tax content money
   output state_gross_tax content money
 ```
 
@@ -338,9 +343,14 @@ scope StateGrossTax:
   # aplicar los tipos de los arts. 63 y 66 a las bases liquidables general y del
   # ahorro, respectivamente.
   label state_gross_tax_rule_art_62
-  definition state_gross_tax equals
+  definition general_base_gross_tax equals
     general_base_scale.general_base_gross_tax
-    + savings_base_scale.savings_base_gross_tax
+
+  definition savings_base_gross_tax equals
+    savings_base_scale.savings_base_gross_tax
+
+  definition state_gross_tax equals
+    general_base_gross_tax + savings_base_gross_tax
 ```
 
 ## 5. Notas de modelado
@@ -352,3 +362,4 @@ scope StateGrossTax:
 5. **Art. 62 — alcance de la cuota íntegra estatal.** `StateGrossTax` es la suma del art. 62 con las escalas de los arts. 63.1 y 66.1, que son las que el propio art. 62 nombra. Este *scope* no reparte la cuota entre el Estado y las Comunidades Autónomas ni calcula la cuota íntegra autonómica (arts. 73 a 77, Oleada 2): el mínimo que aquí se usa es el del art. 56.3 antes de la modulación autonómica, porque los arts. 63 y 66 aplican sus escalas al mínimo «a que se refiere el artículo 56» sin ese incremento o disminución, que el art. 56.3 reserva al cálculo del gravamen autonómico.
 6. **Arts. 65 y 66.2 — residentes en el extranjero.** Se fijan las dos tablas, sin decidir su combinación con las de los arts. 63.1 y 66.1: el art. 65 dice que las escalas aplicables son «la establecida en el apartado 1 del artículo 63 y la siguiente», pero no incorpora el número 2.º de minoración del mínimo, y el art. 66.2 no aclara si su tabla sustituye o acompaña a la del art. 66.1. Esa integración es del régimen especial de trabajadores desplazados (W1-19) y de la Oleada 2, y queda como duda abierta en el informe del ticket en lugar de resolverse aquí en silencio.
 7. **Redondeo.** Todas las cuotas se obtienen de `Fiscal_math.ProgressiveScale` y su redondeo es el nativo de `money` en Catala 1.3.2, documentado en `src/core/fiscal_types.catala_en.md` §4 y fijado en `src/core/tests/test_fiscal_math.catala_en.md`. No se añade ninguna regla de la AEAT: `sources/` no contiene ninguna para los arts. 62 a 66.
+8. **Art. 62 — la cuota íntegra por tipo de renta.** Además de la suma, `StateGrossTax` publica la cuota de la base liquidable general y la de la base liquidable del ahorro (art. 62: «aplicar los tipos de gravamen [...] a las bases liquidables general y del ahorro, respectivamente»). Las dos salidas son la parte estatal: la autonómica es materia de la Oleada 2 y quien integre la cuota íntegra total las suma. Se publican porque el art. 80.2 ordena «diferenciar el tipo de gravamen que corresponda a las rentas generales y del ahorro» y reparte la cuota líquida total en proporción a la cuota íntegra del tipo de renta (`docs/ADR/003-convenciones-de-modelado.md` §3.e.5): sin ellas el llamador no puede hacer la diferenciación. `Filing_obligation_and_modelo100.Modelo100StateReturn` las consume y les suma la cuota íntegra autonómica de cada tipo.

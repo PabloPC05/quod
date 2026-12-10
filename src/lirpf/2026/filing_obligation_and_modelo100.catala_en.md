@@ -244,7 +244,7 @@ e) Las retenciones, los ingresos a cuenta y los pagos fraccionados previstos en 
 
 ## 5. `Modelo100StateReturn` — de las rentas a la cuota diferencial
 
-El *scope* encadena, en el orden del Impuesto, las salidas de los módulos ya fusionados en `main`: `Tax_bases_integration` (arts. 44 a 49) → `Tax_base_reductions` (arts. 50 a 55 y DA 11.ª) → `State_gross_tax` (arts. 62 a 66) → `State_deductions` (arts. 67 a 70, DA 50.ª y 58.ª) → la agregación de la cuota diferencial del artículo 79 con `Differential_deductions` (art. 80) y los importes de retenciones, ingresos a cuenta y pagos fraccionados de sus letras c) a e). La cuota íntegra y la cuota líquida autonómicas y el resto de la parte autonómica (escala del artículo 73, deducciones autonómicas y modulación del mínimo del artículo 56.3) son materia de la Oleada 2 y entran como `input`.
+El *scope* encadena, en el orden del Impuesto, las salidas de los módulos ya fusionados en `main`: `Tax_bases_integration` (arts. 44 a 49) → `Tax_base_reductions` (arts. 50 a 55 y DA 11.ª) → `State_gross_tax` (arts. 62 a 66) → `State_deductions` (arts. 67 a 70, DA 50.ª y 58.ª) → la agregación de la cuota diferencial del artículo 79 con `Differential_deductions` (art. 80) y los importes de retenciones, ingresos a cuenta y pagos fraccionados de sus letras c) a e). La cuota íntegra autonómica —diferenciada por tipo de renta, porque el art. 80.2 la necesita así—, la cuota líquida autonómica y el resto de la parte autonómica (escala del artículo 73, deducciones autonómicas y modulación del mínimo del artículo 56.3) son materia de la Oleada 2 y entran como `input`.
 
 Los importes que ya calculan los *scope* de detalle de esos mismos módulos (las reducciones de los artículos 51 a 55 en `Tax_base_reductions.PensionPlanReductionLimit`, las deducciones del artículo 68 en `State_deductions`, el mínimo personal y familiar en `Minimo_personal` y las deducciones de los artículos 81 y 81 bis en `Differential_deductions`) entran también como `input`: encadenarlos aquí obligaría a reproducir en este *scope* todos sus hechos, que son materia de sus propios tickets, y no añadiría ninguna regla legal (ver §7.4).
 
@@ -285,15 +285,22 @@ declaration scope Modelo100StateReturn:
   input article_68_2_to_68_5_deductions content money
   input energy_efficiency_housing_deduction content money
   input electric_vehicle_and_charging_point_deduction content money
-  # Cuota íntegra y cuota líquida autonómicas (arts. 73 a 77): Oleada 2.
-  input regional_gross_tax content money
+  # Cuota íntegra y cuota líquida autonómicas (arts. 73 a 77): Oleada 2. La cuota
+  # íntegra entra diferenciada por tipo de renta porque el art. 80.2 reparte la
+  # cuota líquida total en proporción a la cuota íntegra de cada tipo (nota 7).
+  input regional_general_gross_tax content money
+  input regional_savings_gross_tax content money
   input regional_net_tax_liability content money
-  # Art. 79 a) y art. 80: deducción por doble imposición internacional. Las rentas
-  # obtenidas y gravadas en el extranjero y los componentes positivos de la base
-  # imponible entran ya sumados los de los dos tipos de renta (nota 7).
-  input foreign_tax_paid content money
-  input foreign_income content money
-  input positive_income_components content money
+  # Art. 79 a) y art. 80: deducción por doble imposición internacional, por tipo de
+  # renta. Cada terna de importes es la de las rentas de ese tipo: el art. 80 se
+  # aplica por separado a las rentas generales y a las del ahorro y el *scope* suma
+  # las dos deducciones (nota 7).
+  input foreign_tax_paid_general content money
+  input foreign_tax_paid_savings content money
+  input foreign_income_general content money
+  input foreign_income_savings content money
+  input positive_income_components_general content money
+  input positive_income_components_savings content money
   # Art. 79 b): deducciones de los arts. 91 y 92.
   input article_91_and_92_deductions content money
   # Art. 79 c) a e): retenciones, ingresos a cuenta y pagos fraccionados.
@@ -308,18 +315,28 @@ declaration scope Modelo100StateReturn:
   taxable_bases_scope scope Tax_base_reductions.TaxableBases
   state_gross_tax_scope scope State_gross_tax.StateGrossTax
   state_net_tax_scope scope State_deductions.StateNetTaxLiability
-  double_taxation_scope scope Differential_deductions.InternationalDoubleTaxation
+  general_double_taxation_scope scope Differential_deductions.InternationalDoubleTaxation
+  savings_double_taxation_scope scope Differential_deductions.InternationalDoubleTaxation
   # Salidas con su casilla del Modelo 100 cuando está confirmada (§6.1).
   output general_tax_base content money
   output savings_tax_base content money
   output general_taxable_base content money
   output savings_taxable_base content money
+  output general_gross_tax content money
+  output savings_gross_tax content money
   output state_gross_tax content money
-  # Casilla pendiente de confirmar (§6.2).
+  # Art. 79: los dos sumandos de la cuota líquida total, además del total. La
+  # estatal es la de después de las deducciones de la DA 50.ª y de la DA 58.ª, que
+  # es la que el art. 79 suma; la del art. 67 se publica aparte (nota 6).
+  output state_net_tax_liability_art_67 content money
   output state_net_tax_liability content money
   output total_gross_tax content money
   output total_taxable_base content money
   output total_net_tax_liability content money
+  output international_double_taxation_deduction content money
+  output general_income_double_taxation_deduction content money
+  output savings_income_double_taxation_deduction content money
+  # Casilla pendiente de confirmar (§6.2).
   output payments_on_account content money
   output final_tax_due content money
   output self_assessment_result content money
@@ -410,43 +427,87 @@ scope Modelo100StateReturn:
   definition state_net_tax_scope.electric_vehicle_and_charging_point_deduction equals
     electric_vehicle_and_charging_point_deduction
 
-  definition state_net_tax_liability equals
+  definition state_net_tax_liability_art_67 equals
     state_net_tax_scope.state_net_tax_liability
 
+  # Art. 79: la cuota líquida estatal es la que se obtiene después de las
+  # deducciones de las DA 50.ª.6 y 58.ª.5, que restan de la cuota íntegra estatal
+  # una vez restadas las del art. 67 (nota 6).
+  definition state_net_tax_liability equals
+    state_net_tax_scope.state_net_tax_liability_after_additional_state_deductions
+
+  # Art. 79: «la cuota líquida total del impuesto [...] será la suma de las cuotas
+  # líquidas, estatal y autonómica».
+  definition total_net_tax_liability equals
+    state_net_tax_liability + regional_net_tax_liability
+
+  # Art. 62: la cuota íntegra de cada tipo de renta es la estatal que publica
+  # `State_gross_tax` más la autonómica, que entra como `input` porque es materia
+  # de la Oleada 2. El art. 80.2 necesita la del tipo de renta, no solo el total.
+  definition general_gross_tax equals
+    state_gross_tax_scope.general_base_gross_tax + regional_general_gross_tax
+
+  definition savings_gross_tax equals
+    state_gross_tax_scope.savings_base_gross_tax + regional_savings_gross_tax
+
   # Art. 79: la cuota íntegra total es la suma de las cuotas íntegras general y del
-  # ahorro. La estatal la publica `State_gross_tax`; la autonómica entra como `input`
-  # porque es materia de la Oleada 2.
-  definition total_gross_tax equals state_gross_tax + regional_gross_tax
+  # ahorro, estatal y autonómica.
+  definition total_gross_tax equals general_gross_tax + savings_gross_tax
 
   # Art. 80.1.b): «la base liquidable del artículo 50» del tipo de renta de que se
   # trate, y art. 80.2: «la cuota líquida total del impuesto».
   definition total_taxable_base equals general_taxable_base + savings_taxable_base
 
-  # Art. 79: la cuota líquida total es «la suma de las cuotas líquidas, estatal y
-  # autonómica». La estatal entra por la cuota líquida estatal una vez restadas las
-  # deducciones de la DA 50.ª y de la DA 58.ª, que el art. 67 no incluye.
-  definition total_net_tax_liability equals
-    state_net_tax_scope.state_net_tax_liability_after_additional_state_deductions
-    + regional_net_tax_liability
+  # Art. 80.2: «se deberá diferenciar el tipo de gravamen que corresponda a las
+  # rentas generales y del ahorro». Se invoca el *scope* una vez por tipo de renta,
+  # con la cuota líquida total, la cuota íntegra total, la cuota íntegra del tipo y
+  # su base liquidable, y las rentas extranjeras y los componentes positivos de ese
+  # mismo tipo (Manual práctico de Renta 2025, cap. 18, B.1 a B.4; nota 7). La
+  # cuota líquida total se reparte así en proporción a las cuotas íntegras de cada
+  # tipo y cada tipo tiene su propio tipo medio efectivo.
+  definition general_double_taxation_scope.foreign_tax_paid equals
+    foreign_tax_paid_general
+  definition general_double_taxation_scope.net_tax_liability equals
+    total_net_tax_liability
+  definition general_double_taxation_scope.total_gross_tax equals total_gross_tax
+  definition general_double_taxation_scope.income_type_gross_tax equals
+    general_gross_tax
+  definition general_double_taxation_scope.taxable_base equals general_taxable_base
+  definition general_double_taxation_scope.positive_income_components equals
+    positive_income_components_general
+  definition general_double_taxation_scope.foreign_income equals
+    foreign_income_general
 
-  # Art. 79 a) y art. 80: deducción por doble imposición internacional. El tipo medio
-  # del art. 80.2 se reparte entre los dos tipos de renta en proporción a sus cuotas
-  # íntegras; esta invocación única usa los totales, de modo que el reparto se resuelve
-  # en la unidad y el tipo es el cociente entre la cuota líquida total y la base
-  # liquidable total (nota 7).
-  definition double_taxation_scope.foreign_tax_paid equals foreign_tax_paid
-  definition double_taxation_scope.net_tax_liability equals total_net_tax_liability
-  definition double_taxation_scope.total_gross_tax equals total_gross_tax
-  definition double_taxation_scope.income_type_gross_tax equals total_gross_tax
-  definition double_taxation_scope.taxable_base equals total_taxable_base
-  definition double_taxation_scope.positive_income_components equals
-    positive_income_components
-  definition double_taxation_scope.foreign_income equals foreign_income
+  definition savings_double_taxation_scope.foreign_tax_paid equals
+    foreign_tax_paid_savings
+  definition savings_double_taxation_scope.net_tax_liability equals
+    total_net_tax_liability
+  definition savings_double_taxation_scope.total_gross_tax equals total_gross_tax
+  definition savings_double_taxation_scope.income_type_gross_tax equals
+    savings_gross_tax
+  definition savings_double_taxation_scope.taxable_base equals savings_taxable_base
+  definition savings_double_taxation_scope.positive_income_components equals
+    positive_income_components_savings
+  definition savings_double_taxation_scope.foreign_income equals
+    foreign_income_savings
+
+  # Art. 80.1: la deducción de cada tipo de renta y su suma, que es el importe de la
+  # letra a) del art. 79 (Manual, cap. 18, B.5: «Por rendimientos (889,20) + Por
+  # ganancia patrimonial (996) = 1.885,20»).
+  definition general_income_double_taxation_deduction equals
+    general_double_taxation_scope.international_double_taxation_deduction
+
+  definition savings_income_double_taxation_deduction equals
+    savings_double_taxation_scope.international_double_taxation_deduction
+
+  definition international_double_taxation_deduction equals
+    general_income_double_taxation_deduction
+    + savings_income_double_taxation_deduction
 
   # Art. 79, letras a) a e): «los siguientes importes» que minoran la cuota líquida
   # total del impuesto.
   definition payments_on_account equals
-    double_taxation_scope.international_double_taxation_deduction
+    international_double_taxation_deduction
     + article_91_and_92_deductions
     + withholdings_art_99_11
     + prior_regime_payments_on_residence_change
@@ -488,7 +549,10 @@ Estas magnitudes se publican con nombre descriptivo y sin número: no se ha loca
 
 | Salida del *scope* | Concepto | Motivo |
 | :--- | :--- | :--- |
-| `state_net_tax_liability` | Cuota líquida estatal después de las deducciones de los arts. 68 a 70 | El epígrafe de la cuota líquida por partes (estatal y autonómica) no aparece numerado en las páginas consultadas de la ayuda del Modelo 100 para los ejercicios 2025 y 2026; solo se ha confirmado su suma (0595) |
+| `state_net_tax_liability` | Cuota líquida estatal: la del art. 67 después de las deducciones de la DA 50.ª y de la DA 58.ª | El epígrafe de la cuota líquida por partes (estatal y autonómica) no aparece numerado en las páginas consultadas de la ayuda del Modelo 100 para los ejercicios 2025 y 2026; solo se ha confirmado su suma (0595) |
+| `state_net_tax_liability_art_67` | Cuota líquida estatal del art. 67, antes de las deducciones de la DA 50.ª y de la DA 58.ª | Es una magnitud intermedia de la anterior y no tiene casilla propia confirmada |
+| `general_gross_tax` y `savings_gross_tax` | Cuota íntegra de la base general y de la base del ahorro (estatal más autonómica) | El Manual práctico de Renta 2025, capítulo 18, B.1 y B.2, las usa como paso intermedio del art. 80.2, pero no se ha confirmado casilla propia para ninguna de las dos |
+| `international_double_taxation_deduction` | Deducción por doble imposición internacional (suma de sus dos tipos de renta) | El Manual práctico de Renta 2025, capítulo 18, B.5, publica el importe sin número de casilla; los sumandos por tipo de renta tampoco se han confirmado |
 | `total_gross_tax` | Cuota íntegra total (suma de las cuotas íntegras general y del ahorro, estatal y autonómica) | El Manual práctico de Renta 2025 la nombra como «cuota íntegra del IRPF» al explicar las deducciones del art. 80 y las casillas 0545 y 0546, pero no se ha localizado su número propio de casilla para los ejercicios 2025 y 2026; solo se han confirmado los dos sumandos estatales |
 | — (entrada de la Oleada 2) | Cuota íntegra y cuota líquida autonómicas | Se confirman como sumandos de la cuota íntegra total y de 0595, no sus casillas propias |
 | — (entrada de la Oleada 2) | Mínimo personal y familiar | El mínimo se desglosa en varias casillas del modelo y no se ha confirmado la del importe total, que es la que este *scope* consume (`state_personal_and_family_allowance`) |
@@ -498,19 +562,19 @@ Estas magnitudes se publican con nombre descriptivo y sin número: no se ha loca
 1. **Art. 96.3 LIRPF frente al art. 61.3.A).2.º RIRPF.** La ley fija 15.876 euros y el reglamento 15.000 euros para los mismos supuestos: el reglamento no se adaptó a la elevación de la cifra legal por el Real Decreto-ley 4/2024, de 26 de junio. Prevalece el texto legal y el *scope* usa 15.876 euros; la cifra del reglamento se cita en §2 para dejar constancia del desajuste y no se usa. No se resuelve en silencio: es la única divergencia entre los dos textos de este ticket.
 2. **Alcance del «exclusivamente».** El artículo 96.2 exige que las rentas procedan «exclusivamente» de las fuentes que lista. El dato que lo decide es `obtains_income_outside_art_96_2_letters`, que incluye las ganancias patrimoniales que el párrafo segundo de la letra b) excluye de su límite. Las tres magnitudes de las letras a), b) y c) entran por separado porque cada una tiene su propio límite conjunto.
 3. **Párrafo cuarto del artículo 96.2: las imputaciones de renta.** El precepto enumera «rendimientos íntegros del trabajo, de capital o de actividades económicas, así como ganancias patrimoniales», y el artículo 6.2 añade a esa lista las imputaciones de renta. Se modela el hecho con `obtains_imputed_income` en lugar de dar por supuesto que la enumeración las comprende: es la lectura literal y no amplía una exención de declarar.
-4. **Cadena completa y frontera de cada tanda.** El *scope* invoca los seis *scope* de cierre de la Oleada 1 (`GeneralTaxBase`, `SavingsTaxBase`, `TaxableBases`, `StateGrossTax`, `StateNetTaxLiability` e `InternationalDoubleTaxation`) y recibe como `input` los importes que sus *scope* de detalle ya calculan. Cada eslabón conserva así su ticket y sus tests, y esta frontera es la que hace que `Modelo100StateReturn` no redefina ninguna regla: solo suma, ordena y rotula casillas.
-5. **`net_general_movable_capital_income`.** `Movable_capital_income.NetMovableCapitalIncome` lo declara `internal` (nota 1 del integrador de `Tax_bases_integration`), de modo que este *scope* no puede invocarlo: entra como `input`. El hueco queda documentado en §8.
-6. **Cuota líquida total y DA 50.ª y 58.ª.** El artículo 79 suma «las cuotas líquidas, estatal y autonómica», y la estatal es la del artículo 67. Las deducciones de la DA 50.ª.6 y de la DA 58.ª.5 se restan después de la cuota íntegra estatal, según su propio texto, y el *scope* toma la salida que ya las ha restado para no dejarlas fuera de la cuota líquida total. La parte autonómica llega como `input` de la Oleada 2.
-7. **Deducción por doble imposición internacional.** Se invoca `InternationalDoubleTaxation` una sola vez con los totales: la cuota líquida total, la cuota íntegra total —la estatal que publica `StateGrossTax` más la autonómica, que entra como `input` de la Oleada 2—, la suma de las dos bases liquidables y, para la parte de base gravada en el extranjero, las rentas obtenidas y gravadas fuera de España y los componentes positivos de las bases imponibles, ya sumados los de los dos tipos de renta. Con una invocación única la proporción del reparto del art. 80.2 —cuota íntegra del tipo entre cuota íntegra total— vale la unidad, de modo que el tipo es el cociente entre la cuota líquida total y la base liquidable total, y la proporción del art. 80.1 b) es la de las rentas extranjeras sobre los componentes positivos. El artículo 80.2 pide diferenciar el tipo de las rentas generales y del ahorro, y esa diferenciación se resuelve en el llamador, que puede trocear la base extranjera y sumar varias invocaciones (nota 4 de `Differential_deductions`); el *scope* publica la parte de base gravada en el extranjero, el tipo y el límite de la letra b) para que ese troceo sea comprobable casilla a casilla. Si no hay rentas gravadas en el extranjero se pasan a `$0` `foreign_tax_paid` y `foreign_income`, y la deducción es `$0`.
+4. **Cadena completa y frontera de cada tanda.** El *scope* invoca los seis *scope* de cierre de la Oleada 1 (`GeneralTaxBase`, `SavingsTaxBase`, `TaxableBases`, `StateGrossTax`, `StateNetTaxLiability` e `InternationalDoubleTaxation`, este último dos veces, una por tipo de renta) y recibe como `input` los importes que sus *scope* de detalle ya calculan. Cada eslabón conserva así su ticket y sus tests, y esta frontera es la que hace que `Modelo100StateReturn` no redefina ninguna regla: solo suma, ordena y rotula casillas.
+5. **`net_general_movable_capital_income`.** `Movable_capital_income.NetMovableCapitalIncome` ya lo publica como `output`, de modo que el hueco que se anotó al encadenar la Oleada 1 está cerrado (§8.3). Aquí entra como `input` igual que las demás rentas ya calculadas: este *scope* no redecide ninguna regla y no reproduce los hechos de otro ticket (§7.4).
+6. **Cuota líquida total y DA 50.ª y 58.ª.** El artículo 79 suma «las cuotas líquidas, estatal y autonómica», y la estatal es la del artículo 67. Las deducciones de la DA 50.ª.6 y de la DA 58.ª.5 se restan después de la cuota íntegra estatal, según su propio texto, de modo que siguen minorando la cuota líquida que el art. 79 suma: `state_net_tax_liability` es la salida que ya las ha restado y `state_net_tax_liability_art_67` la cuota del artículo 67 antes de ellas, que se publica aparte para que la resta sea comprobable. Con esa frontera la identidad del artículo 79 se cumple siempre —`total_net_tax_liability = state_net_tax_liability + regional_net_tax_liability`—, también cuando hay una deducción de alguna de las dos disposiciones adicionales (test `Test_Modelo100_Total_Net_Tax_Liability_Sums_After_DA_58`). La parte autonómica llega como `input` de la Oleada 2.
+7. **Deducción por doble imposición internacional, por tipo de renta.** El artículo 80.2 ordena «diferenciar el tipo de gravamen que corresponda a las rentas generales y del ahorro, según proceda», y el Manual práctico de Renta 2025, capítulo 18, B.1 a B.5, lo ejecuta repartiendo la cuota líquida total entre los dos tipos de renta en proporción a sus cuotas íntegras (nota 4 de `Differential_deductions`). Por eso `InternationalDoubleTaxation` se invoca dos veces, una por tipo de renta, cada una con la cuota íntegra del tipo —la estatal que publica `StateGrossTax` más la autonómica, que entra como `input` de la Oleada 2— y con su base liquidable, sus rentas obtenidas y gravadas en el extranjero, sus componentes positivos de la base imponible y el impuesto satisfecho en el extranjero por esas rentas. La cuota líquida total y la cuota íntegra total son las mismas en las dos invocaciones, porque el art. 80.2 reparte la primera en proporción a la segunda. El *scope* suma las dos deducciones y publica el importe de cada tipo y el total, que es el de la letra a) del artículo 79 («Por rendimientos (889,20) + Por ganancia patrimonial (996) = 1.885,20» en el ejemplo del Manual). La diferenciación no se resuelve ya en el llamador con una invocación única: una sola invocación con los totales haría que la proporción del reparto valiera la unidad y aplicaría el mismo tipo a las rentas generales y a las del ahorro, que es justo lo que el precepto prohíbe. Si un tipo de renta no tiene rentas gravadas en el extranjero se le pasan a `$0` su `foreign_tax_paid` y su `foreign_income`, y su deducción es `$0`.
 8. **Retenciones de las letras c) a e).** Entran como importes ya practicados (`withholdings_art_99_11`, `prior_regime_payments_on_residence_change` y `withholdings_and_payments_on_account`). El módulo `Withholdings` calcula tipos y cuotas de retención por pagador (arts. 82 a 89 y 93 a 101 RIRPF), no la agregación de lo efectivamente retenido que la declaración consigna.
 9. **Redondeos.** No hay regla de redondeo del BOE para estos preceptos: rige el redondeo nativo de `money` de `src/core/fiscal_types.catala_en.md` §4, que redondea a céntimos en cada operación. La cuota diferencial y el resultado pueden ser negativos y se conservan con su signo, porque el artículo 97.1 distingue ingresar de devolver.
 10. **Unidad y redondeo de los tipos medios de gravamen (ADR 003 §3.e.2, §3.e.6 y divergencias D-4 y D-5).** Los tipos que publican los *scope* que este integrador encadena —`State_gross_tax.StateGeneralScale.general_average_tax_rate` (art. 63.2, `optional of decimal`) y `Differential_deductions.InternationalDoubleTaxation.effective_average_tax_rate` (art. 80.2, `optional of decimal`)— son fracciones en `[0, 1]` con cuatro decimales, no porcentajes en escala 0–100: es la única representación del proyecto, la misma que el tipo del art. 86.1 RIRPF de `Withholdings`. Al rotular una casilla de tipo medio no se multiplica otra vez por 100, y con base liquidable cero el tipo llega como `Absent` (divergencia D-5), no como `0.0`: un tipo cero afirmaría un gravamen que la ley no establece. La unidad es la misma para los dos, pero el criterio para alcanzar los dos decimales depende del precepto: el art. 80.2 trunca, porque el ejemplo del Manual Práctico de Renta 2025 publica 17,10 % donde el cociente exacto es 17,1087… % (ADR 003 §3.e.1 y §3.e.6), mientras que el art. 63.2 mantiene el redondeo. Este *scope* consume la cuota íntegra y la deducción del art. 80 y no el tipo, así que la nota fija la unidad y el criterio para quien lea sus casillas y para el integrador de la Oleada 2.
 
 ## 8. Fuera de alcance y huecos detectados al encadenar
 
-1. **Parte autonómica (Oleada 2).** La escala autonómica del artículo 73, la cuota íntegra y líquida autonómica, la modulación del mínimo del artículo 56.3 y las deducciones autonómicas entran como `regional_gross_tax` y `regional_net_tax_liability`: el art. 80.2 necesita la primera para formar la cuota íntegra total y el art. 79 la segunda para la cuota líquida total. El artículo 96.5 encomienda el modelo al ministro y no fija su contenido, así que este módulo no imprime la declaración ni añade ningún campo de gestión.
+1. **Parte autonómica (Oleada 2).** La escala autonómica del artículo 73, la cuota íntegra y líquida autonómica, la modulación del mínimo del artículo 56.3 y las deducciones autonómicas entran como `regional_general_gross_tax`, `regional_savings_gross_tax` y `regional_net_tax_liability`: el art. 80.2 necesita la cuota íntegra de cada tipo de renta para repartir la cuota líquida total y el art. 79 la cuota líquida para la cuota líquida total. El artículo 96.5 encomienda el modelo al ministro y no fija su contenido, así que este módulo no imprime la declaración ni añade ningún campo de gestión.
 2. **Residentes en el extranjero (arts. 8.2, 10 y 65).** Para el régimen de `Fiscal_types.AbroadRegime` las escalas son la del artículo 63.1 y la del artículo 65, sin escala autonómica, y en el ahorro las de los artículos 66.1 y 66.2; `State_gross_tax.AbroadTaxScales` publica las tablas de los artículos 65 y 66.2, pero la combinación de las cuatro tablas no está cerrada en `State_gross_tax` (su nota 6) y la decide quien llama. Aquí entra como `input` de la cuota líquida, y no es materia del régimen de trabajadores desplazados (`Beckham_regime`, W1-19), que este *scope* no usa.
-3. **`Movable_capital_income.NetMovableCapitalIncome.net_general_movable_capital_income` es `internal`.** La base imponible general del artículo 45 necesita ese importe y este *scope* no puede obtenerlo del módulo que lo calcula. Se modela como `input`; publicarlo como `output` en su módulo es trabajo de su ticket, no de este.
+3. **`Movable_capital_income.NetMovableCapitalIncome.net_general_movable_capital_income` ya es `output`.** Su ticket lo ha publicado como salida, de modo que el hueco que se anotó al encadenar la Oleada 1 está cerrado: no hay nada que corregir en este *scope*, que sigue recibiéndolo como `input` por la misma razón por la que recibe las demás rentas ya calculadas (§7.4). Encadenar el módulo entero obligaría a reproducir aquí sus hechos —arrendamientos, dividendos, intereses y la base del ahorro—, que son materia de su propio ticket y de la frontera de la Oleada 2; el integrador que los tenga los pasa ya resueltos.
 4. **Retenciones de las letras c) a e) del artículo 79.** `Withholdings` (W1-18) no publica la suma de retenciones e ingresos a cuenta soportados por el contribuyente: sus salidas son tipos y cuotas por pagador. La agregación entra como `input` (§7.8).
 5. **Deducciones de los artículos 91 y 92 (letra b) del artículo 79).** `Imputed_income` publica las rentas imputadas de los artículos 91 y 92, no las deducciones por el impuesto satisfecho en el extranjero sobre ellas. La remisión del artículo 79 b) al «artículo 91.10» está desfasada en la redacción fijada, que la sitúa en el artículo 91.9 y en el 92.4.1.º (nota de `docs/GLOSSARY.md`). Entra como `input`.
 6. **Importes de los artículos 81 y 81 bis.** `Differential_deductions` los calcula con sus propios hechos mensuales y su límite de cotizaciones; aquí solo se restan los dos importes que ya minoran la cuota diferencial, que es lo que el artículo 79 y el resultado de la declaración necesitan.
