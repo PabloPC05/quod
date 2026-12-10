@@ -7,14 +7,21 @@ on:
 
 jobs:
   repo-integrity:
-    name: Estructura, huérfanos y duplicados
+    name: Estructura, texto legal, fronteras y duplicados
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python3 scripts/check_repo.py
+      - name: Texto literal del BOE y ausencia de redacción con efectos 2027
+        run: python3 scripts/check_legal_text.py
+      - name: Fronteras de los umbrales del backlog
+        run: python3 scripts/check_boundaries.py
+      - name: Estructura, huérfanos y duplicados (incluye lo anterior)
+        run: python3 scripts/check_repo.py
+      - name: Tests de los propios comprobadores
+        run: python3 -m unittest discover -s scripts/tests -v
 
   catala-verify:
     name: Catala typecheck, tests y build

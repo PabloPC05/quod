@@ -1,13 +1,24 @@
 #!/usr/bin/env python3
-"""Comprobaciones estructurales deterministas de Quod (CI Layer 0)."""
+"""Comprobaciones estructurales deterministas de Quod (CI Layer 0).
+
+Incluye las comprobaciones mecánicas de docs/PLAN.md §3.E punto 6: texto literal del BOE,
+ausencia de redacción con efectos 2027, fronteras de los umbrales del backlog y aviso de
+las condiciones `not`. Los ERROR bloquean; los WARNING solo informan.
+"""
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
 import tomllib
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import check_boundaries  # noqa: E402  (hermano del script, no un paquete)
+import check_legal_text  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = ROOT / "src"
@@ -149,18 +160,47 @@ def check_wave1_backlog(errors: list[str]) -> None:
             seen_modules.add(mod)
 
 
-def main() -> int:
+def check_legal_and_boundaries(
+    errors: list[str], warnings: list[str], *, literal_text: bool = True
+) -> None:
+    """Comprobaciones mecánicas del plan (§3.E.6): texto legal, redacción 2027 y fronteras."""
+    legal_errors, legal_warnings = check_legal_text.run(ROOT, literal_text=literal_text)
+    errors.extend(legal_errors)
+    warnings.extend(legal_warnings)
+
+    boundary_errors, boundary_warnings = check_boundaries.run(ROOT)
+    errors.extend(boundary_errors)
+    warnings.extend(boundary_warnings)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Comprobaciones deterministas de Quod.")
+    parser.add_argument(
+        "--skip-legal-text",
+        action="store_true",
+        help="omite la comparación párrafo a párrafo contra sources/ (es la comprobación lenta)",
+    )
+    args = parser.parse_args(argv)
+
     errors: list[str] = []
+    warnings: list[str] = []
     check_required_files(errors)
     check_sources_manifest(errors)
     check_catala_modules_and_duplicates(errors)
     check_wave1_backlog(errors)
+    check_legal_and_boundaries(errors, warnings, literal_text=not args.skip_legal_text)
+
+    for warning in warnings:
+        print(f"WARNING - {warning}")
     if errors:
         print("ERRORES DE VERIFICACIÓN EN QUOD:", file=sys.stderr)
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
         return 1
-    print("check_repo.py OK: estructura, módulos y declaraciones sin duplicados ni huérfanos.")
+    print(
+        "check_repo.py OK: estructura, módulos y declaraciones sin duplicados ni huérfanos; "
+        f"texto legal y fronteras en regla ({len(warnings)} avisos)."
+    )
     return 0
 
 

@@ -1,0 +1,428 @@
+#!/usr/bin/env python3
+"""Comprobaciones mecánicas del texto legal de Quod (docs/PLAN.md §3.E, punto 6).
+
+Reglas que producen ERROR:
+
+1. **Texto literal.** Todo párrafo de prosa de un módulo (``src/**/*.catala_en.md``, sin
+   contar los tests) que se parezca mucho a un párrafo de ``sources/`` (similitud difflib
+   >= 0.85 en palabras) tiene que ser idéntico byte a byte a algún párrafo fijado. Si no
+   lo es, es una copia alterada del BOE: el criterio es que solo el texto legal copiado
+   se parece tanto al BOE, así que la prosa del agente no entra en la comparación.
+2. **Redacción con efectos 2027.** Una línea que existe en la redacción posterior a 2026
+   (fichero principal del ``MANIFEST``) de un precepto declarado en ``use_for`` de una
+   instantánea ``pre2027/``, y que no existe en la instantánea, no puede aparecer en un
+   módulo: es texto con efectos 1 de enero de 2027, no vigente en el ejercicio 2026.
+
+Aviso que produce WARNING (no bloquea):
+
+3. Condiciones ``not`` dentro de ``under condition``: AGENTS.md §1.2 prohíbe usarlas para
+   silenciar un ``Conflict``, y solo el auditor puede decidir si son literales del BOE.
+
+Cómo se separa el texto legal de la prosa del agente:
+
+- Los bloques de código (```…```), los encabezados Markdown (``#``) y las citas de notas
+  (``>`` y ``<small>``, que reproducen las notas de consolidación del BOE) no son texto
+  legal del módulo y se descartan.
+- Cada fila de tabla se compara por separado: las tablas del BOE van copiadas literales en
+  los módulos y también tienen que coincidir, mientras que las tablas de prosa del agente
+  se alejan del BOE lo suficiente como para no entrar en el umbral.
+- Las líneas envueltas del Markdown se unen en un solo párrafo, para que un párrafo legal
+  partido en varias líneas se compare entero contra el párrafo original.
+- Un párrafo que solo se diferencia del original por decoración Markdown (``- ``,
+  ``* ``, ``1. ``) cuenta como cita literal, no como alteración.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+from collections import defaultdict
+from difflib import SequenceMatcher
+from pathlib import Path
+from typing import Iterator
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# Similitud mínima (en palabras) para considerar que un párrafo «pretende ser» texto legal.
+DEFAULT_SIMILARITY = 0.85
+# Por debajo de esta similitud nada es una copia del BOE: se informa solo con --verbose.
+NEAR_MISS_SIMILARITY = 0.60
+# Longitud mínima (en caracteres) de un párrafo legal candidato.
+MIN_PARAGRAPH_CHARS = 60
+# Una fila de tabla del BOE es corta, pero también se copia literal.
+MIN_TABLE_ROW_CHARS = 20
+# Una línea de redacción 2027 tiene que ser lo bastante larga para ser texto legal y no
+# un rótulo o una fila de cabecera reutilizada en varios preceptos.
+MIN_LEGAL_LINE_CHARS = 40
+
+CODE_FENCE = "```"
+# Prefijos que no son prosa: encabezados, citas, html y metadatos Catala.
+NON_PROSE_PREFIXES = ("#", ">", "<", "!")
+NOTE_MARKERS = ("<small>", "[Ref. BOE-")
+
+TOKEN_RE = re.compile(r"\w+", re.UNICODE)
+KEYWORD_RE = re.compile(r"[0-9a-záéíóúüñç]+")
+LIST_MARKER_RE = re.compile(r"^(?:[-*+]|\d{1,2}\.)\s+")
+
+
+def _tokens(text: str) -> list[str]:
+    return TOKEN_RE.findall(text.lower())
+
+
+def _keywords(text: str) -> set[str]:
+    """Palabras largas del párrafo: índice invertido para descartar candidatos."""
+    return {w for w in KEYWORD_RE.findall(text.lower()) if len(w) >= 5}
+
+
+def _strip_decorations(text: str) -> str:
+    """Quita los adornos Markdown que envuelven una cita literal del BOE."""
+    stripped = text.strip()
+    while True:
+        without_marker = LIST_MARKER_RE.sub("", stripped, count=1).strip()
+        if without_marker == stripped:
+            return stripped
+        stripped = without_marker
+
+
+def module_paths(root: Path) -> list[Path]:
+    """Módulos Catala del repo, sin los ficheros de tests (`src/**/tests/`)."""
+    return [
+        path
+        for path in sorted((root / "src").rglob("*.catala_en.md"))
+        if "tests" not in path.relative_to(root / "src").parts
+    ]
+
+
+def iter_paragraphs(text: str) -> Iterator[tuple[int, str]]:
+    """Párrafos de prosa Markdown: (línea inicial, texto) fuera de los bloques de código.
+
+    Cada fila de tabla va por separado; las líneas envueltas se unen en un párrafo.
+    """
+    in_code = False
+    buffer: list[str] = []
+    start = 0
+    for lineno, raw in enumerate(text.splitlines(), start=1):
+        line = raw.strip()
+        if line.startswith(CODE_FENCE):
+            if buffer:
+                yield start, " ".join(buffer)
+                buffer = []
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        if not line:
+            if buffer:
+                yield start, " ".join(buffer)
+                buffer = []
+            continue
+        if line.startswith(NON_PROSE_PREFIXES):
+            if buffer:
+                yield start, " ".join(buffer)
+                buffer = []
+            continue
+        if line.startswith("|"):
+            if buffer:
+                yield start, " ".join(buffer)
+                buffer = []
+            yield lineno, line
+            continue
+        if not buffer:
+            start = lineno
+        buffer.append(line)
+    if buffer:
+        yield start, " ".join(buffer)
+
+
+class SourceIndex:
+    """Párrafos de `sources/` indexados por palabra para comparar sin recorrerlos todos."""
+
+    def __init__(self, entries: list[tuple[str, str, int]]) -> None:
+        # entries: (párrafo, ruta relativa del fichero de origen, línea)
+        self.entries = entries
+        self._exact = {text: pos for pos, (text, _o, _l) in enumerate(entries)}
+        self._tokens = [_tokens(text) for text, _o, _l in entries]
+        self._index: dict[str, list[int]] = defaultdict(list)
+        for pos, (text, _o, _l) in enumerate(entries):
+            for word in _keywords(text):
+                self._index[word].append(pos)
+
+    @classmethod
+    def from_manifest(cls, root: Path) -> "SourceIndex":
+        entries: list[tuple[str, str, int]] = []
+        for norm in load_manifest(root).values():
+            path = root / norm["local_path"]
+            for lineno, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+                paragraph = raw.strip()
+                if paragraph:
+                    entries.append((paragraph, norm["local_path"], lineno))
+        return cls(entries)
+
+    def origin(self, pos: int) -> tuple[str, int]:
+        _text, origin, lineno = self.entries[pos]
+        return origin, lineno
+
+    def exact_position(self, paragraph: str) -> int | None:
+        return self._exact.get(paragraph)
+
+    def best_match(self, paragraph: str, *, candidates: int = 25) -> tuple[float, int | None]:
+        """(similitud en palabras, posición del párrafo de `sources/` más parecido)."""
+        hits: dict[int, int] = defaultdict(int)
+        for word in _keywords(paragraph):
+            for pos in self._index.get(word, ()):
+                hits[pos] += 1
+        if not hits:
+            return 0.0, None
+        wanted = _tokens(paragraph)
+        best, best_pos = 0.0, None
+        for pos, _shared in sorted(hits.items(), key=lambda kv: (-kv[1], kv[0]))[:candidates]:
+            ratio = SequenceMatcher(None, wanted, self._tokens[pos], autojunk=False).ratio()
+            if ratio > best:
+                best, best_pos = ratio, pos
+        return best, best_pos
+
+
+def load_manifest(root: Path) -> dict[str, dict]:
+    """Entradas del `MANIFEST` indexadas por `id`."""
+    manifest = root / "sources" / "MANIFEST.json"
+    if not manifest.exists():
+        return {}
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    return {norm["id"]: norm for norm in data.get("norms", []) if norm.get("id")}
+
+
+def check_literal_text(
+    root: Path,
+    errors: list[str],
+    *,
+    similarity: float = DEFAULT_SIMILARITY,
+    verbose: bool = False,
+    stats: dict[str, float] | None = None,
+) -> None:
+    """Cada párrafo que se parece a un párrafo de `sources/` tiene que ser idéntico."""
+    if not (root / "sources" / "MANIFEST.json").exists():
+        errors.append("Falta sources/MANIFEST.json: no hay texto legal fijado contra el que comparar")
+        return
+
+    started = time.perf_counter()
+    index = SourceIndex.from_manifest(root)
+    checked = matched = 0
+    near_misses: list[str] = []
+
+    for path in module_paths(root):
+        rel = path.relative_to(root)
+        for lineno, paragraph in iter_paragraphs(path.read_text(encoding="utf-8")):
+            if any(marker in paragraph for marker in NOTE_MARKERS):
+                continue
+            is_row = paragraph.startswith("|")
+            if len(paragraph) < (MIN_TABLE_ROW_CHARS if is_row else MIN_PARAGRAPH_CHARS):
+                continue
+            checked += 1
+            exact = index.exact_position(paragraph)
+            if exact is not None:
+                matched += 1
+                continue
+            decorated = _strip_decorations(paragraph)
+            if index.exact_position(decorated) is not None:
+                matched += 1
+                continue
+            ratio, pos = index.best_match(paragraph)
+            if pos is None:
+                continue
+            origin, origin_line = index.origin(pos)
+            if ratio >= similarity:
+                errors.append(
+                    f"Texto legal alterado en {rel}:{lineno}: no coincide byte a byte con {origin}:{origin_line} "
+                    f"(similitud {ratio:.2f}) — «{_snippet(paragraph)}»"
+                )
+            elif verbose and ratio >= NEAR_MISS_SIMILARITY:
+                near_misses.append(
+                    f"cerca del umbral ({ratio:.2f}) frente a {origin}:{origin_line} en {rel}:{lineno}: "
+                    f"«{_snippet(paragraph)}»"
+                )
+
+    if verbose:
+        for line in near_misses:
+            print(f"INFO - párrafo {line}")
+    if stats is not None:
+        stats["parrafos"] = checked
+        stats["identicos"] = matched
+        stats["segundos_texto_literal"] = time.perf_counter() - started
+
+
+def check_2027_wording(
+    root: Path,
+    errors: list[str],
+    *,
+    stats: dict[str, float] | None = None,
+) -> None:
+    """Ninguna línea exclusiva de la redacción con efectos 2027 puede estar en un módulo."""
+    started = time.perf_counter()
+    norms = load_manifest(root)
+    if not norms:
+        return
+
+    # Texto de cada módulo con las líneas y los párrafos unidos, para que una línea
+    # legal envuelta en varias líneas del Markdown se siga encontrando igual.
+    haystacks: list[tuple[str, Path, str]] = []
+    for path in module_paths(root):
+        text = path.read_text(encoding="utf-8")
+        joined = "\n".join(
+            [line.strip() for line in text.splitlines() if line.strip()]
+            + [paragraph for _lineno, paragraph in iter_paragraphs(text)]
+        )
+        haystacks.append((text, path.relative_to(root), joined))
+
+    revisions = 0
+    for norm in norms.values():
+        snapshot_id = norm.get("snapshot_of")
+        if not snapshot_id:
+            continue
+        current = norms.get(snapshot_id)
+        if current is None:
+            errors.append(
+                f"{norm['id']}: su instantánea declara 'snapshot_of': {snapshot_id}, que no está en el MANIFEST"
+            )
+            continue
+        snapshot_path = root / norm["local_path"]
+        current_path = root / current["local_path"]
+        if not snapshot_path.is_file() or not current_path.is_file():
+            continue
+        snapshot_lines = {line.strip() for line in snapshot_path.read_text(encoding="utf-8").splitlines()}
+        snapshot_text = snapshot_path.read_text(encoding="utf-8")
+        use_for = ", ".join(norm.get("use_for") or []) or "sin preceptos declarados"
+
+        for lineno, raw in enumerate(current_path.read_text(encoding="utf-8").splitlines(), start=1):
+            line = raw.strip()
+            if len(line) < MIN_LEGAL_LINE_CHARS or line in snapshot_lines:
+                continue
+            # Si la instantánea contiene la línea dentro de un párrafo más largo, no se
+            # puede atribuir la diferencia a la reforma: se descarta para no dar un falso
+            # positivo.
+            if line in snapshot_text:
+                continue
+            revisions += 1
+            for module_text, rel, haystack in haystacks:
+                if line not in haystack:
+                    continue
+                module_line = _locate(module_text, line)
+                errors.append(
+                    f"Redacción con efectos 2027 en {rel}:{module_line}: «{_snippet(line)}» solo existe en "
+                    f"{current['local_path']}:{lineno} y no en la instantánea {norm['local_path']} "
+                    f"(use_for: {use_for})"
+                )
+                break
+
+    if stats is not None:
+        stats["lineas_2027"] = revisions
+        stats["segundos_redaccion_2027"] = time.perf_counter() - started
+
+
+def check_negative_conditions(root: Path, warnings: list[str]) -> None:
+    """Avisa de cada `not` dentro de `under condition`: decide el auditor, no el script."""
+    for path in module_paths(root):
+        rel = path.relative_to(root)
+        for lineno, condition in _iter_under_conditions(path.read_text(encoding="utf-8")):
+            if not re.search(r"\bnot\b", condition):
+                continue
+            warnings.append(
+                f"Condición negativa en {rel}:{lineno}: «{_snippet(condition, 140)}» — "
+                "comprobar que es literal del BOE y no un atajo para silenciar un Conflict"
+            )
+
+
+def _iter_under_conditions(text: str) -> Iterator[tuple[int, str]]:
+    """Cada `under condition` de los bloques de código, con sus líneas de continuación."""
+    lines = text.splitlines()
+    in_code = False
+    for index, raw in enumerate(lines):
+        stripped = raw.strip()
+        if stripped.startswith(CODE_FENCE):
+            in_code = not in_code
+            continue
+        if not in_code or not stripped:
+            continue
+        match = re.match(r"^(\s*).*\bunder condition\b", raw)
+        if match is None:
+            continue
+        indent = len(match.group(1))
+        parts = [stripped]
+        for following in lines[index + 1 :]:
+            continuation = following.strip()
+            if not continuation:
+                continue
+            if len(following) - len(following.lstrip()) <= indent:
+                break
+            parts.append(continuation)
+        yield index + 1, " ".join(parts)
+
+
+def _locate(text: str, needle: str) -> int:
+    for lineno, paragraph in iter_paragraphs(text):
+        if needle in paragraph:
+            return lineno
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        if needle in line:
+            return lineno
+    return 0
+
+
+def _snippet(text: str, limit: int = 110) -> str:
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def run(
+    root: Path = ROOT,
+    *,
+    similarity: float = DEFAULT_SIMILARITY,
+    literal_text: bool = True,
+    verbose: bool = False,
+    stats: dict[str, float] | None = None,
+) -> tuple[list[str], list[str]]:
+    """Devuelve (errores, avisos) de las comprobaciones de texto legal."""
+    errors: list[str] = []
+    warnings: list[str] = []
+    if literal_text:
+        check_literal_text(root, errors, similarity=similarity, verbose=verbose, stats=stats)
+    check_2027_wording(root, errors, stats=stats)
+    check_negative_conditions(root, warnings)
+    return errors, warnings
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--root", type=Path, default=ROOT, help="raíz del repo (por defecto, este checkout)")
+    parser.add_argument(
+        "--similarity",
+        type=float,
+        default=DEFAULT_SIMILARITY,
+        help=f"similitud mínima para considerar un párrafo texto legal (por defecto {DEFAULT_SIMILARITY})",
+    )
+    parser.add_argument("--skip-literal-text", action="store_true", help="omite la comparación párrafo a párrafo")
+    parser.add_argument("--verbose", action="store_true", help="informa de los párrafos cerca del umbral")
+    args = parser.parse_args(argv)
+
+    stats: dict[str, float] = {}
+    errors, warnings = run(
+        args.root, similarity=args.similarity, literal_text=not args.skip_literal_text, verbose=args.verbose, stats=stats
+    )
+    for warning in warnings:
+        print(f"WARNING - {warning}")
+    for error in errors:
+        print(f"ERROR - {error}", file=sys.stderr)
+    print(
+        f"check_legal_text.py {('ERRORES' if errors else 'OK')}: "
+        f"{stats.get('parrafos', 0)} párrafos revisados, "
+        f"{stats.get('identicos', 0)} idénticos byte a byte al BOE, "
+        f"{stats.get('lineas_2027', 0)} líneas exclusivas de la redacción 2027 "
+        f"({stats.get('segundos_texto_literal', 0.0):.2f}s + "
+        f"{stats.get('segundos_redaccion_2027', 0.0):.2f}s)."
+    )
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
