@@ -1066,3 +1066,19 @@ scope Test_Minimum_Split_Negative_General_Base:
   # hasta 6.000 y al 10,50 % el resto): 570 + 420 - 527,25 = 462,75.
   assertion result.savings_base_gross_tax = $462.75
 ```
+
+```catala
+#[test]
+declaration scope Test_General_Average_Rate_Negative_Base:
+  output result scope State_gross_tax.StateGeneralScale
+
+scope Test_General_Average_Rate_Negative_Base:
+  # ADR 003 D-5: con base liquidable general negativa (art. 50.3) no hay tipo medio.
+  definition result.general_taxable_base equals -$5,000.00
+  definition result.state_personal_and_family_allowance equals $5,550.00
+  definition result.minimum_in_general_base equals $0.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.general_average_tax_rate = Absent
+  assertion result.general_base_gross_tax = $0.00
+```

@@ -191,7 +191,7 @@ scope StateGeneralScale:
   # medio en ese supuesto: se devuelve `Absent` en lugar de inventar un valor
   # (ADR 003 §3.e.4 y divergencia D-5).
   definition general_average_tax_rate equals
-    if general_taxable_base = $0 then Absent
+    if general_taxable_base <= $0 then Absent
     else
       Present content
         (Decimal.round_to_decimal of

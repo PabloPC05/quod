@@ -127,9 +127,11 @@ scope InternationalDoubleTaxation:
   # imponible de ese tipo (decisión 5). La cadena se hace en `decimal` y se convierte
   # a `money` una sola vez (ADR 003 §3.c.1). Con componentes positivos nulos no hay
   # renta integrada en la base y la proporción no existe: `$0`, no un cociente.
+  # Con base liquidable nula o negativa (arts. 48.a y 50.3) tampoco hay parte de
+  # base gravada en el extranjero que someter al art. 80.1.b): `$0`.
   label foreign_taxed_taxable_base_art_80_1_b
   definition foreign_taxed_taxable_base equals
-    if positive_income_components = $0 then $0
+    if positive_income_components <= $0 or taxable_base <= $0 then $0
     else
       $1.00 *
         ((decimal of taxable_base) * (decimal of foreign_income)
@@ -147,7 +149,9 @@ scope InternationalDoubleTaxation:
   # `State_gross_tax.StateGeneralScale.general_average_tax_rate` y
   # `Withholdings.EmploymentWithholdingRate.general_withholding_rate`. Con base
   # liquidable cero, o con cuota íntegra total cero —el reparto no existe—, la ley no
-  # fija ningún tipo: `Absent`, no `0.0` (ADR 003 §3.e.4 y divergencia D-5).
+  # fija ningún tipo: `Absent`, no `0.0` (ADR 003 §3.e.4 y divergencia D-5). Lo
+  # mismo con base liquidable negativa (art. 50.3): un tipo negativo daría, por
+  # producto de dos negativos, una deducción positiva falsa.
   # `integer of` sobre un `decimal` trunca hacia cero
   # (`src/core/fiscal_types.catala_en.md` §4.5), que es la operación que hace el
   # truncamiento del porcentaje: se pasa el porcentaje a centésimas, se trunca a
@@ -157,7 +161,7 @@ scope InternationalDoubleTaxation:
   # denominador puede ser cero legítimamente.
   label effective_average_tax_rate_art_80_2
   definition effective_average_tax_rate equals
-    if taxable_base = $0 or total_gross_tax = $0 then Absent
+    if taxable_base <= $0 or total_gross_tax <= $0 then Absent
     else
       Present content
         ((decimal of

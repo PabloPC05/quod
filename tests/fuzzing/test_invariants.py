@@ -869,6 +869,15 @@ def test_modelo100_core_identities(inputs):
         - cents(inputs.maternity_deduction_against_final_tax_due_in)
         - cents(inputs.large_family_and_disability_deduction_against_final_tax_due_in)
     )
+    # Art. 80.1.b) y 80.2: sin base liquidable positiva de un tipo de renta no hay
+    # parte gravada en el extranjero ni tipo medio, así que la deducción de ese
+    # tipo es cero (una base negativa no puede generar deducción por producto de
+    # dos negativos).
+    if cents(result.general_taxable_base) <= 0:
+        assert cents(result.general_income_double_taxation_deduction) == 0
+    if cents(result.savings_taxable_base) <= 0:
+        assert cents(result.savings_income_double_taxation_deduction) == 0
+    assert cents(result.international_double_taxation_deduction) >= 0
     # Art. 50.1: sin base imponible negativa, las reducciones no elevan la base.
     # Con base imponible general negativa (art. 50.3) la liquidable lo es también
     # y ninguna reducción la acerca a cero.

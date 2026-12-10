@@ -1090,3 +1090,26 @@ scope Test_W117_Large_Family_Special_Category_Shared_Single_Rounding:
   assertion deduction.large_family_deduction = $333.34
   assertion deduction.large_family_and_disability_deduction = $333.34
 ```
+
+## Base liquidable negativa en el art. 80 (cierre de la Oleada 1)
+
+```catala
+#[test]
+declaration scope Test_Double_Taxation_Negative_Taxable_Base:
+  output unit scope Differential_deductions.InternationalDoubleTaxation
+
+scope Test_Double_Taxation_Negative_Taxable_Base:
+  # Pérdida de actividad en España (base liquidable general negativa por el art.
+  # 50.3) con salario extranjero: no hay parte de base gravada en el extranjero ni
+  # tipo medio, y la deducción es cero aunque haya cuota íntegra autonómica.
+  definition unit.foreign_tax_paid equals $3,000.00
+  definition unit.net_tax_liability equals $500.00
+  definition unit.total_gross_tax equals $500.00
+  definition unit.income_type_gross_tax equals $500.00
+  definition unit.taxable_base equals -$10,000.00
+  definition unit.positive_income_components equals $20,000.00
+  definition unit.foreign_income equals $20,000.00
+  assertion unit.foreign_taxed_taxable_base = $0.00
+  assertion unit.effective_average_tax_rate = Absent
+  assertion unit.international_double_taxation_deduction = $0.00
+```
