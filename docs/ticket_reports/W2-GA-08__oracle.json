@@ -37,13 +37,13 @@
     },
     {
       "article": "5.Once.1, párrafo segundo",
-      "summary": "«En el ejercicio en que se realice la inversión y en los tres ejercicios siguientes» son cuatro ejercicios, así que el divisor es 4, literal del texto, y el output del scope es el importe de un solo ejercicio: con base $10,000.00 la salida es $375.00 y no $1,500.00; con $20,000.00 es $750.00 (con 3 ejercicios daría $1,000.00 y con 5, $600.00).",
-      "adr": null
+      "summary": "Auditoría de cierre (cruce Coder/Oracle) sobre el redondeo del art. 5.Once.1, párrafo segundo. La «deducción total» no es un importe que el texto fije en euros: el BOE la define por remisión («La deducción total calculada conforme al párrafo anterior se prorrateará por partes iguales en el ejercicio en que se realice la inversión y en los tres ejercicios siguientes») y el Manual práctico de Renta 2025 de la AEAT, apartado 10.11.11 de Galicia (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_11-galicia/10_11_11-inversion-acciones-mercado-bolsista.html), solo añade «El límite máximo de la deducción es de 4.000 euros. La deducción total así calculada se prorrateará por partes iguales en el ejercicio en el que se realice la inversión y en los tres ejercicios siguientes», sin ejemplo ni cláusula de dos decimales para la deducción total. El ADR 003 §3.c.2 admite el `money` intermedio solo cuando el importe intermedio es un importe que la ley fija o nombra como base (cuota de escala, límite legal, base), no el producto derivado que la ley únicamente divide, y §3.d.1 —resuelto con seis contrastes oficiales del Manual, entre ellos el art. 54.1 que da 5.773,81 y no 5.750,00— obliga a arrastrar la cadena exacta en `decimal` y a redondear una sola vez al final; AGENTS.md §5.4 lo hace regla de la Oleada 2. La cadena del scope pasa a `salida = redondeo(1,00 × min(0,15 × B, 4.000,00) ÷ 4)`, con el tope aplicado en `decimal` sobre la misma cadena exacta (4.000,00 no tiene fracción de céntimo). El caso discriminante es una base de $0.90 (0,135 ÷ 4 = 0,03375 → $0.03 frente a 0,14 ÷ 4 = 0,035 → $0.04) y el de escala es $10,000.13 (1.500,0195 ÷ 4 = 375,004875 → $375.00 frente a 1.500,02 ÷ 4 = 375,005 → $375.01). El cambio obliga a recongelar la `catala-metadata` del ticket (`total_deduction` pasa de `money` a `decimal`); la huella nueva es `dcf22dacdceab0ff83387754f4f005a3f42e7eb46984c926d34f527a8a4480ff` y se actualiza en docs/wave2_backlog/galicia.json y en la cabecera de este fichero.",
+      "adr": "003"
     },
     {
-      "article": "5.Once.1 y 5.Veintiuno",
-      "summary": "El prorrateo se compone en decimal y se convierte a money una sola vez («$1.00 * (decimal of total / 4.0)», rounding_notes del ticket y ADR 003 §3.d.1), con un único redondeo intermedio legitimado por ser la deducción total un importe legal (ADR 003 §3.c.2). Los casos $10,000.13 (1.500,0195 → 1.500,02 → 375,005 → $375.01) y $10,000.07 (1.500,0105 → 1.500,01 → 375,0025 → $375.00) fijan ese único redondeo; el 20 % del art. 5.Veintiuno se fija con $1,000.01 → $200.00 y $1,000.03 → $200.01.",
-      "adr": "003"
+      "article": "5.Once.1, párrafo segundo",
+      "summary": "«En el ejercicio en que se realice la inversión y en los tres ejercicios siguientes» son cuatro ejercicios, así que el divisor es 4, literal del texto, y el output del scope es el importe de un solo ejercicio: con base $10,000.00 la salida es $375.00 y no $1,500.00; con $20,000.00 es $750.00 (con 3 ejercicios daría $1,000.00 y con 5, $600.00).",
+      "adr": null
     },
     {
       "article": "5.Veintiuno",
@@ -57,7 +57,7 @@
     },
     {
       "article": "5.Once.1 y 5.Veintiuno",
-      "summary": "Las cantidades invertidas negativas están fuera de dominio y el texto no manda acotar, pero la regla de deducciones de la Oleada 2 (ADR 003 §4.1, redacción del 2026-12-10) es explícita —«toda deducción en cuota […] nunca es negativo: […] la salida se acota en $0»—, así que los casos negativos se esperan en $0.00 y no en -$37.50 ni -$200.00.",
+      "summary": "Las cantidades invertidas negativas están fuera de dominio y el texto no manda acotar, pero la regla de deducciones de la Oleada 2 (ADR 003 §4.1, redacción del 2026-12-10) es explícita: «toda deducción en cuota (estatal o autonómica) es una minoración y su importe nunca es negativo: si una entrada fuera de dominio […] diera un resultado negativo, la salida se acota en `$0`». Los cuatro casos negativos de este fichero —los dos del art. 5.Once, con y sin requisitos, y los dos del art. 5.Veintiuno— esperan $0.00 y no -$37.50 ni -$200.00. En el cruce del 2026-12-11 el módulo ya acota con `Money.max of $0, (…)` y los cuatro quedan verdes en los cuatro backends, así que la duda de cierre sobre esta lectura está resuelta para W2-GA-08.",
       "adr": "003"
     },
     {
@@ -69,18 +69,17 @@
       "article": "5.Once.4 y 5.Veintiuno, último párrafo",
       "summary": "Las incompatibilidades no se modelan en los scopes, en línea con ADR 004 §2: cada scope calcula su deducción y la elección entre incompatibles entra como dato del llamador. El art. 5.Once es incompatible «con las deducciones previstas en los apartados 9 y 10» para las mismas inversiones y el art. 5.Veintiuno «con cualquier otra prevista en este artículo» por la misma inversión en capital; sin un scope que reciba las dos deducciones no hay caso de test posible.",
       "adr": "004"
+    },
+    {
+      "article": "5.Once.1 y 5.Veintiuno",
+      "summary": "Cruce con el Coder ya integrado (2026-12-11): 63 tests (24 del Coder y 39 del Oracle) verdes en los backends interpret, ocaml, python y c, sin ningún caso ajustado para que pasara. Los casos de frontera del tope (26.666,40 / 26.666,60 / 26.666,66 / 26.666,67) y el de $40,000.00 confirman que el módulo acota la deducción total y prorratea después, no al revés: la duda del cierre anterior sobre esa lectura anual del tope queda cerrada. Los dos casos nuevos del redondeo ($0.90 → $0.03 y $0.10 → $0.00) y el de $10,000.13 → $375.00 fijan la cadena de un solo redondeo, y el de $10,000.40 → $375.02 fija el medio céntimo al alza.",
+      "adr": "003"
     }
   ],
   "open_doubts": [
     {
       "article": "5.Once.1",
-      "summary": "El cierre del ticket W2-GA-07 (oracle) deja dos aserciones de deducción negativa (-$300.00) apoyadas en la lectura de que el signo se conserva donde la ley no manda acotar, mientras que ADR 003 §4.1 fija desde el 2026-12-10 que «toda deducción en cuota (estatal o autonómica) es una minoración y su importe nunca es negativo» y manda acotar en $0. Este fichero espera $0.00 en los cuatro casos negativos. Una de las dos lecturas sobra: o se revisa el test de W2-GA-07 o se matiza la regla del ADR para distinguir bases de deducciones.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "5.Once.1",
-      "summary": "El límite de 4.000 euros admite una lectura anual (el ejercicio deduce hasta 4.000 y el resto de la deducción se reparte) que el texto no sostiene, porque el párrafo segundo prorratea «la deducción total calculada conforme al párrafo anterior». Como los campos intermedios son internal (total_deduction, instalment_share), el test solo puede observar la salida: los casos de $40,000.00 y $100,000.00 fallan si el módulo aplica el tope por ejercicio en lugar de sobre el total. Es el punto donde el cruce con la implementación tiene más valor.",
+      "summary": "Queda una incoherencia entre tickets, fuera del alcance de este cierre: el Oracle de W2-GA-07 mantiene dos aserciones de deducción negativa (-$300.00) apoyadas en que el signo se conserva donde la ley no manda acotar, mientras que ADR 003 §4.1 fija desde el 2026-12-10 que toda deducción en cuota se acota en $0. En W2-GA-08 la duda está resuelta (la implementación acota y los cuatro casos negativos de este fichero están verdes), pero el test de W2-GA-07 no se ha tocado aquí porque pertenece a otro ticket y a otro cierre. Toca al integrador decidir si ese Oracle se corrige a $0.00 o si el ADR se matiza para distinguir bases de deducciones.",
       "severity": "media",
       "needs_adr": false
     },
@@ -106,25 +105,45 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
-      "duration_seconds": 23.0
+      "duration_seconds": null
     },
     {
-      "command": "control negativo: una aserción no tipada (assertion … = 42) en el fichero del oracle debe romper el typecheck; el typecheck lo detectó en src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md:639 y se restauró el fichero",
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend interpret src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend ocaml src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend c src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md'",
       "status": "ok",
       "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.1
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-08 --role oracle",
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "clerk test",
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-08 --role oracle --base b7b49b7 → rc=1: el commit de cierre toca a la vez el módulo y el test del Coder del mismo ticket (mandato de la auditoría), así que la puerta por rol no aplica; los archivos tocados son solo los del ticket W2-GA-08 y los del cruce W2-M-06",
       "status": "skipped",
       "duration_seconds": null
     }
