@@ -4,14 +4,74 @@
     "LIRPF_35_2006",
     "RIRPF_439_2007"
   ],
-  "max_parallel_agents": 20,
+  "max_parallel_agents": 12,
   "batches": {
-    "Batch-0": "Pre-requisito serial (1 agente): descargar BOE en sources/, fijar MANIFEST.json y congelar src/core/",
+    "Batch-0": "Serial, ya cerrado en su mayor parte (Oleada 0: sources/ fijado, Fiscal_types congelado). Quedan 2 tickets de archivos disjuntos: B0-01 instantánea de la redacción vigente en 2026 de los preceptos con reformas de efectos 2027, y B0-02 Fiscal_math (escala progresiva genérica). Los esqueletos de los 20 módulos están creados y registrados en clerk.toml por el orquestador.",
     "Batch-1": "12 subagentes DeepSeek en paralelo (W1-01 .. W1-12): fuentes de renta, exenciones, minimos y unidad familiar",
     "Batch-2": "6 subagentes DeepSeek en paralelo (W1-13 .. W1-18): integracion bases, reducciones, cuotas, deducciones y retenciones",
     "Batch-3": "2 subagentes DeepSeek integradores (W1-19 .. W1-20): Ley Beckham, obligacion de declarar y Modelo 100"
   },
   "tickets": [
+    {
+      "id": "B0-01",
+      "batch": "Batch-0",
+      "depends_on": [],
+      "module_name": null,
+      "title": "Instantánea de la redacción vigente en 2026 de los preceptos reformados con efectos 2027",
+      "target_file": "sources/lirpf_35_2006/2026/pre2027/",
+      "test_file": null,
+      "articles": [
+        "LIRPF 24",
+        "LIRPF 85",
+        "LIRPF 101.11",
+        "LIRPF DA 61",
+        "RIRPF 85",
+        "RIRPF 109.2",
+        "RIRPF 110.5",
+        "RIRPF DT 22"
+      ],
+      "scopes": [],
+      "boundary_thresholds": [],
+      "extra_files": [
+        "sources/MANIFEST.json",
+        "sources/README.md",
+        "scripts/fetch_norm.sh"
+      ],
+      "notes": [],
+      "glossary_proposal_file": null
+    },
+    {
+      "id": "B0-02",
+      "batch": "Batch-0",
+      "depends_on": [],
+      "module_name": "Fiscal_math",
+      "title": "Escala progresiva genérica (Fiscal_math)",
+      "target_file": "src/core/fiscal_math.catala_en.md",
+      "test_file": "src/core/tests/test_fiscal_math.catala_en.md",
+      "articles": [
+        "LIRPF 63.1",
+        "LIRPF 65",
+        "LIRPF 66"
+      ],
+      "scopes": [
+        "ProgressiveScale"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$12,450.00",
+        "$20,200.00",
+        "$35,200.00",
+        "$60,000.00",
+        "$300,000.00"
+      ],
+      "extra_files": [
+        "docs/GLOSSARY.md"
+      ],
+      "notes": [
+        "Único ticket autorizado a tocar src/core/ y docs/GLOSSARY.md en esta oleada."
+      ],
+      "glossary_proposal_file": null
+    },
     {
       "id": "W1-01",
       "batch": "Batch-1",
@@ -19,8 +79,6 @@
       "articles": [
         "LIRPF 6",
         "LIRPF 7",
-        "LIRPF 12",
-        "LIRPF 13",
         "LIRPF 14",
         "RIRPF 1-7"
       ],
@@ -31,15 +89,19 @@
       "scopes": [
         "SeveranceExemption",
         "ForeignWorkExemption",
-        "GeneralExemptions",
-        "TaxPeriodAndAccrual"
+        "GeneralExemptions"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€180,000.00",
-        "€60,100.00",
+        "$0",
+        "$180,000.00",
+        "$60,100.00",
         "|2026-12-31|"
-      ]
+      ],
+      "extra_files": [],
+      "notes": [
+        "Devengo y período (arts. 12-13) ya están en Fiscal_types.TaxPeriod: no se redeclaran. El art. 14 (imputación temporal) se modela solo como reglas de imputación, usando TaxPeriod."
+      ],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-01.md"
     },
     {
       "id": "W1-02",
@@ -63,11 +125,14 @@
         "GrossEmploymentIncome"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€300,000.00",
-        "€700,000.00",
-        "€1,000,000.00"
-      ]
+        "$0",
+        "$300,000.00",
+        "$700,000.00",
+        "$1,000,000.00"
+      ],
+      "extra_files": [],
+      "notes": [],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-02.md"
     },
     {
       "id": "W1-03",
@@ -88,11 +153,17 @@
         "NetEmploymentIncome"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€6,500.00",
-        "€14,852.00",
-        "€19,747.50"
-      ]
+        "$0",
+        "$6,500.00",
+        "$14,852.00",
+        "$17,673.52",
+        "$19,747.50"
+      ],
+      "extra_files": [],
+      "notes": [
+        "Recibe gross_employment_income como input (no usa Employment_gross)."
+      ],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-03.md"
     },
     {
       "id": "W1-04",
@@ -107,20 +178,27 @@
       "module_name": "Real_estate_income",
       "target_file": "src/lirpf/2026/real_estate_income.catala_en.md",
       "test_file": "src/lirpf/tests/test_real_estate_income.catala_en.md",
-      "depends_on": [],
+      "depends_on": [
+        "B0-01"
+      ],
       "scopes": [
         "RealEstateDeductibleExpenses",
         "ResidentialLeaseReduction",
         "NetRealEstateIncome"
       ],
       "boundary_thresholds": [
-        "€0",
+        "$0",
         "3%",
         "50%",
         "60%",
         "70%",
         "90%"
-      ]
+      ],
+      "extra_files": [],
+      "notes": [
+        "Contiene preceptos con reforma de efectos 1-1-2027 (art. 24 / art. 85 / art. 101.11 LIRPF y arts. 85, 109.2, 110.5 RIRPF): usar la redacción 2026 de sources/.../pre2027/."
+      ],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-04.md"
     },
     {
       "id": "W1-05",
@@ -141,9 +219,12 @@
         "NetMovableCapitalIncome"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€300,000.00"
-      ]
+        "$0",
+        "$300,000.00"
+      ],
+      "extra_files": [],
+      "notes": [],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-05.md"
     },
     {
       "id": "W1-06",
@@ -166,10 +247,13 @@
         "DirectBusinessNetIncome"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€2,000.00",
-        "€600,000.00"
-      ]
+        "$0",
+        "$2,000.00",
+        "$600,000.00"
+      ],
+      "extra_files": [],
+      "notes": [],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-06.md"
     },
     {
       "id": "W1-07",
@@ -189,11 +273,14 @@
         "BusinessIncomeReductions"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€100,000.00",
-        "€125,000.00",
-        "€250,000.00"
-      ]
+        "$0",
+        "$100,000.00",
+        "$125,000.00",
+        "$250,000.00"
+      ],
+      "extra_files": [],
+      "notes": [],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-07.md"
     },
     {
       "id": "W1-08",
@@ -216,9 +303,12 @@
         "WashSaleLossBlock"
       ],
       "boundary_thresholds": [
-        "€0",
+        "$0",
         "65"
-      ]
+      ],
+      "extra_files": [],
+      "notes": [],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-08.md"
     },
     {
       "id": "W1-09",
@@ -241,10 +331,13 @@
         "AbatementCoefficientsDT9"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€240,000.00",
-        "€400,000.00"
-      ]
+        "$0",
+        "$240,000.00",
+        "$400,000.00"
+      ],
+      "extra_files": [],
+      "notes": [],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-09.md"
     },
     {
       "id": "W1-10",
@@ -259,16 +352,23 @@
       "module_name": "Imputed_income",
       "target_file": "src/lirpf/2026/imputed_income.catala_en.md",
       "test_file": "src/lirpf/tests/test_imputed_income.catala_en.md",
-      "depends_on": [],
+      "depends_on": [
+        "B0-01"
+      ],
       "scopes": [
         "ImputedRealEstateIncome",
         "ImageRightsAndCFC"
       ],
       "boundary_thresholds": [
-        "€0",
+        "$0",
         "1.1%",
         "2%"
-      ]
+      ],
+      "extra_files": [],
+      "notes": [
+        "Contiene preceptos con reforma de efectos 1-1-2027 (art. 24 / art. 85 / art. 101.11 LIRPF y arts. 85, 109.2, 110.5 RIRPF): usar la redacción 2026 de sources/.../pre2027/."
+      ],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-10.md"
     },
     {
       "id": "W1-11",
@@ -282,23 +382,29 @@
         "LIRPF 60",
         "LIRPF 61"
       ],
-      "module_name": "Personal_family_allowances",
-      "target_file": "src/lirpf/2026/personal_family_allowances.catala_en.md",
-      "test_file": "src/lirpf/tests/test_personal_family_allowances.catala_en.md",
+      "module_name": "Minimo_personal",
+      "target_file": "src/lirpf/2026/minimo_personal.catala_en.md",
+      "test_file": "src/lirpf/tests/test_minimo_personal.catala_en.md",
       "depends_on": [],
       "scopes": [
+        "TaxpayerPersonalAllowance",
         "DescendantsAllowance",
         "AscendantsAllowance",
         "DisabilityAllowance",
         "TotalPersonalAndFamilyAllowance"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€1,800.00",
-        "€8,000.00",
+        "$0",
+        "$1,800.00",
+        "$8,000.00",
         "65",
         "75"
-      ]
+      ],
+      "extra_files": [],
+      "notes": [
+        "Amplía el módulo existente Minimo_personal (art. 57) en lugar de crear otro: evita duplicar TaxpayerPersonalAllowance. La edad pasa a calcularse con Fiscal_types.CompletedAge a TaxPeriod.accrual_date (art. 61.3.ª)."
+      ],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-11.md"
     },
     {
       "id": "W1-12",
@@ -318,10 +424,13 @@
         "JointFilingReduction"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€2,150.00",
-        "€3,400.00"
-      ]
+        "$0",
+        "$2,150.00",
+        "$3,400.00"
+      ],
+      "extra_files": [],
+      "notes": [],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-12.md"
     },
     {
       "id": "W1-13",
@@ -353,9 +462,12 @@
         "SavingsTaxBase"
       ],
       "boundary_thresholds": [
-        "€0",
+        "$0",
         "25%"
-      ]
+      ],
+      "extra_files": [],
+      "notes": [],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-13.md"
     },
     {
       "id": "W1-14",
@@ -382,11 +494,14 @@
         "TaxableBases"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€1,500.00",
-        "€10,000.00",
+        "$0",
+        "$1,500.00",
+        "$10,000.00",
         "30%"
-      ]
+      ],
+      "extra_files": [],
+      "notes": [],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-14.md"
     },
     {
       "id": "W1-15",
@@ -403,6 +518,7 @@
       "target_file": "src/lirpf/2026/state_gross_tax.catala_en.md",
       "test_file": "src/lirpf/tests/test_state_gross_tax.catala_en.md",
       "depends_on": [
+        "B0-02",
         "W1-11",
         "W1-14"
       ],
@@ -412,13 +528,18 @@
         "StateGrossTax"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€12,450.00",
-        "€20,200.00",
-        "€35,200.00",
-        "€60,000.00",
-        "€300,000.00"
-      ]
+        "$0",
+        "$12,450.00",
+        "$20,200.00",
+        "$35,200.00",
+        "$60,000.00",
+        "$300,000.00"
+      ],
+      "extra_files": [],
+      "notes": [
+        "Usa la escala progresiva genérica de Fiscal_math; no declara su propio tipo de escala."
+      ],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-15.md"
     },
     {
       "id": "W1-16",
@@ -446,11 +567,14 @@
         "StateNetTaxLiability"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€250.00",
-        "€9,040.00",
-        "€100,000.00"
-      ]
+        "$0",
+        "$250.00",
+        "$9,040.00",
+        "$100,000.00"
+      ],
+      "extra_files": [],
+      "notes": [],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-16.md"
     },
     {
       "id": "W1-17",
@@ -476,10 +600,13 @@
         "LargeFamilyAndDisabilityDeduction"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€1,200.00",
-        "€2,400.00"
-      ]
+        "$0",
+        "$1,200.00",
+        "$2,400.00"
+      ],
+      "extra_files": [],
+      "notes": [],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-17.md"
     },
     {
       "id": "W1-18",
@@ -495,6 +622,8 @@
       "target_file": "src/lirpf/2026/withholdings.catala_en.md",
       "test_file": "src/lirpf/tests/test_withholdings.catala_en.md",
       "depends_on": [
+        "B0-01",
+        "B0-02",
         "W1-03",
         "W1-11"
       ],
@@ -504,11 +633,18 @@
         "QuarterlyInstallmentsMod130"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€15,876.00",
-        "€22,000.00",
-        "€33,007.20"
-      ]
+        "$0",
+        "$15,876.00",
+        "$22,000.00",
+        "$33,007.20"
+      ],
+      "extra_files": [],
+      "notes": [
+        "Contiene preceptos con reforma de efectos 1-1-2027 (art. 24 / art. 85 / art. 101.11 LIRPF y arts. 85, 109.2, 110.5 RIRPF): usar la redacción 2026 de sources/.../pre2027/.",
+        "Usa la escala progresiva genérica de Fiscal_math; no declara su propio tipo de escala.",
+        "RIRPF 74-112 es muy amplio: modelar solo el procedimiento general de retención del trabajo (cálculo del tipo), los tipos fijos y el pago fraccionado del Modelo 130."
+      ],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-18.md"
     },
     {
       "id": "W1-19",
@@ -530,9 +666,12 @@
         "BeckhamTaxLiability"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€600,000.00"
-      ]
+        "$0",
+        "$600,000.00"
+      ],
+      "extra_files": [],
+      "notes": [],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-19.md"
     },
     {
       "id": "W1-20",
@@ -559,13 +698,24 @@
         "Modelo100StateReturn"
       ],
       "boundary_thresholds": [
-        "€0",
-        "€1,000.00",
-        "€1,500.00",
-        "€1,600.00",
-        "€15,876.00",
-        "€22,000.00"
-      ]
+        "$0",
+        "$1,000.00",
+        "$1,500.00",
+        "$1,600.00",
+        "$15,876.00",
+        "$22,000.00"
+      ],
+      "extra_files": [],
+      "notes": [],
+      "glossary_proposal_file": "docs/glossary_proposals/W1-20.md"
     }
+  ],
+  "contract_rules": [
+    "Cada ticket solo edita target_file, test_file, extra_files y docs/glossary_proposals/<id>.md (verify-scope lo bloquea).",
+    "Los esqueletos ya existen y están registrados en clerk.toml: conserva la cabecera `> Module`.",
+    "Batch-1 solo usa `> Using Fiscal_types` (y Fiscal_math si existe); nunca otro módulo de la misma tanda. Los datos de otro ticket entran como input con el nombre del glosario.",
+    "boundary_thresholds son orientativos: los umbrales válidos son los del texto legal fijado en sources/. Si difieren, manda el texto y se avisa en el informe.",
+    "Si un artículo tiene nota de reforma con efectos 1-1-2027, se usa la redacción vigente en 2026 de sources/lirpf_35_2006/2026/pre2027/ (ticket B0-01).",
+    "Alcance acotado: de rangos largos del RIRPF solo se modela lo necesario para los scopes del ticket; 150-400 líneas por módulo."
   ]
 }

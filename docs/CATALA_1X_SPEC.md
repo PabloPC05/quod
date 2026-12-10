@@ -1,10 +1,12 @@
 # Guía rápida de Catala 1.x para subagentes (DeepSeek)
 
-Usa EXCLUSIVAMENTE esta sintaxis de **Catala 1.x**. Cualquier sintaxis de Catala 0.x o inventada fallará en `clerk typecheck`.
+Versión instalada: **Catala 1.3.2** (`LD_LIBRARY_PATH= nix develop --command <cmd>`). Todo lo de esta guía está **comprobado contra ese compilador** (no es de memoria). Cualquier sintaxis de Catala 0.x o inventada fallará en `clerk typecheck`; si dudas de una construcción, pruébala con `clerk typecheck` antes de usarla, no la supongas.
 
 ## 1. Estructura obligatoria de un módulo (`src/lirpf/2026/<modulo>.catala_en.md`)
 
-```markdown
+El archivo ya existe como esqueleto registrado en `clerk.toml`: **conserva la cabecera `> Module ...` tal cual** y rellena el resto.
+
+````markdown
 > Module Nombre_modulo
 > Using Fiscal_types
 
@@ -22,54 +24,79 @@ declaration scope NombreScope:
 
 ```catala
 scope NombreScope:
+  definition variable_intermedia equals entrada_dinero * 50%
+
   label regla_general
   definition resultado_final equals entrada_dinero
 
   exception regla_general
   definition resultado_final
   under condition condicion_booleana
-  consequence equals €0
+  consequence equals $0
 ```
-```
+````
 
-## 2. Tipos primitivos y literales exactos
+Uso de otro módulo: `> Using Fiscal_types` y referencias cualificadas (`Fiscal_types.TaxPeriod`, `Fiscal_types.ResidenceTerritory`). Los constructores de enumeraciones importadas se escriben sin prefijo (`Individual`, `CommonRegime content Madrid`).
 
-- **Dinero (`money`):** `€0`, `€5,550`, `€14,852.00` (separador de miles `,` y decimal `.`). Operaciones: `+`, `-`, `*` con `decimal` o `integer` (`€1,000 * 19%`), redondeo explícito con `round €12.345`.
-- **Decimales y porcentajes (`decimal`):** `0.25`, `19%` (equivale a `0.19`). Conversión desde entero: `decimal of x`.
+## 2. Tipos primitivos y literales (comprobado)
+
+- **Dinero (`money`):** prefijo **`$`**, nunca `€` (el `€` es del dialecto francés y no parsea en `catala_en`): `$0`, `$5,550`, `$14,852.00`, `$17,673.52`. Miles con `,`, decimales con `.`, **máximo dos decimales** (`$1.005` es error de sintaxis).
+- **Redondeo de `money`:** cada operación redondea a céntimos alejándose de cero (`$1 / 8 = $0.13`), y redondea **en cada paso**. `round of $12.35` redondea al euro. Detalle en `src/core/fiscal_types.catala_en.md` §4. No inventes reglas de redondeo de la AEAT.
+- **Decimales y porcentajes (`decimal`):** `0.25`, `19%` (= `0.19`), `1.75`. `money * decimal` → `money` (`$1,000 * 19%`). Conversión: `decimal of 3`, `integer of $3.50` (redondea), `integer of 3.99` (trunca).
 - **Enteros (`integer`):** `0`, `65`, `2026`.
-- **Booleanos (`boolean`):** `true`, `false`, `and`, `or`, `not`.
-- **Fechas (`date`) y duraciones (`duration`):** `|2026-12-31|`, `365 day`, `1 year`.
+- **Booleanos:** `true`, `false`, `and`, `or`, `not`.
+- **Fechas y duraciones:** `|2026-12-31|`, `|2026-01-01| + 365 day`, `1 year`. Funciones: `Date.of_year_month_day of (2026, 12, 31)`, `Date.get_year of d`.
+- **Mínimo / máximo:** `Money.min of $1, $2`, `Money.max of $1, $2`, `Integer.min of a, b`, `Decimal.max of a, b` (no existe `max of` a secas).
+- **Opcionales:** `optional of date`, constructores `Present content x` / `Absent`, con `match ... with pattern -- Absent: ... -- Present content x: ...`.
 - **Listas (`list of T`):**
-  - Suma: `sum money of item.importe for item in lista`
-  - Conteo: `number of item in lista`
-  - Filtro: `sum money of item.importe for item in lista such that item.es_valido`
-  - Existencia / universal: `exists item in lista such that ...`, `for all item in lista we have ...`
+  - Suma: `Money.sum of (map each x among lista to x.importe)` (`sum money of` está obsoleto: da aviso).
+  - Filtro: `list of x among lista such that x.es_valido`
+  - Suma filtrada: `Money.sum of (map each x among (list of x among lista such that x.es_valido) to x.importe)`
+  - Conteo: `number of lista`
+  - Existencia / universal: `exists x among lista such that x.es_valido`, `for all x among lista we have x.es_valido`
 
 ## 3. Reglas de lógica por defecto (`label` y `exception`)
 
 1. Toda definición base que pueda ser modificada por un apartado posterior lleva `label nombre_regla`.
-2. La excepción declara `exception nombre_regla` (o `exception regla_anterior` si encadena prioridades).
+2. La excepción declara `exception nombre_regla`; una excepción de excepción lleva su propio `label` y la siguiente apunta a ese label (ver `TaxPeriod` en `src/core/fiscal_types.catala_en.md`).
 3. **Prohibido** escribir `under condition not excepcion_b` en la regla base para evitar conflictos: deja que `exception` resuelva la prioridad.
-4. Para funciones por tramos (escalas), usa un *scope* auxiliar o suma tramo a tramo con expresiones `if ... then ... else ...` sin mutabilidad.
+4. Escalas por tramos: usa el *scope* genérico de `Fiscal_math` cuando exista; mientras tanto, `if ... then ... else ...` sin mutabilidad. No declares tu propio tipo de escala.
 
 ## 4. Estructura obligatoria de tests (`src/lirpf/tests/test_<modulo>.catala_en.md`)
 
-```markdown
+El *scope* probado se cualifica con el nombre del módulo (en Catala 1.x es obligatorio):
+
+````markdown
 > Using Nombre_modulo
 
 ```catala
 #[test]
 declaration scope Test_Modulo_Frontera:
-  output result scope NombreScope
+  output result scope Nombre_modulo.NombreScope
 
 scope Test_Modulo_Frontera:
-  definition result.entrada_dinero equals €14,852.00
+  definition result.entrada_dinero equals $14,852.00
   definition result.condicion_booleana equals false
-  assertion result.resultado_final = €14,852.00
+  assertion result.resultado_final = $14,852.00
 ```
+````
+
+Cada umbral `u` del texto legal lleva 4 tests: `0`, `u - 0.01`, `u`, `u + 0.01`.
+
+## 5. Comprobación obligatoria antes de terminar
+
+```bash
+LD_LIBRARY_PATH= nix develop --command bash -c '
+  clerk typecheck &&
+  clerk test --backend ocaml && clerk test --backend python && clerk test --backend c &&
+  clerk build'
+python3 scripts/check_repo.py
+python3 scripts/orchestrate_wave1.py verify-scope W1-XX
 ```
 
-## 5. Antipatrón prohibido
-- No redefinir `AutonomousCommunity`, `FilingMode` ni `DisabilityLevel` (vienen de `Fiscal_types`).
-- No modificar ni un carácter del texto del BOE copiado en el cuerpo Markdown.
-- No tocar `clerk.toml`, `docs/COVERAGE.md` ni `src/core/*` desde un worktree de tarea.
+## 6. Antipatrones prohibidos
+
+- Redefinir tipos o *scopes* de `Fiscal_types` / `Fiscal_math` (`TaxPeriod`, `CompletedAge`, `ResidenceTerritory`, `CommonRegimeAutonomousCommunity`, `FilingMode`, `DisabilityLevel`…). `AutonomousCommunity` ya no existe.
+- `> Using` de otro módulo de tu misma tanda: los datos que vengan de otro ticket entran como `input` con el nombre del glosario; la integración se hace en la tanda siguiente.
+- Modificar un solo carácter del texto del BOE copiado en el cuerpo Markdown.
+- Tocar `clerk.toml`, `docs/COVERAGE.md`, `docs/GLOSSARY.md`, `src/core/*` o cualquier archivo fuera de tu contrato. Los nombres nuevos se proponen en `docs/glossary_proposals/W1-XX.md`.

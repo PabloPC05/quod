@@ -29,9 +29,12 @@ El backlog completo de Oleada 1 está estructurado en **`docs/WAVE1_BACKLOG.json
 
 #### Por qué se divide en 3 tandas DAG (en lugar de 20 agentes a ciegas)
 Si los 20 agentes escriben a la vez sin tener compiladas las estructuras de salida de las fuentes de renta, los módulos de liquidación (`W1-13`..`W1-20`) inventarán campos incompatibles. Con el DAG de `WAVE1_BACKLOG.json`:
-- **Batch 0 (Serial · 1 agente · ~30 min):** descarga `BOE-A-2006-20764.md` y `BOE-A-2007-6820.md` en `sources/`, actualiza `sources/MANIFEST.json` y congela `src/core/fiscal_types.catala_en.md` + `src/core/fiscal_math.catala_en.md` (escala progresiva genérica y redondeos).
-- **Batch 1 (Paralelo · 12 subagentes DeepSeek simultáneos · `W1-01` .. `W1-12`):**
-  - `W1-01`: Hecho imponible, exenciones (art. 7.e/h/j/k/l/p/y) y devengo (arts. 12–14).
+- **Batch 0 (2 subagentes, archivos disjuntos):** la descarga de `sources/` y la congelación de `Fiscal_types` ya se cerraron en la Oleada 0. Quedan:
+  - `B0-01`: instantánea en `sources/lirpf_35_2006/2026/pre2027/` de la redacción vigente en 2026 de los preceptos con reformas de efectos 1-1-2027 (arts. 24, 85, 101.11 y DA 61.ª LIRPF; arts. 85, 109.2, 110.5 y DT 22.ª RIRPF), fijada en `MANIFEST.json`. Bloquea `W1-04`, `W1-10` y `W1-18`.
+  - `B0-02`: `src/core/fiscal_math.catala_en.md` (escala progresiva genérica). Único ticket que toca `src/core/` y `GLOSSARY.md`. Bloquea `W1-15` y `W1-18`.
+  - Hecho por el orquestador: esqueletos de los 20 módulos registrados en `clerk.toml` (así cada agente toca solo sus archivos y `check_repo.py` pasa en cada worktree), `W1-11` amplía `Minimo_personal` en lugar de duplicarlo, `W1-01` no redeclara el devengo (ya en `Fiscal_types.TaxPeriod`) y `CATALA_1X_SPEC.md` corregido contra el compilador (`$`, no `€`).
+- **Batch 1 (Paralelo · 10 subagentes DeepSeek junto a Batch 0, y `W1-04`/`W1-10` en cuanto cierre `B0-01`; máximo 12 simultáneos):**
+  - `W1-01`: Hecho imponible, exenciones (art. 7.e/h/j/k/l/p/y) e imputación temporal (art. 14; el devengo de los arts. 12–13 ya está en `Fiscal_types`).
   - `W1-02`: Rendimientos íntegros del trabajo, irregulares (art. 18) y especie (arts. 42–43).
   - `W1-03`: Gastos deducibles y reducción rendimientos del trabajo (arts. 19–20).
   - `W1-04`: Capital inmobiliario y reducciones alquiler vivienda (arts. 22–24).
@@ -43,7 +46,7 @@ Si los 20 agentes escriben a la vez sin tener compiladas las estructuras de sali
   - `W1-10`: Imputación rentas inmobiliarias (art. 85), atribución y transparencia/imagen (arts. 86–92).
   - `W1-11`: Mínimo personal y familiar completo (arts. 56–61, ampliando `Minimo_personal`).
   - `W1-12`: Tributación familiar: unidad familiar y opción conjunta (arts. 82–84).
-- **Wave Gate 1:** `python3 scripts/orchestrate_wave1.py verify-scope W1-XX` en cada worktree + auditoría ciega + merge en `main` + `clerk test`.
+- **Wave Gate 1:** `python3 scripts/orchestrate_wave1.py verify-scope W1-XX` en cada worktree + auditoría ciega por un modelo distinto (Claude) sobre `sources/` + diff + merge en `main` (el Integrador incorpora `docs/glossary_proposals/` a `GLOSSARY.md` y actualiza `COVERAGE.md`) + `clerk test` en los 3 backends.
 - **Batch 2 (Paralelo · 6 subagentes DeepSeek simultáneos · `W1-13` .. `W1-18`):**
   - `W1-13`: Integración y compensación de rentas general y ahorro (arts. 44–49).
   - `W1-14`: Reducciones de base imponible: planes de pensiones, pensiones compensatorias y conjunta (arts. 50–55).
@@ -59,10 +62,10 @@ Si los 20 agentes escriben a la vez sin tener compiladas las estructuras de sali
 
 #### Cómo lanzar cada subagente sin colisiones
 ```bash
-# 1. Generar comando de worktree aislado + prompt cerrado con contrato de archivos y scopes
+# 1. Prompt cerrado con contrato de archivos y scopes (el worktree lo crea el orquestador)
 python3 scripts/orchestrate_wave1.py prompt W1-03
 
-# 2. Al terminar el agente, bloquear cualquier edición fuera de sus 2 archivos asignados
+# 2. Al terminar el agente, bloquear cualquier edición fuera de su contrato (target, test, extra_files y propuesta de glosario)
 python3 scripts/orchestrate_wave1.py verify-scope W1-03
 ```
 

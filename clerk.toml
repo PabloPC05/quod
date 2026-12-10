@@ -7,6 +7,6 @@ default_targets = ["lirpf_2026"]
 
 [[target]]
 name = "lirpf_2026"
-modules = ["Fiscal_types", "Minimo_personal"]
+modules = ["Fiscal_types", "Fiscal_math", "Exemptions_and_accrual", "Employment_gross", "Employment_net", "Real_estate_income", "Movable_capital_income", "Business_direct_estimation", "Business_objective_and_reductions", "Capital_gains_rules", "Capital_gains_exemptions", "Imputed_income", "Minimo_personal", "Joint_filing", "Tax_bases_integration", "Tax_base_reductions", "State_gross_tax", "State_deductions", "Differential_deductions", "Withholdings", "Beckham_regime", "Filing_obligation_and_modelo100"]
 tests = ["src/core/tests/", "src/lirpf/tests/"]
 backends = ["ocaml", "python", "c"]
