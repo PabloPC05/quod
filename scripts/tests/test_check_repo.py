@@ -383,7 +383,7 @@ class RealImplementedModuleNegativeControlTest(unittest.TestCase):
 
 
 class MainWiringTest(unittest.TestCase):
-    """La puerta está enganchada en `main()` y sigue activa con los flags existentes."""
+    """La puerta está enganchada en `main()`, activa por defecto y omisible en el worktree del Coder con `--skip-wave2-closures`."""
 
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
@@ -430,6 +430,14 @@ class MainWiringTest(unittest.TestCase):
         code, stderr = self.run_main("--skip-symbol-index", "--skip-reports")
         self.assertEqual(code, 1)
         self.assertIn(f"docs/ticket_reports/{TICKET_ID}__oracle.json (no existe)", stderr)
+
+    def test_main_pasa_sin_la_puerta_de_cierres_en_un_worktree_de_coder(self) -> None:
+        """`--skip-wave2-closures` es la salida del Coder: su Oracle aún no existe."""
+        self.build(reports=("coder",))
+        code, stderr = self.run_main(
+            "--skip-symbol-index", "--skip-reports", "--skip-wave2-closures"
+        )
+        self.assertEqual((code, stderr), (0, ""))
 
     def test_main_pasa_con_el_cierre_completo(self) -> None:
         self.build(reports=("coder", "oracle"))

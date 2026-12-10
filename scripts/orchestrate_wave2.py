@@ -397,7 +397,7 @@ Cualquier otro cambio hace fallar `verify-scope`. **No escribas ni leas el fiche
    typecheck es del proyecto entero, no de tu módulo.
 2. `LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test'` **solo de tu
    módulo**: los tests de los demás módulos son de sus tickets y no bloquean tu entrega.
-3. `python3 scripts/check_repo.py --skip-symbol-index` (el índice lo regenera el Integrador al fusionar) y `python3 scripts/check_contracts.py`.
+3. `python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures` (el índice y la puerta de cierres los completa el Integrador al fusionar, cuando ya existe el Oracle) y `python3 scripts/check_contracts.py`.
 4. `python3 scripts/orchestrate_wave2.py verify-scope {ticket_id} --role coder`.
 
 ## Cierre JSON obligatorio

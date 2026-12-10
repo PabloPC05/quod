@@ -81,12 +81,6 @@
       "needs_adr": false
     },
     {
-      "article": "CCAA_MADRID 7 bis.1",
-      "summary": "La cota Integer.max of (entitled_ascendants_count, 0) diverge del criterio de Madrid_birth_and_adoption_deductions (W2-M-05), que trata el contador de hijos como precondición sin acotar y deja el valor fuera de contrato sin corregir. Aquí se acota para que nunca se publique una deducción negativa; el Auditor decide si la flota debe unificar uno de los dos criterios.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
       "article": "CCAA_MADRID 16",
       "summary": "El art. 16 no ancla expresamente la edad de 35 años: se aplica la fecha de devengo del período por el art. 61.3.ª LIRPF y el ADR 003 §2.4, de modo que quien cumple los 35 años en el mismo ejercicio del alta, después de darse de alta, queda fuera de la deducción. Falta el contraste con un caso de Renta WEB; si la AEAT atiende a la fecha del alta, el módulo necesita un dato de fecha que la spec congelada no tiene.",
       "severity": "media",

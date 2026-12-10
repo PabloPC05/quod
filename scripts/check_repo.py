@@ -486,6 +486,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="omite la validación estricta de los cierres de docs/ticket_reports/",
     )
+    parser.add_argument(
+        "--skip-wave2-closures",
+        action="store_true",
+        help="omite la puerta de cierres de la Oleada 2 (Coder, Oracle y `#[test]`): es la que "
+        "corre en un worktree de Coder antes de que exista el Oracle paralelo",
+    )
     args = parser.parse_args(argv)
 
     errors: list[str] = []
@@ -494,7 +500,8 @@ def main(argv: list[str] | None = None) -> int:
     check_sources_manifest(errors)
     check_catala_modules_and_duplicates(errors)
     check_backlogs(ROOT, errors, warnings)
-    check_wave2_closures(ROOT, errors, warnings)
+    if not args.skip_wave2_closures:
+        check_wave2_closures(ROOT, errors, warnings)
     if not args.skip_symbol_index:
         check_symbol_index(errors)
     if not args.skip_reports:
@@ -508,9 +515,14 @@ def main(argv: list[str] | None = None) -> int:
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
         return 1
+    closures = (
+        ""
+        if args.skip_wave2_closures
+        else "cierres de la Oleada 2 (Coder, Oracle y `#[test]`), "
+    )
     print(
         "check_repo.py OK: estructura, módulos y declaraciones sin duplicados ni huérfanos; "
-        "backlogs, cierres de la Oleada 2 (Coder, Oracle y `#[test]`), índice de símbolos y "
+        f"backlogs, {closures}índice de símbolos y "
         f"cierres de ticket en regla; texto legal y fronteras en regla ({len(warnings)} avisos)."
     )
     return 0

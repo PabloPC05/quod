@@ -51,12 +51,6 @@
   ],
   "open_doubts": [
     {
-      "article": "5.Diez.2",
-      "summary": "El número 2 del art. 5.Diez («podrán incrementarse en un 15 % adicional, con límite de 35.000 euros») no tiene entrada ni coeficiente en la catala-metadata congelada: el texto se transcribe porque es parte del artículo, pero el scope implementa solo el número 1, así que un contribuyente con una entidad del número 2 no puede obtener el incremento. Hace falta que el Planner amplíe el contrato con la circunstancia y el coeficiente propios de este número, que no son los del art. 5.Nueve.2 porque el límite es distinto.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
       "article": "5.Nueve.2",
       "summary": "«Incrementarse en un 15 % adicional» admite leerse como el 15 % de la base invertida —la lectura aplicada, que es la de las notas de redondeo del backlog y la que sostiene el límite propio de 9.000 euros— o como el 15 % del importe ya deducido por el número 1. No se ha podido contrastar con un ejemplo del Manual práctico de Renta 2025 porque la página de la AEAT de la deducción no se sirve con contenido sin JavaScript; falta un caso de Renta WEB o del Manual para cerrarla.",
       "severity": "media",
