@@ -305,9 +305,27 @@ scope Test_Over65_Annuity_Partial:
   definition result.annuity_rights_advanced equals false
   assertion result.exempt_capital_gain = $50,000.00
 
+# Frontera inferior de la edad del art. 38.3 y del art. 42.1 RIRPF, «contribuyentes
+# mayores de 65 años»: con 64 años cumplidos a la fecha de la transmisión no hay
+# exención (ADR 003 §1.1 y §1.3). El test fija además el contrato de `taxpayer_age`
+# de la divergencia D-1: la edad se mide a la fecha de la transmisión.
+#[test]
+declaration scope Test_Over65_Annuity_Age_64:
+  output result scope Capital_gains_exemptions.Over65AnnuityReinvestment
+
 #[test]
 declaration scope Test_Over65_Annuity_Age_65:
   output result scope Capital_gains_exemptions.Over65AnnuityReinvestment
+
+scope Test_Over65_Annuity_Age_64:
+  definition result.taxpayer_age equals 64
+  definition result.capital_gain equals $240,000.00
+  definition result.total_amount_obtained equals $240,000.00
+  definition result.reinvested_amount equals $240,000.00
+  definition result.previous_reinvested_amount equals $0
+  definition result.annuity_conditions_met equals true
+  definition result.annuity_rights_advanced equals false
+  assertion result.exempt_capital_gain = $0
 
 scope Test_Over65_Annuity_Age_65:
   definition result.taxpayer_age equals 65
