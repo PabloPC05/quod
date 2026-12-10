@@ -389,7 +389,7 @@ scope ResidentialLeaseReduction:
   exception art_23_2_a_1_e_remaining_cases
   definition amount_under_letter_a_number_1
   under condition tenant_between_18_and_35
-  consequence equals net_income_before_reduction * age_qualifying_tenant_share * 85%
+  consequence equals net_income_before_reduction * (age_qualifying_tenant_share * 85%)
 
   label art_23_2_a_1_c_tensioned_market
   exception art_23_2_a_1_d_young_tenant
@@ -401,7 +401,7 @@ scope ResidentialLeaseReduction:
   exception art_23_2_a_1_c_tensioned_market
   definition amount_under_letter_a_number_1
   under condition (dwelling_in_tensioned_residential_market_zone and tenant_between_18_and_35)
-  consequence equals net_income_before_reduction * age_qualifying_tenant_share * 95%
+  consequence equals net_income_before_reduction * (age_qualifying_tenant_share * 95%)
 
   label art_23_2_a_1_a_same_tenant_after_minimum_term
   exception art_23_2_a_1_b_tensioned_market_young_tenant
@@ -464,7 +464,7 @@ scope ResidentialLeaseReduction:
   exception art_23_2_b_5_at_or_above_price_index_limit
   definition amount_under_letter_b
   under condition tenant_between_18_and_35
-  consequence equals net_income_before_reduction * age_qualifying_tenant_share * 85%
+  consequence equals net_income_before_reduction * (age_qualifying_tenant_share * 85%)
 
   label art_23_2_b_3_tensioned_market
   exception art_23_2_b_4_young_tenant
@@ -476,7 +476,7 @@ scope ResidentialLeaseReduction:
   exception art_23_2_b_3_tensioned_market
   definition amount_under_letter_b
   under condition (dwelling_in_tensioned_residential_market_zone and tenant_between_18_and_35)
-  consequence equals net_income_before_reduction * age_qualifying_tenant_share * 95%
+  consequence equals net_income_before_reduction * (age_qualifying_tenant_share * 95%)
 
   exception art_23_2_b_2_tensioned_market_young_tenant
   definition amount_under_letter_b
