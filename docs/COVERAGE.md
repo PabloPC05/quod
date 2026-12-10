@@ -32,12 +32,12 @@ Estados: `pendiente` | `en_curso` | `auditado` | `validado_aeat` | `no_computaci
 | W1-09 | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` | `auditado` |
 | W1-10 | `Imputed_income` | `src/lirpf/2026/imputed_income.catala_en.md` | `auditado` |
 | W1-12 | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` | `auditado` |
-| W1-13 | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` | `pendiente` |
-| W1-14 | `Tax_base_reductions` | `src/lirpf/2026/tax_base_reductions.catala_en.md` | `pendiente` |
-| W1-15 | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` | `pendiente` |
-| W1-16 | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` | `pendiente` |
-| W1-17 | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` | `pendiente` |
-| W1-18 | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` | `pendiente` |
+| W1-13 | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` | `auditado` |
+| W1-14 | `Tax_base_reductions` | `src/lirpf/2026/tax_base_reductions.catala_en.md` | `auditado` |
+| W1-15 | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` | `auditado` |
+| W1-16 | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` | `auditado` |
+| W1-17 | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` | `auditado` |
+| W1-18 | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` | `auditado` |
 | W1-19 | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` | `pendiente` |
 | W1-20 | `Filing_obligation_and_modelo100` | `src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md` | `pendiente` |
 

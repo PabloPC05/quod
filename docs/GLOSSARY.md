@@ -1052,3 +1052,542 @@ Filas nuevas en el formato de `docs/GLOSSARY.md`. Ningún identificador reutiliz
 1. `general_tax_base` y `savings_tax_base` son entradas de `JointFilingReduction` con los nombres ya fijados en `docs/GLOSSARY.md` (arts. 48 y 49), no identificadores nuevos.
 2. `reduction_remaining` está declarado `internal`: solo alimenta el reparto entre las dos bases y no se consume fuera del *scope*.
 3. `filing_mode` es un campo de salida, no un tipo: el tipo es `Fiscal_types.FilingMode` (`Individual` / `Joint`), que ya existe y no se redefine.
+
+### Tax_bases_integration (W1-13) — `src/lirpf/2026/tax_bases_integration.catala_en.md`
+
+Términos nuevos que introduce `src/lirpf/2026/tax_bases_integration.catala_en.md` (LIRPF arts. 44 a 49), en el formato de `docs/GLOSSARY.md`. Todos los identificadores van en inglés y ninguno reutiliza ni redefine un nombre de `Fiscal_types` ni de `Fiscal_math`.
+
+Los identificadores que ya figuran en `docs/GLOSSARY.md` se usan con el nombre que allí consta y no se proponen: `general_tax_base` (art. 48), `savings_tax_base` (art. 49), `net_employment_income`, `net_real_estate_income`, `net_movable_capital_income`.
+
+#### Scopes
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Clasificación del exceso de capitales propios cedidos a una entidad vinculada | `RelatedEntityCapitalIncomeSplit` | Art. 46.a), párrafos segundo a cuarto |
+| Base imponible general | `GeneralTaxBase` | Arts. 45, 47.2.a y 48 |
+| Base imponible del ahorro | `SavingsTaxBase` | Arts. 46, 47.2.b y 49 |
+
+#### `RelatedEntityCapitalIncomeSplit` — art. 46.a)
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Importe de los capitales propios cedidos a una entidad vinculada | `related_party_capital_ceded` | Art. 46.a), párrafo segundo |
+| Importe de los fondos propios de la entidad vinculada reflejados en el balance del último ejercicio cerrado con anterioridad a la fecha de devengo | `related_party_equity_value` | Art. 46.a), párrafo tercero |
+| Porcentaje de participación del contribuyente existente en la fecha de devengo | `participation_percentage` | Art. 46.a), párrafo tercero |
+| La vinculación se define en función de la relación socios o partícipes-entidad | `shareholding_relationship` | Art. 46.a), párrafo cuarto |
+| Rendimientos del capital mobiliario del apartado 2 del artículo 25 obtenidos de la entidad vinculada | `related_party_movable_capital_income` | Art. 46.a), párrafo segundo |
+| Rendimientos del capital mobiliario correspondientes al exceso que forman parte de la renta general | `excess_related_party_income` | Art. 46.a), párrafo segundo |
+
+Internos (no forman interfaz pública, se listan por trazabilidad): `relevant_participation_percentage`, `excess_capital`, `excess_capital_share`.
+
+#### `GeneralTaxBase` — arts. 45, 47.2.a y 48
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Rendimientos netos del capital mobiliario de la renta general (apartado 4 del artículo 25) | `net_general_movable_capital_income` | Art. 25.4 y art. 45 |
+| Imputación de rentas por instituciones de inversión colectiva constituidas en paraísos fiscales | `tax_haven_iic_imputed_income` | Art. 95 |
+| Imputación de rentas del Capítulo II del Título VII del texto refundido de la Ley del Impuesto sobre Sociedades | `corporate_transparency_imputed_income` | Art. 45 |
+| Ganancias y pérdidas patrimoniales excluidas las previstas en el artículo siguiente | `general_capital_gain_or_loss` | Art. 48.b) |
+| Saldo negativo de ganancias y pérdidas patrimoniales pendiente de los cuatro ejercicios anteriores | `pending_capital_losses_from_prior_years` | Art. 48.b), párrafos tercero y final |
+| Saldo negativo de ganancias y pérdidas patrimoniales que queda pendiente para los cuatro ejercicios siguientes | `pending_capital_loss_carried_forward` | Art. 48.b), párrafos tercero y final |
+| Saldo resultante de integrar y compensar los rendimientos y las imputaciones de renta del artículo 45 | `income_and_imputation_balance` | Art. 48.a) |
+| Saldo resultante de integrar y compensar las ganancias y pérdidas patrimoniales del período | `capital_gain_or_loss_balance` | Art. 48.b) |
+| Límite del 25 por ciento del saldo positivo de las rentas del párrafo a) | `compensation_limit` | Art. 48.b), párrafo segundo |
+| Saldo negativo de ganancias y pérdidas patrimoniales compensado en el período | `compensated_capital_loss` | Art. 48.b), párrafo segundo |
+
+#### `SavingsTaxBase` — arts. 46, 47.2.b y 49
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Saldo de las ganancias y pérdidas patrimoniales puestas de manifiesto con ocasión de transmisiones de elementos patrimoniales | `savings_capital_gain_or_loss` | Art. 46.b) y art. 49.1.b) |
+| Saldo negativo de los rendimientos del ahorro pendiente de los cuatro ejercicios anteriores | `pending_movable_capital_income_loss_from_prior_years` | Art. 49.1.a), párrafo tercero |
+| Saldo negativo de ganancias y pérdidas patrimoniales del ahorro pendiente de los cuatro ejercicios anteriores | `pending_savings_capital_loss_from_prior_years` | Art. 49.1.b), párrafo tercero |
+| Saldo de los rendimientos del ahorro del período, excluida la parte trasladada a la renta general por el art. 46.a), párrafo segundo | `movable_capital_income_balance` | Art. 49.1.a) |
+| Saldo de las ganancias y pérdidas patrimoniales del ahorro del período | `savings_capital_balance` | Art. 49.1.b) |
+| Saldo negativo de los rendimientos del ahorro compensado en el período | `compensated_movable_capital_loss` | Art. 49.1.a), párrafo segundo |
+| Saldo negativo de las ganancias y pérdidas del ahorro compensado en el período | `compensated_savings_capital_loss` | Art. 49.1.b), párrafo segundo |
+| Saldo negativo de los rendimientos del ahorro que queda pendiente para los cuatro ejercicios siguientes | `pending_movable_capital_income_loss_carried_forward` | Art. 49.1.a), párrafo tercero, y 49.2 |
+| Saldo negativo de las ganancias y pérdidas del ahorro que queda pendiente para los cuatro ejercicios siguientes | `pending_savings_capital_loss_carried_forward` | Art. 49.1.b), párrafo tercero, y 49.2 |
+
+#### Notas para el Integrador
+
+1. **`net_general_movable_capital_income` ya existe, pero no se puede cablear.** `Movable_capital_income.NetMovableCapitalIncome` (W1-05) lo declara `internal`; al integrar hay que publicarlo como `output` o pasar el importe ya calculado. No se recalcula en `Tax_bases_integration` para no duplicar el art. 26.
+2. **`general_capital_gain_or_loss` y `unjustified_capital_gain`.** El art. 39 LIRPF manda integrar la ganancia patrimonial no justificada en la base liquidable general, así que su destino es la letra b) del art. 48: `Capital_gains_exemptions.UnjustifiedCapitalGain.unjustified_capital_gain` (W1-09) alimenta `general_capital_gain_or_loss`. Ninguno de los dos nombres se sustituye por el otro: el primero designa el saldo de la categoría, el segundo el importe del supuesto del art. 39.
+3. **`savings_capital_gain_or_loss` frente a `computed_capital_gain_or_loss`.** `computed_capital_gain_or_loss` (W1-08) es el resultado por elemento tras los bloqueos del art. 33.5; `savings_capital_gain_or_loss` es el saldo del período ya depurado de las exenciones de los arts. 33.4 y 38 y del abatimiento de la DT 9.ª (W1-09). El llamador compone el segundo a partir de los dos módulos.
+4. **`tax_haven_iic_imputed_income` y `corporate_transparency_imputed_income`** no tienen módulo en la Oleada 1: la primera pertenece al art. 95 LIRPF (fuera de los artículos de `Imputed_income`, que cubre los arts. 85 a 92) y la segunda a una norma que no está en `sources/`. Se declaran como entradas ya cuantificadas por no perder la literalidad del art. 45.
+5. **Colisión a vigilar.** `Joint_filing.JointFilingReduction` (W1-12) usa `general_tax_base` y `savings_tax_base` como entradas y devuelve `general_tax_base_after_joint_filing_reduction` y `savings_tax_base_after_joint_filing_reduction`; aquí son salidas. Es el mismo concepto del art. 48 y del art. 49 y debe tener una única fila de glosario por cada uno.
+
+
+### Tax_base_reductions (W1-14) — `src/lirpf/2026/tax_base_reductions.catala_en.md`
+
+Filas nuevas que introduce `src/lirpf/2026/tax_base_reductions.catala_en.md`, en el formato de `docs/GLOSSARY.md`. Todos los identificadores van en inglés y ninguno redefine un tipo de `Fiscal_types` ni de `Joint_filing`.
+
+Reutilizados del glosario y no propuestos: `general_tax_base` (art. 48), `savings_tax_base` (art. 49), `general_taxable_base` y `savings_taxable_base` (art. 50), `filing_mode` (arts. 83 y 84), `family_unit_modality` y `lives_with_parent_of_a_member_child` (art. 84.2.4.º), `FilingMode` y el resto de tipos de `Fiscal_types`.
+
+#### Scopes
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Base liquidable general y del ahorro | `TaxableBases` | Art. 50 |
+| Límite máximo conjunto de las reducciones por aportaciones a sistemas de previsión social y cuantías reducibles de cada sistema | `PensionPlanReductionLimit` | Arts. 51.5 a 51.7, 52.1, 53.1 y 54.1 |
+
+#### `TaxableBases` — entradas, cálculos y salidas
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Reducciones del art. 51 (aportaciones y contribuciones a sistemas de previsión social) | `prevision_social_reduction` | Art. 51 |
+| Reducciones del art. 53 (sistemas constituidos a favor de personas con discapacidad) | `disability_plan_reduction` | Art. 53 |
+| Reducciones del art. 54 (aportaciones a patrimonios protegidos) | `protected_patrimony_reduction` | Art. 54 |
+| Reducciones del art. 55 (pensiones compensatorias y anualidades por alimentos) | `compensatory_pension_and_alimony_reduction` | Art. 55 |
+| Reducción de la disposición adicional 11.ª (mutualidades de previsión social de deportistas profesionales) | `professional_athletes_mutuality_reduction` | DA 11.ª |
+| Base imponible general una vez practicada la reducción por tributación conjunta | `general_tax_base_after_joint_filing` | Arts. 50.1 y 84.2.3.º |
+| Base imponible del ahorro una vez practicada la reducción por tributación conjunta | `savings_tax_base_after_joint_filing` | Arts. 50.2 y 84.2.3.º |
+| Base imponible general tras las reducciones del art. 51 | `general_base_after_art_51` | Art. 50.1 |
+| Base imponible general tras las reducciones del art. 53 | `general_base_after_art_53` | Art. 50.1 |
+| Base imponible general tras las reducciones del art. 54 | `general_base_after_art_54` | Art. 50.1 |
+| Base imponible general tras las reducciones del art. 55 | `general_base_after_art_55` | Art. 50.1 |
+| Importe de la reducción del art. 55 aplicado a la base imponible general | `compensatory_pension_applied_to_general_base` | Arts. 50.1 y 50.2 |
+| Remanente de la reducción del art. 55 tras minorar la base imponible general | `compensatory_pension_remaining` | Art. 50.2 |
+| Total de reducciones de la base imponible general practicadas | `general_reductions_applied` | Art. 50.1 |
+| Importe del remanente del art. 55 aplicado a la base imponible del ahorro | `reduction_applied_to_savings_base` | Art. 50.2 |
+
+#### `PensionPlanReductionLimit` — entradas
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Suma de los rendimientos netos del trabajo y de actividades económicas percibidos individualmente en el ejercicio | `net_employment_and_business_income` | Art. 52.1.a) |
+| Contribuciones empresariales a instrumentos de previsión social | `business_contributions` | Art. 52.1.1.º |
+| Aportaciones del trabajador al mismo instrumento de previsión social | `employee_contributions_to_same_instrument` | Art. 52.1.1.º |
+| Rendimientos íntegros del trabajo procedentes de la empresa que realiza la contribución | `gross_employment_income_from_contributing_employer` | Art. 52.1.1.º, párrafo final |
+| Aportaciones a planes de pensiones sectoriales, a planes de empleo simplificados y aportaciones propias del empresario individual o profesional | `sectoral_and_own_business_plan_contributions` | Art. 52.1.2.º |
+| Aportaciones del ejercicio a sistemas de previsión social | `pension_plan_contributions` | Arts. 51.1 a 51.4 |
+| Aportaciones de ejercicios anteriores que no pudieron reducirse y se imputan a este ejercicio | `carried_forward_contributions` | Arts. 52.2 y 51 RIRPF |
+| Primas satisfechas a seguros privados de dependencia severa o gran dependencia | `dependency_insurance_premiums` | Art. 51.5 |
+| Primas a seguros colectivos de dependencia satisfechas por la empresa e imputadas al trabajador | `company_collective_dependency_premiums` | Arts. 51.5 y 52.1, último párrafo |
+| Aportaciones a los sistemas de previsión social de los que sea partícipe, mutualista o titular el cónyuge | `spouse_prevision_social_contributions` | Art. 51.7 |
+| Rendimientos netos del trabajo y de actividades económicas del cónyuge | `spouse_net_employment_and_business_income` | Art. 51.7 |
+| Aportaciones realizadas por la propia persona con discapacidad partícipe | `disability_plan_contributions_by_taxpayer` | Art. 53.1.b) |
+| Aportaciones realizadas a favor de la persona con discapacidad por quienes tengan relación de parentesco o tutoría | `disability_plan_contributions_by_related_persons` | Art. 53.1.a) |
+| Reducciones que reclaman las demás personas que aportan a favor de la misma persona con discapacidad | `other_declarants_disability_plan_reductions` | Art. 53.1.b), párrafo segundo |
+| Aportaciones al patrimonio protegido de la persona con discapacidad | `protected_patrimony_contributions` | Art. 54.1 |
+| Reducciones que reclaman los demás aportantes del mismo patrimonio protegido | `other_declarants_protected_patrimony_reductions` | Art. 54.1, párrafo tercero |
+
+#### `PensionPlanReductionLimit` — cálculos y salidas
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| El 30 por 100 de la suma de los rendimientos netos del trabajo y de actividades económicas | `net_income_percentage_limit` | Art. 52.1.a) |
+| Aportación máxima del trabajador según el cuadro del apartado 1.1.º | `employee_contribution_cap` | Art. 52.1.1.º |
+| Incremento de 8.500 euros anuales por contribuciones empresariales | `business_contribution_increase` | Art. 52.1.1.º |
+| Incremento de 4.250 euros anuales por aportaciones a planes sectoriales y propias | `self_employed_plan_increase` | Art. 52.1.2.º |
+| Incrementos aplicables, con el tope conjunto de 8.500 euros anuales | `applicable_increases` | Art. 52.1 |
+| Límite máximo conjunto de las reducciones de los apartados 1 a 5 del art. 51 | `prevision_social_limit` | Art. 52.1 |
+| Cuantía reducible de las primas de dependencia, con su tope de 1.500 euros anuales | `dependency_insurance_premium_reduction` | Art. 51.5 |
+| Reducción aplicada a las aportaciones de ejercicios anteriores | `reduction_applied_to_carried_forward_contributions` | Arts. 52.2 y 51 RIRPF |
+| Límite máximo conjunto disponible tras las aportaciones de ejercicios anteriores | `limit_after_carried_forward` | Art. 51 RIRPF |
+| Aportaciones y primas del ejercicio que pueden reducirse | `current_year_eligible_contributions` | Arts. 51.5 y 52.1 |
+| Reducción aplicada a las aportaciones y primas del ejercicio | `reduction_applied_to_current_year_contributions` | Arts. 52.1 y 51 RIRPF |
+| Reducción por aportaciones y contribuciones a sistemas de previsión social | `prevision_social_reduction` | Art. 51 |
+| Reducción por aportaciones a los sistemas de previsión social del cónyuge, con el límite de 1.000 euros anuales | `spouse_prevision_social_reduction` | Art. 51.7 |
+| Cumplimiento del requisito de rentas del cónyuge inferiores a 8.000 euros anuales | `spouse_meets_income_requirement` | Art. 51.7 |
+| Reducción de las primas a seguros colectivos de dependencia satisfechas por la empresa, con el límite propio de 5.000 euros anuales | `company_collective_dependency_premium_reduction` | Arts. 51.5 y 52.1, último párrafo |
+| Cuantía reducible por las aportaciones de la propia persona con discapacidad | `disability_plan_own_reduction` | Art. 53.1.b) |
+| Margen del límite conjunto de 24.250 euros tras las aportaciones de la propia persona con discapacidad | `disability_plan_available_room` | Art. 53.1.b) |
+| Aportaciones de parientes o tutores dentro del límite de 10.000 euros anuales | `disability_plan_related_persons_claim` | Art. 53.1.a) |
+| Total de cuantías reclamadas por los aportantes distintos de la persona con discapacidad | `disability_plan_related_persons_total_claims` | Art. 53.1.b) |
+| Cuantía proporcional que corresponde al aportante dentro del límite conjunto de 24.250 euros | `disability_plan_related_persons_share` | Art. 53.1.b) |
+| Reducción por aportaciones a sistemas de previsión social a favor de personas con discapacidad | `disability_plan_reduction` | Art. 53.1 |
+| Aportaciones al patrimonio protegido dentro del límite de 10.000 euros anuales | `protected_patrimony_claim` | Art. 54.1 |
+| Total de cuantías reclamadas por todos los aportantes del mismo patrimonio protegido | `protected_patrimony_total_claims` | Art. 54.1 |
+| Reducción por aportaciones a patrimonios protegidos, minorada de forma proporcional | `protected_patrimony_reduction` | Art. 54.1 |
+
+#### Notas para el Integrador
+
+1. `TaxableBases` no recalcula las reducciones de los arts. 51 a 55 ni de la DA 11.ª: las recibe con los nombres de este documento, que son a la vez las salidas de `PensionPlanReductionLimit` para los sistemas de previsión social. Es el mismo patrón de agregación de `TotalPersonalAndFamilyAllowance` en `Minimo_personal` (art. 56.3).
+2. `filing_mode`, `family_unit_modality` y `lives_with_parent_of_a_member_child` son entradas de `Joint_filing.JointFilingReduction`, cuyos nombres ya están en el glosario; no se redefinen.
+3. `other_declarants_disability_plan_reductions` y `other_declarants_protected_patrimony_reductions` son los únicos datos que pertenecen a otras declaraciones; sin ellos ($0) el reparto proporcional coincide con la cuantía propia.
+4. Los límites sin nombre propio en este documento (1.500, 8.500, 4.250, 5.000, 1.000, 8.000, 10.000 y 24.250 euros) son importes literales del texto y viven en el código del módulo, no como identificadores del glosario.
+
+
+### State_gross_tax (W1-15) — `src/lirpf/2026/state_gross_tax.catala_en.md`
+
+Identificadores nuevos que introduce `src/lirpf/2026/state_gross_tax.catala_en.md` y que no están en `docs/GLOSSARY.md`. Todos en inglés y en el estilo del glosario; se proponen para que el Planner los incorpore antes de la integración de la tanda.
+
+#### Scopes
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Escala general estatal sobre la base liquidable general (con las anualidades por alimentos) | `StateGeneralScale` | Arts. 63.1 y 64 |
+| Escala del ahorro estatal sobre la base liquidable del ahorro | `StateSavingsScale` | Art. 66.1 |
+| Escalas aplicables a los contribuyentes con residencia habitual en el extranjero | `AbroadTaxScales` | Arts. 65 y 66.2 |
+| Cuota íntegra estatal (suma de las cuotas de las dos bases liquidables) | `StateGrossTax` | Art. 62 |
+
+#### Campos
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Cuota de la escala general estatal sobre la base liquidable general | `general_base_gross_tax` | Art. 63.1 |
+| Tipo medio de gravamen general estatal, con dos decimales | `general_average_tax_rate` | Art. 63.2 |
+| Cuota de la escala del ahorro sobre la base liquidable del ahorro | `savings_base_gross_tax` | Art. 66.1 |
+| Parte de la base liquidable general correspondiente al mínimo personal y familiar | `minimum_in_general_base` | Arts. 56.2 y 63.1.2.º |
+| Parte de la base liquidable del ahorro correspondiente al mínimo personal y familiar | `minimum_in_savings_base` | Arts. 56.2 y 66.1.2.º |
+| Resto del mínimo personal y familiar que no cabe en la base liquidable general | `minimum_not_in_general_base` | Art. 56.2 |
+| Anualidades por alimentos a favor de los hijos previstas en la letra k) del artículo 7 | `food_annuities_to_children` | Arts. 64 y 7.k |
+| Derecho de los hijos a la aplicación del mínimo por descendientes del artículo 58 | `children_entitled_to_descendants_allowance` | Arts. 64 y 58 |
+| Incremento de 1.980 euros anuales del mínimo en las anualidades por alimentos | `food_annuities_allowance_increase` | Art. 64 |
+| Base de la minoración del art. 64: mínimo incrementado en 1.980 euros, recortado a la base | `art_64_minimum_subtraction_base` | Art. 64 |
+| Supuesto de hecho de la especialidad de las anualidades por alimentos | `art_64_applies` | Art. 64 |
+
+#### Identificadores del glosario que este módulo reutiliza sin redefinir
+
+- `state_general_scale` (Art. 63): la tabla de tramos del art. 63.1, salida de `StateGeneralScale`. El glosario ya la recoge; aquí se concreta que es la tabla, no la cuota.
+- `state_savings_scale` (Art. 66.1): propuesta nueva con el mismo criterio; la tabla de tramos del art. 66.1, salida de `StateSavingsScale`.
+- `abroad_general_scale` (Art. 65) y `abroad_savings_scale` (Art. 66.2): las dos tablas de los residentes en el extranjero, salidas de `AbroadTaxScales`.
+- `state_gross_tax` (Arts. 62-66): salida de `StateGrossTax`, ya en el glosario.
+- `general_taxable_base` y `savings_taxable_base` (Art. 50): entradas del módulo, del glosario y de los módulos de reducciones de la base imponible.
+- `state_personal_and_family_allowance` (Art. 56.3): entrada del módulo, del glosario, salida de `Minimo_personal.TotalPersonalAndFamilyAllowance`.
+- `ScaleBracket`, `ProgressiveScale`, `scale_brackets`, `base_amount` y `scale_gross_tax`: de `Fiscal_math`, sin cambios.
+
+
+### State_deductions (W1-16) — `src/lirpf/2026/state_deductions.catala_en.md`
+
+Identificadores nuevos que necesita el módulo `State_deductions` (arts. 67, 68, 69 y 70, DT 18.ª, DA 50.ª y DA 58.ª LIRPF). Todos los nombres ya fijados en `docs/GLOSSARY.md` se reutilizan tal cual: `state_gross_tax` (cuota íntegra estatal, arts. 62-66), `general_taxable_base` y `savings_taxable_base` (arts. 50 y 51).
+
+#### `StartupInvestmentDeduction` — art. 68.1.1.º y art. 70
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Cantidades satisfechas en el período por la suscripción de acciones o participaciones en empresas de nueva o reciente creación | `subscription_amounts_paid` | Art. 68.1.1.º |
+| Cantidades respecto de las que el contribuyente practica una deducción establecida por la Comunidad Autónoma | `amounts_with_regional_deduction` | Art. 68.1.1.º, párrafo tercero |
+| Requisitos de la entidad, de la participación y certificación de la entidad | `entity_and_holding_requirements_met` | Arts. 68.1.2.º, 68.1.3.º y 68.1.5.º |
+| Importe comprobado del patrimonio al comienzo del período impositivo | `patrimony_at_period_start` | Art. 70.1 |
+| Importe comprobado del patrimonio al finalizar el período impositivo | `patrimony_at_period_end` | Art. 70.1 |
+| Base máxima de deducción (100.000 euros anuales) | `maximum_deduction_base` | Art. 68.1.1.º, párrafo segundo |
+| Base de la deducción antes del límite de la base máxima | `deduction_base_without_limit` | Art. 68.1.1.º |
+| Base de la deducción por inversión en empresas de nueva o reciente creación | `startup_investment_deduction_base` | Art. 68.1.1.º |
+| Incremento del importe comprobado del patrimonio entre el inicio y el final del período | `patrimony_increase` | Art. 70.1 |
+| El incremento del patrimonio no alcanza la cuantía de la inversión realizada | `patrimony_increase_insufficient` | Art. 70.1 |
+| Deducción por inversión en empresas de nueva o reciente creación | `startup_investment_deduction` | Art. 68.1.1.º |
+
+#### `DonationsDeduction` — art. 68.3 y art. 69.1
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Deducciones previstas en la Ley 49/2002, de 23 de diciembre | `ley_49_2002_deduction` | Art. 68.3.a) |
+| Cantidades donadas a fundaciones legalmente reconocidas que rindan cuentas al protectorado y a asociaciones declaradas de utilidad pública | `donations_to_foundations_and_public_utility_associations` | Art. 68.3.b) |
+| Cuotas de afiliación y aportaciones a partidos políticos, federaciones, coaliciones o agrupaciones de electores | `political_party_dues_and_contributions` | Art. 68.3.c) |
+| Base liquidable del contribuyente (suma de la base liquidable general y de la del ahorro) | `contributor_taxable_base` | Art. 69.1 |
+| Base de la deducción por cuotas de afiliación y aportaciones a partidos políticos (máximo 600 euros anuales) | `political_party_contribution_base` | Art. 68.3.c), párrafo final |
+| Base conjunta de las deducciones del art. 68.3 que cuantifica el módulo | `donations_deduction_base` | Art. 68.3 |
+| Límite de la base de las deducciones del art. 68.3 (10 por ciento de la base liquidable) | `deduction_base_limit` | Art. 69.1 |
+| Base del art. 68.3 una vez aplicado el límite del art. 69.1 | `applied_deduction_base` | Arts. 68.3 y 69.1 |
+| Coeficiente de reducción proporcional de las deducciones del art. 68.3 cuando opera el límite del art. 69.1 | `base_scale_factor` | Art. 69.1 |
+| Deducción por donativos a fundaciones y asociaciones de utilidad pública (10 por ciento) | `foundations_and_associations_deduction` | Art. 68.3.b) |
+| Deducción por cuotas de afiliación y aportaciones a partidos políticos (20 por ciento) | `political_party_contribution_deduction` | Art. 68.3.c) |
+| Deducciones por donativos y otras aportaciones | `donations_deduction` | Art. 68.3 |
+
+#### `PrimaryResidenceTransitionalDeduction` — disposición transitoria 18.ª
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Vivienda habitual adquirida antes de 1 de enero de 2013, o cantidades satisfechas antes de esa fecha para su construcción | `housing_acquired_or_construction_amounts_paid_before_2013` | DT 18.ª.1.a) |
+| Cantidades satisfechas antes de 1 de enero de 2013 por obras de rehabilitación o ampliación, terminadas antes de 1 de enero de 2017 | `rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017` | DT 18.ª.1.b) |
+| Cantidades satisfechas antes de 1 de enero de 2013 por obras e instalaciones de adecuación de la vivienda para personas con discapacidad, concluidas antes de 1 de enero de 2017 | `disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017` | DT 18.ª.1.c) |
+| Deducción por inversión en vivienda habitual practicada en un período impositivo devengado antes de 1 de enero de 2013 | `deduction_practiced_before_2013` | DT 18.ª.1, párrafo final |
+| Haber resultado de aplicación el art. 68.1.2.ª en su redacción vigente a 31 de diciembre de 2012 | `article_68_1_2_2012_wording_applied` | DT 18.ª.1, párrafo final |
+| Cantidades satisfechas en el período de que se trate (art. 68.1 en su redacción a 31-12-2012) | `amounts_paid_in_the_period` | DT 18.ª.2 |
+| Porcentaje de deducción del art. 68.1 en su redacción a 31-12-2012, sin perjuicio de los aprobados por la Comunidad Autónoma | `transitional_housing_deduction_rate` | DT 18.ª.2 |
+| Base máxima anual de la deducción del art. 68.1 en su redacción a 31-12-2012 | `maximum_annual_deduction_base` | DT 18.ª.2 |
+| Base de la deducción por inversión en vivienda habitual del régimen transitorio | `primary_residence_transitional_deduction_base` | DT 18.ª.2 |
+| Deducción por inversión en vivienda habitual del régimen transitorio | `primary_residence_transitional_deduction` | DT 18.ª |
+| Alguno de los supuestos de acceso de las letras a), b) y c) concurre | `any_transitional_route_available` | DT 18.ª.1 |
+| Se cumple el requisito de haber practicado la deducción antes de 2013, o su salvedad | `transitional_regime_requirements_met` | DT 18.ª.1, párrafo final |
+| No se cumple el requisito de la DT 18.ª.1, párrafo final | `transitional_regime_requirements_not_met` | DT 18.ª.1, párrafo final |
+
+#### `StateNetTaxLiability` — art. 67, DA 50.ª.6 y DA 58.ª.5
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Deducciones de los apartados 1 y 6 del art. 68 | `article_68_1_and_68_6_deductions` | Art. 67.1.a) |
+| Importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 | `article_68_2_to_68_5_deductions` | Art. 67.1.b) |
+| El 50 por ciento del importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 | `half_of_article_68_2_to_68_5_deductions` | Art. 67.1.b) |
+| Suma de las deducciones que minora la cuota íntegra estatal | `article_67_deduction_sum` | Art. 67.1 |
+| Cuota líquida estatal antes de aplicar el suelo no negativo | `state_net_tax_liability_before_floor` | Arts. 67.1 y 67.2 |
+| Cuota líquida estatal | `state_net_tax_liability` | Art. 67 |
+| Deducción por obras de mejora de la eficiencia energética de viviendas | `energy_efficiency_housing_deduction` | DA 50.ª |
+| Deducción por adquisición de vehículos eléctricos y por instalación de puntos de recarga | `electric_vehicle_and_charging_point_deduction` | DA 58.ª |
+| Deducciones de la DA 50.ª y de la DA 58.ª que se restan después de las del art. 68 | `additional_state_deductions` | DA 50.ª.6 y DA 58.ª.5 |
+| Cuota líquida estatal después de las deducciones de la DA 50.ª y de la DA 58.ª | `state_net_tax_liability_after_additional_state_deductions` | Art. 67, DA 50.ª.6 y DA 58.ª.5 |
+
+#### Notas para el Integrador
+
+1. **`contributor_taxable_base` (art. 69.1) no duplica `general_taxable_base` ni `savings_taxable_base`.** El art. 69.1 limita la base de las deducciones del art. 68.3 al 10 por ciento de «la base liquidable del contribuyente», que es la suma de las dos bases liquidables de los arts. 50 y 51. El *scope* recibe las dos por separado, con los identificadores ya fijados en el glosario, y las suma en `contributor_taxable_base`.
+2. **`maximum_deduction_base` y `maximum_annual_deduction_base` son identificadores distintos a propósito.** El primero es la base máxima del art. 68.1.1.º vigente (100.000 euros); el segundo, la base máxima anual del art. 68.1 en su redacción a 31-12-2012, a la que remite la DT 18.ª.2 y que no está en `sources/` (ver nota de modelado 3 del módulo). Fusionarlos ocultaría que una cifra está en la fuente fijada y la otra no.
+3. **`base_scale_factor` es un `decimal`, no un `money`.** Es el coeficiente con el que el art. 69.1 reduce proporcionalmente las deducciones del art. 68.3 cuando el límite del 10 por ciento recorta su base; se aplica sobre importes ya en `money` y no representa ninguna magnitud fiscal con nombre propio en el BOE.
+4. **`state_net_tax_liability` conserva el nombre ya usado en `docs/COVERAGE.md` y en el backlog** para la cuota líquida estatal del art. 67. `state_net_tax_liability_after_additional_state_deductions` es el resultado de restar después los importes de la DA 50.ª y de la DA 58.ª, operación que el art. 67.2 no acota con un suelo.
+5. **`amounts_paid_in_the_period` es un nombre genérico que el Integrador debería vigilar.** Solo se usa en `PrimaryResidenceTransitionalDeduction` (DT 18.ª.2, por remisión al art. 68.1 de 2012); si otro ticket de la Oleada 1 propone el mismo identificador para otra remisión, conviene cualificarlo como `transitional_housing_amounts_paid_in_the_period`.
+
+
+### Differential_deductions (W1-17) — `src/lirpf/2026/differential_deductions.catala_en.md`
+
+Filas nuevas que introduce `src/lirpf/2026/differential_deductions.catala_en.md` (arts. 79 a 81 bis LIRPF y 60 y 60 bis RIRPF). Todos los identificadores son nuevos salvo los que se reutilizan de `docs/GLOSSARY.md` con el nombre que allí consta: `net_tax_liability` (cuota líquida, arts. 67 y 77), `accrual_date` (`Fiscal_types.TaxPeriod`), `DisabilityLevel` con sus constructores `None`, `Between33And65` y `AtLeast65` y `CompletedAge` (`Fiscal_types`).
+
+#### Scopes
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Deducción por doble imposición internacional | `InternationalDoubleTaxation` | Arts. 79 a) y 80 |
+| Deducción por maternidad | `MaternityDeduction` | Arts. 81 LIRPF y 60 RIRPF |
+| Deducciones por familia numerosa o personas con discapacidad a cargo | `LargeFamilyAndDisabilityDeduction` | Arts. 81 bis LIRPF y 60 bis RIRPF |
+| Deducción por descendiente o ascendiente con discapacidad a cargo | `DisabledRelativeDeduction` | Art. 81 bis.1 a) y b) y 81 bis.2 |
+| Deducción por familia numerosa o por ascendiente separado con dos hijos | `LargeFamilyDeduction` | Art. 81 bis.1 c) y 81 bis.2 |
+| Deducción por cónyuge no separado legalmente con discapacidad | `DisabledSpouseDeduction` | Art. 81 bis.1 d) y 81 bis.2 |
+
+#### Tipos
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Persona con discapacidad a cargo del contribuyente | `DisabledRelative` | Arts. 81 bis.1 a) y b) y 81 bis.2 |
+| Descendiente con discapacidad a cargo | `Descendant` (constructor de `DisabledRelativeKind`) | Art. 81 bis.1 a) |
+| Ascendiente con discapacidad a cargo | `Ascendant` (constructor de `DisabledRelativeKind`) | Art. 81 bis.1 b) |
+| Clase de persona con discapacidad a cargo (descendiente o ascendiente) | `DisabledRelativeKind` | Art. 81 bis.1 a) y b) |
+| Situación de familia numerosa o de ascendiente separado con dos hijos | `LargeFamilySituation` | Art. 81 bis.1 c) |
+| Cónyuge no separado legalmente con discapacidad | `DisabledSpouse` | Art. 81 bis.1 d) |
+| Hijo menor de tres años que genera la deducción por maternidad | `MaternityChild` | Art. 81.1 a 81.3 |
+
+#### `Differential_deductions.InternationalDoubleTaxation`
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Importe efectivo de lo satisfecho en el extranjero por un impuesto de naturaleza idéntica o análoga | `foreign_tax_paid` | Art. 80.1 a) |
+| Base liquidable del tipo de renta de que se trate | `taxable_base` | Art. 80.2 |
+| Parte de base liquidable gravada en el extranjero | `foreign_taxed_taxable_base` | Art. 80.1 b) |
+| Tipo medio efectivo de gravamen | `effective_average_tax_rate` | Art. 80.2 |
+| Resultado de aplicar el tipo medio efectivo de gravamen a la parte de base liquidable gravada en el extranjero | `effective_rate_limit` | Art. 80.1 b) |
+| Deducción por doble imposición internacional (la menor de las dos cantidades) | `international_double_taxation_deduction` | Art. 80.1 |
+
+#### `Differential_deductions.MaternityDeduction`
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Fecha de nacimiento o, en adopción, acogimiento y delegación de guarda, de inscripción en el Registro Civil o de la resolución judicial o administrativa | `entitlement_start_date` (campo de `MaternityChild`) | Art. 81.1, párrafos primero y segundo; RIRPF 60.1, párrafo segundo |
+| Derecho a la aplicación del mínimo por descendientes del art. 58 | `entitled_to_descendants_minimum` (campo de `MaternityChild`) | Art. 81.1 |
+| Prestaciones contributivas o asistenciales del sistema de protección del desempleo percibidas en el momento del nacimiento | `unemployment_benefit_at_birth` (campo de `MaternityChild`) | Art. 81.1, párrafo primero |
+| Alta en el régimen correspondiente de la Seguridad Social o mutualidad en el momento del nacimiento | `social_security_registered_at_birth` (campo de `MaternityChild`) | Art. 81.1, párrafo primero |
+| Alta posterior al nacimiento con un período mínimo de 30 días cotizados | `social_security_registered_later_with_30_days` (campo de `MaternityChild`) | Art. 81.1, párrafo primero, y 81.3, párrafo segundo |
+| Meses del período impositivo con derecho a la deducción | `months_with_entitlement` (campo de `MaternityChild`) | Art. 81.3, párrafo primero; RIRPF 60.2 |
+| Gastos de custodia en guarderías o centros de educación infantil autorizados (gasto efectivo no subvencionado) | `custody_expenses` (campo de `MaternityChild`) | Art. 81.2 |
+| Meses en que se cumplen de forma simultánea los requisitos de los apartados 1 y 2 | `custody_expense_months` (campo de `MaternityChild`) | Art. 81.3, párrafo tercero; RIRPF 60.2, regla 3.ª |
+| Número de contribuyentes con derecho a la deducción respecto del mismo menor | `taxpayers_sharing_deduction` (campo de `MaternityChild` y de `DisabledRelative`, `LargeFamilySituation` y `DisabledSpouse`) | Art. 81 bis.1, párrafo octavo; RIRPF 60.4 y 60 bis.4.1.c) |
+| Solicitud de abono anticipado de la deducción | `advance_payment_requested` | Art. 81.4; RIRPF 60.5 |
+| Importe percibido del abono anticipado | `advance_payment_received` | RIRPF 60.5.1.º c) y 60.5.3.º |
+| Deducción por maternidad del apartado 1, con el incremento de 150 euros del apartado 3 | `maternity_deduction` | Art. 81.1 y 81.3 |
+| Incremento de la deducción por gastos de custodia | `maternity_custody_increment` | Art. 81.2 y 81.3, párrafo tercero |
+| Importe total de la deducción por maternidad y de su incremento | `total_maternity_deduction` | Arts. 81.1 y 81.2 |
+| Importe de la deducción por maternidad que minora la cuota diferencial | `maternity_deduction_against_final_tax_due` | Art. 81.4; RIRPF 60.5.3.º |
+| Hijos que reúnen los requisitos del apartado 1 salvo la edad | `children_meeting_requirements_except_age` (interno) | Art. 81.1 |
+| Hijos que generan la deducción por ser menores de tres años o estar en la ventana de adopción | `children_generating_maternity_deduction` (interno) | Art. 81.1 |
+
+#### `Differential_deductions.LargeFamilyAndDisabilityDeduction`
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Realiza una actividad por cuenta propia o ajena con alta en el régimen correspondiente de la Seguridad Social o mutualidad | `performs_registered_activity` | Art. 81 bis.1, párrafo primero; RIRPF 60 bis.2, regla 2.ª |
+| Percibe las prestaciones del párrafo séptimo del art. 81 bis.1 | `receives_seventh_paragraph_benefits` | Art. 81 bis.1, párrafo séptimo; RIRPF 60 bis.1, párrafo último |
+| Descendientes y ascendientes con discapacidad a cargo | `disabled_relatives` | Art. 81 bis.1 a) y b) |
+| Situaciones de familia numerosa o de ascendiente separado con dos hijos | `large_family_situations` | Art. 81 bis.1 c) |
+| Cónyuge no separado legalmente con discapacidad (si no existe, `Absent`) | `disabled_spouse` | Art. 81 bis.1 d) |
+| Deducción por descendientes con discapacidad | `disabled_descendants_deduction` | Art. 81 bis.1 a) |
+| Deducción por ascendientes con discapacidad | `disabled_ascendants_deduction` | Art. 81 bis.1 b) |
+| Deducción por familia numerosa o por ascendiente separado con dos hijos | `large_family_deduction` | Art. 81 bis.1 c) |
+| Deducción por cónyuge con discapacidad | `disabled_spouse_deduction` | Art. 81 bis.1 d) |
+| Total de las deducciones del art. 81 bis | `large_family_and_disability_deduction` | Art. 81 bis |
+| Importe de las deducciones del art. 81 bis que minora la cuota diferencial | `large_family_and_disability_deduction_against_final_tax_due` | Art. 81 bis.3; RIRPF 60 bis.5.3.º |
+| Se cumple el requisito de actividad o de prestaciones del párrafo primero | `activity_or_benefit_requirement_met` (interno) | Art. 81 bis.1, párrafos primero y séptimo |
+| No se cumple el requisito de actividad ni de prestaciones | `activity_or_benefit_requirement_not_met` (interno) | Art. 81 bis.1, párrafos primero y séptimo |
+| El límite de cotizaciones del apartado 2 resulta aplicable | `contributions_limit_applies` (interno) | Art. 81 bis.2; RIRPF 60 bis.1, párrafo último |
+
+#### Campos de `DisabledRelative`, `LargeFamilySituation` y `DisabledSpouse`
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Descendiente o ascendiente con discapacidad | `relative_kind` (campo de `DisabledRelative`) | Art. 81 bis.1 a) y b) |
+| Derecho al mínimo por descendientes del art. 58 o por ascendientes del art. 59 | `entitled_to_family_minimum` (campo de `DisabledRelative`) | Art. 81 bis.1 a) y b) |
+| Meses en que se cumplen de forma simultánea los requisitos del apartado 1 | `months_meeting_requirements` (campo de `DisabledRelative`, `LargeFamilySituation` y `DisabledSpouse`) | Art. 81 bis.2; RIRPF 60 bis.2 |
+| Cotizaciones y cuotas totales a la Seguridad Social y Mutualidades devengadas con posterioridad al cumplimiento de los requisitos, por sus importes íntegros | `social_security_contributions` (campo de `DisabledRelative`, `LargeFamilySituation` y `DisabledSpouse`) | Art. 81 bis.2; RIRPF 60 bis.1 |
+| Forma parte de una familia numerosa conforme a la Ley 40/2003 | `large_family_member` (campo de `LargeFamilySituation`) | Art. 81 bis.1 c), párrafo primero |
+| Ascendiente separado legalmente o sin vínculo matrimonial con dos hijos sin derecho a anualidades por alimentos y con derecho a la totalidad del mínimo del art. 58 | `separated_or_unmarried_ascendant_with_two_children` (campo de `LargeFamilySituation`) | Art. 81 bis.1 c), párrafo primero |
+| Familia numerosa de categoría especial | `special_category` (campo de `LargeFamilySituation`) | Art. 81 bis.1 c), párrafo primero |
+| Número de hijos que exceden del número mínimo exigido para la categoría | `children_exceeding_minimum_number` (campo de `LargeFamilySituation`) | Art. 81 bis.1 c), párrafo segundo |
+| Grado de discapacidad del cónyuge | `spouse_disability_level` (campo de `DisabledSpouse`) | Art. 81 bis.1 d) |
+| Cónyuge separado legalmente | `spouse_legally_separated` (campo de `DisabledSpouse`) | Art. 81 bis.1 d) |
+| Rentas anuales del cónyuge, excluidas las exentas | `spouse_non_exempt_annual_income` (campo de `DisabledSpouse`) | Art. 81 bis.1 d) |
+| El cónyuge genera el derecho a las deducciones de las letras a) y b) | `spouse_generates_disability_relative_deduction` (campo de `DisabledSpouse`) | Art. 81 bis.1 d) |
+
+#### Internos de los sub-*scopes* de la letra que corresponda
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Requisitos de la letra correspondiente cumplidos | `requirements_met` (interno) | Art. 81 bis.1 |
+| Requisitos de la letra correspondiente no cumplidos | `requirements_not_met` (interno) | Art. 81 bis.1 |
+| Deducción antes de aplicar el límite de cotizaciones | `computed_deduction` (interno) | Art. 81 bis.1 y 81 bis.2 |
+| Las cotizaciones reducen la deducción | `limit_shortens_deduction` (interno) | Art. 81 bis.2 |
+| Cuantía base proporcional a los meses en que se cumplen los requisitos | `proportional_base_amount` (interno) | Art. 81 bis.1 c) y 81 bis.2 |
+| Las cotizaciones reducen la cuantía base | `limit_shortens_base_amount` (interno) | Art. 81 bis.2 |
+| Cuantía base una vez aplicado el límite de cotizaciones | `limited_base_amount` (interno) | Art. 81 bis.2 |
+| Incremento del 100 por ciento en familia numerosa de categoría especial | `special_category_increment` (interno) | Art. 81 bis.1 c), párrafo primero |
+| Incremento de 600 euros por cada hijo que excede del mínimo | `children_exceeding_minimum_increment` (interno) | Art. 81 bis.1 c), párrafo segundo |
+| Rentas anuales del cónyuge no superiores a 8.000 euros | `income_within_limit` (interno) | Art. 81 bis.1 d) |
+| Deducción resultante de la letra correspondiente | `deduction` (salida de cada sub-*scope*) | Art. 81 bis.1 y 81 bis.2 |
+
+#### Términos del BOE que no se modelan en este ticket
+
+| Término BOE | Motivo |
+| :--- | :--- |
+| La cuota diferencial como suma de las letras a) a e) del art. 79 | Las retenciones de las letras c), d) y e) son de `Withholdings` (art. 99) y las deducciones de la letra b) de los arts. 91 y 92; la agregación es del integrador del Modelo 100. La remisión del art. 79 b) al «artículo 91.10» está desfasada: en la redacción fijada la deducción por el impuesto satisfecho en el extranjero sobre dividendos está en el art. 91.9 y en el art. 92.4.1.º. |
+| Procedimiento del abono anticipado (RIRPF 60.5 y 60 bis.4) y requisitos mensuales de cotización del RIRPF 60 bis.3 (15 días de alta, 50 por ciento de jornada, 10 jornadas reales) | No alteran el importe anual de la deducción; solo se modela su consecuencia en la declaración (arts. 81.4 y 81 bis.3 y las regularizaciones de los RIRPF 60.5.3.º y 60 bis.5.3.º). |
+| Cesión del derecho a la deducción (art. 81 bis.4 y RIRPF 60 bis.5) | Exige identificar a todos los contribuyentes con derecho y su acuerdo; no son hechos de este módulo. El prorrateo por partes iguales sí se modela. |
+| Pérdida del derecho a deducir y adición de las cantidades indebidamente deducidas con intereses de demora (RIRPF 59) | Es una regularización de ejercicios posteriores, no una cuantía de la cuota diferencial del ejercicio. |
+| Obligaciones de información de comunidades autónomas, IMSERSO y contribuyentes (art. 81 bis.4, párrafo último, y RIRPF 60 bis.6) | Obligaciones formales sin importe. |
+| Fallecimiento de la madre o guarda y custodia exclusiva del padre o del tutor (art. 81.1, párrafo tercero) | Identifica a la persona que practica la deducción pendiente, no su cuantía: entra por los campos del contribuyente que la aplica. |
+| «Se deberá diferenciar el tipo de gravamen que corresponda a las rentas generales y del ahorro» (art. 80.2) | Se modela invocando `InternationalDoubleTaxation` una vez por tipo de renta, con la cuota líquida y la base liquidable de ese tipo; el tipo único sobre los totales es la otra lectura posible. |
+
+
+### Withholdings (W1-18) — `src/lirpf/2026/withholdings.catala_en.md`
+
+Términos nuevos de `src/lirpf/2026/withholdings.catala_en.md` (LIRPF 99, 100 y 101; RIRPF 74 a 112). Los identificadores de `Fiscal_types` (`DisabilityLevel`), de `Fiscal_math` (`ScaleBracket`, `ProgressiveScale`, `scale_brackets`, `base_amount`, `scale_gross_tax`) y los del glosario ya fijados en otras tandas se reutilizan sin cambios y no se repiten aquí.
+
+#### 1. Tipos nuevos
+
+| Término BOE / AEAT | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Situación del contribuyente a efectos del límite excluyente de retener (`enumeration`) | `WithholdingExclusionSituation` | Art. 81.1 RIRPF |
+| Situación 1.ª: contribuyente soltero, viudo, divorciado o separado legalmente | `SingleWidowedDivorcedOrLegallySeparated` | Art. 81.1 RIRPF |
+| Situación 2.ª: contribuyente cuyo cónyuge no obtenga rentas superiores a 1.500 euros anuales | `SpouseIncomeUpTo1500Euros` | Art. 81.1 RIRPF |
+| Situación 3.ª: otras situaciones | `OtherSituations` | Art. 81.1 RIRPF |
+| Supuesto de tipo mínimo de retención (`enumeration`) | `MinimumWithholdingRateCase` | Art. 86.2 RIRPF |
+| Sin tipo mínimo de retención | `NoMinimumRate` | Art. 86.2 RIRPF |
+| Contratos o relaciones de duración inferior al año y relación especial de artistas | `ContractUnderOneYearOrArtisticSpecialRelation` | Art. 86.2 RIRPF |
+| Otras relaciones laborales especiales de carácter dependiente | `OtherSpecialDependentEmploymentRelation` | Art. 86.2 RIRPF |
+| Clase de renta sujeta a tipo fijo de retención (`enumeration`) | `WithholdingIncomeClass` | Arts. 101.1 a 101.10 LIRPF |
+| Rendimientos del trabajo de administradores y miembros de órganos representativos | `EmploymentBoardMembership` | Art. 101.2 LIRPF y art. 80.1.3.º RIRPF |
+| Rendimientos del trabajo por cursos, conferencias, coloquios, seminarios y similares | `CoursesConferencesAndSeminars` | Art. 101.3 LIRPF y art. 80.1.4.º RIRPF |
+| Rendimientos del trabajo por elaboración de obras literarias, artísticas o científicas | `LiteraryArtisticOrScientificWorks` | Art. 101.3 LIRPF y art. 80.1.4.º RIRPF |
+| Atrasos que corresponda imputar a ejercicios anteriores | `EmploymentArrearsPriorYears` | Art. 101.1, párrafo cuarto, LIRPF y art. 80.1.5.º RIRPF |
+| Rendimientos del capital mobiliario | `MovableCapitalIncome` | Art. 101.4 LIRPF |
+| Rendimientos de actividades profesionales | `ProfessionalActivity` | Art. 101.5.a) LIRPF y art. 95.1 RIRPF |
+| Rendimientos de actividades agrícolas o ganaderas | `AgriculturalOrLivestockActivity` | Art. 101.5.b) LIRPF |
+| Rendimientos de actividades forestales | `ForestryActivity` | Art. 101.5.c) LIRPF |
+| Otras actividades empresariales en estimación objetiva | `BusinessActivityUnderObjectiveEstimation` | Art. 101.5.d) LIRPF |
+| Ganancias patrimoniales por transmisión o reembolso de instituciones de inversión colectiva | `CollectiveInvestmentTransferGain` | Art. 101.6 LIRPF |
+| Ganancias por aprovechamientos forestales de los vecinos en montes públicos | `PublicForestryUsufructGain` | Art. 101.6 LIRPF |
+| Ganancias por transmisión de derechos de suscripción | `SubscriptionRightsTransferGain` | Art. 101.6 LIRPF |
+| Premios por participación en juegos, concursos, rifas o combinaciones aleatorias | `GamesPrizes` | Art. 101.7 LIRPF |
+| Rendimientos por arrendamiento o subarrendamiento de bienes inmuebles urbanos | `UrbanPropertyLease` | Art. 101.8 LIRPF y art. 100 RIRPF |
+| Rendimientos de propiedad industrial, asistencia técnica, bienes muebles, negocios o minas | `IndustrialPropertyTechnicalAssistanceAndMovablePropertyLease` | Art. 101.9, párrafo primero, LIRPF |
+| Rendimientos procedentes de la propiedad intelectual | `IntellectualPropertyRights` | Art. 101.4, párrafo segundo, y art. 101.9, párrafo segundo, LIRPF |
+| Rendimientos por cesión del derecho a la explotación del derecho de imagen | `ImageExploitationRights` | Art. 101.10 LIRPF |
+
+#### 2. `WithholdingExclusionLimit` (art. 81 RIRPF)
+
+| Término BOE | Identificador | Artículo |
+| :--- | :--- | :--- |
+| Situación del contribuyente según el cuadro | `taxpayer_situation` (`WithholdingExclusionSituation`) | Art. 81.1 |
+| Número de hijos y otros descendientes con derecho al mínimo por descendientes | `descendants_entitled_to_allowance` | Art. 81.1 |
+| Perceptor de pensiones o haberes pasivos del régimen de Seguridad Social y de Clases Pasivas | `recipient_receives_public_pension` | Art. 81.2 |
+| Perceptor de prestaciones o subsidios por desempleo | `recipient_receives_unemployment_benefit` | Art. 81.2 |
+| Importe anual del cuadro (sin incrementos) | `table_limit` (`optional of money`; `Absent` = celda «–») | Art. 81.1 |
+| Incremento por pensión o desempleo | `pension_or_unemployment_increment` | Art. 81.2 |
+| Importe anual cuya superación no excluye la obligación de retener | `exclusion_limit` | Art. 81.1 y 81.2 |
+
+#### 3. `EmploymentWithholdingRate` (arts. 82 a 86 RIRPF; arts. 80 y 101.1 LIRPF)
+
+| Término BOE | Identificador | Artículo |
+| :--- | :--- | :--- |
+| Base para calcular el tipo de retención | `withholding_rate_base` | Art. 83 RIRPF |
+| Cuantía total de las retribuciones | `total_remuneration` | Art. 83.2 RIRPF |
+| Mínimo personal y familiar para calcular el tipo de retención | `personal_and_family_allowance_for_withholding_rate` | Art. 84 RIRPF |
+| Anualidades por alimentos en favor de los hijos por decisión judicial | `judicial_food_annuities_for_children` | Art. 85.2 RIRPF |
+| Hijos con derecho a la aplicación del mínimo por descendientes | `children_entitled_to_descendants_allowance` | Art. 85.2 RIRPF |
+| Comunicación al pagador de la deducción por inversión en vivienda habitual | `housing_investment_deduction_communicated` | Art. 86.1, párrafo tercero, y art. 88.1 RIRPF |
+| Supuesto de tipo mínimo aplicable | `employment_relation_kind` (`MinimumWithholdingRateCase`) | Art. 86.2 RIRPF |
+| Rendimientos del trabajo obtenidos en Ceuta y Melilla con derecho a la deducción del art. 68.4 LIRPF | `income_obtained_in_ceuta_or_melilla_with_deduction` | Arts. 86.2 y 80.2 RIRPF; art. 101.1 LIRPF |
+| Rendimientos obtenidos por penados en instituciones penitenciarias | `penitentiary_institution_income` | Art. 86.2, párrafo segundo, RIRPF |
+| Relación laboral especial que afecta a personas con discapacidad | `special_employment_relation_with_disability` | Art. 86.2, párrafo segundo, RIRPF |
+| Límite cuantitativo excluyente aplicable | `withholding_exclusion_limit` (`optional of money`) | Art. 81 RIRPF |
+| Escala del art. 85.1 RIRPF | `withholding_scale` | Art. 85.1 RIRPF; art. 101.1 LIRPF |
+| Escala aplicada a la base para calcular el tipo de retención | `scale_quota_on_base` | Art. 85.1.1.º RIRPF |
+| Escala aplicada al mínimo personal y familiar | `scale_quota_on_allowance` | Art. 85.1.2.º RIRPF |
+| Supuesto de anualidades por alimentos concurrente | `food_annuities_case_applies` | Art. 85.2 RIRPF |
+| Escala aplicada a las anualidades por alimentos | `scale_quota_on_food_annuities` | Art. 85.2.1.º RIRPF |
+| Escala aplicada al resto de la base | `scale_quota_on_remaining_base` | Art. 85.2.1.º RIRPF |
+| Escala aplicada al mínimo incrementado en 1.980 euros | `scale_quota_on_increased_allowance` | Art. 85.2.2.º RIRPF |
+| La diferencia entre la base y el mínimo es cero o negativa | `allowance_not_exceeded` | Art. 86.1, párrafo segundo, RIRPF |
+| Reducción por inversión en vivienda habitual aplicable | `housing_deduction_reduction_applies` | Art. 86.1, párrafo tercero, RIRPF |
+| Cuota de retención | `withholding_quota` | Art. 85 RIRPF |
+| Tipo de retención sin las reglas del párrafo segundo en adelante | `general_withholding_rate` | Art. 86.1, párrafo primero, RIRPF |
+| Tipo de retención tras la regla del tipo cero | `rate_before_housing_reduction` | Art. 86.1, párrafo segundo, RIRPF |
+| Tipo de retención tras la reducción de dos enteros | `rate_after_housing_reduction` | Art. 86.1, párrafo tercero, RIRPF |
+| Tipo de retención tras la reducción del 60 por ciento en Ceuta y Melilla | `rate_after_ceuta_or_melilla_reduction` | Art. 80.2.a) RIRPF |
+| Tipo mínimo de retención | `minimum_rate` | Art. 86.2 RIRPF |
+| El tipo mínimo de retención es aplicable | `minimum_rate_applies` | Art. 86.2 RIRPF |
+| Tipo de retención antes de la exclusión del art. 81.1 | `rate_before_art_81_exclusion` | Art. 86 RIRPF |
+| No se practica retención por el límite del art. 81.1 | `retention_excluded_by_art_81_1` | Art. 81.1 RIRPF |
+| Tipo de retención | `withholding_rate` | Art. 86 RIRPF |
+| Importe de la retención | `withholding_amount` | Art. 82.5.ª RIRPF |
+
+#### 4. `FixedWithholdings` (arts. 101.1 a 101.10 LIRPF; arts. 80.2 y 95.1 RIRPF)
+
+| Término BOE | Identificador | Artículo |
+| :--- | :--- | :--- |
+| Clase de renta sujeta a tipo fijo | `income_class` (`WithholdingIncomeClass`) | Arts. 101.1 a 101.10 LIRPF |
+| Importe neto de la cifra de negocios del pagador | `payer_net_turnover` | Art. 101.2 LIRPF y art. 80.1.3.º RIRPF |
+| Volumen de rendimientos íntegros por obras del ejercicio inmediato anterior | `prior_year_arts_works_gross_income` | Art. 101.3, párrafo segundo, LIRPF |
+| Suma de los rendimientos íntegros de actividades económicas y del trabajo del ejercicio anterior | `prior_year_economic_and_employment_gross_income` | Art. 101.3, párrafo segundo, LIRPF |
+| Aplicación del tipo del 7 por ciento a la propiedad intelectual | `seven_percent_intellectual_property_rate_applies` | Art. 101.9, párrafo segundo, LIRPF |
+| Aplicación del tipo del 7 por ciento a actividades profesionales | `professional_seven_percent_rate_applies` | Art. 101.5.a) LIRPF y art. 95.1 RIRPF |
+| Actividad ganadera de engorde de porcino y avicultura | `pork_or_poultry_fattening_livestock` | Art. 101.5.b) LIRPF |
+| No procede computar la ganancia patrimonial del art. 94.1.a) LIRPF | `capital_gain_not_computed_under_art_94_1_a` | Art. 101.6, párrafo segundo, LIRPF |
+| Ingreso a cuenta del supuesto del art. 92.8 LIRPF | `payment_on_account_art_92_8` | Art. 101.10 LIRPF |
+| Se cumplen los requisitos del 7 por ciento en obras literarias, artísticas o científicas | `arts_works_seven_percent_applies` | Art. 101.3, párrafo segundo, LIRPF |
+| Tipo fijo de retención de la clase de renta | `statutory_rate` | Arts. 101.2 a 101.10 LIRPF; art. 95.1 RIRPF |
+| El porcentaje de la clase de renta se reduce en Ceuta y Melilla | `statutory_rate_is_ceuta_reducible` | Arts. 101.1, 101.2, 101.3, 101.4, 101.5 y 101.8 LIRPF |
+| Reducción del 60 por ciento aplicable | `ceuta_or_melilla_reduction_applies` | Art. 68.4 LIRPF |
+| Porcentaje de retención e ingreso a cuenta | `withholding_rate` | Arts. 101.2 a 101.10 LIRPF |
+
+#### 5. `QuarterlyInstallmentsMod130` (arts. 109 a 111 RIRPF; art. 101.11 LIRPF)
+
+| Término BOE | Identificador | Artículo |
+| :--- | :--- | :--- |
+| Actividad profesional | `professional_activity` | Art. 109.2 RIRPF |
+| Porcentaje de ingresos con retención del año natural anterior | `prior_year_withheld_income_percentage` | Art. 109.2 RIRPF |
+| Porcentaje de ingresos con retención del período del pago fraccionado | `current_period_withheld_income_percentage` | Art. 109.5 RIRPF |
+| Inicio de la actividad | `activity_started_during_period` | Art. 109.5 RIRPF |
+| Rendimiento neto del período | `economic_activity_net_income_for_period` | Art. 110.1.a) RIRPF |
+| Rendimientos netos de actividades económicas del ejercicio anterior | `prior_year_net_income` | Art. 110.3.c) RIRPF |
+| Pagos fraccionados de trimestres anteriores sin la minoración del art. 110.3.c) | `previous_installments_without_prior_year_minoracion` | Art. 110.1.a), párrafo segundo, RIRPF |
+| Retenciones e ingresos a cuenta del período | `retentions_and_payments_on_account_for_period` | Art. 110.3.a) RIRPF |
+| Rendimientos íntegros previsibles del período impositivo | `foreseeable_gross_income_for_tax_period` | Art. 110.3.d).1.º RIRPF |
+| Porcentaje superior aplicado voluntariamente | `voluntary_higher_percentage` (`optional of decimal`) | Art. 110.4 RIRPF |
+| Destino de cantidades a la vivienda habitual con financiación ajena | `destines_amounts_to_housing_with_financing` | Art. 110.3.d) RIRPF |
+| Dos o más actividades comprendidas en ordinales distintos | `two_or_more_activities_in_different_ordinals` | Art. 110.3.d), último párrafo, RIRPF |
+| Rendimientos del trabajo con comunicación del art. 88.1 RIRPF | `employment_income_with_art_88_1_communication` | Art. 110.3.d), último párrafo, RIRPF |
+| Cantidades destinadas a la construcción o ampliación de la vivienda | `housing_construction_or_extension` | Art. 110.3.d), último párrafo, RIRPF |
+| Porcentaje de ingresos con retención del período de referencia | `reference_withheld_income_percentage` | Arts. 109.2 y 109.5 RIRPF |
+| No hay obligación de efectuar pago fraccionado | `withholding_obligation_excluded` | Art. 109.2 RIRPF |
+| Porcentaje del pago fraccionado | `applicable_percentage` | Arts. 110.1.a) y 110.4 RIRPF |
+| Porcentaje tras la reducción del 60 por ciento en Ceuta y Melilla | `percentage_after_ceuta_or_melilla_reduction` | Art. 110.2 RIRPF y art. 101.11 LIRPF |
+| Importe antes de la minoración por rendimientos del ejercicio anterior | `installment_before_prior_year_minoracion` | Art. 110.1.a) RIRPF |
+| Deducción de retenciones e ingresos a cuenta | `retentions_deduction` | Art. 110.3.a) RIRPF |
+| Minoración por rendimientos netos del ejercicio anterior | `prior_year_minoracion` | Art. 110.3.c) RIRPF |
+| Deducción por inversión en vivienda habitual aplicable | `housing_deduction_applies` | Art. 110.3.d) RIRPF |
+| Deducción por inversión en vivienda habitual | `housing_deduction` | Art. 110.3.d).1.º RIRPF |
+| Total de deducciones del pago fraccionado | `total_deductions` | Art. 110.3 RIRPF |
+| Obligación de autoliquidar e ingresar el pago fraccionado | `installment_obliged` | Art. 109.1 RIRPF |
+| Importe a ingresar del pago fraccionado | `installment_payment` | Arts. 110 y 111.1 RIRPF |
+
+#### 6. Colisiones a resolver por el Integrador
+
+1. `withholding_rate` aparece en dos *scopes* del mismo módulo (`EmploymentWithholdingRate` y `FixedWithholdings`). Es el mismo término del BOE («tipo de retención» / «porcentaje de retención») en dos procedimientos distintos; no colisiona en Catala porque cada uno es un campo de un *scope* distinto, pero el glosario debe documentarlo como un identificador con dos sedes.
+2. `withheld_income_at_least_70_percent` ya existe en el glosario para el art. 32.2.2.º f) LIRPF (renuncia a la estimación objetiva). El hecho del art. 109.2 RIRPF se propone como `prior_year_withheld_income_percentage` / `reference_withheld_income_percentage`, que son porcentajes y no un booleano, para no reutilizar un identificador con otro artículo.
+3. `income_obtained_in_ceuta_or_melilla_with_deduction` se usa en tres *scopes* del módulo con el mismo significado del art. 68.4 LIRPF; conviene fijarlo en el glosario como término transversal si otra tanda lo necesita.

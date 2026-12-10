@@ -57,6 +57,8 @@ Si los 20 agentes escriben a la vez sin tener compiladas las estructuras de sali
   - `W1-17`: Deducciones sobre cuota diferencial: maternidad, familia numerosa y doble imposición (arts. 79–81 bis).
   - `W1-18`: Retenciones, ingresos a cuenta y pagos fraccionados Mod. 130 (arts. 99–101 + RIRPF).
 - **Wave Gate 2:** verificación de scope + auditoría ciega + merge en `main` + `clerk test`.
+- **✅ Wave Gate 2 cerrada (2026-12-10):** W1-13..W1-18 fusionados; 1084/1084 tests en ocaml/python/c; texto literal verificado (sin redacción 2027 en `Withholdings`); los 2 `not` restantes son requisitos literales. Correcciones del Integrador: `Movable_capital_income` publica `net_general_movable_capital_income` (lo necesita W1-13) y las deducciones de las DA 50.ª y 58.ª no pueden dejar negativa la cuota líquida estatal (no son reembolsables). Art. 80.2: tipo medio diferenciado general/ahorro, conforme al texto.
+  - Abiertos para Wave Gate 3: fuentes que faltan en `sources/` (Ley 49/2002 de mecenazgo; art. 68.1 en redacción a 31-12-2012 para el tope de 9.040 € de la DT 18.ª; art. 5.3 de la Ley de Planes y Fondos de Pensiones; Orden HFP/792/2023 de dietas); reparto del exceso del art. 46.a) (prorrateo por capital); tope del 43 % del art. 85.3 RIRPF no modelado; art. 79.b) remite a un «art. 91.10» sin deducción en la redacción fijada.
 - **Batch 3 (Paralelo · 2 subagentes DeepSeek integradores · `W1-19` .. `W1-20`):**
   - `W1-19`: Régimen especial de impatriados — Ley Beckham (art. 93 + RIRPF arts. 113–120).
   - `W1-20`: Obligación de declarar (art. 96) + `scope Modelo100` integrando casillas oficiales AEAT.

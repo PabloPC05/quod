@@ -359,7 +359,7 @@ declaration scope NetMovableCapitalIncome:
   input accrued_in_single_tax_period content boolean
   internal deductible_expenses content money
   internal net_income_before_reduction content money
-  internal net_general_movable_capital_income content money
+  output net_general_movable_capital_income content money
   internal reduction_qualifies content boolean
   internal reduction_base content money
   output movable_capital_income_reduction content money

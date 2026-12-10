@@ -557,13 +557,13 @@ scope Test_State_Net_Tax_Liability_Subtracts_Additional_Deductions_After_68:
   assertion unit.state_net_tax_liability_after_additional_state_deductions = $120.00
 
 scope Test_State_Net_Tax_Liability_Additional_Deductions_Have_No_Floor:
-  # El art. 67.2 solo impone el suelo al resultado de su apartado 1; la DA 50.ª.6
-  # y la DA 58.ª.5 no fijan suelo para su propia resta y el módulo no lo inventa.
+  # Las deducciones de la DA 50.ª y la DA 58.ª no son reembolsables: la cuota
+  # líquida estatal tras restarlas tampoco puede ser negativa (Wave Gate 2).
   definition unit.state_gross_tax equals $1,000.00
   definition unit.article_68_1_and_68_6_deductions equals $1,000.00
   definition unit.article_68_2_to_68_5_deductions equals $0.00
   definition unit.energy_efficiency_housing_deduction equals $10.00
   definition unit.electric_vehicle_and_charging_point_deduction equals $0.00
   assertion unit.state_net_tax_liability = $0.00
-  assertion unit.state_net_tax_liability_after_additional_state_deductions = -$10.00
+  assertion unit.state_net_tax_liability_after_additional_state_deductions = $0.00
 ```

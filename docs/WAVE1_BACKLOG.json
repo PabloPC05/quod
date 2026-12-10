@@ -643,7 +643,6 @@
       "boundary_thresholds": [
         "$0",
         "$15,876.00",
-        "$22,000.00",
         "$33,007.20"
       ],
       "extra_files": [],
@@ -679,7 +678,9 @@
         "$600,000.00"
       ],
       "extra_files": [],
-      "notes": [],
+      "notes": [
+        "InternationalDoubleTaxation (Differential_deductions) es reutilizable para la deducción por impuestos extranjeros del régimen."
+      ],
       "glossary_proposal_file": "docs/glossary_proposals/W1-19.md"
     },
     {
@@ -715,7 +716,10 @@
         "$22,000.00"
       ],
       "extra_files": [],
-      "notes": [],
+      "notes": [
+        "Encadena los módulos de Batch 1 y 2 con `> Using`: bases (Tax_bases_integration) → reducciones (Tax_base_reductions) → cuota íntegra (State_gross_tax) → cuota líquida (State_deductions) → cuota diferencial (art. 79: Differential_deductions, Withholdings, arts. 91-92 de Imputed_income).",
+        "Residentes en el extranjero (Fiscal_types.AbroadRegime, arts. 8.2 y 10): escala del art. 63.1 + escala del art. 65 en lugar de la autonómica, y 66.1 + 66.2 en el ahorro (State_gross_tax.AbroadTaxScales). No es materia de Beckham."
+      ],
       "glossary_proposal_file": "docs/glossary_proposals/W1-20.md"
     }
   ],
@@ -730,5 +734,9 @@
   "wave_gate_1": {
     "fecha": "2026-12-10",
     "resultado": "Batch-0 y Batch-1 auditados y fusionados; 695/695 tests; ADR 002 (umbrales de edad >= N)."
+  },
+  "wave_gate_2": {
+    "fecha": "2026-12-10",
+    "resultado": "Batch-2 (W1-13..W1-18) auditado y fusionado; 1084/1084 tests."
   }
 }
