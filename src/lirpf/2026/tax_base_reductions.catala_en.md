@@ -14,11 +14,12 @@ Se modelan dos *scopes*: `TaxableBases` (art. 50), que determina la base liquida
 
 2\. La base liquidable del ahorro será el resultado de disminuir la base imponible del ahorro en el remanente, si lo hubiera, de la reducción prevista en el artículo 55, sin que pueda resultar negativa como consecuencia de tal disminución.
 
-El art. 50.3 (compensación de bases liquidables generales negativas con las de los cuatro años siguientes) no se modela: es estado plurianual y este módulo liquida un único período impositivo. La base liquidable del ahorro solo se minora con el remanente de la reducción del art. 55 (art. 50.2).
+El apartado 3 del art. 50 («Si la base liquidable general resultase negativa, su importe podrá ser compensado con los de las bases liquidables generales positivas que se obtengan en los cuatro años siguientes») no se modela en su compensación: es estado plurianual y este módulo liquida un único período impositivo. Lo que sí hace el módulo es **conservar y publicar** la base liquidable general negativa —el art. 48.a permite que la base imponible general sea negativa, porque integra «sin limitación alguna» el saldo de los rendimientos y las imputaciones de renta—, de modo que el saldo que el art. 50.3 manda compensar en los cuatro años siguientes no se pierde en este ejercicio. La base liquidable del ahorro solo se minora con el remanente de la reducción del art. 55 (art. 50.2).
 
 ```catala-metadata
 declaration scope TaxableBases:
-  # Arts. 48 y 49 LIRPF: bases imponibles, aportadas por sus módulos.
+  # Arts. 48 y 49 LIRPF: bases imponibles, aportadas por sus módulos. La general
+  # puede ser negativa (art. 48.a); la del ahorro, no (art. 49.1).
   input general_tax_base content money
   input savings_tax_base content money
   # Art. 84.2.3.º y 4.º: reducción por tributación conjunta, previa a los arts. 51, 53 y 54.
@@ -67,35 +68,63 @@ scope TaxableBases:
       -- lives_with_parent_of_a_member_child: lives_with_parent_of_a_member_child
     }).savings_tax_base_after_joint_filing_reduction
 
-  # Art. 50.1: el orden es el del precepto y cada reducción se limita a la base que encuentra, porque la base no puede resultar negativa como consecuencia de ellas. Orden 1: art. 51.
+  # Art. 50.1: el orden es el del precepto y cada reducción se limita a la parte
+  # positiva de la base que encuentra, porque la base no puede resultar negativa
+  # «como consecuencia de dichas disminuciones». El art. 48.a permite que la
+  # base imponible general sea negativa (integra «sin limitación alguna» el
+  # saldo de rendimientos e imputaciones de renta) y esa base negativa no nace
+  # de una reducción: pasa intacta hasta `general_taxable_base`, que es lo que
+  # el art. 50.3 necesita para compensarla en los cuatro años siguientes. La
+  # base del ahorro no puede ser negativa (art. 49.1), pero se acota igual para
+  # que un dato fuera de dominio no genere un remanente falso.
+  # Orden 1: art. 51.
   definition general_base_after_art_51 equals
-    general_tax_base_after_joint_filing - (Money.min of prevision_social_reduction, general_tax_base_after_joint_filing)
+    general_tax_base_after_joint_filing
+    - (Money.min of
+        prevision_social_reduction,
+        (Money.max of $0, general_tax_base_after_joint_filing))
 
   # Orden 2: art. 53.
   definition general_base_after_art_53 equals
-    general_base_after_art_51 - (Money.min of disability_plan_reduction, general_base_after_art_51)
+    general_base_after_art_51
+    - (Money.min of
+        disability_plan_reduction,
+        (Money.max of $0, general_base_after_art_51))
 
   # Orden 3: art. 54.
   definition general_base_after_art_54 equals
-    general_base_after_art_53 - (Money.min of protected_patrimony_reduction, general_base_after_art_53)
+    general_base_after_art_53
+    - (Money.min of
+        protected_patrimony_reduction,
+        (Money.max of $0, general_base_after_art_53))
 
   # Orden 4: art. 55.
   definition compensatory_pension_applied_to_general_base equals
-    Money.min of compensatory_pension_and_alimony_reduction, general_base_after_art_54
+    Money.min of
+      compensatory_pension_and_alimony_reduction,
+      (Money.max of $0, general_base_after_art_54)
 
   definition general_base_after_art_55 equals
     general_base_after_art_54 - compensatory_pension_applied_to_general_base
 
   # Orden 5: disposición adicional 11.ª.
   definition general_taxable_base equals
-    general_base_after_art_55 - (Money.min of professional_athletes_mutuality_reduction, general_base_after_art_55)
+    general_base_after_art_55
+    - (Money.min of
+        professional_athletes_mutuality_reduction,
+        (Money.max of $0, general_base_after_art_55))
 
-  # Art. 50.2: el remanente de la reducción del art. 55 minora la base imponible del ahorro, que tampoco puede resultar negativa.
+  # Art. 50.2: el remanente de la reducción del art. 55 minora la base imponible
+  # del ahorro, que tampoco puede resultar negativa. El remanente es lo que la
+  # reducción no ha podido aplicar a la parte positiva de la base general, así
+  # que nunca supera la reducción ni es negativo.
   definition compensatory_pension_remaining equals
     compensatory_pension_and_alimony_reduction - compensatory_pension_applied_to_general_base
 
   definition reduction_applied_to_savings_base equals
-    Money.min of compensatory_pension_remaining, savings_tax_base_after_joint_filing
+    Money.min of
+      compensatory_pension_remaining,
+      (Money.max of $0, savings_tax_base_after_joint_filing)
 
   definition savings_taxable_base equals
     savings_tax_base_after_joint_filing - reduction_applied_to_savings_base

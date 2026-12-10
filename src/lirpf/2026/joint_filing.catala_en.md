@@ -231,7 +231,9 @@ declaration scope JointFilingReduction:
   input family_unit_modality content FamilyUnitModality
   # Bases imponibles de los arts. 48 y 49 LIRPF (aportadas por sus módulos: la
   # reducción se aplica «con carácter previo a las reducciones previstas en los
-  # artículos 51, 53 y 54 y en la disposición adicional undécima»).
+  # artículos 51, 53 y 54 y en la disposición adicional undécima»). La base
+  # imponible general puede ser negativa (art. 48.a); la del ahorro, no
+  # (art. 49.1).
   input general_tax_base content money
   input savings_tax_base content money
   # Art. 84.2.4.º, párrafo final: «cuando el contribuyente conviva con el padre o
@@ -279,17 +281,36 @@ scope JointFilingReduction:
 
   # Art. 84.2.3.º y 4.º: «la reducción se aplicará, en primer lugar, a la base
   # imponible general sin que pueda resultar negativa como consecuencia de tal
-  # minoración».
+  # minoración». La cláusula acota la minoración, no el signo de la base: el
+  # art. 48.a permite que la base imponible general sea negativa («El saldo
+  # resultante de integrar y compensar entre sí, sin limitación alguna»), y esa
+  # base negativa no nace de esta reducción. Por eso la reducción se limita a la
+  # parte positiva de la base que encuentra y la base negativa pasa intacta,
+  # que es lo que el art. 50.3 necesita para compensarla en los cuatro años
+  # siguientes («Si la base liquidable general resultase negativa, su importe
+  # podrá ser compensado con los de las bases liquidables generales positivas
+  # que se obtengan en los cuatro años siguientes»).
   definition reduction_applied_to_general_base equals
-    Money.min of joint_filing_reduction, general_tax_base
+    Money.min of
+      joint_filing_reduction,
+      (Money.max of $0, general_tax_base)
 
   # «El remanente, si lo hubiera, minorará la base imponible del ahorro, que
-  # tampoco podrá resultar negativa».
+  # tampoco podrá resultar negativa». El remanente es lo que la reducción no ha
+  # podido aplicar a la parte positiva de la base general, de modo que nunca
+  # supera la reducción ni es negativo: 0 <= aplicado <= reducción.
   definition reduction_remaining equals
     joint_filing_reduction - reduction_applied_to_general_base
 
+  # La misma cláusula de no negatividad sobre la base imponible del ahorro: si
+  # llegara negativa (no debería, art. 49.1: «La base imponible del ahorro
+  # estará constituida por el saldo positivo de sumar los siguientes saldos»),
+  # la minoración es $0 y la base pasa intacta en lugar de generar un remanente
+  # falso con el que se minoraría otra base.
   definition reduction_applied_to_savings_base equals
-    Money.min of reduction_remaining, savings_tax_base
+    Money.min of
+      reduction_remaining,
+      (Money.max of $0, savings_tax_base)
 
   definition general_tax_base_after_joint_filing_reduction equals
     general_tax_base - reduction_applied_to_general_base
@@ -306,6 +327,6 @@ scope JointFilingReduction:
 4. **Art. 83.2, párrafo tercero — 10 días desde el requerimiento.** El cómputo del plazo de 10 días (días hábiles o naturales, *dies a quo*) no está regulado en la LIRPF ni en las normas fijadas en `sources/`, así que se recibe como hecho ya determinado en `option_manifested_within_10_days_of_requirement`. No se inventa ninguna regla de cómputo de plazos: el *scope* solo decide el régimen de declaración que la ley anuda a ese hecho, que es la regla del art. 83.2. La misma regla se aplica igualmente si la opción se manifiesta sin declaración previa.
 5. **Art. 84.2, párrafo primero — importes idénticos.** «Los importes y límites cuantitativos establecidos a efectos de la tributación individual se aplicarán en idéntica cuantía en la tributación conjunta, sin que proceda su elevación o multiplicación» es una prohibición de escalar importes, no un cálculo: se cumple por construcción, porque ningún *scope* de este módulo multiplica un importe por el número de miembros.
 6. **Art. 84.2.2.º — mínimos del art. 57.1 y de los arts. 57.2 y 60.1.** La aplicación del mínimo del contribuyente sin elevación por el número de miembros y la toma en cuenta de las circunstancias personales de cada cónyuge son reglas del mínimo, que se modelan en el módulo del art. 57 (`Minimo_personal`) y en los de los arts. 58, 59 y 60, no aquí. Este módulo no duplica ese cálculo ni declara tipos nuevos para ello.
-7. **Art. 84.2.3.º y 4.º — bases no negativas.** `general_tax_base` y `savings_tax_base` son bases imponibles positivas de los arts. 48 y 49 LIRPF; la cláusula «sin que pueda resultar negativa como consecuencia de tal minoración» se modela con `Money.min`, de forma que la minoración nunca supera la base a la que se aplica y el remanente pasa a la base del ahorro.
+7. **Art. 84.2.3.º y 4.º — la minoración no puede hacer negativa la base, pero tampoco puede borrar una base que ya lo era.** La cláusula «sin que pueda resultar negativa como consecuencia de tal minoración» acota el efecto de la reducción, no el signo de la base sobre la que opera. Las dos bases no son homogéneas: el art. 49.1 dice que «La base imponible del ahorro estará constituida por el saldo positivo de sumar los siguientes saldos», pero el art. 48.a integra en la base imponible general «El saldo resultante de integrar y compensar entre sí, sin limitación alguna», de modo que puede ser negativa (por ejemplo, rendimientos del trabajo de 20.000 euros y una pérdida patrimonial computable de 25.000 euros dan −5.000 euros). Por eso cada reducción se limita a la parte positiva de la base que encuentra —`Money.min of reduccion, (Money.max of $0, base)`— y tres cosas quedan garantizadas a la vez: la base no se hace más negativa de lo que ya era, una base negativa pasa intacta y el remanente nunca supera la reducción ni es negativo. Se conserva así la base liquidable general negativa que el art. 50.3 permite compensar: «Si la base liquidable general resultase negativa, su importe podrá ser compensado con los de las bases liquidables generales positivas que se obtengan en los cuatro años siguientes». Recortar esa base a cero, o restarle un remanente inexistente, destruiría un derecho que la ley reconoce a cuatro años y, en el caso del remanente, minoraría indebidamente la base del ahorro, que solo admite el remanente de la reducción del art. 55 (art. 50.2). La base del ahorro negativa no está prevista por el art. 49.1, pero el *scope* la recibe como `input` y no genera un remanente falso si llega: la minoración es `$0` y la base pasa intacta, que es la lectura literal de «tampoco podrá resultar negativa».
 8. **Art. 84.2.5 y 84.2.6 — acumulación y solidaridad.** La acumulación de rentas y la sujeción solidaria con derecho al prorrateo son reglas de imputación y de responsabilidad, no de cuantificación: el prorrateo «según la parte de renta sujeta que corresponda a cada uno» no tiene importe propio hasta que existan las rentas individualizadas de cada miembro.
 9. **Art. 84.3 y 84.4 — compensación de pérdidas y bases negativas.** Trasladan a la tributación conjunta las reglas generales de compensación e impiden que esos conceptos se computen dos veces al pasar a la tributación individual. Dependen de las pérdidas patrimoniales y bases liquidables negativas de ejercicios anteriores, que no forman parte de este ticket: se modelarán donde se modelen esas bases.
