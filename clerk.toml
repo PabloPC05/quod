@@ -1,0 +1,12 @@
+[project]
+name = "quod"
+include_dirs = ["src"]
+exclude_dirs = ["docs", "sources", "engine", "scripts", "tests", "_build", "_target"]
+target_dir = "_target/"
+default_targets = ["lirpf_2026"]
+
+[[target]]
+name = "lirpf_2026"
+modules = ["Fiscal_types", "Minimo_personal"]
+tests = ["src/lirpf/tests/"]
+backends = ["ocaml", "python", "c"]

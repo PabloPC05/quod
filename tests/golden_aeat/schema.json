@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Quod Golden AEAT Test Case",
+  "type": "object",
+  "required": ["id", "tax_year", "source", "inputs", "expected_boxes"],
+  "properties": {
+    "id": { "type": "string" },
+    "tax_year": { "type": "integer" },
+    "source": { "type": "string" },
+    "inputs": { "type": "object" },
+    "expected_boxes": { "type": "object" }
+  }
+}

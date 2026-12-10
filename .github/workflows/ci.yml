@@ -1,0 +1,36 @@
+name: Quod CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  repo-integrity:
+    name: Estructura, huérfanos y duplicados
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/check_repo.py
+
+  catala-verify:
+    name: Catala typecheck, tests y build
+    runs-on: ubuntu-latest
+    needs: repo-integrity
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar OCaml y opam
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.2
+      - name: Instalar Catala
+        run: opam install -y catala
+      - name: Typecheck, tests y build
+        run: |
+          eval $(opam env)
+          clerk typecheck
+          clerk test
+          clerk build

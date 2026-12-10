@@ -1,0 +1,13 @@
+{
+  "source_repo": "https://github.com/legalize-dev/legalize-es",
+  "pinned_commit": "PENDIENTE_FIJAR_COMMIT",
+  "norms": [
+    {
+      "id": "LIRPF_35_2006",
+      "boe_id": "BOE-A-2006-20764",
+      "tax_year": 2026,
+      "local_path": "sources/lirpf_35_2006/2026/",
+      "sha256": null
+    }
+  ]
+}

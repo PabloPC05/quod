@@ -1,0 +1,11 @@
+{
+  "id": "aeat_2026_art57_contribuyente_76",
+  "tax_year": 2026,
+  "source": "LIRPF Art. 57 / Manual Práctico Renta AEAT (Mínimo del contribuyente)",
+  "inputs": {
+    "taxpayer_age": 76
+  },
+  "expected_boxes": {
+    "taxpayer_personal_allowance": 8100.00
+  }
+}
