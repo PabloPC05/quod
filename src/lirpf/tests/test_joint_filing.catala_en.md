@@ -1,5 +1,763 @@
 > Using Joint_filing
+> Using Fiscal_types
 
-# Tests W1-12 — Tributacion familiar: unidad familiar y reglas de opcion conjunta
+# Tests de frontera — `Joint_filing` (W1-12, arts. 82, 83 y 84 LIRPF)
 
-Pendiente.
+Cubre la determinación de la modalidad de unidad familiar del art. 82.1 (incluidos los requisitos de los hijos de las reglas 1.ª y 2.ª), los requisitos de la opción de los arts. 82.2 y 83, el régimen de declaración del art. 83.2 y las dos reducciones de base imponible del art. 84.2.3.º y 4.º con sus fronteras: `$0`, `$2,150.00` y `$3,400.00`, cada umbral en `0`, `u - 0.01`, `u` y `u + 0.01`.
+
+Los datos de la unidad familiar se describen a 31 de diciembre del ejercicio (art. 82.3 LIRPF).
+
+## 1. Modalidad de unidad familiar (art. 82.1)
+
+```catala
+#[test]
+declaration scope Test_Spouses_Modality_Without_Children:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Legally_Separated_Spouses_Do_Not_Form_Spouses_Modality:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Parent_And_Children_Modality_After_Legal_Separation:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Parent_And_Children_Modality_Without_Marital_Bond:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Childless_Taxpayer_Is_Not_In_A_Family_Unit:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Minor_Child_Living_Independently_Is_Excluded:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Minor_Child_Not_Cohabiting_Is_Excluded:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Adult_Child_Without_Judicial_Incapacity_Is_Excluded:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Adult_Child_Under_Prorogued_Authority_Is_Included:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Spouses_Modality_With_Mixed_Children:
+  output unit scope Joint_filing.FamilyUnitEligibility
+```
+
+```catala
+scope Test_Spouses_Modality_Without_Children:
+  # Regla 1.ª: los cónyuges no separados legalmente forman unidad familiar
+  # aunque no haya hijos («y, si los hubiera»).
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals false
+  definition unit.children equals []
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion (number of unit.children_meeting_rule_1_requirements) = 0
+  assertion unit.family_unit_modality = SpousesModality
+
+scope Test_Legally_Separated_Spouses_Do_Not_Form_Spouses_Modality:
+  # Separados legalmente y sin hijos: no encajan en la regla 1.ª (exige
+  # «cónyuges no separados legalmente») ni en la regla 2.ª (exige hijos).
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals true
+  definition unit.children equals []
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion unit.family_unit_modality = NotInFamilyUnit
+
+scope Test_Parent_And_Children_Modality_After_Legal_Separation:
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals true
+  definition unit.children equals
+    [ Joint_filing.FamilyUnitChild {
+        -- is_minor: true
+        -- lives_independently_with_parental_consent: false
+        -- judicially_incapacitated: false
+        -- subject_to_prorogued_or_rehabilitated_parental_authority: false
+        -- cohabits_with_taxpayer: true
+      } ]
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion unit.family_unit_modality = ParentAndChildrenModality
+
+scope Test_Parent_And_Children_Modality_Without_Marital_Bond:
+  # Regla 2.ª: «o cuando no existiera vínculo matrimonial».
+  definition unit.marital_bond equals false
+  definition unit.legally_separated equals false
+  definition unit.children equals
+    [ Joint_filing.FamilyUnitChild {
+        -- is_minor: true
+        -- lives_independently_with_parental_consent: false
+        -- judicially_incapacitated: false
+        -- subject_to_prorogued_or_rehabilitated_parental_authority: false
+        -- cohabits_with_taxpayer: true
+      } ]
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion unit.family_unit_modality = ParentAndChildrenModality
+
+scope Test_Childless_Taxpayer_Is_Not_In_A_Family_Unit:
+  definition unit.marital_bond equals false
+  definition unit.legally_separated equals false
+  definition unit.children equals []
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion unit.family_unit_modality = NotInFamilyUnit
+  assertion unit.may_file_jointly = false
+  assertion unit.filing_mode = Individual
+
+scope Test_Minor_Child_Living_Independently_Is_Excluded:
+  # Regla 1.ª a): «con excepción de los que, con el consentimiento de los
+  # padres, vivan independientes de éstos».
+  definition unit.marital_bond equals false
+  definition unit.legally_separated equals false
+  definition unit.children equals
+    [ Joint_filing.FamilyUnitChild {
+        -- is_minor: true
+        -- lives_independently_with_parental_consent: true
+        -- judicially_incapacitated: false
+        -- subject_to_prorogued_or_rehabilitated_parental_authority: false
+        -- cohabits_with_taxpayer: true
+      } ]
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion (number of unit.children_meeting_rule_1_requirements) = 0
+  assertion unit.family_unit_modality = NotInFamilyUnit
+
+scope Test_Minor_Child_Not_Cohabiting_Is_Excluded:
+  # Regla 2.ª: «todos los hijos que convivan con uno u otro».
+  definition unit.marital_bond equals false
+  definition unit.legally_separated equals false
+  definition unit.children equals
+    [ Joint_filing.FamilyUnitChild {
+        -- is_minor: true
+        -- lives_independently_with_parental_consent: false
+        -- judicially_incapacitated: false
+        -- subject_to_prorogued_or_rehabilitated_parental_authority: false
+        -- cohabits_with_taxpayer: false
+      } ]
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion unit.family_unit_modality = NotInFamilyUnit
+
+scope Test_Adult_Child_Without_Judicial_Incapacity_Is_Excluded:
+  # Regla 1.ª b) exige «incapacitados judicialmente» y «patria potestad
+  # prorrogada o rehabilitada»; un hijo mayor de edad no afectado no integra la
+  # unidad familiar.
+  definition unit.marital_bond equals false
+  definition unit.legally_separated equals false
+  definition unit.children equals
+    [ Joint_filing.FamilyUnitChild {
+        -- is_minor: false
+        -- lives_independently_with_parental_consent: false
+        -- judicially_incapacitated: false
+        -- subject_to_prorogued_or_rehabilitated_parental_authority: false
+        -- cohabits_with_taxpayer: true
+      } ]
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion unit.family_unit_modality = NotInFamilyUnit
+
+scope Test_Adult_Child_Under_Prorogued_Authority_Is_Included:
+  definition unit.marital_bond equals false
+  definition unit.legally_separated equals false
+  definition unit.children equals
+    [ Joint_filing.FamilyUnitChild {
+        -- is_minor: false
+        -- lives_independently_with_parental_consent: false
+        -- judicially_incapacitated: true
+        -- subject_to_prorogued_or_rehabilitated_parental_authority: true
+        -- cohabits_with_taxpayer: true
+      } ]
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion unit.family_unit_modality = ParentAndChildrenModality
+
+scope Test_Spouses_Modality_With_Mixed_Children:
+  # Tres hijos: uno menor que convive, uno menor que vive independiente con
+  # consentimiento de los padres (excluido por la regla 1.ª a) y uno mayor de
+  # edad incapacitado judicialmente sujeto a patria potestad prorrogada
+  # (incluido por la regla 1.ª b)). Integran la unidad familiar dos de los tres.
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals false
+  definition unit.children equals
+    [ Joint_filing.FamilyUnitChild {
+        -- is_minor: true
+        -- lives_independently_with_parental_consent: false
+        -- judicially_incapacitated: false
+        -- subject_to_prorogued_or_rehabilitated_parental_authority: false
+        -- cohabits_with_taxpayer: true
+      };
+      Joint_filing.FamilyUnitChild {
+        -- is_minor: true
+        -- lives_independently_with_parental_consent: true
+        -- judicially_incapacitated: false
+        -- subject_to_prorogued_or_rehabilitated_parental_authority: false
+        -- cohabits_with_taxpayer: false
+      };
+      Joint_filing.FamilyUnitChild {
+        -- is_minor: false
+        -- lives_independently_with_parental_consent: false
+        -- judicially_incapacitated: true
+        -- subject_to_prorogued_or_rehabilitated_parental_authority: true
+        -- cohabits_with_taxpayer: true
+      } ]
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion (number of unit.children_meeting_rule_1_requirements) = 2
+  assertion unit.family_unit_modality = SpousesModality
+```
+
+## 2. Requisitos de la opción (arts. 82.2 y 83.1 y 83.2)
+
+```catala
+#[test]
+declaration scope Test_Not_All_Members_Are_Taxpayers:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Membership_Of_Another_Family_Unit:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Member_Filing_Individually_Forces_Individual_Regime:
+  output unit scope Joint_filing.FamilyUnitEligibility
+```
+
+```catala
+scope Test_Not_All_Members_Are_Taxpayers:
+  # Art. 83.1: «siempre que todos sus miembros sean contribuyentes por este
+  # impuesto». La modalidad subsiste, pero no se puede optar por la conjunta.
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals false
+  definition unit.children equals []
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals false
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion unit.family_unit_modality = SpousesModality
+  assertion unit.may_file_jointly = false
+  assertion unit.filing_mode = Individual
+
+scope Test_Membership_Of_Another_Family_Unit:
+  # Art. 82.2: «nadie podrá formar parte de dos unidades familiares al mismo
+  # tiempo».
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals false
+  definition unit.children equals []
+  definition unit.belongs_to_another_family_unit equals true
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion unit.may_file_jointly = false
+  assertion unit.filing_mode = Individual
+
+scope Test_Member_Filing_Individually_Forces_Individual_Regime:
+  # Art. 83.2: «si uno de ellos presenta declaración individual, los restantes
+  # deberán utilizar el mismo régimen».
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals false
+  definition unit.children equals []
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals true
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion unit.may_file_jointly = false
+  assertion unit.filing_mode = Individual
+```
+
+## 3. Régimen de declaración (art. 83)
+
+```catala
+#[test]
+declaration scope Test_Filing_Mode_Individual_Without_Option:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Filing_Mode_Joint_With_Option_And_Declaration:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Filing_Mode_Individual_When_No_Declaration:
+  output unit scope Joint_filing.FamilyUnitEligibility
+
+#[test]
+declaration scope Test_Filing_Mode_Joint_When_Option_Manifested_Within_Ten_Days:
+  output unit scope Joint_filing.FamilyUnitEligibility
+```
+
+```catala
+scope Test_Filing_Mode_Individual_Without_Option:
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals false
+  definition unit.children equals []
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals false
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion unit.may_file_jointly = true
+  assertion unit.filing_mode = Individual
+
+scope Test_Filing_Mode_Joint_With_Option_And_Declaration:
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals false
+  definition unit.children equals []
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion unit.may_file_jointly = true
+  assertion unit.filing_mode = Joint
+
+scope Test_Filing_Mode_Individual_When_No_Declaration:
+  # Art. 83.2, párrafo tercero: «en caso de falta de declaración, los
+  # contribuyentes tributarán individualmente».
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals false
+  definition unit.children equals []
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals false
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  assertion unit.may_file_jointly = true
+  assertion unit.filing_mode = Individual
+
+scope Test_Filing_Mode_Joint_When_Option_Manifested_Within_Ten_Days:
+  # Art. 83.2, párrafo tercero: «salvo que manifiesten expresamente su opción en
+  # el plazo de 10 días a partir del requerimiento».
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals false
+  definition unit.children equals []
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals false
+  definition unit.option_manifested_within_10_days_of_requirement equals true
+  assertion unit.may_file_jointly = true
+  assertion unit.filing_mode = Joint
+```
+
+## 4. Reducción de la primera modalidad: umbral `$3,400.00` (art. 84.2.3.º)
+
+```catala
+#[test]
+declaration scope Test_Spouses_Reduction_General_Base_Below_Threshold:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Spouses_Reduction_General_Base_At_Threshold:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Spouses_Reduction_General_Base_Above_Threshold:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Spouses_Reduction_From_Zero_General_Base_Spills_To_Savings:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Spouses_Reduction_Savings_Base_Below_Threshold:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Spouses_Reduction_Savings_Base_At_Threshold:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Spouses_Reduction_Savings_Base_Above_Threshold:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Spouses_Reduction_With_Zero_Bases_Never_Negative:
+  output reduction scope Joint_filing.JointFilingReduction
+```
+
+```catala
+scope Test_Spouses_Reduction_General_Base_Below_Threshold:
+  # u - 0.01: la reducción consume toda la base general y el remanente de 0,01 €
+  # pasa a la base del ahorro.
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals $3,399.99
+  definition reduction.savings_tax_base equals $1,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.joint_filing_reduction = $3,400.00
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $0
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $999.99
+
+scope Test_Spouses_Reduction_General_Base_At_Threshold:
+  # u: la base general queda exactamente en cero y la del ahorro no se toca.
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals $3,400.00
+  definition reduction.savings_tax_base equals $1,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.joint_filing_reduction = $3,400.00
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $0
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $1,000.00
+
+scope Test_Spouses_Reduction_General_Base_Above_Threshold:
+  # u + 0.01: sobran 0,01 € en la base general y no hay remanente.
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals $3,400.01
+  definition reduction.savings_tax_base equals $1,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.joint_filing_reduction = $3,400.00
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $0.01
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $1,000.00
+
+scope Test_Spouses_Reduction_From_Zero_General_Base_Spills_To_Savings:
+  # Base general 0 (umbral $0): no se minora y los 3.400 € íntegros van a la
+  # base del ahorro.
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals $0
+  definition reduction.savings_tax_base equals $5,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.joint_filing_reduction = $3,400.00
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $0
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $1,600.00
+
+scope Test_Spouses_Reduction_Savings_Base_Below_Threshold:
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals $0
+  definition reduction.savings_tax_base equals $3,399.99
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $0
+
+scope Test_Spouses_Reduction_Savings_Base_At_Threshold:
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals $0
+  definition reduction.savings_tax_base equals $3,400.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $0
+
+scope Test_Spouses_Reduction_Savings_Base_Above_Threshold:
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals $0
+  definition reduction.savings_tax_base equals $3,400.01
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $0.01
+
+scope Test_Spouses_Reduction_With_Zero_Bases_Never_Negative:
+  # «sin que pueda resultar negativa como consecuencia de tal minoración»: con
+  # base general y del ahorro nulas la reducción no puede aplicarse.
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals $0
+  definition reduction.savings_tax_base equals $0
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.joint_filing_reduction = $3,400.00
+  assertion reduction.reduction_applied_to_general_base = $0
+  assertion reduction.reduction_applied_to_savings_base = $0
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $0
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $0
+```
+
+## 5. Reducción de la segunda modalidad: umbral `$2,150.00` (art. 84.2.4.º)
+
+```catala
+#[test]
+declaration scope Test_Parent_And_Children_Reduction_General_Base_Below_Threshold:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Parent_And_Children_Reduction_General_Base_At_Threshold:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Parent_And_Children_Reduction_General_Base_Above_Threshold:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Parent_And_Children_Reduction_Savings_Base_Below_Threshold:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Parent_And_Children_Reduction_Savings_Base_At_Threshold:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Parent_And_Children_Reduction_Savings_Base_Above_Threshold:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Parent_And_Children_Reduction_Excluded_By_Cohabitation_With_Childs_Parent:
+  output reduction scope Joint_filing.JointFilingReduction
+```
+
+```catala
+scope Test_Parent_And_Children_Reduction_General_Base_Below_Threshold:
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals ParentAndChildrenModality
+  definition reduction.general_tax_base equals $2,149.99
+  definition reduction.savings_tax_base equals $1,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.joint_filing_reduction = $2,150.00
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $0
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $999.99
+
+scope Test_Parent_And_Children_Reduction_General_Base_At_Threshold:
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals ParentAndChildrenModality
+  definition reduction.general_tax_base equals $2,150.00
+  definition reduction.savings_tax_base equals $1,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.joint_filing_reduction = $2,150.00
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $0
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $1,000.00
+
+scope Test_Parent_And_Children_Reduction_General_Base_Above_Threshold:
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals ParentAndChildrenModality
+  definition reduction.general_tax_base equals $2,150.01
+  definition reduction.savings_tax_base equals $1,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.joint_filing_reduction = $2,150.00
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $0.01
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $1,000.00
+
+scope Test_Parent_And_Children_Reduction_Savings_Base_Below_Threshold:
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals ParentAndChildrenModality
+  definition reduction.general_tax_base equals $0
+  definition reduction.savings_tax_base equals $2,149.99
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $0
+
+scope Test_Parent_And_Children_Reduction_Savings_Base_At_Threshold:
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals ParentAndChildrenModality
+  definition reduction.general_tax_base equals $0
+  definition reduction.savings_tax_base equals $2,150.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $0
+
+scope Test_Parent_And_Children_Reduction_Savings_Base_Above_Threshold:
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals ParentAndChildrenModality
+  definition reduction.general_tax_base equals $0
+  definition reduction.savings_tax_base equals $2,150.01
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $0.01
+
+scope Test_Parent_And_Children_Reduction_Excluded_By_Cohabitation_With_Childs_Parent:
+  # Art. 84.2.4.º, párrafo final: «no se aplicará esta reducción cuando el
+  # contribuyente conviva con el padre o la madre de alguno de los hijos».
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals ParentAndChildrenModality
+  definition reduction.general_tax_base equals $10,000.00
+  definition reduction.savings_tax_base equals $1,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals true
+  assertion reduction.joint_filing_reduction = $0
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $10,000.00
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $1,000.00
+```
+
+## 6. Sin reducción: tributación individual y fuera de la unidad familiar
+
+```catala
+#[test]
+declaration scope Test_No_Reduction_In_Individual_Filing:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_No_Reduction_Outside_A_Family_Unit:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_No_Reduction_For_COhabitation_Exclusion_In_Individual_Filing:
+  output reduction scope Joint_filing.JointFilingReduction
+```
+
+```catala
+scope Test_No_Reduction_In_Individual_Filing:
+  # Art. 84: las reducciones son normas «aplicables en la tributación conjunta».
+  definition reduction.filing_mode equals Individual
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals $10,000.00
+  definition reduction.savings_tax_base equals $1,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.joint_filing_reduction = $0
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $10,000.00
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $1,000.00
+
+scope Test_No_Reduction_Outside_A_Family_Unit:
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals NotInFamilyUnit
+  definition reduction.general_tax_base equals $10,000.00
+  definition reduction.savings_tax_base equals $1,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.joint_filing_reduction = $0
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $10,000.00
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $1,000.00
+
+scope Test_No_Reduction_For_COhabitation_Exclusion_In_Individual_Filing:
+  # La exclusión del art. 84.2.4.º y la falta de tributación conjunta concurren
+  # sin conflicto: las dos reglas dan cero.
+  definition reduction.filing_mode equals Individual
+  definition reduction.family_unit_modality equals ParentAndChildrenModality
+  definition reduction.general_tax_base equals $10,000.00
+  definition reduction.savings_tax_base equals $1,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals true
+  assertion reduction.joint_filing_reduction = $0
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $10,000.00
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $1,000.00
+```
+
+## 7. Encadenado unidad familiar -> reducción (arts. 82, 83 y 84)
+
+```catala
+#[test]
+declaration scope Test_Chained_Spouses_Joint_Filing_Reduction:
+  output unit scope Joint_filing.FamilyUnitEligibility
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Chained_Separated_Parent_Joint_Filing_Reduction:
+  output unit scope Joint_filing.FamilyUnitEligibility
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Chained_Individual_Filing_Has_No_Reduction:
+  output unit scope Joint_filing.FamilyUnitEligibility
+  output reduction scope Joint_filing.JointFilingReduction
+```
+
+```catala
+scope Test_Chained_Spouses_Joint_Filing_Reduction:
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals false
+  definition unit.children equals []
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  definition reduction.filing_mode equals unit.filing_mode
+  definition reduction.family_unit_modality equals unit.family_unit_modality
+  definition reduction.general_tax_base equals $20,000.00
+  definition reduction.savings_tax_base equals $3,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion unit.family_unit_modality = SpousesModality
+  assertion unit.filing_mode = Joint
+  assertion reduction.joint_filing_reduction = $3,400.00
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $16,600.00
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $3,000.00
+
+scope Test_Chained_Separated_Parent_Joint_Filing_Reduction:
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals true
+  definition unit.children equals
+    [ Joint_filing.FamilyUnitChild {
+        -- is_minor: true
+        -- lives_independently_with_parental_consent: false
+        -- judicially_incapacitated: false
+        -- subject_to_prorogued_or_rehabilitated_parental_authority: false
+        -- cohabits_with_taxpayer: true
+      } ]
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals true
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  definition reduction.filing_mode equals unit.filing_mode
+  definition reduction.family_unit_modality equals unit.family_unit_modality
+  definition reduction.general_tax_base equals $10,000.00
+  definition reduction.savings_tax_base equals $2,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion unit.family_unit_modality = ParentAndChildrenModality
+  assertion unit.filing_mode = Joint
+  assertion reduction.joint_filing_reduction = $2,150.00
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $7,850.00
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $2,000.00
+
+scope Test_Chained_Individual_Filing_Has_No_Reduction:
+  definition unit.marital_bond equals true
+  definition unit.legally_separated equals false
+  definition unit.children equals []
+  definition unit.belongs_to_another_family_unit equals false
+  definition unit.all_members_are_taxpayers equals true
+  definition unit.joint_filing_option_expressed equals false
+  definition unit.some_member_files_individually equals false
+  definition unit.declaration_filed equals true
+  definition unit.option_manifested_within_10_days_of_requirement equals false
+  definition reduction.filing_mode equals unit.filing_mode
+  definition reduction.family_unit_modality equals unit.family_unit_modality
+  definition reduction.general_tax_base equals $20,000.00
+  definition reduction.savings_tax_base equals $3,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion unit.family_unit_modality = SpousesModality
+  assertion unit.filing_mode = Individual
+  assertion reduction.joint_filing_reduction = $0
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $20,000.00
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $3,000.00
+```
