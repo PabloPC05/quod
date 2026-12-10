@@ -5,7 +5,7 @@
 
 Cubre la determinación de la modalidad de unidad familiar del art. 82.1 (incluidos los requisitos de los hijos de las reglas 1.ª y 2.ª), los requisitos de la opción de los arts. 82.2 y 83, el régimen de declaración del art. 83.2 y las dos reducciones de base imponible del art. 84.2.3.º y 4.º con sus fronteras: `$0`, `$2,150.00` y `$3,400.00`, cada umbral en `0`, `u - 0.01`, `u` y `u + 0.01`.
 
-Los datos de la unidad familiar se describen a 31 de diciembre del ejercicio (art. 82.3 LIRPF).
+Los datos de la unidad familiar se describen a 31 de diciembre del ejercicio (art. 82.3 LIRPF). El apartado 8 añade la base imponible general negativa del art. 48.a: la reducción del art. 84.2.3.º y 4.º solo alcanza a la parte positiva de la base, la base negativa pasa intacta (art. 50.3) y el remanente nunca supera la reducción ni es negativo.
 
 ## 1. Modalidad de unidad familiar (art. 82.1)
 
@@ -760,4 +760,115 @@ scope Test_Chained_Individual_Filing_Has_No_Reduction:
   assertion reduction.joint_filing_reduction = $0
   assertion reduction.general_tax_base_after_joint_filing_reduction = $20,000.00
   assertion reduction.savings_tax_base_after_joint_filing_reduction = $3,000.00
+```
+
+## 8. Base imponible general negativa (arts. 48.a y 50.3)
+
+El art. 48.a integra en la base imponible general «sin limitación alguna» el saldo de los rendimientos y las imputaciones de renta, de modo que la base puede ser negativa. La cláusula del art. 84.2.3.º y 4.º —«sin que pueda resultar negativa como consecuencia de tal minoración»— acota el efecto de la reducción, no el signo de la base: la reducción se limita a la parte positiva, la base negativa pasa intacta para que el art. 50.3 la compense en los cuatro años siguientes y el remanente nunca supera la reducción ni es negativo.
+
+```catala
+#[test]
+declaration scope Test_Negative_General_Base_With_Zero_Reduction:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Negative_General_Base_Minus_One_Cent:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Negative_General_Base_Keeps_Passed_Through:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Negative_General_Base_Remainder_Does_Not_Exceed_Reduction:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_Negative_Savings_Base_Does_Not_Generate_Remainder:
+  output reduction scope Joint_filing.JointFilingReduction
+
+#[test]
+declaration scope Test_First_Cent_General_Base_Remainder_Is_Reduction_Minus_One_Cent:
+  output reduction scope Joint_filing.JointFilingReduction
+```
+
+```catala
+scope Test_Negative_General_Base_With_Zero_Reduction:
+  # Base general de −5.000 € (art. 48.a) y reducción de $0 (tributación
+  # individual): ni la base ni el remanente se mueven.
+  definition reduction.filing_mode equals Individual
+  definition reduction.family_unit_modality equals NotInFamilyUnit
+  definition reduction.general_tax_base equals -$5,000.00
+  definition reduction.savings_tax_base equals $0
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.joint_filing_reduction = $0
+  assertion reduction.reduction_applied_to_general_base = $0
+  assertion reduction.reduction_applied_to_savings_base = $0
+  assertion reduction.general_tax_base_after_joint_filing_reduction = -$5,000.00
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $0
+
+scope Test_Negative_General_Base_Minus_One_Cent:
+  # Frontera inferior de la parte positiva de la base: un céntimo negativo no
+  # admite minoración alguna, así que la reducción no se aplica.
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals -$0.01
+  definition reduction.savings_tax_base equals $0
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.reduction_applied_to_general_base = $0
+  assertion reduction.general_tax_base_after_joint_filing_reduction = -$0.01
+
+scope Test_Negative_General_Base_Keeps_Passed_Through:
+  # Base general de −5.000 € con la reducción de 3.400 € de la primera
+  # modalidad: la base general no se toca (art. 50.3 la conserva para los cuatro
+  # años siguientes) y el remanente íntegro de 3.400 € minora la base del ahorro
+  # (art. 84.2.3.º, párrafo segundo).
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals -$5,000.00
+  definition reduction.savings_tax_base equals $5,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.joint_filing_reduction = $3,400.00
+  assertion reduction.reduction_applied_to_general_base = $0
+  assertion reduction.reduction_applied_to_savings_base = $3,400.00
+  assertion reduction.general_tax_base_after_joint_filing_reduction = -$5,000.00
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $1,600.00
+
+scope Test_Negative_General_Base_Remainder_Does_Not_Exceed_Reduction:
+  # Con la base general negativa y una base del ahorro mayor que la reducción, el
+  # remanente es exactamente la reducción: el cálculo anterior restaba
+  # 3.400 − (−5.000) = 8.400 € a la base del ahorro y la anulaba.
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals -$5,000.00
+  definition reduction.savings_tax_base equals $20,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.reduction_applied_to_savings_base = $3,400.00
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $16,600.00
+
+scope Test_Negative_Savings_Base_Does_Not_Generate_Remainder:
+  # La base del ahorro negativa no está prevista por el art. 49.1, pero si llega
+  # no admite minoración: la reducción se aplica con $0 y la base pasa intacta.
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals -$5,000.00
+  definition reduction.savings_tax_base equals -$1,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.reduction_applied_to_general_base = $0
+  assertion reduction.reduction_applied_to_savings_base = $0
+  assertion reduction.general_tax_base_after_joint_filing_reduction = -$5,000.00
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = -$1,000.00
+
+scope Test_First_Cent_General_Base_Remainder_Is_Reduction_Minus_One_Cent:
+  # Base general positiva de 0,01 €: la reducción consume el céntimo y el
+  # remanente es 3.400 − 0,01 = 3.399,99 €, sin superar la reducción.
+  definition reduction.filing_mode equals Joint
+  definition reduction.family_unit_modality equals SpousesModality
+  definition reduction.general_tax_base equals $0.01
+  definition reduction.savings_tax_base equals $5,000.00
+  definition reduction.lives_with_parent_of_a_member_child equals false
+  assertion reduction.reduction_applied_to_general_base = $0.01
+  assertion reduction.reduction_applied_to_savings_base = $3,399.99
+  assertion reduction.general_tax_base_after_joint_filing_reduction = $0
+  assertion reduction.savings_tax_base_after_joint_filing_reduction = $1,600.01
 ```

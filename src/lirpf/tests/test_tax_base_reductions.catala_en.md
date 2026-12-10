@@ -8,7 +8,7 @@
 
 `PensionPlanReductionLimit` (arts. 51.5 a 51.7, 52.1, 53.1 y 54.1 LIRPF y arts. 49 a 51 RIRPF): el 30 por 100 de la suma de los rendimientos netos del trabajo y de actividades económicas y los 1.500 euros anuales del art. 52.1.a) y b); el cuadro de la aportación máxima del trabajador y la regla del multiplicador 1 por encima de 60.000 euros (art. 52.1.1.º); los incrementos de 8.500 y 4.250 euros y su tope conjunto (art. 52.1 y 1.2.º); el límite propio e independiente de 5.000 euros de las primas a seguros colectivos de dependencia satisfechas por la empresa y el de 1.500 euros de las primas de dependencia (art. 51.5); el umbral de 8.000 euros de rentas del cónyuge y el límite de 1.000 euros (art. 51.7); los límites de 10.000 y 24.250 euros y el orden y reparto proporcional de los límites conjuntos (arts. 53.1 y 54.1); y la imputación de las aportaciones de ejercicios anteriores (arts. 52.2 y 51 RIRPF).
 
-`TaxableBases` (art. 50): el orden de las reducciones del apartado 1, la base que no puede resultar negativa, el reparto de la reducción por tributación conjunta con carácter previo y el remanente de la reducción del art. 55 que minora la base imponible del ahorro.
+`TaxableBases` (art. 50): el orden de las reducciones del apartado 1, la base que no puede resultar negativa, el reparto de la reducción por tributación conjunta con carácter previo y el remanente de la reducción del art. 55 que minora la base imponible del ahorro. La base imponible general puede ser negativa (art. 48.a): el apartado 10 fija que las reducciones se limitan a su parte positiva y que la base negativa se publica intacta para que el art. 50.3 la compense en los cuatro años siguientes.
 
 Cada umbral `u` del texto se prueba en `0`, `u - 0.01`, `u` y `u + 0.01`. Los importes fijos del texto (8.500, 4.250, 5.000) se prueban por sus combinaciones y su tope. El 30 por 100 se redondea a céntimos antes de compararse con 1.500 euros (`docs/CATALA_1X_SPEC.md` §6), así que el cruce de los 5.000 euros de rendimientos se prueba con los rendimientos que dan 1.499,99 y 1.500,00 euros de límite.
 
@@ -1391,6 +1391,141 @@ scope Test_Individual_Filing_No_Joint_Reduction:
   definition unit.compensatory_pension_and_alimony_reduction equals $0.00
   definition unit.professional_athletes_mutuality_reduction equals $0.00
   assertion unit.general_taxable_base = $10,000.00
+```
+
+## 10. Base imponible general negativa y base del ahorro negativa (arts. 48.a, 49.1 y 50.3)
+
+El art. 48.a integra en la base imponible general «sin limitación alguna» el saldo de los rendimientos y las imputaciones de renta, así que la base imponible general puede ser negativa. El art. 50.1 prohíbe que las reducciones la hagan negativa «como consecuencia de dichas disminuciones», no que conserve un signo que ya traía: cada reducción se limita a la parte positiva de la base que encuentra y la base negativa se publica intacta en `general_taxable_base`, que es el saldo que el art. 50.3 permite compensar en los cuatro años siguientes. La base imponible del ahorro no puede ser negativa (art. 49.1), pero si llegara no admite minoración ni genera remanente falso.
+
+```catala
+#[test]
+declaration scope Test_Negative_General_Base_With_Joint_Reduction:
+  output unit scope Tax_base_reductions.TaxableBases
+
+#[test]
+declaration scope Test_Negative_General_Base_Without_Reductions:
+  output unit scope Tax_base_reductions.TaxableBases
+
+#[test]
+declaration scope Test_Negative_General_Base_Consumes_No_Art_51_Reduction:
+  output unit scope Tax_base_reductions.TaxableBases
+
+#[test]
+declaration scope Test_Negative_General_Base_Remainder_Comes_Only_From_Art_55:
+  output unit scope Tax_base_reductions.TaxableBases
+
+#[test]
+declaration scope Test_Minus_One_Cent_General_Base_Takes_No_Reduction:
+  output unit scope Tax_base_reductions.TaxableBases
+
+#[test]
+declaration scope Test_Negative_Savings_Base_Takes_No_Reduction:
+  output unit scope Tax_base_reductions.TaxableBases
+```
+
+```catala
+scope Test_Negative_General_Base_With_Joint_Reduction:
+  # Base general de −5.000 € con la reducción de 3.400 € de la primera modalidad:
+  # la base general se conserva y la base del ahorro recibe el remanente íntegro.
+  definition unit.general_tax_base equals -$5,000.00
+  definition unit.savings_tax_base equals $5,000.00
+  definition unit.filing_mode equals Joint
+  definition unit.family_unit_modality equals SpousesModality
+  definition unit.lives_with_parent_of_a_member_child equals false
+  definition unit.prevision_social_reduction equals $0.00
+  definition unit.disability_plan_reduction equals $0.00
+  definition unit.protected_patrimony_reduction equals $0.00
+  definition unit.compensatory_pension_and_alimony_reduction equals $0.00
+  definition unit.professional_athletes_mutuality_reduction equals $0.00
+  assertion unit.general_taxable_base = -$5,000.00
+  assertion unit.savings_taxable_base = $1,600.00
+  assertion unit.general_reductions_applied = $0.00
+  assertion unit.reduction_applied_to_savings_base = $0.00
+
+scope Test_Negative_General_Base_Without_Reductions:
+  # El caso del art. 48.a sin ninguna reducción: la base liquidable general
+  # negativa se publica tal cual y no se toca la base del ahorro.
+  definition unit.general_tax_base equals -$5,000.00
+  definition unit.savings_tax_base equals $5,000.00
+  definition unit.filing_mode equals Individual
+  definition unit.family_unit_modality equals NotInFamilyUnit
+  definition unit.lives_with_parent_of_a_member_child equals false
+  definition unit.prevision_social_reduction equals $0.00
+  definition unit.disability_plan_reduction equals $0.00
+  definition unit.protected_patrimony_reduction equals $0.00
+  definition unit.compensatory_pension_and_alimony_reduction equals $0.00
+  definition unit.professional_athletes_mutuality_reduction equals $0.00
+  assertion unit.general_taxable_base = -$5,000.00
+  assertion unit.savings_taxable_base = $5,000.00
+  assertion unit.general_reductions_applied = $0.00
+
+scope Test_Negative_General_Base_Consumes_No_Art_51_Reduction:
+  # Ninguna reducción de la cadena del art. 50.1 se aplica sobre la parte
+  # negativa de la base: la de 1.500 € del art. 51 queda sin practicar y la base
+  # negativa sobrevive.
+  definition unit.general_tax_base equals -$5,000.00
+  definition unit.savings_tax_base equals $0.00
+  definition unit.filing_mode equals Individual
+  definition unit.family_unit_modality equals NotInFamilyUnit
+  definition unit.lives_with_parent_of_a_member_child equals false
+  definition unit.prevision_social_reduction equals $1,500.00
+  definition unit.disability_plan_reduction equals $0.00
+  definition unit.protected_patrimony_reduction equals $0.00
+  definition unit.compensatory_pension_and_alimony_reduction equals $0.00
+  definition unit.professional_athletes_mutuality_reduction equals $0.00
+  assertion unit.general_taxable_base = -$5,000.00
+  assertion unit.general_reductions_applied = $0.00
+
+scope Test_Negative_General_Base_Remainder_Comes_Only_From_Art_55:
+  # El remanente que minora la base del ahorro es la reducción del art. 55 no
+  # aplicada a la base general —1.000 €—, no 1.000 − (−5.000) = 6.000 €.
+  definition unit.general_tax_base equals -$5,000.00
+  definition unit.savings_tax_base equals $5,000.00
+  definition unit.filing_mode equals Individual
+  definition unit.family_unit_modality equals NotInFamilyUnit
+  definition unit.lives_with_parent_of_a_member_child equals false
+  definition unit.prevision_social_reduction equals $0.00
+  definition unit.disability_plan_reduction equals $0.00
+  definition unit.protected_patrimony_reduction equals $0.00
+  definition unit.compensatory_pension_and_alimony_reduction equals $1,000.00
+  definition unit.professional_athletes_mutuality_reduction equals $0.00
+  assertion unit.general_taxable_base = -$5,000.00
+  assertion unit.reduction_applied_to_savings_base = $1,000.00
+  assertion unit.savings_taxable_base = $4,000.00
+  assertion unit.general_reductions_applied = $0.00
+
+scope Test_Minus_One_Cent_General_Base_Takes_No_Reduction:
+  # Frontera: un céntimo negativo tampoco admite minoración.
+  definition unit.general_tax_base equals -$0.01
+  definition unit.savings_tax_base equals $1,000.00
+  definition unit.filing_mode equals Individual
+  definition unit.family_unit_modality equals NotInFamilyUnit
+  definition unit.lives_with_parent_of_a_member_child equals false
+  definition unit.prevision_social_reduction equals $0.00
+  definition unit.disability_plan_reduction equals $0.00
+  definition unit.protected_patrimony_reduction equals $0.00
+  definition unit.compensatory_pension_and_alimony_reduction equals $1,000.00
+  definition unit.professional_athletes_mutuality_reduction equals $0.00
+  assertion unit.general_taxable_base = -$0.01
+  assertion unit.reduction_applied_to_savings_base = $1,000.00
+  assertion unit.savings_taxable_base = $0.00
+
+scope Test_Negative_Savings_Base_Takes_No_Reduction:
+  # La base del ahorro negativa no está prevista por el art. 49.1, pero el
+  # *scope* no la minora ni genera con ella un remanente falso.
+  definition unit.general_tax_base equals $0.00
+  definition unit.savings_tax_base equals -$1,000.00
+  definition unit.filing_mode equals Individual
+  definition unit.family_unit_modality equals NotInFamilyUnit
+  definition unit.lives_with_parent_of_a_member_child equals false
+  definition unit.prevision_social_reduction equals $0.00
+  definition unit.disability_plan_reduction equals $0.00
+  definition unit.protected_patrimony_reduction equals $0.00
+  definition unit.compensatory_pension_and_alimony_reduction equals $1,000.00
+  definition unit.professional_athletes_mutuality_reduction equals $0.00
+  assertion unit.general_taxable_base = $0.00
+  assertion unit.reduction_applied_to_savings_base = $0.00
+  assertion unit.savings_taxable_base = -$1,000.00
 ```
 
 ## Total del art. 51 que llega a la base (Wave Gate 3)
