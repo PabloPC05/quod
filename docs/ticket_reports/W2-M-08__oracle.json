@@ -1,0 +1,142 @@
+{
+  "ticket_id": "W2-M-08",
+  "role": "oracle",
+  "module": "Madrid_ascendants_and_selfemployment_deductions",
+  "thresholds_verified": [
+    "$515.50",
+    "$1,031.00",
+    "35 años",
+    "$128.88",
+    "$386.63",
+    "$73.64",
+    "$859.17",
+    "$343.67",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "7 bis.1",
+      "summary": "515,50 euros por cada ascendiente: 1 × 515,50 = $515.50, 2 × 515,50 = $1,031.00, 3 × 515,50 = $1,546.50 y 5 × 515,50 = $2,577.50, con divisor 1. Los cuatro productos son exactos en céntimos, así que el valor esperado identifica la cuantía sin ambigüedad.",
+      "adr": null
+    },
+    {
+      "article": "7 bis.1",
+      "summary": "Punto 0 del recuento: sin ascendientes con derecho al mínimo del art. 59 LIRPF no hay deducción (0 × 515,50 = $0), también con tres contribuyentes en el reparto (0 ÷ 3 = $0). El recuento es un entero, así que el singleton (1) fija la cuantía unidad y el vacío (0) la anula: no existe lista que recorrer en este contrato.",
+      "adr": null
+    },
+    {
+      "article": "7 bis.2",
+      "summary": "El reparto es sobre el total por ascendientes y en una sola cadena: 515,50 × nº ascendientes ÷ nº contribuyentes, arrastrada en decimal y convertida a money una sola vez. Siete escenarios de cociente exacto fijan la base (÷ 2 = $257.75, ÷ 5 = $103.10, ÷ 10 = $51.55, 1.031,00 ÷ 2 = $515.50, 1.546,50 ÷ 2 = $773.25, 2.577,50 ÷ 2 = $1,288.75 y 1.031,00 ÷ 4 = $257.75).",
+      "adr": "003"
+    },
+    {
+      "article": "7 bis.2",
+      "summary": "Frontera del céntimo del cociente, que es el único punto de fracción del ticket: por debajo de la mitad 73,642857… (÷ 7) → $73.64, 220,928571… (÷ 7) → $220.93 y 42,958333… (÷ 12) → $42.96; mitad exacta al alza 128,875 (÷ 4) → $128.88 y 386,625 (÷ 4) → $386.63; por encima de la mitad 171,8333… (÷ 3) → $171.83, 85,91666… (÷ 6) → $85.92 y 343,6666… (÷ 3) → $343.67.",
+      "adr": "003"
+    },
+    {
+      "article": "7 bis.2",
+      "summary": "Cinco escenarios separan el redondeo único del redondeo por ascendiente con una diferencia de uno o dos céntimos: 1.546,50 ÷ 4 = $386.63 frente a 3 × 128,88 = 386,64; 1.031,00 ÷ 3 = $343.67 frente a 2 × 171,83 = 343,66; 1.546,50 ÷ 7 = $220.93 frente a 3 × 73,64 = 220,92; 2.577,50 ÷ 7 = $368.21 frente a 5 × 73,64 = 368,20; 2.577,50 ÷ 3 = $859.17 frente a 5 × 171,83 = 859,15. También 1.031,00 ÷ 4 discrimina ya con un cociente exacto ($257.75 frente a 257,76).",
+      "adr": "003"
+    },
+    {
+      "article": "16",
+      "summary": "1.031 euros por el alta censal. Frontera de la edad con los cuatro puntos de AGENTS.md §3: 0 años → $1,031.00, 30 → $1,031.00, 34 (u-1) → $1,031.00, 35 (u) → $0, 36 (u+1) → $0 y 100 → $0. «Menores de treinta y cinco años» es completed_age < 35 (ADR 003 §1.1, fila «menor de N años»), de modo que el trigésimo quinto aniversario ya no cumple.",
+      "adr": "003"
+    },
+    {
+      "article": "16",
+      "summary": "Los tres requisitos del párrafo segundo son acumulativos y se prueba la tabla de verdad completa con edad 34: (true,true,true) = $1,031.00 y las siete combinaciones restantes = $0. Incumplir el alta por primera vez, la actividad principalmente en Madrid o la permanencia de un año anula la deducción con independencia de las otras, también cuando la edad queda además fuera del umbral.",
+      "adr": null
+    },
+    {
+      "article": "7 bis.2",
+      "summary": "Clase de entrada zero_divisor: taxpayers_sharing_deduction a 0 deja el importe íntegro ($515.50 y $1,546.50), porque la spec lo acota con Integer.max of 1, …; un divisor negativo (-2) se comporta igual que 1 y no produce un importe negativo. La ley no regula el caso: la evidencia del comportamiento es la nota de la spec y el precedente de Minimo_personal, no el BOE.",
+      "adr": null
+    },
+    {
+      "article": "18.1",
+      "summary": "El art. 18.1 no nombra los artículos 7 bis ni 16 en ninguno de sus tres párrafos, así que ninguno de los dos scopes tiene límite de base imponible: la catala-metadata congelada no declara entradas de límite y el Oracle no inventa ninguna ni pasa los booleanos de W2-M-17. Comprobado en el texto fijado leído entero (sources/ccaa/2026/madrid/BOCM-m-2010-90068.md:809-856).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "El prompt del rol pide los tramos de la escala autonómica en sus límites y la coherencia de la columna «cuota íntegra», pero los arts. 7 bis y 16 de este ticket son deducciones de cuota y no contienen tarifa alguna; esa cobertura es materia de W2-M-01 (Madrid_regional_gross_tax) y aquí no se inventa. Tampoco hay cadena de excepciones que probar: la catala-metadata congelada no declara ninguna exception y el texto no hace prevalecer un supuesto sobre otro.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Control negativo de la puerta: se sustituyó a propósito una aserción `$515.50` por `515.50` y clerk typecheck falló señalando src/ccaa/tests/test_madrid_ascendants_and_selfemployment_deductions_oracle.catala_en.md:156, lo que demuestra que el fichero del Oracle entra en la puerta y no se ignora por ser un test. Se restauró el fichero (diff idéntico) y el typecheck volvió a verde.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "7 bis.1",
+      "summary": "El backlog declara el umbral de 65 años, pero la edad del ascendiente no es una entrada de este scope: la catala-metadata congelada recibe entitled_ascendants_count, y la calificación «mayor de 65 años o con discapacidad» se resuelve en la Oleada 1 (Minimo_personal, art. 59 LIRPF, scope AllowanceGeneratingAscendants), como dice la nota 1 del ticket. Por tanto los puntos 64/65/66 no se prueban aquí y la frontera de 65 queda cubierta fuera de este módulo; queda anotado para que la cobertura de la tanda no se dé por hecha con este fichero.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7 bis.2",
+      "summary": "El contrato congelado tiene un único taxpayers_sharing_deduction para la declaración, mientras el art. 7 bis.2 prorratea «respecto de los mismos ascendientes» y Minimo_personal (nota 3 de su cabecera) adopta el criterio por persona (taxpayers_sharing_minimum en cada Ascendant). Un caso con dos ascendientes compartidos por números distintos de cotitulares no es representable y el integrador no puede expresarlo: o se limita el supuesto documentándolo, o la spec necesita una entrada por ascendiente. No hay caso publicado que lo exija y no se escala como contradicción del BOE.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16",
+      "summary": "La permanencia de un año en el censo es un hecho posterior al período del alta, que es donde el texto manda practicar la deducción. Con una única entrada booleana, un false devuelve $0 en el período del alta, cuando la lectura literal es que el derecho existió y su incumplimiento obliga a regularizar (devolver la cuota) en el año en que se incumple: el contrato no tiene salida de regularización. Se adopta $0 como lectura de «requisitos necesarios para la aplicación de la misma» y se documenta la pérdida de la regularización.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7 bis",
+      "summary": "Ningún scope de la Oleada 1 ni de la Oleada 2 produce el entero entitled_ascendants_count: Minimo_personal publica la lista allowance_generating_ascendants (hay que contar su longitud) y W2-M-02 publica solo el importe regional_ascendants_allowance. El integrador debe calcular el recuento por length of y queda anotado para que no se dé por existente la interfaz.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7 bis.1",
+      "summary": "Un entitled_ascendants_count negativo está fuera de contrato y la spec no dice cómo acotarlo (no lleva Integer.max, a diferencia del divisor). No se aserta ningún valor esperado para ese caso porque el BOE no lo contempla y la spec no lo resuelve: si el root permite un recuento negativo, es una precondición del llamador que debe documentarse.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "16",
+      "summary": "«La actividad se desarrolle principalmente en el territorio de la Comunidad de Madrid» no fija porcentaje alguno en el texto fijado, así que el contrato lo recibe como booleano y no hay umbral numérico que probar: el criterio de «principalmente» queda en el llamador y no se contrasta con ninguna consulta vinculante de sources/.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "16",
+      "summary": "taxpayer_age entra como entero, de modo que el módulo no controla el anclaje temporal de la edad: el ADR 003 §1.3 exige que el contrato diga con qué fecha se calcula la edad cumplida (aquí, la fecha de devengo del art. 61.3.ª). Se anota para que la auditoría compruebe que el módulo lo documenta, porque el Oracle solo puede probar el entero que recibe.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 53.6
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck' (tras restaurar el fichero del control negativo descrito en decisions)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.11
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-08 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
