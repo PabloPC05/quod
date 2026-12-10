@@ -244,7 +244,9 @@ scope Test_Oracle_Madrid_Art4_Zero_Children_Multiple_First_Period:
 declaration scope Test_Oracle_Madrid_Art4_Multiple_Twins_First_Period:
   output result scope Madrid_birth_and_adoption_deductions.MadridBirthOrAdoptionDeduction
 scope Test_Oracle_Madrid_Art4_Multiple_Twins_First_Period:
-  # Parto de gemelos, primer período: 2 × (721,70 + 721,70) = 2.887,40.
+  # Parto de gemelos, primer período: 2 × (721,70 + 721,70) = 2.886,80.
+  # (Auditoría streaming: el Oracle había escrito 2.887,40 por un error aritmético;
+  # 1.443,40 × 2 = 2.886,80.)
   definition result.children_count equals 2
   definition result.multiple_birth_or_adoption equals true
   definition result.first_period equals true
@@ -253,7 +255,7 @@ scope Test_Oracle_Madrid_Art4_Multiple_Twins_First_Period:
   definition result.taxpayers_sharing_deduction equals 1
   definition result.article_4_income_limit_met equals true
   definition result.family_unit_income_limit_met equals true
-  assertion result.birth_or_adoption_deduction = $2,887.40
+  assertion result.birth_or_adoption_deduction = $2,886.80
 ```
 
 ```catala

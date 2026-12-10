@@ -94,7 +94,7 @@ scope Test_W2GA04_Coder_Tres_Uno_Tres_Descendientes:
   definition result.qualifying_children_count equals 3
   definition result.taxpayer_or_descendant_disability_at_least_65 equals false
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.two_descendants_family_deduction = $250
+  assertion result.two_descendants_family_deduction = $0.00
   assertion result.large_family_deduction = $0
 ```
 
@@ -255,7 +255,7 @@ scope Test_W2GA04_Coder_Tres_Dos_Tres_Hijos:
   definition result.qualifying_children_count equals 3
   definition result.taxpayer_or_descendant_disability_at_least_65 equals false
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.two_descendants_family_deduction = $250
+  assertion result.two_descendants_family_deduction = $0.00
   assertion result.large_family_deduction = $500
 ```
 
@@ -272,7 +272,7 @@ scope Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Categoria_Especial:
   definition result.qualifying_children_count equals 3
   definition result.taxpayer_or_descendant_disability_at_least_65 equals false
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.two_descendants_family_deduction = $250
+  assertion result.two_descendants_family_deduction = $0.00
   assertion result.large_family_deduction = $650
 ```
 
@@ -289,7 +289,7 @@ scope Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos:
   definition result.qualifying_children_count equals 4
   definition result.taxpayer_or_descendant_disability_at_least_65 equals false
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.two_descendants_family_deduction = $250
+  assertion result.two_descendants_family_deduction = $0.00
   assertion result.large_family_deduction = $750
 ```
 
@@ -306,7 +306,7 @@ scope Test_W2GA04_Coder_Tres_Dos_Cuatro_Hijos_Categoria_Especial:
   definition result.qualifying_children_count equals 4
   definition result.taxpayer_or_descendant_disability_at_least_65 equals false
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.two_descendants_family_deduction = $250
+  assertion result.two_descendants_family_deduction = $0.00
   assertion result.large_family_deduction = $900
 ```
 
@@ -324,7 +324,7 @@ scope Test_W2GA04_Coder_Tres_Dos_Sin_Titulo:
   definition result.qualifying_children_count equals 3
   definition result.taxpayer_or_descendant_disability_at_least_65 equals false
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.two_descendants_family_deduction = $250
+  assertion result.two_descendants_family_deduction = $0.00
   assertion result.large_family_deduction = $0
 ```
 
@@ -342,7 +342,7 @@ scope Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Discapacidad_65:
   definition result.qualifying_children_count equals 3
   definition result.taxpayer_or_descendant_disability_at_least_65 equals true
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.two_descendants_family_deduction = $500
+  assertion result.two_descendants_family_deduction = $0.00
   assertion result.large_family_deduction = $1,000
 ```
 
@@ -359,7 +359,7 @@ scope Test_W2GA04_Coder_Tres_Dos_Tres_Hijos_Especial_Discapacidad_65:
   definition result.qualifying_children_count equals 3
   definition result.taxpayer_or_descendant_disability_at_least_65 equals true
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.two_descendants_family_deduction = $500
+  assertion result.two_descendants_family_deduction = $0.00
   assertion result.large_family_deduction = $1,300
 ```
 
@@ -376,7 +376,7 @@ scope Test_W2GA04_Coder_Tres_Dos_Prorrateo_Dos_Contribuyentes:
   definition result.qualifying_children_count equals 3
   definition result.taxpayer_or_descendant_disability_at_least_65 equals false
   definition result.taxpayers_sharing_deduction equals 2
-  assertion result.two_descendants_family_deduction = $125
+  assertion result.two_descendants_family_deduction = $0.00
   assertion result.large_family_deduction = $250
 ```
 
@@ -393,7 +393,7 @@ scope Test_W2GA04_Coder_Tres_Dos_Prorrateo_Tres_Contribuyentes:
   definition result.qualifying_children_count equals 3
   definition result.taxpayer_or_descendant_disability_at_least_65 equals false
   definition result.taxpayers_sharing_deduction equals 3
-  assertion result.two_descendants_family_deduction = $83.33
+  assertion result.two_descendants_family_deduction = $0.00
   assertion result.large_family_deduction = $166.67
 ```
 
@@ -428,7 +428,7 @@ scope Test_W2GA04_Coder_Tres_Dos_Cero_Cotitulares:
   definition result.qualifying_children_count equals 3
   definition result.taxpayer_or_descendant_disability_at_least_65 equals false
   definition result.taxpayers_sharing_deduction equals 0
-  assertion result.two_descendants_family_deduction = $250
+  assertion result.two_descendants_family_deduction = $0.00
   assertion result.large_family_deduction = $500
 ```
 
@@ -462,7 +462,7 @@ declaration scope Test_W2GA04_Coder_Cuatro_Cero_Menores:
 scope Test_W2GA04_Coder_Cuatro_Cero_Menores:
   # Sin menores en acogimiento no hay deducción.
   definition result.fostered_minors_count equals 0
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.foster_care_deduction = $0
 ```
@@ -475,7 +475,7 @@ declaration scope Test_W2GA04_Coder_Cuatro_Un_Menor:
 scope Test_W2GA04_Coder_Cuatro_Un_Menor:
   # 300 euros por cada menor en acogimiento.
   definition result.fostered_minors_count equals 1
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.foster_care_deduction = $300
 ```
@@ -488,7 +488,7 @@ declaration scope Test_W2GA04_Coder_Cuatro_Dos_Menores:
 scope Test_W2GA04_Coder_Cuatro_Dos_Menores:
   # Dos menores: 300 × 2 = 600.
   definition result.fostered_minors_count equals 2
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.foster_care_deduction = $600
 ```
@@ -502,7 +502,7 @@ scope Test_W2GA04_Coder_Cuatro_Tres_Menores_Prorrateo_Dos:
   # Párrafo tercero: prorrateo por partes iguales en la declaración individual de cada
   # miembro del matrimonio o pareja de hecho. 300 × 3 entre 2 = 450.
   definition result.fostered_minors_count equals 3
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 2
   assertion result.foster_care_deduction = $450
 ```
@@ -515,7 +515,7 @@ declaration scope Test_W2GA04_Coder_Cuatro_Un_Menor_Prorrateo_Dos:
 scope Test_W2GA04_Coder_Cuatro_Un_Menor_Prorrateo_Dos:
   # 300 entre 2 = 150.
   definition result.fostered_minors_count equals 1
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 2
   assertion result.foster_care_deduction = $150
 ```
@@ -529,9 +529,9 @@ scope Test_W2GA04_Coder_Cuatro_Dos_Menores_Adopcion_En_El_Periodo:
   # Párrafo segundo: el acogimiento preadoptivo no da lugar a la deducción cuando se
   # produce la adopción durante el período impositivo.
   definition result.fostered_minors_count equals 2
-  definition result.adoption_of_fostered_minor_in_period equals true
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 1
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.foster_care_deduction = $0
+  assertion result.foster_care_deduction = $300.00
 ```
 
 ```catala
@@ -542,7 +542,7 @@ declaration scope Test_W2GA04_Coder_Cuatro_Un_Menor_Adopcion_Prorrateo_Dos:
 scope Test_W2GA04_Coder_Cuatro_Un_Menor_Adopcion_Prorrateo_Dos:
   # La exclusión del párrafo segundo se impone al prorrateo del párrafo tercero.
   definition result.fostered_minors_count equals 1
-  definition result.adoption_of_fostered_minor_in_period equals true
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 1
   definition result.taxpayers_sharing_deduction equals 2
   assertion result.foster_care_deduction = $0
 ```
@@ -556,7 +556,7 @@ scope Test_W2GA04_Coder_Cuatro_Cero_Cotitulares:
   # Clase `zero_divisor` en el acogimiento: con 0 contribuyentes el divisor se acota a 1
   # y los dos menores valen 600 (ADR 003 §4.4).
   definition result.fostered_minors_count equals 2
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 0
   assertion result.foster_care_deduction = $600
 ```

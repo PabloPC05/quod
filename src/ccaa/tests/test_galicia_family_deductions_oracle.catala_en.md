@@ -626,7 +626,7 @@ declaration scope Test_Oracle_Galicia_Acogimiento_Cero_Menores:
 scope Test_Oracle_Galicia_Acogimiento_Cero_Menores:
   # Punto 0 del umbral de menores: 300 × 0 = 0. Sin menor acogido no hay deducción.
   definition result.fostered_minors_count equals 0
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.foster_care_deduction = $0
 ```
@@ -637,7 +637,7 @@ declaration scope Test_Oracle_Galicia_Acogimiento_Un_Menor:
 scope Test_Oracle_Galicia_Acogimiento_Un_Menor:
   # u del umbral de menores: 300 × 1 = 300.
   definition result.fostered_minors_count equals 1
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.foster_care_deduction = $300
 ```
@@ -648,7 +648,7 @@ declaration scope Test_Oracle_Galicia_Acogimiento_Tres_Menores:
 scope Test_Oracle_Galicia_Acogimiento_Tres_Menores:
   # u+2 del umbral de menores: 300 × 3 = 900. La cuantía es «por cada menor», no una cifra única.
   definition result.fostered_minors_count equals 3
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.foster_care_deduction = $900
 ```
@@ -659,7 +659,7 @@ declaration scope Test_Oracle_Galicia_Acogimiento_Menores_Negativos:
 scope Test_Oracle_Galicia_Acogimiento_Menores_Negativos:
   # Entero de cuenta fuera de contrato (-1): una deducción no puede ser negativa. 0.
   definition result.fostered_minors_count equals -1
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.foster_care_deduction = $0
 ```
@@ -672,7 +672,7 @@ scope Test_Oracle_Galicia_Acogimiento_Preadoptivo_Adoptado_Un_Menor:
   # preadoptivo cuando se produzca la adopción de la menor o del menor durante el período
   # impositivo». El único menor acogido es el adoptado: 0.
   definition result.fostered_minors_count equals 1
-  definition result.adoption_of_fostered_minor_in_period equals true
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 1
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.foster_care_deduction = $0
 ```
@@ -685,7 +685,7 @@ scope Test_Oracle_Galicia_Acogimiento_Preadoptivo_Adoptado_Dos_Menores:
   # acogimiento preadoptivo del adoptado no da derecho, pero el del otro menor acogido sí.
   # 300 × (2 − 1) = 300.
   definition result.fostered_minors_count equals 2
-  definition result.adoption_of_fostered_minor_in_period equals true
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 1
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.foster_care_deduction = $300
 ```
@@ -696,7 +696,7 @@ declaration scope Test_Oracle_Galicia_Acogimiento_Prorrateo_Dos_Conyuges:
 scope Test_Oracle_Galicia_Acogimiento_Prorrateo_Dos_Conyuges:
   # Párrafo tercero: 300 ÷ 2 = 150 en la declaración individual de cada uno.
   definition result.fostered_minors_count equals 1
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 2
   assertion result.foster_care_deduction = $150
 ```
@@ -707,7 +707,7 @@ declaration scope Test_Oracle_Galicia_Acogimiento_Prorrateo_Tres_Contribuyentes:
 scope Test_Oracle_Galicia_Acogimiento_Prorrateo_Tres_Contribuyentes:
   # 600 ÷ 3 = 200 exacto.
   definition result.fostered_minors_count equals 2
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 3
   assertion result.foster_care_deduction = $200
 ```
@@ -718,7 +718,7 @@ declaration scope Test_Oracle_Galicia_Acogimiento_Prorrateo_Siete_Contribuyentes
 scope Test_Oracle_Galicia_Acogimiento_Prorrateo_Siete_Contribuyentes:
   # 300 ÷ 7 = 42,857142… → $42.86, un solo redondeo al céntimo.
   definition result.fostered_minors_count equals 1
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 7
   assertion result.foster_care_deduction = $42.86
 ```
@@ -729,7 +729,7 @@ declaration scope Test_Oracle_Galicia_Acogimiento_Prorrateo_Cuatro_Contribuyente
 scope Test_Oracle_Galicia_Acogimiento_Prorrateo_Cuatro_Contribuyentes:
   # 900 ÷ 4 = 225 exacto.
   definition result.fostered_minors_count equals 3
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 4
   assertion result.foster_care_deduction = $225
 ```
@@ -740,7 +740,7 @@ declaration scope Test_Oracle_Galicia_Acogimiento_Prorrateo_Adoptado_Dos_Conyuge
 scope Test_Oracle_Galicia_Acogimiento_Prorrateo_Adoptado_Dos_Conyuges:
   # Composición de los dos párrafos: 300 × (2 − 1) = 300 y «por partes iguales» 300 ÷ 2 = 150.
   definition result.fostered_minors_count equals 2
-  definition result.adoption_of_fostered_minor_in_period equals true
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 1
   definition result.taxpayers_sharing_deduction equals 2
   assertion result.foster_care_deduction = $150
 ```
@@ -752,7 +752,7 @@ scope Test_Oracle_Galicia_Acogimiento_Divisor_Uno:
   # Un solo contribuyente: el párrafo tercero solo prorratea «en la declaración de cada uno de
   # ellos» cuando hay dos. 300 íntegros.
   definition result.fostered_minors_count equals 1
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.foster_care_deduction = $300
 ```
@@ -763,7 +763,7 @@ declaration scope Test_Oracle_Galicia_Acogimiento_Divisor_Cero:
 scope Test_Oracle_Galicia_Acogimiento_Divisor_Cero:
   # Divisor 0: no hay prorrateo posible y el divisor se acota a 1. 300 y no 0.
   definition result.fostered_minors_count equals 1
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals 0
   assertion result.foster_care_deduction = $300
 ```
@@ -774,7 +774,7 @@ declaration scope Test_Oracle_Galicia_Acogimiento_Divisor_Negativo:
 scope Test_Oracle_Galicia_Acogimiento_Divisor_Negativo:
   # Divisor negativo (-2), fuera de contrato: se acota a 1 y no invierte el signo. 300.
   definition result.fostered_minors_count equals 1
-  definition result.adoption_of_fostered_minor_in_period equals false
+  definition result.preadoptive_fostered_minors_adopted_in_period equals 0
   definition result.taxpayers_sharing_deduction equals -2
   assertion result.foster_care_deduction = $300
 ```

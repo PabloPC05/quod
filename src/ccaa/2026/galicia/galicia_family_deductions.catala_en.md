@@ -14,12 +14,11 @@ que no hay nada que excluir.
 
 Decisiones de modelado que la letra del artículo no cierra y que se aplican aquí:
 
-1. **«Tenga dos descendientes» son dos o más (art. 5.Tres.1).** El precepto nombra el número dos
-   como umbral de una magnitud contable, no como un cupo exacto: quien tiene tres descendientes con
-   derecho al mínimo tiene dos, y negarle la deducción por tener más contradiría el precepto. Es la
-   regla de los rangos de números enteros del ADR 003 §1.2.4 aplicada a un umbral que la letra no
-   cierra por arriba, y el llamador entrega el número ya contado a partir de
-   `Minimo_personal.AllowanceGeneratingDescendants`, que publica la lista y no el número.
+1. **«Tenga dos descendientes» son exactamente dos (art. 5.Tres.1).** Corregido por el Integrador en
+   la auditoría *streaming*: el Manual práctico de la AEAT (Renta 2025, deducciones autonómicas de
+   Galicia, «Por familias con dos hijos/as») dice que la deducción «está pensada para familias con dos
+   hijos», y con más hijos el art. 5.Tres.2 (familia numerosa) es el supuesto aplicable; las dos son
+   incompatibles (art. 5.Tres.4). El Coder había leído «dos o más».
 2. **Incremento de la letra b) del número 2 (ADR 004 §1).** «En el resto de los casos, la deducción
    se incrementará en 250 euros adicionales por cada hijo/a» se lee como la cuantía de la letra a)
    que corresponda a la categoría del título —250 euros, o 400 con categoría especial— más 250
@@ -117,7 +116,7 @@ declaration scope GaliciaFosterCareDeduction:
   input fostered_minors_count content integer
   # Art. 5.Cuatro, párrafo segundo: el acogimiento preadoptivo no da derecho cuando se
   # produce la adopción del menor durante el período impositivo.
-  input adoption_of_fostered_minor_in_period content boolean
+  input preadoptive_fostered_minors_adopted_in_period content integer
   # Art. 5.Cuatro, párrafo tercero: prorrateo «por partes iguales» entre los cónyuges o
   # miembros de la pareja de hecho en declaración individual.
   input taxpayers_sharing_deduction content integer
@@ -156,11 +155,14 @@ scope GaliciaChildrenFamilyDeduction:
   definition two_descendants_family_deduction equals $0
 
   # Art. 5.Tres.1: «podrá deducir de la cuota íntegra autonómica la cantidad de 250
-  # euros». «Dos descendientes» se lee como dos o más (decisión 1 de la cabecera).
+  # euros». «Dos descendientes» son exactamente dos: el Manual práctico de la AEAT
+  # (Renta 2025, deducciones autonómicas de Galicia, «Por familias con dos hijos/as»)
+  # dice que la deducción «está pensada para familias con dos hijos». Corregido por el
+  # Integrador en la auditoría streaming (el Coder había leído «dos o más»).
   label two_descendants_art_5_tres_1
   exception no_two_descendants_art_5_tres_1
   definition two_descendants_family_deduction
-  under condition descendants_generating_allowance >= 2
+  under condition descendants_generating_allowance = 2
   consequence equals $1.00 * (250.00 * sharing_share * disability_coefficient)
 
   # Art. 5.Tres.2: «El contribuyente que (…) posea el título de familia numerosa podrá
@@ -208,16 +210,15 @@ scope GaliciaFosterCareDeduction:
   # Art. 5.Cuatro: «la cantidad de 300 euros por cada menor en régimen de acogimiento
   # familiar simple, permanente, provisional o preadoptivo, administrativo o judicial».
   label foster_care_art_5_cuatro
-  definition foster_care_deduction equals
-    $1.00 * (300.00 * (decimal of fostered_minors_count) * sharing_share)
-
   # Art. 5.Cuatro, párrafo segundo: «No dará lugar a esta deducción el supuesto de
   # acogimiento familiar preadoptivo cuando se produzca la adopción de la menor o del
-  # menor durante el período impositivo». Es una excepción de la regla del párrafo
-  # primero, no una condición negativa sobre ella.
-  label preadoptive_foster_care_adopted_in_period_art_5_cuatro
-  exception foster_care_art_5_cuatro
-  definition foster_care_deduction
-  under condition adoption_of_fostered_minor_in_period
-  consequence equals $0
+  # menor durante el período impositivo». La exclusión es por cada menor adoptado (en
+  # singular), así que se descuentan los adoptados del número de acogidos; los contadores
+  # negativos no tienen sentido legal y se acotan en cero (auditoría streaming).
+  definition foster_care_deduction equals
+    $1.00 * (300.00
+      * (decimal of (Integer.max of (
+          (Integer.max of (fostered_minors_count, 0))
+          - (Integer.max of (preadoptive_fostered_minors_adopted_in_period, 0)), 0)))
+      * sharing_share)
 ```
