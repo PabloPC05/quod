@@ -135,6 +135,24 @@ Cada ticket de agente cubre **1 a 3 artículos relacionados** (o 1 CCAA en un bl
 3. **Blind Auditor (modelo distinto al Coder, SIN ver su historial):** Recibe únicamente `sources/` + el `git diff` del `.catala_en.md`. Revisa 4 puntos: (1) texto BOE 100 % literal, (2) cero hacks anti-conflicto (`not cond_B` en vez de `exception`), (3) devengo y redondeos exactos, (4) coherencia con `GLOSSARY.md`. Si rechaza, devuelve al Coder (máximo 2 intentos antes de escalar a Pablo/ADR).
 4. **Test & Oracle + Integrador:** Añade ≥2 casos en `tests/golden_aeat/` con **casillas intermedias** (Manual Práctico AEAT / Renta WEB Open), ejecuta `Hypothesis` (≥5.000 perfiles sin `ConflictError`), corre testing diferencial contra `lean-ley-espanola` si el artículo existía en v1, registra el módulo en `clerk.toml` y `docs/COVERAGE.md` bajo candado `flock`, y fusiona a `main`.
 
+### E. Mejoras del pipeline (retrospectiva de la Oleada 1, decididas por Pablo el 2026-12-10)
+
+**Fase I — antes de cerrar Batch 3 / integrar `W1-20`** (Batch 3 ya estaba lanzado cuando se decidió: se aplican antes de fusionar `W1-20` y de la Wave Gate 3):
+- [ ] **(2) ADR de convenciones transversales** (`docs/ADR/003-convenciones-de-modelado.md`): desigualdades («superior a», «inferior a», «no supere», «entre X e Y», «igual o superior»), cómputo de plazos y fechas (día inicial, fin de mes, art. 5.1 CC, `Date.add_round_down`), y regla `money` vs. `decimal` (cuándo comparar en `decimal`, dónde redondear y si el redondeo por operación de `money` es admisible frente al cálculo de la AEAT). Integra el ADR 002 de edades.
+- [ ] **(3) Contratos `produces` / `consumes` en `docs/WAVE1_BACKLOG.json`**: por ticket, salidas que publica e inputs que espera de otros tickets (nombre del glosario + tipo Catala + scope). Comprobador en `scripts/` que verifique que cada `consumes` tiene un `produces` compatible y que los nombres existen en el código.
+- [ ] **(6) Comprobaciones mecánicas en `scripts/check_repo.py` (y CI):** texto literal byte a byte contra la fuente correcta (incluida `pre2027/` según `use_for`); ausencia de redacción con efectos 2027; cuatro puntos de frontera por umbral declarado en el backlog. Las condiciones `not` en `under condition` se informan como **WARNING** (no bloquean), para que el auditor decida si son literales del BOE.
+
+**Fase II — al cerrar Batch 2 / integrar `W1-20` (dentro de la Oleada 1, no en la 2):**
+- [ ] **(5) 2–3 golden tests completos de extremo a extremo** (trabajo → base imponible → base liquidable → cuota íntegra/líquida → cuota diferencial) en `tests/golden_aeat/`, con casillas intermedias tomadas del Manual Práctico AEAT o de Renta WEB Open y su URL/apartado. Prohibido fabricar cifras esperadas. Sirven para validar ADR 002/003 y las dudas abiertas (art. 24 tras 23.2, art. 61.4.ª, redondeo).
+
+**Fase III — antes de lanzar la Oleada 2:**
+- [ ] **(1) Pasada previa de Legal Planner por CCAA** (agentes DeepSeek): de cada norma autonómica extraer umbrales, tramos, scopes y nombres a una spec revisada antes de que arranque el Coder. El backlog no se escribe sin leer el texto.
+- [ ] **(4) Partir tickets grandes:** máximo ~3 artículos o un bloque homogéneo por ticket; nada de agrupar letras heterogéneas (p. ej. art. 7) ni rangos amplios del reglamento.
+- [ ] **(7) Auditoría *streaming*:** cada rama se audita al terminar (comprobaciones mecánicas + revisión jurídica del orquestador) y vuelve al Coder con el contexto vivo; la Wave Gate queda para la integración y la suite completa.
+- [ ] **(8) `MANIFEST` autonómico y normas auxiliares:** ampliar `sources/MANIFEST.json` y `scripts/fetch_norm.sh` a las 15 leyes autonómicas, las forales y las normas auxiliares ya echadas en falta (Orden HFP/792/2023, IPREM/LPGE, Ley 49/2002, Ley de Planes y Fondos, redacción 2012 del art. 68.1).
+- [ ] **(9) Infraestructura:** caché binaria de Nix (cachix) para no compilar Catala en cada CI; en los worktrees, `clerk typecheck` global + tests solo del módulo propio; la suite completa queda para la integración.
+- [ ] **(10) Glosario e informes:** glosario curado solo con términos compartidos entre módulos + índice autogenerado desde las declaraciones del código; cierre estructurado obligatorio de cada agente (bloque JSON con umbrales, decisiones y dudas abiertas) para agregar las dudas automáticamente.
+
 ### D. Compuerta de cierre de tanda (*Wave Gate*)
 Al terminar cada tanda de 5–10 PRs (o antes de saltar de oleada):
 1. Congelar nuevos worktrees.
