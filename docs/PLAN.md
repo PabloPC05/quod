@@ -97,6 +97,28 @@ Protocolo de ejecución fijado en `AGENTS.md` §5 y automatizado en `scripts/orc
 3. **2C · Regímenes forales (bloque independiente, 4 agentes en paralelo):**
    - [ ] Navarra, Bizkaia, Gipuzkoa y Álava (leyes propias, no extensiones de la LIRPF estatal).
 
+#### Mejoras del flujo para la Oleada 2B (decididas por Pablo, 2026-12-10)
+
+Orden de ejecución:
+1. **Ahora (mientras termina la 2A):**
+   - [ ] **Script de cruce Coder/Oracle** (`scripts/cross_check_wave2.py`): crea un worktree temporal con las dos ramas del ticket, ejecuta los tests del Oracle contra el código del Coder, `clerk typecheck` y los tres backends completos (el *gate* que caza roturas de interfaz), `check_repo`, `check_contracts` y comprobaciones automáticas de propiedades (renta 0, umbrales ±0,01 €, individual frente a conjunta). Si falla, devuelve el *trace* al agente que corresponda **sin filtrar el código del Coder al Oracle**, con reintento automático; el orquestador solo revisa las discrepancias que persisten.
+   - [ ] **Cola continua** en lugar de tandas: `Planner → revisión jurídica → cola Ready → Coder + Oracle → cruce automático → integración`, con N agentes siempre ocupados. Cada ticket toca solo su módulo y sus tests; el cableado común (`clerk.toml`, `SYMBOLS_INDEX.md`, `WAVE2_BACKLOG.json`, esqueletos) lo genera un script determinista al integrar. Concurrencia con semáforo y *backoff* exponencial ante 429 o latencia de Mistral Vibe (subir de 12 a 16–20 solo si no se degrada).
+2. **Cuando una CCAA de la 2A esté cerrada y auditada entera:**
+   - [ ] **Congelar un JSON Schema estricto del fragmento del Planner** (`docs/wave2_backlog/schema.json`), con dos secciones nuevas obligatorias por CCAA: `incompatibilities` (pares o grupos de deducciones incompatibles y quién elige) y `global_caps` (topes agregados sobre la cuota íntegra autonómica o la base). `check_repo.py` valida cada fragmento contra el esquema.
+   - [ ] **Vigencia de la fuente por CCAA antes de su Planner:** comprobar que la consolidación de `legalize-es` incluye las leyes de medidas fiscales con efectos en 2026. Alerta ya detectada: Aragón (`last_updated` 2025-07) y Castilla y León (2024-07). Si falta una ley de medidas, se fija esa norma adicional en `sources/` y se cita en el fragmento; si no está en `legalize-es`, se documenta como deuda, como la Ley 9/2008 de Castilla-La Mancha.
+   - [ ] **Canario:** lanzar 2 o 3 Planners con el esquema nuevo y revisarlos; solo entonces, el resto en paralelo.
+3. **Mientras se revisan los fragmentos:**
+   - [ ] **Generadores deterministas** de escala autonómica, mínimos y cierre (`scripts/generate_ccaa_modules.py`) a partir de las tablas del fragmento. Reglas:
+     - **Falla en seco** si el fragmento marca una particularidad (requisito adicional, importe condicionado, art. 75 propio…) y deriva ese ticket a un agente.
+     - **Los tests del generador no bastan**, porque salen del mismo JSON que el código: cada escala y cada mínimo generados se validan además con el **Oracle desde el BOE** (tramos recalculados y la columna «cuota íntegra» cuadrando al céntimo) y, cuando exista, con un caso del Manual Práctico de la AEAT.
+4. **Con todos los fragmentos revisados:**
+   - [ ] **Plantillas de deducciones en `src/core/`** solo para patrones que se repitan **de forma exacta** (orientativo: ≥15 apariciones sin excepciones). Lo que necesite *flags* raros (despoblación, remanentes a ejercicios siguientes, límites distintos para familia numerosa…) lo hace un agente.
+
+Reglas que no se recortan:
+- Texto literal del BOE y revisión jurídica de cada fragmento.
+- El Oracle no ve el código del Coder **y calcula sus valores esperados desde el texto literal fijado**, no desde la interpretación del Planner: una discrepancia entre spec y BOE se abre como duda `alta` con `needs_adr`. Así un error del Planner no se convierte en un acuerdo silencioso entre Coder y Oracle.
+- La compilación completa de los tres backends va en el *gate* de integración, aunque el bucle interno de cada agente compile solo su módulo.
+
 ### Oleada 3 — Puente de evaluación y cierre de interfaces (sin optimizador)
 *Reordenado por decisión de Pablo (2026-12-10): el motor de optimización pasa a la **Oleada 7**, al final, porque optimizar solo el IRPF puede recomendar decisiones que encarecen la carga total (cotizaciones RETA, IVA, Sociedades, Patrimonio, Sucesiones…). Aquí solo queda lo barato que valida que el modelo se puede usar de extremo a extremo.*
 
