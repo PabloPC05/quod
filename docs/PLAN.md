@@ -148,6 +148,11 @@ Cada ticket de agente cubre **1 a 3 artículos relacionados** (o 1 CCAA en un bl
 
   - Resultado (2026-12-10): 4 casos del Manual Práctico AEAT 2025 en `tests/golden_aeat/` (cap. 3 caso práctico de trabajo; cap. 15 cuotas íntegras; cap. 14 ej. 3 mínimo personal y familiar; cap. 18 doble imposición internacional), todos al céntimo. Validan ADR 002 (65 años cumplidos), art. 63 sobre base y mínimo, art. 56.2, art. 20 y el método de la AEAT del art. 80.2 (truncamiento del tipo, ADR 003 §3.e). El redondeo por operación de `money` (ADR 003 §3.d) sigue sin caso que lo discrimine.
 
+**Pendientes del cierre de la Oleada 1, por prioridad (decidido el 2026-12-10):**
+- [ ] **Antes de la Oleada 2 (bloqueante):** golden test oficial con productos que dejen fracción de céntimo para validar o refutar el redondeo por operación de `money` (ADR 003 §3.d). Si Renta WEB redondea distinto y se descubre con 15 CCAA hechas, el coste se multiplica por 15.
+- [ ] **Antes de conectar `engine/` (Oleada 3):** los tres huecos reales de contratos: reducción del art. 18 (W1-02 → W1-03), tipo `DirectEstimationModality` frente a `boolean` (W1-06 → W1-07) y scope agregador de ganancias depuradas (W1-08/W1-09 → W1-13).
+- [ ] **Pueden esperar:** runner que lea `tests/golden_aeat/*.json` y testing diferencial contra `lean-ley-espanola`.
+
 **Fase III — antes de lanzar la Oleada 2:**
 - [ ] **(1) Pasada previa de Legal Planner por CCAA** (agentes DeepSeek): de cada norma autonómica extraer umbrales, tramos, scopes y nombres a una spec revisada antes de que arranque el Coder. El backlog no se escribe sin leer el texto.
 - [ ] **(4) Partir tickets grandes:** máximo ~3 artículos o un bloque homogéneo por ticket; nada de agrupar letras heterogéneas (p. ej. art. 7) ni rangos amplios del reglamento.

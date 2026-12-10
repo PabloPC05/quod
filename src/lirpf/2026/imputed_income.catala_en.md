@@ -652,16 +652,17 @@ scope ImageRightsAndCFC:
   # Art. 92.3: «La cantidad a imputar será el valor de la contraprestación [...]
   # Dicha cantidad se incrementará en el importe del ingreso a cuenta [...] y se
   # minorará en el valor de la contraprestación obtenida por la persona física
-  # como consecuencia de la cesión [...]». La minoración devuelve una cantidad ya
-  # imputada (art. 92.6.3.º: «Una misma cuantía sólo podrá ser objeto de
-  # imputación por una sola vez») y no puede exceder la cantidad a la que se
-  # aplica: el apartado 1 ordena «imputar en su base imponible» una renta y el
-  # art. 45 la integra en la renta general como renta imputada, no como pérdida,
-  # de modo que la imputación se detiene en $0 y no resta de la base. El exceso
-  # de la contraprestación previa sobre la cantidad a imputar no se arrastra: la
-  # letra no le da otro destino, y la deducción del apartado 4 presupone una renta
-  # imputada positiva («la parte de la renta neta derivada de la cuantía que debe
-  # incluir en su base imponible»).
+  # como consecuencia de la cesión [...]». El precepto no dice qué ocurre si la
+  # minoración excede de la cantidad a imputar. DECISIÓN DE INTERPRETACIÓN (no
+  # cita expresa): el apartado 1 ordena imputar una renta en la base imponible y
+  # el art. 92.5.2.º remite al art. 45, que la integra como renta imputada; una
+  # imputación negativa no tiene encaje como renta y restaría de la base por un
+  # concepto que la ley no configura como pérdida. Por eso se acota en $0 y el
+  # exceso no se arrastra. Es una excepción documentada a ADR 003 §4.1 («solo se
+  # acota donde la ley lo dice»), pendiente de contraste con doctrina de la DGT o
+  # con la AEAT. (El art. 92.6.3.º, «una misma cuantía sólo podrá ser objeto de
+  # imputación por una sola vez», regula la no doble imputación en la cadena de
+  # dividendos de la primera cesionaria y NO fundamenta este suelo.)
   label image_rights_imputation_art_92_3
   definition image_rights_imputed_income equals
     Money.max of $0,
