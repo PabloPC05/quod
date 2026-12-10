@@ -117,6 +117,125 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(len(report.mismatches), 1)
 
 
+PRODUCER_MODULE = """\
+> Module Mod_estatal
+
+```catala-metadata
+declaration scope Liquidacion:
+  output general_taxable_base content money
+```
+"""
+
+CONSUMER_MODULE = """\
+> Module Mod_autonomico
+
+```catala-metadata
+declaration scope Tramo_autonomico:
+  input general_taxable_base content money
+```
+"""
+
+
+def build_multiwave_repo(root: Path, *, wave1: list[dict], wave2: list[dict]) -> None:
+    """Repo sintético con dos backlogs de oleada (solo para los tests)."""
+    (root / "src" / "lirpf" / "2026").mkdir(parents=True, exist_ok=True)
+    (root / "src" / "lirpf" / "2026" / "liquidacion.catala_en.md").write_text(
+        PRODUCER_MODULE, encoding="utf-8"
+    )
+    (root / "src" / "ccaa" / "2026" / "galicia").mkdir(parents=True, exist_ok=True)
+    (root / "src" / "ccaa" / "2026" / "galicia" / "tramo.catala_en.md").write_text(
+        CONSUMER_MODULE, encoding="utf-8"
+    )
+    (root / "docs").mkdir(parents=True, exist_ok=True)
+    (root / "docs" / "WAVE1_BACKLOG.json").write_text(
+        json.dumps({"tickets": wave1}), encoding="utf-8"
+    )
+    (root / "docs" / "WAVE2_BACKLOG.json").write_text(
+        json.dumps({"tickets": wave2}), encoding="utf-8"
+    )
+
+
+def producer_ticket(*, ticket_id: str = "W1-01", **extra) -> dict:
+    ticket = {
+        "id": ticket_id,
+        "module_name": "Mod_estatal",
+        "produces": [{"scope": "Liquidacion", "name": "general_taxable_base", "type": "money"}],
+        "consumes": [],
+    }
+    ticket.update(extra)
+    return ticket
+
+
+def consumer_ticket(*, ticket_id: str = "W2-01", **extra) -> dict:
+    ticket = {
+        "id": ticket_id,
+        "module_name": "Mod_autonomico",
+        "produces": [],
+        "consumes": [
+            {
+                "scope": "Tramo_autonomico",
+                "name": "general_taxable_base",
+                "type": "money",
+                "from": "W1-01",
+                "from_scope": "Liquidacion",
+                "from_name": "general_taxable_base",
+            }
+        ],
+    }
+    ticket.update(extra)
+    return ticket
+
+
+class MultiWaveTest(unittest.TestCase):
+    """Oleada 2: los backlogs se leen todos y los contratos cruzan de uno a otro."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_productor_de_otro_backlog_satisface_el_consumes(self) -> None:
+        build_multiwave_repo(self.root, wave1=[producer_ticket()], wave2=[consumer_ticket()])
+        report = cc.run(self.root)
+        self.assertEqual([f"{e['ticket']}: {e['message']}" for e in report.errors], [])
+        self.assertEqual(report.stats["backlogs"], 2)
+        self.assertEqual(report.stats["tickets"], 2)
+        self.assertEqual((report.stats["produces"], report.stats["consumes"]), (1, 1))
+
+    def test_consumes_de_un_backlog_que_no_existe_es_error(self) -> None:
+        build_multiwave_repo(
+            self.root,
+            wave1=[producer_ticket()],
+            wave2=[consumer_ticket(consumes=[dict(consumer_ticket()["consumes"][0], **{"from": "W9-99"})])],
+        )
+        report = cc.run(self.root)
+        self.assertEqual(len(report.errors), 1)
+        self.assertIn("W9-99", report.errors[0]["message"])
+
+    def test_id_repetido_entre_backlogs_es_error(self) -> None:
+        build_multiwave_repo(
+            self.root, wave1=[producer_ticket()], wave2=[consumer_ticket(ticket_id="W1-01")]
+        )
+        report = cc.run(self.root)
+        self.assertEqual(len(report.errors), 1)
+        self.assertIn("ticket duplicado", report.errors[0]["message"])
+        self.assertIn("WAVE2_BACKLOG.json", report.errors[0]["message"])
+
+    def test_sin_backlogs_es_error(self) -> None:
+        (self.root / "src").mkdir(parents=True, exist_ok=True)
+        (self.root / "docs").mkdir(parents=True, exist_ok=True)
+        report = cc.run(self.root)
+        self.assertEqual(len(report.errors), 1)
+        self.assertIn("WAVE*_BACKLOG.json", report.errors[0]["message"])
+
+    def test_main_devuelve_1_sin_backlogs_y_0_con_el_repo_real(self) -> None:
+        (self.root / "docs").mkdir(parents=True, exist_ok=True)
+        self.assertEqual(cc.main(["--root", str(self.root)]), 1)
+        self.assertEqual(cc.main([]), 0)
+
+
 class BacklogContratosTest(unittest.TestCase):
     """Guardas sobre el fichero real: forma del contrato y coherencia con el código."""
 

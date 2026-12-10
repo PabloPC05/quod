@@ -5,27 +5,39 @@ Wave Gate 3 de `docs/PLAN.md`: ≥10.000 perfiles por ejecución completa sin
 invariantes que la ley impone aunque el caso sea extremo.
 
 Ejecución (el `clerk build` previo es obligatorio: sin `_target/python` la
-suite se salta, y en CI falla porque el paso define `QUOD_FUZZ_REQUIRE_TARGET`):
+suite se salta, y en CI falla porque el paso define `QUOD_FUZZ_REQUIRE_TARGET`).
 
     LD_LIBRARY_PATH= nix develop --command bash -c \\
-        'clerk build && python3 -m pytest tests/fuzzing'
+        'clerk build && python3 -m pytest tests/fuzzing -n auto'
 
 Perfiles (ver `conftest.py`): `default` = 10.000 ejemplos por test —la
 ejecución completa de la Wave Gate—, `ci` = 4.000 por test para el paso de CI y
 `fast` = 200 para iterar. `QUOD_FUZZ_EXAMPLES` pone el techo que se quiera y
 `HYPOTHESIS_PROFILE` funciona como alias de `QUOD_FUZZ_PROFILE`.
 
-Tiempos medidos en el portátil de desarrollo (6 núcleos), con los 22 tests de
-este fichero:
+Paralelismo: `-n auto` de `pytest-xdist` reparte los 22 tests entre los núcleos y
+NO toca ni los invariantes ni el número de ejemplos de cada test, así que un
+fallo sigue siendo reproducible en serie con el mismo perfil. En los worktrees de
+los agentes se usa siempre `QUOD_FUZZ_PROFILE=fast` y `-n auto`; el perfil
+`default` (18 min) es solo para el cierre de la Wave Gate, nunca para iterar.
 
-- `default`, 10.000 ejemplos por test: 18 min 00 s, exit 0 (21 passed y el
-  `xfail` del art. 69.1).
-- `ci`, 4.000 por test: 7 min 02 s.
-- `fast`, 200 por test: 20 s.
+Tiempos medidos con los 22 tests de este fichero en el portátil de desarrollo
+(6 núcleos), serie frente a `-n auto`:
+
+- `fast`, 200 ejemplos por test: 23 s en serie y 9 s con `-n auto` (la pared del
+  `nix develop` añade ~2 s a cada ejecución de las dos).
+- `ci`, 4.000 por test: 7 min 02 s en serie y 3 min 19 s con `-n auto` en los 6
+  núcleos del portátil, que es lo que corre el paso de fuzzing de
+  `.github/workflows/ci.yml` (`-n auto` sobre los 4 núcleos de `ubuntu-latest`).
+- `default`, 10.000 por test: 18 min 00 s en serie, exit 0 (21 passed y el
+  `xfail` del art. 69.1). No se lanza en paralelo en la Wave Gate: el objetivo es
+  dejar el contraejemplo encogido en `_target/hypothesis-examples/`.
 
 Los tests más lentos son el del mínimo personal y familiar y el del prorrateo
 por persona (66 s y 61 s en el perfil `ci`), seguidos de las dos identidades del
 Modelo 100 (53 s y 51 s): cada uno invoca varios `scope` que encadenan subscopes.
+Con `-n auto` el cuello de botella deja de ser el reloj y pasa a ser el test más
+lento de la tanda.
 
 Las estrategias gastan un solo sorteo de `integer` por importe para no
 multiplicar el coste. Los invariantes cubren las bases de los arts. 48 a 55

@@ -10,8 +10,16 @@ Reglas que producen ERROR:
    se parece tanto al BOE, así que la prosa del agente no entra en la comparación.
 2. **Redacción con efectos 2027.** Una línea que existe en la redacción posterior a 2026
    (fichero principal del ``MANIFEST``) de un precepto declarado en ``use_for`` de una
-   instantánea ``pre2027/``, y que no existe en la instantánea, no puede aparecer en un
-   módulo: es texto con efectos 1 de enero de 2027, no vigente en el ejercicio 2026.
+   instantánea **pre2027** (la que declara ``snapshot_of`` sobre el fichero principal **del
+   mismo ejercicio**), y que no existe en la instantánea, no puede aparecer en un módulo: es
+   texto con efectos 1 de enero de 2027, no vigente en el ejercicio 2026.
+
+   Una instantánea con ``historical_of`` **no** es una pre2027: fija la redacción de **otro
+   ejercicio** (la LIRPF a 31-12-2012 para el art. 68.1, `tax_year: 2012`) y sus diferencias
+   con el texto fijado son las reformas de 2013 a 2026, no la reforma de 2027. Marcarlas como
+   redacción 2027 convertiría en error cualquier párrafo del art. 68.1 posterior a 2012. Las dos
+   claves se excluyen: un ``snapshot_of`` de otro ejercicio no se usa para detectar la reforma y
+   se informa como aviso, porque un ``snapshot_of`` siempre es del mismo ejercicio.
 
 Aviso que produce WARNING (no bloquea):
 
@@ -138,14 +146,22 @@ def iter_paragraphs(text: str) -> Iterator[tuple[int, str]]:
 
 
 class SourceIndex:
-    """Párrafos de `sources/` indexados por palabra para comparar sin recorrerlos todos."""
+    """Párrafos de `sources/` indexados por palabra para comparar sin recorrerlos todos.
+
+    El índice se construye una sola vez por ejecución y crece con `sources/`: con las 15 leyes
+    autonómicas y las normas auxiliares son ~52.000 párrafos. Para no multiplicar la memoria se
+    guardan los párrafos **deduplicados** (el BOE repite miles de líneas entre normas y entre
+    artículos), se descartan los que nunca se comparan por longitud (`MIN_TABLE_ROW_CHARS`) y los
+    tokens de cada párrafo se calculan **bajo demanda** en `best_match`, con una caché por
+    posición: precalcularlos costaba 100 MB de los 172 MB de la comprobación.
+    """
 
     def __init__(self, entries: list[tuple[str, str, int]]) -> None:
         # entries: (párrafo, ruta relativa del fichero de origen, línea)
         self.entries = entries
         self._exact = {text: pos for pos, (text, _o, _l) in enumerate(entries)}
-        self._tokens = [_tokens(text) for text, _o, _l in entries]
         self._index: dict[str, list[int]] = defaultdict(list)
+        self._tokens_cache: dict[int, list[str]] = {}
         for pos, (text, _o, _l) in enumerate(entries):
             for word in _keywords(text):
                 self._index[word].append(pos)
@@ -153,12 +169,19 @@ class SourceIndex:
     @classmethod
     def from_manifest(cls, root: Path) -> "SourceIndex":
         entries: list[tuple[str, str, int]] = []
+        seen: set[str] = set()
         for norm in load_manifest(root).values():
             path = root / norm["local_path"]
+            if not path.is_file():
+                continue
             for lineno, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
                 paragraph = raw.strip()
-                if paragraph:
-                    entries.append((paragraph, norm["local_path"], lineno))
+                # Un párrafo más corto que la fila de tabla mínima nunca llega a compararse
+                # (`iter_paragraphs` + el umbral de `check_literal_text`), así que no se indexa.
+                if len(paragraph) < MIN_TABLE_ROW_CHARS or paragraph in seen:
+                    continue
+                seen.add(paragraph)
+                entries.append((paragraph, norm["local_path"], lineno))
         return cls(entries)
 
     def origin(self, pos: int) -> tuple[str, int]:
@@ -167,6 +190,13 @@ class SourceIndex:
 
     def exact_position(self, paragraph: str) -> int | None:
         return self._exact.get(paragraph)
+
+    def _tokens_at(self, pos: int) -> list[str]:
+        cached = self._tokens_cache.get(pos)
+        if cached is None:
+            cached = _tokens(self.entries[pos][0])
+            self._tokens_cache[pos] = cached
+        return cached
 
     def best_match(self, paragraph: str, *, candidates: int = 25) -> tuple[float, int | None]:
         """(similitud en palabras, posición del párrafo de `sources/` más parecido)."""
@@ -179,7 +209,7 @@ class SourceIndex:
         wanted = _tokens(paragraph)
         best, best_pos = 0.0, None
         for pos, _shared in sorted(hits.items(), key=lambda kv: (-kv[1], kv[0]))[:candidates]:
-            ratio = SequenceMatcher(None, wanted, self._tokens[pos], autojunk=False).ratio()
+            ratio = SequenceMatcher(None, wanted, self._tokens_at(pos), autojunk=False).ratio()
             if ratio > best:
                 best, best_pos = ratio, pos
         return best, best_pos
@@ -192,6 +222,69 @@ def load_manifest(root: Path) -> dict[str, dict]:
         return {}
     data = json.loads(manifest.read_text(encoding="utf-8"))
     return {norm["id"]: norm for norm in data.get("norms", []) if norm.get("id")}
+
+
+# Claves del MANIFEST que declaran una instantánea. `snapshot_of` es la redacción del *mismo*
+# ejercicio anterior a una reforma con efectos 1 de enero del ejercicio siguiente (pre2027);
+# `historical_of` es la redacción de *otro* ejercicio (p. ej. la LIRPF a 31-12-2012).
+SNAPSHOT_KEYS = ("snapshot_of", "historical_of")
+
+
+def snapshot_kind(norm: dict) -> str | None:
+    """`'snapshot_of'`, `'historical_of'` o None si la norma no es una instantánea."""
+    declared = [key for key in SNAPSHOT_KEYS if norm.get(key)]
+    if len(declared) > 1:
+        return "conflictiva"
+    return declared[0] if declared else None
+
+
+def contemporary_snapshots(
+    norms: dict[str, dict], errors: list[str], warnings: list[str]
+) -> tuple[list[tuple[dict, dict]], int]:
+    """Parejas (instantánea pre2027, versión fijada) y cuántas instantáneas históricas hay.
+
+    Solo las instantáneas `snapshot_of` del mismo ejercicio sirven para detectar la redacción
+    con efectos 2027. Una `historical_of` fija otro ejercicio y se aparta del cálculo: sus
+    diferencias con el texto vigente son las reformas intermedias, no la de 2027.
+    """
+    pairs: list[tuple[dict, dict]] = []
+    historicas = 0
+    for norm in norms.values():
+        kind = snapshot_kind(norm)
+        if kind is None:
+            continue
+        if kind == "conflictiva":
+            errors.append(
+                f"{norm['id']}: declara a la vez 'snapshot_of' y 'historical_of'; una instantánea "
+                "es de la redacción del mismo ejercicio (pre2027) o de otro, nunca de las dos cosas"
+            )
+            continue
+        target_id = norm[kind]
+        current = norms.get(target_id)
+        if current is None:
+            errors.append(
+                f"{norm['id']}: su instantánea declara '{kind}': {target_id}, que no está en el MANIFEST"
+            )
+            continue
+        if kind == "historical_of":
+            historicas += 1
+            if norm.get("tax_year") == current.get("tax_year"):
+                warnings.append(
+                    f"{norm['id']}: 'historical_of' apunta a {target_id}, del mismo ejercicio "
+                    f"({norm.get('tax_year')}); una instantánea histórica fija otro ejercicio "
+                    "(para la redacción pre2027 del mismo ejercicio se usa 'snapshot_of')"
+                )
+            continue
+        if norm.get("tax_year") != current.get("tax_year"):
+            warnings.append(
+                f"{norm['id']}: 'snapshot_of' apunta a {target_id}, de otro ejercicio "
+                f"({norm.get('tax_year')} frente a {current.get('tax_year')}); no se usa para "
+                "detectar la redacción con efectos 2027"
+            )
+            continue
+        pairs.append((norm, current))
+    return pairs, historicas
+
 
 
 def check_literal_text(
@@ -257,6 +350,7 @@ def check_2027_wording(
     root: Path,
     errors: list[str],
     *,
+    warnings: list[str] | None = None,
     stats: dict[str, float] | None = None,
 ) -> None:
     """Ninguna línea exclusiva de la redacción con efectos 2027 puede estar en un módulo."""
@@ -264,6 +358,7 @@ def check_2027_wording(
     norms = load_manifest(root)
     if not norms:
         return
+    reported = warnings if warnings is not None else []
 
     # Texto de cada módulo con las líneas y los párrafos unidos, para que una línea
     # legal envuelta en varias líneas del Markdown se siga encontrando igual.
@@ -276,17 +371,9 @@ def check_2027_wording(
         )
         haystacks.append((text, path.relative_to(root), joined))
 
+    pairs, historicas = contemporary_snapshots(norms, errors, reported)
     revisions = 0
-    for norm in norms.values():
-        snapshot_id = norm.get("snapshot_of")
-        if not snapshot_id:
-            continue
-        current = norms.get(snapshot_id)
-        if current is None:
-            errors.append(
-                f"{norm['id']}: su instantánea declara 'snapshot_of': {snapshot_id}, que no está en el MANIFEST"
-            )
-            continue
+    for norm, current in pairs:
         snapshot_path = root / norm["local_path"]
         current_path = root / current["local_path"]
         if not snapshot_path.is_file() or not current_path.is_file():
@@ -318,6 +405,8 @@ def check_2027_wording(
 
     if stats is not None:
         stats["lineas_2027"] = revisions
+        stats["instantaneas_pre2027"] = len(pairs)
+        stats["instantaneas_historicas"] = historicas
         stats["segundos_redaccion_2027"] = time.perf_counter() - started
 
 
@@ -387,7 +476,7 @@ def run(
     warnings: list[str] = []
     if literal_text:
         check_literal_text(root, errors, similarity=similarity, verbose=verbose, stats=stats)
-    check_2027_wording(root, errors, stats=stats)
+    check_2027_wording(root, errors, warnings=warnings, stats=stats)
     check_negative_conditions(root, warnings)
     return errors, warnings
 
@@ -418,6 +507,9 @@ def main(argv: list[str] | None = None) -> int:
         f"{stats.get('parrafos', 0)} párrafos revisados, "
         f"{stats.get('identicos', 0)} idénticos byte a byte al BOE, "
         f"{stats.get('lineas_2027', 0)} líneas exclusivas de la redacción 2027 "
+        f"({stats.get('instantaneas_pre2027', 0)} instantáneas pre2027 y "
+        f"{stats.get('instantaneas_historicas', 0)} históricas), "
+        f"{len(warnings)} avisos "
         f"({stats.get('segundos_texto_literal', 0.0):.2f}s + "
         f"{stats.get('segundos_redaccion_2027', 0.0):.2f}s)."
     )

@@ -88,6 +88,42 @@ class EdgeClassDetectionTest(unittest.TestCase):
                 code = f"definition unit.{field} equals $0\n"
                 self.assertTrue(check_boundaries.edge_class_present("zero_divisor", code))
 
+    def test_zero_divisor_reconoce_los_divisores_de_la_oleada_2(self) -> None:
+        fields = ("months", "days_worked", "period_days", "members", "ownership_share")
+        for field in fields:
+            with self.subTest(field=field):
+                code = f"definition unit.{field} equals 0\n"
+                self.assertTrue(check_boundaries.edge_class_present("zero_divisor", code))
+        self.assertIn("month", check_boundaries.ZERO_DIVISOR_FIELDS)
+        self.assertIn("day", check_boundaries.ZERO_DIVISOR_FIELDS)
+        self.assertIn("period", check_boundaries.ZERO_DIVISOR_FIELDS)
+        self.assertIn("member", check_boundaries.ZERO_DIVISOR_FIELDS)
+        self.assertIn("share", check_boundaries.ZERO_DIVISOR_FIELDS)
+
+    def test_zero_divisor_fields_del_ticket_se_suman_a_los_de_por_defecto(self) -> None:
+        ticket = {"zero_divisor_fields": ["Installment", " dependant "]}
+        fields = check_boundaries.zero_divisor_fields_of(ticket)
+        self.assertEqual(fields[: len(check_boundaries.ZERO_DIVISOR_FIELDS)], check_boundaries.ZERO_DIVISOR_FIELDS)
+        self.assertIn("installment", fields)
+        self.assertIn("dependant", fields)
+        code = "definition unit.installments equals $0\n"
+        self.assertFalse(check_boundaries.edge_class_present("zero_divisor", code))
+        self.assertTrue(
+            check_boundaries.edge_class_present("zero_divisor", code, zero_divisor_fields=fields)
+        )
+
+    def test_zero_divisor_fields_ausente_o_invalido_usa_los_de_por_defecto(self) -> None:
+        self.assertEqual(
+            check_boundaries.zero_divisor_fields_of({}), check_boundaries.ZERO_DIVISOR_FIELDS
+        )
+        self.assertEqual(
+            check_boundaries.zero_divisor_fields_of({"zero_divisor_fields": 7}),
+            check_boundaries.ZERO_DIVISOR_FIELDS,
+        )
+        self.assertEqual(
+            check_boundaries.zero_divisor_fields_of({"zero_divisor_fields": ["cost"]})[-1], "cost"
+        )
+
     def test_zero_divisor_ignora_campos_ajenos_y_valores_no_nulos(self) -> None:
         self.assertFalse(
             check_boundaries.edge_class_present("zero_divisor", "definition unit.interest equals $0\n")
@@ -480,6 +516,39 @@ class EdgeClassesTest(TemporaryRepoTest):
         errors, _warnings = check_boundaries.run(self.root)
         self.assertEqual(len(errors), 1)
         self.assertIn("negative_money", errors[0])
+
+
+    def test_ticket_con_sus_propios_divisores(self) -> None:
+        write_backlog(
+            self.root,
+            "WAVE2_BACKLOG.json",
+            [
+                edge_ticket(
+                    edge_classes=["zero_divisor"],
+                    edge_classes_strict=True,
+                    zero_divisor_fields=["installment"],
+                )
+            ],
+        )
+        write_test_file(self.root, CODER_TEST_FILE, "```catala\ndefinition unit.installments equals 0\n```\n")
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual((errors, warnings), ([], []))
+
+    def test_divisores_del_ticket_sin_evidencia_siguen_siendo_error(self) -> None:
+        write_backlog(
+            self.root,
+            "WAVE2_BACKLOG.json",
+            [edge_ticket(edge_classes=["zero_divisor"], edge_classes_strict=True)],
+        )
+        write_test_file(
+            self.root,
+            CODER_TEST_FILE,
+            "```catala\ndefinition unit.installments equals 0\n```\n",
+        )
+        errors, _warnings = check_boundaries.run(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("zero_divisor", errors[0])
+        self.assertIn("zero_divisor_fields", errors[0])
 
 
 class RepositorioActualTest(unittest.TestCase):

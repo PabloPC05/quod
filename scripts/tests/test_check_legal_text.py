@@ -55,6 +55,132 @@ def write_module(root: Path, body: str, *, name: str = "module.catala_en.md") ->
     return path
 
 
+POST_2012 = (
+    "La deducción por inversión en vivienda habitual se aplicará con una base máxima de "
+    "9.040 euros anuales en la redacción vigente a partir de 2013."
+)
+
+
+def build_repo_with(root: Path, norms: list[dict], files: dict[str, str]) -> None:
+    """Repo mínimo con el MANIFEST y los ficheros de `sources/` que pida el test."""
+    (root / "sources").mkdir(parents=True, exist_ok=True)
+    for name, body in files.items():
+        (root / "sources" / name).write_text(body, encoding="utf-8")
+    (root / "sources" / "MANIFEST.json").write_text(json.dumps({"norms": norms}), encoding="utf-8")
+
+
+def snapshot_repo(root: Path, snapshot_key: str, snapshot_year: int) -> None:
+    """Norma fijada de 2026 con una línea posterior a 2012 y su instantánea."""
+    build_repo_with(
+        root,
+        norms=[
+            {"id": "LEY", "local_path": "sources/ley.md", "tax_year": 2026},
+            {
+                "id": "LEY_SNAPSHOT",
+                "local_path": "sources/ley.snapshot.md",
+                "tax_year": snapshot_year,
+                snapshot_key: "LEY",
+                "use_for": ["LEY art. 68.1"],
+            },
+        ],
+        files={
+            "ley.md": f"# Ley\n\n{LEGAL}\n\n{POST_2012}\n",
+            "ley.snapshot.md": f"# Ley\n\n{LEGAL}\n",
+        },
+    )
+
+
+class SnapshotKindTest(unittest.TestCase):
+    """`snapshot_of` (pre2027) frente a `historical_of` (otro ejercicio) — hallazgo (a) de F3-A."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_snapshot_kind_distingue_las_dos_claves(self) -> None:
+        self.assertEqual(check_legal_text.snapshot_kind({"snapshot_of": "LEY"}), "snapshot_of")
+        self.assertEqual(check_legal_text.snapshot_kind({"historical_of": "LEY"}), "historical_of")
+        self.assertIsNone(check_legal_text.snapshot_kind({"id": "LEY"}))
+        self.assertEqual(
+            check_legal_text.snapshot_kind({"snapshot_of": "A", "historical_of": "B"}), "conflictiva"
+        )
+
+    def test_historical_of_no_marca_la_lirpf_posterior_a_2012(self) -> None:
+        snapshot_repo(self.root, "historical_of", 2012)
+        write_module(self.root, f"> Module X\n\n## 1. Texto legal\n\n{POST_2012}\n")
+        stats: dict = {}
+        errors, warnings = check_legal_text.run(self.root, stats=stats)
+        self.assertEqual(errors, [], "la redacción posterior a 2012 no es redacción 2027")
+        self.assertEqual(warnings, [])
+        self.assertEqual(stats["instantaneas_historicas"], 1)
+        self.assertEqual(stats["instantaneas_pre2027"], 0)
+
+    def test_snapshot_of_sigue_marcando_la_redaccion_con_efectos_2027(self) -> None:
+        snapshot_repo(self.root, "snapshot_of", 2026)
+        write_module(self.root, f"> Module X\n\n## 1. Texto legal\n\n{POST_2012}\n")
+        stats: dict = {}
+        errors, _warnings = check_legal_text.run(self.root, stats=stats)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("Redacción con efectos 2027", errors[0])
+        self.assertEqual(stats["instantaneas_pre2027"], 1)
+
+    def test_historical_of_del_mismo_ejercicio_avisa(self) -> None:
+        snapshot_repo(self.root, "historical_of", 2026)
+        write_module(self.root, f"> Module X\n\n## 1. Texto legal\n\n{LEGAL}\n")
+        errors, warnings = check_legal_text.run(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("historical_of", warnings[0])
+        self.assertIn("snapshot_of", warnings[0])
+
+    def test_snapshot_of_de_otro_ejercicio_no_detecta_2027_y_avisa(self) -> None:
+        snapshot_repo(self.root, "snapshot_of", 2012)
+        write_module(self.root, f"> Module X\n\n## 1. Texto legal\n\n{POST_2012}\n")
+        errors, warnings = check_legal_text.run(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("otro ejercicio", warnings[0])
+
+    def test_instantanea_con_las_dos_claves_es_error(self) -> None:
+        build_repo_with(
+            self.root,
+            norms=[
+                {"id": "LEY", "local_path": "sources/ley.md", "tax_year": 2026},
+                {
+                    "id": "LEY_SNAPSHOT",
+                    "local_path": "sources/ley.snapshot.md",
+                    "tax_year": 2026,
+                    "snapshot_of": "LEY",
+                    "historical_of": "LEY",
+                },
+            ],
+            files={"ley.md": f"# Ley\n\n{LEGAL}\n", "ley.snapshot.md": f"# Ley\n\n{LEGAL}\n"},
+        )
+        errors, _warnings = check_legal_text.run(self.root, literal_text=False)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("a la vez", errors[0])
+
+    def test_instantanea_que_cita_una_norma_inexistente_es_error(self) -> None:
+        build_repo_with(
+            self.root,
+            norms=[
+                {
+                    "id": "LEY_SNAPSHOT",
+                    "local_path": "sources/ley.snapshot.md",
+                    "tax_year": 2012,
+                    "historical_of": "NO_EXISTE",
+                }
+            ],
+            files={"ley.snapshot.md": f"# Ley\n\n{LEGAL}\n"},
+        )
+        errors, _warnings = check_legal_text.run(self.root, literal_text=False)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("NO_EXISTE", errors[0])
+
+
 class CheckLegalTextTest(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()

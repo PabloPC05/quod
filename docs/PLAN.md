@@ -75,6 +75,17 @@ python3 scripts/orchestrate_wave1.py verify-scope W1-03
 ```
 
 ### Oleada 2 — Capa Territorial IRPF (CCAA régimen común -> Forales)
+
+Protocolo de ejecución fijado en `AGENTS.md` §5 y automatizado en `scripts/orchestrate_wave2.py`:
+1. `python3 scripts/orchestrate_wave2.py prompt-planner <ccaa>` — el Planner lee la ley fijada en
+   `sources/ccaa/2026/<ccaa>/` y escribe `docs/wave2_backlog/<ccaa>.json` con la `catala-metadata`
+   congelada (y su SHA-256), los umbrales, las `edge_classes` con `edge_classes_strict: true` y la
+   partición en tickets de ≤3 artículos, con el par `test_file` + `oracle_test_file`.
+2. `prompt-coder <ticket>` y `prompt-oracle <ticket>` en paralelo sobre el mismo ticket, ambos
+   sobre la spec congelada; el Oracle no ve el código ni los tests del Coder.
+3. `verify-scope <ticket> --role planner|coder|oracle` cierra el contrato de archivos de cada rol y
+   `python3 scripts/collect_reports.py --strict` es la puerta de la tanda.
+
 1. **2A · Piloto manual (2 agentes, SIN automatización masiva todavía):**
    - [ ] Implementar y auditar a mano **Galicia** y **Madrid** (escala autonómica, mínimos autonómicos y deducciones) para fijar el patrón oficial de `exception` y herencia de *scopes*.
    - [ ] Validar vigencia exacta de cada norma por ejercicio (comprobar si `HEAD` de `legalize-es` ya incorpora reformas del año siguiente).
@@ -161,12 +172,23 @@ Decisiones cerradas de Pablo (2026-12-10):
 
 Ejecución en 2 tandas (`python3 scripts/orchestrate_phase3.py list` / `prompt F3-XX` / `verify-scope F3-XX`):
 - **Tanda `F3-A` (4 subagentes en paralelo, archivos 100 % disjuntos):**
-  - [ ] **`F3-01` — (9) Infraestructura:** `pytest-xdist` en `flake.nix`, `nix-community/cache-nix-action` y fuzzing paralelo (`-n auto`) en `.github/workflows/ci.yml` (perfiles ya fijados: `fast` 20 s en worktrees, `ci` en GitHub Actions, `default` 10.000 ejemplos nocturno).
-  - [ ] **`F3-02` — (10) Glosario e informes (tooling):** `scripts/generate_symbol_index.py` (con `--check`) + `docs/SYMBOLS_INDEX.md`, esquema `docs/ticket_reports/schema.json` y `scripts/collect_reports.py` (con `--strict`).
-  - [ ] **`F3-03` — (12) Clases de entrada obligatorias:** generalizar `scripts/check_boundaries.py` a `docs/WAVE*_BACKLOG.json`, soporte `test_files` y verificación mecánica de `edge_classes` (`negative_money`, `zero_divisor`, `empty_and_singleton_list`, `boundary_dates`).
-  - [ ] **`F3-04` — (8) Fuentes normativas (Alcance A):** fijar en `sources/MANIFEST.json` y descargar con `scripts/fetch_norm.sh` las 5 normas auxiliares (Código Civil art. 5, Ley 49/2002, RDL 1/2002, Orden HFP/792/2023, LPGE/IPREM + revisión de redacción 2012 art. 68.1) y las 15 leyes autonómicas de régimen común (piloto Galicia y Madrid + 13 restantes), aislando `pre2027` donde proceda.
+  - [x] **`F3-01` — (9) Infraestructura:** `pytest-xdist` en `flake.nix`, `nix-community/cache-nix-action` y fuzzing paralelo (`-n auto`) en `.github/workflows/ci.yml` (perfiles ya fijados: `fast` 20 s en worktrees, `ci` en GitHub Actions, `default` 10.000 ejemplos nocturno).
+  - [x] **`F3-02` — (10) Glosario e informes (tooling):** `scripts/generate_symbol_index.py` (con `--check`) + `docs/SYMBOLS_INDEX.md`, esquema `docs/ticket_reports/schema.json` y `scripts/collect_reports.py` (con `--strict`).
+  - [x] **`F3-03` — (12) Clases de entrada obligatorias:** generalizar `scripts/check_boundaries.py` a `docs/WAVE*_BACKLOG.json`, soporte `test_files` y verificación mecánica de `edge_classes` (`negative_money`, `zero_divisor`, `empty_and_singleton_list`, `boundary_dates`).
+  - [x] **`F3-04` — (8) Fuentes normativas (Alcance A):** fijar en `sources/MANIFEST.json` y descargar con `scripts/fetch_norm.sh` las 5 normas auxiliares (Código Civil art. 5, Ley 49/2002, RDL 1/2002, Orden HFP/792/2023, LPGE/IPREM + revisión de redacción 2012 art. 68.1) y las 15 leyes autonómicas de régimen común (piloto Galicia y Madrid + 13 restantes), aislando `pre2027` donde proceda.
 - **Tanda `F3-B` (1 agente integrador serial, tras fusionar `F3-A` en `main`):**
-  - [ ] **`F3-05` — (1, 4, 7, 10, 11) Integración y protocolo Oleada 2:** enganchar `F3-02`/`F3-03`/`F3-04` en `check_repo.py`, `check_contracts.py` y `check_legal_text.py`; crear `scripts/orchestrate_wave2.py` con prompts separados `planner` (congela `catala-metadata`, umbrales, `edge_classes` y tickets ≤3 artículos) → `coder` + `oracle` en paralelo (el Oracle escribe `test_<mod>_oracle.catala_en.md` sin ver el código del Coder) + auditoría *streaming* por rama; curar `docs/GLOSSARY.md` a términos compartidos; actualizar `AGENTS.md`.
+  - [x] **`F3-05` — (1, 4, 7, 10, 11) Integración y protocolo Oleada 2:** enganchar `F3-02`/`F3-03`/`F3-04` en `check_repo.py`, `check_contracts.py` y `check_legal_text.py`; crear `scripts/orchestrate_wave2.py` con prompts separados `planner` (congela `catala-metadata`, umbrales, `edge_classes` y tickets ≤3 artículos) → `coder` + `oracle` en paralelo (el Oracle escribe `test_<mod>_oracle.catala_en.md` sin ver el código del Coder) + auditoría *streaming* por rama; curar `docs/GLOSSARY.md` a términos compartidos; actualizar `AGENTS.md`.
+
+**✅ Fase III cerrada (2026-12-11).** Lo que dejó hecho cada punto, para no volver a deducirlo:
+
+- **(1) Protocolo de la Oleada 2:** `scripts/orchestrate_wave2.py` con `prompt-planner <ccaa>` (el Planner lee la norma fijada y escribe `docs/wave2_backlog/<ccaa>.json` con la `catala-metadata` congelada y su SHA-256), `prompt-coder`/`prompt-oracle` (paralelos sobre el mismo ticket y congelación obligatoria) y `verify-scope --role planner|coder|oracle`. El Oracle no recibe el código ni las rutas del Coder. Reglas operativas en `AGENTS.md` §5.
+- **(4) Auditoría *streaming* por rama:** el auditor lee el diff con el contexto del agente vivo y devuelve el hallazgo a la misma rama; el cierre de cada rol queda en `docs/ticket_reports/<ticket>__<role>.json`.
+- **(7) Redondeo único (ADR 003 §3.d):** ya resuelto con seis contrastes oficiales del Manual 2025; la Oleada 2 lo hereda como regla obligatoria y `AGENTS.md` §5.4 lo exige módulo a módulo.
+- **(8) Fuentes (Alcance A):** 5 normas auxiliares y 15 leyes autonómicas fijadas; la instantánea de 2012 del art. 68.1 entra como `historical_of` (no como `pre2027`).
+- **(9) Infraestructura:** `cache-nix-action` sobre la caché nativa de GitHub Actions y `pytest-xdist` en `flake.nix`; el fuzzing corre con `-n auto` (medido: 23 s en serie y 9 s con `-n auto` en el perfil `fast`, 6 núcleos).
+- **(10) Glosario e informes:** `docs/SYMBOLS_INDEX.md` autogenerado con `generate_symbol_index.py --check`, esquema de cierres y `collect_reports.py --strict`, ambos enganchados en `check_repo.py` (la CI solo ejecuta `check_repo.py`). `docs/GLOSSARY.md` queda curado a mano: tipos transversales, términos compartidos (§5) y notas de interpretación por módulo (§6).
+- **(11) Multi-backlog:** `check_contracts.py`, `check_boundaries.py` y `check_repo.py` recorren todos los `docs/WAVE*_BACKLOG.json`; un ticket de la Oleada 2 puede consumir una salida de la Oleada 1 y `check_repo.py` verifica el par `test_file` + `oracle_test_file` de cada ticket.
+- **(12) Clases de entrada:** las cuatro clases cerradas de `check_boundaries.py`, exigidas con `edge_classes_strict` en la Oleada 2 y cerradas como `enum` en `docs/ticket_reports/schema.json`.
 
 ### D. Compuerta de cierre de tanda (*Wave Gate*)
 Al terminar cada tanda de 5–10 PRs (o antes de saltar de oleada):

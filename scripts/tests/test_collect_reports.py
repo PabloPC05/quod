@@ -265,6 +265,41 @@ class SchemaContractTest(unittest.TestCase):
         errors = collect_reports.validate(broken, schema)
         self.assertTrue(any("falta el campo obligatorio 'severity'" in error for error in errors))
 
+    def test_edge_classes_verified_es_una_lista_cerrada(self) -> None:
+        schema = collect_reports.load_schema(REAL_SCHEMA)
+        expected = ["negative_money", "zero_divisor", "empty_and_singleton_list", "boundary_dates"]
+        self.assertEqual(
+            schema["properties"]["edge_classes_verified"]["items"]["enum"],
+            expected,
+            "las clases del esquema son las 4 de scripts/check_boundaries.py (EDGE_CLASSES)",
+        )
+        self.assertEqual(collect_reports.validate(valid_report(edge_classes_verified=expected), schema), [])
+        self.assertEqual(collect_reports.validate(valid_report(edge_classes_verified=[]), schema), [])
+        errors = collect_reports.validate(valid_report(edge_classes_verified=["rounding"]), schema)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("no está entre los valores permitidos", errors[0])
+        self.assertIn("$.edge_classes_verified[0]", errors[0])
+
+    def test_el_id_del_ticket_admite_las_siglas_de_la_oleada_2(self) -> None:
+        schema = collect_reports.load_schema(REAL_SCHEMA)
+        for ticket_id in ("W1-04", "B0-02", "F3-02", "W2-GA-01", "W2B-CLM-12"):
+            with self.subTest(ticket_id=ticket_id):
+                self.assertEqual(
+                    collect_reports.validate(valid_report(ticket_id=ticket_id), schema), []
+                )
+        for ticket_id in ("mal", "W2-", "-01", "W2_GA_01"):
+            with self.subTest(ticket_id=ticket_id):
+                self.assertTrue(collect_reports.validate(valid_report(ticket_id=ticket_id), schema))
+
+    def test_las_clases_del_esquema_y_del_comprobador_no_se_divergen(self) -> None:
+        import check_boundaries  # noqa: PLC0415  (import local: solo lo necesita este test)
+
+        schema = collect_reports.load_schema(REAL_SCHEMA)
+        self.assertEqual(
+            tuple(schema["properties"]["edge_classes_verified"]["items"]["enum"]),
+            check_boundaries.EDGE_CLASSES,
+        )
+
 
 class RealRepositoryTest(unittest.TestCase):
     def test_el_repositorio_pasa_el_cierre_estricto(self) -> None:

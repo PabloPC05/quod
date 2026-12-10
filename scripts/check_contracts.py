@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Comprobador de los contratos de interfaz `produces` / `consumes` del backlog.
+"""Comprobador de los contratos de interfaz `produces` / `consumes` de los backlogs.
 
-Lee `docs/WAVE1_BACKLOG.json` y el código real de `src/**/*.catala_en.md`. De los
-bloques ```catala-metadata``` extrae las declaraciones de cada `scope` (`input`,
-`internal` y `output`, con tipo y línea) y los subscopes (`nombre scope Modulo.Scope`);
-de los bloques ```catala``` extrae las aplicaciones en línea (`output of Modulo.Scope`).
-Con eso verifica:
+Lee **todos** los backlogs de oleada (`docs/WAVE*_BACKLOG.json`: `docs/WAVE1_BACKLOG.json` de la
+Oleada 1 y `docs/WAVE2_BACKLOG.json` de la territorial) y el código real de
+`src/**/*.catala_en.md`. De los bloques ```catala-metadata``` extrae las declaraciones de cada
+`scope` (`input`, `internal` y `output`, con tipo y línea) y los subscopes
+(`nombre scope Modulo.Scope`); de los bloques ```catala``` extrae las aplicaciones en línea
+(`output of Modulo.Scope`). Con eso verifica:
 
 (a) cada `produces` de un ticket existe como `output` con ese tipo en el módulo del
     ticket;
@@ -22,6 +23,10 @@ Con eso verifica:
     entrada se lista aunque no falle ninguna comprobación mecánica (por ejemplo,
     cuando el único desajuste es el nombre del input).
 
+El productor de un `consumes` puede estar en **otro** backlog (un módulo autonómico que consume
+la base liquidable general de la Oleada 1): los tickets de todos los backlogs se resuelven en un
+solo índice, y un `id` repetido entre backlogs es un error.
+
 Un `consumes` con `from`, `from_scope` y `from_name` a null documenta un dato que
 ningún ticket publica; se admite solo si la entrada está marcada.
 
@@ -32,7 +37,8 @@ Uso:
     python3 scripts/check_contracts.py            # informe legible
     python3 scripts/check_contracts.py --json     # informe en JSON
 
-Código de salida: 1 solo si hay errores no registrados como `mismatch`/`pending`.
+Código de salida: 1 solo si hay errores no registrados como `mismatch`/`pending` o si no hay
+ningún backlog de oleada en `docs/`.
 """
 
 from __future__ import annotations
@@ -46,6 +52,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = ROOT / "src"
 BACKLOG_PATH = ROOT / "docs/WAVE1_BACKLOG.json"
+BACKLOG_GLOB = "WAVE*_BACKLOG.json"
 
 BLOCK_RE = re.compile(r"^```(catala-metadata|catala)\s*$", re.MULTILINE)
 MODULE_RE = re.compile(r"^>\s*Module\s+([A-Za-z0-9_.]+)\s*$", re.MULTILINE)
@@ -84,15 +91,16 @@ class ScopeInfo:
 class ModuleInfo:
     """Un `.catala_en.md`: sus scopes, sus subscopes y sus `> Using`."""
 
-    def __init__(self, name: str, path: Path) -> None:
+    def __init__(self, name: str, path: Path, root: Path = ROOT) -> None:
         self.name = name
         self.path = path
+        self.root = root
         self.scopes: dict[str, ScopeInfo] = {}
         self.using: set[str] = set()
         self.inline_calls: set[str] = set()  # "Módulo.Scope"
 
     def rel(self) -> str:
-        return str(self.path.relative_to(ROOT))
+        return self.path.relative_to(self.root).as_posix()
 
     def location(self, line: int | None) -> str:
         return self.rel() if line is None else f"{self.rel()}:{line}"
@@ -119,12 +127,12 @@ def _iter_blocks(text: str):
         yield match.group(1), text[start:end], _line_of(text, start)
 
 
-def parse_module(path: Path) -> ModuleInfo | None:
+def parse_module(path: Path, root: Path = ROOT) -> ModuleInfo | None:
     text = path.read_text(encoding="utf-8")
     header = MODULE_RE.search(text)
     if header is None:
         return None
-    module = ModuleInfo(header.group(1), path)
+    module = ModuleInfo(header.group(1), path, root)
     module.using = set(USING_RE.findall(text))
 
     for language, body, body_line in _iter_blocks(text):
@@ -155,15 +163,35 @@ def parse_module(path: Path) -> ModuleInfo | None:
     return module
 
 
-def load_modules() -> dict[str, ModuleInfo]:
+def load_modules(root: Path = ROOT) -> dict[str, ModuleInfo]:
+    """Todos los módulos de `src/` (incluidos los de `src/ccaa/`), sin los ficheros de tests."""
     modules: dict[str, ModuleInfo] = {}
-    for path in sorted(SRC_DIR.rglob("*.catala_en.md")):
-        if "tests" in path.parts:
+    src = root / "src"
+    if not src.is_dir():
+        return modules
+    for path in sorted(src.rglob("*.catala_en.md")):
+        if "tests" in path.relative_to(src).parts:
             continue
-        module = parse_module(path)
+        module = parse_module(path, root)
         if module is not None:
             modules[module.name] = module
     return modules
+
+
+def backlog_paths(root: Path = ROOT) -> list[Path]:
+    """Todos los backlogs de oleada del repo, en orden estable."""
+    docs = root / "docs"
+    if not docs.is_dir():
+        return []
+    return sorted(path for path in docs.glob(BACKLOG_GLOB) if path.is_file())
+
+
+def load_backlogs(root: Path = ROOT) -> list[tuple[str, dict]]:
+    """(nombre del fichero, contenido) de cada backlog de oleada, en orden estable."""
+    loaded: list[tuple[str, dict]] = []
+    for path in backlog_paths(root):
+        loaded.append((path.relative_to(root).as_posix(), json.loads(path.read_text(encoding="utf-8"))))
+    return loaded
 
 
 def _describe(entry: dict) -> str:
@@ -436,22 +464,41 @@ def _check_producer_side(
     return problems
 
 
-def run() -> Report:
+def run(root: Path = ROOT) -> Report:
+    """Comprueba los contratos de todos los backlogs de oleada contra el código de `src/`."""
     report = Report()
-    modules = load_modules()
+    modules = load_modules(root)
     report.stats["modules"] = len(modules)
-    backlog = json.loads(BACKLOG_PATH.read_text(encoding="utf-8"))
 
-    seen_ids: set[str] = set()
-    for ticket in backlog.get("tickets", []):
-        ticket_id = str(ticket.get("id"))
-        if ticket_id in seen_ids:
-            report.error(ticket_id, "ticket duplicado en el backlog", None)
-            continue
-        seen_ids.add(ticket_id)
-        module_name = ticket.get("module_name")
-        module = modules.get(str(module_name)) if module_name else None
-        has_contract = "produces" in ticket or "consumes" in ticket
+    backlogs = load_backlogs(root)
+    report.stats["backlogs"] = len(backlogs)
+    if not backlogs:
+        report.error(
+            "<backlog>",
+            f"no hay ningún docs/{BACKLOG_GLOB} en el repo: no hay contratos que comprobar",
+            None,
+        )
+        return report
+
+    # Un solo índice de tickets: el productor de un `consumes` puede vivir en otro backlog.
+    tickets: dict[str, dict] = {}
+    origin: dict[str, str] = {}
+    for name, backlog in backlogs:
+        for ticket in backlog.get("tickets", []):
+            ticket_id = str(ticket.get("id"))
+            if ticket_id in tickets:
+                report.error(
+                    ticket_id,
+                    f"ticket duplicado: ya está en {origin[ticket_id]} y se repite en {name}",
+                    None,
+                )
+                continue
+            tickets[ticket_id] = ticket
+            origin[ticket_id] = name
+
+    merged = {"tickets": list(tickets.values())}
+    for ticket_id, ticket in tickets.items():
+        module, has_contract = _module_of(ticket, modules)
         if module is None:
             if ticket.get("produces") or ticket.get("consumes"):
                 report.error(
@@ -460,20 +507,27 @@ def run() -> Report:
             continue
         report.stats["tickets"] += 1
         if not has_contract:
-            report.error(
-                ticket_id, "sin listas `produces`/`consumes` en docs/WAVE1_BACKLOG.json", module.rel()
-            )
+            report.error(ticket_id, f"sin listas `produces`/`consumes` en {origin[ticket_id]}", module.rel())
             continue
         check_produces(report, ticket, module)
-        check_consumes(report, backlog, modules, ticket, module)
+        check_consumes(report, merged, modules, ticket, module)
     return report
+
+
+def _module_of(ticket: dict, modules: dict[str, ModuleInfo]) -> tuple[ModuleInfo | None, bool]:
+    """(módulo del ticket o None, si declara las claves de contrato)."""
+    has_contract = "produces" in ticket or "consumes" in ticket
+    module_name = ticket.get("module_name")
+    module = modules.get(str(module_name)) if module_name else None
+    return module, has_contract
 
 
 def print_human(report: Report) -> None:
     stats = report.stats
-    print("Contratos de interfaz (docs/WAVE1_BACKLOG.json) — comprobación mecánica")
+    print("Contratos de interfaz (docs/WAVE*_BACKLOG.json) — comprobación mecánica")
     print(
-        f"  módulos: {stats['modules']} · tickets con módulo: {stats['tickets']} · "
+        f"  backlogs: {stats.get('backlogs', 0)} · módulos: {stats['modules']} · "
+        f"tickets con módulo: {stats['tickets']} · "
         f"produces: {stats['produces']} · consumes: {stats['consumes']}"
     )
     print()
@@ -500,17 +554,18 @@ def print_human(report: Report) -> None:
         )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Comprueba los contratos produces/consumes de docs/WAVE1_BACKLOG.json contra src/."
+        description="Comprueba los contratos produces/consumes de docs/WAVE*_BACKLOG.json contra src/."
     )
     parser.add_argument("--json", action="store_true", help="informe en JSON")
-    args = parser.parse_args()
+    parser.add_argument("--root", type=Path, default=ROOT, help="raíz del repo (por defecto, este checkout)")
+    args = parser.parse_args(argv)
 
-    if not BACKLOG_PATH.exists():
-        print(f"Falta {BACKLOG_PATH.relative_to(ROOT)}", file=sys.stderr)
+    if not backlog_paths(args.root):
+        print(f"Falta {BACKLOG_GLOB} en {args.root / 'docs'}", file=sys.stderr)
         return 1
-    report = run()
+    report = run(args.root)
 
     if args.json:
         print(

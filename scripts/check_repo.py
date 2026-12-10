@@ -4,6 +4,18 @@
 Incluye las comprobaciones mecánicas de docs/PLAN.md §3.E punto 6: texto literal del BOE,
 ausencia de redacción con efectos 2027, fronteras de los umbrales del backlog y aviso de
 las condiciones `not`. Los ERROR bloquean; los WARNING solo informan.
+
+Desde `F3-05` también engancha aquí, para que la CI (que solo ejecuta este script) no pueda
+olvidarse de ellas:
+
+- `generate_symbol_index.py --check`: `docs/SYMBOLS_INDEX.md` está al día.
+- `collect_reports.py --strict`: los cierres de `docs/ticket_reports/` validan y ninguno deja
+  una duda que exija ADR, una duda de gravedad alta o una comprobación en rojo.
+
+Los backlogs se leen todos (`docs/WAVE*_BACKLOG.json`): la Oleada 1 y la Oleada 2 tienen el
+mismo contrato de forma. Cada ticket declara sus ficheros de tests con `test_file` (una ruta),
+`test_files` (lista) o el par de la Oleada 2 `test_file` + `oracle_test_file`, y ninguno de
+ellos puede repetirse entre tickets ni confundirse con el del Oracle.
 """
 
 from __future__ import annotations
@@ -19,9 +31,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_boundaries  # noqa: E402  (hermano del script, no un paquete)
 import check_legal_text  # noqa: E402
+import collect_reports  # noqa: E402
+import generate_symbol_index  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = ROOT / "src"
+BACKLOG_GLOB = "WAVE*_BACKLOG.json"
 
 MODULE_RE = re.compile(r"^>\s*Module\s+([A-Za-z0-9_]+)\s*$", re.MULTILINE)
 DECL_RE = re.compile(
@@ -40,6 +55,8 @@ def check_required_files(errors: list[str]) -> None:
         "docs/GLOSSARY.md",
         "docs/PLAN.md",
         "docs/COVERAGE.md",
+        "docs/SYMBOLS_INDEX.md",
+        "docs/ticket_reports/schema.json",
         "sources/MANIFEST.json",
         "docs/CATALA_1X_SPEC.md",
         "docs/WAVE1_BACKLOG.json",
@@ -132,32 +149,92 @@ def check_catala_modules_and_duplicates(errors: list[str]) -> None:
 
 
 
-def check_wave1_backlog(errors: list[str]) -> None:
-    backlog_path = ROOT / "docs/WAVE1_BACKLOG.json"
-    if not backlog_path.exists():
-        errors.append("Falta docs/WAVE1_BACKLOG.json")
-        return
-    try:
-        data = json.loads(backlog_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        errors.append(f"docs/WAVE1_BACKLOG.json no es JSON valido: {exc}")
+def declared_test_files(ticket: dict) -> list[str]:
+    """Ficheros de tests de un ticket: `test_file`, `oracle_test_file` y `test_files`."""
+    declared: list[str] = []
+    for key in ("test_file", "oracle_test_file"):
+        value = ticket.get(key)
+        if isinstance(value, str) and value.strip():
+            declared.append(value.strip())
+    many = ticket.get("test_files") or []
+    if isinstance(many, str):
+        many = [many]
+    if isinstance(many, list):
+        declared.extend(entry.strip() for entry in many if isinstance(entry, str) and entry.strip())
+    return list(dict.fromkeys(declared))
+
+
+def declared_target_files(ticket: dict) -> list[str]:
+    """Ficheros que el ticket crea o edita, además de sus tests: `target_file` y `target_files`."""
+    declared: list[str] = []
+    single = ticket.get("target_file")
+    if isinstance(single, str) and single.strip():
+        declared.append(single.strip())
+    many = ticket.get("target_files") or []
+    if isinstance(many, str):
+        many = [many]
+    if isinstance(many, list):
+        declared.extend(entry.strip() for entry in many if isinstance(entry, str) and entry.strip())
+    return list(dict.fromkeys(declared))
+
+
+def check_backlogs(root: Path, errors: list[str], warnings: list[str]) -> None:
+    """Forma de todos los `docs/WAVE*_BACKLOG.json`: sin colisiones y con sus tests declarados."""
+    paths = sorted(path for path in (root / "docs").glob(BACKLOG_GLOB) if path.is_file())
+    if not paths:
+        errors.append(
+            f"Falta docs/{BACKLOG_GLOB}: sin backlog de oleada no hay tickets que verificar"
+        )
         return
 
-    seen_files: set[str] = set()
-    seen_modules: set[str] = set()
-    for t in data.get("tickets", []):
-        tid = t.get("id", "?")
-        for key in ("target_file", "test_file"):
-            f = t.get(key)
-            if f in seen_files:
-                errors.append(f"Colision de archivo en WAVE1_BACKLOG.json ({tid}): {f}")
-            elif f:
-                seen_files.add(f)
-        mod = t.get("module_name")
-        if mod in seen_modules:
-            errors.append(f"Colision de modulo en WAVE1_BACKLOG.json ({tid}): {mod}")
-        elif mod:
-            seen_modules.add(mod)
+    seen_files: dict[str, str] = {}
+    seen_modules: dict[str, str] = {}
+    for path in paths:
+        rel = path.relative_to(root).as_posix()
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"{rel} no es JSON válido: {exc}")
+            continue
+        if not isinstance(data, dict) or not isinstance(data.get("tickets"), list):
+            errors.append(f"{rel} no declara la lista 'tickets'")
+            continue
+
+        for ticket in data["tickets"]:
+            if not isinstance(ticket, dict):
+                errors.append(f"{rel}: entrada de 'tickets' que no es un objeto JSON")
+                continue
+            tid = str(ticket.get("id", "?"))
+            coder = ticket.get("test_file")
+            oracle = ticket.get("oracle_test_file")
+            if isinstance(coder, str) and coder and coder == oracle:
+                errors.append(
+                    f"Colisión de fichero en {rel} ({tid}): el test del Coder y el del Oracle "
+                    f"no pueden ser el mismo ({coder})"
+                )
+            for declared in declared_target_files(ticket) + declared_test_files(ticket):
+                previous = seen_files.get(declared)
+                if previous is not None and previous != tid:
+                    errors.append(
+                        f"Colisión de fichero en {rel} ({tid}): {declared} ya es de {previous}"
+                    )
+                else:
+                    seen_files[declared] = tid
+            for declared in declared_test_files(ticket):
+                if not (root / declared).is_file():
+                    warnings.append(
+                        f"{rel} ({tid}): declara el fichero de tests {declared}, que aún no existe "
+                        "(el backlog puede ir por delante del código)"
+                    )
+            module = ticket.get("module_name")
+            if isinstance(module, str) and module:
+                previous = seen_modules.get(module)
+                if previous is not None and previous != tid:
+                    errors.append(
+                        f"Colisión de módulo en {rel} ({tid}): {module} ya es de {previous}"
+                    )
+                else:
+                    seen_modules[module] = tid
 
 
 def check_legal_and_boundaries(
@@ -173,12 +250,29 @@ def check_legal_and_boundaries(
     warnings.extend(boundary_warnings)
 
 
+def check_symbol_index(errors: list[str]) -> None:
+    """`docs/SYMBOLS_INDEX.md` está al día: lo regenera `generate_symbol_index.py --check`."""
+    errors.extend(generate_symbol_index.run(ROOT, check=True))
+
+
+def check_ticket_reports(errors: list[str], warnings: list[str]) -> None:
+    """Cierres de `docs/ticket_reports/` válidos y sin deudas que bloqueen la tanda."""
+    report_errors, report_warnings, _collection = collect_reports.collect(ROOT, strict=True)
+    errors.extend(report_errors)
+    warnings.extend(report_warnings)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Comprobaciones deterministas de Quod.")
     parser.add_argument(
         "--skip-legal-text",
         action="store_true",
         help="omite la comparación párrafo a párrafo contra sources/ (es la comprobación lenta)",
+    )
+    parser.add_argument(
+        "--skip-reports",
+        action="store_true",
+        help="omite la validación estricta de los cierres de docs/ticket_reports/",
     )
     args = parser.parse_args(argv)
 
@@ -187,7 +281,10 @@ def main(argv: list[str] | None = None) -> int:
     check_required_files(errors)
     check_sources_manifest(errors)
     check_catala_modules_and_duplicates(errors)
-    check_wave1_backlog(errors)
+    check_backlogs(ROOT, errors, warnings)
+    check_symbol_index(errors)
+    if not args.skip_reports:
+        check_ticket_reports(errors, warnings)
     check_legal_and_boundaries(errors, warnings, literal_text=not args.skip_legal_text)
 
     for warning in warnings:
@@ -199,6 +296,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(
         "check_repo.py OK: estructura, módulos y declaraciones sin duplicados ni huérfanos; "
+        "backlogs, índice de símbolos y cierres de ticket en regla; "
         f"texto legal y fronteras en regla ({len(warnings)} avisos)."
     )
     return 0

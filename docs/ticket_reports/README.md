@@ -27,17 +27,20 @@ colector rechaza un nombre distinto y más de un informe del mismo rol para el m
 
 | Campo | Tipo | Obligatorio | Contenido |
 | :--- | :--- | :---: | :--- |
-| `ticket_id` | string (`^[A-Za-z][A-Za-z0-9]*-[0-9]{1,3}$`) | sí | Ticket del backlog. |
+| `ticket_id` | string (`^[A-Za-z][A-Za-z0-9]*(-[A-Za-z0-9]{1,3}){1,3}$`) | sí | Ticket del backlog (`W1-04`, `B0-02`, `F3-02`, `W2-GA-01`). |
 | `role` | `planner` \| `coder` \| `oracle` \| `auditor` | sí | Rol que firma el cierre. |
 | `module` | string | sí | Módulo Catala cerrado, tal como figura en `> Module`. |
 | `thresholds_verified` | array de string único | sí | Umbrales del texto legal probados, con su literal (`"$17,673.52"`, `"65 años"`, `"50%"`). |
-| `edge_classes_verified` | array de string único | sí | Clases de entrada cubiertas (`negative_money`, `zero_divisor`, `empty_and_singleton_list`, `boundary_dates` y las que fije el backlog; el vocabulario obligatorio lo cierra `F3-03`). |
+| `edge_classes_verified` | array de string único | sí | Clases de entrada cubiertas. La lista es **cerrada** y es la misma de `scripts/check_boundaries.py` (`EDGE_CLASSES`): `negative_money`, `zero_divisor`, `empty_and_singleton_list` y `boundary_dates`. Un valor fuera de esa lista invalida el informe. |
 | `decisions` | array de objeto | sí | `{article, summary, adr}`: qué se decidió y con qué respaldo. |
 | `open_doubts` | array de objeto | sí | `{article, summary, severity, needs_adr}`: la duda y si bloquea el cierre. |
 | `checks_run` | array de objeto | sí | `{command, status, duration_seconds}` con `status` en `ok` \| `fail` \| `skipped`. |
 
 Detalles que fija el esquema:
 
+- `edge_classes_verified` solo admite las cuatro clases de `EDGE_CLASSES`
+  (`scripts/check_boundaries.py`); si el backlog estrena una clase, se añade primero al
+  comprobador y al esquema en el mismo ticket.
 - `decisions[].summary` es obligatorio; `article` y `adr` admiten `null` (una decisión de
   texto legal directo no necesita ADR).
 - `open_doubts[].severity` admite `alta` (puede cambiar un resultado), `media` (caso límite)

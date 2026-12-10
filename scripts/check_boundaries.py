@@ -19,9 +19,13 @@ declarar ``edge_classes`` con las clases cerradas de esta lista; cualquier otro 
 
 - ``negative_money``: al menos un importe negativo literal (``-$1,234.56``).
 - ``zero_divisor``: al menos una ``definition <campo> equals`` con valor cero (``$0``, ``0`` o
-  ``0.0``) sobre un campo cuyo nombre termina en una base, un divisor, un denominador o los
-  cotitulares (``…base``, ``…divisor``, ``…denominator``, ``…cotitular…``, ``…sharing…``), que es
-  el denominador que hay que blindar antes de dividir.
+  ``0.0``) sobre un campo cuyo nombre contiene una base, un divisor, un denominador, los
+  cotitulares o alguno de los divisores habituales de la Oleada 2 (``…base``, ``…divisor``,
+  ``…denominator``, ``…cotitular…``, ``…sharing…``, ``…month…``, ``…day…``, ``…period…``,
+  ``…member…``, ``…share…``), que es el denominador que hay que blindar antes de dividir. Un
+  ticket puede añadir sus propios divisores con ``zero_divisor_fields`` (lista de palabras que
+  se suman a las de por defecto, p. ej. ``["installment", "dependant"]``): la lista por defecto
+  no puede crecer sin límite y el Planner conoce los nombres reales de su módulo.
 - ``empty_and_singleton_list``: al menos una lista vacía (``[]``) **y** al menos una lista de
   un solo elemento (``[$1,000.00]``, sin ``;``): los dos extremos del recorrido de una lista.
 - ``boundary_dates``: al menos una fecha literal que sea fin de mes (``|2026-12-31|``,
@@ -71,7 +75,24 @@ ZERO_DIVISOR_RE = re.compile(
     r"^[ \t]*definition[ \t]+([A-Za-z_][\w.]*)[ \t]+equals[ \t]+" + ZERO_LITERAL + r"(?![\d.,])",
     re.MULTILINE,
 )
-ZERO_DIVISOR_FIELDS = ("base", "divisor", "denominator", "cotitular", "sharing")
+# Palabras que identifican un denominador que hay que blindar antes de dividir. Se buscan como
+# subcadena del nombre del campo en minúsculas, así que la forma singular cubre también el plural
+# (`month` -> `months`, `day` -> `days`, `member` -> `members`).
+ZERO_DIVISOR_FIELDS = (
+    "base",
+    "divisor",
+    "denominator",
+    "cotitular",
+    "sharing",
+    "month",
+    "day",
+    "period",
+    "member",
+    "share",
+)
+
+# Clave del backlog con la que un ticket añade divisores a los de por defecto.
+ZERO_DIVISOR_FIELDS_KEY = "zero_divisor_fields"
 
 EMPTY_LIST_RE = re.compile(r"\[\s*\]")
 SINGLETON_LIST_RE = re.compile(r"(?<!#)\[(?!\s*\])([^\[\];]*)\]")
@@ -87,7 +108,10 @@ EDGE_CLASSES = (
 
 EDGE_CLASS_HINTS = {
     "negative_money": "un importe negativo -$…",
-    "zero_divisor": "una definition de base/divisor/cotitulares a $0, 0 o 0.0",
+    "zero_divisor": (
+        "una definition de base/divisor/meses/días/período/miembros/cotitulares a $0, 0 o 0.0 "
+        "(los divisores propios del ticket, en 'zero_divisor_fields')"
+    ),
     "empty_and_singleton_list": "una lista [] y otra de un solo elemento [ … ] sin ;",
     "boundary_dates": "una fecha de fin de mes o un 29 de febrero bisiesto",
 }
@@ -200,10 +224,21 @@ def edge_classes_of(ticket: dict, where: str, errors: list[str]) -> list[str]:
     return names
 
 
-def has_zero_divisor(code: str) -> bool:
+def zero_divisor_fields_of(ticket: dict) -> tuple[str, ...]:
+    """Divisores del ticket: los de por defecto más los que añada `zero_divisor_fields`."""
+    extra = ticket.get(ZERO_DIVISOR_FIELDS_KEY) or []
+    if isinstance(extra, str):
+        extra = [extra]
+    if not isinstance(extra, list):
+        return ZERO_DIVISOR_FIELDS
+    added = [str(item).strip().lower() for item in extra]
+    return tuple(dict.fromkeys(ZERO_DIVISOR_FIELDS + tuple(item for item in added if item)))
+
+
+def has_zero_divisor(code: str, fields: tuple[str, ...] = ZERO_DIVISOR_FIELDS) -> bool:
     for match in ZERO_DIVISOR_RE.finditer(code):
         field = match.group(1).rsplit(".", 1)[-1].lower()
-        if any(keyword in field for keyword in ZERO_DIVISOR_FIELDS):
+        if any(keyword in field for keyword in fields):
             return True
     return False
 
@@ -223,11 +258,16 @@ def has_boundary_date(code: str) -> bool:
     return False
 
 
-def edge_class_present(edge_class: str, code: str) -> bool:
+def edge_class_present(
+    edge_class: str,
+    code: str,
+    *,
+    zero_divisor_fields: tuple[str, ...] = ZERO_DIVISOR_FIELDS,
+) -> bool:
     if edge_class == "negative_money":
         return NEGATIVE_MONEY_RE.search(code) is not None
     if edge_class == "zero_divisor":
-        return has_zero_divisor(code)
+        return has_zero_divisor(code, zero_divisor_fields)
     if edge_class == "empty_and_singleton_list":
         return has_empty_and_singleton_list(code)
     if edge_class == "boundary_dates":
@@ -300,7 +340,12 @@ def check_edge_classes(
     if not existing:
         return False
     code = "\n".join(catala_code((root / name).read_text(encoding="utf-8")) for name in existing)
-    absent = [edge_class for edge_class in edges if not edge_class_present(edge_class, code)]
+    fields = zero_divisor_fields_of(ticket)
+    absent = [
+        edge_class
+        for edge_class in edges
+        if not edge_class_present(edge_class, code, zero_divisor_fields=fields)
+    ]
     if absent:
         report.append(
             f"{where}: sin evidencia de las clases de entrada "
