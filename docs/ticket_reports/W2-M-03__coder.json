@@ -1,0 +1,107 @@
+{
+  "ticket_id": "W2-M-03",
+  "role": "coder",
+  "module": "Madrid_descendants_minimum",
+  "thresholds_verified": [
+    "$2,575.85",
+    "$2,897.83",
+    "$4,400.00",
+    "$4,950.00",
+    "$3,005.16",
+    "3 años"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MADRID 2 bis, encabezamiento",
+      "summary": "El art. 2 bis sustituye las cuantías del art. 58 LIRPF en el gravamen autonómico y no se suma a ellas: la lista allowance_generating_descendants llega ya depurada por Minimo_personal.AllowanceGeneratingDescendants (arts. 58.1, 61.2.ª y 61.5.ª) y el módulo solo sustituye los importes, sin reimplementar los requisitos de derecho al mínimo.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 2 bis a) a d)",
+      "summary": "Ni el art. 58.1 LIRPF ni el art. 2 bis fijan el criterio de orden de los descendientes: el ordinal es el de la lista que aporta el llamador, criterio de la nota 2 de Minimo_personal, y se materializa recorriendo las posiciones 1 a n con List.sequence y List.nth_element, el patrón ya fusionado en Galicia_minimum para el art. 4 bis.Dos (lista vacía vacía, un descendiente la posición 1).",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 2 bis, último párrafo",
+      "summary": "«menor de tres años» se aplica con completed_age < 3 a la fecha de devengo del art. 61.3.ª LIRPF: el aumento de 3.005,16 euros es de la cuantía del ordinal que corresponda y deja de aplicarse el mismo día en que se cumplen los tres años. El cálculo se hace en el módulo con Fiscal_types.CompletedAge y el llamador aporta fechas, no edades.",
+      "adr": "002"
+    },
+    {
+      "article": "61.1.ª LIRPF",
+      "summary": "La norma autonómica sustituye la cuantía, no la regla de concurrencia: el importe de cada descendiente se prorratea por su propio taxpayers_sharing_minimum, acotado con Integer.max of 1 para que un valor fuera de contrato no divida por cero. El prorrateo alcanza también la cuantía de 2.400 euros del art. 61.4.ª.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 2 bis y 61.1.ª LIRPF",
+      "summary": "Un solo redondeo por magnitud legal: la cuantía del ordinal, su aumento y la división entre los contribuyentes con derecho se arrastran en decimal, la lista se suma en decimal y la conversión a money es única al final con $1.00 * … Un caso de dos descendientes compartidos por dos contribuyentes fija el céntimo (2.736,84 frente a los 2.736,85 del redondeo por persona).",
+      "adr": "003"
+    },
+    {
+      "article": "61.4.ª LIRPF",
+      "summary": "El descendiente fallecido computa en el mínimo autonómico por 2.400 euros anuales y sin el aumento de 3.005,16 euros, porque el art. 61.4.ª sustituye el importe del art. 58 y Madrid no fija una cuantía autonómica propia para el fallecimiento. Como lo que se sustituye es el importe de cada persona y no el de la lista, se aplica con la condición explícita death_date != Absent de cada elemento, sin condiciones negativas.",
+      "adr": "004"
+    },
+    {
+      "article": "CCAA_MADRID 2 bis",
+      "summary": "La lista de entrada puede venir vacía: sin descendientes con derecho al mínimo no hay importe que sustituir y el mínimo autonómico por descendientes es $0, que se prueba en la frontera inferior y frente al caso de un solo descendiente.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 2 bis, catala-metadata congelada",
+      "summary": "La spec congelada declara el sub-scope descendants_generating_allowance y, a la vez, la entrada allowance_generating_descendants, que ya trae su resultado: se declaran las dos entradas del sub-scope (accrual_date y descendants, esta alimentada con la lista ya depurada) para que la interfaz congelada quede completa y el cálculo lee la entrada, de modo que el módulo no vuelve a filtrar la lista. El compilador informa el sub-scope como variable que no contribuye a las salidas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "CCAA_MADRID 2 bis a) a d) y último párrafo",
+      "summary": "Las cinco fronteras en dinero del backlog (2.575,85, 2.897,83, 4.400, 4.950 y 3.005,16 euros) son cuantías fijas que el módulo publica, no umbrales de comparación: el scope no recibe ningún importe de entrada, así que no existe un caso u-0.01 ni u+0.01 que las haga cambiar de lado y los tests afirman el valor exacto del BOE. El único umbral con dos lados es la edad de tres años, que se prueba en 0, 2, 3 y 4 años. La frontera $0 se prueba con la lista vacía.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 2 bis, catala-metadata congelada",
+      "summary": "La spec congelada declara a la vez el sub-scope Minimo_personal.AllowanceGeneratingDescendants y la entrada allowance_generating_descendants, que es su salida ya calculada por el llamador; por eso el sub-scope queda como variable informada y no como fuente del cálculo. Conviene que el Planner decida si la próxima oleada mantiene el sub-scope, lo sustituye por la entrada sola, o invierte el contrato para recibir la lista sin depurar.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "61.4.ª LIRPF",
+      "summary": "La cuantía de 2.400 euros del descendiente fallecido (ADR 004 §4) sigue pendiente de contraste con un caso de Renta WEB, como el propio ADR advierte; se aplica sin el aumento autonómico de 3.005,16 euros y prorrateada por el art. 61.1.ª, y los tests la fijan en 2.400,00 euros por persona y en 1.200,00 cuando la comparten dos contribuyentes.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 50
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_madrid_descendants_minimum.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 5
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": 34
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 2
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-03 --role coder",
+      "status": "ok",
+      "duration_seconds": 1
+    }
+  ]
+}
