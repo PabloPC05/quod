@@ -18,9 +18,10 @@ Nadie lanza flotas en paralelo hasta cerrar estos puntos:
 - [x] Estructura del repo, `clerk.toml`, `AGENTS.md` (`CLAUDE.md`) y `docs/GLOSSARY.md`.
 - [x] `scripts/check_repo.py` (cero módulos huérfanos, cero declaraciones duplicadas).
 - [x] Primer módulo de referencia: Art. 57 LIRPF (`Minimo_personal`) + tests de frontera.
-- [ ] Instalar Catala 1.x en `dev-machine` y validar `clerk typecheck && clerk test && clerk build`.
-- [ ] Portar `scripts/fetch_norm.sh` (patrón `traer_norma.sh` desde `legalize-es`, sin clonar los 3,8 GB) y fijar `es/BOE-A-2006-20764.md` (LIRPF) y `es/BOE-A-2007-6820.md` (RIRPF) con commit y SHA-256 en `sources/MANIFEST.json`.
-- [ ] Congelar `src/core/fiscal_types.catala_en.md` (fechas de devengo, redondeos oficiales, enumeraciones base) para no repetir las duplicaciones de v1.
+- [x] Instalar Catala 1.x (1.3.2 vía `nix develop`) y validar `clerk typecheck && clerk test && clerk build`.
+- [x] Portar `scripts/fetch_norm.sh` (patrón `traer_norma.sh` desde `legalize-es`, sin clonar los 3,8 GB) y fijar `es/7f/BOE-A-2006-20764.md` (LIRPF) y `es/34/BOE-A-2007-6820.md` (RIRPF) con commit y SHA-256 en `sources/MANIFEST.json`.
+- [x] Congelar `src/core/fiscal_types.catala_en.md` (fechas de devengo, redondeos oficiales, enumeraciones base) para no repetir las duplicaciones de v1.
+  - ⚠️ La versión fijada de `legalize-es` incorpora reformas con efectos 1-1-2027 (arts. 24, 85, 101.11 y DA 61.ª LIRPF; arts. 85, 109.2, 110.5 y DT 22.ª RIRPF): antes de modelarlos, verificar la redacción vigente a 31-12-2026 (ver `sources/README.md`).
 
 ### Oleada 1 — Núcleo LIRPF Estatal + RIRPF + Modelo 100
 Se construye en 5 sub-bloques ordenados por dependencia de cálculo:
