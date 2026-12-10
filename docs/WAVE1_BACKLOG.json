@@ -1,0 +1,571 @@
+{
+  "wave": "Oleada 1 — Nucleo LIRPF Estatal + RIRPF + Modelo 100",
+  "norm_ids": [
+    "LIRPF_35_2006",
+    "RIRPF_439_2007"
+  ],
+  "max_parallel_agents": 20,
+  "batches": {
+    "Batch-0": "Pre-requisito serial (1 agente): descargar BOE en sources/, fijar MANIFEST.json y congelar src/core/",
+    "Batch-1": "12 subagentes DeepSeek en paralelo (W1-01 .. W1-12): fuentes de renta, exenciones, minimos y unidad familiar",
+    "Batch-2": "6 subagentes DeepSeek en paralelo (W1-13 .. W1-18): integracion bases, reducciones, cuotas, deducciones y retenciones",
+    "Batch-3": "2 subagentes DeepSeek integradores (W1-19 .. W1-20): Ley Beckham, obligacion de declarar y Modelo 100"
+  },
+  "tickets": [
+    {
+      "id": "W1-01",
+      "batch": "Batch-1",
+      "title": "Hecho imponible, rentas exentas y devengo/imputacion temporal",
+      "articles": [
+        "LIRPF 6",
+        "LIRPF 7",
+        "LIRPF 12",
+        "LIRPF 13",
+        "LIRPF 14",
+        "RIRPF 1-7"
+      ],
+      "module_name": "Exemptions_and_accrual",
+      "target_file": "src/lirpf/2026/exemptions_and_accrual.catala_en.md",
+      "test_file": "src/lirpf/tests/test_exemptions_and_accrual.catala_en.md",
+      "depends_on": [],
+      "scopes": [
+        "SeveranceExemption",
+        "ForeignWorkExemption",
+        "GeneralExemptions",
+        "TaxPeriodAndAccrual"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€180,000.00",
+        "€60,100.00",
+        "|2026-12-31|"
+      ]
+    },
+    {
+      "id": "W1-02",
+      "batch": "Batch-1",
+      "title": "Rendimientos integros del trabajo, irregulares y retribuciones en especie",
+      "articles": [
+        "LIRPF 17",
+        "LIRPF 18",
+        "LIRPF 42",
+        "LIRPF 43",
+        "RIRPF 9-12",
+        "RIRPF 43-48"
+      ],
+      "module_name": "Employment_gross",
+      "target_file": "src/lirpf/2026/employment_gross.catala_en.md",
+      "test_file": "src/lirpf/tests/test_employment_gross.catala_en.md",
+      "depends_on": [],
+      "scopes": [
+        "IrregularWorkReduction",
+        "InKindValuation",
+        "GrossEmploymentIncome"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€300,000.00",
+        "€700,000.00",
+        "€1,000,000.00"
+      ]
+    },
+    {
+      "id": "W1-03",
+      "batch": "Batch-1",
+      "title": "Rendimiento neto del trabajo, gastos deducibles y reduccion art. 20",
+      "articles": [
+        "LIRPF 19",
+        "LIRPF 20",
+        "RIRPF 10-12"
+      ],
+      "module_name": "Employment_net",
+      "target_file": "src/lirpf/2026/employment_net.catala_en.md",
+      "test_file": "src/lirpf/tests/test_employment_net.catala_en.md",
+      "depends_on": [],
+      "scopes": [
+        "DeductibleEmploymentExpenses",
+        "EmploymentIncomeReduction",
+        "NetEmploymentIncome"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€6,500.00",
+        "€14,852.00",
+        "€19,747.50"
+      ]
+    },
+    {
+      "id": "W1-04",
+      "batch": "Batch-1",
+      "title": "Rendimientos del capital inmobiliario y reducciones por alquiler de vivienda",
+      "articles": [
+        "LIRPF 22",
+        "LIRPF 23",
+        "LIRPF 24",
+        "RIRPF 13-16"
+      ],
+      "module_name": "Real_estate_income",
+      "target_file": "src/lirpf/2026/real_estate_income.catala_en.md",
+      "test_file": "src/lirpf/tests/test_real_estate_income.catala_en.md",
+      "depends_on": [],
+      "scopes": [
+        "RealEstateDeductibleExpenses",
+        "ResidentialLeaseReduction",
+        "NetRealEstateIncome"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "3%",
+        "50%",
+        "60%",
+        "70%",
+        "90%"
+      ]
+    },
+    {
+      "id": "W1-05",
+      "batch": "Batch-1",
+      "title": "Rendimientos del capital mobiliario",
+      "articles": [
+        "LIRPF 25",
+        "LIRPF 26",
+        "RIRPF 17-21"
+      ],
+      "module_name": "Movable_capital_income",
+      "target_file": "src/lirpf/2026/movable_capital_income.catala_en.md",
+      "test_file": "src/lirpf/tests/test_movable_capital_income.catala_en.md",
+      "depends_on": [],
+      "scopes": [
+        "SavingsMovableCapital",
+        "GeneralMovableCapital",
+        "NetMovableCapitalIncome"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€300,000.00"
+      ]
+    },
+    {
+      "id": "W1-06",
+      "batch": "Batch-1",
+      "title": "Actividades economicas: Estimacion Directa Normal y Simplificada",
+      "articles": [
+        "LIRPF 27",
+        "LIRPF 28",
+        "LIRPF 29",
+        "LIRPF 30",
+        "RIRPF 22-31"
+      ],
+      "module_name": "Business_direct_estimation",
+      "target_file": "src/lirpf/2026/business_direct_estimation.catala_en.md",
+      "test_file": "src/lirpf/tests/test_business_direct_estimation.catala_en.md",
+      "depends_on": [],
+      "scopes": [
+        "DirectEstimationEligibility",
+        "SimplifiedDirectExpenses",
+        "DirectBusinessNetIncome"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€2,000.00",
+        "€600,000.00"
+      ]
+    },
+    {
+      "id": "W1-07",
+      "batch": "Batch-1",
+      "title": "Estimacion Objetiva (Modulos) y reducciones de actividades economicas art. 32",
+      "articles": [
+        "LIRPF 31",
+        "LIRPF 32",
+        "RIRPF 32-39"
+      ],
+      "module_name": "Business_objective_and_reductions",
+      "target_file": "src/lirpf/2026/business_objective_and_reductions.catala_en.md",
+      "test_file": "src/lirpf/tests/test_business_objective_and_reductions.catala_en.md",
+      "depends_on": [],
+      "scopes": [
+        "ObjectiveEstimationLimits",
+        "BusinessIncomeReductions"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€100,000.00",
+        "€125,000.00",
+        "€250,000.00"
+      ]
+    },
+    {
+      "id": "W1-08",
+      "batch": "Batch-1",
+      "title": "Ganancias y perdidas patrimoniales: calculo general, normas especificas y antiaplicacion",
+      "articles": [
+        "LIRPF 33",
+        "LIRPF 34",
+        "LIRPF 35",
+        "LIRPF 36",
+        "LIRPF 37"
+      ],
+      "module_name": "Capital_gains_rules",
+      "target_file": "src/lirpf/2026/capital_gains_rules.catala_en.md",
+      "test_file": "src/lirpf/tests/test_capital_gains_rules.catala_en.md",
+      "depends_on": [],
+      "scopes": [
+        "CapitalGainOrLoss",
+        "Over65PrimaryResidenceExemption",
+        "WashSaleLossBlock"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "65"
+      ]
+    },
+    {
+      "id": "W1-09",
+      "batch": "Batch-1",
+      "title": "Exenciones por reinversion (art. 38 canonico), ganancias no justificadas y DT 9a",
+      "articles": [
+        "LIRPF 38",
+        "LIRPF 39",
+        "LIRPF DT9",
+        "RIRPF 41-42"
+      ],
+      "module_name": "Capital_gains_exemptions",
+      "target_file": "src/lirpf/2026/capital_gains_exemptions.catala_en.md",
+      "test_file": "src/lirpf/tests/test_capital_gains_exemptions.catala_en.md",
+      "depends_on": [],
+      "scopes": [
+        "PrimaryResidenceReinvestment",
+        "StartupReinvestmentExemption",
+        "Over65AnnuityReinvestment",
+        "AbatementCoefficientsDT9"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€240,000.00",
+        "€400,000.00"
+      ]
+    },
+    {
+      "id": "W1-10",
+      "batch": "Batch-1",
+      "title": "Imputacion de rentas inmobiliarias, transparencia fiscal y derechos de imagen",
+      "articles": [
+        "LIRPF 85",
+        "LIRPF 86-90",
+        "LIRPF 91",
+        "LIRPF 92"
+      ],
+      "module_name": "Imputed_income",
+      "target_file": "src/lirpf/2026/imputed_income.catala_en.md",
+      "test_file": "src/lirpf/tests/test_imputed_income.catala_en.md",
+      "depends_on": [],
+      "scopes": [
+        "ImputedRealEstateIncome",
+        "ImageRightsAndCFC"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "1.1%",
+        "2%"
+      ]
+    },
+    {
+      "id": "W1-11",
+      "batch": "Batch-1",
+      "title": "Minimo personal y familiar completo (arts. 56-61, ampliando art. 57)",
+      "articles": [
+        "LIRPF 56",
+        "LIRPF 57",
+        "LIRPF 58",
+        "LIRPF 59",
+        "LIRPF 60",
+        "LIRPF 61"
+      ],
+      "module_name": "Personal_family_allowances",
+      "target_file": "src/lirpf/2026/personal_family_allowances.catala_en.md",
+      "test_file": "src/lirpf/tests/test_personal_family_allowances.catala_en.md",
+      "depends_on": [],
+      "scopes": [
+        "DescendantsAllowance",
+        "AscendantsAllowance",
+        "DisabilityAllowance",
+        "TotalPersonalAndFamilyAllowance"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€1,800.00",
+        "€8,000.00",
+        "65",
+        "75"
+      ]
+    },
+    {
+      "id": "W1-12",
+      "batch": "Batch-1",
+      "title": "Tributacion familiar: unidad familiar y reglas de opcion conjunta",
+      "articles": [
+        "LIRPF 82",
+        "LIRPF 83",
+        "LIRPF 84"
+      ],
+      "module_name": "Joint_filing",
+      "target_file": "src/lirpf/2026/joint_filing.catala_en.md",
+      "test_file": "src/lirpf/tests/test_joint_filing.catala_en.md",
+      "depends_on": [],
+      "scopes": [
+        "FamilyUnitEligibility",
+        "JointFilingReduction"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€2,150.00",
+        "€3,400.00"
+      ]
+    },
+    {
+      "id": "W1-13",
+      "batch": "Batch-2",
+      "title": "Integracion y compensacion de rentas (Base Imponible General y del Ahorro)",
+      "articles": [
+        "LIRPF 44",
+        "LIRPF 45",
+        "LIRPF 46",
+        "LIRPF 47",
+        "LIRPF 48",
+        "LIRPF 49"
+      ],
+      "module_name": "Tax_bases_integration",
+      "target_file": "src/lirpf/2026/tax_bases_integration.catala_en.md",
+      "test_file": "src/lirpf/tests/test_tax_bases_integration.catala_en.md",
+      "depends_on": [
+        "W1-03",
+        "W1-04",
+        "W1-05",
+        "W1-06",
+        "W1-07",
+        "W1-08",
+        "W1-09",
+        "W1-10"
+      ],
+      "scopes": [
+        "GeneralTaxBase",
+        "SavingsTaxBase"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "25%"
+      ]
+    },
+    {
+      "id": "W1-14",
+      "batch": "Batch-2",
+      "title": "Reducciones de Base Imponible (prevision social, pensiones compensatorias y conjunta)",
+      "articles": [
+        "LIRPF 50",
+        "LIRPF 51",
+        "LIRPF 52",
+        "LIRPF 53",
+        "LIRPF 54",
+        "LIRPF 55",
+        "RIRPF 49-51"
+      ],
+      "module_name": "Tax_base_reductions",
+      "target_file": "src/lirpf/2026/tax_base_reductions.catala_en.md",
+      "test_file": "src/lirpf/tests/test_tax_base_reductions.catala_en.md",
+      "depends_on": [
+        "W1-12",
+        "W1-13"
+      ],
+      "scopes": [
+        "PensionPlanReductionLimit",
+        "TaxableBases"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€1,500.00",
+        "€10,000.00",
+        "30%"
+      ]
+    },
+    {
+      "id": "W1-15",
+      "batch": "Batch-2",
+      "title": "Cuota integra estatal: escala general, escala ahorro y anualidades alimentos",
+      "articles": [
+        "LIRPF 62",
+        "LIRPF 63",
+        "LIRPF 64",
+        "LIRPF 65",
+        "LIRPF 66"
+      ],
+      "module_name": "State_gross_tax",
+      "target_file": "src/lirpf/2026/state_gross_tax.catala_en.md",
+      "test_file": "src/lirpf/tests/test_state_gross_tax.catala_en.md",
+      "depends_on": [
+        "W1-11",
+        "W1-14"
+      ],
+      "scopes": [
+        "StateGeneralScale",
+        "StateSavingsScale",
+        "StateGrossTax"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€12,450.00",
+        "€20,200.00",
+        "€35,200.00",
+        "€60,000.00",
+        "€300,000.00"
+      ]
+    },
+    {
+      "id": "W1-16",
+      "batch": "Batch-2",
+      "title": "Deducciones de la cuota integra estatal y cuota liquida estatal",
+      "articles": [
+        "LIRPF 67",
+        "LIRPF 68",
+        "LIRPF 69",
+        "LIRPF 70",
+        "LIRPF DT18",
+        "LIRPF DA50",
+        "LIRPF DA58"
+      ],
+      "module_name": "State_deductions",
+      "target_file": "src/lirpf/2026/state_deductions.catala_en.md",
+      "test_file": "src/lirpf/tests/test_state_deductions.catala_en.md",
+      "depends_on": [
+        "W1-15"
+      ],
+      "scopes": [
+        "StartupInvestmentDeduction",
+        "DonationsDeduction",
+        "PrimaryResidenceTransitionalDeduction",
+        "StateNetTaxLiability"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€250.00",
+        "€9,040.00",
+        "€100,000.00"
+      ]
+    },
+    {
+      "id": "W1-17",
+      "batch": "Batch-2",
+      "title": "Deducciones sobre cuota diferencial: maternidad, familia numerosa y doble imposicion",
+      "articles": [
+        "LIRPF 79",
+        "LIRPF 80",
+        "LIRPF 81",
+        "LIRPF 81 bis",
+        "RIRPF 60",
+        "RIRPF 60 bis"
+      ],
+      "module_name": "Differential_deductions",
+      "target_file": "src/lirpf/2026/differential_deductions.catala_en.md",
+      "test_file": "src/lirpf/tests/test_differential_deductions.catala_en.md",
+      "depends_on": [
+        "W1-16"
+      ],
+      "scopes": [
+        "InternationalDoubleTaxation",
+        "MaternityDeduction",
+        "LargeFamilyAndDisabilityDeduction"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€1,200.00",
+        "€2,400.00"
+      ]
+    },
+    {
+      "id": "W1-18",
+      "batch": "Batch-2",
+      "title": "Retenciones, ingresos a cuenta y pagos fraccionados",
+      "articles": [
+        "LIRPF 99",
+        "LIRPF 100",
+        "LIRPF 101",
+        "RIRPF 74-112"
+      ],
+      "module_name": "Withholdings",
+      "target_file": "src/lirpf/2026/withholdings.catala_en.md",
+      "test_file": "src/lirpf/tests/test_withholdings.catala_en.md",
+      "depends_on": [
+        "W1-03",
+        "W1-11"
+      ],
+      "scopes": [
+        "EmploymentWithholdingRate",
+        "FixedWithholdings",
+        "QuarterlyInstallmentsMod130"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€15,876.00",
+        "€22,000.00",
+        "€33,007.20"
+      ]
+    },
+    {
+      "id": "W1-19",
+      "batch": "Batch-3",
+      "title": "Regimen especial de trabajadores desplazados (Ley Beckham)",
+      "articles": [
+        "LIRPF 93",
+        "RIRPF 113-120"
+      ],
+      "module_name": "Beckham_regime",
+      "target_file": "src/lirpf/2026/beckham_regime.catala_en.md",
+      "test_file": "src/lirpf/tests/test_beckham_regime.catala_en.md",
+      "depends_on": [
+        "W1-15",
+        "W1-17"
+      ],
+      "scopes": [
+        "BeckhamEligibility",
+        "BeckhamTaxLiability"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€600,000.00"
+      ]
+    },
+    {
+      "id": "W1-20",
+      "batch": "Batch-3",
+      "title": "Obligacion de declarar (art. 96) e Integrador oficial Modelo 100",
+      "articles": [
+        "LIRPF 96",
+        "RIRPF 61",
+        "AEAT Modelo 100"
+      ],
+      "module_name": "Filing_obligation_and_modelo100",
+      "target_file": "src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md",
+      "test_file": "src/lirpf/tests/test_modelo100.catala_en.md",
+      "depends_on": [
+        "W1-01",
+        "W1-14",
+        "W1-16",
+        "W1-17",
+        "W1-18",
+        "W1-19"
+      ],
+      "scopes": [
+        "FilingObligation",
+        "Modelo100StateReturn"
+      ],
+      "boundary_thresholds": [
+        "€0",
+        "€1,000.00",
+        "€1,500.00",
+        "€1,600.00",
+        "€15,876.00",
+        "€22,000.00"
+      ]
+    }
+  ]
+}
