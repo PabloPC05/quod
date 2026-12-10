@@ -5,6 +5,8 @@
 - **Artículos afectados:** LIRPF 33.4.b), 38.3, 57.2, 59.1, 59.2 (y cualquier umbral de edad futuro con la misma redacción); RIRPF 42.1.
 - **Fuentes:** BOE (`legalize-es`, fijado en `sources/MANIFEST.json`); Manual Práctico de Renta 2025 de la AEAT, «Mínimo del contribuyente» (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-contribuyente.html).
 
+**Integrado en ADR 003.** La regla de este ADR es la fila «mayor de / edad superior a N años» de `docs/ADR/003-convenciones-de-modelado.md` §1.3, que sigue siendo la norma transversal de Quod; este documento conserva el razonamiento y la fuente AEAT del criterio.
+
 ## Contexto y ambigüedad detectada
 
 La LIRPF fija umbrales de edad con dos redacciones: «una edad superior a 65 años» / «superior a 75 años» (art. 57.2) y «mayores de 65 años» (arts. 33.4.b, 38.3, 59.1). Leídas sobre la edad en años cumplidos, admiten dos interpretaciones: 66 o más años cumplidos (lectura estricta) o 65 o más (quien ha cumplido 65 ya tiene más de 65 años). Los agentes de la Oleada 1 habían modelado la estricta (`> 65`).

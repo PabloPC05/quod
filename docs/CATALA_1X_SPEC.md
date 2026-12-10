@@ -103,6 +103,7 @@ python3 scripts/orchestrate_wave1.py verify-scope W1-XX
 - **Tests que usan constructores de `Fiscal_types`** (`None`, `Individual`, `CommonRegime content Madrid`…) necesitan también `> Using Fiscal_types` en el fichero de test.
 - **Sub-scopes:** quien llama a un sub-scope debe definir todas sus entradas, no solo las de la rama que le interesa. Para encadenar módulos de tandas distintas, pasa los valores como `input`.
 - **Umbrales de edad:** «edad superior a N años» y «mayor de N años» se modelan como `completed_age >= N` (ADR 002).
+- **Convenciones transversales:** la tabla de desigualdades del BOE a operador Catala, el cómputo de plazos y fechas y la regla `money` frente a `decimal` están fijados en `docs/ADR/003-convenciones-de-modelado.md`; ante un umbral, un plazo o un redondeo nuevo se aplica ese ADR, no el criterio del módulo.
 
 ## 7. Antipatrones prohibidos
 
