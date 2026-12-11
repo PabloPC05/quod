@@ -685,6 +685,26 @@
           "scope": "TotalPersonalAndFamilyAllowance",
           "name": "total_personal_and_family_allowance",
           "type": "money"
+        },
+        {
+          "scope": "TaxpayerPersonalAllowance",
+          "name": "taxpayer_personal_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "DescendantsAllowance",
+          "name": "descendants_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AscendantsAllowance",
+          "name": "ascendants_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "DisabilityAllowance",
+          "name": "disability_allowance",
+          "type": "money"
         }
       ],
       "consumes": [],

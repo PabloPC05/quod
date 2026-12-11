@@ -3591,6 +3591,109 @@
       "catala_metadata": "declaration scope AndaluciaTaxpayerAllowance:\n  # Arts. 57 y 61.3.ª LIRPF: la edad se determina a la fecha de devengo.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  internal taxpayer_age content integer\n  output regional_taxpayer_personal_allowance content money\n\ndeclaration scope AndaluciaDescendantsAllowance:\n  # Arts. 58 y 61 LIRPF: la lista llega ya depurada por Minimo_personal\n  # (AllowanceGeneratingDescendants, W1-11) con los requisitos de derecho al mínimo,\n  # así que este módulo solo sustituye las cuantías del art. 23 bis.Dos.\n  input accrual_date content date\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  # Aumento del art. 23 bis.Dos.b): 2.920 euros cuando el descendiente es menor de tres\n  # años o cuando se está en la ventana de adopción o acogimiento del art. 58.2, párrafo\n  # segundo, de la LIRPF (el art. 23 bis sustituye cuantías, no supuestos).\n  internal regional_descendant_amounts content list of money\n  # Prorrateo del art. 61.1.ª en `decimal`, con un único redondeo final (ADR 003 §3.c.1).\n  internal regional_descendants_prorated_amounts content list of decimal\n  output regional_descendants_allowance content money\n\ndeclaration scope AndaluciaAscendantsAllowance:\n  # Arts. 59 y 61 LIRPF: la lista llega depurada por Minimo_personal\n  # (AllowanceGeneratingAscendants, W1-11); las cuantías son las del art. 23 bis.Tres.\n  input accrual_date content date\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal regional_ascendant_amounts content list of money\n  internal regional_ascendants_prorated_amounts content list of decimal\n  output regional_ascendants_allowance content money\n\ndeclaration scope AndaluciaDisabilityAllowance:\n  # Art. 23 bis.Cuatro de la Ley 5/2021 y art. 60 LIRPF.\n  input contributor_disability_level content Fiscal_types.DisabilityLevel\n  input contributor_requires_assistance_or_reduced_mobility content boolean\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal contributor_disability_minimum content money\n  internal contributor_assistance_expenses content money\n  internal disability_descendants content list of Minimo_personal.Descendant\n  internal disability_ascendants content list of Minimo_personal.Ascendant\n  internal descendants_prorated_disability_amounts content list of decimal\n  internal ascendants_prorated_disability_amounts content list of decimal\n  output regional_contributor_disability_allowance content money\n  output regional_descendants_disability_allowance content money\n  output regional_ascendants_disability_allowance content money\n  output regional_disability_allowance content money\n\ndeclaration scope AndaluciaPersonalAndFamilyAllowance:\n  input regional_taxpayer_personal_allowance content money\n  input regional_descendants_allowance content money\n  input regional_ascendants_allowance content money\n  input regional_disability_allowance content money\n  output regional_personal_and_family_allowance content money",
       "catala_metadata_sha256": "e554c2383375960bb2fdd6c1148164108cabe0e11c8e7e2e973896d0cab8cfe4",
       "scope_count": 5
+    },
+    {
+      "id": "W2-CT-02",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "cataluna",
+      "wave": 2,
+      "title": "Mínimo personal y familiar autonómico: cuantía general del contribuyente (art. 611-2)",
+      "module_name": "Catalonia_minimum",
+      "articles": [
+        "Cataluña 611-2",
+        "LIRPF 57"
+      ],
+      "additional_articles": [
+        "LIRPF 56.3",
+        "LIRPF 58",
+        "LIRPF 59",
+        "LIRPF 60",
+        "LIRPF 61"
+      ],
+      "module_header": "> Module Catalonia_minimum\n> Using Fiscal_types",
+      "source_lines": {
+        "minimo_del_contribuyente_art_611_2": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:246-248",
+        "minimo_art_57": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2085-2089",
+        "minimo_autonomico_art_56_3": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2112-2116"
+      },
+      "scopes": [
+        "CataloniaTaxpayerAllowance",
+        "CataloniaPersonalAndFamilyAllowance"
+      ],
+      "boundary_thresholds": [
+        "65 años",
+        "75 años"
+      ],
+      "threshold_articles": {
+        "65 años": "art. 57.2 LIRPF, párrafo primero: «Cuando el contribuyente tenga una edad superior a 65 años»",
+        "75 años": "art. 57.2 LIRPF, párrafo primero: «Si la edad es superior a 75 años»"
+      },
+      "fixed_amounts": [
+        "$5,550.00",
+        "$1,150.00",
+        "$1,400.00"
+      ],
+      "edge_classes": [
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "CataloniaTaxpayerAllowance",
+          "name": "regional_taxpayer_personal_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaPersonalAndFamilyAllowance",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CataloniaPersonalAndFamilyAllowance",
+          "name": "state_descendants_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "DescendantsAllowance",
+          "from_name": "descendants_allowance"
+        },
+        {
+          "scope": "CataloniaPersonalAndFamilyAllowance",
+          "name": "state_ascendants_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "AscendantsAllowance",
+          "from_name": "ascendants_allowance"
+        },
+        {
+          "scope": "CataloniaPersonalAndFamilyAllowance",
+          "name": "state_disability_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "DisabilityAllowance",
+          "from_name": "disability_allowance"
+        }
+      ],
+      "rounding_notes": [
+        "No hay prorrateo en este ticket: el mínimo del contribuyente no se prorratea (art. 61.1.ª LIRPF) y los mínimos por descendientes, ascendientes y discapacidad llegan ya prorrateados por `Minimo_personal` (W1-11) en `money`.",
+        "La suma final es una suma de importes legales en `money`, sin cadena en `decimal` (ADR 003 §3.c.2)."
+      ],
+      "notes": [
+        "Copia literal del art. 611-2 completo, que es una sola frase: «El importe del mínimo personal del contribuyente es, con carácter general, de 5.550 euros anuales».",
+        "El art. 611-2 fija **solo la cuantía general** del mínimo del contribuyente. Los aumentos del art. 57.2 LIRPF (1.150 euros por edad superior a 65 años y 1.400 euros adicionales por edad superior a 75 años) no se modifican y siguen rigiendo: el precepto autonómico sustituye una cuantía, no el supuesto, y el criterio es el mismo de ADR 004 §4 (la Comunidad solo desplaza lo que fija). Por eso el scope calcula la edad a la fecha de devengo (art. 61.3.ª LIRPF) y suma los dos aumentos estatales sobre los 5.550 euros.",
+        "Cataluña **no** fija cuantías propias para los mínimos de los arts. 58, 59 y 60 LIRPF: el mínimo por descendientes, el mínimo por ascendientes y el mínimo por discapacidad del mínimo autonómico del art. 56.3 LIRPF son los estatales, y entran como `input` desde `Minimo_personal` (W1-11) ya depurados y prorrateados. No se reclasifica a ninguna persona en este módulo (AGENTS.md §1.3 y ADR 004 §4).",
+        "ADR 004 §4: un descendiente o ascendiente fallecido computa en el mínimo autonómico por la cuantía del art. 61.4.ª LIRPF (2.400 o 1.150 euros), porque Cataluña no fija cuantía propia; esa sustitución ya la hace `Minimo_personal` (W1-11) y este módulo la recibe hecha.",
+        "La diferencia entre este mínimo y `state_personal_and_family_allowance` de W1-11 es el `regional_allowance_adjustment` del art. 56.3 LIRPF, que publica el ticket de cierre W2-CT-13. Como la cuantía general catalana coincide con la estatal (5.550 euros), el ajuste es $0 salvo que el contribuyente tenga una edad superior a 65 o 75 años, en que también coincide: la diferencia solo aparece si una reforma separa las dos cuantías.",
+        "No hay umbral en dinero que comparar en este ticket: los 5.550, 1.150 y 1.400 euros son cuantías fijas del resultado (`fixed_amounts`), no límites de una entrada."
+      ],
+      "catala_metadata": "declaration scope CataloniaTaxpayerAllowance:\n  # Art. 611-2 del Decreto Legislativo 1/2024: «El importe del mínimo personal del\n  # contribuyente es, con carácter general, de 5.550 euros anuales».\n  # Art. 61.3.ª LIRPF: la edad se determina a la fecha de devengo.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  internal taxpayer_age content integer\n  # Art. 611-2: cuantía general autonómica del mínimo del contribuyente.\n  internal regional_general_taxpayer_allowance content money\n  # Art. 57.2 LIRPF: 1.150 euros si la edad es superior a 65 años y 1.400 euros adicionales\n  # si es superior a 75 años. La ley catalana fija solo la cuantía general, así que los\n  # aumentos estatales no modificados siguen aplicándose (ADR 004 §4).\n  internal taxpayer_age_increase content money\n  output regional_taxpayer_personal_allowance content money\n\ndeclaration scope CataloniaPersonalAndFamilyAllowance:\n  # Art. 56.3 LIRPF: el mínimo personal y familiar autonómico es el de los arts. 57, 58,\n  # 59 y 60 con los importes que apruebe la Comunidad. Cataluña solo aprueba la cuantía\n  # general del mínimo del contribuyente (art. 611-2), así que los mínimos por\n  # descendientes, ascendientes y discapacidad son los estatales y llegan ya depurados y\n  # prorrateados por Minimo_personal (W1-11, tanda anterior fusionada en main).\n  input regional_taxpayer_personal_allowance content money\n  input state_descendants_allowance content money\n  input state_ascendants_allowance content money\n  input state_disability_allowance content money\n  output regional_personal_and_family_allowance content money",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_minimum_oracle.catala_en.md",
+      "edge_classes_strict": true,
+      "scope_count": 2,
+      "catala_metadata_sha256": "23c9cf332a77d8f95fc7b3c0660d945732bb91c64118f831e8ef528b58e9a68d"
     }
   ]
 }
