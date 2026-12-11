@@ -1,0 +1,127 @@
+{
+  "ticket_id": "W2-CV-05",
+  "role": "oracle",
+  "module": "Valencia_family_structure_deductions",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01",
+    "$246.00",
+    "$303.00",
+    "$330.00",
+    "$660.00",
+    "$27,000.00",
+    "$30,000.00",
+    "$31,000.00",
+    "$35,000.00",
+    "$44,000.00",
+    "$47,000.00",
+    "$54,000.00",
+    "$58,000.00",
+    "65 %",
+    "33 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.b",
+      "summary": "Los 246 euros son un importe único por el hecho («Por nacimiento o adopción múltiples …: 246 euros»), no por hijo: con dos eventos y con tres el caso espera 246,00 y no 246,00 × n. El supuesto exige dos o más nacimientos o adopciones, de modo que uno solo y ninguno devengan $0.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.c",
+      "summary": "Las dos cuantías son alternativas y fijas: 246 euros si es el único hijo con el grado y 303 si convive con otra persona que dé derecho a la deducción. El hecho entra por `another_person_generating_the_deduction` y no se deriva de `disabled_children_count`, siguiendo la nota del Planner; con tres personas el importe sigue siendo 303,00.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.d",
+      "summary": "330 euros para la categoría general y 660 para la especial, con dos límites y dos coeficientes distintos: el párrafo primero del 4.Cuatro (30.000 / 47.000) con el 4.Cinco.1 (divisor 3.000) para la general, y el párrafo segundo (35.000 / 58.000) con el 4.Cinco.2 (divisor 4.000) para la especial. Cada caso entrega a cero el coeficiente de la rama contraria y comprueba que no se usa.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.d",
+      "summary": "Una familia de categoría especial que supera su límite (35.000 individuales) no cae al importe de 330 euros aunque cumpla el límite general: el párrafo primero solo ampara a la categoría general. El caso fija $0,00. Y al revés, una base de 32.000 (por encima del límite general) sí cobra los 660 × 0,75 = 495,00 porque a la especial se le exige el párrafo segundo.",
+      "adr": null
+    },
+    {
+      "article": "4.Cinco.1 y 4.Cinco.2",
+      "summary": "El coeficiente que publica W2-CV-03 es una fracción en [0, 1] (1,0 en el suelo del tramo, 0,5 en el punto medio, 0,0 en el techo exacto con el límite todavía cumplido), no una escala 0-100: el BOE escribe la fórmula «100 × (1 − d / 3.000)» en puntos porcentuales y ADR 003 §3.e.2 fija la fracción. Contrastado con los valores que el Oracle de W2-CV-03 fija en test_valencia_deduction_limits_oracle.catala_en.md.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Cuatro y 4.Cinco",
+      "summary": "El límite pertenece al tramo inferior (ADR 003 §1.2): en 27.000,00 / 31.000,00 el coeficiente es 1,0 y en 30.000,00 / 35.000,00 es 0,0 con el límite aún cumplido («no podrá ser superior» es <=). Los cuatro puntos de cada umbral (u − 0,01, u, u + 0,01, techo) están en el fichero, tanto del escalón general como del especial.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Cinco.1",
+      "summary": "El ancho del tramo es 3.000 euros en individual y en conjunta (27.000→30.000 y 44.000→47.000) y 4.000 en los dos de la categoría especial (31.000→35.000 y 54.000→58.000); por eso el mismo coeficiente produce el mismo importe en los dos modos y el módulo, que no recibe el modo de tributación, no necesita distinguirlos.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.b, c y d",
+      "summary": "El producto por el coeficiente y el reparto entre declarantes se arrastran en decimal y se redondean una sola vez (ADR 003 §3.d.1, §5.4 de AGENTS.md). Tres casos discriminan los dos métodos con coeficientes legales: 246 × 0,998 ÷ 2 = 122,75 (la cadena secuencial da 122,76), 303 × 0,996 ÷ 2 = 150,89 (150,90) y 330 × 0,9999 ÷ 2 = 164,98 (164,99).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.b, c y d",
+      "summary": "Ninguna deducción en cuota puede ser negativa (ADR 003 §4.1): con un coeficiente de −0,5 los tres scopes esperan $0,00 y además se afirma la cota `> -$0.01`. La interfaz no tiene entradas `money`, así que el único importe negativo construible es el coeficiente.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.b, c y d",
+      "summary": "clases `empty_and_singleton_list` y `boundary_dates` no aplican: la interfaz congelada no tiene listas ni fechas ni `Period` (cuatro enteros, cinco booleanos y tres decimal). El anclaje temporal del título de familia numerosa entra como el booleano `large_or_single_parent_family_title`, ya resuelto por el llamador.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Uno.b, c y d (prorrateo)",
+      "summary": "Divisor nulo. La precondición congelada de `taxpayers_sharing_deduction` es «>= 1» y el texto no regula el caso; ADR 003 §4.4 lo deja como error del llamador. Los tres scopes se prueban con 0 esperando el importe íntegro (convención ya aceptada en W2-CV-04, W2-CV-08, W2-GA-05 y W2-M-17). Falta fijar esa convención por escrito: si el Coder divide sin blindar, el caso falla y el hallazgo es de contrato, no de cálculo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.c",
+      "summary": "El hecho frente al recuento. El caso `..._Fact_Governs_Over_Count` espera 246,00 con dos personas con discapacidad y `another_person_generating_the_deduction = false`, siguiendo la nota del Planner («el scope recibe el hecho y no lo deriva del recuento»). Si la implementación deriva el 303 del recuento, el caso falla y hay que decidir cuál de las dos lecturas se congela.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.b y 4.Uno.c",
+      "summary": "Recuento cero y hecho único. `disabled_children_count = 0` y `multiple_birth_or_adoption_events` en 1 y en 0 esperan $0,00 porque el supuesto legal no concurre, pero el contrato congelado no declara esa precondición: si el Coder la considera del llamador y devuelve el importe íntegro, el caso falla y el BOE no permite decidir sin fijar antes qué significa cada campo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.c",
+      "summary": "Los umbrales del 65 % y del 33 % que declara el backlog no son entradas del módulo: el grado llega ya resuelto en `disabled_children_count`. No hay ningún punto u − 0,01 / u / u + 0,01 que probar en esta capa y ninguna aserción del fichero puede detectar que el llamador aplique «igual o superior» como `>` en vez de `>=`. Queda pendiente de contraste en la capa que resuelve el grado.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 258.9
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk typecheck src/ccaa/tests/test_valencia_family_structure_deductions_oracle.catala_en.md --color=never'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-05 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (segunda pasada de recálculo exacto en Fraction de las 68 aserciones del fichero Oracle)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
