@@ -1,0 +1,123 @@
+{
+  "ticket_id": "W2-EX-13",
+  "role": "coder",
+  "module": "Extremadura_als_deductions",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01",
+    "$4,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "11 septies",
+      "summary": "El «tipo medio de gravamen» que el artículo aplica a la cuantía de la ayuda es el medio general autonómico del art. 74.2 LIRPF (`regional_general_average_tax_rate` del ticket W2-EX-01), no el estatal ni el del ahorro: la deducción se practica «de la cuota íntegra», que en una ley de tributos cedidos es la cuota íntegra autonómica, y el precepto integra la ayuda en la base imponible general y la mide sobre la cuantía que llega a la base liquidable general. El módulo no reconstruye el tipo: lo recibe ya calculado, como fija la `rounding_notes` del backlog, para que su único redondeo legal sea el del art. 74.2.",
+      "adr": "007"
+    },
+    {
+      "article": "11 septies",
+      "summary": "El caso de control del ADR 007 §1 queda fijado en los tests: 6.000,00 × 0,1046 = 627,60, que discrimina la lectura «estado + autonomía» (0,2508 daría 1.504,80), y el caso de fracción de céntimo 4.738,55 × 0,1046 = 495,65233 → 495,65 fija el redondeo único.",
+      "adr": "007"
+    },
+    {
+      "article": "11 septies",
+      "summary": "La base de la deducción es la cuantía de la ayuda que se integra en la base liquidable, no el total percibido: la letra dice «la cuantía de la subvención o ayuda que se integre en la base liquidable». `als_subsidy_in_taxable_base` es ese importe ya determinado por el llamador, sin reconstrucción ni prorrateo dentro del módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "11 septies",
+      "summary": "Un tipo medio `Absent` da una deducción de `$0`. El art. 74.2 LIRPF no define tipo medio cuando la base liquidable general es cero y la escala devuelve `Absent` en lugar de inventar un tipo cero (divergencia D-5); sin base liquidable general no hay cuota íntegra autonómica sobre la que la ayuda haya tributado ni que devolver, de modo que el `$0` es el suelo de la deducción y no un tipo supuesto.",
+      "adr": "003"
+    },
+    {
+      "article": "11 septies",
+      "summary": "Redondeo único: la deducción es un solo producto del tipo medio (fracción en [0, 1]) por la cuantía de la ayuda, convertido a `money` una única vez, y acotado en `$0` con `Money.max of $0, (…)` porque toda deducción en cuota es una minoración que no puede ser negativa; el paréntesis del segundo argumento fija la precedencia sobre el producto. Un test fija la mitad al alza en ese único redondeo: 25,00 × 0,1046 = 2,615 → 2,62.",
+      "adr": "003"
+    },
+    {
+      "article": "11 octies.1 y 11 octies.2",
+      "summary": "El contribuyente diagnosticado aplica la cuantía completa del apartado 1 sin prorrateo (el Manual práctico de Renta 2025: «en todo caso, sin prorrateo») y, además, la parte que le corresponda de las cuantías del apartado 2 cuando el diagnóstico es de su cónyuge o pareja de hecho o de su descendiente o ascendiente: el apartado 2 dice «También podrán aplicar esta misma deducción», de modo que los dos supuestos son compatibles y se suman en el mismo contribuyente. El prorrateo del apartado 3 solo alcanza a los derechos que recaen «respecto de una misma persona», que es el del familiar diagnosticado, no el diagnóstico propio.",
+      "adr": null
+    },
+    {
+      "article": "11 octies.1",
+      "summary": "La cuantía del ejercicio 2026 es de 4.000 euros, en la redacción de la disposición final 2.13 de la Ley 2/2026, de 3 de agosto, con efectos desde el 1 de enero de 2026. El Manual práctico de Renta 2025 publica 2.000 euros porque describe la redacción anterior; manda el texto fijado, que es el vigente en el ejercicio.",
+      "adr": null
+    },
+    {
+      "article": "11 octies.3",
+      "summary": "El prorrateo por partes iguales se compone en `decimal` (`spouse_or_partner_share`, `relative_share`) y la cadena —cuantía completa más las dos fracciones— se convierte a `money` una sola vez por concepto, para no redondear dos veces; el resultado se acota en `$0`. El número de cotitulares es una precondición del llamador (entero mayor o igual que uno) y se blinda con `Integer.max of (…, 1)` para que un valor fuera de contrato no divida por cero (clase `zero_divisor`), y las fracciones quedan así en (0, 1].",
+      "adr": "003"
+    },
+    {
+      "article": "11 octies.2",
+      "summary": "Los requisitos de convivencia o de estar a cargo del cónyuge o pareja de hecho (letra a) y el de que el descendiente o ascendiente dé derecho al mínimo por descendiente o ascendiente (letra b) son hechos acreditados del llamador: la `catala-metadata` congelada los entrega ya depurados en las entradas booleanas y el importe no cambia con ellos.",
+      "adr": "003"
+    },
+    {
+      "article": "11 septies y 11 octies",
+      "summary": "Los dos scopes publican el importe de su deducción y no lo aplican: la minoración de la cuota líquida autonómica, las incompatibilidades y la suma de todas las deducciones de la comunidad son del ticket de cierre.",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11 septies",
+      "summary": "La letra dice «los tipos medios de gravamen» en plural y no identifica qué tipos: el medio general autonómico del art. 74.2 LIRPF, el estatal del art. 63.2 o la suma de los dos. El ADR 007 §1 resuelve el caso a favor del autonómico y el módulo lo sigue, pero el Manual práctico de Renta 2025 se limita a reproducir la fórmula sin ejemplo numérico, de modo que la lectura estatal+autonómica no está descartada por ninguna fuente fijada. Un caso de Renta WEB Open o una consulta de la Comunidad Autónoma de Extremadura la cerrarían. El caso de control del ADR 007 §1 (6.000,00 × 0,1046 = 627,60 frente a 1.504,80) discrimina las dos lecturas y queda en los tests.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11 octies",
+      "summary": "Si la deducción supera la cuota líquida autonómica, el exceso no se arrastra: el artículo no trae ninguna cláusula de arrastre a ejercicios siguientes. El módulo no lo modela porque publica el importe de la deducción; queda para el ticket de cierre de la comunidad, que debe aplicar el suelo de la cuota sin presumir arrastre.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11 octies.3",
+      "summary": "El texto no dice si el prorrateo por partes iguales se hace entre los contribuyentes con derecho de la unidad familiar o entre todos los que invoquen el derecho respecto de la misma persona, ni si la cuantía se divide antes o después de comprobar el derecho. El módulo recibe el número de cotitulares ya determinado por el llamador (precondición entera mayor o igual que uno) y no reconstruye el cómputo, que depende de hechos de la unidad familiar que la spec congelada no declara.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_extremadura_als_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 17.9
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_extremadura_als_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 41.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/extremadura/extremadura_als_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.5
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-13 --role coder --base f597632",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}
