@@ -1,0 +1,142 @@
+{
+  "ticket_id": "W2-AS-14",
+  "role": "oracle",
+  "module": "Asturias_housing_and_vehicle_deductions",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01",
+    "$10,000.00",
+    "$35,000.00",
+    "$45,000.00",
+    "$50,000.00",
+    "$250,000.00",
+    "5 %",
+    "10 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "14 decies.1",
+      "summary": "«una deducción del 5 por ciento de las cantidades satisfechas … El porcentaje de deducción será del 10 por ciento cuando la adquisición o rehabilitación se lleve a cabo por contribuyentes de hasta 35 años, así como por los miembros de familias numerosas o monoparentales»: dentro de un concejo en riesgo de despoblamiento el tipo es 0,05 sin el hecho potenciador y 0,10 con él. Se fija en pareja con la misma base de $10,000.00 (500,00 frente a 1.000,00) y con la base más pequeña posible ($0.10 → $0.01).",
+      "adr": null
+    },
+    {
+      "article": "14 decies.2",
+      "summary": "«siempre y cuando el valor de los mismos no exceda de 250.000 euros» se modela como home_value <= $250,000.00 (ADR 003 §1.1, «no exceda de U» deja u dentro): 249.999,99 y 250.000,00 dan 500,00 y 250.000,01 da 0,00. Fuera de los concejos el tipo es el 5 por ciento aunque el hecho potenciador esté presente, y sin ese hecho no hay supuesto aplicable (0,00) porque el apartado 2 exige «contribuyentes de hasta 35 años».",
+      "adr": "003"
+    },
+    {
+      "article": "14 decies.1 frente a 14 decies.2",
+      "summary": "Cadena de excepciones: el umbral de 250.000 euros solo vive en el apartado 2. Dentro del concejo la vivienda de $400,000.00 no impide la deducción (1.000,00 con el hecho potenciador y 500,00 sin él), que es el caso que discrimina la prelación; el apartado 1 no mira el valor de la vivienda.",
+      "adr": null
+    },
+    {
+      "article": "14 decies.4",
+      "summary": "«La base máxima de esta deducción será de 10.000 euros» acota la base antes de aplicar el tipo: min(amounts_paid, 10.000,00). Se prueba en 9.999,99 / 10.000,00 / 10.000,01 y con dos casos que separan el tope del redondeo solo (10.000,10 al 10 % da 1.000,00 y no 1.000,01; 10.002,00 al 5 % da 500,00 y no 500,10).",
+      "adr": "003"
+    },
+    {
+      "article": "14 decies.5, 1.ª frase",
+      "summary": "«la base imponible del contribuyente no excederá de 35.000 euros en tributación individual ni de 45.000 euros en tributación conjunta» se modela sobre general_tax_base + savings_tax_base, con <= y el umbral elegido por filing_mode: 34.999,99 y 35.000,00 cumplen y 35.000,01 no; 44.999,99 y 45.000,00 cumplen y 45.000,01 no; 36.000,00 en conjunta cumple aunque supere el umbral individual, y 40.000,00 en individual no. Es un requisito, no una escala: al superarlo la deducción es 0,00 y no se reduce proporcionalmente.",
+      "adr": "003"
+    },
+    {
+      "article": "14 decies.5, 2.ª frase",
+      "summary": "«la base máxima de la deducción se prorrateará entre ellos por partes iguales»: base = min(amounts_paid, 10.000,00 ÷ max(n, 1)) y el tipo se aplica después. Se prueban 2, 3, 4 y 5 contribuyentes; con 3 la base es 3.333,3333… y el único redondeo deja 166,67 al 5 % y 333,33 al 10 %.",
+      "adr": "003"
+    },
+    {
+      "article": "14 decies.5, 2.ª frase (divisor)",
+      "summary": "taxpayers_sharing_deduction a 0 (clase zero_divisor) y a −1 se acotan con Integer.max of (n, 1) y la deducción es la íntegra (1.000,00 y 500,00), nunca una división indefinida ni un 0,00 por base negativa. Cero contribuyentes con derecho es una entrada fuera de dominio: el texto supone al menos uno.",
+      "adr": "003"
+    },
+    {
+      "article": "14 decies.4 y .5 (redondeo)",
+      "summary": "Toda la cadena —tope de la base, reparto entre contribuyentes y producto por el tipo— se arrastra en decimal y se convierte a money una sola vez, con el nativo de money (mitad al alza). El par 50,0015 → 50,00 y 50,0115 → 50,01 y el caso 999,999 → 1.000,00 fijan la dirección del redondeo y descartan el truncamiento.",
+      "adr": "003"
+    },
+    {
+      "article": "14 undecies.1",
+      "summary": "«una deducción del 15 por ciento de las cantidades satisfechas en el periodo impositivo»: 15 % × $1,000.00 = 150,00 (el mismo base da 50,00 al 5 % y 100,00 al 10 %). El hecho acquisition_within_deduction_period a false deja la deducción en 0,00 aunque la compra sea corriente (30.000,00) o esté en el tope (100.000,00).",
+      "adr": null
+    },
+    {
+      "article": "14 undecies.3",
+      "summary": "«La base máxima de la deducción será de 50 000,00 euros» y «la base de la deducción se reducirá … por el importe de las ayudas públicas percibidas»: base = min(max(0, vehicle_purchase_amount − public_aid_for_vehicle), 50.000,00). Se prueba el tope en 49.999,99 / 50.000,00 / 50.000,01 y con un caso que lo separa del redondeo (50.000,60 da 7.500,00 y no 7.500,09); la ayuda se prueba en 5.000,00 (3.750,00), en el importe que anula la base (0,00), a un céntimo de anularla (0,01 de base → 0,00) y por encima de la compra (suelo en 0,00).",
+      "adr": "003"
+    },
+    {
+      "article": "14 decies y 14 undecies (suelo)",
+      "summary": "Suelo en $0 en la base y en la deducción (ADR 003 §4.1): importes negativos literales (−$5,000.00, −$0.01) en las dos deducciones, ayuda negativa con compra negativa (−$100.00 y −$0.01) y ayuda superior a la compra devuelven 0,00 y nunca un importe negativo. Una base imponible o un valor de vivienda negativos no se convierten en pérdida de la deducción: −$0.01 de base imponible cumple el límite «no excederá de 35.000» y −$100.00 de valor «no excede de 250.000».",
+      "adr": "003"
+    },
+    {
+      "article": "14 decies y 14 undecies (interfaz)",
+      "summary": "Los dos scopes son un tipo por una base topada: no hay escala autonómica, ni columna «Cuota íntegra» que cerrar, ni límite de tramo inferior. Las fronteras de la escala del art. 2 son del ticket W2-AS-01 y el caso de control del ADR 007 §5 ($70,000.00 → $11,377.61) no se reejecuta. Tampoco hay listas ni fechas en las entradas: las clases empty_and_singleton_list y boundary_dates no se declaran en este ticket.",
+      "adr": "007"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 decies.1 segunda frase frente a 14 decies.2",
+      "summary": "La catala-metadata congelada mete en un solo booleano, enhanced_percentage_condition_met, dos hechos que el BOE separa: ser «de hasta 35 años» —que el apartado 2 exige por sí solo para deducir fuera de los concejos— y ser miembro de familia numerosa o monoparental —que solo sirve para elevar el tipo del 5 al 10 por ciento dentro de los concejos—. Con un único booleano, un contribuyente de 40 años de familia numerosa que compra fuera de un concejo recibe el 5 por ciento si el llamador alimenta el booleano con su condición familiar, cuando el apartado 2 solo ampara a los menores de 36 años (y, según el Manual de Renta 2025, a quienes cumplen 36 en el ejercicio). El hueco no se puede falsar con la interfaz actual, así que no hay caso que lo discrimine en el fichero del Oracle: los casos Out_Of_Council_* solo prueban lo que la interfaz permite expresar. Para cerrarlo hace falta separar la edad en una entrada propia (taxpayer_up_to_35_years) de la condición de familia numerosa o monoparental, es decir, una enmienda de la spec congelada respaldada por un ADR.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "14 undecies.3",
+      "summary": "El apartado 3 no dice si la base se reduce por las ayudas antes o después de acotarse en 50.000,00 euros, y el orden cambia el resultado cuando la compra supera el tope y la ayuda es apreciable: con $60,000.00 de compra y $10,000.00 de ayuda, «reducir y después acotar» da base $50,000.00 → $7,500.00, mientras que acotar antes da base $40,000.00 → $6,000.00. La nota del backlog fija reducir y después acotar, y los casos de §5.3 del fichero del Oracle son solo los que coinciden por los dos caminos ($55,000.00 − $5,000.00 y $50,000.00 − $5,000.00); el caso discriminante queda para que la auditoría streaming lo contraste con el módulo, sin que este fichero lo afirme.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "14 undecies.2 y .5",
+      "summary": "Dos preceptos del artículo no tienen entrada en la spec congelada: el prorrateo a partes iguales entre cónyuges del régimen de gananciales del apartado 2 (el scope no declara divisor alguno, así que el llamador tendría que aportar el importe ya repartido) y la exclusión de los vehículos afectos a actividades económicas del apartado 5, que la nota de la spec atribuye al llamador sin darle ningún booleano donde expresarlo. El fichero del Oracle no puede probarlos y lo deja anotado; lo mismo ocurre con el trienio de domicilio fiscal del art. 14 decies.3 y con la acreditación documental del art. 14 decies.6.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 undecies.1 (ejercicios)",
+      "summary": "El texto fijado incluye el ejercicio 2026 por el art. 39.21 de la Ley 5/2025, de 31 de diciembre, mientras que el Manual práctico de Renta 2025 solo alcanza a 2024 y 2025. Manda el texto fijado y el booleano acquisition_within_deduction_period lo resuelve el llamador; queda como duda documental D-AS-09 del Planner y este fichero no puede probar qué ejercicios llegan al booleano.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 undecies (requisito del Manual)",
+      "summary": "El Manual práctico de Renta 2025 añade para la deducción del vehículo «Cada contribuyente tendrá derecho a aplicar la deducción por un solo vehículo», requisito que el texto fijado no contiene. No se modela (AGENTS.md §1.1 prohíbe inventar requisitos) y no se prueba: queda como duda D-AS-10 del Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-14 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (comprobación propia: los 14 párrafos y los 2 encabezados legales del fichero del Oracle son byte a byte las líneas 663-693 y 695-713 de sources/ccaa/2026/asturias/BOE-A-2015-945.md)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (recálculo independiente de los 77 casos desde el texto fijado con Decimal: min/max de la base, 10.000 ÷ max(n, 1), 50.000,00 de tope, 15 %, 5 % y 10 %, límite de 35.000/45.000 con FilingMode y un único redondeo al céntimo mitad al alza: 0 discrepancias con las aserciones del fichero)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: el Oracle trabaja en paralelo sobre el esqueleto sin lógica y la entrega se juzga por clerk typecheck; el cruce contra la implementación lo hace la auditoría streaming con scripts/cross_check_wave2.py)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
