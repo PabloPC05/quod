@@ -112,6 +112,8 @@ scope Test_W2AS18_Negative_Descendants_Count:
   definition result.entitled_descendants equals -1
   definition result.other_parent_death_by_work_accident equals true
   assertion result.work_accident_descendants_deduction = $0.00
+  # Integrador (check_boundaries): la salida nunca baja de cero, ni un céntimo.
+  assertion result.work_accident_descendants_deduction > -$0.01
 ```
 
 ```catala

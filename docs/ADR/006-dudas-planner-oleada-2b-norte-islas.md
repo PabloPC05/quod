@@ -189,6 +189,14 @@ Y `:779` (art. 18.2): «Sobre un mismo bien, por parte de un mismo contribuyente
 
 **Caso de control.** Entradas: un menor de 2 años; gastos no subvencionados 2.500,00; residencia en un municipio del anexo I a fecha de devengo; base liquidable general 17.000,00 (≤ 18.030) y del ahorro 0,00; un solo progenitor con derecho (sin prorrateo). Cálculo a mano: art. 32.3 = 30 % × 2.500,00 = 750,00 → tope 600,00 por menor → 600,00; art. 32.6 = 20 % × 2.500,00 = 500,00 (≤ 600,00) → 500,00; **total 1.100,00** (con la lectura incompatible el contribuyente aplicaría 600,00).
 
+#### 14. Residencia habitual en la comunidad: precondición de toda la capa autonómica, no entrada de cada scope
+
+Cruce de W2-AR-06 (art. 110-10.1.a, «que el contribuyente tenga su residencia habitual en la Comunidad Autónoma de Aragón»), con el mismo requisito en otros tickets de Aragón y de las demás comunidades. **Decisión:** la residencia habitual en la comunidad es la que decide qué capa autonómica se aplica (art. 72 LIRPF) y la resuelve el llamador antes de invocar cualquier `scope` de esa comunidad: un contribuyente no residente en Aragón no llega a los módulos de Aragón. Los `scope` no declaran una entrada de residencia ni se recongelan; el comentario del contrato lo recuerda. Los requisitos de residencia **adicionales** al art. 72 (un municipio concreto, un núcleo rural, un tiempo mínimo) sí son entradas del `scope`.
+
+#### 15. Arts. 110-7.2 y 110-10.2: «la base máxima de la deducción y su límite máximo» es la base de 9.040 euros y acota la base
+
+Cruce de W2-AR-06. Los dos apartados remiten a la normativa estatal de 2012, cuyo art. 68.1.1.º solo fija la base máxima de 9.040 euros. **Decisión:** el «límite máximo» es esa misma base, el tope se aplica a la base y no al resultado, y el porcentaje se aplica después (9.040,00 × 3 % = 271,20; × 5 % = 452,00; × 7,5 % = 678,00), como en el precedente de Andalucía (ADR 004 §4). Sin recongelado: es la lectura que ya implementan el Coder y el Oracle (51/51 en el cruce).
+
 ## Consecuencias
 
 - **Dudas cerradas.** Las trece dudas pasan a `needs_adr: false` con su `adr` y su `resolution` en el fragmento de su comunidad. Los cinco fragmentos afectados son `docs/wave2_backlog/aragon.json`, `canarias.json`, `murcia.json`, `castilla_y_leon.json` y `la_rioja.json`; no se toca ningún otro.

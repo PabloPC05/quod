@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5361 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5362 |
 
 ## 1. Resumen por módulo
 
@@ -557,7 +557,7 @@ Dependencias: `Andalucia_scale`, `Fiscal_types`
 
 - entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
 - internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
-- sub-scopes: —
+- sub-scopes: `gross_tax_scope` (scope `Andalucia_scale.AndaluciaGrossTax`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
 ### `Aragon_adoption_and_first_child_deductions` — `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md`

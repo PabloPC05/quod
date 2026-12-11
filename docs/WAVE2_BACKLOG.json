@@ -7070,6 +7070,1873 @@
       "target_file": "src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md",
       "test_file": "src/ccaa/tests/test_aragon_senior_and_transport_deductions.catala_en.md",
       "oracle_test_file": "src/ccaa/tests/test_aragon_senior_and_transport_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-AN-12",
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-AN-01",
+        "W2-AN-02",
+        "W2-AN-03",
+        "W2-AN-04",
+        "W2-AN-05",
+        "W2-AN-06",
+        "W2-AN-07",
+        "W2-AN-08",
+        "W2-AN-09",
+        "W2-AN-10",
+        "W2-AN-11"
+      ],
+      "module_name": "Andalucia_tax_liability",
+      "title": "Cierre de la comunidad: cuota líquida autonómica y modulación del mínimo personal y familiar",
+      "articles": [
+        "LIRPF 56.3",
+        "LIRPF 73",
+        "LIRPF 77"
+      ],
+      "additional_articles": [
+        "Andalucía 23 bis"
+      ],
+      "module_header": "> Module Andalucia_tax_liability\n> Using Fiscal_types\n> Using Andalucia_scale",
+      "source_lines": {
+        "cuota_liquida_autonomica": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2704-2723",
+        "cuota_integra_autonomica": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2630-2633",
+        "minimo_art_56_3": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2100-2115",
+        "minimo_autonomico": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:539-590"
+      },
+      "scopes": [
+        "AndaluciaTaxLiability"
+      ],
+      "boundary_thresholds": [
+        "$0"
+      ],
+      "threshold_articles": {
+        "$0": "art. 77.2 LIRPF, «El resultado de las operaciones a que se refiere el apartado anterior no podrá ser negativo»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "regional_allowance_adjustment",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "regional_net_tax_liability",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "gross_tax_scope",
+          "type": "scope Andalucia_scale.AndaluciaGrossTax",
+          "from": "W2-AN-01",
+          "from_scope": "AndaluciaGrossTax",
+          "from_name": null,
+          "via": "subscope",
+          "note": "Las cuotas íntegras general y del ahorro (art. 73 LIRPF) llegan por el sub-scope de la escala declarado en la catala-metadata congelada; el contrato anterior citaba dos nombres que el scope no declara (corregido por el Integrador)."
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-AN-02",
+          "from_scope": "AndaluciaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "state_personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "article_68_2_to_68_5_deductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Art. 77.1.a) LIRPF: el 50 % de las deducciones de los apartados 2 a 5 del art. 68. Ningún ticket de la Oleada 1 publica esa magnitud (es el hueco ya registrado en docs/WAVE1_BACKLOG.json, W1-20): entra del llamador."
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "regional_deductions",
+          "type": "list of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Suma de las deducciones autonómicas de la tanda (art. 77.1.b LIRPF). La compone el Integrador al fusionar los módulos de deducciones de esta oleada; ningún ticket de la tanda puede publicarla porque se implementan en paralelo."
+        }
+      ],
+      "rounding_notes": [
+        "El 50 por ciento de las deducciones de los arts. 68.2 a 68.5 se compone en `decimal` y se aplica una sola vez (ADR 003 §3.d.1); con un agregado impar la mitad se redondea al céntimo alejándose de cero y cada capa redondea la suya (ADR 004 §9).",
+        "La cuota líquida es una suma y una resta de importes legales en `money`, acotada finalmente en `$0` (art. 77.2 LIRPF, ADR 003 §4.1).",
+        "`regional_allowance_adjustment` es una resta de importes legales en `money`; no se redondea ni se acota (art. 56.3 LIRPF)."
+      ],
+      "notes": [
+        "Este es el scope de cierre de la comunidad y la única puerta de la capa autonómica: publica exactamente `regional_general_gross_tax`, `regional_savings_gross_tax`, `regional_net_tax_liability` y `regional_allowance_adjustment`, los cuatro de tipo `money`, que son los inputs homónimos de `Filing_obligation_and_modelo100.Modelo100StateReturn` y de `Minimo_personal.TotalPersonalAndFamilyAllowance`.",
+        "Art. 73 LIRPF: la cuota íntegra autonómica es la suma de las cuantías de los arts. 74 y 76; `regional_general_gross_tax` y `regional_savings_gross_tax` los calcula W2-AN-01 y este scope los recibe y publica sin recalcular.",
+        "Art. 77.1 LIRPF: la cuota líquida autonómica es la cuota íntegra menos el 50 por ciento de las deducciones de los apartados 2 a 5 del art. 68 y menos el importe de las deducciones autonómicas; art. 77.2: el resultado no puede ser negativo y se acota con `Money.max of $0, …`.",
+        "Art. 56.3 LIRPF: `regional_allowance_adjustment` es la diferencia entre el mínimo personal y familiar autonómico (art. 23 bis) y el mínimo estatal antes de la modulación, que es exactamente el ajuste que `Minimo_personal.TotalPersonalAndFamilyAllowance` suma a `state_personal_and_family_allowance`.",
+        "`regional_deductions` llega como input con `status: pending`: lo suma el Integrador cuando estén fusionados los módulos de deducciones de la tanda, igual que `Filing_obligation_and_modelo100` encadena los módulos de la Oleada 1. Las incompatibilidades de los arts. 11.5, 17.3 y 19.3 las resuelve el llamador entregando $0 en las deducciones que no aplican (ADR 004 §2).",
+        "Este ticket es de la tanda W2-B y depende de todos los anteriores: usa `> Using Andalucia_scale`, prohibido entre módulos de la misma tanda (docs/CATALA_1X_SPEC.md §7)."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_tax_liability_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaTaxLiability:\n  # Art. 56.3 LIRPF y art. 23 bis de la Ley 5/2021: el mínimo autonómico y el mínimo\n  # estatal antes de la modulación; su diferencia es el ajuste del art. 56.3.\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Arts. 50 y 56.2 LIRPF: bases liquidables general y del ahorro (W1-14).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas\n  # en los apartados 2, 3, 4 y 5 del artículo 68 de esta Ley». El otro 50 % ya lo resta\n  # el art. 67.1.b) a la cuota íntegra estatal (State_deductions, W1-16).\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas del capítulo I del título I de la Ley\n  # 5/2021 que el contribuyente aplica, cada una ya con sus límites y con las\n  # incompatibilidades resueltas por quien llama.\n  input regional_deductions content list of money\n  internal regional_half_of_article_68_deductions content money\n  internal regional_deductions_total content money\n  internal regional_net_tax_liability_before_floor content money\n  gross_tax_scope scope Andalucia_scale.AndaluciaGrossTax\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_net_tax_liability content money",
+      "catala_metadata_sha256": "6e93dd1f720287e30d13f043c595c93c578a5cc2db7dda959a1e07fe04ce8eb5",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-AR-04",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Aragon_dependent_care_deduction",
+      "title": "Deducción por el cuidado de personas dependientes",
+      "articles": [
+        "Aragón 110-5"
+      ],
+      "additional_articles": [
+        "LIRPF 57",
+        "LIRPF 58",
+        "LIRPF 61",
+        "Aragón 160-1",
+        "Aragón 160-2"
+      ],
+      "module_header": "> Module Aragon_dependent_care_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "cuidado_dependientes": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:238-257",
+        "regimen_fiscalidad_diferenciada": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1805-1832",
+        "beneficios_irpf": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1833-1876"
+      },
+      "scopes": [
+        "AragonDependentCareDeduction"
+      ],
+      "boundary_thresholds": [
+        "$8,000.00",
+        "$21,000.00",
+        "$35,000.00",
+        "75 años"
+      ],
+      "threshold_articles": {
+        "$8,000.00": "art. 110-5.b), «No procederá la deducción si la persona dependiente tiene rentas anuales, excluidas las exentas, superiores a 8.000 euros»",
+        "$21,000.00": "art. 110-5.c), límite en declaración individual",
+        "$35,000.00": "art. 110-5.c), «no puede ser superior a 35.000 euros en declaración conjunta y 21.000 euros en declaración individual»",
+        "75 años": "art. 110-5.a), «se considerará persona dependiente al ascendiente mayor de 75 años»"
+      },
+      "fixed_amounts": [
+        "$150.00",
+        "$300.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AragonDependentCareDeduction",
+          "name": "dependent_care_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonDependentCareDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AragonDependentCareDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AragonDependentCareDeduction",
+          "name": "taxpayer_personal_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TaxpayerPersonalAllowance",
+          "from_name": "taxpayer_personal_allowance",
+          "status": "mismatch",
+          "note": "Art. 110-5.c): «el mínimo del contribuyente». El módulo `Minimo_personal` publica la salida y `docs/WAVE1_BACKLOG.json` no la lista en su `produces`."
+        },
+        {
+          "scope": "AragonDependentCareDeduction",
+          "name": "descendants_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "DescendantsAllowance",
+          "from_name": "descendants_allowance",
+          "status": "mismatch",
+          "note": "Art. 110-5.c): «el mínimo por descendientes». Mismo hueco de contrato que `taxpayer_personal_allowance`."
+        },
+        {
+          "scope": "AragonDependentCareDeduction",
+          "name": "differentiated_taxation_regime",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Arts. 160-1.2, 160-1.3 y 160-2.4: con el régimen de fiscalidad diferenciada la deducción es de 300 euros. El régimen es un hecho acreditado del llamador."
+        }
+      ],
+      "rounding_notes": [
+        "El prorrateo por partes iguales se hace en `decimal` y la conversión a `money` es única por persona dependiente; los sumandos se acotan en `$0` antes de sumar (ADR 003 §3.d.1 y §4.1).",
+        "El importe se multiplica por el número de personas dependientes que cumplen los requisitos; cada una lleva su propio divisor en `taxpayers_sharing_deduction` (entero ≥ 1, con `Integer.max` para que no divida por cero)."
+      ],
+      "notes": [
+        "Art. 110-5, párrafo primero: 150 euros por el cuidado de personas dependientes que convivan con el contribuyente al menos durante la mitad del período impositivo. Art. 160-2.4: 300 euros con el régimen de fiscalidad diferenciada (Manual práctico de Renta 2025, Aragón, «Por el cuidado de personas dependientes»).",
+        "Art. 110-5.a): la persona dependiente es el ascendiente mayor de 75 años (edad cumplida ≥ 75 a la fecha de devengo, ADR 002 y ADR 003 §1.3) o el ascendiente o descendiente con discapacidad igual o superior al 65 por 100 cualquiera que sea su edad. La calificación llega hecha por el llamador en la lista `dependents`.",
+        "Art. 110-5.b): no procede la deducción si la persona dependiente tiene rentas anuales, excluidas las exentas, superiores a 8.000 euros; el umbral se compara con `>` (ADR 003 §1.1).",
+        "Art. 110-5.c): la suma de las bases imponibles general y del ahorro menos el mínimo del contribuyente y el mínimo por descendientes no puede ser superior a 35.000 euros en conjunta ni 21.000 en individual; el Manual confirma que son las casillas [0511] y [0513].",
+        "Art. 110-5.d): prorrateo por partes iguales entre los contribuyentes con derecho a la misma persona (por persona, como en el art. 61.1.ª LIRPF); el importe es por persona dependiente y no una vez por declaración (ADR 006 §1). La prelación por grado de parentesco del párrafo segundo —«su aplicación corresponderá a los de grado más cercano, salvo que éstos no tengan rentas anuales, excluidas las exentas, superiores a 8.000 euros»— exige un modelo de parentescos que no está en `sources/`: la aplica el llamador y solo llegan las personas dependientes cuya deducción corresponde a este contribuyente (precondición documentada, ADR 003 §4.2).",
+        "La mitad del período impositivo se comprueba con el doble de los meses de convivencia frente a doce (`2 × meses >= 12`), que es la lectura exacta de «al menos durante la mitad» y evita redondear fracciones de día (ADR 003 §2.3); el llamador aporta los meses ya contados.",
+        "Si la persona dependiente fallece dentro del período, la convivencia se cuenta hasta la fecha de fallecimiento (Manual: «Se entenderá que existe convivencia si el hijo falleciera durante el año, siempre que exista convivencia en la fecha de fallecimiento»), dato que aporta el llamador en `cohabitation_months`."
+      ],
+      "catala_metadata": "declaration structure AragonDependentPerson:\n  # Art. 110-5.b): rentas anuales de la persona dependiente, excluidas las exentas (8.000 euros).\n  data annual_income_excluding_exempt content money\n  # Art. 110-5, párrafo primero: convivencia con el contribuyente al menos durante la mitad del\n  # período impositivo, expresada en meses ya contados por el llamador.\n  data cohabitation_months content integer\n  # Art. 110-5.d): contribuyentes con derecho a la deducción por esa misma persona, que la\n  # prorratean por partes iguales. Precondición: entero >= 1.\n  data taxpayers_sharing_deduction content integer\n\ndeclaration scope AragonDependentCareDeduction:\n  # Art. 110-5: solo llegan las personas dependientes del apartado a) cuya deducción\n  # corresponde a este contribuyente tras la prelación por grado de parentesco del apartado d).\n  # El importe es por persona: cada una aporta 150 euros (300 con el régimen de fiscalidad\n  # diferenciada del art. 160-2.4), prorrateados entre los contribuyentes con derecho a esa\n  # persona, y el total es la suma de los sumandos (ADR 006 §1).\n  input dependents content list of AragonDependentPerson\n  # Art. 110-5.c): suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  # Arts. 57 y 58 LIRPF: mínimo del contribuyente y mínimo por descendientes (casillas [0511] y\n  # [0513] del Manual).\n  input taxpayer_personal_allowance content money\n  input descendants_allowance content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 160-2.4: 300 euros con el régimen de fiscalidad diferenciada.\n  input differentiated_taxation_regime content boolean\n  internal income_limit_met content boolean\n  internal deduction_per_dependent content money\n  output dependent_care_deduction content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "ef1753ea98d7cf6cb3eebf168d9c6f379e2c8e0eab7b6f12b7480c0b65c9cc57",
+      "scope_count": 1,
+      "target_file": "src/ccaa/2026/aragon/aragon_dependent_care_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_dependent_care_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_dependent_care_deduction_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-AR-06",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Aragon_rural_housing_deductions",
+      "title": "Deducciones por vivienda habitual de víctimas del terrorismo y en núcleos rurales o análogos",
+      "articles": [
+        "Aragón 110-7",
+        "Aragón 110-10"
+      ],
+      "additional_articles": [
+        "LIRPF 68.1 (redacción de 2012)",
+        "LIRPF 57",
+        "LIRPF 58",
+        "Aragón 160-2"
+      ],
+      "module_header": "> Module Aragon_rural_housing_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "victimas_terrorismo": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:274-289",
+        "nucleos_rurales": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:334-361",
+        "base_maxima_2012": "sources/aux/2012/BOE-A-2006-20764.pre2013-898f5be7b355.md:1856-1860",
+        "beneficios_irpf": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1833-1876"
+      },
+      "scopes": [
+        "AragonTerrorismVictimHousingDeduction",
+        "AragonRuralHousingDeduction"
+      ],
+      "boundary_thresholds": [
+        "$9,040.00",
+        "$21,000.00",
+        "$35,000.00",
+        "36 años"
+      ],
+      "threshold_articles": {
+        "$9,040.00": "art. 110-7.2 y art. 110-10.2, por remisión al art. 68.1 LIRPF vigente a 31 de diciembre de 2012: «La base máxima de esta deducción será de 9.040 euros anuales»",
+        "$21,000.00": "art. 110-10.1.d), límite en declaración individual",
+        "$35,000.00": "art. 110-10.1.d), «no sea superior a 35.000 euros en declaración conjunta y 21.000 euros en declaración individual»",
+        "36 años": "art. 110-10.1.a), «a la fecha de devengo del impuesto tenga menos de 36 años»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "AragonTerrorismVictimHousingDeduction",
+          "name": "terrorism_victim_housing_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AragonRuralHousingDeduction",
+          "name": "rural_housing_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonRuralHousingDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AragonRuralHousingDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AragonRuralHousingDeduction",
+          "name": "taxpayer_personal_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TaxpayerPersonalAllowance",
+          "from_name": "taxpayer_personal_allowance",
+          "status": "mismatch",
+          "note": "Art. 110-10.1.d): «el mínimo por contribuyente». El módulo `Minimo_personal` publica la salida y `docs/WAVE1_BACKLOG.json` no la lista en su `produces`."
+        },
+        {
+          "scope": "AragonRuralHousingDeduction",
+          "name": "descendants_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "DescendantsAllowance",
+          "from_name": "descendants_allowance",
+          "status": "mismatch",
+          "note": "Art. 110-10.1.d): «el mínimo por descendientes»."
+        },
+        {
+          "scope": "AragonTerrorismVictimHousingDeduction",
+          "name": "victim_or_preferential_claimant",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-7.1: condición de víctima del terrorismo o, en su defecto y por ese orden, cónyuge o pareja de hecho o hijos que vinieran conviviendo. La acreditación la aporta el llamador."
+        },
+        {
+          "scope": "AragonTerrorismVictimHousingDeduction",
+          "name": "protected_new_housing_for_primary_residence",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-7.1: vivienda nueva situada en Aragón, acogida a alguna modalidad de protección pública, que constituya o vaya a constituir la primera residencia habitual."
+        }
+      ],
+      "rounding_notes": [
+        "El porcentaje se aplica sobre la base acotada por la base máxima de 9.040 euros; el producto se compone en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.d.1).",
+        "La edad se calcula con `Fiscal_types.CompletedAge` y `accrual_date` como fecha de referencia (art. 61.3.ª LIRPF, ADR 001 y ADR 003 §1.3); «menos de 36 años» es `completed_age < 36`."
+      ],
+      "notes": [
+        "Art. 110-7: 3 por 100 de las cantidades satisfechas por la adquisición de una vivienda nueva protegida en Aragón que sea primera residencia habitual, para las víctimas del terrorismo. Art. 110-10: 5 por 100 de las cantidades satisfechas por adquisición o rehabilitación de vivienda habitual en municipios de menos de 3.000 habitantes, entidades locales menores o entidades singulares de población, con residencia en Aragón, menos de 36 años y primera vivienda. Art. 160-2.5: el porcentaje del art. 110-10 pasa al 7,5 por 100 con el régimen de fiscalidad diferenciada (Manual práctico de Renta 2025, Aragón, «Por adquisición o rehabilitación de vivienda habitual en núcleos rurales o análogos»).",
+        "Art. 110-7.2 y art. 110-10.2 remiten «los conceptos de adquisición, rehabilitación, vivienda habitual, base de deducción y su límite máximo» a la normativa estatal vigente a 31 de diciembre de 2012. Esa normativa solo fija una base máxima de 9.040 euros anuales (art. 68.1 LIRPF en la redacción de `sources/aux/2012/`), sin un límite en euros distinto de ella: el cap del scope es la base máxima y el porcentaje es el que fija el propio art. 110-10 (5 o 7,5 por 100) o el art. 110-7 (3 por 100). Es la misma lectura que ADR 004 §4 y la duda D-4 de Andalucía congelaron para el art. 9.3 de la Ley 5/2021.",
+        "El Manual práctico de Renta 2025, capítulo 16 de la Parte 1, «Deducción por inversión en vivienda habitual: Régimen transitorio» (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c16-deducciones-generales-cuota/deduccion-inversion-vivienda-habitual-regimen-transitorio/regimen-transitorio.html>) sostiene la lectura: la disposición transitoria decimoctava «mantiene […] la aplicación de la regulación contenida en los artículos 67.1, 68.1, 70.1, 77.1, y 78 de la Ley del IRPF en su redacción en vigor a 31 de diciembre de 2012, sin perjuicio de los porcentajes de deducción que conforme a lo dispuesto en la Ley 22/2009 hayan sido aprobados por la Comunidad Autónoma».",
+        "Art. 110-7.3 y art. 110-10.3: la comprobación de la situación patrimonial del contribuyente del régimen de 2012 se aplica como hecho acreditado del llamador; no genera importe.",
+        "Art. 110-10.1.d): el límite de renta resta el mínimo por contribuyente y el mínimo por descendientes de la suma de las bases imponibles; el Manual lo identifica con las casillas [0511] y [0513].",
+        "Art. 110-10.4: la deducción solo alcanza a adquisiciones o rehabilitaciones efectuadas a partir de 1 de enero de 2012; la fecha de la adquisición es un hecho del llamador, que aporta ya las cantidades que dan derecho.",
+        "La residencia en Aragón, la ubicación de la vivienda en el núcleo rural o análogo y la condición de primera vivienda son hechos que acredita el llamador: la relación de municipios de menos de 3.000 habitantes, entidades locales menores y entidades singulares la publica la AEAT y no está en `sources/`."
+      ],
+      "catala_metadata": "declaration scope AragonTerrorismVictimHousingDeduction:\n  # Art. 110-7.1: 3 % de las cantidades satisfechas por la adquisición de una vivienda nueva\n  # situada en Aragón, acogida a protección pública y destinada a primera residencia habitual.\n  input eligible_housing_purchase_amount content money\n  # Art. 110-7.1: condición de víctima del terrorismo o, en su defecto y por ese orden, cónyuge,\n  # pareja de hecho o hijos convivientes, y destino a primera residencia habitual.\n  input victim_or_preferential_claimant content boolean\n  input protected_new_housing_for_primary_residence content boolean\n  # Art. 110-7.2: la «base de deducción y su límite máximo» son los del art. 68.1 LIRPF vigente\n  # a 31 de diciembre de 2012: base máxima de 9.040 euros anuales.\n  internal coefficient content decimal\n  internal maximum_deduction_base content money\n  internal eligible_base content money\n  output terrorism_victim_housing_deduction content money\n\ndeclaration scope AragonRuralHousingDeduction:\n  # Art. 110-10.1: 5 % de las cantidades satisfechas por la adquisición o rehabilitación de la\n  # vivienda habitual en núcleos rurales o análogos.\n  input eligible_housing_amount content money\n  # Art. 110-10.1.a): residencia habitual en Aragón y menos de 36 años a la fecha de devengo.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Art. 110-10.1.b) y c): primera vivienda y vivienda situada en el municipio, entidad local\n  # menor o entidad singular de población que cumple el requisito.\n  input first_home content boolean\n  input located_in_rural_nucleus content boolean\n  # Art. 110-10.1.d): suma de las bases imponibles general y del ahorro menos el mínimo por\n  # contribuyente y el mínimo por descendientes.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input taxpayer_personal_allowance content money\n  input descendants_allowance content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 160-2.5: el porcentaje pasa al 7,5 por 100 con el régimen de fiscalidad diferenciada.\n  input differentiated_taxation_regime content boolean\n  internal taxpayer_age content integer\n  internal income_limit_met content boolean\n  internal coefficient content decimal\n  internal maximum_deduction_base content money\n  internal eligible_base content money\n  output rural_housing_deduction content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "98e2b1365179646d384030b5f407920a84229f99b10be936bf5770f3c9938e58",
+      "scope_count": 2,
+      "target_file": "src/ccaa/2026/aragon/aragon_rural_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_rural_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_rural_housing_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-AR-11",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Aragon_childcare_deduction",
+      "title": "Deducción por gastos de guardería de hijos menores de 3 años",
+      "articles": [
+        "Aragón 110-17"
+      ],
+      "additional_articles": [
+        "LIRPF 58",
+        "LIRPF 61",
+        "Aragón 160-1",
+        "Aragón 160-2"
+      ],
+      "module_header": "> Module Aragon_childcare_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "guarderias": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:480-495",
+        "beneficios_irpf": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1833-1876"
+      },
+      "scopes": [
+        "AragonChildcareDeduction"
+      ],
+      "boundary_thresholds": [
+        "$35,000.00",
+        "$50,000.00",
+        "$4,000.00",
+        "3 años"
+      ],
+      "threshold_articles": {
+        "$35,000.00": "art. 110-17.1.b), «sea inferior a 35.000 euros en declaraciones individuales»",
+        "$50,000.00": "art. 110-17.1.b), «e inferior a 50.000 euros en declaraciones conjuntas»",
+        "$4,000.00": "art. 110-17.1.b), «siempre que la base imponible del ahorro, sea cual sea la modalidad de declaración, no supere 4.000 euros»",
+        "3 años": "art. 110-17.1 y 110-17.3, «hijos menores de 3 años» y «el período impositivo en el que el niño cumpla los 3 años de edad»"
+      },
+      "fixed_amounts": [
+        "$250.00",
+        "$125.00",
+        "$300.00",
+        "$150.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "AragonChildcareDeduction",
+          "name": "childcare_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonChildcareDeduction",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "AragonChildcareDeduction",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "AragonChildcareDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base",
+          "note": "Art. 110-17.1.b): el límite de 4.000 euros se mide sobre la base imponible del ahorro, no sobre la liquidable."
+        }
+      ],
+      "rounding_notes": [
+        "El 15 por 100 del gasto se compone en `decimal`, se acota en el límite por hijo (250, 125, 300 o 150 euros) y se convierte a `money` una sola vez; después se aplica el prorrateo por partes iguales, también en `decimal` (ADR 003 §3.d.1).",
+        "El límite se agota por hijo y entre los dos progenitores: la suma de las deducciones de ambos no puede superar la cuantía máxima por hijo (Manual), por eso el tope se declara en `global_caps` con `scope: \"descendiente\"`."
+      ],
+      "notes": [
+        "Art. 110-17.1: 15 por 100 de las cantidades satisfechas por la custodia de hijos menores de 3 años en guarderías o centros de educación infantil, con un máximo de 250 euros por cada hijo inscrito. Art. 110-17.3: el límite es de 125 euros en el período impositivo en el que el niño cumple los 3 años. Art. 160-2.7: «Los límites establecidos en el artículo 110-17 […] se incrementarán un 20 por 100» con el régimen de fiscalidad diferenciada, y el Manual publica 300 y 150 euros.",
+        "Art. 110-17.1.a): solo cuentan los descendientes que dan derecho al mínimo por descendientes del art. 58 LIRPF; la lista llega depurada por el llamador.",
+        "Art. 110-17.1.b): el límite de renta se mide sobre la suma de las bases liquidables general y del ahorro (inferior a 35.000 euros en individual y a 50.000 en conjunta), con el requisito adicional de que la base imponible del ahorro no supere 4.000 euros sea cual sea la modalidad. Es el único precepto del capítulo que usa la base liquidable y no la imponible, y el Manual lo confirma con las casillas [0435] y [0460].",
+        "«Inferior a» es `<` en los tres umbrales (ADR 003 §1.1); «no supere» es `<=`.",
+        "Art. 110-17.2: prorrateo por partes iguales cuando los hijos conviven con más de un contribuyente. El Manual añade que «la suma de las deducciones por los gastos de guardería de ambos progenitores no puede superar las cuantías máximas previstas» y concreta la convivencia: se atiende a la fecha de devengo salvo en la guarda y custodia compartida, y en el consorcio conyugal aragonés el gasto se entiende satisfecho por ambos cónyuges.",
+        "Cuando el niño cumple los 3 años dentro del período, el límite pasa a 125 euros (150 con el régimen diferenciado) y no se suma al de 250: el art. 110-17.3 dice que «el límite de la misma […] será de 125 euros».",
+        "La base del cálculo es el gasto de este declarante: el reparto de las cantidades satisfechas en el consorcio conyugal aragonés y en la custodia compartida lo hace el llamador."
+      ],
+      "catala_metadata": "declaration structure AragonChildcareExpense:\n  # Art. 110-17.1: cantidades satisfechas por este declarante por la custodia del hijo menor de 3\n  # años en guarderías o centros de educación infantil.\n  data custody_expense content money\n  # Art. 110-17.3: en el período impositivo en el que el niño cumple los 3 años el límite es de\n  # 125 euros (150 con el régimen de fiscalidad diferenciada).\n  data child_turns_three_in_period content boolean\n  # Art. 110-17.2: contribuyentes con quienes convive el hijo, que prorratean la deducción por\n  # partes iguales. Precondición: entero >= 1.\n  data taxpayers_sharing_deduction content integer\n\ndeclaration scope AragonChildcareDeduction:\n  # Art. 110-17.1.a): solo llegan los descendientes que dan derecho al mínimo por descendientes\n  # del art. 58 LIRPF.\n  input descendants content list of AragonChildcareExpense\n  # Art. 110-17.1.b): suma de las bases liquidables general y del ahorro y base imponible del\n  # ahorro.\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 160-2.7: los límites se incrementan un 20 por 100 con el régimen de fiscalidad\n  # diferenciada del medio rural.\n  input differentiated_taxation_regime content boolean\n  internal income_limit_met content boolean\n  internal maximum_deduction_per_child content money\n  internal deduction_per_child content money\n  output childcare_deduction content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "eb13deb91accaee243a242bc4c8bd3b73f06b4f591992f4baccaf93e426e8148",
+      "scope_count": 1,
+      "target_file": "src/ccaa/2026/aragon/aragon_childcare_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_childcare_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_childcare_deduction_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-AR-12",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Aragon_support_classes_and_autonomy_training_deductions",
+      "title": "Deducciones por clases de apoyo o refuerzo y por formación para la autonomía y la vida independiente",
+      "articles": [
+        "Aragón 110-21",
+        "Aragón 110-22"
+      ],
+      "additional_articles": [
+        "LIRPF 58",
+        "Ley 40/2003 de Familias Numerosas"
+      ],
+      "module_header": "> Module Aragon_support_classes_and_autonomy_training_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "clases_apoyo": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:540-581",
+        "formacion_autonomia": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:582-623"
+      },
+      "scopes": [
+        "AragonSupportClassesDeduction",
+        "AragonAutonomyTrainingDeduction"
+      ],
+      "boundary_thresholds": [
+        "$12,000.00",
+        "$20,000.00",
+        "$25,000.00",
+        "$6,500.00",
+        "$10,000.00",
+        "$12,500.00",
+        "$30,000.00",
+        "$40,000.00",
+        "65 %",
+        "18 años"
+      ],
+      "threshold_articles": {
+        "$12,000.00": "art. 110-21.2.1.b.1) y art. 110-22.2.1.b.1), «Cuando la suma de bases imponibles no supere los 12.000 euros: hasta un máximo de 200 euros por descendiente»",
+        "$20,000.00": "art. 110-21.2.1.b.2) y art. 110-22.2.1.b.2), «se sitúe entre 12.000,01 y 20.000,00 euros: hasta un máximo de 100 euros por descendiente»",
+        "$25,000.00": "art. 110-21.2.1.b) y art. 110-22.2.1.b), umbral de acceso de 25.000 euros en conjunta y tramo 20.000,01 a 25.000,00",
+        "$6,500.00": "art. 110-21.2.2.b.1) y art. 110-22.2.2.b.1), «no supere los 6.500 euros: hasta un máximo de 100 euros por descendiente»",
+        "$10,000.00": "art. 110-21.2.2.b.2) y art. 110-22.2.2.b.2), «se sitúe entre 6.500,01 y 10.000,00 euros: hasta un máximo de 80 euros por descendiente»",
+        "$12,500.00": "art. 110-21.2.2.b) y art. 110-22.2.2.b), umbral de acceso de 12.500 euros en individual y tramo 10.000,01 a 12.500,00",
+        "$30,000.00": "art. 110-21.2.2.a) y art. 110-22.2.2.a), «no supere los 30.000 euros: hasta un máximo de 300 euros por descendiente»",
+        "$40,000.00": "art. 110-21.2.1.a) y art. 110-22.2.1.a), «no supere los 40.000 euros: hasta un máximo de 300 euros por descendiente»",
+        "65 %": "art. 110-22.1, «descendientes menores de edad con una discapacidad igual o superior al 65 por 100»",
+        "18 años": "art. 110-22.1, «descendientes menores de edad»"
+      },
+      "fixed_amounts": [
+        "$300.00",
+        "$200.00",
+        "$100.00",
+        "$80.00",
+        "$50.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AragonSupportClassesDeduction",
+          "name": "support_classes_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AragonAutonomyTrainingDeduction",
+          "name": "autonomy_training_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonSupportClassesDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AragonSupportClassesDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AragonAutonomyTrainingDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AragonAutonomyTrainingDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AragonSupportClassesDeduction",
+          "name": "large_family_title",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-21.5 y 110-22.5: concepto de familia numerosa de la Ley 40/2003, de 18 de noviembre. Hecho acreditado del llamador."
+        },
+        {
+          "scope": "AragonAutonomyTrainingDeduction",
+          "name": "large_family_title",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-22.2 y 22.5: mismo concepto de familia numerosa que el art. 110-21.5."
+        }
+      ],
+      "rounding_notes": [
+        "El 25 por 100 del gasto se compone en `decimal` y se acota con el límite por descendiente antes de convertir a `money`, una sola vez por sumando; la minoración por ayudas y el suelo en `$0` se aplican después, en `money` (ADR 003 §3.d.1 y §4.1).",
+        "El límite por descendiente se agota por descendiente y no de forma global, igual que en el art. 110-11 (ADR 004 §8)."
+      ],
+      "notes": [
+        "Art. 110-21.1 y 21.2: 25 por 100 de las cantidades destinadas a clases de apoyo o refuerzo en horario extraescolar, con límites por descendiente de 200, 100 y 80 euros en conjunta (300 con familia numerosa) y de 100, 80 y 50 en individual (300 con familia numerosa). Art. 110-22.1 y 22.2: 25 por 100 de las cantidades destinadas a formación para la autonomía y la vida independiente de descendientes menores de edad con discapacidad igual o superior al 65 por 100, con los mismos límites. El Manual práctico de Renta 2025 (Aragón) reproduce las dos tablas sin cambios.",
+        "Art. 110-21.3 y 110-22.3: la deducción se minora, por cada descendiente, en las ayudas de cualquier Administración pública que cubran total o parcialmente esos gastos; se minora la deducción resultante y el resultado se acota en `$0`.",
+        "Art. 110-21.4 y 110-22.4: solo cuentan los descendientes que dan derecho al mínimo por descendientes del art. 58 LIRPF.",
+        "Los límites de acceso a la deducción son 25.000 euros en conjunta y 12.500 en individual con carácter general, y 40.000 y 30.000 para familias numerosas (art. 110-21.2.1.a y b), 2.2.a y b), y los mismos del art. 110-22); son los mismos umbrales del art. 110-11 y se declaran en `global_caps`.",
+        "Ninguno de los dos artículos figura en el art. 160-2, así que no tienen incremento por el régimen de fiscalidad diferenciada del medio rural.",
+        "Art. 110-21.6 y 110-22.6: la deducción corresponde a quien ha satisfecho el gasto; en el consorcio conyugal aragonés se atribuye a ambos cónyuges por partes iguales. El reparto lo hace el llamador."
+      ],
+      "catala_metadata": "declaration structure AragonDescendantTrainingExpense:\n  # Arts. 110-21.1 y 110-22.1: cantidades destinadas por este declarante al pago de las clases de\n  # apoyo o refuerzo o de las actividades de formación para la autonomía del descendiente.\n  data deductible_expense content money\n  # Arts. 110-21.3 y 110-22.3: ayudas percibidas que cubren total o parcialmente esos gastos; la\n  # deducción resultante se minora, por cada descendiente, en esa cantidad.\n  data public_aid_for_same_expenses content money\n\ndeclaration scope AragonSupportClassesDeduction:\n  # Art. 110-21.4: solo llegan los descendientes que dan derecho al mínimo por descendientes del\n  # art. 58 LIRPF, con el gasto y la ayuda atribuidos a este declarante.\n  input descendants content list of AragonDescendantTrainingExpense\n  # Art. 110-21.2: suma de las bases imponibles general y del ahorro, que fija el tramo del\n  # límite por descendiente y el acceso a la deducción.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 110-21.5: concepto de familia numerosa de la Ley 40/2003, de 18 de noviembre.\n  input large_family_title content boolean\n  internal income_sum content money\n  internal access_limit_met content boolean\n  internal maximum_deduction_per_descendant content money\n  internal coefficient content decimal\n  output support_classes_deduction content money\n\ndeclaration scope AragonAutonomyTrainingDeduction:\n  # Art. 110-22.1: descendientes menores de edad con discapacidad igual o superior al 65 por\n  # 100; la lista llega ya depurada por el llamador.\n  input descendants content list of AragonDescendantTrainingExpense\n  # Art. 110-22.2: mismos tramos y límites de renta que el art. 110-21.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 110-22.5: concepto de familia numerosa de la Ley 40/2003, de 18 de noviembre.\n  input large_family_title content boolean\n  internal income_sum content money\n  internal access_limit_met content boolean\n  internal maximum_deduction_per_descendant content money\n  internal coefficient content decimal\n  output autonomy_training_deduction content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "b24ded83d5dba4283f58865418716447d3f5214ed4095351b06d65c577c81013",
+      "scope_count": 2,
+      "target_file": "src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_support_classes_and_autonomy_training_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_support_classes_and_autonomy_training_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-AR-13",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Aragon_depopulation_residence_deduction",
+      "title": "Deducción por residencia en determinados municipios (régimen especial de fiscalidad diferenciada del medio rural)",
+      "articles": [
+        "Aragón 160-1",
+        "Aragón 160-2"
+      ],
+      "additional_articles": [
+        "LIRPF 56.2"
+      ],
+      "module_header": "> Module Aragon_depopulation_residence_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "regimen_diferenciado": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1805-1832",
+        "deduccion_residencia": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1833-1876"
+      },
+      "scopes": [
+        "AragonDepopulationResidenceDeduction"
+      ],
+      "boundary_thresholds": [
+        "$35,000.00",
+        "$50,000.00",
+        "$4,000.00"
+      ],
+      "threshold_articles": {
+        "$35,000.00": "art. 160-2.8, «si la suma de su base liquidable general y de la base liquidable del ahorro es inferior a 35.000 euros en declaraciones individuales»",
+        "$50,000.00": "art. 160-2.8, «e inferior a 50.000 euros en declaraciones conjuntas»",
+        "$4,000.00": "art. 160-2.8, «siempre que la base imponible del ahorro, sea cual sea la modalidad de declaración, no supere los 4.000 euros»"
+      },
+      "fixed_amounts": [
+        "$600.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "AragonDepopulationResidenceDeduction",
+          "name": "depopulation_residence_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonDepopulationResidenceDeduction",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "AragonDepopulationResidenceDeduction",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "AragonDepopulationResidenceDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base",
+          "note": "Art. 160-2.8: el límite de 4.000 euros se mide sobre la base imponible del ahorro."
+        },
+        {
+          "scope": "AragonDepopulationResidenceDeduction",
+          "name": "contributors_meeting_requirements",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 160-2.8, párrafo segundo: en tributación conjunta la cuantía se aplica «por cada uno de los contribuyentes que cumpla los requisitos establecidos», que son los del último párrafo del art. 160-1.2 (residencia en asentamientos del Rango X) y del art. 160-1.3 (residencia durante el año y los cuatro siguientes). Los rangos y el ISDT no están en `sources/`: los acredita el llamador."
+        }
+      ],
+      "rounding_notes": [
+        "No hay producto que redondear: la cuantía es fija (600 euros) y se multiplica por un entero; la acotación en `$0` del resultado no procede porque las entradas son booleanas o importes de base (ADR 003 §3.b)."
+      ],
+      "notes": [
+        "Art. 160-2.8: los contribuyentes que residan en asentamientos rurales con riesgo extremo de despoblación (Rango X) pueden deducir 600 euros de la cuota íntegra autonómica si la suma de su base liquidable general y de la base liquidable del ahorro es inferior a 35.000 euros en individual y a 50.000 en conjunta, siempre que la base imponible del ahorro no supere 4.000 euros. En tributación conjunta la cuantía se aplica por cada contribuyente que cumpla los requisitos.",
+        "Art. 160-1.2, párrafo segundo: este es el único beneficio del régimen que se limita a los asentamientos del Rango X; los demás (los incrementos del art. 160-2.1 a 2.7) alcanzan a los rangos VIII, IX y X con ISDT inferior a 100. Por eso el hecho del llamador es distinto del que alimenta los incrementos de las demás deducciones.",
+        "El Manual práctico de Renta 2025 (Aragón, «Por residencia en determinados municipios», <https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/residencia-determinados-municipios.html>) confirma la cuantía, los dos límites de renta, el de la base imponible del ahorro y la aplicación por contribuyente en conjunta: «En el supuesto de tributación conjunta, la cuantía de la deducción será aplicable por cada uno de los contribuyentes que cumpla los requisitos establecidos».",
+        "El Manual no incluye esta deducción en el régimen general ni en el diferenciado: es una deducción propia del régimen especial y no tiene importe alternativo. Los incrementos del 20 por 100 de los arts. 160-2.1 a 160-2.3, el importe de 300 euros del art. 160-2.4, el 7,5 por 100 del art. 160-2.5, los límites incrementados del art. 160-2.6 y los del art. 160-2.7 se aplican dentro del scope de cada deducción afectada, que recibe el booleano `differentiated_taxation_regime`; este ticket solo implementa la deducción del apartado 8.",
+        "Las causas del art. 110-11.5, que comparte con esta deducción los umbrales de base liquidable, se declaran en `global_caps`."
+      ],
+      "catala_metadata": "declaration scope AragonDepopulationResidenceDeduction:\n  # Art. 160-2.8: 600 euros por cada contribuyente que resida en un asentamiento rural con riesgo\n  # extremo de despoblación (Rango X) y cumpla los requisitos del art. 160-1.2, párrafo segundo,\n  # y del art. 160-1.3.\n  input contributors_meeting_requirements content integer\n  # Art. 160-2.8: suma de la base liquidable general y de la base liquidable del ahorro y límite\n  # de la base imponible del ahorro (4.000 euros).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal deduction_per_contributor content money\n  output depopulation_residence_deduction content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "5ebf92aeb459b079c66bee4093b88136a4fb0adc17f8ea4a3a850c4a287a9684",
+      "scope_count": 1,
+      "target_file": "src/ccaa/2026/aragon/aragon_depopulation_residence_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_depopulation_residence_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_depopulation_residence_deduction_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-AS-02",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Mínimo del contribuyente y mínimo por ascendientes (arts. 2 bis y 2 quater)",
+      "module_name": "Asturias_taxpayer_and_ascendants_minimum",
+      "articles": [
+        "Asturias 2 bis",
+        "Asturias 2 quater"
+      ],
+      "module_header": "> Module Asturias_taxpayer_and_ascendants_minimum\n> Using Fiscal_types\n> Using Minimo_personal",
+      "source_lines": {
+        "minimo_del_contribuyente_art_2_bis": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:195-201",
+        "minimo_por_ascendientes_art_2_quater": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:223-231",
+        "normas_comunes_art_61_lirpf": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2200-2280"
+      },
+      "scopes": [
+        "AsturiasTaxpayerMinimum",
+        "AsturiasAscendantsMinimum"
+      ],
+      "boundary_thresholds": [
+        "65 años",
+        "75 años"
+      ],
+      "threshold_articles": {
+        "65 años": "art. 2 bis.2 («edad superior a 65 años») y art. 2 quater.1 («mayor de 65 años»)",
+        "75 años": "art. 2 bis.2 y art. 2 quater.2 («mayor de 75 años»)"
+      },
+      "fixed_amounts": [
+        "$6,105.00",
+        "$1,265.00",
+        "$1,540.00"
+      ],
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasTaxpayerMinimum",
+          "name": "regional_taxpayer_minimum",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasAscendantsMinimum",
+          "name": "regional_ascendants_allowance",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasAscendantsMinimum",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingAscendants",
+          "from_name": "allowance_generating_ascendants"
+        },
+        {
+          "scope": "AsturiasTaxpayerMinimum",
+          "name": "taxpayer_birth_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de nacimiento del contribuyente; `Fiscal_types.CompletedAge` calcula la edad a la fecha de devengo (art. 61.3.ª LIRPF)."
+        },
+        {
+          "scope": "AsturiasAscendantsMinimum",
+          "name": "accrual_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo del período impositivo (`TaxPeriod.accrual_date`, art. 12.2 LIRPF)."
+        }
+      ],
+      "notes": [
+        "El art. 2 bis es nuevo: lo añadió el art. único.2 de la Ley 3/2025, de 19 de noviembre (efectos 1-1-2026), con 6.105 euros de mínimo general, 1.265 de aumento por más de 65 años y 1.540 adicionales por más de 75. Sustituye a los importes estatales del art. 57 LIRPF (5.550, 1.150 y 1.400) en el cálculo del gravamen autonómico (art. 56.3 LIRPF).",
+        "El art. 2 quater fija 1.265 euros por ascendiente y 1.540 más a partir de los 75 años; los importes estatales del art. 59 son 1.150 y 1.400.",
+        "«Superior a 65 años» y «superior a 75 años» se aplican con 65 y 75 años cumplidos, según ADR 002 y la tabla de ADR 003 §1.1 («edad superior a N años» → `completed_age >= N`). El caso de 65 y 75 años exactos es obligatorio en el Oracle.",
+        "Los requisitos de convivencia, edad, discapacidad y rentas del art. 2 quater.1 —no superar 8.000 euros de rentas anuales excluidas las exentas— los acredita el llamador: la lista llega ya filtrada y el scope suma. La concurrencia entre contribuyentes del art. 61.1.ª llega resuelta en `Minimo_personal.Ascendant.taxpayers_sharing_minimum`.",
+        "El Manual práctico de Renta 2025 no publica una página de mínimos para Asturias: esos importes solo están en el texto fijado y su contraste es aritmético contra el art. 57 y el art. 59 LIRPF del texto estatal."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_taxpayer_and_ascendants_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_taxpayer_and_ascendants_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_taxpayer_and_ascendants_minimum_oracle.catala_en.md",
+      "scope_count": 2,
+      "catala_metadata": "declaration scope AsturiasTaxpayerMinimum:\n  # Art. 2 bis.1: «El mínimo del contribuyente será, con carácter general, de 6.105 euros\n  # anuales». Art. 2 bis.2: se aumenta en 1.265 euros si la edad es superior a 65 años y\n  # adicionalmente en 1.540 euros si es superior a 75. La edad se computa a la fecha de\n  # devengo (art. 61.3.ª LIRPF) con `Fiscal_types.CompletedAge`, y «superior a 65/75 años»\n  # se aplica con 65 y 75 años cumplidos (ADR 002 y ADR 003 §1.1).\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  internal taxpayer_age content integer\n  output regional_taxpayer_minimum content money\n\ndeclaration scope AsturiasAscendantsMinimum:\n  # Art. 2 quater.1: 1.265 euros anuales por cada ascendiente mayor de 65 años o con\n  # discapacidad, cualquiera que sea su edad, que conviva con el contribuyente y no tenga\n  # rentas anuales, excluidas las exentas, superiores a 8.000 euros. Art. 2 quater.2: se\n  # aumenta en 1.540 euros si el ascendiente es mayor de 75 años.\n  # Precondición del llamador: la lista llega ya filtrada por el art. 2 quater.1 (edad,\n  # discapacidad, convivencia y umbral de rentas); el scope suma y no vuelve a comprobarlos.\n  # `taxpayers_sharing_minimum` de `Minimo_personal.Ascendant` es el divisor del art. 61.1.ª\n  # LIRPF, que el llamador entrega ya resuelto para cada persona.\n  input accrual_date content date\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal ascendant_ages content list of integer\n  internal amount_per_ascendant content list of decimal\n  output regional_ascendants_allowance content money",
+      "catala_metadata_sha256": "7e15f78b867b228fd1878c3601262ac6989ec97d29510ebcc02f4039083eeb34",
+      "additional_articles": [
+        "LIRPF 57",
+        "LIRPF 59",
+        "LIRPF 61"
+      ]
+    },
+    {
+      "id": "W2-AS-03",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Mínimo por descendientes y aumento por menor de tres años (art. 2 ter)",
+      "module_name": "Asturias_descendants_minimum",
+      "articles": [
+        "Asturias 2 ter"
+      ],
+      "module_header": "> Module Asturias_descendants_minimum\n> Using Fiscal_types\n> Using Minimo_personal",
+      "source_lines": {
+        "minimo_por_descendientes_art_2_ter": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:203-221",
+        "normas_comunes_art_61_lirpf": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2200-2280"
+      },
+      "scopes": [
+        "AsturiasDescendantsMinimum"
+      ],
+      "boundary_thresholds": [
+        "3 años"
+      ],
+      "threshold_articles": {
+        "3 años": "art. 2 ter.2 («Cuando el descendiente sea menor de 3 años») y su párrafo segundo (adopción o acogimiento)"
+      },
+      "fixed_amounts": [
+        "$2,640.00",
+        "$2,970.00",
+        "$4,400.00",
+        "$4,950.00",
+        "$3,080.00"
+      ],
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasDescendantsMinimum",
+          "name": "regional_descendants_allowance",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasDescendantsMinimum",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants"
+        },
+        {
+          "scope": "AsturiasDescendantsMinimum",
+          "name": "accrual_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo del período impositivo (`TaxPeriod.accrual_date`, art. 12.2 LIRPF)."
+        }
+      ],
+      "notes": [
+        "El art. 2 ter es nuevo (art. único.2 de la Ley 3/2025, efectos 1-1-2026): 2.640 euros por el primero, 2.970 por el segundo, 4.400 por el tercero y 4.950 por el cuarto y siguientes, frente a los 2.400, 2.700, 4.000 y 4.500 del art. 58 LIRPF; el aumento por menor de tres años es de 3.080 euros frente a los 2.800 estatales.",
+        "El orden de la lista fija quién es «el primero», «el segundo»…: ni el art. 2 ter ni el art. 61 LIRPF dan otro criterio, como ya fijó `Minimo_personal` (nota 2) para el art. 58.1. No se inventa un criterio nuevo.",
+        "El aumento por menor de tres años se extiende a la adopción y el acogimiento, con independencia de la edad del menor, en el período de la inscripción en el Registro Civil y en los dos siguientes (art. 2 ter.2, párrafo segundo); el hecho entra en `Minimo_personal.Descendant.adoption_or_foster_care_increase_period`, la ventana que fijó ADR 004 §5.",
+        "Precondición del llamador: la lista llega ya filtrada por el art. 2 ter.1 (menor de 25 años o con discapacidad, convivencia y rentas no superiores a 8.000 euros) y los hechos de discapacidad y de fallecimiento son los de `Minimo_personal.Descendant`.",
+        "El Manual práctico de Renta 2025 no publica página de mínimos autonómicos de Asturias: el contraste es aritmético contra los importes del art. 58 LIRPF del texto estatal."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_descendants_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_descendants_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_descendants_minimum_oracle.catala_en.md",
+      "scope_count": 1,
+      "catala_metadata": "declaration scope AsturiasDescendantsMinimum:\n  # Art. 2 ter.1: 2.640 euros anuales por el primero, 2.970 por el segundo, 4.400 por el\n  # tercero y 4.950 por el cuarto y siguientes. Art. 2 ter.2: 3.080 euros anuales más si el\n  # descendiente es menor de 3 años, y el mismo aumento, con independencia de la edad, en\n  # el período impositivo en que se inscriba la adopción o el acogimiento y en los dos\n  # siguientes.\n  # El orden de la lista fija quién es «el primero», «el segundo»…: ni el art. 2 ter ni el\n  # art. 61 LIRPF dan otro criterio (nota 2 de `Minimo_personal`). Precondición del\n  # llamador: la lista llega ya filtrada por el art. 2 ter.1 (edad, discapacidad,\n  # convivencia y rentas no superiores a 8.000 euros).\n  input accrual_date content date\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  internal descendant_ages content list of integer\n  internal amount_per_descendant content list of decimal\n  internal increase_per_descendant content list of decimal\n  output regional_descendants_allowance content money",
+      "catala_metadata_sha256": "418afc028f5d31dd8926260267ab4bf2747127ba1819f31251369cb57890c77c",
+      "additional_articles": [
+        "LIRPF 58",
+        "LIRPF 61"
+      ]
+    },
+    {
+      "id": "W2-AS-04",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Mínimo por discapacidad del contribuyente, ascendientes y descendientes (art. 2 quinquies)",
+      "module_name": "Asturias_disability_minimum",
+      "articles": [
+        "Asturias 2 quinquies"
+      ],
+      "module_header": "> Module Asturias_disability_minimum\n> Using Fiscal_types\n> Using Minimo_personal",
+      "source_lines": {
+        "minimo_por_discapacidad_art_2_quinquies": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:233-255",
+        "minimo_por_discapacidad_art_60_lirpf": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2150-2200"
+      },
+      "scopes": [
+        "AsturiasDisabilityMinimum"
+      ],
+      "boundary_thresholds": [
+        "33 %",
+        "65 %"
+      ],
+      "threshold_articles": {
+        "33 %": "art. 2 quinquies.4 («un grado de discapacidad igual o superior al 33 por ciento»)",
+        "65 %": "art. 2 quinquies.2 y .3 («igual o superior al 65 por ciento»)"
+      },
+      "fixed_amounts": [
+        "$3,300.00",
+        "$9,900.00"
+      ],
+      "edge_classes": [
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasDisabilityMinimum",
+          "name": "regional_disability_allowance",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasDisabilityMinimum",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "La publica W2-AS-02 (`AsturiasAscendantsMinimum`) como entrada propia; es la misma lista del art. 2 quater.1."
+        },
+        {
+          "scope": "AsturiasDisabilityMinimum",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "La publica W2-AS-03 (`AsturiasDescendantsMinimum`) como entrada propia; es la misma lista del art. 2 ter.1."
+        }
+      ],
+      "notes": [
+        "El art. 2 quinquies reproduce las cuantías del art. 60 LIRPF (3.300, 9.900 y 3.300 por gastos de asistencia) y su apartado 4 mantiene el grado del 33 por ciento como umbral de la condición de persona con discapacidad, que es `Fiscal_types.DisabilityLevel` distinto de `None`.",
+        "El mínimo por discapacidad de ascendientes y descendientes solo alcanza a quienes generan derecho al mínimo de los arts. 2 ter y 2 quater (art. 2 quinquies.3: «que generen derecho a la aplicación del mínimo a que se refieren los artículos 58 y 59» de la Ley del Impuesto). Las dos listas de entrada llegan ya filtradas por esos preceptos.",
+        "Es el único de los cuatro mínimos autonómicos cuyas cuantías coinciden con las estatales del art. 60 LIRPF; se transcriben igualmente del texto fijado, sin remisión al estatal, porque la norma autonómica las escribe.",
+        "El Manual práctico de Renta 2025 no publica página de mínimos autonómicos de Asturias: el contraste es aritmético contra el art. 60 LIRPF del texto estatal."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_disability_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_disability_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_disability_minimum_oracle.catala_en.md",
+      "scope_count": 1,
+      "catala_metadata": "declaration scope AsturiasDisabilityMinimum:\n  # Art. 2 quinquies.1: el mínimo por discapacidad es la suma del mínimo por discapacidad\n  # del contribuyente y del de ascendientes y descendientes. Art. 2 quinquies.2: 3.300 euros\n  # anuales, 9.900 desde el 65 por ciento, y 3.300 euros más en concepto de gastos de\n  # asistencia. Art. 2 quinquies.3: las mismas cuantías por cada ascendiente o descendiente\n  # con discapacidad que genere derecho al mínimo de los arts. 58 y 59 LIRPF. Art. 2\n  # quinquies.4: es persona con discapacidad quien acredita un grado igual o superior al\n  # 33 por ciento, que es `Fiscal_types.DisabilityLevel` distinto de `None`.\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  input taxpayer_requires_assistance_or_reduced_mobility content boolean\n  # Precondición del llamador: las listas llegan ya filtradas por los arts. 2 ter y 2\n  # quater —solo quienes generan derecho al mínimo por descendientes o ascendientes—, que\n  # es lo que exige el art. 2 quinquies.3.\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  internal taxpayer_amount content decimal\n  internal taxpayer_assistance_increase content decimal\n  internal relative_amounts content list of decimal\n  output regional_disability_allowance content money",
+      "catala_metadata_sha256": "53c874f6834f2f39cb80419c935a4b4d8875edd32916155887f1492c2f2fc177",
+      "additional_articles": [
+        "LIRPF 60"
+      ]
+    },
+    {
+      "id": "W2-AS-06",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Adquisición o adecuación de vivienda habitual con discapacidad y vivienda habitual protegida (arts. 4 y 6)",
+      "module_name": "Asturias_home_acquisition_deductions",
+      "articles": [
+        "Asturias 4",
+        "Asturias 6"
+      ],
+      "module_header": "> Module Asturias_home_acquisition_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "vivienda_habitual_discapacidad_art_4": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:275-289",
+        "vivienda_habitual_protegida_art_6": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:297-321"
+      },
+      "scopes": [
+        "AsturiasDisabledHousingDeduction",
+        "AsturiasProtectedHousingDeduction"
+      ],
+      "boundary_thresholds": [
+        "$15,000.00",
+        "$5,000.00",
+        "$1,000.00",
+        "3 %"
+      ],
+      "threshold_articles": {
+        "$15,000.00": "art. 4.5: «La base máxima de esta deducción será de 15 000 euros»",
+        "$5,000.00": "art. 6.1: «Hasta 5.000 euros en el ejercicio en el que se lleve a cabo la adquisición o rehabilitación»",
+        "$1,000.00": "art. 6.1: «Hasta 1.000 euros en los ejercicios sucesivos»",
+        "3 %": "art. 4.1: «podrán deducir el 3 por ciento de las cantidades satisfechas»"
+      },
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasDisabledHousingDeduction",
+          "name": "disabled_housing_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasProtectedHousingDeduction",
+          "name": "protected_housing_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasDisabledHousingDeduction",
+          "name": "qualifying_disability_requirement_met",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho acreditado por el llamador: grado de discapacidad igual o superior al 65 por ciento del contribuyente (art. 4.1) o de su cónyuge, ascendientes o descendientes que convivan más de 183 días al año y no tengan rentas anuales, incluidas las exentas, superiores a 35.000 euros (art. 4.2)."
+        },
+        {
+          "scope": "AsturiasProtectedHousingDeduction",
+          "name": "first_year_of_acquisition_or_rehabilitation",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: si el ejercicio es el de la adquisición o rehabilitación de la vivienda protegida (límite de 5.000 euros) o uno de los sucesivos (límite de 1.000 euros), según el art. 6.1 y el Manual práctico de Renta 2025, que precisa que en la rehabilitación el límite de 5.000 euros se aplica en cada ejercicio en que se lleve a cabo."
+        }
+      ],
+      "notes": [
+        "Los dos artículos son deducciones por cantidades satisfechas en la adquisición o adecuación de la vivienda habitual, con un porcentaje sobre una base acotada y un prorrateo por los mismos bienes: el bloque homogéneo que permite AGENTS.md §5.3.",
+        "El art. 6 no dice «100 por ciento»: fija el límite de 5.000 y 1.000 euros y el apartado 2 manda que el límite máximo sea la cuantía del gasto efectivo cuando no los supera y que el importe total no los supere en ningún caso. El Manual práctico de Renta 2025 lo formula como «el 100 por 100 del importe del gasto efectivo satisfecho», que es la misma operación: `min(gasto efectivo, límite)`.",
+        "El art. 4.6 prorratea la **base máxima** (15.000 euros) y el art. 6.6 el **importe máximo** de la deducción: en el art. 4 se divide antes de aplicar el 3 por ciento y en el art. 6 después de aplicar el límite. Cada scope lo documenta en su comentario.",
+        "El art. 6.5 (arrastre a los tres ejercicios siguientes por insuficiencia de cuota íntegra autonómica) y el art. 4.3 (acreditación de que las obras son estrictamente necesarias) quedan fuera del scope: la compensación entre ejercicios y la acreditación son del llamador.",
+        "El Manual práctico de Renta 2025, «Por adquisición o adecuación de vivienda habitual para contribuyentes con discapacidad», confirma la base máxima de 15.000 euros «tanto en tributación individual como en conjunta» y el prorrateo del apartado 6; añade un hecho que el texto fijado no contiene —que los familiares no apliquen la deducción si la aplica el contribuyente con discapacidad—, que se documenta en `open_doubts` D-AS-11 y se resuelve en el llamador.",
+        "«Por inversión en vivienda habitual que tenga la consideración de protegida» confirma los límites de 5.000 y 1.000 euros y precisa los dos casos que el scope resuelve con la entrada booleana: en la adquisición el límite de 5.000 euros es del ejercicio de la adquisición (contrato privado o escritura) y en la rehabilitación se aplica en cada ejercicio en que se lleve a cabo."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_home_acquisition_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_home_acquisition_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_home_acquisition_deductions_oracle.catala_en.md",
+      "scope_count": 2,
+      "catala_metadata": "declaration scope AsturiasDisabledHousingDeduction:\n  # Art. 4.1: 3 por ciento de las cantidades satisfechas en la adquisición o adecuación de\n  # la vivienda que constituya o vaya a constituir la residencia habitual en el Principado,\n  # para los contribuyentes que acrediten un grado de discapacidad igual o superior al 65\n  # por ciento. Art. 4.2: también cuando la discapacidad sea del cónyuge, ascendientes o\n  # descendientes que convivan más de 183 días al año y no tengan rentas anuales, incluidas\n  # las exentas, superiores a 35.000 euros. Los dos hechos los acredita el llamador.\n  # Art. 4.4: la base son las cantidades satisfechas durante el ejercicio, incluidas las de\n  # amortización de préstamos hipotecarios. Art. 4.5: base máxima de 15.000 euros.\n  # Art. 4.6: la base máxima se prorratea por partes iguales entre los contribuyentes con\n  # derecho por los mismos ascendientes o descendientes.\n  input qualifying_disability_requirement_met content boolean\n  input amounts_paid content money\n  input taxpayers_sharing_deduction content integer\n  internal maximum_deduction_base content decimal\n  internal deduction_base content decimal\n  internal sharing_share content decimal\n  output disabled_housing_deduction content money\n\ndeclaration scope AsturiasProtectedHousingDeduction:\n  # Art. 6.1: hasta 5.000 euros en el ejercicio en que se lleve a cabo la adquisición o\n  # rehabilitación de una vivienda habitual protegida y hasta 1.000 euros en los ejercicios\n  # sucesivos, por las cantidades satisfechas en esa adquisición o rehabilitación.\n  # Art. 6.2: el límite máximo es la cuantía del gasto efectivo cuando no supera esos\n  # importes y el importe total de la deducción no puede superarlos en ningún caso, lo que\n  # equivale al 100 por ciento del gasto acotado por el límite anual. Art. 6.3: la base son\n  # las cantidades satisfechas, incluidas las de amortización de préstamos hipotecarios.\n  # Art. 6.6: el importe máximo se prorratea por partes iguales entre los contribuyentes con\n  # derecho por los mismos bienes.\n  # Art. 6.5 (arrastre a los tres ejercicios siguientes por insuficiencia de cuota) queda\n  # fuera del scope: la compensación entre ejercicios es del llamador.\n  input first_year_of_acquisition_or_rehabilitation content boolean\n  input eligible_expenditure content money\n  input taxpayers_sharing_deduction content integer\n  internal annual_cap content money\n  internal sharing_share content decimal\n  output protected_housing_deduction content money",
+      "catala_metadata_sha256": "0c4b4dd40c6a8d698b2e8eec8cf83766f733f60caf5ca51af560b95864b5a184"
+    },
+    {
+      "id": "W2-AS-08",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Adopción internacional, partos múltiples y nacimiento de segundo y sucesivos hijos en concejos (arts. 9, 10 y 14 quáter)",
+      "module_name": "Asturias_birth_and_adoption_deductions",
+      "articles": [
+        "Asturias 9",
+        "Asturias 10",
+        "Asturias 14 quáter"
+      ],
+      "module_header": "> Module Asturias_birth_and_adoption_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "adopcion_internacional_art_9": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:355-363",
+        "partos_multiples_art_10": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:365-373",
+        "nacimiento_segundo_sucesivos_concejos_art_14_quater": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:493-507"
+      },
+      "scopes": [
+        "AsturiasInternationalAdoptionDeduction",
+        "AsturiasMultipleBirthDeduction",
+        "AsturiasDepopulationBirthDeduction"
+      ],
+      "boundary_thresholds": [
+        "$35,000.00",
+        "$45,000.00"
+      ],
+      "threshold_articles": {
+        "$35,000.00": "art. 14 quáter.3: base imponible en tributación individual",
+        "$45,000.00": "art. 14 quáter.3: base imponible en tributación conjunta"
+      },
+      "fixed_amounts": [
+        "$1,500.00",
+        "$1,000.00",
+        "$300.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasInternationalAdoptionDeduction",
+          "name": "international_adoption_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasMultipleBirthDeduction",
+          "name": "multiple_birth_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasDepopulationBirthDeduction",
+          "name": "depopulation_birth_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasDepopulationBirthDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AsturiasDepopulationBirthDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AsturiasInternationalAdoptionDeduction",
+          "name": "internationally_adopted_children",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Número de hijos adoptados en el período en los supuestos de adopción internacional de la Ley 54/2007, con el hecho del art. 9.2 ya resuelto (inscripción en el Registro Civil o resolución judicial o administrativa)."
+        },
+        {
+          "scope": "AsturiasMultipleBirthDeduction",
+          "name": "multiple_birth_children",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Número de hijos nacidos o adoptados en el período en partos múltiples o en dos o más adopciones constituidas en la misma fecha (art. 10.1)."
+        },
+        {
+          "scope": "AsturiasDepopulationBirthDeduction",
+          "name": "second_and_later_children_born",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Segundos hijos y sucesivos nacidos o adoptados en el período que conviven con el declarante a la fecha de devengo (art. 14 quáter.1)."
+        },
+        {
+          "scope": "AsturiasDepopulationBirthDeduction",
+          "name": "residence_in_depopulation_risk_council",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Concejo en riesgo de despoblamiento o en crisis demográfica del Decreto 83/2025 en relación con el art. 9 LIRPF."
+        },
+        {
+          "scope": "AsturiasDepopulationBirthDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."
+        }
+      ],
+      "notes": [
+        "Los tres artículos son deducciones de cuantía fija por hijo con prorrateo por partes iguales: el bloque homogéneo de AGENTS.md §5.3. El art. 9 y el art. 10 no tienen límite de base imponible; el art. 14 quáter sí (35.000 / 45.000 euros).",
+        "El art. 9.3 y el art. 10.3 solo prorratean cuando se presenta declaración individual: el scope recibe `taxpayers_sharing_deduction` y el llamador entrega 1 cuando no hay concurrencia o cuando la declaración es conjunta.",
+        "El art. 14 quáter prorratea en los mismos términos y además exige residencia en concejo en riesgo de despoblamiento, convivencia con el menor y el límite de base imponible del apartado 3.",
+        "El Manual práctico de Renta 2025, «Por nacimiento o adopción de segundo y sucesivos hijos en concejos en riesgo de despoblamiento o en crisis demográfica», confirma los 300 euros por hijo y los umbrales de 35.000 / 45.000 euros, y precisa que también hay derecho si el menor fallece antes del devengo habiendo convivido con los progenitores.",
+        "«Por partos múltiples o por dos o más adopciones constituidas en la misma fecha» y «Por adopción internacional de menores» confirman los 1.000 euros por hijo y los 1.500 euros por hijo adoptado. El Manual no añade ningún tope por declaración a ninguna de las tres deducciones."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_birth_and_adoption_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_birth_and_adoption_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_birth_and_adoption_deductions_oracle.catala_en.md",
+      "scope_count": 3,
+      "catala_metadata": "declaration scope AsturiasInternationalAdoptionDeduction:\n  # Art. 9.1: 1.500 euros por cada hijo adoptado en el período impositivo, en los supuestos\n  # de adopción internacional de la Ley 54/2007, siempre que el menor conviva con el\n  # declarante. Art. 9.2: la adopción se entiende realizada en el ejercicio de la\n  # inscripción en el Registro Civil español o, si no es necesaria, de la resolución\n  # judicial o administrativa; ese hecho lo resuelve el llamador.\n  # Art. 9.3: prorrateo por partes iguales en la declaración de cada contribuyente con\n  # derecho que tribute individualmente.\n  input internationally_adopted_children content integer\n  input taxpayers_sharing_deduction content integer\n  internal sharing_share content decimal\n  output international_adoption_deduction content money\n\ndeclaration scope AsturiasMultipleBirthDeduction:\n  # Art. 10.1: 1.000 euros por hijo nacido o adoptado en el período impositivo en que se\n  # lleve a cabo el nacimiento o la adopción, como consecuencia de partos múltiples o de\n  # dos o más adopciones constituidas en la misma fecha. Art. 10.3: el menor ha de convivir\n  # con el progenitor o adoptante y, en matrimonios o uniones de hecho, la deducción se\n  # prorratea por partes iguales cuando se presenta declaración individual. Las\n  # circunstancias se entienden referidas a la fecha de devengo.\n  input multiple_birth_children content integer\n  input taxpayers_sharing_deduction content integer\n  internal sharing_share content decimal\n  output multiple_birth_deduction content money\n\ndeclaration scope AsturiasDepopulationBirthDeduction:\n  # Art. 14 quáter.1: 300 euros por cada segundo hijo y sucesivos nacido o adoptado en el\n  # período impositivo, siempre que el menor conviva con el declarante y este tenga su\n  # residencia habitual en concejos en riesgo de despoblamiento o en crisis demográfica\n  # según el Decreto 83/2025. Art. 14 quáter.2: prorrateo por partes iguales en la\n  # declaración de cada contribuyente con derecho que tribute individualmente.\n  # Art. 14 quáter.3: base imponible no superior a 35.000 euros en individual ni a 45.000 en\n  # conjunta. Art. 14 quáter.4 está suprimido.\n  input second_and_later_children_born content integer\n  input residence_in_depopulation_risk_council content boolean\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal sharing_share content decimal\n  output depopulation_birth_deduction content money",
+      "catala_metadata_sha256": "6e29158a711b2c466ecf10ad924da74b7380dfa72f345a71bba761a902aaedec"
+    },
+    {
+      "id": "W2-AS-10",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Gastos de descendientes en centros de cero a tres años y cuidado de descendientes hasta 25 años (arts. 14 bis y 14 duodecies)",
+      "module_name": "Asturias_childcare_deductions",
+      "articles": [
+        "Asturias 14 bis",
+        "Asturias 14 duodecies"
+      ],
+      "module_header": "> Module Asturias_childcare_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "gastos_descendientes_cero_tres_art_14_bis": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:435-457",
+        "cuidado_descendientes_25_art_14_duodecies": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:715-735"
+      },
+      "scopes": [
+        "AsturiasChildcareDeduction",
+        "AsturiasDescendantCareDeduction"
+      ],
+      "boundary_thresholds": [
+        "$26,000.00",
+        "$37,000.00",
+        "$35,000.00",
+        "$45,000.00",
+        "$500.00",
+        "$1,000.00",
+        "15 %",
+        "30 %",
+        "3 años",
+        "26 años"
+      ],
+      "threshold_articles": {
+        "$26,000.00": "art. 14 bis.3: base imponible en tributación individual",
+        "$37,000.00": "art. 14 bis.3: base imponible en tributación conjunta",
+        "$35,000.00": "art. 14 bis.3 (residentes en concejos) y art. 14 duodecies.2: base imponible en tributación individual",
+        "$45,000.00": "art. 14 bis.3 (residentes en concejos) y art. 14 duodecies.2: base imponible en tributación conjunta",
+        "$500.00": "art. 14 bis.1: «con el límite de 500 euros anuales por cada descendiente»",
+        "$1,000.00": "art. 14 bis.2: «con un límite de 1.000 euros anuales para contribuyentes con residencia habitual en concejos»",
+        "15 %": "art. 14 bis.1: «podrán deducir el 15 por ciento de las cantidades satisfechas»",
+        "30 %": "art. 14 bis.2: «El porcentaje de deducción será del 30 por ciento»",
+        "3 años": "art. 14 bis.1 («que no supere la citada edad») y art. 14 bis.4 («el período impositivo en el que el menor cumpla los tres años»)",
+        "26 años": "art. 14 duodecies.1 («hasta que el descendiente cumpla los 26 años de edad») y art. 14 duodecies.3 («el período impositivo en el que el descendiente cumpla veintiséis años»)"
+      },
+      "fixed_amounts": [
+        "$600.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasChildcareDeduction",
+          "name": "childcare_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasDescendantCareDeduction",
+          "name": "descendant_care_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasChildcareDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AsturiasChildcareDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AsturiasDescendantCareDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AsturiasDescendantCareDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AsturiasChildcareDeduction",
+          "name": "childcare_expenses",
+          "type": "list of AsturiasChildcareExpense",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Un elemento por descendiente menor de tres años: el gasto en el centro, las ayudas del Principado asociadas a ese cuidado (art. 14 bis.5) y los meses en que se cumplen los requisitos en el período en que el menor cumple los tres años (art. 14 bis.4; 12 si los cumple todo el año)."
+        },
+        {
+          "scope": "AsturiasChildcareDeduction",
+          "name": "residence_in_depopulation_risk_council",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Concejo en riesgo de despoblamiento o en crisis demográfica del Decreto 83/2025 (art. 14 bis.2), que el Manual práctico de Renta 2025 manda aplicar a la totalidad de las cantidades satisfechas por cada hijo según el lugar de la residencia fiscal del ejercicio."
+        },
+        {
+          "scope": "AsturiasChildcareDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."
+        },
+        {
+          "scope": "AsturiasDescendantCareDeduction",
+          "name": "descendant_qualifying_months",
+          "type": "list of integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Un elemento por descendiente con derecho: los meses en que se cumplen los requisitos, 12 si los cumple todo el año y hasta el mes anterior al que cumple los 26 años en ese período (art. 14 duodecies.3 y precisión del Manual)."
+        },
+        {
+          "scope": "AsturiasDescendantCareDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."
+        }
+      ],
+      "notes": [
+        "Los dos artículos son deducciones por descendientes con un importe por descendiente y el mismo prorrateo por partes iguales, y son **incompatibles entre sí** (art. 14 bis.7 y art. 14 duodecies.5): van en el mismo ticket para que el Coder vea el par completo, y la incompatibilidad se declara en `incompatibilities` del fragmento con `chooser: contribuyente`, porque el cierre del art. 77.1.b) LIRPF las suma todas y ninguna de las dos puede elegir por la otra (ADR 004 §2).",
+        "El art. 14 bis tiene dos escalones (15 % con 500 euros y 30 % con 1.000 euros en concejos) y un límite de base imponible que también cambia en concejos: 26.000 / 37.000 euros frente a 35.000 / 45.000. El scope recibe el hecho de la residencia y resuelve los cuatro umbrales de una vez.",
+        "La minoración por ayudas del art. 14 bis.5 se aplica por cada descendiente y, según el Manual práctico de Renta 2025, «una vez aplicado el límite máximo de la deducción»: el orden —porcentaje, límite, minoración, suelo en $0 y prorrateo— es obligatorio y el Oracle lo prueba con un descendiente que agota el límite y otro que no (ADR 004 §8).",
+        "El art. 14 bis.4 y el art. 14 duodecies.3 prorratean por meses el ejercicio en que el menor cumple tres o veintiséis años; el Manual precisa que computa el mes del tercer cumpleaños y que no computa el del vigésimo sexto. Los dos hechos llegan ya contados en los meses de cada entrada. Duda D-AS-06.",
+        "El Manual práctico de Renta 2025, «Por gastos de descendientes en centros de cero a tres años», confirma los dos escalones, el límite por descendiente aplicado individualmente y que la minoración por ayudas va después del límite; añade que en guarda y custodia compartida ambos padres pueden aplicar la deducción justificando el gasto y que el prorrateo se hace aunque solo uno tenga derecho por base imponible.",
+        "«Por el cuidado de descendientes o adoptados de hasta 25 años de edad» confirma los 600 euros por descendiente y precisa que en el período en que cumple 26 años solo computan los meses hasta el anterior a su cumpleaños, y que la incompatibilidad con el art. 14 bis «habrá de determinarse por contribuyente, y será efectiva respecto de los mismos descendientes»."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_childcare_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_childcare_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_childcare_deductions_oracle.catala_en.md",
+      "scope_count": 2,
+      "catala_metadata": "declaration structure AsturiasChildcareExpense:\n  data deductible_expense content money\n  data regional_aid_for_same_care content money\n  data qualifying_months content integer\n\ndeclaration scope AsturiasChildcareDeduction:\n  # Art. 14 bis.1: 15 por ciento de las cantidades satisfechas en el período en concepto de\n  # gastos de descendientes en centros de cero a tres años, con el límite de 500 euros\n  # anuales por cada descendiente que no supere esa edad. Art. 14 bis.2: 30 por ciento con\n  # un límite de 1.000 euros anuales para los contribuyentes con residencia habitual en\n  # concejos en riesgo de despoblamiento o en crisis demográfica. Art. 14 bis.3: base\n  # imponible no superior a 26.000 euros en individual ni a 37.000 en conjunta, elevada a\n  # 35.000 y 45.000 para los residentes en esos concejos. Art. 14 bis.4: en el período en\n  # que el menor cumple los tres años, la deducción y su límite se calculan de forma\n  # proporcional al número de meses en que se cumplen los requisitos. Art. 14 bis.5: la\n  # deducción se minora, por cada descendiente, en las ayudas del Principado asociadas a\n  # esos gastos; el Manual práctico de Renta 2025 precisa que la minoración va sobre la\n  # deducción ya limitada y que el mes en que el menor cumple los tres años computa.\n  # Art. 14 bis.6: prorrateo por partes iguales entre los contribuyentes con derecho.\n  input childcare_expenses content list of AsturiasChildcareExpense\n  input residence_in_depopulation_risk_council content boolean\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal deduction_percentage content decimal\n  internal maximum_per_descendant content decimal\n  internal sharing_share content decimal\n  internal amount_per_descendant content list of decimal\n  output childcare_deduction content money\n\ndeclaration scope AsturiasDescendantCareDeduction:\n  # Art. 14 duodecies.1: 600 euros por cada descendiente que genere derecho a la aplicación\n  # del mínimo por descendientes del art. 58 LIRPF, y también hasta que el descendiente\n  # cumpla los 26 años aunque no lo genere, si cumple los restantes requisitos de ese\n  # artículo. Art. 14 duodecies.2: base imponible no superior a 35.000 euros en individual\n  # ni a 45.000 en conjunta. Art. 14 duodecies.3: en el período en que el descendiente\n  # cumpla veintiséis años, el importe se calcula de forma proporcional al número de meses\n  # en que se cumplen los requisitos; el Manual práctico de Renta 2025 precisa que solo\n  # computa hasta el mes anterior a aquel en que cumple esa edad. Art. 14 duodecies.4:\n  # prorrateo por partes iguales entre los contribuyentes con derecho.\n  input descendant_qualifying_months content list of integer\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal sharing_share content decimal\n  internal amount_per_descendant content list of decimal\n  output descendant_care_deduction content money",
+      "catala_metadata_sha256": "481becbcf68389f7b518351bd3a01621c5069e48348be38bf50828bfaebc4b54"
+    },
+    {
+      "id": "W2-AS-11",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Libros de texto y material escolar: tramos por base imponible y tope de familia numerosa (art. 14 ter)",
+      "module_name": "Asturias_school_materials_deduction",
+      "articles": [
+        "Asturias 14 ter"
+      ],
+      "module_header": "> Module Asturias_school_materials_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "libros_texto_material_escolar_art_14_ter": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:459-491"
+      },
+      "scopes": [
+        "AsturiasSchoolMaterialsDeduction"
+      ],
+      "boundary_thresholds": [
+        "$26,000.00",
+        "$37,000.00",
+        "$6,500.00",
+        "$10,000.00",
+        "$12,000.00",
+        "$20,000.00",
+        "$50.00",
+        "$37.50",
+        "$25.00",
+        "$100.00",
+        "$75.00",
+        "$150.00"
+      ],
+      "threshold_articles": {
+        "$26,000.00": "art. 14 ter.2: base imponible en tributación individual",
+        "$37,000.00": "art. 14 ter.2: base imponible en tributación conjunta",
+        "$6,500.00": "art. 14 ter.1.b), tramo 1 individual («Hasta 6 500,00 euros»)",
+        "$10,000.00": "art. 14 ter.1.b), tramos 2 y 3 individuales («Entre 6 500,01 y 10 000,00» y «Entre 10 000,01 y 26 000,00 euros»)",
+        "$12,000.00": "art. 14 ter.1.a), tramo 1 conjunta («Hasta 12 000,00 euros»)",
+        "$20,000.00": "art. 14 ter.1.a), tramo 2 conjunta («Entre 12 000,01 y 20 000,00 euros»)",
+        "$50.00": "art. 14 ter.1.a), tramo 3 conjunta, y art. 14 ter.1.b), tramo 1 individual: 50 euros por descendiente",
+        "$37.50": "art. 14 ter.1.b), tramo 2 individual: 37,50 euros por descendiente",
+        "$25.00": "art. 14 ter.1.b), tramo 3 individual: 25 euros por descendiente",
+        "$100.00": "art. 14 ter.1.a), tramo 1 conjunta: 100 euros por descendiente",
+        "$75.00": "art. 14 ter.1.a), tramo 2 conjunta, y art. 14 ter.1.c) en individual: 75 euros por descendiente",
+        "$150.00": "art. 14 ter.1.c): «150 euros en el supuesto de declaración conjunta»"
+      },
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasSchoolMaterialsDeduction",
+          "name": "school_materials_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasSchoolMaterialsDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AsturiasSchoolMaterialsDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AsturiasSchoolMaterialsDeduction",
+          "name": "school_expenses",
+          "type": "list of AsturiasSchoolExpense",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Un elemento por descendiente: los importes destinados a libros de texto de Educación Primaria y Secundaria Obligatoria, los materiales escolares de esos niveles y las becas y ayudas que cubran esos gastos (art. 14 ter.1 y .4)."
+        },
+        {
+          "scope": "AsturiasSchoolMaterialsDeduction",
+          "name": "large_family_title",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Título de familia numerosa vigente a la fecha de devengo (art. 14 ter.1.c)."
+        },
+        {
+          "scope": "AsturiasSchoolMaterialsDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12): el cuadro del art. 14 ter.1 tiene una columna por modalidad."
+        }
+      ],
+      "notes": [
+        "El art. 14 ter es la única deducción del fragmento con una tabla de límites por tramos de base imponible y con un tope distinto para familias numerosas: un ticket propio, con un solo artículo, porque su estructura no comparte nada con los demás bloques.",
+        "La tabla del art. 14 ter.1 tiene seis celdas de límite por descendiente (tres en individual y tres en conjunta) más el tope de la letra c). El límite depende de la suma de la base imponible general y de la base imponible del ahorro, que es el hecho que el Manual práctico de Renta 2025 publica como casillas [0435] y [0460].",
+        "El Manual práctico de Renta 2025, «Por adquisición de libros de texto y material escolar», resuelve dos cosas que la letra no dice: que los 150 y 75 euros de la letra c) están referidos a cada uno de los hijos y que la minoración por becas se hace por cada hijo sobre la deducción ya limitada, sin poder aplicarse de forma global. Las dos decisiones están en `open_doubts` D-AS-01 y D-AS-02 y se congelan en el scope.",
+        "El art. 14 ter.3 prorratea el importe de la deducción «no así el límite máximo»: el límite es por descendiente y no se divide, solo se divide el importe resultante, la misma lectura que el Manual hace del art. 612-3.5 de Cataluña (ADR 005 §4).",
+        "La deducción es del 100 por ciento del gasto acotado por el límite, y el art. 14 ter.2 excluye por completo la deducción cuando la base imponible supera 26.000 euros en individual o 37.000 en conjunta: por encima del último tramo el límite es $0, no el del tramo siguiente."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_school_materials_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_school_materials_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_school_materials_deduction_oracle.catala_en.md",
+      "scope_count": 1,
+      "catala_metadata": "declaration structure AsturiasSchoolExpense:\n  data deductible_expense content money\n  data scholarships_for_same_expense content money\n\ndeclaration scope AsturiasSchoolMaterialsDeduction:\n  # Art. 14 ter.1: el 100 por ciento de los importes destinados a la adquisición de libros\n  # de texto y material escolar de Educación Primaria y Educación Secundaria Obligatoria,\n  # con el límite por descendiente del cuadro de las letras a) y b) según la suma de la base\n  # imponible general y de la base imponible del ahorro —50, 37,50 y 25 euros en individual\n  # y 100, 75 y 50 en conjunta— y el de la letra c) para los miembros de familia numerosa:\n  # 150 euros en conjunta y 75 en individual. El Manual práctico de Renta 2025 precisa que\n  # los dos importes de la letra c) están referidos a cada uno de los hijos que originen el\n  # derecho y que los límites se aplican individualmente, sin poder aplicarse de forma\n  # global al conjunto de descendientes. Art. 14 ter.2: base imponible no superior a 26.000\n  # euros en individual ni a 37.000 en conjunta. Art. 14 ter.3: el importe de la deducción\n  # —no así el límite máximo— se prorratea por partes iguales. Art. 14 ter.4: la deducción\n  # se minora, por cada descendiente, en las becas y ayudas que cubran esos gastos; el\n  # Manual precisa que la minoración va, también por cada hijo, sobre la deducción ya\n  # limitada.\n  input school_expenses content list of AsturiasSchoolExpense\n  input large_family_title content boolean\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal maximum_per_descendant content decimal\n  internal sharing_share content decimal\n  internal amount_per_descendant content list of decimal\n  output school_materials_deduction content money",
+      "catala_metadata_sha256": "b9a88af33cfb718d7ce18062dfc3e141ade8a65819ccb448717944033cce9760"
+    },
+    {
+      "id": "W2-AS-12",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Establecimiento como autónomos y gastos de transporte público en concejos en riesgo de despoblamiento (arts. 14 quinquies y 14 sexies)",
+      "module_name": "Asturias_selfemployment_and_transport_deductions",
+      "articles": [
+        "Asturias 14 quinquies",
+        "Asturias 14 sexies"
+      ],
+      "module_header": "> Module Asturias_selfemployment_and_transport_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "autonomos_concejos_art_14_quinquies": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:509-529",
+        "transporte_publico_concejos_art_14_sexies": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:531-559"
+      },
+      "scopes": [
+        "AsturiasNewSelfEmploymentDeduction",
+        "AsturiasPublicTransportDeduction"
+      ],
+      "boundary_thresholds": [
+        "$35,000.00",
+        "$45,000.00",
+        "$100.00",
+        "$300.00",
+        "10 %"
+      ],
+      "threshold_articles": {
+        "$35,000.00": "art. 14 quinquies.5 y art. 14 sexies.5: base imponible en tributación individual",
+        "$45,000.00": "art. 14 quinquies.5 y art. 14 sexies.5: base imponible en tributación conjunta",
+        "$100.00": "art. 14 sexies.1: «con el límite de 100 euros» y art. 14 sexies.2, cuarto párrafo",
+        "$300.00": "art. 14 sexies.2: «con el límite de 300 euros»",
+        "10 %": "art. 14 sexies.2: «el 10 por ciento de los gastos de transporte originados»"
+      },
+      "fixed_amounts": [
+        "$1,000.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasNewSelfEmploymentDeduction",
+          "name": "new_self_employment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasPublicTransportDeduction",
+          "name": "public_transport_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasNewSelfEmploymentDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AsturiasNewSelfEmploymentDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AsturiasPublicTransportDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AsturiasPublicTransportDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AsturiasNewSelfEmploymentDeduction",
+          "name": "entitled_taxpayers",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Contribuyentes de la unidad familiar que cumplen los requisitos del art. 14 quinquies: 1 en tributación individual. El alta, su mantenimiento un año, el cese en los seis meses anteriores y la residencia en el concejo los acredita el llamador."
+        },
+        {
+          "scope": "AsturiasNewSelfEmploymentDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."
+        },
+        {
+          "scope": "AsturiasPublicTransportDeduction",
+          "name": "entitled_taxpayers",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Contribuyentes de la unidad familiar con derecho al límite de 100 euros: 1 en tributación individual."
+        },
+        {
+          "scope": "AsturiasPublicTransportDeduction",
+          "name": "transport_pass_expenses",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Gastos efectivos en abonos de transporte público unipersonales y nominales de los contribuyentes con derecho (art. 14 sexies.1 y el límite de gastos efectivos del apartado 2)."
+        },
+        {
+          "scope": "AsturiasPublicTransportDeduction",
+          "name": "descendants_studying_outside_council_expenses",
+          "type": "list of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Un elemento por descendiente que curse estudios fuera del concejo, ya atribuido a este contribuyente: el apartado 2 prorratea entre los de idéntico grado de parentesco y atribuye la deducción a los de grado más cercano."
+        },
+        {
+          "scope": "AsturiasPublicTransportDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."
+        }
+      ],
+      "notes": [
+        "Los dos artículos son deducciones ligadas a la residencia en concejos en riesgo de despoblamiento o en crisis demográfica, con el mismo límite de base imponible y la regla de multiplicación por contribuyente en tributación conjunta: el bloque homogéneo de AGENTS.md §5.3.",
+        "El art. 14 quinquies.5 y el art. 14 sexies.2, cuarto párrafo, multiplican el importe por el número de contribuyentes de la unidad familiar con derecho: no es un prorrateo, es una multiplicación, y el scope la aplica con `entitled_taxpayers` sin dividir por nadie.",
+        "El incremento del art. 14 sexies.2 es un 10 por ciento con tope de 300 euros **por descendiente** y tanto en individual como en conjunta: no se prorratea y el llamador entrega el gasto ya atribuido (ADR 004 §8).",
+        "El Manual práctico de Renta 2025, «Para contribuyentes que se establezcan como autónomos en concejos en riesgo de despoblamiento o en crisis demográfica», confirma los 1.000 euros por contribuyente, la multiplicación en conjunta y los umbrales de 35.000 / 45.000 euros, y precisa que la residencia se mide con el art. 9 LIRPF «con independencia de que, posteriormente, no se mantenga dicha residencia».",
+        "«Por gastos de transporte público para residentes en concejos en riesgo de despoblamiento o en crisis demográfica» confirma el 100 por cien con límite de 100 euros, que «se trata de un importe máximo por contribuyente», que en conjunta «dicho límite se multiplicará por el número de miembros con derecho a la deducción» y que el incremento por descendientes es del 10 por ciento con 300 euros por descendiente."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_selfemployment_and_transport_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_selfemployment_and_transport_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_selfemployment_and_transport_deductions_oracle.catala_en.md",
+      "scope_count": 2,
+      "catala_metadata": "declaration scope AsturiasNewSelfEmploymentDeduction:\n  # Art. 14 quinquies.1: 1.000 euros para los contribuyentes que comiencen el ejercicio de\n  # una actividad en el Principado como trabajadores autónomos o por cuenta propia, cuando\n  # su residencia habitual se ubique en concejos en riesgo de despoblamiento o en crisis\n  # demográfica. Art. 14 quinquies.3: se aplica en el período del alta y la situación ha de\n  # mantenerse un año, salvo fallecimiento. Art. 14 quinquies.4: no alcanza a quien cesó en\n  # la misma actividad en los seis meses anteriores. Art. 14 quinquies.5: base imponible no\n  # superior a 35.000 euros en individual ni a 45.000 en conjunta y, en tributación\n  # conjunta, el importe se multiplica por el número de contribuyentes con derecho.\n  input entitled_taxpayers content integer\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  output new_self_employment_deduction content money\n\ndeclaration scope AsturiasPublicTransportDeduction:\n  # Art. 14 sexies.1: el importe de los gastos en abonos de transporte público de carácter\n  # unipersonal y nominal, con el límite de 100 euros. El cuarto párrafo del apartado 2\n  # multiplica ese límite por el número de contribuyentes con derecho cuando se tributa\n  # conjuntamente, siempre con el límite de los gastos efectivos en que se haya incurrido.\n  # Art. 14 sexies.2: además, el 10 por ciento de los gastos de transporte de cada\n  # descendiente que genere derecho al mínimo por descendientes y curse bachillerato,\n  # formación profesional o enseñanzas universitarias fuera del concejo, con el límite de\n  # 300 euros. Art. 14 sexies.5: base imponible no superior a 35.000 euros en individual ni\n  # a 45.000 en conjunta.\n  # Precondición del llamador: `descendants_studying_outside_council_expenses` llega ya\n  # atribuido a este contribuyente —el apartado 2 prorratea por partes iguales entre los de\n  # idéntico grado de parentesco y atribuye la deducción a los de grado más cercano—, igual\n  # que los abonos de los contribuyentes con derecho en el límite de 100 euros.\n  input transport_pass_expenses content money\n  input entitled_taxpayers content integer\n  input descendants_studying_outside_council_expenses content list of money\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal transport_pass_limit content decimal\n  internal descendant_increments content list of decimal\n  output public_transport_deduction content money",
+      "catala_metadata_sha256": "20a4caafb84e258afbddc72be275e5540ef1e783d0261292da3ed5158a28460a"
+    },
+    {
+      "id": "W2-AS-17",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Certificación de la gestión forestal sostenible (art. 14)",
+      "module_name": "Asturias_forest_certification_deduction",
+      "articles": [
+        "Asturias 14"
+      ],
+      "module_header": "> Module Asturias_forest_certification_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "certificacion_gestion_forestal_art_14": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:425-433"
+      },
+      "scopes": [
+        "AsturiasForestCertificationDeduction"
+      ],
+      "boundary_thresholds": [
+        "$1,000.00",
+        "30 %"
+      ],
+      "threshold_articles": {
+        "$1,000.00": "art. 14.3: «el importe máximo será de 1.000 euros por contribuyente»",
+        "30 %": "art. 14.1: «podrán aplicar una deducción del 30 por ciento de las cantidades invertidas»"
+      },
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasForestCertificationDeduction",
+          "name": "forest_certification_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasForestCertificationDeduction",
+          "name": "investment_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cantidades invertidas durante el ejercicio en la obtención de la certificación de la gestión forestal sostenible, incluidos todos los costes asociados (art. 14.2)."
+        },
+        {
+          "scope": "AsturiasForestCertificationDeduction",
+          "name": "public_subsidies_for_certification",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Subvenciones recibidas por el propietario de la finca para la obtención de la certificación, que el art. 14.2 excluye de la base."
+        },
+        {
+          "scope": "AsturiasForestCertificationDeduction",
+          "name": "taxpayers_sharing_deduction",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Contribuyentes con derecho a la deducción por los mismos bienes que tributan individualmente (art. 14.4); 1 si no hay concurrencia."
+        }
+      ],
+      "notes": [
+        "Un solo artículo con tres operaciones encadenadas: excluir las subvenciones de la base (art. 14.2), aplicar el 30 por ciento y acotar en 1.000 euros por contribuyente (art. 14.3). La cadena se arrastra en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.d.1).",
+        "El art. 14.3 limita el importe en 1.000 euros «por contribuyente» y el art. 14.4 prorratea «la deducción» por partes iguales entre los contribuyentes con derecho sobre los mismos bienes. Las dos frases no se reconcilian solas y el Manual práctico de Renta 2025 repite las dos, pero precisa que los «mismos bienes» son los montes de varios dueños pro indiviso: lo que se reparte es una deducción referida a una certificación común. El ADR 007 §6 confirma la lectura literal —acotar en 1.000 euros y después prorratear—, que es la única que hace operativo el apartado 4 y no deja a ningún contribuyente por encima de su tope.",
+        "«Por certificación de la gestión forestal sostenible» confirma el 30 por ciento, la exclusión de las subvenciones y el máximo de 1.000 euros por contribuyente, y precisa que «se entenderá por los mismos bienes… los montes… que constituyan una finca o parcela independiente»: el hecho llega ya atribuido por el llamador."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_forest_certification_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_forest_certification_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_forest_certification_deduction_oracle.catala_en.md",
+      "scope_count": 1,
+      "catala_metadata": "declaration scope AsturiasForestCertificationDeduction:\n  # Art. 14.1: 30 por ciento de las cantidades invertidas durante el ejercicio para la\n  # obtención de la certificación de la gestión forestal sostenible de la Entidad Solicitante\n  # de la Certificación Forestal Regional del Principado o entidad equivalente, por los\n  # propietarios de montes ubicados en el territorio de la Comunidad. Art. 14.2: la base\n  # incluye todos los costes asociados a la certificación y excluye las subvenciones\n  # recibidas para ese fin. Art. 14.3: la deducción se aplica en el ejercicio en que se\n  # obtenga la certificación y el importe máximo es de 1.000 euros por contribuyente.\n  # Art. 14.4: prorrateo por partes iguales entre los contribuyentes con derecho en relación\n  # con los mismos bienes que tributen individualmente.\n  input investment_amount content money\n  input public_subsidies_for_certification content money\n  input taxpayers_sharing_deduction content integer\n  internal maximum_deduction_base content decimal\n  internal deduction_base content decimal\n  internal maximum_deduction content decimal\n  internal sharing_share content decimal\n  output forest_certification_deduction content money",
+      "catala_metadata_sha256": "907d5afd65829c0e055996c9f58c3fa8b242d436341c8b3ad3b9e5fd072efe89"
+    },
+    {
+      "id": "W2-AS-18",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Descendientes en caso de fallecimiento de progenitor por accidente laboral (art. 14 septendecies)",
+      "module_name": "Asturias_work_accident_descendants_deduction",
+      "articles": [
+        "Asturias 14 septendecies"
+      ],
+      "module_header": "> Module Asturias_work_accident_descendants_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "descendientes_fallecimiento_progenitor_art_14_septendecies": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:793-799"
+      },
+      "scopes": [
+        "AsturiasWorkAccidentDescendantsDeduction"
+      ],
+      "boundary_thresholds": [],
+      "threshold_articles": {},
+      "fixed_amounts": [
+        "$1,000.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasWorkAccidentDescendantsDeduction",
+          "name": "work_accident_descendants_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasWorkAccidentDescendantsDeduction",
+          "name": "entitled_descendants",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Descendientes que generan derecho al mínimo por descendientes del art. 58 LIRPF. El Manual práctico de Renta 2025 precisa que solo computan los descendientes comunes con el progenitor difunto y que el nasciturus genera derecho desde su nacimiento: el llamador entrega el número ya filtrado."
+        },
+        {
+          "scope": "AsturiasWorkAccidentDescendantsDeduction",
+          "name": "other_parent_death_by_work_accident",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fallecimiento del otro progenitor como consecuencia de un accidente laboral (art. 14 septendecies.1), con independencia de que se haya producido antes o durante el ejercicio y del régimen de guarda o custodia de los progenitores."
+        }
+      ],
+      "notes": [
+        "Un solo artículo con una cuantía fija por descendiente y sin umbral de base imponible ni prorrateo: el art. 14 septendecies.2 solo fija el ámbito temporal («hasta la fecha en que el descendiente deje de generar el derecho»), que el llamador resuelve al contar los descendientes.",
+        "El Manual práctico de Renta 2025, «Por descendientes en caso de fallecimiento de progenitor como consecuencia de accidentes laborales», precisa tres hechos que el texto no contiene y que acredita el llamador: solo computan los descendientes comunes con el progenitor difunto, el nasciturus genera derecho desde el nacimiento y la deducción se aplica aunque el fallecimiento sea anterior al ejercicio.",
+        "El art. 14 septendecies no tiene prorrateo: es una deducción por descendiente y el derecho nace en el progenitor superviviente, no en la unidad familiar."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_work_accident_descendants_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_work_accident_descendants_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_work_accident_descendants_deduction_oracle.catala_en.md",
+      "scope_count": 1,
+      "catala_metadata": "declaration scope AsturiasWorkAccidentDescendantsDeduction:\n  # Art. 14 septendecies.1: 1.000 euros por cada descendiente que genere derecho a la\n  # aplicación del mínimo por descendientes del art. 58 LIRPF, cuando se haya producido el\n  # fallecimiento del otro progenitor como consecuencia de un accidente laboral.\n  # Art. 14 septendecies.2: la deducción se aplica hasta la fecha en que el descendiente deje\n  # de generar ese derecho. El Manual práctico de Renta 2025 precisa que solo se computan los\n  # descendientes comunes con el progenitor difunto; el llamador entrega el número ya\n  # filtrado por esa circunstancia y por el fallecimiento accidental.\n  input entitled_descendants content integer\n  input other_parent_death_by_work_accident content boolean\n  output work_accident_descendants_deduction content money",
+      "catala_metadata_sha256": "41068e051e4b87204bb293064ad61a2651cf4feb9c3d3af222249dc1a5fe192a"
     }
   ]
 }

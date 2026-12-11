@@ -128,6 +128,19 @@ scope Test_W2AS17_Base_Del_Tope_Mas_Un_Centimo:
   assertion result.forest_certification_deduction = $1,000.00
 
 #[test]
+declaration scope Test_W2AS17_Tope_Mas_Un_Centimo:
+  output result scope Asturias_forest_certification_deduction.AsturiasForestCertificationDeduction
+
+scope Test_W2AS17_Tope_Mas_Un_Centimo:
+  # u + 0.01 del tope: sin el límite del art. 14.3, 30 % × 3.333,37 = 1.000,011 redondearía a
+  # 1.000,01; el tope lo deja en 1.000,00.
+  definition result.investment_amount equals $3,333.37
+  definition result.public_subsidies_for_certification equals $0.00
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.forest_certification_deduction < $1,000.01
+  assertion result.forest_certification_deduction = $1,000.00
+
+#[test]
 declaration scope Test_W2AS17_Mitad_De_Centimo_Al_Alza:
   output result scope Asturias_forest_certification_deduction.AsturiasForestCertificationDeduction
 

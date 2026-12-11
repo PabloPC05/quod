@@ -305,7 +305,7 @@ scope Test_W2AR06_Limite_Individual_Frontera_Inferior:
   definition result.accrual_date equals |2026-12-31|
   definition result.first_home equals true
   definition result.located_in_rural_nucleus equals true
-  definition result.general_tax_base equals $26,549.99
+  definition result.general_tax_base equals $20,999.99 + $5,550.00
   definition result.savings_tax_base equals $0.00
   definition result.taxpayer_personal_allowance equals $5,550.00
   definition result.descendants_allowance equals $0.00
@@ -325,7 +325,7 @@ scope Test_W2AR06_Limite_Individual_En_El_Umbral:
   definition result.accrual_date equals |2026-12-31|
   definition result.first_home equals true
   definition result.located_in_rural_nucleus equals true
-  definition result.general_tax_base equals $26,550.00
+  definition result.general_tax_base equals $21,000.00 + $5,550.00
   definition result.savings_tax_base equals $0.00
   definition result.taxpayer_personal_allowance equals $5,550.00
   definition result.descendants_allowance equals $0.00
@@ -344,7 +344,7 @@ scope Test_W2AR06_Limite_Individual_Frontera_Superior:
   definition result.accrual_date equals |2026-12-31|
   definition result.first_home equals true
   definition result.located_in_rural_nucleus equals true
-  definition result.general_tax_base equals $26,550.01
+  definition result.general_tax_base equals $21,000.01 + $5,550.00
   definition result.savings_tax_base equals $0.00
   definition result.taxpayer_personal_allowance equals $5,550.00
   definition result.descendants_allowance equals $0.00
@@ -410,7 +410,7 @@ scope Test_W2AR06_Limite_Conjunto_Frontera_Inferior:
   definition result.accrual_date equals |2026-12-31|
   definition result.first_home equals true
   definition result.located_in_rural_nucleus equals true
-  definition result.general_tax_base equals $40,549.99
+  definition result.general_tax_base equals $34,999.99 + $5,550.00
   definition result.savings_tax_base equals $0.00
   definition result.taxpayer_personal_allowance equals $5,550.00
   definition result.descendants_allowance equals $0.00
@@ -429,7 +429,7 @@ scope Test_W2AR06_Limite_Conjunto_En_El_Umbral:
   definition result.accrual_date equals |2026-12-31|
   definition result.first_home equals true
   definition result.located_in_rural_nucleus equals true
-  definition result.general_tax_base equals $40,550.00
+  definition result.general_tax_base equals $35,000.00 + $5,550.00
   definition result.savings_tax_base equals $0.00
   definition result.taxpayer_personal_allowance equals $5,550.00
   definition result.descendants_allowance equals $0.00
@@ -448,7 +448,7 @@ scope Test_W2AR06_Limite_Conjunto_Frontera_Superior:
   definition result.accrual_date equals |2026-12-31|
   definition result.first_home equals true
   definition result.located_in_rural_nucleus equals true
-  definition result.general_tax_base equals $40,550.01
+  definition result.general_tax_base equals $35,000.01 + $5,550.00
   definition result.savings_tax_base equals $0.00
   definition result.taxpayer_personal_allowance equals $5,550.00
   definition result.descendants_allowance equals $0.00

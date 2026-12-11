@@ -122,7 +122,7 @@ scope Test_W2AR04_Coder_C_Individual_Por_Debajo:
   # 21.000,00.
   definition result.dependents equals [
               Aragon_dependent_care_deduction.AragonDependentPerson { -- annual_income_excluding_exempt: $3,000.00 -- cohabitation_months: 12 -- taxpayers_sharing_deduction: 1 }]
-  definition result.general_tax_base equals $26,549.99
+  definition result.general_tax_base equals $20,999.99 + $5,550.00
   definition result.savings_tax_base equals $0
   definition result.taxpayer_personal_allowance equals $5,550.00
   definition result.descendants_allowance equals $0
@@ -140,7 +140,7 @@ scope Test_W2AR04_Coder_C_Individual_En_El_Umbral:
   # `u` del límite individual: «no puede ser superior a» deja dentro los 21.000,00 exactos.
   definition result.dependents equals [
               Aragon_dependent_care_deduction.AragonDependentPerson { -- annual_income_excluding_exempt: $3,000.00 -- cohabitation_months: 12 -- taxpayers_sharing_deduction: 1 }]
-  definition result.general_tax_base equals $26,550.00
+  definition result.general_tax_base equals $21,000.00 + $5,550.00
   definition result.savings_tax_base equals $0
   definition result.taxpayer_personal_allowance equals $5,550.00
   definition result.descendants_allowance equals $0
@@ -158,7 +158,7 @@ scope Test_W2AR04_Coder_C_Individual_Sobre_El_Umbral:
   # `u + 0.01` del límite individual: 21.000,01 euros de resultado retiran la deducción.
   definition result.dependents equals [
               Aragon_dependent_care_deduction.AragonDependentPerson { -- annual_income_excluding_exempt: $3,000.00 -- cohabitation_months: 12 -- taxpayers_sharing_deduction: 1 }]
-  definition result.general_tax_base equals $26,550.01
+  definition result.general_tax_base equals $21,000.01 + $5,550.00
   definition result.savings_tax_base equals $0
   definition result.taxpayer_personal_allowance equals $5,550.00
   definition result.descendants_allowance equals $0
@@ -199,7 +199,7 @@ scope Test_W2AR04_Coder_C_Conjunta_Por_Debajo:
   # 35.000,00.
   definition result.dependents equals [
               Aragon_dependent_care_deduction.AragonDependentPerson { -- annual_income_excluding_exempt: $3,000.00 -- cohabitation_months: 12 -- taxpayers_sharing_deduction: 1 }]
-  definition result.general_tax_base equals $40,549.99
+  definition result.general_tax_base equals $34,999.99 + $5,550.00
   definition result.savings_tax_base equals $0
   definition result.taxpayer_personal_allowance equals $5,550.00
   definition result.descendants_allowance equals $0
@@ -217,7 +217,7 @@ scope Test_W2AR04_Coder_C_Conjunta_En_El_Umbral:
   # `u` del límite conjunto: 35.000,00 euros exactos conservan la deducción.
   definition result.dependents equals [
               Aragon_dependent_care_deduction.AragonDependentPerson { -- annual_income_excluding_exempt: $3,000.00 -- cohabitation_months: 12 -- taxpayers_sharing_deduction: 1 }]
-  definition result.general_tax_base equals $40,550.00
+  definition result.general_tax_base equals $35,000.00 + $5,550.00
   definition result.savings_tax_base equals $0
   definition result.taxpayer_personal_allowance equals $5,550.00
   definition result.descendants_allowance equals $0
@@ -235,7 +235,7 @@ scope Test_W2AR04_Coder_C_Conjunta_Sobre_El_Umbral:
   # `u + 0.01` del límite conjunto: 35.000,01 euros de resultado retiran la deducción.
   definition result.dependents equals [
               Aragon_dependent_care_deduction.AragonDependentPerson { -- annual_income_excluding_exempt: $3,000.00 -- cohabitation_months: 12 -- taxpayers_sharing_deduction: 1 }]
-  definition result.general_tax_base equals $40,550.01
+  definition result.general_tax_base equals $35,000.01 + $5,550.00
   definition result.savings_tax_base equals $0
   definition result.taxpayer_personal_allowance equals $5,550.00
   definition result.descendants_allowance equals $0
