@@ -76,6 +76,12 @@
       "summary": "La remisión a la comprobación de la situación patrimonial del régimen de 2012 se ha dejado como hecho acreditado del llamador, sin entrada propia en el scope, porque la spec congelada no la incluye. Si el Planner quiere declararla, hace falta una entrada booleana nueva.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "scripts/run_wave2_queue.py",
+      "summary": "El «0 fallidos de 0 (—)» del cruce ciego no es una discrepancia del módulo: es `NixEnvironment` perdiendo el `PATH` del `shellHook` del flake. `nix print-dev-env --json` no recoge el `export PATH=${packages.catala-ocamlc}/bin:$PATH` de `flake.nix:58-62`, así que el `nix` de guardia ejecuta `clerk test` sin el `ocamlc` envuelto de `nix/ocaml-libdir.nix` y clerk muere con `Required OCaml library not found at «…/ocaml-5.5.2/lib/ocaml/zarith»` (rc 123) en los tres backends: sin tabla de resumen, `backend_result` devuelve 0 de 0 y el veredicto sale rojo para los dos roles. Con el `PATH` del shellHook repuesto, el mismo cruce da 44/44 (Coder) y 51/51 (Oracle) en c, ocaml y python. Arreglo: cachear el entorno con `nix develop --command env -0` (que sí aplica el hook) en vez de `print-dev-env --json`, o anteponer `${packages.catala-ocamlc}/bin`; mientras tanto, `run_wave2_queue.py run --no-cache-nix-env` restaura el camino que sí funciona.",
+      "severity": "media",
+      "needs_adr": false
     }
   ],
   "checks_run": [
