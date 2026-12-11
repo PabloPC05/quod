@@ -51,9 +51,20 @@
       "article": "110-13.2 con 110-1",
       "summary": "La cuota íntegra autonómica de la base general llega como entrada de W2-AR-01, pero los casos de §12 la alimentan con las cuotas que resultan de la tabla del art. 110-1 comprobada fila a fila (13.072,50 × 9,50 % = 1.241,89; 2.218,39; 4.580,89; 7.455,79; 8.993,29; 13.593,29; 15.993,29; 25.993,29) y con el límite en el tramo inferior (21.210,00 exacta pertenece a la fila de 21.210,00), de modo que una divergencia de la escala salta al cruzar los dos módulos.",
       "adr": "003"
+    },
+    {
+      "article": "110-12.1 y 110-13.2",
+      "summary": "Recálculo ciego de los 46 casos desde el texto fijado, sin ejecutar el módulo: las dos fórmulas de §2 (10 % de min(cantidades, 4.800,00) con umbral 15.000,00 / 25.000,00 según el modo, y 30 % de cuota íntegra × base de arrendamientos ÷ base liquidable general total) reproducen los 46 valores esperados al céntimo, incluida la tabla del art. 110-1 usada como entrada (21.210,00 → 2.218,39; 45.000,00 → 6.068,29; 60.000,00 → 8.993,29; 150.000,00 → 31.093,29) y el caso de control del ADR 006 §2 (5.377,13 / 45.000,00 / 15.000,00 → 537,71). Ningún caso se ha ajustado a lo que devuelve el módulo.",
+      "adr": "003"
     }
   ],
   "open_doubts": [
+    {
+      "article": "cierre del ticket",
+      "summary": "La verificación ciega recibida da «0 fallidos de 0 (—)» en los tres backends del fichero del Oracle, que es la fila que `run_wave2_queue.role_failures` imprime cuando el backend queda en `status: error`, es decir cuando `clerk test` no emite ninguna fila de resumen: no es que 46 casos fallaran, es que no se ejecutó ninguno. La misma máquina y las mismas ramas (oracle 37ccd37, coder 2f138db) dan el resultado contrario al repetir el cruce ciego: `clerk typecheck` en verde, contrato del fichero en verde y 46/46 casos pasando en c, ocaml y python (el fichero del Coder, 31/31 en los tres). En la rama del Oracle sola el módulo es todavía el esqueleto de `wire_wave2.py` (las variables están declaradas y nunca definidas, «no applicable rule to define this variable»), de modo que allí los 46 casos fallan por construcción y el único número interpretable es el del cruce. No hay nada que un ADR pueda decidir aquí: los valores son los del texto fijado y el módulo concuerda con ellos al céntimo, así que no se marca `needs_adr` (bloquearía la puerta de tanda por un artefacto de medida). Lo que hay que repetir es la medición, no los casos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
     {
       "article": "110-13.2",
       "summary": "El precepto no contempla que la base liquidable general de los arrendamientos supere la base liquidable general total, porque aquella es una parte de esta (ADR 003 §4.4: dato fuera de dominio del llamador). Ni la spec congelada ni el ADR 006 §2 dicen si la proporción se acota en 1 cuando supera la unidad: sin acotar, 50.000,00 sobre 45.000,00 daría $1,792.38; acotada, $1,613.14. No se ha congelado ningún test sobre ese supuesto; conviene que el módulo documente la precondición al lado del scope.",
@@ -77,6 +88,11 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-09 --role oracle",
       "status": "ok",
       "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AR-09 --coder-branch wave2/W2-AR-09/coder-r2 --oracle-branch wave2/W2-AR-09/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": 913
     }
   ]
 }
