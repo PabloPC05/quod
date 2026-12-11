@@ -70,6 +70,63 @@ declaration scope Test_Galicia_Base_0_00:
 ```
 """
 
+# Ticket con la puerta de fronteras activa: un umbral en dinero y las cuatro clases de borde.
+BOUNDARY_TICKET = {
+    "boundary_thresholds": ["$12,450.00"],
+    "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list",
+        "boundary_dates",
+    ],
+}
+
+# Fichero de tests que cubre los tres puntos del umbral (`u-0.01`, `u`, `u+0.01`) y las cuatro
+# clases de entrada con la evidencia exacta que busca `scripts/check_boundaries.py`.
+BOUNDARIES_OK = """\
+# tests de frontera
+
+```catala
+#[test]
+declaration scope Test_Galicia_Base_12449_99:
+  output result content money equals $12,449.99
+
+#[test]
+declaration scope Test_Galicia_Base_12450_00:
+  output result content money equals $12,450.00
+
+#[test]
+declaration scope Test_Galicia_Base_12450_01:
+  output result content money equals $12,450.01
+
+#[test]
+declaration scope Test_Galicia_Negative:
+  output result content money equals -$1,000.00
+
+#[test]
+declaration scope Test_Galicia_Zero_Divisor:
+  definition galicia_sharing_base equals 0
+
+#[test]
+declaration scope Test_Galicia_Lists:
+  output vacia content list of money equals []
+  output unitaria content list of money equals [$1,000.00]
+
+#[test]
+declaration scope Test_Galicia_Leap:
+  output fecha content date equals |2024-02-29|
+```
+"""
+
+# El mismo fichero sin el punto superior del umbral: le falta `u+0.01`.
+BOUNDARIES_MISSING_TOP = BOUNDARIES_OK.replace("$12,450.01", "$12,450.02")
+
+# Y sin el importe negativo: le falta la evidencia de `negative_money`.
+BOUNDARIES_MISSING_EDGE = BOUNDARIES_OK.replace("-$1,000.00", "$1,000.00")
+
+# Y sin las dos cosas: ni `u+0.01` ni la evidencia de `negative_money`.
+BOUNDARIES_MISSING_TOP_AND_EDGE = BOUNDARIES_MISSING_TOP.replace("-$1,000.00", "$1,000.00")
+
 
 class FakeExecutor:
     """Ejecutor inyectado: responde por comando y apunta todo lo que se le pide."""
@@ -140,7 +197,7 @@ class FakeExecutor:
         return [argv for argv in self.argv_list if argv[: len(prefix)] == list(prefix)]
 
 
-def build_repo(root: Path) -> None:
+def build_repo(root: Path, *, ticket_overrides: dict | None = None) -> None:
     """Repo sintético con el ticket en la fusión del Integrador y el módulo del Coder."""
     ticket = {
         "id": TICKET_ID,
@@ -153,6 +210,7 @@ def build_repo(root: Path) -> None:
         "articles": ["Galicia 4"],
         "edge_classes_strict": True,
     }
+    ticket.update(ticket_overrides or {})
     (root / "docs").mkdir(parents=True, exist_ok=True)
     (root / "docs" / "WAVE2_BACKLOG.json").write_text(
         json.dumps({"wave": 2, "tickets": [ticket]}), encoding="utf-8"
@@ -164,10 +222,13 @@ def build_repo(root: Path) -> None:
 
 
 class TemporaryRepoTest(unittest.TestCase):
+    # Claves que el test añade al ticket del backlog (umbrales y clases de borde, sobre todo).
+    ticket_overrides: dict = {}
+
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
-        build_repo(self.root)
+        build_repo(self.root, ticket_overrides=self.ticket_overrides)
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
@@ -227,6 +288,14 @@ class CruceEnVerdeTest(TemporaryRepoTest):
         self.assertEqual(len(executor.commands("git", "worktree", "remove", "--force")), 1)
         assert executor.temp_dir is not None
         self.assertFalse(executor.temp_dir.exists())
+
+    def test_el_ticket_sin_umbrales_ni_clases_no_abre_la_puerta(self) -> None:
+        """Un ticket sin umbrales ni `edge_classes` no tiene nada que exigir en fronteras."""
+        executor = FakeExecutor(files={ORACLE_FILE: ORACLE_OK})
+        report = self.run_cross_check(executor)
+        self.assertTrue(report["ok"], report["problems"])
+        self.assertEqual(report["boundaries"]["problems"], [])
+        self.assertEqual(report["boundaries"]["per_role"], {"coder": [], "oracle": []})
 
     def test_el_resumen_no_incluye_el_codigo_del_coder(self) -> None:
         executor = FakeExecutor(files={ORACLE_FILE: ORACLE_OK})
@@ -345,6 +414,146 @@ class LimpiezaTest(TemporaryRepoTest):
         self.assertEqual(len(executor.commands("git", "worktree", "prune")), 1)
 
 
+class FronterasTest(TemporaryRepoTest):
+    """Puerta de fronteras y clases de borde: sin ellas el cruce no puede ser verde."""
+
+    ticket_overrides = BOUNDARY_TICKET
+
+    def oracle_text(self, body: str) -> str:
+        """Fichero del Oracle con su `> Using` y el cuerpo de fronteras del test."""
+        return f"> Using {MODULE}\n\n{body}"
+
+    def test_un_umbral_sin_el_punto_superior_deja_el_cruce_en_rojo(self) -> None:
+        executor = FakeExecutor(
+            files={
+                CODER_FILE: BOUNDARIES_MISSING_TOP,
+                ORACLE_FILE: self.oracle_text(BOUNDARIES_MISSING_TOP),
+            }
+        )
+        report = self.run_cross_check(executor)
+
+        self.assertFalse(report["ok"])
+        problems = " ".join(report["boundaries"]["problems"])
+        self.assertIn("$12,450.01", problems)
+        self.assertIn("fronteras incompletas", problems)
+        # El cruce no se salta los tests: corre igual y el hueco va aparte.
+        self.assertEqual(report["files"]["oracle"]["python"]["status"], "ok")
+
+    def test_una_clase_de_borde_sin_evidencia_deja_el_cruce_en_rojo(self) -> None:
+        executor = FakeExecutor(
+            files={
+                CODER_FILE: BOUNDARIES_MISSING_EDGE,
+                ORACLE_FILE: self.oracle_text(BOUNDARIES_MISSING_EDGE),
+            }
+        )
+        report = self.run_cross_check(executor)
+
+        self.assertFalse(report["ok"])
+        problems = " ".join(report["boundaries"]["problems"])
+        self.assertIn("negative_money", problems)
+
+    def test_las_fronteras_y_las_cuatro_clases_completas_pasan(self) -> None:
+        executor = FakeExecutor(
+            files={CODER_FILE: BOUNDARIES_OK, ORACLE_FILE: self.oracle_text(BOUNDARIES_OK)}
+        )
+        report = self.run_cross_check(executor)
+
+        self.assertTrue(report["ok"], report["boundaries"]["problems"])
+        self.assertEqual(report["boundaries"]["problems"], [])
+        self.assertEqual(report["boundaries"]["per_role"], {"coder": [], "oracle": []})
+
+    def test_cada_hueco_se_atribuye_al_fichero_de_su_rol(self) -> None:
+        """El Oracle recibe su hueco, y solo el suyo: lo del Coder se queda en el Coder."""
+        executor = FakeExecutor(
+            files={
+                CODER_FILE: BOUNDARIES_MISSING_TOP,
+                ORACLE_FILE: self.oracle_text(BOUNDARIES_MISSING_TOP_AND_EDGE),
+            }
+        )
+        report = self.run_cross_check(executor)
+        per_role = report["boundaries"]["per_role"]
+        coder, oracle = " ".join(per_role["coder"]), " ".join(per_role["oracle"])
+
+        self.assertFalse(report["ok"])
+        # El Coder solo tiene el hueco del umbral; el importe negativo lo aporta su fichero.
+        self.assertIn("$12,450.01", coder)
+        self.assertNotIn("negative_money", coder)
+        # El Oracle tiene los dos huecos de su fichero, sin una sola ruta del Coder.
+        self.assertIn("$12,450.01", oracle)
+        self.assertIn("negative_money", oracle)
+        self.assertNotIn(CODER_FILE, oracle)
+        self.assertEqual(len(report["boundaries"]["problems"]), 1)
+
+    def test_la_puerta_es_del_conjunto_de_ficheros_del_ticket(self) -> None:
+        """El hueco de un fichero que cubre el otro no bloquea: manda el conjunto, como en repo."""
+        executor = FakeExecutor(
+            files={
+                CODER_FILE: BOUNDARIES_MISSING_EDGE,
+                ORACLE_FILE: self.oracle_text(BOUNDARIES_OK),
+            }
+        )
+        report = self.run_cross_check(executor)
+
+        self.assertTrue(report["ok"], report["boundaries"]["problems"])
+        self.assertEqual(report["boundaries"]["problems"], [])
+
+    def test_solo_cuentan_los_ficheros_del_ticket(self) -> None:
+        """Un fichero suelto del worktree fusionado no tapa el hueco: la puerta es del ticket."""
+        ajeno = "src/ccaa/tests/test_otro_ticket.catala_en.md"
+        executor = FakeExecutor(
+            files={
+                CODER_FILE: BOUNDARIES_MISSING_TOP,
+                ORACLE_FILE: self.oracle_text(BOUNDARIES_MISSING_TOP),
+                ajeno: BOUNDARIES_OK,
+            }
+        )
+        report = self.run_cross_check(executor)
+
+        self.assertFalse(report["ok"])
+        self.assertIn("$12,450.01", " ".join(report["boundaries"]["problems"]))
+        self.assertNotIn(ajeno, " ".join(report["boundaries"]["problems"]))
+
+    def test_el_resumen_legible_lista_los_huecos_y_queda_en_rojo(self) -> None:
+        executor = FakeExecutor(
+            files={
+                CODER_FILE: BOUNDARIES_MISSING_TOP,
+                ORACLE_FILE: self.oracle_text(BOUNDARIES_MISSING_TOP),
+            }
+        )
+        report = self.run_cross_check(executor)
+        rendered = cc.render_report(report)
+
+        self.assertIn("Fronteras y clases de borde: ", rendered)
+        self.assertIn("$12,450.01", rendered)
+        self.assertIn("CRUCE EN ROJO", rendered)
+
+    def test_el_cli_sale_con_1_si_faltan_fronteras(self) -> None:
+        executor = FakeExecutor(
+            files={
+                CODER_FILE: BOUNDARIES_MISSING_TOP,
+                ORACLE_FILE: self.oracle_text(BOUNDARIES_MISSING_TOP),
+            }
+        )
+        output = io.StringIO()
+        with mock.patch.object(cc, "run_command", executor), contextlib.redirect_stdout(output):
+            code = cc.main(
+                [
+                    "--root",
+                    str(self.root),
+                    TICKET_ID,
+                    "--coder-branch",
+                    "t3/coder",
+                    "--oracle-branch",
+                    "t3/oracle",
+                    "--json",
+                ]
+            )
+        report = json.loads(output.getvalue())
+        self.assertEqual(code, 1)
+        self.assertFalse(report["ok"])
+        self.assertTrue(report["boundaries"]["problems"])
+
+
 class ParseoTest(unittest.TestCase):
     def test_cifras_de_un_cruce_en_verde(self) -> None:
         parsed = cc.parse_test_output(GREEN_OUTPUT)
@@ -369,6 +578,76 @@ class ParseoTest(unittest.TestCase):
     def test_los_colores_no_estorban(self) -> None:
         plain = cc.parse_test_output(RED_OUTPUT.replace("\x1b[1;31m", "").replace("\x1b[m", ""))
         self.assertEqual(plain["backends"]["python"]["failed"], 3)
+
+
+class CeroCasosTest(TemporaryRepoTest):
+    """Un backend con `total == 0` es un error, no un backend en verde (ADR 007 §17).
+
+    Es el fallo de W2-CB-05: 35 casos marcados con `##[test]` que Catala no reconoce, y un
+    `clerk test` que informa de cero fallos porque no ejecutó ninguno.
+    """
+
+    def test_cero_fallos_sobre_cero_casos_no_es_un_backend_en_verde(self) -> None:
+        row = cc.backend_result(summary_row("python", passed=0), "python")
+        self.assertEqual(
+            (row["passed"], row["failed"], row["total"], row["status"]), (0, 0, 0, "error")
+        )
+        self.assertEqual(cc.backend_result(GREEN_OUTPUT, "python")["status"], "ok")
+
+    def test_un_backend_sin_casos_deja_el_cruce_en_rojo_y_lo_explica(self) -> None:
+        executor = FakeExecutor(
+            files={ORACLE_FILE: ORACLE_OK},
+            outputs={f"python|{ORACLE_FILE}": summary_row("python", passed=0)},
+        )
+        report = self.run_cross_check(executor)
+
+        self.assertFalse(report["ok"])
+        oracle_python = report["files"]["oracle"]["python"]
+        self.assertEqual((oracle_python["total"], oracle_python["status"]), (0, "error"))
+        problems = " ".join(report["problems"])
+        self.assertIn("0 tests", problems)
+        self.assertIn(ORACLE_FILE, problems)
+        self.assertIn("ADR 007 §17", problems)
+        # Los demás backends siguen corriendo: el cruce informa, no se salta la ejecución.
+        self.assertEqual(report["files"]["oracle"]["c"]["status"], "ok")
+
+    def test_el_json_del_cli_sale_en_rojo_con_un_backend_sin_casos(self) -> None:
+        executor = FakeExecutor(
+            files={ORACLE_FILE: ORACLE_OK},
+            outputs={f"python|{CODER_FILE}": summary_row("python", passed=0)},
+        )
+        output = io.StringIO()
+        with mock.patch.object(cc, "run_command", executor), contextlib.redirect_stdout(output):
+            code = cc.main(
+                [
+                    "--root",
+                    str(self.root),
+                    TICKET_ID,
+                    "--coder-branch",
+                    "t3/coder",
+                    "--oracle-branch",
+                    "t3/oracle",
+                    "--json",
+                ]
+            )
+        report = json.loads(output.getvalue())
+        self.assertEqual(code, 1)
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["files"]["coder"]["python"]["total"], 0)
+        self.assertEqual(report["files"]["coder"]["python"]["status"], "error")
+        self.assertEqual(report["files"]["oracle"]["python"]["status"], "ok")
+
+    def test_el_resumen_legible_marca_el_backend_sin_casos(self) -> None:
+        executor = FakeExecutor(
+            files={ORACLE_FILE: ORACLE_OK},
+            outputs={f"ocaml|{ORACLE_FILE}": summary_row("ocaml", passed=0)},
+        )
+        rendered = cc.render_report(self.run_cross_check(executor))
+
+        self.assertIn("Oracle · ocaml: 0 pasados, 0 fallidos (0 tests", rendered)
+        self.assertIn("[error]", rendered)
+        self.assertIn("0 tests", rendered)
+        self.assertIn("CRUCE EN ROJO", rendered)
 
 
 class CliTest(TemporaryRepoTest):

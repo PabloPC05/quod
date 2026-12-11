@@ -1,0 +1,96 @@
+{
+  "ticket_id": "W2-CV-20",
+  "role": "coder",
+  "module": "Valencia_business_investment_deduction",
+  "thresholds_verified": [
+    "30 %",
+    "15 %",
+    "$6,600.00",
+    "$15,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "Valencia 4.Uno.z).1",
+      "summary": "Sumando del 30 % sobre la inversion computable compuesto en decimal y acotado con Decimal.min al limite de 6.600 euros, con suelo en 0.0 para un dato negativo fuera de dominio (ADR 004 §10 y ADR 003 §4.1).",
+      "adr": "004"
+    },
+    {
+      "article": "Valencia 4.Uno.z).2",
+      "summary": "El 15 % adicional se aplica sobre la misma base, con su propio tope independiente de 15.000 euros aplicado con Decimal.min y solo si additional_increment_conditions_met es true; sin la condicion vale 0.0 sin negarla en otra rama (ADR 004 §10).",
+      "adr": "004"
+    },
+    {
+      "article": "Valencia 4.Uno.z).1 y 2",
+      "summary": "Los dos sumandos porcentuales topados se suman en decimal y la suma se convierte a money una sola vez con $1.00 * (base_deduction + additional_deduction): no son importes que el precepto nombre por si mismos, y redondear cada sumando se aparta de la cifra legal (ADR 004 §10, ADR 003 §3.c.2 y §3.d.1).",
+      "adr": "004"
+    },
+    {
+      "article": "Valencia 4.Uno.z).1 y 2",
+      "summary": "Recongelado del ADR 004 §10 aplicado tras la entrega: la catala-metadata congelada (huella a7be7415...) declara base_deduction y additional_deduction como internal decimal, y el caso de control 21.999,92 euros con las condiciones del numero 2 da 9.899,96, no 9.899,97.",
+      "adr": "004"
+    },
+    {
+      "article": "Valencia 4.Uno.z)",
+      "summary": "Los requisitos de las letras a) a d) y la escritura publica o certificacion de la cooperativa son hechos acreditados del llamador; el contrato recibe la inversion ya acreditada y el modulo no los reconstruye.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.z)",
+      "summary": "La inversion computable resta la subvencion publica que declara el contrato congelado, con suelo en $0 cuando la subvencion iguala o supera la inversion; la frase procede de la letra y) y se registra como duda abierta.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.z).3",
+      "summary": "El arrastre a los tres periodos siguientes por insuficiencia de cuota integra autonómica es una decision del llamador y no se modela en el scope, que publica el importe generado en el ejercicio.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Valencia 4.Uno.z)",
+      "summary": "La catala-metadata congelada declara public_subsidy_amount y cita la exclusion de la parte financiada con subvenciones o ayudas publicas, pero esa frase pertenece a la letra y) del mismo apartado uno y no aparece en la letra z). Se implementa la resta segun el contrato sin tocarlo; confirmar con el Planner si la entrada es procedente en esta letra.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_valencia_business_investment_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 107.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_business_investment_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.33
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.53
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.33
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.26
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-20 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.13
+    },
+    {
+      "command": "QUOD_CLERK_SLOTS=3 python3 scripts/cross_check_wave2.py W2-CV-20 --coder-branch review/W2-CV-20-coder-dev --oracle-branch wave2/W2-CV-20/oracle-r2 --base main --json",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "ticket_id": "W2-MU-08",
+  "role": "coder",
+  "module": "Murcia_energy_and_electric_vehicle_deductions",
+  "thresholds_verified": [
+    "$35,000.00",
+    "$45,000.00",
+    "$60,000.00",
+    "$50,000.00",
+    "$75,000.00",
+    "$95,000.00",
+    "$7,000.00",
+    "$53,000.00",
+    "$10,000.00",
+    "$3,000.00",
+    "50 %",
+    "37,50 %",
+    "25 %",
+    "30 %",
+    "22,50 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "1.Cinco.5.a).1.º y 1.Diecinueve.3.a).1.º",
+      "summary": "El primer tramo individual de las dos tablas se enuncia distinto: el art. 1.Cinco.5.a).1.º dice «es inferior a 35.000 euros» y el art. 1.Diecinueve.3.a).1.º, para el mismo importe, «no supera los 35.000 euros». Se modela el primero con `<` y el segundo con `<=` (ADR 003 §1.1), de modo que en el umbral exacto los renovables ya bajan al 37,50 por 100 y los vehículos siguen en el 30 por 100. Los tres tests de frontera de cada tabla fijan los dos comportamientos.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Cinco.5.a).4.º, 1.Cinco.5.b).4.º, 1.Diecinueve.3.a).4.º y 1.Diecinueve.3.b).4.º",
+      "summary": "El tramo de cierre de cada tabla no es un tipo sino la ausencia de derecho. Se declara con una regla base de importe cero rotulada y la deducción se concede como `exception` de ella bajo la condición positiva `coefficient > 0.0`, sin ningún `not` (AGENTS.md §1.2 y ADR 003 §4.3); los tres tramos con derecho viajan en el interno `coefficient`, que vale 50, 37,50 o 25 por 100 en renovables y 30, 22,50 o 15 por 100 en vehículos.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Cinco.4",
+      "summary": "El precepto murciano no fija techo de base —la base es la totalidad del coste menos las ayudas y subvenciones percibidas— y el tope de 7.000 euros recae sobre el importe de la deducción. Por eso, con el nombre congelado por el Planner, `maximum_deduction_base` publica aquí la base de la deducción neta de subvenciones (con suelo en $0) y `maximum_deduction` el tope de 7.000,00 euros; en el art. 1.Diecinueve los dos internos recuperan su lectura literal (techo de base por vehículo y tope del importe).",
+      "adr": "003"
+    },
+    {
+      "article": "1.Diecinueve.2",
+      "summary": "El techo de base por vehículo depende de las dos hojas de `MurciaElectricVehicleKind`: 45.000 euros en los turismos, 53.000 solo si el llamador acredita `eight_or_nine_seat_bev`, 10.000 en motocicletas y 3.000 en ciclomotores. La enumeración no lleva un cuarto constructor porque el texto no nombra otro tipo, y el límite de 53.000 euros no se extiende a los BEV de menos plazas ni a las demás categorías.",
+      "adr": null
+    },
+    {
+      "article": "1.Cinco.5, párrafo final, y 1.Diecinueve.5 (Manual de Renta 2025, duda D-10)",
+      "summary": "El reparto alcanza al importe y al tope, no solo al importe: en renovables «el importe y el límite máximo … se prorrateará … en proporción a la cantidad invertida» y en vehículos el Manual precisa que el prorrateo entre los titulares llega también al tope de 7.000 euros y a la base máxima por vehículo. Como el factor es el mismo para los dos, el módulo lo aplica una sola vez sobre el mínimo: `min(base × tipo × cuota, 7.000 × cuota)` en renovables y `min(base × tipo, 7.000) ÷ titulares` en vehículos.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Cinco.5, párrafo final, y 1.Diecinueve.5",
+      "summary": "La cuota de titularidad de renovables (`invested_share`) se acota en [0, 1] por ser una fracción que prorratea (ADR 003 §3.e.2) y el número de titulares del vehículo se acota en 1 con `Integer.max of (n, 1)` antes de dividir (ADR 003 §4.4), que es el divisor cero de la clase `zero_divisor` del ticket.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Cinco.4 y 5 y 1.Diecinueve.2 y 3",
+      "summary": "Un solo redondeo por deducción: la cadena completa —base, tipo, tope y reparto— se arrastra en `decimal` y se convierte a `money` una sola vez con `$1.00 * (…)` al cerrar la salida. Ningún importe intermedio es un importe que la ley nombre: la base acotada y el tope son céntimos exactos y el tipo es una fracción propia, de modo que no hay ningún `money` que redondear antes (ADR 003 §3.d.1 y AGENTS.md §5.4).",
+      "adr": "003"
+    },
+    {
+      "article": "1.Cinco.4 y 1.Diecinueve.2, con los arts. 48.a y 50.3 LIRPF",
+      "summary": "Las dos bases de deducción se acotan en `$0`: unas subvenciones mayores que el coste o que el valor del vehículo, o una cantidad satisfecha negativa, dan 0,00 euros en lugar de restar (ADR 003 §4.1, regla de las deducciones en cuota). La base imponible general negativa del contribuyente, en cambio, se conserva con su signo y solo baja la suma que elige el tramo.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Cinco.2, 3, 7 y 8 y 1.Diecinueve.1, 4 y 5",
+      "summary": "Los requisitos no cuantitativos son hechos que acredita el llamador (ADR 003 §4.2): declaración responsable ante el órgano competente, factura del instalador habilitado, pago por tarjeta, transferencia, cheque nominativo o ingreso en cuenta y nunca en efectivo, vivienda habitual o arrendada sin actividad económica, radicación en la Región de Murcia, domicilio fiscal murciano, contrato de compraventa, leasing o renting, antigüedad de los vehículos de demostración y mantenimiento de la titularidad. El módulo recibe las cantidades ya calificadas y no los reconstruye.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Cinco.6 y 1.Diecinueve.6",
+      "summary": "Los remanentes por insuficiencia de cuota íntegra autonómica —dos periodos impositivos en renovables y tres en vehículos— y el orden de prelación del art. 1.Cinco.6 frente a las demás deducciones autonómicas quedan fuera de alcance: el módulo devuelve la deducción del ejercicio en que se realiza la inversión y la bolsa de los ejercicios siguientes la gestiona el llamador.",
+      "adr": null
+    },
+    {
+      "article": "1.Cinco y 1.Diecinueve",
+      "summary": "El texto legal se copia byte a byte de `sources/ccaa/2026/murcia/BOE-A-2011-10542.md` (líneas 241 a 293 y 553 a 611, commit 902fb303105ff498f4a69fb57d09f814e1c0e1d5): `check_legal_text.py --file` revisa 61 párrafos, 48 de ellos idénticos al BOE y ninguno alterado. Las viñetas del art. 1.Diecinueve.1.b) y 2 empiezan por raya y no por `>`, así que no colisionan con las directivas de módulo de Catala.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1.Diecinueve.5",
+      "summary": "El apartado 5 admite dos repartos distintos: «a partes iguales por ambos cónyuges» en gananciales y, en el resto de supuestos, el que resulte de los pagos realizados según el Manual de Renta 2025. La spec congelada solo recibe `taxpayers_sharing_deduction` (entero), así que el módulo únicamente puede dividir por el número de titulares y una compra al 70/30 no es expresable: el llamador tendría que entregar el importe ya repartido o el Planner abrir una entrada nueva con la proporción.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Cinco.4",
+      "summary": "La base se minora en las ayudas y subvenciones «percibidas para esta finalidad» sin decir en qué ejercicio se imputan cuando se cobran en uno distinto del pago del coste de la instalación. El módulo resta las que el llamador declara percibidas para la instalación, sin prorrateo temporal ni criterio de imputación propio; si la AEAT exige imputarlas al ejercicio de cobro, el contrato del llamador debe reflejarlo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Cinco.5, párrafo final",
+      "summary": "El prorrateo «en proporción a la cantidad invertida» no aclara si la proporción se mide sobre el coste total de la instalación o sobre la base ya minorada en subvenciones. El módulo prorratea la base neta y el tope con la cuota que entrega el llamador; con subvenciones repartidas de forma desigual entre los copropietarios las dos lecturas darían importes distintos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Diecinueve.2",
+      "summary": "El techo de 53.000 euros de los BEV de 8 o 9 plazas nunca llega a verse en el importe, porque el 15 por 100 de 53.000 euros son 7.950 y el tope de 7.000 euros del apartado 3 lo absorbe antes; los tests de frontera del umbral dan por eso 7.000,00 euros en los tres puntos y la cobertura real del límite son los techos de 45.000, 10.000 y 3.000 euros, que sí quedan por debajo del tope. Si el Manual leyera el límite como un tope del importe, el resultado no cambiaría, pero conviene contrastarlo con Renta WEB.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_murcia_energy_and_electric_vehicle_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 17.89
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_murcia_energy_and_electric_vehicle_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 154.35
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/murcia/murcia_energy_and_electric_vehicle_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.52
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-08 --role coder",
+      "status": "ok",
+      "duration_seconds": 1.0
+    }
+  ]
+}

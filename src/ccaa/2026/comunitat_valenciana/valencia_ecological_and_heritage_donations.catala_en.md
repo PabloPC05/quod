@@ -28,8 +28,8 @@ declaration scope ValenciaEcologicalDonationsDeduction:
   # del importe de las donaciones efectuadas durante el período impositivo» a favor de las
   # entidades con finalidad ecológica que el precepto enumera.
   input donation_amount content money
-  # Art. 4.Dos: la base de esta deducción no puede superar el 30 por cien de la base liquidable.
-  input donations_base_limit content money
+  # Art. 4.Dos limita al 30 por cien de la base liquidable solo «los números 2 y 3 de la letra q,
+  # la letra r y la letra s»: la letra p) no tiene ese tope (ADR 005 §21).
   internal deductible_donation content money
   internal first_bracket_amount content decimal
   internal remaining_bracket_amount content decimal
@@ -39,7 +39,12 @@ declaration scope ValenciaHeritageDonationsDeduction:
   # Art. 4.Uno.q), números 1 y 2: «el 20 por ciento para los primeros 250 euros y el 25 por ciento
   # para el resto del valor» de las donaciones de bienes del patrimonio cultural valenciano y de
   # las cantidades dinerarias donadas para su conservación, reparación y restauración.
-  input donation_value content money
+  # Número 1: valor de los bienes del patrimonio cultural valenciano donados. Art. 4.Dos no lo
+  # topa (ADR 005 §21).
+  input in_kind_donation_value content money
+  # Número 2: cantidades dinerarias donadas para la conservación, reparación y restauración.
+  # Art. 4.Dos: su base no puede superar el 30 por cien de la base liquidable.
+  input cash_donation_value content money
   input donations_base_limit content money
   internal deductible_donation_value content money
   internal first_bracket_amount content decimal

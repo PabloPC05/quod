@@ -21,6 +21,10 @@ declaration scope ValenciaPrimaryResidenceLeaseDeduction:
   input rent_amount content money
   input taxpayer_age content integer
   input disability_level content Fiscal_types.DisabilityLevel
+  # «o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o
+  # superior al 33 %»: la banda `Between33And65` solo cuenta como circunstancia si este dato
+  # es verdadero; con `AtLeast65` no importa (ADR 005 §20, como §19 para la letra h).
+  input permanent_intellectual_or_mental_disability content boolean
   input gender_violence_victim content boolean
   # «El límite de esta deducción se prorrateará por el número de días en que permanezca vigente
   # el arrendamiento dentro del periodo impositivo y en que se cumplan las circunstancias

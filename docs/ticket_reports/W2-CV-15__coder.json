@@ -1,0 +1,115 @@
+{
+  "ticket_id": "W2-CV-15",
+  "role": "coder",
+  "module": "Valencia_housing_loan_cost_deduction",
+  "thresholds_verified": [
+    "50 % (diferencia de 199,98 / 200 / 200,02 euros frente al límite)",
+    "$100.00 (límite del art. 4.Uno.u con coeficiente 1)",
+    "360 días (prorrateo con 359 / 360 / 361 días)",
+    "$0 (diferencia nula, negativa o requisito no cumplido)",
+    "$0.01 (deducción mínima con diferencia de 0,02 euros)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "Valencia 4.Uno.u), párrafo primero",
+      "summary": "La diferencia se calcula como los intereses satisfechos en el período menos los satisfechos en el año anterior, sin acotar el importe del período antes de restar: la ley solo deduce «la diferencia positiva» y la comparación con cero se hace en `decimal` antes de cualquier redondeo, para que un medio céntimo no convierta una diferencia negativa en deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.u), párrafo segundo",
+      "summary": "Cuando el préstamo se constituyó el año natural anterior, el importe del período se prorratea por el cociente literal `días ÷ 360` y se topa en «los efectivamente satisfechos en este ejercicio»; de ese resultado se resta el interés del año anterior. El prorrateo y el tope se arrastran en `decimal` en el `internal` `previous_year_reference_interest`, sin redondeos intermedios (ADR 003 §3.d.2 y ADR 005 §16).",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.u) y Valencia 4.Cinco",
+      "summary": "El coeficiente del art. 4.Cinco minora el límite de 100 euros y no el resultado: la deducción es `min(50 % × diferencia positiva; 100 × coeficiente)`, no `min(50 % × diferencia; 100) × coeficiente`. El test con diferencia de 100 euros y coeficiente 0,25 fija el orden (25 euros, frente a los 12,50 de multiplicar el resultado ya topado).",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.u) y Valencia 4.Cuatro",
+      "summary": "Que la suma de las bases liquidables general y del ahorro no supere los límites del párrafo primero del apartado cuatro, y que no se haya aplicado la deducción estatal por inversión en vivienda habitual, son hechos que acredita el llamador en `general_income_limit_met` y `state_home_investment_deduction_applied`; el `scope` no los reconstruye (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.u), párrafo primero",
+      "summary": "Redondeo único (ADR 003 §3.d.1): la diferencia, su 50 % y el límite minorado se calculan en `decimal` y la conversión a `money` es una sola vez con `$1.00 * (…)`, sin dos productos ni dos divisiones encadenados sobre `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.u), párrafo primero",
+      "summary": "Suelo `$0` en la salida: una deducción en cuota es una minoración y su importe nunca es negativo, de modo que un importe negativo fuera de dominio no resta (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.u), párrafo segundo",
+      "summary": "El divisor 360 es una constante del precepto y no puede ser cero; los días desde la concesión se acotan a cero con `Integer.max` antes de multiplicar, porque un número de días negativo está fuera de dominio (ADR 003 §4.4). El ticket no declara `zero_divisor`.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.u)",
+      "summary": "Sin `label` ni `exception`: el precepto no declara excepciones entre reglas que puedan concurrir sobre la misma definición, sino un presupuesto único con condiciones positivas (no haber aplicado la deducción estatal y cumplir el límite de bases). No hay `Conflict` que silenciar (AGENTS.md §1.2).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Valencia 4.Uno.u), párrafo primero",
+      "summary": "La no aplicación de la deducción estatal por inversión en vivienda habitual es una incompatibilidad con una deducción de la Oleada 1, no entre dos deducciones autonómicas. El fragmento del Planner no puede nombrar la salida de la Oleada 1 en `incompatibilities`, así que entra como hecho del llamador en `state_home_investment_deduction_applied`. Si el Integrador quiere ligarla al `StateDeductions` de la Oleada 1, requiere una entrada nueva y un cambio de la `catala-metadata` por el Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.u), párrafo segundo",
+      "summary": "El cómputo de los días «desde el día siguiente a la fecha de la concesión del préstamo y el último día de año de concesión» lo hace el llamador y entra como entero; el módulo aplica el cociente literal `días ÷ 360` sin reinterpretar los extremos del intervalo. No hay ejemplo oficial con el que contrastar si el último día se cuenta de forma inclusiva.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA (cobertura mecánica del ticket)",
+      "summary": "`docs/WAVE2_BACKLOG.json` —la fusión que leen `check_repo.py` y `check_boundaries.py`— todavía no incluye W2-CV-15, así que la comprobación mecánica de fronteras y clases de entrada no cubre este ticket hasta que el Integrador regenere la fusión con `docs/wave2_backlog/comunitat_valenciana.json`. La cobertura se acreditó ejecutando las funciones de `scripts/check_boundaries.py` contra el ticket de su fragmento: `negative_money` aparece con `-$500.00` y `boundary_dates` con `|2024-02-29|`, ambos dentro de bloques ```catala del fichero de tests.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_valencia_housing_loan_cost_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 74.1
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_housing_loan_cost_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.32
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.5
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.35
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.28
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-15 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.13
+    },
+    {
+      "command": "python3 -c 'import check_boundaries; edge_class_present(negative_money|boundary_dates, catala_code(test))' contra el ticket de docs/wave2_backlog/comunitat_valenciana.json",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}

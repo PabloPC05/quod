@@ -1,0 +1,93 @@
+{
+  "ticket_id": "W2-CV-23",
+  "role": "coder",
+  "module": "Valencia_fertility_treatment_deduction",
+  "thresholds_verified": [
+    "40 años: el suelo del tramo «entre 40 y 45 años» se prueba en 39, 40 y 41; con 39 no hay deducción y con 40 y 41 se devengan los 100 euros (ADR 003 §1.2)",
+    "45 años: el techo del tramo se prueba en 44, 45 y 46; con 44 y 45 se devengan los 100 euros y con 46 no hay deducción (ADR 003 §1.2)",
+    "$100.00: cuantía fija que no escala con el gasto; con $5,000.00 satisfechos sigue siendo $100.00 y con $0.01 ya se devenga",
+    "$0: con $0.00 de cantidades satisfechas no hay deducción, porque el precepto la concede «por las cantidades satisfechas»",
+    "Coeficiente del art. 4.Cinco: 0.5 da $50.00 y 0.0 da $0, y un coeficiente negativo se acota en $0 (ADR 005 §12 y ADR 003 §4.1)"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "Valencia 4.Uno.ab)",
+      "summary": "«una edad comprendida entre 40 y 45 años» es un tramo cerrado por los dos extremos, [40, 45]: 40 y 45 años incluidos y 39 o 46 fuera. La edad llega calculada a la fecha de devengo como entero.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.ab)",
+      "summary": "La cuantía es fija (100 euros) y no crece ni se recorta con las cantidades satisfechas; el gasto solo abre el derecho («Por las cantidades satisfechas»), de modo que un gasto nulo o negativo no devenga deducción. El importe se compone en `decimal` y se convierte a `money` una sola vez.",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.ab), párrafo segundo",
+      "summary": "El límite de renta del párrafo primero del apartado Cuatro (30.000 euros individuales y 47.000 conjuntos) entra resuelto del llamador en `general_income_limit_met`; el módulo no lee bases liquidables ni recalcula el perímetro.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Cinco.1",
+      "summary": "La letra ab) figura en la lista del párrafo primero del apartado Cuatro y el coeficiente del art. 4.Cinco reduce sus importes; al tratarse de una deducción de cuantía fija, el coeficiente multiplica los 100 euros y no un límite en euros.",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.ab)",
+      "summary": "El producto se acota en `0.0` para que un coeficiente negativo fuera de dominio no devuelva una deducción negativa: toda deducción en cuota es una minoración y su importe nunca es negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.ab) y art. 7",
+      "summary": "El art. 7 impide multiplicar los importes por el número de miembros de la unidad familiar, así que el `scope` publica un único importe por declaración y no duplica la deducción en tributación conjunta.",
+      "adr": "005"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Valencia 4.Uno.ab)",
+      "summary": "«Por las cantidades satisfechas … en tratamientos de fertilidad» se interpreta como requisito de que exista un gasto positivo: con `treatment_amount` = $0.00 no hay deducción y un importe negativo es un dato fuera de dominio que también da $0. La lectura alternativa —que la cuantía fija de 100 euros se devengue aunque el gasto sea nulo— no tiene encaje literal en el «por las cantidades satisfechas», pero queda pendiente de contraste con el Manual de Renta o Renta WEB.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.ab)",
+      "summary": "El precepto no exige que la mujer sea la propia contribuyente ni limita la deducción a un tratamiento por período; el `scope` concede los 100 euros una sola vez con independencia del número de tratamientos y del importe. La spec congelada no recibe ni el número de tratamientos ni la titularidad, así que la duda es documental.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_valencia_fertility_treatment_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 124.87
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_fertility_treatment_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.75
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 6.17
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.76
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.77
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-23 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.21
+    }
+  ]
+}

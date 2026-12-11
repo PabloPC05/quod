@@ -1,0 +1,126 @@
+{
+  "ticket_id": "W2-CV-14",
+  "role": "coder",
+  "module": "Valencia_cultural_patronage_donations",
+  "thresholds_verified": [
+    "20 %",
+    "25 %",
+    "30 %",
+    "$250.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.r",
+      "summary": "«El 20 por ciento para los primeros 250 euros y el 25 por ciento para el resto del importe» se modela como dos tramos contiguos sobre la base ya topada: `first_bracket_amount` toma el 20 % de `min(base, 250)` y `remaining_bracket_amount` el 25 % de `max(base − 250, 0)`. El límite de los 250 euros pertenece al tramo inferior (ADR 003 §1.2), de modo que en el importe exacto el segundo tramo vale cero y no hay céntimo sin tipo ni solape.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.r y 4.Uno.s",
+      "summary": "Los dos tramos se suman en `decimal` y la conversión a `money` es única al final, para que el céntimo de la deducción no dependa de dónde cae la frontera de los 250 euros (ADR 003 §3.c.1 y §3.d.1; `rounding_notes` del ticket). Ningún producto se encadena sobre `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.s.1",
+      "summary": "El párrafo segundo no crea una deducción adicional ni una incompatibilidad: rebaja al 20 por cien «los primeros 250 euros del valor de la donación» solo «en el caso de que el contribuyente se aplique la deducción prevista en la letra a) del apartado 3 del artículo 68 de la Ley 35/2006». Con `state_article_68_3_a_deduction_applied` a true el primer tramo va al 20 % y el resto al 25 %; con false el 25 % alcanza a todo el valor, que es la regla general del número 1.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.s.2, 4.Uno.s.3 y 4.Uno.s.4",
+      "summary": "Las reglas de valoración de la base (importe dinerario, valor contable, 4 % del valor catastral, dividendos o intereses, interés legal del dinero, valoración de la Junta de Valoración de Bienes del Patrimonio Cultural Valenciano) y la valoración de los comodatos son hechos del llamador: el *scope* recibe el valor ya calculado en `donation_or_loan_value` y solo lo topa con `arms_length_market_value` (número 3, «límite máximo el valor normal en el mercado») y con el apartado Dos (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Dos",
+      "summary": "El tope del 30 por cien limita la BASE de la deducción, no el resultado: «la base de las deducciones … no podrá superar el 30 por cien de la base liquidable del contribuyente». Se aplica con `Money.min` sobre la base antes de los porcentajes del 20 % y del 25 %, porque recortar la deducción ya calculada daría un tipo efectivo distinto del que la ley fija.",
+      "adr": null
+    },
+    {
+      "article": "4.Dos",
+      "summary": "«La base liquidable del contribuyente» es la suma de la base liquidable general y la del ahorro (arts. 50 y 51 LIRPF), que llega de `TaxableBases` (`W1-14`). Se suma en `money` —exacta al céntimo—, se pasa a `decimal`, se multiplica por el 30 % y se convierte al céntimo una única vez (ADR 003 §3.b, §3.c.1 y §3.d.1).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Dos",
+      "summary": "El tope de la base se acota en `$0` y las bases negativas no se recortan antes de sumar: los arts. 48.a y 50.3 LIRPF conservan el signo de las bases liquidables (clase `negative_money` del ticket) y el 30 % de una base negativa no deja base que limitar. Acotar la salida evita que cada deducción de donaciones tenga que recortar un límite negativo por su cuenta (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.r y 4.Uno.s",
+      "summary": "Suelo `$0` en cada sumando y en la salida de los tres *scope*: una donación, un valor, un valor de mercado o un tope negativos están fuera de dominio del llamador y una deducción en cuota es una minoración que nunca resta (ADR 003 §4.1 y §4.4). El recorte no toca las entradas.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.r y 4.Uno.s",
+      "summary": "Sin `label` ni `exception`: el texto no declara incompatibilidad entre la letra r) y la letra s) (la s) exige que la donación sea «distinta a las descritas en las letras q) y r)», que es un requisito del objeto que acredita el llamador) y cada *scope* tiene una sola regla de cálculo, así que no hay excepciones que encadenar ni condición negativa que silencie un `Conflict` (`AGENTS.md` §1.2).",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.r y 4.Uno.s",
+      "summary": "El módulo no divide ni prorratea —no hay días, cotitulares ni miembros de la unidad familiar en estos preceptos—, así que no necesita la guarda `Integer.max of (n, 1)` (`zero_divisor_fields` vacío en el ticket); los ceros que colapsan los productos se prueban en `$0` y en `$0.01` en los tres *scope*.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.r.1) a 5) y 4.Uno.s.1",
+      "summary": "La condición de entidad beneficiaria (las letras 1) a 5) de la r) y el art. 3 de la Ley 20/2018) y la calificación del proyecto o actividad como de interés social llegan acreditadas por el llamador junto con el importe; el *scope* no las reconstruye (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Cuatro y 4.Cinco (letras ac, ad y ae)",
+      "summary": "El bloque que el Planner etiquetó `tope_30_por_cien` en `source_lines` (`BOE-A-1998-8202.md:764-766`) no contiene el tope del apartado Dos: son los dos incisos con los que el apartado Cinco minora el límite de las letras ac), ad) y ae) entre 54.000 y 60.000 euros. Se transcribe íntegro porque es el texto fijado del ticket, se documenta en el módulo que no se usa y el 30 por cien se transcribe además desde su propio bloque del apartado Dos (línea 772), que el ticket no fijó.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.r, 4.Uno.s y 4.Dos",
+      "summary": "Ninguno de los apartados de los ADR que nombran la Comunitat Valenciana (ADR 005 §12 a §19) resuelve estos tres artículos: tratan el coeficiente de minoración de las deducciones, los tramos de descendientes y ascendientes, el prorrateo del mínimo y los requisitos de las letras g), h), j), u) y w). El único precepto del ADR 005 que toca este bloque es §12, sobre aplicar el coeficiente al límite y no al resultado; aquí no hay coeficiente de minoración en juego y la deducción no lo recibe.",
+      "adr": "005"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Dos",
+      "summary": "El `source_lines` del ticket etiqueta `tope_30_por_cien` las líneas 764-766, que son el tercer escalón de minoración de las letras ac), ad) y ae) del apartado Uno (material de `W2-CV-03`), y no el inciso que fija el 30 por cien de la base liquidable, que está en la línea 772 del mismo fichero. El módulo implementa el 30 por cien del apartado Dos, transcribe su bloque con la cita de la línea 772 y conserva además las líneas fijadas por el ticket, documentando que no las usa. La implementación no cambia; conviene que el Planner corrija el rango en el fragmento de la comunidad.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_valencia_cultural_patronage_donations.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_valencia_cultural_patronage_donations.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 274.8
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_cultural_patronage_donations.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.8
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-14 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}
