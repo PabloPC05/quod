@@ -1,0 +1,122 @@
+{
+  "ticket_id": "W2-IB-06",
+  "role": "coder",
+  "module": "BalearicIslands_subsidy_average_rate_deductions",
+  "thresholds_verified": [
+    "$0",
+    "100 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "3 ter, 3 quinquies y 3 sexties",
+      "summary": "Las tres deducciones son un solo producto del tipo medio de gravamen por el importe de la subvención o ayuda integrada en la base liquidable: ninguno de los tres artículos fija porcentaje propio, tope en euros ni límite de renta, de modo que el único coeficiente legal es el tipo medio y el único importe, el que llega a la base liquidable.",
+      "adr": null
+    },
+    {
+      "article": "3 ter, 3 quinquies y 3 sexties",
+      "summary": "El tipo medio entra ya calculado como la salida `regional_general_average_tax_rate` de `BalearicIslands_scale` (art. 74.2 LIRPF, fracción en [0, 1] con dos decimales del porcentaje) y el módulo no lo reconstruye: recalcularlo duplicaría el cociente del art. 74.2 y su redondeo, que es la única operación legal de la cadena.",
+      "adr": "003"
+    },
+    {
+      "article": "3 ter, 3 quinquies y 3 sexties",
+      "summary": "Un tipo medio `Absent` —base liquidable general cero, art. 74.2 LIRPF— deja la deducción en `$0.00`: sin cuota íntegra autonómica sobre la que la ayuda haya tributado no hay nada que devolver y el `Absent` no se convierte en un tipo cero inventado.",
+      "adr": "003"
+    },
+    {
+      "article": "3 ter, 3 quinquies y 3 sexties",
+      "summary": "La fracción del tipo se acota en [0, 1] con `Decimal.max of 0.0, (Decimal.min of (…, 1.0))`. El tipo de la escala está ya en ese intervalo; la acotación protege la frontera del 100 % —la deducción no puede superar el importe íntegro de la ayuda, porque el tipo medio mide la carga que la propia ayuda soporta— y es la regla de las fracciones que prorratean.",
+      "adr": "003"
+    },
+    {
+      "article": "3 ter, 3 quinquies y 3 sexties",
+      "summary": "Una sola conversión a `money` por deducción: el producto se compone en `decimal` (`decimal of` sobre los importes) y se convierte con `money of` una única vez, que redondea al céntimo más próximo alejándose de cero. No hay ningún producto o división encadenado sobre `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "3 ter, 3 quinquies y 3 sexties",
+      "summary": "El resultado se acota en `$0` con `Money.max of $0, (…)`: la deducción en cuota es una minoración y nunca es negativa, aunque el llamador entregue un importe integrado negativo (dato fuera de dominio). El recorte alcanza al resultado y no a la entrada, que el módulo no toca.",
+      "adr": "003"
+    },
+    {
+      "article": "3 ter",
+      "summary": "El texto fijado dice «el tipo mediano de gravamen» y se modela el tipo medio: el tipo mediano no es calculable con los datos del modelo y ninguna fuente fijada lo define, y el Manual práctico de Renta 2025 lee «el resultado de aplicar el tipo medio de gravamen al importe de la subvención en la base liquidable». Se sigue la lectura que el Planner congeló como D-IB-12.",
+      "adr": null
+    },
+    {
+      "article": "3 quinquies.2",
+      "summary": "Cuando la ayuda forma parte de rendimientos de actividades económicas la base no es el importe percibido sino «la parte proporcional del rendimiento neto reducido que corresponda a la ayuda o subvención respecto del total de ingresos íntegros»: rendimiento neto reducido × cociente ayuda/ingresos íntegros. El cociente entra como `subsidy_share_of_gross_income`, acotado en [0, 1], y `total_gross_income` es su denominador: si no es positivo no hay parte proporcional que atribuir y la base es cero, sin dividir por cero. Fuera de ese supuesto la base es el importe íntegro del apartado 1.",
+      "adr": "003"
+    },
+    {
+      "article": "3 ter, 3 quinquies y 3 sexties",
+      "summary": "La base de la deducción es el importe que se integra en la base liquidable, no el percibido: los tres artículos hablan del importe «en la base liquidable» o «integrado en la base liquidable autonómica», de modo que la parte que no llega a la base tras las reducciones de los arts. 48 y 50 LIRPF no se neutraliza al tipo medio. El importe ya depurado entra como `input` y el módulo no lo reconstruye.",
+      "adr": "003"
+    },
+    {
+      "article": "3 ter, 3 quinquies y 3 sexties",
+      "summary": "Los hechos que cualifican la ayuda no se modelan porque no cambian el importe: la declaración de zona afectada gravemente por emergencia de protección civil (art. 23 de la Ley 17/2015), el origen autonómico de la subvención, el carácter de ayuda para paliar la guerra en Oriente Medio durante 2026 y el destino a las personas afectadas por la talidomida entre 1950 y 1985 los acredita el llamador, y la `catala-metadata` congelada no declara entradas para ellos.",
+      "adr": null
+    },
+    {
+      "article": "3 sexties",
+      "summary": "El artículo se aplica «a partir del ejercicio fiscal de 2023» y el art. 3 quinquies solo alcanza a las ayudas de 2026: el ejercicio fiscal no entra como entrada y lo resuelve el llamador, porque la deducción se practica en el período en que la ayuda se integra en la base imponible general.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "3 quinquies.2",
+      "summary": "La spec congelada declara dos representaciones del mismo cociente del art. 3 quinquies.2: `subsidy_share_of_gross_income` (la fracción ayuda/ingresos íntegros) y `total_gross_income` (su denominador). El módulo usa la fracción del llamador como parte proporcional y el total de ingresos íntegros como blindaje del divisor, de modo que las dos entradas se usan; si el Planner quiere una sola, la poda de la `catala-metadata` en la próxima revisión dejaría el módulo igual. Cualquier lectura que calcule el cociente en el módulo daría el mismo importe con entradas coherentes. Resuelta por la `catala-metadata` congelada del ticket, que nombra la fracción (`subsidy_share_of_gross_income`) y describe `total_gross_income` como «denominador de la parte proporcional (`zero_divisor_fields`)», y por ADR 003 §4.4: si los dos datos llegaran incoherentes es un dato fuera de dominio del llamador, que el scope no corrige ni reinterpreta. No hace falta recongelar la interfaz.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3 quinquies.2",
+      "summary": "El precepto pide «la parte proporcional del rendimiento neto reducido» sin decir si sobre el rendimiento neto reducido del art. 32.2 ya aplicadas las reducciones de los arts. 48 y 50 LIRPF ni si el prorrateo se hace sobre el rendimiento neto o sobre el neto reducido. Se recibe `business_net_income` como el rendimiento neto reducido ya depurado por el llamador y el módulo no lo reconstruye; si Renta WEB 2026 prorratea otra magnitud, el importe cambia en el supuesto de actividad económica. Resuelta por el texto literal del art. 3 quinquies.2, que nombra la magnitud ya reducida («la parte proporcional del rendimiento neto reducido»), por la `catala-metadata` congelada, que la recibe como `business_net_income`, y por ADR 003 §4.2: el dato entra en el contrato del llamador y el módulo no lo reconstruye.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3 ter",
+      "summary": "El texto fijado dice «tipo mediano de gravamen» y el módulo aplica el tipo medio (D-IB-12). El tipo mediano no está definido en ninguna fuente fijada y el Manual de la AEAT lee «tipo medio»; queda pendiente el contraste con Renta WEB del ejercicio 2026, que es el único que puede confirmar que la AEAT aplica el tipo medio autonómico del art. 74.2 LIRPF. Resuelta por D-IB-12 del fragmento congelado (`severity: alta`, `needs_adr: false`, con la cita del Manual práctico de Renta 2025) y por la convención D-6 del mismo fragmento, que declara errata el «tipo mediano» y congela el tipo medio.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_subsidy_average_rate_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 20.3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_balearicislands_subsidy_average_rate_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 155.5
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.44
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.72
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.11
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-06 --role coder --base 1ddd4af13773d50c301069dd3388748a5c7e4ac9",
+      "status": "ok",
+      "duration_seconds": 0.08
+    }
+  ]
+}
