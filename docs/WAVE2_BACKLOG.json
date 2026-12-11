@@ -10244,6 +10244,1322 @@
       "scope_count": 1,
       "catala_metadata": "declaration scope AsturiasCompanyInvestmentDeduction:\n  # Art. 14 octodecies.1: 30 por ciento de las cantidades invertidas durante el ejercicio en\n  # la adquisición de acciones y participaciones sociales como consecuencia de acuerdos de\n  # constitución de sociedades o de ampliación de capital en sociedades anónimas, de\n  # responsabilidad limitada y cooperativas, incluidas las sociedades laborales.\n  # Art. 14 octodecies.2: el límite de deducción es de 6.000 euros anuales; el Manual\n  # práctico de Renta 2025 precisa que en tributación conjunta se aplica a las inversiones de\n  # cada uno de los miembros de la unidad familiar que cumplan los requisitos, de modo que no\n  # hay prorrateo. Art. 14 octodecies.3: los requisitos de la letra a) —no superar el 40 por\n  # ciento del capital—, de la letra b) —mantener la participación tres años— y de la letra\n  # c) —domicilio, tamaño, actividad económica y plantilla de la entidad— los acredita el\n  # llamador en `company_investment_requirements_met`.\n  input investment_amount content money\n  input company_investment_requirements_met content boolean\n  output company_investment_deduction content money",
       "catala_metadata_sha256": "f48cbadc64065973f00ad1e7bbac5d9f895d003b786a16f4f2efe16d6cbecf82"
+    },
+    {
+      "id": "W2-CA-09",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Canarias_landlord_expense_deductions",
+      "title": "Deducciones del arrendador: adecuación del inmueble arrendado y primas de seguros de impago",
+      "articles": [
+        "Canarias 15 ter",
+        "Canarias 15 quater"
+      ],
+      "additional_articles": [
+        "Ley 29/1994 art. 2 y 36.1"
+      ],
+      "module_header": "> Module Canarias_landlord_expense_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "adecuacion_inmueble_arrendado": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:617-639",
+        "primas_seguros_impago": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:641-655"
+      },
+      "scopes": [
+        "CanariasRentalPropertyPreparationDeduction",
+        "CanariasRentDefaultInsuranceDeduction"
+      ],
+      "boundary_thresholds": [
+        "$150.00",
+        "$800.00",
+        "10 %",
+        "75 %"
+      ],
+      "threshold_articles": {
+        "$150.00": "art. 15 ter.3, «El límite máximo de deducción es de 150 euros ... por inmueble arrendado»; art. 15 quater, «con un máximo de 150 euros anuales»",
+        "$800.00": "art. 15 quater.e), «Que el importe mensual del arrendamiento no sea superior a 800 euros»",
+        "10 %": "art. 15 ter.1, «podrán deducir el 10 %»",
+        "75 %": "art. 15 quater, «Se establece una deducción del 75%»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "CanariasRentalPropertyPreparationDeduction",
+          "name": "rental_property_preparation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CanariasRentDefaultInsuranceDeduction",
+          "name": "rent_default_insurance_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Un solo redondeo por resultado legal: el porcentaje, el prorrateo y el tope se componen en `decimal` y se convierten a `money` una sola vez, en el último paso (ADR 003 §3.c.1 y §3.d, AGENTS.md §5.4).",
+        "Toda deducción en cuota es una minoración y se acota en `$0`: si una entrada fuera de dominio diera un resultado negativo, la salida es `Money.max of $0, (…)` (ADR 003 §4.1).",
+        "El tope de 150 euros del art. 15 ter es por inmueble y se aplica antes del prorrateo por cuota de participación, de modo que la suma de las partes de una misma finca no supere el tope: `min(10 % × gastos, 150,00) × cuota`, con un solo redondeo por inmueble."
+      ],
+      "notes": [
+        "Art. 15 ter.3 y 15 quater: los dos topes son de 150 euros, pero la unidad que los agota es distinta. El Manual de Renta 2025 mantiene para el art. 15 ter «150 euros por inmueble arrendado, tanto en tributación individual como en conjunta» y añade para el art. 15 quater «150 euros anuales por contribuyente ... En caso de tributación conjunta cada contribuyente aplicará su límite individual y se sumarán las deducciones».",
+        "Art. 15 ter.3: el prorrateo del importe es en función del porcentaje de participación en la propiedad o usufructo y el Manual aclara que, en gananciales, las cantidades se atribuyen a los cónyuges por partes iguales y en los demás regímenes al que acredite haberlas satisfecho: la cuota llega como dato del llamador, acotada en `[0, 1]`.",
+        "Art. 15 quater.e): el límite de 800 euros mensuales es una condición de la base (el arrendamiento debe estar por debajo), no un tope del importe de la deducción; si no se cumple, la deducción es `$0`.",
+        "Art. 15 ter.6: la incompatibilidad con la deducción del art. 15 quater sobre las mismas cantidades se declara en `incompatibilities`; el Manual de Renta 2025 la reproduce en las dos páginas."
+      ],
+      "ccaa": "canarias",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/canarias/canarias_landlord_expense_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_landlord_expense_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_landlord_expense_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration structure CanariasRentedPropertyExpense:\n  # Art. 15 ter.1: gastos de reparación y conservación, gastos de formalización de contratos,\n  # primas de seguros por daños e impagos y gastos de certificados de eficiencia energética.\n  data deductible_expenses content money\n  # Art. 15 ter.3: «su importe se prorrateará entre ellos en función del porcentaje de\n  # participación en la propiedad o usufructo del inmueble».\n  data ownership_share content decimal\n\ndeclaration scope CanariasRentalPropertyPreparationDeduction:\n  # Art. 15 ter: el 10 % de las cantidades satisfechas, con un límite de 150 euros por\n  # inmueble arrendado, tanto en tributación individual como en conjunta.\n  input rented_properties content list of CanariasRentedPropertyExpense\n  internal property_deductions content list of decimal\n  output rental_property_preparation_deduction content money\n\ndeclaration scope CanariasRentDefaultInsuranceDeduction:\n  # Art. 15 quater: el 75 % de las primas de seguros de crédito que cubran el impago de las\n  # rentas del arrendamiento de una vivienda, con un máximo de 150 euros anuales por\n  # contribuyente.\n  input insurance_premiums content money\n  # Art. 15 quater.e): «Que el importe mensual del arrendamiento no sea superior a 800 euros».\n  input monthly_rent content money\n  internal monthly_rent_limit_met content boolean\n  internal deduction_before_limit content decimal\n  output rent_default_insurance_deduction content money",
+      "catala_metadata_sha256": "ab22dfbc689ec8a36d06740bc31a242ef72eee8e5e57900de1da4b18deff5375",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-CA-10",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Canarias_rental_market_placement_deduction",
+      "title": "Deducción por la puesta de viviendas en el mercado de arrendamiento de viviendas habituales",
+      "articles": [
+        "Canarias 16"
+      ],
+      "additional_articles": [
+        "LIRPF 85",
+        "Ley 29/1994 art. 2"
+      ],
+      "module_header": "> Module Canarias_rental_market_placement_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "puesta_en_arrendamiento": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:657-679"
+      },
+      "scopes": [
+        "CanariasRentalMarketPlacementDeduction"
+      ],
+      "boundary_thresholds": [
+        "$1,000.00",
+        "cinco inmuebles"
+      ],
+      "threshold_articles": {
+        "$1,000.00": "art. 16.1, «podrán deducir en la cuota 1.000 euros por cada uno de estos bienes inmuebles»",
+        "cinco inmuebles": "art. 16.3.c), «Solo se aplicará esta deducción a un máximo de cinco inmuebles»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "CanariasRentalMarketPlacementDeduction",
+          "name": "rental_market_placement_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Un solo redondeo por resultado legal: el porcentaje, el prorrateo y el tope se componen en `decimal` y se convierten a `money` una sola vez, en el último paso (ADR 003 §3.c.1 y §3.d, AGENTS.md §5.4).",
+        "Toda fracción que prorratea (porcentaje de participación en la propiedad, cuota de participación, reparto entre declarantes) se acota en `[0, 1]` (ADR 003 §3.e.2)."
+      ],
+      "notes": [
+        "Art. 16.3.c): el tope de cinco inmuebles se agota por contribuyente y cada inmueble computa como una unidad con independencia del porcentaje de titularidad; como la ley no fija qué cinco inmuebles se eligen cuando hay más, la elección es del contribuyente y entra como precondición del llamador (ADR 003 §4.4): la lista no lleva más de cinco.",
+        "Art. 16.2: el importe se prorratea por el porcentaje de participación en la propiedad o usufructo, que entra acotado en `[0, 1]`; la deducción de cada inmueble es `1.000 × cuota` con un solo redondeo por sumando.",
+        "Art. 16.1 y 16.3.a): los requisitos de la imputación de renta inmobiliaria del ejercicio anterior, la duración de tres años del contrato, la exclusión del cónyuge y parientes y la no consideración de actividad económica son condiciones del llamador.",
+        "El Manual de Renta 2025 confirma que cada contribuyente aplica la deducción «a un máximo de cinco inmuebles» y que «se contabilizarán como inmuebles destinados al arrendamiento aquellos inmuebles que estén arrendados y no los que se encuentren en expectativa de alquiler»."
+      ],
+      "ccaa": "canarias",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "ownership"
+      ],
+      "target_file": "src/ccaa/2026/canarias/canarias_rental_market_placement_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_rental_market_placement_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_rental_market_placement_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration structure CanariasPropertyPlacedInRentalMarket:\n  # Art. 16.1: 1.000 euros por cada bien inmueble radicado en Canarias destinado al\n  # arrendamiento de vivienda; art. 16.2: el importe se prorratea en función del porcentaje\n  # de participación en la propiedad o usufructo.\n  data ownership_share content decimal\n\ndeclaration scope CanariasRentalMarketPlacementDeduction:\n  # Art. 16.1 y 16.3.c): la deducción es única por cada inmueble y se aplica a un máximo de\n  # cinco inmuebles, excluidos garajes y trasteros; la lista llega del llamador con los\n  # inmuebles arrendados a los que se aplica la deducción (precondición: cinco como máximo).\n  input placed_properties content list of CanariasPropertyPlacedInRentalMarket\n  internal prorated_deductions content list of decimal\n  output rental_market_placement_deduction content money",
+      "catala_metadata_sha256": "7102f12084af0de50157fd959bffcd8ecec0095d249176975ec165a5b82d2a37",
+      "scope_count": 1,
+      "fixed_amounts": [
+        "$1,000.00"
+      ]
+    },
+    {
+      "id": "W2-CA-11",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Canarias_birth_and_large_family_deductions",
+      "title": "Deducciones por nacimiento o adopción de hijos y por familia numerosa",
+      "articles": [
+        "Canarias 10",
+        "Canarias 13"
+      ],
+      "additional_articles": [
+        "Ley 40/2003",
+        "Canarias 41"
+      ],
+      "module_header": "> Module Canarias_birth_and_large_family_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "nacimiento_o_adopcion": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:345-379",
+        "familia_numerosa": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:465-485"
+      },
+      "scopes": [
+        "CanariasBirthOrAdoptionDeduction",
+        "CanariasLargeFamilyDeduction"
+      ],
+      "boundary_thresholds": [
+        "$265.00",
+        "$530.00",
+        "$796.00",
+        "$928.00",
+        "$600.00",
+        "$1,100.00",
+        "$597.00",
+        "$1,326.00",
+        "$1,459.00",
+        "$46,455.00",
+        "$61,770.00",
+        "65 %"
+      ],
+      "threshold_articles": {
+        "$265.00": "art. 10.1.a), «265 euros, cuando se trate del primer o segundo hijo»",
+        "$530.00": "art. 10.1.a), «530 euros, cuando se trate del tercero»",
+        "$796.00": "art. 10.1.a), «796 euros, cuando se trate del cuarto»",
+        "$928.00": "art. 10.1.a), «928 euros, cuando se trate del quinto o sucesivos»",
+        "$600.00": "art. 10.1.b), «600 euros, cuando se trate del primer o segundo hijo que padezca dicha discapacidad»",
+        "$1,100.00": "art. 10.1.b), «1.100 euros, cuando se trate del tercer o posterior hijo que padezca dicha discapacidad»",
+        "$597.00": "art. 13.1, «597 euros, cuando se trate de familia numerosa de categoría general»",
+        "$1,326.00": "art. 13.1, «la deducción anterior será de 1.326 y 1.459 euros, respectivamente»",
+        "$1,459.00": "art. 13.1, «de 1.326 y 1.459 euros, respectivamente»",
+        "$46,455.00": "art. 10.2, «por importe superior a 46.455 euros»",
+        "$61,770.00": "art. 10.2, «cuando la unidad familiar no haya obtenido rentas por importe superior a 61.770 euros»",
+        "65 %": "art. 10.1.b) y 13.1, «igual o superior al 65 %»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "CanariasBirthOrAdoptionDeduction",
+          "name": "birth_or_adoption_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CanariasLargeFamilyDeduction",
+          "name": "large_family_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CanariasBirthOrAdoptionDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "CanariasBirthOrAdoptionDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Un solo redondeo por resultado legal: el porcentaje, el prorrateo y el tope se componen en `decimal` y se convierten a `money` una sola vez, en el último paso (ADR 003 §3.c.1 y §3.d, AGENTS.md §5.4).",
+        "Toda deducción en cuota es una minoración y se acota en `$0`: si una entrada fuera de dominio diera un resultado negativo, la salida es `Money.max of $0, (…)` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Art. 10.1.b): el complemento por discapacidad del hijo se cuenta entre los hijos con discapacidad («el primer o segundo hijo que padezca dicha discapacidad», «el tercer o posterior hijo que padezca dicha discapacidad, siempre que sobrevivan los anteriores discapacitados»), no entre todos los hijos; el Manual de Renta 2025 reproduce esa redacción y por eso el módulo no reutiliza el número de orden de la letra a).",
+        "Art. 10.1.a) y b): las cuantías son fijas por hijo y por tramo; lo que se prorratea entre los progenitores es «su importe» del apartado a) y el complemento del apartado b), por partes iguales (art. 10.1.c).",
+        "Art. 13: la deducción por familia numerosa no tiene límite de renta; la única condición económica es la del art. 10 para la deducción por nacimiento o adopción.",
+        "Art. 13.2: la deducción «es compatible con las relativas al nacimiento o adopción de un hijo», de modo que no hay incompatibilidad que declarar entre los dos scopes de este ticket.",
+        "Art. 13.1 y 41: el Manual de Renta 2025 precisa que la pareja de hecho con discapacidad igual o superior al 65 % solo eleva la cuantía si está incluida en el título de familia numerosa; ese dato entra como el booleano `member_with_disability_at_least_65_percent`."
+      ],
+      "ccaa": "canarias",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/canarias/canarias_birth_and_large_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_birth_and_large_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_birth_and_large_family_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration structure CanariasNewbornChild:\n  # Art. 10.1.d): el número de orden se determina por los hijos que convivan con el\n  # contribuyente a la fecha de devengo.\n  data birth_order content integer\n  # Art. 10.1.b): minusvalía física, psíquica o sensorial igual o superior al 65 %.\n  data disability_level content Fiscal_types.DisabilityLevel\n  # Art. 10.1.b): convivencia ininterrumpida desde el nacimiento o adopción hasta el final\n  # del período impositivo.\n  data continuous_coexistence_since_birth content boolean\n\ndeclaration enumeration CanariasLargeFamilyCategory:\n  -- General\n  -- Special\n\ndeclaration scope CanariasBirthOrAdoptionDeduction:\n  # Art. 10.1.a): 265 euros por el primero o segundo hijo, 530 por el tercero, 796 por el\n  # cuarto y 928 por el quinto o sucesivos; art. 10.1.b): 600 euros más por el primero o\n  # segundo hijo con discapacidad igual o superior al 65 % y 1.100 por el tercero o\n  # posterior.\n  input newborn_children content list of CanariasNewbornChild\n  # Art. 10.1.c): prorrateo por partes iguales entre los progenitores o adoptantes.\n  input taxpayers_sharing_deduction content integer\n  # Art. 10.2: renta no superior a 46.455 euros (61.770 en conjunta).\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal child_deductions content list of decimal\n  output birth_or_adoption_deduction content money\n\ndeclaration scope CanariasLargeFamilyDeduction:\n  # Art. 13.1: 597 euros en la categoría general y 796 en la especial; 1.326 y 1.459 euros\n  # cuando un cónyuge o descendiente con derecho al mínimo personal y familiar tiene un\n  # grado de minusvalía igual o superior al 65 %.\n  input large_family_category content CanariasLargeFamilyCategory\n  input member_with_disability_at_least_65_percent content boolean\n  # Art. 13.2: «Cuando estos convivan con más de un contribuyente, el importe de la\n  # deducción se prorrateará por partes iguales en la declaración de cada uno».\n  input taxpayers_sharing_deduction content integer\n  output large_family_deduction content money",
+      "catala_metadata_sha256": "086a0ae1a3fa26cd920e29f470fdc5b6d5501c7e095a7bf29e057a63c5f729a3",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-CA-12",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Canarias_personal_circumstances_deductions",
+      "title": "Deducciones por discapacidad y edad del contribuyente y por familias monoparentales",
+      "articles": [
+        "Canarias 11",
+        "Canarias 11 ter"
+      ],
+      "additional_articles": [
+        "Canarias 2.2",
+        "Canarias 17"
+      ],
+      "module_header": "> Module Canarias_personal_circumstances_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "discapacidad_y_mayores_65": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:381-397",
+        "familias_monoparentales": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:411-435"
+      },
+      "scopes": [
+        "CanariasTaxpayerCircumstancesDeduction",
+        "CanariasSingleParentFamilyDeduction"
+      ],
+      "boundary_thresholds": [
+        "$400.00",
+        "$160.00",
+        "$133.00",
+        "$46,455.00",
+        "$61,770.00",
+        "$8,000.00",
+        "33 %",
+        "65 años",
+        "183 días"
+      ],
+      "threshold_articles": {
+        "$400.00": "art. 11.1.a), «400 euros por cada contribuyente con discapacidad igual o superior al 33%»",
+        "$160.00": "art. 11.1.b), «160 euros por cada contribuyente mayor de 65 años»",
+        "$133.00": "art. 11 ter.1, «podrán deducir la cantidad única de 133 euros»",
+        "$46,455.00": "art. 11.2 y 11 ter.3, «por importe superior a 46.455 euros»",
+        "$61,770.00": "art. 11.2 y 11 ter.3, «cuando la unidad familiar haya obtenido rentas por importe superior a 61.770 euros»",
+        "$8,000.00": "art. 11 ter.1.a) y b), «no tengan rentas anuales, excluidas las exentas, superiores a 8.000 euros»",
+        "33 %": "art. 11.1.a), «discapacidad igual o superior al 33%»",
+        "65 años": "art. 11.1.b), «por cada contribuyente mayor de 65 años»",
+        "183 días": "art. 11 ter.4, «se haya producido durante al menos 183 días al año»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "CanariasTaxpayerCircumstancesDeduction",
+          "name": "taxpayer_circumstances_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CanariasSingleParentFamilyDeduction",
+          "name": "single_parent_family_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CanariasTaxpayerCircumstancesDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "CanariasTaxpayerCircumstancesDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Un solo redondeo por resultado legal: el porcentaje, el prorrateo y el tope se componen en `decimal` y se convierten a `money` una sola vez, en el último paso (ADR 003 §3.c.1 y §3.d, AGENTS.md §5.4).",
+        "Toda deducción en cuota es una minoración y se acota en `$0`: si una entrada fuera de dominio diera un resultado negativo, la salida es `Money.max of $0, (…)` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Art. 11.1: las cuantías son «por cada contribuyente», así que en tributación conjunta se suman las de cada uno de los que cumplan la circunstancia, como confirma el Manual de Renta 2025 («400 euros por cada contribuyente con un grado de discapacidad igual o superior al 33 por 100», «160 euros por cada contribuyente mayor de 65 años»).",
+        "Art. 11.1: las dos cuantías «son compatibles entre sí» (el Manual lo destaca con un aviso), de modo que un contribuyente mayor de 65 años y con discapacidad igual o superior al 33 % acumula 560 euros.",
+        "Art. 11 ter.1: el requisito de los 8.000 euros de renta es de los descendientes y se mide sobre su base imponible general y del ahorro; los descendientes que no dan derecho a la deducción no la anulan si no superan esa cifra (art. 11 ter.2).",
+        "Art. 11 ter.4: la convivencia se entiende producida con 183 días o más en el año; la norma fija el número, así que no se aplica la regla de «la mitad del período» del art. 61.5.ª (ADR 003 §2.3).",
+        "Art. 11 ter.1: la lista de descendientes que generan el derecho (hijos menores, hijos mayores con discapacidad, internados en centros especializados y personas en tutela o acogimiento) es una calificación del llamador: el módulo recibe su número y el dato de convivencia."
+      ],
+      "ccaa": "canarias",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "descendant"
+      ],
+      "target_file": "src/ccaa/2026/canarias/canarias_personal_circumstances_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_personal_circumstances_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_personal_circumstances_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration structure CanariasTaxpayerCircumstance:\n  # Art. 11.1.a): discapacidad igual o superior al 33 %.\n  data disability_level content Fiscal_types.DisabilityLevel\n  # Art. 11.1.b): mayor de 65 años a la fecha de devengo (art. 2.2).\n  data completed_age content integer\n\ndeclaration scope CanariasTaxpayerCircumstancesDeduction:\n  # Art. 11.1: 400 euros por cada contribuyente con discapacidad igual o superior al 33 % y\n  # 160 euros por cada contribuyente mayor de 65 años, cuantías compatibles entre sí.\n  input taxpayers content list of CanariasTaxpayerCircumstance\n  # Art. 11.2: renta no superior a 46.455 euros (61.770 en conjunta).\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal circumstance_amounts content list of money\n  output taxpayer_circumstances_deduction content money\n\ndeclaration scope CanariasSingleParentFamilyDeduction:\n  # Art. 11 ter.1: cantidad única de 133 euros para el contribuyente que tenga a su cargo\n  # descendientes y no conviva con otra persona distinta de ellos.\n  input dependent_descendants_count content integer\n  input cohabits_with_other_people content boolean\n  # Art. 11 ter.3: renta no superior a 46.455 euros (61.770 en conjunta).\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 11 ter.4: «se entenderá que ha existido convivencia cuando tal situación se haya\n  # producido durante al menos 183 días al año».\n  input cohabitation_days_in_period content integer\n  internal income_limit_met content boolean\n  internal cohabitation_condition_met content boolean\n  output single_parent_family_deduction content money",
+      "catala_metadata_sha256": "6182c5f77347e107bc1e4f72bd65df325661a26e525d4e7d7cfaf4c030567244",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-CA-13",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Canarias_foster_care_and_childcare_deductions",
+      "title": "Deducciones por acogimiento de menores y por gastos de custodia en guarderías",
+      "articles": [
+        "Canarias 11 bis",
+        "Canarias 12"
+      ],
+      "additional_articles": [
+        "Código Civil art. 173 bis"
+      ],
+      "module_header": "> Module Canarias_foster_care_and_childcare_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "acogimiento_menores": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:399-409",
+        "custodia_guarderias": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:437-463"
+      },
+      "scopes": [
+        "CanariasFosterCareDeduction",
+        "CanariasChildcareDeduction"
+      ],
+      "boundary_thresholds": [
+        "$330.00",
+        "$530.00",
+        "$46,455.00",
+        "$61,770.00",
+        "18 %",
+        "tres años"
+      ],
+      "threshold_articles": {
+        "$330.00": "art. 11 bis.1, «podrán deducir la cantidad de 330 euros por cada menor»",
+        "$530.00": "art. 12.1, «con un máximo de 530 euros anuales por cada descendiente»",
+        "$46,455.00": "art. 12.2, «no hayan obtenido rentas por importe superior a 46.455 euros»",
+        "$61,770.00": "art. 12.2, «si la renta de la unidad familiar no excede de 61.770 euros»",
+        "18 %": "art. 12.1, «podrán deducirse el 18%»",
+        "tres años": "art. 12.1 y 12.3, «descendientes menores de 3 años» y «en el periodo impositivo en el que el niño cumpla los 3 años»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "CanariasFosterCareDeduction",
+          "name": "foster_care_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CanariasChildcareDeduction",
+          "name": "childcare_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CanariasChildcareDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "CanariasChildcareDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Un solo redondeo por resultado legal: el porcentaje, el prorrateo y el tope se componen en `decimal` y se convierten a `money` una sola vez, en el último paso (ADR 003 §3.c.1 y §3.d, AGENTS.md §5.4).",
+        "Toda deducción en cuota es una minoración y se acota en `$0`: si una entrada fuera de dominio diera un resultado negativo, la salida es `Money.max of $0, (…)` (ADR 003 §4.1).",
+        "El prorrateo por días del art. 11 bis y el proporcional por meses del art. 12.3 se componen en `decimal` con el porcentaje y el tope y se convierten a `money` una sola vez por menor (ADR 003 §3.c.1)."
+      ],
+      "notes": [
+        "Art. 11 bis.1: 330 euros por menor y, si la convivencia es inferior al período, prorrateo «por los días reales de convivencia»; el divisor de días tiene que ser mayor que cero (precondición del llamador) y el número de contribuyentes con derecho, también.",
+        "Art. 11 bis.2: si el menor se adopta en el período impositivo no hay deducción por acogimiento; el booleano entra del llamador y el scope devuelve `$0`.",
+        "Art. 12.3: la deducción y su límite se prorratean por meses cuando el niño cumple los tres años dentro del período; el número de meses que cumplen los requisitos entra del llamador y se compone con el resto en `decimal`.",
+        "Art. 12.1: el tope de 530 euros se agota por descendiente, no por declaración, y el 18 % se aplica a las cantidades satisfechas por cada menor antes del tope.",
+        "Art. 12.2 y 11 bis: el art. 11 bis no tiene límite de renta; el art. 12 sí (46.455 / 61.770 euros)."
+      ],
+      "ccaa": "canarias",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "fostered"
+      ],
+      "target_file": "src/ccaa/2026/canarias/canarias_foster_care_and_childcare_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_foster_care_and_childcare_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_foster_care_and_childcare_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration structure CanariasFosteredMinor:\n  # Art. 11 bis.1: «Si la convivencia es inferior al periodo impositivo, la cuantía de la\n  # deducción se prorrateará por los días reales de convivencia en el periodo impositivo».\n  data foster_care_days_in_period content integer\n  # Art. 11 bis.2: «No dará lugar a esta deducción cuando la adopción del menor se produzca\n  # durante el periodo impositivo».\n  data adopted_within_period content boolean\n  # Art. 11 bis.3: prorrateo por partes iguales entre los contribuyentes con derecho.\n  data taxpayers_sharing_deduction content integer\n\ndeclaration structure CanariasChildcareExpense:\n  # Art. 12.1: cantidades satisfechas por la custodia en guarderías autorizadas de\n  # descendientes menores de tres años.\n  data deductible_expenses content money\n  # Art. 12.3: «la deducción y el límite a la misma en el periodo impositivo en el que el\n  # niño cumpla los 3 años se calcularán de forma proporcional al número de meses en que se\n  # cumplan los requisitos».\n  data months_meeting_requirements content integer\n  data taxpayers_sharing_deduction content integer\n\ndeclaration scope CanariasFosterCareDeduction:\n  # Art. 11 bis.1: 330 euros por cada menor en régimen de acogimiento familiar de urgencia,\n  # temporal o permanente.\n  input fostered_minors content list of CanariasFosteredMinor\n  internal foster_care_amounts content list of decimal\n  output foster_care_deduction content money\n\ndeclaration scope CanariasChildcareDeduction:\n  # Art. 12.1: el 18 % de las cantidades satisfechas por gastos de custodia en guarderías\n  # autorizadas, con un máximo de 530 euros anuales por cada descendiente.\n  input childcare_expenses content list of CanariasChildcareExpense\n  # Art. 12.2: renta no superior a 46.455 euros (61.770 en conjunta).\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal period_share content decimal\n  internal childcare_amounts content list of decimal\n  output childcare_deduction content money",
+      "catala_metadata_sha256": "3c54c47d18a0bf80b18c1cfff7e1fbf56002061f57917d05a980e2eea16c327d",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-CA-14",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Canarias_study_expense_deductions",
+      "title": "Deducciones por gastos de estudios de educación superior y por gastos de estudios no superiores",
+      "articles": [
+        "Canarias 7",
+        "Canarias 7 bis"
+      ],
+      "additional_articles": [
+        "Ley Orgánica 2/2006 art. 3.3, 3.4 y 3.5"
+      ],
+      "module_header": "> Module Canarias_study_expense_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "estudios_superiores": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:227-269",
+        "estudios_no_superiores": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:271-291"
+      },
+      "scopes": [
+        "CanariasHigherEducationDeduction",
+        "CanariasNonHigherEducationDeduction"
+      ],
+      "boundary_thresholds": [
+        "$1,800.00",
+        "$1,920.00",
+        "$900.00",
+        "$37,062.00",
+        "$8,000.00",
+        "$133.00",
+        "$66.00",
+        "$46,455.00",
+        "$61,770.00",
+        "40 %",
+        "25 años"
+      ],
+      "threshold_articles": {
+        "$1,800.00": "art. 7.1.a), «1.800 euros con carácter general»",
+        "$1,920.00": "art. 7.2, «será de 1.920 euros para los contribuyentes cuya base liquidable sea inferior a 37.062 euros»",
+        "$900.00": "art. 7.1.b), «900 euros»",
+        "$37,062.00": "art. 7.2, «base liquidable sea inferior a 37.062 euros»",
+        "$8,000.00": "art. 7.3.d), «rentas en el periodo impositivo por importe superior a 8.000 euros»",
+        "$133.00": "art. 7 bis.1, «hasta un máximo de 133 euros, por su primer descendiente o adoptado»",
+        "$66.00": "art. 7 bis.1, «y 66 euros adicionales por cada uno de los restantes»",
+        "$46,455.00": "art. 7.3.c) y 7 bis.1, «por importe superior a 46.455 euros»",
+        "$61,770.00": "art. 7.3.c) y 7 bis.1, «cuando la unidad familiar haya obtenido rentas por importe superior a 61.770 euros»",
+        "40 %": "art. 7.2, «tendrán como límite el 40 % de la cuota íntegra autonómica»",
+        "25 años": "art. 7.1, «menor de 25 años»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "CanariasHigherEducationDeduction",
+          "name": "higher_education_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CanariasNonHigherEducationDeduction",
+          "name": "non_higher_education_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CanariasHigherEducationDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "CanariasHigherEducationDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Un solo redondeo por resultado legal: el porcentaje, el prorrateo y el tope se componen en `decimal` y se convierten a `money` una sola vez, en el último paso (ADR 003 §3.c.1 y §3.d, AGENTS.md §5.4).",
+        "Toda deducción en cuota es una minoración y se acota en `$0`: si una entrada fuera de dominio diera un resultado negativo, la salida es `Money.max of $0, (…)` (ADR 003 §4.1).",
+        "El límite del art. 7 bis.1 se compone en `decimal` como `133 + 66 × (n − 1)` y se divide por el número de contribuyentes con derecho, con un único redondeo (ADR 003 §3.c.1 y ADR 004 §8)."
+      ],
+      "notes": [
+        "Art. 7.1: la deducción se aplica «en la declaración correspondiente al periodo impositivo en que se inicie el curso académico»; es una precondición del llamador (curso 2026-2027 en el ejercicio 2026).",
+        "Art. 7.2: el Manual de Renta 2025 reproduce la cuantía de 1.920 euros sin aclarar si los 37.062 euros se miden sobre la base liquidable general sola o sobre la suma de la general y la del ahorro (duda D-2).",
+        "Art. 7.3.a) a d): las cuatro causas de exclusión de la letra a) y las dos de la letra b) son condiciones de la base y se modelan en el scope a partir de los hechos que aporta el llamador, no como precondiciones ocultas.",
+        "Art. 7 bis.1: el Manual de Renta 2025 lee el precepto como «el 100 por 100 de las cantidades satisfechas» con un límite de «133 euros por el primer descendiente y 66 euros adicionales por cada uno de los restantes», es decir un límite único por declaración que crece con el número de descendientes; el módulo lo aplica así (duda D-3).",
+        "Art. 7 bis.2: se prorratean «la deducción y el límite», por partes iguales entre los contribuyentes con derecho; en gananciales cada cónyuge aporta la mitad de las cantidades satisfechas.",
+        "Art. 7.4 y 7 bis.2: cuando los contribuyentes tienen distinto grado de parentesco solo deducen los de grado más cercano; esa selección es del llamador."
+      ],
+      "ccaa": "canarias",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "student",
+        "descendant"
+      ],
+      "target_file": "src/ccaa/2026/canarias/canarias_study_expense_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_study_expense_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_study_expense_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration structure CanariasHigherEducationStudent:\n  # Art. 7.1.a): «cuando cursen los estudios de educación superior fuera de la isla en la que\n  # se encuentre la residencia habitual de la contribuyente»; art. 7.1.b): cuando los cursen\n  # en la misma isla trasladando su domicilio a una vivienda arrendada, colegio mayor o\n  # residencia de estudiantes.\n  data studies_outside_residence_island content boolean\n  data moved_domicile_within_the_island content boolean\n  # Art. 7.3.a) y b): «los estudios no abarquen un curso académico completo o un mínimo de 30\n  # créditos» y «en la isla de residencia del contribuyente exista oferta educativa pública\n  # ... para la realización de los estudios que determinen el traslado».\n  data full_course_or_minimum_30_credits content boolean\n  data public_offering_on_residence_island content boolean\n  # Art. 7.3.d): rentas del descendiente no superiores a 8.000 euros, entendidas como la base\n  # imponible general y del ahorro.\n  data student_income content money\n  # Art. 7.1 y Manual de Renta 2025: descendiente o adoptado soltero, menor de 25 años a la\n  # fecha de devengo y que dependa económicamente del contribuyente.\n  data completed_age content integer\n  data single content boolean\n  data economically_dependent content boolean\n  # Art. 7.4: «la deducción se prorrateará entre ellos» los contribuyentes con derecho.\n  data taxpayers_sharing_deduction content integer\n\ndeclaration structure CanariasSchoolExpense:\n  # Art. 7 bis.1: libros de texto y material didáctico, transporte, uniforme y comedores\n  # escolares de los descendientes escolarizados que dan derecho al mínimo por\n  # descendientes.\n  data deductible_expenses content money\n  # Art. 7 bis.2: la deducción «y el límite de la deducción» se prorratean por partes iguales.\n  data taxpayers_sharing_deduction content integer\n\ndeclaration scope CanariasHigherEducationDeduction:\n  # Art. 7.1: 1.800 euros con carácter general en el supuesto de la letra a) y 900 euros en\n  # el de la letra b); art. 7.2: la cuantía de la letra a) es de 1.920 euros para los\n  # contribuyentes cuya base liquidable sea inferior a 37.062 euros.\n  input students content list of CanariasHigherEducationStudent\n  # Art. 7.2: la base liquidable que se compara con 37.062 euros es la suma de la base\n  # liquidable general y la del ahorro de la declaración (en conjunta, la de la unidad\n  # familiar); el umbral se compara con `<`, de modo que 37.062,00 exactos no dan la cuantía\n  # de 1.920 euros (ADR 006 §6).\n  input taxpayer_taxable_base content money\n  # Art. 7.3.c): renta del contribuyente no superior a 46.455 euros (61.770 en conjunta).\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 7.2: «tendrán como límite el 40 % de la cuota íntegra autonómica».\n  input regional_gross_tax content money\n  internal income_limit_met content boolean\n  internal student_deductions content list of decimal\n  internal study_deduction_before_limit content decimal\n  internal quota_limit content money\n  output higher_education_deduction content money\n\ndeclaration scope CanariasNonHigherEducationDeduction:\n  # Art. 7 bis.1: el 100 por 100 de las cantidades satisfechas, con el límite de 133 euros\n  # por el primer descendiente o adoptado y 66 euros adicionales por cada uno de los\n  # restantes.\n  input school_expenses content list of CanariasSchoolExpense\n  # Art. 7 bis.1, párrafo segundo: renta no superior a 46.455 euros (61.770 en conjunta).\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal entitled_descendants_count content integer\n  internal taxpayers_sharing_limit content integer\n  internal deduction_limit content decimal\n  internal school_expense_deduction content decimal\n  output non_higher_education_deduction content money",
+      "catala_metadata_sha256": "a365a524175d0b06157e2a429cd361c0e1541ab283fa8c72b91814714921abc9",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-CA-15",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Canarias_company_investment_deduction",
+      "title": "Deducción por inversión en acciones y participaciones sociales de nuevas entidades o de reciente creación",
+      "articles": [
+        "Canarias 9"
+      ],
+      "additional_articles": [
+        "Ley 19/1991 art. 4.Ocho.Dos.a)"
+      ],
+      "module_header": "> Module Canarias_company_investment_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "inversion_acciones": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:311-343"
+      },
+      "scopes": [
+        "CanariasCompanyInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$4,000.00",
+        "$6,000.00",
+        "20 %",
+        "30 %",
+        "40 %"
+      ],
+      "threshold_articles": {
+        "$4,000.00": "art. 9.2, «El límite de deducción aplicable será de 4.000 euros anuales»",
+        "$6,000.00": "art. 9.4, «con un límite de 6.000 euros, en el caso de sociedades creadas o participadas por universidades o centros de investigación»",
+        "20 %": "art. 9.1, «podrán aplicar una deducción del 20 %»",
+        "30 %": "art. 9.4, «será del 30 por 100 de las cantidades invertidas»",
+        "40 %": "art. 9.3.a), «no se llegue a poseer durante ningún día del año natural más del 40 % del total del capital social»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "CanariasCompanyInvestmentDeduction",
+          "name": "company_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Un solo redondeo por resultado legal: el porcentaje, el prorrateo y el tope se componen en `decimal` y se convierten a `money` una sola vez, en el último paso (ADR 003 §3.c.1 y §3.d, AGENTS.md §5.4).",
+        "Toda deducción en cuota es una minoración y se acota en `$0`: si una entrada fuera de dominio diera un resultado negativo, la salida es `Money.max of $0, (…)` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Art. 9.2, 9.4 y 9.5: hay tres tipos de inversión con tres límites independientes (4.000, 6.000 y 6.000 euros). El Manual de Renta 2025 lo dice expresamente: «la presente deducción se aplica por tres tipos de inversiones diferentes, para cada una de las cuales se establece un límite distinto e independiente» y «El límite de deducción aplicable será, tanto en el supuesto a) como en el supuesto b), de 6.000 euros anuales». No se suman: cada base tiene su tope (lección de ADR 004 §6).",
+        "Art. 9: en tributación conjunta cada contribuyente aplica su límite individual y se suman las deducciones, según el Manual de Renta 2025 («cada contribuyente de la unidad familiar aplicará su límite individual (o límites en su caso) y se sumarán las deducciones correspondientes a cada uno de ellos»).",
+        "Art. 9.3: los requisitos (participación no superior al 40 %, no ejercer funciones ejecutivas, mantener la participación tres años, domicilio social y fiscal en Canarias, actividad económica y plantilla) son condiciones de las cantidades invertidas que aporta el llamador.",
+        "Art. 9.4 y 9.5: el apartado 5 aplica el porcentaje y el límite del apartado 4 y exime del requisito de la letra d) 3.º; las tres bases entran separadas para que cada límite se agote por su cuenta.",
+        "La incompatibilidad de las aportaciones a empresas de base tecnológica del art. 4 bis.f) con esta deducción respecto de la misma acción o participación se declara en `incompatibilities` sobre el art. 18.2."
+      ],
+      "ccaa": "canarias",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/canarias/canarias_company_investment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_company_investment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_company_investment_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration scope CanariasCompanyInvestmentDeduction:\n  # Art. 9.1 y 9.2: el 20 % de las cantidades invertidas en la constitución o ampliación de\n  # capital de sociedades anónimas y de responsabilidad limitada, con el límite de 4.000\n  # euros anuales.\n  input general_investment_amount content money\n  # Art. 9.4: el 30 %, con un límite de 6.000 euros, en sociedades creadas o participadas por\n  # universidades o centros de investigación.\n  input university_or_research_company_investment_amount content money\n  # Art. 9.5: el mismo porcentaje y límite del apartado 4 para sociedades anónimas laborales,\n  # sociedades de responsabilidad limitada laborales y sociedades cooperativas.\n  input labour_company_or_cooperative_investment_amount content money\n  internal general_investment_deduction content decimal\n  internal university_investment_deduction content decimal\n  internal labour_investment_deduction content decimal\n  output company_investment_deduction content money",
+      "catala_metadata_sha256": "aa7eab1f3086b36bb91af7d9caae134fe00fd8649b4c721fe2f1a34d68f7fb87",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-CA-16",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Canarias_relocation_and_unemployment_deductions",
+      "title": "Deducciones por traslado de residencia entre islas y por contribuyentes desempleados",
+      "articles": [
+        "Canarias 8",
+        "Canarias 16 bis"
+      ],
+      "additional_articles": [
+        "Canarias 17"
+      ],
+      "module_header": "> Module Canarias_relocation_and_unemployment_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "traslado_de_residencia": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:293-309",
+        "contribuyentes_desempleados": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:681-699"
+      },
+      "scopes": [
+        "CanariasIslandRelocationDeduction",
+        "CanariasUnemployedDeduction"
+      ],
+      "boundary_thresholds": [
+        "$300.00",
+        "$46,455.00",
+        "$61,770.00",
+        "$120.00",
+        "$15,876.00",
+        "$22,000.00",
+        "$1,600.00",
+        "seis meses"
+      ],
+      "threshold_articles": {
+        "$300.00": "art. 8.1 y 8.2, «podrán practicar una deducción de 300 euros»",
+        "$46,455.00": "art. 8.4, «por importe superior a 46.455 euros»",
+        "$61,770.00": "art. 8.4, «cuando la unidad familiar no haya obtenido rentas por importe superior a 61.770 euros»",
+        "$120.00": "art. 16 bis, «podrán deducir la cantidad de 120 euros»",
+        "$15,876.00": "art. 16 bis, «ha de ser superior a 15.876 euros»",
+        "$22,000.00": "art. 16 bis, «e igual o inferior a 22.000 euros»",
+        "$1,600.00": "art. 16 bis, «no podrá superar la cantidad de 1.600 euros»",
+        "seis meses": "art. 16 bis, «Estar en situación legal de desempleo durante más de seis meses del periodo impositivo»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "CanariasIslandRelocationDeduction",
+          "name": "island_relocation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CanariasUnemployedDeduction",
+          "name": "unemployed_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CanariasIslandRelocationDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "CanariasUnemployedDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "CanariasUnemployedDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Un solo redondeo por resultado legal: el porcentaje, el prorrateo y el tope se componen en `decimal` y se convierten a `money` una sola vez, en el último paso (ADR 003 §3.c.1 y §3.d, AGENTS.md §5.4).",
+        "Toda deducción en cuota es una minoración y se acota en `$0`: si una entrada fuera de dominio diera un resultado negativo, la salida es `Money.max of $0, (…)` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Art. 8.4 y 8.1: el requisito de renta se mide solo en el año del traslado, no en el siguiente en el que la deducción se aplica; el Manual de Renta 2025 lo precisa («en el año del traslado de isla - no en el siguiente al que se extiende su aplicación ni en los tres siguientes que condicionan su disfrute a la permanencia en dicha isla»).",
+        "Art. 8.1 y 8.2: el límite es la parte autonómica de la cuota íntegra procedente de rendimientos del trabajo y de actividades económicas; el Manual añade que, cuando ambos cónyuges han trasladado la residencia, ese límite «se calcula de forma conjunta para ambos».",
+        "Art. 8.3 y 16: la permanencia en la isla de destino y la integración de lo deducido si se incumplen son reglas de regularización posterior, fuera del cálculo del período; se documentan y no se modelan.",
+        "Art. 16 bis: el Manual de Renta 2025 confirma que en conjunta la deducción la aplica «cada uno de los contribuyentes integrados en la unidad familiar que se encuentre en la indicada situación de desempleo», y describe la base del guion tercero como la suma de las casillas [0435] y [0460] menos la partida de rendimientos del trabajo.",
+        "Art. 16 bis, guion segundo: el tramo de rendimientos íntegros del trabajo (más de 15.876 y hasta 22.000 euros) es el mismo en individual y en conjunta, así que no se dobla."
+      ],
+      "ccaa": "canarias",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "contributor"
+      ],
+      "target_file": "src/ccaa/2026/canarias/canarias_relocation_and_unemployment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_relocation_and_unemployment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_relocation_and_unemployment_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope CanariasIslandRelocationDeduction:\n  # Art. 8.1: 300 euros en el período impositivo del cambio de residencia y en el siguiente;\n  # art. 8.2: en tributación conjunta se aplica «a cada uno de los contribuyentes que traslade\n  # su residencia».\n  input relocating_contributors_count content integer\n  # Art. 8.1 y 8.2: el importe no puede exceder de «la parte autonómica de la cuota íntegra\n  # procedente de rendimientos del trabajo y de actividades económicas», que en conjunta se\n  # calcula de forma conjunta para todos los contribuyentes con derecho.\n  input regional_gross_tax_from_employment_and_business_income content money\n  # Art. 8.4: renta no superior a 46.455 euros (61.770 en conjunta) en el año del traslado.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal relocation_amount content decimal\n  output island_relocation_deduction content money\n\ndeclaration scope CanariasUnemployedDeduction:\n  # Art. 16 bis: 120 euros para los contribuyentes que perciban prestaciones por desempleo.\n  # El Manual de Renta 2025 precisa que en tributación conjunta puede aplicarla «cada uno de\n  # los contribuyentes integrados en la unidad familiar que se encuentre en la indicada\n  # situación de desempleo».\n  input unemployed_contributors_count content integer\n  # Art. 16 bis, guion primero: «Estar en situación legal de desempleo durante más de seis\n  # meses del periodo impositivo».\n  input legal_unemployment_months content integer\n  # Art. 16 bis, guion segundo: rendimientos íntegros del trabajo «superior a 15.876 euros e\n  # igual o inferior a 22.000 euros, tanto en tributación individual como en tributación\n  # conjunta».\n  input gross_employment_income content money\n  # Art. 16 bis, guion tercero: la base imponible general y del ahorro, excluida la parte\n  # correspondiente a los rendimientos del trabajo, no puede superar 1.600 euros.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input employment_income_in_tax_base content money\n  internal unemployment_period_met content boolean\n  internal income_conditions_met content boolean\n  output unemployed_deduction content money",
+      "catala_metadata_sha256": "3646fe7976d1f6afacbc1378e5387147ad69bb2fcbb41c7fff8991b43dc2cb4e",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-CA-17",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Canarias_health_and_care_deductions",
+      "title": "Deducciones por gasto de enfermedad, por familiares dependientes con discapacidad y por cuotas de empleados del hogar",
+      "articles": [
+        "Canarias 16 ter",
+        "Canarias 16 quater",
+        "Canarias 16 quinquies"
+      ],
+      "additional_articles": [
+        "Ley 44/2003 art. 2 y 3"
+      ],
+      "module_header": "> Module Canarias_health_and_care_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "gasto_enfermedad": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:701-727",
+        "familiares_dependientes_discapacidad": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:729-747",
+        "cuotas_empleados_hogar": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:749-767"
+      },
+      "scopes": [
+        "CanariasIllnessExpenseDeduction",
+        "CanariasDisabledDependentDeduction",
+        "CanariasHouseholdEmployeeContributionsDeduction"
+      ],
+      "boundary_thresholds": [
+        "$500.00",
+        "$700.00",
+        "$600.00",
+        "$150.00",
+        "$100.00",
+        "$46,455.00",
+        "$61,770.00",
+        "12 %",
+        "20 %",
+        "65 años",
+        "75 años",
+        "65 %",
+        "33 %"
+      ],
+      "threshold_articles": {
+        "$500.00": "art. 16 ter.1, «un límite anual de 500 euros en tributación individual»; art. 16 quater.4 y 16 quinquies.1, «con el límite de 500 euros anuales»",
+        "$700.00": "art. 16 ter.1, «y 700 euros en tributación conjunta»",
+        "$600.00": "art. 16 quater.1, «podrán deducirse de la cuota íntegra autonómica la cantidad de 600 euros por persona con discapacidad»",
+        "$150.00": "art. 16 ter.4, «el importe de la deducción tendrá un límite anual de 150 euros»",
+        "$100.00": "art. 16 ter.1, «Estos límites se incrementarán en 100 euros en tributación individual»",
+        "$46,455.00": "art. 16 ter.4 y 16 quater.2, «por importe superior a 46.455 euros»",
+        "$61,770.00": "art. 16 ter.4 y 16 quater.2, «cuando la unidad familiar haya obtenido rentas por importe superior a 61.770 euros»",
+        "12 %": "art. 16 ter.1, «podrán deducir un 12%»",
+        "20 %": "art. 16 quater.4, «la cantidad resultante de aplicar el 20%»; art. 16 quinquies.1, «podrán deducir un 20 %»",
+        "65 años": "art. 16 ter.1, «cuando el contribuyente sea una persona mayor de 65 años»",
+        "75 años": "art. 16 quinquies.2.b), «Los contribuyentes que tengan una edad igual o superior a 75 años»",
+        "65 %": "art. 16 ter.1 y 16 quater.1, «un grado de discapacidad igual o superior al 65%»",
+        "33 %": "art. 16 quinquies.2.c), «con un grado igual o superior al 33 %»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "CanariasIllnessExpenseDeduction",
+          "name": "illness_expense_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CanariasDisabledDependentDeduction",
+          "name": "disabled_dependent_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CanariasHouseholdEmployeeContributionsDeduction",
+          "name": "household_employee_contributions_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CanariasIllnessExpenseDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "CanariasIllnessExpenseDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Un solo redondeo por resultado legal: el porcentaje, el prorrateo y el tope se componen en `decimal` y se convierten a `money` una sola vez, en el último paso (ADR 003 §3.c.1 y §3.d, AGENTS.md §5.4).",
+        "Toda deducción en cuota es una minoración y se acota en `$0`: si una entrada fuera de dominio diera un resultado negativo, la salida es `Money.max of $0, (…)` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Art. 16 ter.4: el apartado empieza diciendo que solo tienen derecho a la deducción los contribuyentes que no superen 46.455 euros (61.770 en conjunta) y el párrafo segundo fija para los que sí los superan «un límite anual de 150 euros». El Manual de Renta 2025 resuelve la contradicción en el sentido de que la deducción no se pierde: «Cuando la suma de la base imponible general y la base imponible del ahorro sea superior a 46.455 euros en tributación individual o a 61.770 euros en tributación conjunta el límite de deducción será de 150 euros por contribuyente». Se congela la lectura del Manual (duda D-7).",
+        "Art. 16 ter.1: el incremento de 100 euros del límite (600 en total) se aplica solo «en tributación individual» por el texto legal; el Manual no lo extiende a la conjunta y no se extiende aquí.",
+        "Art. 16 quater.1 y 4: el Manual de Renta 2025 aclara que el contribuyente «podrá aplicar simultáneamente por un mismo ascendiente o descendiente las deducciones previstas en los apartados a) y b)»; son dos deducciones compatibles sobre la misma persona y por eso el scope las suma.",
+        "Art. 16 quater.4 y 16 quinquies: las dos deducciones minoran el 20 % de las mismas cuotas a la Seguridad Social de la persona empleada del hogar, con 500 euros de tope cada una, y ni la ley ni el Manual declaran su incompatibilidad (duda D-9).",
+        "Art. 16 quinquies.1: el Manual de Renta 2025 fija el tope «por contribuyente» («con sujeción al límite de 500 euros anuales por contribuyente») y confirma que en conjunta cada contribuyente aplica su límite individual.",
+        "Art. 16 ter.1: la base excluye las primas de seguros médicos, las prestaciones reintegrables y la asistencia con fines estéticos; son calificaciones del gasto que aporta el llamador."
+      ],
+      "ccaa": "canarias",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "dependant"
+      ],
+      "target_file": "src/ccaa/2026/canarias/canarias_health_and_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_health_and_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_health_and_care_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope CanariasIllnessExpenseDeduction:\n  # Art. 16 ter.1: el 12 % de los gastos y honorarios profesionales médicos o sanitarios y el\n  # 12 % de los gastos en aparatos y complementos que suplan deficiencias físicas.\n  input medical_expenses content money\n  input medical_devices_expenses content money\n  # Art. 16 ter.1, párrafo cuarto: límite anual de 500 euros en tributación individual y 700\n  # en conjunta, incrementado en 100 euros en individual si el contribuyente es mayor de 65\n  # años o tiene una discapacidad igual o superior al 65 %.\n  input taxpayer_completed_age content integer\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 16 ter.4: por encima de 46.455 euros en individual o 61.770 en conjunta «el importe\n  # de la deducción tendrá un límite anual de 150 euros».\n  input general_tax_base content money\n  input savings_tax_base content money\n  internal income_limit_met content boolean\n  internal annual_limit content money\n  internal deduction_before_limit content decimal\n  output illness_expense_deduction content money\n\ndeclaration scope CanariasDisabledDependentDeduction:\n  # Art. 16 quater.1: 600 euros por cada ascendiente o descendiente con discapacidad igual o\n  # superior al 65 % que genere el derecho al mínimo por discapacidad.\n  input disabled_dependants_count content integer\n  # Art. 16 quater.4: el 20 % de las cuotas a la Seguridad Social de la persona empleada del\n  # hogar, con el límite de 500 euros anuales por contribuyente, cuando la persona con\n  # discapacidad necesita ayuda de terceras personas y genera el mínimo por ese concepto.\n  # El tope es propio de esta deducción y no se comparte con el del art. 16 quinquies.1: las\n  # dos son compatibles sobre las mismas cuotas (ADR 006 §3).\n  input household_employee_contributions content money\n  input disabled_dependant_requires_assistance content boolean\n  # Art. 16 quater.2: renta no superior a 46.455 euros (61.770 en conjunta).\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal dependants_deduction content decimal\n  internal assistance_contributions_deduction content decimal\n  output disabled_dependent_deduction content money\n\ndeclaration scope CanariasHouseholdEmployeeContributionsDeduction:\n  # Art. 16 quinquies.1: el 20 % de las cuotas a la Seguridad Social de la persona empleada\n  # del hogar, con un máximo de 500 euros anuales con independencia del número de personas\n  # contratadas (y, según el Manual de Renta 2025, por contribuyente).\n  input household_employee_contributions content money\n  # Art. 16 quinquies.2: derecho al mínimo por descendientes con rendimientos del trabajo o\n  # de actividades económicas, edad igual o superior a 75 años, o más de 65 años con\n  # discapacidad.\n  input entitled_to_descendants_allowance content boolean\n  input receives_employment_or_business_income content boolean\n  input taxpayer_completed_age content integer\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  internal requirements_met content boolean\n  internal contributions_deduction content decimal\n  output household_employee_contributions_deduction content money",
+      "catala_metadata_sha256": "d5b438711cd0381640ee244fbdd5e525f651d54f443bca81d1f06fb56d9750af",
+      "scope_count": 3
+    },
+    {
+      "id": "W2-CT-07",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "cataluna",
+      "wave": 2,
+      "title": "Deducciones sin porcentaje ni base acotada: intereses de préstamos de máster y doctorado y diferencia de cuotas por más de un pagador (arts. 612-5 y 612-10)",
+      "module_name": "Catalonia_master_loan_and_multipayer_deductions",
+      "articles": [
+        "Cataluña 612-5",
+        "Cataluña 612-10"
+      ],
+      "additional_articles": [
+        "LIRPF 62",
+        "LIRPF 73",
+        "LIRPF 96",
+        "RIRPF 89.A)"
+      ],
+      "module_header": "> Module Catalonia_master_loan_and_multipayer_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "intereses_master_doctorado_art_612_5": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:316-320",
+        "mas_de_un_pagador_art_612_10": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:380-384"
+      },
+      "scopes": [
+        "CataloniaMasterLoanInterestDeduction",
+        "CataloniaMultiplePayersDeduction"
+      ],
+      "boundary_thresholds": [
+        "$0"
+      ],
+      "threshold_articles": {
+        "$0": "art. 612-10.1: «siempre que la diferencia sea positiva» (suelo y frontera de la diferencia de cuotas)"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "CataloniaMasterLoanInterestDeduction",
+          "name": "master_loan_interest_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaMultiplePayersDeduction",
+          "name": "multiple_payers_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CataloniaMultiplePayersDeduction",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-CT-01",
+          "from_scope": "CataloniaGrossTax",
+          "from_name": "regional_gross_tax",
+          "note": "Cuota íntegra autonómica del art. 73 LIRPF, suma de las cuotas de las bases general y del ahorro."
+        },
+        {
+          "scope": "CataloniaMultiplePayersDeduction",
+          "name": "state_gross_tax",
+          "type": "money",
+          "from": "W1-15",
+          "from_scope": "StateGrossTax",
+          "from_name": "state_gross_tax",
+          "note": "Cuota íntegra estatal de los arts. 62 a 66 LIRPF, ya publicada por la Oleada 1."
+        }
+      ],
+      "rounding_notes": [
+        "El art. 612-10 es una resta de dos importes legales en `money` (las cuotas íntegras ya vienen redondeadas al céntimo), acotada en `$0` con `Money.max`; no hay cadena en `decimal` (ADR 003 §3.c.2 y §3.b).",
+        "El art. 612-5 no multiplica ni divide: la deducción es el importe de los intereses pagados, en `money`, con suelo en `$0` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Copia literal de los arts. 612-5 y 612-10 completos, con el apartado 2 del art. 612-5 (justificación documental) y el apartado 2 del art. 612-10 (exclusión de quien se acoge al procedimiento especial de retenciones del art. 89.A) RIRPF).",
+        "Son un bloque homogéneo porque ninguna de las dos tiene tipo porcentual ni base acotada: el art. 612-5 deduce «el importe de los intereses pagados» y el art. 612-10 «el importe que resulte de restar de la cuota íntegra autonómica la cuota íntegra estatal». Las dos se resuelven con un importe del llamador o con una resta de importes legales, sin umbral y sin tope propio.",
+        "Art. 612-5: la deducción es el importe íntegro de los intereses del período de préstamos concedidos por la Agencia de Gestión de Ayudas Universitarias e Investigación para financiar estudios de máster y de doctorado. El llamador acredita la procedencia del préstamo y el importe de los intereses: el módulo no valida la convocatoria, que no está en `sources/`.",
+        "Art. 612-10: la deducción es la diferencia **positiva** entre la cuota íntegra autonómica (art. 73 LIRPF) y la cuota íntegra estatal (arts. 62 a 66 LIRPF). Consume las dos cuotas ya calculadas: `regional_gross_tax` del ticket W2-CT-01 y `state_gross_tax` de `State_gross_tax` (W1-15), y no reimplementa ninguna escala.",
+        "Art. 612-10.2: la deducción «no resulta aplicable a los contribuyentes que se hayan acogido o se puedan acoger al procedimiento especial de retenciones regulado en el artículo 89.A) del Reglamento». Es una exclusión del supuesto, no una condición negativa del cálculo: se modela con `label`/`exception` sobre el booleano del llamador (AGENTS.md §1.2).",
+        "Precondición del llamador: las cuotas íntegras pueden ser cero y ninguna es negativa; el resultado se acota en `$0` porque el texto exige que la diferencia sea positiva, no por convención (ADR 003 §4.1).",
+        "No se modela la remisión del art. 612-10.1 al art. 96 LIRPF (obligación de declarar): es un hecho acreditado del llamador, ya cubierto por `Filing_obligation_and_modelo100` (W1-20)."
+      ],
+      "catala_metadata": "declaration scope CataloniaMasterLoanInterestDeduction:\n  # Art. 612-5.1 del Decreto Legislativo 1/2024: «Los contribuyentes pueden deducir el\n  # importe de los intereses pagados en el periodo impositivo correspondiente a los préstamos\n  # concedidos a través de la Agencia de Gestión de Ayudas Universitarias e Investigación\n  # para la financiación de estudios de máster y de doctorado». Sin tipo ni tope propio.\n  input ageur_loan_interest_paid content money\n  output master_loan_interest_deduction content money\n\ndeclaration scope CataloniaMultiplePayersDeduction:\n  # Art. 612-10.1: «una deducción por el importe que resulte de restar de la cuota íntegra\n  # autonómica la cuota íntegra estatal, siempre que la diferencia sea positiva».\n  input regional_gross_tax content money\n  input state_gross_tax content money\n  # Art. 612-10.2: «no resulta aplicable a los contribuyentes que se hayan acogido o se\n  # puedan acoger al procedimiento especial de retenciones regulado en el artículo 89.A) del\n  # Reglamento».\n  input special_withholding_procedure_applies content boolean\n  internal gross_tax_difference content money\n  internal deduction_applies content boolean\n  output multiple_payers_deduction content money",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_master_loan_and_multipayer_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_master_loan_and_multipayer_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_master_loan_and_multipayer_deductions_oracle.catala_en.md",
+      "edge_classes_strict": true,
+      "scope_count": 2,
+      "catala_metadata_sha256": "623105c68690d69e2469710ce95ef91557ef8e2fb1ac4c5d3f41fccc299cd76d"
+    },
+    {
+      "id": "W2-CT-08",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "cataluna",
+      "wave": 2,
+      "title": "Donaciones a entidades que fomentan la lengua catalana o la occitana y a entidades de investigación (arts. 612-6 y 612-7)",
+      "module_name": "Catalonia_language_and_research_donations_deductions",
+      "articles": [
+        "Cataluña 612-6",
+        "Cataluña 612-7"
+      ],
+      "additional_articles": [
+        "LIRPF 68.3",
+        "Ley 49/2002, art. 19 y 20"
+      ],
+      "module_header": "> Module Catalonia_language_and_research_donations_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "donaciones_lengua_art_612_6": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:322-328",
+        "donaciones_investigacion_art_612_7": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:330-336"
+      },
+      "scopes": [
+        "CataloniaLanguageDonationsDeduction",
+        "CataloniaResearchDonationsDeduction"
+      ],
+      "boundary_thresholds": [
+        "15 %",
+        "30 %",
+        "10 %",
+        "100 %"
+      ],
+      "threshold_articles": {
+        "15 %": "art. 612-6.1: «una deducción del 15 %, con el límite máximo del 10 % de la cuota íntegra autonómica»",
+        "30 %": "art. 612-7.1: «una deducción del 30 %, con el límite máximo del 10 % de la cuota íntegra autonómica»",
+        "10 %": "art. 612-6.1 y art. 612-7.1: «con el límite máximo del 10 % de la cuota íntegra autonómica»",
+        "100 %": "art. 612-7.1, segunda frase: «no puede superar en ningún caso el porcentaje de deducción del 100 %»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "CataloniaLanguageDonationsDeduction",
+          "name": "language_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaResearchDonationsDeduction",
+          "name": "research_donations_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CataloniaLanguageDonationsDeduction",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-CT-01",
+          "from_scope": "CataloniaGrossTax",
+          "from_name": "regional_gross_tax",
+          "note": "Cuota íntegra autonómica del art. 73 LIRPF: es la magnitud sobre la que se mide el límite del 10 %."
+        },
+        {
+          "scope": "CataloniaResearchDonationsDeduction",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-CT-01",
+          "from_scope": "CataloniaGrossTax",
+          "from_name": "regional_gross_tax",
+          "note": "Cuota íntegra autonómica del art. 73 LIRPF: es la magnitud sobre la que se mide el límite del 10 %."
+        },
+        {
+          "scope": "CataloniaResearchDonationsDeduction",
+          "name": "state_donations_deduction_for_same_donations",
+          "type": "money",
+          "from": "W1-16",
+          "from_scope": "DonationsDeduction",
+          "from_name": "donations_deduction",
+          "note": "Deducción estatal por donativos del art. 68.3 LIRPF sobre los mismos donativos, para el límite del 100 % del art. 612-7.1."
+        }
+      ],
+      "rounding_notes": [
+        "El porcentaje de deducción y el tope (porcentaje de la cuota íntegra autonómica) se componen en `decimal` y el importe se convierte a `money` una sola vez, con `Money.min` sobre el resultado ya redondeado (ADR 003 §3.d.1 y §3.b).",
+        "El límite conjunto del 100 % del art. 612-7.1 se compone también en `decimal`: `combined_rate_limit = base donada − deducción estatal por esos donativos`, con suelo en $0, y el máximo de la deducción es el mínimo de ese valor y del 10 % de la cuota íntegra autonómica; el único redondeo es el de la salida a `money` (ADR 005 §8 y ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "Copia literal de los arts. 612-6 y 612-7 completos, con sus tres apartados (incluidos el envío de la lista de donantes a la Agencia Tributaria de Cataluña y la habilitación de la orden del departamento de hacienda).",
+        "Son un bloque homogéneo: las dos deducciones son un porcentaje de los donativos con el mismo tope del 10 % de la cuota íntegra autonómica (15 % en el art. 612-6 y 30 % en el art. 612-7), y las dos se aplican «junto con la reducción porcentual que corresponda sobre el importe total de las deducciones de la cuota establecidas por la Ley del Estado», es decir, además de la deducción estatal del art. 68.3 LIRPF y no en su lugar.",
+        "El tope del 10 % se mide sobre la cuota íntegra autonómica total (`regional_gross_tax` del ticket W2-CT-01, art. 73 LIRPF), no sobre la cuota de una sola base ni sobre la cuota líquida.",
+        "Art. 612-7.1, segunda frase: «La suma de esta deducción junto con la deducción por donativos a favor de entidades sin finalidad de lucro establecida por la normativa del Estado no puede superar en ningún caso el porcentaje de deducción del 100 %». ADR 005 §8 lee el «porcentaje de deducción» sobre la misma base donada, así que el importe disponible para la deducción autonómica es la base donada menos la deducción estatal por esos donativos (`combined_rate_limit`, en `decimal` y con suelo `$0`) y el máximo es `min(10 % × cuota íntegra autonómica; combined_rate_limit)`. Caso de control obligatorio del Oracle: 250 euros donados con una deducción estatal de 200 euros por esos mismos donativos dan una autonómica de 50,00 euros (30 % = 75 euros, acotado por 250 − 200). Queda pendiente el contraste con Renta WEB.",
+        "Precondiciones del llamador: los donativos acreditados y la cuota íntegra autonómica; un donativo negativo deja la deducción en `$0` (ADR 003 §4.1) y una cuota íntegra cero deja el tope en `$0`, que es la clase `negative_money` y el divisor protegido.",
+        "El límite conjunto del 100 % no se aplica al art. 612-6: su texto, «junto con la reducción porcentual que corresponda sobre el importe total de las deducciones de la cuota establecidas por la Ley del Estado», no lleva tope propio, así que la deducción por donativos a la lengua catalana o occitana se queda con el 10 % de la cuota íntegra autonómica y con el 15 % (ADR 005 §8 solo decide el del art. 612-7.1)."
+      ],
+      "catala_metadata": "declaration scope CataloniaLanguageDonationsDeduction:\n  # Art. 612-6.1 del Decreto Legislativo 1/2024: 15 % de los donativos a favor del Instituto\n  # de Estudios Catalanes, del Instituto de Estudios Araneses-Academia Aranesa de la Lengua\n  # Occitana, de entidades privadas sin finalidad de lucro, de organizaciones sindicales y\n  # empresariales o de colegios profesionales y otras corporaciones de derecho público que\n  # fomenten la lengua catalana o la occitana, «con el límite máximo del 10 % de la cuota\n  # íntegra autonómica».\n  input donations_to_catalan_language_entities content money\n  # Art. 73 LIRPF: cuota íntegra autonómica sobre la que se mide el límite.\n  input regional_gross_tax content money\n  internal deduction_before_cap content decimal\n  internal maximum_deduction content decimal\n  output language_donations_deduction content money\n\ndeclaration scope CataloniaResearchDonationsDeduction:\n  # Art. 612-7.1: 30 % de los donativos a favor de las universidades catalanas, de los\n  # institutos universitarios y otros centros de investigación integrados o adscritos a\n  # universidades catalanas y de los centros de investigación promovidos o participados por\n  # la Generalitat, «con el límite máximo del 10 % de la cuota íntegra autonómica»; la\n  # segunda frase añade que «la suma de esta deducción junto con la deducción por donativos a\n  # favor de entidades sin finalidad de lucro establecida por la normativa del Estado no\n  # puede superar en ningún caso el porcentaje de deducción del 100 %».\n  # Base donada: sobre ella se miden el 30 % y el límite del 100 % (ADR 005 §8).\n  input donations_to_research_entities content money\n  # Art. 73 LIRPF: cuota íntegra autonómica sobre la que se mide el límite del 10 %.\n  input regional_gross_tax content money\n  # Art. 68.3 LIRPF (W1-16): deducción estatal por donativos sobre los mismos donativos, que\n  # entra en el límite del 100 % de la segunda frase del art. 612-7.1.\n  input state_donations_deduction_for_same_donations content money\n  # Art. 612-7.1: 30 % de la base donada, en `decimal` (ADR 003 §3.d.1).\n  internal deduction_before_cap content decimal\n  # Art. 612-7.1, segunda frase: el «porcentaje de deducción del 100 %» se mide sobre la\n  # misma base donada, así que lo que queda disponible para la deducción autonómica es la\n  # base donada menos la deducción estatal por esos donativos, con suelo en $0 y en `decimal`\n  # (ADR 005 §8).\n  internal combined_rate_limit content decimal\n  # min(10 % × cuota íntegra autonómica; `combined_rate_limit`), en `decimal` (ADR 005 §8).\n  internal maximum_deduction content decimal\n  output research_donations_deduction content money",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_language_and_research_donations_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_language_and_research_donations_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_language_and_research_donations_deductions_oracle.catala_en.md",
+      "edge_classes_strict": true,
+      "scope_count": 2,
+      "catala_metadata_sha256": "7e9580d06def09e00a457ee445d840d709947177341ee02400261a32cda4f2f5"
+    },
+    {
+      "id": "W2-CT-09",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "cataluna",
+      "wave": 2,
+      "title": "Donaciones ambientales e inversiones forestales: 15 % con el límite del 5 % de la cuota íntegra autonómica (arts. 612-8 y 612-14)",
+      "module_name": "Catalonia_environment_and_forest_deductions",
+      "articles": [
+        "Cataluña 612-8",
+        "Cataluña 612-14"
+      ],
+      "module_header": "> Module Catalonia_environment_and_forest_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "donaciones_medio_ambiente_art_612_8": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:338-344",
+        "inversiones_forestales_art_612_14": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:434-440"
+      },
+      "scopes": [
+        "CataloniaEnvironmentDonationsDeduction",
+        "CataloniaForestInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "15 %",
+        "5 %"
+      ],
+      "threshold_articles": {
+        "15 %": "art. 612-8.1: «una deducción del 15 % de las cantidades donadas» y art. 612-14.1: «una deducción del 15%»",
+        "5 %": "art. 612-8.1: «con el límite máximo del 5 % de la cuota íntegra autonómica» y art. 612-14.1: «con el límite máximo del 5% de la cuota íntegra autonómica»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "CataloniaEnvironmentDonationsDeduction",
+          "name": "environment_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaForestInvestmentDeduction",
+          "name": "forest_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CataloniaEnvironmentDonationsDeduction",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-CT-01",
+          "from_scope": "CataloniaGrossTax",
+          "from_name": "regional_gross_tax",
+          "note": "Cuota íntegra autonómica del art. 73 LIRPF: magnitud del límite del 5 %."
+        },
+        {
+          "scope": "CataloniaForestInvestmentDeduction",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-CT-01",
+          "from_scope": "CataloniaGrossTax",
+          "from_name": "regional_gross_tax",
+          "note": "Cuota íntegra autonómica del art. 73 LIRPF: magnitud del límite del 5 %."
+        }
+      ],
+      "rounding_notes": [
+        "El porcentaje de deducción y el tope porcentual se componen en `decimal` y el importe se convierte a `money` una sola vez (ADR 003 §3.d.1), con `Money.min` sobre el resultado ya redondeado (ADR 003 §3.b)."
+      ],
+      "notes": [
+        "Copia literal de los arts. 612-8 y 612-14 completos, con sus tres y dos apartados.",
+        "Son un bloque homogéneo con la misma estructura numérica: 15 % de una base con el límite máximo del 5 % de la cuota íntegra autonómica, aplicable «junto con la reducción porcentual que corresponda sobre el importe total de las deducciones de la cuota establecidas por la ley del Estado».",
+        "Art. 612-8: donaciones a fundaciones o asociaciones del censo de entidades ambientales del departamento competente. Art. 612-14: cantidades invertidas en inversiones no productivas y en prevención de incendios por titulares de terrenos forestales con instrumento de ordenación forestal aprobado y vigente; el certificado del Centro de la Propiedad Forestal es un hecho acreditado del llamador y no una entrada del cálculo.",
+        "Las dos deducciones proceden de leyes distintas (la 612-8 del texto refundido; la 612-14 añadida por el art. 37.2 de la Ley 11/2026, de 9 de julio, con efectos desde el 14 de julio de 2026, ya en el cuerpo del fichero fijado) y comparten estructura, que es lo que agrupa el ticket, no su fecha de vigencia.",
+        "El tope del 5 % se mide sobre la cuota íntegra autonómica total (`regional_gross_tax` del ticket W2-CT-01, art. 73 LIRPF), no sobre la cuota de una sola base ni sobre la cuota líquida.",
+        "Precondiciones del llamador: donativos e inversiones acreditados y cuota íntegra autonómica; un importe negativo deja la deducción en `$0` (ADR 003 §4.1)."
+      ],
+      "catala_metadata": "declaration scope CataloniaEnvironmentDonationsDeduction:\n  # Art. 612-8.1 del Decreto Legislativo 1/2024: 15 % de las cantidades donadas a favor de\n  # fundaciones o asociaciones del censo de entidades ambientales del departamento\n  # competente en materia de medio ambiente, «con el límite máximo del 5 % de la cuota\n  # íntegra autonómica».\n  input environment_donations_paid content money\n  # Art. 73 LIRPF: cuota íntegra autonómica sobre la que se mide el límite.\n  input regional_gross_tax content money\n  internal deduction_before_cap content decimal\n  internal maximum_deduction content decimal\n  output environment_donations_deduction content money\n\ndeclaration scope CataloniaForestInvestmentDeduction:\n  # Art. 612-14.1: 15 % de las cantidades invertidas en inversiones no productivas y en\n  # prevención de incendios por titulares de terrenos forestales con un instrumento de\n  # ordenación forestal aprobado y vigente, «con el límite máximo del 5% de la cuota íntegra\n  # autonómica».\n  input forest_investment_paid content money\n  # Art. 73 LIRPF: cuota íntegra autonómica sobre la que se mide el límite.\n  input regional_gross_tax content money\n  internal deduction_before_cap content decimal\n  internal maximum_deduction content decimal\n  output forest_investment_deduction content money",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_environment_and_forest_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_environment_and_forest_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_environment_and_forest_deductions_oracle.catala_en.md",
+      "edge_classes_strict": true,
+      "scope_count": 2,
+      "catala_metadata_sha256": "c24ac03f5a00a5b1bbb8a52532edd215aa31da6f4401989a166612baca6ec47e"
+    },
+    {
+      "id": "W2-CT-10",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "cataluna",
+      "wave": 2,
+      "title": "Deducción por inversión de un ángel inversor en entidades nuevas o de creación reciente (art. 612-9)",
+      "module_name": "Catalonia_angel_investor_deduction",
+      "articles": [
+        "Cataluña 612-9"
+      ],
+      "module_header": "> Module Catalonia_angel_investor_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "angel_inversor_art_612_9": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:346-378"
+      },
+      "scopes": [
+        "CataloniaAngelInvestorDeduction"
+      ],
+      "boundary_thresholds": [
+        "40 %",
+        "50 %",
+        "35 %",
+        "un millón de euros",
+        "tres años"
+      ],
+      "threshold_articles": {
+        "40 %": "art. 612-9.1: «una deducción del 40 % de las cantidades invertidas»",
+        "50 %": "art. 612-9.4: «La deducción referida en los apartados anteriores es del 50 %»",
+        "35 %": "art. 612-9.2.a): «no puede ser superior al 35 % del capital social de la sociedad objeto de la inversión o de sus derechos de voto»",
+        "un millón de euros": "art. 612-9.2.b) sexto: «El volumen de facturación anual no debe superar un millón de euros»",
+        "tres años": "art. 612-9.2.e) y f) y 2.b) quinto: «período mínimo de tres años» y «constituido en los tres años anteriores»"
+      },
+      "fixed_amounts": [
+        "$12,000.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "CataloniaAngelInvestorDeduction",
+          "name": "angel_investor_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "El 40 % (o el 50 %) se compone en `decimal` sobre las cantidades invertidas y se convierte a `money` una sola vez, con el tope de 12.000 euros aplicado después con `Money.min` (ADR 003 §3.d.1 y §3.b)."
+      ],
+      "notes": [
+        "Copia literal del art. 612-9 completo: apartado 1 (40 % y máximo de 12.000 euros), apartado 2 con los requisitos y condiciones de las letras a) a f) —incluidos los seis requisitos de la letra b) sobre la entidad y la pérdida del beneficio del apartado 3— y apartado 4 (50 % con límite de 12.000 euros para sociedades creadas o participadas por universidades o centros de investigación).",
+        "Art. 612-9.1: «El importe máximo de esta deducción es de 12.000 euros. En caso de declaración conjunta estos límites se aplican a cada una de las personas contribuyentes». El tope es por contribuyente, también en conjunta, y así se declara en `global_caps` con `scope: \"contribuyente\"`.",
+        "Art. 612-9.4: el 50 % con límite de 12.000 euros es la misma deducción con otro porcentaje cuando la sociedad está creada o participada por universidades o centros de investigación; se modela con `label`/`exception` sobre el porcentaje, no con una segunda salida, para que el tope sea único.",
+        "Los requisitos del apartado 2 son hechos acreditados del llamador (participación no superior al 35 %, domicilio en Cataluña, actividad económica, persona ocupada, constitución en los tres años anteriores, facturación no superior a un millón de euros, mantenimiento de tres años): el módulo no los recalcula, pero los umbrales del texto (35 %, un millón de euros, tres años) quedan declarados para que los tests del Oracle los cubran.",
+        "La pérdida del beneficio del apartado 3 y la regularización con intereses de demora son una obligación de regularización de ejercicios posteriores: el llamador la aporta como hecho y no se modela aquí (fuera del alcance del cálculo del ejercicio).",
+        "Precondición del llamador: las cantidades invertidas no negativas; un importe negativo deja la deducción en `$0` (ADR 003 §4.1)."
+      ],
+      "catala_metadata": "declaration scope CataloniaAngelInvestorDeduction:\n  # Art. 612-9.1 del Decreto Legislativo 1/2024: 40 % de las cantidades invertidas en la\n  # adquisición de acciones o participaciones sociales como consecuencia de acuerdos de\n  # constitución o de ampliación de capital, con un importe máximo de 12.000 euros que se\n  # aplica a cada persona contribuyente también en declaración conjunta. Art. 612-9.4: 50 %\n  # con un límite de 12.000 euros si la sociedad está creada o participada por universidades\n  # o centros de investigación.\n  input investment_amount content money\n  input university_or_research_created_or_participated_company content boolean\n  internal applicable_percentage content decimal\n  internal deduction_before_cap content decimal\n  internal maximum_amount content money\n  output angel_investor_deduction content money",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_angel_investor_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_angel_investor_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_angel_investor_deduction_oracle.catala_en.md",
+      "edge_classes_strict": true,
+      "scope_count": 1,
+      "catala_metadata_sha256": "19379d1ca351ff9199544c03ea0e4dc6e742d8cf7925137ae727b8051a94c5d9"
+    },
+    {
+      "id": "W2-CT-11",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "cataluna",
+      "wave": 2,
+      "title": "Deducción por inversión en sociedades cooperativas agrarias y de vivienda (art. 612-12)",
+      "module_name": "Catalonia_cooperative_deduction",
+      "articles": [
+        "Cataluña 612-12"
+      ],
+      "module_header": "> Module Catalonia_cooperative_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "cooperativas_art_612_12": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:398-420"
+      },
+      "scopes": [
+        "CataloniaCooperativeDeduction"
+      ],
+      "boundary_thresholds": [
+        "20 %",
+        "25 %",
+        "cinco años"
+      ],
+      "threshold_articles": {
+        "20 %": "art. 612-12.1: «puede deducir el 20 % de las aportaciones de capital»",
+        "25 %": "art. 612-12.2.1.b): «no puede superar, en ningún caso, el 25 % del total de los votos sociales»",
+        "cinco años": "art. 612-12.2.4: «deben mantenerse durante un período mínimo de cinco años»"
+      },
+      "fixed_amounts": [
+        "$3,000.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "CataloniaCooperativeDeduction",
+          "name": "cooperative_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "El 20 % se compone en `decimal` sobre las aportaciones y se convierte a `money` una sola vez, con el tope de 3.000 euros aplicado después con `Money.min` (ADR 003 §3.d.1 y §3.b)."
+      ],
+      "notes": [
+        "Copia literal del art. 612-12 completo: apartado 1 (20 % con el límite de 3.000 euros por ejercicio, con la nota de que la deducción es «susceptible de ser aplicada [...] en ejercicios futuros en caso de insuficiencia de cuota»), apartado 2 con sus requisitos 2.1 a 2.4 y apartado 3 (pérdida del beneficio y sus dos excepciones: baja con reinversión en otra cooperativa que cumpla los requisitos y transmisión de la aportación según los estatutos).",
+        "El tope de 3.000 euros «por ejercicio» es el límite de esta única deducción y no depende de ninguna otra magnitud: va en `fixed_amounts`, no en `global_caps`.",
+        "El arrastre a ejercicios futuros por insuficiencia de cuota y el orden de prelación con otras deducciones son del llamador: el módulo calcula la deducción del ejercicio y no compensa cuotas de otros ejercicios.",
+        "Los requisitos del apartado 2 (condición de socio, voto no superior al 25 %, inscripción en el Registro de cooperativas de la Generalitat, certificación de la cooperativa y mantenimiento de cinco años) son hechos acreditados del llamador; los umbrales del 25 % y de los cinco años quedan declarados para los tests del Oracle. El apartado 2.2 excluye la aportación a cooperativas de vivienda para uso turístico o de corta duración: es un requisito del supuesto y entra como dato booleano del llamador.",
+        "Precondición del llamador: aportaciones no negativas; un importe negativo deja la deducción en `$0` (ADR 003 §4.1)."
+      ],
+      "catala_metadata": "declaration scope CataloniaCooperativeDeduction:\n  # Art. 612-12.1 del Decreto Legislativo 1/2024: 20 % de las aportaciones de capital,\n  # obligatorias y voluntarias, invertidas y efectivamente desembolsadas en sociedades\n  # cooperativas agrarias o de vivienda, «con el límite de 3.000 euros por ejercicio».\n  input capital_contributions_to_cooperative content money\n  # Art. 612-12.2.2: la aportación no puede destinarse a una cooperativa de vivienda para\n  # uso turístico o de corta duración, que queda fuera de la deducción.\n  input contribution_to_touristic_housing_cooperative content boolean\n  internal deduction_before_cap content decimal\n  internal maximum_amount content money\n  output cooperative_deduction content money",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_cooperative_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_cooperative_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_cooperative_deduction_oracle.catala_en.md",
+      "edge_classes_strict": true,
+      "scope_count": 1,
+      "catala_metadata_sha256": "a051452034ad8d7eb188a36f88feccb43e7853624fd7777f47fe020af5af952b"
+    },
+    {
+      "id": "W2-CT-12",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "cataluna",
+      "wave": 2,
+      "title": "Deducción por las ayudas a las personas afectadas por la talidomida (art. 612-13)",
+      "module_name": "Catalonia_thalidomide_deduction",
+      "articles": [
+        "Cataluña 612-13"
+      ],
+      "additional_articles": [
+        "LIRPF 63.2",
+        "LIRPF 74.2"
+      ],
+      "module_header": "> Module Catalonia_thalidomide_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "talidomida_art_612_13": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:422-432"
+      },
+      "scopes": [
+        "CataloniaThalidomideDeduction"
+      ],
+      "boundary_thresholds": [],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "CataloniaThalidomideDeduction",
+          "name": "thalidomide_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CataloniaThalidomideDeduction",
+          "name": "regional_general_average_tax_rate",
+          "type": "decimal",
+          "from": "W2-CT-01",
+          "from_scope": "CataloniaGeneralScale",
+          "from_name": "regional_general_average_tax_rate",
+          "note": "Tipo medio de gravamen general autonómico del art. 74.2 LIRPF, como fracción en [0, 1] y ya redondeado a dos decimales por `CataloniaGeneralScale` (ADR 003 §3.e.2). ADR 005 §9 lo deja como dato `decimal` no opcional: es el único tipo que la deducción aplica. El productor lo publica como `optional of decimal` (`Absent` cuando la base liquidable general es negativa y no hay cuota); el llamador lo desenvuelve antes de pasarlo, y con `Absent` no hay cuota que deducir.",
+          "status": "mismatch"
+        }
+      ],
+      "rounding_notes": [
+        "El tipo medio llega como fracción en [0, 1] ya redondeada a dos decimales por `CataloniaGeneralScale` (ADR 003 §3.e.2) y el producto tipo × importe se compone en `decimal` y se convierte a `money` una sola vez, con un único redondeo (ADR 003 §3.d.1 y ADR 005 §9)."
+      ],
+      "notes": [
+        "Copia literal del art. 612-13 completo: los cuatro apartados, incluido el 3 (ayudas percibidas e integradas en las bases imponibles generales de los ejercicios 2023 y sucesivos) y el 4 (rectificación de las autoliquidaciones de 2023, 2024 y 2025).",
+        "Art. 612-13.2: «El importe de la deducción es el resultado de aplicar los tipos medios de gravamen al importe de la ayuda pública que se integre en la base liquidable». ADR 005 §9 resuelve la duda: el apartado 1 exige integrar la ayuda «en la base imponible general» y el apartado 3 habla de las «bases imponibles generales», y la deducción se practica en la cuota íntegra autonómica, así que el tipo es el medio autonómico de la base liquidable general (art. 74.2 LIRPF, `regional_general_average_tax_rate` de W2-CT-01) y la ayuda es la integrada en esa base. Se retiran del scope la rama de la base del ahorro y el tipo medio estatal, que el texto no sostiene; el plural «tipos medios» se lee como genérico (un tipo por ejercicio, apartado 3). Queda pendiente el contraste con el Manual de Renta 2026.",
+        "El tipo medio entra como dato `decimal`, no opcional (ADR 005 §9): es el de `CataloniaGeneralScale`, ya redondeado a dos decimales (ADR 003 §3.e.2), y el scope no elige entre escalas ni entre bases. Precondición del llamador: con base liquidable general cero el tipo es $0 y la ayuda que se integra en esa base también es cero, de modo que la deducción es `$0` sin ramas opcionales.",
+        "El apartado 4 es una regla de regularización de ejercicios ya autoliquidados: el llamador decide si la ayuda se integra por rectificación y el módulo solo calcula el importe de la deducción del ejercicio.",
+        "Precondición del llamador: el importe de la ayuda integrado en la base liquidable general no es negativo y el resultado se acota en `$0` (ADR 003 §4.1).",
+        "No hay umbral en dinero ni porcentaje que comparar en este ticket: el tipo medio es un dato y el importe de la ayuda es un dato."
+      ],
+      "catala_metadata": "declaration scope CataloniaThalidomideDeduction:\n  # Art. 612-13.1 y 2 del Decreto Legislativo 1/2024: deducción para los contribuyentes que\n  # integren en la base imponible general la ayuda pública a las personas afectadas por la\n  # talidomida en España durante el periodo 1950-1985, por «el resultado de aplicar los tipos\n  # medios de gravamen al importe de la ayuda pública que se integre en la base liquidable».\n  # El apartado 3 la limita a las ayudas integradas en las bases imponibles generales de los\n  # ejercicios 2023 y sucesivos, y el 4 remite a la rectificación de las autoliquidaciones.\n  # ADR 005 §9: la ayuda que computa es la integrada en la base liquidable general —el\n  # precepto habla de la base imponible general y de las «bases imponibles generales», y la\n  # deducción se practica en la cuota íntegra autonómica— y el tipo es el medio autonómico\n  # de la base liquidable general.\n  input public_aid_in_general_base content money\n  # Art. 74.2 LIRPF: tipo medio de gravamen de la base liquidable general autonómico (cuota\n  # íntegra autonómica de la base general / base liquidable general), como fracción en\n  # [0, 1] y ya redondeado a dos decimales por `CataloniaGeneralScale` (ADR 003 §3.e.2). Es\n  # un dato `decimal`, no opcional: con base liquidable general cero el llamador entrega $0\n  # (ADR 005 §9). El plural «tipos medios» del precepto se lee como genérico, un tipo por\n  # ejercicio (art. 612-13.3), y el tipo medio estatal y la rama de la base del ahorro no se\n  # modelan (ADR 005 §9).\n  input regional_general_average_tax_rate content decimal\n  # Art. 612-13.2: tipo medio × importe de la ayuda integrado en la base general, en\n  # `decimal` y con un único redondeo al pasar a `money` (ADR 003 §3.d.1).\n  internal deduction_amount content decimal\n  output thalidomide_deduction content money",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_thalidomide_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_thalidomide_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_thalidomide_deduction_oracle.catala_en.md",
+      "edge_classes_strict": true,
+      "scope_count": 1,
+      "catala_metadata_sha256": "efe16486aa76ffd74b593e865235426498d840753f91f541cbfb509a25d0f258"
     }
   ]
 }
