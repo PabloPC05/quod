@@ -1,0 +1,134 @@
+{
+  "id": "aeat_2026_c15_galicia_cuota_liquida_autonomica",
+  "tax_year": 2026,
+  "source": "AEAT, Manual práctico de Renta 2025. Parte 1, capítulo 14 «Adecuación del impuesto a las circunstancias personales y familiares del contribuyente» (apartado «Comunidad Autónoma de Galicia: Importes del mínimo personal y familiar», art. 4 bis del Decreto Legislativo 1/2011) y capítulo 15 «Cálculo del impuesto: determinación de las cuotas íntegras» (escala estatal del art. 63.1, escala gallega del art. 4 del Decreto Legislativo 1/2011 y escalas del ahorro de los arts. 66.1 y 76). Ejercicio de la fuente: 2025.",
+  "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras.html",
+  "source_sections": [
+    "Capítulo 14, «Mínimo del contribuyente», cuantía aplicable: 5.550 euros (pág. 1068).",
+    "Capítulo 14, «Comunidad Autónoma de Galicia: Importes del mínimo personal y familiar»: «5.789 euros anuales con carácter general» (pág. 1089).",
+    "Capítulo 15, «Gravamen de la base liquidable general → Gravamen estatal», escala del art. 63.1 «aplicable con independencia de su lugar de residencia» (pág. 1120).",
+    "Capítulo 15, «Gravamen de la base liquidable general → Gravamen autonómico → Comunidad Autónoma de Galicia», escala del art. 4 del Decreto Legislativo 1/2011 (pág. 1127).",
+    "Capítulo 15, «Gravamen de la base liquidable del ahorro», escalas de los arts. 66.1 y 76 LIRPF (pág. 1131).",
+    "Capítulo 15, «Introducción», fases 1.ª a 4.ª del gravamen de la base liquidable general, arts. 63.1.2.º y 74.1.2.º (pág. 1119)."
+  ],
+  "source_pdf": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025/ManualRenta2025Parte1_es_es.pdf",
+  "source_exercise": 2025,
+  "case_status": "construido con las tablas: el Manual no publica un ejemplo completo de liquidación para Galicia. El único ejemplo de cuota íntegra con las dos escalas es el de un residente en Aragón (capítulo 15) y los seis ejemplos del capítulo 14 son de Cantabria, Comunitat Valenciana, Aragón, Andalucía, Illes Balears y La Rioja.",
+  "source_parameters_checked_against_2026_text": {
+    "art_63_1_escala_general": "Tramos 0 / 12.450 / 20.200 / 35.200 / 60.000 / 300.000 y tipos 9,50 / 12 / 15 / 18,50 / 22,50 / 24,50 por 100: tabla del art. 63.1 del texto fijado en `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`, idéntica a la del Manual.",
+    "art_66_1_y_76_escala_ahorro": "Primer tramo 6.000 euros al 9,50 por 100 en las dos escalas del ahorro: arts. 66.1 y 76 del mismo fichero.",
+    "art_4_escala_galicia": "Tramos 0 / 12.985,35 / 21.068,60 / 35.200,00 / 60.000,00 y tipos 9,00 / 11,65 / 14,90 / 18,40 / 22,50 por 100: art. 4 del Decreto Legislativo 1/2011 en `sources/ccaa/2026/galicia/BOE-A-2011-18161.md`, idénticos a la tabla del Manual.",
+    "art_4_bis_minimo_galicia": "5.789 euros anuales con carácter general y aumentos de 1.199 y 1.460 euros por edad: art. 4 bis del mismo Decreto Legislativo, idéntico a la tabla del Manual.",
+    "art_57_1_minimo": "5.550 euros: art. 57.1 del texto fijado en `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`."
+  },
+  "chain": "Rentas (arts. 45 a 49) → TaxableBases (arts. 50 a 55) → GaliciaTaxLiability (arts. 73 a 77 con el mínimo del art. 4 bis) y StateGrossTax (arts. 62, 63.1 y 66.1) en paralelo, porque un sub-scope de Catala solo deja leer sus salidas → Modelo100StateReturn (arts. 62 y 79) con las tres magnitudes autonómicas encadenadas por sub-scope.",
+  "inputs": {
+    "Test_Golden_Galicia_Modelo100_Cuota_Liquida_Autonomica.renta_neta_trabajo": {
+      "value": 35200.0,
+      "note": "Rendimiento neto del trabajo del supuesto, única renta de la base general. La cifra es 35.200,00 porque es el límite del cuarto tramo de la escala estatal del art. 63.1 y de la gallega del art. 4 del Decreto Legislativo 1/2011, de modo que la cuota de la base es una celda impresa en las dos tablas."
+    },
+    "Test_Golden_Galicia_Modelo100_Cuota_Liquida_Autonomica.renta_neta_capital_mobiliario": {
+      "value": 6000.0,
+      "note": "Rendimiento neto del capital mobiliario, única renta de la base del ahorro. 6.000,00 es el límite del primer tramo de la escala del ahorro de los arts. 66.1 y 76, cuya cuota impresa es 570."
+    },
+    "Minimo_personal.TaxpayerPersonalAllowance.accrual_date": "2026-12-31",
+    "Minimo_personal.TaxpayerPersonalAllowance.taxpayer_birth_date": {
+      "value": "1985-06-15",
+      "note": "41 años a la fecha de devengo: no procede el incremento de 1.150 euros del art. 57.2."
+    },
+    "Galicia_minimum.GaliciaTaxpayerAllowance.accrual_date": "2026-12-31",
+    "Galicia_minimum.GaliciaTaxpayerAllowance.taxpayer_birth_date": "1985-06-15",
+    "GaliciaTaxLiability.article_68_2_to_68_5_deductions": {
+      "value": 0.0,
+      "note": "Decisión de modelado declarada en el test: el caso no aplica deducciones de la cuota, de modo que la cuota líquida de cada nivel coincide con su cuota íntegra. No se añade ningún importe que el Manual no publique."
+    },
+    "GaliciaTaxLiability.regional_deductions": {
+      "value": [],
+      "note": "Sin deducciones autonómicas del art. 5 del Decreto Legislativo 1/2011: la lista llega vacía."
+    },
+    "Modelo100StateReturn.filing_mode": "Individual",
+    "Modelo100StateReturn.family_unit_modality": "NotInFamilyUnit"
+  },
+  "expected_boxes": {
+    "Minimo_personal.TaxpayerPersonalAllowance.taxpayer_personal_allowance": {
+      "value": 5550.0,
+      "aeat_line": "cap. 14, «Mínimo del contribuyente», cuantía aplicable: «es, con carácter general, de 5.550 euros anuales»"
+    },
+    "Galicia_minimum.GaliciaTaxpayerAllowance.regional_taxpayer_personal_allowance": {
+      "value": 5789.0,
+      "aeat_line": "cap. 14, «Comunidad Autónoma de Galicia»: «5.789 euros anuales con carácter general»"
+    },
+    "GaliciaTaxLiability.regional_allowance_adjustment": {
+      "value": 239.0,
+      "derivation": "5.789,00 (celda gallega) − 5.550,00 (celda estatal), art. 56.3 LIRPF y cap. 15, fase 3.ª, pág. 1119"
+    },
+    "Modelo100StateReturn.general_taxable_base": {
+      "value": 35200.0,
+      "aeat_line": "límite del cuarto tramo de la escala gallega del art. 4 (pág. 1127) y de la estatal del art. 63.1 (pág. 1120)"
+    },
+    "Modelo100StateReturn.savings_taxable_base": {
+      "value": 6000.0,
+      "aeat_line": "límite del primer tramo de la escala del ahorro de los arts. 66.1 y 76 (pág. 1131)"
+    },
+    "State_gross_tax.general_base_gross_tax": {
+      "value": 3835.5,
+      "derivation": "4.362,75 (celda de la tabla del art. 63.1 hasta 35.200,00) − 527,25 (5.550 × 9,50 %)"
+    },
+    "State_gross_tax.savings_base_gross_tax": {
+      "value": 570.0,
+      "aeat_line": "«Incremento en cuota íntegra estatal» del primer tramo de la escala del ahorro hasta 6.000,00"
+    },
+    "State_gross_tax.state_gross_tax": {
+      "value": 4405.5,
+      "derivation": "3.835,50 + 570,00"
+    },
+    "GaliciaTaxLiability.regional_general_gross_tax": {
+      "value": 3694.95,
+      "derivation": "4.215,96 (celda de la tabla gallega hasta 35.200,00) − 521,01 (5.789,00 × 9,00 %)"
+    },
+    "GaliciaTaxLiability.regional_savings_gross_tax": {
+      "value": 570.0,
+      "aeat_line": "art. 76 LIRPF, primera fila de la escala del ahorro autonómica: 6.000 al 9,50 por 100"
+    },
+    "GaliciaTaxLiability.regional_net_tax_liability": {
+      "value": 4264.95,
+      "derivation": "3.694,95 + 570,00, sin deducciones del art. 77.1"
+    },
+    "Modelo100StateReturn.general_gross_tax": {
+      "value": 7530.45,
+      "derivation": "3.835,50 estatal general + 3.694,95 autonómica general"
+    },
+    "Modelo100StateReturn.savings_gross_tax": {
+      "value": 1140.0,
+      "derivation": "570,00 estatal del ahorro + 570,00 autonómica del ahorro"
+    },
+    "Modelo100StateReturn.total_gross_tax": {
+      "value": 8670.45,
+      "derivation": "7.530,45 + 1.140,00"
+    },
+    "Modelo100StateReturn.state_net_tax_liability": {
+      "value": 4405.5,
+      "derivation": "4.405,50 − 0,00 de deducciones de los arts. 67.1, DA 50.ª y DA 58.ª"
+    },
+    "Modelo100StateReturn.total_net_tax_liability": {
+      "value": 8670.45,
+      "derivation": "4.405,50 cuota líquida estatal + 4.264,95 cuota líquida autonómica (art. 79 LIRPF)"
+    },
+    "Modelo100StateReturn.final_tax_due": {
+      "value": 8670.45,
+      "derivation": "8.670,45 − 0,00 de pagos a cuenta, sin deducción por doble imposición internacional"
+    },
+    "Modelo100StateReturn.self_assessment_result": {
+      "value": 8670.45,
+      "derivation": "igual a la cuota diferencial: no se aplican los arts. 81 y 81 bis"
+    }
+  },
+  "golden_test_file": "src/lirpf/tests/test_golden_galicia.catala_en.md",
+  "consistency_checks": [
+    "total_net_tax_liability = state_net_tax_liability + regional_net_tax_liability (art. 79 LIRPF).",
+    "general_gross_tax = cuota íntegra general estatal + cuota íntegra general autonómica (art. 62 LIRPF).",
+    "savings_gross_tax = cuota íntegra del ahorro estatal + cuota íntegra del ahorro autonómica (art. 62 LIRPF).",
+    "total_gross_tax = state_gross_tax + cuota íntegra autonómica (art. 73 LIRPF).",
+    "Las dos cadenas de bases (la de Modelo100StateReturn y la de TaxableBases del test) dan la misma base liquidable general y la misma del ahorro (arts. 45, 46, 49 y 50 LIRPF)."
+  ]
+}

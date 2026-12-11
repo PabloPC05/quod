@@ -1,0 +1,154 @@
+{
+  "id": "aeat_2026_c15_madrid_cuota_liquida_autonomica",
+  "tax_year": 2026,
+  "source": "AEAT, Manual práctico de Renta 2025. Parte 1, capítulo 14 «Adecuación del impuesto a las circunstancias personales y familiares del contribuyente» (apartado «Comunidad de Madrid: Importes del mínimo personal y familiar», arts. 2, 2 bis, 2 ter y 2 quater del Decreto Legislativo 1/2010) y capítulo 15 «Cálculo del impuesto: determinación de las cuotas íntegras» (escala estatal del art. 63.1, escala madrileña del art. 1 del Decreto Legislativo 1/2010 y escalas del ahorro de los arts. 66.1 y 76). Ejercicio de la fuente: 2025.",
+  "source_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras.html",
+  "source_sections": [
+    "Capítulo 14, «Mínimo del contribuyente», cuantía aplicable: 5.550 euros (pág. 1068).",
+    "Capítulo 14, «Comunidad de Madrid: Importes del mínimo personal y familiar»: «5.956,65 euros anuales con carácter general», aumentos de 1.234,26 y 1.502,58 euros por edad y los mínimos por descendientes, ascendientes y discapacidad (págs. 1089-1090).",
+    "Capítulo 15, «Gravamen de la base liquidable general → Gravamen estatal», escala del art. 63.1 «aplicable con independencia de su lugar de residencia» (pág. 1120).",
+    "Capítulo 15, «Gravamen de la base liquidable general → Gravamen autonómico → Comunidad de Madrid», escala del art. 1 del Decreto Legislativo 1/2010 (pág. 1128).",
+    "Capítulo 15, «Gravamen de la base liquidable del ahorro», escalas de los arts. 66.1 y 76 LIRPF (pág. 1131).",
+    "Capítulo 15, «Introducción», fases 1.ª a 4.ª del gravamen de la base liquidable general, arts. 63.1.2.º y 74.1.2.º (pág. 1119)."
+  ],
+  "source_pdf": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025/ManualRenta2025Parte1_es_es.pdf",
+  "source_exercise": 2025,
+  "case_status": "construido con las tablas: el Manual no publica un ejemplo completo de liquidación para Madrid. El único ejemplo de cuota íntegra con las dos escalas es el de un residente en Aragón (capítulo 15); los seis ejemplos del capítulo 14 son de otras seis Comunidades; y los dos ejemplos del capítulo 18 con contribuyentes madrileños (doña LMP y doña CRM) cuantifican la deducción por obtención de rendimientos del trabajo de la disposición adicional 61.ª, sin publicar ninguna cuota de la cadena.",
+  "source_parameters_checked_against_2026_text": {
+    "art_63_1_escala_general": "Tramos 0 / 12.450 / 20.200 / 35.200 / 60.000 / 300.000 y tipos 9,50 / 12 / 15 / 18,50 / 22,50 / 24,50 por 100: tabla del art. 63.1 del texto fijado en `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`, idéntica a la del Manual.",
+    "art_66_1_y_76_escala_ahorro": "Primer tramo 6.000 euros al 9,50 por 100 en las dos escalas del ahorro: arts. 66.1 y 76 del mismo fichero.",
+    "art_1_escala_madrid": "Tramos 0 / 13.362,22 / 19.004,63 / 35.425,68 / 57.320,40 y tipos 8,50 / 10,70 / 12,80 / 17,40 / 20,50 por 100: art. 1 del Decreto Legislativo 1/2010 en `sources/ccaa/2026/madrid/BOCM-m-2010-90068.md`, idénticos a la tabla del Manual.",
+    "arts_2_a_2_quater_minimo_madrid": "5.956,65 euros anuales con carácter general y aumentos de 1.234,26 y 1.502,58 euros por edad: arts. 2, 2 bis, 2 ter y 2 quater del mismo Decreto Legislativo, idénticos a la tabla del Manual.",
+    "art_57_1_minimo": "5.550 euros: art. 57.1 del texto fijado en `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`."
+  },
+  "chain": "Rentas (arts. 45 a 49) → TaxableBases (arts. 50 a 55) → MadridGrossTax (arts. 73 a 76 con los cuatro mínimos de los arts. 2 a 2 quater) → MadridRegionalSettlement (art. 77.1 y art. 56.3) y StateGrossTax (arts. 62, 63.1 y 66.1) en paralelo, porque un sub-scope de Catala solo deja leer sus salidas → Modelo100StateReturn (arts. 62 y 79) con las tres magnitudes autonómicas encadenadas por sub-scope.",
+  "inputs": {
+    "Test_Golden_Madrid_Modelo100_Cuota_Liquida_Autonomica.renta_neta_trabajo": {
+      "value": 35425.68,
+      "note": "Rendimiento neto del trabajo del supuesto, única renta de la base general. La cifra es 35.425,68 porque es el límite del cuarto tramo de la escala madrileña del art. 1 del Decreto Legislativo 1/2010, cuya cuota íntegra publica el Manual (3.841,42). No es un límite de la escala estatal, cuyo cuarto tramo cierra en 35.200,00: ese exceso es la única aritmética de tabla del caso en la parte estatal."
+    },
+    "Test_Golden_Madrid_Modelo100_Cuota_Liquida_Autonomica.renta_neta_capital_mobiliario": {
+      "value": 6000.0,
+      "note": "Rendimiento neto del capital mobiliario, única renta de la base del ahorro. 6.000,00 es el límite del primer tramo de la escala del ahorro de los arts. 66.1 y 76, cuya cuota impresa es 570."
+    },
+    "Minimo_personal.TaxpayerPersonalAllowance.accrual_date": "2026-12-31",
+    "Minimo_personal.TaxpayerPersonalAllowance.taxpayer_birth_date": {
+      "value": "1985-06-15",
+      "note": "41 años a la fecha de devengo: no procede el incremento de 1.150 euros del art. 57.2."
+    },
+    "MadridTaxpayerPersonalAllowance.accrual_date": "2026-12-31",
+    "MadridTaxpayerPersonalAllowance.taxpayer_birth_date": "1985-06-15",
+    "MadridDescendantsAllowance.allowance_generating_descendants": {
+      "value": [],
+      "note": "El supuesto no tiene descendientes: la lista del art. 58 llega vacía y el mínimo del art. 2 bis es cero."
+    },
+    "MadridAscendantsAllowance.allowance_generating_ascendants": {
+      "value": [],
+      "note": "El supuesto no tiene ascendientes: el mínimo del art. 2 ter es cero."
+    },
+    "MadridDisabilityAllowance.taxpayer_disability_level": {
+      "value": "None",
+      "note": "Sin discapacidad: el mínimo del art. 2 quater a) y b) no procede y el de gastos de asistencia tampoco."
+    },
+    "MadridRegionalSettlement.article_68_2_to_68_5_deductions": {
+      "value": 0.0,
+      "note": "Decisión de modelado declarada en el test: el caso no aplica deducciones de la cuota, de modo que la cuota líquida de cada nivel coincide con su cuota íntegra. No se añade ningún importe que el Manual no publique."
+    },
+    "MadridRegionalSettlement.total_regional_deductions": {
+      "value": 0.0,
+      "note": "Sin deducciones autonómicas: las de Madrid exigen hechos (nacimiento, acogimiento, escolarización, vivienda) que el Manual no documenta para un supuesto completo."
+    },
+    "Modelo100StateReturn.filing_mode": "Individual",
+    "Modelo100StateReturn.family_unit_modality": "NotInFamilyUnit"
+  },
+  "expected_boxes": {
+    "Minimo_personal.TaxpayerPersonalAllowance.taxpayer_personal_allowance": {
+      "value": 5550.0,
+      "aeat_line": "cap. 14, «Mínimo del contribuyente», cuantía aplicable: «es, con carácter general, de 5.550 euros anuales»"
+    },
+    "MadridTaxpayerPersonalAllowance.regional_taxpayer_personal_allowance": {
+      "value": 5956.65,
+      "aeat_line": "cap. 14, «Comunidad de Madrid»: «5.956,65 euros anuales con carácter general»"
+    },
+    "MadridGrossTax.regional_personal_and_family_allowance": {
+      "value": 5956.65,
+      "derivation": "5.956,65 del contribuyente + 0,00 de descendientes + 0,00 de ascendientes + 0,00 de discapacidad (arts. 2 a 2 quater)"
+    },
+    "MadridRegionalSettlement.regional_allowance_adjustment": {
+      "value": 406.65,
+      "derivation": "5.956,65 (celda madrileña) − 5.550,00 (celda estatal), art. 56.3 LIRPF y cap. 15, fase 3.ª, pág. 1119"
+    },
+    "Modelo100StateReturn.general_taxable_base": {
+      "value": 35425.68,
+      "aeat_line": "límite del cuarto tramo de la escala madrileña del art. 1 (pág. 1128)"
+    },
+    "Modelo100StateReturn.savings_taxable_base": {
+      "value": 6000.0,
+      "aeat_line": "límite del primer tramo de la escala del ahorro de los arts. 66.1 y 76 (pág. 1131)"
+    },
+    "State_gross_tax.general_base_gross_tax": {
+      "value": 3877.25,
+      "derivation": "4.362,75 (celda del art. 63.1 hasta 35.200,00) + 41,75 (225,68 × 18,50 %) − 527,25 (5.550 × 9,50 %) = 4.404,50 − 527,25"
+    },
+    "State_gross_tax.savings_base_gross_tax": {
+      "value": 570.0,
+      "aeat_line": "«Incremento en cuota íntegra estatal» del primer tramo de la escala del ahorro hasta 6.000,00"
+    },
+    "State_gross_tax.state_gross_tax": {
+      "value": 4447.25,
+      "derivation": "3.877,25 + 570,00"
+    },
+    "MadridGrossTax.regional_general_gross_tax": {
+      "value": 3335.1,
+      "derivation": "3.841,42 (celda de la tabla madrileña hasta 35.425,68) − 506,32 (5.956,65 × 8,50 % = 506,31525)"
+    },
+    "MadridGrossTax.regional_savings_gross_tax": {
+      "value": 570.0,
+      "aeat_line": "art. 76 LIRPF, primera fila de la escala del ahorro autonómica: 6.000 al 9,50 por 100"
+    },
+    "MadridGrossTax.regional_gross_tax": {
+      "value": 3905.1,
+      "derivation": "3.335,10 + 570,00 (art. 73 LIRPF)"
+    },
+    "MadridRegionalSettlement.regional_net_tax_liability": {
+      "value": 3905.1,
+      "derivation": "3.905,10 − 50 % de 0,00 − 0,00 de deducciones autonómicas (art. 77.1)"
+    },
+    "Modelo100StateReturn.general_gross_tax": {
+      "value": 7212.35,
+      "derivation": "3.877,25 estatal general + 3.335,10 autonómica general"
+    },
+    "Modelo100StateReturn.savings_gross_tax": {
+      "value": 1140.0,
+      "derivation": "570,00 estatal del ahorro + 570,00 autonómica del ahorro"
+    },
+    "Modelo100StateReturn.total_gross_tax": {
+      "value": 8352.35,
+      "derivation": "7.212,35 + 1.140,00"
+    },
+    "Modelo100StateReturn.state_net_tax_liability": {
+      "value": 4447.25,
+      "derivation": "4.447,25 − 0,00 de deducciones de los arts. 67.1, DA 50.ª y DA 58.ª"
+    },
+    "Modelo100StateReturn.total_net_tax_liability": {
+      "value": 8352.35,
+      "derivation": "4.447,25 cuota líquida estatal + 3.905,10 cuota líquida autonómica (art. 79 LIRPF)"
+    },
+    "Modelo100StateReturn.final_tax_due": {
+      "value": 8352.35,
+      "derivation": "8.352,35 − 0,00 de pagos a cuenta, sin deducción por doble imposición internacional"
+    },
+    "Modelo100StateReturn.self_assessment_result": {
+      "value": 8352.35,
+      "derivation": "igual a la cuota diferencial: no se aplican los arts. 81 y 81 bis"
+    }
+  },
+  "golden_test_file": "src/lirpf/tests/test_golden_madrid.catala_en.md",
+  "consistency_checks": [
+    "total_net_tax_liability = state_net_tax_liability + regional_net_tax_liability (art. 79 LIRPF).",
+    "general_gross_tax = cuota íntegra general estatal + cuota íntegra general autonómica (art. 62 LIRPF).",
+    "savings_gross_tax = cuota íntegra del ahorro estatal + cuota íntegra del ahorro autonómica (art. 62 LIRPF).",
+    "total_gross_tax = state_gross_tax + regional_gross_tax del cierre autonómico (art. 73 LIRPF).",
+    "Las dos cadenas de bases (la de Modelo100StateReturn y la de TaxableBases del test) dan la misma base liquidable general y la misma del ahorro (arts. 45, 46, 49 y 50 LIRPF)."
+  ]
+}
