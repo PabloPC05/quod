@@ -25,7 +25,8 @@ Qué hace, en este orden:
    verde**: los huecos salen en el informe y la cola los devuelve al Coder o al Oracle en el
    reintento automático, en vez de que los descubra el Integrador a mano.
 6. Ejecuta `clerk typecheck` (global) y `clerk test --backend ocaml|python|c` sobre el fichero del
-   Oracle **y** sobre el del Coder.
+   Oracle **y** sobre el del Coder. Un backend cuyo resumen trae `total == 0` es un error y deja el
+   cruce en rojo: «cero fallos» sobre cero casos no acredita nada (ADR 007 §17).
 7. Imprime un resumen —pasados y fallidos por backend y las aserciones fallidas— y **siempre**
    elimina el worktree y el directorio temporal, también cuando algo falla.
 
@@ -34,7 +35,7 @@ Uso:
 
 Código de salida: 1 si el ticket no existe, si el worktree o las fusiones fallan, si el fichero del
 Oracle no cumple su contrato, si faltan fronteras o clases de borde del ticket, si algún backend
-deja tests en rojo o si la limpieza no se puede completar.
+deja tests en rojo o no ejecuta ninguno, o si la limpieza no se puede completar.
 """
 
 from __future__ import annotations
@@ -255,7 +256,12 @@ def parse_test_output(output: str) -> dict:
 
 
 def backend_result(output: str, backend: str) -> dict:
-    """Cifras del backend pedido en una salida de `clerk test`, con sus aserciones fallidas."""
+    """Cifras del backend pedido en una salida de `clerk test`, con sus aserciones fallidas.
+
+    Un resumen con `total == 0` no es un backend en verde: «cero fallos» sobre cero casos
+    ejecutados no acredita nada (ADR 007 §17), así que se marca como `error` y el cruce no puede
+    quedar verde.
+    """
     parsed = parse_test_output(output)
     row = dict(
         parsed["backends"].get(
@@ -263,7 +269,7 @@ def backend_result(output: str, backend: str) -> dict:
             {"passed": 0, "failed": 0, "total": 0, "ratio": "—", "status": "error"},
         )
     )
-    if parsed["status"] == "error":
+    if parsed["status"] == "error" or not row["total"]:
         row["status"] = "error"
     row["failed_assertions"] = parsed["failed_assertions"]
     return row
@@ -455,6 +461,15 @@ def cross_check(
                     worktree.path,
                 )
                 report["files"][role][backend] = backend_result(result.output, backend)
+                if not report["files"][role][backend]["total"]:
+                    # Un backend sin casos es un error, no un backend en verde: es el fallo de
+                    # W2-CB-05, cuyos 35 casos marcados con `##[test]` no ejecutaban ninguno.
+                    report["problems"].append(
+                        f"{role} · {backend}: `clerk test` informa de 0 tests sobre {rel}, así que "
+                        "ese backend no ejecuta ningún caso y no acredita nada (ADR 007 §17: el "
+                        "fichero tiene que marcar sus casos con `#[test]` dentro de un bloque "
+                        "`catala`)"
+                    )
     finally:
         cleanup_worktree(root, worktree, run)
         report["worktree"]["removed"] = worktree.removed
