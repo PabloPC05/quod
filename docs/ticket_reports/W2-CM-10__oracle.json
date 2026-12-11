@@ -1,0 +1,130 @@
+{
+  "ticket_id": "W2-CM-10",
+  "role": "oracle",
+  "module": "CastileLaMancha_rural_residence_deduction",
+  "thresholds_verified": [
+    "2.000 habitantes",
+    "5.000 habitantes",
+    "20 %",
+    "25 %",
+    "15 %",
+    "10 %",
+    "$2,207.00",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "12 bis.1",
+      "summary": "La deducción es un único producto en `decimal` del porcentaje por la cuota íntegra autonómica, convertido a `money` una sola vez y al céntimo más próximo con la mitad al alza: 2.207,00 × 0,20 = 441,40 (caso de control del ADR 007 §9); 9.999,99 × 0,25 = 2.499,9975 → $2,500.00 y 9.999,99 × 0,10 = 999,9990 → $1,000.00 lo discriminan frente al truncamiento.",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis.1.a) a c)",
+      "summary": "La frontera de 2.000 habitantes se prueba en 1.999 / 2.000 / 2.001 en las tres zonas: «inferior a 2.000» deja fuera el valor exacto y «igual o superior a 2.000» lo mete, así que 2.000 habitantes pasa del 20 % al 15 % (intensa), del 25 % al 20 % (extrema) y del 15 % al 10 % (riesgo).",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis.1.a) a c)",
+      "summary": "La frontera de 5.000 habitantes se prueba en 4.999 / 5.000 / 5.001: el segundo guion de cada letra se cierra con «e inferior a 5.000», de modo que 5.000 y 5.001 no tienen porcentaje y la deducción es $0.00. Lo refuerza el art. 12 ter.a), que para la deducción vecina exige expresamente «que la población del mismo sea inferior a 5.000 habitantes».",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis.1",
+      "summary": "Cada una de las tres banderas de zona se prueba por separado, con las otras dos en `false`, y hay dos casos con las tres en `false` que dan $0.00. Los casos con dos banderas simultáneas no se asertan: el contrato congelado declara que exactamente una es cierta y la `catala-metadata` no declara `label` ni `exception` que ordene ese supuesto.",
+      "adr": null
+    },
+    {
+      "article": "12 bis.1",
+      "summary": "`joint_filing_other_spouse_deduction` se suma tal cual llega, con suelo $0 en cada sumando por separado (ADR 003 §4.1): 441,40 + 100,00 = $541.40 y 551,75 + 551,75 = $1,103.50. El caso `-$100.00` del consorte da $441.40 y no $341.40, y el de cuota propia negativa con consorte positivo da $100.00 y no $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis.2",
+      "summary": "La integración de las cantidades deducidas con intereses de demora cuando se incumplen los requisitos es una regularización del llamador en el ejercicio del incumplimiento, no un cálculo del ejercicio: no entra en el scope y no se prueba aquí.",
+      "adr": null
+    },
+    {
+      "article": "disposición adicional segunda",
+      "summary": "La población del municipio entra ya resuelta como entero (`municipality_population`), con el padrón a 1 de enero del año de devengo, y el módulo no la corrige ni la acota: un padrón de 0 habitantes cae en «inferior a 2.000» y da 20 % (441,40), y 10.001 habitantes no da deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "13 bis",
+      "summary": "Este ticket no contiene escala autonómica ni base liquidable: la cuota íntegra autonómica entra como dato (`regional_gross_tax`), así que los límites de los tramos y la coherencia de la columna «cuota íntegra» del cuadro del BOE se prueban en el oráculo de W2-CM-01 (art. 13 bis) y no aquí.",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis",
+      "summary": "El ticket declara `edge_classes: [\"negative_money\"]` y `zero_divisor_fields: []`: no hay listas, ni divisores, ni fechas en el contrato del scope, así que `empty_and_singleton_list`, `zero_divisor` y `boundary_dates` no tienen evidencia que aportar y no se declaran.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "12 bis.1, párrafo primero",
+      "summary": "El precepto no dice sobre qué importe se aplica el porcentaje («podrán aplicarse en la cuota íntegra autonómica la que corresponda de las siguientes deducciones: […] 20 %»). La spec congelada lo resuelve como porcentaje DE la cuota íntegra autonómica siguiendo el Manual de Renta 2025, y así se ha fijado el caso de control del ADR 007 §9 (2.207,00 → 441,40). No es una contradicción con el BOE, pero la lectura administrativa no está en `sources/`: queda anotada para que la auditoría la cruce con el Manual y no la trate como texto legal.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis.1, guiones segundos de a), b) y c)",
+      "summary": "Por encima de 5.000 habitantes el artículo no fija ningún porcentaje, y el oráculo fija $0.00 para 5.000 y 5.001 habitantes en las tres zonas. Es la lectura literal del cierre «e inferior a 5.000», reforzada por el art. 12 ter.a), pero el precepto tampoco dice expresamente «no habrá deducción»: si la auditoría encuentra una publicación de la AEAT que aplique el 20 %/15 %/10 % más allá de 5.000 habitantes, estos cuatro casos cambian.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis.1, párrafo primero (banderas de zona)",
+      "summary": "La `catala-metadata` congelada declara que exactamente una de las tres banderas de zona es cierta, pero no declara `label` ni `exception` para el supuesto contrario (dos o tres banderas a la vez). El oráculo no aserta esos casos: queda por decidir si el módulo debe devolver $0.00, quedarse con el porcentaje mayor o fallar, y esa decisión no puede salir del texto legal fijado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis.1 y comentario de la `catala-metadata` sobre tributación conjunta",
+      "summary": "El comentario de la spec fija que la deducción se SUMA a la del otro cónyuge cuando residen en zonas distintas y vale $0 cuando ambos residen en la misma. El BOE fijado no regula la tributación conjunta de esta deducción: la regla viene del Manual de Renta 2025 y el oráculo la respeta (541,40 / 1.103,50 / 331,05). Falta confirmar en el Manual que el reparto no es un prorrateo de la cuota, porque de serlo los importes de los casos conjuntos cambiarían.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis.1, guion 1.º de cada letra",
+      "summary": "Con `municipality_population = 0` el oráculo fija el 20 % (441,40), porque la disposición adicional segunda remite al padrón y el precepto no pone suelo a la población. La spec congelada no acota la entrada con `Integer.max of (…, 1)`: si el Coder blinda la población en 1 el resultado no cambia, pero si la acota en 0 habitantes a «sin municipio» el caso fallará y el hallazgo será del módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis.1",
+      "summary": "`python3 scripts/check_boundaries.py` todavía no cubre este ticket: la fusión `docs/WAVE2_BACKLOG.json` (68 tickets) no incluye ningún ticket de Castilla-La Mancha, así que W2-CM-10 solo existe en el fragmento `docs/wave2_backlog/castilla_la_mancha.json`. La comprobación mecánica de las fronteras y de la clase `negative_money` quedará acreditada cuando el Integrador regenere la fusión; la cobertura ya está en el fichero: 1.999 / 2.000 / 2.001 y 4.999 / 5.000 / 5.001 habitantes en las tres zonas, `-$2,207.00`, `-$100.00` y `-$0.01`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "grep -n '^>' src/ccaa/tests/test_castilelamancha_rural_residence_deduction_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-10 --role oracle --base a8f27c2",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
