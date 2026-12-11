@@ -59,12 +59,36 @@ por delante de la base es el worktree huérfano de un arranque roto: se retira s
 lanzamiento usa el siguiente sufijo `-rN` libre, para que `t3 thread start --branch` nunca choque
 con una rama preexistente y el ticket no escale en falso.
 
+Modo demonio (`--watch`, Oleada 2C): sin `--watch` el proceso termina en cuanto no queda nada
+lanzable *en ese instante*, así que un ticket bloqueado por `depends_on` espera a que un humano
+vuelva a arrancar la cola. Con `--watch` el demonio no se va: si en el alcance seleccionado
+(`--ccaa`, `--exclude-ccaa`, `--tickets`) queda algún ticket que no está en `DONE_STATUSES`, duerme
+`--watch-interval` segundos, recarga el estado de disco y vuelve a descubrir el backlog, de modo que
+un ticket que se desbloquea porque se integró su dependencia, porque el Planner congeló su
+`catala-metadata` (ADR subido por Opus) o porque un `ESCALATE_OPUS` se resolvió a mano arranca solo,
+sin intervención humana. Sale limpio cuando todo el alcance está integrado o cuando se agota
+`max_watch_cycles` (solo en tests: en producción es infinito). `--watch-fetch` hace además un
+`git fetch origin` de solo lectura en cada ciclo de espera (no toca el árbol de trabajo).
+
+Respaldo por lotes (`--auto-push-every N`): con `--auto-merge` e `N > 0`, cada `N` fusiones
+exitosas —y al cerrar la ronda si quedan fusiones sin empujar— se ejecuta `git push origin <base>`
+bajo el mismo `flock` de integración. Un `git push` que falla (sin red, sin credenciales) queda como
+aviso en el log: no aborta la cola, no escala ningún ticket y se reintenta en el lote siguiente.
+
 Uso:
     python3 scripts/run_wave2_queue.py --dry-run          # plan de cola, no lanza nada
     python3 scripts/run_wave2_queue.py status             # estado persistente
     python3 scripts/run_wave2_queue.py run --confirm      # lanza la flota (12 agentes)
-    python3 scripts/run_wave2_queue.py run --confirm --thinking-policy adaptive \
-        --cache-nix-env                                   # valores por defecto de la 2B
+    python3 scripts/run_wave2_queue.py --thinking-policy adaptive --cache-nix-env \
+        run --confirm                                     # valores por defecto de la 2B
+    python3 scripts/run_wave2_queue.py --base feat/wave2c-luffy --max-workers 12 \
+        run --confirm --ccaa gipuzkoa alava --watch --watch-interval 45 --auto-merge \
+        --cleanup-worktrees --auto-push-every 6           # demonio de la 2C en `luffy`
+
+Los flags de la máquina (`--root`, `--base`, `--max-workers`, `--thinking-policy`,
+`--cache-nix-env`, `--state`) van **antes** del subcomando; los del alcance y del demonio
+(`--ccaa`, `--exclude-ccaa`, `--tickets`, `--watch…`, `--auto-merge`, `--auto-push-every`) van
+después, en `run`.
 
 Código de salida: 1 si el plan no se puede construir (backlog ilegible, DAG con ciclo) o si algún
 ticket queda escalado tras `run`; 2 si los argumentos no son válidos o falta `--confirm`.
@@ -73,6 +97,7 @@ ticket queda escalado tras `run`; 2 si los argumentos no son válidos o falta `-
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
@@ -110,6 +135,14 @@ DEFAULT_MAX_WORKERS = 12
 MAX_WORKERS_LIMIT = 20
 DEFAULT_MAX_RETRIES = 2
 BASE_BRANCH = "main"
+
+# Modo demonio (`--watch`): sin él la cola termina en cuanto no queda nada lanzable en ese instante.
+# 45 s es el ciclo de espera por defecto: ni tan corto que el log se llene de ciclos vacíos ni tan
+# largo que un ticket recién desbloqueado espere minutos a que lo vea el demonio.
+DEFAULT_WATCH_INTERVAL = 45.0
+
+# Respaldo por lotes de la base (`--auto-push-every`): 0 lo desactiva (comportamiento de la 2B).
+DEFAULT_AUTO_PUSH_EVERY = 0
 
 # Rama de cada rol (`wave2/<ticket>/coder|oracle`). Un relanzamiento se apoya en la anterior y usa
 # el sufijo `-r<attempt>`; una rama huérfana de un arranque roto obliga a buscar un sufijo libre.
@@ -1854,6 +1887,10 @@ class Wave2Queue:
         ccaa: Sequence[str] = (),
         exclude_ccaa: Sequence[str] = (),
         cleanup_worktrees: bool = True,
+        watch: bool = False,
+        watch_interval: float = DEFAULT_WATCH_INTERVAL,
+        watch_fetch: bool = False,
+        auto_push_every: int = DEFAULT_AUTO_PUSH_EVERY,
         log: Callable[[str], None] = print,
     ):
         if thinking_policy not in THINKING_POLICIES:
@@ -1865,6 +1902,16 @@ class Wave2Queue:
             raise ValueError(
                 f"--max-workers fuera de rango: {slots} (1 a {MAX_WORKERS_LIMIT}; por defecto "
                 f"{DEFAULT_MAX_WORKERS})"
+            )
+        if watch_interval <= 0:
+            raise ValueError(
+                f"--watch-interval tiene que ser mayor que 0: {watch_interval:g} "
+                f"(por defecto {DEFAULT_WATCH_INTERVAL:g})"
+            )
+        if auto_push_every < 0:
+            raise ValueError(
+                f"--auto-push-every no puede ser negativo: {auto_push_every} "
+                "(0 lo desactiva)"
             )
         self.root = root
         self.runner = runner if runner is not None else T3Runner(root, run=run)
@@ -1894,6 +1941,17 @@ class Wave2Queue:
         # aguanta 15 checkouts vivos). Un ticket escalado los conserva siempre: hacen falta para
         # inspeccionarlo.
         self.cleanup_worktrees = cleanup_worktrees
+        # Demonio continuo y respaldo por lotes de la 2C (ver el docstring del módulo).
+        self.watch = watch
+        self.watch_interval = watch_interval
+        self.watch_fetch = watch_fetch
+        self.auto_push_every = auto_push_every
+        # Fusiones exitosas desde el último `git push origin <base>` (solo con `--auto-push-every`):
+        # `merges_since_push` cuenta las del lote en curso y `unpushed_merges` las que aún no están
+        # en el remoto (no se limpia si el push falla, para que el drenaje lo reintente).
+        self.merges_since_push = 0
+        self.unpushed_merges = 0
+        self._push_lock = threading.RLock()
         self.environment: dict[str, str] | None = None
         self._prepared = False
         self.log = log
@@ -1914,6 +1972,32 @@ class Wave2Queue:
     def plan(self) -> Plan:
         """Plan de cola sobre el backlog real, el reparto pedido y el estado persistente."""
         return plan_of(self.discovery(), self.state)
+
+    def reload_state(self) -> None:
+        """Recarga el estado de disco antes de cada ciclo del demonio.
+
+        Un `ESCALATE_OPUS` que Opus resolvió a mano o un `NOT_FROZEN` que el Planner acaba de
+        congelar cambian en disco, no en memoria: sin esta recarga el demonio no los vería nunca.
+        Con la cola sin fichero de estado (`--state` a `None` en tests) no hay nada que recargar.
+        """
+        path = self.state.path
+        if path is None:
+            return
+        self.state = QueueState.load(path)
+
+    def in_scope(self, ticket: Ticket, wanted: set[str] | None = None) -> bool:
+        """El ticket entra en el alcance del demonio: `--ccaa`, `--exclude-ccaa` y `--tickets`.
+
+        El alcance importa en el reparto por territorios de la 2C: `main` lleva los cuatro
+        fragmentos forales congelados, pero el demonio de `dev-machine` solo debe lanzar los de su
+        territorio (los demás son de la otra máquina). El reparto por comunidad ya lo aplica
+        `discovery()` con `filter_discovery()`; aquí se repite para los planes que no pasan por él.
+        """
+        if self.ccaa and ticket.ccaa not in self.ccaa:
+            return False
+        if ticket.ccaa in self.exclude_ccaa:
+            return False
+        return not wanted or ticket.id in wanted
 
     def resume(self) -> list[str]:
         """Devuelve a `READY` los tickets que quedaron en vuelo: un corte no los pierde.
@@ -2453,15 +2537,8 @@ class Wave2Queue:
     def merge(self, ticket: Ticket) -> tuple[bool, str]:
         """Integra las dos ramas del ticket en la base, bajo `flock` (`AGENTS.md` §1.6)."""
         ticket_state = self.state.ticket(ticket.id)
-        lock_path = self.root / LOCK_FILE
-        lock_path.parent.mkdir(parents=True, exist_ok=True)
         try:
-            import fcntl
-        except ImportError:  # pragma: no cover  (POSIX siempre en el devShell de Quod)
-            return False, "sin `fcntl`: no se puede integrar con `flock`"
-        with open(lock_path, "w", encoding="utf-8") as lock:
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-            try:
+            with self.integration_lock():
                 for branch in (ticket_state.coder_branch, ticket_state.oracle_branch):
                     merged = self.run(
                         ["git", "merge", "--no-ff", "--no-edit", branch], self.root, None
@@ -2469,9 +2546,83 @@ class Wave2Queue:
                     if merged.returncode != 0:
                         self.run(["git", "merge", "--abort"], self.root, None)
                         return False, f"la fusión de '{branch}' falló: {merged.output.strip()}"
+                # El push va **dentro** del mismo `flock`: dos tickets no pueden empujar a la vez
+                # ni empujar mientras otro está fusionando.
+                self.note_merge()
+        except RuntimeError as error:  # sin `fcntl`
+            return False, str(error)
+        return True, ""
+
+    @contextlib.contextmanager
+    def integration_lock(self):
+        """`flock` exclusivo de integración: lo comparten `merge()` y el push de la base."""
+
+        lock_path = self.root / LOCK_FILE
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            import fcntl
+        except ImportError:  # pragma: no cover  (POSIX siempre en el devShell de Quod)
+            raise RuntimeError("sin `fcntl`: no se puede integrar con `flock`") from None
+        with open(lock_path, "w", encoding="utf-8") as lock:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
             finally:
                 fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
-        return True, ""
+
+    def note_merge(self) -> None:
+        """Suma una fusión al lote y empuja la base si se alcanzó `--auto-push-every`.
+
+        Se llama con el `flock` de integración tomado (`merge()`), así que el contador y el push
+        son atómicos respecto de las demás fusiones.
+        """
+        if not (self.auto_merge and self.auto_push_every > 0):
+            return
+        with self._push_lock:
+            self.merges_since_push += 1
+            self.unpushed_merges += 1
+            due = self.merges_since_push >= self.auto_push_every
+        if due:
+            self.push_base()
+
+    def flush_push(self) -> bool:
+        """Empuja lo que quede del lote al cerrar la ronda (drenaje de la cola)."""
+        if not (self.auto_merge and self.auto_push_every > 0):
+            return False
+        if self.unpushed_merges <= 0:
+            return False
+        try:
+            with self.integration_lock():
+                return self.push_base()
+        except RuntimeError as error:  # sin `fcntl`
+            self.log(f"aviso: sin `flock` no se puede empujar la base: {error}")
+            return False
+
+    def push_base(self) -> bool:
+        """`git push origin <base>`; un fallo es un aviso, nunca un escalado ni un aborto.
+
+        Se llama con el `flock` de integración tomado. El contador del lote se reinicia en cada
+        intento —una red caída reintenta cada `N` fusiones, no en cada fusión, que sería un
+        `git push` fallando durante 30 s dentro del cerrojo— y `unpushed_merges` solo se limpia si
+        el push sale bien: eso es lo que hace que el drenaje vuelva a intentar el lote entero.
+        """
+        with self._push_lock:
+            pending = self.unpushed_merges
+            self.merges_since_push = 0
+        if pending <= 0:
+            return False
+        result = self.run(["git", "push", "origin", self.base], self.root, None)
+        if result.returncode != 0:
+            detail = (result.output.strip().splitlines() or ["sin detalle"])[-1]
+            self.log(
+                f"aviso: `git push origin {self.base}` falló ({detail}); "
+                f"{pending} fusión(es) sin empujar, se reintenta en el siguiente lote"
+            )
+            return False
+        with self._push_lock:
+            self.unpushed_merges = max(0, self.unpushed_merges - pending)
+        self.log(f"`git push origin {self.base}`: {pending} fusión(es) empujadas")
+        return True
 
     def _escalate(
         self, ticket: Ticket, reasons: list[str], *, infra: bool = False
@@ -2533,33 +2684,99 @@ class Wave2Queue:
 
     # -- la flota -----------------------------------------------------------------------------
 
-    def run_queue(self, selected: Iterable[str] | None = None) -> list[TicketOutcome]:
-        """Bucle continuo: mantiene el semáforo lleno hasta que no quede nada lanzable."""
+    def run_queue(
+        self,
+        selected: Iterable[str] | None = None,
+        max_watch_cycles: int | None = None,
+    ) -> list[TicketOutcome]:
+        """Bucle continuo: mantiene el semáforo lleno hasta que no quede nada lanzable.
+
+        Sin `--watch` hace una sola pasada: descubre, lanza y sale cuando se vacía la cola. Con
+        `--watch` repite el ciclo mientras quede algo abierto en el alcance seleccionado, durmiendo
+        `watch_interval` entre pasadas y recargando el estado de disco (un ticket desbloqueado por
+        una integración o por un ADR arranca solo). `max_watch_cycles` acota el número de esperas:
+        es lo que permite probar el demonio sin dormir ni quedarse dentro de un bucle infinito.
+        """
         if not self._prepared:
             # Una sola evaluación del devShell para toda la tanda (si `--cache-nix-env`).
             self.prepare_environment()
             self._prepared = True
-        plan = self.plan()
-        discovery = plan.discovery
         wanted = set(selected or ())
-        candidates = [
-            row.ticket for row in plan.rows if row.status in ("READY", "PENDING")
-        ]
-        if wanted:
-            candidates = [ticket for ticket in candidates if ticket.id in wanted]
-        done = set(discovery.integrated) | {
-            ticket_id
-            for ticket_id, ticket_state in self.state.tickets.items()
-            if ticket_state.status in DONE_STATUSES
-        }
-        finished: set[str] = set()
         outcomes: list[TicketOutcome] = []
-        in_flight: dict = {}
-        self.log(
-            f"Cola: {len(candidates)} ticket(s) encolables · {self.slots} agentes "
-            f"({self.ticket_workers} ticket(s) a la vez)"
-        )
+        cycles = 0
+        try:
+            while True:
+                self.reload_state()
+                plan = self.plan()
+                discovery = plan.discovery
+                candidates = [
+                    row.ticket
+                    for row in plan.rows
+                    if row.status in ("READY", "PENDING") and self.in_scope(row.ticket, wanted)
+                ]
+                done = set(discovery.integrated) | {
+                    ticket_id
+                    for ticket_id, ticket_state in self.state.tickets.items()
+                    if ticket_state.status in DONE_STATUSES
+                }
+                # `finished` es de este ciclo y no del demonio entero: lo que se cierra queda fuera
+                # por `done`, y un ticket que Opus sacó de `ESCALATE_OPUS` tiene que poder volver a
+                # la cola sin reiniciar el proceso.
+                finished: set[str] = set()
+                self.log(
+                    f"Cola: {len(candidates)} ticket(s) encolables · {self.slots} agentes "
+                    f"({self.ticket_workers} ticket(s) a la vez)"
+                )
+                self._drain(candidates, discovery, done, finished, outcomes)
 
+                blocked = [ticket.id for ticket in candidates if ticket.id not in finished]
+                if blocked:
+                    self.log(f"Bloqueados por depends_on: {', '.join(sorted(blocked))}")
+                # Respaldo por lotes: lo que quede sin empujar al cerrar la ronda sale ahora.
+                self.flush_push()
+                if not self.watch:
+                    break
+                # El plan se rehace **después** del drenaje: con el de antes de lanzar, el demonio
+                # se quedaría esperando un ticket que este mismo ciclo acaba de cerrar.
+                waiting = self.watch_pending(self.plan(), wanted)
+                if not waiting:
+                    self.log(
+                        "watch: no queda ningún ticket abierto en el alcance "
+                        "(todo en MERGED/READY_TO_MERGE o integrado): se cierra la cola"
+                    )
+                    break
+                if max_watch_cycles is not None and cycles >= max_watch_cycles:
+                    self.log(
+                        f"watch: {max_watch_cycles} ciclo(s) de espera agotados con "
+                        f"{len(waiting)} ticket(s) abiertos ({self.watch_breakdown(waiting)}): "
+                        "se cierra la cola"
+                    )
+                    break
+                cycles += 1
+                self.watch_wait(waiting)
+        except KeyboardInterrupt:
+            # SIGINT/SIGTERM delante de un demonio de horas: se cierra sin dejar el estado a medias.
+            # Lo que estaba en vuelo queda en `RUNNING`/`CROSS_CHECKING` y `resume()` lo devuelve a
+            # `READY` al arrancar de nuevo.
+            with self._state_lock:
+                self.state.save()
+            self.log(
+                "watch: interrumpido por señal; el estado queda guardado en "
+                f"`{self.state.path if self.state.path is not None else '(sin fichero)'}` y se "
+                "reanuda al volver a arrancar"
+            )
+        return outcomes
+
+    def _drain(
+        self,
+        candidates: list[Ticket],
+        discovery: Discovery,
+        done: set[str],
+        finished: set[str],
+        outcomes: list[TicketOutcome],
+    ) -> None:
+        """Vacía la cola lanzable de este ciclo: lanza mientras quepa y recoge lo que termina."""
+        in_flight: dict = {}
         with ThreadPoolExecutor(max_workers=self.ticket_workers) as pool:
             while True:
                 launchable = [
@@ -2592,10 +2809,44 @@ class Wave2Queue:
                     if outcome.status in DONE_STATUSES:
                         done.add(ticket.id)
 
-        blocked = [ticket.id for ticket in candidates if ticket.id not in finished]
-        if blocked:
-            self.log(f"Bloqueados por depends_on: {', '.join(sorted(blocked))}")
-        return outcomes
+    def watch_pending(self, plan: Plan, wanted: set[str] | None = None) -> list[PlanRow]:
+        """Tickets del alcance que aún no están cerrados: por ellos sigue vivo el demonio.
+
+        Incluye los `PENDING` (esperan una dependencia), los `READY` (un ciclo los acaba de
+        descubrir), los `NOT_FROZEN` (el Planner está con su `catala-metadata`) y los
+        `ESCALATE_OPUS` (Opus tiene que decidir): los tres últimos se desbloquean sin tocar el
+        código del demonio, así que abandonarlos al primer ciclo vacío dejaría la 2C parada.
+        """
+        rows: list[PlanRow] = []
+        for row in plan.rows:
+            if row.status in DONE_STATUSES or row.status == "INTEGRATED":
+                continue
+            if not self.in_scope(row.ticket, wanted):
+                continue
+            rows.append(row)
+        return rows
+
+    @staticmethod
+    def watch_breakdown(waiting: list[PlanRow]) -> str:
+        """Reparto por estado de lo que sigue abierto, para el log del ciclo."""
+        counts: dict[str, int] = {}
+        for row in waiting:
+            counts[row.status] = counts.get(row.status, 0) + 1
+        return " · ".join(f"{status}: {count}" for status, count in sorted(counts.items()))
+
+    def watch_wait(self, waiting: list[PlanRow]) -> None:
+        """Un ciclo de espera del demonio: `git fetch` opcional y `--watch-interval` de sueño."""
+        if self.watch_fetch:
+            fetched = self.run(["git", "fetch", "origin"], self.root, None)
+            if fetched.returncode != 0:
+                # Solo lectura y sin tocar el árbol: un fallo de red no cambia lo que hay en disco.
+                detail = (fetched.output.strip().splitlines() or ["sin detalle"])[-1]
+                self.log(f"aviso: `git fetch origin` falló ({detail}); se sigue con lo que hay")
+        self.log(
+            f"watch: {len(waiting)} ticket(s) abiertos ({self.watch_breakdown(waiting)}); "
+            f"siguiente descubrimiento en {self.watch_interval:g}s"
+        )
+        self.sleep(self.watch_interval)
 
 
 # --------------------------------------------------------------------------------------------
@@ -2769,9 +3020,11 @@ def cmd_dry_run(args: argparse.Namespace) -> int:
     )
     print("")
     print("No se ha lanzado ningún agente. Para arrancar la flota:")
+    # Los flags de la máquina van **antes** del subcomando (`argparse` no admite `--max-workers`
+    # detrás de `run`); el reparto por comunidad vale en los dos sitios. La línea se copia tal cual.
     fleet = (
-        f"  python3 scripts/run_wave2_queue.py run --confirm --max-workers {args.max_workers} "
-        f"--thinking-policy {args.thinking_policy}"
+        f"  python3 scripts/run_wave2_queue.py --max-workers {args.max_workers} "
+        f"--thinking-policy {args.thinking_policy} run --confirm"
     )
     for option, flag in (("ccaa", "--ccaa"), ("exclude_ccaa", "--exclude-ccaa")):
         slugs = tuple(getattr(args, option, ()) or ())
@@ -2857,6 +3110,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         ccaa=tuple(getattr(args, "ccaa", ()) or ()),
         exclude_ccaa=tuple(getattr(args, "exclude_ccaa", ()) or ()),
         cleanup_worktrees=cleanup_requested(args),
+        watch=args.watch,
+        watch_interval=args.watch_interval,
+        watch_fetch=args.watch_fetch,
+        auto_push_every=args.auto_push_every,
     )
     resumed = queue.resume()
     if resumed:
@@ -2994,6 +3251,35 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_run.add_argument("--auto-merge", action="store_true", help="integra con `flock` al cruzar")
     p_run.add_argument(
+        "--auto-push-every",
+        type=int,
+        default=DEFAULT_AUTO_PUSH_EVERY,
+        help=(
+            "con `--auto-merge`: empuja la base (`git push origin <base>`) cada N fusiones y al "
+            f"cerrar la ronda; 0 lo desactiva (por defecto {DEFAULT_AUTO_PUSH_EVERY})"
+        ),
+    )
+    p_run.add_argument(
+        "--watch",
+        action="store_true",
+        help=(
+            "modo demonio: si quedan tickets del alcance en PENDING/NOT_FROZEN/ESCALATE_OPUS, "
+            "duerme `--watch-interval`, recarga el estado y vuelve a descubrir el backlog en vez "
+            "de terminar (un ticket desbloqueado por una integración o un ADR arranca solo)"
+        ),
+    )
+    p_run.add_argument(
+        "--watch-interval",
+        type=float,
+        default=DEFAULT_WATCH_INTERVAL,
+        help=f"segundos que duerme cada ciclo de `--watch` (por defecto {DEFAULT_WATCH_INTERVAL:g})",
+    )
+    p_run.add_argument(
+        "--watch-fetch",
+        action="store_true",
+        help="con `--watch`: `git fetch origin` de solo lectura en cada ciclo de espera",
+    )
+    p_run.add_argument(
         "--cleanup-worktrees",
         action=argparse.BooleanOptionalAction,
         default=None,
@@ -3033,6 +3319,25 @@ def main(argv: list[str] | None = None) -> int:
     if args.max_retries < 0:
         print("ERROR: --max-retries no puede ser negativo", file=sys.stderr)
         return 2
+    watch_interval = getattr(args, "watch_interval", DEFAULT_WATCH_INTERVAL)
+    if watch_interval <= 0:
+        print(
+            f"ERROR: --watch-interval tiene que ser mayor que 0 (recibido {watch_interval:g})",
+            file=sys.stderr,
+        )
+        return 2
+    auto_push_every = getattr(args, "auto_push_every", DEFAULT_AUTO_PUSH_EVERY)
+    if auto_push_every < 0:
+        print(
+            f"ERROR: --auto-push-every no puede ser negativo (recibido {auto_push_every})",
+            file=sys.stderr,
+        )
+        return 2
+    if auto_push_every > 0 and not getattr(args, "auto_merge", False):
+        print(
+            "AVISO: --auto-push-every sin --auto-merge no empuja nada: no hay fusiones que contar",
+            file=sys.stderr,
+        )
     if getattr(args, "cmd", None) is None:
         return cmd_dry_run(args)
     return args.func(args)
