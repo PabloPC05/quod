@@ -153,6 +153,7 @@ declaration scope Test_W2CA04_Ecologica_Tope_150_U_Mas:
 scope Test_W2CA04_Ecologica_Tope_150_U_Mas:
   definition result.donation_amount equals $1,500.10
   definition result.regional_gross_tax equals $100,000.00
+  assertion result.ecological_donations_deduction < $150.01
   assertion result.ecological_donations_deduction = $150.00
 ```
 
