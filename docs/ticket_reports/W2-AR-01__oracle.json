@@ -1,0 +1,215 @@
+{
+  "ticket_id": "W2-AR-01",
+  "role": "oracle",
+  "module": "Aragon_scale",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$5,549.99",
+    "$5,550.00",
+    "$5,550.01",
+    "$13,072.49",
+    "$13,072.50",
+    "$13,072.51",
+    "$21,209.99",
+    "$21,210.00",
+    "$21,210.01",
+    "$36,959.99",
+    "$36,960.00",
+    "$36,960.01",
+    "$52,499.99",
+    "$52,500.00",
+    "$52,500.01",
+    "$59,999.99",
+    "$60,000.00",
+    "$60,000.01",
+    "$79,999.99",
+    "$80,000.00",
+    "$80,000.01",
+    "$89,999.99",
+    "$90,000.00",
+    "$90,000.01",
+    "$129,999.99",
+    "$130,000.00",
+    "$130,000.01",
+    "$200,000.00",
+    "$5,999.99",
+    "$6,000.00",
+    "$6,000.01",
+    "$49,999.99",
+    "$199,999.99",
+    "$299,999.99",
+    "$300,000.00",
+    "$300,000.01",
+    "$400,000.00",
+    "$1,980.00",
+    "$11,092.50",
+    "9,5 %",
+    "12 %",
+    "15 %",
+    "18,5 %",
+    "20,5 %",
+    "23 %",
+    "24 %",
+    "25 %",
+    "25,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "110-1",
+      "summary": "La tabla del art. 110-1 del Decreto Legislativo 1/2005 se transcribe como lista de Fiscal_math.ScaleBracket (0,00 / 13.072,50 / 21.210,00 / 36.960,00 / 52.500,00 / 60.000,00 / 80.000,00 / 90.000,00 / 130.000,00 con 9,50 %, 12 %, 15 %, 18,50 %, 20,50 %, 23 %, 24 %, 25 % y 25,50 %) y el límite de cada tramo pertenece al inferior: la columna «Cuota íntegra» cierra al céntimo (13.072,50 × 9,50 % = 1.241,8875 → 1.241,89; + 8.137,50 × 12 % = 976,50 → 2.218,39; + 15.750 × 15 % = 2.362,50 → 4.580,89; + 15.540 × 18,5 % = 2.874,90 → 7.455,79; + 7.500 × 20,5 % = 1.537,50 → 8.993,29; + 20.000 × 23 % = 4.600 → 13.593,29; + 10.000 × 24 % = 2.400 → 15.993,29; + 40.000 × 25 % = 10.000 → 25.993,29). Se contrasta con un caso que compara la lista de tramos completa.",
+      "adr": "003"
+    },
+    {
+      "article": "110-1",
+      "summary": "La primera fila del cuadro es la prueba de que money redondea al céntimo por operación: 13.072,50 × 9,50 % = 1.241,8875 y el BOE publica 1.241,89. Por eso los casos u - $0.01, u y u + $0.01 dan la misma cuota en todos los límites (el exceso de un céntimo aporta de 0,00095 € a 0,00255 €, que redondea a $0.00).",
+      "adr": "003"
+    },
+    {
+      "article": "57.1",
+      "summary": "Aragón no aprueba importes propios de mínimo personal y familiar (el capítulo I del título I del Decreto Legislativo 1/2005 va del art. 110-1 al 110-22 y no contiene ningún artículo de mínimo), así que el mínimo que modula las dos escalas es el estatal del art. 56.3 LIRPF. El mínimo de referencia de los casos es 5.550,00 euros (art. 57.1 LIRPF) y entra como input del llamador junto con la parte que le corresponde en cada base: escala($5,550.00) = 527,25 exactos, que es la minoración del art. 74.1.2.º de todo el fichero.",
+      "adr": null
+    },
+    {
+      "article": "56.2",
+      "summary": "Reparto del mínimo: con base general superior al mínimo, el mínimo entero es parte de la base general; con base general inferior, la base general por su importe y la del ahorro por el resto; sin base general, íntegro al ahorro. El resto se acota en la base del ahorro, porque el precepto dice que el mínimo «formará parte de» esa base y una parte no puede exceder su todo (general 1.000, ahorro 2.000, mínimo 5.550 → 1.000 / 2.000).",
+      "adr": null
+    },
+    {
+      "article": "56.2",
+      "summary": "Con base liquidable general negativa (arts. 48.a y 50.3 LIRPF) el mínimo va íntegro a la base del ahorro y la cuota de la base general es cero: es el párrafo tercero y la evidencia de la clase negative_money, también con las dos bases negativas (la parte del mínimo en una base negativa es 0,00).",
+      "adr": null
+    },
+    {
+      "article": "74.1.2.º",
+      "summary": "La minoración del número 2.º se aplica a la parte del mínimo que corresponde a la base liquidable general (regional_minimum_in_general_base), no al mínimo total: con base 2.000 y mínimo 5.550 la cuota es escala(2.000) - escala(2.000) = 190,00 - 190,00 = 0,00. Restar el mínimo total daría una cuota negativa que el art. 74 no contempla, porque «la parte de la base liquidable general que exceda del importe del mínimo» es cero.",
+      "adr": null
+    },
+    {
+      "article": "74.1.2.º",
+      "summary": "La cuota de la base general es la resta de dos importes de escala ya redondeados al céntimo por Fiscal_math.ProgressiveScale, sin cadena en decimal: 13.072,50 → 1.241,89 - 527,25 = 714,64; 21.210,00 → 2.218,39 - 527,25 = 1.691,14; 36.960,00 → 4.053,64; 52.500,00 → 6.928,54; 60.000,00 → 8.466,04; 80.000,00 → 13.066,04; 90.000,00 → 15.466,04; 130.000,00 → 25.466,04; 200.000,00 → 43.316,04 (25.993,29 + 70.000 × 25,50 % = 43.843,29, menos 527,25).",
+      "adr": "003"
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio se devuelve como fracción en [0, 1] redondeada una sola vez a cuatro decimales (los dos decimales del porcentaje del precepto): 714,64 / 13.072,50 = 0,0547; 1.691,14 / 21.210,00 = 0,0797; 4.053,64 / 36.960,00 = 0,1097; 6.928,54 / 52.500,00 = 0,132; 8.466,04 / 60.000,00 = 0,1411; 13.066,04 / 80.000,00 = 0,1633; 15.466,04 / 90.000,00 = 0,1718; 25.466,04 / 130.000,00 = 0,1959; 43.316,04 / 200.000,00 = 0,2166. Se redondea y no se trunca, porque el art. 74.2 no tiene ninguna publicación de la AEAT que imponga el truncamiento del art. 80.2.",
+      "adr": "003"
+    },
+    {
+      "article": "74.2",
+      "summary": "Con base liquidable general cero el cociente no existe y el tipo medio es Absent (un tipo 0,00 sería una afirmación sobre el gravamen que la ley no hace); la cuota de la base general sí está definida y es $0.00. Con base 0,01, en cambio, el cociente existe y vale 0,0000 → Present 0.0, que es la frontera del denominador nulo.",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "La especialidad exige las tres condiciones del precepto a la vez: anualidades del art. 7.k) positivas e inferiores a la base liquidable general y que los hijos no tengan derecho al mínimo por descendientes del art. 58; en cualquier otro caso prevalece el art. 74.1. La cuota es escala(anualidades) + escala(resto) - escala(parte del mínimo + 1.980) con suelo en cero: con base 40.000, mínimo 5.550 y anualidades 10.000 → 950,00 + 3.536,89 - 715,35 = 3.771,54, frente a 5.143,29 - 527,25 = 4.616,04 de la regla general.",
+      "adr": null
+    },
+    {
+      "article": "75",
+      "summary": "El incremento de 1.980 euros anuales se suma a la parte del mínimo antes de aplicarle la escala y nunca se compara con nada: con mínimo nulo la minoración es escala(1.980,00) = 188,10 y la cuota 4.298,79; con mínimo de 11.092,50 la base de la minoración es 13.072,50 (el primer límite de la tabla) y la cuota 3.245,00. Que esa base pueda exceder a la propia base liquidable general (1.000 + 1.980 = 2.980) es literal: el precepto incrementa la parte del mínimo, y el suelo en cero absorbe el exceso.",
+      "adr": null
+    },
+    {
+      "article": "76",
+      "summary": "La escala del ahorro se transcribe del texto estatal fijado (0 / 6.000 / 50.000 / 200.000 / 300.000 con 9,5 %, 10,5 %, 11,5 %, 13,5 % y 15 %; la columna «Cuota íntegra» cierra en 570, 5.190, 22.440 y 35.940) y la cuota se minora en la escala aplicada a la parte del mínimo en la base del ahorro: 5.550 × 9,5 % = 527,25 exactos, luego 570,00 - 527,25 = 42,75; 5.190,00 - 527,25 = 4.662,75; 22.440,00 - 527,25 = 21.912,75; 35.940,00 - 527,25 = 35.412,75; y en 400.000, 50.940,00 - 527,25 = 50.412,75.",
+      "adr": "003"
+    },
+    {
+      "article": "73",
+      "summary": "La cuota íntegra autonómica es la suma de las dos cuotas de escala, sin redondeo añadido: ambas son importes de money ya redondeados al céntimo por Fiscal_math.ProgressiveScale y la resta de la minoración del mínimo es exacta. Caso base: general 40.000 y ahorro 10.000 con mínimo 5.550 → 4.616,04 + 990,00 = 5.606,04; con anualidades (30.000 y 5.000, ahorro 20.000) → 2.546,54 + 2.040,00 = 4.586,54.",
+      "adr": "003"
+    },
+    {
+      "article": "110-1",
+      "summary": "La escala aragonesa difiere de la estatal del art. 63.1 LIRPF en todos los límites (13.072,50 frente a 12.450,00 en el primero; 25,50 % frente a 24,50 % en el último) porque es competencia autonómica del art. 74.1.1.º LIRPF: se deja constancia para que la auditoría no la «corrija» contra el texto estatal.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "74.1.2.º",
+      "summary": "La spec congelada declara personal_and_family_allowance como input de AragonGeneralScale, pero el número 2.º minora por la parte del mínimo en la base general (regional_minimum_in_general_base) y el mínimo total no interviene en ninguna otra operación del scope. El input sobrante es una invitación a restar el mínimo total: los tests fijan la magnitud correcta con base 2.000 y mínimo 5.550, donde restar el total daría una cuota negativa.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "56.2",
+      "summary": "La spec no dice si el «resto» del mínimo se acota en la base liquidable del ahorro. Los tests lo esperan acotado (general 1.000, ahorro 2.000, mínimo 5.550 → 1.000 / 2.000; sin bases → 0 / 0; con bases negativas → 0 / 0). Si la implementación devuelve 1.000 / 4.550 o -800,00, la discrepancia es de lectura del párrafo segundo y se escala en la auditoría streaming.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "76.2.º",
+      "summary": "Ni el art. 76 ni la spec congelada fijan un suelo en cero para la cuota del ahorro, mientras que el art. 75 lo dice expresamente para la general («sin que pueda resultar negativa como consecuencia de tal minoración»). Todos los casos del fichero pasan a AragonSavingsScale una parte del mínimo coherente con la base (≤ base), pero un llamador que pasara una parte mayor produciría una cuota negativa. Falta fijar si el scope debe acotar en $0 por sí mismo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "75",
+      "summary": "La spec no escribe la condición de que las anualidades sean positivas. Leído al pie de la letra, unas anualidades de $0 son «inferiores a la base liquidable general» y la minoración de 1.980 euros se aplicaría sin contrapartida, alterando la cuota de todo contribuyente sin anualidades. Los tests esperan la regla general en anualidades nulas, iguales o superiores a la base.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "74.2",
+      "summary": "El art. 74.2 divide «la cuota obtenida por la aplicación de lo previsto en el apartado anterior», es decir la del art. 74.1, y el art. 75 no está en ese apartado: no está claro si el tipo medio debe calcularse con la cuota de la regla general o con la cuota ya especializada por las anualidades. Los casos del art. 75 no afirman el tipo medio por esa razón.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "74.2",
+      "summary": "Con base liquidable general negativa (arts. 48.a y 50.3 LIRPF) el cociente del tipo medio es negativo y la spec solo prevé Absent para el denominador cero y fracción en [0, 1]. El texto no regula el caso: el test de base negativa afirma la cuota ($0.00) y no el tipo medio.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "74.2",
+      "summary": "El backlog declara zero_divisor_fields vacío, pero el tipo medio del art. 74.2 divide por la base liquidable general, que puede ser cero. La clase zero_divisor se cubre con base cero → Absent (ADR 003 §3.e.4); conviene que el backlog declare el campo para que check_boundaries lo vigile en los demás tickets.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "75",
+      "summary": "El umbral $1,980.00 del backlog no es una frontera del texto legal: es un incremento que se suma a la parte del mínimo y nunca se compara con otra magnitud, así que no se prueba en u - 0.01 / u / u + 0.01. Se fija con la minoración escala(1.980,00) = 188,10 del caso de mínimo nulo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "110-1",
+      "summary": "La clase boundary_dates no aplica a este ticket: ninguno de los cuatro scopes recibe ni calcula una fecha (el período impositivo y el devengo son de TaxPeriod, Oleada 0). El fichero cubre empty_and_singleton_list sobre la lista de tramos de Fiscal_math.ProgressiveScale ([] y un solo tramo Absent), que es la única lista de los scopes.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Aragon_scale (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
