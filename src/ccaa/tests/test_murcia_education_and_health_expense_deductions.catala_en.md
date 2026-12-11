@@ -8,9 +8,14 @@ entrada, que es donde se mueven las deducciones.
 
 - **Límite de renta de 25.000,00 euros en individual** (art. 1.Diecisiete.1): 24.999,99 dan derecho a
   la deducción (`u - 0,01`), 25.000,00 no (`u`) y 25.000,01 tampoco (`u + 0,01`). «Sea inferior a» es
-  `<` (ADR 003 §1.1), así que el valor exacto queda fuera.
+  `<` (ADR 003 §1.1), así que el valor exacto queda fuera. Los tres puntos llevan el importe íntegro
+  en la base general, para que la frontera se lea como el literal del umbral, y
+  `Test_W2MU16_Coder_Ingresos_Individual_Suma_De_Las_Dos_Bases` prueba además que lo que se compara
+  es la suma de la general y la del ahorro.
 - **Límite de renta de 40.000,00 euros en conjunta** (art. 1.Diecisiete.1): 39.999,99 dan derecho
-  (`u - 0,01`), 40.000,00 no (`u`) y 40.000,01 tampoco (`u + 0,01`).
+  (`u - 0,01`), 40.000,00 no (`u`) y 40.000,01 tampoco (`u + 0,01`), con el importe íntegro en la base
+  general y la suma de las dos bases en
+  `Test_W2MU16_Coder_Ingresos_Conjunta_Suma_De_Las_Dos_Bases`.
 - **Tope de 300,00 euros por hijo** (art. 1.Diecisiete.1): el 15 por 100 de 1.999,93 euros da 299,9895
   → 299,99 (`u - 0,01`), el de 2.000,00 euros da 300,00 exactos (`u`) y el de 2.000,07 euros da
   300,0105 → 300,01 antes del tope, que lo recorta a 300,00 (`u + 0,01`).
@@ -92,8 +97,29 @@ declaration scope Test_W2MU16_Coder_Ingresos_Individual_u_mas_0_01:
   output result scope Murcia_education_and_health_expense_deductions.MurciaLanguageLearningDeduction
 
 scope Test_W2MU16_Coder_Ingresos_Individual_u_mas_0_01:
-  # u + 0,01 del límite: 25.000,01 euros, un céntimo por encima del umbral, retiran la deducción. La
-  # suma se compone de las dos bases imponibles, general y del ahorro.
+  # u + 0,01 del límite: 25.000,01 euros, un céntimo por encima del umbral, retiran la deducción. El
+  # importe del punto va íntegro en la base general para que la frontera se lea como el literal del
+  # umbral; la suma de las dos bases se prueba en el test siguiente.
+  definition result.entitled_children equals
+    [Murcia_education_and_health_expense_deductions.MurciaLanguageCourseExpense {
+       -- language_course_expense: $100.00
+     }]
+  definition result.general_tax_base equals $25,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.language_learning_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2MU16_Coder_Ingresos_Individual_Suma_De_Las_Dos_Bases:
+  output result scope Murcia_education_and_health_expense_deductions.MurciaLanguageLearningDeduction
+
+scope Test_W2MU16_Coder_Ingresos_Individual_Suma_De_Las_Dos_Bases:
+  # El límite se mide sobre la suma de la base imponible general y la del ahorro (art. 1.Diecisiete.1),
+  # no sobre una sola de ellas: 24.000,00 + 1.000,01 = 25.000,01 euros retiran la deducción, mientras
+  # que la base general por sí sola —24.000,00 euros— la habría concedido.
   definition result.entitled_children equals
     [Murcia_education_and_health_expense_deductions.MurciaLanguageCourseExpense {
        -- language_course_expense: $100.00
@@ -114,13 +140,14 @@ declaration scope Test_W2MU16_Coder_Ingresos_Conjunta_u_menos_0_01:
 
 scope Test_W2MU16_Coder_Ingresos_Conjunta_u_menos_0_01:
   # u - 0,01 del límite en tributación conjunta: 39.999,99 euros dan derecho a la deducción. El
-  # precepto fija un umbral propio para cada modalidad.
+  # precepto fija un umbral propio para cada modalidad y el punto va íntegro en la base general para
+  # que la frontera se lea como el literal del umbral.
   definition result.entitled_children equals
     [Murcia_education_and_health_expense_deductions.MurciaLanguageCourseExpense {
        -- language_course_expense: $100.00
      }]
-  definition result.general_tax_base equals $20,000.00
-  definition result.savings_tax_base equals $19,999.99
+  definition result.general_tax_base equals $39,999.99
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Joint
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.language_learning_deduction = $15.00
@@ -137,8 +164,8 @@ scope Test_W2MU16_Coder_Ingresos_Conjunta_u:
     [Murcia_education_and_health_expense_deductions.MurciaLanguageCourseExpense {
        -- language_course_expense: $100.00
      }]
-  definition result.general_tax_base equals $30,000.00
-  definition result.savings_tax_base equals $10,000.00
+  definition result.general_tax_base equals $40,000.00
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Joint
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.language_learning_deduction = $0.00
@@ -151,6 +178,26 @@ declaration scope Test_W2MU16_Coder_Ingresos_Conjunta_u_mas_0_01:
 
 scope Test_W2MU16_Coder_Ingresos_Conjunta_u_mas_0_01:
   # u + 0,01 del límite en conjunta: 40.000,01 euros retiran la deducción.
+  definition result.entitled_children equals
+    [Murcia_education_and_health_expense_deductions.MurciaLanguageCourseExpense {
+       -- language_course_expense: $100.00
+     }]
+  definition result.general_tax_base equals $40,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.language_learning_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2MU16_Coder_Ingresos_Conjunta_Suma_De_Las_Dos_Bases:
+  output result scope Murcia_education_and_health_expense_deductions.MurciaLanguageLearningDeduction
+
+scope Test_W2MU16_Coder_Ingresos_Conjunta_Suma_De_Las_Dos_Bases:
+  # La suma de las dos bases es la que se compara con el umbral de 40.000 euros: 30.000,00 + 10.000,01
+  # = 40.000,01 euros retiran la deducción en conjunta, mientras que la base general por sí sola
+  # —30.000,00 euros— la habría concedido.
   definition result.entitled_children equals
     [Murcia_education_and_health_expense_deductions.MurciaLanguageCourseExpense {
        -- language_course_expense: $100.00
