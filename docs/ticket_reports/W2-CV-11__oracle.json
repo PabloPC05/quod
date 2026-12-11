@@ -34,8 +34,8 @@
     },
     {
       "article": "4.Uno.n), párrafo 3.º, segundo guion",
-      "summary": "La discapacidad es UNA condición aunque el precepto la enuncie con dos umbrales: `Between33And65` (la rama «intelectual o mental permanente igual o superior al 33 %») y `AtLeast65` (la rama «igual o superior al 65 %») dan las dos el escalón de una condición, no el de dos. La duda de que la enumeración `DisabilityLevel` no distinga la naturaleza del grado queda abierta en `open_doubts`.",
-      "adr": null
+      "summary": "La discapacidad es UNA condición y cuenta con `AtLeast65` (rama «igual o superior al 65 %», sin calificar el grado) o con `Between33And65` y `permanent_intellectual_or_mental_disability = true` (rama «intelectual o mental reconocido de manera permanente igual o superior al 33 %»); con `Between33And65` y el booleano a false no cuenta y el escalón es el de cero condiciones. Los tres casos de control del ADR 005 §20 son los del fichero: 1.000,00 con `Between33And65` y el booleano a false dan $200.00 (20 %) y con el booleano a true, $250.00 (25 %); `AtLeast65` con el booleano a false sigue dando $250.00, y la discapacidad del 33 % permanente junto a la violencia de género suma dos condiciones y da $300.00 (30 %).",
+      "adr": "005"
     },
     {
       "article": "4.Uno.n), párrafos 2.º y 3.º, y 4.Cinco",
@@ -99,16 +99,16 @@
     },
     {
       "article": "cierre del ticket (medida del Oracle)",
-      "summary": "Los 71 casos del fichero se recalcularon a mano desde el texto fijado sin ejecutar el módulo, y el fichero pasa `clerk typecheck` sin una sola advertencia propia (el log del typecheck del proyecto no menciona el fichero de tests en ninguna línea). No se ha leído el módulo del Coder ni su test: el cruce contra la implementación es el de la auditoría *streaming*.",
+      "summary": "Los 73 casos del fichero se recalcularon a mano desde el texto fijado sin ejecutar el módulo, con la `catala-metadata` recongelada del ADR 005 §20 (huella a1139890…), y el fichero pasa `clerk typecheck` sin una sola advertencia propia (el log del typecheck del proyecto no menciona el fichero de tests en ninguna línea). No se ha leído el módulo del Coder ni su test: el cruce contra la implementación es el de la auditoría *streaming*.",
       "adr": null
     }
   ],
   "open_doubts": [
     {
       "article": "4.Uno.n), párrafo 3.º, segundo guion",
-      "summary": "La spec congelada recibe `disability_level content Fiscal_types.DisabilityLevel`, cuya banda `Between33And65` significa «grado de discapacidad entre el 33 % y el 65 %», pero el texto de la letra n) NO concede el escalón del 25 % por cualquier grado del 33 %: exige «un grado de discapacidad igual o superior al 65 %, o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %». Con la interfaz congelada, un contribuyente con un 40 % físico —que el texto excluye— entra como `Between33And65` y cobra el escalón de una condición ($250.00 en el caso de $1,000.00 del fichero) donde la ley da $200.00. Es el mismo defecto que el ADR 005 §19 ya detectó y corrigió para la letra h) de esta misma ley y con la misma literalidad, recongelando `ValenciaAscendantWithDeduction` con `permanent_intellectual_or_mental_disability content boolean`; la letra n) se congeló sin ese booleano. La duda no se puede cerrar ni con un test (no hay campo donde hacerla fallar) ni con el ADR 003: hace falta enmendar la spec congelada de W2-CV-11 siguiendo el ADR 005 §19. Mientras no se enmiende, el caso `Disability_Between33And65_One_Condition` de este fichero fija la única lectura que la interfaz admite —`Between33And65` se entrega sólo cuando concurre la rama intelectual o mental— y un cambio de la interfaz obligará a reescribirlo.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "Resuelta por ADR 005 §20 (recongelado). La `catala-metadata` de W2-CV-11 se recongeló con `input permanent_intellectual_or_mental_disability content boolean` (huella a1139890…): la banda `Between33And65` sólo cuenta como circunstancia cuando el grado es intelectual o mental permanente, y un 40 % físico deja el escalón en el 20 % con el límite de 800 euros, como pide la letra n). El caso `Disability_Between33And65_One_Condition` del fichero se desdobló en los dos casos de control del ADR (booleano a false → $200.00; a true → $250.00) y `AtLeast65` se prueba con el booleano a false para fijar que no depende de él. Lo que queda es sólo contraste con Renta WEB, no una duda de modelado.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "4.Uno.n), párrafo 6.º, primera frase",
@@ -159,6 +159,26 @@
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/tests/test_valencia_home_lease_deductions_oracle.catala_en.md",
       "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck src/ccaa/tests/test_valencia_home_lease_deductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-11 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
       "duration_seconds": null
     }
   ]

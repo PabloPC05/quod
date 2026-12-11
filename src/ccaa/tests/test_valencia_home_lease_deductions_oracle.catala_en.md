@@ -12,7 +12,9 @@ Texto fijado: `sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md` (BOE-A
 `fe91e63d31181f172770bac1a8323c7060837d8b`), **art. 4.Uno.n)** (líneas 440-466) y **art. 4.Uno.ñ)**
 (líneas 468-480). La interfaz que se prueba es la `catala-metadata` congelada por el Planner en
 `docs/wave2_backlog/comunitat_valenciana.json`, con huella
-`e8c162957ded30e9956f50cfe3314e72ceeeaa74007d03946365d133ba51fe36`.
+`a11398909aeb246353c70cdaf0a5ca671fb7c94e6b0060d05fcd781ee83052fa` (recongelada por el ADR 005
+§20, que añade `input permanent_intellectual_or_mental_disability content boolean` al scope de la
+letra n) con la misma regla que el §19 fijó para la letra h).
 
 ## 0. Texto de los dos artículos (cita literal)
 
@@ -74,13 +76,22 @@ Esta deducción resultará compatible con la recogida en la letra *n* de este ap
    discapacidad y violencia de género.
 2. **La frontera de la edad es 35 inclusive**: «igual o inferior a 35 años» (`<= 35`, ADR 003
    §1.1, fila «igual o inferior»). 35 años cumple, 36 no.
-3. **La discapacidad es una sola condición** aunque el precepto la enuncie con dos umbrales: «un
+3. **La discapacidad es una sola condición, y la banda `Between33And65` sólo cuenta si el grado es
+   intelectual o mental permanente** (ADR 005 §20, recongelado). El precepto enuncia dos ramas: «un
    grado de discapacidad igual o superior al 65 %, o un grado de discapacidad intelectual o mental
-   reconocido de manera permanente igual o superior al 33 %». La enumeración `Fiscal_types` tiene
-   tres valores y los dos no nulos satisfacen el enunciado: `Between33And65` (el 33 % de la
-   segunda rama) y `AtLeast65` (el 65 % de la primera). `None` no satisface ninguna.
-   Consecuencia que se prueba abajo: `Between33And65` y `AtLeast65` dan **el mismo** escalón que
-   la edad o la violencia de género, es decir **una** condición, no dos.
+   reconocido de manera permanente igual o superior al 33 %». La enumeración `Fiscal_types` no
+   distingue la naturaleza del grado, así que el scope recibe además
+   `permanent_intellectual_or_mental_disability`:
+
+   | `disability_level` | `permanent_intellectual_or_mental_disability` | ¿Condición? |
+   | :--- | :--- | :--- |
+   | `AtLeast65` | cualquiera | **sí** (primera rama: el 65 % basta, sin calificar el grado) |
+   | `Between33And65` | `true` | **sí** (segunda rama: 33 % intelectual o mental permanente) |
+   | `Between33And65` | `false` | **no** (un 40 % físico no es ninguna de las dos ramas) |
+   | `None` | cualquiera | **no** |
+
+   Consecuencia que se prueba abajo: la discapacidad, cuando cuenta, aporta **una** condición, no
+   dos, y `AtLeast65` no depende del booleano.
 4. **Aritmética del límite, en `decimal` y en un solo arrastre** (ADR 003 §3.d.1 y §3.d.2,
    ADR 005 §12, `rounding_notes` del ticket):
 
@@ -154,6 +165,7 @@ scope Test_Oracle_Valencia_W2CV11_No_Conditions_20_Pct:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -174,6 +186,7 @@ scope Test_Oracle_Valencia_W2CV11_No_Conditions_Cap_800:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -194,6 +207,7 @@ scope Test_Oracle_Valencia_W2CV11_Age_35_One_Condition_25_Pct:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -214,6 +228,7 @@ scope Test_Oracle_Valencia_W2CV11_Age_34_One_Condition_25_Pct:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 34
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -229,10 +244,14 @@ scope Test_Oracle_Valencia_W2CV11_Age_34_One_Condition_25_Pct:
 declaration scope Test_Oracle_Valencia_W2CV11_Disability_None_Zero_Conditions:
   output result scope Valencia_home_lease_deductions.ValenciaPrimaryResidenceLeaseDeduction
 scope Test_Oracle_Valencia_W2CV11_Disability_None_Zero_Conditions:
-  # El otro lado de la frontera de la edad: 36 años y sin discapacidad. 20 % de 1.000,00 = 200,00.
+  # El otro lado de la frontera de la edad: 36 años y sin discapacidad. El booleano va a TRUE para
+  # fijar que no hay grado que calificar: «grado de discapacidad» exige un grado y `None` no es
+  # ninguna de las dos ramas, así que el booleano no lo rescata (ADR 005 §20).
+  # 20 % de 1.000,00 = 200,00.
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -245,15 +264,40 @@ scope Test_Oracle_Valencia_W2CV11_Disability_None_Zero_Conditions:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Valencia_W2CV11_Disability_Between33And65_One_Condition:
+declaration scope Test_Oracle_Valencia_W2CV11_Disability_Between33And65_Permanent_False_20_Pct:
   output result scope Valencia_home_lease_deductions.ValenciaPrimaryResidenceLeaseDeduction
-scope Test_Oracle_Valencia_W2CV11_Disability_Between33And65_One_Condition:
-  # La segunda rama del enunciado —«grado de discapacidad intelectual o mental reconocido de
-  # manera permanente igual o superior al 33 %»— satisface la condición de discapacidad: UNA
-  # condición (no dos). 25 % de 1.000,00 = 250,00.
+scope Test_Oracle_Valencia_W2CV11_Disability_Between33And65_Permanent_False_20_Pct:
+  # Una banda `Between33And65` que NO es intelectual o mental permanente (un 40 % físico) no es
+  # ninguna de las dos ramas del guion: no cuenta como condición y el escalón es el de cero
+  # condiciones, «El 20 %, con el límite de 800 euros» (ADR 005 §20, caso de control).
+  # 20 % de 1.000,00 = 200,00.
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals Between33And65
+  definition result.permanent_intellectual_or_mental_disability equals false
+  definition result.gender_violence_victim equals false
+  definition result.lease_days_within_period equals 365
+  definition result.period_days equals 365
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  definition result.entitled_to_home_investment_deduction equals false
+  assertion result.primary_residence_lease_deduction = $200.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Valencia_W2CV11_Disability_Between33And65_Permanent_True_25_Pct:
+  output result scope Valencia_home_lease_deductions.ValenciaPrimaryResidenceLeaseDeduction
+scope Test_Oracle_Valencia_W2CV11_Disability_Between33And65_Permanent_True_25_Pct:
+  # La segunda rama del enunciado —«grado de discapacidad intelectual o mental reconocido de
+  # manera permanente igual o superior al 33 %»— con el booleano a TRUE satisface la condición de
+  # discapacidad, y la satisface como UNA condición (no dos): «El 25 %, con el límite de 950
+  # euros» (ADR 005 §20, caso de control). 25 % de 1.000,00 = 250,00.
+  definition result.rent_amount equals $1,000.00
+  definition result.taxpayer_age equals 36
+  definition result.disability_level equals Between33And65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -266,14 +310,39 @@ scope Test_Oracle_Valencia_W2CV11_Disability_Between33And65_One_Condition:
 
 ```catala
 #[test]
+declaration scope Test_Oracle_Valencia_W2CV11_Disability_Permanent_Plus_Victim_30_Pct:
+  output result scope Valencia_home_lease_deductions.ValenciaPrimaryResidenceLeaseDeduction
+scope Test_Oracle_Valencia_W2CV11_Disability_Permanent_Plus_Victim_30_Pct:
+  # La discapacidad del 33 % intelectual o mental permanente cuenta UNA vez, no dos: con 40 años y
+  # víctima de violencia de género suma dos condiciones —discapacidad y violencia— y abre «el
+  # 30 %, con el límite de 1.100 euros» (ADR 005 §20). 30 % de 1.000,00 = 300,00.
+  definition result.rent_amount equals $1,000.00
+  definition result.taxpayer_age equals 40
+  definition result.disability_level equals Between33And65
+  definition result.permanent_intellectual_or_mental_disability equals true
+  definition result.gender_violence_victim equals true
+  definition result.lease_days_within_period equals 365
+  definition result.period_days equals 365
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  definition result.entitled_to_home_investment_deduction equals false
+  assertion result.primary_residence_lease_deduction = $300.00
+```
+
+```catala
+#[test]
 declaration scope Test_Oracle_Valencia_W2CV11_Disability_AtLeast65_One_Condition:
   output result scope Valencia_home_lease_deductions.ValenciaPrimaryResidenceLeaseDeduction
 scope Test_Oracle_Valencia_W2CV11_Disability_AtLeast65_One_Condition:
   # La primera rama —«grado de discapacidad igual o superior al 65 %»— es la MISMA condición, no
-  # una segunda: el escalón es el de una condición, no el de dos. 25 % de 1.000,00 = 250,00.
+  # una segunda: el escalón es el de una condición, no el de dos. El booleano va a FALSE a
+  # propósito, para fijar que el 65 % basta sin calificar el grado de discapacidad y que la
+  # segunda rama no le añade un requisito (ADR 005 §20). 25 % de 1.000,00 = 250,00.
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -294,6 +363,7 @@ scope Test_Oracle_Valencia_W2CV11_Victim_One_Condition_25_Pct:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -314,6 +384,7 @@ scope Test_Oracle_Valencia_W2CV11_Two_Conditions_30_Pct:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -330,10 +401,12 @@ declaration scope Test_Oracle_Valencia_W2CV11_Three_Conditions_Still_30_Pct:
   output result scope Valencia_home_lease_deductions.ValenciaPrimaryResidenceLeaseDeduction
 scope Test_Oracle_Valencia_W2CV11_Three_Conditions_Still_30_Pct:
   # Las tres condiciones a la vez (20 años, discapacidad del 65 % y víctima) NO abren un cuarto
-  # escalón: «dos o más» ya es el máximo, 30 % y 1.100 euros. 30 % de 1.000,00 = 300,00.
+  # escalón: «dos o más» ya es el máximo, 30 % y 1.100 euros. La discapacidad entra por la primera
+  # rama con el booleano a false, que no la estorba (ADR 005 §20). 30 % de 1.000,00 = 300,00.
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 20
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -350,10 +423,12 @@ declaration scope Test_Oracle_Valencia_W2CV11_Two_Conditions_Cap_1100:
   output result scope Valencia_home_lease_deductions.ValenciaPrimaryResidenceLeaseDeduction
 scope Test_Oracle_Valencia_W2CV11_Two_Conditions_Cap_1100:
   # Con el escalón de 30 % y 10.000,00 de alquiler, el 30 % (3.000,00) muerde el límite de
-  # 1.100 euros → 1.100,00.
+  # 1.100 euros → 1.100,00. Las dos condiciones son la edad (35) y la discapacidad del 65 %, que
+  # entra por la primera rama con el booleano a false (ADR 005 §20).
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -381,6 +456,7 @@ scope Test_Oracle_Valencia_W2CV11_Cap_800_Under:
   definition result.rent_amount equals $3,999.95
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -400,6 +476,7 @@ scope Test_Oracle_Valencia_W2CV11_Cap_800_At:
   definition result.rent_amount equals $4,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -419,6 +496,7 @@ scope Test_Oracle_Valencia_W2CV11_Cap_800_Over:
   definition result.rent_amount equals $4,000.05
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -439,6 +517,7 @@ scope Test_Oracle_Valencia_W2CV11_Cap_950_Under:
   definition result.rent_amount equals $3,799.95
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -458,6 +537,7 @@ scope Test_Oracle_Valencia_W2CV11_Cap_950_At:
   definition result.rent_amount equals $3,800.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -477,6 +557,7 @@ scope Test_Oracle_Valencia_W2CV11_Cap_950_Over:
   definition result.rent_amount equals $3,800.05
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -497,6 +578,7 @@ scope Test_Oracle_Valencia_W2CV11_Cap_1100_Under:
   definition result.rent_amount equals $3,666.63
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -517,6 +599,7 @@ scope Test_Oracle_Valencia_W2CV11_Cap_1100_At:
   definition result.rent_amount equals $3,666.66
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -536,6 +619,7 @@ scope Test_Oracle_Valencia_W2CV11_Cap_1100_Over:
   definition result.rent_amount equals $3,666.70
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -563,6 +647,7 @@ scope Test_Oracle_Valencia_W2CV11_Days_183_Of_365:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 183
   definition result.period_days equals 365
@@ -583,6 +668,7 @@ scope Test_Oracle_Valencia_W2CV11_Days_1_Of_365:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 1
   definition result.period_days equals 365
@@ -603,6 +689,7 @@ scope Test_Oracle_Valencia_W2CV11_Days_Zero:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 0
   definition result.period_days equals 365
@@ -624,6 +711,7 @@ scope Test_Oracle_Valencia_W2CV11_Days_366_Leap_Period:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 366
   definition result.period_days equals 366
@@ -645,6 +733,7 @@ scope Test_Oracle_Valencia_W2CV11_Days_183_Of_366_Leap_Period:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 183
   definition result.period_days equals 366
@@ -665,6 +754,7 @@ scope Test_Oracle_Valencia_W2CV11_Days_365_Of_366_Leap_Period:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 366
@@ -685,6 +775,7 @@ scope Test_Oracle_Valencia_W2CV11_Days_60_Of_365_30_Pct:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 60
   definition result.period_days equals 365
@@ -711,6 +802,7 @@ scope Test_Oracle_Valencia_W2CV11_Sharing_2_30_Pct:
   definition result.rent_amount equals $3,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -731,6 +823,7 @@ scope Test_Oracle_Valencia_W2CV11_Sharing_3_30_Pct:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -750,6 +843,7 @@ scope Test_Oracle_Valencia_W2CV11_Sharing_4_20_Pct:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -771,6 +865,7 @@ scope Test_Oracle_Valencia_W2CV11_Sharing_Zero_No_Prorate:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -797,6 +892,7 @@ scope Test_Oracle_Valencia_W2CV11_Coef_Half_20_Pct:
   definition result.rent_amount equals $3,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -817,6 +913,7 @@ scope Test_Oracle_Valencia_W2CV11_Coef_Half_25_Pct:
   definition result.rent_amount equals $3,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -836,6 +933,7 @@ scope Test_Oracle_Valencia_W2CV11_Coef_Quarter_30_Pct:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -856,6 +954,7 @@ scope Test_Oracle_Valencia_W2CV11_Coef_Half_Days_25_Pct:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 183
   definition result.period_days equals 365
@@ -876,6 +975,7 @@ scope Test_Oracle_Valencia_W2CV11_Coef_Zero:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -896,6 +996,7 @@ scope Test_Oracle_Valencia_W2CV11_Coef_Negative_Floor:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -916,6 +1017,7 @@ scope Test_Oracle_Valencia_W2CV11_Coef_Days_Sharing_Chain:
   definition result.rent_amount equals $10,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 183
   definition result.period_days equals 366
@@ -944,6 +1046,7 @@ scope Test_Oracle_Valencia_W2CV11_General_Income_Limit_Not_Met:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -964,6 +1067,7 @@ scope Test_Oracle_Valencia_W2CV11_Entitled_To_Home_Investment_Deduction:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -983,6 +1087,7 @@ scope Test_Oracle_Valencia_W2CV11_Both_Requirements_Fail:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -1005,6 +1110,7 @@ scope Test_Oracle_Valencia_W2CV11_Negative_Rent_Floor_At_Zero:
   definition result.rent_amount equals -$1,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -1024,6 +1130,7 @@ scope Test_Oracle_Valencia_W2CV11_Negative_Rent_One_Cent_Floor_At_Zero:
   definition result.rent_amount equals -$0.01
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -1043,6 +1150,7 @@ scope Test_Oracle_Valencia_W2CV11_Zero_Rent:
   definition result.rent_amount equals $0.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -1063,6 +1171,7 @@ scope Test_Oracle_Valencia_W2CV11_One_Cent_Rent:
   definition result.rent_amount equals $0.01
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -1084,6 +1193,7 @@ scope Test_Oracle_Valencia_W2CV11_Rounding_25_Pct:
   definition result.rent_amount equals $1,234.51
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -1103,6 +1213,7 @@ scope Test_Oracle_Valencia_W2CV11_Rounding_30_Pct:
   definition result.rent_amount equals $1,234.56
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
