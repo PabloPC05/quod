@@ -3213,6 +3213,229 @@
       "zero_divisor_fields": [
         "taxpayers_sharing"
       ]
+    },
+    {
+      "id": "W2-AN-01",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_scale",
+      "title": "Escala autonómica del IRPF: cuota íntegra de la base general y del ahorro",
+      "articles": [
+        "Andalucía 23",
+        "LIRPF 74",
+        "LIRPF 76"
+      ],
+      "additional_articles": [
+        "LIRPF 56.2",
+        "LIRPF 73",
+        "LIRPF 75"
+      ],
+      "module_header": "> Module Andalucia_scale\n> Using Fiscal_types\n> Using Fiscal_math",
+      "source_lines": {
+        "escala_autonomica": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:523-538",
+        "escala_ahorro_art_76": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2668-2703",
+        "escala_autonomica_art_74": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2634-2655",
+        "anualidades_art_75": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2656-2667",
+        "minimo_art_56_2": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2100-2115"
+      },
+      "scopes": [
+        "AndaluciaMinimumAllocation",
+        "AndaluciaGeneralScale",
+        "AndaluciaSavingsScale",
+        "AndaluciaGrossTax"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$13,000.00",
+        "$21,100.00",
+        "$35,200.00",
+        "$60,000.00",
+        "$6,000.00",
+        "$50,000.00",
+        "$200,000.00",
+        "$300,000.00",
+        "9,5 %",
+        "12 %",
+        "15 %",
+        "18,5 %",
+        "22,5 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 23, primer tramo «Base liquidable – Hasta euros» y art. 76.1.º LIRPF",
+        "$13,000.00": "art. 23, tramo 1 «Resto base liquidable – Hasta euros»",
+        "$21,100.00": "art. 23, tramo 2 «Base liquidable – Hasta euros» y «Resto» del tramo 1",
+        "$35,200.00": "art. 23, tramo 3 «Base liquidable – Hasta euros»",
+        "$60,000.00": "art. 23, tramo 4 «Base liquidable – Hasta euros» y «Resto» del tramo 3",
+        "$6,000.00": "art. 76.1.º LIRPF, tramo 1 «Resto base liquidable del ahorro – Hasta euros»",
+        "$50,000.00": "art. 76.1.º LIRPF, tramo 2 «Base liquidable del ahorro – Hasta euros»",
+        "$200,000.00": "art. 76.1.º LIRPF, tramo 3 «Base liquidable del ahorro – Hasta euros»",
+        "$300,000.00": "art. 76.1.º LIRPF, tramo 4 «Base liquidable del ahorro – Hasta euros»",
+        "9,5 %": "art. 23, tramo 1 «Tipo aplicable – Porcentaje»",
+        "12 %": "art. 23, tramo 2 «Tipo aplicable – Porcentaje»",
+        "15 %": "art. 23, tramo 3 «Tipo aplicable – Porcentaje» y art. 76.1.º LIRPF, tramo 5",
+        "18,5 %": "art. 23, tramo 4 «Tipo aplicable – Porcentaje»",
+        "22,5 %": "art. 23, tramo 5 «En adelante», «Tipo aplicable – Porcentaje»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaMinimumAllocation",
+          "name": "regional_minimum_in_general_base",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaMinimumAllocation",
+          "name": "regional_minimum_in_savings_base",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "regional_general_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "AndaluciaSavingsScale",
+          "name": "regional_savings_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "AndaluciaSavingsScale",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaGrossTax",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaGrossTax",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaGrossTax",
+          "name": "regional_gross_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaMinimumAllocation",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaMinimumAllocation",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AndaluciaSavingsScale",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaSavingsScale",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-AN-02",
+          "from_scope": "AndaluciaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        }
+      ],
+      "rounding_notes": [
+        "La cuota es una resta de dos importes de escala: ambos son importes legales (`scale_gross_tax` de `Fiscal_math.ProgressiveScale`, que ya redondea al céntimo) y la resta es exacta; no hay cadena en `decimal` que arrastrar (ADR 003 §3.c.2).",
+        "`regional_general_average_tax_rate` se calcula en `decimal` y se redondea una sola vez a cuatro decimales de fracción (`Decimal.round_to_decimal`, ADR 003 §3.e.2); es un tipo, no un importe.",
+        "`AndaluciaMinimumAllocation` no multiplica ni divide: solo resta importes en `money` y acota con `Money.max`/`Money.min` (art. 56.2 LIRPF)."
+      ],
+      "notes": [
+        "Copia literal de la tabla del art. 23 con sus cuatro columnas, incluida la de «Cuota íntegra – Euros». Cada límite pertenece al tramo inferior: la columna cierra al céntimo (13.000 × 9,5 % = 1.235,00; 8.100 × 12 % = 972,00 y 1.235,00 + 972,00 = 2.207,00; 14.100 × 15 % = 2.115,00 y 2.207,00 + 2.115,00 = 4.322,00; 24.800 × 18,5 % = 4.588,00 y 4.322,00 + 4.588,00 = 8.910,00), que es la prueba aritmética de ADR 003 §1.2.",
+        "La tabla se declara como `list of Fiscal_math.ScaleBracket` y se aplica con `Fiscal_math.ProgressiveScale`: ningún módulo declara un tipo de escala propio (docs/GLOSSARY.md § Aritmética fiscal).",
+        "La cuota íntegra autonómica de la base general es `escala(base) − escala(parte de la base correspondiente al mínimo autonómico)` (art. 74.1.1.º y 2.º LIRPF), el mismo esquema que el art. 63.1 estatal ya modelado en `State_gross_tax.StateGeneralScale` (W1-15).",
+        "El art. 75 LIRPF (anualidades por alimentos) es la versión autonómica del art. 64 estatal: escala aplicada por separado a las anualidades y al resto, mínimo incrementado en 1.980 euros y suelo en $0 «sin que pueda resultar negativa como consecuencia de tal minoración». Se calca la estructura ya auditada de `StateGeneralScale`, cambiando el mínimo estatal por el autonómico.",
+        "La escala del ahorro (art. 76 LIRPF) no es competencia de la Comunidad Autónoma: se transcribe la del texto estatal fijado (6.000, 50.000, 200.000 y 300.000 euros; 9,5 %, 10,5 %, 11,5 %, 13,5 % y 15 %), modulada por la parte del mínimo autonómico que corresponde a la base del ahorro (art. 56.2 LIRPF).",
+        "El art. 78 LIRPF, que regulaba el tramo autonómico de la deducción por inversión en vivienda habitual, está suprimido con efectos 1 de enero de 2013: en 2026 no hay tramo estatal que sumar a la deducción del art. 9 de la Ley 5/2021.",
+        "`AndaluciaGrossTax` publica la cuota íntegra autonómica del art. 73 LIRPF, que es la magnitud que necesita el cierre del art. 77 (W2-AN-12).",
+        "El tipo medio del art. 74.2 se devuelve como fracción en [0, 1] y `Absent` con base cero (ADR 003 §3.e.2 y §3.e.4, divergencias D-4 y D-5).",
+        "Precondición del llamador: `general_taxable_base` puede ser negativa (arts. 48.a y 50.3 LIRPF) y la escala se aplica a la parte positiva; el contrato de `AndaluciaMinimumAllocation` documenta ese caso, igual que `StateGrossTax.minimum_in_general_base`."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_scale_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaMinimumAllocation:\n  # Art. 56.2 LIRPF: el mínimo personal y familiar forma parte primero de la base\n  # liquidable general y, por el resto, de la del ahorro.\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 23 bis de la Ley 5/2021: mínimo personal y familiar autonómico.\n  input regional_personal_and_family_allowance content money\n  internal minimum_not_in_general_base content money\n  output regional_minimum_in_general_base content money\n  output regional_minimum_in_savings_base content money\n\ndeclaration scope AndaluciaGeneralScale:\n  # Art. 23 de la Ley 5/2021: escala autonómica de la base liquidable general.\n  # Art. 74.1.1.º LIRPF: se aplican los tipos aprobados por la Comunidad.\n  input general_taxable_base content money\n  # Art. 23 bis de la Ley 5/2021: mínimo autonómico total.\n  input regional_personal_and_family_allowance content money\n  # Art. 74.1.2.º LIRPF: parte de la base liquidable general correspondiente al mínimo.\n  input regional_minimum_in_general_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k) y derecho\n  # de los hijos al mínimo por descendientes del art. 58.\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  internal food_annuities_allowance_increase content money\n  internal art_75_minimum_subtraction_base content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  food_annuities_scale scope Fiscal_math.ProgressiveScale\n  remaining_general_base_scale scope Fiscal_math.ProgressiveScale\n  art_75_minimum_scale scope Fiscal_math.ProgressiveScale\n  # La cuota es la resta de dos importes de escala ya redondeados al céntimo por\n  # `Fiscal_math.ProgressiveScale`, sin cadena en `decimal` (ADR 003 §3.c.2).\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output regional_general_gross_tax content money\n  # Art. 74.2 LIRPF: tipo medio general autonómico «expresado con dos decimales», como\n  # fracción en [0, 1] (ADR 003 §3.e.2) y `Absent` si la base liquidable general es cero\n  # (ADR 003 §3.e.4).\n  output regional_general_average_tax_rate content optional of decimal\n\ndeclaration scope AndaluciaSavingsScale:\n  # Art. 76 LIRPF: la escala del ahorro no es competencia autonómica; se aplica la del\n  # texto estatal fijado, modulada por el mínimo del art. 56.3.\n  input savings_taxable_base content money\n  # Art. 56.2 y 76.2.º LIRPF: parte de la base liquidable del ahorro correspondiente al\n  # mínimo autonómico.\n  input regional_minimum_in_savings_base content money\n  internal regional_savings_scale_tax content money\n  internal regional_savings_minimum_tax content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  output regional_savings_scale content list of Fiscal_math.ScaleBracket\n  output regional_savings_gross_tax content money\n\ndeclaration scope AndaluciaGrossTax:\n  # Art. 73 LIRPF: «La cuota íntegra autonómica del Impuesto será la suma de las cuantías\n  # resultantes de aplicar los tipos de gravamen, a los que se refieren los artículos 74 y\n  # 76 de esta Ley, a la base liquidable general y del ahorro, respectivamente».\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 23 bis de la Ley 5/2021: mínimo autonómico.\n  input regional_personal_and_family_allowance content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  minimum_allocation_scope scope AndaluciaMinimumAllocation\n  general_scale_scope scope AndaluciaGeneralScale\n  savings_scale_scope scope AndaluciaSavingsScale\n  # Parte de cada base que corresponde al mínimo autonómico (art. 56.2), tal como la\n  # reparte `AndaluciaMinimumAllocation`, para alimentar las dos escalas.\n  internal regional_minimum_in_general_base content money\n  internal regional_minimum_in_savings_base content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money",
+      "catala_metadata_sha256": "f710ab1949f0d126d50be1a6dffead08423e4ebf69db49a524c30f57692f32b9",
+      "scope_count": 4
     }
   ]
 }
