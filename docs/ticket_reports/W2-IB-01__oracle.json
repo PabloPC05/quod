@@ -87,9 +87,9 @@
     },
     {
       "article": "74.2 y 75",
-      "summary": "Con anualidades por alimentos del art. 75, el art. 74.2 define el tipo medio sobre «la cuota obtenida por la aplicación de lo previsto en el apartado anterior», y el apartado 1 se aplica en ese supuesto con la especialidad del art. 75 (dos escalas y minoración por mínimo + 1.980). La spec no dice si regional_general_average_tax_rate usa esa cuota o la del art. 74.1 sin la especialidad, y la diferencia es material (en el caso de base 40.000,00 con anualidades de 10.000,00: 3.732,30 frente a 4.760,50 de numerador). Los tests no afirman el tipo medio en los casos del art. 75 hasta que se decida.",
-      "severity": "media",
-      "needs_adr": true
+      "summary": "Con anualidades por alimentos del art. 75, el art. 74.2 define el tipo medio sobre «la cuota obtenida por la aplicación de lo previsto en el apartado anterior», y el apartado 1 se aplica en ese supuesto con la especialidad del art. 75 (dos escalas y minoración por mínimo + 1.980). La spec no dice si regional_general_average_tax_rate usa esa cuota o la del art. 74.1 sin la especialidad, y la diferencia es material (en el caso de base 40.000,00 con anualidades de 10.000,00: 3.732,30 frente a 4.760,50 de numerador). Resuelta por ADR 007 §1 y ADR 005 §9: el tipo medio es el cociente entre la cuota íntegra autonómica de la base liquidable general —la efectivamente liquidada, que en el supuesto del art. 75 resulta de sus dos escalas y de la minoración por el mínimo incrementado en 1.980 euros, 3.732,30— y esa base, es decir 0,0933 en el caso citado; §6 lo afirma ya. El art. 74.2 no pide una segunda cuota que la ley no liquida.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [

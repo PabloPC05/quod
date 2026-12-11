@@ -1094,6 +1094,12 @@ scope Test_BalearicIslands_Scale_Food_Annuities_Specialty_Applies:
   definition result.food_annuities_to_children equals $10,000.00
   definition result.children_entitled_to_descendants_allowance equals false
   assertion result.regional_general_gross_tax = $3,732.30
+  # Art. 74.2: el tipo medio es la cuota efectivamente liquidada de la base general
+  # —aquí la del art. 75— dividida por esa base (ADR 007 §1 y ADR 005 §9): el
+  # precepto no pide una segunda cuota que la ley no liquida. 3.732,30 ÷ 40.000,00 =
+  # 0,0933075, que a cuatro decimales de fracción (dos del porcentaje, ADR 003 §3.e.2)
+  # es 0,0933.
+  assertion result.regional_general_average_tax_rate = Present content 0.0933
 
 #[test]
 declaration scope Test_BalearicIslands_Scale_Food_Annuities_Not_Applicable_With_Descendants_Allowance:
