@@ -1,0 +1,126 @@
+{
+  "ticket_id": "W2-IB-07",
+  "role": "coder",
+  "module": "BalearicIslands_education_deductions",
+  "thresholds_verified": [
+    "$220.00",
+    "$350.00",
+    "$110.00",
+    "$33,000.00",
+    "$39,600.00",
+    "$42,900.00",
+    "$52,800.00",
+    "$63,360.00",
+    "$68,640.00",
+    "100 %",
+    "15 %",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "4.1 y 4.4",
+      "summary": "El tope de 220 euros —y de 350 con las circunstancias del apartado 4— es por hijo y no agregado: la entrada es una lista con un elemento por hijo, cada sumando se acota en su tope y la salida es la suma de los sumandos ya acotados. Dos hijos con gastos de 500,00 y 20,00 euros dan 240,00 y no 220,00.",
+      "adr": "004"
+    },
+    {
+      "article": "4.4, párrafo segundo",
+      "summary": "Los incrementos del 20 % y del 30 % recaen sobre los límites de renta del apartado 3 —33.000 y 52.800 euros— y no sobre el tope por hijo, porque el precepto dice «los límites de renta a que se refiere el apartado 3»; las cuatro cifras resultantes son 39.600, 42.900, 63.360 y 68.640 euros. La categoría especial toma el 30 % y no acumula el 20 %: es un supuesto particular del mismo párrafo y se resuelve con prelación en una sola definición, no con dos excepciones hermanas que harían saltar un Conflict.",
+      "adr": null
+    },
+    {
+      "article": "4.2, párrafo segundo",
+      "summary": "El prorrateo entre los padres que tributan individualmente alcanza a las dos magnitudes: el Manual de la AEAT concreta que se prorratean «tanto las cantidades satisfechas como el límite máximo», así que el mismo factor divide el gasto por hijo y el tope por hijo antes de compararlos. Los otros dos scopes aplican el mismo reparto a la suma de gastos y al tope global del art. 4 bis y a los 1.800 euros del art. 4 ter.",
+      "adr": null
+    },
+    {
+      "article": "4.3, 4 bis.3 y 4 ter.3.b)",
+      "summary": "«No supere» es `<=` y «sea superior a» es `>`: en los tres preceptos el importe exacto del límite conserva el derecho y el céntimo siguiente lo retira, de modo que la frontera es la misma en las seis cifras de renta.",
+      "adr": "003"
+    },
+    {
+      "article": "4.3, 4 bis.3 y 4 ter.3.b)",
+      "summary": "La base imponible total es la suma de la base imponible general y de la del ahorro y se compara en `decimal` contra el límite, para que el redondeo de `money` no desplace el umbral un céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "4, 4 bis y 4 ter",
+      "summary": "Redondeo único: la cadena de cada deducción —el 100 % o el 15 % del gasto, el reparto entre declarantes y el tope legal— se arrastra en `decimal` y se convierte a `money` una sola vez al final; no hay dos productos ni divisiones encadenados sobre `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "4 bis.1",
+      "summary": "El límite de 110 euros se lee de forma global para el conjunto de los hijos que dan derecho al mínimo por descendientes, que es la lectura congelada en la `catala-metadata` con el Manual de la AEAT: con dos hijos y gastos de 2.000,00 y 100,00 euros el módulo devuelve `min(15 % × 2.100,00; 110,00 × 2) = 220,00` y no los 125,00 de la lectura por hijo.",
+      "adr": null
+    },
+    {
+      "article": "4 ter.1 y 4 ter.2",
+      "summary": "El tope del 50 % de la cuota íntegra autonómica se mide sobre la cuota de la propia declaración, que ya es la del contribuyente que deduce, así que no se prorratea: el reparto del apartado 2 recae solo sobre los 1.800 euros por descendiente y el tope se aplica después, en `decimal`.",
+      "adr": null
+    },
+    {
+      "article": "4.2, 4.4, 4 bis.2 y 4 ter.3",
+      "summary": "Los hechos que la ley exige acreditar y que no son magnitudes del módulo llegan depurados del llamador: los hijos o descendientes con derecho al mínimo por descendientes del art. 58 LIRPF, las seis circunstancias del art. 4.4 agregadas en `enhanced_cap_circumstances_met` (entre ellas «menor de 30 años»), el curso académico completo o los 30 créditos del art. 4 ter.3.a) y las rentas del descendiente no superiores a 8.000 euros del art. 4 ter.3.c). La justificación documental no se modela: no es una condición que reduzca la cuantía.",
+      "adr": "003"
+    },
+    {
+      "article": "4, 4 bis y 4 ter",
+      "summary": "Suelo en `$0` en cada sumando y en el total: un gasto o una cuota íntegra negativos están fuera de dominio y una deducción en cuota es una minoración, así que ningún sumando resta de los demás ni la salida es negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "4, 4 bis y 4 ter",
+      "summary": "Los divisores —`taxpayers_sharing_deduction`— se acotan con `Integer.max of (…, 1)` y el contador del art. 4 ter con `Integer.max of (…, 0)`, de modo que un cero o un negativo fuera de la precondición del llamador no llega al denominador ni resta.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Las notas `<small>` de consolidación que el BOE pone al pie de los tres preceptos se transcriben con su texto intacto como elementos de lista (`- <small>`) y no como citas `>`: el analizador de Catala 1.3.2 lee el `>` de una cita como directiva y el módulo no compilaba. Solo cambia la decoración de Markdown, como ya hace `src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md:99`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4 bis.1",
+      "summary": "El texto dice «con el límite de 110 euros por hijo» y el módulo aplica el tope global de 110 × número de hijos porque así lo congela la spec con el Manual de la AEAT. La lectura literal por hijo daría menos cuando un hijo agota su tope y otro no (125,00 frente a 165,00 en el caso de dos hijos con gastos de 1.000,00 y 100,00 euros), así que la elección cambia resultados y conviene que un ADR la fije con la misma fuerza con que el ADR 004 §8 fijó la lectura por descendiente para Galicia.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk typecheck",
+      "status": "ok",
+      "duration_seconds": 34.0
+    },
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_balearicislands_education_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 34.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_education_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.15
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.44
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-07 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
