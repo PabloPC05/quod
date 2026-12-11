@@ -1,0 +1,102 @@
+{
+  "ticket_id": "W2-AR-04",
+  "role": "oracle",
+  "module": "Aragon_dependent_care_deduction",
+  "thresholds_verified": [
+    "$8,000.00",
+    "$21,000.00",
+    "$35,000.00",
+    "$150.00",
+    "$300.00",
+    "6 meses (mitad del periodo impositivo)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "110-5, párrafo primero, y 110-5.d)",
+      "adr": "006",
+      "summary": "El importe es por persona dependiente (ADR 006 §1): cada persona que cumple la letra a), no supera la letra b) y cuyo cuidado corresponde a este contribuyente aporta 150 euros (300 con el régimen del art. 160-2.4), divididos entre los contribuyentes con derecho a esa persona, y el total es la suma de los sumandos. Caso de control del ADR reproducido a mano: dos personas, ninguna compartida, base general 18.000,00, base del ahorro 6.000,00, mínimo del contribuyente 5.550,00 y mínimo por descendientes 0,00 (24.000,00 − 5.550,00 = 18.450,00 ≤ 21.000,00), rentas 8.000,00 y 3.000,00 («no superiores a 8.000» admite la letra b)), convivencia 7 meses cada una (2 × 7 = 14 ≥ 12): 150,00 ÷ 1 + 150,00 ÷ 1 = 300,00 (Test_Oracle_Aragon_W2AR04_Adr006_Control_300_00), y la variante con la segunda persona compartida por dos contribuyentes: 150,00 + 75,00 = 225,00 (Test_Oracle_Aragon_W2AR04_Adr006_Control_Prorated_225_00). La lectura agregada («150 euros por declaración») daría 150,00 y queda descartada por esos dos casos."
+    },
+    {
+      "article": "110-5.b)",
+      "adr": "003",
+      "summary": "«No procederá la deducción si la persona dependiente tiene rentas anuales, excluidas las exentas, superiores a 8.000 euros» es una desigualdad estricta y se aplica persona a persona (ADR 003 §1.1, fila «superior a»). Frontera completa: 7.999,99 → 150,00; 8.000,00 → 150,00 (el valor exacto no supera el umbral); 8.000,01 → 0,00. Que el límite es de la persona y no del contribuyente se prueba con una lista donde la primera persona cuenta y la segunda no: 150,00 + 0,00 = 150,00 (Test_Oracle_Aragon_W2AR04_Income_Per_Person_150_00), y con el régimen diferenciado la exclusión de la letra b) tampoco se levanta: 300,00 + 0,00 = 300,00."
+    },
+    {
+      "article": "110-5.c)",
+      "adr": "003",
+      "summary": "El límite es global y se aplica a la fórmula literal «base imponible general + base imponible del ahorro − mínimo del contribuyente − mínimo por descendientes», con «no puede ser superior a» como <= (ADR 003 §1.1). Individual: 20.999,99 → 150,00; 21.000,00 → 150,00; 21.000,01 → 0,00. Conjunta: 34.999,99 → 150,00; 35.000,00 → 150,00; 35.000,01 → 0,00. Los dos mínimos se restan de verdad (22.000,00 + 5.000,00 − 4.000,00 − 2.000,00 = 21.000,00 → 150,00; con el mínimo por descendientes un céntimo menor, 21.000,01 → 0,00). El límite sigue a filing_mode y no se toma siempre el más alto: 30.000,00 da 150,00 en conjunta y 0,00 en individual con las mismas bases. Como el límite es global, un incumplimiento cierra a la vez todas las personas dependientes (dos personas con 21.000,01 → 0,00; con 21.000,00 → 300,00)."
+    },
+    {
+      "article": "110-5, párrafo primero",
+      "adr": "003",
+      "summary": "«Al menos durante la mitad del periodo impositivo» se modela con el doble de los meses frente a doce (ADR 003 §2.3, criterio ya fijado para el art. 61.5.ª LIRPF), con los meses ya contados por el llamador. Frontera: 5 meses (2 × 5 = 10 < 12) → 0,00; 6 meses (2 × 6 = 12) → 150,00; 7 y 12 meses → 150,00; 0 meses → 0,00. La convivencia se comprueba persona a persona: una persona con 12 meses y otra con 5 dan 150,00, y dos personas con 6 meses dan 300,00."
+    },
+    {
+      "article": "110-5.d) y 160-2.4",
+      "adr": "003",
+      "summary": "Redondeo único por persona (ADR 003 §3.c.2 y §3.d.1: un money intermedio es legítimo cuando el importe intermedio es él mismo un importe legal, y el de la letra d) lo es; rounding_notes del ticket). El cociente se arrastra en decimal y se convierte a money una sola vez por sumando, y el total es la suma de sumandos ya redondeados. Valores a mano: 150 ÷ 2 = 75,00; ÷ 3 = 50,00; ÷ 4 = 37,50; ÷ 7 = 21,428571… → 21,43; ÷ 9 = 16,666… → 16,67; ÷ 16 = 9,375 → 9,38 (mitad al alza, no truncamiento). Con el régimen diferenciado: 300 ÷ 4 = 75,00 y 300 ÷ 7 = 42,857142… → 42,86. El caso que separa el redondeo por persona del redondeo único sobre la suma total es el de dos personas con 9 cotitulares cada una: 16,67 + 16,67 = 33,34 frente a la conversión única sobre la suma de los cocientes exactos (150 ÷ 9 + 150 ÷ 9 = 33,333… → 33,33); el fichero fija 33,34 (Test_Oracle_Aragon_W2AR04_Prorated_Two_Of_Nine_33_34)."
+    },
+    {
+      "article": "110-5.d)",
+      "adr": "003",
+      "summary": "taxpayers_sharing_deduction es el único divisor del módulo y su precondición es «entero >= 1». Un 0 (o un recuento negativo) es dato fuera de dominio del llamador (ADR 003 §4.4) y la convención de la flota blinda el divisor con Integer.max of n, 1 (rounding_notes del ticket y test_galicia_birth_deduction_oracle.catala_en.md §9): sin cotitulares no hay reparto y el importe legal no se reduce. Los casos dan 150,00 con divisor 0, 300,00 con divisor 0 y el régimen diferenciado, y 150,00 con divisor −2 (Test_Oracle_Aragon_W2AR04_Zero_Taxpayers_150_00, ..._Zero_Taxpayers_Differentiated_300_00 y ..._Negative_Taxpayers_150_00)."
+    },
+    {
+      "article": "110-5, párrafo primero y letras b), c) y d)",
+      "adr": "003",
+      "summary": "Suelo y signo (ADR 003 §4.1): la deducción es una minoración de la cuota íntegra autonómica y nunca es negativa. Las letras b) y c) solo cierran el supuesto por arriba («superiores a», «no puede ser superior a»), de modo que un importe negativo no las incumple: rentas de la persona dependiente −1.000,00 → 150,00; base general −5.000,00 con base del ahorro 0,00 y mínimo 5.550,00 (−10.550,00, no superior a 21.000,00) → 150,00; base del ahorro −2.000,00 (10.000,00 − 2.000,00 − 5.550,00 = 2.450,00) → 150,00. Con el mínimo del contribuyente negativo el caso está elegido para que las dos lecturas posibles (restar el importe literal: 20.550,00, o tratar la entrada como un cero: 15.000,00) coincidan en que el límite se cumple, y fija 150,00 (ADR 003 §4.4)."
+    },
+    {
+      "article": "110-5.d), párrafo segundo, y 160-2.4",
+      "adr": "003",
+      "summary": "Sin cadena de excepciones: la catala-metadata congelada no publica ningún label ni exception y el texto no crea prelación entre las letras b) y c), cuya consecuencia es la misma («No procederá la deducción»). La prelación por grado de parentesco de la letra d) y el hecho del régimen de fiscalidad diferenciada (arts. 160-1.2 y 160-1.3: índice sintético de desarrollo territorial inferior a 100, rango del asentamiento y residencia del año y los cuatro siguientes) exigen datos que no están en sources/ y el comentario congelado los sitúa en el llamador (ADR 003 §4.2 y AGENTS.md §1.2). La prueba de que el modelo no se inventa una prelación es que cada requisito falla en solitario con los demás cumplidos y el resultado baja a $0.00."
+    },
+    {
+      "article": "110-5 frente a 110-1",
+      "adr": null,
+      "summary": "Este artículo no contiene escala: es una cuantía fija prorrateada. No hay tramos ni columna «cuota íntegra» que contrastar con el cuadro del BOE; la escala autonómica de Aragón es el art. 110-1 y su ticket es W2-AR-01 (test_aragon_scale_oracle.catala_en.md), donde el límite de cada tramo pertenece al inferior (ADR 003 §1.2). El art. 110-5 no declara ninguna tabla."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "110-5.a)",
+      "summary": "El ticket declara «75 años» en boundary_thresholds, pero la catala-metadata congelada no tiene campo de edad ni de grado de discapacidad: la calificación del apartado a) («ascendiente mayor de 75 años» y «grado de discapacidad igual o superior al 65 por 100») llega hecha en la lista dependents, y el contrato solo conserva los tres campos de income/convivencia/prorrateo. Por eso las fronteras de los 75 años (completed_age >= 75, ADR 003 §1.3) y del 65 por 100 no se pueden ejercitar en este fichero: quedan como precondición del llamador. No hay contradicción con el BOE (la spec documenta la delegación), pero el umbral conviene retirarlo de boundary_thresholds del ticket o moverlo al ticket del mínimo del contribuyente, para que check_boundaries.py no exija en los tests algo que la interfaz no puede representar.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110-5, párrafo primero",
+      "summary": "«La mitad del periodo impositivo» se comprueba con meses enteros ya contados por el llamador (2 × meses >= 12), así que la frontera cae en 6 meses. Es la lectura que ADR 003 §2.3 fija con días (2 × convivencia >= duración, 183 de 365 cumplen y 182 no), pero con meses el cálculo se hace granular y una convivencia de 5 meses y 20 días se resuelve en el llamador, no en el scope. No cambia ningún resultado del fichero; se deja constancia para que el integrador documente cómo cuenta los meses partidos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "110-5.d)",
+      "summary": "El prorrateo se calcula por persona y se redondea al céntimo en cada sumando; el total es la suma de sumandos ya redondeados (ADR 006 §1 y rounding_notes del ticket). La lectura alternativa —una sola conversión sobre la suma de los cocientes exactos— difiere en un céntimo cuando hay dos o más personas dependientes compartidas por un número de contribuyentes que no divide exactamente 150 (dos personas con 9 cotitulares: 33,34 frente a 33,33). El caso Test_Oracle_Aragon_W2AR04_Prorated_Two_Of_Nine_33_34 fija el criterio; conviene confirmarlo con Renta WEB en el primer caso con dos personas dependientes y tres o más cotitulares que se contraste contra la AEAT.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-04 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c de src/ccaa/tests/test_aragon_dependent_care_deduction_oracle.catala_en.md",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
