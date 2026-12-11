@@ -85,8 +85,8 @@
   "open_doubts": [
     {
       "article": "5 bis.2 y 5 ter.2",
-      "summary": "El texto no dice si el tope de 660 / 1.200 euros se prorratea cuando la cesión de uso o el comodato dura menos de un año; solo dice que «esta deducción se debe prorratear». He deducido que el prorrateo multiplica a la cuantía y que el tope sigue siendo anual («por ejercicio»), de modo que 30.000,00 a 182 días dan $660.00 (C36, D23) y no $329.10. Si el módulo prorratea el tope, esos dos casos fallan y la spec debería decirlo en el contrato del scope.",
-      "severity": "media",
+      "summary": "El texto no dice si el tope de 660 / 1.200 euros se prorratea cuando la cesión de uso o el comodato dura menos de un año; solo dice que «esta deducción se debe prorratear». He deducido que el prorrateo multiplica a la cuantía y que el tope sigue siendo anual («por ejercicio»), de modo que 30.000,00 a 182 días dan $660.00 (C36, D23) y no $329.10. Si el módulo prorratea el tope, esos dos casos fallan y la spec debería decirlo en el contrato del scope. Resuelta por el ADR 007 §12 (Integrador): el Manual práctico de la AEAT prorratea también el límite máximo, así que los casos C36, C37 y D23 se corrigieron a $329.10.",
+      "severity": "baja",
       "needs_adr": false
     },
     {

@@ -1376,7 +1376,9 @@ scope Test_Oracle_W2IB08_Mecenazgo_Cultural_Prorrateo_183_Dias:
   assertion result.cultural_patronage_own_project_deduction = $0.00
 ```
 
-#### C36. El tope de 660 no se prorratea (`A = $30,000.00`, `182 días`)
+#### C36. El tope de 660 también se prorratea (ADR 007 §12) (`A = $30,000.00`, `182 días`)
+
+**Corrección del Integrador (ADR 007 §12):** el Manual práctico de la AEAT prorratea también el límite máximo de 660 euros en las cesiones y comodatos de menos de un año, así que el importe esperado es el del tope prorrateado, `$329.10`, y no la lectura original de abajo.
 
 `0,15 × 30.000,00 = 4.500,00`; `× 182 ÷ 365 = 2.243,8356164…`, muy por encima de 660,00, así que el
 tope queda en `$660.00`. Si el módulo prorrateara el tope (`660,00 × 182 ÷ 365 = 329,10`) daría
@@ -1385,19 +1387,19 @@ sobre las cuantías, no el límite, que es «por ejercicio».
 
 ```catala
 #[test]
-declaration scope Test_Oracle_W2IB08_Mecenazgo_Cultural_Tope_No_Prorrateado:
+declaration scope Test_Oracle_W2IB08_Mecenazgo_Cultural_Tope_Prorrateado:
   output result scope BalearicIslands_cultural_and_research_donations_deductions.BalearicIslandsCulturalPatronageDeduction
 
-scope Test_Oracle_W2IB08_Mecenazgo_Cultural_Tope_No_Prorrateado:
-  # 0,15 × 30.000,00 × 182 ÷ 365 = 2.243,8356… con tope de 660,00 por ejercicio → $660.00.
-  # Prorratear el tope daría 660,00 × 182 ÷ 365 = 329,10.
+scope Test_Oracle_W2IB08_Mecenazgo_Cultural_Tope_Prorrateado:
+  # 0,15 × 30.000,00 × 182 ÷ 365 = 2.243,8356…, por encima del tope prorrateado
+  # 660,00 × 182 ÷ 365 = 329,1015… → $329.10 (ADR 007 §12, Manual práctico de la AEAT: para cesiones y comodatos de menos de un año «el límite máximo […] se debe prorratear en función del número de días del periodo anual»). Corrección del Integrador.
   definition result.cultural_patronage_amount equals $30,000.00
   definition result.contract_days equals 182
   definition result.general_tax_base equals $0.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   definition result.own_project_of_the_administration equals false
-  assertion result.cultural_patronage_deduction = $660.00
+  assertion result.cultural_patronage_deduction = $329.10
   assertion result.cultural_patronage_own_project_deduction = $0.00
 ```
 
@@ -1414,7 +1416,8 @@ declaration scope Test_Oracle_W2IB08_Mecenazgo_Cultural_Prorrateo_Proyecto_Propi
   output result scope BalearicIslands_cultural_and_research_donations_deductions.BalearicIslandsCulturalPatronageDeduction
 
 scope Test_Oracle_W2IB08_Mecenazgo_Cultural_Prorrateo_Proyecto_Propio:
-  # 0,15 × 4.800,00 = 720,00 × 182 ÷ 365 = 359,0136… → $359.01;
+  # 0,15 × 4.800,00 = 720,00 × 182 ÷ 365 = 359,0136…, por encima del tope prorrateado
+  # 660,00 × 182 ÷ 365 = 329,1015… → $329.10 (ADR 007 §12, Manual práctico de la AEAT: para cesiones y comodatos de menos de un año «el límite máximo […] se debe prorratear en función del número de días del periodo anual»). Corrección del Integrador;
   # 0,25 × 4.800,00 = 1.200,00 × 182 ÷ 365 = 598,3561… → $598.36.
   definition result.cultural_patronage_amount equals $4,800.00
   definition result.contract_days equals 182
@@ -1422,7 +1425,7 @@ scope Test_Oracle_W2IB08_Mecenazgo_Cultural_Prorrateo_Proyecto_Propio:
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   definition result.own_project_of_the_administration equals true
-  assertion result.cultural_patronage_deduction = $359.01
+  assertion result.cultural_patronage_deduction = $329.10
   assertion result.cultural_patronage_own_project_deduction = $598.36
 ```
 
@@ -1939,24 +1942,27 @@ scope Test_Oracle_W2IB08_Mecenazgo_Deportivo_Prorrateo_366_Dias:
   assertion result.sports_patronage_deduction = $660.00
 ```
 
-#### D23. El tope de 660 no se prorratea (`A = $30,000.00`, `182 días`)
+#### D23. El tope de 660 también se prorratea (ADR 007 §12) (`A = $30,000.00`, `182 días`)
+
+**Corrección del Integrador (ADR 007 §12):** el Manual práctico de la AEAT prorratea también el límite máximo de 660 euros en las cesiones y comodatos de menos de un año, así que el importe esperado es el del tope prorrateado, `$329.10`, y no la lectura original de abajo.
 
 `0,15 × 30.000,00 = 4.500,00`; `× 182 ÷ 365 = 2.243,8356164…` → tope `$660.00`. Prorratear el tope
 daría `$329.10`.
 
 ```catala
 #[test]
-declaration scope Test_Oracle_W2IB08_Mecenazgo_Deportivo_Tope_No_Prorrateado:
+declaration scope Test_Oracle_W2IB08_Mecenazgo_Deportivo_Tope_Prorrateado:
   output result scope BalearicIslands_cultural_and_research_donations_deductions.BalearicIslandsSportsPatronageDeduction
 
-scope Test_Oracle_W2IB08_Mecenazgo_Deportivo_Tope_No_Prorrateado:
-  # 0,15 × 30.000,00 × 182 ÷ 365 = 2.243,8356… → tope 660,00 → $660.00.
+scope Test_Oracle_W2IB08_Mecenazgo_Deportivo_Tope_Prorrateado:
+  # 0,15 × 30.000,00 × 182 ÷ 365 = 2.243,8356…, por encima del tope prorrateado
+  # 660,00 × 182 ÷ 365 = 329,1015… → $329.10 (ADR 007 §12, Manual práctico de la AEAT: para cesiones y comodatos de menos de un año «el límite máximo […] se debe prorratear en función del número de días del periodo anual»). Corrección del Integrador.
   definition result.sports_patronage_amount equals $30,000.00
   definition result.contract_days equals 182
   definition result.general_tax_base equals $0.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
-  assertion result.sports_patronage_deduction = $660.00
+  assertion result.sports_patronage_deduction = $329.10
 ```
 
 #### D24. Importe negativo (`negative_money`)
