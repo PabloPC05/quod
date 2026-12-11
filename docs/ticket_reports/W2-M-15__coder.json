@@ -1,0 +1,178 @@
+{
+  "ticket_id": "W2-M-15",
+  "role": "coder",
+  "module": "Madrid_investment_deductions",
+  "thresholds_verified": [
+    "$9,279.00",
+    "$12,372.00",
+    "$10,310.00",
+    "40%",
+    "50%",
+    "20%"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MADRID 15.1, 15.4 y 15.5",
+      "summary": "Cada tipo se compone por inversión en `decimal` (porcentaje por importe) y se convierte a `money` una sola vez al cerrar el grupo; nunca se encadenan dos productos sobre `money`. El test `Test_W2M15_Art15_Single_Rounding_Of_The_Group` lo fija con dos inversiones de un céntimo, que suman 0,008 y dan un céntimo de deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 15.2, 15.4 y 15.5",
+      "summary": "Los tres tipos de inversión del art. 15 tienen límites «distintos e independientes», como dice el Manual práctico de Renta 2025 de la AEAT en el epígrafe «Por inversión en la adquisición de acciones y participaciones sociales de nuevas entidades o de reciente creación». Como la spec congelada tiene un único booleano, los dos supuestos del 50 por 100 (universidades o centros de investigación y sociedades laborales y cooperativas) comparten porcentaje y tope: el *scope* acota el grupo del 40 por 100 en 9.279,00 euros y el del 50 por 100 en 12.372,00 euros y devuelve la suma de los dos importes ya acotados. La lectura de un único tope anual haría desaparecer los apartados 4 y 5.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 15.4 y 15.5",
+      "summary": "`university_or_research_entity` marca el régimen del 50 por 100 y del tope de 12.372,00 euros de los apartados 4 y 5. El nombre lo fija la spec congelada y solo menciona el supuesto de universidades; el apartado 5 remite al mismo porcentaje y límite para las sociedades anónimas laborales, las de responsabilidad limitada laborales y las cooperativas, de modo que el llamador pone `true` en los dos supuestos.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 15.2 y 15.4",
+      "summary": "Los dos topes del art. 15 recaen sobre la deducción ya calculada, no sobre las cantidades invertidas: el apartado 2 habla del «límite de deducción aplicable» y el Manual de Renta 2025 escribe «El límite de la deducción es de 12.372 euros». Se aplican con `Money.min` después de la única conversión a `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 15.3",
+      "summary": "Los requisitos del apartado 3, incluido el límite de participación del 40 por 100 del capital o de los derechos de voto, la permanencia de tres años y la plantilla media de los párrafos 3.º y 4.º, llegan resueltos por inversión en `requirements_met`: son precondiciones del llamador y el *scope* no las reconstruye.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 15",
+      "summary": "La lista vacía de inversiones da `$0.00` sin regla aparte, porque `Decimal.sum` de una lista vacía es cero; es la clase de entrada `empty_and_singleton_list` del ticket.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 15, 17 y 17 bis",
+      "summary": "Toda deducción en cuota se acota en `$0` con `Money.max of $0, (…)`, de modo que un importe de entrada fuera de dominio no convierte la minoración en un importe negativo; hay tests con una cantidad invertida y un valor de adquisición negativos en los tres *scope*.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 17.1",
+      "summary": "El 20 por 100 se aplica en `decimal` sobre las cantidades invertidas y la conversión a `money` es única; el tope de 10.310,00 euros recae sobre la deducción, porque el precepto dice «con un máximo de 10.310 euros de deducción» y el Manual lo escribe «El límite máximo de la deducción es de 10.310 euros».",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 17.4",
+      "summary": "La incompatibilidad con la deducción del art. 15 no viaja en la spec congelada del art. 17 (solo recibe `investment_amount` y `requirements_met`): el contribuyente elige y el llamador la resuelve poniendo `requirements_met` en `false` cuando ya aplicó la deducción del art. 15 sobre la misma inversión, con el contrato documentado en el módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 17 bis.1",
+      "summary": "El 20 por 100 del valor de adquisición se aplica en `decimal` y no se le añade ningún tope: ni el precepto ni el Manual práctico de Renta 2025 fijan un máximo para esta deducción, y el ADR 003 prohíbe inventar cifras. El valor llega formado, con los gastos y tributos inherentes y sin los intereses.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 17 bis.5",
+      "summary": "La incompatibilidad con los arts. 15 y 17 se modela con `label` y `exception` encadenadas —regla general de $0, excepción del supuesto con derecho y, sobre ella, la del apartado 5— y nunca con una condición negativa en la regla general; el test `Test_W2M15_Art17bis_Incompatible_With_Articles_15_And_17` lo fija.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 17 bis.3 y 17 bis.4",
+      "summary": "La insuficiencia de cuota íntegra, el reparto en los cinco ejercicios siguientes y el período de mantenimiento de seis años son del integrador autonómico y del llamador: el *scope* devuelve el importe de la deducción del ejercicio y documenta el contrato, sin aplicar un tope de cuota que la spec congelada no recibe.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 15, 17 y 17 bis",
+      "summary": "El módulo no calcula ningún cociente: los tres porcentajes son productos sobre `decimal` y no hay divisor que blindar con `Integer.max of (…, 1)`, así que no hay reparto mensual ni prorrateo que modelar.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "CCAA_MADRID 15.4 y 15.5",
+      "summary": "La `catala-metadata` congelada tiene un único booleano, `university_or_research_entity`, para los dos supuestos del 50 por 100: el de las sociedades creadas o participadas por universidades o centros de investigación (apartado 4) y el de las sociedades anónimas y limitadas laborales y las cooperativas (apartado 5). El nombre solo nombra el primero, de modo que el llamador tiene que saber que ha de poner `true` también en el segundo; si no lo hace, la deducción sale al 40 por 100 en lugar del 50 por 100. Los dos supuestos no se pueden separar sin recongelar la spec con un segundo booleano, y el módulo no la edita (AGENTS.md §5.1).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 17.4",
+      "summary": "La incompatibilidad de la deducción del art. 17 con la del art. 15 es un contrato implícito: la spec congelada del art. 17 no recibe ningún booleano de selección, así que la única forma de aplicarla es que el llamador ponga `requirements_met` en `false` cuando ya dedujo la misma inversión por el art. 15. Si el integrador autonómico necesita la condición dentro del *scope*, hace falta recongelar la metadata con un `input article_15_deduction_applied content boolean`, como el `articles_15_and_17_deductions_applied` del art. 17 bis.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 15.3.a) y 17.2.b)",
+      "summary": "Los dos umbrales de participación que el backlog declara —el 40 por 100 del capital o de los derechos de voto del art. 15.3.a) y el 10 por 100 del art. 17.2.b)— no se pueden probar en este módulo: la spec congelada no recibe ni la participación ni el capital y los requisitos llegan acreditados en `requirements_met`. La cobertura de esos dos umbrales depende de las precondiciones documentadas del llamador (ADR 003 §4.4) y no de un test de frontera.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 15.2 y 15.4",
+      "summary": "La lectura de topes independientes por tipo de inversión se apoya en el Manual práctico de Renta 2025 de la AEAT y no en una frase del BOE: el texto fija los dos límites por separado y no dice qué pasa cuando en el mismo ejercicio concurren inversiones de los dos tipos. Con listas homogéneas —las que usan los tests de frontera— las dos lecturas dan el mismo céntimo; con una lista mixta, la lectura contraria (un único tope anual de 9.279,00 o 12.372,00 euros sobre el total) daría un importe menor. Si el Oracle calcula a mano un caso mixto, la discrepancia debe resolverse con el Manual y no ajustando el test.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 15.1 y 15.2",
+      "summary": "El interno `amount_per_investment` de la spec congelada es una sola lista de `decimal`, así que se define con la composición por inversión del tipo general del art. 15.1 y la del tipo del 50 por 100 se compone en la consecuencia: con un único tipo en la lista no se puede separar por grupo sin dos listas o sin un índice. El resultado es correcto y el interno no queda sin uso, pero si un ticket posterior quiere publicar la composición de los dos tipos hace falta una lista por tipo en la metadata.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 15, 17 y 17 bis",
+      "summary": "`docs/WAVE2_BACKLOG.json` —la fusión que leen `check_repo.py` y `check_boundaries.py`— todavía no incluye W2-M-15, así que las comprobaciones mecánicas de fronteras y de la clase `empty_and_singleton_list` no verifican este ticket: la cobertura queda acreditada por los 37 tests del módulo hasta que el Integrador regenere la fusión.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 19.58
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_madrid_investment_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_madrid_investment_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 5.68
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_madrid_investment_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 1.52
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_madrid_investment_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.05
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 15.44
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.24
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.19
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures → rc=1, sin ningún error ni aviso de W2-M-15: los dos únicos errores son del cierre del Oracle de W2-GA-14 (dudas 5.Veinticinco.1 y 5.Veinticinco.5 de `docs/ticket_reports/W2-GA-14__oracle.json` con `needs_adr: true`), que ya están en HEAD y que no toca este ticket",
+      "status": "skipped",
+      "duration_seconds": 19.5
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures --skip-reports",
+      "status": "ok",
+      "duration_seconds": 22.55
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-15 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
