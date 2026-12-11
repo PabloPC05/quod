@@ -1,0 +1,133 @@
+{
+  "ticket_id": "W2-CM-04",
+  "role": "coder",
+  "module": "CastileLaMancha_disability_and_elderly_deductions",
+  "thresholds_verified": [
+    "$27,000.00",
+    "$36,000.00",
+    "65 %",
+    "75 años",
+    "30 días naturales",
+    "$300.00",
+    "$150.00",
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4 y 5",
+      "summary": "«Un grado de discapacidad acreditado igual o superior al 65 por ciento» es el constructor AtLeast65 de Fiscal_types.DisabilityLevel; Between33And65 no lo alcanza y None queda fuera. Que el grado llegue acreditado y que exista derecho al mínimo por discapacidad del art. 60 LIRPF lo afirma el llamador al entregar el dato: el scope solo compara el constructor recibido.",
+      "adr": "003"
+    },
+    {
+      "article": "13.2",
+      "summary": "«No sea superior a 27.000 euros en tributación individual o a 36.000 euros en tributación conjunta» se escribe con <=, de modo que los valores exactos conservan el derecho y el céntimo siguiente lo pierde. La comparación se hace una sola vez sobre la suma de las dos bases imponibles, que en money es exacta, y no se acota en $0: una base negativa está por debajo del techo y cumple el requisito.",
+      "adr": "003"
+    },
+    {
+      "article": "13.2",
+      "summary": "El límite de renta alcanza a los tres artículos porque el párrafo primero enumera «los artículos 1, 2, 2 bis, 3 bis, 4, 5 y 6»: cada uno de los tres scopes lleva su propia definición income_limit_met con la misma comparación.",
+      "adr": null
+    },
+    {
+      "article": "13.4, párrafo segundo",
+      "summary": "El prorrateo del mínimo solo reduce el art. 5 y el art. 6.2, que son los únicos que el párrafo enumera (junto con los arts. 1 y 2). El art. 4 y el art. 6.1 no reciben proporción: CastileLaManchaTaxpayerDisabilityDeduction no tiene proration_share y el apartado 1 del art. 6 no la usa.",
+      "adr": null
+    },
+    {
+      "article": "13.4, párrafo segundo",
+      "summary": "La proporción de reparto llega como fracción y se acota en [0, 1] por los dos extremos: Decimal.max of 0.0 por abajo y un if explícito por arriba, porque Catala 1.3.2 solo documenta Decimal.max. Una fracción de 0,0 devuelve 0,00 sin dividir nada y una negativa también, de modo que la clase zero_divisor queda cerrada.",
+      "adr": "003"
+    },
+    {
+      "article": "5 y 6.2",
+      "summary": "Los dos importes por persona son un producto de tres factores —cuantía legal × número de personas × proporción— que se arrastra entero en decimal y se convierte a money una sola vez con $1.00 * (…): 300,00 × 2 × 0,5 = 300,00 y 150,00 × 2 × 0,5 = 150,00, sin ningún redondeo intermedio.",
+      "adr": "003"
+    },
+    {
+      "article": "4 y 6.1",
+      "summary": "Las cuantías del contribuyente son importes fijos sin producto ni prorrateo (300,00 y 150,00) y se conceden en positivo con label/exception: la regla general vale 0,00 y la excepción del supuesto legal la eleva al importe del BOE, sin ninguna condición negativa que silencie un conflicto.",
+      "adr": "003"
+    },
+    {
+      "article": "6.1 y 6.2",
+      "summary": "«Mayores de 75 años» se aplica como edad cumplida >= 75 (taxpayer_age, que el llamador calcula con Fiscal_types.CompletedAge a la fecha de devengo por el art. 61.3.ª LIRPF).",
+      "adr": "002"
+    },
+    {
+      "article": "6.3",
+      "summary": "«Durante más de treinta días naturales» es > 30, así que el día 30 conserva el derecho y el 31 lo pierde; las estancias temporales por convalecencia acreditada por el SESCAM no rompen el derecho, porque el propio apartado las exceptúa del cómputo.",
+      "adr": "003"
+    },
+    {
+      "article": "6.2",
+      "summary": "ascendants_over_75_generating_deduction es el número de ascendientes mayores de 75 años que causan derecho al mínimo del art. 59 LIRPF y que no incurren en la exclusión del art. 6.3, ya depurado por el llamador: la residencia de cada ascendiente no es un dato de este scope y el apartado 3 se refiere a los mayores que generan el derecho.",
+      "adr": null
+    },
+    {
+      "article": "4, 5 y 6",
+      "summary": "Las cuatro salidas llevan Money.max of $0, (…) porque toda deducción en cuota es una minoración y su importe nunca es negativo; el suelo cubre además un número de personas o una proporción fuera de dominio, que restarían de la cuota si el módulo no acotara.",
+      "adr": "003"
+    },
+    {
+      "article": "13.3.d y 13.3.e",
+      "summary": "Las incompatibilidades entre los arts. 4, 5 y 6 respecto de una misma persona no se resuelven dentro de los scopes: son exclusiones entre deducciones de la misma declaración, que el fragmento del backlog declara en su contrato y que el ticket de cierre aplica. Cada scope calcula su deducción por separado.",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "6.2 y 6.3",
+      "summary": "La spec congelada solo recibe la residencia del contribuyente (taxpayer_days_in_residential_care_home y taxpayer_temporary_stay_for_convalescence), pero el art. 6.3 excluye «las deducciones previstas en los anteriores apartados» y para el art. 6.2 los mayores que generan el derecho son los ascendientes. La exclusión sobre la residencia de cada ascendiente queda, por tanto, como precondición documentada del llamador en el número de ascendientes. Si la auditoría quiere el dato en el scope, hace falta re-congelar la catala-metadata con un par de entradas más.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "6.3",
+      "summary": "El texto exceptúa «las estancias temporales derivadas de convalecencias» sin decir si esos días se descuentan del cómputo o si la convalecencia acredita anula la exclusión entera. El modelo tiene un solo booleano y un solo contador, así que interpreta la convalecencia como anulación de la exclusión (con ella, los días no rompen el derecho). Un contador de días de convalecencia separado permitiría la lectura del descuento.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4 y 5",
+      "summary": "El módulo no comprueba el requisito del art. 60 LIRPF («tengan derecho a la aplicación del mínimo por discapacidad») más allá del grado: depende de que el llamador entregue AtLeast65 solo cuando el grado esté acreditado y genere derecho al mínimo. Un llamador que entregara el constructor sin acreditación no sería detectado (ADR 003 §4.4: la precondición es del llamador).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castilelamancha_disability_and_elderly_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 7.92
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castilelamancha_disability_and_elderly_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 32.53
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/castilelamancha_disability_and_elderly_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.19
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.55
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.16
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-04 --role coder --base 42c6b38",
+      "status": "ok",
+      "duration_seconds": 0.24
+    }
+  ]
+}
