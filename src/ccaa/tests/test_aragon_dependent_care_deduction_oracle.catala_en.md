@@ -1045,3 +1045,36 @@ scope Test_Oracle_Aragon_W2AR04_Negative_Allowance_150_00:
 | **Escala autonómica y columna «cuota íntegra»** | art. 110-1 | Este artículo es una cuantía fija prorrateada, no una escala: los tramos y su límite pertenecen a `W2-AR-01` (`test_aragon_scale_oracle.catala_en.md`). |
 | **`label` / `exception`** | — | El contrato congelado no publica ninguno y el texto no crea prelación entre las letras b) y c): la consecuencia de ambas es la misma (§1.9). |
 | **Régimen de fiscalidad diferenciada (hecho)** | arts. 160-1.2 y 160-1.3 | Llega como booleano acreditado por el llamador: el índice sintético de desarrollo territorial inferior a 100, el rango del asentamiento y la residencia del año y los cuatro siguientes no están en `sources/` como datos del contribuyente. |
+
+## 12. Divergencias abiertas y dudas que se escalan
+
+Los cuarenta y ocho casos se han recalculado a mano desde el texto fijado en la ronda de verificación
+ciega del ticket y **no se ha cambiado ninguno**: sus cifras siguen saliendo del BOE y de la
+`catala-metadata` congelada. Las dos dudas que quedan abiertas se escalan en
+`docs/ticket_reports/W2-AR-04__oracle.json`, no se resuelven tocando los casos (`AGENTS.md` §5.2).
+
+### 12.1 Prorrateo: una conversión por persona frente a una sobre el total
+
+`Test_Oracle_Aragon_W2AR04_Prorated_Two_Of_Nine_33_34` es el único caso que diverge de la
+implementación: espera `$33.34` y el módulo da `$33.33` (`clerk test --backend interpret`: 47 pasados
+y 1 fallido de 48). El cálculo a mano no cambia: dos personas dependientes, cada una compartida por
+nueve contribuyentes, y el importe de cada persona es `150,00 ÷ 9 = 16,666…`, que redondeado al
+céntimo es `16,67`; el contribuyente suma sus dos sumandos, `16,67 + 16,67 = 33,34`. La letra d) del
+art. 110-5 dice «se prorrateará por partes iguales» y **no dice cómo se redondea el cociente**: el
+criterio lo fija la spec congelada —ADR 006 §1 y `rounding_notes` del ticket, «la conversión a
+`money` es única por persona dependiente; los sumandos se acotan en `$0` antes de sumar»—, que es
+justo lo que el caso fija. La lectura que da `$33.33` (sumar los dos cocientes exactos y convertir una
+sola vez sobre el total) es la que el caso descarta, y ni se adopta ni se descarta aquí: la arbitra el
+ADR que pide el cierre JSON, o el contraste con Renta WEB del primer caso real con dos personas
+dependientes y tres o más cotitulares.
+
+### 12.2 Recuento de la verificación ciega
+
+La verificación de la ronda reportó «0 fallidos de 0 (—)» en los tres backends, y esa cifra no
+procede de este fichero: es el valor por defecto del cruce cuando `clerk test` no llega a imprimir su
+cuadro de resumen. El fichero declara 48 `#[test]` y, en el cruce ciego repetido con las dos ramas,
+corre los 48 en los tres backends. La diferencia de cifras es de los backends compilados: abortan el
+programa de test en la primera aserción fallida y `clerk` cuenta como fallidos los casos que no llegó
+a ejecutar (37 pasados y 11 fallidos con `ocaml`, `python` y `c`), mientras que `--backend interpret`
+ejecuta los cuarenta y ocho y da 47 pasados. Para leer el estado de este fichero, la cifra que vale
+es la de `interpret`; para el cruce, un 0 de 0 significa «no ejecutó», no «no falla».
