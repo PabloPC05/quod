@@ -38,6 +38,25 @@ Cómo se separa el texto legal de la prosa del agente:
   partido en varias líneas se compare entero contra el párrafo original.
 - Un párrafo que solo se diferencia del original por decoración Markdown (``- ``,
   ``* ``, ``1. ``) cuenta como cita literal, no como alteración.
+
+Modo `--file <ruta>` (repetible)
+--------------------------------
+
+Indexar los 27 ficheros del ``MANIFEST`` (~12,6 MB de texto, ~66 MB de pico) en cada
+iteración es el cuello de botella de un agente que solo ha tocado un módulo. Con
+``--file`` se comprueban **solo** los módulos indicados y se indexa **solo** lo que puede
+citarse en ellos:
+
+- la norma de su comunidad (por la ruta ``src/ccaa/2026/<ccaa>/…`` o por el ``ccaa`` del
+  ``MANIFEST``),
+- ``LIRPF``/``RIRPF`` —las escalas y los arts. 56.2 y 73 a 76 se transcriben de la ley
+  estatal en todos los módulos autonómicos— y sus instantáneas ``pre2027``/``historical``,
+- cualquier otra norma **citada por ruta** en el propio módulo (``sources/… .md``).
+
+Si el módulo no está bajo ``src/ccaa/2026/``, si su comunidad no tiene norma en el
+``MANIFEST`` o si no se reconoce ninguna fuente, se indexa **todo**: el modo rápido nunca
+puede dejar de comparar contra un texto fijado por no haberlo sabido clasificar. Sin
+``--file`` el comportamiento es exactamente el de siempre.
 """
 
 from __future__ import annotations
@@ -48,6 +67,7 @@ import re
 import sys
 import time
 from collections import defaultdict
+from collections.abc import Sequence
 from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Iterator
@@ -104,6 +124,74 @@ def module_paths(root: Path) -> list[Path]:
     ]
 
 
+# Ruta de un módulo de la capa autonómica: `src/ccaa/2026/<ccaa>/<modulo>.catala_en.md`.
+CCAA_MODULE_RE = re.compile(r"^src/ccaa/2026/(?P<ccaa>[a-z0-9_]+)/")
+# Norma citada por ruta dentro de un módulo (`sources/… .md`).
+CITED_SOURCE_RE = re.compile(r"sources/[A-Za-z0-9_./-]+\.md")
+# Las dos normas estatales que cita la capa autonómica: las escalas del ahorro, el
+# mínimo del art. 56.2 y los arts. 73 a 76 se transcriben de la LIRPF y el desarrollo
+# reglamentario de la RIRPF.
+BASE_NORM_IDS = frozenset({"LIRPF_35_2006", "RIRPF_439_2007"})
+
+
+def resolve_module_files(root: Path, files: Sequence[str | Path]) -> list[Path]:
+    """Rutas absolutas de los `--file`: solo módulos `src/**/*.catala_en.md` existentes.
+
+    Lanza `ValueError` con el motivo si alguna ruta no es un módulo, para que el CLI lo
+    informe antes de indexar nada.
+    """
+    resolved: dict[Path, None] = {}
+    src = (root / "src").resolve()
+    for raw in files:
+        path = Path(raw)
+        path = (path if path.is_absolute() else root / path).resolve()
+        if not path.is_file():
+            raise ValueError(f"{raw}: no existe (se esperaba un módulo .catala_en.md)")
+        if path.suffixes[-2:] != [".catala_en", ".md"]:
+            raise ValueError(f"{raw}: no es un módulo Catala (*.catala_en.md)")
+        if src not in path.parents:
+            raise ValueError(f"{raw}: queda fuera de src/, no es un módulo del proyecto")
+        if "tests" in path.relative_to(src).parts:
+            raise ValueError(f"{raw}: está en un directorio tests/, la comprobación de texto legal no lo revisa")
+        resolved[path] = None
+    return sorted(resolved)
+
+
+def reachable_norm_ids(root: Path, modules: Sequence[Path], norms: dict[str, dict]) -> set[str] | None:
+    """Normas del `MANIFEST` que puede citar un conjunto de módulos, o `None` (todas).
+
+    El modo `--file` indexa solo estas normas. Devuelve `None` —indexar todo, el
+    comportamiento sin `--file`— en cuanto un módulo no se puede clasificar: fuera de
+    `src/ccaa/2026/`, con una comunidad sin norma fijada o sin ninguna fuente reconocida.
+    """
+    if not norms:
+        return None
+    selected: set[str] = set()
+    recognized = False
+    for path in modules:
+        rel = path.relative_to(root).as_posix()
+        match = CCAA_MODULE_RE.match(rel)
+        if match is None:
+            return None
+        slug = match.group("ccaa")
+        of_ccaa = {nid for nid, norm in norms.items() if norm.get("ccaa") == slug}
+        if not of_ccaa:
+            return None
+        recognized = True
+        selected |= of_ccaa
+        cited = set(CITED_SOURCE_RE.findall(path.read_text(encoding="utf-8")))
+        selected |= {nid for nid, norm in norms.items() if norm.get("local_path") in cited}
+    if not recognized:
+        return None
+    selected |= {nid for nid in norms if nid in BASE_NORM_IDS}
+    # Las instantáneas de una norma seleccionada también se indexan: el texto fijado
+    # de la redacción anterior (pre2027, histórica) es el que da la referencia literal.
+    for nid, norm in norms.items():
+        if norm.get("snapshot_of") in selected or norm.get("historical_of") in selected:
+            selected.add(nid)
+    return selected
+
+
 def iter_paragraphs(text: str) -> Iterator[tuple[int, str]]:
     """Párrafos de prosa Markdown: (línea inicial, texto) fuera de los bloques de código.
 
@@ -156,9 +244,11 @@ class SourceIndex:
     posición: precalcularlos costaba 100 MB de los 172 MB de la comprobación.
     """
 
-    def __init__(self, entries: list[tuple[str, str, int]]) -> None:
+    def __init__(self, entries: list[tuple[str, str, int]], files: list[str] | None = None) -> None:
         # entries: (párrafo, ruta relativa del fichero de origen, línea)
         self.entries = entries
+        # Rutas de `sources/` que se han indexado (con `--file`, solo las pertinentes).
+        self.files = files or []
         self._exact = {text: pos for pos, (text, _o, _l) in enumerate(entries)}
         self._index: dict[str, list[int]] = defaultdict(list)
         self._tokens_cache: dict[int, list[str]] = {}
@@ -167,13 +257,21 @@ class SourceIndex:
                 self._index[word].append(pos)
 
     @classmethod
-    def from_manifest(cls, root: Path) -> "SourceIndex":
+    def from_manifest(cls, root: Path, only: set[str] | None = None) -> "SourceIndex":
+        """Índice de `sources/`; con `only`, solo las normas de esos `id`.
+
+        `only=None` indexa el `MANIFEST` entero, que es el comportamiento sin `--file`.
+        """
         entries: list[tuple[str, str, int]] = []
         seen: set[str] = set()
-        for norm in load_manifest(root).values():
+        files: list[str] = []
+        for norm_id, norm in load_manifest(root).items():
+            if only is not None and norm_id not in only:
+                continue
             path = root / norm["local_path"]
             if not path.is_file():
                 continue
+            files.append(norm["local_path"])
             for lineno, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
                 paragraph = raw.strip()
                 # Un párrafo más corto que la fila de tabla mínima nunca llega a compararse
@@ -182,7 +280,7 @@ class SourceIndex:
                     continue
                 seen.add(paragraph)
                 entries.append((paragraph, norm["local_path"], lineno))
-        return cls(entries)
+        return cls(entries, files)
 
     def origin(self, pos: int) -> tuple[str, int]:
         _text, origin, lineno = self.entries[pos]
@@ -294,6 +392,8 @@ def check_literal_text(
     similarity: float = DEFAULT_SIMILARITY,
     verbose: bool = False,
     stats: dict[str, float] | None = None,
+    modules: Sequence[Path] | None = None,
+    norm_ids: set[str] | None = None,
 ) -> None:
     """Cada párrafo que se parece a un párrafo de `sources/` tiene que ser idéntico."""
     if not (root / "sources" / "MANIFEST.json").exists():
@@ -301,11 +401,12 @@ def check_literal_text(
         return
 
     started = time.perf_counter()
-    index = SourceIndex.from_manifest(root)
+    index = SourceIndex.from_manifest(root, norm_ids)
+    targets = list(modules) if modules is not None else module_paths(root)
     checked = matched = 0
     near_misses: list[str] = []
 
-    for path in module_paths(root):
+    for path in targets:
         rel = path.relative_to(root)
         for lineno, paragraph in iter_paragraphs(path.read_text(encoding="utf-8")):
             if any(marker in paragraph for marker in NOTE_MARKERS):
@@ -343,6 +444,9 @@ def check_literal_text(
     if stats is not None:
         stats["parrafos"] = checked
         stats["identicos"] = matched
+        stats["fuentes_indexadas"] = len(index.files)
+        stats["parrafos_fuente"] = len(index.entries)
+        stats["modulos_comprobados"] = len(targets)
         stats["segundos_texto_literal"] = time.perf_counter() - started
 
 
@@ -352,6 +456,8 @@ def check_2027_wording(
     *,
     warnings: list[str] | None = None,
     stats: dict[str, float] | None = None,
+    modules: Sequence[Path] | None = None,
+    norm_ids: set[str] | None = None,
 ) -> None:
     """Ninguna línea exclusiva de la redacción con efectos 2027 puede estar en un módulo."""
     started = time.perf_counter()
@@ -363,7 +469,7 @@ def check_2027_wording(
     # Texto de cada módulo con las líneas y los párrafos unidos, para que una línea
     # legal envuelta en varias líneas del Markdown se siga encontrando igual.
     haystacks: list[tuple[str, Path, str]] = []
-    for path in module_paths(root):
+    for path in modules if modules is not None else module_paths(root):
         text = path.read_text(encoding="utf-8")
         joined = "\n".join(
             [line.strip() for line in text.splitlines() if line.strip()]
@@ -372,6 +478,9 @@ def check_2027_wording(
         haystacks.append((text, path.relative_to(root), joined))
 
     pairs, historicas = contemporary_snapshots(norms, errors, reported)
+    if norm_ids is not None:
+        # Con `--file` solo se buscan las reformas de las normas que puede citar el módulo.
+        pairs = [(norm, current) for norm, current in pairs if norm["id"] in norm_ids]
     revisions = 0
     for norm, current in pairs:
         snapshot_path = root / norm["local_path"]
@@ -410,9 +519,11 @@ def check_2027_wording(
         stats["segundos_redaccion_2027"] = time.perf_counter() - started
 
 
-def check_negative_conditions(root: Path, warnings: list[str]) -> None:
+def check_negative_conditions(
+    root: Path, warnings: list[str], modules: Sequence[Path] | None = None
+) -> None:
     """Avisa de cada `not` dentro de `under condition`: decide el auditor, no el script."""
-    for path in module_paths(root):
+    for path in modules if modules is not None else module_paths(root):
         rel = path.relative_to(root)
         for lineno, condition in _iter_under_conditions(path.read_text(encoding="utf-8")):
             if not re.search(r"\bnot\b", condition):
@@ -470,14 +581,37 @@ def run(
     literal_text: bool = True,
     verbose: bool = False,
     stats: dict[str, float] | None = None,
+    files: Sequence[str | Path] | None = None,
 ) -> tuple[list[str], list[str]]:
-    """Devuelve (errores, avisos) de las comprobaciones de texto legal."""
+    """Devuelve (errores, avisos) de las comprobaciones de texto legal.
+
+    `files` es el modo `--file`: comprueba solo esos módulos e indexa solo las normas que
+    pueden citar (ver `reachable_norm_ids`). Sin `files`, recorre todos los módulos y el
+    `MANIFEST` entero, que es el comportamiento de la comprobación completa.
+    """
     errors: list[str] = []
     warnings: list[str] = []
+    # `--file` resuelve rutas absolutas, así que la raíz se resuelve siempre para que
+    # `Path.relative_to(root)` funcione con cualquier `--root` relativo.
+    root = Path(root).resolve()
+    modules: list[Path] | None = None
+    norm_ids: set[str] | None = None
+    if files is not None:
+        modules = resolve_module_files(root, files)
+        norm_ids = reachable_norm_ids(root, modules, load_manifest(root))
+
     if literal_text:
-        check_literal_text(root, errors, similarity=similarity, verbose=verbose, stats=stats)
-    check_2027_wording(root, errors, warnings=warnings, stats=stats)
-    check_negative_conditions(root, warnings)
+        check_literal_text(
+            root,
+            errors,
+            similarity=similarity,
+            verbose=verbose,
+            stats=stats,
+            modules=modules,
+            norm_ids=norm_ids,
+        )
+    check_2027_wording(root, errors, warnings=warnings, stats=stats, modules=modules, norm_ids=norm_ids)
+    check_negative_conditions(root, warnings, modules=modules)
     return errors, warnings
 
 
@@ -492,12 +626,30 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--skip-literal-text", action="store_true", help="omite la comparación párrafo a párrafo")
     parser.add_argument("--verbose", action="store_true", help="informa de los párrafos cerca del umbral")
+    parser.add_argument(
+        "--file",
+        action="append",
+        default=None,
+        metavar="RUTA",
+        help=(
+            "comprueba solo este módulo y indexa solo las fuentes que puede citar "
+            "(repetible: --file a.catala_en.md --file b.catala_en.md)"
+        ),
+    )
     args = parser.parse_args(argv)
 
     stats: dict[str, float] = {}
-    errors, warnings = run(
-        args.root, similarity=args.similarity, literal_text=not args.skip_literal_text, verbose=args.verbose, stats=stats
-    )
+    try:
+        errors, warnings = run(
+            args.root,
+            similarity=args.similarity,
+            literal_text=not args.skip_literal_text,
+            verbose=args.verbose,
+            stats=stats,
+            files=args.file,
+        )
+    except ValueError as error:
+        parser.error(str(error))
     for warning in warnings:
         print(f"WARNING - {warning}")
     for error in errors:
@@ -510,7 +662,9 @@ def main(argv: list[str] | None = None) -> int:
         f"({stats.get('instantaneas_pre2027', 0)} instantáneas pre2027 y "
         f"{stats.get('instantaneas_historicas', 0)} históricas), "
         f"{len(warnings)} avisos "
-        f"({stats.get('segundos_texto_literal', 0.0):.2f}s + "
+        f"({stats.get('modulos_comprobados', 0)} módulos y "
+        f"{stats.get('fuentes_indexadas', 0)} fuentes indexadas: "
+        f"{stats.get('segundos_texto_literal', 0.0):.2f}s + "
         f"{stats.get('segundos_redaccion_2027', 0.0):.2f}s)."
     )
     return 1 if errors else 0
