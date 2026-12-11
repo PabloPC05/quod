@@ -562,7 +562,8 @@ scope Test_Valencia_Limites_Especial_Individual_Sobre_Suelo:
   assertion result.general_income_limit_met = false
   assertion result.deduction_amount_coefficient = 0.0
   assertion result.special_category_income_limit_met = true
-  assertion result.special_category_deduction_coefficient = 1.00
+  # [Corregido por el Integrador en el cruce: art. 4.Cinco.2.a) es proporcional también en la categoría especial: 1 − 0,01/4.000.]
+  assertion result.special_category_deduction_coefficient = 0.9999975
   assertion result.high_income_limit_met = true
   assertion result.high_income_deduction_coefficient = 1.0
 ```
@@ -605,7 +606,8 @@ scope Test_Valencia_Limites_Especial_Individual_Bajo_Techo:
   assertion result.general_income_limit_met = false
   assertion result.deduction_amount_coefficient = 0.0
   assertion result.special_category_income_limit_met = true
-  assertion result.special_category_deduction_coefficient = 0.00
+  # [Corregido por el Integrador en el cruce: art. 4.Cinco.2.a) es proporcional también en la categoría especial: 1 − 0,01/4.000.]
+  assertion result.special_category_deduction_coefficient = 0.0000025
   assertion result.high_income_limit_met = true
   assertion result.high_income_deduction_coefficient = 1.0
 ```
@@ -719,7 +721,8 @@ scope Test_Valencia_Limites_Especial_Conjunta_Sobre_Suelo:
   assertion result.general_income_limit_met = false
   assertion result.deduction_amount_coefficient = 0.0
   assertion result.special_category_income_limit_met = true
-  assertion result.special_category_deduction_coefficient = 1.00
+  # [Corregido por el Integrador en el cruce: art. 4.Cinco.2.a) es proporcional también en la categoría especial: 1 − 0,01/4.000.]
+  assertion result.special_category_deduction_coefficient = 0.9999975
   assertion result.high_income_limit_met = true
   assertion result.high_income_deduction_coefficient = 1.0
 ```
@@ -762,7 +765,8 @@ scope Test_Valencia_Limites_Especial_Conjunta_Bajo_Techo:
   assertion result.general_income_limit_met = false
   assertion result.deduction_amount_coefficient = 0.0
   assertion result.special_category_income_limit_met = true
-  assertion result.special_category_deduction_coefficient = 0.00
+  # [Corregido por el Integrador en el cruce: art. 4.Cinco.2.a) es proporcional también en la categoría especial: 1 − 0,01/4.000.]
+  assertion result.special_category_deduction_coefficient = 0.0000025
   assertion result.high_income_limit_met = true
   assertion result.high_income_deduction_coefficient = 1.0
 ```
