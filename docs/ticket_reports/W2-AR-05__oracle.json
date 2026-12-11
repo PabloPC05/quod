@@ -65,9 +65,20 @@
       "article": "110-6",
       "summary": "La clase `zero_divisor` se cubre con la única magnitud de la que podría colgar un cociente: la cuota a $0.00 con donación positiva (caso 18, límite nulo) y con las dos entradas a cero (caso 19). Las clases `empty_and_singleton_list` y `boundary_dates` no pertenecen a este ticket: la interfaz congelada no recibe listas ni fechas.",
       "adr": null
+    },
+    {
+      "article": "110-6",
+      "summary": "Ante la verificación externa, recálculo ciego de los 32 casos desde `sources/ccaa/2026/aragon/BOA-d-2005-90006.md:258-273` (huella SHA-256 9b58257a…, commit b1bac943… del MANIFEST) y `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2630-2633`, sin ejecutar ni leer el módulo: 0,20 × D en `decimal` y una sola conversión a `money`, tope 0,10 × C con la misma regla, «hasta el límite» como `≤` y suelo en $0 (ADR 003 §1.2, §3.d y §4.1). Los 32 valores esperados se reproducen con aritmética `Decimal` exacta y redondeo mitad al alza sin una sola discrepancia —medios céntimos del límite incluidos (caso 11: 564,995 → 565,00; 12: 123,455 → 123,46; 13: 123,454 → 123,45)— y las fronteras u ∓ 0,01 siguen donde estaban (06/07/08 con D = C/2 ∓ 0,05 y 30/31/32 a escala de un millón). Ningún caso se modifica: el fichero queda como estaba.",
+      "adr": "003"
     }
   ],
   "open_doubts": [
+    {
+      "article": "verificación off-tree de W2-AR-05 (ocaml, python y c)",
+      "summary": "La verificación ciega externa de este fichero devolvió «0 fallidos de 0 (—)» en los tres backends. No es una divergencia de cálculo: es la rama sin filas del cuadro de `clerk test` (`parse_test_output` → `status: error`), es decir que los casos no llegaron a ejecutarse, y un «0 de 0» así es indistinguible de un fichero vacío. Los 32 casos se han recalculado a mano desde el texto fijado —0,20 × D compuesto en `decimal` y convertido a `money` una sola vez, tope 0,10 × C con la misma regla, «hasta el límite» como `≤` y suelo en $0— y los 32 valores esperados se reproducen con aritmética `Decimal` exacta (mitad al alza, cero discrepancias), incluidos los medios céntimos del límite y las fronteras u ∓ 0,01; ningún caso se ha tocado ni adaptado a lo que devuelva el módulo (AGENTS.md §5.2). En este worktree el cruce ciego del propio repositorio sí corre: `scripts/cross_check_wave2.py W2-AR-05 --coder-branch wave2/W2-AR-05/coder-r2 --oracle-branch wave2/W2-AR-05/oracle-r2` da 32/32 al 100 % en ocaml, python y c, 13/13 en el fichero del Coder, `clerk typecheck` en verde y `ok: true`. El 0 de 0 se reproduce provocando lo que rompe ese cruce: con el `LD_LIBRARY_PATH` heredado sin vaciar, `nix develop` muere antes de llegar a `clerk` («libstdc++.so.6: version `GLIBCXX_3.4.32' not found»), no hay cuadro de resumen y el recuento sale a cero. Para cerrar la duda, el verificador tiene que (a) ejecutar con `LD_LIBRARY_PATH` vacío, como ya hace `cross_check_wave2.py:run_command`, y (b) distinguir «no se ejecutó» (`error`/`not_run`, código de salida distinto de cero) de «0 fallidos de 0», en lugar de publicar las dos cosas con el mismo texto. Hasta entonces no hay cifra de esa verificación que este rol pueda dar por buena, aunque el contenido del fichero de tests no cambie.",
+      "severity": "alta",
+      "needs_adr": true
+    },
     {
       "article": "backlog W2-AR-05 (edge_classes)",
       "summary": "`docs/wave2_backlog/aragon.json` declara `edge_classes_strict: true` con la clase `zero_divisor` pero deja `zero_divisor_fields` vacío, y ninguno de los dos campos del módulo contiene una palabra de la lista por defecto de `scripts/check_boundaries.py` (`base`, `divisor`, `denominator`, `cotitular`, `sharing`, `month`, `day`, `period`, `member`, `share`): `donations_to_eligible_entities` y `regional_gross_tax` no la llevan. La evidencia existe en este fichero —`definition result.donations_to_eligible_entities equals $0.00` y `definition result.regional_gross_tax equals $0.00` en los casos 18 y 19—, pero la comprobación mecánica no la verá y, cuando el Integrador fusione el fragmento en `docs/WAVE2_BACKLOG.json`, `check_boundaries.py` marcará ERROR en W2-AR-05 por `edge_classes_strict`. Comprobado con las funciones del propio script sobre este fichero: `has_zero_divisor` con los divisores de por defecto da `False`, y con el campo `donation` añadido da `True`. Remedio, que no es de este rol: que el Planner añada `\"zero_divisor_fields\": [\"donation\"]` al ticket, porque `donation` es subcadena de `donations_to_eligible_entities` y la evidencia ya está escrita en los casos 18 y 19. No cambia ningún importe de la deducción —la evidencia está escrita y el módulo no divide—, así que se deja en severidad media y no en alta: la tanda no debe cerrarse en rojo por un metadato de backlog.",
@@ -105,6 +116,11 @@
     },
     {
       "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-AR-05 --coder-branch wave2/W2-AR-05/coder-r2 --oracle-branch wave2/W2-AR-05/oracle-r2 --json",
       "status": "ok",
       "duration_seconds": null
     }
