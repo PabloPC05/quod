@@ -1,0 +1,138 @@
+{
+  "ticket_id": "W2-CB-03",
+  "role": "oracle",
+  "module": "Cantabria_childcare_deductions",
+  "thresholds_verified": [
+    "15 % (art. 2.8: «se podrá deducir un 15 por ciento en los gastos de guardería»)",
+    "30 % (art. 2.11.2: «se podrá deducir un 30 % en los gastos de guardería»)",
+    "$300.00 (art. 2.8: «límite de 300 euros anuales por hijo»)",
+    "$600.00 (art. 2.11.2: «límite de 600 euros anuales por hijo»)",
+    "$2,000.00 (cruce `tope ÷ tipo`: 300 ÷ 0,15 = 2.000 y 600 ÷ 0,30 = 2.000)",
+    "tres años (arts. 2.8 y 2.11.2: «por hijo menor de tres años»)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "Cantabria 2.8",
+      "summary": "La deducción de cada hijo es `min(15 %; 300,00 ÷ gasto total del hijo) × gasto propio`, compuesta en `decimal` y convertida a `money` una sola vez: el porcentaje lo manda el párrafo primero y el reparto del tope la frase «prorrateará la deducción según los gastos justificados por cada contribuyente, sin que pueda superar conjuntamente la cantidad máxima». El `min` interno ya garantiza `deducción ≤ tope` porque el gasto propio nunca supera el total del hijo (precondición del llamador).",
+      "adr": "003"
+    },
+    {
+      "article": "Cantabria 2.8",
+      "summary": "El tope de 300,00 (600,00 en el art. 2.11.2) es por hijo y por ejercicio: la suma de la lista es Σ de topes individuales, no un tope único del agregado ni un tope escalado por número de hijos. Caso discriminante: dos hijos con 5.000,00 y 1.000,00 → $450.00 (un tope único daría $300.00 y «300 × 2» daría $600.00); en el art. 2.11.2 → $900.00 frente a $600.00 / $1,200.00.",
+      "adr": "004"
+    },
+    {
+      "article": "Cantabria 2.8",
+      "summary": "El cruce entre el porcentaje y el reparto del tope está en un gasto total del hijo de $2,000.00 tanto en el 15 %/300,00 como en el 30 %/600,00; en el punto exacto las dos ramas coinciden (0,15 y 0,30) y el importe es el tope. Por encima mandan el reparto (0,06 × 5.000,00 = 300,00).",
+      "adr": null
+    },
+    {
+      "article": "Cantabria 2.8",
+      "summary": "Justo por encima del cruce (total $2,000.01) la desviación del reparto respecto del 15 % es gasto × 7,5e-7, como mucho 0,0015 euros: el `u+0,01` no es observable al céntimo y lo que se prueba en él es que el importe se queda en el tope ($300.00 / $600.00) y nunca en $300.01 / $600.01.",
+      "adr": null
+    },
+    {
+      "article": "Cantabria 2.8",
+      "summary": "Redondeo: se redondea al céntimo más próximo (mitad al alza) y no se trunca. 0,15 × 1.999,99 = 299,9985 → $300.00 (truncado daría $299.99); 0,15 × 0,10 = 0,015 → $0.02.",
+      "adr": "003"
+    },
+    {
+      "article": "Cantabria 2.8",
+      "summary": "Suelo $0 por sumando y en el total: un gasto negativo (−$100.00, −$200.00) deja su sumando en $0.00 y no resta del otro hijo (ADR 003 §4.1, regla de las deducciones de la Oleada 2).",
+      "adr": "003"
+    },
+    {
+      "article": "Cantabria 2.11.2",
+      "summary": "La incompatibilidad del párrafo segundo se prueba como una puerta booleana: con `residence_in_depopulation_municipality` falso y los mismos gastos que en el caso con derecho, la salida es $0.00. El art. 2.8 no recibe indicador de residencia, así que ninguno de los dos scopes anula al otro y la exclusión la resuelve el llamador eligiendo scope (ver duda abierta).",
+      "adr": null
+    },
+    {
+      "article": "Cantabria 2.8 y 2.11.2",
+      "summary": "Umbral de tres años: el contrato congelado solo recibe gastos de hijos menores de tres años a la fecha de devengo, ya acotados al mes del cumpleaños (Manual 2025); la frontera de edad no es aseverable en el módulo y la clase `boundary_dates` no aplica (el ticket no la declara). Se documenta en §14 del fichero de tests, no se inventa un caso.",
+      "adr": "003"
+    },
+    {
+      "article": "Cantabria 2.8",
+      "summary": "El ticket declara `zero_divisor` sobre `total_deductible_expense_for_child`, y la spec congelada declara a la vez `> 0` como precondición del llamador: el caso está en el borde del contrato. Se resuelve leyendo el artículo, no blindando el divisor: el tipo es la regla positiva («un 15 por ciento» / «un 30 %»), el tope se enuncia como cota que solo muerde si el porcentaje la supera (15,00 < 300,00 y 30,00 < 600,00) y el prorrateo del párrafo primero reparte el tope entre varios contribuyentes con derecho sobre el mismo hijo, luego presupone un gasto del hijo que unos y otros comparten. Con 100,00 de gasto propio y el total del hijo a 0,00 el texto deduce $15.00 (art. 2.8) y $30.00 (art. 2.11.2); la cifra $0.00 no se sigue de ninguna de las tres frases del precepto. Resuelta por ADR 003 §4.4 (la precondición del llamador se documenta y no se enmascara: el scope no corrige ni inventa un resultado) y por la nota de redondeo de la spec congelada, cuyo `min(15 %; 300 / gasto total del hijo)` vale el tipo cuando el divisor se anula.",
+      "adr": "003"
+    },
+    {
+      "article": "W2-CB-03",
+      "summary": "La escala autonómica y la columna «cuota íntegra» del BOE están fuera de este contrato: las deducciones se restan de la cuota que calcula otro módulo y el precepto no trae escala. No hay límite de tramo que asignar al inferior (ADR 003 §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "W2-CB-03",
+      "summary": "`verify-scope --role oracle` sale en verde con `--base 0018c72` (el commit de arranque de este worktree). Con el `--base main` por defecto lista los ficheros de los tickets ya fusionados en la rama base (W2-CB-02, W2-IB-09, docs/LUFFY.md, flake.nix, scripts/…), que no son cambios de esta entrega: son commits de la rama de partida.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Cantabria 2.11.2, párrafo segundo",
+      "summary": "La «incompatibilidad» con el apartado 8 no la puede imponer el módulo: `CantabriaChildcareDeduction` no recibe ningún indicador de residencia y `CantabriaDepopulationChildcareDeduction` no recibe nada del 2.8, así que un llamador que sume los dos scopes con el mismo hijo resta 150,00 + 300,00. La modelización es defendible (el Manual 2025 admite simultanear el 2.8 y el 2.11.2 cuando los cónyuges residen en municipios distintos, y el indicador de residencia permite ese caso), pero el contrato no permite distinguir «un hijo común en municipio de despoblamiento» de «dos cónyuges en municipios distintos». Falta que el Planner decida si el 2.8 recibe el mismo booleano o si la exclusión se documenta como precondición del llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Cantabria 2.8 y 2.11.2, clase `zero_divisor`",
+      "summary": "Resuelta por ADR 003 §4.4: la spec congelada declara `total_deductible_expense_for_child > 0` como precondición del llamador y el ticket exige `edge_classes_strict` con la clase `zero_divisor`, así que el caso es un dato fuera de dominio y no un supuesto regulado; la precondición «se documenta y no se enmascara», de modo que el scope no puede corregirla devolviendo un `$0.00` que ninguna de las tres frases del precepto concede. Con el divisor a cero el término del reparto diverge y el `min(15 %; 300 / gasto total del hijo)` de la nota de redondeo congelada vale el tipo, que es lo que fijan los dos casos del §9 y del §13 (0,15 × 100,00 = $15.00 y 0,30 × 100,00 = $30.00, con el tope sin morder); el suelo en `$0` de ADR 003 §4.1 queda para las entradas que producen un importe negativo, como el total del hijo negativo del §9, no para anular una deducción positiva. Precedente fusionado de la misma tanda con la misma clase: W2-MU-15 (`src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md`), donde el divisor protegido deja la cuantía legal íntegra y no cero. El Coder corrige su módulo en `review/luffy-W2-CB-03-coder`; los dos valores esperados de este fichero se mantienen sin cambios.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Cantabria 2.8 y 2.11.2",
+      "summary": "El umbral «tres años» no es verificable en el módulo: el contrato no recibe edad ni fecha de nacimiento, y la regla del Manual 2025 (devengo hasta el día del cumpleaños, prorrateando el mes) se atribuye al llamador. Si el Integrador exige cubrir la edad en el módulo, hay que recongelar la spec con un campo de edad.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "W2-CB-03",
+      "summary": "La nota del backlog justifica el tope por descendiente citando «ADR 004 §4 y §8», pero el §4 de ADR-004 trata del mínimo autonómico y el art. 61.4.ª LIRPF: el fundamento del tope por descendiente es el §8 (precedente de W2-GA-14). La nota se lee bien, la cita está desviada; conviene corregirla al fusionar el fragmento.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk typecheck src/ccaa/tests/test_cantabria_childcare_deductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 68.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 33.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-03 --role oracle --base 0018c72",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala interpret --scope=<cada uno de los 46 tests> contra el módulo del Coder (medición, no puerta; no se lee el código): 44 de 46 en verde, fallan solo Test_Oracle_Cantabria_W2CB03_Art28_Zero_Divisor_Positive_Expense_15_00 ($0.00 ≠ $15.00) y Test_Oracle_Cantabria_W2CB03_Art2112_Zero_Divisor_Positive_Expense_30_00 ($0.00 ≠ $30.00)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CB-03 --coder-branch wave2/W2-CB-03/coder --oracle-branch wave2/W2-CB-03/oracle-r2 --base feat/wave2b-luffy --json (medición, no puerta): 23 fallidas de 46 en c, ocaml y python, con la primera aserción en 469 y el resto de casos sin ejecutar porque el programa de test se detiene ahí; la divergencia se escala en las dudas",
+      "status": "ok",
+      "duration_seconds": 606.0
+    },
+    {
+      "command": "clerk test -b ocaml|c|python sobre copia del fichero sin los dos casos del divisor cero con gasto positivo (la cola de 22 que el programa compilado nunca ejecuta; worktree desechable /tmp/cb03suffix): 44 de 44 en verde en los tres backends, 100 %",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
