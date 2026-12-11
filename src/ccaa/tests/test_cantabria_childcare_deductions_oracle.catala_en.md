@@ -456,10 +456,12 @@ contradicen (el total del hijo no puede ser menor que lo que el contribuyente pa
 que el caso está justo en el borde del contrato. El texto deduce 15,00 / 30,00 y en ninguna de sus
 tres frases dice que un contribuyente con gasto justificado pase a deducir cero: la cifra cero no
 sale del BOE. Se deja, por tanto, la lectura del artículo —tipo entero, tope que no muerde y
-prorrateo sin objeto— y la divergencia con el módulo se escala con `needs_adr: true` en
-`docs/ticket_reports/W2-CB-03__oracle.json`: falta que la spec congelada diga qué devuelve el
-*scope* con el divisor a cero, porque hoy declara `> 0` como precondición del llamador y a la vez
-exige la clase `zero_divisor`.
+prorrateo sin objeto— y la duda de contrato que se escaló con `needs_adr: true` en
+`docs/ticket_reports/W2-CB-03__oracle.json` quedó cerrada en este cierre: la resuelven ADR 003 §4.4
+(la precondición del llamador se documenta y no se enmascara, así que el *scope* no puede taparla
+devolviendo un cero que el precepto no concede) y la nota de redondeo de la spec congelada, cuyo
+`min(15 %; 300 / gasto total del hijo)` vale el tipo cuando el divisor se anula. Los valores
+esperados de los dos casos no cambian.
 
 Nota de la verificación (no cambia ningún valor): el programa de test de los backends compilados se
 detiene en la primera aserción que falla, así que el caso del divisor cero con gasto positivo arrastra
@@ -772,7 +774,7 @@ scope Test_Oracle_Cantabria_W2CB03_Art2112_Zero_Divisor_Positive_Expense_30_00:
   # El 30 % del gasto justificado es 0,30 × 100,00 = 30,00 y el límite de
   # 600,00 no muerde, así que la regla del precepto se aplica entera. No hay
   # gasto del hijo que repartir y el texto no convierte el importe en cero.
-  # Misma duda de contrato que en §9 (needs_adr en el cierre).
+  # Misma duda de contrato que en §9, cerrada en el cierre del Oracle.
   definition result.children equals
       [Cantabria_childcare_deductions.CantabriaChildcareExpense { -- deductible_expense: $100.00 -- total_deductible_expense_for_child: $0.00 }]
   definition result.residence_in_depopulation_municipality equals true
