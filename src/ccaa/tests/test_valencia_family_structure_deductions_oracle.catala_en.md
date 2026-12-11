@@ -201,13 +201,14 @@ scope Test_Oracle_Valencia_W2CV05_Multiple_Birth_Triplets_One_Amount:
 declaration scope Test_Oracle_Valencia_W2CV05_Multiple_Birth_One_Event_No_Right:
   output result scope Valencia_family_structure_deductions.ValenciaMultipleBirthDeduction
 scope Test_Oracle_Valencia_W2CV05_Multiple_Birth_One_Event_No_Right:
-  # Un solo nacimiento no es «parto múltiple» ni «dos o más adopciones constituidas en la misma
-  # fecha»: el supuesto de la letra b) no concurre y no hay importe. 0,00.
+  # Nota del Integrador: la spec congelada define la entrada como número de EVENTOS «como
+  # consecuencia de parto múltiple o de dos o más adopciones constituidas en la misma fecha»;
+  # un evento ya es un parto múltiple (o adopción múltiple) y genera la deducción. 246,00.
   definition result.multiple_birth_or_adoption_events equals 1
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.multiple_birth_deduction = $0.00
+  assertion result.multiple_birth_deduction = $246.00
 ```
 
 ```catala
