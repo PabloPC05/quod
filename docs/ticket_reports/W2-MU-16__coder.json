@@ -23,7 +23,7 @@
     },
     {
       "article": "1.Diecisiete.1",
-      "summary": "El límite de renta es estricto en las dos modalidades —«sea inferior a 25.000 euros en declaraciones individuales y 40.000 euros en conjuntas»— y se mide sobre la suma de la base imponible general y la del ahorro, que conserva su signo si la general es negativa: 24.999,99 y 39.999,99 dan derecho, 25.000,00 y 40.000,00 no.",
+      "summary": "El límite de renta es estricto en las dos modalidades —«sea inferior a 25.000 euros en declaraciones individuales y 40.000 euros en conjuntas»— y se mide sobre la suma de la base imponible general y la del ahorro, que conserva su signo si la general es negativa: 24.999,99 y 39.999,99 dan derecho, 25.000,00 y 40.000,00 no. Los tres puntos de cada umbral se prueban con el importe íntegro en la base general, para que la frontera sea el literal del precepto, y la comparación contra la suma de las dos bases tiene su propio test en cada modalidad (24.000,00 + 1.000,01 y 30.000,00 + 10.000,01).",
       "adr": "003"
     },
     {
@@ -63,13 +63,24 @@
       "summary": "La frontera de los 12 años del art. 1.Veintiuno no se puede probar en este módulo: la catala-metadata congelada recibe optical_aid_expenses ya depurado y no la edad, de modo que el umbral se aplica en el llamador y queda sin test. Si el Planner quiere una frontera de edad aquí, hay que recongelar la spec con esa entrada.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "CCAA_MURCIA (cierre de la tanda)",
+      "summary": "`python3 scripts/check_repo.py` en su modo completo está en rojo en esta rama, pero por el lado del Oracle y no por este módulo: avisa de que falta `docs/ticket_reports/W2-MU-16__oracle.json` y de que el `oracle_test_file` no tiene ningún `#[test]`, porque el trabajo del Oracle vive en su rama. El cruce ciego con las dos ramas fusionadas (coder-r2 + oracle-r2) sí está en verde: fronteras y clases de borde OK y 40/40 tests del Coder y 50/50 del Oracle en ocaml, python y c. La comprobación que ejercita este ticket —`--skip-legal-text --skip-symbol-index --skip-wave2-closures`— pasa en verde con los 20 avisos heredados de condiciones negativas de otros módulos.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_murcia_education_and_health_expense_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && for b in ocaml python c interpret; do clerk test --backend $b src/ccaa/tests/test_murcia_education_and_health_expense_deductions.catala_en.md; done'",
       "status": "ok",
-      "duration_seconds": 62.55
+      "duration_seconds": 58.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-MU-16 --coder-branch wave2/W2-MU-16/coder-r2 --oracle-branch wave2/W2-MU-16/oracle-r2",
+      "status": "ok",
+      "duration_seconds": 65.0
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/murcia/murcia_education_and_health_expense_deductions.catala_en.md",
