@@ -69,7 +69,7 @@ scope Test_W2CB09_Tipo_Redondeo_Hacia_Abajo:
   definition result.qualifying_works_expenses_paid equals $0.03
   definition result.filing_mode equals Individual
   definition result.declarants_with_disability_at_least_65 equals 0
-  # El 15 % de 0,03 euros son 0,0045 euros: la mitad exacta de un céntimo se queda en 0,00 porque el céntimo aún no se alcanza.
+  # El 15 % de 0,03 euros son 0,0045 euros, por debajo del medio céntimo: la conversión única a `money` redondea a 0,00 (ADR 003 §3.d.1 y §3.e.1).
   assertion result.home_improvement_deduction = $0.00
 ```
 ```catala
@@ -80,7 +80,7 @@ scope Test_W2CB09_Tipo_Redondeo_Hacia_Arriba:
   definition result.qualifying_works_expenses_paid equals $0.10
   definition result.filing_mode equals Individual
   definition result.declarants_with_disability_at_least_65 equals 0
-  # El 15 % de 0,10 euros son 0,015 euros, que suben a 0,02 al céntimo más próximo (ADR 003 §3.d.1).
+  # El 15 % de 0,10 euros son 0,015 euros, medio céntimo exacto, que redondea hacia arriba a 0,02 alejándose de cero (ADR 003 §3.d.1 y §3.e.1).
   assertion result.home_improvement_deduction = $0.02
 ```
 
