@@ -97,7 +97,12 @@ su comunidad: el `5.Cuatro` extremeño no es el gallego), y `W2-CV-06` no recibe
 
 ## 4. Cifras medidas de la verificación
 
-Máquina en reposo y devShell ya compilado (`/usr/bin/time`, comandos tal cual los pide el prompt):
+`/usr/bin/time` y devShell ya compilado, comandos tal cual los pide el prompt. **Aviso:** estas
+cifras de reloj se tomaron con la máquina razonablemente libre; después el mismo host quedó
+sobresaturado (load 20,7 sobre 6 cores, CPU PSI *some* al 90 %, con 15 worktrees corriendo
+`clerk typecheck` a la vez) y en ese estado cualquier tiempo de reloj deja de ser comparable. Los
+números absolutos son indicativos: lo que sostiene la decisión son las tres cifras estructurales de
+la última columna.
 
 | Paso | Antes | Ahora |
 | :--- | ---: | ---: |
@@ -108,6 +113,9 @@ Máquina en reposo y devShell ya compilado (`/usr/bin/time`, comandos tal cual l
 | `check_repo.py` | 17,67 s (sin skips) | 0,85 s (`--skip-legal-text --skip-symbol-index --skip-wave2-closures`) |
 | `check_contracts.py` + `verify-scope` | 0,34 s | 0,34 s |
 | **Total de la puerta** | **≈ 90,4 s** | **≈ 54,9 s** con `--file` (≈ 71,4 s con el fallback de hoy) |
+
+Lo que no depende de la carga del host: **1 sesión de `nix develop` en vez de 5**, **un fichero de
+test en vez de los 5.144 del proyecto**, y **el texto legal por fichero en vez del repo entero**.
 
 Eso es un −39 % medido en reposo y, sobre todo, **una sola sesión de `nix develop` en vez de cinco**.
 Los 2 min 22 s y los 58 s de la tanda real se midieron con la máquina cargada de agentes en paralelo;
