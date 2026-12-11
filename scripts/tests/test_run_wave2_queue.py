@@ -1832,7 +1832,9 @@ class WatchTest(QueueTestCase):
             self.sleeps.append(seconds)
             self.integrate_now(dependency)
 
-        queue = self.make_queue(watch=True, watch_interval=45.0, sleep=sleep_then_integrate)
+        queue = self.make_queue(
+            watch=True, watch_interval=45.0, sleep=sleep_then_integrate, run=FakeGit()
+        )
         outcomes = queue.run_queue(selected=["W2-GA-02"], max_watch_cycles=3)
 
         self.assertEqual([outcome.ticket.id for outcome in outcomes], ["W2-GA-02"])
@@ -1860,7 +1862,8 @@ class WatchTest(QueueTestCase):
             path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
         queue = self.make_queue(
-            watch=True, watch_interval=10.0, max_retries=0, sleep=sleep_then_requeue
+            watch=True, watch_interval=10.0, max_retries=0, sleep=sleep_then_requeue,
+            run=FakeGit(),
         )
         outcomes = queue.run_queue(max_watch_cycles=2)
 
@@ -1875,8 +1878,8 @@ class WatchTest(QueueTestCase):
         """Sin nada abierto no hay ni un ciclo de espera: el demonio cierra en la primera pasada."""
         self.single_ticket_repo()
 
-        queue = self.make_queue(watch=True, watch_interval=45.0)
-        outcomes = queue.run_queue()
+        queue = self.make_queue(watch=True, watch_interval=45.0, run=FakeGit())
+        outcomes = queue.run_queue(max_watch_cycles=1)
 
         self.assertEqual([outcome.status for outcome in outcomes], ["READY_TO_MERGE"])
         self.assertEqual(self.sleeps, [])
@@ -1894,7 +1897,7 @@ class WatchTest(QueueTestCase):
             }
         )
 
-        queue = self.make_queue(watch=True, watch_interval=10.0)
+        queue = self.make_queue(watch=True, watch_interval=10.0, run=FakeGit())
         self.assertEqual(queue.run_queue(max_watch_cycles=2), [])
         self.assertEqual(self.sleeps, [10.0, 10.0])
         self.assertEqual(self.runner.calls, [])
@@ -1951,8 +1954,8 @@ class WatchTest(QueueTestCase):
         def interrupt(_seconds: float) -> None:
             raise KeyboardInterrupt
 
-        queue = self.make_queue(watch=True, watch_interval=1.0, sleep=interrupt)
-        outcomes = queue.run_queue()
+        queue = self.make_queue(watch=True, watch_interval=1.0, sleep=interrupt, run=FakeGit())
+        outcomes = queue.run_queue(max_watch_cycles=3)
 
         # Lo que ya cruzó antes de la señal no se pierde ni se relanza.
         self.assertEqual([outcome.ticket.id for outcome in outcomes], ["W2-GA-01"])
@@ -1971,8 +1974,10 @@ class WatchTest(QueueTestCase):
             }
         )
 
-        queue = self.make_queue(watch=True, watch_interval=1.0, ccaa=["navarra"])
-        outcomes = queue.run_queue()
+        queue = self.make_queue(
+            watch=True, watch_interval=1.0, ccaa=["navarra"], run=FakeGit()
+        )
+        outcomes = queue.run_queue(max_watch_cycles=2)
 
         self.assertEqual([outcome.ticket.id for outcome in outcomes], ["W2-NA-01"])
         self.assertEqual(
@@ -1991,8 +1996,10 @@ class WatchTest(QueueTestCase):
             }
         )
 
-        queue = self.make_queue(watch=True, watch_interval=1.0, exclude_ccaa=["navarra"])
-        outcomes = queue.run_queue()
+        queue = self.make_queue(
+            watch=True, watch_interval=1.0, exclude_ccaa=["navarra"], run=FakeGit()
+        )
+        outcomes = queue.run_queue(max_watch_cycles=2)
 
         self.assertEqual([outcome.ticket.id for outcome in outcomes], ["W2-GA-01"])
         self.assertEqual(self.sleeps, [])
@@ -2005,8 +2012,8 @@ class WatchTest(QueueTestCase):
         ]
         self.repo({CCAA: fragment_payload(CCAA, tickets)})
 
-        queue = self.make_queue(watch=True, watch_interval=1.0)
-        outcomes = queue.run_queue(selected=["W2-GA-01"])
+        queue = self.make_queue(watch=True, watch_interval=1.0, run=FakeGit())
+        outcomes = queue.run_queue(selected=["W2-GA-01"], max_watch_cycles=2)
 
         self.assertEqual([outcome.ticket.id for outcome in outcomes], ["W2-GA-01"])
         self.assertEqual(self.sleeps, [])
