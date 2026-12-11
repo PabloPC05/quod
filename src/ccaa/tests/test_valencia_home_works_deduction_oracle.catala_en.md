@@ -873,4 +873,12 @@ scope Test_Oracle_Valencia_W2CV17_Zero_Works_Twenty_Cents_At_Half:
    `docs/ticket_reports/W2-CV-17__oracle.json`, porque el ADR 003 §4.4 sostiene lo contrario —«las
    precondiciones son del llamador y se documentan, no se enmascaran»: un dato fuera de dominio no se
    corrige ni se inventa un resultado— y mientras no se escriba cuál de los dos preceptos manda sobre
-   estas entradas, módulo y Oracle no pueden coincidir en esos siete casos.
+   estas entradas, módulo y Oracle no pueden coincidir en esos siete casos. Una segunda pasada ciega
+   reproduce lo mismo sobre el commit `458e614` (siete fallos y la misma aserción, que ahora es la línea
+   698 solo porque el arreglo de una cita añadió un renglón). La pregunta que queda es acotada: en seis
+   de los siete el importe es 0,00 bajo cualquier lectura que conteste, y lo único en juego es si el
+   scope debe contestar o declarar la entrada precondición del llamador; en `Ownership_Over_One_Clamped`
+   el importe sí depende de la lectura (1.100,00 con el tope acotado en `[0, 1]` frente a 1.200,00 sin
+   acotar) y solo las `rounding_notes` congeladas lo fijan. Si el ADR se pronuncia por §4.4 estos casos
+   no pueden seguir siendo tests —un `#[test]` afirma valores de salida y no puede afirmar que una
+   entrada se rechaza— y la frontera tendría que ser una precondición declarada en el módulo.
