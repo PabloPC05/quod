@@ -1,0 +1,130 @@
+{
+  "ticket_id": "W2-CA-08",
+  "role": "oracle",
+  "module": "Canarias_primary_residence_rent_deductions",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01",
+    "$740.00",
+    "$760.00",
+    "$1,200.00",
+    "$46,455.00",
+    "$61,770.00",
+    "$15,315.00",
+    "10 %",
+    "24 %",
+    "25 %",
+    "40 años",
+    "75 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "15.1",
+      "summary": "El 24 % se compone en decimal sobre la cantidad satisfecha y se convierte a money una sola vez; después se aplica el tope anual en money. 500,00 × 24 % = 120,00; 1.234,55 × 24 % = 296,292 → $296.29 y 1.234,62 × 24 % = 296,3088 → $296.31. El 24 % nunca cae en un medio céntimo (0,0024 × k no vale 0,005 para ningún k entero), así que ningún caso del art. 15 depende de un empate de redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "15.1.a)",
+      "summary": "«no hayan obtenido rentas superiores a 46.455 euros» es `rentas <= 46.455,00` (ADR 003 §1.1, fila «no supere / no exceda»), con rentas = base imponible general + base imponible del ahorro por el art. 17: 40.000,00 + 6.455,00 = 46.455,00 deduce 740,00 y 46.455,01 no deduce nada. El incremento de 15.315 euros es solo de la conjunta (46.455,00 + 15.315,00 = 61.770,00): 61.770,00 en individual no da derecho y 46.456,00 en conjunta sí.",
+      "adr": "003"
+    },
+    {
+      "article": "15.1.b)",
+      "summary": "«excedan del 10% de las rentas» es estricto (ADR 003 §1.1, fila «exceda de U»): con renta 10.000,00 el 10 % son 1.000,00, el alquiler de 1.000,00 NO deduce y 1.000,01 sí deduce 240,00. Las subvenciones se descuentan de las rentas y no del alquiler: 10.000,00 − 2.000,00 = 8.000,00 desplaza el umbral a 800,00, y el mismo alquiler de 800,01 da el mismo resultado que con renta 8.000,00 sin subvención. La comparación va en decimal (ADR 003 §3.a) para que el redondeo de money no desplace el umbral un céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "15.1, párrafo del máximo incrementado",
+      "summary": "«inferior a 40 años» es `edad < 40` y «igual o superior a 75 años» es `edad >= 75` sobre la edad cumplida a la fecha de devengo (art. 61.3.ª LIRPF): con 1.200,00 de cuota previa, 39 años da $760.00, 40 años vuelve a $740.00, 74 años se queda en $740.00 y 75 años alcanza $760.00. Los dos topes se prueban además en u − 0,01, u y u + 0,01 sobre la cantidad satisfecha: 739,99 en 3.083,29; 740,00 en 3.083,33 y 740,00 (recortado de 740,01) en 3.083,37; 759,99 en 3.166,62; 760,00 en 3.166,66 y en 3.166,67.",
+      "adr": "002"
+    },
+    {
+      "article": "15.1 y 15.1.b), tope frente a redondeo",
+      "summary": "El redondeo al céntimo y el tope anual conmutan en los dos scopes porque el tope es un importe limpio: el producto decimal se acota al tope y se redondea, o se redondea y se acota, y sale el mismo céntimo (3.083,33 → 739,9992 → $740.00; 3.166,66 → 759,9984 → $760.00; 4.800,04 → 1.200,01 → $1.200.00). Ningún valor esperado de este fichero depende de esa elección de orden.",
+      "adr": "003"
+    },
+    {
+      "article": "15 bis",
+      "summary": "El 25 % de las cantidades satisfechas con tope de 1.200,00 anuales y nivel de renta no superior a 46.455,00 (61.770,00 en conjunta), sin requisito del 10 % ni tope por edad: 1.000,00 × 25 % = $250.00; 4.799,96 → $1,199.99; 4.800,00 → $1.200.00; 4.800,04 → $1.200.00 y 6.000,00 → $1.200.00. El empate del 25 % sí existe (100,02 × 25 % = 25,005) y la mitad va hacia arriba: $25.01 y $25.02.",
+      "adr": "003"
+    },
+    {
+      "article": "15 y 15 bis, suelo $0",
+      "summary": "Toda deducción en cuota es una minoración: una cantidad satisfecha negativa, una renta negativa o una subvención mayor que la renta no pueden producir un importe negativo. −100,00 × 24 % = −24,00 → $0.00; −1.000,00 × 25 % = −250,00 → $0.00. En cambio el signo de la base imponible se conserva (ADR 003 §4.1): con base general de −1.000,00 el requisito de renta se cumple y 500,00 × 24 % = $120.00.",
+      "adr": "003"
+    },
+    {
+      "article": "15 y 15 bis, sujeción de la tributación conjunta",
+      "summary": "Los dos topes legales son anuales por contribuyente, no por declaración: en conjunta la misma cantidad satisfecha de 10.000,00 da $740.00 con 50 años y $760.00 con 35 años en el art. 15, y $1.200.00 en el 15 bis, nunca el doble.",
+      "adr": "003"
+    },
+    {
+      "article": "15, edad del llamador",
+      "summary": "La metadata congelada recibe taxpayer_completed_age como entero, así que la conversión de la fecha de nacimiento en edad la hace el llamador y el contrato se fija con Fiscal_types.CompletedAge: nacido el 29 de febrero de 1984 tiene 40 años el 28 de febrero de 2026 (aniversario recortado al último día de febrero) y 39 el 27 de febrero; nacido el 28 de febrero de 1951 tiene 75 años el 28 de febrero de 2026 y 74 el nacido el 1 de marzo. Es la única evidencia posible de la clase boundary_dates, porque ninguno de los dos artículos tiene fecha propia.",
+      "adr": "003"
+    },
+    {
+      "article": "15 y 15 bis, ausencia de escala",
+      "summary": "Ninguno de los dos scopes recibe cuota íntegra autonómica ni base liquidable: la deducción se calcula solo con la cantidad satisfecha, las dos bases imponibles, el modo de tributación, las subvenciones y la edad. Por eso este fichero no lleva tramos de escala ni la comprobación de la columna «cuota íntegra» del cuadro del BOE: no hay magnitud donde meterlos y la escala de Canarias pertenece a Canarias_scale.",
+      "adr": null
+    },
+    {
+      "article": "15.1 y 15 bis, cadena de excepciones",
+      "summary": "No hay ninguna excepción que probar: los requisitos del art. 15.1 son copulativos (a y b) y el 15 bis fija un único requisito de renta, así que cada requisito fallido hunde el importe en $0.00 por sí solo, con el resto cumplido. La prueba de que el modelo no inventa una prelación es que cada caso de requisito fallido falla en solitario.",
+      "adr": null
+    },
+    {
+      "article": "15.1 y 15.1 bis, hechos que acredita el llamador",
+      "summary": "El supuesto de dación en pago del art. 35 bis, la residencia en la vivienda por más de un año y la declaración del NIF del arrendador, de la referencia catastral y del canon arrendaticio son hechos constitutivos que la metadata congelada no recibe: quien invoca el scope afirma que concurren y el fichero no puede hacerlos fallar (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "cierre del ticket",
+      "summary": "Recálculo ciego de los 62 casos desde el texto fijado sin ejecutar el módulo: las dos fórmulas de §2 (24 % de la cantidad satisfecha si las rentas no superan 46.455,00 / 61.770,00 y el alquiler excede del 10 % de las rentas netas de subvención, con tope 740,00 o 760,00; y 25 % con tope 1.200,00 y el mismo requisito de renta) reproducen los 62 valores esperados al céntimo. Ningún caso se ha ajustado a lo que devuelve el módulo, que no se ha leído.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "15 bis, comentario de la spec congelada frente a su interfaz",
+      "summary": "El comentario de CanariasDeedInLieuRentDeduction congela que «en tributación conjunta cada contribuyente aplica su límite individual y se suman las deducciones», pero el scope recibe una sola cantidad satisfecha y devuelve un único money: no puede sumar nada. La lectura que he congelado es que el llamador invoca el scope una vez por contribuyente (con su alquiler y su edad) y suma las salidas, de modo que el tope de 1.200,00 por contribuyente es el que se prueba en §11.15. Si la integración lo invoca una sola vez con el alquiler de la unidad familiar, la deducción saldrá 1.200,00 donde la ley y el Manual permiten 2.400,00; conviene que el contrato se escriba al lado del scope o que la interfaz reciba el número de contribuyentes.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15.1, párrafo primero",
+      "summary": "El texto canario dice «con un máximo de 740 euros anuales» y no añade «por contribuyente»; la unidad por contribuyente sale del Manual de Renta 2025 (nota del backlog), no del BOE fijado. Los casos de §8 fijan que el tope no se dobla en conjunta, que es lo que dice el Manual, pero es una lectura del Manual y no del precepto.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "15.1.b)",
+      "summary": "El precepto manda descontar las subvenciones de las rentas y no contempla que superen a la renta. Con rentas 0,00 y 2.000,00 de subvención la renta neta es −2.000,00, el umbral del 10 % es −200,00 y cualquier alquiler positivo lo excede, de modo que el 24 % se aplica íntegro. Es la lectura literal, y el único caso que he escrito con ese supuesto (§4.8) lleva además un alquiler negativo, que se acota en $0.00; si el módulo acota la renta neta en $0.00 el resultado no cambia ahí, pero sí cambiaría en un caso con alquiler positivo, que no he congelado por esa misma duda.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "15.1 y 15 bis, orden del redondeo y del tope",
+      "summary": "Ni el BOE ni el ADR 003 dicen si el tope anual se aplica al producto en decimal y se redondea después o al revés. He comprobado que en los dos scopes los dos órdenes dan el mismo céntimo porque los topes son importes limpios (3.083,33; 3.166,66; 4.800,04), así que ningún valor esperado depende de ello; la duda queda documental para el día en que un tope con céntimos llegue a un artículo de este bloque.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-08 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
