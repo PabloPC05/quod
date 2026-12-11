@@ -1,0 +1,129 @@
+{
+  "ticket_id": "W2-CV-02",
+  "role": "oracle",
+  "module": "Valencia_minimum",
+  "thresholds_verified": [
+    "65 años",
+    "75 años",
+    "tres años",
+    "33 %",
+    "65 %",
+    "$6,105",
+    "$1,265",
+    "$1,540",
+    "$2,640",
+    "$2,970",
+    "$4,400",
+    "$4,950",
+    "$3,080",
+    "$3,300",
+    "$9,900",
+    "$2,400",
+    "$1,150"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "2 bis.1",
+      "summary": "El mínimo del contribuyente es 6.105 euros (letra a), más 1.265 si la edad es superior a 65 años y 1.540 adicionales si es superior a 75 (letra b). «Edad superior a» se aplica con 65 y 75 años cumplidos a la fecha de devengo, de modo que 64 años dan 6.105, 65 y 66 dan 7.370, y 75 y 76 dan 8.910: el segundo aumento es adicional y no sustitutivo. Los dos umbrales se comprueban también con el 65.º y el 75.º aniversario el mismo día del devengo, el día anterior, y con un nacido el 29 de febrero (74 años al 28-02-2026, 73 el 27-02-2026 y 75 al 28-02-2027).",
+      "adr": "002"
+    },
+    {
+      "article": "2 bis.2.a)",
+      "summary": "Los ordinales del mínimo por descendientes son 2.640, 2.970, 4.400 y 4.950 euros, y el quinto y siguientes repiten 4.950 («por el cuarto y siguientes»): 10 y 8 años dan 5.610; 10, 8 y 6 dan 10.010; 10, 8, 6 y 4 dan 14.960; cinco descendientes dan 19.910. El ordinal lo aporta el orden de la lista, que el llamador entrega ya depurada (nota 2 de Minimo_personal).",
+      "adr": null
+    },
+    {
+      "article": "2 bis.2.b)",
+      "summary": "El aumento de 3.080 euros se devenga con «menor de tres años», que es `completed_age < 3` a la fecha de devengo: 2 años dan 5.720, los tres años exactos 2.640 y 4 años 2.640. Un nacido el 29 de febrero cumple el 28 de febrero de 2026 y conserva el aumento, y el tercer aniversario que cae en fin de mes lo pierde.",
+      "adr": "003"
+    },
+    {
+      "article": "2 bis.2.b) y 58.2 LIRPF",
+      "summary": "El aumento de 3.080 euros se aplica también en la ventana de adopción o acogimiento del art. 58.2, párrafo segundo, LIRPF (con independencia de la edad del menor y una sola vez, aunque el menor tenga además menos de tres años: 5.720 y no 8.800), porque el art. 2 bis sustituye cuantías y no supuestos.",
+      "adr": "004"
+    },
+    {
+      "article": "61.4.ª",
+      "summary": "El descendiente o ascendiente fallecido en el período computa por 2.400 euros o 1.150 euros, que sustituyen la cuantía del art. 2 bis y también el aumento del art. 2 bis.2.b): un fallecido de dos años da 2.400 y no 5.720, y un ascendiente fallecido de 86 años da 1.150 y no 2.805. La misma norma no alcanza al mínimo por discapacidad de esa persona, que se computa íntegro con el grado que tuviera (3.300).",
+      "adr": "004"
+    },
+    {
+      "article": "2 bis.3",
+      "summary": "El mínimo por ascendientes es 1.265 euros y 2.805 con 75 años o más (1.265 + 1.540 del art. 59.2 LIRPF): 70 y 74 años dan 1.265, y 75 o 76 dan 2.805, con el aniversario recortado al 28 de febrero para los nacidos el 29 (1.265 al 28-02-2026 y 2.805 al 28-02-2027).",
+      "adr": "002"
+    },
+    {
+      "article": "2 bis.4",
+      "summary": "El mínimo por discapacidad del contribuyente es 3.300 euros y 9.900 con grado igual o superior al 65 por ciento, más 3.300 del párrafo segundo del art. 60.1: 33 % sin asistencia da 3.300, con asistencia 6.600, y el 65 % da 13.200 con o sin el booleano de asistencia, porque la condición del aumento es disyuntiva («o un grado … igual o superior al 65 por ciento») y no se cobra dos veces. Sin grado acreditado no hay persona con discapacidad (art. 60.3) y el booleano de asistencia no suma nada.",
+      "adr": null
+    },
+    {
+      "article": "2 bis.4.b)",
+      "summary": "Por cada ascendiente o descendiente con discapacidad son 3.300 euros (9.900 con el 65 %) más 3.300 del párrafo segundo del art. 60.2, prorrateados entre los contribuyentes con derecho a esa persona: uno con el 33 % da 3.300, con el 65 % 13.200, y dos con el 33 % y asistencia dan 6.600 cada uno. Un familiar sin grado acreditado no suma aunque el booleano de asistencia esté a cierto.",
+      "adr": null
+    },
+    {
+      "article": "61.1.ª",
+      "summary": "El prorrateo del mínimo por descendientes, ascendientes y discapacidad se arrastra en `decimal` y se convierte a `money` una sola vez: 2.640/3 + 2.970/7 + 4.400/3 = 2.770,9523… da 2.770,95 y no los 2.770,96 de redondear cada fracción; 1.265/3 dos veces da 843,33 y no 843,34; 6.600/7 dos veces da 1.885,71 y no 1.885,72; y con el aumento dentro de la fracción, 2.640/7 + 2.970/3 + 7.480/3 = 3.860,4761… da 3.860,48 y no 3.860,47. El mínimo del contribuyente y el de su propia discapacidad no se prorratean.",
+      "adr": "003"
+    },
+    {
+      "article": "56.3",
+      "summary": "El mínimo personal y familiar autonómico es la suma de los cuatro mínimos del art. 2 bis, sin más ajuste: 6.105 + 2.640 + 1.265 + 3.300 = 13.310 en el caso general, 44.825 con los importes máximos del módulo y 14.409,99 con los cuatro importes ya prorrateados de este fichero.",
+      "adr": null
+    },
+    {
+      "article": "2 bis.4 y 61.1.ª",
+      "summary": "El mínimo del contribuyente y el de su propia discapacidad no se prorratean nunca (no dependen de otro declarante); el prorrateo de la discapacidad se aplica persona a persona con el `taxpayers_sharing_minimum` de cada una, no con un divisor único de la lista.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "61.4.ª",
+      "summary": "La `catala-metadata` congelada no nombra el art. 61.4.ª LIRPF: su comentario solo dice que el módulo «sustituye las cuantías del art. 2 bis.2», mientras que el fallecimiento del descendiente o ascendiente sí se resuelve con la cuantía estatal de 2.400 / 1.150 euros (nota 3 del ticket y ADR 004 §4). El caso está escrito y el desacuerdo entre la implementación y él no se puede resolver por spec: si el Coder no lo implementó, el hallazgo es de la spec y se cierra con una nota en el comentario del `scope`, no cambiando el test.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "61.1.ª y 2 bis.2",
+      "summary": "El ordinal del descendiente o ascendiente fallecido no está fijado: mis casos suponen que el fallecido ocupa su puesto en la lista depurada y que el superviviente conserva el suyo (primer descendiente vivo de 10 años = 2.640 y segundo fallecido = 2.400). Si `Minimo_personal` excluyera al fallecido de la lista, el superviviente pasaría a ser el segundo ordinal y el total cambiaría de 5.040 a 5.370. Falta que el Planner fije en la nota de `Minimo_personal` si la lista conserva o no el puesto del fallecido.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2 bis.2.b) y 2 bis.3.b)",
+      "summary": "La fecha con la que el módulo calcula la edad del descendiente y del ascendiente no está declarada en la `catala-metadata` (solo el contribuyente lleva `taxpayer_birth_date` y `accrual_date`); los dos `scope` reciben `accrual_date` y la nota 4 de `Minimo_personal` computa la edad del fallecido a la fecha de fallecimiento. Mis casos no dependen de esa elección porque el fallecido computa por 2.400 / 1.150 sin mirar su edad, pero conviene escribirlo en el comentario del `scope` antes de que un caso límite (fallecido que cumple 3 o 75 años dentro del ejercicio) decida por nosotros.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 125.01
+    },
+    {
+      "command": "control negativo de la puerta: con `definition result.campo_inventado_para_control_negativo equals $1` insertado en Test_W2CV02_Oracle_Uno_Age_64, clerk typecheck devuelve ERROR en la línea de la sonda y sale con 123; el fichero se restaura y cmp confirma que queda idéntico byte a byte al que había pasado el typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-02 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: la entrega del Oracle se cierra con el typecheck y el cruce contra la implementación lo hace la auditoría streaming, AGENTS.md §5.2 y §5.13)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
