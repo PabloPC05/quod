@@ -1,0 +1,151 @@
+{
+  "ticket_id": "W2-CM-02",
+  "role": "coder",
+  "module": "CastileLaMancha_birth_and_family_deductions",
+  "thresholds_verified": [
+    "$27,000.00",
+    "$36,000.00",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "1.a), 1.b) y 1.c)",
+      "summary": "La deducción es por parto o adopción y no por declaración: el precepto escalona las cuantías por «partos o adopciones de un hijo», «de dos hijos» y «de tres o más hijos», de modo que dos partos de un hijo dan 200 euros (100 + 100) y no los 500 de un parto de dos. La entrada es una lista con un elemento por parto del período, ya depurada por el derecho al mínimo por descendientes, que es un hecho acreditado del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "1.c) y 2.2",
+      "summary": "Se transcriben también la letra c) del art. 1 (línea 137 de la norma fijada) y el apartado 2 del art. 2 (línea 147), que los bloques de `source_lines` del ticket no alcanzan: sin ellos el módulo no tendría texto que respalde los 900 euros de tres o más hijos ni los 300 y 900 euros de la familia numerosa con el grado del 65 %. Se abren en `sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md` con su línea y se copian byte a byte, sin resumir.",
+      "adr": null
+    },
+    {
+      "article": "13.2",
+      "summary": "«No sea superior a» se traduce en `<=` (ADR 003 §1.1): 27.000,00 euros exactos en tributación individual y 36.000,00 en conjunta dan derecho a la deducción y el céntimo siguiente la deja en cero. La magnitud comparada es la suma de la base imponible general y la del ahorro, en `money` y sin conversión.",
+      "adr": "003"
+    },
+    {
+      "article": "13.2 con arts. 48.a y 50.3 LIRPF",
+      "summary": "Una base imponible negativa se conserva con su signo al sumarla: el límite se cumple igual y el módulo no la recorta a cero antes de comparar. Se prueba con las dos bases negativas en los tres scopes y con la base del ahorro negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "2.1.a), 2.1.b), 2.2 y 13.2",
+      "summary": "Las cuatro cuantías de la familia numerosa son supuestos excluyentes y los resuelve la ley, no el contribuyente: se modelan con `label`/`exception` encadenadas —la general de 200 euros como regla base, la especial de 400, los 300 de la general con el grado del 65 % y los 900 de la especial con ese grado, cada una con su condición positiva— y no con condiciones negativas del llamador (AGENTS.md §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "2.2",
+      "summary": "«300 y 900 euros, respectivamente» se lee en el orden de las letras del apartado 1: 300 para la categoría general y 900 para la especial, que son las dos cuantías a las que el apartado 2 dice que se aplican, respectivamente.",
+      "adr": null
+    },
+    {
+      "article": "2.2 con arts. 60 y 61 LIRPF",
+      "summary": "El grado «igual o superior al 65 por ciento» y su reconocimiento son un hecho acreditado del llamador: entra como booleano ya resuelto contra el umbral, porque el grado lo declara otra Administración y el baremo no está en `sources/`.",
+      "adr": "003"
+    },
+    {
+      "article": "13.4, párrafo segundo, con art. 61.1.ª LIRPF",
+      "summary": "El prorrateo entra como fracción ya calculada por el llamador: la proporción depende de cuántos contribuyentes tienen derecho sobre los mismos descendientes y de si alguno incumple el art. 13.2, datos de la unidad familiar que el módulo no reconstruye. La fracción se acota en `[0, 1]` por los dos extremos (ADR 003 §3.e.2) y 1 significa que no hay reducción.",
+      "adr": "003"
+    },
+    {
+      "article": "13.4, párrafo segundo, y 1, 2 y 2 bis",
+      "summary": "Un solo redondeo (ADR 003 §3.d.1): la suma de las cuantías de cada parto se hace sobre céntimos exactos y el único producto de la cadena es esa suma por la fracción del prorrateo, compuesta en `decimal` y convertida a `money` una sola vez.",
+      "adr": "003"
+    },
+    {
+      "article": "1, 2 y 2 bis",
+      "summary": "Suelo en `$0` en el total y en cada sumando (ADR 003 §4.1): una deducción en cuota no es una minoración negativa. La lista vacía del art. 1 da 0,00 euros porque `Money.sum` de una lista vacía es cero, y una fracción de prorrateo negativa tampoco produce un importe negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "2 bis.2 y 2 bis.3",
+      "summary": "La condición de familia monoparental —hijos menores de edad o mayores con medidas de apoyo, convivencia, dependencia económica exclusiva con derecho a la totalidad del mínimo por descendientes y sin anualidades por alimentos— y la exclusión de la persona viuda condenada por sentencia firme por homicidio doloso son hechos acreditados del llamador: el módulo no juzga sentencias ni reconstruye la unidad familiar y recibe `single_parent_family = false` cuando concurren.",
+      "adr": "003"
+    },
+    {
+      "article": "13.3",
+      "summary": "Las tres deducciones se calculan por separado: el art. 13.3 declara incompatibles las del art. 2 y el art. 9 ter y las del art. 2 bis y el art. 9 quater, pero no las de los arts. 1, 2 y 2 bis entre sí, de modo que cada scope publica la suya y la incompatibilidad con las deducciones de otros tickets se resuelve en el llamador.",
+      "adr": null
+    },
+    {
+      "article": "1, 2, 2 bis y 13.2",
+      "summary": "Las cuantías fijas (100, 500, 900, 200, 400, 300 y 900 euros) y el 65 % son importes y un hecho que el texto fija, no fronteras que se puedan cruzar: se prueban por su valor exacto. Los únicos umbrales con céntimos son 27.000,00 y 36.000,00 euros, que llevan las tres pruebas de frontera en los tres scopes.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "13.4, párrafo segundo, y 2 bis",
+      "summary": "El párrafo segundo del art. 13.4 limita la reducción por prorrateo a las deducciones «previstas en los artículos 1, 2, 5 y 6.2» y no menciona el art. 2 bis, pero la catala-metadata congelada da `proration_share` al scope de la familia monoparental y el módulo la aplica tal como la spec fija. En la práctica la familia monoparental exige que los hijos dependan de forma exclusiva de un progenitor, así que el llamador pasará el valor por defecto 1; si el Planner quiere cerrar la lectura, basta con que confirme que el art. 2 bis queda fuera del prorrateo. No se ha cambiado la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "13.2",
+      "summary": "En tributación conjunta el módulo compara la suma de las dos bases tal como llegan, y no puede comprobar que sean las de la unidad familiar: se documenta como contrato del llamador, igual que en el resto de la tanda.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "1",
+      "summary": "Un elemento de `children_per_birth` igual a cero o negativo es un dato fuera de contrato del llamador (ADR 003 §4.4): el módulo no lo corrige ni inventa un parto, simplemente no aporta sumando. Se deja escrito en el contrato del scope.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/check_boundaries.py",
+      "summary": "La fusión `docs/WAVE2_BACKLOG.json` de este checkout todavía no incluye W2-CM-02 —la rama parte de un commit anterior al Integrador—, así que la ejecución del script sobre el repo no verifica mecánicamente este ticket. La cobertura se comprobó con `python3 scripts/check_boundaries.py --root <directorio temporal propio>` sobre un backlog de una sola entrada construido desde `docs/wave2_backlog/castilla_la_mancha.json`: 1/1 tickets con las tres fronteras en dinero y 1/1 con sus tres clases de entrada, sin avisos. Queda además acreditada por los 51 tests del módulo hasta que el Integrador regenere la fusión.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/orchestrate_wave2.py verify-scope",
+      "summary": "El comando del prompt usa la base por defecto `main`, que en este worktree está por detrás de la rama de integración (`feat/wave2b-luffy`), así que el diff `main...HEAD` incluye cientos de ficheros de otros tickets y la puerta falla por ellos. Ejecutado con `--base feat/wave2b-luffy`, que es el punto de partida real de la rama, el único diff son los tres ficheros del contrato del Coder y la puerta pasa.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castilelamancha_birth_and_family_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 31.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castilelamancha_birth_and_family_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 80.5
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/castilelamancha_birth_and_family_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.47
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py --root <directorio temporal propio con el fragmento de Castilla-La Mancha>",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.05
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.14
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-02 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}
