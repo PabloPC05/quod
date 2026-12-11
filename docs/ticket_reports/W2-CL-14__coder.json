@@ -1,0 +1,113 @@
+{
+  "ticket_id": "W2-CL-14",
+  "role": "coder",
+  "module": "CastileAndLeon_electric_vehicle_deduction",
+  "thresholds_verified": [
+    "$40,000.00",
+    "cuatro años",
+    "15 %",
+    "$4,000.00",
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "9.g)",
+      "summary": "Las cuatro condiciones del precepto son conjuntas y condicionan el derecho entero: el art. 9.g) dice que «su aplicación está sujeta al cumplimiento de las siguientes condiciones» y las enumera sin prelación, así que se exigen todas a la vez en una sola conjunción, con regla general `$0` y una única `exception`, sin `Conflict` que silenciar ni condición negativa artificial.",
+      "adr": "003"
+    },
+    {
+      "article": "9.g)",
+      "summary": "«No podrá superar los 40.000 euros» se traduce a `<=` y el valor exacto del límite todavía tiene derecho: 40.000,00 euros cumple y 40.000,01 ya no. El umbral se compara en `money`, que es la unidad en que el precepto lo expresa.",
+      "adr": "003"
+    },
+    {
+      "article": "9.g)",
+      "summary": "«El vehículo adquirido no podrá estar afecto a actividades profesionales o empresariales» es una negación literal del BOE: el llamador entrega el hecho positivo (`vehicle_affected_to_professional_activity`) y el módulo lo niega, de modo que la condición negativa del `under condition` no es el atajo que prohíbe AGENTS.md §1.2.",
+      "adr": null
+    },
+    {
+      "article": "9.g) y 10.2.j)",
+      "summary": "Los 40 kilómetros de autonomía en modo eléctrico no son una entrada del contrato congelado: el art. 9.g) describe el vehículo subvencionable y el art. 10.2.j) remite la medición al procedimiento WLTP o al que le sustituya a efectos del Impuesto sobre Determinados Medios de Transporte. El hecho de que el vehículo tenga esa consideración entra ya determinado por el llamador y el módulo no recibe ninguna magnitud de autonomía que comparar.",
+      "adr": "003"
+    },
+    {
+      "article": "9.g)",
+      "summary": "El tope de 4.000 euros es por vehículo y se minora con la deducción estatal del mismo vehículo: el párrafo final manda que «la cuantía de la misma minorará el importe máximo de deducción de 4.000 euros». La minoración alcanza al tope y no a la base (`4.000,00 − deducción estatal`), acotada en `$0` para que una deducción estatal superior a 4.000 euros deje el tope en cero en lugar de en un importe negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "DA 58.ª LIRPF",
+      "summary": "La deducción estatal entra ya calculada por el llamador (`state_electric_vehicle_deduction`) y su cuantía no se recalcula aquí: la disposición adicional quincuagésima octava pertenece a la LIRPF estatal y el contrato congelado la recibe como importe.",
+      "adr": "003"
+    },
+    {
+      "article": "9.g)",
+      "summary": "El prorrateo «entre los adquirentes» no se modela en este `scope`: el contrato congelado no lleva número de adquirentes ni cuota de titularidad, la cuota entra ya aplicada en `vehicle_acquisition_amount` («las cantidades destinadas por el contribuyente») y el `scope` se invoca una vez por vehículo y adquirente. Un prorrateo con un divisor inventado rompería la spec congelada.",
+      "adr": null
+    },
+    {
+      "article": "9.g)",
+      "summary": "Un solo redondeo: el 15 % se queda en `decimal` (`coefficient`) y sobre la base hay un único producto, cuya conversión a `money` es la única de la cadena; el tope legal entra después con `Money.min` sobre ese importe ya redondeado y la minoración de la DA 58.ª es una resta exacta entre dos `money`. No hay dos productos ni dos divisiones encadenados sobre `money`. El caso 12 fija el redondeo con 15 % de 1.000,05 = 150,0075 → 150,01.",
+      "adr": "003"
+    },
+    {
+      "article": "9.g)",
+      "summary": "El suelo en `$0` se declara en los dos eslabones: en `maximum_deduction`, porque el tope minorado no puede ser negativo (caso 14: DA 58.ª de 5.000 euros deja el tope en 0,00), y en el importe de la deducción, porque una cantidad destinada negativa no puede generar una deducción negativa ni vencer al tope positivo del artículo (caso 15).",
+      "adr": "003"
+    },
+    {
+      "article": "10.1",
+      "summary": "El límite de renta no se modela porque el propio precepto exceptúa esta deducción: «Las deducciones reguladas en este capítulo, salvo las previstas en los artículos 3, 4, artículo 7 (apartado 2 y 3), artículo 8 y artículo 9 [letras f) y g)]». La letra g) está en la lista de excepciones y el `scope` no recibe ninguna magnitud de renta.",
+      "adr": null
+    },
+    {
+      "article": "10.3.d)",
+      "summary": "La pérdida del derecho es una regularización de un ejercicio posterior al de aplicación: el precepto obliga a sumar a la cuota líquida autonómica devengada en el ejercicio del incumplimiento las cantidades indebidamente deducidas más intereses de demora. Es una magnitud de otro período y de la liquidación, no del importe de la deducción, así que solo se transcribe; el incumplimiento de los cuatro años llega como `vehicle_held_for_four_years` y su regularización es del ticket de cierre.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "9.g) de Castilla y León y 10.2.j)",
+      "summary": "El umbral de los 40 kilómetros de autonomía en modo eléctrico figura en los `boundary_thresholds` del ticket pero no tiene entrada en la `catala-metadata` congelada, así que no se puede probar en `u-0.01`, `u` y `u+0.01`: la calificación del vehículo como híbrido enchufable con más de 40 kilómetros de autonomía (según el procedimiento WLTP del art. 10.2.j)) entra resuelta por el llamador. Si se quiere modelar el umbral hay que añadir una entrada de autonomía al contrato, lo que exige reabrir la spec con el Planner. Resuelta por ADR 007 §11, segundo punto («Tipo de interés variable (art. 3 quater.1)»): una característica cualitativa que delimita el supuesto de la deducción es precondición del llamador, que solo invoca el `scope` cuando concurre, y el contrato lo documenta sin cambiar la `catala-metadata` congelada. La consideración del vehículo del primer párrafo del art. 9.g) es de esa clase —un hecho del llamador, no una condición cuantificada del importe— y su medición (la autonomía en modo eléctrico) la resuelve el procedimiento WLTP del art. 10.2.j), dato de otro impuesto que entra ya resuelto (ADR 003 §4.2 y §4.4); el `scope` lo documenta en su nota 4 y no recibe ninguna magnitud de autonomía. Queda como defecto documental del fragmento congelado, y no del Coder ni del Oracle, que `boundary_thresholds` declare «40 kilómetros»: el contrato no puede hacer morder ese umbral y `check_boundaries.py` solo exige las fronteras en dinero, así que el cruce no da ningún aviso. El umbral sale de `thresholds_verified` porque el Coder no lo prueba.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "9.g) de Castilla y León",
+      "summary": "El precepto dice que el importe máximo de la deducción «se prorrateará, en su caso, entre los adquirentes», pero el contrato congelado no lleva número de adquirentes ni cuota de titularidad: el prorrateo se resuelve en el llamador aplicando la cuota a `vehicle_acquisition_amount`. Queda abierto si la spec debe llevar la cuota de titularidad como entrada, como hace el art. 10.3.a) para las deducciones de los artículos 3 a 5; la nota del backlog sobre la duda D-13 apunta a que el Manual de Renta 2025 sustituye el prorrateo por la titularidad de la factura, lo que respalda la lectura aplicada aquí.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castileandleon_electric_vehicle_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 38
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_y_leon/castileandleon_electric_vehicle_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-14 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0
+    }
+  ]
+}
