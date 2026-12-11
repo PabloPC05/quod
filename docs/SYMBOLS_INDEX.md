@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5361 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5393 |
 
 ## 1. Resumen por módulo
 
@@ -557,7 +557,7 @@ Dependencias: `Andalucia_scale`, `Fiscal_types`
 
 - entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
 - internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
-- sub-scopes: —
+- sub-scopes: `gross_tax_scope` (scope `Andalucia_scale.AndaluciaGrossTax`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
 ### `Aragon_adoption_and_first_child_deductions` — `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md`
@@ -1054,7 +1054,7 @@ Dependencias: `Fiscal_types`
 
 **`AsturiasCollectiveHousingDeduction`**
 
-- entradas: `amounts_paid` (money), `enhanced_percentage_condition_met` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `home_value` (money), `residence_in_depopulation_risk_council` (boolean), `savings_tax_base` (money), `taxpayers_sharing_deduction` (integer)
+- entradas: `amounts_paid` (money), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `home_value` (money), `large_or_single_parent_family_member` (boolean), `residence_in_depopulation_risk_council` (boolean), `savings_tax_base` (money), `taxpayer_up_to_35_years` (boolean), `taxpayers_sharing_deduction` (integer)
 - internos: `deduction_base` (decimal), `deduction_percentage` (decimal), `income_limit_met` (boolean), `maximum_deduction_base` (decimal), `sharing_share` (decimal)
 - sub-scopes: —
 - salidas: `collective_housing_deduction` (money)
@@ -1116,14 +1116,14 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
 - internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
-- sub-scopes: —
+- sub-scopes: `art_75_minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `base_scale` (scope `Fiscal_math.ProgressiveScale`), `food_annuities_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `remaining_general_base_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
 
 **`AsturiasGrossTax`**
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_ascendants_minimum` (money), `regional_descendants_minimum` (money), `regional_disability_minimum` (money), `regional_taxpayer_minimum` (money), `savings_taxable_base` (money)
 - internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
-- sub-scopes: —
+- sub-scopes: `general_scale_scope` (scope `AsturiasGeneralScale`), `minimum_allocation_scope` (scope `AsturiasMinimumAllocation`), `savings_scale_scope` (scope `AsturiasSavingsScale`)
 - salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_personal_and_family_allowance` (money), `regional_savings_gross_tax` (money)
 
 **`AsturiasMinimumAllocation`**
@@ -1137,7 +1137,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
 - internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
-- sub-scopes: —
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
 
 ### `Asturias_school_materials_deduction` — `src/ccaa/2026/asturias/asturias_school_materials_deduction.catala_en.md`
@@ -1629,14 +1629,14 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
 - internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
-- sub-scopes: —
+- sub-scopes: `art_75_minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `base_scale` (scope `Fiscal_math.ProgressiveScale`), `food_annuities_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `remaining_general_base_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
 
 **`CanariasGrossTax`**
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
 - internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
-- sub-scopes: —
+- sub-scopes: `general_scale_scope` (scope `CanariasGeneralScale`), `minimum_allocation_scope` (scope `CanariasMinimumAllocation`), `savings_scale_scope` (scope `CanariasSavingsScale`)
 - salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
 
 **`CanariasMinimumAllocation`**
@@ -1650,7 +1650,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
 - internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
-- sub-scopes: —
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
 
 ### `Canarias_study_expense_deductions` — `src/ccaa/2026/canarias/canarias_study_expense_deductions.catala_en.md`
@@ -2855,7 +2855,7 @@ Dependencias: `Catalonia_scale`, `Fiscal_types`
 
 - entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
 - internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
-- sub-scopes: —
+- sub-scopes: `gross_tax_scope` (scope `Catalonia_scale.CataloniaGrossTax`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
 ### `Catalonia_thalidomide_deduction` — `src/ccaa/2026/cataluna/catalonia_thalidomide_deduction.catala_en.md`
@@ -2926,7 +2926,7 @@ Dependencias: `Fiscal_types`
 **`ValenciaBusinessInvestmentDeduction`**
 
 - entradas: `additional_increment_conditions_met` (boolean), `investment_amount` (money), `public_subsidy_amount` (money)
-- internos: `additional_deduction` (money), `base_deduction` (money), `deductible_investment` (money)
+- internos: `additional_deduction` (decimal), `base_deduction` (decimal), `deductible_investment` (money)
 - sub-scopes: —
 - salidas: `business_investment_deduction` (money)
 
@@ -5380,14 +5380,14 @@ Dependencias: `Fiscal_math`, `Fiscal_types`, `State_gross_tax`
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `minimum_in_general_base` (money)
 - internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
-- sub-scopes: —
+- sub-scopes: `art_75_minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `base_scale` (scope `Fiscal_math.ProgressiveScale`), `food_annuities_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `remaining_general_base_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
 
 **`MurciaGrossTax`**
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
 - internos: `minimum_in_general_base` (money), `minimum_in_savings_base` (money)
-- sub-scopes: —
+- sub-scopes: `general_scale` (scope `MurciaGeneralScale`), `savings_scale` (scope `MurciaSavingsScale`)
 - salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
 
 **`MurciaMinimumAllocation`**
@@ -5401,7 +5401,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`, `State_gross_tax`
 
 - entradas: `minimum_in_savings_base` (money), `savings_taxable_base` (money)
 - internos: `regional_savings_minimum_tax` (money)
-- sub-scopes: —
+- sub-scopes: `savings_scale_source` (scope `State_gross_tax.StateSavingsScale`)
 - salidas: `regional_savings_gross_tax` (money)
 
 ### `Murcia_school_materials_deduction` — `src/ccaa/2026/murcia/murcia_school_materials_deduction.catala_en.md`
@@ -5473,7 +5473,7 @@ Dependencias: `Fiscal_types`, `Murcia_scale`
 
 - entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
 - internos: `article_68_half_of_deductions` (decimal), `regional_deductions_total` (decimal), `regional_net_tax_liability_before_floor` (money), `total_deductions` (decimal)
-- sub-scopes: —
+- sub-scopes: `gross_tax_scope` (scope `Murcia_scale.MurciaGrossTax`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_net_tax_liability` (money), `regional_personal_and_family_allowance` (money), `regional_savings_gross_tax` (money)
 
 ### `Murcia_transitional_housing_deductions` — `src/ccaa/2026/murcia/murcia_transitional_housing_deductions.catala_en.md`

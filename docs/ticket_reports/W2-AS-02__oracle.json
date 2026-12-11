@@ -1,0 +1,104 @@
+{
+  "ticket_id": "W2-AS-02",
+  "role": "oracle",
+  "module": "Asturias_taxpayer_and_ascendants_minimum",
+  "thresholds_verified": [
+    "65 años",
+    "75 años",
+    "$6,105.00",
+    "$1,265.00",
+    "$1,540.00",
+    "$1,150.00",
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "2 bis.1",
+      "summary": "El mínimo general es de 6.105,00 euros, el importe autonómico del texto fijado, y no se suma al del art. 57 LIRPF: el art. 2 bis es la modulación autonómica del art. 56.3 y sustituye la cuantía estatal (5.550). Los casos Age_0, Age_1, Age_64 y Day_Before_65 fijan 6.105,00.",
+      "adr": null
+    },
+    {
+      "article": "2 bis.2",
+      "summary": "«Edad superior a 65 años» y «superior a 75 años» son completed_age >= 65 y >= 75 a la fecha de devengo (art. 61.3.ª): el año exacto cumple y el día anterior al aniversario no. «Adicionalmente» hace acumulativos los dos aumentos: 6.105,00 / 7.370,00 / 8.910,00 son los tres únicos resultados y no hay cuarto tramo (Age_100).",
+      "adr": "002"
+    },
+    {
+      "article": "2 quater.1",
+      "summary": "1.265,00 euros por cada ascendiente de la lista, sin distinguir edad ni grado de discapacidad: la condición del art. 2 quater.1 (mayor de 65 años o discapacidad cualquiera que sea su edad, convivencia y rentas no exentas <= 8.000 euros) la depura el llamador y el scope no la vuelve a comprobar, tal como declara la spec congelada. Disability_Any_Age y Disability_At_Least_65_Percent_Under_75 lo fijan con un ascendiente de 46 años.",
+      "adr": null
+    },
+    {
+      "article": "2 quater.2",
+      "summary": "El aumento de 1.540,00 por ascendiente mayor de 75 años se aplica con 75 cumplidos y se prorratea con la cuantía base, porque el art. 61.1.ª divide «el mínimo» del ascendiente: 2.805,00 íntegro o 2.805,00 / n.",
+      "adr": "002"
+    },
+    {
+      "article": "61.1.ª",
+      "summary": "El prorrateo es por persona (cada Ascendant trae su taxpayers_sharing_minimum) y se arrastra en decimal para convertirlo a money una sola vez sobre la suma de cuotas. Single_Final_Rounding fija 843,33 (no 843,34) y Mixed_Amounts_Single_Final_Rounding 1.778,33 (no 1.778,34), que son los casos que discriminan el redondeo por ascendiente.",
+      "adr": "003"
+    },
+    {
+      "article": "61.3.ª",
+      "summary": "La edad del ascendiente y del contribuyente se computa a la fecha de devengo con Fiscal_types.CompletedAge y el aniversario del 29 de febrero se recorta al 28 en años no bisiestos: 29_February_On_Anniversary (66 años el 28-02-2026) y 29_February_Age_74 (74 años, sin el aumento de 75) lo fijan.",
+      "adr": "003"
+    },
+    {
+      "article": "61.4.ª",
+      "summary": "Un ascendiente fallecido computa por la cuantía del art. 61.4.ª, 1.150,00 euros, que sustituye la del art. 2 quater y también su aumento de 1.540,00, porque el art. 2 quater no fija cuantía propia para el fallecimiento; el prorrateo del art. 61.1.ª recae sobre esos 1.150,00 (575,00 y 383,33 en los casos con dos y tres contribuyentes).",
+      "adr": "004"
+    },
+    {
+      "article": "2",
+      "summary": "La escala autonómica del art. 2 queda fuera de este fichero: el límite pertenece al tramo inferior (ADR 003 §1.2.2), la columna «Cuota íntegra» no se guarda y el caso de control de $70,000.00 -> $11,377.61 es de W2-AS-01, que ya lo fija. Este ticket son los arts. 2 bis y 2 quater y AGENTS.md §5.3 prohíbe partir un artículo en dos ramas.",
+      "adr": "007"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "61.4.ª",
+      "summary": "La catala-metadata congelada no menciona el fallecimiento del ascendiente: declara solo `ascendant_ages` y `amount_per_ascendant` y no tiene ninguna cadena label/exception, mientras que el art. 61.4.ª del texto fijado de este ticket sustituye «la cuantía» del mínimo por ascendientes por 1.150 euros anuales. La duda no necesita ADR —ADR 004 §4 ya la resuelve para el mínimo autonómico—, pero si el cruce confirma que el módulo devuelve 1.265,00 o 2.805,00 para un ascendiente con death_date presente, el que falta es el módulo (o una recongelación de la spec), no el caso del Oracle.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2 quater.1 y 61.2.ª / 61.5.ª",
+      "summary": "La spec congelada declara como precondición del llamador el filtrado del art. 2 quater.1 (edad o discapacidad, convivencia y rentas no exentas <= 8.000) y del art. 61.2.ª (declaración con rentas > 1.800), de modo que el módulo suma y nunca comprueba. La lectura es coherente con el art. 56.3 LIRPF, pero deja el importe a merced de la lista que entregue el llamador: si W2-AS-04 no aplica los mismos umbrales, el mínimo autonómico por ascendientes se infla sin que ningún test de este módulo lo detecte.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "61.1.ª",
+      "summary": "La spec congelada solo fija la precondición «entero >= 1» de taxpayers_sharing_minimum y no dice qué hacer fuera de contrato. Los casos Sharing_Zero_Clamped_To_One y Sharing_Negative_Clamped_To_One esperan la acotación a 1 con Integer.max que exige la chuleta de reglas duras del repo (divisores a salvo de cero, sin invertir el signo); si el módulo no la aplica, el hallazgo es de implementación y no del caso.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.11
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-02 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

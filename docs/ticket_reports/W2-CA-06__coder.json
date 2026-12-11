@@ -1,0 +1,138 @@
+{
+  "ticket_id": "W2-CA-06",
+  "role": "coder",
+  "module": "Canarias_built_heritage_and_home_investment_deductions",
+  "thresholds_verified": [
+    "$26,035.00",
+    "$46,455.00",
+    "$6,000.00",
+    "10 %",
+    "5 %",
+    "3,5 %",
+    "5,5 %",
+    "4 %",
+    "40 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "6",
+      "summary": "Las letras a) y b) —inscripción en el Registro Canario de Bienes de Interés Cultural o afectación por la declaración, y autorización de las obras por la Comunidad Autónoma, el cabildo insular o el ayuntamiento— no están en sources/ ni tienen criterio de prueba en el texto fijado: son precondiciones del llamador y el scope recibe la cantidad que ya las cumple.",
+      "adr": "003"
+    },
+    {
+      "article": "6",
+      "summary": "El tope del 10 por 100 de la cuota íntegra autonómica se escribe en la misma oración que el porcentaje y es propio de esta deducción: el scope lo recibe y lo aplica, sin esperar al tope conjunto del art. 14 quater.",
+      "adr": null
+    },
+    {
+      "article": "6",
+      "summary": "El importe (10 por 100 de las cantidades) y el tope se componen en decimal, cada uno con una sola conversión a money, y el mínimo se toma entre dos importes ya redondeados al céntimo: no hay dos redondeos en cadena.",
+      "adr": "003"
+    },
+    {
+      "article": "14",
+      "summary": "La «renta» de la tabla es la base imponible general más la del ahorro del contribuyente en régimen de tributación individual, también en declaración conjunta (spec congelada, Manual de Renta 2025 casillas [0435] y [0460] y art. 2.3 del texto). Coincide con el criterio con el que el Planner cierra la misma expresión en el art. 7.",
+      "adr": "006"
+    },
+    {
+      "article": "14",
+      "summary": "Las dos bases se suman con su signo y una renta negativa cae en el tramo inferior del art. 14; el suelo $0 recae sobre el importe deducible, no sobre la base que mide el tramo.",
+      "adr": "003"
+    },
+    {
+      "article": "14",
+      "summary": "Los cuatro porcentajes son una cadena de excepciones, nunca hermanas, con las condiciones disjuntas: el extremo inferior del tramo entra con >= y el superior queda fuera con <. Ninguna condición usa not, así que no hay negación que silencie un Conflict.",
+      "adr": "003"
+    },
+    {
+      "article": "14",
+      "summary": "Por encima de 46.455,00 euros de renta la tabla del texto fijado no fija porcentaje: la regla general del scope es un tipo de 0,00 y no hay deducción autonómica.",
+      "adr": null
+    },
+    {
+      "article": "14",
+      "summary": "«menor de 40 años» se mide con la edad cumplida: taxpayer_completed_age < 40, de modo que quien ha cumplido los 40 años se queda en el 5 % o en el 3,5 %. La edad llega ya calculada por el llamador a la fecha de devengo.",
+      "adr": "002"
+    },
+    {
+      "article": "14",
+      "summary": "La base máxima de 6.000 euros anuales recae sobre la cantidad satisfecha antes del porcentaje: la deducción es min(cantidad, 6.000) × tipo. La cota es por contribuyente, de modo que en tributación conjunta el llamador invoca el scope con las cantidades de cada uno (art. 2.3).",
+      "adr": "003"
+    },
+    {
+      "article": "14",
+      "summary": "El importe del art. 14 se compone en decimal (tipo por base limitada) y se convierte a money una sola vez, en la salida.",
+      "adr": "003"
+    },
+    {
+      "article": "6 y 14",
+      "summary": "Las dos deducciones se acotan en $0: una cantidad destinada o un importe invertido negativo deja la deducción en $0 en lugar de publicar un importe negativo que ningún precepto permite.",
+      "adr": "003"
+    },
+    {
+      "article": "14 quater",
+      "summary": "El tope conjunto del 15 por 100 sobre las deducciones de los arts. 6, 14, 14 bis y 14 ter es una cota sobre la suma de cuatro deducciones y su reparto a prorrata; lo declara y lo aplica el ticket W2-CA-07 (Canarias_home_works_deductions), que regula los arts. 14 bis y 14 ter. Aquí se transcribe el texto y no se modela.",
+      "adr": "006"
+    },
+    {
+      "article": "6 y 14",
+      "summary": "Ninguno de los dos ámbitos depende del período impositivo: los requisitos del art. 68.1 LIRPF en la redacción vigente el 1 de enero de 2012 y el período en que se satisfacen las cantidades son precondiciones del llamador y los scopes no reciben fechas.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 quater",
+      "summary": "El ticket declara la clase de entrada boundary_dates, pero ninguno de los dos scopes recibe fechas ni la deducción se cuantifica con ellas: no hay una frontera de fechas que probar y el fichero de tests solo deja constancia documental del devengo (último día del ejercicio, 2026-12-31). Decidir si la clase se retira del fragmento del Planner o si el contrato debe recibir la fecha de devengo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14",
+      "summary": "Por encima de 46.455 euros de renta el texto fijado no fija ningún porcentaje y el módulo publica 0,00. Falta el contraste con Renta WEB para confirmar que no hay un tercer tramo ni un porcentaje residual en la redacción vigente (el fichero no contiene texto posterior en el cuerpo).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14",
+      "summary": "La base máxima de 6.000 euros es «por contribuyente», pero el scope no recibe el número de contribuyentes de la unidad familiar: en declaración conjunta el llamador debe invocarlo con las cantidades de cada contribuyente. Falta el contraste con Renta WEB sobre el reparto de la base en conjunta.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_canarias_built_heritage_and_home_investment_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 87.6
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_canarias_built_heritage_and_home_investment_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 189.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/canarias_built_heritage_and_home_investment_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.47
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.58
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.25
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-06 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}

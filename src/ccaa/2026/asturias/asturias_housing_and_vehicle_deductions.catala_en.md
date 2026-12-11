@@ -9,7 +9,7 @@ texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-
 modifica sin pasar por el Planner.
 
 La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
-cambios** (huella `d93a64c1a752e86dde88199c2e051d83e9b8a3107c228dd3f422098515ec1b72`) al implementar el bloque `catala`.
+cambios** (huella `6e5cbc70d858334dad13afe93ad839651cd7586a3a970857fea3c17aad51d193`) al implementar el bloque `catala`.
 
 ```catala-metadata
 declaration scope AsturiasCollectiveHousingDeduction:
@@ -23,13 +23,18 @@ declaration scope AsturiasCollectiveHousingDeduction:
   # Art. 14 decies.4: la base máxima es de 10.000 euros. Art. 14 decies.5: base imponible no
   # superior a 35.000 euros en individual ni a 45.000 en conjunta y prorrateo de la base
   # máxima entre los contribuyentes con derecho por los mismos bienes.
-  # El Manual práctico de Renta 2025 precisa que el 10 por ciento se aplica asimismo durante
-  # el año en que el contribuyente cumple los 36 años: ese hecho entra en
-  # `enhanced_percentage_condition_met`, que resuelve el llamador.
+  # El Manual práctico de Renta 2025 precisa que la condición de «hasta 35 años» se mantiene
+  # durante el año en que el contribuyente cumple los 36: ese hecho entra en
+  # `taxpayer_up_to_35_years`, que resuelve el llamador (ADR 007 §10).
   input amounts_paid content money
   input home_value content money
   input residence_in_depopulation_risk_council content boolean
-  input enhanced_percentage_condition_met content boolean
+  # Apartados 1 y 2: «contribuyente de hasta 35 años». Fuera de los concejos (apartado 2) es el
+  # único que da derecho, al 5 %; dentro (apartado 1) eleva el porcentaje al 10 % (ADR 007 §10).
+  input taxpayer_up_to_35_years content boolean
+  # Apartados 1, 7 y 8: «miembro de familia numerosa o monoparental». Solo eleva el porcentaje al
+  # 10 % dentro de los concejos; fuera de ellos no da derecho (ADR 007 §10).
+  input large_or_single_parent_family_member content boolean
   input general_tax_base content money
   input savings_tax_base content money
   input filing_mode content Fiscal_types.FilingMode

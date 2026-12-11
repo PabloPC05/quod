@@ -1,0 +1,109 @@
+{
+  "ticket_id": "W2-MU-07",
+  "role": "coder",
+  "module": "Murcia_water_and_charging_deductions",
+  "thresholds_verified": [
+    "$300.00",
+    "$60.00",
+    "$4,000.00",
+    "20 %",
+    "100 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "1.Cuatro.4",
+      "summary": "La base máxima de 300 euros y el tope de 60 euros son dos cotas de naturaleza distinta —una de la base y otra del importe— y el módulo las guarda en las dos internas congeladas: `maximum_deduction_base` acota la base y `maximum_deduction` acota la deducción. Con el 20 por 100 del apartado 1 coinciden exactamente (20 % de 300,00 = 60,00), así que el tope del importe no recorta nada por debajo del de la base; se implementa igualmente porque es texto legal.",
+      "adr": null
+    },
+    {
+      "article": "1.Cuatro.1",
+      "summary": "El 20 por 100 se compone en `decimal` sobre `decimal of` la base ya acotada y se convierte a `money` una sola vez con `$1.00 * (…)`; el tope de 60 euros se aplica después con `Money.min`, que es una comparación exacta entre importes en céntimos y no una segunda conversión. No se encadenan dos productos ni divisiones sobre `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Veinte.2",
+      "summary": "La base del art. 1.Veinte es el coste satisfecho menos las subvenciones percibidas, acotada en `$0` y después en el límite de 4.000 euros: es una cota de la base y no del importe, por eso vive en `maximum_deduction_base` y la resta la hace el módulo con los dos importes que entrega el llamador.",
+      "adr": null
+    },
+    {
+      "article": "1.Veinte.2 con el Manual 2025",
+      "summary": "El texto fijado no cuantifica el porcentaje de la deducción por instalación de infraestructuras de recarga. Se aplica el 100 por 100 de la base que publica el Manual de Renta 2025 de la AEAT en la misma página («El 100 por 100 de la base definida en el punto siguiente»), que es la lectura que congeló el Planner (duda D-6) y que deja `coefficient` al 100 %.",
+      "adr": "006"
+    },
+    {
+      "article": "1.Veinte.2 con el Manual 2025",
+      "summary": "El prorrateo de la deducción entre varios contribuyentes se modela como `1 / max(n, 1)` acotado en `[0, 1]`, con el divisor blindado en `Integer.max of (…, 1)` y la fracción acotada con `Decimal.min`/`Decimal.max`. Es la clase `zero_divisor` del ticket: con cero contribuyentes el divisor protegido da la parte entera en lugar de un cociente indefinido.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Cuatro.2 y 1.Cuatro.4; 1.Veinte.2",
+      "summary": "Las dos salidas se acotan en `$0`: una inversión, un coste o una subvención negativos están fuera de dominio y no pueden producir una minoración negativa en cuota ni ampliar la base. En el art. 1.Veinte el suelo se aplica dentro de la resta (`Money.max of $0, …`) y otra vez sobre la salida.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Cuatro.3 y 1.Cuatro.5; 1.Veinte.1, 1.Veinte.2 y 1.Veinte.3",
+      "summary": "El reconocimiento previo de la Administración regional (art. 1.Cuatro.5), la factura justificativa (art. 1.Veinte.2), la vivienda habitual (art. 1.Cuatro.3), la titularidad de la instalación y su mantenimiento durante dos años (arts. 1.Veinte.1 y 1.Veinte.3) son hechos acreditados del llamador: no son magnitudes del cálculo y la `catala-metadata` congelada no les da entrada. Por eso ningún scope lleva `label`/`exception` y no hay ninguna condición negativa que silencie un Conflict.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Veinte.4 y 1.Cinco.6",
+      "summary": "El remanente por insuficiencia de cuota íntegra autonómica de los tres periodos siguientes (art. 1.Veinte.4) y el orden de estas deducciones cuando concurren con otras (art. 1.Veinte.4 y art. 1.Cinco.6) no se modelan: operan sobre la cuota íntegra autonómica, que este módulo no recibe, y corresponden al scope de la cuota y al llamador.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1.Veinte.2",
+      "summary": "El porcentaje de la deducción por instalación de infraestructuras de recarga no está en el texto fijado: se aplica el 100 por 100 del Manual de Renta 2025 (duda D-6, congelada por el Planner). Si un contraste con Renta WEB mostrara un porcentaje distinto, la spec congelada pasa a reemplazada y el ticket se recongela; el módulo se limita a cumplir la lectura congelada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "docs/WAVE2_BACKLOG.json (ticket W2-MU-07)",
+      "summary": "`docs/WAVE2_BACKLOG.json`, la fusión que leen `check_repo.py` y `check_boundaries.py`, todavía no incluye los tickets de Murcia, así que la comprobación mecánica global no verifica este ticket aún. Se comprobó ejecutando las funciones de `scripts/check_boundaries.py` contra el ticket de `docs/wave2_backlog/murcia.json`: los cinco umbrales tienen sus tres puntos y las dos clases de entrada (`negative_money` y `zero_divisor`) están presentes en los bloques ```catala del test. Queda para el Integrador al regenerar la fusión.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_murcia_water_and_charging_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 71.7
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/murcia/murcia_water_and_charging_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.46
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.95
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.37
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.35
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-07 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.14
+    },
+    {
+      "command": "python3 (check_boundaries: boundary_points, edge_class_present y zero_divisor_fields_of contra docs/wave2_backlog/murcia.json, ticket W2-MU-07)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

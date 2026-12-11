@@ -301,6 +301,61 @@ El supuesto queda fuera del fragmento (`out_of_scope`, entrada ya existente) y n
 
 **Caso de control numérico** (`W2-CM-10`). Entradas: `regional_gross_tax = $2,207.00`, `municipality_population = 1500`, `intense_depopulation_zone = true` (los otros dos booleanos en `false`) → `20 % × 2.207,00 =` **`rural_residence_deduction = $441.40`**. Y el caso que fija la exclusión: municipio de 1.500 habitantes de una zona rural intermedia con predominio de la actividad agrícola, con los tres booleanos en `false` → **`$0.00`**; el 15 % que el Manual publica para ese supuesto serían `0,15 × 2.207,00 = 331,05`, importe que el modelo no produce y no debe producir.
 
+#### 10. Art. 14 decies: la edad y la familia numerosa o monoparental son dos entradas distintas (recongela W2-AS-14)
+
+Cruce de W2-AS-14. La spec congelada reunía en un único booleano, `enhanced_percentage_condition_met`, dos hechos que el precepto separa: ser «contribuyente de hasta 35 años» y ser «miembro de familia numerosa o monoparental». Dentro de los concejos en riesgo de despoblamiento o en crisis demográfica (apartado 1) cualquiera de los dos eleva el porcentaje del 5 al 10 %; fuera de ellos (apartado 2) **solo** la edad da derecho, al 5 % y con el límite de 250.000 euros de valor. Con un único booleano, un contribuyente de 40 años de familia numerosa que compra fuera de un concejo obtendría el 5 % que el apartado 2 no le concede. **Decisión:** se recongela `AsturiasCollectiveHousingDeduction` con `taxpayer_up_to_35_years` y `large_or_single_parent_family_member` en lugar de `enhanced_percentage_condition_met`. La edad incluye el año en que se cumplen 36 (Manual práctico de Renta 2025) y la resuelve el llamador. **Casos de control** (base de 10.000,00, sin reparto, renta dentro del límite): 40 años, familia numerosa, fuera de concejo: **0,00**; el mismo dentro de concejo: **1.000,00**; 30 años, fuera de concejo, valor 250.000,00: **500,00**.
+
+#### 11. Art. 3 y 3 quater de Illes Balears: requisitos del arrendador y tipo de interés variable (sin recongelado, W2-IB-03)
+
+Cruce de W2-IB-03 (cola de Luffy). Dos dudas del Oracle:
+
+- **`landlord_requirements_met` (art. 3.4, párrafo segundo):** los requisitos a) a d) se exigen «cuando […] el contribuyente sea el arrendador de la vivienda». **Decisión:** el booleano significa «se cumplen los requisitos del arrendador, o no son exigibles porque el contribuyente invierte en su propia vivienda habitual». El llamador entrega `true` cuando no es arrendador. Con `false` la deducción es 0,00, como ya prueban los dos ficheros.
+- **Tipo de interés variable (art. 3 quater.1):** que el préstamo sea «con tipo de interés variable» delimita el supuesto de la deducción, igual que la condición 1.ª (vivienda habitual), que ya acredita el llamador. **Decisión:** es precondición del llamador, que solo invoca `BalearicIslandsVariableMortgageInterestDeduction` para préstamos a tipo variable; el contrato del `scope` lo documenta.
+
+No cambia la `catala-metadata` congelada: los dos puntos se resuelven por la semántica de las entradas, y los casos del Oracle siguen valiendo.
+
+#### 12. Arts. 5 bis.2 y 5 ter.2 de Illes Balears: el tope de 660 euros también se prorratea en las cesiones de menos de un año (sin recongelado, W2-IB-08)
+
+Cruce de W2-IB-08 (cola de Luffy). El texto fija «el límite de la deducción aplicable es de 660 euros por ejercicio» y añade que, si la cesión de uso o el comodato dura menos de un año, «esta deducción se debe prorratear en función del número de días del periodo anual», sin decir si el prorrateo alcanza al límite. El Coder prorratea el importe ya acotado y el Oracle prorrateaba la cuantía y mantenía el límite entero. **Decisión:** se sigue el Manual práctico de la AEAT, que en estas cesiones prorratea «el límite máximo» por los días del periodo, igual que la base. Las dos formas de escribirlo coinciden: `min(15 % × A, 660) × días ÷ 365` es igual que `min(15 % × A × días ÷ 365, 660 × días ÷ 365)`. Vale también para el límite de 1.200 euros del proyecto propio de la Administración y para el mecenazgo deportivo del art. 5 ter.
+
+**Casos de control** (`A = 30.000,00`, 182 días): **329,10** (y no 660,00). Proyecto propio con `A = 4.800,00` y 182 días: rama del 15 % **329,10**, rama del 25 % **598,36**.
+
+#### 13. Arts. 6 ter y 6 quater de Illes Balears: las dos reducciones del 50 % se componen (sin recongelado, W2-IB-12)
+
+Cruce de W2-IB-12 (cola de Luffy). El apartado 3 da a quien supera los límites de renta «el 50 % de la deducción correspondiente» y el apartado 4, cuando concurren dos progenitores que no optan por la conjunta, fija para cada uno «el 50% de este importe». El Oracle preguntaba si las dos mitades se componen o prevalece una sola. **Decisión:** se componen en el orden del texto. Primero se determina la deducción que corresponde al contribuyente, ya reducida a la mitad por el exceso de renta (apartado 3), y después el apartado 4 reparte ese importe entre los progenitores. Ninguno de los dos apartados excluye al otro, y «este importe» remite a la deducción que corresponda, no a la cuantía bruta del apartado 1. Las dos fracciones se aplican en `decimal` y el resultado se convierte a `money` una sola vez (ADR 003 §3.d). Vale igual para el art. 6 quater, que reproduce la misma estructura.
+
+**Casos de control** (primer hijo, 900,00): renta por encima del límite y dos progenitores en declaraciones separadas: **225,00** (900 × ½ × ½); solo el exceso de renta: **450,00**; solo los dos progenitores: **450,00**; ninguna de las dos: **900,00**.
+
+#### 14. Art. 7 ter.5 de Illes Balears: el ajuste por isla es solo para el apartado 2 y lo señala `destination_island` (sin recongelado, W2-IB-14)
+
+Cruce de W2-IB-14 (cola de Luffy). El apartado 5 reduce un 30 % los límites del apartado 3 en Mallorca y los incrementa un 30 % en Formentera solo para «los contribuyentes mencionados en el apartado 2» (Policía Nacional y Guardia Civil con destino efectivo en las islas). La `catala-metadata` congelada no tiene una entrada que distinga a esos contribuyentes de los perceptores del complemento de difícil cobertura del apartado 1: `destination_island` es la única señal. **Decisión:** `destination_island` significa «isla a efectos del ajuste del apartado 5». El llamador entrega `Mallorca` o `Formentera` solo para los contribuyentes del apartado 2 destinados en esas islas, y `OtherIsland` para todos los perceptores del complemento del apartado 1, estén en la isla que estén, y para los del apartado 2 destinados en Menorca, Ibiza o Cabrera. Con `OtherIsland` los límites de 2.000 y 1.000 euros se aplican sin ajuste. El prorrateo por días de destino en varias islas (apartado 5, párrafo segundo) sigue siendo del llamador, igual que la condición de destino durante más de la mitad del periodo.
+
+**Casos de control** (base imponible individual de 30.000,00, gastos de 10.000,00): perceptor del complemento del apartado 1 en Mallorca (`OtherIsland`): **2.000,00**; guardia civil destinado en Mallorca: **1.400,00**; destinado en Formentera: **2.600,00**.
+
+#### 15. Regla general: un booleano de requisitos exigibles solo en uno de los supuestos significa «se cumplen o no son exigibles» (sin recongelado, W2-CL-11)
+
+Cruce de W2-CL-11 (cola de Luffy). El art. 8.4 de la ley de Castilla y León extiende la deducción por fomento del emprendimiento a la aportación de capital a sociedades que cumplan sus letras a) y b) («también será de aplicación»), y la spec congelada reúne esas condiciones en `holding_company_requirements_met` sin una entrada que distinga a la sociedad de aportación de la sociedad operativa del apartado 1. Es la misma forma que §11 resolvió para `landlord_requirements_met`. **Decisión:** se generaliza §11. Cuando la `catala-metadata` congelada reúne en un booleano requisitos que el texto exige solo en uno de los supuestos del precepto, el booleano significa «se cumplen esos requisitos, o no son exigibles porque el contribuyente no está en ese supuesto»: el llamador entrega `true` fuera del supuesto, y `false` solo cuando está en él y no los cumple, con resultado 0,00. No se recongela la spec, y los casos del Oracle construidos con `false` siguen valiendo. En W2-CL-11, una sociedad del apartado 1 entra con `holding_company_requirements_met = true`.
+
+**Caso de control** (W2-CL-11, inversión de 5.000,00, 10 % del capital, 3 años): sociedad de aportación que no cumple el 8.4 (`false`): **0,00**.
+
+#### 16. Castilla-La Mancha, W2-CM-09: los umbrales de la base liquidable son del art. 12 quater, y el tope prorrateado del art. 12 ter.2 va en `decimal` (sin recongelado de la `catala-metadata`)
+
+Cruce de W2-CM-09 (cola de Luffy). Dos puntos:
+
+- **Umbrales inalcanzables:** los `boundary_thresholds` de W2-CM-09 incluían 22.946 y 31.485 euros, que son la base **liquidable** del art. 12 quater.1.a) (`sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md`, línea 525). Ningún `scope` de W2-CM-09 recibe esa magnitud: sus arts. 12, 12 ter y 12 octies limitan la base **imponible** (12.500 / 25.000 y 27.000 / 36.000 euros). **Decisión:** los dos importes salen de los `boundary_thresholds` de W2-CM-09 y quedan solo en W2-CM-11, que es el ticket del art. 12 quater. Regla general: un umbral en dinero de un ticket tiene que poder alcanzarse con una entrada de su propia `catala-metadata` congelada.
+- **Tope del art. 12 ter.2:** las `rounding_notes` del ticket ya dicen que el art. 12 ter «compone en `decimal` el coeficiente del 15 %, la base acotada por el tope de la vivienda repartido por titularidad y la minoración por reinversión». **Decisión:** el tope de 180.000 euros repartido por titularidad no se redondea a `money`; se arrastra en `decimal` hasta la única conversión final (ADR 003 §3.d y ADR 004 §7). Un tope prorrateado es un importe calculado, no uno que la ley nombre.
+
+#### 17. Un fichero de tests que no ejecuta ningún caso no acredita nada (W2-CB-09)
+
+Cruce de W2-CB-09. El ticket es correcto, pero la duda del Oracle destapó un hueco del proceso: el Oracle de W2-CB-05 (`src/ccaa/tests/test_cantabria_foster_and_single_parent_deductions_oracle.catala_en.md`, ya fusionado en `feat/wave2b-luffy`) marca sus 35 casos con `##[test]`, que Catala no reconoce, y `clerk test` informa «0 fallos» sobre 0 casos ejecutados. **Decisión:**
+
+1. «Cero fallos» y «cero casos» son estados distintos: un fichero de tests solo acredita verificación si ejecuta al menos un caso en cada backend.
+2. El único marcador de test es `#[test]` dentro de un bloque catala. Cualquier variante (`##[test]`, `#[Test]`) en `src/**/tests/` es un error de formato.
+3. Puertas: `scripts/check_repo.py` falla si un `test_*.catala_en.md` de `src/` no tiene ningún `#[test]` dentro de un bloque catala o tiene una variante; `cross_check_wave2.py` marca como error un backend cuyo resumen trae `total == 0`.
+4. W2-CB-05 se reabre: se corrige el marcador y sus casos se cruzan con el Coder antes de integrar Cantabria en `main`.
+
+La duda de W2-CB-09 se cierra con esta cita (`needs_adr: false`): la regla es de proceso y no cambia el modelo.
+
 ## Consecuencias
 
 - **`open_doubts` cerradas.** D-10, D-11, D-12, D-IB-10, D-AS-07, D-AS-08, D-AS-12, D-AS-13 y D-CM-02 pasan a `needs_adr: false` con su `resolution` y su `adr`, y `planner_reading` queda marcada como lectura previa a este ADR.

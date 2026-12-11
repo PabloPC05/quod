@@ -1,0 +1,164 @@
+{
+  "ticket_id": "W2-AR-06",
+  "role": "oracle",
+  "module": "Aragon_rural_housing_deductions",
+  "thresholds_verified": [
+    "$9,040.00",
+    "$21,000.00",
+    "$35,000.00",
+    "36 años",
+    "3 %",
+    "5 %",
+    "7,5 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "110-7.2 y 110-10.2",
+      "summary": "El tope de 9.040,00 € es la base máxima del art. 68.1.1.º de 2012, no un importe de deducción: la deducción es porcentaje × min(cantidades; 9.040,00) y su tope en euros es 3 % → 271,20, 5 % → 452,00 y 7,5 % → 678,00. El caso de 9.040,10 con el 7,5 % lo discrimina (sin acotar la base daría 678,01).",
+      "adr": "003"
+    },
+    {
+      "article": "110-7.1",
+      "summary": "Las condiciones son acumulativas, no alternativas: la condición subjetiva (víctima del terrorismo o, en su defecto y por ese orden, cónyuge, pareja de hecho o hijos convivientes) y la vivienda nueva en Aragón acogida a protección pública que sea primera residencia habitual se exigen juntas; sin ninguna de ellas la deducción es 0,00.",
+      "adr": null
+    },
+    {
+      "article": "110-7.1",
+      "summary": "La prelación «o, en su defecto y por este orden» del art. 110-7.1 la resuelve el llamador en el booleano victim_or_preferential_claimant (ADR 003 §4.2): el scope no reordena beneficiarios ni necesita un input por grado. Los tests prueban los dos constructores y que el false frena la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "110-10.1.d)",
+      "summary": "El límite de renta se mide sobre una cantidad neta: base imponible general + base imponible del ahorro − mínimo por contribuyente − mínimo por descendientes, con <= 21.000,00 en individual y <= 35.000,00 en conjunta. El caso de 25.550,00 brutos que cumple (quedan 20.000,00) prueba que los mínimos se restan.",
+      "adr": "003"
+    },
+    {
+      "article": "110-10.1.d)",
+      "summary": "El umbral lo elige filing_mode y nunca el importe: un neto de 22.000,00 incumple en individual (0,00) y cumple en conjunta (250,00). «No sea superior a» es <= (ADR 003 §1.1): 21.000,00 y 35.000,00 exactos cumplen y un céntimo más no.",
+      "adr": "003"
+    },
+    {
+      "article": "110-10.1.a)",
+      "summary": "«Menos de 36 años» es completed_age < 36 a la fecha de devengo: 35 años cumplidos cumplen, quien cumple 36 el mismo día del devengo no, y el día anterior al 36.º cumpleaños sí. La edad se ancla en accrual_date con el aniversario recortado al último día del mes (Fiscal_types.CompletedAge).",
+      "adr": "003"
+    },
+    {
+      "article": "160-2.5",
+      "summary": "El 7,5 por 100 de la fiscalidad diferenciada sustituye al 5 por 100, no se acumula (el precepto dice «será del 7,5 por 100», no «se incrementará»): 3.000,00 de base dan 225,00 con el régimen diferenciado y 150,00 sin él (con el 12,5 % acumulado serían 375,00). Es aplicable desde el 1 de enero de 2023 por el art. 160-2.9, luego rige en el ejercicio 2026.",
+      "adr": null
+    },
+    {
+      "article": "110-10.1.b) y 110-10.1.c)",
+      "summary": "La primera vivienda y la ubicación en municipio de menos de 3.000 habitantes, entidad local menor o entidad singular de población llegan como booleanos del llamador (la relación de municipios y entidades la publica la AEAT y no está en sources/, ADR 003 §4.2). Los tests prueban que cada compuerta, por separado y juntas, deja la deducción en 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "110-10.4",
+      "summary": "La fecha de la adquisición o rehabilitación («efectuadas a partir de 1 de enero de 2012») no se modela: es un hecho del llamador, que ya entrega las cantidades que dan derecho a la deducción, igual que las víctimas del art. 110-7.1 y la protección pública de la vivienda.",
+      "adr": "003"
+    },
+    {
+      "article": "110-7.3 y 110-10.3",
+      "summary": "La comprobación de la situación patrimonial del régimen de 2012 se aplica como hecho acreditado del llamador y no genera importe ni entrada en la spec congelada.",
+      "adr": null
+    },
+    {
+      "article": "110-7 y 110-10",
+      "summary": "Toda deducción en cuota se acota en $0,00 cuando la cantidad satisfecha es negativa (ADR 003 §4.1): -1.000,00 × 3 % y -2.000,00 × 5 % devuelven 0,00 y no -30,00 ni -100,00. Las bases imponibles negativas, en cambio, cumplen la letra d) porque el texto solo exige que la cantidad «no sea superior» al umbral.",
+      "adr": "003"
+    },
+    {
+      "article": "110-7 y 110-10",
+      "summary": "No hay escala autonómica ni columna «Cuota íntegra» que contrastar en este ticket: los dos artículos son porcentaje × base con base máxima. La coherencia de la escala aragonesa es de W2-AR-01.",
+      "adr": null
+    },
+    {
+      "article": "110-7 y 110-10",
+      "summary": "No hay listas ni divisores en la interfaz congelada (zero_divisor_fields vacío, ningún input de tipo lista), así que empty_and_singleton_list y zero_divisor no se prueban ni se declaran, y no hay cadena de label/exception que probar: ningún artículo del ticket declara incompatibilidades ni prelaciones entre deducciones.",
+      "adr": null
+    },
+    {
+      "article": "110-7 y 110-10",
+      "summary": "Verificación ciega del 2026-12-11: los 51 casos del fichero se volvieron a calcular a mano desde `sources/` (art. 68.1.1.º pre2013, arts. 110-7 y 110-10 del BOA y art. 160-2.5) y ninguno cambia — ni tramo, ni redondeo, ni frontera u ± 0,01 ni edad —, así que no se ha tocado ningún caso. El «0 fallidos de 0 (—)» no es una divergencia de valores: es lo que devuelve `clerk test` sobre un fichero sin ningún `#[test]` («NO TESTS WERE RUN», sin fila de cifras), y `scripts/cross_check_wave2.py` (`backend_result`) lo normaliza a `failed` 0, `total` 0, `ratio` «—» y `status` «error». En `main`, `src/ccaa/tests/test_aragon_rural_housing_deductions_oracle.catala_en.md` es un esqueleto de 5 líneas con «Pendiente.» y cero tests: ese es el fichero que midió la verificación, no el de la rama, que tiene 51. El cruce limpio de las ramas r2 devuelve 51/51 en ocaml, python y c sobre los dos ficheros, en dos ejecuciones independientes.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "110-10.1.a)",
+      "summary": "El texto exige dos cosas en la letra a): «que el contribuyente tenga su residencia habitual en la Comunidad Autónoma de Aragón» y «que a la fecha de devengo del impuesto tenga menos de 36 años». La catala-metadata congelada solo modela la segunda (taxpayer_birth_date + accrual_date): no hay ninguna entrada que acredite la residencia habitual en Aragón, de modo que el módulo concederá la deducción a un contribuyente no residente en la Comunidad. Lo mismo ocurre en el resto de tickets de Aragón de la oleada, así que la decisión es transversal: o un ADR fija que la residencia en la comunidad es precondición de toda la capa autonómica (y entonces se documenta en el contrato del scope), o hay que añadir una entrada residencia_habitual_en_aragon y recongelar la spec. Los tests no pueden probar el requisito que la interfaz no declara. Resuelta por el ADR 006 §14: la residencia en la comunidad la resuelve el llamador (art. 72 LIRPF) antes de invocar la capa autonómica.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110-7.2 y 110-10.2",
+      "summary": "Los dos apartados remiten «la base máxima de la deducción y su límite máximo» (110-7.2) y «la base de deducción y su límite máximo» (110-10.2) a la normativa estatal de 2012, donde el art. 68.1.1.º solo publica la base máxima de 9.040 euros y ningún límite en euros distinto de ella. Recalculados a mano los 51 casos del fichero desde `sources/` (art. 68.1.1.º en la instantánea pre2013, arts. 110-7 y 110-10 del BOA y art. 160-2.5), todos los importes en euros de §4 a §6 dependen de una única decisión de lectura: que «límite máximo» sea la propia base máxima y que el tope se aplique a la base (9.040,00 × 3 % = 271,20; × 5 % = 452,00; × 7,5 % = 678,00) y no al resultado. Con las lecturas alternativas (sin tope, o tope sobre la deducción) los casos de u + 0,01 y el del céntimo de §2 cambian de valor, así que ninguna cifra del fichero es atribuible al porcentaje sin fijar antes este punto. El cruce ciego de las dos ramas r2 da 51/51 en ocaml, python y c con el `clerk typecheck` global en verde: no hay divergencia de valores que corregir, y lo que queda abierto es que un ADR fije la lectura de D-4 —hoy solo respaldada por el precedente de Andalucía (ADR 004 §4)— para que una discrepancia futura se diagnostique como lectura del apartado 2 y no como error de porcentaje. Resuelta por el ADR 006 §15: el límite máximo es la base de 9.040 euros y acota la base.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110-10.1.c)",
+      "summary": "La letra c) exige población de derecho inferior a 3.000 habitantes o entidad local menor o entidad singular de población «que se encuentren separadas o diferenciadas de la capitalidad del municipio al que pertenecen». La interfaz lo reduce a located_in_rural_nucleus, de modo que el módulo no puede distinguir los cuatro supuestos ni los 3.000 habitantes exactos (que el texto excluye: «inferior a») y un fallo por esta vía no se puede diagnosticar desde el test. La relación oficial no está en sources/ y no se puede fijar aquí.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "110-7.1",
+      "summary": "La spec funde en un solo booleano (protected_new_housing_for_primary_residence) tres requisitos del art. 110-7.1: que la vivienda sea nueva, que esté acogida a alguna modalidad de protección pública y que constituya o vaya a constituir la primera residencia habitual. Un caso que devuelva 0,00 no permite saber cuál de los tres falló, y el llamador no puede expresar que la vivienda sea nueva pero no protegida. Se prueba el booleano en sus dos valores, que es todo lo que la interfaz permite.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "160-2.5",
+      "summary": "El régimen de fiscalidad diferenciada se recibe como booleano y su definición (art. 160-1 y la disposición adicional que identifica los municipios en riesgo de despoblación) no está en el texto fijado del ticket. Si la delimitación de ese régimen cambia de ejercicio, el 7,5 % del art. 160-2.5 dependerá de un hecho que el test no puede contrastar; el fichero fija solo el efecto del régimen sobre el porcentaje.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck src/ccaa/tests/test_aragon_rural_housing_deductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "sonda de control del gate: se insertó definition result.campo_inventado_para_la_sonda en el primer #[test] y clerk typecheck (global y del fichero) falló con «unknown identifier for a variable of scope Aragon_rural_housing_deductions.AragonTerrorismVictimHousingDeduction»; el fichero se restauró byte a byte y volvió a verde",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.15
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-06 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/cross_check_wave2.py W2-AR-06 --coder-branch wave2/W2-AR-06/coder-r2 --oracle-branch wave2/W2-AR-06/oracle-r2 --json (clerk typecheck global + clerk test --backend ocaml|python|c sobre los dos ficheros en un worktree desechable): typecheck OK, Oracle 51/51 en ocaml, python y c, Coder 44/44, sin aserciones fallidas, CRUCE EN VERDE",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "repetición del mismo cruce ciego (segunda ejecución independiente, para descartar un 0/0 de instrumentación): typecheck OK, Oracle 51/51 en ocaml, python y c, Coder 44/44, sin aserciones fallidas, CRUCE EN VERDE",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/2026/aragon/aragon_scale.catala_en.md (experimento de control sobre un fichero sin ningún #[test]): imprime «NO TESTS WERE RUN» y ninguna fila de cifras, que es el 0/0 con ratio «—» que el cruce reporta sobre el esqueleto «Pendiente.» de `main`",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

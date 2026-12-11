@@ -1,0 +1,123 @@
+{
+  "ticket_id": "W2-AS-06",
+  "role": "coder",
+  "module": "Asturias_home_acquisition_deductions",
+  "thresholds_verified": [
+    "$15,000.00",
+    "$5,000.00",
+    "$1,000.00",
+    "3 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4.5 y 4.6",
+      "summary": "El art. 4.6 prorratea la base máxima, no el resultado: la cadena es 3 % × min(cantidades satisfechas; 15.000 / n), de modo que cada contribuyente compara lo que él ha satisfecho con su parte del tope (nota 3 del backlog). El caso `W2AS06_Art4_Prorrateo_Base_Menor_Que_La_Parte` discrimina esta lectura de la contraria: 100,00 satisfechos con cuatro contribuyentes dan 3,00 y no 0,75.",
+      "adr": "007"
+    },
+    {
+      "article": "6.2, 6.3 y 6.6",
+      "summary": "El art. 6.6 prorratea el importe máximo de la deducción, así que se acota primero y se divide después: min(gasto efectivo; 5.000 o 1.000) / n. Es el criterio del ADR 007 §6 para el art. 14.4 de esta comunidad —acotar primero, prorratear después— y garantiza que la suma de lo deducido por todos los contribuyentes con derecho no supere nunca el límite legal. El caso `W2AS06_Art6_Prorrateo_Gasto_Menor_Que_El_Limite` discrimina: 600,00 de gasto entre dos dan 300,00.",
+      "adr": "007"
+    },
+    {
+      "article": "6.1 y 6.2",
+      "summary": "La deducción del art. 6 es el 100 por ciento del gasto efectivo acotado por el límite anual del apartado 1 —el apartado 2 fija el límite máximo en «la cuantía del citado gasto efectivo» y prohíbe superar «en ningún caso» esos importes—, sin porcentaje adicional que componer.",
+      "adr": null
+    },
+    {
+      "article": "4.1 y 6.6",
+      "summary": "Una sola conversión a `money` por deducción: la cadena (tope, mínimo y prorrateo) se arrastra en `decimal` y se convierte una vez con `$1.00 * (…)`, y las cotas se comparan en `decimal` para no redondear antes de comparar.",
+      "adr": "003"
+    },
+    {
+      "article": "4.6 y 6.6",
+      "summary": "El número de contribuyentes con derecho es una precondición del llamador (entero ≥ 1) que se blinda con `Integer.max of (…, 1)`: el valor fuera de contrato no divide por cero y la fracción de reparto queda en `(0, 1]`.",
+      "adr": "003"
+    },
+    {
+      "article": "4.1 y 6.1",
+      "summary": "Las dos salidas se acotan en `$0` porque toda deducción en cuota es una minoración y una cantidad satisfecha negativa es un dato fuera de dominio; no se recorta el signo de ninguna base.",
+      "adr": "003"
+    },
+    {
+      "article": "4.1, 4.2 y 4.3",
+      "summary": "El grado de discapacidad del contribuyente (4.1), el supuesto del familiar conviviente con el límite de rentas (4.2) y la resolución o certificado de la consejería competente (4.3) entran en una única entrada booleana, `qualifying_disability_requirement_met`, porque las dos primeras abren el mismo derecho y el texto no fija prelación entre ellas.",
+      "adr": "003"
+    },
+    {
+      "article": "6.1",
+      "summary": "El carácter primero o sucesivo del ejercicio —y con él el límite de 5.000 o de 1.000 euros— entra como `first_year_of_acquisition_or_rehabilitation`: el texto lo hace depender del período impositivo y la rehabilitación puede dilatarse varios años.",
+      "adr": "003"
+    },
+    {
+      "article": "4.6",
+      "summary": "La prelación por grado de parentesco del segundo inciso del apartado 6 («corresponderá a los de grado más cercano») decide quiénes son los contribuyentes con derecho: el llamador la resuelve y el scope recibe ya su número.",
+      "adr": "003"
+    },
+    {
+      "article": "6.4 y 6.5",
+      "summary": "Quedan fuera del scope el arrastre a los tres ejercicios siguientes por insuficiencia de cuota íntegra autonómica y la acreditación documental del gasto: la compensación exige la cuota líquida de cada ejercicio y ambas son del llamador.",
+      "adr": null
+    },
+    {
+      "article": "4 y 6",
+      "summary": "Ninguna condición negativa: en el art. 4 la regla general es «sin el requisito acreditado no hay deducción» y el derecho entra como única `exception` de condición positiva; el art. 6 no tiene requisito subjetivo que modelar, así que no hay excepciones que encadenar ni conflictos que silenciar.",
+      "adr": null
+    },
+    {
+      "article": "4 y 6",
+      "summary": "Las cinco notas `<small>` de consolidación de los dos artículos se excluyen citándolas y no se transcriben como citas `>`: la sintaxis de Catala 1.3.2 no admite esas líneas en el cuerpo del módulo y rompen el parser.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.6 y 6.6",
+      "summary": "El prorrateo del art. 6.6 admite una segunda lectura: prorratear el gasto de cada declarante antes de acotarlo (min(gasto / n; límite)) en lugar de acotar y dividir después. Se implementa la del ADR 007 §6 y la nota 3 del backlog, y las dos lecturas solo divergen cuando el gasto de un declarante queda por debajo del límite ya prorrateado (caso fijado: 600,00 entre dos dan 300,00 y no 600,00). Si el Oracle calcula la otra, el desacuerdo está aquí y no en el tope.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.1 y 4.2",
+      "summary": "El Manual práctico de Renta 2025 añade un hecho que el texto fijado no contiene (duda D-AS-11 del Planner): los familiares del art. 4.2 no aplican la deducción cuando la aplica el contribuyente con discapacidad. Se resuelve en el llamador, que decide si el requisito acreditado es el del contribuyente o el del familiar, y el scope no lo comprueba.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_asturias_home_acquisition_deductions.catala_en.md (iteración durante la implementación: 33/33)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_home_acquisition_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 84.86
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_home_acquisition_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.32
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.05
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.29
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-06 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}

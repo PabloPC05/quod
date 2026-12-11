@@ -1,0 +1,127 @@
+{
+  "ticket_id": "W2-CA-16",
+  "role": "coder",
+  "module": "Canarias_relocation_and_unemployment_deductions",
+  "thresholds_verified": [
+    "$300.00",
+    "$46,455.00",
+    "$61,770.00",
+    "$120.00",
+    "$15,876.00",
+    "$22,000.00",
+    "$1,600.00",
+    "seis meses"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "8.4",
+      "summary": "La «renta» del umbral es la base imponible general más la base imponible del ahorro (art. 17 del texto refundido), que se suman con su signo y sin suelo $0 porque el suelo recae sobre el importe de la deducción, no sobre la magnitud que mide el tramo.",
+      "adr": "003"
+    },
+    {
+      "article": "8.4",
+      "summary": "Los dos umbrales de renta se toman literales y disjuntos: 46.455,00 euros en individual y 61.770,00 en conjunta. Lo excluido es haber obtenido rentas «por importe superior a», de modo que el importe exacto conserva el derecho y el céntimo siguiente lo pierde.",
+      "adr": "003"
+    },
+    {
+      "article": "8.1 y 8.2",
+      "summary": "La deducción son 300,00 euros por cada contribuyente que traslada su residencia —el apartado 2 lo extiende expresamente en conjunta— y el número llega como dato del llamador; un número negativo se acota en 0 antes de multiplicar.",
+      "adr": "003"
+    },
+    {
+      "article": "8.1 y 8.2",
+      "summary": "El límite de la parte autonómica de la cuota íntegra procedente de rendimientos del trabajo y de actividades económicas recae sobre el importe total, también en conjunta, donde el Manual de Renta 2025 precisa que se calcula de forma conjunta para todos los contribuyentes con derecho: el scope recibe una sola magnitud y la acota una sola vez.",
+      "adr": null
+    },
+    {
+      "article": "8.1 y 8.2",
+      "summary": "Un solo redondeo por resultado legal: la cuantía se compone en decimal (300,00 por el número de contribuyentes) y se convierte a money una sola vez, en la expresión que aplica el tope; con la cuantía legal el producto es exacto.",
+      "adr": "003"
+    },
+    {
+      "article": "8.3",
+      "summary": "La permanencia en la isla de destino y la integración de lo deducido con intereses de demora si se incumple son requisitos y regularizaciones de un ejercicio posterior: se documentan y quedan fuera del cálculo del período, como precondiciones del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "16 bis",
+      "summary": "La deducción son 120,00 euros por cada contribuyente desempleado, también en conjunta, donde el Manual de Renta 2025 precisa que puede aplicarla «cada uno de los contribuyentes integrados en la unidad familiar que se encuentre en la indicada situación de desempleo».",
+      "adr": null
+    },
+    {
+      "article": "16 bis",
+      "summary": "«más de seis meses» se modela como legal_unemployment_months > 6 sobre un número entero de meses: el rango es cerrado por los dos extremos y el mes sexto no alcanza el requisito. Los meses los cuenta el llamador y el scope no los reconstruye desde fechas.",
+      "adr": "003"
+    },
+    {
+      "article": "16 bis",
+      "summary": "El tramo de rendimientos íntegros del trabajo es único —el precepto dice que es el mismo en individual y en conjunta, y no se dobla—, con el extremo inferior estricto (superior a 15.876) y el superior incluido en el derecho (igual o inferior a 22.000), comparados en money.",
+      "adr": "003"
+    },
+    {
+      "article": "16 bis",
+      "summary": "La base del guion tercero se obtiene en money restando la parte de los rendimientos del trabajo de la suma de la base general y de la del ahorro, sin suelo $0: una base negativa cumple «no podrá superar la cantidad de 1.600 euros» y recortarla falsearía la comparación.",
+      "adr": "003"
+    },
+    {
+      "article": "16 bis",
+      "summary": "La cuantía se compone en decimal (120,00 por el número de contribuyentes) y se convierte a money una sola vez; el mínimo de contribuyentes se acota en 0 y la salida lleva suelo $0 porque toda deducción en cuota es una minoración y nunca es negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "8 y 16 bis",
+      "summary": "Ninguno de los dos scope recibe fechas ni las comprueba: el período impositivo del devengo (|2026-12-31| para 2026) queda documentado en los tests y la clase boundary_dates del ticket no tiene aquí una frontera que probar.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "8.1 y 8.2",
+      "summary": "En tributación conjunta el límite es «la parte autonómica de la cuota íntegra procedente de rendimientos del trabajo y de actividades económicas que corresponda a las personas contribuyentes que generen derecho». El módulo lo recibe como una sola magnitud conjunta, que es lo que dice el Manual de Renta 2025; falta el contraste con Renta WEB de un caso en el que la cuota procedente de esos rendimientos no sea la total de la unidad familiar, donde el reparto entre los contribuyentes con derecho podría no ser el conjunto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16 bis",
+      "summary": "El guion tercero resta «la parte correspondiente a los rendimientos del trabajo» de la suma de la base imponible general y del ahorro. El módulo recibe esa parte ya cuantificada por el llamador (casillas [0435] y [0460] menos la partida de rendimientos del trabajo, según el Manual de Renta 2025) y no la recalcula; si Renta WEB la netea con otro criterio, la frontera de 1.600 euros podría desplazarse un céntimo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_canarias_relocation_and_unemployment_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 32.7
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/canarias_relocation_and_unemployment_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.43
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_canarias_relocation_and_unemployment_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 165.7
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.36
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.27
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-16 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.3
+    }
+  ]
+}
