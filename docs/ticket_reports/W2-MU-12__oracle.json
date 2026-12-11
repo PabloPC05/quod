@@ -61,6 +61,11 @@
       "article": "1.Once.1 y 1.Once.3",
       "summary": "Suelo en $0 en el importe de cada deducción (ADR 003 §4.1): una cotización de -1.000,00 daría -200,00 y devuelve 0,00, en los dos apartados. En la suma del apartado 4 el signo de un sumando fuera de dominio se conserva: -100,00 + 250,00 = 150,00 (y -100,00 + -150,00 = -250,00 se acota a 0,00). Es la evidencia de la clase negative_money del ticket.",
       "adr": "003"
+    },
+    {
+      "article": "1.Once.4",
+      "summary": "Corrección de la entrega anterior: el caso de -100,00 + 250,00 esperaba 250,00 por un «suelo por sumando» que no está en el texto ni en ADR 003 §4.1, que acota la salida de la deducción y no sus entradas. La cifra que sale de la ley es 150,00 y el caso se ha corregido a ella, no a lo que devuelva el módulo. En el dominio del apartado 4 el problema no existe: cada deducción es 20 % × cuotas con tope de 400,00 y nunca es negativa, así que el suelo por sumando y el suelo de la suma coinciden.",
+      "adr": "003"
     }
   ],
   "open_doubts": [
@@ -105,8 +110,18 @@
       "duration_seconds": null
     },
     {
-      "command": "clerk test --module Murcia_household_care_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
-      "status": "skipped",
+      "command": "clerk test --backend c|ocaml|python del fichero del Oracle (dentro de cross_check_wave2.py, tras la corrección): 38/38 en los tres backends",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-MU-12 --coder-branch wave2/W2-MU-12/coder --oracle-branch wave2/W2-MU-12/oracle-r2 --json (cierre: ok=true, typecheck en verde, fronteras por rol completas, 38/38 en c, ocaml y python)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (por rol: fronteras y clases del fichero del Oracle completas)",
+      "status": "ok",
       "duration_seconds": null
     }
   ]
