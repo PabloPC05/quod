@@ -1,0 +1,157 @@
+{
+  "ticket_id": "W2-M-12",
+  "role": "coder",
+  "module": "Madrid_mortgage_interest_deductions",
+  "thresholds_verified": [
+    "$300.00",
+    "$390,000.00",
+    "$1,031.00",
+    "25%",
+    "30 años",
+    "$0",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MADRID 10.2",
+      "summary": "El exceso es la diferencia entre los intereses satisfechos y los que resultarían del euríbor de diciembre de 2022, y se arrastra en `decimal` en el interno `excess_interest`: la resta de dos `money` es exacta al céntimo y la conversión a `decimal` no redondea, así que la cadena no pierde precisión antes del porcentaje. Con el exceso de 1.000,03 euros la deducción es 250,01 y no el céntimo que daría redondear dos veces.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 10.2",
+      "summary": "Un solo redondeo (ADR 003 §3.c.1 y §3.d.1): el 25 por ciento se aplica en `decimal` sobre el exceso y la conversión a `money` se hace una sola vez con `$1.00 * deduction_amount`. Prohibido encadenar dos productos o divisiones sobre `money`, que redondearían en cada paso y se apartarían del céntimo de la AEAT.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 10.2",
+      "summary": "El límite de 300 euros anuales recae sobre la deducción, no sobre el exceso: es el sujeto gramatical del apartado 2 («La deducción a practicar … con el límite de 300 euros anuales») y el Manual práctico de Renta 2025 de la AEAT, epígrafe 10.12.19, lo escribe igual («El límite máximo de la deducción es de 300 euros anuales, tanto en tributación individual como en conjunta»), como la contestación CTE 26-25/R de la Dirección General de Tributos de la Comunidad de Madrid. La otra lectura —topar el exceso— dejaría una deducción máxima de 75 euros. Los tests fijan el tope en 299,99 / 300,00 / 300,00 con excesos de 1.199,96 / 1.200,00 / 1.200,04 euros.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 12.1",
+      "summary": "El límite de 1.031 euros anuales recae sobre la deducción, no sobre los intereses: el precepto dice «con el límite máximo de deducción de 1.031 euros anuales», el Manual de Renta 2025, epígrafe 10.12.15, lo repite («El límite máximo de deducción es de 1.031 euros anuales tanto en tributación individual como en conjunta») y la Dirección General de Tributos de la Comunidad de Madrid registró esa misma duda en la contestación CTE 25-24/R. Si topara la base, la deducción máxima serían 257,75 euros. Tests en 1.030,99 / 1.031,00 / 1.031,00 con intereses de 4.123,96 / 4.124,00 / 4.124,04 euros.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 10.2 y 12.1",
+      "summary": "El 25 por ciento se escribe `25%` —fracción `0.25` de la unidad— y se aplica en `decimal`, nunca con `money * decimal` para comparar o topar, que redondearía a céntimos antes de decidir el umbral.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 10.3",
+      "summary": "«Precio de adquisición … sea igual o inferior a 390.000,00 euros» es `acquisition_price <= $390,000.00`: la desigualdad no estricta del ADR 003 §1.1 incluye el valor exacto. Los 390.000,00 dan derecho y los 390.000,01 no, y el precio entra ya formado por el llamador «sin considerar los gastos y tributos inherentes a la adquisición», sin que el *scope* recomponga la base.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 10.2",
+      "summary": "El exceso negativo —cuando el euríbor de diciembre de 2022 aplicado a las condiciones del préstamo supera el tipo satisfecho— se acota en `$0` con `Money.max of $0, (…)`: una deducción en cuota es una minoración y su importe nunca es negativo. Es la clase de entrada `negative_money` del ticket y se prueba con la diferencia negativa de los dos importes y con un importe negativo literal en los dos *scope*. El acotado solo actúa sobre un dato fuera de dominio del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 10.2",
+      "summary": "La comparación mes a mes del exceso es contrato del llamador: el Manual de Renta 2025, 10.12.19, ordena comparar «mes a mes» los intereses satisfechos con los que se habrían pagado con el euríbor de diciembre de 2022 y no practicar la deducción en los meses sin exceso. La spec congelada recibe dos importes agregados, así que los dos tienen que referirse al mismo conjunto de meses con exceso y el *scope* no reconstruye el devengo mensual (ADR 003 §2.3; duda D-5 del Planner).",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 10.4",
+      "summary": "La incompatibilidad con la deducción del art. 12 se modela con `label` y `exception` encadenadas, nunca con una condición negativa (AGENTS.md §1.2 y ADR 003 §4.3): regla general «sin los requisitos no hay deducción» ($0), supuesto con derecho (precio del apartado 3 y límite del art. 18.2) y, sobre él, la exclusión del apartado 4. El test `Test_Art10_4_Article_12_Deduction_Applied` descubrió que con el orden inverso el supuesto con derecho prevalecía sobre la incompatibilidad, y se corrigió la cadena: en Catala 1.3.2 prevalece la excepción más específica. El *scope* del art. 12 no recibe el booleano y la suma la hace el integrador autonómico.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 18.2",
+      "summary": "El límite de base imponible del art. 18.2 llega resuelto como `articles_10_to_13_bis_income_limit_met` de `Madrid_deduction_limits.MadridDeductionsIncomeLimits` (ticket W2-M-17) y se exige como requisito del art. 10, que el apartado 2 enumera. El art. 12 no está en esa enumeración y por eso su *scope* no recibe límite de renta.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 10.1 y 12.1",
+      "summary": "Los requisitos que la `catala-metadata` congelada no recibe son precondiciones documentadas del llamador (ADR 003 §4.4 y §4.2): préstamo hipotecario concertado con entidad financiera a tipo variable y efectuado antes del inicio del período impositivo, vivienda que sigue siendo habitual al aplicar la deducción y la definición de la disposición adicional vigésima tercera de la Ley 35/2006; en el art. 12, préstamo hipotecario obtenido para la adquisición de la vivienda habitual. `sources/` no contiene la escritura ni el expediente y el *scope* no los reconstruye.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 12.1 y 12.2",
+      "summary": "La edad se modela como `taxpayer_age <= 30` con la edad cumplida al devengo, y es la única lectura que deja en pie el art. 12.2: `< 30` al devengo haría imposible deducirse los intereses devengados antes del cumpleaños de los treinta, que es justo lo que concede el apartado 2. El Manual de Renta 2025, 10.12.15, avisa de que la deducción «resultará aplicable por los intereses satisfechos hasta el mes anterior a aquel en el que el contribuyente cumpla los 30 años de edad» y resuelve el caso de cotitulares con «cumpla dicha circunstancia de edad a lo largo del periodo impositivo», y la contestación CTE 31-25/R lee el art. 12 como un límite temporal de los intereses. Con la edad al devengo, 29 años o menos dan todo el ejercicio, 30 el ejercicio del cumpleaños —con los intereses ya limitados por el llamador— y 31 o más, nada. Tests en 29, 30 y 31.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 10 y 12",
+      "summary": "El módulo no divide por nada: los dos porcentajes son productos sobre `decimal` y el reparto mensual es del llamador (ADR 003 §2.3), así que no hay denominador que blindar con `Integer.max of (…, 1)`.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 10 y 12",
+      "summary": "Cada *scope* tiene una regla general «sin los requisitos del precepto no hay deducción» y sus excepciones encadenadas, sin ninguna condición negativa, y las dos salidas se acotan en `$0` porque una deducción en cuota nunca es negativa (ADR 003 §4.1 y §4.3).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "CCAA_MADRID 12.1 y 12.2",
+      "summary": "La edad del art. 12 se modela como `taxpayer_age <= 30` (edad al devengo) y no como el `< 30` que asigna literalmente la tabla del ADR 003 §1.1 a «menor de N años». La desviación está razonada en la decisión 12 y en la nota del módulo con el Manual de Renta 2025, 10.12.15, y la contestación CTE 31-25/R —la estricta deja el art. 12.2 sin efecto—, pero el Oracle, que trabaja a ciegas, puede escribir `30 años → $0.00` desde el texto del apartado 1. Si la auditoría prefiere la lectura estricta, el cambio es un operador (`<= 30` por `< 30`) y los tres tests de la sección 8; si prefiere la de este ticket, el ADR 003 §1.1 debería recoger el criterio para las deducciones con límite temporal de los intereses, porque afecta a los mismos supuestos de las 15 comunidades.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 10.1 y 12.1",
+      "summary": "La `catala-metadata` congelada no trae ningún booleano de requisitos: ni el tipo variable, ni la fecha del préstamo anterior al período, ni la condición de vivienda habitual al aplicar la deducción (art. 10.1), ni la calificación del préstamo del art. 12. Hoy son precondiciones documentadas del llamador (ADR 003 §4.4) y el módulo no puede negar la deducción a quien no las cumple. Si el integrador autonómico necesita la condición dentro del *scope*, hace falta re-congelar la spec con un `input …_requirements_met content boolean` por artículo, como el `lease_requirements_met` de W2-M-09; no se edita la metadata congelada en este ticket (AGENTS.md §5.1).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 10.2",
+      "summary": "El reparto mensual del exceso es del llamador (duda D-5 del Planner y decisión 8): si el llamador entrega los dos importes como suma anual completa en lugar de referirlos a los meses con exceso, el resultado puede quedar por debajo del que la AEAT obtiene comparando mes a mes, porque los meses sin exceso restarían en lugar de no computar. El contrato está escrito en el módulo, pero la `catala-metadata` congelada no lo puede imponer; un detalle mensual (`list of …`) o dos importes ya referidos a los meses con exceso son la única forma de fijarlo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 10 y 12",
+      "summary": "`docs/WAVE2_BACKLOG.json` (la fusión que leen `check_repo.py` y `check_boundaries.py`) todavía no incluye W2-M-12 —solo los tickets de la Oleada 2A—, así que las comprobaciones mecánicas de fronteras y de la clase `negative_money` no verifican este ticket todavía: la cobertura queda acreditada por sus 30 tests hasta que el Integrador regenere la fusión.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 13.88
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_madrid_mortgage_interest_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 8.01
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_madrid_mortgage_interest_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 6.95
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_madrid_mortgage_interest_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.19
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_madrid_mortgage_interest_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.88
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 13.37
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-12 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.31
+    }
+  ]
+}
