@@ -1,0 +1,115 @@
+{
+  "ticket_id": "W2-M-18",
+  "role": "coder",
+  "module": "Madrid_regional_settlement",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "LIRPF 73",
+      "summary": "Las dos cuantías de la cuota íntegra autonómica —la de la base liquidable general de los arts. 74 y 75 y la de la base del ahorro del art. 76— entran ya calculadas por `Madrid_regional_gross_tax` (W2-M-01) y el scope las publica sin recalcular, por separado y sumadas. La suma del art. 73 es una suma de dos importes legales ya redondeados al céntimo y no encadena redondeos.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1.a)",
+      "summary": "El 50 por ciento del importe total de las deducciones de los apartados 2 a 5 del art. 68 se compone en `decimal` —la spec congelada del ticket lo fija así— y no se redondea al céntimo antes de la cuota líquida: la mitad de un céntimo es medio céntimo y entra en el único redondeo final de la cadena con `$1.00 * …`. La elección no se importa de `State_deductions` (W1-16) ni de `Galicia_tax_liability` (W2-GA-15), que llevan su mitad en `money` porque sus specs congeladas lo fijan así; aquí se sigue la de este ticket y el medio céntimo queda observable en los tests.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1.a)",
+      "summary": "El importe de las deducciones del art. 68 entra ENTERO, no la mitad ni un importe ya minorado: el art. 67.1.b) resta el otro 50 por ciento de la cuota íntegra estatal (W1-16) y el art. 77.1.a) el 50 por ciento de la autonómica, las dos letras sobre el «importe total» del mismo bloque. Con 6.000,00 de cuota y 1.000,00 de deducciones la cuota líquida autonómica es 5.500,00, de modo que la deducción no se adelanta ni se duplica.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 77.1",
+      "summary": "Las dos deducciones llegan de fuera de dominio y se acotan en `$0` con `Money.max of $0, (…)` antes de usarlas, porque una deducción negativa subiría la cuota líquida en lugar de disminuir la cuota íntegra. No es una excepción a la conservación del signo de las bases: afecta a la deducción, no a la base.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.2",
+      "summary": "La cuota líquida autonómica se acota en `$0` con `Money.max of $0, (…)`, que es el literal del apartado 2 («no podrá ser negativo») y no una corrección del módulo; el acotado se aplica sobre el importe ya redondeado.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 56.3",
+      "summary": "`regional_allowance_adjustment` es `regional_personal_and_family_allowance − state_personal_and_family_allowance`, la diferencia que `Minimo_personal.TotalPersonalAndFamilyAllowance` suma al mínimo estatal para reconstruir el mínimo del gravamen autonómico. Conserva el signo porque el precepto dice «incrementados o disminuidos» y no tiene cláusula de no negatividad para la diferencia; los dos sumandos son importes legales ya redondeados.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1.a)",
+      "summary": "Los límites y requisitos de situación patrimonial de los arts. 69 y 70 llegan ya aplicados por los scopes que calculan cada deducción: el art. 69.1 mide la base de cada deducción contra la base liquidable del contribuyente y no la suma, así que este scope no re-limita el agregado.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LIRPF 77.1.a)",
+      "summary": "La mitad del art. 68 se lleva en `decimal` aquí —spec congelada de W2-M-18— y en `money` en `State_deductions.StateTaxDeductions` (art. 67.1.b, W1-16). Con importes pares las dos capas coinciden; con un importe de un céntimo la estatal redondea su mitad (0,005 → 0,01) y la autonómica arrastra el medio céntimo hasta el redondeo final, de modo que la suma de las dos mitades practicadas puede separarse medio céntimo del importe total. Las dos especificaciones están congeladas y el módulo no las corrige; queda para la auditoría confirmar que la asimetría es la fijada y no un doble criterio de redondeo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 77.1.b)",
+      "summary": "`total_regional_deductions` entra como importe agregado en `money` (fragmento de Madrid, `status: pending`), mientras que el ticket hermano `Galicia_tax_liability` (W2-GA-15) recibe `regional_deductions` como `list of money`. El agregado lo compone el Integrador al fusionar los módulos de deducciones de la tanda; conviene que unifique la forma en las dos comunidades o que documente por qué difieren.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 73",
+      "summary": "`regional_gross_tax` no se acota en `$0`: el art. 73 no tiene cláusula de no negatividad y sus dos sumandos los publica `Madrid_regional_gross_tax`, que ya aplica las de los arts. 74.1, 75 y 76. Si un llamador pasara una cuantía negativa, el suelo del art. 77.2 la absorbería en la cuota líquida pero la cuota íntegra publicada seguiría siendo negativa; se documenta como precondición del llamador y no se corrige aquí (ADR 003 §4.4).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 26.74
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend interpret src/ccaa/tests/test_madrid_regional_settlement.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 6.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend ocaml src/ccaa/tests/test_madrid_regional_settlement.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 5.43
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python src/ccaa/tests/test_madrid_regional_settlement.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.28
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend c src/ccaa/tests/test_madrid_regional_settlement.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 5.13
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 9.18
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.23
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-18 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.11
+    }
+  ]
+}
