@@ -257,3 +257,22 @@ scope Test_W2CV20_Coder_Tope_15000_Sin_Condiciones:
   definition result.additional_increment_conditions_met equals false
   assertion result.business_investment_deduction = $6,600.00
 ```
+
+```catala
+#[test]
+declaration scope Test_W2CV20_Coder_Tope_15000_U_Mas_Exceso:
+  output result scope Valencia_business_investment_deduction.ValenciaBusinessInvestmentDeduction
+
+scope Test_W2CV20_Coder_Tope_15000_U_Mas_Exceso:
+  # u + 0.01 del tope de 15.000 euros del incremento, escrito como resta en la entrada porque el
+  # céntimo que excede el límite no es alcanzable como producto: el 15 % de una base en céntimos
+  # tendría que dar 15.000,01 y ninguna base de dos decimales lo produce. La base computable es la
+  # inversión menos la subvención pública —115.000,07 − $15,000.01 = 100.000,07—, cuyo 15 % son
+  # 15.000,0105 y el límite lo devuelve a 15.000,00; el 30 % son 30.000,021 y su límite los deja en
+  # 6.600,00, de modo que el total es 21.600,00 y no 21.600,02.
+  definition result.investment_amount equals $115,000.07
+  definition result.public_subsidy_amount equals $15,000.01
+  definition result.additional_increment_conditions_met equals true
+  assertion result.business_investment_deduction = $21,600.00
+  assertion result.business_investment_deduction < $21,600.01
+```

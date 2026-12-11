@@ -383,10 +383,10 @@ scope Test_W2CB14_Coder_Estudios_Fraccion_Negativa:
 declaration scope Test_W2CB14_Coder_Estudios_Rentas_Bajo_El_Umbral:
   output result scope Cantabria_depopulation_relocation_deductions.CantabriaDepopulationStudiesDeduction
 scope Test_W2CB14_Coder_Estudios_Rentas_Bajo_El_Umbral:
-  # `u - 0,01` del límite de rentas del hijo: con 7.999,99 euros anuales el hijo no alcanza el
+  # `u - 0,01` del límite de rentas del hijo: con $7,999.99 de rentas anuales el hijo no alcanza el
   # umbral y computa, de modo que la deducción es la cuantía legal de 200,00 euros. Art. 2.11.4: el
   # texto excluye a quien tenga rentas «iguales o superiores a 8.000 euros», así que el límite es
-  # estricto por arriba y el hijo de 7.999,99 euros entra (ADR 003 §1.1).
+  # estricto por arriba y el hijo de $7,999.99 entra (ADR 003 §1.1).
   definition result.eligible_studying_children equals 1
   definition result.prorated_share equals 1.0
   assertion result.depopulation_studies_deduction = $200.00
@@ -397,9 +397,9 @@ scope Test_W2CB14_Coder_Estudios_Rentas_Bajo_El_Umbral:
 declaration scope Test_W2CB14_Coder_Estudios_Rentas_En_El_Umbral:
   output result scope Cantabria_depopulation_relocation_deductions.CantabriaDepopulationStudiesDeduction
 scope Test_W2CB14_Coder_Estudios_Rentas_En_El_Umbral:
-  # `u` del límite de rentas del hijo: con 8.000,00 euros anuales el hijo queda fuera del cómputo
-  # —el texto dice «iguales o superiores a 8.000 euros»— y el contador que entrega el llamador es 0,
-  # de modo que la deducción es 0,00. Art. 2.11.4.
+  # `u` del límite de rentas del hijo: con $8,000.00 de rentas anuales el hijo queda fuera del
+  # cómputo —el texto dice «iguales o superiores a 8.000 euros»— y el contador que entrega el
+  # llamador es 0, de modo que la deducción es 0,00. Art. 2.11.4.
   definition result.eligible_studying_children equals 0
   definition result.prorated_share equals 1.0
   assertion result.depopulation_studies_deduction = $0.00
@@ -410,8 +410,8 @@ scope Test_W2CB14_Coder_Estudios_Rentas_En_El_Umbral:
 declaration scope Test_W2CB14_Coder_Estudios_Rentas_Sobre_El_Umbral:
   output result scope Cantabria_depopulation_relocation_deductions.CantabriaDepopulationStudiesDeduction
 scope Test_W2CB14_Coder_Estudios_Rentas_Sobre_El_Umbral:
-  # `u + 0,01` del límite de rentas del hijo: con 8.000,01 euros anuales el hijo sigue fuera y la
-  # deducción es 0,00. Art. 2.11.4.
+  # `u + 0,01` del límite de rentas del hijo: con $8,000.01 de rentas anuales el hijo sigue fuera y
+  # la deducción es 0,00. Art. 2.11.4.
   definition result.eligible_studying_children equals 0
   definition result.prorated_share equals 1.0
   assertion result.depopulation_studies_deduction = $0.00

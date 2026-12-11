@@ -499,3 +499,36 @@ scope Test_W2CM05_Ocho_Base_Negativa:
   # el límite de renta y no convierte la deducción en un importe negativo.
   assertion result.elderly_foster_care_deduction = $600.00
 ```
+
+## Art. 7.5.a) — el umbral de renta como base imponible única
+
+```catala
+#[test]
+declaration scope Test_W2CM05_Nueve_Limite_Doce_Mil_Quinientos_Base_Unica:
+  output result scope CastileLaMancha_foster_care_deductions.CastileLaManchaFosterCareDeduction
+scope Test_W2CM05_Nueve_Limite_Doce_Mil_Quinientos_Base_Unica:
+  definition result.fostered_minors equals 1
+  definition result.general_tax_base equals $12,500.00
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  # u del límite individual del art. 7.5.a) con el techo en una sola base imponible: «no sea
+  # superior a 12.500 euros» es `<=` (ADR 003 §1.1), así que $12,500.00 exactos dan derecho a los
+  # 500 euros por menor acogido.
+  assertion result.foster_care_deduction = $500.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM05_Diez_Limite_Veinticinco_Mil_Base_Unica:
+  output result scope CastileLaMancha_foster_care_deductions.CastileLaManchaFosterCareDeduction
+scope Test_W2CM05_Diez_Limite_Veinticinco_Mil_Base_Unica:
+  definition result.fostered_minors equals 1
+  definition result.general_tax_base equals $25,000.00
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  # u del límite de la declaración conjunta del art. 7.5.a) con el techo en una sola base
+  # imponible: $25,000.00 exactos no superan el umbral y la deducción es la cuantía legal de 500.
+  assertion result.foster_care_deduction = $500.00
+```

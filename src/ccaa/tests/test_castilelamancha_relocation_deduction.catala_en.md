@@ -357,3 +357,95 @@ scope Test_W2CM11_Coder_Base_Negativa:
   definition result.regional_gross_tax_on_employment_and_business_income equals $10,000.00
   assertion result.relocation_deduction = $500.00
 ```
+
+## Artículo 12 quater.1.a) — el umbral con la base liquidable en una sola casilla
+
+```catala
+#[test]
+declaration scope Test_W2CM11_Coder_Base_Individual_22945_99_Base_Unica:
+  output result scope CastileLaMancha_relocation_deduction.CastileLaManchaRelocationDeduction
+scope Test_W2CM11_Coder_Base_Individual_22945_99_Base_Unica:
+  # Art. 12 quater.1.a), u - 0.01 del umbral individual con la base liquidable en una sola
+  # casilla: $22,945.99 es «inferior a 22.946 euros» y la deducción es la cuantía legal de 500,00.
+  definition result.general_taxable_base equals $22,945.99
+  definition result.savings_taxable_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.relocating_taxpayers equals 1
+  definition result.regional_gross_tax_on_employment_and_business_income equals $10,000.00
+  assertion result.relocation_deduction = $500.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM11_Coder_Base_Individual_22946_00_Base_Unica:
+  output result scope CastileLaMancha_relocation_deduction.CastileLaManchaRelocationDeduction
+scope Test_W2CM11_Coder_Base_Individual_22946_00_Base_Unica:
+  # Art. 12 quater.1.a), valor exacto del umbral individual en una sola casilla: «inferior a» es
+  # `<` (ADR 003 §1.1), de modo que $22,946.00 no da derecho y la deducción es 0,00.
+  definition result.general_taxable_base equals $22,946.00
+  definition result.savings_taxable_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.relocating_taxpayers equals 1
+  definition result.regional_gross_tax_on_employment_and_business_income equals $10,000.00
+  assertion result.relocation_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM11_Coder_Base_Individual_22946_01_Base_Unica:
+  output result scope CastileLaMancha_relocation_deduction.CastileLaManchaRelocationDeduction
+scope Test_W2CM11_Coder_Base_Individual_22946_01_Base_Unica:
+  # Art. 12 quater.1.a), u + 0.01 del umbral individual en una sola casilla: $22,946.01 supera el
+  # límite y la deducción es 0,00.
+  definition result.general_taxable_base equals $22,946.01
+  definition result.savings_taxable_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.relocating_taxpayers equals 1
+  definition result.regional_gross_tax_on_employment_and_business_income equals $10,000.00
+  assertion result.relocation_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM11_Coder_Base_Conjunta_31484_99_Base_Unica:
+  output result scope CastileLaMancha_relocation_deduction.CastileLaManchaRelocationDeduction
+scope Test_W2CM11_Coder_Base_Conjunta_31484_99_Base_Unica:
+  # Art. 12 quater.1.a), u - 0.01 del umbral de la conjunta con la base liquidable en una sola
+  # casilla: $31,484.99 es inferior a 31.485 euros y da los 500,00 de un contribuyente.
+  definition result.general_taxable_base equals $31,484.99
+  definition result.savings_taxable_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.relocating_taxpayers equals 1
+  definition result.regional_gross_tax_on_employment_and_business_income equals $10,000.00
+  assertion result.relocation_deduction = $500.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM11_Coder_Base_Conjunta_31485_00_Base_Unica:
+  output result scope CastileLaMancha_relocation_deduction.CastileLaManchaRelocationDeduction
+scope Test_W2CM11_Coder_Base_Conjunta_31485_00_Base_Unica:
+  # Art. 12 quater.1.a), valor exacto del umbral de la conjunta en una sola casilla: $31,485.00
+  # queda fuera del derecho y la deducción es 0,00.
+  definition result.general_taxable_base equals $31,485.00
+  definition result.savings_taxable_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.relocating_taxpayers equals 1
+  definition result.regional_gross_tax_on_employment_and_business_income equals $10,000.00
+  assertion result.relocation_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM11_Coder_Base_Conjunta_31485_01_Base_Unica:
+  output result scope CastileLaMancha_relocation_deduction.CastileLaManchaRelocationDeduction
+scope Test_W2CM11_Coder_Base_Conjunta_31485_01_Base_Unica:
+  # Art. 12 quater.1.a), u + 0.01 del umbral de la conjunta en una sola casilla: $31,485.01 supera
+  # el límite y la deducción es 0,00.
+  definition result.general_taxable_base equals $31,485.01
+  definition result.savings_taxable_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.relocating_taxpayers equals 1
+  definition result.regional_gross_tax_on_employment_and_business_income equals $10,000.00
+  assertion result.relocation_deduction = $0.00
+```

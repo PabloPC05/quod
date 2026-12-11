@@ -11,13 +11,13 @@ de `AGENTS.md` §3 —`u − 0.01`, `u` y `u + 0.01`— y `$0` en `$0` y `$0.01`
 | Umbral | Precepto | Casos |
 | :--- | :--- | :--- |
 | `$12,000.00` | art. 3.2.a).1.º, «Hasta 12.000,00 euros: 200 euros por hijo» | `$11,999.99`, `$12,000.00`, `$12,000.01` |
-| `$20,000.00` | art. 3.2.a).1.º, «Entre 12.000,01 y 20.000,00 euros» | `$20,000.00`, `$20,000.01` |
-| `$25,000.00` | art. 3.2.a).1.º, «Entre 20.000,01 y 25.000,00 euros» | `$25,000.00`, `$25,000.01` |
+| `$20,000.00` | art. 3.2.a).1.º, «Entre 12.000,01 y 20.000,00 euros» | `$19,999.99`, `$20,000.00`, `$20,000.01` |
+| `$25,000.00` | art. 3.2.a).1.º, «Entre 20.000,01 y 25.000,00 euros» | `$24,999.99`, `$25,000.00`, `$25,000.01` |
 | `$40,000.00` | art. 3.2.a).2.º, «Hasta 40.000 euros: 300 euros por hijo» | `$39,999.99`, `$40,000.00`, `$40,000.01` |
 | `$6,500.00` | art. 3.2.b).1.º, «Hasta 6.500 euros: 100 euros por hijo» | `$6,499.99`, `$6,500.00`, `$6,500.01` |
-| `$10,000.00` | art. 3.2.b).1.º, «Entre 6.500,01 y 10.000,00 euros» | `$10,000.00`, `$10,000.01` |
-| `$12,500.00` | art. 3.2.b).1.º, «Entre 10.000,01 y 12.500,00 euros» | `$12,500.00`, `$12,500.01` |
-| `$30,000.00` | art. 3.2.b).2.º, «Hasta 30.000 euros: 150 euros por hijo» | `$30,000.00`, `$30,000.01` |
+| `$10,000.00` | art. 3.2.b).1.º, «Entre 6.500,01 y 10.000,00 euros» | `$9,999.99`, `$10,000.00`, `$10,000.01` |
+| `$12,500.00` | art. 3.2.b).1.º, «Entre 10.000,01 y 12.500,00 euros» | `$12,499.99`, `$12,500.00`, `$12,500.01` |
+| `$30,000.00` | art. 3.2.b).2.º, «Hasta 30.000 euros: 150 euros por hijo» | `$29,999.99`, `$30,000.00`, `$30,000.01` |
 | `$27,000.00` | art. 13.2, «no sea superior a 27.000 euros en tributación individual» | `$26,999.99`, `$27,000.00`, `$27,000.01` |
 | `$36,000.00` | art. 13.2, «o a 36.000 euros en tributación conjunta» | `$35,999.99`, `$36,000.00`, `$36,000.01` |
 | 100 % | art. 3.1.a), las cantidades satisfechas en libros de texto | `$0`, `$0.01`, `$100.00`, `$123.45` |
@@ -112,6 +112,24 @@ scope Test_W2CM03_Edu_Conjunta_12000_01:
 
 ```catala
 #[test]
+declaration scope Test_W2CM03_Edu_Conjunta_19999_99:
+  output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
+scope Test_W2CM03_Edu_Conjunta_19999_99:
+  # Conjunta sin familia numerosa, base de comparación $19,999.99, u - 0.01 del techo del tramo: «Entre 12.000,01 y 20.000,00 euros» sigue dando 100,00 por hijo y el tope muerde en esa cuantía.
+  definition result.textbook_amounts_paid equals $500.00
+  definition result.educational_activity_amounts_paid equals $0
+  definition result.children_generating_deduction equals 1
+  definition result.general_tax_base equals $19,999.99
+  definition result.savings_tax_base equals $0
+  definition result.descendants_allowance equals $0
+  definition result.filing_mode equals Joint
+  definition result.large_family_title equals false
+  definition result.scholarships_and_grants_received equals $0
+  assertion result.education_expenses_deduction = $100.00
+```
+
+```catala
+#[test]
 declaration scope Test_W2CM03_Edu_Conjunta_20000_00:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
 scope Test_W2CM03_Edu_Conjunta_20000_00:
@@ -138,6 +156,24 @@ scope Test_W2CM03_Edu_Conjunta_20000_01:
   definition result.educational_activity_amounts_paid equals $0
   definition result.children_generating_deduction equals 1
   definition result.general_tax_base equals $20,000.01
+  definition result.savings_tax_base equals $0
+  definition result.descendants_allowance equals $0
+  definition result.filing_mode equals Joint
+  definition result.large_family_title equals false
+  definition result.scholarships_and_grants_received equals $0
+  assertion result.education_expenses_deduction = $75.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM03_Edu_Conjunta_24999_99:
+  output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
+scope Test_W2CM03_Edu_Conjunta_24999_99:
+  # Conjunta sin familia numerosa, base de comparación $24,999.99, u - 0.01 del techo del tramo: «Entre 20.000,01 y 25.000,00 euros» da 75,00 por hijo y el tope muerde en esa cuantía.
+  definition result.textbook_amounts_paid equals $500.00
+  definition result.educational_activity_amounts_paid equals $0
+  definition result.children_generating_deduction equals 1
+  definition result.general_tax_base equals $24,999.99
   definition result.savings_tax_base equals $0
   definition result.descendants_allowance equals $0
   definition result.filing_mode equals Joint
@@ -296,6 +332,24 @@ scope Test_W2CM03_Edu_Individual_6500_01:
 
 ```catala
 #[test]
+declaration scope Test_W2CM03_Edu_Individual_9999_99:
+  output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
+scope Test_W2CM03_Edu_Individual_9999_99:
+  # Individual sin familia numerosa, base de comparación $9,999.99, u - 0.01 del techo del tramo: «Entre 6.500,01 y 10.000,00 euros» da 75,00 por hijo.
+  definition result.textbook_amounts_paid equals $500.00
+  definition result.educational_activity_amounts_paid equals $0
+  definition result.children_generating_deduction equals 1
+  definition result.general_tax_base equals $9,999.99
+  definition result.savings_tax_base equals $0
+  definition result.descendants_allowance equals $0
+  definition result.filing_mode equals Individual
+  definition result.large_family_title equals false
+  definition result.scholarships_and_grants_received equals $0
+  assertion result.education_expenses_deduction = $75.00
+```
+
+```catala
+#[test]
 declaration scope Test_W2CM03_Edu_Individual_10000_00:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
 scope Test_W2CM03_Edu_Individual_10000_00:
@@ -322,6 +376,24 @@ scope Test_W2CM03_Edu_Individual_10000_01:
   definition result.educational_activity_amounts_paid equals $0
   definition result.children_generating_deduction equals 1
   definition result.general_tax_base equals $10,000.01
+  definition result.savings_tax_base equals $0
+  definition result.descendants_allowance equals $0
+  definition result.filing_mode equals Individual
+  definition result.large_family_title equals false
+  definition result.scholarships_and_grants_received equals $0
+  assertion result.education_expenses_deduction = $50.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM03_Edu_Individual_12499_99:
+  output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
+scope Test_W2CM03_Edu_Individual_12499_99:
+  # Individual sin familia numerosa, base de comparación $12,499.99, u - 0.01 del techo del último tramo: «Entre 10.000,01 y 12.500,00 euros» da 50,00 por hijo, todavía con derecho.
+  definition result.textbook_amounts_paid equals $500.00
+  definition result.educational_activity_amounts_paid equals $0
+  definition result.children_generating_deduction equals 1
+  definition result.general_tax_base equals $12,499.99
   definition result.savings_tax_base equals $0
   definition result.descendants_allowance equals $0
   definition result.filing_mode equals Individual
@@ -367,6 +439,24 @@ scope Test_W2CM03_Edu_Individual_12500_01:
 ```
 
 ## Art. 3.2.b).2.º — declaraciones individuales con familia numerosa
+
+```catala
+#[test]
+declaration scope Test_W2CM03_Edu_Individual_Numerosa_29999_99:
+  output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
+scope Test_W2CM03_Edu_Individual_Numerosa_29999_99:
+  # Individual con familia numerosa, base de comparación $29,999.99, u - 0.01 del techo «Hasta 30.000 euros»: 150,00 por hijo.
+  definition result.textbook_amounts_paid equals $500.00
+  definition result.educational_activity_amounts_paid equals $0
+  definition result.children_generating_deduction equals 1
+  definition result.general_tax_base equals $29,999.99
+  definition result.savings_tax_base equals $0
+  definition result.descendants_allowance equals $0
+  definition result.filing_mode equals Individual
+  definition result.large_family_title equals true
+  definition result.scholarships_and_grants_received equals $0
+  assertion result.education_expenses_deduction = $150.00
+```
 
 ```catala
 #[test]

@@ -531,3 +531,121 @@ scope Test_W2CL07_Coder_Caso_De_Control:
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.household_employee_contributions_deduction = $126.00
 ```
+
+## 11. Fronteras de los umbrales del art. 10.1 con la base en una sola casilla
+
+```catala
+#[test]
+declaration scope Test_W2CL07_Coder_Limite_Individual_18900_Una_Base:
+  output result scope CastileAndLeon_household_employee_contributions_deduction.CastileAndLeonHouseholdEmployeeContributionsDeduction
+
+scope Test_W2CL07_Coder_Limite_Individual_18900_Una_Base:
+  # `u` del umbral individual con la base imponible total —general más ahorro— en una sola casilla y
+  # el mínimo a cero: $18,900.00 exactos no «superan» el techo del art. 10.1 (ADR 003 §1.1) y la
+  # deducción es el 15 % de 1.000,00 euros de cuotas, es decir 150,00.
+  definition result.general_tax_base equals $18,900.00
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.household_employee_social_security_contributions equals $1,000.00
+  definition result.child_under_four_at_accrual_date equals true
+  definition result.analogous_public_aid_received equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.household_employee_contributions_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL07_Coder_Limite_Individual_18900_01_Una_Base:
+  output result scope CastileAndLeon_household_employee_contributions_deduction.CastileAndLeonHouseholdEmployeeContributionsDeduction
+
+scope Test_W2CL07_Coder_Limite_Individual_18900_01_Una_Base:
+  # `u + 0,01` del umbral individual con la base en una sola casilla: $18,900.01 supera el techo del
+  # art. 10.1 y no hay deducción.
+  definition result.general_tax_base equals $18,900.01
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.household_employee_social_security_contributions equals $1,000.00
+  definition result.child_under_four_at_accrual_date equals true
+  definition result.analogous_public_aid_received equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.household_employee_contributions_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL07_Coder_Limite_Conjunto_31500_Una_Base:
+  output result scope CastileAndLeon_household_employee_contributions_deduction.CastileAndLeonHouseholdEmployeeContributionsDeduction
+
+scope Test_W2CL07_Coder_Limite_Conjunto_31500_Una_Base:
+  # `u` del umbral de la tributación conjunta con la base en una sola casilla: $31,500.00 exactos no
+  # superan el techo y la deducción se mantiene en el 15 % de 1.000,00 euros, 150,00.
+  definition result.general_tax_base equals $31,500.00
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.household_employee_social_security_contributions equals $1,000.00
+  definition result.child_under_four_at_accrual_date equals true
+  definition result.analogous_public_aid_received equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.household_employee_contributions_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL07_Coder_Limite_Conjunto_31500_01_Una_Base:
+  output result scope CastileAndLeon_household_employee_contributions_deduction.CastileAndLeonHouseholdEmployeeContributionsDeduction
+
+scope Test_W2CL07_Coder_Limite_Conjunto_31500_01_Una_Base:
+  # `u + 0,01` del umbral de la conjunta con la base en una sola casilla: $31,500.01 supera el techo
+  # y la deducción es 0,00.
+  definition result.general_tax_base equals $31,500.01
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.household_employee_social_security_contributions equals $1,000.00
+  definition result.child_under_four_at_accrual_date equals true
+  definition result.analogous_public_aid_received equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.household_employee_contributions_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL07_Coder_Limite_Individual_18899_99_Una_Base:
+  output result scope CastileAndLeon_household_employee_contributions_deduction.CastileAndLeonHouseholdEmployeeContributionsDeduction
+
+scope Test_W2CL07_Coder_Limite_Individual_18899_99_Una_Base:
+  # `u - 0,01` del umbral individual con la base imponible total en una sola casilla y el mínimo a
+  # cero: $18,899.99 está por debajo del techo del art. 10.1 y la deducción es el 15 % de 1.000,00
+  # euros de cuotas, 150,00.
+  definition result.general_tax_base equals $18,899.99
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.household_employee_social_security_contributions equals $1,000.00
+  definition result.child_under_four_at_accrual_date equals true
+  definition result.analogous_public_aid_received equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.household_employee_contributions_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL07_Coder_Limite_Conjunto_31499_99_Una_Base:
+  output result scope CastileAndLeon_household_employee_contributions_deduction.CastileAndLeonHouseholdEmployeeContributionsDeduction
+
+scope Test_W2CL07_Coder_Limite_Conjunto_31499_99_Una_Base:
+  # `u - 0,01` del umbral de la tributación conjunta con la base en una sola casilla y el mínimo a
+  # cero: $31,499.99 está por debajo del techo del art. 10.1 y la deducción se mantiene en 150,00.
+  definition result.general_tax_base equals $31,499.99
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.household_employee_social_security_contributions equals $1,000.00
+  definition result.child_under_four_at_accrual_date equals true
+  definition result.analogous_public_aid_received equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.household_employee_contributions_deduction = $150.00
+```

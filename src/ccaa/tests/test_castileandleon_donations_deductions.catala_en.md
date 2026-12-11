@@ -371,3 +371,101 @@ scope Test_W2CL13_Investigacion_Sin_Limite_De_Renta:
   definition result.donation_requirements_met equals true
   assertion result.research_donation_deduction = $150.00
 ```
+
+## Art. 10.1 — las cuantías del umbral con la base en una sola casilla
+
+```catala
+#[test]
+declaration scope Test_W2CL13_Espacios_Individual_18899_99_Una_Casilla:
+  output result scope CastileAndLeon_donations_deductions.CastileAndLeonNaturalSpaceDonationDeduction
+scope Test_W2CL13_Espacios_Individual_18899_99_Una_Casilla:
+  # Art. 10.1: la base imponible total menos el mínimo, con el importe entero en la base general y
+  # el mínimo a cero, son $18,899.99, un céntimo por debajo del umbral de la renta individual, de
+  # modo que la deducción se aplica: 15 % × 1.000,00 = 150,00.
+  definition result.donated_amounts equals $1,000.00
+  definition result.donation_requirements_met equals true
+  definition result.general_tax_base equals $18,899.99
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.natural_space_donation_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL13_Espacios_Individual_18900_00_Una_Casilla:
+  output result scope CastileAndLeon_donations_deductions.CastileAndLeonNaturalSpaceDonationDeduction
+scope Test_W2CL13_Espacios_Individual_18900_00_Una_Casilla:
+  # Art. 10.1: $18,900.00 exactos no «superan» la cuantía de la renta individual (ADR 003 §1.2) y
+  # la deducción es el 15 % de la donación, 150,00.
+  definition result.donated_amounts equals $1,000.00
+  definition result.donation_requirements_met equals true
+  definition result.general_tax_base equals $18,900.00
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.natural_space_donation_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL13_Espacios_Individual_18900_01_Una_Casilla:
+  output result scope CastileAndLeon_donations_deductions.CastileAndLeonNaturalSpaceDonationDeduction
+scope Test_W2CL13_Espacios_Individual_18900_01_Una_Casilla:
+  # Art. 10.1: $18,900.01 ya supera la cuantía y la deducción es 0,00 aunque la donación sea de
+  # 1.000,00 euros.
+  definition result.donated_amounts equals $1,000.00
+  definition result.donation_requirements_met equals true
+  definition result.general_tax_base equals $18,900.01
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.natural_space_donation_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL13_Fundaciones_Conjunta_31499_99_Una_Casilla:
+  output result scope CastileAndLeon_donations_deductions.CastileAndLeonFoundationDonationDeduction
+scope Test_W2CL13_Fundaciones_Conjunta_31499_99_Una_Casilla:
+  # Art. 10.1: $31,499.99 en tributación conjunta quedan por debajo del umbral de la letra e) y la
+  # deducción es el 15 % de 1.000,00, es decir 150,00.
+  definition result.donated_amounts equals $1,000.00
+  definition result.donation_requirements_met equals true
+  definition result.general_tax_base equals $31,499.99
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.foundation_donation_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL13_Fundaciones_Conjunta_31500_00_Una_Casilla:
+  output result scope CastileAndLeon_donations_deductions.CastileAndLeonFoundationDonationDeduction
+scope Test_W2CL13_Fundaciones_Conjunta_31500_00_Una_Casilla:
+  # Art. 10.1: $31,500.00 exactos no superan la cuantía de la tributación conjunta y la deducción
+  # se aplica: 150,00.
+  definition result.donated_amounts equals $1,000.00
+  definition result.donation_requirements_met equals true
+  definition result.general_tax_base equals $31,500.00
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.foundation_donation_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL13_Fundaciones_Conjunta_31500_01_Una_Casilla:
+  output result scope CastileAndLeon_donations_deductions.CastileAndLeonFoundationDonationDeduction
+scope Test_W2CL13_Fundaciones_Conjunta_31500_01_Una_Casilla:
+  # Art. 10.1: $31,500.01 superan la cuantía de la tributación conjunta y la deducción es 0,00.
+  definition result.donated_amounts equals $1,000.00
+  definition result.donation_requirements_met equals true
+  definition result.general_tax_base equals $31,500.01
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.foundation_donation_deduction = $0.00
+```
