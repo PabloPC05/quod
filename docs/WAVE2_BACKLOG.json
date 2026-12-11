@@ -15097,6 +15097,61 @@
       "zero_divisor_fields": [
         "taxpayers_sharing"
       ]
+    },
+    {
+      "id": "W2-CV-20",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_business_investment_deduction",
+      "title": "Deducción por inversión en acciones o participaciones de entidades nuevas (art. 4.Uno.z)",
+      "articles": [
+        "Valencia 4.Uno.z"
+      ],
+      "additional_articles": [
+        "Valencia 4.Sexto"
+      ],
+      "module_header": "> Module Valencia_business_investment_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "inversion_entidades": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:638-668"
+      },
+      "scopes": [
+        "ValenciaBusinessInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "30 %",
+        "15 %",
+        "10 %",
+        "$6,600.00",
+        "$15,000.00"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_business_investment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_business_investment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_business_investment_deduction_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaBusinessInvestmentDeduction",
+          "name": "business_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "El 30 % y el 15 % adicional se calculan en `decimal` sobre la misma base y se topan por separado (6.600 y 15.000 euros), sumando los dos resultados antes del único redondeo a `money` (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "El número 2 del precepto se lee como un incremento del número 1: «La deducción regulada en el número 1 podrá incrementarse en un 15 % adicional, con límite de 15.000 euros». El límite de 15.000 euros es independiente del de 6.600 euros, y así lo declara `global_caps`.",
+        "Los requisitos de la entidad (domicilio social y fiscal en la Comunitat Valenciana durante tres años, actividad económica, una persona ocupada a jornada completa, antigüedad y escritura pública) y el mantenimiento de las participaciones tres años son hechos del llamador; el scope recibe la inversión ya acreditada.",
+        "«En el supuesto de que el contribuyente carezca de cuota íntegra autonómica suficiente ... el importe no deducido podrá aplicarse en los tres períodos impositivos siguientes»: el arrastre es del llamador y no se modela aquí."
+      ],
+      "catala_metadata": "declaration scope ValenciaBusinessInvestmentDeduction:\n  # Art. 4.Uno.z).1: «podrán deducir en la cuota íntegra autonómica, y con límite de 6.600 euros,\n  # el 30 % de las cantidades invertidas durante el ejercicio en la suscripción y desembolso de\n  # acciones o participaciones sociales» en las entidades y con los requisitos del precepto.\n  input investment_amount content money\n  # Art. 4.Uno.z).2: «podrá incrementarse en un 15 % adicional, con límite de 15.000 euros, cuando\n  # ... las entidades receptoras de fondos cumplan alguna de las siguientes condiciones»: ser\n  # pyme innovadora o estar participada por universidades u organismos de investigación, tener el\n  # domicilio fiscal en municipio en riesgo de despoblamiento o ser Empresa Emergente.\n  input additional_increment_conditions_met content boolean\n  # «del que se excluirá la parte de la adquisición financiada con subvenciones o ayudas públicas»\n  # y, en general, la inversión no puede estar subvencionada.\n  input public_subsidy_amount content money\n  internal deductible_investment content money\n  internal base_deduction content money\n  internal additional_deduction content money\n  output business_investment_deduction content money\n",
+      "catala_metadata_sha256": "bbbf0a1a9de08ce97b38c3e31a489ed24edc7b0a88a72f84c26ecc57ab65ae5d"
     }
   ]
 }

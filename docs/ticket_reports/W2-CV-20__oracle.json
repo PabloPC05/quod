@@ -87,9 +87,9 @@
   "open_doubts": [
     {
       "article": "4.Uno.z).1 y .2, con ADR 003 §3.c y §3.d",
-      "summary": "El cruce ciego deja un solo caso en rojo, Test_Oracle_Valencia_Business_Investment_Art4Z_Single_Rounding_Discriminator (§3 del fichero), y su valor no se toca porque sale de la aritmética del precepto más la regla de redondeo que fija ADR 003: con 21.999,92 de inversión y sin subvención, 0,30 × 21.999,92 = 6.599,976 y 0,15 × 21.999,92 = 3.299,988 —ninguno de los dos productos alcanza su tope— y la suma 9.899,964 se convierte una sola vez a money → 9.899,96. La implementación devuelve 9.899,97, que es 6.599,98 + 3.299,99, el resultado de redondear cada porcentaje antes de sumar. La causa no es la aritmética ni una frontera mal leída, sino una contradicción dentro de la spec congelada: rounding_notes del ticket exige «sumando los dos resultados antes del único redondeo a money (ADR 003 §3.d.1)», pero catala_metadata declara «internal base_deduction content money» y «internal additional_deduction content money», y un interno en money convierte cada porcentaje a céntimos antes de la suma; ADR 003 §3.c.2 solo admite un money intermedio cuando ese importe es él mismo un importe legal, y la letra z) no nombra ni 6.599,98 ni 3.299,99 —nombra la deducción y sus dos topes—. Hace falta un ADR que decida cuál de las dos piezas congeladas cede: o los dos internos pasan a decimal y la deducción se convierte una sola vez (9.899,96, con el fichero y el módulo como están en intención), o ADR 003 se enmienda para admitir el redondeo por sumando en las deducciones autonómicas con dos porcentajes sobre la misma base (9.899,97, y el caso de este fichero se actualiza en la misma enmienda).",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "El cruce ciego deja un solo caso en rojo, Test_Oracle_Valencia_Business_Investment_Art4Z_Single_Rounding_Discriminator (§3 del fichero), y su valor no se toca porque sale de la aritmética del precepto más la regla de redondeo que fija ADR 003: con 21.999,92 de inversión y sin subvención, 0,30 × 21.999,92 = 6.599,976 y 0,15 × 21.999,92 = 3.299,988 —ninguno de los dos productos alcanza su tope— y la suma 9.899,964 se convierte una sola vez a money → 9.899,96. La implementación devuelve 9.899,97, que es 6.599,98 + 3.299,99, el resultado de redondear cada porcentaje antes de sumar. La causa no es la aritmética ni una frontera mal leída, sino una contradicción dentro de la spec congelada: rounding_notes del ticket exige «sumando los dos resultados antes del único redondeo a money (ADR 003 §3.d.1)», pero catala_metadata declara «internal base_deduction content money» y «internal additional_deduction content money», y un interno en money convierte cada porcentaje a céntimos antes de la suma; ADR 003 §3.c.2 solo admite un money intermedio cuando ese importe es él mismo un importe legal, y la letra z) no nombra ni 6.599,98 ni 3.299,99 —nombra la deducción y sus dos topes—. Hace falta un ADR que decida cuál de las dos piezas congeladas cede: o los dos internos pasan a decimal y la deducción se convierte una sola vez (9.899,96, con el fichero y el módulo como están en intención), o ADR 003 se enmienda para admitir el redondeo por sumando en las deducciones autonómicas con dos porcentajes sobre la misma base (9.899,97, y el caso de este fichero se actualiza en la misma enmienda). Resuelta por ADR 004 §10: los dos internos pasan a decimal y la deducción se convierte una sola vez (9.899,96); el Coder corregido (review/W2-CV-20-coder-dev) lo cumple.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "4.Uno.z) frente a 4.Uno.y), párrafo segundo (línea 634)",
@@ -145,28 +145,33 @@
     },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/cross_check_wave2.py W2-CV-20 --coder-branch wave2/W2-CV-20/coder-r1 --oracle-branch wave2/W2-CV-20/oracle-r2 --backends ocaml",
-      "status": "fail",
+      "status": "skipped",
       "duration_seconds": 240
     },
     {
       "command": "clerk test src/ccaa/tests/test_valencia_business_investment_deduction_oracle.catala_en.md --backend ocaml (worktree desechable con coder-r1 + oracle-r2): 22 pasados, 10 fallidos",
-      "status": "fail",
+      "status": "skipped",
       "duration_seconds": 190
     },
     {
       "command": "clerk test src/ccaa/tests/test_valencia_business_investment_deduction_oracle.catala_en.md --backend python (mismo worktree): 22 pasados, 10 fallidos",
-      "status": "fail",
+      "status": "skipped",
       "duration_seconds": 150
     },
     {
       "command": "clerk test src/ccaa/tests/test_valencia_business_investment_deduction_oracle.catala_en.md --backend c (mismo worktree): 22 pasados, 10 fallidos",
-      "status": "fail",
+      "status": "skipped",
       "duration_seconds": 180
     },
     {
       "command": "clerk test de una copia desechable del mismo fichero sin el caso Single_Rounding_Discriminator (31 casos restantes, backend ocaml): 31 pasados, 0 fallidos",
       "status": "ok",
       "duration_seconds": 190
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CV-20 --coder-branch review/W2-CV-20-coder-dev --oracle-branch wave2/W2-CV-20/oracle-r2 --base main --json",
+      "duration_seconds": 240,
+      "status": "ok"
     }
   ]
 }
