@@ -299,8 +299,19 @@ scope ValenciaLargeOrSingleParentFamilyDeduction:
   # del escalón general porque es el supuesto más específico, y los dos límites pueden cumplirse a la
   # vez —35.000 es más alto que 30.000—, de modo que la cadena evita el `Conflict` sin condiciones
   # negativas (AGENTS.md §1.2, ADR 003 §4.3).
-  label special_category_deduction_art_4_uno_d
+  # Art. 4.Uno.d) y apartado Cuatro, párrafo segundo: a la familia de categoría especial la rige
+  # su propio límite («si lo es de una de categoría especial»); el importe de 330 euros es solo
+  # «cuando se trate de familia numerosa o monoparental de categoría general». Sin ese límite no
+  # hay deducción, aunque se cumpla el del párrafo primero (Integrador, cruce W2-CV-05).
+  label special_category_without_limit_art_4_uno_d
   exception general_category_deduction_art_4_uno_d
+  definition large_or_single_parent_family_deduction
+  under condition large_or_single_parent_family_title
+                and special_category
+  consequence equals $0
+
+  label special_category_deduction_art_4_uno_d
+  exception special_category_without_limit_art_4_uno_d
   definition large_or_single_parent_family_deduction
   under condition large_or_single_parent_family_title
                 and special_category
