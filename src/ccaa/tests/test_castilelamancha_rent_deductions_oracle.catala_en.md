@@ -236,9 +236,9 @@ sola vez.
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_1_Non_Rural_15_Percent:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_1_Non_Rural_15_Percent:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_1_Non_Rural_15_Percent:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_1_Non_Rural_15_Percent:
   # Municipio de 20.000 habitantes: ni el supuesto a) ni el b) del art. 9.2.
   # 15 % × 1.000,00 = 150,00; el tope de 500,00 no muerde.
   definition result.rent_deduction_base equals $1,000.00
@@ -255,9 +255,9 @@ scope Test_Oracle_CM_06_9_1_Non_Rural_15_Percent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_Rural_20_Percent_Below_Cap:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Rural_20_Percent_Below_Cap:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_Rural_20_Percent_Below_Cap:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Rural_20_Percent_Below_Cap:
   # Supuesto a) del art. 9.2 (municipio de 1.500 habitantes): el porcentaje
   # sube al 20 % y el tope a 612,00. 20 % × 1.000,00 = 200,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -274,9 +274,9 @@ scope Test_Oracle_CM_06_9_2_Rural_20_Percent_Below_Cap:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_Cap_612_At:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Cap_612_At:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_Cap_612_At:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Cap_612_At:
   # Tope del art. 9.2 justo en el límite: 20 % × 3.060,00 = 612,00 exacto, que
   # es el máximo legal y no se recorta.
   definition result.rent_deduction_base equals $3,060.00
@@ -293,9 +293,9 @@ scope Test_Oracle_CM_06_9_2_Cap_612_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_Cap_612_Just_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Cap_612_Just_Below:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_Cap_612_Just_Below:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Cap_612_Just_Below:
   # u − 0,01 del tope del art. 9.2 en la base: 3.059,95 × 20 % = 611,99, un
   # céntimo por debajo de los 612,00.
   definition result.rent_deduction_base equals $3,059.95
@@ -312,9 +312,9 @@ scope Test_Oracle_CM_06_9_2_Cap_612_Just_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_Cap_612_Binding:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Cap_612_Binding:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_Cap_612_Binding:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Cap_612_Binding:
   # El tope del art. 9.2 mordiendo: 20 % × 4.000,00 = 800,00 → 612,00. Es el
   # caso que separa el régimen rural del no rural: si el módulo aplicara el
   # 20 % con el tope de 500 daría 500,00, y si aplicara el 15 % con el tope de
@@ -333,9 +333,9 @@ scope Test_Oracle_CM_06_9_2_Cap_612_Binding:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_Cap_612_Not_Reached:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Cap_612_Not_Reached:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_Cap_612_Not_Reached:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Cap_612_Not_Reached:
   # 20 % × 3.000,00 = 600,00: doce euros por debajo del tope, para que el
   # 612,00 de los casos anteriores no se pueda confundir con un importe fijo.
   definition result.rent_deduction_base equals $3,000.00
@@ -352,9 +352,9 @@ scope Test_Oracle_CM_06_9_2_Cap_612_Not_Reached:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_1_Cap_500_Just_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_1_Cap_500_Just_Below:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_1_Cap_500_Just_Below:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_1_Cap_500_Just_Below:
   # u − 0,01 del tope del art. 9.1 en la base: 3.333,00 × 15 % = 499,95, por
   # debajo de los 500,00.
   definition result.rent_deduction_base equals $3,333.00
@@ -371,9 +371,9 @@ scope Test_Oracle_CM_06_9_1_Cap_500_Just_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_1_Cap_500_Rounds_Up:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_1_Cap_500_Rounds_Up:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_1_Cap_500_Rounds_Up:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_1_Cap_500_Rounds_Up:
   # u del tope del art. 9.1 en la base: 3.333,33 × 15 % = 499,9995, que
   # redondea al céntimo más próximo por exceso: 500,00. No llega a morder el
   # tope, llega justo.
@@ -391,9 +391,9 @@ scope Test_Oracle_CM_06_9_1_Cap_500_Rounds_Up:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_1_Cap_500_Binding:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_1_Cap_500_Binding:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_1_Cap_500_Binding:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_1_Cap_500_Binding:
   # El tope del art. 9.1 mordiendo: 15 % × 4.000,00 = 600,00 → 500,00.
   # Mismas cantidades y misma edad que el caso del tope rural de §4: la única
   # diferencia es la población, y el importe baja de 612,00 a 500,00.
@@ -411,9 +411,9 @@ scope Test_Oracle_CM_06_9_1_Cap_500_Binding:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_1_Cap_500_Result_Just_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_1_Cap_500_Result_Just_Below:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_1_Cap_500_Result_Just_Below:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_1_Cap_500_Result_Just_Below:
   # u − 0,01 del tope visto como importe resultado: 3.333,27 × 15 % =
   # 499,9905 → 499,99, un céntimo por debajo de los 500,00.
   definition result.rent_deduction_base equals $3,333.27
@@ -430,9 +430,9 @@ scope Test_Oracle_CM_06_9_1_Cap_500_Result_Just_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_1_Cap_500_Result_Over_Clipped:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_1_Cap_500_Result_Over_Clipped:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_1_Cap_500_Result_Over_Clipped:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_1_Cap_500_Result_Over_Clipped:
   # u + 0,01 del tope visto como importe: el producto sería 3.333,40 × 15 % =
   # 500,01, y es el tope el que lo recorta a 500,00. Un módulo sin el tope
   # devolvería 500,01 y este caso lo delata.
@@ -450,9 +450,9 @@ scope Test_Oracle_CM_06_9_1_Cap_500_Result_Over_Clipped:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_Cap_612_Result_Over_Clipped:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Cap_612_Result_Over_Clipped:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_Cap_612_Result_Over_Clipped:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Cap_612_Result_Over_Clipped:
   # u + 0,01 del tope del 20 % visto como importe: 3.060,05 × 20 % = 612,01,
   # recortado a 612,00 por el máximo legal.
   definition result.rent_deduction_base equals $3,060.05
@@ -471,9 +471,9 @@ scope Test_Oracle_CM_06_9_2_Cap_612_Result_Over_Clipped:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_a_Population_2500_At:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_a_Population_2500_At:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_a_Population_2500_At:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_a_Population_2500_At:
   # u del supuesto a): «hasta 2.500 habitantes» es <= 2.500, así que 2.500
   # exacto entra y el 20 % aplica aunque la distancia y el municipio grande
   # sean cero (a) no los exige): 20 % × 1.000,00 = 200,00.
@@ -491,9 +491,9 @@ scope Test_Oracle_CM_06_9_2_a_Population_2500_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_a_Population_2500_With_B_Facts:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_a_Population_2500_With_B_Facts:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_a_Population_2500_With_B_Facts:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_a_Population_2500_With_B_Facts:
   # 2.500 habitantes con todos los hechos del supuesto b) también presentes:
   # sigue siendo el supuesto a) y el importe no cambia (20 % = 200,00). Sirve
   # para que un módulo que encadenara a) y b) con dos excepciones hermanas no
@@ -512,9 +512,9 @@ scope Test_Oracle_CM_06_9_2_a_Population_2500_With_B_Facts:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_b_Population_2501_At:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_b_Population_2501_At:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_b_Population_2501_At:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_b_Population_2501_At:
   # u + 1 del supuesto a) y del límite inferior del b): 2.501 habitantes ya no
   # entra en a) («hasta 2.500») pero sí en b) («superior a 2.500»), y con
   # distancia 31 > 30 y municipio grande de 50.001 > 50.000 el 20 % aplica:
@@ -533,9 +533,9 @@ scope Test_Oracle_CM_06_9_2_b_Population_2501_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_b_Population_10000_At:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_b_Population_10000_At:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_b_Population_10000_At:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_b_Population_10000_At:
   # u del límite superior del b): «hasta 10.000 habitantes» es <= 10.000, así
   # que 10.000 exacto sigue en el supuesto b) y el 20 % aplica: 200,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -552,9 +552,9 @@ scope Test_Oracle_CM_06_9_2_b_Population_10000_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_b_Population_10001_Over:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_b_Population_10001_Over:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_b_Population_10001_Over:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_b_Population_10001_Over:
   # u + 1 del límite superior: 10.001 habitantes queda fuera del b), y aunque
   # haya un municipio de 60.000 a 40 km, el art. 9 se queda en el 15 %:
   # 150,00.
@@ -572,9 +572,9 @@ scope Test_Oracle_CM_06_9_2_b_Population_10001_Over:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_b_Distance_30_At:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_b_Distance_30_At:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_b_Distance_30_At:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_b_Distance_30_At:
   # u de la distancia: «mayor de 30 kilómetros» es > 30, así que 30 exacto NO
   # cumple y el 15 % se mantiene aunque el municipio grande sea de 50.001:
   # 150,00.
@@ -592,9 +592,9 @@ scope Test_Oracle_CM_06_9_2_b_Distance_30_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_b_Large_Population_50000_At:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_b_Large_Population_50000_At:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_b_Large_Population_50000_At:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_b_Large_Population_50000_At:
   # u del municipio grande: «superior a 50.000 habitantes» es > 50.000, así
   # que 50.000 exacto NO cumple y el 15 % se mantiene aunque la distancia sea
   # de 31 km: 150,00.
@@ -612,9 +612,9 @@ scope Test_Oracle_CM_06_9_2_b_Large_Population_50000_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_b_Both_Limits_Not_Met:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_b_Both_Limits_Not_Met:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_b_Both_Limits_Not_Met:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_b_Both_Limits_Not_Met:
   # Los dos límites del b) fallando a la vez: 2.501 habitantes, 30 km exactos
   # y municipio grande de 50.000 exactos. Ni a) ni b), luego 15 %: 150,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -633,9 +633,9 @@ scope Test_Oracle_CM_06_9_2_b_Both_Limits_Not_Met:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_a_Age_35_Applies:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_a_Age_35_Applies:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_a_Age_35_Applies:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_a_Age_35_Applies:
   # «menor de treinta y seis años» es edad < 36 (ADR 002): 35 años cumple. Con
   # el municipio de 1.500 habitantes el 20 % da 200,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -652,9 +652,9 @@ scope Test_Oracle_CM_06_9_3_a_Age_35_Applies:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_a_Age_36_Fails_Rural:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_a_Age_36_Fails_Rural:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_a_Age_36_Fails_Rural:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_a_Age_36_Fails_Rural:
   # u de la edad: 36 años cumplidos ya no es «menor de treinta y seis», así
   # que el requisito 9.3.a) falla y la deducción es 0,00 aunque el municipio
   # sea de 1.500 habitantes y las cantidades satisfechas las mismas del caso
@@ -673,9 +673,9 @@ scope Test_Oracle_CM_06_9_3_a_Age_36_Fails_Rural:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_a_Age_36_Fails_Non_Rural:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_a_Age_36_Fails_Non_Rural:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_a_Age_36_Fails_Non_Rural:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_a_Age_36_Fails_Non_Rural:
   # La edad no depende del municipio: 36 años falla también en el tramo del
   # 15 % y el importe es 0,00. Fija el umbral por los dos lados del porcentaje.
   definition result.rent_deduction_base equals $1,000.00
@@ -697,9 +697,9 @@ que lo único que cambia el importe es el requisito de renta: `$150.00` si se cu
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Individual_12499_99:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Individual_12499_99:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Individual_12499_99:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Individual_12499_99:
   # u − 0,01 del umbral individual: 12.499,99 + 0,00 − 0,00 = 12.499,99 <=
   # 12.500,00, cumple. 15 % × 1.000,00 = 150,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -716,9 +716,9 @@ scope Test_Oracle_CM_06_9_3_b_Individual_12499_99:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Individual_12500_00:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Individual_12500_00:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Individual_12500_00:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Individual_12500_00:
   # u del umbral individual: «no supere la cuantía de 12.500 euros» es <=
   # (ADR 003 §1.1), así que 12.500,00 exacto cumple: 150,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -735,9 +735,9 @@ scope Test_Oracle_CM_06_9_3_b_Individual_12500_00:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Individual_12500_01:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Individual_12500_01:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Individual_12500_01:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Individual_12500_01:
   # u + 0,01 del umbral individual: 12.500,01 sí supera la cuantía, el
   # requisito 9.3.b) falla y no hay deducción aunque se cumpla todo lo demás.
   definition result.rent_deduction_base equals $1,000.00
@@ -754,9 +754,9 @@ scope Test_Oracle_CM_06_9_3_b_Individual_12500_01:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Individual_Sum_Of_Both_Bases_At:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Individual_Sum_Of_Both_Bases_At:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Individual_Sum_Of_Both_Bases_At:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Individual_Sum_Of_Both_Bases_At:
   # La suma es la de las DOS bases: 10.000,00 + 2.500,00 = 12.500,00 <=
   # 12.500,00, cumple. El módulo tiene que sumar la general y la del ahorro,
   # no comparar una sola.
@@ -774,9 +774,9 @@ scope Test_Oracle_CM_06_9_3_b_Individual_Sum_Of_Both_Bases_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Individual_Sum_Of_Both_Bases_Over:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Individual_Sum_Of_Both_Bases_Over:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Individual_Sum_Of_Both_Bases_Over:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Individual_Sum_Of_Both_Bases_Over:
   # La misma suma partida un céntimo más arriba: 10.000,00 + 2.500,01 =
   # 12.500,01 > 12.500,00, no cumple. Con la base general sola (10.000,00)
   # habría cumplido: es el caso que prueba que se suman las dos.
@@ -794,9 +794,9 @@ scope Test_Oracle_CM_06_9_3_b_Individual_Sum_Of_Both_Bases_Over:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Joint_24999_99:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Joint_24999_99:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Joint_24999_99:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Joint_24999_99:
   # u − 0,01 del umbral de conjunta: 24.999,99 <= 25.000,00, cumple. 150,00.
   definition result.rent_deduction_base equals $1,000.00
   definition result.taxpayer_age equals 35
@@ -812,9 +812,9 @@ scope Test_Oracle_CM_06_9_3_b_Joint_24999_99:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Joint_25000_00:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Joint_25000_00:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Joint_25000_00:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Joint_25000_00:
   # u del umbral de conjunta: 25.000,00 exacto cumple: 150,00.
   definition result.rent_deduction_base equals $1,000.00
   definition result.taxpayer_age equals 35
@@ -830,9 +830,9 @@ scope Test_Oracle_CM_06_9_3_b_Joint_25000_00:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Joint_25000_01:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Joint_25000_01:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Joint_25000_01:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Joint_25000_01:
   # u + 0,01 del umbral de conjunta: 25.000,01 no cumple y la deducción es
   # 0,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -849,9 +849,9 @@ scope Test_Oracle_CM_06_9_3_b_Joint_25000_01:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Joint_Sum_Of_Both_Bases_At:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Joint_Sum_Of_Both_Bases_At:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Joint_Sum_Of_Both_Bases_At:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Joint_Sum_Of_Both_Bases_At:
   # En conjunta la suma también es la de las dos bases: 10.000,00 + 15.000,00
   # = 25.000,00 <= 25.000,00, cumple: 150,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -868,9 +868,9 @@ scope Test_Oracle_CM_06_9_3_b_Joint_Sum_Of_Both_Bases_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Joint_Sum_Of_Both_Bases_Over:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Joint_Sum_Of_Both_Bases_Over:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Joint_Sum_Of_Both_Bases_Over:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Joint_Sum_Of_Both_Bases_Over:
   # 10.000,00 + 15.000,01 = 25.000,01 > 25.000,00 en conjunta: no cumple y la
   # deducción es 0,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -887,9 +887,9 @@ scope Test_Oracle_CM_06_9_3_b_Joint_Sum_Of_Both_Bases_Over:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Joint_20000_Applies:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Joint_20000_Applies:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Joint_20000_Applies:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Joint_20000_Applies:
   # 20.000,00 de renta en conjunta: por debajo del umbral de 25.000,00, luego
   # cumple y la deducción es 150,00. Es el otro lado del caso siguiente.
   definition result.rent_deduction_base equals $1,000.00
@@ -906,9 +906,9 @@ scope Test_Oracle_CM_06_9_3_b_Joint_20000_Applies:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Individual_20000_Fails:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Individual_20000_Fails:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Individual_20000_Fails:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Individual_20000_Fails:
   # Los dos umbrales no se cruzan: la misma renta de 20.000,00 en individual
   # supera los 12.500,00 y la deducción es 0,00. Un módulo que aplicara el
   # umbral de conjunta en individual daría 150,00.
@@ -926,9 +926,9 @@ scope Test_Oracle_CM_06_9_3_b_Individual_20000_Fails:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Descendants_Bring_Under:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Descendants_Bring_Under:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Descendants_Bring_Under:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Descendants_Bring_Under:
   # El mínimo por descendientes resta: 12.500,00 + 0,00 − 0,01 = 12.499,99 <=
   # 12.500,00, cumple: 150,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -945,9 +945,9 @@ scope Test_Oracle_CM_06_9_3_b_Descendants_Bring_Under:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Descendants_Zero_At:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Descendants_Zero_At:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Descendants_Zero_At:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Descendants_Zero_At:
   # 12.500,00 + 0,00 − 0,00 = 12.500,00: en el límite con el mínimo por
   # descendientes a cero. 150,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -964,9 +964,9 @@ scope Test_Oracle_CM_06_9_3_b_Descendants_Zero_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Descendants_Negative_Pushes_Over:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Descendants_Negative_Pushes_Over:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Descendants_Negative_Pushes_Over:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Descendants_Negative_Pushes_Over:
   # Un mínimo por descendientes negativo (dato fuera de dominio) resta al
   # revés y lleva la renta a 12.500,00 + 0,00 + 0,01 = 12.500,01, que supera
   # el umbral: la deducción es 0,00. Prueba que la resta se hace con el signo
@@ -985,9 +985,9 @@ scope Test_Oracle_CM_06_9_3_b_Descendants_Negative_Pushes_Over:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Descendants_Across_Bases_At:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Descendants_Across_Bases_At:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Descendants_Across_Bases_At:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Descendants_Across_Bases_At:
   # 10.000,00 + 5.000,00 − 2.500,00 = 12.500,00 exacto: cumple con las dos
   # bases y la resta del mínimo a la vez. 150,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -1004,9 +1004,9 @@ scope Test_Oracle_CM_06_9_3_b_Descendants_Across_Bases_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_3_b_Descendants_Across_Bases_Over:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Descendants_Across_Bases_Over:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_3_b_Descendants_Across_Bases_Over:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_3_b_Descendants_Across_Bases_Over:
   # Un céntimo menos de mínimo: 10.000,00 + 5.000,00 − 2.499,99 = 12.500,01
   # > 12.500,00, no cumple: 0,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -1025,9 +1025,9 @@ scope Test_Oracle_CM_06_9_3_b_Descendants_Across_Bases_Over:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_Base_Zero:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_Base_Zero:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_Base_Zero:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_Base_Zero:
   # Cantidades satisfechas de 0,00: 15 % × 0,00 = 0,00. Se prueba en $0.00 y
   # en $0.01 (AGENTS.md §3).
   definition result.rent_deduction_base equals $0.00
@@ -1044,9 +1044,9 @@ scope Test_Oracle_CM_06_9_Base_Zero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_Base_One_Cent:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_Base_One_Cent:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_Base_One_Cent:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_Base_One_Cent:
   # 15 % × 0,01 = 0,0015, que redondea a 0,00 al céntimo.
   definition result.rent_deduction_base equals $0.01
   definition result.taxpayer_age equals 35
@@ -1062,9 +1062,9 @@ scope Test_Oracle_CM_06_9_Base_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_Base_One_Cent:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Base_One_Cent:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_Base_One_Cent:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Base_One_Cent:
   # El céntimo por la vía del 20 %: 20 % × 0,01 = 0,002 → 0,00.
   definition result.rent_deduction_base equals $0.01
   definition result.taxpayer_age equals 35
@@ -1080,9 +1080,9 @@ scope Test_Oracle_CM_06_9_2_Base_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_Rounding_Half_Up:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_Rounding_Half_Up:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_Rounding_Half_Up:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_Rounding_Half_Up:
   # 15 % × 333,30 = 49,995 exacto, mitad de céntimo: redondeo al céntimo más
   # próximo por exceso (ADR 003 §3.d.1) → 50,00.
   definition result.rent_deduction_base equals $333.30
@@ -1099,9 +1099,9 @@ scope Test_Oracle_CM_06_9_Rounding_Half_Up:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_Rounding_15_Percent_Down:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_Rounding_15_Percent_Down:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_Rounding_15_Percent_Down:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_Rounding_15_Percent_Down:
   # 15 % × 1.234,55 = 185,1825, que redondea a 185,18 (la tercera cifra
   # decimal es 2).
   definition result.rent_deduction_base equals $1,234.55
@@ -1118,9 +1118,9 @@ scope Test_Oracle_CM_06_9_Rounding_15_Percent_Down:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_Rounding_20_Percent_Exact:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Rounding_20_Percent_Exact:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_Rounding_20_Percent_Exact:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Rounding_20_Percent_Exact:
   # 20 % × 1.234,55 = 246,91 exacto: un solo producto, sin fracción de
   # céntimo. Sirve de contraste con el caso anterior sobre la misma base.
   definition result.rent_deduction_base equals $1,234.55
@@ -1139,9 +1139,9 @@ scope Test_Oracle_CM_06_9_2_Rounding_20_Percent_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_Negative_Base_Floored:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_Negative_Base_Floored:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_Negative_Base_Floored:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_Negative_Base_Floored:
   # negative_money en las cantidades satisfechas: 15 % × (−1.000,00) =
   # −150,00, y una deducción que minora la cuota no puede ser negativa, así
   # que se acota en 0,00 (ADR 003 §4.1).
@@ -1159,9 +1159,9 @@ scope Test_Oracle_CM_06_9_Negative_Base_Floored:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_2_Negative_Base_Floored:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Negative_Base_Floored:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_2_Negative_Base_Floored:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_2_Negative_Base_Floored:
   # negative_money por la vía del 20 %: 20 % × (−1.000,00) = −200,00 → 0,00.
   definition result.rent_deduction_base equals -$1,000.00
   definition result.taxpayer_age equals 35
@@ -1177,9 +1177,9 @@ scope Test_Oracle_CM_06_9_2_Negative_Base_Floored:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9_Negative_General_Base:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9_Negative_General_Base:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
-scope Test_Oracle_CM_06_9_Negative_General_Base:
+scope Test_Oracle_CastileLaMancha_W2CM06_9_Negative_General_Base:
   # negative_money en la base imponible general: −5.000,00 + 0,00 − 0,00 =
   # −5.000,00, que no supera los 12.500,00, luego el requisito se cumple y la
   # deducción es 15 % × 1.000,00 = 150,00. El signo de la base se conserva
@@ -1203,9 +1203,9 @@ modo que el límite prorrateado del art. 9 bis.3 coincide con los 500,00 € del
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_15_Percent:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_15_Percent:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_15_Percent:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_15_Percent:
   # 15 % × 1.000,00 = 150,00, muy por debajo del límite de 500,00 prorrateado
   # al año completo y a un declarante.
   definition result.rent_deduction_base equals $1,000.00
@@ -1222,9 +1222,9 @@ scope Test_Oracle_CM_06_9bis_15_Percent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Below_Cap:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Below_Cap:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Below_Cap:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Below_Cap:
   # 15 % × 3.000,00 = 450,00, por debajo del límite de 500,00: manda el
   # producto.
   definition result.rent_deduction_base equals $3,000.00
@@ -1241,9 +1241,9 @@ scope Test_Oracle_CM_06_9bis_Below_Cap:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Cap_Just_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Cap_Just_Below:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Cap_Just_Below:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Cap_Just_Below:
   # u − 0,01 del límite en la base: 3.333,00 × 15 % = 499,95.
   definition result.rent_deduction_base equals $3,333.00
   definition result.debt_relief_adjudication equals true
@@ -1259,9 +1259,9 @@ scope Test_Oracle_CM_06_9bis_Cap_Just_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Cap_Rounds_Up:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Cap_Rounds_Up:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Cap_Rounds_Up:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Cap_Rounds_Up:
   # u del límite en la base: 3.333,33 × 15 % = 499,9995 → 500,00.
   definition result.rent_deduction_base equals $3,333.33
   definition result.debt_relief_adjudication equals true
@@ -1277,9 +1277,9 @@ scope Test_Oracle_CM_06_9bis_Cap_Rounds_Up:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Cap_Binding:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Cap_Binding:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Cap_Binding:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Cap_Binding:
   # El máximo del art. 9 bis.1 mordiendo: 15 % × 4.000,00 = 600,00 → 500,00.
   definition result.rent_deduction_base equals $4,000.00
   definition result.debt_relief_adjudication equals true
@@ -1295,9 +1295,9 @@ scope Test_Oracle_CM_06_9bis_Cap_Binding:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Cap_Result_Just_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Cap_Result_Just_Below:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Cap_Result_Just_Below:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Cap_Result_Just_Below:
   # u − 0,01 del límite visto como importe resultado: 3.333,27 × 15 % =
   # 499,9905 → 499,99.
   definition result.rent_deduction_base equals $3,333.27
@@ -1314,9 +1314,9 @@ scope Test_Oracle_CM_06_9bis_Cap_Result_Just_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Cap_Result_Over_Clipped:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Cap_Result_Over_Clipped:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Cap_Result_Over_Clipped:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Cap_Result_Over_Clipped:
   # u + 0,01 del límite visto como importe: 3.333,40 × 15 % = 500,01,
   # recortado a 500,00 por el máximo del art. 9 bis.1.
   definition result.rent_deduction_base equals $3,333.40
@@ -1335,9 +1335,9 @@ scope Test_Oracle_CM_06_9bis_Cap_Result_Over_Clipped:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Days_365_At:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_365_At:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Days_365_At:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_365_At:
   # u del prorrateo por días: 365 / 365 = 1, límite = 500,00 × 1 = 500,00;
   # 15 % × 4.000,00 = 600,00 → manda el límite: 500,00.
   definition result.rent_deduction_base equals $4,000.00
@@ -1354,9 +1354,9 @@ scope Test_Oracle_CM_06_9bis_Days_365_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Days_364_Under:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_364_Under:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Days_364_Under:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_364_Under:
   # u − 1 día: 500,00 × 364 ÷ 365 = 498,6301369… → 498,63; el 15 % de la base
   # (600,00) no muerde. Un día menos de arrendamiento baja el tope un euro y
   # treinta y siete céntimos.
@@ -1374,9 +1374,9 @@ scope Test_Oracle_CM_06_9bis_Days_364_Under:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Days_182_Half_Year:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_182_Half_Year:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Days_182_Half_Year:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_182_Half_Year:
   # Medio año: 500,00 × 182 ÷ 365 = 249,3150684… → 249,32. El 15 % de
   # 4.000,00 es 600,00, así que manda el límite prorrateado.
   definition result.rent_deduction_base equals $4,000.00
@@ -1393,9 +1393,9 @@ scope Test_Oracle_CM_06_9bis_Days_182_Half_Year:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Days_182_Product_Below_Limit:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_182_Product_Below_Limit:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Days_182_Product_Below_Limit:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_182_Product_Below_Limit:
   # Con el mismo medio año, 15 % × 1.660,00 = 249,00 < 249,32: manda el
   # producto por 32 céntimos. Es el otro lado de la frontera entre el 15 % de
   # la base y el límite prorrateado.
@@ -1413,9 +1413,9 @@ scope Test_Oracle_CM_06_9bis_Days_182_Product_Below_Limit:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Days_182_Product_Above_Limit:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_182_Product_Above_Limit:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Days_182_Product_Above_Limit:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_182_Product_Above_Limit:
   # 15 % × 1.670,00 = 250,50 > 249,32: manda el límite prorrateado. Entre
   # este caso y el anterior se ve que el tope prorrateado es el que manda en
   # cuanto el producto lo supera.
@@ -1433,9 +1433,9 @@ scope Test_Oracle_CM_06_9bis_Days_182_Product_Above_Limit:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Days_1_Minimum:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_1_Minimum:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Days_1_Minimum:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_1_Minimum:
   # Un solo día de arrendamiento vigente: 500,00 × 1 ÷ 365 = 1,3698630… →
   # 1,37. El límite se prorratea también cuando deja el tope casi en nada.
   definition result.rent_deduction_base equals $4,000.00
@@ -1452,9 +1452,9 @@ scope Test_Oracle_CM_06_9bis_Days_1_Minimum:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Days_0_No_Lease:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_0_No_Lease:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Days_0_No_Lease:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Days_0_No_Lease:
   # Cero días de arrendamiento vigente en el período: 500,00 × 0 ÷ 365 = 0,00,
   # y el 15 % de la base no puede elevar la deducción por encima de un límite
   # nulo: 0,00.
@@ -1474,9 +1474,9 @@ scope Test_Oracle_CM_06_9bis_Days_0_No_Lease:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Sharing_1:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Sharing_1:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Sharing_1:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Sharing_1:
   # Un declarante con derecho: no hay reparto y el límite son 500,00. La base
   # de todo este grupo es de 4.000,00 (15 % = 600,00) para que el límite mande
   # en todos los casos y el reparto se lea en el resultado.
@@ -1494,9 +1494,9 @@ scope Test_Oracle_CM_06_9bis_Sharing_1:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Sharing_2:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Sharing_2:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Sharing_2:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Sharing_2:
   # Dos declarantes con derecho por la misma vivienda: el límite se prorratea
   # «a partes iguales», 500,00 ÷ 2 = 250,00. El 15 % de la base (600,00) no
   # muerde.
@@ -1514,9 +1514,9 @@ scope Test_Oracle_CM_06_9bis_Sharing_2:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Sharing_3:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Sharing_3:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Sharing_3:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Sharing_3:
   # Tres declarantes: 500,00 ÷ 3 = 166,6666666… → 166,67 (redondeo al céntimo
   # más próximo, mitad al alza).
   definition result.rent_deduction_base equals $4,000.00
@@ -1533,9 +1533,9 @@ scope Test_Oracle_CM_06_9bis_Sharing_3:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Sharing_3_And_Days_182:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Sharing_3_And_Days_182:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Sharing_3_And_Days_182:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Sharing_3_And_Days_182:
   # Los dos prorrateos a la vez, compuestos en decimal y redondeados una sola
   # vez: 500,00 × 182 ÷ 365 ÷ 3 = 83,1050228… → 83,11. Los dos redondeos
   # intermedios (249,32 ÷ 3 = 83,1066…) darían 83,11 también, pero el caso
@@ -1561,9 +1561,9 @@ acotación en `[0, 1]` de ADR 003 §3.e.2):
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Zero_Period_Days:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Zero_Period_Days:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Zero_Period_Days:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Zero_Period_Days:
   # zero_divisor en el denominador del prorrateo por días, con el numerador
   # también a cero: 0 ÷ max(0, 1) = 0 (y la acotación en [0, 1] deja 0), luego
   # el límite es 0,00 y la deducción 0,00. Con el numerador nulo el resultado
@@ -1583,9 +1583,9 @@ scope Test_Oracle_CM_06_9bis_Zero_Period_Days:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Zero_Sharing:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Zero_Sharing:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Zero_Sharing:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Zero_Sharing:
   # zero_divisor en el número de declarantes: 1 ÷ max(0, 1) = 1, así que el
   # límite no se reparte y son 500,00; 15 % × 4.000,00 = 600,00 → manda el
   # límite. La cuota de un reparto no puede salir mayor que uno ni menor que
@@ -1606,9 +1606,9 @@ scope Test_Oracle_CM_06_9bis_Zero_Sharing:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_No_Adjudication:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_No_Adjudication:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_No_Adjudication:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_No_Adjudication:
   # El contrato no está vinculado a una adjudicación en pago de la deuda
   # hipotecaria (9 bis.1.a): la deducción no aplica y el importe es 0,00
   # aunque se cumpla todo lo demás.
@@ -1626,9 +1626,9 @@ scope Test_Oracle_CM_06_9bis_No_Adjudication:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Individual_12499_99:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Individual_12499_99:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Individual_12499_99:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Individual_12499_99:
   # u − 0,01 del umbral individual del art. 9 bis.1.b): 12.499,99 cumple y la
   # deducción es 15 % × 1.000,00 = 150,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -1645,9 +1645,9 @@ scope Test_Oracle_CM_06_9bis_Individual_12499_99:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Individual_12500_00:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Individual_12500_00:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Individual_12500_00:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Individual_12500_00:
   # u del umbral individual: 12.500,00 exacto cumple («no supere» es <=):
   # 150,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -1664,9 +1664,9 @@ scope Test_Oracle_CM_06_9bis_Individual_12500_00:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Individual_12500_01:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Individual_12500_01:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Individual_12500_01:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Individual_12500_01:
   # u + 0,01 del umbral individual: 12.500,01 no cumple y la deducción es
   # 0,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -1683,9 +1683,9 @@ scope Test_Oracle_CM_06_9bis_Individual_12500_01:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Joint_24999_99:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Joint_24999_99:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Joint_24999_99:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Joint_24999_99:
   # u − 0,01 del umbral de conjunta: 24.999,99 cumple: 150,00.
   definition result.rent_deduction_base equals $1,000.00
   definition result.debt_relief_adjudication equals true
@@ -1701,9 +1701,9 @@ scope Test_Oracle_CM_06_9bis_Joint_24999_99:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Joint_25000_00:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Joint_25000_00:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Joint_25000_00:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Joint_25000_00:
   # u del umbral de conjunta: 25.000,00 exacto cumple: 150,00.
   definition result.rent_deduction_base equals $1,000.00
   definition result.debt_relief_adjudication equals true
@@ -1719,9 +1719,9 @@ scope Test_Oracle_CM_06_9bis_Joint_25000_00:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Joint_25000_01:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Joint_25000_01:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Joint_25000_01:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Joint_25000_01:
   # u + 0,01 del umbral de conjunta: 25.000,01 no cumple: 0,00.
   definition result.rent_deduction_base equals $1,000.00
   definition result.debt_relief_adjudication equals true
@@ -1737,9 +1737,9 @@ scope Test_Oracle_CM_06_9bis_Joint_25000_01:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Individual_Sum_And_Descendants_At:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Individual_Sum_And_Descendants_At:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Individual_Sum_And_Descendants_At:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Individual_Sum_And_Descendants_At:
   # Suma de las dos bases menos el mínimo por descendientes, en el límite:
   # 10.000,00 + 5.000,00 − 2.500,00 = 12.500,00, cumple: 150,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -1756,9 +1756,9 @@ scope Test_Oracle_CM_06_9bis_Individual_Sum_And_Descendants_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Individual_Sum_And_Descendants_Over:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Individual_Sum_And_Descendants_Over:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Individual_Sum_And_Descendants_Over:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Individual_Sum_And_Descendants_Over:
   # 10.000,00 + 5.000,00 − 2.499,99 = 12.500,01 > 12.500,00: 0,00. Confirma
   # en 9 bis la misma resta del mínimo que aísla el §7 del art. 9.
   definition result.rent_deduction_base equals $1,000.00
@@ -1775,9 +1775,9 @@ scope Test_Oracle_CM_06_9bis_Individual_Sum_And_Descendants_Over:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Joint_20000_Applies:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Joint_20000_Applies:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Joint_20000_Applies:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Joint_20000_Applies:
   # 20.000,00 de renta en conjunta: cumple, 150,00.
   definition result.rent_deduction_base equals $1,000.00
   definition result.debt_relief_adjudication equals true
@@ -1793,9 +1793,9 @@ scope Test_Oracle_CM_06_9bis_Joint_20000_Applies:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Individual_20000_Fails:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Individual_20000_Fails:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Individual_20000_Fails:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Individual_20000_Fails:
   # Los umbrales de 9 bis.1.b) tampoco se cruzan: 20.000,00 en individual
   # supera los 12.500,00 y la deducción es 0,00.
   definition result.rent_deduction_base equals $1,000.00
@@ -1812,9 +1812,9 @@ scope Test_Oracle_CM_06_9bis_Individual_20000_Fails:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Income_Fails_Ignores_Days:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Income_Fails_Ignores_Days:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Income_Fails_Ignores_Days:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Income_Fails_Ignores_Days:
   # Un requisito fallido no se compensa con el otro: renta de 12.500,01 con el
   # año completo y un solo declarante (el límite más alto posible de
   # 9 bis.3) sigue dando 0,00. Así el 0,00 de los casos de renta no puede
@@ -1835,9 +1835,9 @@ scope Test_Oracle_CM_06_9bis_Income_Fails_Ignores_Days:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Base_Zero:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Base_Zero:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Base_Zero:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Base_Zero:
   # Cantidades satisfechas de 0,00: 15 % × 0,00 = 0,00.
   definition result.rent_deduction_base equals $0.00
   definition result.debt_relief_adjudication equals true
@@ -1853,9 +1853,9 @@ scope Test_Oracle_CM_06_9bis_Base_Zero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Base_One_Cent:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Base_One_Cent:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Base_One_Cent:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Base_One_Cent:
   # 15 % × 0,01 = 0,0015 → 0,00.
   definition result.rent_deduction_base equals $0.01
   definition result.debt_relief_adjudication equals true
@@ -1871,9 +1871,9 @@ scope Test_Oracle_CM_06_9bis_Base_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Rounding_Half_Up:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Rounding_Half_Up:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Rounding_Half_Up:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Rounding_Half_Up:
   # 15 % × 333,30 = 49,995 → 50,00 (mitad al alza), con el límite de 500,00
   # muy lejos.
   definition result.rent_deduction_base equals $333.30
@@ -1890,9 +1890,9 @@ scope Test_Oracle_CM_06_9bis_Rounding_Half_Up:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM_06_9bis_Negative_Base_Floored:
+declaration scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Negative_Base_Floored:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaDebtReliefTenantRentDeduction
-scope Test_Oracle_CM_06_9bis_Negative_Base_Floored:
+scope Test_Oracle_CastileLaMancha_W2CM06_9bis_Negative_Base_Floored:
   # negative_money: 15 % × (−1.000,00) = −150,00 → 0,00 (ADR 003 §4.1), con
   # el resto de requisitos cumplidos para que el 0,00 no venga de otro lado.
   definition result.rent_deduction_base equals -$1,000.00

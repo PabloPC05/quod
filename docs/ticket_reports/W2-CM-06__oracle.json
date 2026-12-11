@@ -121,6 +121,11 @@
   ],
   "checks_run": [
     {
+      "command": "renombrado de los 85 scopes del Oracle a Test_Oracle_CastileLaMancha_W2CM06_* (marca de comunidad y de ticket en el espacio de nombres global) y comprobación con scripts/cross_check_wave2.oracle_contract_problems: sin hallazgos",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
       "duration_seconds": null
