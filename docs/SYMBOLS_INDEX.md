@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5436 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5442 |
 
 ## 1. Resumen por módulo
 
@@ -182,7 +182,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Extremadura_scale` | `src/ccaa/2026/extremadura/extremadura_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Extremadura_school_materials_deduction` | `src/ccaa/2026/extremadura/extremadura_school_materials_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Extremadura_small_municipality_deduction` | `src/ccaa/2026/extremadura/extremadura_small_municipality_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
-| `Extremadura_tax_liability` | `src/ccaa/2026/extremadura/extremadura_tax_liability.catala_en.md` | 1 | 0 | 0 | — |
+| `Extremadura_tax_liability` | `src/ccaa/2026/extremadura/extremadura_tax_liability.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Extremadura_vacant_housing_and_rehabilitation_deductions` | `src/ccaa/2026/extremadura/extremadura_vacant_housing_and_rehabilitation_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Extremadura_veterinary_expenses_deduction` | `src/ccaa/2026/extremadura/extremadura_veterinary_expenses_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Galicia_assistance_and_internet_deductions` | `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
@@ -1693,7 +1693,7 @@ Dependencias: `Canarias_deduction_limits`, `Canarias_home_works_deductions`, `Ca
 
 - entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `housing_deductions` (list of money), `other_regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
 - internos: `applied_housing_deductions_total` (money), `regional_deductions` (list of money), `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
-- sub-scopes: —
+- sub-scopes: `gross_tax_scope` (scope `Canarias_scale.CanariasGrossTax`), `housing_cap_scope` (scope `Canarias_home_works_deductions.CanariasHousingDeductionsCap`), `total_limit_scope` (scope `Canarias_deduction_limits.CanariasDeductionsTotalLimit`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
 ### `Cantabria_childcare_deductions` — `src/ccaa/2026/cantabria/cantabria_childcare_deductions.catala_en.md`
@@ -2004,7 +2004,7 @@ Dependencias: `Cantabria_scale`, `Fiscal_types`
 
 - entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
 - internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
-- sub-scopes: —
+- sub-scopes: `gross_tax_scope` (scope `Cantabria_scale.CantabriaGrossTax`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
 ### `Cantabria_vacant_dwelling_deduction` — `src/ccaa/2026/cantabria/cantabria_vacant_dwelling_deduction.catala_en.md`
@@ -2344,7 +2344,7 @@ Dependencias: `CastileLaMancha_scale`, `Fiscal_types`
 
 - entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
 - internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
-- sub-scopes: —
+- sub-scopes: `gross_tax_scope` (scope `CastileLaMancha_scale.CastileLaManchaGrossTax`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
 ### `CastileAndLeon_birth_and_adoption_deductions` — `src/ccaa/2026/castilla_y_leon/castileandleon_birth_and_adoption_deductions.catala_en.md`
@@ -2630,7 +2630,7 @@ Dependencias: `CastileAndLeon_scale`, `Fiscal_types`
 
 - entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
 - internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
-- sub-scopes: —
+- sub-scopes: `gross_tax_scope` (scope `CastileAndLeon_scale.CastileAndLeonGrossTax`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
 ### `CastileAndLeon_young_tenant_deductions` — `src/ccaa/2026/castilla_y_leon/castileandleon_young_tenant_deductions.catala_en.md`
@@ -3621,7 +3621,7 @@ Dependencias: `Fiscal_types`
 
 ### `Extremadura_tax_liability` — `src/ccaa/2026/extremadura/extremadura_tax_liability.catala_en.md`
 
-Dependencias: —
+Dependencias: `Fiscal_types`
 
 #### Scopes
 
