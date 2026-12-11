@@ -314,6 +314,12 @@ Cruce de W2-IB-03 (cola de Luffy). Dos dudas del Oracle:
 
 No cambia la `catala-metadata` congelada: los dos puntos se resuelven por la semántica de las entradas, y los casos del Oracle siguen valiendo.
 
+#### 12. Arts. 5 bis.2 y 5 ter.2 de Illes Balears: el tope de 660 euros también se prorratea en las cesiones de menos de un año (sin recongelado, W2-IB-08)
+
+Cruce de W2-IB-08 (cola de Luffy). El texto fija «el límite de la deducción aplicable es de 660 euros por ejercicio» y añade que, si la cesión de uso o el comodato dura menos de un año, «esta deducción se debe prorratear en función del número de días del periodo anual», sin decir si el prorrateo alcanza al límite. El Coder prorratea el importe ya acotado y el Oracle prorrateaba la cuantía y mantenía el límite entero. **Decisión:** se sigue el Manual práctico de la AEAT, que en estas cesiones prorratea «el límite máximo» por los días del periodo, igual que la base. Las dos formas de escribirlo coinciden: `min(15 % × A, 660) × días ÷ 365` es igual que `min(15 % × A × días ÷ 365, 660 × días ÷ 365)`. Vale también para el límite de 1.200 euros del proyecto propio de la Administración y para el mecenazgo deportivo del art. 5 ter.
+
+**Casos de control** (`A = 30.000,00`, 182 días): **329,10** (y no 660,00). Proyecto propio con `A = 4.800,00` y 182 días: rama del 15 % **329,10**, rama del 25 % **598,36**.
+
 ## Consecuencias
 
 - **`open_doubts` cerradas.** D-10, D-11, D-12, D-IB-10, D-AS-07, D-AS-08, D-AS-12, D-AS-13 y D-CM-02 pasan a `needs_adr: false` con su `resolution` y su `adr`, y `planner_reading` queda marcada como lectura previa a este ADR.
