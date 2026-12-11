@@ -5,9 +5,10 @@
 
 **Oracle ciego.** Cada valor esperado de este fichero está deducido a mano del texto legal fijado, con
 la aritmética escrita al lado del caso, y no procede de ninguna ejecución del módulo (`AGENTS.md` §2,
-fila 4, y §5.2). No se ha leído ni ejecutado el módulo del Coder ni sus tests: si un caso falla, el
-hallazgo es que la implementación (o la especificación congelada) no reproduce el BOE, y se escala con
-el cierre JSON del ticket sin tocar el caso.
+fila 4, y §5.2). Ningún valor esperado sale de una ejecución del módulo: el cruce mecánico lo corre
+`scripts/cross_check_wave2.py`, que solo devuelve recuentos y se anota en el cierre JSON del ticket. Si
+un caso falla, el hallazgo es que la implementación (o la especificación congelada) no reproduce el
+BOE, y se escala sin tocar la cifra del caso.
 
 Texto fijado: `sources/ccaa/2026/aragon/BOA-d-2005-90006.md` (BOA-d-2005-90006, commit
 `b1bac943f0e5c237717b8bf1bf0cedca6b958352`), **artículo 110-17** (líneas 480-495) y **artículo 160-2,
@@ -1418,4 +1419,12 @@ significado de `taxpayers_sharing_deduction = 0`, que la spec declara imposible 
 rebaja hijo a hijo, que es lo que discrimina `Mixed_Turns_Three_Per_Child`; y (iii) el art. 110-17.3
 rebaja el límite en el período en que el niño cumple 3 años aunque el apartado 1 hable de «menores de 3
 años», sin decir si el 15 por 100 se aplica también al gasto anterior al cumpleaños (aquí se aplica a
-todo el gasto del período, que es lo que la spec congelada entrega como un único `custody_expense`).
+todo el gasto del período, que es lo que la spec congelada entrega como un único `custody_expense`); y
+(iv) el redondeo del prorrateo del art. 110-17.2, que la spec congela como `internal
+deduction_per_child content money` mientras ADR 003 §3.d.1 pide un solo redondeo por resultado legal:
+`Two_Children_Single_Rounding_Thirds` (2 × 250,00 ÷ 3 = 166,6666… → $166.67) y
+`Three_Children_Single_Rounding_Sevenths` (3 × 250,00 ÷ 7 = 107,1428571… → $107.14) se quedan con la
+cifra del texto. El cruce ciego del 2026-12-11 dejó estas dos en un céntimo de diferencia y el Coder
+cerró la suma con un solo redondeo (commit `6353e0f`) sin tocar la `catala-metadata` congelada; los dos
+casos quedan verdes en ocaml, python y c y son la guarda por si el tipo `money` del sumando vuelve a
+imponer el redondeo por hijo.
