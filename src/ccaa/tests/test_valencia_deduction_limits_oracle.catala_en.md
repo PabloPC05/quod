@@ -238,7 +238,8 @@ scope Test_Valencia_Limites_General_Individual_Mitad:
   definition result.savings_taxable_base equals $8,500.00
   definition result.filing_mode equals Individual
   assertion result.general_income_limit_met = true
-  assertion result.deduction_amount_coefficient > 0.9999 and result.deduction_amount_coefficient < 1.0
+  # [Corregido por el Integrador en el cruce: el caso copiaba la aserción del anterior.]
+  assertion result.deduction_amount_coefficient = 0.5
   assertion result.special_category_income_limit_met = true
   assertion result.special_category_deduction_coefficient = 1.0
   assertion result.high_income_limit_met = true
