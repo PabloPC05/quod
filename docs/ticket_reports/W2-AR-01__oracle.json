@@ -136,6 +136,12 @@
   ],
   "open_doubts": [
     {
+      "article": "scripts/cross_check_wave2.py",
+      "summary": "La primera verificación ciega devolvió «0 fallidos de 0 (—)» en los tres backends y se leyó como que mi fichero no cuadraba. El «—» es el ratio de la fila por defecto de backend_result: solo aparece cuando `clerk test` no imprime ninguna tabla de resumen, de modo que significa «no se ejecutó nada», no «no pasó nada». Relanzado el mismo cruce sobre las dos ramas (`python3 scripts/cross_check_wave2.py W2-AR-01 --coder-branch wave2/W2-AR-01/coder --oracle-branch wave2/W2-AR-01/oracle --json`) da typecheck ok, contrato OK, 0 fallidos de 90 en c, ocaml y python para el fichero del Oracle y 0 fallidos de 82 para el del Coder. No hay divergencia de valores ni de lectura legal que escalar. Conviene que el cruce distinga «backend sin tabla» de «backend en verde» (hoy el primero también deja el cruce en rojo, pero el resumen lo pinta como 0 de 0) para que la cola no lo atribuya al Oracle.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
       "article": "74.1.2.º",
       "summary": "La spec congelada declara personal_and_family_allowance como input de AragonGeneralScale, pero el número 2.º minora por la parte del mínimo en la base general (regional_minimum_in_general_base) y el mínimo total no interviene en ninguna otra operación del scope. El input sobrante es una invitación a restar el mínimo total: los tests fijan la magnitud correcta con base 2.000 y mínimo 5.550, donde restar el total daría una cuota negativa.",
       "severity": "media",
@@ -197,6 +203,16 @@
       "duration_seconds": null
     },
     {
+      "command": "recálculo independiente desde el texto fijado de los 90 casos del fichero (aritmética exacta en fracciones con el redondeo de `money` por operación, art. 56.2, arts. 73 a 76 y art. 110-1): 118 magnitudes y las dos tablas de tramos, 0 discrepancias",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AR-01 --coder-branch wave2/W2-AR-01/coder --oracle-branch wave2/W2-AR-01/oracle --json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-01 --role oracle",
       "status": "ok",
       "duration_seconds": null
@@ -207,7 +223,12 @@
       "duration_seconds": null
     },
     {
-      "command": "clerk test --module Aragon_scale (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml --color=never src/ccaa/tests/test_aragon_scale_oracle.catala_en.md (ejecutado solo para comprobar que el arnés ve los 90 escenarios: en mi worktree el módulo es el esqueleto sin lógica y los 90 fallan con «no applicable rule to define this variable»; el cruce con la rama del Coder es el que mide los valores, AGENTS.md §5.5)",
       "status": "skipped",
       "duration_seconds": null
     }
