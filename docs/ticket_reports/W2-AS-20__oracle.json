@@ -1,0 +1,104 @@
+{
+  "ticket_id": "W2-AS-20",
+  "role": "oracle",
+  "module": "Asturias_tax_liability",
+  "thresholds_verified": [
+    "50 %",
+    "$0.00",
+    "$12,450.00",
+    "$17,707.20",
+    "$33,007.20",
+    "$53,407.20",
+    "$70,000.00",
+    "$90,000.00",
+    "$175,000.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$300,000.00",
+    "6.105,00",
+    "5.550,00",
+    "1.980,00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "56.3",
+      "summary": "El ajuste del mínimo es la diferencia entre el mínimo autonómico y el estatal, sin valor absoluto ni recorte: 6.105,00 - 5.550,00 = 555,00 (A1) y 15.895,00 - 14.450,00 = 1.445,00 (A2). El signo negativo se conserva como caso fuera de dominio (A4, -555,00) porque el precepto contempla los mínimos «disminuidos»; no es una deducción en cuota y no se acota en $0.",
+      "adr": "003"
+    },
+    {
+      "article": "56.3",
+      "summary": "El ajuste no entra en la cuota líquida: el mínimo autonómico modula la escala dentro de gross_tax_scope (art. 74.1.2.º, W2-AS-01) y regional_allowance_adjustment es una salida informativa para Minimo_personal.TotalPersonalAndFamilyAllowance. Los casos del §3 llevan las bases a $0 para aislar la resta.",
+      "adr": null
+    },
+    {
+      "article": "73",
+      "summary": "La cuota de la escala del art. 2 es la suma de los productos redondeados tramo a tramo de Fiscal_math.ProgressiveScale, no la columna «cuota íntegra» del BOE: en 70.000,00 da 11.377,61 frente a 11.377,62 (B11, caso de control del ADR 007 §5), en 90.000,00 15.877,61 frente a 15.877,62 (B13) y en 175.000,00 37.127,61 frente a 37.127,62 (B14), mientras que en 53.407,20 coincide con el BOE, 7.810,16 (B9), que es lo que prueba que la divergencia es de redondeo y no de escala. La divergencia también aparece fuera de los límites publicados: 20.000,00 -> 2.072,35 frente al acumulado exacto 2.072,36 (B15).",
+      "adr": "007"
+    },
+    {
+      "article": "56.2",
+      "summary": "El mínimo se reparte entre las dos bases como manda el art. 56.2 y cada cuota resta la escala aplicada a la parte del mínimo que le corresponde: con 2.000,00 de base general y 6.105,00 de mínimo, la general resta la escala de su base entera y da 0,00, y el ahorro resta la escala de los 4.105,00 restantes (600,02, B20); sin base general todo el mínimo va al ahorro (410,02, B21).",
+      "adr": null
+    },
+    {
+      "article": "75",
+      "summary": "Las anualidades por alimentos se gravan separadamente de la base general cuando los hijos no tienen derecho al mínimo por descendientes (art. 75): escala(5.000,00) + escala(25.000,00) - escala(6.105,00 + 1.980,00) = 450,00 + 2.772,35 - 727,65 = 2.494,70 (B22). Con derecho al mínimo por descendientes la regla no se aplica y la cuota es 2.922,90 (B23): el par de casos discrimina la condición del precepto.",
+      "adr": null
+    },
+    {
+      "article": "77.1.a)",
+      "summary": "El 50 % del importe total de las deducciones de los apartados 2 a 5 del art. 68 se arrastra en decimal, como tipa la spec congelada (regional_half_of_article_68_deductions y regional_net_tax_liability_before_floor son decimal), de modo que hay una sola conversión a money al final: 0,01 x 50 % = 0,005 desaparece (7.810,16, C2) y 0,03 x 50 % = 0,015 baja la cuota a 7.810,15 (C3). Llevar el 50 % en money, como la spec de Galicia y Madrid, daría 7.810,15 y 7.810,14: C2 y C3 discriminan las dos specs.",
+      "adr": "003"
+    },
+    {
+      "article": "77.1.a)",
+      "summary": "Solo se resta la mitad, no el importe total: con 1.000,00 de deducciones del art. 68 la cuota pasa de 7.810,16 a 7.310,16 (C1), porque el otro 50 % ya lo resta el art. 67.1.b) a la cuota íntegra estatal en State_deductions (W1-16).",
+      "adr": null
+    },
+    {
+      "article": "77.1.b)",
+      "summary": "Las deducciones autonómicas se suman como lista y se restan en bloque, con el acotado en $0 aplicado a cada sumando y no al total: -250,00 aporta 0,00 y 100,00 aporta 100,00 en una lista mixta (7.710,16, D5), y una lista vacía deja la cuota en la íntegra (D1).",
+      "adr": "003"
+    },
+    {
+      "article": "77.2",
+      "summary": "«El resultado ... no podrá ser negativo» es una excepción con supuesto de hecho propio (label y exception), no una condición negativa de la regla general: se prueba en los tres puntos de la frontera del umbral $0 (-0,01 -> 0,00, 0,00 -> 0,00 y 0,01 -> 0,01, casos E1 a E3) y con las dos deducciones del apartado 1 excediendo la cuota (E4).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "75",
+      "summary": "La catala-metadata congelada entrega food_annuities_to_children y children_entitled_to_descendants_allowance al subscope Asturias_scale.AsturiasGrossTax, pero no fija en este ticket ni en su interfaz que el subscope aplique el art. 75 completo (escala separada a las anualidades y al resto, minoración de la escala del mínimo incrementado en 1.980,00 y suelo de esa minoración). Los casos B22 y B23 esperan la lectura literal del precepto; si W2-AS-01 no lo modela, el hallazgo es de contrato entre los dos tickets, no del art. 75.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-20 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
