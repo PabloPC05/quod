@@ -1,0 +1,79 @@
+{
+  "ticket_id": "W2-CA-15",
+  "role": "oracle",
+  "module": "Canarias_company_investment_deduction",
+  "thresholds_verified": [
+    "$0.00",
+    "$4,000.00",
+    "$6,000.00",
+    "20 %",
+    "30 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "9.1, 9.2, 9.4 y 9.5",
+      "summary": "Los tres límites (4.000 del 20 %, 6.000 del 30 % universitario y 6.000 del 30 % laboral y cooperativo) son independientes y se suman: la deducción es min(20 % x G; 4.000) + min(30 % x U; 6.000) + min(30 % x L; 6.000). Lo respalda la propia catala-metadata congelada, que declara tres entradas separadas y tres internos decimales, y la nota del backlog con la cita del Manual de Renta 2025: «la presente deducción se aplica por tres tipos de inversiones diferentes, para cada una de las cuales se establece un límite distinto e independiente». El caso de control (30.000 en las tres bases = 16.000,00) descarta el tope único sobre la suma.",
+      "adr": null
+    },
+    {
+      "article": "9.1, 9.4 y 9.5",
+      "summary": "El art. 9.5 remite al «porcentaje y límite establecidos en el apartado 4», de modo que la base laboral y cooperativa lleva el 30 % con tope de 6.000 euros, igual que la universitaria, y con el mismo tipo de cómputo. El caso de un céntimo por debajo y por encima de 1.000,00 fija que el tipo es el 30 % y no el 20 % del apartado 1.",
+      "adr": null
+    },
+    {
+      "article": "9.1 a 9.5",
+      "summary": "Redondeo único: los tres productos y su suma se arrastran en decimal (los tres internos de la especificación son decimal) y se convierten a money una sola vez. El caso 10.000,01 en las tres bases da 8.000,008, que es 8.000,01 con un solo redondeo y 8.000,00 si se redondea cada sumando antes de sumar.",
+      "adr": "003 §3.c.1 y §3.d.1"
+    },
+    {
+      "article": "9.1 a 9.5",
+      "summary": "Suelo $0 por sumando (ADR 003 §4.1): una cantidad invertida negativa en una base deja ese sumando en 0,000 y no reduce la deducción legítima de las otras dos, porque los tres tipos de inversión son independientes. El caso mixto (10.000,00 en la general y -1.000,00 en la universitaria) espera 2.000,00 y no 1.700,00.",
+      "adr": "003 §4.1"
+    },
+    {
+      "article": "9.3.a)",
+      "summary": "El 40 % del art. 9.3.a) no se prueba en este fichero y no puede probarse con la interfaz congelada: es un requisito de la participación adquirida, la catala-metadata no declara ningún campo de porcentaje de participación y la nota del backlog lo deja en el llamador («los requisitos […] son condiciones de las cantidades invertidas que aporta el llamador»). Probarlo exigiría una entrada que la especificación no tiene.",
+      "adr": null
+    },
+    {
+      "article": "9",
+      "summary": "No hay cadena de excepciones que probar dentro de este módulo: el art. 9 no declara incompatibilidades propias (el legislador canario las declara en los arts. 4 ter.3, 14 bis.6, 15 ter.6 y 18.2) y la catala-metadata congelada no tiene ningún label ni exception. Tampoco hay escala, lista ni fecha: el scope es aritmética pura sobre tres money, por lo que la única clase de entrada del ticket (negative_money) es la única que se puede evidenciar.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "9.4 y 9.5",
+      "summary": "El art. 9.5 dice que la deducción por sociedades laborales y cooperativas se aplica «en el porcentaje y límite establecidos en el apartado 4», con el artículo singular, lo que permitiría leer un único tope de 6.000 euros compartido por las inversiones del apartado 4 (universitarias o de investigación) y las del apartado 5 (laborales y cooperativas), en lugar de dos topes de 6.000 independientes. La especificación congelada declara dos internos separados y la nota del backlog afirma límites independientes, que es la lectura que siguen los tests (caso de control 16.000,00). Si el tope fuera compartido, el caso de control daría 10.000,00 y cinco casos de este fichero cambiarían de importe. Falta contraste con Renta WEB o con el Manual de Renta 2025 para la redacción canaria de 2025.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "9.1 a 9.5",
+      "summary": "ADR 003 §4.1 nombra «la salida» al fijar el suelo $0 de una deducción en cuota, mientras que la chuleta de la Oleada 2 pide el suelo también en cada sumando. Este fichero aplica el suelo por sumando (caso mixto: 2.000,00 y no 1.700,00) porque netear una base fuera de dominio contra otra base legítima rebajaría una deducción que el llamador sí acredita, y los tres tipos de inversión del art. 9 son independientes. Conviene que un ADR lo diga con esas palabras para que el Coder y el Oracle no lean distinto el mismo supuesto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "9.1",
+      "summary": "El art. 9.1 limita la base del 20 % a las sociedades «que revistan la forma de sociedad anónima y sociedad de responsabilidad limitada», y los apartados 4 y 5 trasladan las demás formas societarias (universitarias y de investigación, anónimas laborales, limitadas laborales y cooperativas) a su propio porcentaje y límite. La especificación congelada recibe las tres cantidades ya separadas por tipo de sociedad, así que la clasificación es del llamador: queda como contrato documentado y no como condición del módulo, igual que los requisitos del apartado 3.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-15 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
