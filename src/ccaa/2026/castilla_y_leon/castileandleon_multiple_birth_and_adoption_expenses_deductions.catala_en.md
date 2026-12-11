@@ -13,8 +13,8 @@ art. 10.3.a) la línea 500.
 
 Los dos *scope* del módulo son la `catala-metadata` congelada por el Planner
 (`docs/wave2_backlog/castilla_y_leon.json`, ticket `W2-CL-05`, huella
-`506d95bfff4e299c2b3c72d46ec8e980ec5d29c1d47a4ce1e2cfc14d2edceda8`) y se reproducen aquí sin
-cambios:
+`f6023176b596e93e4fb8c4a73d078d02fa615a26e60e7c81e16261909a18a569`). Es la versión recongelada por el
+ADR 007 §18, que añade el prorrateo del art. 10.3.a), y se reproducen aquí sin cambios:
 
 ```catala-metadata
 declaration scope CastileAndLeonMultipleBirthDeduction:
@@ -90,25 +90,24 @@ Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
    año del parto queda fuera porque la letra c) habla de los «dos años siguientes» y el Manual
    práctico de Renta 2025 acota la deducción adicional del ejercicio a los partos de los dos años
    anteriores al de la declaración (duda D-5 del backlog, cerrada así en la `catala-metadata`
-   congelada). La cantidad no se prorratea: la letra c) fija una cuantía única y el prorrateo del
-   art. 10.3.a) solo alcanza al importe de la deducción de cada contribuyente con derecho, que este
-   módulo no reparte porque la `catala-metadata` congelada no recibe el número de contribuyentes en
-   este `scope`. Ese reparto **no** lo hace el integrador autonómico: `CastileAndLeonTaxLiability`
-   (W2-CL-15) recibe `regional_deductions` como lista de importes «ya con sus topes» y solo los
-   suma. El art. 10.3.a) alcanza a todo el art. 4.4 («los artículos 3 a 5, ambos incluidos») y la
-   lista de entrada llega «por hijo y antes del prorrateo», así que la omisión es una contradicción
-   entre la spec congelada y el BOE, escalada en la auditoría del ticket: mientras no se recongele
-   con un divisor, el caso de dos contribuyentes con derecho no se puede escribir.
+   congelada). Los 901 euros son una deducción del art. 4 y se prorratean como el resto: el art.
+   10.3.a) alcanza a todo el art. 4.4 («los artículos 3 a 5, ambos incluidos»), de modo que el
+   sumando de la letra c) entra en el importe que se reparte entre los contribuyentes con derecho
+   (ADR 007 §18). El reparto lo hace este `scope`: `CastileAndLeonTaxLiability` (W2-CL-15) recibe
+   `regional_deductions` como lista de importes «ya con sus topes» y solo los suma, y la lista de
+   entrada `birth_or_adoption_deduction_amounts` llega «por hijo y antes del prorrateo».
 5. **Un solo redondeo (ADR 003 §3.c.1 y §3.d.1).** El 50 % o el 100 % del art. 4.4 se aplica sobre
    la suma de los importes del art. 4.1 a 4.3 con la cadena en `decimal` —la suma se convierte con
-   `decimal of` y el porcentaje multiplica en `decimal`— y la conversión a `money` es única, con
-   `$1.00 * (…)`. La suma de `money` de las cuantías del art. 4.1 a 4.3 no redondea nada: son
-   importes legales ya expresados en céntimos. Prohibido, por tanto, multiplicar el porcentaje sobre
-   un `money` intermedio.
-6. **Suelo en `$0` en cada sumando y en el total (ADR 003 §4.1).** Una deducción en cuota es una
+   `decimal of` y el porcentaje multiplica en `decimal`—, los 901 euros de la letra c) son otro
+   `decimal`, y el prorrateo del art. 10.3.a) multiplica también en `decimal`: la conversión a
+   `money` es única, con `$1.00 * (…)` al final de la cadena (ADR 007 §18). La suma de `money` de
+   las cuantías del art. 4.1 a 4.3 no redondea nada: son importes legales ya expresados en céntimos.
+   Prohibido, por tanto, multiplicar el porcentaje o el reparto sobre un `money` intermedio.
+6. **Suelo en cero en cada sumando y en el total (ADR 003 §4.1).** Una deducción en cuota es una
    minoración y su importe nunca es negativo: un importe de entrada negativo —fuera de dominio, pero
-   posible— daría un resultado negativo que la ley no contempla, así que `multiple_birth_amount`,
-   `additional_multiple_birth_amount` y la salida se acotan con `Money.max of $0, (…)` por separado.
+   posible— daría un resultado negativo que la ley no contempla, así que `multiple_birth_amount` y
+   `additional_multiple_birth_amount` se acotan con `Decimal.max of 0.0, (…)` por separado, en
+   `decimal` como el resto de la cadena, y la salida se acota con `Money.max of $0, (…)`.
 7. **El art. 4.5 encadena sus dos cuantías como excepción de la anterior.** La regla general del
    `scope` es el `$0` de la adopción cuya inscripción en el Registro Civil no cae en el período
    impositivo; los 784 euros de la letra a) son su `exception` y los 3.625 euros de la letra b) —«la
@@ -135,7 +134,8 @@ Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
     públicas de análoga naturaleza otorgadas por la Junta de Castilla y León —el Bono Nacimiento—,
     pero la `catala-metadata` congelada de este ticket no recibe ningún campo para ese hecho y el
     módulo no inventa la elección: el llamador solo entrega los hijos por los que no se percibió la
-    ayuda. Se deja como duda abierta en el cierre del ticket, sin tocar la spec.
+    ayuda. La duda la cierra el ADR 004 §2: la elección entre deducciones incompatibles la hace el
+    contribuyente y entra como dato del llamador, sin añadir ningún campo a la spec congelada.
 
 ## Reglas de los `scope`
 
@@ -190,31 +190,45 @@ scope CastileAndLeonMultipleBirthDeduction:
 
   # Art. 4.4.a) y b): el porcentaje sobre «la cantidad que corresponda por aplicación de alguno de
   # los apartados anteriores», que es la suma de las cuantías del art. 4.1 a 4.3 de todos los hijos
-  # del parto o de la adopción múltiple (ADR 006 §9). La suma se arrastra en `decimal` y el único
-  # redondeo es el de la conversión a `money` con `$1.00 * (…)` (ADR 003 §3.c.1 y §3.d.1); el suelo
-  # en cero cubre un importe de entrada negativo (ADR 003 §4.1).
+  # del parto o de la adopción múltiple (ADR 006 §9). Todo el producto se arrastra en `decimal` —la
+  # suma con `decimal of` y el porcentaje en `decimal`— y el suelo en cero se aplica en la misma
+  # unidad; el único redondeo es el de la conversión a `money` al final de la cadena (ADR 003
+  # §3.c.1 y §3.d.1), y el suelo en cero cubre un importe de entrada negativo (ADR 003 §4.1).
   label multiple_birth_amount_art_4_4
   definition multiple_birth_amount equals
-    Money.max of $0,
-      ($1.00 * (multiple_birth_percentage
+    Decimal.max of 0.0,
+      (multiple_birth_percentage
         * (Decimal.sum of
            (map each amount among birth_or_adoption_deduction_amounts
-            to (decimal of amount)))))
+            to (decimal of amount))))
 
   # Art. 4.4.c): 901 euros en cada uno de los dos ejercicios siguientes al parto o la adopción
-  # múltiple. Es un importe legal en `money` que solo se suma cuando la letra se devenga; el suelo
-  # en cero se aplica a este sumando por separado (ADR 003 §4.1).
+  # múltiple. Es un importe legal que solo se suma cuando la letra se devenga; se lleva en `decimal`
+  # para no redondear antes de tiempo y tiene su propio suelo en cero (ADR 003 §4.1 y ADR 007 §18).
   label additional_multiple_birth_amount_art_4_4_c
   definition additional_multiple_birth_amount equals
-    Money.max of $0,
-      (if additional_deduction_applies then $901.00 else $0)
+    Decimal.max of 0.0, (if additional_deduction_applies then 901.0 else 0.0)
 
-  # Art. 4.4: la deducción del ejercicio suma el porcentaje de las letras a) y b) y la cantidad de
-  # la letra c). Los dos sumandos son importes legales ya redondeados a céntimos, así que su suma no
-  # añade ningún redondeo; el suelo en cero se aplica también al total (ADR 003 §4.1). El art. 4.6
-  # declara compatibles las tres letras, de modo que aquí no hay incompatibilidad que modelar.
+  # Art. 10.3.a): «el importe de las mismas se prorrateará en la declaración de cada uno de ellos».
+  # El precepto alcanza a las deducciones de los arts. 3 a 5 y el art. 4.4 está dentro del art. 4
+  # (ADR 007 §18), así que este `scope` reparte también su importe. El reparto va en `decimal` para
+  # arrastrarlo hasta el único redondeo de la cadena; el divisor se blinda con `Integer.max of
+  # (…, 1)` porque un cero es un dato fuera de la precondición «entero ≥ 1» del contrato (ADR 003
+  # §4.4) y la fracción se acota en `[0, 1]` (ADR 003 §3.e.2).
+  definition sharing_share equals
+    Decimal.min of 1.0,
+      (Decimal.max of 0.0,
+       (1.0 / (decimal of (Integer.max of (taxpayers_sharing_deduction, 1)))))
+
+  # Art. 4.4 y art. 10.3.a): la deducción del ejercicio —el porcentaje de las letras a) y b) sobre
+  # la suma de las cuantías del art. 4.1 a 4.3 más los 901 euros de la letra c)— repartida por
+  # partes iguales entre los contribuyentes con derecho. Los tres factores son `decimal` y la
+  # conversión a `money` es única, al final (ADR 003 §3.c.1 y §3.d.1, ADR 007 §18); el art. 4.6
+  # declara compatibles las tres letras, de modo que aquí no hay incompatibilidad que modelar y la
+  # suma de los dos sumandos no añade ningún redondeo. La salida se acota en cero (ADR 003 §4.1).
   definition multiple_birth_deduction equals
-    Money.max of $0, (multiple_birth_amount + additional_multiple_birth_amount)
+    Money.max of $0,
+      ($1.00 * ((multiple_birth_amount + additional_multiple_birth_amount) * sharing_share))
 ```
 
 ```catala

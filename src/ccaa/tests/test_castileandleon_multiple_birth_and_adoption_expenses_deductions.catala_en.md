@@ -21,10 +21,16 @@ Registro Civil no cae en el período impositivo. Las dos cuantías fijas del art
 fracción de céntimo (784 entre 3 y 3.625 entre 3) para ver el redondeo único.
 
 Las dos clases de entrada del ticket se cubren así: `zero_divisor` con `taxpayers_sharing_deduction`
-a 0 en el `scope` de gastos de adopción, que es el único que divide y que blinda el divisor con
-`Integer.max` (ADR 003 §4.4); `empty_and_singleton_list` con la lista de cuantías vacía —ningún hijo
-del parto— y con la lista de un solo elemento, que es el caso de un solo hijo y no da derecho al
-art. 4.4.
+a 0 en los dos `scope` del módulo, que son los que dividen y blindan el divisor con `Integer.max`
+(ADR 003 §4.4); `empty_and_singleton_list` con la lista de cuantías vacía —ningún hijo del parto— y
+con la lista de un solo elemento, que es el caso de un solo hijo y no da derecho al art. 4.4.
+
+Los dos `scope` reciben `taxpayers_sharing_deduction` (art. 10.3.a), que en el módulo del art. 4.4
+recongeló el ADR 007 §18), y todos los casos que no son de reparto lo fijan en 1 para que el divisor
+no altere el importe. El prorrateo se prueba en los cuatro casos de control del ADR 007 §18 —1.242,50
+con un contribuyente con derecho, 621,25 con dos, 450,50 con la letra c) de 901 euros entre dos y
+300,33 entre tres, que deja fracción de céntimo— y en los casos del art. 4.5, que reparten 784 y
+3.625 euros.
 
 Los importes esperados están calculados a mano desde el texto de los apartados 4 y 5 del art. 4 y del
 art. 10.3.a), sin ejecutar el módulo. El caso de control del ADR 006 §9 —gemelos en régimen general,
@@ -43,6 +49,7 @@ scope Test_W2CL05_Coder_Art4_4_Cero_Hijos:
   definition result.birth_or_adoption_deduction_amounts equals []
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $0
 ```
 
@@ -58,6 +65,7 @@ scope Test_W2CL05_Coder_Art4_4_Un_Hijo:
   definition result.birth_or_adoption_deduction_amounts equals [$1,010.00]
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $0
 ```
 
@@ -73,6 +81,7 @@ scope Test_W2CL05_Coder_Art4_4_Dos_Hijos_General:
   definition result.birth_or_adoption_deduction_amounts equals [$1,010.00; $1,475.00]
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $1,242.50
 ```
 
@@ -87,6 +96,7 @@ scope Test_W2CL05_Coder_Art4_4_Tres_Hijos_General:
   definition result.birth_or_adoption_deduction_amounts equals [$1,010.00; $1,475.00; $2,351.00]
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $4,836.00
 ```
 
@@ -101,6 +111,7 @@ scope Test_W2CL05_Coder_Art4_4_Tres_Hijos_Rural:
   definition result.birth_or_adoption_deduction_amounts equals [$1,420.00; $2,070.00; $3,300.00]
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $6,790.00
 ```
 
@@ -117,6 +128,7 @@ scope Test_W2CL05_Coder_Art4_4_Cuatro_Hijos:
   ]
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $7,187.00
 ```
 
@@ -133,6 +145,7 @@ scope Test_W2CL05_Coder_Art4_4_Dos_Nacimientos_Independientes:
   definition result.birth_or_adoption_deduction_amounts equals [$1,420.00; $2,070.00]
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $1,745.00
 ```
 
@@ -148,6 +161,7 @@ scope Test_W2CL05_Coder_Art4_4_Ano_Del_Parto:
   definition result.birth_or_adoption_deduction_amounts equals [$1,010.00; $1,475.00]
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $1,242.50
 ```
 
@@ -163,6 +177,7 @@ scope Test_W2CL05_Coder_Art4_4_Primer_Ano_Siguiente:
   definition result.birth_or_adoption_deduction_amounts equals []
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2025
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $901.00
 ```
 
@@ -177,6 +192,7 @@ scope Test_W2CL05_Coder_Art4_4_Segundo_Ano_Siguiente:
   definition result.birth_or_adoption_deduction_amounts equals []
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2024
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $901.00
 ```
 
@@ -192,6 +208,7 @@ scope Test_W2CL05_Coder_Art4_4_Tercer_Ano_Siguiente:
   definition result.birth_or_adoption_deduction_amounts equals []
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2023
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $0
 ```
 
@@ -202,11 +219,12 @@ declaration scope Test_W2CL05_Coder_Art4_4_Dos_Hijos_Segundo_Ano:
 
 scope Test_W2CL05_Coder_Art4_4_Dos_Hijos_Segundo_Ano:
   # Art. 4.4.a) y c) a la vez: un parto de dos hijos del año anterior suma el 50 % de sus cuantías
-  # —1.010,00 + 1.475,00 = 2.485,00, el 50 % son 1.242,50— y los 901 euros de la letra c), que no
-  # se prorratea. Total 2.143,50.
+  # —1.010,00 + 1.475,00 = 2.485,00, el 50 % son 1.242,50— y los 901 euros de la letra c). Con un
+  # solo contribuyente con derecho el art. 10.3.a) no reparte nada: total 2.143,50.
   definition result.birth_or_adoption_deduction_amounts equals [$1,010.00; $1,475.00]
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2025
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $2,143.50
 ```
 
@@ -223,6 +241,7 @@ scope Test_W2CL05_Coder_Art4_4_Redondeo_Unico:
   definition result.birth_or_adoption_deduction_amounts equals [$1,010.00; $1,475.01]
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $1,242.51
 ```
 
@@ -237,6 +256,7 @@ scope Test_W2CL05_Coder_Art4_4_Cuantias_De_Un_Centimo:
   definition result.birth_or_adoption_deduction_amounts equals [$0.01; $0.00]
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $0.01
 ```
 
@@ -252,6 +272,7 @@ scope Test_W2CL05_Coder_Art4_4_Importes_Negativos:
   definition result.birth_or_adoption_deduction_amounts equals [-$1,010.00; -$1,475.00]
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $0
 ```
 
@@ -267,7 +288,91 @@ scope Test_W2CL05_Coder_Art4_4_Negativo_Con_Letra_C:
   definition result.birth_or_adoption_deduction_amounts equals [-$1,010.00]
   definition result.tax_year equals 2026
   definition result.last_multiple_birth_or_adoption_year equals 2025
+  definition result.taxpayers_sharing_deduction equals 1
   assertion result.multiple_birth_deduction = $901.00
+```
+
+## Casos de control del ADR 007 §18 — prorrateo del art. 10.3.a)
+
+```catala
+#[test]
+declaration scope Test_W2CL05_Coder_Art4_4_ADR007_Un_Contribuyente:
+  output result scope CastileAndLeon_multiple_birth_and_adoption_expenses_deductions.CastileAndLeonMultipleBirthDeduction
+
+scope Test_W2CL05_Coder_Art4_4_ADR007_Un_Contribuyente:
+  # Primer caso de control del ADR 007 §18: primer y segundo hijo de un parto doble en el período
+  # —1.010,00 y 1.475,00, así que la letra c) no se devenga—, con un solo contribuyente con derecho.
+  # El 50 % del art. 4.4.a) sobre 2.485,00 son 1.242,50 y el divisor 1 del art. 10.3.a) no cambia el
+  # importe.
+  definition result.birth_or_adoption_deduction_amounts equals [$1,010.00; $1,475.00]
+  definition result.tax_year equals 2026
+  definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.multiple_birth_deduction = $1,242.50
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL05_Coder_Art4_4_ADR007_Dos_Contribuyentes:
+  output result scope CastileAndLeon_multiple_birth_and_adoption_expenses_deductions.CastileAndLeonMultipleBirthDeduction
+
+scope Test_W2CL05_Coder_Art4_4_ADR007_Dos_Contribuyentes:
+  # Segundo caso de control del ADR 007 §18: el mismo parto doble con dos contribuyentes con
+  # derecho. Art. 10.3.a): 1.242,50 ÷ 2 = 621,25 por declaración, que es la mitad exacta.
+  definition result.birth_or_adoption_deduction_amounts equals [$1,010.00; $1,475.00]
+  definition result.tax_year equals 2026
+  definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 2
+  assertion result.multiple_birth_deduction = $621.25
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL05_Coder_Art4_4_ADR007_Letra_C_Dos_Contribuyentes:
+  output result scope CastileAndLeon_multiple_birth_and_adoption_expenses_deductions.CastileAndLeonMultipleBirthDeduction
+
+scope Test_W2CL05_Coder_Art4_4_ADR007_Letra_C_Dos_Contribuyentes:
+  # Tercer caso de control del ADR 007 §18: lista vacía —el parto múltiple fue en el año anterior y
+  # el art. 4.4.a) no se practica— y dos contribuyentes con derecho. Los 901 euros de la letra c)
+  # también son una deducción del art. 4 y se reparten: 901,00 ÷ 2 = 450,50.
+  definition result.birth_or_adoption_deduction_amounts equals []
+  definition result.tax_year equals 2026
+  definition result.last_multiple_birth_or_adoption_year equals 2025
+  definition result.taxpayers_sharing_deduction equals 2
+  assertion result.multiple_birth_deduction = $450.50
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL05_Coder_Art4_4_ADR007_Letra_C_Tres_Contribuyentes:
+  output result scope CastileAndLeon_multiple_birth_and_adoption_expenses_deductions.CastileAndLeonMultipleBirthDeduction
+
+scope Test_W2CL05_Coder_Art4_4_ADR007_Letra_C_Tres_Contribuyentes:
+  # Cuarto caso de control del ADR 007 §18, con fracción de céntimo: el mismo supuesto con tres
+  # contribuyentes con derecho, 901,00 ÷ 3 = 300,3333…, que es 300,33 con el único redondeo de la
+  # cadena en `decimal` (ADR 003 §3.c.1 y §3.d.1).
+  definition result.birth_or_adoption_deduction_amounts equals []
+  definition result.tax_year equals 2026
+  definition result.last_multiple_birth_or_adoption_year equals 2025
+  definition result.taxpayers_sharing_deduction equals 3
+  assertion result.multiple_birth_deduction = $300.33
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL05_Coder_Art4_4_Cero_Contribuyentes:
+  output result scope CastileAndLeon_multiple_birth_and_adoption_expenses_deductions.CastileAndLeonMultipleBirthDeduction
+
+scope Test_W2CL05_Coder_Art4_4_Cero_Contribuyentes:
+  # Clase `zero_divisor` en el `scope` del art. 4.4: el número de contribuyentes con derecho es una
+  # precondición «entero ≥ 1» del contrato y un 0 está fuera de dominio; el divisor se blinda con
+  # `Integer.max of (…, 1)` para que no divida por cero (ADR 003 §4.4), de modo que la deducción no
+  # se reparte y quedan los 1.242,50 íntegros.
+  definition result.birth_or_adoption_deduction_amounts equals [$1,010.00; $1,475.00]
+  definition result.tax_year equals 2026
+  definition result.last_multiple_birth_or_adoption_year equals 2026
+  definition result.taxpayers_sharing_deduction equals 0
+  assertion result.multiple_birth_deduction = $1,242.50
 ```
 
 ## Artículo 4.5 — gastos de adopción
