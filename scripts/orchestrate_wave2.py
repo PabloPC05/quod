@@ -456,7 +456,37 @@ def norm_references(root: Path, ccaa: str) -> tuple[str, str]:
     norm = norm_for_ccaa(root, ccaa)
     if norm is None:
         return "", ""
-    return f"{norm['local_path']} ({norm['boe_id']}, commit {norm['commit']})", str(norm["id"])
+    if norm.get("source_kind") == "foral_official_pdf":
+        return (
+            f"{norm['local_path']} (texto derivado del PDF oficial `{norm.get('original_path', '')}`, "
+            f"SHA-256 {str(norm.get('original_sha256', ''))[:12]}…, consolidado a "
+            f"{norm.get('consolidated_as_of', '?')}; ADR 008)",
+            str(norm["id"]),
+        )
+    return f"{norm['local_path']} ({norm.get('boe_id', '')}, commit {norm['commit']})", str(norm["id"])
+
+
+def foral_pdf_warnings(root: Path, ccaa: str) -> str:
+    """Avisos obligatorios del Planner cuando la norma se fijó desde un PDF foral (ADR 008 §3-4)."""
+    norm = norm_for_ccaa(root, ccaa)
+    if not norm or norm.get("source_kind") != "foral_official_pdf":
+        return ""
+    as_of = norm.get("consolidated_as_of", "?")
+    pdf = norm.get("original_path", "")
+    return f"""
+## Avisos obligatorios de la fuente (ADR 008)
+
+1. **Vigencia posterior a {as_of}.** El texto consolidado de la Diputación está actualizado a
+   {as_of}. Antes de congelar, revisa en el boletín oficial del territorio de 2026 las Normas
+   Forales y Decretos Forales Normativos posteriores a esa fecha que modifiquen esta norma con
+   efectos en el período 2026. Cada uno que afecte a un precepto que modelas va a `open_doubts`
+   con `needs_adr: true` (para `docs/ADR/ADR_2C_navarra_bizkaia.md`) y se fija como norma
+   adicional con el procedimiento de ADR 008; nunca lo copies de una fuente no fijada.
+2. **Cada tabla contra el PDF.** El `.md` se deriva con `pdftotext -layout`: las palabras son
+   exactas, pero una tabla puede salir con las columnas mal partidas. Toda tabla que congeles
+   (escala, mínimos, deducciones por discapacidad o dependencia, coeficientes) la contrastas fila a
+   fila y columna a columna con `{pdf}`, y anotas en el fragmento qué tablas verificaste.
+"""
 
 
 def adr_paths(root: Path) -> list[str]:
@@ -1297,7 +1327,7 @@ Texto legal fijado de este territorio (el único admisible):
 - Entrada del MANIFEST: `{norm_id}` (no inventes rutas ni cifras de otra norma).
 - Norma matriz prevista: {territory['expected_norm']}. Si la fijada en el MANIFEST es otra, manda
   la del MANIFEST y la discrepancia va a `open_doubts` con `needs_adr: true`.
-
+{foral_pdf_warnings(root, ccaa)}
 Tu entrega es UN fichero: `docs/wave2_backlog/{ccaa}.json`. No escribes Catala ni tocas `src/`, y
 no escribes el ADR del territorio (lo redacta el Opus de esta máquina con tus dudas).
 
@@ -1642,12 +1672,13 @@ def render_ticket_diff(diff: dict) -> str:
             f"Ninguno de los ficheros del ticket ({files}) existe ni cambia: no hay nada que auditar.\n"
         )
     if diff["mode"] == "full":
-        intro = (
+        # A posteriori los ficheros ya están en el checkout del Auditor: se le dan las rutas, no el
+        # contenido (incrustarlo multiplicaba el prompt por cinco).
+        return (
             f"## Ficheros del ticket (auditoría a posteriori)\n\n"
-            f"El diff contra `{diff['base']}` sale vacío: el ticket ya está en esa base. Se audita el\n"
-            f"contenido completo de {files}, tal como está en este checkout.\n"
+            f"El diff contra `{diff['base']}` sale vacío: el ticket ya está en esa base. Lee enteros, en\n"
+            f"este checkout, {files} ({diff['lines']} líneas en total) y audita su contenido completo.\n"
         )
-        language = "text"
     else:
         intro = (
             f"## Diff del ticket contra `{diff['base']}` (desde `{diff['merge_base'][:12]}`)\n\n"

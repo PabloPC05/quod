@@ -429,3 +429,18 @@ class VerifyScopeAuditorTest(AuditorRepo):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ForalPdfWarningsRealRepoTest(unittest.TestCase):
+    """ADR 008: el Planner de un territorio fijado desde PDF lleva los dos avisos; Navarra no."""
+
+    def test_bizkaia_lleva_avisos_y_navarra_no(self):
+        import orchestrate_wave2 as ow
+        root = Path(__file__).resolve().parents[2]
+        if ow.norm_for_ccaa(root, "bizkaia") is None:
+            self.skipTest("Bizkaia no está fijada en este checkout")
+        biz = ow.foral_pdf_warnings(root, "bizkaia")
+        self.assertIn("Vigencia posterior a 2026-01-01", biz)
+        self.assertIn("Cada tabla contra el PDF", biz)
+        self.assertEqual(ow.foral_pdf_warnings(root, "navarra"), "")
+        self.assertIn("Avisos obligatorios de la fuente", ow.build_planner_prompt(root, "bizkaia"))
