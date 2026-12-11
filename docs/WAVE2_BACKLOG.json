@@ -3420,6 +3420,177 @@
       "catala_metadata": "declaration scope AndaluciaMinimumAllocation:\n  # Art. 56.2 LIRPF: el mínimo personal y familiar forma parte primero de la base\n  # liquidable general y, por el resto, de la del ahorro.\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 23 bis de la Ley 5/2021: mínimo personal y familiar autonómico.\n  input regional_personal_and_family_allowance content money\n  internal minimum_not_in_general_base content money\n  output regional_minimum_in_general_base content money\n  output regional_minimum_in_savings_base content money\n\ndeclaration scope AndaluciaGeneralScale:\n  # Art. 23 de la Ley 5/2021: escala autonómica de la base liquidable general.\n  # Art. 74.1.1.º LIRPF: se aplican los tipos aprobados por la Comunidad.\n  input general_taxable_base content money\n  # Art. 23 bis de la Ley 5/2021: mínimo autonómico total.\n  input regional_personal_and_family_allowance content money\n  # Art. 74.1.2.º LIRPF: parte de la base liquidable general correspondiente al mínimo.\n  input regional_minimum_in_general_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k) y derecho\n  # de los hijos al mínimo por descendientes del art. 58.\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  internal food_annuities_allowance_increase content money\n  internal art_75_minimum_subtraction_base content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  food_annuities_scale scope Fiscal_math.ProgressiveScale\n  remaining_general_base_scale scope Fiscal_math.ProgressiveScale\n  art_75_minimum_scale scope Fiscal_math.ProgressiveScale\n  # La cuota es la resta de dos importes de escala ya redondeados al céntimo por\n  # `Fiscal_math.ProgressiveScale`, sin cadena en `decimal` (ADR 003 §3.c.2).\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output regional_general_gross_tax content money\n  # Art. 74.2 LIRPF: tipo medio general autonómico «expresado con dos decimales», como\n  # fracción en [0, 1] (ADR 003 §3.e.2) y `Absent` si la base liquidable general es cero\n  # (ADR 003 §3.e.4).\n  output regional_general_average_tax_rate content optional of decimal\n\ndeclaration scope AndaluciaSavingsScale:\n  # Art. 76 LIRPF: la escala del ahorro no es competencia autonómica; se aplica la del\n  # texto estatal fijado, modulada por el mínimo del art. 56.3.\n  input savings_taxable_base content money\n  # Art. 56.2 y 76.2.º LIRPF: parte de la base liquidable del ahorro correspondiente al\n  # mínimo autonómico.\n  input regional_minimum_in_savings_base content money\n  internal regional_savings_scale_tax content money\n  internal regional_savings_minimum_tax content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  output regional_savings_scale content list of Fiscal_math.ScaleBracket\n  output regional_savings_gross_tax content money\n\ndeclaration scope AndaluciaGrossTax:\n  # Art. 73 LIRPF: «La cuota íntegra autonómica del Impuesto será la suma de las cuantías\n  # resultantes de aplicar los tipos de gravamen, a los que se refieren los artículos 74 y\n  # 76 de esta Ley, a la base liquidable general y del ahorro, respectivamente».\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 23 bis de la Ley 5/2021: mínimo autonómico.\n  input regional_personal_and_family_allowance content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  minimum_allocation_scope scope AndaluciaMinimumAllocation\n  general_scale_scope scope AndaluciaGeneralScale\n  savings_scale_scope scope AndaluciaSavingsScale\n  # Parte de cada base que corresponde al mínimo autonómico (art. 56.2), tal como la\n  # reparte `AndaluciaMinimumAllocation`, para alimentar las dos escalas.\n  internal regional_minimum_in_general_base content money\n  internal regional_minimum_in_savings_base content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money",
       "catala_metadata_sha256": "f710ab1949f0d126d50be1a6dffead08423e4ebf69db49a524c30f57692f32b9",
       "scope_count": 4
+    },
+    {
+      "id": "W2-AN-02",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_minimum",
+      "title": "Mínimo personal y familiar autonómico: contribuyente, descendientes, ascendientes y discapacidad",
+      "articles": [
+        "Andalucía 23 bis"
+      ],
+      "additional_articles": [
+        "LIRPF 57",
+        "LIRPF 58",
+        "LIRPF 59",
+        "LIRPF 60",
+        "LIRPF 61"
+      ],
+      "module_header": "> Module Andalucia_minimum\n> Using Fiscal_types\n> Using Minimo_personal",
+      "source_lines": {
+        "minimo_autonomico": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:539-590",
+        "minimos_estatales": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2116-2131",
+        "prorrateo_art_61_1": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2204-2229"
+      },
+      "scopes": [
+        "AndaluciaTaxpayerAllowance",
+        "AndaluciaDescendantsAllowance",
+        "AndaluciaAscendantsAllowance",
+        "AndaluciaDisabilityAllowance",
+        "AndaluciaPersonalAndFamilyAllowance"
+      ],
+      "boundary_thresholds": [
+        "65 años",
+        "75 años",
+        "tres años",
+        "33 %",
+        "65 %"
+      ],
+      "threshold_articles": {
+        "65 años": "art. 23 bis.Uno.b) «edad superior a 65 años» y art. 23 bis.Cuatro (grado igual o superior al 65 por ciento)",
+        "75 años": "art. 23 bis.Uno.b) «si la edad es superior a 75 años» y art. 23 bis.Tres.b)",
+        "tres años": "art. 23 bis.Dos.b) «cuando el descendiente sea menor de tres años»",
+        "33 %": "art. 3 y art. 60.3 LIRPF (grado igual o superior al 33 por ciento)",
+        "65 %": "art. 23 bis.Cuatro.a).1.º y 2.º y b).1.º y 2.º (grado igual o superior al 65 por ciento)"
+      },
+      "fixed_amounts": [
+        "$5,790.00",
+        "$1,200.00",
+        "$1,460.00",
+        "$2,510.00",
+        "$2,820.00",
+        "$4,170.00",
+        "$4,700.00",
+        "$2,920.00",
+        "$3,130.00",
+        "$9,390.00"
+      ],
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaTaxpayerAllowance",
+          "name": "regional_taxpayer_personal_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaDescendantsAllowance",
+          "name": "regional_descendants_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaAscendantsAllowance",
+          "name": "regional_ascendants_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaDisabilityAllowance",
+          "name": "regional_contributor_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaDisabilityAllowance",
+          "name": "regional_descendants_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaDisabilityAllowance",
+          "name": "regional_ascendants_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaDisabilityAllowance",
+          "name": "regional_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaPersonalAndFamilyAllowance",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaDescendantsAllowance",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants",
+          "status": "mismatch",
+          "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`: el Integrador debe añadirla para que el contrato quede declarado por las dos partes."
+        },
+        {
+          "scope": "AndaluciaAscendantsAllowance",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingAscendants",
+          "from_name": "allowance_generating_ascendants",
+          "status": "mismatch",
+          "note": "Mismo hueco que `allowance_generating_descendants`: existe en el módulo de W1-11 y no figura en su `produces`."
+        },
+        {
+          "scope": "AndaluciaDisabilityAllowance",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants",
+          "status": "mismatch",
+          "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`."
+        },
+        {
+          "scope": "AndaluciaDisabilityAllowance",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingAscendants",
+          "from_name": "allowance_generating_ascendants",
+          "status": "mismatch",
+          "note": "Mismo hueco que `allowance_generating_descendants`."
+        }
+      ],
+      "rounding_notes": [
+        "Los importes por descendiente, ascendiente y discapacidad son cuantías legales en `money`: se suman tal cual.",
+        "El prorrateo del art. 61.1.ª, 2.ª y 3.ª LIRPF se compone en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.c.1 y §3.d.1).",
+        "`contributor_assistance_expenses` (3.130 euros del art. 23 bis.Cuatro.a).2.º) se suma en `money`: es una cuantía legal, no un producto."
+      ],
+      "notes": [
+        "El art. 23 bis sustituye las cuantías de los arts. 57 a 60 LIRPF, no sus supuestos: las listas de descendientes y ascendientes llegan ya depuradas por `Minimo_personal` (W1-11) con los requisitos de derecho al mínimo.",
+        "Cuantías del mínimo del contribuyente: 5.790 euros y, si la edad es superior a 65 años, 1.200 euros más; si es superior a 75, otros 1.460 euros.",
+        "Cuantías por descendiente: 2.510, 2.820, 4.170 y 4.700 euros por el cuarto y siguientes, con 2.920 euros más si el descendiente es menor de tres años (art. 23 bis.Dos.b).",
+        "Cuantías por ascendiente: 1.200 euros, con 1.460 euros más si es mayor de 75 años (art. 23 bis.Tres).",
+        "Cuantías por discapacidad: 3.130 euros y 9.390 euros con grado igual o superior al 65 por ciento, por el contribuyente y por cada ascendiente o descendiente, con 3.130 euros más en el supuesto del párrafo segundo de los apartados 1 y 2 del art. 60 LIRPF (gastos de asistencia), que entra como `contributor_requires_assistance_or_reduced_mobility`.",
+        "ADR 004 §4: el art. 61.4.ª LIRPF sustituye la cuantía del mínimo por descendientes o ascendientes fallecido en el período (2.400 euros, o 1.150 euros para ascendientes); el art. 23 bis no fija cuantía propia para ese supuesto, así que el módulo la aplica desde la lista depurada de W1-11 y no toca el mínimo por discapacidad de esa persona.",
+        "ADR 004 §5: el aumento de 2.920 euros del art. 23 bis.Dos.b) se aplica también en la ventana de adopción o acogimiento del art. 58.2, párrafo segundo, LIRPF, porque el art. 23 bis sustituye cuantías y no supuestos.",
+        "`AndaluciaPersonalAndFamilyAllowance` publica el mínimo total, que es el input homónimo de `Andalucia_scale` (W2-AN-01) y del cierre (W2-AN-12).",
+        "Precondición del llamador: la lista de descendientes y ascendientes llega ordenada por el ordinal que el art. 58 y el art. 59 LIRPF asignan y sin miembros duplicados."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_minimum_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaTaxpayerAllowance:\n  # Arts. 57 y 61.3.ª LIRPF: la edad se determina a la fecha de devengo.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  internal taxpayer_age content integer\n  output regional_taxpayer_personal_allowance content money\n\ndeclaration scope AndaluciaDescendantsAllowance:\n  # Arts. 58 y 61 LIRPF: la lista llega ya depurada por Minimo_personal\n  # (AllowanceGeneratingDescendants, W1-11) con los requisitos de derecho al mínimo,\n  # así que este módulo solo sustituye las cuantías del art. 23 bis.Dos.\n  input accrual_date content date\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  # Aumento del art. 23 bis.Dos.b): 2.920 euros cuando el descendiente es menor de tres\n  # años o cuando se está en la ventana de adopción o acogimiento del art. 58.2, párrafo\n  # segundo, de la LIRPF (el art. 23 bis sustituye cuantías, no supuestos).\n  internal regional_descendant_amounts content list of money\n  # Prorrateo del art. 61.1.ª en `decimal`, con un único redondeo final (ADR 003 §3.c.1).\n  internal regional_descendants_prorated_amounts content list of decimal\n  output regional_descendants_allowance content money\n\ndeclaration scope AndaluciaAscendantsAllowance:\n  # Arts. 59 y 61 LIRPF: la lista llega depurada por Minimo_personal\n  # (AllowanceGeneratingAscendants, W1-11); las cuantías son las del art. 23 bis.Tres.\n  input accrual_date content date\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal regional_ascendant_amounts content list of money\n  internal regional_ascendants_prorated_amounts content list of decimal\n  output regional_ascendants_allowance content money\n\ndeclaration scope AndaluciaDisabilityAllowance:\n  # Art. 23 bis.Cuatro de la Ley 5/2021 y art. 60 LIRPF.\n  input contributor_disability_level content Fiscal_types.DisabilityLevel\n  input contributor_requires_assistance_or_reduced_mobility content boolean\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal contributor_disability_minimum content money\n  internal contributor_assistance_expenses content money\n  internal disability_descendants content list of Minimo_personal.Descendant\n  internal disability_ascendants content list of Minimo_personal.Ascendant\n  internal descendants_prorated_disability_amounts content list of decimal\n  internal ascendants_prorated_disability_amounts content list of decimal\n  output regional_contributor_disability_allowance content money\n  output regional_descendants_disability_allowance content money\n  output regional_ascendants_disability_allowance content money\n  output regional_disability_allowance content money\n\ndeclaration scope AndaluciaPersonalAndFamilyAllowance:\n  input regional_taxpayer_personal_allowance content money\n  input regional_descendants_allowance content money\n  input regional_ascendants_allowance content money\n  input regional_disability_allowance content money\n  output regional_personal_and_family_allowance content money",
+      "catala_metadata_sha256": "e554c2383375960bb2fdd6c1148164108cabe0e11c8e7e2e973896d0cab8cfe4",
+      "scope_count": 5
     }
   ]
 }
