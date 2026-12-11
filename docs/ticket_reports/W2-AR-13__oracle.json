@@ -1,0 +1,124 @@
+{
+  "ticket_id": "W2-AR-13",
+  "role": "oracle",
+  "module": "Aragon_depopulation_residence_deduction",
+  "thresholds_verified": [
+    "$35,000.00",
+    "$34,999.99",
+    "$35,000.01",
+    "$50,000.00",
+    "$49,999.99",
+    "$50,000.01",
+    "$4,000.00",
+    "$3,999.99",
+    "$4,000.01",
+    "$600.00",
+    "$1,200.00",
+    "$1,800.00",
+    "$0",
+    "$0.01",
+    "$5,000.00",
+    "$10,000.00",
+    "$41,000.00",
+    "-$25,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "160-2.8",
+      "summary": "Los tres operadores del apartado se eligen por la fórmula, no por el número (ADR 003 §1.1): «es inferior a 35.000 euros» y «e inferior a 50.000 euros» son `<` estricto, de modo que el valor exacto queda fuera y el último importe con derecho es 34.999,99 y 49.999,99; «no supere los 4.000 euros» es `<=`, de modo que 4.000,00 sí da derecho y 4.000,01 no. El mismo artículo mezcla los dos operadores y el par de casos del límite de 4.000 es el que lo prueba.",
+      "adr": "003"
+    },
+    {
+      "article": "160-2.8",
+      "summary": "El precepto maneja dos magnitudes del ahorro que el contrato congelado separa en dos entradas: la base LIQUIDABLE del ahorro (savings_taxable_base) entra en la suma que se compara con 35.000 / 50.000 y la base IMPONIBLE del ahorro (savings_tax_base) es la que se compara con 4.000. El caso Savings_Tax_Base_High_With_Low_Liquidable_Base (0,00 + 1.000,00 frente a imponible 4.500,00 → 0,00) es el que distingue las dos; leer el mismo campo en las dos comparaciones lo haría fallar.",
+      "adr": null
+    },
+    {
+      "article": "160-2.8",
+      "summary": "La cuantía es un importe fijo de 600 euros por contribuyente que cumple los requisitos, no un porcentaje ni un tramo: casos con suma de 0,00, de 0,01 y de 34.999,99 dan los mismos 600,00, y con 2 y 3 contribuyentes dan 1.200,00 y 1.800,00 (600 × n). Como 600 es múltiplo de un céntimo, el producto por un entero es exacto y no interviene el redondeo único de ADR 003 §3.d.",
+      "adr": null
+    },
+    {
+      "article": "160-2.8, párrafo segundo",
+      "summary": "«la cuantía de la deducción será aplicable por cada uno de los contribuyentes que cumpla los requisitos establecidos» se modela como producto del importe por el entero contributors_meeting_requirements, que el llamador acredita (ADR 003 §4.2: el Rango X del último párrafo del art. 160-1.2, la residencia del art. 160-1.3 durante el año y los cuatro siguientes y, en su caso, el ISDT no están en sources/). Cero contribuyentes da $0.",
+      "adr": "003"
+    },
+    {
+      "article": "160-2.8",
+      "summary": "El importe de la deducción se acota en $0 (ADR 003 §4.1, regla de las deducciones en cuota de la Oleada 2): un número de contribuyentes negativo, que está fuera del dominio del llamador, produce $0 y no -$600.00.",
+      "adr": "003"
+    },
+    {
+      "article": "160-1.2, párrafo segundo",
+      "summary": "Las bases liquidables negativas se conservan con su signo (arts. 48.a y 50.3 LIRPF; ADR 003 §4.1) y la comparación se hace sobre la suma: -20.000,00 + -5.000,00 = -25.000,00 es «inferior a 35.000» y da 600,00; -100.000,00 + 141.000,00 = 41.000,00 no lo es y da 0,00. La cuantía fija no se prorratea ni se recorta por una base negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "160-2.8",
+      "summary": "El artículo no establece ninguna prelación entre sus dos límites: acumula («si … siempre que …») y no hay supuesto que prevalezca sobre otro, así que no procede cadena de label/exception (AGENTS.md §1.2, ADR 003 §4.3). Los cuatro casos de la tabla de verdad (cumple/cumple, cumple/no cumple, no cumple/cumple, no cumple/no cumple) son la evidencia de que basta fallar uno para que la deducción sea $0.",
+      "adr": "003"
+    },
+    {
+      "article": "160-2.8",
+      "summary": "Este ticket no tiene escala: el art. 160-2.8 no remite a ninguna tabla ni transcribe columna «Cuota íntegra» (la escala autonómica de Aragón es W2-AR-01), así que la regla del límite del tramo inferior y la coherencia de la columna del BOE no tienen objeto. Tampoco hay listas, fechas ni divisores en el contrato congelado: la clase declarada por el backlog es solo negative_money y su evidencia son cinco importes negativos literales, más los bordes del entero en 0 y -1.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "160-2.8",
+      "summary": "El BOE compara «la suma de su base liquidable general y de la base liquidable del ahorro», pero el contrato congelado nombra esas dos entradas general_taxable_base y savings_taxable_base («taxable» en lugar de «liquidable») y las consume de TaxableBases (W1-14) con esos mismos nombres. El comentario de la spec sí dice «base liquidable», así que la lectura es inequívoca, pero si el llamador conecta la base imponible en lugar de la liquidable todo el bloque de fronteras se desplaza. Los casos de este fichero fijan el valor esperado con la magnitud liquidable; conviene que el cableado de la Oleada 2 lo verifique por nombre.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "160-2.8, párrafo segundo",
+      "summary": "El texto confina la repetición de la cuantía «por cada uno de los contribuyentes» al «supuesto de tributación conjunta», mientras que la spec congelada modela el hecho como un entero independiente de filing_mode y un interno deduction_per_contributor. Los tests esperan la multiplicación incondicional (600,00 × 2 = 1.200,00) incluso con filing_mode = Individual, combinación que en una declaración real no puede darse porque solo hay un contribuyente. Si la implementación decide condicionarla a Joint, el único caso afectado es Test_Oracle_Aragon_Depopulation_Individual_Two_Contributors y ningún resultado real cambia; aun así, la duda debe quedar cerrada en el módulo con su cita.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "160-2.8",
+      "summary": "El número de contribuyentes negativo es un dato fuera del dominio del llamador (ADR 003 §4.4 no lo manda enmascarar) y a la vez el importe de una deducción en cuota nunca puede ser negativo (ADR 003 §4.1). Los tests esperan $0 en Test_Oracle_Aragon_Depopulation_Negative_Contributors_Count; si el módulo devuelve -$600.00, la discrepancia es de acotación, no de aritmética.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "160-1.2, párrafo segundo",
+      "summary": "El párrafo primero del art. 160-1.2 exige un valor inferior a 100 en el Índice Sintético de Desarrollo Territorial y el párrafo segundo («No obstante, el beneficio establecido en el apartado 8 del artículo 160-2 se aplicará a quienes … residan en asentamientos rurales con riesgo extremo de despoblación») no lo repite. La lectura de que el ISDT no se exige para esta deducción no es calculable aquí (el hecho lo acredita el llamador con contributors_meeting_requirements), pero deja el requisito subjetivo del apartado 8 definido por una remisión que conviene citar en el módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "160-2.8",
+      "summary": "Las clases zero_divisor, empty_and_singleton_list y boundary_dates no se cubren porque el contrato congelado no las admite: no hay divisores (zero_divisor_fields vacío), no hay entradas de tipo lista y no hay fechas ni duraciones. Queda constancia para que la auditoría no las eche en falta: el ticket declara solo negative_money y esa clase sí tiene evidencia (cinco importes negativos literales).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-13 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Aragon_depopulation_residence_deduction (no ejecutado: AGENTS.md §5.5 y el brief del Oracle no lo usan como criterio de entrega, y el módulo es un esqueleto sin lógica, así que las aserciones fallarían por construcción)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

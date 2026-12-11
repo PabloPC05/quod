@@ -1,0 +1,127 @@
+{
+  "ticket_id": "W2-AR-11",
+  "role": "coder",
+  "module": "Aragon_childcare_deduction",
+  "thresholds_verified": [
+    "$35,000.00",
+    "$50,000.00",
+    "$4,000.00",
+    "3 años",
+    "$250.00",
+    "$125.00",
+    "$300.00",
+    "$150.00",
+    "$0.00",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "110-17.1",
+      "summary": "La deducción es por hijo y no por declaración: «un máximo de 250 euros por cada hijo inscrito» y el prorrateo del apartado 2 solo tiene sentido sumando persona a persona, como en el art. 110-5 (ADR 006 §1). El tope se aplica a cada sumando antes del prorrateo porque se agota por hijo y entre los dos progenitores.",
+      "adr": "003"
+    },
+    {
+      "article": "110-17.1, 110-17.2 y 110-17.3",
+      "summary": "Redondeo único al final (ADR 003 §3.d.1): el 15 por 100 del gasto, el tope legal del hijo y la parte del prorrateo se componen en `decimal`, los sumandos se agregan con `Decimal.sum` y la conversión a `money` es una sola, la del total, que es el único resultado legal. Con cuotas exactas da lo mismo que redondear por sumando; con cuotas no exactas se separa en un céntimo: dos hijos con 250,00 ÷ 3 cada uno suman 166,666… y dan 166,67, no 166,66. El criterio anterior —una conversión por hijo y `Money.sum`— se retiró al confirmarlo el cruce ciego con el Oracle.",
+      "adr": "003"
+    },
+    {
+      "article": "110-17.1.b)",
+      "summary": "«Sea inferior a 35.000 euros en declaraciones individuales, e inferior a 50.000 euros en declaraciones conjuntas» es `<` sobre la suma de las bases liquidables general y del ahorro: los importes exactos de 35.000,00 y 50.000,00 euros retiran la deducción y un céntimo menos la conserva. «La base imponible del ahorro […] no supere 4.000 euros» es `<=` sobre `savings_tax_base`, la imponible y no la liquidable, «sea cual sea la modalidad de declaración».",
+      "adr": "003"
+    },
+    {
+      "article": "160-2.7",
+      "summary": "El incremento del 20 por 100 se aplica solo a los dos límites del art. 110-17 —250 × 1,2 = 300 y 125 × 1,2 = 150 euros— y no al 15 por 100 del gasto, que es lo que dice el precepto («Los límites establecidos en el artículo 110-17 […] se incrementarán un 20 por 100») y lo que publica el Manual de Renta 2025. Cada límite se compone en `decimal` con un único producto y una única conversión.",
+      "adr": "003"
+    },
+    {
+      "article": "110-17.3",
+      "summary": "El límite de 125 euros del período en que el niño cumple los 3 años sustituye al de 250 y no se le suma: el hijo aporta como máximo 125,00 euros (150,00 con el régimen diferenciado). El cumplimiento de los 3 años entra como hecho resuelto por el llamador (`child_turns_three_in_period`), calculado con la edad a la fecha de devengo del art. 61.3.ª LIRPF mediante `Fiscal_types.CompletedAge`.",
+      "adr": null
+    },
+    {
+      "article": "110-17.1.a)",
+      "summary": "La lista de descendientes llega depurada por el llamador: solo los que dan derecho al mínimo por descendientes del art. 58 LIRPF. El módulo no reconstruye esa condición porque el contrato congelado no recibe las circunstancias personales y familiares del art. 58.",
+      "adr": "003"
+    },
+    {
+      "article": "110-17.1.b)",
+      "summary": "Sin el límite de renta no hay deducción: regla base del importe en `$0` con `label` y concesión como `exception` bajo la condición positiva de la letra b), sin ningún `not` en `under condition` (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "110-17.2",
+      "summary": "El prorrateo por partes iguales divide el importe del hijo entre los contribuyentes con derecho, con el divisor acotado con `Integer.max of (n, 1)`: la precondición «entero >= 1» es del llamador y un 0 no puede llegar al denominador (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "110-17.1 y 110-17.3",
+      "summary": "Un gasto negativo del llamador se acota en `0.0` por sumando antes de dividir y el total en `$0` después: una deducción en cuota nunca es negativa ni resta de los demás sumandos (ADR 003 §4.1). Una base liquidable general negativa se conserva con su signo y no retira el derecho (arts. 48.a y 50.3 LIRPF).",
+      "adr": "003"
+    },
+    {
+      "article": "110-17.1 y 110-17.3",
+      "summary": "La `catala-metadata` congelada declara los dos internos como `money` escalares aunque el límite depende de un dato de cada hijo. Se usan como los dos importes legales por hijo —el ordinario de 250/300 euros en `maximum_deduction_per_child` y el de 125/150 euros del período en que cumple los 3 años en `deduction_per_child`— y el dato de cada hijo entra en el recorrido con `let`; los dos internos se usan y `clerk typecheck` no avisa de variable sin uso.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "110-17.1",
+      "summary": "El tope de 250 euros por hijo y el límite de 125 del apartado 3 se aplican a la deducción de este declarante antes del prorrateo, de modo que la suma de los dos progenitores no supera el tope del hijo, que es lo que el Manual de Renta 2025 afirma («la suma de las deducciones por los gastos de guardería de ambos progenitores no puede superar las cuantías máximas previstas»). Esa frase del Manual no se ha contrastado con un caso de Renta WEB que reparta el gasto de un mismo hijo entre los dos declarantes; haría falta un caso de control con dos declarantes y un hijo compartido para cerrarla.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110-17.3",
+      "summary": "La `catala-metadata` congelada declara `maximum_deduction_per_child` y `deduction_per_child` como `money` escalares, pero el límite por hijo depende de `child_turns_three_in_period`, que es un dato de cada elemento de la lista. Se ha resuelto con los dos importes legales por hijo en los internos y el dato del hijo dentro del recorrido; si la intención del Planner era un interno por hijo, hace falta recongelar la spec.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "110-17.1 y 110-17.2",
+      "summary": "El `rounding_notes` del ticket describe el 15 por 100 acotado en el límite, convertido a `money` y después prorrateado en `decimal`, una lectura que admite dos conversiones por hijo; el módulo aplica el redondeo único al final que manda ADR 003 §3.d.1 y que confirma el cruce ciego con el Oracle (dos hijos con 250,00 ÷ 3 cada uno dan 166,67 y no 166,66). Con los importes reales del precepto las dos lecturas solo se separan en cuotas no exactas con varios hijos. Si el Planner quiere la otra, el `rounding_notes` tendría que recongelarse.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && clerk test --backend ocaml|python|c --color=never src/ccaa/tests/test_aragon_childcare_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AR-11 --coder-branch wave2/W2-AR-11/coder-r2 --oracle-branch wave2/W2-AR-11/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_childcare_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.2
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-11 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}

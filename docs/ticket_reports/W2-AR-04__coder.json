@@ -1,0 +1,121 @@
+{
+  "ticket_id": "W2-AR-04",
+  "role": "coder",
+  "module": "Aragon_dependent_care_deduction",
+  "thresholds_verified": [
+    "$8,000.00",
+    "$21,000.00",
+    "$35,000.00",
+    "mitad del período impositivo (6 meses)",
+    "$150.00",
+    "$300.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "Aragón 110-5, párrafo primero",
+      "summary": "El importe es por persona dependiente y no por declaración: cada persona que cumple la letra a), no supera el límite de rentas de la letra b) y cuyo cuidado corresponde a este contribuyente aporta 150 euros (300 con el régimen del art. 160-2.4), prorrateados entre los contribuyentes con derecho a esa persona, y el total es la suma de los sumandos. La lectura agregada dejaría sin sentido operativo el prorrateo y la prelación de la letra d). Los casos de control del ADR están fijados en los tests: dos personas no compartidas dan 300,00 euros y con una compartida por dos, 225,00.",
+      "adr": "006"
+    },
+    {
+      "article": "Aragón 110-5.a)",
+      "summary": "La calificación de persona dependiente —ascendiente mayor de 75 años o ascendiente o descendiente con discapacidad igual o superior al 65 por 100— llega hecha por el llamador en la lista `dependents`: la spec congelada no lleva fecha de nacimiento ni grado, de modo que el módulo no recalcula la edad ni el grado y el umbral de los 75 años no se prueba desde esta interfaz.",
+      "adr": null
+    },
+    {
+      "article": "Aragón 110-5.b)",
+      "summary": "«No procederá la deducción si la persona dependiente tiene rentas anuales, excluidas las exentas, superiores a 8.000 euros» se compara con `<=` sobre las rentas de cada persona: 8.000,00 euros exactos conservan el derecho y 8.000,01 lo retiran. El umbral es por persona dependiente, no por el contribuyente, y se prueba en 7.999,99, 8.000,00 y 8.000,01.",
+      "adr": "003"
+    },
+    {
+      "article": "Aragón 110-5.c)",
+      "summary": "La magnitud es la suma de la base imponible general y la del ahorro menos el mínimo del contribuyente y el mínimo por descendientes, y «no puede ser superior a» se modela con `<=`: 21.000,00 euros exactos en declaración individual y 35.000,00 en conjunta conservan la deducción y un céntimo más la retira. La comparación se hace en `money` con `money`, que es exacta, y una base imponible negativa se conserva con su signo.",
+      "adr": "003"
+    },
+    {
+      "article": "Aragón 110-5, párrafo primero",
+      "summary": "«Convivan con el contribuyente, al menos durante la mitad del periodo impositivo» se modela como `2 × meses >= 12`, que es la lectura exacta de «al menos la mitad» sin redondear fracciones de día; 5 meses quedan fuera y 6 abren el derecho. El llamador aporta los meses ya contados, también en el supuesto de fallecimiento de la persona dependiente dentro del período.",
+      "adr": "003"
+    },
+    {
+      "article": "Aragón 110-5.d)",
+      "summary": "El prorrateo «por partes iguales» es por persona, con el número de contribuyentes con derecho a esa persona (`taxpayers_sharing_deduction`) acotado a 1 con `Integer.max` para que un dato fuera de contrato no llegue nunca al denominador. La prelación por grado de parentesco del párrafo segundo la aplica el llamador, que entrega solo las personas cuya deducción corresponde a este contribuyente.",
+      "adr": "003"
+    },
+    {
+      "article": "Aragón 110-5 y 160-2.4",
+      "summary": "Redondeo único por persona (corregido tras el cruce ciego): el importe prorrateado de cada persona dependiente —150 o 300 euros divididos entre los contribuyentes con derecho a esa persona— es él mismo un importe legal de la letra d), así que su cadena se compone en `decimal` y se convierte a `money` una sola vez, y los sumandos ya en céntimos se agregan con `Money.sum` (ADR 003 §3.c.1 y §3.c.2, `rounding_notes` del ticket). Dos personas de 300 euros compartidas por siete contribuyentes dan 42,86 + 42,86 = 85,72 euros y no los 85,71 de redondear el agregado; el test fija además el empate al medio céntimo (150,00 ÷ 16 = 9,375 → 9,38 cada una; total 18,76). Cada sumando se acota en cero con `Money.max of $0` y el total también.",
+      "adr": "003"
+    },
+    {
+      "article": "Aragón 160-2.4",
+      "summary": "«Será de 300 euros cuando resulte aplicable el régimen de fiscalidad diferenciada» sustituye la cuantía de 150 euros por persona, no la incrementa: el módulo elige la cuantía con `differentiated_taxation_regime` y el prorrateo de la letra d) se aplica después igual sobre los 300 euros. El incremento no levanta el límite de bases de la letra c).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Aragón 110-5.a)",
+      "summary": "El umbral de los 75 años y el grado de discapacidad del 65 por 100 no se pueden probar desde esta interfaz: la `catala-metadata` congelada no lleva fecha de nacimiento ni grado y la calificación llega hecha por el llamador. El módulo documenta la precondición, pero la frontera de los 75 años queda sin test propio en este ticket; si el Integrador quiere cubrirla, hace falta una entrada nueva y un cambio de la spec por el Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Aragón 110-5.d), párrafo segundo",
+      "summary": "La prelación por grado de parentesco —«su aplicación corresponderá a los de grado más cercano, salvo que éstos no tengan rentas anuales, excluidas las exentas, superiores a 8.000 euros»— exige un modelo de parentescos que no está en `sources/` ni en la spec congelada: el módulo la deja como precondición del llamador y no puede comprobar que no lleguen dos personas del mismo grado con derecho simultáneo. Una comprobación dentro del módulo exigiría el grado de parentesco en `AragonDependentPerson`, que hoy no lo lleva.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b --color=never src/ccaa/tests/test_aragon_dependent_care_deduction.catala_en.md; done'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-AR-04 --coder-branch wave2/W2-AR-04/coder-r2 --oracle-branch wave2/W2-AR-04/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_dependent_care_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-04 --role coder",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures (la puerta de cierres se salta aquí porque exige el cierre del Oracle y su `#[test]`, que viven en la rama del Oracle y no en la del Coder; el cruce ciego es quien ejecuta los dos ficheros juntos y está en verde)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

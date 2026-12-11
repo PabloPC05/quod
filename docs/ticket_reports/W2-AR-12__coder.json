@@ -1,0 +1,118 @@
+{
+  "ticket_id": "W2-AR-12",
+  "role": "coder",
+  "module": "Aragon_support_classes_and_autonomy_training_deductions",
+  "thresholds_verified": [
+    "$6,500.00",
+    "$10,000.00",
+    "$12,500.00",
+    "$12,000.00",
+    "$20,000.00",
+    "$25,000.00",
+    "$30,000.00",
+    "$40,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "110-21.2 y 110-22.2",
+      "summary": "Los cuatro umbrales de acceso se miden sobre la suma de las bases imponibles general y del ahorro y dependen de la modalidad y del título de familia numerosa: 12.500 euros en individual y 25.000 en conjunta sin él, 30.000 y 40.000 con él. «No supere» es `<=`, así que el importe exacto da derecho y un céntimo más lo quita; la suma conserva el signo de cada base.",
+      "adr": "003"
+    },
+    {
+      "article": "110-21.2.1 y 110-22.2.1",
+      "summary": "El límite por descendiente se agota por descendiente y no globalmente: cada elemento de `descendants` aporta su propio sumando y la deducción es la suma de los sumandos, lectura que sostiene la expresión «por descendiente» y la misma que el art. 110-11 de la comunidad.",
+      "adr": "004"
+    },
+    {
+      "article": "110-21.2 y 110-22.2",
+      "summary": "Los tramos contiguos resuelven el límite con el precepto vecino: la letra b.1) («no supere los 12.000 euros», 6.500 en individual) incluye el importe exacto y la b.2) empieza en 12.000,01 (6.500,01), de modo que cada límite pertenece al tramo inferior.",
+      "adr": "003"
+    },
+    {
+      "article": "110-21.2 y 110-22.2",
+      "summary": "El 25 por 100 del gasto se compone en `decimal` (`coefficient`) y la acotación por el límite por descendiente se hace también en `decimal`, con una sola conversión a `money` por sumando: 25 por 100 de 800,02 euros son 200,005 y se convierten en 200,01, sin redondeo intermedio.",
+      "adr": "003"
+    },
+    {
+      "article": "110-21.3 y 110-22.3",
+      "summary": "La minoración por ayudas públicas se aplica por descendiente, después del límite, y cada sumando se acota en `$0`: una ayuda superior a la deducción del descendiente deja ese sumando en cero y no descuenta nada de los demás.",
+      "adr": "003"
+    },
+    {
+      "article": "110-21.4 y 110-22.1",
+      "summary": "La depuración de los descendientes —derecho al mínimo por descendientes del art. 58 LIRPF, minoría de edad, discapacidad igual o superior al 65 por 100 y atribución del gasto del apartado 6— es del llamador, porque la spec congelada entrega `descendants` ya filtrada y el módulo no repite reglas del mínimo estatal ni hechos acreditados.",
+      "adr": "003"
+    },
+    {
+      "article": "110-21.6 y 110-22.6",
+      "summary": "El reparto del gasto entre cónyuges del consorcio conyugal aragonés no se modela: llega ya atribuido a este declarante en `descendants`, con el gasto y la ayuda de cada descendiente.",
+      "adr": null
+    },
+    {
+      "article": "110-21 y 110-22",
+      "summary": "Ninguno de los dos artículos figura en el art. 160-2 de la norma aragonesa, así que no hay incremento por el régimen de fiscalidad diferenciada del medio rural y el límite por descendiente es solo el del apartado 2.",
+      "adr": null
+    },
+    {
+      "article": "110-21 y 110-22",
+      "summary": "Sin acceso por la suma de las bases imponibles no hay deducción: cada scope tiene una regla base de `$0` y la concesión como `exception` de la anterior bajo la condición positiva `access_limit_met`, sin ninguna condición negativa; una lista vacía de descendientes da `$0` por la propia suma.",
+      "adr": null
+    },
+    {
+      "article": "110-21 y 110-22",
+      "summary": "El texto literal se copia de las líneas 540 a 581 y 582 a 623 de `sources/ccaa/2026/aragon/BOA-d-2005-90006.md` sin más cambio que la omisión de las notas `<small>` de consolidación, que el intérprete de Catala no admite en el cuerpo del módulo y que omiten los demás módulos de la Oleada 2; `check_legal_text.py` da los 34 párrafos restantes como idénticos byte a byte.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "110-22.1",
+      "summary": "Los dos umbrales del backlog que no son importes —el 65 por 100 de discapacidad y los 18 años— no son entradas de estos dos scope: la spec congelada declara que `descendants` llega ya depurada por el llamador, así que el módulo no puede probarlos ni validarlos. Cerrarlos exige que un ticket posterior reciba la edad y el grado de discapacidad del descendiente.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "110-21.3 y 110-22.3",
+      "summary": "Una ayuda negativa, que está fuera del dominio del apartado 3 (cantidades percibidas), incrementaría la deducción del descendiente porque el suelo en `$0` solo evita el resultado negativo; el texto no permite acotar la ayuda en cero y el módulo no lo hace. Queda para el contrato del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_aragon_support_classes_and_autonomy_training_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 96.0
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_aragon_support_classes_and_autonomy_training_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 247.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.14
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.31
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-12 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.13
+    }
+  ]
+}
