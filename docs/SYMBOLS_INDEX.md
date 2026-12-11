@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5395 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5396 |
 
 ## 1. Resumen por módulo
 
@@ -3209,7 +3209,7 @@ Dependencias: `Fiscal_types`
 
 **`ValenciaPrimaryResidenceLeaseDeduction`**
 
-- entradas: `deduction_amount_coefficient` (decimal), `disability_level` (Fiscal_types.DisabilityLevel), `entitled_to_home_investment_deduction` (boolean), `gender_violence_victim` (boolean), `general_income_limit_met` (boolean), `lease_days_within_period` (integer), `period_days` (integer), `rent_amount` (money), `taxpayer_age` (integer), `taxpayers_sharing_deduction` (integer)
+- entradas: `deduction_amount_coefficient` (decimal), `disability_level` (Fiscal_types.DisabilityLevel), `entitled_to_home_investment_deduction` (boolean), `gender_violence_victim` (boolean), `general_income_limit_met` (boolean), `lease_days_within_period` (integer), `period_days` (integer), `permanent_intellectual_or_mental_disability` (boolean), `rent_amount` (money), `taxpayer_age` (integer), `taxpayers_sharing_deduction` (integer)
 - internos: `applicable_limit` (decimal), `applicable_percentage` (decimal), `sharing_share` (decimal)
 - sub-scopes: —
 - salidas: `primary_residence_lease_deduction` (money)
