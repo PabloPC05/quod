@@ -74,16 +74,21 @@ c) Que el contribuyente perciba rendimientos del trabajo o de actividades econó
    que sí separa redondear de truncar: `1.234,58 × 0,20 = 246,916` → **246,92** (truncar daría
    `246,91`).
 5. **«se requerirá que se haya contratado a personas distintas …, con un límite máximo en total en ese
-   caso de 800 euros anuales»** (art. 1.Once.4) → `min(suma de las dos deducciones, $800.00)`, con
-   cada sumando acotado a `$0` **por separado** (ADR 003 §4.1). El comentario congelado del scope
-   recoge la precisión del Manual 2025: la doble aplicación también procede «por la contratación de
-   una única persona que preste los servicios de cuidado de forma sucesiva, no simultánea», de modo
-   que `has_contracted_distinct_persons = false` **no** rebaja el importe (el llamador ya ha
-   acreditado el supuesto del apartado 4, ADR 003 §4.2). Caso discutido: §5, caso 33.
+   caso de 800 euros anuales»** (art. 1.Once.4) → `min(max(suma de las dos deducciones, 0), $800.00)`.
+   El apartado 4 fija una sola operación, la suma con un tope conjunto de 800,00, y **no acota cada
+   sumando**: en el dominio del texto cada deducción es ya `20 % × cuotas` con tope de 400,00, de modo
+   que nunca es negativa y la suma tampoco. El suelo en `$0` de ADR 003 §4.1 se aplica al **importe de
+   la deducción** —la salida del *scope*— y no a cada sumando antes de sumar; un sumando negativo es
+   un dato fuera de dominio del llamador (ADR 003 §4.4) y entra en la suma con su signo. El comentario
+   congelado del scope recoge la precisión del Manual 2025: la doble aplicación también procede «por la
+   contratación de una única persona que preste los servicios de cuidado de forma sucesiva, no
+   simultánea», de modo que `has_contracted_distinct_persons = false` **no** rebaja el importe (el
+   llamador ya ha acreditado el supuesto del apartado 4, ADR 003 §4.2). Caso discutido: §5, caso 33.
 6. **El tope de 800 euros no puede desplazar a la baja ninguna combinación legal**: cada deducción
    está ya acotada a `400,00`, así que la suma máxima que producen los dos *scopes* es `800,00` y el
    tope solo muerde si el llamador entrega un sumando fuera de contrato (`400,01`). Los casos 29, 30
-   y 31 recorren las tres fronteras del umbral y el caso 32 un sumando de `500,00`.
+   y 31 recorren las tres fronteras del umbral, el caso 32 un sumando de `500,00` y el caso 38 el
+   céntimo de exceso dentro de un solo sumando (`800,01 + 0,00`).
 7. **Los umbrales en años entran por `requirements_met`**, no como campo de edad: la `catala-metadata`
    congelada no declara ninguna edad y agrupa en ese booleano los requisitos de las letras a) a d) del
    apartado 2 y los del apartado 3, incluidos el «hijo menor de 12 años por el que se aplique el
@@ -134,7 +139,7 @@ Fronteras de `general_tax_base + savings_tax_base` (u = 34.000,00): `20.000,00 +
 
 ### 2.3 Art. 1.Once.4 — `combined_household_care_deductions`
 
-`min(max(childcare, 0) + max(ascendant, 0), 800,00)`.
+`min(max(childcare + ascendant, 0), 800,00)`.
 
 | Descendientes | Ascendientes | Suma | Salida (u = 800,00) |
 | ---: | ---: | ---: | ---: |
@@ -143,8 +148,8 @@ Fronteras de `general_tax_base + savings_tax_base` (u = 34.000,00): `20.000,00 +
 | $400.00 | $400.00 | 800,00 | $800.00 |
 | $400.01 | $400.00 | 800,01 → tope | $800.00 |
 | $500.00 | $350.00 | 850,00 → tope | $800.00 |
-| -$100.00 | $250.00 | 0 + 250,00 | $150.00 |
-| -$100.00 | -$150.00 | 0 + 0 | $0.00 |
+| -$100.00 | $250.00 | -100,00 + 250,00 = 150,00 | $150.00 |
+| -$100.00 | -$150.00 | -100,00 + -150,00 = -250,00 → suelo | $0.00 |
 
 ## 3. Art. 1.Once.1 y 2 — `MurciaChildcareReconciliationDeduction`
 
@@ -656,17 +661,19 @@ scope Test_W2MU12_Oracle_Combined_One_Person_At_Cap:
 
 ```catala
 #[test]
-declaration scope Test_W2MU12_Oracle_Combined_Negative_Summand_Floored:
+declaration scope Test_W2MU12_Oracle_Combined_Negative_Summand_Sign_Conserved:
   output result scope Murcia_household_care_deductions.MurciaHouseholdCareDeductionLimit
 
-scope Test_W2MU12_Oracle_Combined_Negative_Summand_Floored:
-  # Clase de entrada negative_money: el sumando de descendientes llega negativo (-100,00) y se acota
-  # a 0,00 antes de sumar (ADR 003 §4.1, suelo por sumando). 0,00 + 250,00 = 250,00; una suma sin
-  # suelo por sumando daría 150,00.
+scope Test_W2MU12_Oracle_Combined_Negative_Summand_Sign_Conserved:
+  # Clase de entrada negative_money: el sumando de descendientes llega negativo (-100,00). El art.
+  # 1.Once.4 manda sumar las dos deducciones con un tope conjunto de 800,00 y no acota cada sumando,
+  # así que el signo entra tal cual en la suma: -100,00 + 250,00 = 150,00, por debajo del tope y sin
+  # suelo que muerda. Acotar cada sumando a 0,00 antes de sumar daría 250,00, y eso no está en el
+  # texto: el suelo en $0 de ADR 003 §4.1 es del importe de la deducción, no de sus entradas.
   definition result.has_contracted_distinct_persons equals true
   definition result.childcare_reconciliation_deduction equals -$100.00
   definition result.ascendant_care_reconciliation_deduction equals $250.00
-  assertion result.combined_household_care_deductions = $250.00
+  assertion result.combined_household_care_deductions = $150.00
 ```
 
 ```catala
@@ -675,8 +682,9 @@ declaration scope Test_W2MU12_Oracle_Combined_Both_Summands_Negative:
   output result scope Murcia_household_care_deductions.MurciaHouseholdCareDeductionLimit
 
 scope Test_W2MU12_Oracle_Combined_Both_Summands_Negative:
-  # Clase de entrada negative_money: los dos sumandos negativos, -100,00 y -150,00, se acotan a 0,00
-  # cada uno. Deducción conjunta: 0,00.
+  # Clase de entrada negative_money: los dos sumandos negativos, -100,00 y -150,00, suman -250,00 y
+  # el importe de la deducción se acota en $0 (ADR 003 §4.1, suelo de la salida). Deducción
+  # conjunta: 0,00.
   definition result.has_contracted_distinct_persons equals true
   definition result.childcare_reconciliation_deduction equals -$100.00
   definition result.ascendant_care_reconciliation_deduction equals -$150.00
@@ -695,6 +703,22 @@ scope Test_W2MU12_Oracle_Combined_Both_Zero:
   definition result.childcare_reconciliation_deduction equals $0.00
   definition result.ascendant_care_reconciliation_deduction equals $0.00
   assertion result.combined_household_care_deductions = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2MU12_Oracle_Combined_Cap_Above_One_Cent_In_A_Single_Summand:
+  output result scope Murcia_household_care_deductions.MurciaHouseholdCareDeductionLimit
+
+scope Test_W2MU12_Oracle_Combined_Cap_Above_One_Cent_In_A_Single_Summand:
+  # Frontera u + 0,01 del tope, con el céntimo de exceso dentro de un solo apartado: 800,01 + 0,00 =
+  # 800,01 se acota a 800,00. El sumando de 800,01 solo lo produce un llamador fuera de contrato (cada
+  # scope acota a 400,00), igual que el 500,00 del caso 32, y sirve para fijar el máximo del apartado 4
+  # sin depender de que el exceso venga repartido entre los dos sumandos.
+  definition result.has_contracted_distinct_persons equals true
+  definition result.childcare_reconciliation_deduction equals $800.01
+  definition result.ascendant_care_reconciliation_deduction equals $0.00
+  assertion result.combined_household_care_deductions = $800.00
 ```
 
 ## 6. Dudas que este fichero deja abiertas

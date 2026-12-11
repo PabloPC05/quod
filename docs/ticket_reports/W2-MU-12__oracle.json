@@ -34,7 +34,7 @@
     },
     {
       "article": "1.Once.4",
-      "summary": "La deducción conjunta es min(suma de las dos deducciones, 800,00), con cada sumando acotado a $0 por separado (ADR 003 §4.1). Fronteras: 399,99 + 400,00 = 799,99 se devuelve íntegra; 400,00 + 400,00 = 800,00 cumple; 400,01 + 400,00 = 800,01 se acota a 800,00.",
+      "summary": "La deducción conjunta es min(max(suma de las dos deducciones, 0), 800,00): el apartado 4 fija una sola operación, la suma con tope de 800,00, y no acota cada sumando, porque en el dominio del texto cada deducción es 20 % × cuotas con tope de 400,00 y nunca es negativa. El suelo en $0 de ADR 003 §4.1 es del importe de la deducción (la salida), no de sus entradas. Fronteras: 399,99 + 400,00 = 799,99 se devuelve íntegra; 400,00 + 400,00 = 800,00 cumple; 400,01 + 400,00 = 800,01 se acota a 800,00.",
       "adr": "003"
     },
     {
@@ -59,7 +59,7 @@
     },
     {
       "article": "1.Once.1 y 1.Once.3",
-      "summary": "Suelo en $0 en cada deducción y en cada sumando por separado (ADR 003 §4.1): una cotización de -1.000,00 daría -200,00 y devuelve 0,00; un sumando de -100,00 junto a 250,00 devuelve 250,00 y no 150,00. Es la evidencia de la clase negative_money del ticket.",
+      "summary": "Suelo en $0 en el importe de cada deducción (ADR 003 §4.1): una cotización de -1.000,00 daría -200,00 y devuelve 0,00, en los dos apartados. En la suma del apartado 4 el signo de un sumando fuera de dominio se conserva: -100,00 + 250,00 = 150,00 (y -100,00 + -150,00 = -250,00 se acota a 0,00). Es la evidencia de la clase negative_money del ticket.",
       "adr": "003"
     }
   ],
