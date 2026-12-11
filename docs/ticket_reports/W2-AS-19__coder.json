@@ -1,0 +1,84 @@
+{
+  "ticket_id": "W2-AS-19",
+  "role": "coder",
+  "module": "Asturias_company_investment_deduction",
+  "thresholds_verified": [
+    "$6,000.00",
+    "30 %",
+    "40 %",
+    "tres años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "14 octodecies.1 y .2",
+      "summary": "La deducción es min(30 por ciento x cantidades invertidas; 6.000,00), con la cadena arrastrada en decimal y una sola conversión a money, de modo que el producto no se redondea antes de acotarlo.",
+      "adr": "003"
+    },
+    {
+      "article": "14 octodecies.2",
+      "summary": "El tope de 6.000 euros anuales entra como 6000.0 en decimal sobre la misma cadena del producto: no tiene fracción de céntimo y no necesita redondeo previo.",
+      "adr": "003"
+    },
+    {
+      "article": "14 octodecies.2",
+      "summary": "El límite es por contribuyente y no se prorratea: el precepto no fija regla de reparto, el Manual práctico de Renta 2025 lo aplica a las inversiones de cada miembro de la unidad familiar y el contrato congelado no recibe número de declarantes.",
+      "adr": null
+    },
+    {
+      "article": "14 octodecies.1 y .3",
+      "summary": "Una inversión negativa, dato fuera de dominio del llamador, se acota en $0 como último paso: una deducción en cuota es una minoración y su importe nunca es negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "14 octodecies.3",
+      "summary": "Las letras a), b) y c) —el 40 por ciento del capital o de los derechos de voto, el mantenimiento de tres años y las condiciones de la entidad— llegan como el hecho acreditado company_investment_requirements_met; el contrato no recibe el porcentaje poseído ni las fechas y el módulo no inventa esas comparaciones.",
+      "adr": "003"
+    },
+    {
+      "article": "14 octodecies.3",
+      "summary": "La regla general del scope es $0 y el derecho al importe es la única exception, con la condición positiva del hecho acreditado: el apartado 3 exige todos los requisitos a la vez y ninguna condición negativa silencia un Conflict.",
+      "adr": "003"
+    },
+    {
+      "article": "14 octodecies.1",
+      "summary": "La forma social admitida y el origen de la inversión —acuerdo de constitución o de ampliación de capital, cantidades invertidas durante el ejercicio— son precondiciones del llamador, que no llegan como entradas del contrato congelado.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_company_investment_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 151.7
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_company_investment_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 57.5
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_company_investment_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.1
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-19 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}
