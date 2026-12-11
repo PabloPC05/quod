@@ -1,0 +1,97 @@
+{
+  "ticket_id": "W2-CB-15",
+  "role": "coder",
+  "module": "Cantabria_depopulation_residence_deduction",
+  "thresholds_verified": [
+    "20 %",
+    "40 años",
+    "$500.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "2.11.5",
+      "summary": "La edad se mide en años cumplidos a la fecha de devengo del art. 61.3.ª LIRPF, que el llamador entrega en accrual_date: «menor de 40 años» es `taxpayer_age < 40`, de modo que cuarenta años exactos en el día del devengo ya no dan derecho. El cómputo lo resuelve Fiscal_types.CompletedAge, que recorta el aniversario al último día del mes cuando el 29 de febrero no existe en el año de referencia.",
+      "adr": "002"
+    },
+    {
+      "article": "2.11.5",
+      "summary": "La residencia habitual durante todo el año natural en un municipio afectado por riesgo de despoblamiento —con la delimitación de la Orden PRE/1/2025— y el número de contribuyentes que cumplen los requisitos entran ya acreditados: el primero como un único booleano y el segundo como contador, porque son hechos del llamador (padrón y delimitación vigente) que el módulo no puede reconstruir.",
+      "adr": "003"
+    },
+    {
+      "article": "2.11.5",
+      "summary": "El 20 % y el tope de 500 euros se componen en una sola cadena: el producto sobre la cuota íntegra autonómica se hace en decimal, el tope legal se aplica en esa misma escala y la conversión a money es única, al final. Calcular el 20 % sobre money redondearía a céntimos antes de comparar con el tope y desplazaría la frontera entre 499,99 y 500,00. Los tests fijan esa frontera con cuotas de 2.499,95, 2.500,00 y 2.500,05 euros.",
+      "adr": "003"
+    },
+    {
+      "article": "2.11.5",
+      "summary": "El tope de 500 euros es por contribuyente y no por declaración: el párrafo segundo repite la cuantía «por cada uno de los contribuyentes que cumpla los requisitos establecidos», así que se multiplica el importe unitario ya topado por el número de contribuyentes con derecho. El producto es por un entero y no vuelve a redondear.",
+      "adr": null
+    },
+    {
+      "article": "2.11.5",
+      "summary": "El suelo en $0 se aplica al importe unitario antes de multiplicar, con Decimal.max of 0.0, …: una cuota íntegra autonómica negativa es un dato fuera de dominio del llamador y deja la deducción en 0,00 en lugar de restar cuota. El contador de contribuyentes se acota con Integer.max of (…, 0) para que un número negativo no invierta el signo.",
+      "adr": "003"
+    },
+    {
+      "article": "2.11.5",
+      "summary": "La base de la deducción es la cuota íntegra autonómica completa del art. 73 LIRPF que publica Cantabria_scale.CantabriaGrossTax, sin la restricción a los rendimientos del trabajo y de actividades económicas que el art. 2.11.3 sí lleva: el 2.11.5 dice «de la cuota íntegra autonómica» sin más y el epígrafe del Manual 2025 reproduce «el 20 por 100 de la cuota íntegra autonómica» sin limitarla.",
+      "adr": null
+    },
+    {
+      "article": "2.11.5",
+      "summary": "Sin los dos requisitos no hay derecho a la deducción y se declara con un label de importe nulo encadenado por exception al label del cálculo, no con una condición negada dentro de under condition: el precepto condiciona el derecho, no modula el importe.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.11.5",
+      "summary": "La spec congelada da una sola fecha de nacimiento (taxpayer_birth_date) y un único booleano de residencia para toda la declaración, mientras que el párrafo segundo hace la cuantía aplicable «por cada uno de los contribuyentes que cumpla los requisitos»: en tributación conjunta con declarantes de edades distintas —uno menor de 40 y otro no— el módulo solo ve una edad y requirements_met se resuelve para ese único contribuyente, de modo que o se pierde la cuantía del que sí cumple o se atribuye a quien no cumple. La entrada qualifying_contributors cuenta titulares pero no aporta sus edades. Cerrarlo pide una lista de contribuyentes con su fecha de nacimiento y su residencia (recongelado del Planner).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.11.5",
+      "summary": "El precepto no repite aquí el límite del art. 2.11.3 («no podrá exceder de la parte autonómica de la cuota íntegra procedente de los rendimientos del trabajo y de actividades económicas»), así que el módulo no acota el importe agregado: con cuota íntegra autonómica de 2.500,00 euros y seis contribuyentes con derecho la deducción resultante son 3.000,00 euros, más que la propia cuota. La aplicación a la cuota líquida autonómica —que es donde el importe no puede dejarla negativa— es del ticket de cierre de la comunidad; si esa puerta no lo acota, hace falta un tope en este módulo.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_cantabria_depopulation_residence_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_cantabria_depopulation_residence_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 69.3
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cantabria/cantabria_depopulation_residence_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.59
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-15 --role coder --base origin/feat/wave2b-luffy (la base por defecto `main` no vale en este worktree: nace de `origin/feat/wave2b-luffy`, así que compara contra los tickets ya fusionados de la oleada y los marca como fuera de contrato)",
+      "status": "ok",
+      "duration_seconds": 0.09
+    }
+  ]
+}
