@@ -1,0 +1,103 @@
+{
+  "ticket_id": "W2-LR-03",
+  "role": "oracle",
+  "module": "LaRioja_deduction_limits",
+  "thresholds_verified": [
+    "$18,030.00",
+    "$30,050.00",
+    "$1,800.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "32.3",
+      "summary": "Los tres umbrales del párrafo del límite se comparan con `<=` («no exceda de 18.030 euros», «no supere los 1.800 euros»): el importe exacto cumple y el céntimo siguiente no. Nueve casos de frontera (u-0,01, u, u+0,01 por umbral), seis de ellos discriminantes frente a un `<`.",
+      "adr": "003"
+    },
+    {
+      "article": "32.3",
+      "summary": "El límite de la base general se elige por la modalidad de tributación y no por el mayor de los dos umbrales: 30.050,00 no cumple en individual (caso Joint_Threshold_In_Individual_Mode) y 18.030,01 sí cumple en conjunta (Joint_Ignores_Individual_Limit).",
+      "adr": null
+    },
+    {
+      "article": "32.6",
+      "summary": "El límite de la base liquidable del ahorro es único (1.800,00 euros) y no se modula por modalidad: el texto enuncia un solo importe tras la disyuntiva 18.030 / 30.050. Se prueba en individual y en conjunta, y el céntimo 1.800,01 no cumple en ninguna de las dos.",
+      "adr": null
+    },
+    {
+      "article": "32.3",
+      "summary": "La condición es una conjunción («siempre que … no supere»): un límite cumplido no rescata al otro. Se prueba con el fallo aislado del general (General_Above_Savings_At_Limit) y del ahorro (Savings_Above_By_One_Cent), y con los dos fallados a la vez.",
+      "adr": "003"
+    },
+    {
+      "article": "32.12.5",
+      "summary": "El párrafo del art. 32.12.5 es el mismo que el de 32.3 y 32.6, con la variante «definida en dicho artículo 50». Se acepta la lectura congelada de un scope único para los seis apartados, contrastada en las seis apariciones de «18.030» de la norma (:483, :517, :593, :621, :639 y :663); este fichero solo cita las tres líneas de su ticket.",
+      "adr": null
+    },
+    {
+      "article": "32.3",
+      "summary": "Una base liquidable negativa cumple siempre el límite, sin recorte previo a $0 (ADR 003 §4.1): cinco casos con importes negativos literales en general_taxable_base y en savings_taxable_base, incluido un general de -30.050,01.",
+      "adr": "003"
+    },
+    {
+      "article": "32.3",
+      "summary": "El ticket solo compara bases con umbrales: no hay producto, ni división, ni porcentaje, así que el redondeo único de ADR 003 §3.d no se ejerce y ningún valor esperado depende de la convención de redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "32.12.5",
+      "summary": "El Manual de Renta 2025 reproduce el párrafo en las seis fichas afectadas, identifica las magnitudes con las casillas [0500] (base liquidable general) y [0510] (base liquidable del ahorro) y no añade topes ni escalado por hijos: las tres cifras del BOE se aplican tal cual.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "32.3",
+      "summary": "El acierto del límite depende de que la Oleada 1 entregue en general_taxable_base y savings_taxable_base las bases LIQUIDABLES del art. 50 de la Ley 35/2006 («sometidas a tributación», casillas [0500] y [0510]) y no las bases imponibles. La spec nombra los campos del scope TaxableBases de W1-14, que son liquidables, así que se acepta; queda pendiente de contraste con Renta WEB.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.3",
+      "summary": "El único booleano publicado (income_limit_met) funde las dos cotas del texto («no exceda de» la base general y «siempre que … no supere» la del ahorro). Es fiel al precepto y suficiente para decidir la aplicación de la deducción, pero el consumidor no puede distinguir cuál de los dos límites falló si algún día tiene que motivar el rechazo. No hay contradicción con el BOE.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "32.11.4",
+      "summary": "El scope se comparte con los apartados 32.9, 32.10 y 32.11.4, cuyas deducciones no son de este ticket y no se prueban aquí: solo se ha contrastado que el párrafo del límite se repite literalmente en :593, :621 y :639. Si alguno de esos tres apartados cambiara de importe, el scope único quedaría corto y ningún test de este fichero lo detectaría.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "32.3",
+      "summary": "Ni el texto ni el Manual de Renta 2025 publican un ejemplo con base liquidable general o del ahorro negativa; la lectura de que una base negativa cumple siempre el límite se sostiene en el literal «no exceda de» y en ADR 003 §4.1, y queda pendiente de contraste con Renta WEB.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-03 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend all",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
