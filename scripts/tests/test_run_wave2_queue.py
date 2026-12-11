@@ -1520,6 +1520,46 @@ class ReanudacionInteligenteTest(QueueTestCase):
 class RunnerTest(QueueTestCase):
     """Runner de T3 y runner de mentira."""
 
+    def test_t3_runner_admite_otro_proveedor_y_su_opcion_de_razonamiento(self) -> None:
+        commands: list[list[str]] = []
+
+        def fake_run(argv, cwd, stdin_text=None, env=None):
+            commands.append(list(argv))
+            if argv[:3] == ["t3", "thread", "start"]:
+                return rq.CommandResult(0, json.dumps({"threadId": "hilo-oc"}), "")
+            return rq.CommandResult(0, "{}", "")
+
+        runner = rq.T3Runner(
+            self.root,
+            provider="opencode",
+            model="opencode-go/deepseek-v4.1-flash",
+            effort_option="variant",
+            run=fake_run,
+        )
+        runner.launch(
+            self.ticket_only(), "oracle", "PROMPT", base="main",
+            branch="wave2/W2-GA-01/oracle", thinking="high",
+        )
+        argv = commands[0]
+        self.assertEqual(argv[argv.index("--provider") + 1], "opencode")
+        self.assertEqual(argv[argv.index("--model") + 1], "opencode-go/deepseek-v4.1-flash")
+        self.assertEqual(argv[argv.index("--option") + 1], "variant=high")
+
+    def test_run_pasa_el_proveedor_de_la_linea_de_ordenes(self) -> None:
+        args = rq.build_parser().parse_args(
+            ["run", "--provider", "opencode", "--model", "opencode-go/deepseek-v4.1-flash",
+             "--effort-option", "variant"]
+        )
+        self.assertEqual(
+            (args.provider, args.model, args.effort_option),
+            ("opencode", "opencode-go/deepseek-v4.1-flash", "variant"),
+        )
+        defaults = rq.build_parser().parse_args(["run"])
+        self.assertEqual(
+            (defaults.provider, defaults.model, defaults.effort_option),
+            (rq.T3_PROVIDER, rq.T3_MODEL, rq.T3_EFFORT_OPTION),
+        )
+
     def test_t3_runner_construye_el_comando_del_hilo(self) -> None:
         commands: list[list[str]] = []
         stdin: list[str | None] = []

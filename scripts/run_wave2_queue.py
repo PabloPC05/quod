@@ -117,6 +117,7 @@ AGENTS_PER_TICKET = 2
 # Runner por defecto: el de `dev-machine` (T3 Code con el registro ACP de Mistral Vibe).
 T3_PROVIDER = "acpRegistry_mistral_vibe"
 T3_MODEL = "deepseek-v4-1-flash-1017"
+T3_EFFORT_OPTION = "thinking"
 
 # *Backoff* exponencial ante 429 / rate-limit / timeout del proveedor.
 DEFAULT_BACKOFF_BASE = 30.0
@@ -969,12 +970,16 @@ class T3Runner:
         *,
         provider: str = T3_PROVIDER,
         model: str = T3_MODEL,
+        effort_option: str = T3_EFFORT_OPTION,
         run: Run | None = None,
         executable: Sequence[str] = ("t3",),
     ):
         self.root = root
         self.provider = provider
         self.model = model
+        # Nombre de la opción de razonamiento del proveedor: `thinking` en Mistral Vibe y `variant`
+        # en OpenCode. Los dos aceptan `low` y `high`, que es lo único que la cola pide.
+        self.effort_option = effort_option
         self.run = executor(run)
         self.executable = tuple(executable)
         self.calls: list[dict] = []
@@ -1009,7 +1014,7 @@ class T3Runner:
             "--model",
             self.model,
             "--option",
-            f"thinking={thinking}",
+            f"{self.effort_option}={thinking}",
             "--worktree",
             base,
             "--branch",
@@ -2675,7 +2680,16 @@ def cmd_run(args: argparse.Namespace) -> int:
     state_path = state_path_of(args.root, args.state)
     queue = Wave2Queue(
         args.root,
-        runner=T3Runner(args.root) if args.runner == "t3" else MockRunner(),
+        runner=(
+            T3Runner(
+                args.root,
+                provider=args.provider,
+                model=args.model,
+                effort_option=args.effort_option,
+            )
+            if args.runner == "t3"
+            else MockRunner()
+        ),
         slots=args.max_workers,
         max_retries=args.max_retries,
         base=args.base,
@@ -2767,6 +2781,24 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("t3", "mock"),
         default="t3",
         help="runner de los agentes: `t3` (dev-machine) o `mock` (sin cuota)",
+    )
+    p_run.add_argument(
+        "--provider",
+        default=T3_PROVIDER,
+        help=f"proveedor de T3 de los agentes (por defecto `{T3_PROVIDER}`; `opencode` para OpenCode Go)",
+    )
+    p_run.add_argument(
+        "--model",
+        default=T3_MODEL,
+        help=f"modelo del proveedor (por defecto `{T3_MODEL}`; con OpenCode Go, `opencode-go/deepseek-v4.1-flash`)",
+    )
+    p_run.add_argument(
+        "--effort-option",
+        default=T3_EFFORT_OPTION,
+        help=(
+            f"nombre de la opción de razonamiento del proveedor (por defecto `{T3_EFFORT_OPTION}`, "
+            "la de Mistral Vibe; OpenCode usa `variant`)"
+        ),
     )
     p_run.add_argument("--auto-merge", action="store_true", help="integra con `flock` al cruzar")
     p_run.add_argument(
