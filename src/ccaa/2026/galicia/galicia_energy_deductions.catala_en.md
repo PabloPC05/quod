@@ -156,7 +156,10 @@ scope GaliciaRenewableClimatizationDeduction:
   # horizontal, «el porcentaje que le corresponda en la comunidad de propietarios». Porcentaje y
   # cuota de participación se componen en `decimal` para que sobre la base haya un solo producto
   # (nota 3).
-  definition coefficient equals 5% * ownership_share
+  # La cuota de titularidad es un porcentaje y no puede pasar del 100 %: se acota en `[0, 1]` para
+  # que un dato fuera de dominio no eleve la deducción por encima de su tope legal (ADR 003 §4.4).
+  definition coefficient equals
+    5% * (Decimal.min of 1.0, (Decimal.max of ownership_share, 0.0))
 
   # Regla general del art. 5.Trece: sin los requisitos de los números 3 y 4 no hay deducción
   # (nota 1).
@@ -232,11 +235,14 @@ scope GaliciaEnergyEfficiencyWorksDeduction:
   # función del porcentaje de titularidad de la vivienda». El límite y el importe se prorratean los
   # dos (nota 6): el mínimo se toma antes de multiplicar por la cuota de titularidad y el producto se
   # hace en `decimal`, con una sola conversión a `money`.
+  # El prorrateo de los honorarios usa la misma cuota acotada en `[0, 1]`: un porcentaje de
+  # titularidad fuera de dominio no puede superar el tope de 150 euros (ADR 003 §4.4).
   definition prorated_certificate_fees equals
     $1.00 * (Decimal.max of 0.0,
                ((Decimal.min of
                    ((decimal of $150.00),
-                    (decimal of certificate_fees_and_rates))) * ownership_share))
+                    (decimal of certificate_fees_and_rates)))
+                * (Decimal.min of 1.0, (Decimal.max of ownership_share, 0.0))))
 
   # Regla general del art. 5.Dieciocho: sin los requisitos del párrafo final del número 1 y de los
   # números 3 y 4 no hay deducción (nota 1).

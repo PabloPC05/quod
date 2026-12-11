@@ -156,8 +156,11 @@ scope MadridVacantHousingLeaseDeduction:
   # porcentaje de participación en la propiedad del inmueble». La cuantía unitaria, el número de
   # inmuebles y la cuota de propiedad se multiplican en `decimal` y la salida se convierte a `money`
   # una sola vez (ADR 003 §3.c.1 y §3.d.1): el prorrateo no es un cociente y no hay divisor.
+  # La cuota de propiedad es un porcentaje: se acota en `[0, 1]` para que un dato fuera de dominio
+  # no eleve la deducción por encima de su importe por inmueble (ADR 003 §4.4).
   definition deduction_amount equals
-    1000.0 * decimal of leased_dwellings_count * property_ownership_share
+    1000.0 * decimal of leased_dwellings_count
+    * (Decimal.min of 1.0, (Decimal.max of property_ownership_share, 0.0))
 
   # Regla general del art. 8 ter: sin los requisitos del precepto no hay deducción.
   label no_right_to_vacant_housing_lease_deduction_art_8_ter

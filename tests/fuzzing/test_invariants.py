@@ -2539,7 +2539,9 @@ def test_galicia_energy_deductions(climatization, efficiency):
     15 % de la base acotada en 9.000 euros y los honorarios y tasas con el límite único de
     150 euros prorrateado por la cuota de titularidad (notas 4 a 6).
     """
-    share = Fraction(climatization.ownership_share_in)
+    # La cuota de titularidad es un porcentaje: el módulo la acota en [0, 1] para que un dato
+    # fuera de dominio no eleve la deducción por encima de su tope (ADR 003 §4.4).
+    share = min(max(Fraction(climatization.ownership_share_in), Fraction(0)), Fraction(1))
     base = Fraction(cents(climatization.installation_deduction_base_in))
     expected = 0
     if climatization.requirements_met_in:
@@ -2551,7 +2553,7 @@ def test_galicia_energy_deductions(climatization, efficiency):
     # Art. 5.Trece.1: «con un límite de 280 euros por sujeto pasivo».
     assert deduction <= 28_000
 
-    share = Fraction(efficiency.ownership_share_in)
+    share = min(max(Fraction(efficiency.ownership_share_in), Fraction(0)), Fraction(1))
     works = Fraction(cents(efficiency.works_deduction_base_in))
     fees = Fraction(cents(efficiency.certificate_fees_and_rates_in))
     works_part = rounded_cents(
@@ -2656,7 +2658,8 @@ def test_galicia_empty_dwelling_deductions(refurbishment, lease):
     assert deduction <= 90_000
 
     count = max(int(lease.vacant_dwellings_leased_in), 0)
-    share = Fraction(lease.ownership_share_in)
+    # La cuota de titularidad se acota en [0, 1] en el módulo (ADR 003 §4.4).
+    share = min(max(Fraction(lease.ownership_share_in), Fraction(0)), Fraction(1))
     quota = cents(lease.regional_gross_tax_in)
     expected = 0
     if lease.requirements_met_in and cents(lease.monthly_rent_in) <= 70_000:
@@ -2842,7 +2845,8 @@ def test_madrid_vacant_and_depopulation_deductions(vacant, residence):
     el de inmuebles arrendados y el de inmuebles en propiedad.
     """
     count = int(vacant.leased_dwellings_count_in)
-    share = Fraction(vacant.property_ownership_share_in)
+    # La cuota de propiedad se acota en [0, 1] en el módulo (ADR 003 §4.4).
+    share = min(max(Fraction(vacant.property_ownership_share_in), Fraction(0)), Fraction(1))
     entitled = vacant.lease_requirements_met_in and int(vacant.owned_dwelling_count_in) <= 5
     expected = rounded_cents(Fraction(100_000) * count * share) if entitled else 0
     result = (

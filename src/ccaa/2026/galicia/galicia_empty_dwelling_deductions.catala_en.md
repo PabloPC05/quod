@@ -279,6 +279,7 @@ scope GaliciaEmptyDwellingLeaseDeduction:
   consequence equals
     Money.max of $0,
       (Money.min of (
-         (deduction_before_share * (Decimal.max of ownership_share, 0.0)),
+         (deduction_before_share
+          * (Decimal.min of 1.0, (Decimal.max of ownership_share, 0.0))),
          regional_gross_tax))
 ```
