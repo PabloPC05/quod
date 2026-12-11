@@ -106,6 +106,16 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-04 --role coder",
       "status": "ok",
       "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures (la puerta de cierres se salta aquí porque exige el cierre del Oracle y su `#[test]`, que viven en la rama del Oracle y no en la del Coder; el cruce ciego es quien ejecuta los dos ficheros juntos y está en verde)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }
