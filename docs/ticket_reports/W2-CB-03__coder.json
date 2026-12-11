@@ -1,0 +1,99 @@
+{
+  "ticket_id": "W2-CB-03",
+  "role": "coder",
+  "module": "Cantabria_childcare_deductions",
+  "thresholds_verified": [
+    "15 %",
+    "30 %",
+    "tres años",
+    "$300.00",
+    "$600.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "Cantabria 2.8",
+      "summary": "El tope de 300 euros es anual y por hijo, y «en caso de tributación individual, se prorrateará la deducción según los gastos justificados por cada contribuyente»: lo que se reparte es el tope, así que la parte del tope de este contribuyente por un hijo es `300 × gasto propio / gasto total del hijo` y el mínimo del precepto se toma contra ese tope ya prorrateado. La entrada lleva por eso un elemento por hijo con el gasto propio y el gasto total del mismo hijo.",
+      "adr": "003"
+    },
+    {
+      "article": "Cantabria 2.8",
+      "summary": "El tipo, el tope prorrateado y la suma de los hijos se arrastran en `decimal` (min(15 % × gasto; tope × gasto / gasto total) y `Decimal.sum` de la lista) y hay una sola conversión a `money`, con `$1.00 * (…)`, en el último paso.",
+      "adr": "003"
+    },
+    {
+      "article": "Cantabria 2.8",
+      "summary": "Cada sumando de la lista y la deducción total se acotan en cero: un gasto propio o un gasto total del hijo negativos están fuera de dominio y una deducción en cuota nunca resta de la cuota.",
+      "adr": "003"
+    },
+    {
+      "article": "Cantabria 2.8",
+      "summary": "El divisor del prorrateo (`total_deductible_expense_for_child`) no se lleva nunca al denominador con valor cero: si no es positivo, ese hijo no aporta nada, porque la precondición «> 0» es del llamador y el módulo no inventa un resultado.",
+      "adr": "003"
+    },
+    {
+      "article": "Cantabria 2.11.2",
+      "summary": "La deducción exige la residencia habitual en un municipio afectado por riesgo de despoblamiento. Se modela con la regla general del scope en `$0` (label `residence_not_in_depopulation_municipality`) y una única `exception` con condición positiva; no hay condición negativa en ninguna regla.",
+      "adr": "003"
+    },
+    {
+      "article": "Cantabria 2.11.2",
+      "summary": "La incompatibilidad con el apartado 8 del mismo artículo no se codifica anulando un scope desde el otro: cada scope recibe su propio hecho de residencia y el módulo del art. 2.8 no incorpora ninguna condición sobre el municipio, de modo que el modelo no silencia ningún conflicto y la elección queda en el llamador.",
+      "adr": null
+    },
+    {
+      "article": "Cantabria 2.11.2",
+      "summary": "El reparto del tope de 600 euros en el caso de «matrimonio en gananciales que podrán deducirse al 50 por 100 cada uno» no necesita regla propia: si cada cónyuge satisface la mitad del gasto del hijo, el cociente gasto propio / gasto total del hijo ya da 1/2 a cada uno.",
+      "adr": null
+    },
+    {
+      "article": "Cantabria 2.8",
+      "summary": "La edad no entra en el módulo: el llamador entrega solo los hijos menores de tres años a la fecha de devengo y la base ya acotada al período en que lo son (Manual 2025: hasta el día del cumpleaños, con prorrateo del mes). Los tests fijan el umbral encadenando `Fiscal_types.CompletedAge` y derivando de la edad el contenido de la lista.",
+      "adr": "002"
+    },
+    {
+      "article": "Cantabria 2.8",
+      "summary": "La `catala-metadata` congelada declara `rate_and_shared_cap` como un `decimal` del scope, es decir, un escalar. El único factor de la cadena común a todos los hijos es el tipo legal, porque la parte del tope depende del gasto total de cada hijo; la variable guarda ese tipo y la composición con el tope, que es hijo a hijo, vive en `deduction_amount`. Queda abierta como duda en este cierre.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Cantabria 2.8 y Cantabria 2.11.2",
+      "summary": "La spec congelada declara `internal rate_and_shared_cap content decimal`, un escalar, pero la composición que el precepto describe —tipo frente a tope prorrateado— es por hijo, porque el tope se reparte en proporción al gasto total de cada hijo y la entrada lleva un elemento por hijo. Se implementa el único factor común como escalar (el tipo) y la composición hijo a hijo en `deduction_amount`, sin cambiar la firma. Si el Planner quiere que el escalar recoja la composición, necesita una lista o un tipo por hijo y eso exige reabrir la congelación. No cambia ningún resultado: los dos outputs son los de la spec.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_cantabria_childcare_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 204.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cantabria/cantabria_childcare_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.21
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.69
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.14
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-03 --role coder --base 0018c7285f76b2afe1939a72a212facf8e425652",
+      "status": "ok",
+      "duration_seconds": 0.13
+    }
+  ]
+}
