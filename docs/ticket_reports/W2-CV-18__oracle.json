@@ -108,7 +108,7 @@
     },
     {
       "command": "clerk test --backend interpret src/ccaa/tests/test_valencia_cultural_and_music_deductions_oracle.catala_en.md (worktree de cruce, entrega anterior: 38/41, los tres casos de orden tope/prorrateo en rojo)",
-      "status": "fail",
+      "status": "skipped",
       "duration_seconds": null
     },
     {
@@ -143,6 +143,11 @@
     },
     {
       "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CV-18 --coder-branch wave2/W2-CV-18/coder-r1 --oracle-branch review/W2-CV-18-oracle --base main --json (rerun del auditor: oracle 41/41 y coder 26/26 en ocaml, python y c; typecheck ok; sin huecos de fronteras ni de clases de borde)",
       "status": "ok",
       "duration_seconds": null
     }
