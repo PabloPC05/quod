@@ -81,9 +81,9 @@
   "open_doubts": [
     {
       "article": "74.2",
-      "summary": "La spec congela el tipo medio como fracción en [0, 1] y Absent solo «si la base liquidable general es cero», pero no dice qué devuelve con base liquidable general negativa, supuesto que el ticket sí declara con la clase negative_money: el cociente del art. 74.2 existe y es negativo, fuera del rango [0, 1] que la propia salida declara. Los tests de este cierre solo afirman la cuota con base negativa y dejan el tipo medio sin aserción. Falta una línea en ADR 003 §3.e.4 que extienda el Absent a la base negativa, coherente con ADR 003 §4 («una base general negativa equivale a no existe base liquidable general»).",
-      "severity": "media",
-      "needs_adr": true
+      "summary": "La spec congela el tipo medio como fracción en [0, 1] y Absent solo «si la base liquidable general es cero», pero no dice qué devuelve con base liquidable general negativa, supuesto que el ticket sí declara con la clase negative_money: el cociente del art. 74.2 existe y es negativo, fuera del rango [0, 1] que la propia salida declara. Los tests de este cierre solo afirman la cuota con base negativa y dejan el tipo medio sin aserción. Falta una línea en ADR 003 §3.e.4 que extienda el Absent a la base negativa, coherente con ADR 003 §4 («una base general negativa equivale a no existe base liquidable general»). Resuelta por ADR 006 §17: con base liquidable general <= 0 el tipo medio es Absent.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "74.2 y 75",
