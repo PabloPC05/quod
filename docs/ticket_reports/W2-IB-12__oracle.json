@@ -99,9 +99,9 @@
   "open_doubts": [
     {
       "article": "6 ter.3.b), párrafo tercero, y 6 ter.4",
-      "summary": "¿Se componen multiplicativamente las dos reducciones del 50 % (900,00 x 1/2 x 1/2 = 225,00) o prevalece una sola (450,00)? El texto llama «la deducción correspondiente» a la del progenitor, ya reducida por el exceso de renta, de modo que este fichero espera 225,00 y 450,00 en las dos filas de composición; la lectura alternativa (máximo de las dos mitades) no está cerrada por ningún ADR y hay que decidirla antes de fusionar.",
-      "severity": "media",
-      "needs_adr": true
+      "summary": "¿Se componen multiplicativamente las dos reducciones del 50 % (900,00 x 1/2 x 1/2 = 225,00) o prevalece una sola (450,00)? El texto llama «la deducción correspondiente» a la del progenitor, ya reducida por el exceso de renta, de modo que este fichero espera 225,00 y 450,00 en las dos filas de composición; la lectura alternativa (máximo de las dos mitades) no está cerrada por ningún ADR y hay que decidirla antes de fusionar. Resuelta por ADR 007 §13: las dos reducciones del 50 % se componen (900 → 225).",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "6 ter.5, párrafo segundo, y 6 quater.4, párrafo segundo",
