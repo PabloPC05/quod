@@ -52,6 +52,13 @@ Estados de un ticket (`_target/wave2_queue_state.json`, reanudable tras un corte
 | `MERGED` | Integrado en la rama base (solo con `--auto-merge`). |
 | `ESCALATE_OPUS` | Discrepancia persistente tras `--max-retries` o un `needs_adr`. |
 
+Reanudar no relanza lo que ya está entregado: antes de cada `t3 thread start` se mira git
+(`git rev-list --count <base>..wave2/<id>/<rol>`). Si los dos roles tienen commits se va directo a
+`verify-scope` y al cruce; si solo uno, arranca únicamente el que falta. Una rama que existe con 0 commits
+por delante de la base es el worktree huérfano de un arranque roto: se retira si está limpio y el
+lanzamiento usa el siguiente sufijo `-rN` libre, para que `t3 thread start --branch` nunca choque
+con una rama preexistente y el ticket no escale en falso.
+
 Uso:
     python3 scripts/run_wave2_queue.py --dry-run          # plan de cola, no lanza nada
     python3 scripts/run_wave2_queue.py status             # estado persistente
@@ -103,6 +110,11 @@ DEFAULT_MAX_WORKERS = 12
 MAX_WORKERS_LIMIT = 20
 DEFAULT_MAX_RETRIES = 2
 BASE_BRANCH = "main"
+
+# Rama de cada rol (`wave2/<ticket>/coder|oracle`). Un relanzamiento se apoya en la anterior y usa
+# el sufijo `-r<attempt>`; una rama huérfana de un arranque roto obliga a buscar un sufijo libre.
+BRANCH_PREFIX = "wave2"
+REUSE_SUFFIX_LIMIT = 9
 
 # Un ticket lanza dos agentes en paralelo (Coder y Oracle), así que el semáforo cuenta **agentes**,
 # no tickets: con `--max-workers 12` vuelan 6 tickets y 12 agentes.
@@ -1247,10 +1259,9 @@ class WorktreeFactory:
         self.run = executor(run)
         self.base = base
 
-    def create(self, branch: str, base: str | None = None) -> Workspace:
-        """`mktemp -d` + `git worktree add -b <rama> <ruta> <base>`."""
+    def _new_workspace(self, branch: str) -> Workspace:
+        """`mktemp -d` y la ruta del worktree dentro de él, con el problema apuntado si falla."""
         workspace = Workspace(branch=branch)
-        target = base or self.base
         temporary = self.run(["mktemp", "-d"], self.root, None)
         location = (temporary.stdout or "").strip().splitlines()[:1]
         if temporary.returncode != 0 or not location or not location[0]:
@@ -1261,12 +1272,21 @@ class WorktreeFactory:
             return workspace
         workspace.temp_dir = Path(location[0])
         workspace.path = workspace.temp_dir / "worktree"
+        return workspace
+
+    def create(self, branch: str, base: str | None = None) -> Workspace:
+        """`mktemp -d` + `git worktree add -b <rama> <ruta> <base>`."""
+        workspace = self._new_workspace(branch)
+        if workspace.path is None:
+            return workspace
+        target = base or self.base
         added = self.run(
             ["git", "worktree", "add", "-b", branch, str(workspace.path), target], self.root, None
         )
-        if added.returncode != 0 and "already exists" in added.output:
+        if added.returncode != 0 and branch_exists(self.root, branch, self.run):
             # La rama quedó de un intento anterior (un ticket reanudado): se reutiliza tal cual en
-            # vez de fallar, que es lo que un corte de la cola necesita.
+            # vez de fallar. No se mira el texto del error: git lo traduce y el `LANG` de cada
+            # máquina rompería el reintento.
             added = self.run(
                 ["git", "worktree", "add", str(workspace.path), branch], self.root, None
             )
@@ -1274,6 +1294,25 @@ class WorktreeFactory:
             workspace.problems.append(
                 f"`git worktree add -b {branch} {workspace.path} {target}` falló: "
                 f"{added.output.strip()}"
+            )
+            return workspace
+        workspace.created = True
+        return workspace
+
+    def reuse(self, branch: str) -> Workspace:
+        """Worktree sobre una rama que ya existe, sin crear ninguna rama nueva.
+
+        Es el caso del rol que ya tiene su entrega en git (ticket reanudado): `verify-scope` y el
+        cruce necesitan un checkout de esa rama, y `git worktree add` sin `-b` la reutiliza tal cual
+        en vez de chocar con ella.
+        """
+        workspace = self._new_workspace(branch)
+        if workspace.path is None:
+            return workspace
+        added = self.run(["git", "worktree", "add", str(workspace.path), branch], self.root, None)
+        if added.returncode != 0:
+            workspace.problems.append(
+                f"`git worktree add {workspace.path} {branch}` falló: {added.output.strip()}"
             )
             return workspace
         workspace.created = True
@@ -1303,6 +1342,128 @@ class WorktreeFactory:
                 )
         if workspace.temp_dir is not None:
             shutil.rmtree(workspace.temp_dir, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------------------------
+# Reanudación inteligente: qué ramas del ticket ya llevan commits sobre la base
+# --------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class RoleDelivery:
+    """Lo que un rol ya tiene entregado en git antes de lanzar nada."""
+
+    branch: str = ""
+    commits: int = 0
+
+    @property
+    def delivered(self) -> bool:
+        """Una rama con commits sobre la base es una entrega; una sin commits es un arranque roto."""
+        return bool(self.branch) and self.commits > 0
+
+
+def branch_commits_ahead(root: Path, branch: str, base: str, run: Run | None = None) -> int:
+    """Commits de `branch` por delante de `base` (`git rev-list --count`), o -1 si no hay rama.
+
+    Es la única fuente de verdad sobre si una rama lleva trabajo: una rama que existe con 0
+    commits por delante es el worktree huérfano de un arranque roto, no una entrega. La salida se
+    exige numérica a propósito, para que un ejecutor que contesta «todo bien» a cualquier comando
+    no se interprete como una rama entregada.
+    """
+    if not branch:
+        return -1
+    result = executor(run)(["git", "rev-list", "--count", f"{base}..{branch}"], root, None)
+    if result.returncode != 0:
+        return -1
+    lines = [line.strip() for line in (result.stdout or "").splitlines() if line.strip()]
+    if not lines or not lines[0].isdigit():
+        return -1
+    return int(lines[0])
+
+
+def branch_exists(root: Path, branch: str, run: Run | None = None) -> bool:
+    """Si la rama existe en el repo (`git rev-parse --verify --quiet` contesta con su sha)."""
+    if not branch:
+        return False
+    result = executor(run)(["git", "rev-parse", "--verify", "--quiet", branch], root, None)
+    return result.returncode == 0 and bool((result.stdout or "").strip())
+
+
+def role_branch_candidates(ticket_id: str, role: str, registered: str = "") -> list[str]:
+    """Ramas del rol a probar: la registrada en el estado (puede ser `-rN`) y la canónica."""
+    canonical = f"{BRANCH_PREFIX}/{ticket_id}/{role}"
+    return list(dict.fromkeys(name for name in (registered.strip(), canonical) if name))
+
+
+def delivered_role_branch(
+    root: Path, ticket_id: str, role: str, registered: str, base: str, run: Run | None = None
+) -> RoleDelivery:
+    """La primera rama del rol con commits por delante de la base, y cuántos lleva."""
+    for branch in role_branch_candidates(ticket_id, role, registered):
+        commits = branch_commits_ahead(root, branch, base, run)
+        if commits > 0:
+            return RoleDelivery(branch, commits)
+    return RoleDelivery()
+
+
+def free_branch_name(root: Path, preferred: str, run: Run | None = None) -> str:
+    """`preferred` si está libre; si no, el primer `<preferred>-rN` libre.
+
+    `t3 thread start --branch` y `git worktree add -b` fallan con una rama preexistente, así que el
+    nombre que se lanza tiene que estar libre por construcción.
+    """
+    if not branch_exists(root, preferred, run):
+        return preferred
+    for index in range(1, REUSE_SUFFIX_LIMIT + 1):
+        candidate = f"{preferred}-r{index}"
+        if not branch_exists(root, candidate, run):
+            return candidate
+    return f"{preferred}-r{REUSE_SUFFIX_LIMIT + 1}"
+
+
+def free_role_branch(
+    root: Path,
+    ticket_id: str,
+    role: str,
+    registered: str = "",
+    run: Run | None = None,
+) -> str:
+    """Rama libre del rol: la canónica si nada la ocupa, o la canónica con el primer `-rN` libre."""
+    canonical = f"{BRANCH_PREFIX}/{ticket_id}/{role}"
+    if not branch_exists(root, registered, run) and not branch_exists(root, canonical, run):
+        return canonical
+    return free_branch_name(root, canonical, run)
+
+
+def attempt_branch(current: str, attempt: int) -> str:
+    """Rama del relanzamiento: `<rama base>-r<attempt>`, sin acumular sufijos `-rN`."""
+    return f"{re.sub(r'-r\d+$', '', current or '')}-r{attempt}"
+
+
+def branch_worktree(root: Path, branch: str, run: Run | None = None) -> str:
+    """Ruta del worktree que tiene echada `branch` (`git worktree list --porcelain`), o vacía."""
+    result = executor(run)(["git", "worktree", "list", "--porcelain"], root, None)
+    if result.returncode != 0:
+        return ""
+    current = ""
+    for line in (result.stdout or "").splitlines():
+        if line.startswith("worktree "):
+            current = line[len("worktree ") :].strip()
+        elif line.strip() == f"branch refs/heads/{branch}" and current:
+            return current
+    return ""
+
+
+def clean_orphan_worktree(root: Path, branch: str, run: Run | None = None) -> bool:
+    """Quita el worktree huérfano de una rama, y solo si está limpio (sin cambios sin commitear)."""
+    path = branch_worktree(root, branch, run)
+    if not path:
+        return False
+    status = executor(run)(["git", "status", "--porcelain"], Path(path), None)
+    if status.returncode != 0 or (status.stdout or "").strip():
+        return False
+    removed = executor(run)(["git", "worktree", "remove", "--force", path], root, None)
+    return removed.returncode == 0
 
 
 # --------------------------------------------------------------------------------------------
@@ -1731,7 +1892,13 @@ class Wave2Queue:
         return plan_of(self.discovery(), self.state)
 
     def resume(self) -> list[str]:
-        """Devuelve a `READY` los tickets que quedaron en vuelo: un corte no los pierde."""
+        """Devuelve a `READY` los tickets que quedaron en vuelo: un corte no los pierde.
+
+        Además apunta qué roles tienen ya commits sobre la base. Tras un `resume()` las ramas
+        `wave2/<id>/coder|oracle` suelen existir con la entrega dentro: relanzarlas haría que T3
+        rechazara la rama preexistente y el ticket escalaría en falso, así que el lanzamiento solo
+        arranca al rol que falta (`_launch_pair`).
+        """
         resumed: list[str] = []
         with self._state_lock:
             for ticket_id, ticket_state in self.state.tickets.items():
@@ -1739,9 +1906,69 @@ class Wave2Queue:
                     ticket_state.status = "READY"
                     ticket_state.note("reanudado tras un corte")
                     resumed.append(ticket_id)
-            if resumed:
+        # Fuera del cerrojo: cada ticket pregunta a git qué ramas ya llevan commits.
+        for ticket_id in resumed:
+            self._note_deliveries(ticket_id)
+        if resumed:
+            with self._state_lock:
                 self.state.save()
         return sorted(resumed)
+
+    def _registered_branch(self, ticket_id: str, role: str) -> str:
+        """Rama que el estado recuerda del rol (puede ser la canónica o una `-rN`)."""
+        ticket_state = self.state.ticket(ticket_id)
+        return ticket_state.coder_branch if role == "coder" else ticket_state.oracle_branch
+
+    def _note_deliveries(self, ticket_id: str) -> None:
+        """Apunta en el estado qué ramas del ticket ya llevan commits por delante de la base."""
+        ticket_state = self.state.ticket(ticket_id)
+        for role in ("coder", "oracle"):
+            delivery = delivered_role_branch(
+                self.root,
+                ticket_id,
+                role,
+                self._registered_branch(ticket_id, role),
+                self.base,
+                self.run,
+            )
+            if delivery.delivered:
+                ticket_state.note(
+                    f"{role}: `{delivery.branch}` ya lleva {delivery.commits} commit(s) sobre "
+                    f"`{self.base}`; no se relanza"
+                )
+
+    def delivery_of(self, ticket: Ticket, role: str) -> RoleDelivery:
+        """Rama del rol que ya lleva commits sobre la base (la registrada o la canónica)."""
+        return delivered_role_branch(
+            self.root,
+            ticket.id,
+            role,
+            self._registered_branch(ticket.id, role),
+            self.base,
+            self.run,
+        )
+
+    def _branch_to_launch(self, ticket: Ticket, role: str) -> str:
+        """Rama libre para lanzar al rol, limpiando antes el worktree huérfano si está vacío.
+
+        Una rama que existe con 0 commits por delante de la base es un worktree huérfano de un
+        arranque roto: si su worktree está limpio se retira, y en cualquier caso el lanzamiento usa
+        el siguiente sufijo `-rN` libre para que `t3 thread start --branch` no falle ni escale.
+        """
+        registered = self._registered_branch(ticket.id, role)
+        ticket_state = self.state.ticket(ticket.id)
+        for branch in role_branch_candidates(ticket.id, role, registered):
+            if not branch_exists(self.root, branch, self.run):
+                continue
+            if clean_orphan_worktree(self.root, branch, self.run):
+                self.log(
+                    f"[{ticket.id}] {role}: worktree huérfano de `{branch}` "
+                    f"(0 commits sobre `{self.base}`) retirado"
+                )
+            ticket_state.note(
+                f"{role}: `{branch}` existe sin commits sobre la base; se lanza en un sufijo libre"
+            )
+        return free_role_branch(self.root, ticket.id, role, registered, self.run)
 
     # -- backoff exponencial ------------------------------------------------------------------
 
@@ -1800,19 +2027,33 @@ class Wave2Queue:
     # -- worktrees ----------------------------------------------------------------------------
 
     def _worktree_for(
-        self, ticket: Ticket, role: str, run: "AgentRun", branch: str, base: str | None = None
+        self,
+        ticket: Ticket,
+        role: str,
+        run: "AgentRun",
+        branch: str,
+        base: str | None = None,
+        *,
+        existing: bool = False,
     ) -> Path:
         """Ruta del worktree del rol: la que declara el runner o una que crea la cola.
 
         En `dev-machine` el worktree lo crea el servidor de T3 (`--worktree <base> --branch <rama>`)
         y su ruta llega en `AgentRun.worktree`; aquí solo se recuerda. Si el runner no la declara
         (`MockRunner`), la cola la crea con `mktemp -d` y su propia rama, sin duplicar el trabajo.
+
+        `existing=True` es el rol que se reutiliza tras un corte: su rama ya lleva la entrega, así
+        que se hace un worktree sobre ella en vez de crear una rama nueva.
         """
         workspace: Workspace
         if run.worktree:
             workspace = Workspace(path=Path(run.worktree), branch=branch, created=True)
         else:
-            workspace = self.worktrees.create(branch, base or self.base)
+            workspace = (
+                self.worktrees.reuse(branch)
+                if existing
+                else self.worktrees.create(branch, base or self.base)
+            )
             if not workspace.created or workspace.path is None:
                 raise RuntimeError(
                     f"[{ticket.id}] no se pudo crear el worktree del {role}: "
@@ -1845,12 +2086,17 @@ class Wave2Queue:
     # -- un ticket ----------------------------------------------------------------------------
 
     def _launch_pair(self, ticket: Ticket) -> tuple[AgentRun, AgentRun]:
-        """Lanza Coder y Oracle a la vez, cada uno en su worktree, con su prompt y su `thinking`."""
+        """Lanza solo los roles que no tienen entrega en git; los entregados se reutilizan.
+
+        Tras un corte, `resume()` devuelve el ticket a `READY` pero sus ramas
+        `wave2/<id>/coder|oracle` suelen llevar ya los commits (a veces los dos). Relanzarlas hace
+        que T3 rechace la rama preexistente y el ticket escale en falso, así que se mira git antes
+        de gastar cuota: con los dos roles entregados se va directo a `verify-scope` y al cruce;
+        con uno, se lanza solo el que falta y el entregado se reutiliza tal cual.
+        """
         coder_prompt = orchestrate_wave2.build_coder_prompt(self.root, ticket.raw, ticket.backlog)
         oracle_prompt = orchestrate_wave2.build_oracle_prompt(self.root, ticket.raw, ticket.backlog)
         ticket_state = self.state.ticket(ticket.id)
-        ticket_state.coder_branch = ticket_state.coder_branch or f"wave2/{ticket.id}/coder"
-        ticket_state.oracle_branch = ticket_state.oracle_branch or f"wave2/{ticket.id}/oracle"
         thinking = thinking_for(ticket, 1, self.thinking_policy)
         ticket_state.thinking = thinking
         self.log(
@@ -1858,7 +2104,30 @@ class Wave2Queue:
             f"{'cálculo fino' if requires_careful_thinking(ticket) else 'deducción estándar'})"
         )
 
+        prompts = {"coder": coder_prompt, "oracle": oracle_prompt}
         results: dict[str, AgentRun] = {}
+        branches: dict[str, str] = {}
+        reused: set[str] = set()
+        pending: list[tuple[str, str, str]] = []
+        for role in ("coder", "oracle"):
+            delivery = self.delivery_of(ticket, role)
+            if delivery.delivered:
+                branches[role] = delivery.branch
+                reused.add(role)
+                results[role] = AgentRun(ok=True, branch=delivery.branch)
+                ticket_state.note(
+                    f"{role}: se reutiliza `{delivery.branch}` ({delivery.commits} commit(s) sobre "
+                    f"`{self.base}`); no se relanza"
+                )
+                self.log(
+                    f"[{ticket.id}] {role}: ya tiene entrega en `{delivery.branch}` "
+                    f"({delivery.commits} commit(s) sobre `{self.base}`); no se relanza"
+                )
+                continue
+            branches[role] = self._branch_to_launch(ticket, role)
+            pending.append((role, prompts[role], branches[role]))
+        ticket_state.coder_branch = branches["coder"]
+        ticket_state.oracle_branch = branches["oracle"]
 
         def launch(role: str, prompt: str, branch: str) -> None:
             try:
@@ -1868,21 +2137,17 @@ class Wave2Queue:
             except Exception as error:  # noqa: BLE001  (un rol caído no tumba al otro)
                 results[role] = AgentRun(ok=False, output=f"el runner falló: {error}")
 
-        pairs = [
-            ("coder", coder_prompt, ticket_state.coder_branch),
-            ("oracle", oracle_prompt, ticket_state.oracle_branch),
-        ]
-        if self.agents_per_ticket < AGENTS_PER_TICKET:
+        if self.agents_per_ticket < AGENTS_PER_TICKET or len(pending) < AGENTS_PER_TICKET:
             # Con un solo permiso de agente los dos roles no caben a la vez: se encadenan en vez
             # de saltarse el semáforo, que es el techo real de agentes en vuelo.
-            for role, prompt, branch in pairs:
+            for role, prompt, branch in pending:
                 launch(role, prompt, branch)
         else:
             threads = [
                 threading.Thread(
                     target=launch, args=pair, name=f"{ticket.id}-{pair[0]}", daemon=True
                 )
-                for pair in pairs
+                for pair in pending
             ]
             for thread in threads:
                 thread.start()
@@ -1891,17 +2156,16 @@ class Wave2Queue:
         coder_run = results.get("coder") or AgentRun(ok=False, output="el Coder no arrancó")
         oracle_run = results.get("oracle") or AgentRun(ok=False, output="el Oracle no arrancó")
 
-        for role, run, branch in (
-            ("coder", coder_run, ticket_state.coder_branch),
-            ("oracle", oracle_run, ticket_state.oracle_branch),
-        ):
+        for role, run in (("coder", coder_run), ("oracle", oracle_run)):
             if run.thread_id:
                 if role == "coder":
                     ticket_state.coder_thread = run.thread_id
                 else:
                     ticket_state.oracle_thread = run.thread_id
             try:
-                self._worktree_for(ticket, role, run, branch, self.base)
+                self._worktree_for(
+                    ticket, role, run, branches[role], self.base, existing=role in reused
+                )
             except RuntimeError as error:
                 # Sin worktree no hay `verify-scope` ni cruce: el ticket no puede seguir.
                 raise RuntimeError(str(error)) from error
@@ -1925,7 +2189,7 @@ class Wave2Queue:
         """
         ticket_state = self.state.ticket(ticket.id)
         current = ticket_state.coder_branch if role == "coder" else ticket_state.oracle_branch
-        branch = f"{current}-r{attempt}"
+        branch = free_branch_name(self.root, attempt_branch(current, attempt), self.run)
         self.log(f"[{ticket.id}] {role}: relanzado con thinking={thinking} en `{branch}`")
         run = self._launch(
             ticket, role, prompt, branch=branch, base=current, thinking=thinking
@@ -2034,9 +2298,18 @@ class Wave2Queue:
                 return self._escalate(
                     ticket, [f"discrepancia persistente tras {attempt} intento(s)"] + reasons
                 )
-            if not (ticket_state.coder_thread or ticket_state.oracle_thread):
+            # Sin hilo vivo se relanza sobre la rama registrada; solo se escala si no hay ni hilo
+            # ni rama (un ticket que nunca llegó a lanzarse no debería estar aquí).
+            if not (
+                ticket_state.coder_thread
+                or ticket_state.oracle_thread
+                or ticket_state.coder_branch
+                or ticket_state.oracle_branch
+            ):
                 return self._escalate(
-                    ticket, ["no hay hilo al que reencauzar el reintento"] + reasons, infra=True
+                    ticket,
+                    ["no hay hilo ni rama a la que reencauzar el reintento"] + reasons,
+                    infra=True,
                 )
             self._retry(ticket, verdict, attempt + 1)
 
@@ -2051,6 +2324,8 @@ class Wave2Queue:
           *feedback* al hilo vivo con `t3 thread send`: el agente conserva su contexto.
         - Si sube (`adaptive`: `low` → `high`), `thread send` no admite `--option`, así que se
           relanza el rol en una rama derivada de la suya con el *feedback* como mensaje inicial.
+          Por el mismo camino va un rol sin hilo: su rama se reutilizó tras un corte y no hay
+          contexto vivo al que reenviar, así que se relanza sobre ella.
         """
         ticket_state = self.state.ticket(ticket.id)
         target = thinking_for(ticket, next_attempt, self.thinking_policy)
@@ -2082,7 +2357,10 @@ class Wave2Queue:
 
         threads: list[threading.Thread] = []
         for role, message in jobs:
-            if escalate:
+            thread_id = (
+                ticket_state.coder_thread if role == "coder" else ticket_state.oracle_thread
+            )
+            if escalate or not thread_id:
                 threads.append(
                     threading.Thread(
                         target=self._relaunch,
@@ -2092,9 +2370,6 @@ class Wave2Queue:
                     )
                 )
             else:
-                thread_id = (
-                    ticket_state.coder_thread if role == "coder" else ticket_state.oracle_thread
-                )
                 threads.append(
                     threading.Thread(
                         target=self._send,
