@@ -23,6 +23,11 @@
     },
     {
       "article": "1.Diecisiete.1",
+      "summary": "El punto u + 0,01 de cada modalidad se escribe dos veces, porque las dos lecturas salen del texto y no de la implementación: con el céntimo entero en la base general (25.000,01 y 40.000,01 literales, casos «…_Ind_Access_Above_25000_01_0_00» y «…_Joint_Access_Above_40000_01_0_00») y con el céntimo en la base del ahorro sobre 25.000,00 / 40.000,00 de base general («…_Sum_Of_Bases_0_00»). El primer par deja los importes $25,000.01 y $40,000.01 explícitos en el fichero; el segundo fija que la magnitud comparada es «la suma de la base imponible general y del ahorro» y no cada base por separado, que es la única lectura que explica por qué 25.000,00 de base general con 0,01 de ahorro no accede. Los cuatro dan 0,00.",
+      "adr": null
+    },
+    {
+      "article": "1.Diecisiete.1",
       "summary": "El tope de 300,00 recae sobre la deducción de cada hijo, así que el punto donde empieza a morder es un gasto de 300,00 ÷ 0,15 = 2.000,00: se prueba 1.999,99 (0,15 × gasto = 299,9985 → 300,00 por redondeo), 2.000,00 (300,00 exacto) y 2.000,01 (300,0015 → tope). El tope es «por hijo» y no del agregado: dos hijos con 2.000,00 dan 600,00 y no 300,00. El umbral de 300,00 sobre el propio gasto se prueba en 299,99 / 300,00 / 300,01 → 45,00 en los tres, que fija la linealidad del 15 %.",
       "adr": null
     },
@@ -105,6 +110,11 @@
       "duration_seconds": null
     },
     {
+      "command": "python3 -c 'from pathlib import Path; import check_boundaries as cb; cb.test_file_amounts(Path(\"src/ccaa/tests/test_murcia_education_and_health_expense_deductions_oracle.catala_en.md\"))' — fronteras de los cuatro umbrales en dinero verificadas solo contra el fichero del Oracle, sin la unión con el del Coder: $24,999.99 / $25,000.00 / $25,000.01, $39,999.99 / $40,000.00 / $40,000.01, $299.99 / $300.00 / $300.01 y $99.99 / $100.00 / $100.01 presentes",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-16 --role oracle",
       "status": "ok",
       "duration_seconds": null
@@ -115,7 +125,7 @@
       "duration_seconds": null
     },
     {
-      "command": "clerk test --module Murcia_education_and_health_expense_deductions (no ejecutado: AGENTS.md §5.5 y el brief del Oracle; el módulo es un esqueleto sin lógica mientras el Coder trabaja en paralelo y las aserciones fallarían por construcción)",
+      "command": "clerk test de Murcia_education_and_health_expense_deductions (no ejecutado: AGENTS.md §5.5 y el brief del Oracle; el módulo es un esqueleto sin lógica mientras el Coder trabaja en paralelo y las aserciones fallarían por construcción. `clerk test` no admite filtro por módulo —«unknown option '--module'»—, así que el filtrado selectivo queda para el Coder y para cross_check_wave2.py, que corre los ficheros de las dos ramas fusionadas)",
       "status": "skipped",
       "duration_seconds": null
     }

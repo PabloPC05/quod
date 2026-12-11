@@ -94,14 +94,18 @@ este ticket, y la escala de Murcia se prueba en `test_murcia_scale_oracle.catala
 
 ### 2.1 Fronteras de acceso del art. 1.Diecisiete.1
 
-| Modalidad | Límite `u` | `u − 0,01` | `u` | `u + 0,01` |
-| :--- | ---: | :--- | :--- | :--- |
-| Individual | 25.000,00 | accede | **no** accede | **no** accede |
-| Conjunta | 40.000,00 | accede | **no** accede | **no** accede |
+| Modalidad | Límite `u` | `u − 0,01` | `u` | `u + 0,01` | Casos |
+| :--- | ---: | :--- | :--- | :--- | :--- |
+| Individual | 25.000,00 | 24.999,99 → accede (150,00) | 25.000,00 → **no** accede (0,00) | 25.000,01 → **no** accede (0,00) | `Ind_Access_Below_25000_00_150_00`, `Ind_Access_At_25000_00_0_00`, `Ind_Access_Above_25000_01_0_00` (+ `…_Sum_Of_Bases_0_00`) |
+| Conjunta | 40.000,00 | 39.999,99 → accede (150,00) | 40.000,00 → **no** accede (0,00) | 40.000,01 → **no** accede (0,00) | `Joint_Access_Below_40000_00_150_00`, `Joint_Access_At_40000_00_0_00`, `Joint_Access_Above_40000_01_0_00` (+ `…_Sum_Of_Bases_0_00`) |
 
 El límite es estricto: «sea **inferior a**». Por eso el valor exacto ya está fuera y la deducción es
-0,00. Los cuatro casos cruzados (`Joint` con 25.000,00 exactos y `Individual` con 39.999,99) aíslan que
-el límite se elige por `filing_mode` y no por el importe de la base.
+0,00. El punto `u + 0,01` se prueba dos veces por modalidad: con el céntimo entero en la base general
+(el importe literal, 25.000,01 y 40.000,01) y con el céntimo en la base del ahorro sobre 25.000,00 /
+40.000,00 de base general, que es la forma que fija cuál es la magnitud comparada: «la **suma** de la
+base imponible general y del ahorro». Los cuatro casos cruzados (`Joint` con 25.000,00 exactos y
+`Individual` con 39.999,99) aíslan que el límite se elige por `filing_mode` y no por el importe de la
+base.
 
 ### 2.2 Fronteras del tope de 300,00 por hijo (art. 1.Diecisiete.1)
 
@@ -221,8 +225,26 @@ declaration scope Test_Oracle_Murcia_W2MU16_Idiomas_Ind_Access_Above_25000_01_0_
   output result scope Murcia_education_and_health_expense_deductions.MurciaLanguageLearningDeduction
 
 scope Test_Oracle_Murcia_W2MU16_Idiomas_Ind_Access_Above_25000_01_0_00:
-  # u + 0,01 del límite individual: 25.000,00 + 0,01 del ahorro = 25.000,01 > 25.000 → 0,00.
-  # Mide además que la suma de las dos bases es la magnitud que se compara.
+  # u + 0,01 del límite individual: 25.000,00 + 0,01 = 25.000,01, un céntimo por encima de
+  # 25.000 → sin derecho, 0,00 (el 15 % del gasto daría 150,00).
+  definition result.entitled_children equals
+      [Murcia_education_and_health_expense_deductions.MurciaLanguageCourseExpense { -- language_course_expense: $1,000.00 }]
+  definition result.general_tax_base equals $25,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.language_learning_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Murcia_W2MU16_Idiomas_Ind_Access_Above_25000_01_Sum_Of_Bases_0_00:
+  output result scope Murcia_education_and_health_expense_deductions.MurciaLanguageLearningDeduction
+
+scope Test_Oracle_Murcia_W2MU16_Idiomas_Ind_Access_Above_25000_01_Sum_Of_Bases_0_00:
+  # El mismo u + 0,01 repartido entre las dos bases: 25.000,00 de base general + 0,01 del ahorro
+  # = 25.000,01 > 25.000 → 0,00. Mide que la suma de las dos bases es la magnitud que se compara
+  # y no cada base por separado (cada una, mirada sola, está por debajo del límite).
   definition result.entitled_children equals
       [Murcia_education_and_health_expense_deductions.MurciaLanguageCourseExpense { -- language_course_expense: $1,000.00 }]
   definition result.general_tax_base equals $25,000.00
@@ -273,7 +295,25 @@ declaration scope Test_Oracle_Murcia_W2MU16_Idiomas_Joint_Access_Above_40000_01_
   output result scope Murcia_education_and_health_expense_deductions.MurciaLanguageLearningDeduction
 
 scope Test_Oracle_Murcia_W2MU16_Idiomas_Joint_Access_Above_40000_01_0_00:
-  # u + 0,01 del límite conjunto: 40.000,00 + 0,01 = 40.000,01 > 40.000 → 0,00.
+  # u + 0,01 del límite conjunto: 40.000,00 + 0,01 = 40.000,01, un céntimo por encima de
+  # 40.000 → sin derecho, 0,00.
+  definition result.entitled_children equals
+      [Murcia_education_and_health_expense_deductions.MurciaLanguageCourseExpense { -- language_course_expense: $1,000.00 }]
+  definition result.general_tax_base equals $40,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.language_learning_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Murcia_W2MU16_Idiomas_Joint_Access_Above_40000_01_Sum_Of_Bases_0_00:
+  output result scope Murcia_education_and_health_expense_deductions.MurciaLanguageLearningDeduction
+
+scope Test_Oracle_Murcia_W2MU16_Idiomas_Joint_Access_Above_40000_01_Sum_Of_Bases_0_00:
+  # El mismo u + 0,01 repartido entre las dos bases: 40.000,00 + 0,01 del ahorro = 40.000,01 >
+  # 40.000 → 0,00. La base general, mirada sola, está justo en el límite; la suma lo excede.
   definition result.entitled_children equals
       [Murcia_education_and_health_expense_deductions.MurciaLanguageCourseExpense { -- language_course_expense: $1,000.00 }]
   definition result.general_tax_base equals $40,000.00
