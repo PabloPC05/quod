@@ -1,0 +1,112 @@
+{
+  "ticket_id": "W2-LR-04",
+  "role": "oracle",
+  "module": "LaRioja_birth_and_adoption_deduction",
+  "thresholds_verified": [
+    "600 euros, cuando se trate del primero (art. 32.1.a)",
+    "750 euros, cuando se trate del segundo (art. 32.1.b)",
+    "900 euros, cuando se trate del tercero y sucesivos (art. 32.1.c)",
+    "60 euros de incremento por hijo en nacimientos o adopciones múltiples (art. 32.1, párrafo cuarto)",
+    "tercero y sucesivos (child_order = 3 es el límite inferior del tramo plano y pertenece a él)"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "32.1.a) a c)",
+      "summary": "La escala por hijo se prueba en los cuatro órdenes relevantes: 600,00 el primero, 750,00 el segundo y 900,00 del tercero en adelante; el cuarto y el quinto aportan lo mismo que el tercero porque el texto dice «y sucesivos» y no una escala creciente.",
+      "adr": null
+    },
+    {
+      "article": "32.1, párrafo segundo",
+      "summary": "La mitad de la declaración individual se modela con `taxpayers_sharing_deduction` como divisor (2 entre los dos progenitores). Importes calculados a mano: 600/2 = 300,00; 750/2 = 375,00; 900/2 = 450,00, todos exactos en céntimos, sin redondeo que discutir.",
+      "adr": "003"
+    },
+    {
+      "article": "32.1, párrafo segundo",
+      "summary": "El «salvo (…) declaración conjunta» prevalece sobre la mitad: las mismas entradas en `Joint` con `taxpayers_sharing_deduction = 1` dan el importe íntegro (600,00 / 750,00 / 900,00), y dos hijos dan 1.350,00 frente a los 675,00 de la individual. Es la única prevalencia que el artículo impone y sustituye a cualquier `label`, que este precepto no tiene.",
+      "adr": null
+    },
+    {
+      "article": "32.1, párrafo tercero",
+      "summary": "Cuando el número de orden difiere entre progenitores, la conjunta suma las dos mitades: con el ejemplo publicado por el Manual de Renta 2025 (un hijo previo de él y el común para ella) el resultado es 750/2 + 600/2 = 675,00, no 750,00 ni 1.350,00. En la individual cada progenitor aplica solo su propio orden (375,00 él y 300,00 ella).",
+      "adr": null
+    },
+    {
+      "article": "32.1, párrafo cuarto",
+      "summary": "El incremento de 60,00 es parte del «importe de la deducción» y entra antes del reparto: en individual un primer hijo múltiple aporta (600 + 60)/2 = 330,00 y un tercero (900 + 60)/2 = 480,00; en conjunta con órdenes distintos, (750 + 60)/2 + (600 + 60)/2 = 735,00.",
+      "adr": null
+    },
+    {
+      "article": "32.1",
+      "summary": "Suelo $0 y lista vacía: sin hijos en el periodo la deducción es 0,00 y el *scope* no debe emitir `Conflict` por la lista vacía (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "32.1",
+      "summary": "Divisor blindado: `taxpayers_sharing_deduction = 0`, fuera de la precondición «>= 1», no divide por cero (ADR 003 §3.e.2); se prueba con la lista vacía, que deja el resultado en 0,00 sin depender de la política de redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "32.1",
+      "summary": "El artículo no declara ninguna excepción legal, ninguna incompatibilidad ni ningún `label`: no hay cadena de excepciones que probar y el módulo no debe usar condiciones negativas para silenciar conflictos (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "32.1",
+      "summary": "`child_order` tiene precondición >= 1: el orden 0 no existe en el texto y no se prueba como entrada; el test cubre 1, 2, 3, 4 y 5.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "32.1, párrafo tercero",
+      "summary": "La `catala-metadata` fija `taxpayers_sharing_deduction = 1` en la declaración conjunta, pero no describe la fórmula con la que la conjunta suma las dos mitades cuando `other_parent_child_order` es distinto del orden propio: con divisor 1 el cociente daría solo el importe del orden propio (750,00) y el BOE y el Manual exigen 675,00. Los tests fijan 675,00, que es el valor legal; si el módulo devuelve 750,00 el hallazgo es de la implementación o de la spec, no del caso.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.1, párrafo segundo",
+      "summary": "La spec define `taxpayers_sharing_deduction` como «2 en las declaraciones individuales de los dos progenitores y 1 en la conjunta» y no dice qué valor recibe la declaración individual de un progenitor que no comparte al hijo con nadie. El BOE solo reparte por mitad cuando los hijos «convivan con ambos progenitores», así que el test 2.12 fija 600,00 con `Individual` y `taxpayers_sharing_deduction = 1`; conviene que la spec lo diga expresamente.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.1",
+      "summary": "`boundary_dates` es una clase de entrada obligatoria del ticket, pero el *scope* no recibe ninguna fecha: el hecho del nacimiento o la adopción y la convivencia «en la fecha de devengo» son precondiciones del llamador. La evidencia es documental (comentarios con |2026-12-31| como fecha de devengo y |2028-02-29| como nacimiento en año bisiesto) y no se puede ejercitar como entrada hasta que exista un campo de fecha en la interfaz.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "32.1 — fronteras y clases de entrada del ticket",
+      "summary": "docs/WAVE2_BACKLOG.json, la fusión que lee check_boundaries.py, todavía no incluye W2-LR-04 (su bloque de La Rioja no está), así que la comprobación mecánica de fronteras y de edge_classes no cubre este ticket: la cobertura queda acreditada por los escenarios de test_larioja_birth_and_adoption_deduction_oracle.catala_en.md hasta que el Integrador regenere la fusión con docs/wave2_backlog/la_rioja.json. El ticket no declara negative_money porque el scope no recibe ningún importe de entrada: sus tres clases son zero_divisor, empty_and_singleton_list y boundary_dates, y las tres tienen evidencia en el fichero.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 1218
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-04 --role oracle --base HEAD",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c (src/ccaa/tests/test_larioja_birth_and_adoption_deduction_oracle.catala_en.md)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
