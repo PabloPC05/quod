@@ -171,6 +171,7 @@ class FakeWorktrees:
     def __init__(self):
         self.created: list[str] = []
         self.removed: list[str] = []
+        self.removed_branches: list[str] = []
         self.temps: list[Path] = []
 
     def create(self, branch: str, base: str | None = None) -> rq.Workspace:
@@ -179,11 +180,13 @@ class FakeWorktrees:
         path = temporary / "worktree"
         path.mkdir()
         self.created.append(branch)
-        return rq.Workspace(temp_dir=temporary, path=path, created=True)
+        return rq.Workspace(temp_dir=temporary, path=path, branch=branch, created=True)
 
     def remove(self, workspace: rq.Workspace) -> None:
         if workspace.path is not None:
             self.removed.append(str(workspace.path))
+        if workspace.branch:
+            self.removed_branches.append(workspace.branch)
         if workspace.temp_dir is not None:
             shutil.rmtree(workspace.temp_dir, ignore_errors=True)
         workspace.removed = True
@@ -720,6 +723,83 @@ class EscalationTest(QueueTestCase):
 
 
 
+class CleanupTest(QueueTestCase):
+    """Limpieza de worktrees al cerrar un ticket (`--cleanup-worktrees`)."""
+
+    def test_merged_borra_los_dos_worktrees_y_sus_ramas(self) -> None:
+        self.single_ticket_repo()
+        commands: list[list[str]] = []
+
+        def fake_run(argv, cwd, stdin=None, env=None):
+            commands.append(list(argv))
+            return rq.CommandResult(0, "", "")
+
+        queue = self.make_queue(auto_merge=True, run=fake_run)
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "MERGED")
+        self.assertEqual(len(self.worktrees.removed), 2)
+        self.assertEqual(
+            sorted(self.worktrees.removed_branches),
+            ["wave2/W2-GA-01/coder", "wave2/W2-GA-01/oracle"],
+        )
+
+    def test_escalate_opus_conserva_los_worktrees(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        self.cross_reports = [
+            cross_report(ticket.raw, ok=False, oracle_assertions=["no cuadra"]) for _ in range(3)
+        ]
+        queue = self.make_queue(auto_merge=True, max_retries=1)
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "ESCALATE_OPUS")
+        # Un ticket escalado se inspecciona con sus worktrees delante: no se borran.
+        self.assertEqual(self.worktrees.removed, [])
+
+    def test_no_cleanup_worktrees_los_conserva_aunque_haya_auto_merge(self) -> None:
+        self.single_ticket_repo()
+
+        def fake_run(argv, cwd, stdin=None, env=None):
+            return rq.CommandResult(0, "", "")
+
+        queue = self.make_queue(auto_merge=True, cleanup_worktrees=False, run=fake_run)
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "MERGED")
+        self.assertEqual(self.worktrees.removed, [])
+
+    def test_una_fusion_fallida_conserva_los_worktrees(self) -> None:
+        self.single_ticket_repo()
+
+        def fake_run(argv, cwd, stdin=None, env=None):
+            if argv[:2] == ["git", "merge"]:
+                return rq.CommandResult(1, "", "conflicto en COVERAGE.md")
+            return rq.CommandResult(0, "", "")
+
+        queue = self.make_queue(auto_merge=True, run=fake_run)
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        self.assertEqual(self.worktrees.removed, [])
+        self.assertTrue(any("COVERAGE.md" in reason for reason in outcome.reasons))
+
+    def test_el_cli_activa_la_limpieza_con_auto_merge(self) -> None:
+        parser = rq.build_parser()
+        self.assertTrue(rq.cleanup_requested(parser.parse_args(["run", "--confirm", "--auto-merge"])))
+        self.assertFalse(rq.cleanup_requested(parser.parse_args(["run", "--confirm"])))
+        self.assertTrue(
+            rq.cleanup_requested(
+                parser.parse_args(["run", "--confirm", "--cleanup-worktrees"])
+            )
+        )
+        self.assertFalse(
+            rq.cleanup_requested(
+                parser.parse_args(["run", "--confirm", "--auto-merge", "--no-cleanup-worktrees"])
+            )
+        )
+
+
 class ThinkingTest(QueueTestCase):
     """Política de `thinking` adaptativa: low en deducción, high en cálculo fino y en reintentos."""
 
@@ -981,7 +1061,11 @@ class NixCacheTest(QueueTestCase):
             run=self.fake_run(log),
             nix=rq.NixEnvironment(self.root),
         )
-        queue.run_queue()
+        # `shutil.which` se parchea para que el test no dependa de si la máquina tiene `nix`: en el
+        # runner de GitHub Actions no está y `NixEnvironment.prepare` se quedaba sin caché, con lo
+        # que `log` iba vacío y el `log[0]` de abajo reventaba con IndexError.
+        with unittest.mock.patch.object(rq.shutil, "which", lambda name: "/usr/bin/nix"):
+            queue.run_queue()
 
         self.assertEqual(log[0][1:], ["print-dev-env", "--json"])
         self.assertTrue(self.cross_envs and self.cross_envs[0] is not None)
@@ -1230,7 +1314,11 @@ class RunnerTest(QueueTestCase):
             ],
         )
         factory.remove(workspace)
-        self.assertEqual(commands[-1][:3], ["git", "worktree", "remove"])
+        self.assertEqual(
+            commands[-2], ["git", "worktree", "remove", "--force", str(temporary / "worktree")]
+        )
+        # La rama temporal del rol se borra con `-d`, no con `-D`: si no está fusionada, se queda.
+        self.assertEqual(commands[-1], ["git", "branch", "-d", "wave2/W2-GA-01/coder"])
         self.assertTrue(workspace.removed)
 
     def test_worktree_factory_reutiliza_una_rama_que_ya_existe(self) -> None:

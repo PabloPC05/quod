@@ -26,6 +26,13 @@ deducciones estándar y lo deja en `high` donde hay cálculo fino (escalas, mín
 o en cuanto un ticket reintenta; `--cache-nix-env` evalúa el devShell **una vez** con
 `nix print-dev-env` y reutiliza su entorno en cada `verify-scope` y cada `cross_check_wave2.py`.
 
+Limpieza de worktrees (`--cleanup-worktrees` / `--no-cleanup-worktrees`): por defecto se activa con
+`--auto-merge`. Al integrar un ticket en la base se borran los worktrees de los dos roles con
+`git worktree remove --force` y sus ramas temporales con `git branch -d` (nunca `-D`: si la rama no
+está fusionada, se queda y el ticket lo dice). Quince tickets con dos worktrees cada uno llenan el
+disco libre de `dev-machine` (~29 GB). Un ticket escalado (`ESCALATE_OPUS`) o con la fusión fallida
+**conserva** sus worktrees: son la única forma de inspeccionarlo.
+
 Estados de un ticket (`_target/wave2_queue_state.json`, reanudable tras un corte):
 
 | Estado | Significado |
@@ -264,12 +271,19 @@ class NixEnvironment:
     nix_binary: str = ""
     shim_dir: Path | None = None
 
-    def prepare(self, run: "Run | None" = None, which: Callable[[str], str | None] = shutil.which) -> bool:
-        """Evalúa el devShell y deja el `nix` de guardia. Devuelve si el caché quedó listo."""
+    def prepare(
+        self, run: "Run | None" = None, which: Callable[[str], str | None] | None = None
+    ) -> bool:
+        """Evalúa el devShell y deja el `nix` de guardia. Devuelve si el caché quedó listo.
+
+        `which` se resuelve en la llamada (y no como valor por defecto) para que un test pueda
+        parchear `shutil.which` y no dependa de si la máquina tiene `nix` instalado: en el runner
+        de GitHub Actions no lo hay y `shutil.which("nix")` devuelve None.
+        """
         if not self.enabled:
             self.problems.append("cacheo del devShell desactivado (`--no-cache-nix-env`)")
             return False
-        nix = which("nix")
+        nix = (which or shutil.which)("nix")
         if not nix:
             self.problems.append("no hay `nix` en PATH: se sigue con `nix develop` en cada cruce")
             return False
@@ -1131,6 +1145,7 @@ class Workspace:
 
     temp_dir: Path | None = None
     path: Path | None = None
+    branch: str = ""
     created: bool = False
     removed: bool = False
     problems: list[str] = field(default_factory=list)
@@ -1146,7 +1161,7 @@ class WorktreeFactory:
 
     def create(self, branch: str, base: str | None = None) -> Workspace:
         """`mktemp -d` + `git worktree add -b <rama> <ruta> <base>`."""
-        workspace = Workspace()
+        workspace = Workspace(branch=branch)
         target = base or self.base
         temporary = self.run(["mktemp", "-d"], self.root, None)
         location = (temporary.stdout or "").strip().splitlines()[:1]
@@ -1177,7 +1192,11 @@ class WorktreeFactory:
         return workspace
 
     def remove(self, workspace: Workspace) -> None:
-        """Elimina el worktree y el temporal; si `git worktree remove` falla, poda y borra."""
+        """Elimina el worktree, su rama temporal y el directorio temporal.
+
+        `git branch -d` (nunca `-D`) es deliberado: la rama del rol solo se borra si ya está
+        fusionada en la base, así que un ticket que no cruzó conserva su entrega.
+        """
         if workspace.created and workspace.path is not None:
             removed = self.run(
                 ["git", "worktree", "remove", "--force", str(workspace.path)], self.root, None
@@ -1187,6 +1206,12 @@ class WorktreeFactory:
                 self.run(["git", "worktree", "prune"], self.root, None)
                 workspace.problems.append(
                     f"`git worktree remove --force` falló: {removed.output.strip()}"
+                )
+        if workspace.branch:
+            deleted = self.run(["git", "branch", "-d", workspace.branch], self.root, None)
+            if deleted.returncode != 0:
+                workspace.problems.append(
+                    f"`git branch -d {workspace.branch}` falló: {deleted.output.strip()}"
                 )
         if workspace.temp_dir is not None:
             shutil.rmtree(workspace.temp_dir, ignore_errors=True)
@@ -1553,6 +1578,7 @@ class Wave2Queue:
         worktrees: WorktreeFactory | None = None,
         thinking_policy: str = DEFAULT_THINKING_POLICY,
         nix: NixEnvironment | None = None,
+        cleanup_worktrees: bool = True,
         log: Callable[[str], None] = print,
     ):
         if thinking_policy not in THINKING_POLICIES:
@@ -1587,6 +1613,10 @@ class Wave2Queue:
         self.worktrees = worktrees or WorktreeFactory(root, run=run, base=base)
         self.thinking_policy = thinking_policy
         self.nix = nix if nix is not None else NixEnvironment(root)
+        # Sin `--cleanup-worktrees` los worktrees se quedan (el disco libre de `dev-machine` no
+        # aguanta 15 checkouts vivos). Un ticket escalado los conserva siempre: hacen falta para
+        # inspeccionarlo.
+        self.cleanup_worktrees = cleanup_worktrees
         self.environment: dict[str, str] | None = None
         self._prepared = False
         self.log = log
@@ -1682,7 +1712,7 @@ class Wave2Queue:
         """
         workspace: Workspace
         if run.worktree:
-            workspace = Workspace(path=Path(run.worktree), created=True)
+            workspace = Workspace(path=Path(run.worktree), branch=branch, created=True)
         else:
             workspace = self.worktrees.create(branch, base or self.base)
             if not workspace.created or workspace.path is None:
@@ -1998,17 +2028,29 @@ class Wave2Queue:
             self.state.save()
         self.log(f"[{ticket.id}] READY_TO_MERGE (intentos {ticket_state.attempts})")
         reasons: list[str] = []
+        merged = True
         if self.auto_merge:
-            ok, detail = self.merge(ticket)
-            ticket_state.status = "MERGED" if ok else "READY_TO_MERGE"
+            merged, detail = self.merge(ticket)
+            ticket_state.status = "MERGED" if merged else "READY_TO_MERGE"
             ticket_state.last_error = detail
-            ticket_state.note("integrado" if ok else f"la integración falló: {detail}")
+            ticket_state.note("integrado" if merged else f"la integración falló: {detail}")
             with self._state_lock:
                 self.state.save()
-            self.log(f"[{ticket.id}] {'MERGED' if ok else 'READY_TO_MERGE'} {detail}".rstrip())
+            self.log(
+                f"[{ticket.id}] {'MERGED' if merged else 'READY_TO_MERGE'} {detail}".rstrip()
+            )
             if detail:
                 reasons.append(detail)
-        self.release_worktrees(ticket.id)
+        # Los worktrees solo se borran cuando la entrega ya está en la base (o cruzó y nadie pidió
+        # auto-merge). Una fusión fallida y un ticket escalado los conservan: son la única forma
+        # de inspeccionarlos después.
+        if merged and self.cleanup_worktrees:
+            problems = self.release_worktrees(ticket.id)
+            if problems:
+                reasons.extend(problems)
+                self.log(f"[{ticket.id}] aviso al limpiar worktrees: {'; '.join(problems)}")
+        else:
+            self.log(f"[{ticket.id}] worktrees conservados")
         return TicketOutcome(ticket, ticket_state.status, ticket_state.attempts, reasons)
 
     def merge(self, ticket: Ticket) -> tuple[bool, str]:
@@ -2323,6 +2365,18 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cleanup_requested(args: argparse.Namespace) -> bool:
+    """¿Se borran los worktrees al cerrar cada ticket?
+
+    Por defecto sí cuando hay `--auto-merge`: es el modo en el que el ticket queda integrado y sus
+    checkouts ya no hacen falta. `--cleanup-worktrees` / `--no-cleanup-worktrees` lo fuerzan en
+    cualquier sentido, porque a veces se quiere inspeccionar un `READY_TO_MERGE` sin fusionar.
+    """
+    if args.cleanup_worktrees is not None:
+        return args.cleanup_worktrees
+    return args.auto_merge
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     """Arranca la flota. Sin `--confirm` no se lanza ni un agente."""
     if not args.confirm:
@@ -2344,6 +2398,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         auto_merge=args.auto_merge,
         thinking_policy=args.thinking_policy,
         nix=NixEnvironment(args.root, enabled=args.cache_nix_env),
+        cleanup_worktrees=cleanup_requested(args),
     )
     resumed = queue.resume()
     if resumed:
@@ -2427,6 +2482,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="runner de los agentes: `t3` (dev-machine) o `mock` (sin cuota)",
     )
     p_run.add_argument("--auto-merge", action="store_true", help="integra con `flock` al cruzar")
+    p_run.add_argument(
+        "--cleanup-worktrees",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "borra el worktree y la rama temporal de los dos roles al cerrar el ticket "
+            "(`git worktree remove --force` + `git branch -d`); por defecto se activa con "
+            "`--auto-merge`, para no agotar el disco de `dev-machine`. Un ticket escalado o con "
+            "la fusión fallida los conserva siempre"
+        ),
+    )
     p_run.add_argument("--tickets", nargs="*", default=[], help="subconjunto de tickets a lanzar")
     p_run.add_argument(
         "--backoff-base",
