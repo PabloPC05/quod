@@ -113,6 +113,16 @@
       "duration_seconds": 187.9
     },
     {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_aragon_birth_and_disability_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend python --color=never src/ccaa/tests/test_aragon_birth_and_disability_deductions.catala_en.md && clerk test --backend c --color=never src/ccaa/tests/test_aragon_birth_and_disability_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md",
       "status": "ok",
       "duration_seconds": 0.4
@@ -136,6 +146,11 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-02 --role coder",
       "status": "ok",
       "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AR-02 --coder-branch wave2/W2-AR-02/coder-r2 --oracle-branch wave2/W2-AR-02/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }
