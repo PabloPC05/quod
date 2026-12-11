@@ -99,6 +99,12 @@
       "summary": "El ticket declara edge_classes_strict con negative_money y zero_divisor, pero ninguno de los dos scopes recibe importes ni divisores que la ley acote: la base negativa es un valor fuera de dominio del llamador y los contadores a 0 también. Las dos clases quedan cubiertas como robustez del contrato, no como supuestos regulados, y así se documenta en §5 del fichero de tests.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "repositorio",
+      "summary": "`python3 scripts/check_repo.py` está en rojo por `docs/SYMBOLS_INDEX.md` desactualizado (primera diferencia en la línea 18, 6.978 líneas esperadas frente a 6.978). No lo causa esta entrega: el índice ya está igual de desactualizado en el commit padre 237830c (`generate_symbol_index.py --check` reproduce el mismo ERROR) y el índice no contiene ninguno de los scopes de prueba de este fichero. Regenerarlo queda fuera del contrato de ficheros del rol Oracle (`verify-scope --role oracle` solo admite el fichero de tests y este informe) y es decisión del Integrador, que es quien lo regenera con `wire_wave2.py`.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
@@ -123,7 +129,12 @@
       "duration_seconds": null
     },
     {
-      "command": "clerk test --module Extremadura_als_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo corre en paralelo al Coder, AGENTS.md §5.5)",
+      "command": "python3 scripts/cross_check_wave2.py W2-EX-13 --coder-branch wave2/W2-EX-13/coder-r4 --oracle-branch wave2/W2-EX-13/oracle-r2-r2 --base feat/wave2b-luffy (cruce ciego del commit 3b11ea3: oracle 35/35 en ocaml, python y c; coder 21/21 en los tres; typecheck y fronteras en verde)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py (en rojo solo por `docs/SYMBOLS_INDEX.md`; el mismo fallo se reproduce en el commit padre 237830c, ver la duda de repositorio de este mismo informe)",
       "status": "skipped",
       "duration_seconds": null
     }
