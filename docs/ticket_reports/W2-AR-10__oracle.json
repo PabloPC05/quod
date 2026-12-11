@@ -1,0 +1,168 @@
+{
+  "ticket_id": "W2-AR-10",
+  "role": "oracle",
+  "module": "Aragon_senior_and_transport_deductions",
+  "thresholds_verified": [
+    "$75.00",
+    "$23,000.00",
+    "$35,000.00",
+    "$50.00",
+    "70 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "110-14.1",
+      "summary": "La deducción es una cuantía fija de 75 euros, no un porcentaje: no hay producto, división ni redondeo que decidir y los 36 casos del fichero son exactos al céntimo. Concurriendo los dos requisitos la salida es $75.00 y faltando cualquiera de ellos $0.00: §4.2 (70 años, suma 20.000,00) da 75,00 y §5.1 y §5.2 (69 años o rentas solo del capital) dan 0,00. La cuantía no crece con la edad (§4.3: 71 años, también 75,00 y no 150,00).",
+      "adr": "003"
+    },
+    {
+      "article": "110-14.1.a)",
+      "summary": "«tenga 70 o más años de edad» es completed_age >= 70 con la edad cumplida en la fecha de devengo (art. 61.3.ª LIRPF, Fiscal_types.CompletedAge, ADR 002). Casos a mano: nacido 1957-01-01 con devengo 2026-12-31 = 69 años -> 0,00 (§4.1); nacido 1956-12-31 con devengo 2026-12-31 = 70 el mismo día del devengo -> 75,00 (§4.2); nacido 1955-12-31 = 71 -> 75,00 (§4.3); el mismo nacido 1956-12-31 con devengo 2026-12-30 = 69 (el aniversario es al día siguiente) -> 0,00 (§4.4) y nacido 1956-06-30 con devengo 2026-06-30 (fin de mes) = 70 -> 75,00 (§4.8).",
+      "adr": "002"
+    },
+    {
+      "article": "110-14.1.a)",
+      "summary": "Aniversario del 29 de febrero recortado al último día del mes en los años no bisiestos (ADR 001 y src/core/fiscal_types.catala_en.md §2). Casos a mano: nacido 1956-02-29 con devengo 2026-02-28 (2026 no es bisiesto) = 70 años -> 75,00 (§4.5); el mismo nacido con devengo 2026-01-31 (fin de mes anterior al aniversario recortado) = 69 -> 0,00 (§4.6); nacido 1952-02-29 con devengo 2024-02-29 (2024 bisiesto) = 72 -> 75,00 (§4.7). El 29-02-1954 no existe como día del calendario (1954 no es bisiesto): la primera versión de §4.7 usaba ese nacimiento y el typecheck la rechazó.",
+      "adr": "001"
+    },
+    {
+      "article": "110-14.1.b)",
+      "summary": "«no sea superior a» es <= : el umbral exacto conserva la deducción y el céntimo de exceso la retira. Individual: 22.999,99 -> 75,00 (§6.1), 20.000,00 + 3.000,00 = 23.000,00 -> 75,00 (§6.2) y 20.000,00 + 3.000,01 = 23.000,01 -> 0,00 (§6.3), más el u+0,01 en una sola base 23.000,01 -> 0,00 (§6.4). Conjunta: 34.999,99 -> 75,00 (§8.1), 30.000,00 + 5.000,00 = 35.000,00 -> 75,00 (§8.2) y 30.000,00 + 5.000,01 = 35.000,01 -> 0,00 (§8.3), más 35.000,01 en una sola base -> 0,00 (§8.4).",
+      "adr": "003"
+    },
+    {
+      "article": "110-14.1.b)",
+      "summary": "La letra b) manda comparar «la cantidad resultante de la suma de la base imponible general y la base imponible del ahorro», no cada base por separado: 22.500,00 + 500,01 = 23.000,01 en individual -> 0,00 (§6.6) aunque cada base sola esté por debajo de 23.000,00. Un módulo que comparase base a base daría 75,00 y el caso lo detecta.",
+      "adr": null
+    },
+    {
+      "article": "110-14.1.b)",
+      "summary": "Los dos umbrales son excluyentes por modalidad, tal como los redacta el precepto: 35.000,00 en Individual no da derecho porque allí el límite es 23.000,00 (§8.5, espera 0,00) y 23.000,01 en Joint sí lo da porque allí el límite es 35.000,00 (§8.6, espera 75,00). Un módulo que tomase el umbral mayor en las dos modalidades fallaría en §8.5.",
+      "adr": null
+    },
+    {
+      "article": "110-14.1.b)",
+      "summary": "Bases negativas: la letra b) no pone suelo a la suma, solo la compara con el umbral, así que una suma negativa no es «superior a 23.000» y la deducción se conserva. Casos de aritmética exacta en céntimos: -5.000,00 + 2.000,00 = -3.000,00 -> 75,00 (§7.1); 30.000,00 + (-7.000,00) = 23.000,00, justo en el umbral -> 75,00 (§7.2); 30.000,00 + (-6.999,99) = 23.000,01 -> 0,00 (§7.3). Es la evidencia de la clase negative_money por el lado de las bases; el suelo de $0 que fija ADR 003 §4.1 es de las deducciones, no de las bases imponibles, y aquí no se aplica.",
+      "adr": "003"
+    },
+    {
+      "article": "110-14.1",
+      "summary": "Las condiciones son acumulativas y no hay label ni exception que haga prevalecer una sobre otra: «siempre que cumplan los siguientes requisitos», en plural. §5.1 falla la letra a) dos veces (69 años y rentas solo del capital) con la letra b) cumplida -> 0,00; §5.2 falla las tres a la vez (60 años, rentas del capital, suma 50.000,00 > 35.000,00 en conjunta) -> 0,00. El orden en que fallen no cambia el resultado.",
+      "adr": null
+    },
+    {
+      "article": "110-20",
+      "summary": "La deducción es el importe del gasto con techo: min(gastos, $50.00), sin producto ni redondeo. Casos a mano: 0,00 -> 0,00 (§9.1); 0,01 -> 0,01 (§9.2); 49,99 -> 49,99, el techo no llega a morder (§9.3); 50,00 -> 50,00 exacto (§9.4); 50,01 -> 50,00, el céntimo de exceso no entra (§9.5); 1.000,00 -> 50,00 (§9.6). El cuarto y el quinto fijan el techo por los dos lados y el sexto que muerde de verdad.",
+      "adr": "003"
+    },
+    {
+      "article": "110-20, párrafo segundo",
+      "summary": "«Esta deducción se podrá aplicar una vez entre en vigor el reglamento que establezca las condiciones de su acceso, control y comprobación» es una condición previa sobre el derecho, no un recorte del importe: con deduction_in_force a false y 30,00 de gasto la salida es 0,00 (§9.7) y con 1.000,00 de gasto también 0,00, no 50,00 (§9.8). Así la deducción nula por falta de vigencia no se confunde con la nula por falta de gasto de §9.1.",
+      "adr": null
+    },
+    {
+      "article": "110-20",
+      "summary": "Suelo $0 en la deducción (ADR 003 §4.1): min(-10,00; 50,00) = -10,00 se acota en 0,00 (§9.9) y -0,01 -> 0,00 (§9.10). Es la evidencia de negative_money por el lado del scope de transportes: un gasto negativo fuera de dominio no puede minorar la cuota al revés, incrementándola.",
+      "adr": "003"
+    },
+    {
+      "article": "110-14 y 110-20",
+      "summary": "Ninguno de los dos preceptos se aplica sobre la base liquidable ni sobre la cuota íntegra de la escala autonómica: restan una cuantía fija o el importe de un gasto. Por eso este fichero no prueba los tramos de la escala del art. 2 del Decreto Legislativo 1/2005 ni la coherencia de la columna «cuota íntegra» del cuadro del BOE (los cubre W2-AR-01, Aragon_scale), y no hay porcentajes, fracciones ni divisores en el contrato: zero_divisor y empty_and_singleton_list no son representables y el cierre lo documenta.",
+      "adr": "003"
+    },
+    {
+      "article": "110-14 y 110-20",
+      "summary": "Repaso de verificación ciega: recalculados a mano los 36 casos del fichero desde el texto fijado en sources/ccaa/2026/aragon/BOA-d-2005-90006.md (art. 110-14.1.a) en las líneas 440-449 y art. 110-20 en las 532-539), ninguno cambia. Aritmética rehecha caso por caso: §3 y §4.1 a §4.8 (edades 69, 70, 71, el día antes, 29-02 recortado al 28-02 de 2026, 31-01-2026, 29-02-2024 y 30-06-2026), §5.1 y §5.2 (dos y tres requisitos fallando), §6.1 a §6.6 (22.999,99 / 23.000,00 / 23.000,01 en una y en dos bases / 0,00 / 22.500,00 + 500,01), §7.1 a §7.3 (−5.000,00 + 2.000,00 = −3.000,00; 30.000,00 − 7.000,00 = 23.000,00; 30.000,00 − 6.999,99 = 23.000,01), §8.1 a §8.6 (34.999,99 / 35.000,00 / 35.000,01 / 35.000,01 en una base / 35.000,00 en individual / 23.000,01 en conjunta) y §9.1 a §9.10 (0,00; 0,01; 49,99; 50,00; 50,01; 1.000,00; 30,00 y 1.000,00 sin reglamento; −10,00 y −0,01 acotados en 0,00). Las cuantías son un importe fijo de 75 euros y un techo de 50 euros: no hay producto, división ni redondeo que pueda explicar una diferencia de un céntimo. Lo único corregido en el fichero son tres referencias cruzadas de la prosa (§1.4 apuntaba a §8.4 y §8.5 cuando la exclusividad la fijan §8.5 y §8.6; §1.5 citaba §6.5 y §6.6 cuando el caso que separa «suma» de «cada base» es §6.6; §1.9 citaba §7.1 y §7.2 cuando los casos con dos y tres requisitos fallando son §5.1 y §5.2); ningún valor esperado ni ninguna entrada ha cambiado.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "110-14.1",
+      "summary": "En declaración conjunta el precepto concede «la cantidad de 75 euros» a «los contribuyentes» sin decir si se aplica una vez por declaración o una vez por cada cónyuge que cumpla los requisitos; con dos cónyuges de 70 años la diferencia es de 75 euros. El contrato congelado tiene una sola salida money para el scope, de modo que la lectura posible es una sola cuantía por declaración, y es la que asumen §8.2, §8.3, §8.4 y §8.6 (75,00). El Manual de Renta 2025 tampoco publica un caso de conjunta con los dos cónyuges mayores de 70. Se cierra si un ADR fija la lectura o si se contrasta con Renta WEB; hasta entonces, la auditoría debe confirmar que el módulo no duplica la cuantía en Joint.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110-14.1.a)",
+      "summary": "La letra a) dice literalmente «obtenga rendimientos integrables en la base imponible general, siempre que no procedan exclusivamente del capital», mientras que la entrada congelada obtains_employment_or_business_income sigue al Manual («algún rendimiento del trabajo y/o de las actividades económicas»). Las dos lecturas coinciden en el caso del capital puro, pero divergen en un contribuyente cuya base general solo tenga rentas inmobiliarias imputadas o ganancias patrimoniales no derivadas de transmisión: el Manual las trata como capital y la entrada debe ir a false, mientras el texto, leído aislado, no las excluye expresamente. El módulo no puede distinguirlo porque el hecho llega ya calificado por el llamador (§5.1 espera 0,00 con false). Se cierra documentando en la cabecera del scope que el llamador debe calificar con el criterio del Manual.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110-14.1.b)",
+      "summary": "El precepto no dice qué hacer con bases imponibles negativas, que existen en la declaración real. §7.1 fija la lectura literal (la suma negativa no es «superior» al umbral, luego la deducción se conserva: 75,00) y §7.2 y §7.3 la sostienen con una base del ahorro negativa. Un módulo que acotase cada base en $0 antes de sumar daría 75,00 en §7.1 (suma 0,00) y también 75,00 en §7.2 (suma 30.000,00), pero seguiría dando 0,00 en §7.3 (30.000,00 > 23.000,00), así que los tres casos no bastan para separar las dos lecturas: solo §7.1 con la suma negativa las distingue, y su valor esperado depende de que la implementación no acote las bases. Se cierra confirmando en el módulo que no hay suelo sobre las bases imponibles (ADR 003 §4.1 acota deducciones, no bases).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "110-20, párrafo segundo",
+      "summary": "deduction_in_force entra como dato del llamador porque el Manual de Renta 2025 no incluye la deducción entre las de Aragón, y el módulo no tiene forma de saber si el reglamento está en vigor. Con la situación de 2026 (sin reglamento) toda liquidación devuelve 0,00 y la deducción es inaplicable en la práctica; el riesgo es que un llamador ponga true sin respaldo normativo y el módulo conceda hasta 50,00. Se cierra dejando constancia de quién fija el booleano y con qué fuente, o retirando el scope del cálculo de la cuota mientras no haya reglamento.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "110-20",
+      "summary": "El precepto exige abonos «de carácter unipersonal y nominal, incluidas las cuotas para el uso de sistemas públicos de alquiler de bicicletas», pero el contrato solo recibe transport_pass_expenses: el llamador debe haber calificado ya el gasto como deducible y excluido los abonos no nominales o compartidos. §9.3 a §9.6 prueban el techo con gasto ya calificado. Se cierra documentando en la cabecera del scope esa precondición del llamador, para que no se pase el total de gastos de transporte sin filtrar.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "110-14 y 110-20",
+      "summary": "La verificación ciega devolvió «0 fallidos de 0 (—)» en los tres backends y ese veredicto no es un desacuerdo de valores: es que el fichero que se ejecutó no era este. `clerk test` sobre un `.catala_en.md` del directorio de tests sin ningún `#[test]` imprime «NO TESTS WERE RUN» sin cuadro de cifras, y el cruce (`scripts/cross_check_wave2.py` §`backend_result`) lo convierte en 0 pasados, 0 fallidos y ratio «—». El fichero del Oracle que viaja en las ramas del Coder —`wave2/W2-AR-10/coder` y `coder-r2`, que no lo tocan— sigue siendo el esqueleto de 5 líneas con «Pendiente.», así que cualquier ejecución que no fusione la rama del Oracle, o que pruebe el fichero en el worktree del Coder, mide el esqueleto. Con las dos ramas fusionadas sobre 3a0c66c (worktree temporal, coder-r2 + esta rama) el mismo fichero da 36 de 36 en verde en c, ocaml y python, y el módulo coincide con el Oracle en los 36 casos. Hace falta una decisión de protocolo, de ahí el `needs_adr`: (a) que un veredicto de «0 de 0» o de «NO TESTS WERE RUN» sea un error duro del cruce y no un aprobado silencioso, y (b) que el cruce fije el fichero que entrega la rama del Oracle (y falle si el que encuentra es el esqueleto) en vez de leer el del árbol base. Sin ese cambio, este mismo 0 de 0 se repetirá en cada ticket de la oleada y una entrega vacía pasaría por verde. No toca a ningún valor del fichero: los 36 se sostienen sobre el BOE y ningún caso se ha adaptado a la implementación. Resuelta por el Integrador: el «0 fallidos de 0 (—)» era un fallo del devShell cacheado de la cola (sin el shellHook, clerk no encontraba zarith), corregido en 537f3c4; repetido el cruce ciego con las ramas del ticket, Coder y Oracle pasan al 100 % en ocaml, python y c.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 - (comprobación de `check_boundaries.check_money_boundaries` y `check_edge_classes` sobre el oracle_test_file de W2-AR-10, con el fragmento docs/wave2_backlog/aragon.json)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 300.0
+    },
+    {
+      "command": "grep de errores del log del typecheck: un [ERROR] propio en §4.7 por el nacimiento 1954-02-29 (1954 no es bisiesto), corregido a 1952-02-29 y vuelto a compilar",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-10 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "git worktree add --detach /tmp/w2ar10-xcheck wave2/W2-AR-10/oracle-r2 && git merge --no-ff --no-edit wave2/W2-AR-10/coder-r2 (cruce de las dos ramas, sin abrir el módulo del Coder)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_aragon_senior_and_transport_deductions_oracle.catala_en.md (en /tmp/w2ar10-xcheck)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_aragon_senior_and_transport_deductions_oracle.catala_en.md (en /tmp/w2ar10-xcheck)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_aragon_senior_and_transport_deductions_oracle.catala_en.md (en /tmp/w2ar10-xcheck)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "reproducción del diagnóstico: clerk test --backend python sobre un fichero del directorio de tests sin `#[test]` responde «NO TESTS WERE RUN» sin cuadro de cifras, que es la salida que el cruce convierte en «0 fallidos de 0 (—)»",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -104,10 +104,10 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-AN-05 | `Andalucia_family_deductions` | `src/ccaa/2026/andalucia/andalucia_family_deductions.catala_en.md` | `auditado` |
 | W2-AN-06 | `Andalucia_education_deduction` | `src/ccaa/2026/andalucia/andalucia_education_deduction.catala_en.md` | `auditado` |
 | W2-AN-07 | `Andalucia_disability_deductions` | `src/ccaa/2026/andalucia/andalucia_disability_deductions.catala_en.md` | `auditado` |
-| W2-AN-08 | `Andalucia_care_deductions` | `src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md` | `pendiente` |
+| W2-AN-08 | `Andalucia_care_deductions` | `src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md` | `auditado` |
 | W2-AN-09 | `Andalucia_company_investment_deduction` | `src/ccaa/2026/andalucia/andalucia_company_investment_deduction.catala_en.md` | `auditado` |
-| W2-AN-10 | `Andalucia_legal_defence_and_donations_deductions` | `src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md` | `pendiente` |
-| W2-AN-11 | `Andalucia_sport_veterinary_and_celiac_deductions` | `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md` | `pendiente` |
+| W2-AN-10 | `Andalucia_legal_defence_and_donations_deductions` | `src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md` | `auditado` |
+| W2-AN-11 | `Andalucia_sport_veterinary_and_celiac_deductions` | `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md` | `auditado` |
 | W2-AN-12 | `Andalucia_tax_liability` | `src/ccaa/2026/andalucia/andalucia_tax_liability.catala_en.md` | `pendiente` |
 
 ## Oleada 2 — cataluna (esqueletos con la spec congelada del Planner)
@@ -269,16 +269,16 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
-| W2-AR-01 | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` | `pendiente` |
-| W2-AR-02 | `Aragon_birth_and_disability_deductions` | `src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md` | `pendiente` |
-| W2-AR-03 | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` | `pendiente` |
+| W2-AR-01 | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` | `auditado` |
+| W2-AR-02 | `Aragon_birth_and_disability_deductions` | `src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md` | `auditado` |
+| W2-AR-03 | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` | `auditado` |
 | W2-AR-04 | `Aragon_dependent_care_deduction` | `src/ccaa/2026/aragon/aragon_dependent_care_deduction.catala_en.md` | `pendiente` |
-| W2-AR-05 | `Aragon_ecological_and_research_donations_deduction` | `src/ccaa/2026/aragon/aragon_ecological_and_research_donations_deduction.catala_en.md` | `pendiente` |
+| W2-AR-05 | `Aragon_ecological_and_research_donations_deduction` | `src/ccaa/2026/aragon/aragon_ecological_and_research_donations_deduction.catala_en.md` | `auditado` |
 | W2-AR-06 | `Aragon_rural_housing_deductions` | `src/ccaa/2026/aragon/aragon_rural_housing_deductions.catala_en.md` | `pendiente` |
-| W2-AR-07 | `Aragon_investment_deductions` | `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md` | `pendiente` |
-| W2-AR-08 | `Aragon_school_materials_deduction` | `src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md` | `pendiente` |
-| W2-AR-09 | `Aragon_rent_deductions` | `src/ccaa/2026/aragon/aragon_rent_deductions.catala_en.md` | `pendiente` |
-| W2-AR-10 | `Aragon_senior_and_transport_deductions` | `src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md` | `pendiente` |
+| W2-AR-07 | `Aragon_investment_deductions` | `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md` | `auditado` |
+| W2-AR-08 | `Aragon_school_materials_deduction` | `src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md` | `auditado` |
+| W2-AR-09 | `Aragon_rent_deductions` | `src/ccaa/2026/aragon/aragon_rent_deductions.catala_en.md` | `auditado` |
+| W2-AR-10 | `Aragon_senior_and_transport_deductions` | `src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md` | `auditado` |
 | W2-AR-11 | `Aragon_childcare_deduction` | `src/ccaa/2026/aragon/aragon_childcare_deduction.catala_en.md` | `pendiente` |
 | W2-AR-12 | `Aragon_support_classes_and_autonomy_training_deductions` | `src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md` | `pendiente` |
 | W2-AR-13 | `Aragon_depopulation_residence_deduction` | `src/ccaa/2026/aragon/aragon_depopulation_residence_deduction.catala_en.md` | `pendiente` |

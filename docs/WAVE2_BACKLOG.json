@@ -5707,6 +5707,1369 @@
       ],
       "catala_metadata": "declaration scope ValenciaRentalIncomeDeduction:\n  # Art. 4.Uno.j): «el 5 % de los rendimientos íntegros en el periodo impositivo», con los\n  # requisitos del precepto: contrato iniciado en el período, renta mensual que no supere el\n  # precio de referencia y fianza depositada a favor de la Generalitat antes de que termine.\n  input gross_rental_income content money\n  input contract_started_in_period content boolean\n  input monthly_rent_within_reference_price content boolean\n  input deposit_paid_to_generalitat content boolean\n  # Art. 4.Uno.j).2: «En el caso de que la vivienda hubiese estado arrendada con anterioridad por\n  # una duración inferior a tres años, la persona inquilina no coincida con la establecida en el\n  # contrato anterior».\n  input previous_lease_duration_months content integer\n  input tenant_differs_from_previous_contract content boolean\n  # Art. 4.Dos: «La aplicación de las deducciones recogidas en las letras j, k, l, m y o ...\n  # requerirá que el importe comprobado del patrimonio del contribuyente al finalizar el periodo\n  # impositivo exceda del valor que arrojase su comprobación al comienzo del mismo en, al menos,\n  # la cuantía de las inversiones realizadas».\n  input wealth_increase_covers_investment content boolean\n  # Art. 4.Uno.j), último párrafo: «La base máxima anual de esta deducción se establece en 3.300\n  # euros».\n  internal deductible_rental_income content money\n  output rental_income_deduction content money\n",
       "catala_metadata_sha256": "e98ebc38b0363c6c72d5ea02e175b594f81de4ea3c7992b15d9fa33d4d41be60"
+    },
+    {
+      "id": "W2-AN-08",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_care_deductions",
+      "title": "Deducciones por asistencia a personas con discapacidad y por ayuda doméstica",
+      "articles": [
+        "Andalucía 18",
+        "Andalucía 19"
+      ],
+      "additional_articles": [
+        "LIRPF 60",
+        "LIRPF 61"
+      ],
+      "module_header": "> Module Andalucia_care_deductions\n> Using Fiscal_types\n> Using Minimo_personal",
+      "source_lines": {
+        "asistencia_discapacidad": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:371-382",
+        "ayuda_domestica": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:383-400"
+      },
+      "scopes": [
+        "AndaluciaDisabledPersonAssistanceDeduction",
+        "AndaluciaDependentCareContributionsDeduction",
+        "AndaluciaHouseholdEmploymentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$80,000.00",
+        "$100,000.00",
+        "$500.00",
+        "75 años"
+      ],
+      "threshold_articles": {
+        "$80,000.00": "art. 18.1, párrafo segundo, «no sea superior a 80.000 euros, en tributación individual»",
+        "$100,000.00": "art. 18.1, párrafo segundo, «o a 100.000 euros en caso de tributación conjunta»",
+        "$500.00": "art. 18.3, «con el límite de 500 euros anuales por contribuyente», y art. 19.1, «con un límite máximo de 500 euros anuales»",
+        "75 años": "art. 19.1.b), «sea de edad igual o superior a 75 años»"
+      },
+      "fixed_amounts": [
+        "$100.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaDisabledPersonAssistanceDeduction",
+          "name": "disabled_person_assistance_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaDependentCareContributionsDeduction",
+          "name": "dependent_care_contributions_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaHouseholdEmploymentDeduction",
+          "name": "household_employment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaDisabledPersonAssistanceDeduction",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants",
+          "status": "mismatch",
+          "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`."
+        },
+        {
+          "scope": "AndaluciaDisabledPersonAssistanceDeduction",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingAscendants",
+          "from_name": "allowance_generating_ascendants",
+          "status": "mismatch",
+          "note": "Mismo hueco que `allowance_generating_descendants`."
+        },
+        {
+          "scope": "AndaluciaDisabledPersonAssistanceDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaDisabledPersonAssistanceDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Art. 18.1: la cuantía de 100 euros por persona con discapacidad se compone con el prorrateo del art. 18.2 en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.c.1); el total se acota en `$0`.",
+        "Art. 18.3 y art. 19.1: el porcentaje (20 %) se compone en `decimal` sobre el importe satisfecho y se aplica con un único redondeo antes de acotar en el límite de 500 euros con `Money.min` (ADR 003 §3.d.1 y §3.b)."
+      ],
+      "notes": [
+        "Art. 18.1: 100 euros por persona con discapacidad que genere derecho al mínimo por discapacidad de descendientes o ascendientes (arts. 60 y 61 LIRPF), con el límite de bases imponibles de 80.000 euros en individual y 100.000 en conjunta. Art. 18.2: cuando varios contribuyentes tengan derecho, se aplican las reglas de prorrateo, convivencia y demás límites de la normativa estatal.",
+        "Art. 18.3: 20 por ciento del importe satisfecho a la Seguridad Social en concepto de cuota fija por cuenta del empleador o empleadora del Sistema Especial de Empleados del Hogar, con el límite de 500 euros anuales por contribuyente, cuando se acredite que la persona con discapacidad necesita ayuda de terceras personas y genera derecho al mínimo por gastos de asistencia; solo la aplica el titular del hogar familiar con afiliación en Andalucía.",
+        "Art. 19.1: 20 por ciento del importe satisfecho por la cotización de un empleado o empleada del hogar, con un límite de 500 euros anuales, cuando el titular (o su cónyuge o pareja) sea madre o padre de hijos con derecho al mínimo por descendientes y perciba rendimientos del trabajo o de actividades económicas —ambos cónyuges si son dos— o tenga 75 años o más.",
+        "Art. 19.3: la deducción por ayuda doméstica es incompatible con la del art. 18.3 «cuando se trate de la misma persona empleada la que dé derecho a la aplicación de ambas deducciones»; se declara en `incompatibilities` con `chooser: \"contribuyente\"`.",
+        "Art. 19.4: en el supuesto de cónyuges o miembros de la pareja de hecho, la deducción puede aplicarla indistintamente el titular del hogar familiar o su cónyuge o pareja: el llamador decide quién la aplica y el módulo recibe las cotizaciones de ese titular.",
+        "La afiliación en Andalucía al Sistema Especial de Empleados del Hogar y el título del hogar familiar son hechos acreditados del llamador (ADR 003 §4.2)."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_care_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaDisabledPersonAssistanceDeduction:\n  # Arts. 60 y 61 LIRPF y art. 18.1: 100 euros por persona con discapacidad que genere\n  # derecho al mínimo por discapacidad de descendientes o ascendientes. Las listas llegan\n  # depuradas por Minimo_personal (W1-11).\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  # Art. 18.1, párrafo segundo: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 18.2: reglas de prorrateo, convivencia y demás límites de los arts. 61 y 82\n  # LIRPF: número de contribuyentes con derecho.\n  input taxpayers_sharing_deduction content integer\n  internal disabled_persons_generating_allowance content integer\n  internal income_limit_met content boolean\n  internal amount_per_disabled_person content money\n  internal sharing_share content decimal\n  output disabled_person_assistance_deduction content money\n\ndeclaration scope AndaluciaDependentCareContributionsDeduction:\n  # Art. 18.3: 20 % del importe satisfecho a la Seguridad Social en concepto de cuota fija\n  # por cuenta del empleador o empleadora, con el límite de 500 euros anuales por\n  # contribuyente.\n  input social_security_household_employee_contributions content money\n  # Art. 18.3: personas con discapacidad que necesitan ayuda de terceras personas y\n  # generan derecho al mínimo por gastos de asistencia (art. 60.1, párrafo segundo,\n  # LIRPF).\n  input disabled_person_requires_third_party_assistance content boolean\n  # Art. 18.3, último párrafo: titular del hogar familiar con afiliación en Andalucía al\n  # Sistema Especial de Empleados del Hogar (hecho acreditado del llamador).\n  input household_family_title_holder_registered_in_andalusia content boolean\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output dependent_care_contributions_deduction content money\n\ndeclaration scope AndaluciaHouseholdEmploymentDeduction:\n  # Art. 19.1: 20 % del importe satisfecho a la Seguridad Social por la cotización de un\n  # empleado o empleada del hogar, con un límite máximo de 500 euros anuales.\n  input social_security_household_employee_contributions content money\n  # Art. 19.1.a): hijos que den derecho al mínimo por descendientes y rendimientos del\n  # trabajo o de actividades económicas del titular y, en su caso, de su cónyuge o pareja\n  # (ambos deben percibirlos).\n  input children_entitled_to_descendants_allowance content boolean\n  input title_holder_work_or_business_income content boolean\n  input spouse_or_partner_work_or_business_income content boolean\n  # Art. 19.1.b) y art. 61.3.ª LIRPF: edad igual o superior a 75 años del titular o de su\n  # cónyuge o pareja a la fecha de devengo.\n  input title_holder_birth_date content date\n  input spouse_or_partner_birth_date content optional of date\n  input accrual_date content date\n  # Art. 19.1: titular del hogar familiar con afiliación en Andalucía al Sistema Especial\n  # de Empleados del Hogar, y que la vivienda constituya su vivienda habitual.\n  input household_family_title_holder_registered_in_andalusia content boolean\n  internal title_holder_age content integer\n  internal spouse_or_partner_age content optional of integer\n  internal work_income_requirement_met content boolean\n  internal age_requirement_met content boolean\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output household_employment_deduction content money",
+      "catala_metadata_sha256": "bcb1ac3f51650fcf0192cb86c54dd363715ca64951ccb7e085bc5518f57c215a",
+      "scope_count": 3
+    },
+    {
+      "id": "W2-AN-10",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_legal_defence_and_donations_deductions",
+      "title": "Deducciones por gastos de defensa jurídica de la relación laboral y por donativos con finalidad ecológica",
+      "articles": [
+        "Andalucía 21",
+        "Andalucía 22"
+      ],
+      "additional_articles": [
+        "Andalucía 60"
+      ],
+      "module_header": "> Module Andalucia_legal_defence_and_donations_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "defensa_juridica": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:431-436",
+        "donativos_ecologicos": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:437-448",
+        "obligaciones_formales": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:1231-1236"
+      },
+      "scopes": [
+        "AndaluciaLegalDefenceExpensesDeduction",
+        "AndaluciaEcologicalDonationsDeduction"
+      ],
+      "boundary_thresholds": [
+        "$200.00",
+        "$150.00"
+      ],
+      "threshold_articles": {
+        "$200.00": "art. 21.1, «con el límite de 200 euros»",
+        "$150.00": "art. 22.2, «El límite de deducción aplicable será de 150 euros»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaLegalDefenceExpensesDeduction",
+          "name": "legal_defence_expenses_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaEcologicalDonationsDeduction",
+          "name": "ecological_donations_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Art. 21: la deducción es el importe satisfecho, acotado en el límite legal con `Money.min` y en `$0` (ADR 003 §3.b y §4.1); no hay producto que redondear.",
+        "Art. 22: el 10 por ciento se compone en `decimal` sobre la donación y se convierte a `money` una sola vez antes de acotar en 150 euros (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "Art. 21.1: se deduce el importe satisfecho en concepto de gastos de defensa jurídica derivados de la relación laboral en procedimientos judiciales de despido, extinción de contrato y reclamación de cantidades, con el límite de 200 euros; art. 21.2: el derecho se justifica conforme al art. 60.",
+        "Art. 22.1: 10 por ciento de las cantidades donadas a las entidades públicas dependientes de la Comunidad Autónoma de Andalucía o de corporaciones locales andaluzas cuya finalidad sea la defensa y conservación del medio ambiente, y a las entidades sin fines lucrativos y beneficiarias del mecenazgo (arts. 2 y 16 de la Ley 49/2002) con fin exclusivo de defensa del medio ambiente inscritas en los registros andaluces; art. 22.2: límite de 150 euros.",
+        "La efectividad de la donación (art. 22.3, por remisión al art. 24 de la Ley 49/2002) y la justificación del gasto de defensa jurídica son hechos acreditados del llamador.",
+        "Los dos artículos se agrupan en un ticket porque comparten estructura —un importe satisfecho con un tope fijo en euros— y no dependen de ninguna condición personal ni familiar ni de los límites de renta de los arts. 12 a 18."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaLegalDefenceExpensesDeduction:\n  # Art. 21.1: importe satisfecho en concepto de gastos de defensa jurídica derivados de\n  # la relación laboral en procedimientos judiciales de despido, extinción de contrato y\n  # reclamación de cantidades, con el límite de 200 euros.\n  input legal_defence_expenses content money\n  internal maximum_deduction content money\n  output legal_defence_expenses_deduction content money\n\ndeclaration scope AndaluciaEcologicalDonationsDeduction:\n  # Art. 22.1: 10 % de las cantidades donadas en el período a las entidades públicas\n  # dependientes de la Comunidad Autónoma de Andalucía o de corporaciones locales\n  # andaluzas y a las entidades sin fines lucrativos y beneficiarias del mecenazgo cuya\n  # finalidad exclusiva sea la defensa del medio ambiente.\n  input ecological_donations_amount content money\n  # Art. 22.2: el límite de deducción aplicable será de 150 euros.\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output ecological_donations_deduction content money",
+      "catala_metadata_sha256": "27cf1848d071a7836269292e9c3912278962162e3e0faa408473adaf7cb226f8",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-AN-11",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_sport_veterinary_and_celiac_deductions",
+      "title": "Deducciones por ejercicio físico, gastos veterinarios y enfermedad celíaca",
+      "articles": [
+        "Andalucía 22 bis",
+        "Andalucía 22 ter",
+        "Andalucía 22 quater"
+      ],
+      "additional_articles": [
+        "Andalucía 60"
+      ],
+      "module_header": "> Module Andalucia_sport_veterinary_and_celiac_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "ejercicio_fisico": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:449-464",
+        "gastos_veterinarios": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:465-504",
+        "enfermedad_celiaca": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:505-522",
+        "obligaciones_formales": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:1231-1236"
+      },
+      "scopes": [
+        "AndaluciaSportAndPhysicalActivityDeduction",
+        "AndaluciaVeterinaryExpensesDeduction",
+        "AndaluciaCeliacDiseaseFamilyDeduction"
+      ],
+      "boundary_thresholds": [
+        "$100.00",
+        "$80,000.00",
+        "$100,000.00",
+        "1 de enero de 2025",
+        "tres años"
+      ],
+      "threshold_articles": {
+        "$100.00": "art. 22 bis.2, «importe máximo de la deducción aplicable será de 100 euros anuales por contribuyente», y art. 22 ter.2, «El importe máximo de la deducción será de 100 euros anuales por contribuyente»",
+        "$80,000.00": "art. 22 ter.5.c), «no supere los 80.000 euros en tributación individual»",
+        "$100,000.00": "art. 22 ter.5.c), «ni los 100.000 euros en tributación conjunta»",
+        "1 de enero de 2025": "art. 22 ter.2 y 22 ter.6, «adquisiciones formalizadas a partir del 1 de enero de 2025»",
+        "tres años": "art. 22 ter.2.b), «durante los tres años siguientes a la fecha de la adopción»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "boundary_dates",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaSportAndPhysicalActivityDeduction",
+          "name": "sport_and_physical_activity_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaVeterinaryExpensesDeduction",
+          "name": "veterinary_expenses_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaCeliacDiseaseFamilyDeduction",
+          "name": "celiac_disease_family_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaVeterinaryExpensesDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaVeterinaryExpensesDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Art. 22 bis y art. 22 ter: el porcentaje (15 % y 30 %) se compone en `decimal` sobre el importe satisfecho y se convierte a `money` una sola vez antes de acotar en 100 euros y en `$0` (ADR 003 §3.d.1 y §4.1).",
+        "Art. 22 quater: el importe de 100 euros por persona se distribuye por partes iguales en `decimal`, con un único redondeo final (ADR 003 §3.c.1)."
+      ],
+      "notes": [
+        "Art. 22 bis: 15 por ciento de las cuotas de pertenencia o adhesión a gimnasios, centros y clubes deportivos, federaciones y secciones deportivas, con un máximo de 100 euros anuales por contribuyente; la aplica quien satisface el gasto y se reparte según lo abonado por cada uno (art. 22 bis.3).",
+        "Art. 22 ter: 30 por ciento de los gastos veterinarios derivados de la adquisición de animales de compañía o de la tenencia de perros de asistencia, con un máximo de 100 euros anuales por contribuyente, durante el año siguiente a la adquisición, los tres años siguientes si fue adopción o todo el período de tenencia si es perro de asistencia; exige bases imponibles de hasta 80.000 euros en individual y 100.000 en conjunta (art. 22 ter.5.c) y limita las adquisiciones a las formalizadas desde el 1 de enero de 2025, salvo los perros de asistencia (art. 22 ter.6).",
+        "Art. 22 quater: 100 euros por cada persona integrante del núcleo familiar con enfermedad celíaca diagnosticada, por partes iguales cuando varios contribuyentes tengan derecho por la misma persona (art. 22 quater.3); el diagnóstico se acredita con informe médico oficial (art. 22 quater.4).",
+        "Los tres artículos se agrupan en un ticket porque son las deducciones creadas por la Ley 8/2025 con la misma estructura de cuantía acotada por contribuyente (100 euros) y sin límite de renta en el art. 22 bis ni en el art. 22 quater."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaSportAndPhysicalActivityDeduction:\n  # Art. 22 bis.1: 15 % de las cantidades satisfechas en el período en concepto de cuotas\n  # de pertenencia o adhesión a gimnasios, centros deportivos, clubes deportivos,\n  # federaciones deportivas y secciones deportivas o de recreación deportiva.\n  input sport_activity_fees content money\n  # Art. 22 bis.2 y 22 bis.3: el importe máximo de la deducción es de 100 euros anuales\n  # por contribuyente, que la aplica en función de las cantidades que ha abonado.\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output sport_and_physical_activity_deduction content money\n\ndeclaration scope AndaluciaVeterinaryExpensesDeduction:\n  # Art. 22 ter.1 y 22 ter.2: 30 % de los gastos veterinarios derivados de la adquisición\n  # de animales de compañía o de la tenencia de perros de asistencia, con un importe\n  # máximo de 100 euros anuales por contribuyente.\n  input veterinary_expenses content money\n  # Art. 22 ter.2: los gastos solo son deducibles durante el año siguiente a la fecha de\n  # adquisición del animal, durante los tres años siguientes si se adquirió por adopción\n  # y durante todo el período de tenencia si es un perro de asistencia.\n  input animal_acquisition_or_adoption_date content date\n  input animal_adopted content boolean\n  input assistance_dog content boolean\n  input accrual_date content date\n  # Art. 22 ter.5.c): suma de la base imponible general y de la del ahorro del\n  # contribuyente.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 22 ter.6: la deducción solo es aplicable a las adquisiciones formalizadas a\n  # partir del 1 de enero de 2025, salvo los perros de asistencia.\n  internal qualifying_expense_period_met content boolean\n  internal income_limit_met content boolean\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output veterinary_expenses_deduction content money\n\ndeclaration scope AndaluciaCeliacDiseaseFamilyDeduction:\n  # Art. 22 quater.1: 100 euros por cada persona integrante del núcleo familiar que tenga\n  # enfermedad celíaca diagnosticada. Art. 22 quater.2: el núcleo familiar son el\n  # contribuyente, su cónyuge o pareja y las personas que le den derecho al mínimo por\n  # ascendientes o descendientes.\n  input celiac_family_members_count content integer\n  # Art. 22 quater.3: cuando dos o más contribuyentes tengan derecho por razón de una\n  # misma persona, el importe se distribuye por partes iguales.\n  input taxpayers_sharing_deduction content integer\n  internal amount_per_member content money\n  internal sharing_share content decimal\n  output celiac_disease_family_deduction content money",
+      "catala_metadata_sha256": "37e27e37f3745be38f3d0164ed30b7d58e7359ffe11ee0ee3b27ef8ca943e4e5",
+      "scope_count": 3
+    },
+    {
+      "id": "W2-AR-01",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Aragon_scale",
+      "title": "Escala autonómica del IRPF: cuota íntegra de la base general y del ahorro",
+      "articles": [
+        "Aragón 110-1",
+        "LIRPF 74",
+        "LIRPF 76"
+      ],
+      "additional_articles": [
+        "LIRPF 56.2",
+        "LIRPF 56.3",
+        "LIRPF 73",
+        "LIRPF 75"
+      ],
+      "module_header": "> Module Aragon_scale\n> Using Fiscal_types\n> Using Fiscal_math",
+      "source_lines": {
+        "escala_autonomica": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:144-177",
+        "escala_autonomica_art_74": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2634-2655",
+        "escala_ahorro_art_76": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2668-2701",
+        "anualidades_art_75": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2656-2667",
+        "minimo_art_56": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2100-2115",
+        "cuota_integra_art_73": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2630-2633"
+      },
+      "scopes": [
+        "AragonMinimumAllocation",
+        "AragonGeneralScale",
+        "AragonSavingsScale",
+        "AragonGrossTax"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$13,072.50",
+        "$21,210.00",
+        "$36,960.00",
+        "$52,500.00",
+        "$60,000.00",
+        "$80,000.00",
+        "$90,000.00",
+        "$130,000.00",
+        "$6,000.00",
+        "$50,000.00",
+        "$200,000.00",
+        "$300,000.00",
+        "9,5 %",
+        "12 %",
+        "15 %",
+        "18,5 %",
+        "20,5 %",
+        "23 %",
+        "24 %",
+        "25 %",
+        "25,5 %",
+        "10,5 %",
+        "11,5 %",
+        "13,5 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 110-1, primera fila «Base liquidable hasta – Euros» y art. 76.1.º LIRPF",
+        "$13,072.50": "art. 110-1, tramo 1 «Resto base liquidable hasta – Euros» y tramo 2 «Base liquidable hasta – Euros»",
+        "$21,210.00": "art. 110-1, tramo 2 «Resto base liquidable hasta – Euros» y tramo 3 «Base liquidable hasta – Euros»",
+        "$36,960.00": "art. 110-1, tramo 3 «Resto base liquidable hasta – Euros» y tramo 4 «Base liquidable hasta – Euros»",
+        "$52,500.00": "art. 110-1, tramo 4 «Resto base liquidable hasta – Euros» y tramo 5 «Base liquidable hasta – Euros»",
+        "$60,000.00": "art. 110-1, tramo 5 «Resto base liquidable hasta – Euros» y tramo 6 «Base liquidable hasta – Euros»",
+        "$80,000.00": "art. 110-1, tramo 6 «Resto base liquidable hasta – Euros» y tramo 7 «Base liquidable hasta – Euros»",
+        "$90,000.00": "art. 110-1, tramo 7 «Resto base liquidable hasta – Euros» y tramo 8 «Base liquidable hasta – Euros»",
+        "$130,000.00": "art. 110-1, tramo 8 «Resto base liquidable hasta – Euros» y tramo 9 «en adelante»",
+        "$6,000.00": "art. 76.1.º LIRPF, tramo 1 «Resto base liquidable del ahorro – Hasta euros»",
+        "$50,000.00": "art. 76.1.º LIRPF, tramo 2 «Base liquidable del ahorro – Hasta euros»",
+        "$200,000.00": "art. 76.1.º LIRPF, tramo 3 «Base liquidable del ahorro – Hasta euros»",
+        "$300,000.00": "art. 76.1.º LIRPF, tramo 4 «Base liquidable del ahorro – Hasta euros»",
+        "9,5 %": "art. 110-1, tramo 1 «Tipo aplicable – Porcentaje» y art. 76.1.º LIRPF, tramo 1",
+        "12 %": "art. 110-1, tramo 2 «Tipo aplicable – Porcentaje»",
+        "15 %": "art. 110-1, tramo 3 «Tipo aplicable – Porcentaje» y art. 76.1.º LIRPF, tramo 5",
+        "18,5 %": "art. 110-1, tramo 4 «Tipo aplicable – Porcentaje»",
+        "20,5 %": "art. 110-1, tramo 5 «Tipo aplicable – Porcentaje»",
+        "23 %": "art. 110-1, tramo 6 «Tipo aplicable – Porcentaje»",
+        "24 %": "art. 110-1, tramo 7 «Tipo aplicable – Porcentaje»",
+        "25 %": "art. 110-1, tramo 8 «Tipo aplicable – Porcentaje»",
+        "25,5 %": "art. 110-1, tramo 9 «en adelante», «Tipo aplicable – Porcentaje»",
+        "10,5 %": "art. 76.1.º LIRPF, tramo 2 «Tipo aplicable – Porcentaje»",
+        "11,5 %": "art. 76.1.º LIRPF, tramo 3 «Tipo aplicable – Porcentaje»",
+        "13,5 %": "art. 76.1.º LIRPF, tramo 4 «Tipo aplicable – Porcentaje»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AragonMinimumAllocation",
+          "name": "regional_minimum_in_general_base",
+          "type": "money"
+        },
+        {
+          "scope": "AragonMinimumAllocation",
+          "name": "regional_minimum_in_savings_base",
+          "type": "money"
+        },
+        {
+          "scope": "AragonGeneralScale",
+          "name": "regional_general_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "AragonGeneralScale",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AragonGeneralScale",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "AragonSavingsScale",
+          "name": "regional_savings_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "AragonSavingsScale",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AragonGrossTax",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AragonGrossTax",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AragonGrossTax",
+          "name": "regional_gross_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonMinimumAllocation",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "AragonMinimumAllocation",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "AragonMinimumAllocation",
+          "name": "personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance",
+          "note": "Aragón no aprueba importes propios de mínimo personal y familiar (arts. 110-1 a 110-22), así que el mínimo que modula la escala autonómica es el del art. 56.3 LIRPF sin incremento ni disminución autonómica."
+        },
+        {
+          "scope": "AragonGeneralScale",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "AragonGeneralScale",
+          "name": "personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance",
+          "note": "Art. 56.3 LIRPF: mínimo aplicable al gravamen autonómico; en Aragón coincide con el estatal."
+        },
+        {
+          "scope": "AragonGeneralScale",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 7.k LIRPF: anualidades por alimentos a favor de los hijos ya calificadas por el llamador (art. 75 LIRPF). Es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "AragonGeneralScale",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Arts. 64 y 75 LIRPF: derecho de los hijos al mínimo por descendientes del art. 58, que decide el incremento del mínimo del art. 75."
+        },
+        {
+          "scope": "AragonSavingsScale",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "AragonGrossTax",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "AragonGrossTax",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        }
+      ],
+      "rounding_notes": [
+        "La cuota es la resta de dos importes de escala: los dos son importes legales (`scale_gross_tax` de `Fiscal_math.ProgressiveScale`, que redondea al céntimo) y la resta es exacta, sin cadena en `decimal` que arrastrar (ADR 003 §3.c.2).",
+        "`regional_general_average_tax_rate` se calcula en `decimal` y se redondea una sola vez a cuatro decimales de fracción (ADR 003 §3.e.2); es un tipo, no un importe.",
+        "`AragonMinimumAllocation` no multiplica ni divide: resta importes en `money` y acota con `Money.min`/`Money.max` (art. 56.2 LIRPF)."
+      ],
+      "notes": [
+        "Copia literal de la tabla del art. 110-1 con sus cuatro columnas, incluida la de «Cuota íntegra – Euros». Cada límite pertenece al tramo inferior y la columna cierra al céntimo: 13.072,50 × 9,50 % = 1.241,89; 8.137,50 × 12 % = 976,50 y 1.241,89 + 976,50 = 2.218,39; 15.750 × 15 % = 2.362,50 y 2.218,39 + 2.362,50 = 4.580,89; 15.540 × 18,5 % = 2.874,90 y 4.580,89 + 2.874,90 = 7.455,79; 7.500 × 20,5 % = 1.537,50 y 7.455,79 + 1.537,50 = 8.993,29; 20.000 × 23 % = 4.600 y 8.993,29 + 4.600 = 13.593,29; 10.000 × 24 % = 2.400 y 13.593,29 + 2.400 = 15.993,29; 40.000 × 25 % = 10.000 y 15.993,29 + 10.000 = 25.993,29. Es la prueba aritmética de ADR 003 §1.2.",
+        "La tabla se declara como `list of Fiscal_math.ScaleBracket` y se aplica con `Fiscal_math.ProgressiveScale`; ningún módulo declara un tipo de escala propio (docs/GLOSSARY.md § Aritmética fiscal).",
+        "La cuota íntegra autonómica de la base general es escala(base) − escala(parte de la base que corresponde al mínimo personal y familiar) (art. 74.1.1.º y 2.º LIRPF), el mismo esquema de `State_gross_tax.StateGeneralScale` (W1-15).",
+        "Aragón no regula mínimo personal y familiar propio: el capítulo I del título I del Decreto Legislativo 1/2005 va del art. 110-1 (escala) al 110-22 (deducciones) y no contiene ningún artículo de mínimo. Por el art. 56.3 LIRPF el mínimo aplicable a las dos capas es el estatal (arts. 57 a 61), que entra por `personal_and_family_allowance` desde W1-11.",
+        "El art. 75 LIRPF (anualidades por alimentos a favor de los hijos) es común a las dos capas: se calca la estructura ya auditada de `StateGeneralScale` y se sustituye el mínimo estatal por el mismo mínimo, porque en Aragón coinciden.",
+        "La escala del ahorro (art. 76 LIRPF) no es competencia de la Comunidad: se transcribe la del texto estatal fijado (6.000, 50.000, 200.000 y 300.000 euros; 9,5 %, 10,5 %, 11,5 %, 13,5 % y 15 %), modulada por la parte del mínimo que corresponde a la base del ahorro (art. 56.2 LIRPF).",
+        "El art. 78 LIRPF, que regulaba el tramo autonómico de la deducción por inversión en vivienda habitual, está suprimido con efectos 1 de enero de 2013: no hay tramo autonómico que sumar a las deducciones de los arts. 110-7 y 110-10, que fijan su porcentaje propio.",
+        "El tipo medio del art. 74.2 se devuelve como fracción en [0, 1] y `Absent` con base cero (ADR 003 §3.e.2 y §3.e.4, divergencias D-4 y D-5).",
+        "Precondición del llamador: `general_taxable_base` puede ser negativa (arts. 48.a y 50.3 LIRPF) y la escala se aplica a la parte positiva; el contrato de `AragonMinimumAllocation` documenta el caso, igual que `StateGrossTax.minimum_in_general_base`."
+      ],
+      "catala_metadata": "declaration scope AragonMinimumAllocation:\n  # Art. 56.2 LIRPF: el mínimo personal y familiar forma parte primero de la base\n  # liquidable general y, por el resto, de la del ahorro.\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 56.3 LIRPF: Aragón no aprueba importes propios de mínimo personal y familiar, así\n  # que el mínimo que se imputa a las bases es el estatal (arts. 57 a 61 LIRPF, W1-11).\n  input personal_and_family_allowance content money\n  internal minimum_not_in_general_base content money\n  output regional_minimum_in_general_base content money\n  output regional_minimum_in_savings_base content money\n\ndeclaration scope AragonGeneralScale:\n  # Art. 110-1 del Decreto Legislativo 1/2005: escala autonómica de la base liquidable\n  # general, con sus cuatro columnas.\n  # Art. 74.1.1.º LIRPF: se aplican los tipos aprobados por la Comunidad Autónoma.\n  input general_taxable_base content money\n  input personal_and_family_allowance content money\n  # Art. 74.1.2.º LIRPF: parte de la base liquidable general correspondiente al mínimo.\n  input regional_minimum_in_general_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k LIRPF) y\n  # derecho de los hijos al mínimo por descendientes del art. 58.\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  internal food_annuities_allowance_increase content money\n  internal art_75_minimum_subtraction_base content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  food_annuities_scale scope Fiscal_math.ProgressiveScale\n  remaining_general_base_scale scope Fiscal_math.ProgressiveScale\n  art_75_minimum_scale scope Fiscal_math.ProgressiveScale\n  # La cuota es la resta de dos importes de escala ya redondeados al céntimo por\n  # `Fiscal_math.ProgressiveScale`, sin cadena en `decimal` (ADR 003 §3.c.2).\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output regional_general_gross_tax content money\n  # Art. 74.2 LIRPF: tipo medio general autonómico «expresado con dos decimales», como\n  # fracción en [0, 1] (ADR 003 §3.e.2) y `Absent` si la base liquidable general es cero\n  # (ADR 003 §3.e.4).\n  output regional_general_average_tax_rate content optional of decimal\n\ndeclaration scope AragonSavingsScale:\n  # Art. 76 LIRPF: la escala del ahorro no es competencia autonómica; se aplica la del texto\n  # estatal fijado, modulada por la parte del mínimo del art. 56.2 que corresponde al ahorro.\n  input savings_taxable_base content money\n  input regional_minimum_in_savings_base content money\n  internal regional_savings_scale_tax content money\n  internal regional_savings_minimum_tax content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  output regional_savings_scale content list of Fiscal_math.ScaleBracket\n  output regional_savings_gross_tax content money\n\ndeclaration scope AragonGrossTax:\n  # Art. 73 LIRPF: «La cuota íntegra autonómica del Impuesto será la suma de las cuantías\n  # resultantes de aplicar los tipos de gravamen, a los que se refieren los artículos 74 y\n  # 76 de esta Ley, a la base liquidable general y del ahorro, respectivamente».\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  input personal_and_family_allowance content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k LIRPF).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  minimum_allocation_scope scope AragonMinimumAllocation\n  general_scale_scope scope AragonGeneralScale\n  savings_scale_scope scope AragonSavingsScale\n  # Parte de cada base que corresponde al mínimo personal y familiar (art. 56.2), tal como la\n  # reparte `AragonMinimumAllocation`, para alimentar las dos escalas.\n  internal regional_minimum_in_general_base content money\n  internal regional_minimum_in_savings_base content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "3602d22747063dbfdc483b8c3d9f6fc4c9637a2032aad33e824625fe9bc64df8",
+      "scope_count": 4,
+      "target_file": "src/ccaa/2026/aragon/aragon_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_scale_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-AR-02",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Aragon_birth_and_disability_deductions",
+      "title": "Deducciones por nacimiento o adopción del tercer hijo y por discapacidad de los hijos",
+      "articles": [
+        "Aragón 110-2",
+        "Aragón 110-3"
+      ],
+      "additional_articles": [
+        "LIRPF 57",
+        "LIRPF 58",
+        "Aragón 160-1",
+        "Aragón 160-2"
+      ],
+      "module_header": "> Module Aragon_birth_and_disability_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "tercer_hijo": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:178-197",
+        "discapacidad_hijo": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:198-213",
+        "regimen_fiscalidad_diferenciada": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1805-1832",
+        "beneficios_irpf": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1833-1876",
+        "minimo_contribuyente": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2116-2131",
+        "minimo_descendientes": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2132-2159"
+      },
+      "scopes": [
+        "AragonThirdOrLaterChildDeduction",
+        "AragonDisabledChildBirthDeduction"
+      ],
+      "boundary_thresholds": [
+        "$21,000.00",
+        "$35,000.00",
+        "33 %"
+      ],
+      "threshold_articles": {
+        "$21,000.00": "art. 110-2.b), «no sea superior a 35.000 euros en declaración conjunta y 21.000 euros en declaración individual»",
+        "$35,000.00": "art. 110-2.b), límite en declaración conjunta",
+        "33 %": "art. 110-3, «un grado de discapacidad igual o superior al 33 por 100»"
+      },
+      "fixed_amounts": [
+        "$500.00",
+        "$600.00",
+        "$720.00",
+        "$200.00",
+        "$240.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AragonThirdOrLaterChildDeduction",
+          "name": "third_or_later_child_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AragonDisabledChildBirthDeduction",
+          "name": "disabled_child_birth_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonThirdOrLaterChildDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AragonThirdOrLaterChildDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AragonThirdOrLaterChildDeduction",
+          "name": "taxpayer_personal_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TaxpayerPersonalAllowance",
+          "from_name": "taxpayer_personal_allowance",
+          "status": "mismatch",
+          "note": "Art. 110-2.b) y art. 110-10.1.d): «el mínimo del contribuyente». El módulo `Minimo_personal` publica esta salida y `docs/WAVE1_BACKLOG.json` todavía no la lista en su `produces`; el Integrador debe añadirla."
+        },
+        {
+          "scope": "AragonThirdOrLaterChildDeduction",
+          "name": "descendants_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "DescendantsAllowance",
+          "from_name": "descendants_allowance",
+          "status": "mismatch",
+          "note": "Art. 110-2.b): «el mínimo por descendientes». Mismo hueco de contrato que `taxpayer_personal_allowance`."
+        },
+        {
+          "scope": "AragonThirdOrLaterChildDeduction",
+          "name": "differentiated_taxation_regime",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Arts. 160-1.2 y 160-1.3: residencia habitual en asentamientos rurales de los rangos VIII, IX o X con ISDT inferior a 100, durante el año y los cuatro siguientes. Los rangos y el índice vienen de la Estrategia de Ordenación Territorial de Aragón, que no está en `sources/`: entra como hecho del llamador."
+        }
+      ],
+      "rounding_notes": [
+        "La cuantía por hijo se compone en `decimal` (importe base × 1,2 si procede) y se convierte a `money` una sola vez; el prorrateo se aplica al producto ya redondeado y la suma se hace en `money` (ADR 003 §3.d.1 y §4.1).",
+        "Cada hijo lleva su propio número de contribuyentes con derecho (`taxpayers_sharing_deduction`, entero ≥ 1), como el art. 61.1.ª LIRPF exige para el mínimo por descendientes: un hijo compartido por dos progenitores y otro por tres no llevan el mismo divisor (ADR 004 §8)."
+      ],
+      "notes": [
+        "Art. 110-2.a): 500 euros por cada nacimiento o adopción del tercer hijo o sucesivos, solo en el período impositivo en que se produce; art. 110-2.b): 600 euros si la suma de las bases imponibles general y del ahorro menos el mínimo del contribuyente y el mínimo por descendientes no supera 21.000 euros en individual ni 35.000 en conjunta.",
+        "Art. 160-2.1: el importe del art. 110-2 «se incrementará un 20 por 100» con el régimen de fiscalidad diferenciada. El Manual práctico de Renta 2025 (Aragón, «Por nacimiento o adopción del tercer hijo o sucesivos») publica el cuadro completo: 500 y 600 euros en régimen general y 600 y 720 en el régimen diferenciado, y añade que «Ambas cuantías son incompatibles entre sí» dentro de cada régimen.",
+        "La incompatibilidad entre las dos cuantías del art. 110-2 (500 o 600) no es una elección del contribuyente: la resuelve el límite de renta del art. 110-2.b) y el scope la modela con `label`/`exception`, nunca con una condición negativa del llamador (AGENTS.md §1.2). Sí es del contribuyente la elección entre la deducción del art. 110-3 y la del art. 110-16, que vive en `incompatibilities` (W2-AR-03).",
+        "Art. 110-3: 200 euros por cada hijo nacido o adoptado con discapacidad igual o superior al 33 por 100 referida a la fecha de devengo, compatible con la del art. 110-2 (el propio precepto lo dice y el Manual lo confirma). Art. 160-2.2: 240 euros con el régimen de fiscalidad diferenciada.",
+        "Art. 110-2.c) y art. 110-3, párrafo tercero: la deducción corresponde al contribuyente con quien conviven los hijos y se prorratea por partes iguales cuando conviven con más de uno. La convivencia se determina a la fecha de devengo (Manual, «la deducción corresponderá al contribuyente con quien conviva el hijo nacido o adoptado a la fecha de devengo del impuesto (normalmente, el 31 de diciembre)»).",
+        "Los dos límites de renta del art. 110-2.b) restan solo el mínimo del contribuyente y el mínimo por descendientes, no el mínimo por ascendientes ni el mínimo por discapacidad: el Manual identifica esas dos magnitudes con «la suma de las casillas [0511] y [0513] de la declaración».",
+        "El mínimo del contribuyente y el mínimo por descendientes que entran son los estatales (arts. 57 y 58 LIRPF) porque Aragón no aprueba importes propios de mínimo (arts. 110-1 a 110-22). Si una reforma aragonesa los aprobara, esta spec se recongela."
+      ],
+      "catala_metadata": "declaration structure AragonBornOrAdoptedChild:\n  # Arts. 110-2 y 110-3: hijo nacido o adoptado en el período impositivo; para el art. 110-2\n  # solo llegan los hijos tercero y sucesivos.\n  data disability_level content Fiscal_types.DisabilityLevel\n  # Art. 110-2.c), párrafo segundo, y art. 110-3, párrafo tercero: contribuyentes con quienes\n  # convive el hijo, que prorratean la deducción por partes iguales. Precondición: entero >= 1.\n  data taxpayers_sharing_deduction content integer\n\ndeclaration scope AragonThirdOrLaterChildDeduction:\n  # Art. 110-2.a): 500 euros por cada nacimiento o adopción del tercer hijo o sucesivos. Un\n  # elemento por hijo, porque el prorrateo del apartado c) es por hijo.\n  input children_from_third_onward content list of AragonBornOrAdoptedChild\n  # Art. 110-2.b): suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  # Arts. 57 y 58 LIRPF: mínimo del contribuyente y mínimo por descendientes que el apartado b)\n  # resta de esa suma (casillas [0511] y [0513] del Manual).\n  input taxpayer_personal_allowance content money\n  input descendants_allowance content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Arts. 160-1 y 160-2.1: el importe se incrementa un 20 por 100 cuando resulta aplicable el\n  # régimen de fiscalidad diferenciada del medio rural (hecho acreditado del llamador).\n  input differentiated_taxation_regime content boolean\n  internal income_limit_met content boolean\n  internal deduction_per_child content money\n  output third_or_later_child_deduction content money\n\ndeclaration scope AragonDisabledChildBirthDeduction:\n  # Art. 110-3: 200 euros por cada hijo nacido o adoptado con un grado de discapacidad igual o\n  # superior al 33 por 100 a la fecha de devengo.\n  input children_with_disability content list of AragonBornOrAdoptedChild\n  # Art. 160-2.2: 240 euros cuando resulta aplicable el régimen de fiscalidad diferenciada.\n  input differentiated_taxation_regime content boolean\n  internal deduction_per_child content money\n  output disabled_child_birth_deduction content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "4688210cb5ee9aea6d93a6c11ff0684f7bbce2ca824e4f55be909fac882f2314",
+      "scope_count": 2,
+      "target_file": "src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_birth_and_disability_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_birth_and_disability_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-AR-03",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Aragon_adoption_and_first_child_deductions",
+      "title": "Deducciones por adopción internacional y por el primer y segundo hijo en municipios de menos de 10.000 habitantes",
+      "articles": [
+        "Aragón 110-4",
+        "Aragón 110-16"
+      ],
+      "additional_articles": [
+        "Aragón 110-3",
+        "Aragón 160-1",
+        "Aragón 160-2"
+      ],
+      "module_header": "> Module Aragon_adoption_and_first_child_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "adopcion_internacional": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:214-237",
+        "primer_segundo_hijo": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:460-479",
+        "regimen_fiscalidad_diferenciada": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1833-1876"
+      },
+      "scopes": [
+        "AragonInternationalAdoptionDeduction",
+        "AragonFirstAndSecondChildRuralDeduction"
+      ],
+      "boundary_thresholds": [
+        "$23,000.00",
+        "$35,000.00"
+      ],
+      "threshold_articles": {
+        "$23,000.00": "art. 110-16.1.a), párrafo segundo, «No obstante, esta deducción será de 200 y 300 euros, respectivamente, cuando la cantidad resultante de la suma de la base imponible general y la base imponible del ahorro no sea superior a 35.000 euros en declaración conjunta y 23.000 euros en declaración individual»",
+        "$35,000.00": "art. 110-16.1.a), párrafo segundo, límite en declaración conjunta"
+      },
+      "fixed_amounts": [
+        "$600.00",
+        "$720.00",
+        "$100.00",
+        "$150.00",
+        "$200.00",
+        "$300.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AragonInternationalAdoptionDeduction",
+          "name": "international_adoption_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AragonFirstAndSecondChildRuralDeduction",
+          "name": "first_and_second_child_rural_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonFirstAndSecondChildRuralDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AragonFirstAndSecondChildRuralDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AragonFirstAndSecondChildRuralDeduction",
+          "name": "resided_in_small_municipality",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-16.2: residencia en el año del nacimiento y en el anterior en municipios aragoneses de población de derecho inferior a 10.000 habitantes. La relación de municipios la publica la AEAT y no está en `sources/`: entra como hecho acreditado del llamador."
+        },
+        {
+          "scope": "AragonInternationalAdoptionDeduction",
+          "name": "differentiated_taxation_regime",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Arts. 160-1.2 y 160-1.3: régimen especial de fiscalidad diferenciada del medio rural (rangos VIII, IX o X e ISDT inferior a 100)."
+        }
+      ],
+      "rounding_notes": [
+        "La cuantía por hijo se compone en `decimal` y se convierte a `money` una sola vez; el prorrateo por partes iguales se aplica después, también en `decimal`, y la suma se hace en `money` (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "Art. 110-4.1: 600 euros por cada hijo adoptado en el período impositivo en una adopción internacional, que se entiende producida cuando se dicta la resolución judicial constitutiva. Art. 160-2.3: 720 euros con el régimen de fiscalidad diferenciada (Manual práctico de Renta 2025, Aragón, «Por adopción internacional de niños»).",
+        "Art. 110-4.2: la deducción es compatible con las de los arts. 110-2, 110-3 y 110-16, y el Manual lo confirma nombrando las tres. No hay incompatibilidad que declarar para el art. 110-4.",
+        "Art. 110-16.1.a): 100 euros por el primer hijo y 150 por el segundo, o 200 y 300 cuando la suma de las bases imponibles general y del ahorro no supera 23.000 euros en individual ni 35.000 en conjunta. El art. 110-16 no figura en el art. 160-2, así que no tiene incremento por el régimen de fiscalidad diferenciada: el Manual publica una sola tabla de cuantías.",
+        "Art. 110-16.2: la deducción solo la aplica quien haya residido en el año del nacimiento y en el anterior en municipios aragoneses de población de derecho inferior a 10.000 habitantes. Es un hecho del llamador (la relación de municipios no está en `sources/`).",
+        "Art. 110-16.3: la deducción es incompatible con la del art. 110-3 «cuando se trate del mismo hijo», y el Manual precisa que el contribuyente «puede optar por la que sea más favorable». La incompatibilidad se declara en `incompatibilities` con `chooser: \"contribuyente\"` y la resuelve el llamador entregando $0 en la que no aplique (ADR 004 §2).",
+        "Arts. 110-4.3 y 110-16.1.b): prorrateo por partes iguales cuando los hijos conviven con más de un contribuyente; el prorrateo es por hijo, de ahí que el número de contribuyentes viva en la estructura."
+      ],
+      "catala_metadata": "declaration structure AragonBirthOrAdoptionChild:\n  # Art. 110-16.1.a): 100 euros por el primer hijo y 150 por el segundo (200 y 300 con el\n  # límite de renta). Art. 110-4.1: 600 euros por cada hijo adoptado (720 con el régimen de\n  # fiscalidad diferenciada).\n  data birth_ordinal content integer\n  # Arts. 110-4.3 y 110-16.1.b): contribuyentes con quienes convive el hijo, que prorratean la\n  # deducción por partes iguales. Precondición: entero >= 1.\n  data taxpayers_sharing_deduction content integer\n\ndeclaration scope AragonInternationalAdoptionDeduction:\n  # Art. 110-4.1: 600 euros por cada hijo adoptado en el período impositivo en una adopción\n  # internacional (resolución judicial constitutiva).\n  input adopted_children content list of AragonBirthOrAdoptionChild\n  # Art. 160-2.3: 720 euros cuando resulta aplicable el régimen de fiscalidad diferenciada.\n  input differentiated_taxation_regime content boolean\n  internal deduction_per_child content money\n  output international_adoption_deduction content money\n\ndeclaration scope AragonFirstAndSecondChildRuralDeduction:\n  # Art. 110-16.1.a): hijos primeros y segundos nacidos o adoptados en el período impositivo.\n  input born_or_adopted_children content list of AragonBirthOrAdoptionChild\n  # Art. 110-16.2: residencia en el año del nacimiento y en el anterior en municipios aragoneses\n  # de población de derecho inferior a 10.000 habitantes (hecho del llamador).\n  input resided_in_small_municipality content boolean\n  # Art. 110-16.1.a), párrafo segundo: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal deduction_per_child content money\n  output first_and_second_child_rural_deduction content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "5852d42801090bfe1e1d1e834087de9a007c788815a05b9fa30dcd91a7f4c452",
+      "scope_count": 2,
+      "target_file": "src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_adoption_and_first_child_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_adoption_and_first_child_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-AR-05",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Aragon_ecological_and_research_donations_deduction",
+      "title": "Deducción por donaciones con finalidad ecológica y en investigación y desarrollo científico y técnico",
+      "articles": [
+        "Aragón 110-6"
+      ],
+      "additional_articles": [
+        "Ley 49/2002 arts. 2 y 3",
+        "LIRPF 73"
+      ],
+      "module_header": "> Module Aragon_ecological_and_research_donations_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "donaciones_ecologicas": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:258-273",
+        "cuota_integra_art_73": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2630-2633"
+      },
+      "scopes": [
+        "AragonEcologicalAndResearchDonationsDeduction"
+      ],
+      "boundary_thresholds": [
+        "10 %"
+      ],
+      "threshold_articles": {
+        "10 %": "art. 110-6, «hasta el límite del 10 por 100 de dicha cuota»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AragonEcologicalAndResearchDonationsDeduction",
+          "name": "ecological_and_research_donations_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonEcologicalAndResearchDonationsDeduction",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-AR-01",
+          "from_scope": "AragonGrossTax",
+          "from_name": "regional_gross_tax",
+          "note": "Art. 110-6: el límite es el 10 por 100 de «dicha cuota», que el Manual identifica con la cuota íntegra autonómica total, casilla [0546]."
+        },
+        {
+          "scope": "AragonEcologicalAndResearchDonationsDeduction",
+          "name": "donations_to_eligible_entities",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-6.a) y b): donaciones dinerarias puras y simples a la Comunidad Autónoma de Aragón y sus organismos con esa finalidad, o a entidades de la Ley 49/2002 inscritas en los registros aragoneses cuyo fin exclusivo o principal sea la defensa del medio ambiente o la I+D. La calificación de la entidad la acredita el llamador."
+        }
+      ],
+      "rounding_notes": [
+        "El 20 por 100 de la donación se compone en `decimal` y se convierte a `money` una sola vez; después se aplica el tope del 10 por 100 de la cuota con `Money.min` (ADR 003 §3.d.1).",
+        "La comparación con el 10 por 100 de la cuota se hace en `money` sobre la cuota ya redondeada, que es un importe legal (ADR 003 §3.b)."
+      ],
+      "notes": [
+        "Art. 110-6: deducción del 20 por 100 del importe de las donaciones dinerarias puras y simples, «hasta el límite del 10 por 100 de dicha cuota». El Manual práctico de Renta 2025 (Aragón, «Por donaciones con finalidad ecológica y en investigación y desarrollo científico y técnico») concreta que la cuota es la íntegra autonómica, casilla [0546], es decir la suma de las cuotas de las bases general y del ahorro (art. 73 LIRPF). Por eso el scope consume `regional_gross_tax` de W2-AR-01 y no `general_tax_base`.",
+        "La entrega a una entidad de las letras a) o b) con el fin exclusivo o principal exigido y la inscripción en el registro aragonés son hechos que acredita el llamador: `donations_to_eligible_entities` es la donación ya calificada, no el importe bruto de cualquier donativo.",
+        "La donación estatal del art. 68.3 LIRPF tiene su propio régimen y su propio límite (art. 69.1 LIRPF); esta deducción autonómica no lo modifica ni se minora por él, porque el art. 110-6 no lo prevé y el Manual no lo menciona."
+      ],
+      "catala_metadata": "declaration scope AragonEcologicalAndResearchDonationsDeduction:\n  # Art. 110-6: donaciones dinerarias puras y simples a las entidades de las letras a) y b), ya\n  # calificadas por el llamador (fin exclusivo o principal de defensa del medio ambiente o de\n  # investigación y desarrollo científico y técnico e inscripción en los registros aragoneses).\n  input donations_to_eligible_entities content money\n  # Art. 110-6: «hasta el límite del 10 por 100 de dicha cuota»; la cuota es la íntegra\n  # autonómica total (art. 73 LIRPF, casilla [0546] del Manual).\n  input regional_gross_tax content money\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  internal donation_deduction content money\n  output ecological_and_research_donations_deduction content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "41166e2115efb77a4c6b87049580a504e7b0f4cfc164055c44a74021b47fc801",
+      "scope_count": 1,
+      "target_file": "src/ccaa/2026/aragon/aragon_ecological_and_research_donations_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_ecological_and_research_donations_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_ecological_and_research_donations_deduction_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-AR-07",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Aragon_investment_deductions",
+      "title": "Deducciones por inversión en el segmento de empresas en expansión del MAB, en entidades nuevas y en entidades de la economía social",
+      "articles": [
+        "Aragón 110-8",
+        "Aragón 110-9",
+        "Aragón 110-19"
+      ],
+      "additional_articles": [
+        "LIRPF 68.1",
+        "Ley 5/2011 de Economía Social",
+        "Ley 19/1991 art. 4.8.2.a)"
+      ],
+      "module_header": "> Module Aragon_investment_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "mercado_alternativo_bursatil": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:290-307",
+        "entidades_nuevas": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:308-333",
+        "economia_social": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:504-531",
+        "base_maxima_estatal": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2384-2551"
+      },
+      "scopes": [
+        "AragonMABExpansionInvestmentDeduction",
+        "AragonNewCompanyInvestmentDeduction",
+        "AragonSocialEconomyInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$10,000.00",
+        "$4,000.00",
+        "$100,000.00"
+      ],
+      "threshold_articles": {
+        "$10,000.00": "art. 110-8.1, «El importe máximo de esta deducción es de 10.000 euros»",
+        "$4,000.00": "art. 110-9.2 y art. 110-19.1, «El importe máximo de esta deducción es de 4.000 euros»",
+        "$100,000.00": "art. 110-9.2, por remisión al art. 68.1 LIRPF: «La base máxima de deducción será de 100.000 euros anuales y estará formada por el valor de adquisición de las acciones o participaciones suscritas»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AragonMABExpansionInvestmentDeduction",
+          "name": "mab_expansion_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AragonNewCompanyInvestmentDeduction",
+          "name": "new_company_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AragonSocialEconomyInvestmentDeduction",
+          "name": "social_economy_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonMABExpansionInvestmentDeduction",
+          "name": "investment_in_mab_expansion_segment",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-8.1: cantidades invertidas en la suscripción de acciones por ampliación de capital en el segmento de empresas en expansión del MAB. Los requisitos del apartado 2 (participación no superior al 10 %, permanencia de dos años y domicilio en Aragón) los acredita el llamador."
+        },
+        {
+          "scope": "AragonNewCompanyInvestmentDeduction",
+          "name": "investment_exceeding_state_maximum_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-9.2: «la cuantía invertida que supere la base máxima de la deducción prevista en el citado artículo 68.1» (100.000 euros anuales). `State_deductions` (W1-16) publica la deducción estatal, no la base: el exceso lo calcula el llamador."
+        },
+        {
+          "scope": "AragonSocialEconomyInvestmentDeduction",
+          "name": "social_economy_contributions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-19.1: aportaciones realizadas con la finalidad de ser socio de entidades de la economía social del apartado 2, con los requisitos de participación no superior al 40 %, domicilio en Aragón y permanencia de cinco años: todos hechos del llamador."
+        }
+      ],
+      "rounding_notes": [
+        "Cada scope compone el porcentaje en `decimal` y convierte a `money` una sola vez; el tope se aplica después con `Money.min` (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "Art. 110-8.1: 20 por 100 de las cantidades invertidas en la suscripción de acciones por acuerdos de ampliación de capital en el segmento de empresas en expansión del MAB, con un máximo de 10.000 euros. Art. 110-9.1 y 9.2: 20 por 100 de lo invertido en la constitución o ampliación de capital de sociedades del art. 68.1 LIRPF, solo sobre la cuantía que supere la base máxima estatal (100.000 euros), con un máximo de 4.000 euros. Art. 110-19.1: 20 por 100 de las aportaciones para ser socio de entidades de la economía social, con un máximo de 4.000 euros. El Manual práctico de Renta 2025 (Aragón) reproduce las tres cuantías y los tres topes.",
+        "Art. 110-8.3, 110-9.6 y 110-19.4: las tres deducciones son incompatibles entre sí «para las mismas inversiones». El art. 110-19.4 cita los «artículos 110-8 y 110.9» (errata del texto consolidado por «110-9»), y el Manual lo lee igual: cada una declara la incompatibilidad con las otras dos. Se declara un único grupo en `incompatibilities` con `chooser: \"contribuyente\"` (ADR 004 §2).",
+        "Art. 110-9.3: si el contribuyente transmite las acciones y opta por la exención del art. 38.2 LIRPF, solo forma parte de la base de la deducción la parte de la reinversión que exceda del importe total obtenido en la transmisión. Ese acotado lo aporta el llamador en la misma magnitud `investment_exceeding_state_maximum_base`, ya depurada.",
+        "Art. 110-8.3 y 110-19.3: el incumplimiento de los requisitos obliga a devolver la deducción con intereses en el ejercicio del incumplimiento; no genera importe en este período impositivo y no se modela aquí.",
+        "Los requisitos de participación máxima (10 por 100 del capital en el art. 110-8.2.a), 40 por 100 en el art. 110-19.2.1), permanencia mínima y domicilio social y fiscal en Aragón son hechos que acredita el llamador: el módulo recibe el importe que ya da derecho a la deducción."
+      ],
+      "catala_metadata": "declaration scope AragonMABExpansionInvestmentDeduction:\n  # Art. 110-8.1: 20 % de las cantidades invertidas en la suscripción de acciones por ampliación\n  # de capital en el segmento de empresas en expansión del Mercado Alternativo Bursátil, con un\n  # máximo de 10.000 euros. Los requisitos del apartado 2 los acredita el llamador.\n  input investment_in_mab_expansion_segment content money\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output mab_expansion_investment_deduction content money\n\ndeclaration scope AragonNewCompanyInvestmentDeduction:\n  # Art. 110-9.2: la deducción solo procede sobre la cuantía invertida que supere la base máxima\n  # del art. 68.1 LIRPF (100.000 euros anuales), que el llamador entrega ya calculada y, en su\n  # caso, depurada por la regla de reinversión del apartado 3. Máximo de 4.000 euros.\n  input investment_exceeding_state_maximum_base content money\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output new_company_investment_deduction content money\n\ndeclaration scope AragonSocialEconomyInvestmentDeduction:\n  # Art. 110-19.1: 20 % de las aportaciones realizadas con la finalidad de ser socio de\n  # entidades de la economía social del apartado 2, con un máximo de 4.000 euros.\n  input social_economy_contributions content money\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output social_economy_investment_deduction content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "86c19c330377e3845abd9e7e8cba23f528ba8c89d4dae8174c90ba16026a33b5",
+      "scope_count": 3,
+      "target_file": "src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_investment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_investment_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-AR-08",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Aragon_school_materials_deduction",
+      "title": "Deducción por adquisición de libros de texto y material escolar",
+      "articles": [
+        "Aragón 110-11"
+      ],
+      "additional_articles": [
+        "LIRPF 58",
+        "Aragón 160-1",
+        "Aragón 160-2"
+      ],
+      "module_header": "> Module Aragon_school_materials_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "libros_material": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:362-411",
+        "beneficios_irpf": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:1833-1876"
+      },
+      "scopes": [
+        "AragonSchoolMaterialsDeduction"
+      ],
+      "boundary_thresholds": [
+        "$12,000.00",
+        "$20,000.00",
+        "$25,000.00",
+        "$6,500.00",
+        "$10,000.00",
+        "$12,500.00",
+        "$30,000.00",
+        "$40,000.00"
+      ],
+      "threshold_articles": {
+        "$12,000.00": "art. 110-11.2.1.a), «Hasta 12.000 euros: 100 euros por descendiente»",
+        "$20,000.00": "art. 110-11.2.1.a), «Entre 12.000,01 y 20.000,00 euros: 50 euros por descendiente»",
+        "$25,000.00": "art. 110-11.2.1.a), «Entre 20.000,01 y 25.000,00 euros: 37,50 euros por descendiente» y art. 110-11.5.a), límite de acceso en tributación conjunta",
+        "$6,500.00": "art. 110-11.2.2.a), «Hasta 6.500 euros: 50 euros por descendiente»",
+        "$10,000.00": "art. 110-11.2.2.a), «Entre 6.500,01 y 10.000,00 euros: 37,50 euros por descendiente»",
+        "$12,500.00": "art. 110-11.2.2.a), «Entre 10.000,01 y 12.500,00 euros: 25 euros por descendiente» y art. 110-11.5.a), límite de acceso en tributación individual",
+        "$30,000.00": "art. 110-11.5.b), límite de acceso en tributación individual para familias numerosas",
+        "$40,000.00": "art. 110-11.5.b), límite de acceso en tributación conjunta para familias numerosas"
+      },
+      "fixed_amounts": [
+        "$100.00",
+        "$50.00",
+        "$37.50",
+        "$150.00",
+        "$75.00",
+        "$120.00",
+        "$60.00",
+        "$45.00",
+        "$180.00",
+        "$90.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AragonSchoolMaterialsDeduction",
+          "name": "school_materials_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonSchoolMaterialsDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AragonSchoolMaterialsDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AragonSchoolMaterialsDeduction",
+          "name": "large_family_title",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-11.2.1.b) y 2.2.b): condición legal de «familia numerosa» en los términos de la Ley 40/2003, de 18 de noviembre. Hecho acreditado del llamador."
+        },
+        {
+          "scope": "AragonSchoolMaterialsDeduction",
+          "name": "differentiated_taxation_regime",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 160-2.6: los límites por descendiente de los puntos 2.1 y 2.2 del art. 110-11 se incrementan un 20 por 100 con el régimen de fiscalidad diferenciada."
+        }
+      ],
+      "rounding_notes": [
+        "La deducción es el 100 por 100 del gasto, así que no hay producto que redondear: el único cálculo por descendiente es `min(gasto, límite)` y la minoración por becas, todo en `money`, con suelo en `$0` (ADR 003 §4.1).",
+        "El límite por descendiente se compone en `decimal` cuando el régimen de fiscalidad diferenciada lo incrementa un 20 por 100 y se convierte a `money` una sola vez."
+      ],
+      "notes": [
+        "Art. 110-11.1: se deducen las cantidades destinadas a libros de texto y material escolar de Educación Primaria y Educación Secundaria Obligatoria de los descendientes. El Manual práctico de Renta 2025 (Aragón, «Por adquisición de libros de texto y material escolar») precisa que la deducción es «El 100 por 100 de las cantidades destinadas», de modo que el precepto no fija un porcentaje: el límite por descendiente es el que acota el importe.",
+        "Art. 110-11.2: los límites por descendiente dependen de la suma de las bases imponibles general y del ahorro y de la condición de familia numerosa: en conjunta 100, 50 y 37,50 euros (o 150 fijos) y en individual 50, 37,50 y 25 euros (o 75 fijos). Art. 160-2.6: los mismos límites se incrementan un 20 por 100 con el régimen de fiscalidad diferenciada, y el Manual publica directamente las cuantías incrementadas (120, 60, 45 y 180 en conjunta; 60, 45, 30 y 90 en individual).",
+        "El Manual precisa que «Los límites máximos de la deducción establecidos respecto a cada descendiente se aplican individualmente para cada uno de ellos, no pudiéndose aplicar de forma global»: el tope se agota por descendiente y va en `global_caps` con `scope: \"descendiente\"`. Con un descendiente que agota su límite y otro que no, el agregado daría de más (ADR 004 §8).",
+        "Art. 110-11.3: la deducción resultante se minora, por cada descendiente, en la cantidad de las becas y ayudas de cualquier Administración pública que cubran total o parcialmente esos gastos. El Manual lo lee igual («La deducción deberá minorarse, por cada descendiente, en la cantidad correspondiente a las becas y ayudas percibidas»): se minora la deducción, no la base, y el resultado se acota en `$0`.",
+        "Art. 110-11.4: solo cuentan los descendientes que dan derecho al mínimo por descendientes del art. 58 LIRPF; la lista llega depurada por el llamador.",
+        "Art. 110-11.5.a) y b): límites de acceso a la deducción de 25.000 euros en conjunta y 12.500 en individual con carácter general, y de 40.000 y 30.000 para familias numerosas. Son los mismos umbrales de los arts. 110-21 y 110-22 y se declaran en `global_caps`.",
+        "Art. 110-11.6: la deducción corresponde al ascendiente que ha satisfecho las cantidades; en el consorcio conyugal aragonés se atribuyen a ambos cónyuges por partes iguales. El reparto lo hace el llamador, que entrega por descendiente el gasto de este declarante.",
+        "Los equipos informáticos solo son material escolar cuando el centro ha optado por el material curricular exclusivamente digital (Manual). Es una calificación del gasto que aporta el llamador en `deductible_expense`."
+      ],
+      "catala_metadata": "declaration structure AragonSchoolMaterialsExpense:\n  # Art. 110-11.1 y 110-11.6: cantidades destinadas por este declarante a libros de texto y\n  # material escolar del descendiente. La deducción es el 100 % del gasto (Manual práctico de\n  # Renta 2025, Aragón), así que la base es el gasto ya atribuido, no un porcentaje.\n  data deductible_expense content money\n  # Art. 110-11.3: becas y ayudas percibidas que cubren total o parcialmente esos gastos; la\n  # deducción resultante se minora, por cada descendiente, en esa cantidad.\n  data public_scholarship_for_same_expenses content money\n\ndeclaration scope AragonSchoolMaterialsDeduction:\n  # Art. 110-11.4: solo llegan los descendientes que dan derecho al mínimo por descendientes del\n  # art. 58 LIRPF, con el gasto y la beca atribuidos a este declarante.\n  input descendants content list of AragonSchoolMaterialsExpense\n  # Art. 110-11.2 y 110-11.5: suma de las bases imponibles general y del ahorro, que fija el\n  # tramo del límite por descendiente y el acceso a la deducción.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 110-11.2.1.b) y 2.2.b): condición legal de familia numerosa (Ley 40/2003).\n  input large_family_title content boolean\n  # Art. 160-2.6: los límites por descendiente se incrementan un 20 por 100 con el régimen de\n  # fiscalidad diferenciada del medio rural.\n  input differentiated_taxation_regime content boolean\n  internal income_sum content money\n  internal access_limit_met content boolean\n  internal maximum_deduction_per_descendant content money\n  output school_materials_deduction content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "e9b741e753c2fedf98be5d6886e757ab0886b6801147813cb85739dbd4918cef",
+      "scope_count": 1,
+      "target_file": "src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_school_materials_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_school_materials_deduction_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-AR-09",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Aragon_rent_deductions",
+      "title": "Deducciones por arrendamiento de vivienda habitual tras dación en pago y por arrendamiento de vivienda social",
+      "articles": [
+        "Aragón 110-12",
+        "Aragón 110-13"
+      ],
+      "additional_articles": [
+        "Aragón 121-10",
+        "LIRPF 23",
+        "LIRPF 73",
+        "LIRPF 74"
+      ],
+      "module_header": "> Module Aragon_rent_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "dacion_en_pago": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:412-427",
+        "vivienda_social": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:428-439",
+        "dacion_operaciones": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:775-792",
+        "rendimientos_capital_inmobiliario": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:874-973"
+      },
+      "scopes": [
+        "AragonDacionEnPagoRentDeduction",
+        "AragonSocialHousingRentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$4,800.00",
+        "$15,000.00",
+        "$25,000.00"
+      ],
+      "threshold_articles": {
+        "$4,800.00": "art. 110-12.1, «con una base máxima de deducción de 4.800 euros anuales»",
+        "$15,000.00": "art. 110-12.1.a), «no sea superior a la cuantía de 15.000 euros en el supuesto de declaración individual»",
+        "$25,000.00": "art. 110-12.1.a), «o de 25.000 euros en el supuesto de declaración conjunta»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AragonDacionEnPagoRentDeduction",
+          "name": "dacion_en_pago_rent_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AragonSocialHousingRentDeduction",
+          "name": "social_housing_rent_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonDacionEnPagoRentDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AragonDacionEnPagoRentDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AragonDacionEnPagoRentDeduction",
+          "name": "rent_paid_after_dacion_en_pago",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-12.1: cantidades satisfechas por el arrendamiento de la vivienda habitual en los supuestos del art. 121-10 (adjudicación de la vivienda en pago de la deuda hipotecaria con contrato de arrendamiento con opción de compra) y con la fianza depositada. Los hechos los acredita el llamador."
+        },
+        {
+          "scope": "AragonSocialHousingRentDeduction",
+          "name": "regional_general_gross_tax",
+          "type": "money",
+          "from": "W2-AR-01",
+          "from_scope": "AragonGrossTax",
+          "from_name": "regional_general_gross_tax",
+          "note": "Art. 110-13.2: la base es «la cuota íntegra autonómica que corresponda a la base liquidable general derivada de los rendimientos netos de capital inmobiliario […] correspondientes a dichas viviendas», es decir una parte de la cuota íntegra autonómica de la base general que calcula W2-AR-01."
+        },
+        {
+          "scope": "AragonSocialHousingRentDeduction",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "AragonSocialHousingRentDeduction",
+          "name": "rental_general_taxable_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-13.2: parte de la base liquidable general derivada de los rendimientos netos de capital inmobiliario de las viviendas puestas a disposición del Plan de Vivienda Social de Aragón, ya reducidos por los apartados 2 y 3 del art. 23 LIRPF. La calcula el llamador con `Real_estate_income` (W1-04) como base de partida."
+        }
+      ],
+      "rounding_notes": [
+        "Art. 110-12: el 10 por 100 se aplica sobre la base acotada en 4.800 euros; el producto se compone en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.d.1).",
+        "Art. 110-13: la proporción de la cuota íntegra autonómica que corresponde a los arrendamientos se calcula en `decimal` (base de los arrendamientos ÷ base liquidable general) y se convierte a `money` una sola vez al aplicarla a la cuota; después se aplica el 30 por 100 en `decimal`, con un único redondeo final (ADR 003 §3.c.1 y §3.d.1)."
+      ],
+      "notes": [
+        "Art. 110-12.1: 10 por 100 de las cantidades satisfechas por el arrendamiento de la vivienda habitual en los supuestos de dación en pago del art. 121-10, con base máxima de 4.800 euros anuales y límite de renta de 15.000 euros en individual y 25.000 en conjunta (Manual práctico de Renta 2025, Aragón, «Por arrendamiento de vivienda habitual vinculado a determinadas operaciones de dación en pago»).",
+        "Art. 110-13.1 y 13.2: el arrendador que pone viviendas a disposición del Plan de Vivienda Social de Aragón deduce el 30 por 100 «en la cuota íntegra autonómica» y la base es la parte de esa cuota que corresponde a la base liquidable general derivada de los rendimientos netos de capital inmobiliario de esas viviendas, reducidos por los apartados 2 y 3 del art. 23 LIRPF.",
+        "El precepto no dice cómo se obtiene «la cuota íntegra autonómica que corresponda» a esa parte de la base: se aplica la proporción que la base de los arrendamientos representa en la base liquidable general sobre la cuota íntegra autonómica de la base general, que es el mismo reparto proporcional que ya usa `Differential_deductions.InternationalDoubleTaxation` (art. 80.2 LIRPF) y que fija el ADR 006 §2. Con base liquidable general cero la parte es `$0` (ADR 003 §3.e.4).",
+        "La puesta a disposición de una o más viviendas al Plan de Vivienda Social y el depósito de la fianza del art. 110-12.1.b) son hechos que acredita el llamador; la relación de viviendas y el número de ellas no cambia el cálculo, porque la base es la suma de la base liquidable general de todas ellas."
+      ],
+      "catala_metadata": "declaration scope AragonDacionEnPagoRentDeduction:\n  # Art. 110-12.1: 10 % de las cantidades satisfechas por el arrendamiento de la vivienda\n  # habitual en los supuestos de dación en pago del art. 121-10, con base máxima de 4.800 euros\n  # anuales.\n  input rent_paid_after_dacion_en_pago content money\n  # Art. 110-12.1.a): suma de las bases imponibles general y del ahorro (15.000 euros en\n  # individual y 25.000 en conjunta).\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal coefficient content decimal\n  internal maximum_deduction_base content money\n  internal eligible_base content money\n  output dacion_en_pago_rent_deduction content money\n\ndeclaration scope AragonSocialHousingRentDeduction:\n  # Art. 110-13.2: base de la deducción, «la cuota íntegra autonómica que corresponda a la base\n  # liquidable general derivada de los rendimientos netos de capital inmobiliario […] de dichas\n  # viviendas». La cuota y la base liquidable general vienen de W2-AR-01 y W1-14; la parte de\n  # base de los arrendamientos la aporta el llamador.\n  input regional_general_gross_tax content money\n  input general_taxable_base content money\n  input rental_general_taxable_base content money\n  internal rental_share content decimal\n  internal coefficient content decimal\n  internal deduction_base content money\n  output social_housing_rent_deduction content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "f73089641a6337417dcfa5ded5a582574e4a91906df20073bcad2b33d4d50e0c",
+      "scope_count": 2,
+      "target_file": "src/ccaa/2026/aragon/aragon_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_rent_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-AR-10",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Aragon_senior_and_transport_deductions",
+      "title": "Deducción para mayores de 70 años y deducción por adquisición de abonos de transporte público",
+      "articles": [
+        "Aragón 110-14",
+        "Aragón 110-20"
+      ],
+      "additional_articles": [
+        "LIRPF 61"
+      ],
+      "module_header": "> Module Aragon_senior_and_transport_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "mayores_70": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:440-449",
+        "abonos_transporte": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md:532-539",
+        "reglas_minimo": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2204-2229"
+      },
+      "scopes": [
+        "AragonOver70Deduction",
+        "AragonTransportPassDeduction"
+      ],
+      "boundary_thresholds": [
+        "$23,000.00",
+        "$35,000.00",
+        "$50.00",
+        "70 años"
+      ],
+      "threshold_articles": {
+        "$23,000.00": "art. 110-14.1.b), «no sea superior a 35.000 euros en declaración conjunta y 23.000 euros en declaración individual»",
+        "$35,000.00": "art. 110-14.1.b), límite en declaración conjunta",
+        "$50.00": "art. 110-20, «podrán aplicar una deducción por el importe de dichos gastos, con el límite de 50 euros»",
+        "70 años": "art. 110-14.1.a), «Que el contribuyente tenga 70 o más años de edad»"
+      },
+      "fixed_amounts": [
+        "$75.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "AragonOver70Deduction",
+          "name": "over_70_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AragonTransportPassDeduction",
+          "name": "transport_pass_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonOver70Deduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AragonOver70Deduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AragonOver70Deduction",
+          "name": "obtains_employment_or_business_income",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-14.1.a): «obtenga rendimientos integrables en la base imponible general, siempre que no procedan exclusivamente del capital». El Manual lo precisa: «El contribuyente debe necesariamente obtener algún rendimiento que provenga de los rendimientos del trabajo y/o de las actividades económicas»."
+        },
+        {
+          "scope": "AragonTransportPassDeduction",
+          "name": "transport_pass_expenses",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 110-20: gastos de abonos de transporte público unipersonales y nominales, incluidas las cuotas de sistemas públicos de alquiler de bicicletas."
+        }
+      ],
+      "rounding_notes": [
+        "Ninguno de los dos scopes multiplica ni divide: `AragonOver70Deduction` devuelve una cuantía fija y `AragonTransportPassDeduction` aplica `Money.min` con el límite de 50 euros (ADR 003 §3.b).",
+        "La edad se calcula con `Fiscal_types.CompletedAge` y `accrual_date` como referencia (art. 61.3.ª LIRPF); «70 o más años» es `completed_age >= 70` (ADR 002)."
+      ],
+      "notes": [
+        "Art. 110-14.1: 75 euros para el contribuyente de 70 o más años que obtenga rendimientos integrables en la base imponible general que no procedan exclusivamente del capital, con un límite de renta de 23.000 euros en individual y 35.000 en conjunta.",
+        "El Manual práctico de Renta 2025 (Aragón, «Para mayores de 70 años») concreta el requisito subjetivo: «El contribuyente debe necesariamente obtener algún rendimiento que provenga de los rendimientos del trabajo y/o de las actividades económicas», y aclara que las ganancias patrimoniales que no derivan de transmisiones se consideran rentas del capital a estos efectos. Por eso la entrada es el hecho booleano ya calificado y no un desglose de rentas.",
+        "Art. 110-20: deducción por el importe de los gastos de abonos de transporte público unipersonales y nominales, con el límite de 50 euros. La propia norma condiciona su aplicación: «Esta deducción se podrá aplicar una vez entre en vigor el reglamento que establezca las condiciones de su acceso, control y comprobación».",
+        "El Manual práctico de Renta 2025 no incluye el art. 110-20 entre las deducciones autonómicas de Aragón del ejercicio: su índice enumera 19 deducciones y no figura ninguna de abonos de transporte. Se congela el scope con la entrada `deduction_in_force` (booleano) y devuelve $0 mientras el reglamento no esté en vigor, para que la deducción nula por falta de vigencia no se confunda con una deducción nula por falta de gasto (mismo criterio que ADR 005 §10 para la deducción por celiaquía de Cataluña)."
+      ],
+      "catala_metadata": "declaration scope AragonOver70Deduction:\n  # Art. 110-14.1: 75 euros para el contribuyente de 70 o más años con rendimientos integrables\n  # en la base imponible general que no procedan exclusivamente del capital.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Art. 110-14.1.a): hecho ya calificado por el llamador (Manual: algún rendimiento del trabajo\n  # y/o de actividades económicas; las ganancias patrimoniales no derivadas de transmisión se\n  # consideran rentas del capital).\n  input obtains_employment_or_business_income content boolean\n  # Art. 110-14.1.b): suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal taxpayer_age content integer\n  internal income_limit_met content boolean\n  output over_70_deduction content money\n\ndeclaration scope AragonTransportPassDeduction:\n  # Art. 110-20: importe de los gastos de abonos de transporte público unipersonales y nominales,\n  # con el límite de 50 euros.\n  input transport_pass_expenses content money\n  # Art. 110-20, párrafo segundo: la deducción solo se aplica una vez en vigor el reglamento que\n  # fije las condiciones de su acceso, control y comprobación. Es un dato del llamador: el\n  # Manual de Renta 2025 no la incluye entre las deducciones de Aragón.\n  input deduction_in_force content boolean\n  internal maximum_deduction content money\n  output transport_pass_deduction content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "70dc0e540abc40c214e540c02b64d8fddaa72870633ac2ac05a30591f9f8cb33",
+      "scope_count": 2,
+      "target_file": "src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_senior_and_transport_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_senior_and_transport_deductions_oracle.catala_en.md"
     }
   ]
 }

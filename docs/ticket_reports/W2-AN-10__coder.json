@@ -1,0 +1,125 @@
+{
+  "ticket_id": "W2-AN-10",
+  "role": "coder",
+  "module": "Andalucia_legal_defence_and_donations_deductions",
+  "thresholds_verified": [
+    "$200.00",
+    "$150.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "21.1",
+      "summary": "La deducción es el importe satisfecho acotado por arriba en el límite legal de 200 euros con `Money.min` y por abajo en `$0`; no hay porcentaje ni prorrateo, de modo que no hay ninguna operación que redondear.",
+      "adr": "003"
+    },
+    {
+      "article": "22.1",
+      "summary": "El 10 % se arrastra como fracción en `decimal` sobre la donación y se convierte a `money` una sola vez con `$1.00 * (…)` en la salida, el único redondeo de la cadena.",
+      "adr": "003"
+    },
+    {
+      "article": "22.2",
+      "summary": "El límite de 150 euros se aplica después de la conversión, ya en céntimos, con `Money.min` sobre un importe legal redondo: primero la magnitud del apartado 1 y después el techo del apartado 2, que es el orden del precepto.",
+      "adr": "003"
+    },
+    {
+      "article": "21.1",
+      "summary": "Suelo en `$0` en cada `scope` por separado, como último paso de la cadena: una cantidad satisfecha o donada negativa no puede producir una deducción negativa ni compensarse con nada.",
+      "adr": "003"
+    },
+    {
+      "article": "22.1",
+      "summary": "La calificación de la entidad donataria (entidades públicas andaluzas con finalidad de defensa del medio ambiente y entidades de los arts. 2 y 16 de la Ley 49/2002 inscritas en los registros andaluces) y la efectividad de la donación del apartado 3 son hechos acreditados del llamador: el contrato congelado solo recibe el importe donado.",
+      "adr": "003"
+    },
+    {
+      "article": "21.1",
+      "summary": "El gasto de defensa jurídica llega ya calificado por el llamador (procedimientos de despido, extinción de contrato y reclamación de cantidades): el contrato no recibe el tipo de procedimiento ni la naturaleza del gasto y el módulo no lo recalifica.",
+      "adr": "003"
+    },
+    {
+      "article": "60",
+      "summary": "La justificación documental de los arts. 21.2 y 22.3 no se modela: el art. 60 impone conservar justificantes y habilita a la Consejería para establecer obligaciones específicas, pero no fija ningún importe ni condición cuyo incumplimiento reduzca la deducción. Se transcribe por ser el precepto al que remiten los dos artículos.",
+      "adr": null
+    },
+    {
+      "article": "21",
+      "summary": "Ninguno de los dos artículos somete el derecho a un hecho booleano, así que los dos `scope` son una regla única y positiva, sin `label` ni `exception`: no hay condición negativa que silenciar ni `Conflict` que la ley no plantee.",
+      "adr": null
+    },
+    {
+      "article": "22",
+      "summary": "Ninguno de los dos artículos prorratea la deducción entre declarantes ni la declara incompatible con otra; el tope es de quien satisface el gasto o realiza la donación. La aplicación a la cuota líquida autonómica corresponde a W2-AN-12 (`Andalucia_tax_liability`).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "scripts/check_repo.py",
+      "summary": "`check_repo.py` sin exclusiones está en rojo en la rama aislada del Coder por dos condiciones que no son de este rol: el cierre del Oracle (`docs/ticket_reports/W2-AN-10__oracle.json`) y los `#[test]` reales de `test_andalucia_legal_defence_and_donations_deductions_oracle.catala_en.md` viven en la rama del Oracle, y en `main` los dos ficheros son esqueletos «Pendiente». Sobre el árbol fusionado de las dos ramas —el estado que describe la Definition of Done— `check_repo.py` pasa en verde sin exclusiones (RC=0, 18 avisos heredados), igual que `collect_reports.py --strict`. Si el Integrador vuelve a correr la comprobación sobre la rama del Coder a solas, esos dos errores reaparecen y no son una regresión del ticket.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "21 y 22",
+      "summary": "El aviso de ronda que llega al Coder («backend c: 0 fallidos de 0 (—)», «backend ocaml: 0 fallidos de 0 (—)», «backend python: 0 fallidos de 0 (—)») no describe este módulo ni estos tests: es la lectura de un cruce ejecutado antes de que las dos ramas tuvieran tests. Con un fichero de tests todavía en esqueleto «Pendiente.», `clerk test` imprime «NO TESTS WERE RUN» sin cuadro de resumen y `parse_test_output` de `scripts/cross_check_wave2.py` lo traduce a `total: 0`, `ratio: \"—\"` y `status: \"error\"`, que el reparto por rol presenta como tres líneas de cero fallidos. Se confirma el mismo diagnóstico que el cierre del Oracle de la ronda anterior: el cruce de esta entrega, con `main` en `3a0c66c`, devuelve 15/15 en `c`, `ocaml` y `python` para el fichero del Coder y 34/34 para el del Oracle, con `clerk typecheck` en verde. La corrección que falta es del verificador —«NO TESTS WERE RUN» debería ser un fallo explícito del cruce y no un cero sin más—, no de ningún caso ni de esta implementación, y el ADR lo ha pedido el cierre del Oracle (`needs_adr: true`); esta duda solo lo respalda desde el lado del Coder y no lo duplica como bloqueo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AN-10 --coder-branch wave2/W2-AN-10/coder-r2 --oracle-branch wave2/W2-AN-10/oracle-r2 --backends c,ocaml,python --json (main en 3a0c66c: 15/15 en los tres backends; CRUCE EN VERDE, exit 0)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk typecheck (árbol del cruce: main + rama del Coder + rama del Oracle)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml --color=never src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md (15 pasados, 0 fallidos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python --color=never src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md (15 pasados, 0 fallidos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c --color=never src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md (15 pasados, 0 fallidos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py (árbol del cruce, sin exclusiones)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AN-10 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}
