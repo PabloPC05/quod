@@ -1,0 +1,108 @@
+{
+  "ticket_id": "W2-IB-13",
+  "role": "coder",
+  "module": "BalearicIslands_company_investment_deduction",
+  "thresholds_verified": [
+    "$6,000.00",
+    "$12,000.00",
+    "30 %",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "7.1",
+      "summary": "Cada inversión se recibe con su ejercicio y con la deducción ya aplicada en ejercicios anteriores, y el scope publica el importe del ejercicio consultado; el arrastre del pendiente entre ejercicios y el orden de antigüedad que cita el Manual de la AEAT son del llamador.",
+      "adr": null
+    },
+    {
+      "article": "7.1",
+      "summary": "La deducción solo se aplica en el ejercicio de la inversión «y en los dos siguientes»: un elemento con investment_year posterior a tax_year todavía no ha nacido y uno con investment_year + 2 anterior a tax_year ha caducado, así que los dos aportan cero. Se compara en años enteros porque la ley habla de ejercicios.",
+      "adr": null
+    },
+    {
+      "article": "7.1",
+      "summary": "El pendiente de cada inversión es el porcentaje del precepto sobre la cuantía invertida menos la deducción ya aplicada antes, acotado en cero por elemento: un llamador que entregue más deducción aplicada que la que corresponde deja ese pendiente en cero sin restar a los demás sumandos.",
+      "adr": "003"
+    },
+    {
+      "article": "7.1",
+      "summary": "El tope de 12.000 euros del párrafo cuarto no es independiente del de 6.000: hay un solo tope agregado —12.000 si la lista trae alguna inversión en sociedad participada por centros de investigación o universidades y 6.000 en otro caso— aplicado a la suma, de modo que una lista mixta nunca produce 18.000 euros (decisión D-IB-04 del fragmento congelado, Manual de la AEAT).",
+      "adr": null
+    },
+    {
+      "article": "7.1",
+      "summary": "El porcentaje y el pendiente se arrastran en decimal, la comparación con el tope anual se hace en decimal sobre la suma ya compuesta y la conversión a money es única al final, con el resultado acotado en $0; aplicar el tope sumando a sumando o encadenar productos sobre money daría otro céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "7.2",
+      "summary": "Los requisitos del apartado 2 (participación no superior al 40 %, forma societaria, domicilio en las Illes Balears, actividad económica, persona contratada a jornada completa, constitución en los dos años anteriores, mantenimiento de la plantilla, cifra de negocio no superior a 2.000.000 de euros, prohibición de funciones ejecutivas y de relación laboral, escritura pública y permanencia de cuatro años) son hechos acreditados del llamador: la catala-metadata congelada no los recibe y el scope no los reconstruye ni los comprueba.",
+      "adr": "003"
+    },
+    {
+      "article": "7.3",
+      "summary": "La pérdida del beneficio fiscal del apartado 3 —devolución de lo deducido con intereses de demora cuando se incumplen las letras a), c), e) y f)— regulariza ejercicios ya cerrados y no se modela: el scope calcula el importe del ejercicio consultado y no revisa ejercicios anteriores.",
+      "adr": null
+    },
+    {
+      "article": "7.1",
+      "summary": "El párrafo primero concede 6.000 euros «por cada contribuyente de la unidad familiar que haya efectuado la inversión», así que el tope es por contribuyente: el scope calcula la deducción de uno solo y el llamador lo aplica una vez por cada declarante que haya invertido, sin multiplicar el tope dentro del módulo.",
+      "adr": null
+    },
+    {
+      "article": "7.1",
+      "summary": "university_participation_present se resuelve como la existencia de al menos un elemento de la lista con university_or_research_center_participated, que es lo que el campo congelado nombra; con esa marca se eligen a la vez el tipo del 50 % de cada inversión y el tope agregado de 12.000 euros.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "7.1",
+      "summary": "Una inversión en sociedad participada por centros de investigación o universidades cuyo ejercicio ya está fuera de la ventana de tres años eleva el tope del ejercicio a 12.000 euros aunque su pendiente sea cero, porque university_participation_present recorre toda la lista de entrada. Si el Integrador prefiere que el tope de 12.000 solo alcance a los ejercicios en que esa clase de inversión aún genera deducción, basta con filtrar la lista por la ventana antes de resolver el booleano; el efecto es de un caso límite y no cambia ningún resultado dentro de la ventana.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "7.1",
+      "summary": "El paso 3 de la puerta de cierre se ejecutó con --base 1ddd4af, el punto de partida real de esta rama: con la base por defecto (main) verify-scope atribuye al Coder los commits de otros tickets que la rama ya trae fusionados (Cantabria, LUFFY, scripts de la cola) y no ninguno de mis ficheros. El cambio propio queda acotado a mi módulo y a mi test.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_company_investment_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 65.91
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_balearicislands_company_investment_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 51.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_company_investment_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.19
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.18
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-13 --role coder --base 1ddd4af",
+      "status": "ok",
+      "duration_seconds": 0.16
+    }
+  ]
+}
