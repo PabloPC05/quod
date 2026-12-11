@@ -55,7 +55,7 @@
     },
     {
       "article": "11 octies.3",
-      "summary": "«Por partes iguales» con una sola conversión a money por concepto (ADR 003 §3.d.1 y nota de redondeo del fragmento): 4.000,00 / 2 = 2.000,00; / 3 = 1.333,33; / 4 = 1.000,00; / 6 = 666,67; / 7 = 571,43; / 9 = 444,44. Los casos de k = 6 y k = 7 fijan la mitad al alza.",
+      "summary": "«Por partes iguales» con una sola conversión a money del importe publicado (AGENTS.md §5.4 y ADR 003 §3.d.1): los cocientes se arrastran en decimal y se redondean una sola vez como total. 4.000,00 / 2 = 2.000,00; / 3 = 1.333,33; / 4 = 1.000,00; / 6 = 666,67; / 7 = 571,43; / 9 = 444,44 cuando el concepto es el único derecho del caso. Con dos conceptos de k = 3 la suma exacta es 8.000,00 / 3 = 2.666,666667 → $2,666.67. Los casos de k = 6 y k = 7 fijan la mitad al alza.",
       "adr": "003"
     },
     {
@@ -72,8 +72,14 @@
   "open_doubts": [
     {
       "article": "11 octies.3",
-      "summary": "Duda D-3: la nota de redondeo congelada convierte a money «una sola vez por concepto», de modo que con el cónyuge y el descendiente repartidos entre tres contribuyentes la deducción es 1.333,33 + 1.333,33 = $2,666.66. Arrastrar la suma en decimal hasta una única conversión (lectura estricta de ADR 003 §3.d) daría 2.666,666667 → $2,666.67. El texto legal no fija el redondeo; el caso Family_Mixed_Thirds_2666_66 prueba la lectura del fragmento y la alternativa difiere en un céntimo en los supuestos mixtos que no reparten por partes exactas.",
-      "severity": "media",
+      "summary": "Duda D-3, resuelta en la revisión del cruce ciego: el caso mixto de cónyuge y descendiente repartidos entre tres contribuyentes vale $2,666.67, no $2,666.66. El BOE no fija cómo se alcanzan los céntimos de 8.000,00 / 3 = 2.666,666667; la regla obligatoria de AGENTS.md §5.4 y ADR 003 §3.d.1 (arrastrar en decimal y convertir a money una sola vez) decide a favor de 2.666,67. La primera versión del fichero probaba 2.666,66 redondeando cada concepto por separado: dos conversiones y una suma sobre money, prohibidas por §5.4. El error era del Oracle y el caso se corrigió; el módulo no divergía de la ley.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11 octies.3",
+      "summary": "Duda documental D-5: la nota de redondeo congelada del fragmento dice «se convierte a money una sola vez por concepto», y esa redacción se puede leer como una conversión por sumando (2.666,66) en lugar de una por importe publicado (2.666,67), que es la única compatible con AGENTS.md §5.4. Es la lectura que provocó el único caso corregido de esta revisión. Conviene que el Integrador reescriba la nota en `docs/wave2_backlog/extremadura.json` como «una sola conversión a money por importe publicado» antes de que otro Oracle del mismo fragmento repita el céntimo.",
+      "severity": "baja",
       "needs_adr": false
     },
     {

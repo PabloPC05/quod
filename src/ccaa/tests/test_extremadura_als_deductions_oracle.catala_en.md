@@ -56,7 +56,7 @@ publica 2.000 euros porque describe la redacción anterior; no se prueba ese imp
 | «4.000 euros» (art. 11 octies.1) | `$4,000.00` por persona diagnosticada que genera el derecho | literal de la redacción vigente en 2026 |
 | «podrán deducirse 4.000 euros» del propio diagnosticado | importe íntegro, **sin prorrateo** | Manual práctico de Renta 2025 («en todo caso, sin prorrateo»), tal como lo congela la `catala-metadata` |
 | «También podrán aplicar esta misma deducción» (art. 11 octies.2) | los dos supuestos de familiares **suman** derecho con el del apartado 1, no lo sustituyen | literal: «también» y «esta misma deducción» |
-| «su importe se prorrateará entre ellos por partes iguales» (art. 11 octies.3) | `$4,000.00 ÷ k` en `decimal`, una sola conversión a `money` por concepto | ADR 003 §3.c.1 y §3.d.1; `AGENTS.md` §5.4 |
+| «su importe se prorrateará entre ellos por partes iguales» (art. 11 octies.3) | `$4,000.00 ÷ k` en `decimal`; los sumandos se arrastran en `decimal` y el importe publicado se convierte a `money` una sola vez | ADR 003 §3.c.1 y §3.d.1; `AGENTS.md` §5.4 |
 | `taxpayers_sharing_spouse_deduction` = 0 o `taxpayers_sharing_relative_deduction` = 0 (fuera de dominio) | divisor blindado a 1 | regla dura de la tanda: `Integer.max of (n, 1)`; `zero_divisor_fields: []` del fragmento |
 
 ### 1.1 Cómo se compone el art. 11 septies
@@ -90,8 +90,10 @@ declarada por el ticket es la del dominio del tipo (`[0, 1]`), que se prueba en 
    en `descendant_or_ascendant_diagnosed_with_als`; este *scope* no reconstruye el mínimo estatal.
 4. **Art. 11 octies.3 — partes iguales entre los contribuyentes con derecho respecto de una misma
    persona.** El reparto se hace por concepto: lo que se divide entre `k` es la deducción de 4.000
-   euros que genera esa persona, y se convierte a `money` una sola vez por concepto (§1, nota de
-   redondeo congelada).
+   euros que genera esa persona. El cociente se arrastra en `decimal` y la conversión a `money` se
+   hace una sola vez sobre la suma de los conceptos (§1, nota de redondeo congelada): sumar dos
+   cocientes ya convertidos serían dos conversiones y una suma, que es lo que prohíbe `AGENTS.md`
+   §5.4 (ADR 003 §3.d.1).
 
 La fórmula que se prueba es, por tanto:
 
@@ -102,8 +104,9 @@ als_patient_and_family_deduction = $0.00
                                  + ($4,000.00 ÷ k_descendiente    si el familiar está diagnosticado)
 ```
 
-con `k` blindado a 1 cuando el contador llega a 0, cada cociente redondeado una sola vez al céntimo
-(mitad al alza, ADR 003 §3.d.1) y el total acotado en `$0.00` (ADR 003 §4.1).
+con `k` blindado a 1 cuando el contador llega a 0, los sumandos arrastrados en `decimal` y
+redondeados una sola vez como total al céntimo (mitad al alza, ADR 003 §3.d.1), y el total acotado
+en `$0.00` (ADR 003 §4.1).
 
 ## 2. Cuentas a mano — art. 11 septies
 
@@ -139,7 +142,8 @@ discrimina entre las dos lecturas.
 
 ## 3. Cuentas a mano — art. 11 octies
 
-Cociente de 4.000,00 euros por partes iguales, redondeado una sola vez al céntimo:
+Cociente de 4.000,00 euros por partes iguales. La columna de la derecha es el valor del concepto
+cuando es el único derecho del caso (un solo concepto publicado = una sola conversión a `money`):
 
 | k | Cociente exacto | Parte por contribuyente |
 | :--- | :--- | :--- |
@@ -151,16 +155,18 @@ Cociente de 4.000,00 euros por partes iguales, redondeado una sola vez al cénti
 | 7 | 571,428571 | **$571.43** |
 | 9 | 444,444444 | **$444.44** |
 
-Sumas probadas (cada sumando calculado por su cuenta y sumado después, sin redondeo adicional):
+Sumas probadas (los sumandos se arrastran en `decimal` y el total se convierte a `money` una sola
+vez, `AGENTS.md` §5.4):
 
 - Contribuyente, cónyuge y familiar diagnosticados con los dos contadores a 2: 4.000,00 + 2.000,00 +
   2.000,00 = **8.000,00**.
 - Contribuyente y cónyuge diagnosticados con el contador del cónyuge a 4: 4.000,00 + 1.000,00 =
   **5.000,00**.
 - Cónyuge y familiar diagnosticados con los dos contadores a 2: 2.000,00 + 2.000,00 = **4.000,00**.
-- Cónyuge y familiar diagnosticados con los dos contadores a 3: 1.333,33 + 1.333,33 = **2.666,66**
-  (la nota de redondeo congelada convierte a `money` una sola vez **por concepto**; sumar primero en
-  `decimal` daría 2.666,666667 → 2.666,67 y ese céntimo es la duda D-3 del cierre JSON).
+- Cónyuge y familiar diagnosticados con los dos contadores a 3: 4.000,00 / 3 = 1.333,333333 en cada
+  concepto, 2 × 1.333,333333 = 8.000,00 / 3 = 2.666,666667 → **2.666,67** al céntimo más próximo.
+  Redondear cada concepto por separado daría 1.333,33 + 1.333,33 = 2.666,66: son dos conversiones y
+  una suma sobre `money`, prohibidas por `AGENTS.md` §5.4.
 - Ningún diagnosticado: **0,00**, que es el suelo del art. 11 octies cuando no hay derecho.
 
 ## 4. Cadena de excepciones y prelación que el texto impone
@@ -556,17 +562,18 @@ scope Test_Oracle_Extremadura_W2EX13_Family_Taxpayer_And_Spouse_5000_00:
 ```
 ```catala
 #[test]
-declaration scope Test_Oracle_Extremadura_W2EX13_Family_Mixed_Thirds_2666_66:
+declaration scope Test_Oracle_Extremadura_W2EX13_Family_Mixed_Thirds_2666_67:
   output result scope Extremadura_als_deductions.ExtremaduraAlsPatientAndFamilyDeduction
-scope Test_Oracle_Extremadura_W2EX13_Family_Mixed_Thirds_2666_66:
-  # Cónyuge y descendiente diagnosticados con k = 3 en los dos casos. Nota de redondeo congelada:
-  # una sola conversión a `money` por concepto -> 1.333,33 + 1.333,33 = $2,666.66.
+scope Test_Oracle_Extremadura_W2EX13_Family_Mixed_Thirds_2666_67:
+  # Cónyuge y descendiente diagnosticados con k = 3 en los dos casos. La suma se arrastra en
+  # `decimal` y se convierte a `money` una sola vez (AGENTS.md §5.4, ADR 003 §3.d.1):
+  # 4.000,00 / 3 = 1.333,333333 -> 2 x 1.333,333333 = 8.000,00 / 3 = 2.666,666667 -> $2,666.67.
   definition result.taxpayer_diagnosed_with_als equals false
   definition result.spouse_or_partner_diagnosed_with_als equals true
   definition result.descendant_or_ascendant_diagnosed_with_als equals true
   definition result.taxpayers_sharing_spouse_deduction equals 3
   definition result.taxpayers_sharing_relative_deduction equals 3
-  assertion result.als_patient_and_family_deduction = $2,666.66
+  assertion result.als_patient_and_family_deduction = $2,666.67
 ```
 ```catala
 #[test]
@@ -649,12 +656,15 @@ scope Test_Oracle_Extremadura_W2EX13_Family_Zero_Divisors_Taxpayer_4000_00:
    (4.000 euros, efectos 1 de enero de 2026) y el Manual de Renta 2025 publica 2.000 euros porque
    describe la anterior. Se prueban 4.000 euros: es el texto fijado y la nota de efectos del propio
    `sources/`.
-3. **D-3 (redondeo de la suma de dos prorrateos).** Con el cónyuge y el descendiente repartidos
-   entre tres contribuyentes, convertir a `money` una sola vez por concepto da 2.666,66 y arrastrar
-   la suma en `decimal` hasta una única conversión daría 2.666,67. El caso
-   `Family_Mixed_Thirds_2666_66` prueba la primera lectura, que es la que congela la nota de
-   redondeo del fragmento («una sola vez por concepto»). Severidad media si el módulo elige la otra:
-   un céntimo en los supuestos mixtos que no reparten por partes exactas.
+3. **D-3 (redondeo de la suma de dos prorrateos), resuelta en esta revisión.** Con el cónyuge y el
+   descendiente repartidos entre tres contribuyentes, el texto no dice cómo se alcanzan los céntimos
+   de 8.000,00 / 3 = 2.666,666667. Este fichero prueba **2.666,67**: la suma se arrastra en `decimal`
+   y se convierte a `money` una sola vez, que es la regla obligatoria de `AGENTS.md` §5.4 y ADR 003
+   §3.d.1. La primera versión del fichero probaba 2.666,66 convirtiendo cada concepto por separado;
+   esa lectura choca con §5.4 (dos conversiones y una suma) y era un error del Oracle, no del
+   módulo. La nota de redondeo congelada del fragmento («una sola vez por concepto») se lee como una
+   sola conversión por importe publicado, no por sumando, y conviene que el Integrador la reescriba
+   así para que no induzca al siguiente Oracle.
 4. **D-4 (alcance del prorrateo del art. 11 octies.3 entre parentescos distintos).** El texto dice
    «cuando sean varios los contribuyentes con derecho a la deducción respecto de una misma persona,
    su importe se prorrateará entre ellos por partes iguales», sin distinguir el parentesco. La
