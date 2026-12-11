@@ -1,0 +1,113 @@
+{
+  "ticket_id": "W2-AR-05",
+  "role": "coder",
+  "module": "Aragon_ecological_and_research_donations_deduction",
+  "thresholds_verified": [
+    "10 % (tope: «hasta el límite del 10 por 100 de dicha cuota»)",
+    "20 % (coeficiente: «una deducción [...] del 20 por 100 de su importe»)",
+    "$0 y $0.01 de la donación",
+    "$0 y $0.01 de la cuota íntegra autonómica"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "110-6",
+      "summary": "El límite del 10 por 100 acota la deducción y no la base de la deducción: el texto concede «una deducción [...] del 20 por 100 de su importe, hasta el límite del 10 por 100 de dicha cuota», de modo que el 20 por 100 se calcula sobre la donación entera y el tope cierra el importe resultante. Con una cuota de 100.000,00 euros y 60.000,00 euros donados el módulo da 10.000,00 euros; la lectura del tope sobre la base daría 12.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "110-6 y 73 LIRPF",
+      "summary": "«Dicha cuota» es la cuota íntegra autonómica completa del art. 73 LIRPF —la suma de las cuantías de los arts. 74 y 76 sobre la base liquidable general y del ahorro—, que entra como `regional_gross_tax` desde W2-AR-01. No es una base liquidable ni una cuota líquida, que es un concepto posterior a la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "110-6",
+      "summary": "Los dos lados del tope son importes legales, así que cada uno se compone con un solo producto sobre `money` y el tope se aplica después con `Money.min`: no hay comparación de porcentajes que exigir `decimal`. Con una cuota de 100.000,05 euros el 10 % son 10.000,005 y el límite se convierte en 10.000,01 (la mitad al alza, un solo redondeo).",
+      "adr": "003"
+    },
+    {
+      "article": "110-6",
+      "summary": "Redondeo único por resultado legal: el 20 por 100 de la donación y el 10 por 100 de la cuota son cada uno un producto único, sin productos ni divisiones encadenados sobre `money`, y la cadena del 20 por 100 no tiene ningún paso intermedio que redondear. 1.000,03 × 20 % = 200,006 da 200,01 y 1.000,01 × 20 % = 200,002 da 200,00.",
+      "adr": "003"
+    },
+    {
+      "article": "110-6",
+      "summary": "Suelo en $0 en el límite, en el 20 por 100 y en la deducción: una deducción en cuota es una minoración y no puede valer menos que cero. Una donación de -1.000,00 euros y una cuota de -50.000,00 euros dan 0,00 y no importes negativos.",
+      "adr": "003"
+    },
+    {
+      "article": "110-6",
+      "summary": "El módulo no divide: el artículo no prorratea la deducción entre cotitulares, ni por meses, ni por miembros de una unidad familiar, así que no hay divisor que blindar con `Integer.max of (…, 1)`. Los ceros se prueban en los dos únicos factores que colapsan los productos: la donación ($0 y $0.01) y la cuota de la que sale el límite ($0 y $0.01).",
+      "adr": null
+    },
+    {
+      "article": "110-6 a) y b)",
+      "summary": "La condición de la entidad es un dato del llamador: el fin exclusivo o principal de defensa del medio ambiente o de investigación y desarrollo científico y técnico, la condición de entidad sin fines lucrativos de los arts. 2 y 3 de la Ley 49/2002 y la inscripción en los registros aragoneses, junto con el requisito de que la donación se efectúe «durante el período impositivo», viajan dentro de `donations_to_eligible_entities` y no se modelan como entradas nuevas.",
+      "adr": "003"
+    },
+    {
+      "article": "110-6",
+      "summary": "Una sola regla de cálculo, sin `label` ni `exception`: el artículo no tiene hipótesis alternativas que puedan concurrir sobre la misma salida y no hay condición negativa que silencie un `Conflict`.",
+      "adr": null
+    },
+    {
+      "article": "110-6 y 68.3 LIRPF",
+      "summary": "La deducción autonómica no se minora por la deducción estatal por donativos del art. 68.3 LIRPF: el art. 110-6 tiene su propio límite y no remite al régimen estatal ni lo declara incompatible. La articulación entre deducciones es del ticket de cierre de la comunidad.",
+      "adr": null
+    },
+    {
+      "article": "110-6",
+      "summary": "Ningún apartado de ADR que nombra Aragón resuelve este artículo: el ADR 006 §1 (importe por persona dependiente del art. 110-5) y el ADR 006 §2 (reparto de la cuota del art. 110-13) tratan preceptos distintos, y el art. 110-6 se modela con la letra del BOE y las convenciones del ADR 003.",
+      "adr": "006"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "110-6",
+      "summary": "El backlog declara la clase de entrada `zero_divisor` para este ticket, pero el contrato congelado no tiene ningún divisor: no hay prorrateo entre cotitulares, ni meses, ni listas. La clase se cubre con los ceros que colapsan los dos productos (donación y cuota íntegra autonómica, en $0 y $0.01). Si el Planner quería otra cosa, el fragmento necesita `zero_divisor_fields` o una clase distinta; hoy no se puede añadir un divisor sin cambiar la `catala-metadata` congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "110-6",
+      "summary": "La aplicación del tope del 10 por 100 a la deducción —y no a la base de la deducción— no se ha contrastado con un caso publicado de Renta WEB o del Manual práctico de Renta 2025, que no publica ningún ejemplo de este artículo. La lectura es la literal y coincide con la del art. 5.Doce gallego, de redacción idéntica, pero queda pendiente de ese contraste documental.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_aragon_ecological_and_research_donations_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.83
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_aragon_ecological_and_research_donations_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 102.44
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_ecological_and_research_donations_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.44
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.24
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-05 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.11
+    }
+  ]
+}
