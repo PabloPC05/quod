@@ -88,10 +88,10 @@
       "needs_adr": false
     },
     {
-      "article": "18.1",
-      "summary": "El comentario de la spec dice que las listas «llegan depuradas por Minimo_personal (W1-11)», y en efecto lo están por los arts. 58 y 59, pero esos scopes NO filtran por discapacidad (minimo_personal.catala_en.md:198-208 y :481-490): un descendiente sin grado acreditado sigue generando el mínimo por descendientes. El art. 18.1 da «100 euros por persona con discapacidad», así que la depuración por discapacidad (DisabilityLevel distinto de None) tiene que hacerla este módulo; el caso Test_W2AN08_Oracle_Art18_Non_Disabled_In_List_Not_Counted lo fija en 100,00 y no 200,00. Si el Planner leyó «depuradas» como «ya solo con personas con discapacidad», el contrato debería decirlo y el llamador tendría que filtrar.",
-      "severity": "media",
-      "needs_adr": false
+      "article": "18.1 y 60.2 LIRPF",
+      "summary": "Divergencia confirmada en el cruce ciego: el módulo devuelve $200.00 en Test_W2AN08_Oracle_Art18_Non_Disabled_In_List_Not_Counted (dos descendientes en allowance_generating_descendants, uno con disability_level: None) donde el art. 18.1 da $100.00. El recálculo a mano no deja margen: el mínimo por discapacidad de ascendientes o descendientes del art. 60.2 LIRPF es «por cada uno de los descendientes o ascendientes que generen derecho a la aplicación del mínimo a que se refieren los artículos 58 y 59 de esta Ley, que sean personas con discapacidad», y el art. 60.3 define persona con discapacidad como la que acredita un grado igual o superior al 33 por ciento. Un descendiente sin grado no genera ese mínimo y no puede devengar los 100 euros, así que contar los elementos de la lista (en vez de los que llevan DisabilityLevel distinto de None) paga 100 euros por una persona que la ley no llama con discapacidad. La lectura no puede esquivarse con el contrato congelado: las listas de Minimo_personal no vienen filtradas por discapacidad, incluyen «d.disability_level != None or edad < 25» en descendientes (minimo_personal.catala_en.md:175-189) y «disability_level != None or edad >= 65» en ascendientes (:440-455), de modo que un descendiente sin grado llega al módulo por diseño. Para cerrar la duda hace falta un ADR (o una enmienda del 003) que decida entre (a) el módulo filtra por discapacidad y el caso se queda en $100.00, o (b) la catala-metadata se recongela con entradas ya filtradas y el llamador asume el filtro; el caso del Oracle se queda en $100.00 hasta que exista esa decisión y no se adapta al valor que devuelve el módulo (AGENTS.md §5.2). Recuentos del cruce ciego, para que no se confundan: en un fichero único los tres backends dan 46 fallidos de 66 porque clerk corta el programa generado en la primera aserción que no se cumple (20 casos anteriores pasan y los 45 posteriores se cuentan en rojo); ejecutando cada caso en su propio programa salen 65 pasados y 1 fallido en ocaml, python y c, y el único fallido es este.",
+      "severity": "alta",
+      "needs_adr": true
     },
     {
       "article": "19.1",
@@ -134,8 +134,18 @@
       "duration_seconds": null
     },
     {
-      "command": "clerk test --module Andalucia_care_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo se escribe en paralelo, AGENTS.md §5.5)",
-      "status": "skipped",
+      "command": "python3 (recálculo independiente de los 66 casos desde el texto fijado: importes en decimal, un único redondeo al céntimo mitad al alza, prorrateo n × 100 ÷ max(contribuyentes, 1), 20 % acotado en 500,00 y edad cumplida con el aniversario del 29 de febrero recortado: 0 diferencias con las aserciones del fichero)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AN-08 --coder-branch wave2/W2-AN-08/coder-r2 --oracle-branch wave2/W2-AN-08/oracle-r2 --json (ejecutado de principio a fin: typecheck global en verde y las cuatro cifras por backend en el informe; el caso que diverge y el recuento real se detallan en la duda del art. 18.1)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c sobre una sonda con un programa por caso (66 ficheros de una sola aserción, en un git worktree desechable que se borra al terminar): 65 pasados y 1 fallido en los tres backends; el único fallido es Test_W2AN08_Oracle_Art18_Non_Disabled_In_List_Not_Counted, con $200.00 devueltos frente a los $100.00 que da el art. 18.1 (AGENTS.md §5.2: el caso no se ajusta, se escala en la duda del art. 18.1)",
+      "status": "ok",
       "duration_seconds": null
     }
   ]
