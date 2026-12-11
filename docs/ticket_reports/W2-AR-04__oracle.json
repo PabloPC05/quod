@@ -76,15 +76,15 @@
       "needs_adr": false
     },
     {
-      "article": "110-5.d) (prorrateo): divergencia abierta con la implementación en Test_Oracle_Aragon_W2AR04_Prorated_Two_Of_Nine_33_34",
-      "summary": "El cálculo a mano del caso no ha cambiado y el caso se queda como está: dos personas dependientes, cada una compartida por 9 contribuyentes, régimen general. Del BOE solo se deduce que el importe de cada persona (150 euros) «se prorrateará por partes iguales» entre los cotitulares de esa persona: 150 ÷ 9 = 16,666… por persona, y el contribuyente suma dos sumandos. El texto legal no dice cómo se redondea el cociente, y ahí decide la spec congelada, no la implementación: ADR 006 §1 («cada uno compuesto en decimal y convertido a money una sola vez, con suelo en $0») y rounding_notes del ticket («la conversión a money es única por persona dependiente; los sumandos se acotan en $0 antes de sumar») fijan 16,67 + 16,67 = 33,34. La implementación devuelve $33.33: suma los dos cocientes exactos en decimal (33,333…) y convierte una sola vez sobre el total, que es la lectura que el caso descarta. Divergencia de una sola aserción (47 de 48 casos pasan): no es error del caso, es la implementación apartándose de ADR 006 §1 o la spec estando mal congelada, y ninguna de las dos cosas se resuelve ajustando el Oracle. Se pide ADR que fije el criterio (o el contraste con Renta WEB del primer caso real con dos personas dependientes y tres o más cotitulares) y, mientras tanto, el caso sigue fijando 33,34.",
-      "severity": "alta",
-      "needs_adr": true
+      "article": "110-5.d) (prorrateo): el redondeo por persona, ya reproducido por la implementación",
+      "summary": "Duda que llegó a estar abierta con needs_adr y que la ronda de verificación cierra con el caso intacto: dos personas dependientes, cada una compartida por 9 contribuyentes, régimen general. Del BOE solo se deduce que el importe de cada persona (150 euros) «se prorrateará por partes iguales» entre los cotitulares de esa persona: 150 ÷ 9 = 16,666… por persona y el contribuyente suma dos sumandos; el texto legal no dice cómo se redondea el cociente. Ese extremo lo fija la spec congelada —ADR 006 §1 y rounding_notes del ticket: «la conversión a money es única por persona dependiente; los sumandos se acotan en $0 antes de sumar»—, de donde sale 16,67 + 16,67 = 33,34, que es lo que el caso fija. El 2026-12-11 el cruce ciego devolvía $33.33 (una sola conversión sobre la suma de los cocientes exactos) y el caso quedó como estaba; en el cruce de la misma fecha, ya con la rama del Coder completa (c207133), el módulo devuelve 33,34 y el caso pasa, sin que se haya tocado ninguna cifra del Oracle. Queda como duda documental: el criterio no está en el BOE y conviene confirmarlo con Renta WEB en el primer caso real con dos personas dependientes y tres o más cotitulares.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "verificación ciega del fichero del Oracle",
-      "summary": "La verificación de esta ronda reportó «0 fallidos de 0 (—)» en ocaml, python y c, y esa cifra no es un recuento de mis casos: es el valor por defecto de scripts/cross_check_wave2.py cuando clerk test no imprime el cuadro de resumen (status error), es decir, cuando el run muere antes de ejecutar. Repetido hoy el mismo cruce ciego (base main + wave2/W2-AR-04/coder-r2 + wave2/W2-AR-04/oracle-r2): clerk typecheck ok y 48 casos por backend en los tres. La diferencia de cifras viene de los backends compilados: abortan el programa de test en la primera aserción fallida y clerk cuenta como fallidos los casos que no llegó a ejecutar (37 pasados / 11 fallidos), mientras que --backend interpret ejecuta los 48 y da 47 pasados / 1 fallido. La cifra que describe el fichero es la de interpret: un único caso diverge, el del prorrateo de arriba. Si el cruce va a seguir leyendo el cuadro de los backends compilados, conviene que cuente con --backend interpret, o que no lea un 0 de 0 como «no ejecuta ningún caso».",
-      "severity": "media",
+      "summary": "La verificación de esta ronda volvió a reportar «0 fallidos de 0 (—)» en ocaml, python y c, y esa cifra no es un recuento de mis casos: es el valor por defecto de scripts/cross_check_wave2.py cuando clerk test no imprime el cuadro de resumen (status error), es decir, cuando el run muere antes de ejecutar (o corre sobre una base que no compila). El mismo cruce ciego, repetido hoy con las ramas actuales (base main 3a0c66c + wave2/W2-AR-04/coder-r2 c207133 + wave2/W2-AR-04/oracle-r2 dc0b6c7), da clerk typecheck ok y 48 de 48 casos en los tres backends. Además, para leer un fichero con casos que fallan conviene contar con --backend interpret: los backends compilados abortan el programa de test en la primera aserción fallida y clerk cuenta como fallidos los casos que no llegó a ejecutar (en la ronda anterior, 37 pasados y 11 fallidos frente a 47 y 1 con interpret). Un 0 de 0 significa «no ejecutó», no «no falla».",
+      "severity": "baja",
       "needs_adr": false
     }
   ],
@@ -95,13 +95,8 @@
       "duration_seconds": null
     },
     {
-      "command": "scripts/cross_check_wave2.py W2-AR-04 --coder-branch wave2/W2-AR-04/coder-r2 --oracle-branch wave2/W2-AR-04/oracle-r2: typecheck ok, 48 casos por backend en ocaml, python y c; 37 pasados y 11 fallidos en los tres",
-      "status": "fail",
-      "duration_seconds": null
-    },
-    {
-      "command": "clerk test --backend interpret --color=never src/ccaa/tests/test_aragon_dependent_care_deduction_oracle.catala_en.md (worktree ciego): 47 pasados, 1 fallido de 48 (Test_Oracle_Aragon_W2AR04_Prorated_Two_Of_Nine_33_34: $33.33 ≠ $33.34); el interpret sí ejecuta los casos que el backend compilado aborta",
-      "status": "fail",
+      "command": "scripts/cross_check_wave2.py W2-AR-04 --coder-branch wave2/W2-AR-04/coder-r2 --oracle-branch wave2/W2-AR-04/oracle-r2: typecheck ok; Oracle 48 pasados y 0 fallidos de 48 en ocaml, python y c; Coder 32 de 32 en los tres",
+      "status": "ok",
       "duration_seconds": null
     },
     {
