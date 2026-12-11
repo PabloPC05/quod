@@ -686,7 +686,8 @@ declaration scope Test_Oracle_Valencia_W2CV17_Negative_Coefficient_Floor_At_Zero
 
 scope Test_Oracle_Valencia_W2CV17_Negative_Coefficient_Floor_At_Zero:
   # Clase negative_money por el coeficiente: 0,20 × 1.000,00 × (−0,5) = −100,00. Una deducción es
-  # una minoración de cuota y no puede ser negativa (ADR 003 §4.1 y §19): se acota en 0,00.
+  # una minoración de cuota y no puede ser negativa (ADR 003 §4.1, regla de las deducciones de la
+  # Oleada 2): se acota en 0,00.
   definition result.works_amount equals $1,000.00
   definition result.accessibility_works_for_disability_at_least_33 equals false
   definition result.renewable_energy_investment_under_letter_o equals false
@@ -857,3 +858,19 @@ scope Test_Oracle_Valencia_W2CV17_Zero_Works_Twenty_Cents_At_Half:
    fija, de modo que el coeficiente del art. 4.Cinco multiplica el **importe** de la deducción. Los
    casos con base por encima del tope y coeficiente 0,5 (3.8) separan esa lectura de la de «coeficiente
    sobre el límite»; se siguen los ADR, que mandan sobre la interpretación libre.
+3. **D3 — los siete casos con datos fuera de dominio (duda abierta, `needs_adr: true`).** El cruce da
+   7 fallos de 39 en `c`, `ocaml` y `python` y, por el recuento (siete) y porque la línea 697 es la única
+   aserción citada, coinciden con estos siete casos fuera de dominio: 3.9 `Negative_Works_20/50`
+   (obras por −$1.000,00), 3.8 `Negative_Coefficient_Floor_At_Zero` (coeficiente −0,5; es el único que
+   falla como aserción y no como error de evaluación) y 3.6/3.7 `Ownership_Over_One_Clamped` (1,5),
+   `Ownership_Negative_Clamped_To_Zero` (−0,5) y `Zero_Ownership_20/50` (0,0). El artículo no regula
+   ninguno de esos datos —solo habla de «cantidades satisfechas» y de un «porcentaje de titularidad en
+   el inmueble»—, así que los siete valores no se deducen del BOE sino de las convenciones que lo
+   completan: ADR 003 §4.1 (una deducción en cuota nunca es negativa: se acota en `$0,00`) y las
+   `rounding_notes` congeladas del ticket (titularidad acotada en `[0, 1]`). Recalculados a mano desde
+   el texto y esas dos reglas: 0,00 / 0,00 / 0,00 / 1.100,00 / 0,00 / 0,00 / 0,00. No se ha adaptado
+   ningún caso a lo que devuelve el módulo (§5.2); la divergencia se escala en
+   `docs/ticket_reports/W2-CV-17__oracle.json`, porque el ADR 003 §4.4 sostiene lo contrario —«las
+   precondiciones son del llamador y se documentan, no se enmascaran»: un dato fuera de dominio no se
+   corrige ni se inventa un resultado— y mientras no se escriba cuál de los dos preceptos manda sobre
+   estas entradas, módulo y Oracle no pueden coincidir en esos siete casos.

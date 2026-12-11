@@ -82,23 +82,34 @@
       "summary": "La letra w) expresa un porcentaje (20 %/50 %) pero el ADR 005 §12 la incluye entre las deducciones de cuantía fija, de modo que el coeficiente del art. 4.Cinco multiplica el importe de la deducción. Se siguen los ADR, que mandan, y los casos con base sobre el tope y coeficiente 0,5 separan esta lectura de la de «coeficiente × límite» (550,00 frente a 1.200,00 al 20 %). Conviene dejarlo escrito en el ADR para evitar una futura relectura.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "4.Uno.w) con datos fuera de dominio (cantidades satisfechas negativas y porcentaje de titularidad fuera de (0, 1]), frente a ADR 003 §4.1 y §4.4",
+      "summary": "El cruce ciego da 7 fallos de 39 en c, ocaml y python y, por el recuento (siete) y porque la línea 697 es la única aserción citada, coinciden con los siete casos fuera de dominio de este fichero: 3.9 Negative_Works_20/50 (obras por −$1.000,00), 3.8 Negative_Coefficient_Floor_At_Zero (coeficiente −0,5; el único que falla como aserción, fichero línea 697, y no como error de evaluación) y 3.6/3.7 Ownership_Over_One_Clamped (1,5), Ownership_Negative_Clamped_To_Zero (−0,5) y Zero_Ownership_20/50 (0,0). Recalculados a mano desde el texto fijado: el artículo no regula ninguna de esas entradas, de modo que los valores esperados (0,00 / 0,00 / 0,00 / 1.100,00 / 0,00 / 0,00 / 0,00) no se deducen del BOE sino de ADR 003 §4.1 —una deducción en cuota nunca es negativa— y de las rounding_notes congeladas —titularidad acotada en [0, 1]—. Los casos no se han adaptado a lo que devuelve el módulo (AGENTS.md §5.2). Falta un ADR que resuelva la tensión con ADR 003 §4.4 («las precondiciones son del llamador y se documentan, no se enmascaran») y fije si estos cinco escenarios son cálculo del scope o precondición del llamador y, en el segundo caso, cuál es la representación de frontera que sustituye a los 0,00 y 1.100,00 esperados (precondición declarada en el módulo u optional, como el divisor cero de ADR 003 §3.e.4). Mientras la duda siga abierta, collect_reports.py --strict queda en rojo únicamente por ella y el ticket no puede cerrar; hasta que se escriba el ADR, módulo y Oracle no pueden coincidir en 7 de 39 casos.",
+      "severity": "media",
+      "needs_adr": true
     }
   ],
   "checks_run": [
+    {
+      "command": "python3 (recomputo exacto con Decimal y ROUND_HALF_UP de los 39 casos a partir de la fórmula congelada y del texto fijado, contrastado contra cada assertion del fichero)",
+      "status": "ok",
+      "duration_seconds": null
+    },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-17 --role oracle",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.75
+      "duration_seconds": 1.73
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_valencia_home_works_deduction_oracle.catala_en.md' (no se registra como comprobación del ticket: en el worktree del Oracle el módulo es aún el esqueleto del Planner, sin reglas, y falla 39/39 con «no applicable rule» en el módulo:42; los números del cruce son los del worktree del Integrador)",
+      "status": "skipped",
+      "duration_seconds": null
     }
   ]
 }
