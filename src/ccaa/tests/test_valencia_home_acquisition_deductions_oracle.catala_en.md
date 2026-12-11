@@ -61,14 +61,22 @@ Dos. La aplicación de las deducciones recogidas en las letras j, k, l, m y o de
    Los casos de frontera de `$0.09 / $0.10 / $0.11` separan «redondear» de «truncar» con el primer
    céntimo de deducción: `0,10 × 5 % = 0,005` exacto.
 3. **El coeficiente del art. 4.Cinco es una fracción en `[0, 1]`** (ADR 003 §3.e.2 y ADR 005 §12, que
-   lo clasifica como multiplicador del importe de la deducción). Fuera de dominio se acota por los dos
-   lados: `1,5 → 1,0` y `−0,5 → 0`. El `scope` lo recibe ya resuelto de `W2-CV-03` y este fichero
-   comprueba el producto, no la fórmula del coeficiente.
+   lo clasifica como multiplicador del importe de la deducción): el 4.Cinco.1.a) lo define como
+   `100 × (1 − (BL − 27.000) ÷ 3.000)` por ciento, que vale 1 para toda base liquidable inferior a
+   27.000 y baja a 0 en 30.000. Ese 1 es el tope del dominio legal y es el que se prueba
+   (`…_Coefficient_One_Legal_Maximum`). Un coeficiente mayor que 1 no es un supuesto regulado —la
+   fórmula no lo produce— y el `scope` no lo corrige (ADR 003 §4.4: las precondiciones son del
+   llamador y no se enmascaran), así que no hay cifra que deducir del BOE para él. El suelo del lado
+   negativo sí tiene norma escrita (ADR 003 §4.1: la deducción nunca es negativa) y se prueba en
+   `…_Coefficient_Negative_Floor`. El `scope` recibe el coeficiente ya resuelto de `W2-CV-03` y este
+   fichero comprueba el producto, no la fórmula del coeficiente.
 4. **El tipo medio de gravamen general autonómico es una fracción en `[0, 1]` de cuatro decimales**
-   (ADR 003 §3.e.2 y divergencia D-4): `0.1050` es el 10,50 %, no el 105 %. Llega ya redondeado de
-   `Valencia_scale` (`W2-CV-01`) y se aplica tal cual, sin reconstruirlo (ADR 003 §4.2). `Absent`
+   (ADR 003 §3.e.2 y divergencia D-4): `0.1050` es el 10,50 %, no el 105 %, y su extremo legal es
+   `1.0` (la ayuda entera), que es el que se prueba en `M_Rate_One_Legal_Maximum`. Llega ya redondeado
+   de `Valencia_scale` (`W2-CV-01`) y se aplica tal cual, sin reconstruirlo (ADR 003 §4.2). `Absent`
    significa que no hay base liquidable general y por tanto no hay tipo: la rama del tipo medio no
-   produce cantidad (ADR 003 §3.e.4, divergencia D-5).
+   produce cantidad (ADR 003 §3.e.4, divergencia D-5). Un tipo mayor que `1` no es un tipo medio de
+   gravamen posible y tampoco se corrige (ADR 003 §4.4).
 5. **Suelo en `$0.00` de toda deducción en cuota** (ADR 003 §4.1, «regla de las deducciones» de la
    Oleada 2): una deducción es una minoración y nunca es negativa. Con una entrada fuera de dominio
    —cantidad satisfecha negativa, coeficiente negativo, ayuda pública negativa— el resultado se acota
@@ -99,7 +107,7 @@ Comprobaciones aritméticas de referencia, todas a mano:
 
 - `5 % × 10.000,00 = 500,00`; `5 % × 1.000,00 = 50,00`; `5 % × 1.234,56 = 61,7280`.
 - `5 % × 0,10 = 0,005` → `$0.01`; `5 % × 0,09 = 0,0045` → `$0.00`; `5 % × 0,11 = 0,0055` → `$0.01`.
-- `61,7280 × 0,50 = 30,8640` → `$30.86`; `61,7280 × 1,50 → 61,7280 × 1 = 61,7280` → `$61.73`.
+- `61,7280 × 0,50 = 30,8640` → `$30.86`; `61,7280 × 1,00 = 61,7280` → `$61.73`.
 - `112 / 1 = 112,00`; `112 / 2 = 56,00`; `112 / 3 = 37,3333…` → `$37.33`.
 - `0,20 × 1.000,00 = 200,00`; `0,1050 × 1.234,56 = 129,6288` → `$129.63`; `0,20 × 1.000,00 / 4 = 50,00`.
 
@@ -114,6 +122,7 @@ Comprobaciones aritméticas de referencia, todas a mano:
 | **$112.00** (4.Uno.m) | cuantía fija, no depende de la ayuda | `$111.99` → `$112.00` | `$112.00` → `$112.00` | `$112.01` → `$112.00` |
 | **$0** (suelo de la deducción) | ADR 003 §4.1 | `$0.00` → `$0.00` | `$0.01` → `$0.00` (5 %) | `$0.10` → `$0.01` |
 | **1 ejercicio** (4.Uno.m, prorrateo) | divisor blindado | 0 → como 1 ejercicio | 1 → importe íntegro | 2 → mitad |
+| **coeficiente** (4.Cinco.1.a) | fracción `[0, 1]`; el tope legal es 1 | `0.0` → `$0.00` | `0.5` → mitad | `1.0` → 5 % íntegro (`$61.73`) |
 
 Clases de entrada del ticket (`edge_classes_strict`): `negative_money` en
 `K_Amount_Negative`, `L_Amount_Negative` y `M_Aid_Negative` (importes negativos literales) y
@@ -294,17 +303,21 @@ scope Test_Oracle_Valencia_W2CV10_K_Coefficient_Half:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Valencia_W2CV10_K_Coefficient_Above_One_Clamped:
+declaration scope Test_Oracle_Valencia_W2CV10_K_Coefficient_One_Legal_Maximum:
   output result scope Valencia_home_acquisition_deductions.ValenciaYoungFirstHomeDeduction
-scope Test_Oracle_Valencia_W2CV10_K_Coefficient_Above_One_Clamped:
-  # Coeficiente fuera de dominio por arriba: la fracción se acota en 1 (ADR 003 §3.e.2),
-  # de modo que no puede deducirse más del 5 % legal. 10.000,00 x 0,05 x 1 = 500,00.
+scope Test_Oracle_Valencia_W2CV10_K_Coefficient_One_Legal_Maximum:
+  # u del coeficiente del 4.Cinco.1.a): 100 x (1 - (27.000 - 27.000) / 3.000) = 100 % = 1, que es
+  # también el coeficiente de toda base liquidable inferior a 27.000. Es el tope del dominio legal
+  # de la fracción, y con él la deducción es el 5 % íntegro del 4.Uno.k):
+  # 1.234,56 x 0,05 = 61,7280; x 1 = 61,7280 -> $61.73. Un coeficiente mayor que 1 no es un
+  # supuesto de la ley —la fórmula del 4.Cinco.1.a) solo produce fracciones de 0 a 1— y el scope
+  # no lo corrige (ADR 003 §4.4), así que no hay cifra que deducir del BOE para él.
   definition result.taxpayer_age equals 30
-  definition result.acquisition_amount_excluding_interest equals $10,000.00
+  definition result.acquisition_amount_excluding_interest equals $1,234.56
   definition result.general_income_limit_met equals true
-  definition result.deduction_amount_coefficient equals 1.5
+  definition result.deduction_amount_coefficient equals 1.0
   definition result.wealth_increase_covers_investment equals true
-  assertion result.young_first_home_deduction = $500.00
+  assertion result.young_first_home_deduction = $61.73
 ```
 
 ```catala
@@ -534,16 +547,18 @@ scope Test_Oracle_Valencia_W2CV10_L_Single_Rounding_Coefficient_Half:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Valencia_W2CV10_L_Coefficient_Above_One_Clamped:
+declaration scope Test_Oracle_Valencia_W2CV10_L_Coefficient_One_Legal_Maximum:
   output result scope Valencia_home_acquisition_deductions.ValenciaDisabledHomeAcquisitionDeduction
-scope Test_Oracle_Valencia_W2CV10_L_Coefficient_Above_One_Clamped:
-  # Coeficiente acotado en 1 (ADR 003 §3.e.2): 10.000,00 x 0,05 x 1 = 500,00, no 750,00.
+scope Test_Oracle_Valencia_W2CV10_L_Coefficient_One_Legal_Maximum:
+  # Tope del dominio legal del coeficiente del 4.Cinco.1.a) (100 % = 1, base liquidable inferior
+  # a 27.000): 1.234,56 x 0,05 = 61,7280; x 1 = 61,7280 -> $61.73. Un coeficiente mayor que 1 no
+  # es un supuesto de la ley y el scope no lo corrige (ADR 003 §4.4).
   definition result.disability_level equals AtLeast65
-  definition result.acquisition_amount_excluding_interest equals $10,000.00
+  definition result.acquisition_amount_excluding_interest equals $1,234.56
   definition result.general_income_limit_met equals true
-  definition result.deduction_amount_coefficient equals 1.5
+  definition result.deduction_amount_coefficient equals 1.0
   definition result.wealth_increase_covers_investment equals true
-  assertion result.disabled_home_acquisition_deduction = $500.00
+  assertion result.disabled_home_acquisition_deduction = $61.73
 ```
 
 ```catala
@@ -827,14 +842,16 @@ scope Test_Oracle_Valencia_W2CV10_M_Rate_Absent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Valencia_W2CV10_M_Rate_Above_One_Clamped:
+declaration scope Test_Oracle_Valencia_W2CV10_M_Rate_One_Legal_Maximum:
   output result scope Valencia_home_acquisition_deductions.ValenciaPublicAidHomeDeduction
-scope Test_Oracle_Valencia_W2CV10_M_Rate_Above_One_Clamped:
-  # Tipo fuera de dominio por arriba: la fracción se acota en 1 (ADR 003 §3.e.2), de modo
-  # que un tipo del 200 % no devuelve más que la ayuda entera: 1,0000 x 100,00 = 100,00.
+scope Test_Oracle_Valencia_W2CV10_M_Rate_One_Legal_Maximum:
+  # Tope del dominio legal del tipo medio: la fracción 1 (100 %) aplica la ayuda entera,
+  # 1,0 x 100,00 = 100,00 -> $100.00. Un tipo mayor que 1 no es un tipo medio de gravamen posible
+  # (ADR 003 §3.e.2: la fracción vive en [0, 1]) y el scope no lo corrige (ADR 003 §4.4), de modo
+  # que para él no hay cifra que deducir del BOE.
   definition result.public_aid_amount equals $100.00
   definition result.urban_rehabilitation_area_aid equals true
-  definition result.regional_general_average_tax_rate equals Present content 2.0
+  definition result.regional_general_average_tax_rate equals Present content 1.0
   definition result.imputation_years equals 1
   assertion result.public_aid_home_deduction = $100.00
 ```
@@ -916,3 +933,11 @@ scope Test_Oracle_Valencia_W2CV10_M_Aid_Negative:
 6. **La escala del art. 2** no se transcribe aquí: el tipo medio llega resuelto de
    `Valencia_scale` (`W2-CV-01`). Lo que se prueba es que se aplica como fracción, sin dividir por
    100 ni volver a redondear.
+7. **Un coeficiente del 4.Cinco mayor que 1 y un tipo medio mayor que 1 no se prueban** porque no
+   son supuestos de la ley —la fórmula del 4.Cinco.1.a) solo produce fracciones de 0 a 1 y un tipo
+   medio de gravamen no supera el 100 %— y ADR 003 §4.4 manda no enmascarar los datos fuera de
+   dominio: el *scope* no los corrige ni inventa un resultado. El fichero prueba el tope del dominio
+   legal (`1.0` en los tres casos: `…_Coefficient_One_Legal_Maximum` en k) y l) y
+   `M_Rate_One_Legal_Maximum`) y el suelo del producto negativo (§4.1), que sí tienen cifra
+   deducible. Si alguien espera un recorte del dato por encima de 1, es una regla que no está en el
+   BOE ni en los ADR y tendría que venir de un ADR nuevo.
