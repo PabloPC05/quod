@@ -451,9 +451,12 @@ scope StateNetTaxLiability:
   # DA 50.ª.6 y DA 58.ª.5: «El importe de estas deducciones se restará de la
   # cuota íntegra estatal después de las deducciones previstas en los apartados
   # 1, 2, 3, 4, 5 y 6 del artículo 68 de esta ley».
+  # Los dos sumandos se acotan en `$0` por separado, porque los dos llegan de fuera de dominio y
+  # una deducción en cuota nunca es negativa (ADR 003 §4.1). Sin el acotado, un sumando negativo
+  # minoraría al otro y el resultado —negativo— elevaría la cuota líquida estatal.
   definition additional_state_deductions equals
-    energy_efficiency_housing_deduction
-    + electric_vehicle_and_charging_point_deduction
+    (Money.max of $0, energy_efficiency_housing_deduction)
+    + (Money.max of $0, electric_vehicle_and_charging_point_deduction)
 
   # Decisión del Integrador (Wave Gate 2): la DA 50.ª.6 y la DA 58.ª.5 restan sus
   # deducciones de la cuota íntegra estatal, así que forman parte de la cuota líquida
