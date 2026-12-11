@@ -1157,16 +1157,17 @@ declaration scope Test_Oracle_BalearicIslands_IB05_Art4Q3_Zero_Days_Zero_Divisor
   output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsLeaseRenewalDeduction
 scope Test_Oracle_BalearicIslands_IB05_Art4Q3_Zero_Days_Zero_Divisor:
   # Clase `zero_divisor` sobre `period_days` (el backlog lo declara en
-  # `zero_divisor_fields`): con 0 días la fracción es 0 y el tope proporcional vale
-  # 0,00 → $0.00, sin división por cero. El 50 % del rendimiento (500,00) no salva el
-  # caso.
+  # `zero_divisor_fields`). La spec congelada protege el cociente con
+  # `Integer.max of 1, period_days` (`rounding_notes` del ticket), así que 0 días cuentan como
+  # 1 y el tope proporcional es 800 × 1 ÷ 365 = 2,1917… → $2.19 (corrección del Integrador).
+  # Un período de 0 días está fuera de dominio (art. 12 LIRPF).
   definition result.net_rental_income equals $1,000.00
   definition result.period_days equals 0
   definition result.requirements_met equals true
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $5,000.00
   definition result.filing_mode equals Individual
-  assertion result.lease_renewal_deduction = $0.00
+  assertion result.lease_renewal_deduction = $2.19
 ```
 
 ```catala
@@ -1174,17 +1175,16 @@ scope Test_Oracle_BalearicIslands_IB05_Art4Q3_Zero_Days_Zero_Divisor:
 declaration scope Test_Oracle_BalearicIslands_IB05_Art4Q3_Negative_Days:
   output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsLeaseRenewalDeduction
 scope Test_Oracle_BalearicIslands_IB05_Art4Q3_Negative_Days:
-  # Días negativos literales (−30): la fracción negativa se acota en 0 (ADR 003
-  # §3.e.2), el tope proporcional vale 0,00 y la deducción es $0.00. Sin la acotación
-  # el tope sería −65,75 y el suelo del ADR 003 §4.1 daría el mismo $0.00, de modo que
-  # las dos lecturas coinciden en el resultado.
+  # Días negativos literales (−30): la spec congelada acota el factor con
+  # `Integer.max of 1, period_days` (`rounding_notes` del ticket), así que −30 días cuentan
+  # como 1 y el tope proporcional es 800 ÷ 365 = 2,19 → $2.19 (corrección del Integrador).
   definition result.net_rental_income equals $1,000.00
   definition result.period_days equals -30
   definition result.requirements_met equals true
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $5,000.00
   definition result.filing_mode equals Individual
-  assertion result.lease_renewal_deduction = $0.00
+  assertion result.lease_renewal_deduction = $2.19
 ```
 
 ## 8. Art. 4 quater.3 — el límite de base imponible del apartado 4
