@@ -1,0 +1,116 @@
+{
+  "ticket_id": "W2-CL-10",
+  "role": "coder",
+  "module": "CastileAndLeon_young_tenant_deductions",
+  "thresholds_verified": [
+    "10.000 habitantes",
+    "3.000 habitantes",
+    "30 kilómetros",
+    "$18,900.00",
+    "$31,500.00",
+    "36 años",
+    "20 %",
+    "25 %",
+    "$459.00",
+    "$612.00",
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates",
+    "empty_and_singleton_list",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "10.1",
+      "summary": "La deducción está sujeta al límite de renta: el art. 10.1 exceptúa los apartados 2 y 3 del art. 7 y no los apartados 4 y 5, así que la base imponible total (general más ahorro) menos el mínimo personal y familiar se compara con 18.900 euros en individual y 31.500 en conjunta, con `<=` porque «supere» es la causa de exclusión.",
+      "adr": "003"
+    },
+    {
+      "article": "7.5",
+      "summary": "El umbral de población del art. 7.5 tiene dos escalones alternativos: 3.000 habitantes si el municipio o entidad local menor dista menos de 30 kilómetros de la capital de la provincia y 10.000 en los demás casos. La lectura puramente disyuntiva dejaría inertes los umbrales de 3.000 habitantes y de 30 kilómetros que el Planner declara fronteras propias del ticket.",
+      "adr": null
+    },
+    {
+      "article": "7.5",
+      "summary": "«No exceda» es `<=` y «dista menos de 30 kilómetros» es `< 30`: los valores exactos de población y de distancia conservan la cuantía del medio rural y la unidad de más la retira. Los tres umbrales se prueban en `u - 1`, `u` y `u + 1`, que es la vecindad representable de un dato `integer`.",
+      "adr": "003"
+    },
+    {
+      "article": "7.4 y 61.3.ª LIRPF",
+      "summary": "«Menores de 36 años» es `completed_age < 36` con `Fiscal_types.CompletedAge` a la fecha de devengo: quien cumple 36 años el día del devengo ya queda fuera de la deducción. La edad se computa en años cumplidos y el aniversario del 29 de febrero se recorta al 28 en los años no bisiestos.",
+      "adr": "003"
+    },
+    {
+      "article": "7.4 y 7.5",
+      "summary": "Un solo redondeo por contrato: el porcentaje y el tope de 459 o 612 euros se componen en `decimal` con suelo en `0.0` y la conversión a `money` es única, sin dos productos ni divisiones encadenados sobre `money`. Los topes posteriores (suma de contratos y rentas menos ayudas) se aplican con `Money.min` sobre importes ya redondeados.",
+      "adr": "003"
+    },
+    {
+      "article": "7.5, párrafo segundo",
+      "summary": "La diferencia entre las cantidades satisfechas y el total de ayudas públicas acota el importe ya calculado con los porcentajes y topes de los apartados 4 y 5, con suelo en `$0` porque con ayudas superiores a la renta la resta sería negativa y una deducción en cuota no puede serlo.",
+      "adr": "003"
+    },
+    {
+      "article": "7.4 y 7.5",
+      "summary": "El porcentaje y el tope se aplican contrato a contrato porque el art. 7.5 mira el municipio de cada vivienda y la deducción se practica por el titular o titulares de cada contrato; el límite máximo conjunto de 612 euros del Manual de Renta 2025 se aplica a la suma de los contratos y es inerte con uno solo, porque el tope de cada contrato es 459 o 612 euros.",
+      "adr": null
+    },
+    {
+      "article": "7.4 y 7.5",
+      "summary": "Los dos requisitos de la deducción —menos de 36 años y límite de renta cumplido— son conjuntos, así que se modelan con un único `exception` sobre la regla general del `$0` en lugar de con excepciones hermanas: no hay `Conflict` que resolver ni condición negativa que escribir.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "7.5",
+      "summary": "El texto fijado no dice si el escalón de 3.000 habitantes sustituye al de 10.000 cuando la vivienda dista menos de 30 kilómetros de la capital de la provincia o si es una alternativa más que se suma a él. Se implementa la lectura que da efecto a los tres umbrales (3.000 a menos de 30 km y 10.000 a partir de ahí), que es la única con la que el umbral de 30 kilómetros cambia un resultado; con la lectura disyuntiva, un municipio de 5.000 habitantes a 20 km también sería medio rural. Si el Planner prefiere la disyuntiva, es un cambio de una condición en `contract_amounts` y tres tests.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7.5 y Manual de Renta 2025",
+      "summary": "El límite máximo conjunto de 612 euros que la spec congelada toma del Manual de Renta 2025 no está en el texto fijado y el Manual no está en `sources/`. Se aplica siempre a la suma de los contratos porque con un solo contrato es inerte (el tope por contrato es 459 o 612 euros); si la auditoría exige distinguir entre «una vivienda» y «más de una», la única rama afectada sería la de dos contratos generales cuya suma supera 612 euros, que hoy da 612,00 euros y con la lectura estricta daría 918,00.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castileandleon_young_tenant_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 68.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castileandleon_young_tenant_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 58.9
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_y_leon/castileandleon_young_tenant_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.17
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.85
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.17
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-10 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.11
+    }
+  ]
+}
