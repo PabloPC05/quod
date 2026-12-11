@@ -815,16 +815,23 @@ declaration scope Test_Oracle_LaRioja_W2LR11_Limit_Negative_Element_Floored:
 
 scope Test_Oracle_LaRioja_W2LR11_Limit_Negative_Element_Floored:
   # Importe negativo literal dentro de la lista. Las deducciones de los apartados 14 y 15 son
-  # porcentajes de cantidades donadas o destinadas, que no pueden ser negativas, y toda deducción
-  # en cuota se acota en $0 (ADR 003 §4.1): un −500,00 no es una deducción y no reduce a la que sí
-  # existe. «La suma de las deducciones» del art. 32.14.g) es 0,00 + 400,00 = 400,00, por debajo de
-  # los dos topes (3.000,00 del 30 % y 10.000,00 de cuota líquida disponible). Duda D-6: la spec no
-  # fija el signo; sumando −500,00 + 400,00 y acotando después el total saldría $0,00.
+  # porcentajes de cantidades donadas o destinadas, que no pueden ser negativas (ADR 003 §4.1), así
+  # que un −500,00 dentro de la lista es un dato fuera de dominio del llamador y el *scope* no lo
+  # corrige (ADR 003 §4.4). Duda D-6, resuelta: la spec congelada declara un solo acumulador
+  # (`total_before_limit`, la suma de la lista arrastrada en `decimal`) y ni ella ni el BOE autorizan
+  # a anular un sumando antes de sumar; el único suelo es el del resultado, que es lo que acotan el
+  # art. 32.16 —«La cuota líquida autonómica no podrá arrojar un resultado negativo como
+  # consecuencia del resultado de las operaciones derivadas de la aplicación de las deducciones
+  # recogidas en los apartados 14 y 15»— y el art. 77.2 LIRPF —«El resultado de las operaciones a
+  # que se refiere el apartado anterior no podrá ser negativo»—, no cada importe (ADR 003 §4.1).
+  # Cálculo: −500,00 + 400,00 = −100,00; 30 % × 10.000,00 = 3.000,00; cuota líquida disponible
+  # 10.000,00 − 0,00 − 0,00 = 10.000,00; techo efectivo min(3.000,00; 10.000,00) = 3.000,00; total
+  # min(−100,00; 3.000,00) = −100,00, acotado en $0,00.
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals []
   definition result.patronage_and_heritage_deductions equals [-$500.00; $400.00]
-  assertion result.patronage_and_heritage_deductions_total = $400.00
+  assertion result.patronage_and_heritage_deductions_total = $0.00
 ```
 
 ```catala
@@ -920,16 +927,14 @@ la deducción al tope— no se hace dividiendo: el tope se aplica con `Money.min
   el tope publicado se asevera solo en los casos en que el 30 % es el que liga (el resto disponible
   es mayor que él); en los casos de §3.5 en que liga el art. 32.16 se asevera únicamente el total.
 - **D-6 — signo de un importe negativo dentro de `patronage_and_heritage_deductions` (art. 32.14.g y
-  32.16).** La lista que recibe el *scope* son las deducciones que el contribuyente aplica, y las de
-  los apartados 14 y 15 son porcentajes de cantidades positivas: sus importes nunca son negativos
-  (ADR 003 §4.1). Un `−500,00` dentro de la lista está, por tanto, fuera de dominio, y ni el texto
-  ni la spec congelada dicen si se ignora —la suma de las deducciones que existen sería 400,00— o si
-  arrastra a las demás —la suma con el signo daría −100,00 y el total acotado en `$0`—. La segunda
-  lectura se apoya en que el art. 77.1.b) LIRPF resta «el importe de las deducciones establecidas
-  por la Comunidad Autónoma» y su apartado 2 acota el **resultado**, no cada importe
-  (`sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2706-2712`); la primera, en que el art. 32.14
-  define las deducciones como porcentajes de cantidades donadas o destinadas, que son positivas.
-  `Limit_Negative_Element_Floored` fija la primera lectura; `catala_metadata_sha256`
-  `43958b51…` declara `total_before_limit` como una suma en `decimal` sin regla de signo. Si el
-  módulo devuelve `$0.00`, la divergencia es de la spec y **exige ADR del Planner** antes de
-  fusionar; el caso no se ajusta al resultado del módulo (`AGENTS.md` §5.2).
+  32.16). — RESUELTA (auditoría de la escalada).** La lista que recibe el *scope* son las deducciones
+  que el contribuyente aplica, y las de los apartados 14 y 15 son porcentajes de cantidades donadas
+  o destinadas, que no pueden ser negativas (ADR 003 §4.1): un `−500,00` en la lista es, por tanto,
+  un dato fuera de dominio del llamador, y el *scope* no lo corrige (ADR 003 §4.4). `Resuelta por
+  ADR 003 §4.1 —el suelo se aplica a la salida, «la salida se acota en `$0`», no a cada sumando—, por
+  el art. 32.16 —acota «el resultado de las operaciones derivadas de la aplicación de las
+  deducciones», no cada importe— y por el art. 77.2 LIRPF —«El resultado de las operaciones a que se
+  refiere el apartado anterior no podrá ser negativo»—, además de la spec congelada, que declara un
+  único acumulador `total_before_limit` (`catala_metadata_sha256` `43958b51…`) y ninguna regla de
+  signo por sumando.** `Limit_Negative_Element_Floored` asevera por eso `$0,00`: −500,00 + 400,00 =
+  −100,00, el techo efectivo es 3.000,00 y el total acotado en `$0,00`.
