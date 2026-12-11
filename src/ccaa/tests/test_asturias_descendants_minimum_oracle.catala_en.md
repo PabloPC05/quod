@@ -13,41 +13,41 @@ Coder ni sus tests: si un caso falla, el hallazgo es que el módulo o la spec es
 
 Artículo 2 ter, apartado 1 (párrafos literales de `:205`, `:207`, `:209`, `:211` y `:213`):
 
-> 1\. El mínimo por descendientes será, por cada uno de ellos menor de 25 años o con discapacidad
-> cualquiera que sea su edad, siempre que conviva con el contribuyente y no tenga rentas anuales,
-> excluidas las exentas, superiores a 8.000 euros, de:
->
-> 2.640 euros anuales por el primero.
->
-> 2.970 euros anuales por el segundo.
->
-> 4.400 euros anuales por el tercero.
->
-> 4.950 euros anuales por el cuarto y siguientes.
+    1\. El mínimo por descendientes será, por cada uno de ellos menor de 25 años o con discapacidad
+    cualquiera que sea su edad, siempre que conviva con el contribuyente y no tenga rentas anuales,
+    excluidas las exentas, superiores a 8.000 euros, de:
+    
+    2.640 euros anuales por el primero.
+    
+    2.970 euros anuales por el segundo.
+    
+    4.400 euros anuales por el tercero.
+    
+    4.950 euros anuales por el cuarto y siguientes.
 
 Artículo 2 ter, apartado 2 (párrafos literales de `:215` y `:217`):
 
-> 2\. Cuando el descendiente sea menor de 3 años, el mínimo a que se refiere el apartado 1 anterior
-> se aumentará en 3.080 euros anuales.
->
-> En los supuestos de adopción o acogimiento, tanto preadoptivo como permanente, dicho aumento se
-> producirá, con independencia de la edad del menor, en el período impositivo en que se inscriba en
-> el Registro Civil y en los dos siguientes. Cuando la inscripción no sea necesaria, el aumento se
-> podrá practicar en el período impositivo en que se produzca la resolución judicial o
-> administrativa correspondiente y en los dos siguientes.
+    2\. Cuando el descendiente sea menor de 3 años, el mínimo a que se refiere el apartado 1 anterior
+    se aumentará en 3.080 euros anuales.
+    
+    En los supuestos de adopción o acogimiento, tanto preadoptivo como permanente, dicho aumento se
+    producirá, con independencia de la edad del menor, en el período impositivo en que se inscriba en
+    el Registro Civil y en los dos siguientes. Cuando la inscripción no sea necesaria, el aumento se
+    podrá practicar en el período impositivo en que se produzca la resolución judicial o
+    administrativa correspondiente y en los dos siguientes.
 
 Normas comunes del art. 61 LIRPF, que el ticket fija como texto aplicable
 (`sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2220` y `:2222`):
 
-> 1.ª Cuando dos o más contribuyentes tengan derecho a la aplicación del mínimo por descendientes,
-> ascendientes o discapacidad, respecto de los mismos ascendientes o descendientes, su importe se
-> prorrateará entre ellos por partes iguales.
->
-> …
->
-> 4.ª No obstante lo dispuesto en el apartado anterior, en caso de fallecimiento de un descendiente
-> o ascendiente que genere el derecho al mínimo por descendientes o ascendientes, la cuantía será de
-> 2.400 euros anuales o 1.150 euros anuales por ese descendiente o ascendiente, respectivamente.
+    1.ª Cuando dos o más contribuyentes tengan derecho a la aplicación del mínimo por descendientes,
+    ascendientes o discapacidad, respecto de los mismos ascendientes o descendientes, su importe se
+    prorrateará entre ellos por partes iguales.
+    
+    …
+    
+    4.ª No obstante lo dispuesto en el apartado anterior, en caso de fallecimiento de un descendiente
+    o ascendiente que genere el derecho al mínimo por descendientes o ascendientes, la cuantía será de
+    2.400 euros anuales o 1.150 euros anuales por ese descendiente o ascendiente, respectivamente.
 
 **Contrato del `scope` (spec congelada).** `accrual_date` y `allowance_generating_descendants` son
 las dos entradas; la lista llega **ya filtrada** por el art. 2 ter.1 (menor de 25 años o
