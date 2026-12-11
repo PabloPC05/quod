@@ -97,6 +97,16 @@
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
       "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-LR-08 --coder-branch wave2/W2-LR-08/coder-r1 --oracle-branch wave2/W2-LR-08/oracle-r2-r1 --json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-08 --role oracle --base fd97b57",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }
