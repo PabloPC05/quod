@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -419,6 +420,123 @@ class CheckTest(TemporaryRepoTest):
         self.assertEqual(self.quiet(["galicia", "--check"]), 1)
 
 
+class InterfazAlCongelarTest(TemporaryRepoTest):
+    """Red de seguridad de la 2B (HANDOFF_2C.md §4.5 y §4.8): el fragmento, completo al congelar."""
+
+    METADATA = (
+        "declaration structure GaliciaOwner:\n"
+        "  data owners_count content integer\n"
+        "\n"
+        "declaration scope GaliciaScale:\n"
+        "  input general_taxable_base content money\n"
+        "  input taxpayers_sharing content integer\n"
+        "  internal helper_amount content decimal\n"
+        "  output regional_scale_gross_tax content money\n"
+        "  base_scale scope Fiscal_math.ProgressiveScale\n"
+    )
+
+    def ticket(self, **overrides: object) -> dict:
+        return ticket_payload(
+            catala_metadata=self.METADATA, catala_metadata_sha256=ww.digest(self.METADATA), **overrides
+        )
+
+    def findings(self, **overrides: object) -> list[tuple[tuple[str, str, str], str]]:
+        ticket = self.ticket(**overrides)
+        return ww.freeze_interface_findings(ticket, fragment_payload(tickets=[ticket]))
+
+    def test_un_ticket_completo_no_tiene_hallazgos(self) -> None:
+        produces = [{"scope": "GaliciaScale", "name": "regional_scale_gross_tax", "type": "money"}]
+        consumes = [{"scope": "GaliciaScale", "name": "base_scale", "type": "scope", "from": "W1-15",
+                     "via": "subscope", "from_name": None}]
+        self.assertEqual(
+            self.findings(produces=produces, consumes=consumes,
+                          zero_divisor_fields=["taxpayers_sharing", "owners_count"]),
+            [],
+        )
+
+    def test_produces_de_un_scope_que_la_metadata_no_declara(self) -> None:
+        produces = [{"scope": "GaliciaOtherScope", "name": "x", "type": "money"}]
+        findings = self.findings(produces=produces)
+        self.assertEqual([key for key, _ in findings], [("W2-GA-01", "produces_scope", "GaliciaOtherScope")])
+        self.assertIn("`GaliciaScale`", findings[0][1])
+
+    def test_zero_divisor_fields_sin_campo_en_la_interfaz(self) -> None:
+        keys = [key for key, _ in self.findings(zero_divisor_fields=["inexistente", "helper_amount"])]
+        # Un `internal` no es interfaz: el llamador no lo puede proteger.
+        self.assertEqual(
+            keys,
+            [("W2-GA-01", "zero_divisor_fields", "inexistente"), ("W2-GA-01", "zero_divisor_fields", "helper_amount")],
+        )
+
+    def test_consumes_por_subscope_con_from_name(self) -> None:
+        consumes = [{"scope": "GaliciaScale", "name": "base_scale", "type": "scope", "from": "W1-15",
+                     "via": "subscope", "from_name": "state_scale"}]
+        keys = [key for key, _ in self.findings(consumes=consumes)]
+        self.assertEqual(keys, [("W2-GA-01", "subscope_from_name", "base_scale")])
+
+    def test_el_cableado_rechaza_el_fragmento_incompleto(self) -> None:
+        ticket = self.ticket(zero_divisor_fields=["inexistente"])
+        write_synthetic_repo(self.root, fragments={"galicia": fragment_payload(tickets=[ticket])})
+        self.assertEqual(self.quiet(["galicia"]), 1)
+        self.assertFalse((self.root / "src/ccaa/2026/galicia/galicia_scale.catala_en.md").exists())
+        self.assertEqual(self.quiet(["galicia", "--check"]), 1)
+
+    def test_una_excepcion_listada_no_bloquea(self) -> None:
+        ticket = self.ticket(zero_divisor_fields=["inexistente"])
+        key = ("W2-GA-01", "zero_divisor_fields", "inexistente")
+        with mock.patch.object(ww, "FREEZE_INTERFACE_EXCEPTIONS", frozenset({key})):
+            errors, excused = ww.freeze_interface_problems(ticket, fragment_payload(tickets=[ticket]))
+            self.assertEqual((len(errors), len(excused)), (0, 1))
+            write_synthetic_repo(self.root, fragments={"galicia": fragment_payload(tickets=[ticket])})
+            self.assertEqual(self.quiet(["galicia"]), 0)
+
+    def test_el_id_lleva_la_sigla_de_su_territorio(self) -> None:
+        self.assertEqual(ww.ticket_id_problems(ticket_payload(), "galicia"), [])
+        self.assertTrue(ww.ticket_id_problems(ticket_payload(ticket_id="W2-NA-01"), "galicia"))
+        self.assertEqual(ww.ticket_id_problems(ticket_payload(ticket_id="W2-NA-01"), "navarra"), [])
+        # Un territorio fuera de la Oleada 2 no tiene sigla que exigir.
+        self.assertEqual(ww.ticket_id_problems(ticket_payload(ticket_id="W2-XX-01"), "ceuta"), [])
+        write_synthetic_repo(
+            self.root, fragments={"galicia": fragment_payload(tickets=[ticket_payload(ticket_id="W2-GX-01")])}
+        )
+        self.assertEqual(self.quiet(["galicia"]), 1)
+
+
+class ForalTest(TemporaryRepoTest):
+    """Los territorios forales se cablean en el mismo target y con su propia sección de cobertura."""
+
+    def navarra(self) -> dict:
+        ticket = ticket_payload(ticket_id="W2-NA-01", module="Navarre_scale", ccaa="navarra")
+        return fragment_payload(ccaa="navarra", source_norm="CCAA_NAVARRA", tickets=[ticket])
+
+    def test_navarra_se_cablea_en_ccaa_2026_con_su_seccion_foral(self) -> None:
+        write_synthetic_repo(self.root, fragments={"navarra": self.navarra()})
+        self.assertEqual(self.quiet(["navarra"]), 0)
+        self.assertTrue((self.root / "src/ccaa/2026/navarra/navarre_scale.catala_en.md").is_file())
+        self.assertTrue((self.root / "src/ccaa/tests/test_navarre_scale_oracle.catala_en.md").is_file())
+        self.assertIn("Navarre_scale", ww.registered_modules(self.root, "ccaa_2026"))
+        coverage = (self.root / "docs/COVERAGE.md").read_text(encoding="utf-8")
+        self.assertIn("## Oleada 2C — navarra (régimen foral", coverage)
+        self.assertIn("| W2-NA-01 | `Navarre_scale` | `src/ccaa/2026/navarra/navarre_scale.catala_en.md` | `pendiente` |", coverage)
+        self.assertEqual(self.quiet(["navarra", "--check"]), 0)
+
+    def test_el_encabezado_comun_no_cambia(self) -> None:
+        self.assertEqual(
+            ww.coverage_heading("galicia"), "## Oleada 2 — galicia (esqueletos con la spec congelada del Planner)"
+        )
+        for slug in ("navarra", "bizkaia", "gipuzkoa", "alava"):
+            self.assertTrue(ww.coverage_heading(slug).startswith(f"## Oleada 2C — {slug} (régimen foral"))
+
+    def test_un_foral_no_choca_con_una_comunidad_comun(self) -> None:
+        galicia = fragment_payload()
+        navarra = fragment_payload(
+            ccaa="navarra",
+            tickets=[ticket_payload(ticket_id="W2-NA-01", module="Galicia_scale", ccaa="navarra")],
+        )
+        write_synthetic_repo(self.root, fragments={"galicia": galicia, "navarra": navarra})
+        self.assertEqual(self.quiet(["navarra"]), 1)
+
+
 class CommentSubscopesTest(unittest.TestCase):
     def test_solo_aparca_las_lineas_de_subscope(self) -> None:
         text, commented = ww.comment_subscopes(FROZEN_METADATA)
@@ -447,6 +565,19 @@ class RepoRealTest(unittest.TestCase):
 
     def test_madrid_esta_cableada(self) -> None:
         self.assertEqual(self.check("madrid"), 0)
+
+    def test_las_excepciones_de_interfaz_siguen_vivas(self) -> None:
+        """Cada excepción ampara un hueco que existe: al recongelar el ticket, sale de la lista."""
+        found: set[tuple[str, str, str]] = set()
+        for path in sorted((ww.ROOT / "docs/wave2_backlog").glob("*.json")):
+            if path.name == "schema.json":
+                continue
+            fragment = json.loads(path.read_text(encoding="utf-8"))
+            for ticket in ww.tickets_of(fragment):
+                found.update(key for key, _ in ww.freeze_interface_findings(ticket, fragment))
+                errors, _excused = ww.freeze_interface_problems(ticket, fragment)
+                self.assertEqual(errors, [], ticket["id"])
+        self.assertEqual(set(ww.FREEZE_INTERFACE_EXCEPTIONS) - found, set())
 
     def test_los_fragmentos_reales_declaran_los_ficheros_de_su_modulo(self) -> None:
         fragments = sorted((ww.ROOT / "docs/wave2_backlog").glob("*.json"))

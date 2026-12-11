@@ -81,8 +81,9 @@ leyendo cada ley**, y cada ticket lo implementan en paralelo dos agentes que no 
    vivo y devuelve el hallazgo a la misma rama (con el contexto del Coder cargado), en lugar de
    esperar a la PR. Un hallazgo de redondeo o de texto literal vuelve al Coder en el acto.
 8. **Contrato de archivos por rol.** `python3 scripts/orchestrate_wave2.py verify-scope <ticket>
-   --role planner|coder|oracle` es la puerta: Planner solo su fragmento, Coder su módulo y su test,
-   Oracle solo su test y su cierre. Cualquier otro cambio rechaza la entrega.
+   --role planner|coder|oracle|auditor` es la puerta: Planner solo su fragmento, Coder su módulo y
+   su test, Oracle solo su test y su cierre, Auditor solo su cierre (`prompt-auditor <ticket>
+   [--base]`). Cualquier otro cambio rechaza la entrega.
 9. **Fuzzing siempre `QUOD_FUZZ_PROFILE=fast` y `-n auto` en los worktrees.** El perfil `default`
    (10.000 ejemplos, 18 min) es solo del cierre de la Wave Gate; `ci` es el de GitHub Actions.
 10. **Redacción 2027 en las notas autonómicas.** Las leyes de Cataluña y de la Comunitat Valenciana

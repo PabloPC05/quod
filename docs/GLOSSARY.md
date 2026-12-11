@@ -87,6 +87,30 @@ Las 15 comunidades autónomas del art. 4.1 LIRPF con régimen común (las 17 men
 | Murcia | `Murcia` |
 | Comunidad Valenciana | `ValencianCommunity` |
 
+## Territorios forales (Oleada 2C)
+
+Los cuatro territorios del art. 4.2 LIRPF con régimen foral propio (`docs/ADR/001-territorio-fiscal.md`).
+Cada uno tiene **ley propia del IRPF**, no un tramo autonómico: su backlog es la ley foral completa
+y no consume nada de `src/lirpf/2026/`. El slug nombra la carpeta de `sources/ccaa/2026/` y de
+`src/ccaa/2026/`, el fragmento `docs/wave2_backlog/<slug>.json` y el prefijo de los módulos
+(`<Constructor>_<bloque>`, p. ej. `Navarre_scale`); la sigla da los `id` `W2-<sigla>-NN`.
+
+| Término BOE | Slug | Identificador Catala | Enumeración | Sigla | Régimen | ADR del territorio |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Comunidad Foral de Navarra | `navarra` | `Navarre` | `ForalTerritory` | `NA` | Convenio económico | `docs/ADR/ADR_2C_navarra_bizkaia.md` |
+| Territorio Histórico de Bizkaia | `bizkaia` | `Bizkaia` (`Basque content Bizkaia`) | `BasqueHistoricalTerritory` | `BI` | Concierto económico | `docs/ADR/ADR_2C_navarra_bizkaia.md` |
+| Territorio Histórico de Gipuzkoa | `gipuzkoa` | `Gipuzkoa` (`Basque content Gipuzkoa`) | `BasqueHistoricalTerritory` | `SS` | Concierto económico | `docs/ADR/ADR_2C_gipuzkoa_alava.md` |
+| Territorio Histórico de Álava | `alava` | `Alava` (`Basque content Alava`) | `BasqueHistoricalTerritory` | `VI` | Concierto económico | `docs/ADR/ADR_2C_gipuzkoa_alava.md` |
+
+| Término | Identificador / uso |
+| :--- | :--- |
+| Régimen foral de convenio (Navarra) o concierto (País Vasco) | `ForalRegime content ForalTerritory` en `ResidenceTerritory` |
+| Ley foral del IRPF del territorio | Norma fijada en `sources/MANIFEST.json` con `ccaa: <slug>` (Navarra: Decreto Foral Legislativo 4/2008, `BON-n-2008-90013`) |
+| Fragmento foral | `docs/wave2_backlog/<slug>.json` con `regime: "foral"` e `identifier: <Constructor>` |
+
+La tabla de slugs, constructores, siglas y ADR vive en código en `scripts/orchestrate_wave2.py`
+(`FORAL_TERRITORIES`); un test comprueba que los constructores existen en `Fiscal_types` y aquí.
+
 ## LIRPF — Ley 35/2006
 
 | Término BOE / AEAT | Identificador Catala | Artículo |
