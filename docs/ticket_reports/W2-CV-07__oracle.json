@@ -1,0 +1,154 @@
+{
+  "ticket_id": "W2-CV-07",
+  "role": "oracle",
+  "module": "Valencia_disabled_and_ascendants_deductions",
+  "thresholds_verified": [
+    "65 años (letra g, edad igual o superior)",
+    "64 años (u−1 de 65 en la letra g)",
+    "66 años (u+1 de 65 en la letra g)",
+    "33 % (letra g, grado igual o superior)",
+    "65 % (letra h, grado igual o superior)",
+    "65 años (letra h, segunda rama)",
+    "75 años (letra h, primera rama)",
+    "74 años (u−1 de 75 en la letra h)",
+    "76 años (u+1 de 75 en la letra h)",
+    "$8,000.00",
+    "$7,999.99",
+    "$8,000.01",
+    "$1,800.00",
+    "$1,799.99",
+    "$1,800.01",
+    "$197.00",
+    "$0.00",
+    "coeficiente 1,0000 (base 27.000,00)",
+    "coeficiente 0,9989 (base 27.003,30)",
+    "coeficiente 0,5000 (base 28.500,00)",
+    "coeficiente 0,3333 (base 29.000,10)",
+    "coeficiente 0,0010 (base 29.997,00)",
+    "coeficiente 0,0000 (base 30.000,00)",
+    "límite de base liquidable del 4.Cuatro (30.000,00 / 30.000,01)",
+    "declarantes 1, 2, 3 y 7 en el reparto de la regla 1.ª"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.g)",
+      "summary": "La letra g) no tiene prorrateo: concede «197 euros por cada contribuyente» y no contiene ninguna regla de reparto entre declarantes, así que el contrato no recibe divisor y ningún caso lo usa (a diferencia de la regla 1.ª de la letra h)).",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.g)",
+      "summary": "Elegibilidad: grado igual o superior al 33 % (Between33And65 y AtLeast65 cumplen; None no) y edad igual o superior a 65 años, que la propia letra escribe «igual o superior» y por tanto incluye los 65 exactos a la fecha de devengo (párrafo 3.º).",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.g), párrafo 2.º",
+      "summary": "«En cualquier caso, no procederá esta deducción» si el contribuyente percibe una prestación exenta por la discapacidad: la exclusión prevalece sobre la cuantía y se prueba con edad y grado cumplidos (0,00). El scope no recalcula la exención del art. 7 LIRPF.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.h), párrafo 1.º",
+      "summary": "Dos ramas de elegibilidad independientes: 75 años o más sin mirar el grado, o 65 años o más con grado igual o superior al 65 %. «mayores de 75 años» y «mayores de 65 años» se leen como edad cumplida >= 75 y >= 65 (ADR 002): 75 años con grado None deduce y 74 años con grado del 65 % también.",
+      "adr": "002"
+    },
+    {
+      "article": "4.Uno.h), párrafo 1.º",
+      "summary": "Umbral de rentas del ascendiente: «no tengan rentas anuales, excluidas las exentas, superiores a 8.000 euros» se modela como non_exempt_annual_income <= $8,000.00; 8.000,00 exactos deducen y 8.000,01 no (ADR 003 §1.1, fila «no supere / no exceda»).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.h), regla 2.ª",
+      "summary": "La exclusión exige que el ascendiente «presente declaración»: con files_declaration = false unas rentas de 5.000,00 no excluyen nada y opera solo el umbral de 8.000; con declaración, 1.800,00 exactos deducen («superiores a 1.800») y 1.800,01 no.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.h), regla 1.ª",
+      "summary": "El importe de cada ascendiente se divide por taxpayers_sharing_deduction arrastrando la cadena en decimal y la suma se convierte a money una sola vez (ADR 003 §3.d.1): dos ascendientes con tres declarantes cada uno dan 2 × 65,666666… = 131,33 y no 131,34; con divisor 0 no se reparte (importe íntegro).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Cinco.1",
+      "summary": "El coeficiente del 4.Cinco multiplica el importe de cuantía fija de las dos letras (ADR 005 §12 las enumera entre las de cuantía fija) y se arrastra en decimal con un solo redondeo: 197 × 0,001 = 0,197 → 0,20 y 197 × 0,9989 = 196,7833 → 196,78.",
+      "adr": "005"
+    },
+    {
+      "article": "4.Uno.g), párrafo 3.º y 4.Uno.h), regla 3.ª",
+      "summary": "Las circunstancias personales se juzgan a la fecha de devengo (31-12-2026) con el aniversario recortado al fin de mes: el nacido el 29-02-1952 tiene 74 años a 31-12-2026 y quien nace el 28-02-1951 no deduce el 27-02-2026 y sí el 28-02-2026 (ADR 001 y Fiscal_types.CompletedAge).",
+      "adr": "001"
+    },
+    {
+      "article": "4.Uno.g) y 4.Uno.h)",
+      "summary": "Toda deducción en cuota es una minoración y nunca negativa: con un coeficiente fuera de dominio (−0,5) el resultado sería −98,50 y la salida se acota en $0 (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.g) y 4.Uno.h)",
+      "summary": "Estas letras no contienen escala autonómica ni tipos de gravamen, así que no hay columna «cuota íntegra» del cuadro del BOE que contrastar ni límite que asignar al tramo inferior (ADR 003 §1.2 no tiene objeto): los tramos son los dos escalones de edad de la letra h) y el importe único de 197 euros, probados en sus tres puntos.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Uno.h), párrafo 1.º",
+      "summary": "La rama «o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %» no es representable con la interfaz congelada: Fiscal_types.DisabilityLevel solo distingue None, Between33And65 y AtLeast65 y no dice si el grado del 33 % al 65 % es intelectual o mental ni si es permanente. Un ascendiente de 66 años con un 40 % intelectual permanente da derecho a 197 euros según el BOE y el scope no tiene con qué saberlo; con la lectura contraria, un ascendiente de 66 años con un 40 % físico cobraría una deducción que el texto no le concede. Falta una entrada del contrato (un booleano de discapacidad intelectual o mental permanente) o recongelar la catala-metadata del ticket. Por eso este Oracle no escribe ningún caso de ese lado: el valor no es deducible del texto con la interfaz actual.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "4.Uno.h), regla 1.ª, párrafo 2.º",
+      "summary": "La preferencia del grado de parentesco más cercano (y el salto al siguiente grado cuando los cercanos superan los 8.000 euros) necesita el grado de cada declarante respecto del ascendiente, que la estructura congelada no recoge. La lectura adoptada es que el llamador resuelve el parentesco y entrega ya contados los declarantes con derecho en taxpayers_sharing_deduction (ADR 003 §4.4), que es lo único que el scope puede probar; conviene dejarlo escrito en el comentario del contrato del módulo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.h), regla 1.ª",
+      "summary": "La spec declara la precondición >= 1 en taxpayers_sharing_deduction. Este fichero espera, como W2-CV-04 y W2-CV-08, que un divisor de cero declarantes no reparta (importe íntegro, 197,00) y no prueba el caso como resultado legal: queda por decidir si esa protección corresponde al módulo o al llamador (ADR 003 §4.4).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.h), regla 2.ª",
+      "summary": "La regla 2.ª mide «rentas superiores a 1.800 euros» sin la precisión «excluidas las exentas» que lleva el umbral de 8.000 del párrafo primero, y el contrato recibe dos importes separados (non_exempt_annual_income y declaration_income) sin decir si el segundo debe venir también neto de exentas. Este fichero no prueba ninguna combinación en la que los dos importes discrepen en ese punto.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.g) y 4.Uno.h)",
+      "summary": "Quedan fuera de la interfaz congelada, y por tanto sin probar aquí, el grado de parentesco y la línea directa por consanguinidad, afinidad o adopción que exige la letra h), y la calificación de la prestación como exenta del art. 7 LIRPF que exige la letra g): son hechos del llamador (ADR 003 §4.2 y §4.4) y se documentan en el contrato del módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-CV-07",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 430
+    },
+    {
+      "command": "segunda pasada propia: recálculo exacto con Fraction de los 47 casos parseados del fichero y comprobación del lado de cada umbral (0 discrepancias)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-07 --role oracle",
+      "status": "ok",
+      "duration_seconds": 1
+    }
+  ]
+}
