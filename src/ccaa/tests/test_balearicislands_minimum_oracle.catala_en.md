@@ -484,14 +484,16 @@ declaration scope Test_Oracle_IB_W2IB02_Art2b_Five_Descendants_Fourth_And_Follow
   output result scope BalearicIslands_minimum.BalearicIslandsDescendantsAllowance
 scope Test_Oracle_IB_W2IB02_Art2b_Five_Descendants_Fourth_And_Following:
   # «el cuarto y siguientes»: 14.720,00 + 4.950,00 = 19.670,00. El quinto no cambia de
-  # cuantía respecto del cuarto.
+  # cuantía respecto del cuarto. Nace el 1 de junio de 2023 para que a la fecha de devengo tenga
+  # más de tres años y no entre el aumento de 2.800 euros del art. 58.2 LIRPF, que no es lo que
+  # discrimina este caso (corrección del Integrador: con 2025 el quinto era menor de tres años).
   definition result.accrual_date equals |2026-12-31|
   definition result.allowance_generating_descendants equals
       [Minimo_personal.Descendant { -- descendant_birth_date: |2016-06-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: false -- death_date: Absent -- taxpayers_sharing_minimum: 1 }
       ; Minimo_personal.Descendant { -- descendant_birth_date: |2018-06-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: false -- death_date: Absent -- taxpayers_sharing_minimum: 1 }
       ; Minimo_personal.Descendant { -- descendant_birth_date: |2020-06-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: false -- death_date: Absent -- taxpayers_sharing_minimum: 1 }
       ; Minimo_personal.Descendant { -- descendant_birth_date: |2022-06-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: false -- death_date: Absent -- taxpayers_sharing_minimum: 1 }
-      ; Minimo_personal.Descendant { -- descendant_birth_date: |2025-06-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: false -- death_date: Absent -- taxpayers_sharing_minimum: 1 }]
+      ; Minimo_personal.Descendant { -- descendant_birth_date: |2023-06-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: false -- death_date: Absent -- taxpayers_sharing_minimum: 1 }]
   assertion result.regional_descendants_allowance = $19,670.00
 ```
 ```catala
