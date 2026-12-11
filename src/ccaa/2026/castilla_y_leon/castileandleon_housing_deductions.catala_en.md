@@ -28,14 +28,20 @@ Decisiones de modelado que la letra no cierra y que se aplican aquí:
    `taxpayer_birth_date` y `accrual_date` (art. 61.3.ª LIRPF, ADR 001) y el umbral se escribe
    `completed_age < 36`, que es la fila «menor de N años» de la tabla del ADR 003 §1.1. Quien cumple
    los 36 años el mismo día del devengo ya no tiene «menos de 36 años» y pierde la deducción.
-2. **El requisito de municipio del art. 7.1.c) se lee como la duda D-20 del Planner lo congeló: las
-   dos poblaciones son alternativas.** Basta con que el municipio o la entidad local menor no exceda
-   de 10.000 habitantes, «con carácter general», o de 3.000 habitantes «si dista menos de 30
-   kilómetros de la capital de la provincia». La primera condición no lleva distancia y la segunda
-   lleva las dos, de modo que la comprobación es `population <= 10000 or (distance < 30 and
-   population <= 3000)`. «No exceda de» es `<=` y «dista menos de 30 kilómetros» es `< 30` (ADR 003
-   §1.1). El valor de la vivienda se suma con `and` porque la letra lo encadena con «y tenga un
-   valor … menor de 150.000,00 euros», y «menor de» es `<` (ADR 003 §1.1).
+2. **El requisito de municipio del art. 7.1.c) tiene dos umbrales, y el de 3.000 habitantes es la
+   excepción que endurece la regla general para los municipios cercanos a la capital.** La letra
+   exige que el municipio o la entidad local menor no exceda de 10.000 habitantes «con carácter
+   general», «o de 3.000 habitantes, si dista menos de 30 kilómetros de la capital de la
+   provincia». La segunda mitad no puede leerse como una alternativa que se sume a la primera:
+   `population <= 3000` ya implica `population <= 10000`, así que la disyunción dejaría sin ningún
+   efecto el umbral de 3.000 habitantes y el de 30 kilómetros, y la letra c) tendría una frase
+   inoperante. El solape entre las dos ramas se resuelve a favor de la más estrecha, que es la regla
+   del tramo inferior con la regla general arriba (ADR 003 §1.2, reglas 3 y 5), de modo que la
+   comprobación es `population <= (if distance < 30 then 3000 else 10000)`: 5.000 habitantes a 29
+   kilómetros no dan derecho y el mismo municipio a 30 kilómetros sí. «No exceda de» es `<=` y
+   «dista menos de 30 kilómetros» es `< 30` (ADR 003 §1.1). El valor de la vivienda se suma con
+   `and` porque la letra lo encadena con «y tenga un valor … menor de 150.000,00 euros», y «menor
+   de» es `<` (ADR 003 §1.1).
 3. **El art. 7.3 se lleva los tres requisitos de la letra c) del apartado 1, también el valor.** La
    remisión del apartado 3 es a la letra c) entera, que reúne población máxima, distancia a la
    capital y valor inferior a 150.000 euros; el Manual de Renta 2025 incluye el valor entre los
@@ -264,14 +270,17 @@ scope CastileAndLeonRuralYouthHousingAcquisitionDeduction:
     }).completed_age
 
   # Art. 7.1.c): «no exceda de 10.000 habitantes, con carácter general, o de 3.000 habitantes, si
-  # dista menos de 30 kilómetros de la capital de la provincia» son dos supuestos alternativos
-  # (duda D-20 del Planner), y el valor de la vivienda «menor de 150.000,00 euros» se acumula con
-  # «y tenga un valor» (decisión 2). «No exceda de» es `<=`, «dista menos de 30 kilómetros» es
-  # `< 30` y «menor de» es `<` (ADR 003 §1.1); la comparación del valor es `money` contra `money`
-  # y no necesita conversión (ADR 003 §3.b).
+  # dista menos de 30 kilómetros de la capital de la provincia». La primera población es la regla
+  # general y la segunda es la excepción que la endurece para los municipios cercanos a la capital;
+  # leerlas como una disyunción dejaría la segunda mitad de la letra c) sin efecto, porque
+  # `population <= 3000` ya implica `population <= 10000`, y el solape entre las dos ramas se
+  # resuelve a favor de la más estrecha (ADR 003 §1.2, reglas 3 y 5). El valor de la vivienda
+  # «menor de 150.000,00 euros» se acumula con «y tenga un valor» (decisión 2). «No exceda de» es
+  # `<=`, «dista menos de 30 kilómetros» es `< 30` y «menor de» es `<` (ADR 003 §1.1); la
+  # comparación del valor es `money` contra `money` y no necesita conversión (ADR 003 §3.b).
   definition municipality_requirement_met equals
-    (municipality_population <= 10000
-      or (distance_to_provincial_capital_km < 30 and municipality_population <= 3000))
+    municipality_population
+      <= (if distance_to_provincial_capital_km < 30 then 3000 else 10000)
     and housing_value_for_acquisition_tax < $150,000.00
 
   # Art. 10.1: «no serán de aplicación a los contribuyentes cuya base imponible total, menos el
@@ -352,8 +361,8 @@ scope CastileAndLeonRuralHousingRehabilitationForLeaseDeduction:
   # la capital de la provincia y el valor de la vivienda se comprueban con los mismos umbrales y la
   # misma lectura que en el apartado 1 (decisiones 2 y 3, duda D-18 del Planner).
   definition municipality_requirement_met equals
-    (municipality_population <= 10000
-      or (distance_to_provincial_capital_km < 30 and municipality_population <= 3000))
+    municipality_population
+      <= (if distance_to_provincial_capital_km < 30 then 3000 else 10000)
     and housing_value_for_acquisition_tax < $150,000.00
 
   # Art. 7.3, párrafo primero: «podrán deducirse el 15 % de las cantidades invertidas cuando

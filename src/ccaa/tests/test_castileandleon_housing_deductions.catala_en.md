@@ -17,12 +17,12 @@ el céntimo por encima del máximo no cambia el resultado —el 15 % de 10.000,0
 igual que el de 10.000,00—, de modo que la frontera del tope se documenta con un importe claramente
 superior al máximo y la de `u ± 0.01` con el céntimo de debajo.
 
-El requisito de municipio del art. 7.1.c) se prueba con la lectura congelada por el Planner en la
-duda D-20 (las dos poblaciones son alternativas): hasta 10.000 habitantes con carácter general, o
-hasta 3.000 «si dista menos de 30 kilómetros de la capital de la provincia». Como la rama de 3.000
-exige a la vez población y distancia, los casos de 3.000, 2.999 y 3.001 habitantes y los de 29, 30 y
-31 kilómetros fijan la comparación de la población, de la distancia y de su conjunción tal como el
-Planner las congeló.
+El requisito de municipio del art. 7.1.c) se prueba con los dos umbrales de la letra: hasta 10.000
+habitantes con carácter general y hasta 3.000 «si dista menos de 30 kilómetros de la capital de la
+provincia», que es la excepción que endurece el límite para los municipios cercanos. Los casos de
+2.999, 3.000, 3.001 y 5.000 habitantes, cruzados con 29, 30, 31 y 40 kilómetros, fijan la
+comparación de la población, de la distancia y del umbral que selecciona la distancia (ADR 003 §1.2,
+reglas 3 y 5).
 
 Las dos clases de entrada del ticket se cubren así: `boundary_dates`, con el devengo en |2026-12-31|
 —fin de mes—, con el 36.º cumpleaños el mismo día del devengo (|1990-12-31|) y con la fecha de
@@ -376,8 +376,8 @@ scope Test_W2CL09_Coder_15_Poblacion_10_001_Cerca_De_La_Capital:
 declaration scope Test_W2CL09_Coder_16_Poblacion_3_001:
   output result scope CastileAndLeon_housing_deductions.CastileAndLeonRuralYouthHousingAcquisitionDeduction
 scope Test_W2CL09_Coder_16_Poblacion_3_001:
-  # Art. 7.1.c): 3.001 habitantes a 29 kilómetros. La rama de 3.000 no se cumple, pero la general de
-  # 10.000 sí, que es la lectura congelada en la duda D-20 (las dos ramas son alternativas).
+  # Art. 7.1.c): 3.001 habitantes a 29 kilómetros. A menos de 30 kilómetros rige el umbral especial
+  # de 3.000 habitantes, que aquí se excede por un habitante, así que no hay deducción.
   definition result.housing_acquisition_or_rehabilitation_amounts equals $12,000.00
   definition result.taxpayer_birth_date equals |1991-06-15|
   definition result.accrual_date equals |2026-12-31|
@@ -391,7 +391,32 @@ scope Test_W2CL09_Coder_16_Poblacion_3_001:
   definition result.savings_tax_base equals $5,000.00
   definition result.state_personal_and_family_allowance equals $0.00
   definition result.filing_mode equals Individual
-  assertion result.rural_youth_housing_acquisition_deduction = $1,500.00
+  assertion result.rural_youth_housing_acquisition_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL09_Coder_15b_Poblacion_5_000_Cerca_De_La_Capital:
+  output result scope CastileAndLeon_housing_deductions.CastileAndLeonRuralYouthHousingAcquisitionDeduction
+scope Test_W2CL09_Coder_15b_Poblacion_5_000_Cerca_De_La_Capital:
+  # Art. 7.1.c): el caso que discrimina las dos lecturas de la letra c). 5.000 habitantes a 29
+  # kilómetros: por debajo de la regla general de 10.000 pero por encima del umbral especial de
+  # 3.000, que es el que rige a menos de 30 kilómetros; el 15 % de 12.000,00 sería 1.500,00 si el
+  # umbral general se aplicara también aquí.
+  definition result.housing_acquisition_or_rehabilitation_amounts equals $12,000.00
+  definition result.taxpayer_birth_date equals |1991-06-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.first_dwelling equals true
+  definition result.municipality_population equals 5000
+  definition result.distance_to_provincial_capital_km equals 29
+  definition result.housing_value_for_acquisition_tax equals $100,000.00
+  definition result.new_construction_or_rehabilitation equals true
+  definition result.acquisition_or_rehabilitation_date equals |2023-01-01|
+  definition result.general_tax_base equals $10,000.00
+  definition result.savings_tax_base equals $5,000.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.rural_youth_housing_acquisition_deduction = $0.00
 ```
 
 ```catala
@@ -1242,7 +1267,8 @@ declaration scope Test_W2CL09_Coder_62_Rehabilitacion_Rural_Poblacion_3_001:
   output result scope CastileAndLeon_housing_deductions.CastileAndLeonRuralHousingRehabilitationForLeaseDeduction
 scope Test_W2CL09_Coder_62_Rehabilitacion_Rural_Poblacion_3_001:
   # Art. 7.3, párrafo primero, por remisión a la letra c) del apartado 1: 3.001 habitantes a 29
-  # kilómetros siguen cumpliendo por la rama general de 10.000 (duda D-20).
+  # kilómetros exceden el umbral especial de 3.000 que rige a menos de 30 kilómetros, así que no
+  # hay deducción.
   definition result.rehabilitation_amounts equals $8,000.00
   definition result.municipality_population equals 3001
   definition result.distance_to_provincial_capital_km equals 29
@@ -1251,7 +1277,7 @@ scope Test_W2CL09_Coder_62_Rehabilitacion_Rural_Poblacion_3_001:
   definition result.leased_to_non_relatives_for_five_years equals true
   definition result.offered_for_rent_when_vacant equals true
   definition result.legal_deposit_lodged equals true
-  assertion result.rural_housing_rehabilitation_for_lease_deduction = $1,200.00
+  assertion result.rural_housing_rehabilitation_for_lease_deduction = $0.00
 ```
 
 ```catala
