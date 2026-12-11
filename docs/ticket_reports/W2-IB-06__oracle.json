@@ -51,19 +51,19 @@
   "open_doubts": [
     {
       "article": "3 ter, párrafo segundo",
-      "summary": "El texto fijado dice «el tipo MEDIANO de gravamen» y la spec congelada modela «tipo medio». Es una divergencia literal entre el BOE y la spec: la mediana no es calculable con las entradas del scope (requeriría la distribución de la base) y el Planner la resolvió como D-IB-12 con la lectura del Manual de la AEAT, que es fuente autorizada por AGENTS.md §4. El Oracle acepta la lectura del Manual y lo deja anotado; si la auditoría quiere una regla general para erratas de este tipo, procede elevarlo a ADR, pero ninguna otra lectura es implementable con esta interfaz.",
-      "severity": "media",
+      "summary": "El texto fijado dice «el tipo MEDIANO de gravamen» y la spec congelada modela «tipo medio». Es una divergencia literal entre el BOE y la spec: la mediana no es calculable con las entradas del scope (requeriría la distribución de la base) y el Planner la resolvió como D-IB-12 con la lectura del Manual de la AEAT, que es fuente autorizada por AGENTS.md §4. El Oracle acepta la lectura del Manual y lo deja anotado; si la auditoría quiere una regla general para erratas de este tipo, procede elevarlo a ADR, pero ninguna otra lectura es implementable con esta interfaz. Resuelta por D-IB-12 del fragmento congelado (`severity: alta`, `needs_adr: false`, con la cita del Manual práctico de Renta 2025) y por la convención D-6 del mismo fragmento: el «tipo mediano» es errata del texto fijado y lo que se congela es el tipo medio, sin necesidad de una regla general nueva.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "3 quinquies.2",
-      "summary": "La interfaz declara a la vez `subsidy_share_of_gross_income` (fracción que ya es el cociente ayuda/total) y `total_gross_income` como divisor en `zero_divisor_fields`: son dos formas de expresar el mismo denominador y la spec no dice cuál manda. Los casos de §10 mantienen las dos coherentes (`share = ayuda / total`) para que el valor esperado no dependa de la elección, y §10.4 lleva el divisor a $0.00 con la parte proporcional también a 0. Queda por decidir, para el cableado, qué resultado procede cuando los dos datos divergen.",
-      "severity": "media",
+      "summary": "La interfaz declara a la vez `subsidy_share_of_gross_income` (fracción que ya es el cociente ayuda/total) y `total_gross_income` como divisor en `zero_divisor_fields`: son dos formas de expresar el mismo denominador y la spec no dice cuál manda. Los casos de §10 mantienen las dos coherentes (`share = ayuda / total`) para que el valor esperado no dependa de la elección, y §10.4 lleva el divisor a $0.00 con la parte proporcional también a 0. Queda por decidir, para el cableado, qué resultado procede cuando los dos datos divergen. Resuelta por la `catala-metadata` congelada, que nombra la fracción (`subsidy_share_of_gross_income`) y describe `total_gross_income` como «denominador de la parte proporcional (`zero_divisor_fields`)», y por ADR 003 §4.4: si los dos datos divergen es un dato fuera de dominio del llamador, que el scope no corrige ni reinterpreta; al cablear solo hay que pasar los dos coherentes.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "3 quinquies.1 y 3 sexties",
-      "summary": "El art. 3 quinquies exige que las ayudas palíen el impacto de la guerra «durante el año 2026» y el art. 3 sexties que la ayuda sea la destinada a las personas afectadas por la talidomida «durante el periodo 1950-1985». Son requisitos de hecho acreditados por el llamador y no entradas del scope (ADR 003 §4.2): ningún caso de este fichero puede probar que el módulo los exija, y conviene que conste como límite de cobertura, no como omisión.",
+      "summary": "El art. 3 quinquies exige que las ayudas palíen el impacto de la guerra «durante el año 2026» y el art. 3 sexties que la ayuda sea la destinada a las personas afectadas por la talidomida «durante el periodo 1950-1985». Son requisitos de hecho acreditados por el llamador y no entradas del scope (ADR 003 §4.2): ningún caso de este fichero puede probar que el módulo los exija, y conviene que conste como límite de cobertura, no como omisión. Resuelta por ADR 003 §4.2 y por la `catala-metadata` congelada, que no declara entradas para esos hechos: se acreditan fuera del scope y el módulo no los reconstruye.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -92,6 +92,26 @@
     {
       "command": "clerk test --backend ocaml|python|c",
       "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "rerun del auditor: clerk typecheck (cruce ciego de review/W2-IB-06-coder con review/W2-IB-06-oracle sobre integ/wave2b-dev)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "rerun del auditor: clerk test --backend ocaml src/ccaa/tests/test_balearicislands_subsidy_average_rate_deductions_oracle.catala_en.md (44/44)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "rerun del auditor: clerk test --backend python src/ccaa/tests/test_balearicislands_subsidy_average_rate_deductions_oracle.catala_en.md (44/44)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "rerun del auditor: clerk test --backend c src/ccaa/tests/test_balearicislands_subsidy_average_rate_deductions_oracle.catala_en.md (44/44)",
+      "status": "ok",
       "duration_seconds": null
     }
   ]
