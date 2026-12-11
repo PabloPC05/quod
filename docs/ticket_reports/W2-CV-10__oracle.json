@@ -1,0 +1,141 @@
+{
+  "ticket_id": "W2-CV-10",
+  "role": "oracle",
+  "module": "Valencia_home_acquisition_deductions",
+  "thresholds_verified": [
+    "35 años (art. 4.Uno.k: «edad igual o inferior a 35 años»)",
+    "34 años (frontier u - 1)",
+    "36 años (frontier u + 1)",
+    "5 % (art. 4.Uno.k y l)",
+    "$0.09 de base al 5 % (frontier inferior del primer céntimo)",
+    "$0.10 de base al 5 % (primer céntimo de deducción exacto)",
+    "$0.11 de base al 5 % (frontier superior del primer céntimo)",
+    "65 % de grado de discapacidad (AtLeast65)",
+    "33 % de grado de discapacidad (Between33And65)",
+    "$112.00 (art. 4.Uno.m, cuantía fija por contribuyente)",
+    "$111.99 y $112.01 (frontiers de la cuantía fija, que no depende de la ayuda)",
+    "1 ejercicio de imputación (112 / 1 = $112.00)",
+    "2 ejercicios de imputación (112 / 2 = $56.00)",
+    "3 ejercicios de imputación (112 / 3 = $37.33)",
+    "4 ejercicios de imputación en la rama del tipo medio ($50.00)",
+    "0 ejercicios de imputación (divisor blindado con Integer.max of (n, 1))",
+    "coeficiente del art. 4.Cinco en 1,0 / 0,75 / 0,5 / 0,0 / 1,5 acotado en 1 / -0,5 acotado en 0",
+    "tipo medio de gravamen general autonómico 0,2000 / 0,1050 / 0,0000 / Absent / 2,0 acotado en 1",
+    "$0.00 de base de la deducción en las tres letras"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.k)",
+      "summary": "«Edad igual o inferior a 35 años» es `<= 35` (ADR 003 §1.1): 35 años cumplidos deducen ($500.00 con 10.000,00 de base) y 36 no ($0.00). La edad llega como años cumplidos a la fecha de devengo, de modo que las tres fronteras son enteras (34, 35, 36) y no hay u ± 0,01 posible.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.k) y l)",
+      "summary": "El 5 % y el coeficiente del art. 4.Cinco viajan en `decimal` y la conversión a `money` es única (ADR 003 §3.d.1): 1.234,56 × 0,05 = 61,7280 y × 0,5 = 30,8640 → $30.86; el encadenado de dos redondeos daría $30.87.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.k) y l)",
+      "summary": "El coeficiente multiplica el importe de la deducción (ADR 005 §12) y se acota en [0, 1] por los dos lados (ADR 003 §3.e.2): 1,5 se aplica como 1 ($500.00, no $750.00) y −0,5 como 0 ($0.00).",
+      "adr": "005"
+    },
+    {
+      "article": "4.Uno.k) y l)",
+      "summary": "Toda deducción en cuota se acota en $0: con cantidades satisfechas negativas (−1.000,00 × 5 % = −50,00) la salida es $0.00 (ADR 003 §4.1, regla de las deducciones de la Oleada 2).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.m), primer guion",
+      "summary": "La cuantía fija de 112 euros no depende de la cuantía de la ayuda (es «112 euros por cada contribuyente», no un porcentaje): con 111,99, 112,00 y 112,01 de ayuda la deducción es $112.00 en los tres casos.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.m), primer guion",
+      "summary": "El prorrateo por imputación temporal se aplica al importe de la deducción de la cuantía fija: 112 / 2 = $56.00 y 112 / 3 = $37.33, con un solo redondeo final (ADR 003 §3.d.2).",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.m), segundo guion",
+      "summary": "La elección entre las dos cantidades la decide el hecho del ámbito urbano y no la disponibilidad del tipo: fuera de ese ámbito, con tipo medio presente, sigue siendo $112.00 y no 0,20 × 1.000,00 = $200.00.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.m), segundo guion",
+      "summary": "El tipo medio es una fracción en [0, 1] de cuatro decimales (ADR 003 §3.e.2 y D-4) y llega ya resuelto: 0,1050 × 1.234,56 = $129.63 y 0,20 × 1.000,00 = $200.00, sin volver a dividir por 100. Fuera de dominio se acota en 1 (tipo 2,0 → $100.00 sobre 100,00 de ayuda).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.m), segundo guion",
+      "summary": "Con el tipo `Absent` (sin base liquidable general, ADR 003 §3.e.4 / D-5) la rama del tipo medio no produce cantidad y la deducción es $0.00; con el tipo presente y cero es también $0.00, que es un caso distinto.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.m)",
+      "summary": "El número de ejercicios de imputación es un divisor y se blinda con Integer.max of (n, 1): con 0 ejercicios se aplica el reparto de un solo ejercicio ($112.00 en la cuantía fija y $200.00 en la rama del tipo), porque el 0 es un dato fuera de dominio del llamador (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.m)",
+      "summary": "La letra m) no está en la lista de límites del párrafo primero del apartado cuatro, así que el scope no recibe `general_income_limit_met`; lo que sí recibe es el tipo medio ya calculado por Valencia_scale (ADR 003 §4.2). El ticket no contiene escala autonómica, de modo que no hay columna «cuota íntegra» que contrastar.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Dos",
+      "summary": "El requisito de incremento del patrimonio comprobado llega resuelto en `wealth_increase_covers_investment` para k) y l), y con `false` el importe es $0.00 en las dos letras.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Uno.l), grado del 33 %",
+      "summary": "El texto solo admite, entre el 33 % y el 65 %, «un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %», y la interfaz congelada recibe `Fiscal_types.DisabilityLevel`, que no distingue la naturaleza del grado: el scope no puede conceder la deducción al contribuyente con discapacidad intelectual permanente del 33 % sin concedérsela también a un grado físico del 33 % que el texto excluye. ADR 005 §19 ya cerró el mismo defecto en la letra h) recongelando su scope con `permanent_intellectual_or_mental_disability`; aquí no se recongeló. Este fichero fija la lectura literal (Between33And65 → $0.00, test L_Between33And65_Bucket_Only) y el lado contrario queda sin poder probarse hasta que el Planner añada el booleano.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "4.Dos (letra m)",
+      "summary": "El apartado Dos sujeta al requisito de incremento del patrimonio comprobado «las deducciones recogidas en las letras j, k, l, m y o», pero la interfaz congelada solo entrega `wealth_increase_covers_investment` a k) y a l): `ValenciaPublicAidHomeDeduction` no puede negar la deducción cuando el patrimonio no cubre la inversión, y sus casos no lo prueban. Falta recongelar la entrada (o dejar escrito en el fragmento que el llamador la aplica antes) y ningún test de este fichero puede detectarlo.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "4.Uno.m), segundo guion",
+      "summary": "La frase «el importe de la deducción se prorrateará entre los ejercicios en que se produzca tal imputación» está dentro del guion de los 112 euros, no en el del tipo medio. La spec congelada da un único `imputation_years` al scope y un intermedio `deductible_aid_amount` en `decimal`, y su nota de redondeo pide el reparto en esa misma cadena, así que el fichero fija 0,20 × 1.000,00 / 4 = $50.00 (test M_Rate_Prorate_Four_Years); la lectura estrictamente literal de la rama del tipo medio no prorratearía y daría $200.00. Se necesita el ADR de la Oleada 2 para fijar cuál manda.",
+      "severity": "media",
+      "needs_adr": true
+    },
+    {
+      "article": "4.Uno.m), primer guion",
+      "summary": "La cuantía de 112 euros exige que el contribuyente «haya efectivamente destinado ... cantidades procedentes de una subvención» y la interfaz no tiene el booleano que lo declare: con una ayuda de importe $0.00 no se deduce del texto si proceden $112.00 (la cuantía es fija) o $0.00 (no hay ayuda que destinar). No se prueba; los casos de frontera de la cuantía fija usan una ayuda positiva.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.k) y l), tope del 5 %",
+      "summary": "El 5 % es el porcentaje del precepto y no lleva tope en euros; el único techo del producto es el suelo de $0 y el coeficiente del art. 4.Cinco. Si la lectura administrativa (Manual de Renta) aplicara además un límite de base o un tope no escrito, los casos de este fichero se quedarían cortos. Pendiente de contraste con Renta WEB.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-10 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
