@@ -15,6 +15,21 @@ art. 10.1.b) se cuenta **entre los hijos con discapacidad** y no entre todos los
 `Ordinal_Entre_Los_Hijos_Con_Discapacidad` lo fija: los hijos primero y tercero tienen la minusvalía,
 de modo que el tercero es el *segundo* hijo con discapacidad y su complemento es de 600 euros.
 
+**Frontera del céntimo de las cuantías fijas.** Cada cuantía se acota por sus dos lados en el caso que la
+devenga (`> $u - 0,01` y `< $u + 0,01`): 265,00 en `Un_Hijo_Primero`, 530,00 en
+`Dos_Hijos_Primero_Y_Segundo`, 796,00 en `Cuarto_Hijo_Cuantia` —un solo hijo de orden 4, que es el
+caso en que la letra a) paga 796 euros sin sumar los tramos anteriores— y 928,00 en
+`Quinto_Hijo_Cuantia`. Los complementos de la letra b) no se devengan solos, porque la letra a) suma
+siempre su cuantía al mismo hijo: lo que se acota al céntimo son los totales que los contienen
+—265,00 + 600,00 = 865,00 en `Primer_Hijo_Con_Discapacidad` y 530,00 + 1.100,00 = 1.630,00 dentro de
+`Tercer_Hijo_Con_Discapacidad_Tercero_Con_Ella`—, y la frontera del complemento queda fijada, aunque
+no se pague sola, en:
+
+| Complemento del art. 10.1.b) | `u - 0,01` | `u` | `u + 0,01` |
+| :--- | :--- | :--- | :--- |
+| Primer o segundo hijo con minusvalía ≥ 65 % | $599.99 | $600.00 | $600.01 |
+| Tercer o posterior hijo con minusvalía ≥ 65 % | $1,099.99 | $1,100.00 | $1,100.01 |
+
 **Umbrales de renta del art. 10.2.** Se prueban en `u - 0,01`, `u` y `u + 0,01` sobre la suma de las
 dos bases imponibles, que es lo que el art. 17 del texto refundido entiende por «rentas» (ADR 006 §5):
 
@@ -71,8 +86,8 @@ declaration scope Test_W2CA11_Coder_Un_Hijo_Primero:
   output result scope Canarias_birth_and_large_family_deductions.CanariasBirthOrAdoptionDeduction
 
 scope Test_W2CA11_Coder_Un_Hijo_Primero:
-  # Lista de un solo hijo (clase `empty_and_singleton_list`) y primer hijo: 265,00 euros. La base
-  # general en $0.00 es la frontera inferior del umbral del art. 10.2.
+  # Lista de un solo hijo (clase `empty_and_singleton_list`) y primer hijo: 265,00 euros, ni el céntimo
+  # de menos ni el de más. La base general en $0.00 es la frontera inferior del umbral del art. 10.2.
   definition result.newborn_children equals
     [Canarias_birth_and_large_family_deductions.CanariasNewbornChild { -- birth_order: 1 -- disability_level: None -- continuous_coexistence_since_birth: false }]
   definition result.taxpayers_sharing_deduction equals 1
@@ -80,6 +95,8 @@ scope Test_W2CA11_Coder_Un_Hijo_Primero:
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   assertion result.birth_or_adoption_deduction = $265.00
+  assertion result.birth_or_adoption_deduction > $264.99
+  assertion result.birth_or_adoption_deduction < $265.01
 ```
 
 ```catala
@@ -88,7 +105,8 @@ declaration scope Test_W2CA11_Coder_Dos_Hijos_Primero_Y_Segundo:
   output result scope Canarias_birth_and_large_family_deductions.CanariasBirthOrAdoptionDeduction
 
 scope Test_W2CA11_Coder_Dos_Hijos_Primero_Y_Segundo:
-  # Art. 10.1.a): el segundo hijo también vale 265 euros; 265,00 + 265,00 = 530,00.
+  # Art. 10.1.a): el segundo hijo también vale 265 euros; 265,00 + 265,00 = 530,00, con su frontera de
+  # céntimo por los dos lados.
   definition result.newborn_children equals
     [Canarias_birth_and_large_family_deductions.CanariasNewbornChild { -- birth_order: 1 -- disability_level: None -- continuous_coexistence_since_birth: false };
      Canarias_birth_and_large_family_deductions.CanariasNewbornChild { -- birth_order: 2 -- disability_level: None -- continuous_coexistence_since_birth: false }]
@@ -97,6 +115,8 @@ scope Test_W2CA11_Coder_Dos_Hijos_Primero_Y_Segundo:
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   assertion result.birth_or_adoption_deduction = $530.00
+  assertion result.birth_or_adoption_deduction > $529.99
+  assertion result.birth_or_adoption_deduction < $530.01
 ```
 
 ```catala
@@ -179,6 +199,44 @@ scope Test_W2CA11_Coder_Seis_Hijos_Quinto_Y_Sucesivos:
   assertion result.birth_or_adoption_deduction = $3,712.00
 ```
 
+```catala
+#[test]
+declaration scope Test_W2CA11_Art10_Cuarto_Hijo_Cuantia:
+  output result scope Canarias_birth_and_large_family_deductions.CanariasBirthOrAdoptionDeduction
+
+scope Test_W2CA11_Art10_Cuarto_Hijo_Cuantia:
+  # Art. 10.1.a): un solo hijo nacido en el periodo con número de orden 4 devenga la cuantía de su
+  # tramo, 796,00 euros, sin las de sus hermanos mayores, que no nacieron en el periodo.
+  definition result.newborn_children equals
+    [Canarias_birth_and_large_family_deductions.CanariasNewbornChild { -- birth_order: 4 -- disability_level: None -- continuous_coexistence_since_birth: false }]
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.general_tax_base equals $0.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.birth_or_adoption_deduction = $796.00
+  assertion result.birth_or_adoption_deduction > $795.99
+  assertion result.birth_or_adoption_deduction < $796.01
+```
+
+```catala
+#[test]
+declaration scope Test_W2CA11_Art10_Quinto_Hijo_Cuantia:
+  output result scope Canarias_birth_and_large_family_deductions.CanariasBirthOrAdoptionDeduction
+
+scope Test_W2CA11_Art10_Quinto_Hijo_Cuantia:
+  # Art. 10.1.a): «928 euros, cuando se trate del quinto o sucesivos»; un solo hijo de orden 5 devenga
+  # los 928,00 euros íntegros, con el céntimo de menos y el de más acotados.
+  definition result.newborn_children equals
+    [Canarias_birth_and_large_family_deductions.CanariasNewbornChild { -- birth_order: 5 -- disability_level: None -- continuous_coexistence_since_birth: false }]
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.general_tax_base equals $0.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.birth_or_adoption_deduction = $928.00
+  assertion result.birth_or_adoption_deduction > $927.99
+  assertion result.birth_or_adoption_deduction < $928.01
+```
+
 ## 2. Art. 10.1.b). Complemento por minusvalía igual o superior al 65 %
 
 ```catala
@@ -188,7 +246,8 @@ declaration scope Test_W2CA11_Coder_Primer_Hijo_Con_Discapacidad:
 
 scope Test_W2CA11_Coder_Primer_Hijo_Con_Discapacidad:
   # Art. 10.1.b): «600 euros, cuando se trate del primer o segundo hijo que padezca dicha
-  # discapacidad», además de la letra a): 265,00 + 600,00 = 865,00.
+  # discapacidad», además de la letra a): 265,00 + 600,00 = 865,00. El complemento no se paga solo, así
+  # que su frontera se acota sobre el total.
   definition result.newborn_children equals
     [Canarias_birth_and_large_family_deductions.CanariasNewbornChild { -- birth_order: 1 -- disability_level: AtLeast65 -- continuous_coexistence_since_birth: true }]
   definition result.taxpayers_sharing_deduction equals 1
@@ -196,6 +255,8 @@ scope Test_W2CA11_Coder_Primer_Hijo_Con_Discapacidad:
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   assertion result.birth_or_adoption_deduction = $865.00
+  assertion result.birth_or_adoption_deduction > $864.99
+  assertion result.birth_or_adoption_deduction < $865.01
 ```
 
 ```catala
@@ -242,7 +303,8 @@ declaration scope Test_W2CA11_Coder_Tercer_Hijo_Con_Discapacidad_Tercero_Con_Ell
 
 scope Test_W2CA11_Coder_Tercer_Hijo_Con_Discapacidad_Tercero_Con_Ella:
   # Con los tres hijos con minusvalía, el tercero es el tercero que la padece y su complemento se va a
-  # los 1.100 euros: (265,00 + 600,00) + (265,00 + 600,00) + (530,00 + 1.100,00) = 3.360,00.
+  # los 1.100 euros: (265,00 + 600,00) + (265,00 + 600,00) + (530,00 + 1.100,00) = 3.360,00, con el
+  # total acotado al céntimo porque el complemento de 1.100 nunca se paga solo.
   definition result.newborn_children equals
     [Canarias_birth_and_large_family_deductions.CanariasNewbornChild { -- birth_order: 1 -- disability_level: AtLeast65 -- continuous_coexistence_since_birth: true };
      Canarias_birth_and_large_family_deductions.CanariasNewbornChild { -- birth_order: 2 -- disability_level: AtLeast65 -- continuous_coexistence_since_birth: true };
@@ -252,6 +314,8 @@ scope Test_W2CA11_Coder_Tercer_Hijo_Con_Discapacidad_Tercero_Con_Ella:
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   assertion result.birth_or_adoption_deduction = $3,360.00
+  assertion result.birth_or_adoption_deduction > $3,359.99
+  assertion result.birth_or_adoption_deduction < $3,360.01
 ```
 
 ```catala
@@ -618,6 +682,8 @@ scope Test_W2CA11_Coder_Familia_Numerosa_General:
   definition result.member_with_disability_at_least_65_percent equals false
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.large_family_deduction = $597.00
+  assertion result.large_family_deduction > $596.99
+  assertion result.large_family_deduction < $597.01
 ```
 
 ```catala
@@ -631,6 +697,8 @@ scope Test_W2CA11_Coder_Familia_Numerosa_Especial:
   definition result.member_with_disability_at_least_65_percent equals false
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.large_family_deduction = $796.00
+  assertion result.large_family_deduction > $795.99
+  assertion result.large_family_deduction < $796.01
 ```
 
 ```catala
@@ -645,6 +713,8 @@ scope Test_W2CA11_Coder_Familia_Numerosa_General_Con_Discapacidad:
   definition result.member_with_disability_at_least_65_percent equals true
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.large_family_deduction = $1,326.00
+  assertion result.large_family_deduction > $1,325.99
+  assertion result.large_family_deduction < $1,326.01
 ```
 
 ```catala
@@ -658,6 +728,8 @@ scope Test_W2CA11_Coder_Familia_Numerosa_Especial_Con_Discapacidad:
   definition result.member_with_disability_at_least_65_percent equals true
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.large_family_deduction = $1,459.00
+  assertion result.large_family_deduction > $1,458.99
+  assertion result.large_family_deduction < $1,459.01
 ```
 
 ```catala

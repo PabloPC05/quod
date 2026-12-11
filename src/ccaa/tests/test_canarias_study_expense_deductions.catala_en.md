@@ -70,6 +70,8 @@ scope Test_W2CA14_HE_Base_37062_Menos:
   definition result.filing_mode equals Individual
   definition result.regional_gross_tax equals $10,000.00
   assertion result.higher_education_deduction = $1,920.00
+  assertion result.higher_education_deduction > $1,919.99
+  assertion result.higher_education_deduction < $1,920.01
 ```
 
 ```catala
@@ -97,6 +99,8 @@ scope Test_W2CA14_HE_Base_37062_Exacta:
   definition result.filing_mode equals Individual
   definition result.regional_gross_tax equals $10,000.00
   assertion result.higher_education_deduction = $1,800.00
+  assertion result.higher_education_deduction > $1,799.99
+  assertion result.higher_education_deduction < $1,800.01
 ```
 
 ```catala
@@ -662,6 +666,8 @@ scope Test_W2CA14_HE_Letra_B_900:
   definition result.filing_mode equals Individual
   definition result.regional_gross_tax equals $10,000.00
   assertion result.higher_education_deduction = $900.00
+  assertion result.higher_education_deduction > $899.99
+  assertion result.higher_education_deduction < $900.01
 ```
 
 ```catala

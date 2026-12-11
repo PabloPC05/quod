@@ -66,6 +66,7 @@ scope Test_W2CA09_Art15Ter_Tope_Frontera_Superior:
   definition result.rented_properties equals [
     Canarias_landlord_expense_deductions.CanariasRentedPropertyExpense { -- deductible_expenses: $1,500.10 -- ownership_share: 1.0 }]
   assertion result.rental_property_preparation_deduction = $150.00
+  assertion result.rental_property_preparation_deduction < $150.01
 
 #[test]
 declaration scope Test_W2CA09_Art15Ter_Tope_Absorbe_El_Producto:
@@ -328,6 +329,7 @@ scope Test_W2CA09_Art15Quater_Tope_Frontera_Superior:
   definition result.insurance_premiums equals $200.01
   definition result.monthly_rent equals $800.00
   assertion result.rent_default_insurance_deduction = $150.00
+  assertion result.rent_default_insurance_deduction < $150.01
 
 #[test]
 declaration scope Test_W2CA09_Art15Quater_Tope_Absorbe_El_Producto:

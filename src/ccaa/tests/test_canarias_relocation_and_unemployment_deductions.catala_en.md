@@ -366,6 +366,8 @@ scope Test_W2CA16_Art16bis_Qualifying:
   definition result.savings_tax_base equals $0.00
   definition result.employment_income_in_tax_base equals $0.00
   assertion result.unemployed_deduction = $120.00
+  assertion result.unemployed_deduction > $119.99
+  assertion result.unemployed_deduction < $120.01
 ```
 
 ```catala
@@ -619,7 +621,7 @@ scope Test_W2CA16_Art16bis_Base_Below_Bound:
   definition result.unemployed_contributors_count equals 1
   definition result.legal_unemployment_months equals 7
   definition result.gross_employment_income equals $20,000.00
-  definition result.general_tax_base equals $21,599.99
+  definition result.general_tax_base equals $20,000.00 + $1,599.99
   definition result.savings_tax_base equals $0.00
   definition result.employment_income_in_tax_base equals $20,000.00
   assertion result.unemployed_deduction = $120.00
@@ -635,7 +637,7 @@ scope Test_W2CA16_Art16bis_Base_Upper_Bound_Exactly:
   definition result.unemployed_contributors_count equals 1
   definition result.legal_unemployment_months equals 7
   definition result.gross_employment_income equals $20,000.00
-  definition result.general_tax_base equals $21,600.00
+  definition result.general_tax_base equals $20,000.00 + $1,600.00
   definition result.savings_tax_base equals $0.00
   definition result.employment_income_in_tax_base equals $20,000.00
   assertion result.unemployed_deduction = $120.00
@@ -650,7 +652,7 @@ scope Test_W2CA16_Art16bis_Base_Above_Bound:
   definition result.unemployed_contributors_count equals 1
   definition result.legal_unemployment_months equals 7
   definition result.gross_employment_income equals $20,000.00
-  definition result.general_tax_base equals $21,600.01
+  definition result.general_tax_base equals $20,000.00 + $1,600.01
   definition result.savings_tax_base equals $0.00
   definition result.employment_income_in_tax_base equals $20,000.00
   assertion result.unemployed_deduction = $0.00

@@ -535,7 +535,7 @@ scope Test_W2CA17_Art16ter_Renta_Individual_Superior:
   definition result.taxpayer_disability_level equals None
   definition result.filing_mode equals Individual
   definition result.general_tax_base equals $46,455.00
-  definition result.savings_tax_base equals $0.01
+  definition result.savings_tax_base equals $46,455.01 - $46,455.00
   assertion result.illness_expense_deduction = $150.00
 ```
 
@@ -583,7 +583,7 @@ scope Test_W2CA17_Art16ter_Renta_Conjunta_Superior:
   definition result.taxpayer_disability_level equals None
   definition result.filing_mode equals Joint
   definition result.general_tax_base equals $61,770.00
-  definition result.savings_tax_base equals $0.01
+  definition result.savings_tax_base equals $61,770.01 - $61,770.00
   assertion result.illness_expense_deduction = $150.00
 ```
 
@@ -879,7 +879,7 @@ scope Test_W2CA17_Art16quater_Renta_Individual_Superior:
   definition result.household_employee_contributions equals $3,000.00
   definition result.disabled_dependant_requires_assistance equals true
   definition result.general_tax_base equals $46,455.00
-  definition result.savings_tax_base equals $0.01
+  definition result.savings_tax_base equals $46,455.01 - $46,455.00
   definition result.filing_mode equals Individual
   assertion result.disabled_dependent_deduction = $0.00
 ```
@@ -925,7 +925,7 @@ scope Test_W2CA17_Art16quater_Renta_Conjunta_Superior:
   definition result.household_employee_contributions equals $3,000.00
   definition result.disabled_dependant_requires_assistance equals true
   definition result.general_tax_base equals $61,770.00
-  definition result.savings_tax_base equals $0.01
+  definition result.savings_tax_base equals $61,770.01 - $61,770.00
   definition result.filing_mode equals Joint
   assertion result.disabled_dependent_deduction = $0.00
 ```

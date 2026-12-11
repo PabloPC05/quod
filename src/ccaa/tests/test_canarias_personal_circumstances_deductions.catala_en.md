@@ -231,7 +231,7 @@ scope Test_W2CA12_Coder_Art11_2_Individual_Exacto:
        -- completed_age: 40
      }]
   definition result.general_tax_base equals $40,000.00
-  definition result.savings_tax_base equals $6,455.00
+  definition result.savings_tax_base equals $46,455.00 - $40,000.00
   definition result.filing_mode equals Individual
   assertion result.taxpayer_circumstances_deduction = $400.00
   assertion result.taxpayer_circumstances_deduction > $399.99
@@ -250,7 +250,7 @@ scope Test_W2CA12_Coder_Art11_2_Individual_Centimo_Superior:
        -- completed_age: 40
      }]
   definition result.general_tax_base equals $40,000.00
-  definition result.savings_tax_base equals $6,455.01
+  definition result.savings_tax_base equals $46,455.01 - $40,000.00
   definition result.filing_mode equals Individual
   assertion result.taxpayer_circumstances_deduction = $0.00
   assertion result.taxpayer_circumstances_deduction < $0.01
@@ -268,7 +268,7 @@ scope Test_W2CA12_Coder_Art11_2_Individual_Centimo_Inferior:
        -- completed_age: 40
      }]
   definition result.general_tax_base equals $40,000.00
-  definition result.savings_tax_base equals $6,454.99
+  definition result.savings_tax_base equals $46,454.99 - $40,000.00
   definition result.filing_mode equals Individual
   assertion result.taxpayer_circumstances_deduction = $400.00
 ```
@@ -289,7 +289,7 @@ scope Test_W2CA12_Coder_Art11_2_Conjunta_Exacto:
        -- completed_age: 70
      }]
   definition result.general_tax_base equals $60,000.00
-  definition result.savings_tax_base equals $1,770.00
+  definition result.savings_tax_base equals $61,770.00 - $60,000.00
   definition result.filing_mode equals Joint
   assertion result.taxpayer_circumstances_deduction = $160.00
   assertion result.taxpayer_circumstances_deduction > $159.99
@@ -308,7 +308,7 @@ scope Test_W2CA12_Coder_Art11_2_Conjunta_Centimo_Superior:
        -- completed_age: 70
      }]
   definition result.general_tax_base equals $60,000.00
-  definition result.savings_tax_base equals $1,770.01
+  definition result.savings_tax_base equals $61,770.01 - $60,000.00
   definition result.filing_mode equals Joint
   assertion result.taxpayer_circumstances_deduction = $0.00
   assertion result.taxpayer_circumstances_deduction < $0.01
@@ -326,7 +326,7 @@ scope Test_W2CA12_Coder_Art11_2_Conjunta_Centimo_Inferior:
        -- completed_age: 70
      }]
   definition result.general_tax_base equals $60,000.00
-  definition result.savings_tax_base equals $1,769.99
+  definition result.savings_tax_base equals $61,769.99 - $60,000.00
   definition result.filing_mode equals Joint
   assertion result.taxpayer_circumstances_deduction = $160.00
 ```
@@ -345,7 +345,7 @@ scope Test_W2CA12_Coder_Art11_2_Conjunta_Aplicada_A_Individual:
        -- completed_age: 70
      }]
   definition result.general_tax_base equals $60,000.00
-  definition result.savings_tax_base equals $1,770.00
+  definition result.savings_tax_base equals $61,770.00 - $60,000.00
   definition result.filing_mode equals Individual
   assertion result.taxpayer_circumstances_deduction = $0.00
 ```
@@ -550,7 +550,7 @@ scope Test_W2CA12_Coder_Art11ter_Individual_Exacto:
   definition result.cohabits_with_other_people equals false
   definition result.cohabitation_days_in_period equals 365
   definition result.general_tax_base equals $40,000.00
-  definition result.savings_tax_base equals $6,455.00
+  definition result.savings_tax_base equals $46,455.00 - $40,000.00
   definition result.filing_mode equals Individual
   assertion result.single_parent_family_deduction = $133.00
   assertion result.single_parent_family_deduction > $132.99
@@ -566,7 +566,7 @@ scope Test_W2CA12_Coder_Art11ter_Individual_Centimo_Superior:
   definition result.cohabits_with_other_people equals false
   definition result.cohabitation_days_in_period equals 365
   definition result.general_tax_base equals $40,000.00
-  definition result.savings_tax_base equals $6,455.01
+  definition result.savings_tax_base equals $46,455.01 - $40,000.00
   definition result.filing_mode equals Individual
   assertion result.single_parent_family_deduction = $0.00
   assertion result.single_parent_family_deduction < $0.01
@@ -582,7 +582,7 @@ scope Test_W2CA12_Coder_Art11ter_Individual_Centimo_Inferior:
   definition result.cohabits_with_other_people equals false
   definition result.cohabitation_days_in_period equals 365
   definition result.general_tax_base equals $40,000.00
-  definition result.savings_tax_base equals $6,454.99
+  definition result.savings_tax_base equals $46,454.99 - $40,000.00
   definition result.filing_mode equals Individual
   assertion result.single_parent_family_deduction = $133.00
 ```
@@ -601,7 +601,7 @@ scope Test_W2CA12_Coder_Art11ter_Conjunta_Exacto:
   definition result.cohabits_with_other_people equals false
   definition result.cohabitation_days_in_period equals 365
   definition result.general_tax_base equals $60,000.00
-  definition result.savings_tax_base equals $1,770.00
+  definition result.savings_tax_base equals $61,770.00 - $60,000.00
   definition result.filing_mode equals Joint
   assertion result.single_parent_family_deduction = $133.00
   assertion result.single_parent_family_deduction > $132.99
@@ -618,7 +618,7 @@ scope Test_W2CA12_Coder_Art11ter_Conjunta_Centimo_Superior:
   definition result.cohabits_with_other_people equals false
   definition result.cohabitation_days_in_period equals 365
   definition result.general_tax_base equals $60,000.00
-  definition result.savings_tax_base equals $1,770.01
+  definition result.savings_tax_base equals $61,770.01 - $60,000.00
   definition result.filing_mode equals Joint
   assertion result.single_parent_family_deduction = $0.00
   assertion result.single_parent_family_deduction < $0.01
@@ -635,7 +635,7 @@ scope Test_W2CA12_Coder_Art11ter_Conjunta_Centimo_Inferior:
   definition result.cohabits_with_other_people equals false
   definition result.cohabitation_days_in_period equals 365
   definition result.general_tax_base equals $60,000.00
-  definition result.savings_tax_base equals $1,769.99
+  definition result.savings_tax_base equals $61,769.99 - $60,000.00
   definition result.filing_mode equals Joint
   assertion result.single_parent_family_deduction = $133.00
 ```
@@ -651,7 +651,7 @@ scope Test_W2CA12_Coder_Art11ter_Conjunta_Aplicada_A_Individual:
   definition result.cohabits_with_other_people equals false
   definition result.cohabitation_days_in_period equals 365
   definition result.general_tax_base equals $60,000.00
-  definition result.savings_tax_base equals $1,770.00
+  definition result.savings_tax_base equals $61,770.00 - $60,000.00
   definition result.filing_mode equals Individual
   assertion result.single_parent_family_deduction = $0.00
 ```
