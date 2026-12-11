@@ -14,7 +14,11 @@ dobladas (200 y 300 euros) y el céntimo siguiente deja las simples (100 y 150).
 
 Las cuantías de 600 y 720 euros del art. 110-4.1 y del art. 160-2.3 y las de 100, 150, 200 y 300
 euros del art. 110-16.1.a) son importes fijos, no umbrales de comparación: se prueban por su valor
-exacto y por los que resultan de prorratearlos. Las tres clases de entrada del ticket se cubren así:
+exacto y por los que resultan de prorratearlos. El prorrateo por partes iguales se prueba además con
+cocientes que no acaban en céntimos exactos, porque es donde el orden del redondeo cambia el
+resultado: la regla del ADR 003 §3.d.1 es que los repartos se arrastran en `decimal` y la conversión
+a `money` es única al final, de modo que dos hijos de 600 euros compartidos por siete suman 171,43
+y no 171,42. Las tres clases de entrada del ticket se cubren así:
 `empty_and_singleton_list` con la lista vacía y con listas de un solo hijo en los dos *scope*;
 `zero_divisor` con `taxpayers_sharing_deduction` a 0, que es la precondición entero ≥ 1 que el módulo
 blinda con `Integer.max`; y `negative_money` con una base imponible general negativa, que se conserva
@@ -130,17 +134,16 @@ scope Test_W2AR03_Art110_4_Zero_Sharing_Divisor:
 
 ```catala
 #[test]
-declaration scope Test_W2AR03_Art110_4_Rounding_Per_Child:
+declaration scope Test_W2AR03_Art110_4_Single_Rounding_Of_The_Prorate:
   output result scope Aragon_adoption_and_first_child_deductions.AragonInternationalAdoptionDeduction
-scope Test_W2AR03_Art110_4_Rounding_Per_Child:
-  # Dos hijos compartidos por siete contribuyentes cada uno: 600,00 ÷ 7 = 85,714285…, que se
-  # convierte a céntimos una sola vez por hijo (85,71) y se suma en `money`: 85,71 + 85,71 =
-  # 171,42. Truncar daría 85,71 + 85,71 = 171,42 igual, pero sumar en `decimal` antes de convertir
-  # daría 171,43; el redondeo del ADR 003 §3.d.1 es por hijo, que es la magnitud que la ley nombra.
+scope Test_W2AR03_Art110_4_Single_Rounding_Of_The_Prorate:
+  # Dos hijos compartidos por siete contribuyentes cada uno: 600,00 ÷ 7 = 85,714285…, y los dos
+  # repartos se arrastran en `decimal` hasta una conversión única (ADR 003 §3.d.1): 600 / 7 +
+  # 600 / 7 = 171,4285… → 171,43. Redondear cada parte por separado daría 85,71 + 85,71 = 171,42.
   definition result.adopted_children equals
       [Aragon_adoption_and_first_child_deductions.AragonBirthOrAdoptionChild { -- birth_ordinal: 1 -- taxpayers_sharing_deduction: 7 }; Aragon_adoption_and_first_child_deductions.AragonBirthOrAdoptionChild { -- birth_ordinal: 2 -- taxpayers_sharing_deduction: 7 }]
   definition result.differentiated_taxation_regime equals false
-  assertion result.international_adoption_deduction = $171.42
+  assertion result.international_adoption_deduction = $171.43
 ```
 
 ```catala
@@ -483,6 +486,24 @@ scope Test_W2AR03_Art110_16_First_Child_Shared_By_Three_Rounding:
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   assertion result.first_and_second_child_rural_deduction = $66.67
+```
+
+```catala
+#[test]
+declaration scope Test_W2AR03_Art110_16_Single_Rounding_Of_The_Prorate:
+  output result scope Aragon_adoption_and_first_child_deductions.AragonFirstAndSecondChildRuralDeduction
+scope Test_W2AR03_Art110_16_Single_Rounding_Of_The_Prorate:
+  # Dos hijos con repartos distintos y sin cociente exacto: el primero 200,00 ÷ 3 = 66,666666… y el
+  # segundo 300,00 ÷ 7 = 42,857142…. Los dos repartos se arrastran en `decimal` hasta una conversión
+  # única (ADR 003 §3.d.1) y la deducción es 109,523809… → 109,52; redondear cada parte por separado
+  # daría 66,67 + 42,86 = 109,53.
+  definition result.born_or_adopted_children equals
+      [Aragon_adoption_and_first_child_deductions.AragonBirthOrAdoptionChild { -- birth_ordinal: 1 -- taxpayers_sharing_deduction: 3 }; Aragon_adoption_and_first_child_deductions.AragonBirthOrAdoptionChild { -- birth_ordinal: 2 -- taxpayers_sharing_deduction: 7 }]
+  definition result.resided_in_small_municipality equals true
+  definition result.general_tax_base equals $0.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.first_and_second_child_rural_deduction = $109.52
 ```
 
 ```catala

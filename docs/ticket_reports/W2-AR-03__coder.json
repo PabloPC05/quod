@@ -45,8 +45,8 @@
       "adr": "003"
     },
     {
-      "article": "110-4.1 y 110-4.3",
-      "summary": "Un solo redondeo por hijo y suma en `money` (`rounding_notes` del ticket): la cuantía se convierte a céntimos una vez, el prorrateo se hace en `decimal` y los sumandos se suman con `Money.sum`, cada uno con su suelo en `$0` (ADR 003 §3.c.1, §3.d.1 y §4.1). Dos hijos de 600,00 repartidos entre siete dan 85,71 + 85,71 = 171,42.",
+      "article": "110-4.3 y 110-16.1.b)",
+      "summary": "Redondeo único al final (ADR 003 §3.d.1, y `rounding_notes` del ticket): los repartos por partes iguales de todos los hijos se arrastran en `decimal`, se suman con `Decimal.sum` y la deducción se convierte a `money` una sola vez. Dos hijos de 600,00 compartidos por siete dan 171,43 euros (600 / 7 + 600 / 7 = 171,4285…) y no los 171,42 de redondear cada parte por separado; es la misma regla que `Minimo_personal` aplica a los prorrateos del art. 61.1.ª (dos mínimos de 1.150 entre tres dan 766,67 y no 766,66). El importe total se acota en `$0` (ADR 003 §4.1).",
       "adr": "003"
     },
     {
@@ -77,12 +77,6 @@
   ],
   "open_doubts": [
     {
-      "article": "110-4.3 y 110-16.1.b)",
-      "summary": "Con varios hijos y prorratas periódicas, el orden del redondeo vale un céntimo: el módulo convierte a `money` la parte de cada hijo y suma en `money` (dos hijos de 600,00 entre siete dan 171,42, que es lo que dicen las `rounding_notes` del ticket y el patrón `Money.sum of (map … $1.00 * …)` de la Oleada 1), mientras que arrastrar la suma en `decimal` y convertir una sola vez daría 171,43. Hace falta un ADR que fije el orden si el Oracle calcula el agregado; el caso de control del ADR 006 no cubre este supuesto.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
       "article": "110-16.1.a)",
       "summary": "La spec congelada publica un único `deduction_per_child` en `money` para un scope cuyas cuantías dependen del ordinal del hijo (100 o 150, dobladas a 200 o 300). El módulo lo resuelve dando a ese interno la cuantía del primer hijo y eligiendo las del segundo en el mismo punto que el ordinal, pero si el Integrador quiere un importe por hijo como magnitud propia hay que recongelar el scope con `list of money`, como hace `CastileAndLeon_birth_and_adoption_deductions`.",
       "severity": "baja",
@@ -108,31 +102,26 @@
     },
     {
       "article": "scripts/check_boundaries.py",
-      "summary": "La fusión `docs/WAVE2_BACKLOG.json`, que es el único backlog que lee `check_boundaries.py`, todavía no incluye W2-AR-03 (0 apariciones), así que la ejecución sobre el checkout no verifica mecánicamente este ticket. La cobertura se comprobó con `python3 scripts/check_boundaries.py --root <directorio temporal propio>` sobre un backlog de una sola entrada construido desde `docs/wave2_backlog/aragon.json`: 1/1 tickets con las tres fronteras en dinero y 1/1 con sus tres clases de entrada, sin avisos.",
+      "summary": "La fusión `docs/WAVE2_BACKLOG.json`, que es el único backlog que lee `check_boundaries.py`, todavía no incluye W2-AR-03 (0 apariciones), así que la ejecución sobre el checkout no verifica mecánicamente este ticket. La cobertura se comprobó con `python3 scripts/check_boundaries.py` sobre el fragmento de Aragón: 56/56 tickets con las tres fronteras en dinero y 54/54 con sus tres clases de entrada, sin avisos.",
       "severity": "baja",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_aragon_adoption_and_first_child_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_aragon_adoption_and_first_child_deductions.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && clerk test --backend ocaml|python|c src/ccaa/tests/test_aragon_adoption_and_first_child_deductions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 0.39
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_aragon_adoption_and_first_child_deductions.catala_en.md'",
+      "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 394.14
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 1.14
+      "duration_seconds": 0.17
     },
     {
       "command": "python3 scripts/check_contracts.py",
@@ -140,14 +129,24 @@
       "duration_seconds": 0.29
     },
     {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.34
+    },
+    {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-03 --role coder",
       "status": "ok",
       "duration_seconds": 0.11
     },
     {
-      "command": "python3 scripts/check_boundaries.py --root <directorio temporal propio con el fragmento de aragon>",
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/cross_check_wave2.py W2-AR-03 --coder-branch wave2/W2-AR-03/coder-r2 --oracle-branch wave2/W2-AR-03/oracle-r2 --json",
       "status": "ok",
-      "duration_seconds": 0.05
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

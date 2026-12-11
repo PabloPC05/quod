@@ -81,11 +81,14 @@ Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
    con `taxpayers_sharing_deduction = 1` aporta la cuantía entera, y dos hijos compartidos por dos
    contribuyentes aportan 600,00 cada uno antes de repartir, no 300,00.
 
-4. **Redondeo único por hijo y suma en `money`** (`rounding_notes` del ticket; ADR 003 §3.c.1,
-   §3.d.1 y §4.1). La cuantía por hijo se convierte a `money` una sola vez, el prorrateo por partes
-   iguales se hace en `decimal` sobre esa cuantía y el sumando resultante se suma en `money` con
-   `Money.sum`. Cada sumando lleva su propio suelo en `$0` —que nunca actúa, porque la cuantía es
-   positiva y el divisor está acotado en 1— y la deducción total se acota otra vez en `$0`.
+4. **Redondeo único al final, con los repartos arrastrados en `decimal`** (`rounding_notes` del
+   ticket; ADR 003 §3.c.1, §3.d.1 y §4.1). Cada reparto por partes iguales se hace en `decimal`, la
+   suma de los repartos también se lleva en `decimal` y la deducción total se convierte a `money`
+   una sola vez, en el último paso: dos hijos de 600,00 compartidos por siete dan 171,43 euros
+   (600 / 7 + 600 / 7 = 171,4285…) y no los 171,42 de redondear cada parte por separado, que es la
+   misma regla que `Minimo_personal` aplica a los prorrateos del art. 61.1.ª La cuantía por hijo no
+   se convierte antes de repartir. El importe total se acota otra vez en `$0`, de modo que la
+   deducción en cuota nunca es negativa.
 
 5. **El divisor se blinda con `Integer.max of (…, 1)`.** `taxpayers_sharing_deduction` es una
    precondición de la spec (entero >= 1) y la clase `zero_divisor` del ticket exige que un valor
@@ -167,19 +170,19 @@ scope AragonInternationalAdoptionDeduction:
   consequence equals $720.00
 
   # Art. 110-4.1 y 110-4.3: la cuantía de cada hijo, repartida por partes iguales entre los
-  # contribuyentes con quienes convive ese hijo. El reparto se compone en `decimal` y la conversión
-  # a `money` es única por hijo (ADR 003 §3.c.1 y §3.d.1); el número de contribuyentes es una
+  # contribuyentes con quienes convive ese hijo. El reparto de cada hijo y la suma de los repartos
+  # se llevan en `decimal`, y la conversión a `money` es única, en el último paso (ADR 003 §3.d.1):
+  # dos hijos de 600,00 compartidos por siete suman 171,43 euros (600 / 7 + 600 / 7 = 171,4285…) y
+  # no los 171,42 de redondear cada parte por separado. El número de contribuyentes es una
   # precondición (entero >= 1) y se acota a 1 para que un valor fuera de contrato no divida por cero
-  # (clase `zero_divisor` del ticket). El suelo en `$0` es de cada sumando (ADR 003 §4.1) y la suma
-  # se hace en `money`. Una lista vacía de hijos adoptados da `$0.00`.
+  # (clase `zero_divisor` del ticket). El suelo en `$0` es del importe total (ADR 003 §4.1) y una
+  # lista vacía de hijos adoptados da `$0.00`.
   definition international_adoption_deduction equals
     Money.max of $0,
-      (Money.sum of
+      ($1.00 * (Decimal.sum of
         (map each child among adopted_children to
-          let share_in_euros equals
-            (decimal of deduction_per_child)
-            / (decimal of (Integer.max of (child.taxpayers_sharing_deduction, 1)))
-          in Money.max of $0, ($1.00 * share_in_euros)))
+          (decimal of deduction_per_child)
+          / (decimal of (Integer.max of (child.taxpayers_sharing_deduction, 1))))))
 ```
 
 ## Artículo 110-16. Deducción de la cuota íntegra autonómica por nacimiento o adopción del primer y/o segundo hijo.
@@ -250,26 +253,23 @@ scope AragonFirstAndSecondChildRuralDeduction:
   definition first_and_second_child_rural_deduction equals $0
 
   # Art. 110-16.1.a) y 110-16.1.b): el importe de cada hijo del ordinal primero o segundo,
-  # prorrateado por partes iguales entre los contribuyentes con quienes convive. La deducción en
-  # cuota nunca es negativa (ADR 003 §4.1).
+  # prorrateado por partes iguales entre los contribuyentes con quienes convive. Como en el art.
+  # 110-4.3, los repartos y su suma se llevan en `decimal` y la conversión a `money` es única, en el
+  # último paso (ADR 003 §3.d.1). La deducción en cuota nunca es negativa (ADR 003 §4.1).
   label first_and_second_child_rural_deduction_art_110_16_1
   exception no_right_to_first_and_second_child_rural_deduction_art_110_16_2
   definition first_and_second_child_rural_deduction
   under condition resided_in_small_municipality
   consequence equals
     Money.max of $0,
-      (Money.sum of
+      ($1.00 * (Decimal.sum of
         (map each child among born_or_adopted_children to
-          let amount_in_euros equals
-            decimal of
-              (if child.birth_ordinal = 1 then deduction_per_child
-               else if child.birth_ordinal = 2 then
-                 (if income_limit_met then $300.00 else $150.00)
-               else $0)
-          in let share_in_euros equals
-            amount_in_euros
-            / (decimal of (Integer.max of (child.taxpayers_sharing_deduction, 1)))
-          in Money.max of $0, ($1.00 * share_in_euros)))
+          (decimal of
+             (if child.birth_ordinal = 1 then deduction_per_child
+              else if child.birth_ordinal = 2 then
+                (if income_limit_met then $300.00 else $150.00)
+              else $0))
+          / (decimal of (Integer.max of (child.taxpayers_sharing_deduction, 1))))))
 ```
 
 ## Artículo 160-2. Beneficios fiscales en el Impuesto sobre la Renta de las Personas Físicas.
