@@ -275,6 +275,24 @@ scope Test_W2CV17_Importe_Negativo:
 
 ```catala
 #[test]
+declaration scope Test_W2CV17_Coeficiente_Negativo:
+  output result scope Valencia_home_works_deduction.ValenciaHomeWorksDeduction
+scope Test_W2CV17_Coeficiente_Negativo:
+  # Un coeficiente del art. 4.Cinco negativo es un dato fuera de dominio que invierte el signo del
+  # producto: 20 % × (-0,5) × 1.000,00 = -100,00. El importe de una deducción en cuota nunca es
+  # negativo, así que se acota en $0 (ADR 003 §4.1 y ADR 005 §19).
+  definition result.works_amount equals $1,000.00
+  definition result.accessibility_works_for_disability_at_least_33 equals false
+  definition result.renewable_energy_investment_under_letter_o equals false
+  definition result.public_subsidy_amount equals $0
+  definition result.ownership_percentage equals 1.0
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals -0.5
+  assertion result.home_works_deduction = $0.00
+```
+
+```catala
+#[test]
 declaration scope Test_W2CV17_Titularidad_Cero:
   output result scope Valencia_home_works_deduction.ValenciaHomeWorksDeduction
 scope Test_W2CV17_Titularidad_Cero:

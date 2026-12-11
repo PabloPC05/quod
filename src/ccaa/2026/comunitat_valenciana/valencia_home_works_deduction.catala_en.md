@@ -39,9 +39,11 @@ Decisiones de modelado que la letra del precepto no cierra y que se aplican aqu�
    titularidad y la minoración del coeficiente del art. 4.Cinco se arrastran en `decimal` y se
    convierten a `money` una sola vez al final (ADR 003 §3.d.1). El coeficiente del art. 4.Cinco
    multiplica el importe de la deducción (ADR 005 §12).
-6. **Deducción nunca negativa.** Si una cantidad satisfecha negativa dejara la base por debajo de
-   cero, el resultado se acota en `$0` en la misma cadena `decimal`, sin añadir un redondeo
-   (ADR 003 §4.1).
+6. **Deducción nunca negativa.** El importe completo se acota en `$0` en la misma cadena `decimal`,
+   sin añadir un redondeo: una deducción en cuota es una minoración y su importe nunca es negativo,
+   tampoco cuando el dato fuera de dominio es la cantidad satisfecha (que anula la base) o el
+   coeficiente del art. 4.Cinco (que invierte el signo del producto) (ADR 003 §4.1; para el
+   coeficiente, ADR 005 §19).
 
 ## Artículo 4.Uno.w). Deducción por obras de conservación o mejora de la calidad, sostenibilidad y accesibilidad en la vivienda habitual, efectuadas en el período.
 
@@ -125,17 +127,20 @@ scope ValenciaHomeWorksDeduction:
   # Art. 4.Uno.w), párrafo primero: el límite de renta concede la deducción. La base del párrafo
   # cuarto se minora con la parte subvencionada de la letra c) y se acota en `$0`; porcentaje,
   # ponderación y coeficiente del art. 4.Cinco se componen en `decimal` y la conversión a `money`
-  # es única (notas 2, 3, 5 y 6).
+  # es única (notas 2, 3, 5 y 6). El importe entero se acota en `$0` dentro de la misma cadena
+  # `decimal`: una deducción en cuota nunca es negativa, tampoco con un coeficiente del art. 4.Cinco
+  # fuera de dominio (ADR 003 §4.1 y ADR 005 §19).
   label home_works_deduction_art_4_uno_w
   exception no_right_to_home_works_deduction_art_4_uno_w
   definition home_works_deduction
   under condition general_income_limit_met
   consequence equals
-    $1.00 * (deduction_amount_coefficient * deduction_percentage
-             * (Decimal.max of 0.0,
-                  (Decimal.min of
-                     ((decimal of works_amount) - (decimal of public_subsidy_amount),
-                      (decimal of weighted_base_limit)))))
+    $1.00 * (Decimal.max of 0.0,
+               (deduction_amount_coefficient * deduction_percentage
+                * (Decimal.max of 0.0,
+                     (Decimal.min of
+                        ((decimal of works_amount) - (decimal of public_subsidy_amount),
+                         (decimal of weighted_base_limit))))))
 
   # Art. 4.Uno.w), letra b): las inversiones en energías renovables a las que resulte de aplicación
   # la deducción de la letra o) del mismo apartado no dan derecho a esta deducción. Se encadena
