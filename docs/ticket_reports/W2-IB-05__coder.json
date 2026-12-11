@@ -1,0 +1,147 @@
+{
+  "ticket_id": "W2-IB-05",
+  "role": "coder",
+  "module": "BalearicIslands_landlord_and_occupied_home_deductions",
+  "thresholds_verified": [
+    "$440.00",
+    "$1,500.00",
+    "$1,800.00",
+    "$800.00",
+    "$2,000.00",
+    "$500.00",
+    "$52,800.00",
+    "$84,480.00",
+    "$33,000.00",
+    "75 %",
+    "50 %",
+    "40 %",
+    "15 euros mensuales por metro cuadrado",
+    "dos ejercicios",
+    "seis meses",
+    "un año",
+    "365 días"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4 quater.1 y 4 quater.2",
+      "summary": "Los requisitos son derecho a la deducción, no datos del importe: cada scope tiene una regla general de `$0` con su `label` y una sola `exception` encadenada que la sustituye cuando se cumplen los requisitos y el límite de base imponible. No hay condiciones negativas en la regla general ni dos excepciones hermanas que pudieran concurrir y provocar un `Conflict`.",
+      "adr": "003"
+    },
+    {
+      "article": "4 quater.1 a) a c) y 4 quater.2 a) a c)",
+      "summary": "Los hechos que la ley encomienda a los contratos, las facturas y los registros de la administración llegan como el booleano `requirements_met` que entrega el llamador: el año de duración inicial, la fianza en el Instituto Balear de la Vivienda, el rendimiento declarado como capital inmobiliario, los dos ejercicios sin arrendar, los 15 euros mensuales por metro cuadrado de superficie útil y la satisfacción de los gastos en el mismo periodo. El módulo no reconstruye ninguno y los tests fijan el booleano en sus dos valores.",
+      "adr": "003"
+    },
+    {
+      "article": "4 quater.4",
+      "summary": "El límite de 84.480 euros en tributación conjunta y 52.800 en individual se mide sobre la base imponible total, es decir la suma de la base imponible general y la del ahorro, y «no supere» se lee como `<=`: el importe exacto del límite sí da derecho, como fijan los tests en 52.800,00 y 84.480,00 euros.",
+      "adr": "003"
+    },
+    {
+      "article": "4 quater.2, párrafo final",
+      "summary": "El tope de 1.500 euros se eleva a 1.800 cuando el arrendamiento se hace a la Administración autonómica o a un ente de su sector público instrumental, y es un tope alternativo: 1.800 sustituye a 1.500 y no se acumula, de modo que el scope elige un único importe con el hecho que entrega el llamador. Un test fija que 1.700 euros de deducción se admiten enteros solo con el tope incrementado.",
+      "adr": null
+    },
+    {
+      "article": "4 quater.3",
+      "summary": "El 50 % del rendimiento neto, el máximo proporcional por vivienda y los 2.000 euros por contribuyente se aplican como tres cotas de la misma magnitud en una sola cadena en `decimal`, con una única conversión a `money` al final.",
+      "adr": "003"
+    },
+    {
+      "article": "4 quater.3",
+      "summary": "La «parte proporcional correspondiente al periodo impositivo» del máximo de 800 euros se calcula sobre 365 días, la duración del período impositivo del art. 12 LIRPF y la regla de cómputo civil de fecha a fecha; el cociente se arrastra exacto en `decimal` y solo se redondea en la conversión final. Los tests fijan 182 días (398,90), 364 (797,81) y 365 (800,00).",
+      "adr": "003"
+    },
+    {
+      "article": "4 quater.3",
+      "summary": "El divisor del prorrateo se blinda con `Integer.max of (period_days, 1)`: un periodo de cero días es un dato fuera de dominio del llamador —el período impositivo nunca es vacío— y la guarda evita la división por cero en lugar de inventar un resultado. Los tests fijan 0 y 1 día en el mismo importe, 800 ÷ 365 = 2,19 euros.",
+      "adr": "003"
+    },
+    {
+      "article": "4 quater.1, 4 quater.2 y 4 quater.3",
+      "summary": "Una sola conversión a `money` por deducción: el porcentaje, el prorrateo y los topes se componen en `decimal` y la conversión ocurre una vez, en el último paso. Los topes son importes legales y por eso viven en `money` dentro de `Money.min`, con el segundo argumento entre paréntesis.",
+      "adr": "003"
+    },
+    {
+      "article": "4 quater y 4 sexties",
+      "summary": "Toda deducción se acota en `$0` con `Money.max of ($0, …)`: una prima, un gasto o un rendimiento negativo del llamador es un dato fuera de dominio y nunca puede producir una deducción negativa. Los cuatro scopes tienen su test de importe negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "4 sexties.3",
+      "summary": "El límite de base imponible del art. 4 sexties.3 se mide también sobre la base imponible total y con `<=`, pero con las cifras invertidas respecto del art. 4 quater.4: 33.000 euros en tributación individual y 52.800 en conjunta. Los tests fijan los tres puntos de 33.000,00 y de 52.800,00 euros.",
+      "adr": "003"
+    },
+    {
+      "article": "4 sexties.1 y 4 sexties.2",
+      "summary": "La base de la deducción llega ya depurada en `deductible_expenses`: el llamador entrega solo los gastos del apartado 2 —IBI, tasa de residuos, suministros, comunidad, conservación y mantenimiento y procedimientos judiciales de recuperación de la posesión— y por los importes proporcionales al tiempo en que el inmueble estuvo ocupado o con el lanzamiento suspendido, además de acreditar el derecho a deducir el saldo de dudoso cobro cuando la causa es la suspensión.",
+      "adr": "003"
+    },
+    {
+      "article": "4 quater.3",
+      "summary": "La compatibilidad con el art. 4 quater.1 y la incompatibilidad con el art. 4 quater.2 las resuelve el llamador, como en el resto de la oleada: los tres scopes del art. 4 quater se calculan por separado, ninguno consulta el resultado de otro y el módulo no introduce condiciones cruzadas que la letra no prevé.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4 quater.3",
+      "summary": "El tope de 2.000 euros «por contribuyente» no puede morder nunca con la interfaz congelada: el máximo por vivienda es 800 × días ÷ 365, que con un periodo impositivo de 365 o 366 días se queda en 800,00 o 802,19 euros, muy por debajo de 2.000. El módulo aplica la cota en la cadena y los tests la fijan en su frontera (1.999,99 / 2.000,00 / 2.000,01 de base), pero solo se alcanzaría si el llamador entrega en `net_rental_income` el rendimiento agregado de varias viviendas, y entonces la parte proporcional por vivienda necesitaría el número de viviendas, que la spec no recibe. Falta fijar el contrato de agregación de varias viviendas.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4 sexties.1",
+      "summary": "El Manual de la AEAT concreta el límite en «500 euros por declaración», de modo que el tope es único aunque el contribuyente sea propietario de varios inmuebles ocupados; el módulo devuelve el importe de la declaración, pero no puede verificarlo porque el llamador invoca una sola vez. Si un llamador sumara varias invocaciones, duplicaría el límite.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4 quater.2",
+      "summary": "La spec congelada agrupa en un único booleano las letras a) a c) del apartado 1 y las tres letras adicionales del apartado 2, que son requisitos distintos y con umbrales propios (dos ejercicios sin arrendar, 15 euros mensuales por metro cuadrado de superficie útil, gastos en el mismo periodo). El modelo no puede distinguir cuál falla ni acotar la deducción a las viviendas que cumplan, y la comprobación queda entera en el llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 49.5
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.16
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.28
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.22
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-05 --role coder --base 1ddd4af",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.06
+    }
+  ]
+}
