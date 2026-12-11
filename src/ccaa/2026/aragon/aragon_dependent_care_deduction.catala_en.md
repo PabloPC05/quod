@@ -53,12 +53,14 @@ Decisiones de modelado que la letra del artículo no cierra y que se aplican aqu
    Cada persona lleva su propio divisor `taxpayers_sharing_deduction`, que el módulo acota a 1 con
    `Integer.max` para que un dato fuera de contrato no llegue nunca al denominador; el llamador pasa
    1 cuando la deducción no se comparte.
-7. **Redondeo único (ADR 003 §3.d.1 y `AGENTS.md` §5.4).** El importe de cada persona se compone
-   íntegramente en `decimal` —150 o 300 euros divididos entre los contribuyentes con derecho a esa
-   persona— y se convierte a `money` una sola vez, sobre la suma de los sumandos (`$1.00 * (…)`), de
-   modo que no hay dos divisiones ni dos productos encadenados sobre `money`. Cada sumando se acota
-   en cero con `Decimal.max of 0.0` y el resultado en `$0` con `Money.max of $0`, como exige el
-   suelo de toda deducción (ADR 003 §4.1).
+7. **Redondeo único por persona (ADR 003 §3.c.1 y §3.c.2, `rounding_notes` del ticket).** El importe
+   de cada persona dependiente —150 o 300 euros divididos entre los contribuyentes con derecho a esa
+   persona— es él mismo un importe legal de la letra d), así que su cadena se compone en `decimal` y
+   se convierte a `money` una sola vez (`$1.00 * (…)`), sin encadenar dos divisiones ni un producto
+   sobre `money`. Los sumandos, ya en céntimos exactos, se agregan con `Money.sum`: dos personas de
+   300 euros compartidas por siete contribuyentes aportan 42,86 euros cada una y suman 85,72, no los
+   85,71 de redondear el agregado de una vez. Cada sumando se acota en cero con `Money.max of $0` y
+   el total también, como exige el suelo de toda deducción (ADR 003 §4.1).
 
 ## Artículo 110-5. Deducción de la cuota íntegra autonómica del impuesto por el cuidado de personas dependientes.
 
@@ -213,9 +215,8 @@ scope AragonDependentCareDeduction:
 
   # Art. 110-5, párrafo primero, y art. 160-2.4: «una deducción de 150 euros» por cada persona
   # dependiente (ADR 006 §1), que pasa a «300 euros cuando resulte aplicable el régimen de
-  # fiscalidad diferenciada». Es un importe legal, así que se arrastra en `money`; el prorrateo del
-  # apartado d) se compone después en `decimal` para que el único redondeo sea el final (ADR 003
-  # §3.d.1).
+  # fiscalidad diferenciada». Es un importe legal, así que se arrastra en `money` y se prorratea por
+  # persona con el único redondeo de su conversión a céntimos (ADR 003 §3.c.1 y §3.c.2).
   definition deduction_per_dependent equals
     if differentiated_taxation_regime then $300.00 else $150.00
 
@@ -231,23 +232,24 @@ scope AragonDependentCareDeduction:
   # uno dividido entre los contribuyentes con derecho a esa persona (letra d), con el divisor
   # acotado a 1 para que el cero no llegue al denominador (ADR 003 §4.4).
   #
-  # El importe se compone íntegramente en `decimal` y se convierte a `money` una sola vez, sobre la
-  # suma: dos personas de 300 euros compartidas por siete contribuyentes suman 85,71 euros
-  # (85,714…), no los 85,72 de redondear cada parte (ADR 003 §3.d.1). Cada sumando se acota en cero
-  # con `Decimal.max of 0.0` y el total en `$0` con `Money.max of $0` (ADR 003 §4.1).
+  # El importe de cada persona dependiente es una magnitud legal propia de la letra d), así que su
+  # cadena se compone en `decimal` y se convierte a `money` una sola vez (`$1.00 * …`); los sumandos
+  # ya en céntimos se agregan con `Money.sum` (ADR 003 §3.c.1 y §3.c.2, `rounding_notes` del
+  # ticket). Dos personas de 300 euros compartidas por siete contribuyentes aportan 42,86 euros cada
+  # una —300,00 ÷ 7 = 42,857…— y suman 85,72, no los 85,71 de redondear el agregado de una vez. Cada
+  # sumando se acota en cero con `Money.max of $0` y el total también (ADR 003 §4.1).
   label dependent_care_deduction_art_110_5
   exception no_income_limit_art_110_5_c
   definition dependent_care_deduction
   under condition income_limit_met
   consequence equals
     Money.max of $0,
-      ($1.00 * (Decimal.sum of
-        map each dependent among dependents to
-          if (dependent.annual_income_excluding_exempt <= $8,000.00)
-             and ((dependent.cohabitation_months * 2) >= 12)
-          then
-            Decimal.max of 0.0,
-              ((decimal of deduction_per_dependent)
-               / (decimal of (Integer.max of (dependent.taxpayers_sharing_deduction, 1))))
-          else 0.0))
+      (Money.sum of (map each dependent among dependents to
+        if (dependent.annual_income_excluding_exempt <= $8,000.00)
+           and ((dependent.cohabitation_months * 2) >= 12)
+        then
+          Money.max of $0,
+            ($1.00 * ((decimal of deduction_per_dependent)
+                      / (decimal of (Integer.max of (dependent.taxpayers_sharing_deduction, 1)))))
+        else $0))
 ```

@@ -27,7 +27,9 @@ un solo elemento.
 
 Los importes esperados están calculados a mano desde el texto del artículo, sin ejecutar el módulo:
 150 euros por persona dependiente y 300 con el régimen de fiscalidad diferenciada, divididos entre
-los contribuyentes con derecho a esa persona y sumados con un solo redondeo final (ADR 003 §3.d.1).
+los contribuyentes con derecho a esa persona. Cada sumando se redondea a céntimos una sola vez,
+porque el importe prorrateado de cada persona es un importe legal propio de la letra d) (ADR 003
+§3.c.1 y §3.c.2, `rounding_notes` del ticket), y los sumandos se agregan después en céntimos exactos.
 El caso de control del ADR 006 §1 —dos personas dependientes, ninguna compartida, 300 euros— y su
 variante de prorrateo —una compartida por dos, 225 euros— están entre los casos.
 
@@ -401,13 +403,14 @@ scope Test_W2AR04_Coder_D_Prorrateo_Entre_Tres:
 
 ```catala
 #[test]
-declaration scope Test_W2AR04_Coder_D_Prorrateo_Redondeo_Unico:
+declaration scope Test_W2AR04_Coder_D_Prorrateo_Redondeo_Por_Persona:
   output result scope Aragon_dependent_care_deduction.AragonDependentCareDeduction
 
-scope Test_W2AR04_Coder_D_Prorrateo_Redondeo_Unico:
-  # Dos personas dependientes de 300 euros cada una compartidas por siete contribuyentes. El
-  # redondeo es único, sobre la suma: 600,00 ÷ 7 = 85,714… → 85,71 euros. Redondear cada sumando
-  # daría 42,86 + 42,86 = 85,72 (ADR 003 §3.d.1).
+scope Test_W2AR04_Coder_D_Prorrateo_Redondeo_Por_Persona:
+  # Dos personas dependientes de 300 euros cada una compartidas por siete contribuyentes. Cada
+  # sumando es un importe legal propio y se redondea una sola vez: 300,00 ÷ 7 = 42,857… → 42,86
+  # cada una; el total es 42,86 + 42,86 = 85,72 euros (ADR 003 §3.c.2). Redondear el agregado daría
+  # 600,00 ÷ 7 = 85,714… → 85,71.
   definition result.dependents equals [
               Aragon_dependent_care_deduction.AragonDependentPerson { -- annual_income_excluding_exempt: $3,000.00 -- cohabitation_months: 12 -- taxpayers_sharing_deduction: 7 };
               Aragon_dependent_care_deduction.AragonDependentPerson { -- annual_income_excluding_exempt: $4,000.00 -- cohabitation_months: 12 -- taxpayers_sharing_deduction: 7 }]
@@ -417,7 +420,29 @@ scope Test_W2AR04_Coder_D_Prorrateo_Redondeo_Unico:
   definition result.descendants_allowance equals $0
   definition result.filing_mode equals Individual
   definition result.differentiated_taxation_regime equals true
-  assertion result.dependent_care_deduction = $85.71
+  assertion result.dependent_care_deduction = $85.72
+```
+
+```catala
+#[test]
+declaration scope Test_W2AR04_Coder_D_Prorrateo_Medio_Centimo_Por_Persona:
+  output result scope Aragon_dependent_care_deduction.AragonDependentCareDeduction
+
+scope Test_W2AR04_Coder_D_Prorrateo_Medio_Centimo_Por_Persona:
+  # Empate exacto al medio céntimo, resuelto persona a persona: 150,00 ÷ 16 = 9,375 → 9,38 (la mitad
+  # se aleja de cero, `src/core/fiscal_types.catala_en.md` §4) y dos personas suman 9,38 + 9,38 =
+  # 18,76 euros. Redondear el agregado de una vez daría 300,00 ÷ 16 = 18,75, y truncar cada sumando,
+  # 9,37 + 9,37 = 18,74.
+  definition result.dependents equals [
+              Aragon_dependent_care_deduction.AragonDependentPerson { -- annual_income_excluding_exempt: $3,000.00 -- cohabitation_months: 12 -- taxpayers_sharing_deduction: 16 };
+              Aragon_dependent_care_deduction.AragonDependentPerson { -- annual_income_excluding_exempt: $5,000.00 -- cohabitation_months: 12 -- taxpayers_sharing_deduction: 16 }]
+  definition result.general_tax_base equals $15,000.00
+  definition result.savings_tax_base equals $0
+  definition result.taxpayer_personal_allowance equals $5,550.00
+  definition result.descendants_allowance equals $0
+  definition result.filing_mode equals Individual
+  definition result.differentiated_taxation_regime equals false
+  assertion result.dependent_care_deduction = $18.76
 ```
 
 ```catala
@@ -525,7 +550,7 @@ declaration scope Test_W2AR04_Coder_Clase_Lista_Vacia:
   output result scope Aragon_dependent_care_deduction.AragonDependentCareDeduction
 
 scope Test_W2AR04_Coder_Clase_Lista_Vacia:
-  # Sin personas dependientes no hay sumandos y la deducción es $0: `Decimal.sum` de una lista
+  # Sin personas dependientes no hay sumandos y la deducción es $0: `Money.sum` de una lista
   # vacía es cero.
   definition result.dependents equals []
   definition result.general_tax_base equals $15,000.00

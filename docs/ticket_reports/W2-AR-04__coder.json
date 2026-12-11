@@ -48,7 +48,7 @@
     },
     {
       "article": "Aragón 110-5 y 160-2.4",
-      "summary": "Redondeo único: el importe de cada persona se compone en `decimal` (150 o 300 euros divididos entre los contribuyentes con derecho) y se convierte a `money` una sola vez sobre la suma, sin dos divisiones ni dos productos encadenados sobre `money`; cada sumando se acota en cero con `Decimal.max of 0.0` y el total en `$0` con `Money.max of $0`. El test de dos personas de 300 euros compartidas por siete contribuyentes fija el céntimo en 85,71 y no en los 85,72 de redondear cada parte.",
+      "summary": "Redondeo único por persona (corregido tras el cruce ciego): el importe prorrateado de cada persona dependiente —150 o 300 euros divididos entre los contribuyentes con derecho a esa persona— es él mismo un importe legal de la letra d), así que su cadena se compone en `decimal` y se convierte a `money` una sola vez, y los sumandos ya en céntimos se agregan con `Money.sum` (ADR 003 §3.c.1 y §3.c.2, `rounding_notes` del ticket). Dos personas de 300 euros compartidas por siete contribuyentes dan 42,86 + 42,86 = 85,72 euros y no los 85,71 de redondear el agregado; el test fija además el empate al medio céntimo (150,00 ÷ 16 = 9,375 → 9,38 cada una; total 18,76). Cada sumando se acota en cero con `Money.max of $0` y el total también.",
       "adr": "003"
     },
     {
@@ -73,39 +73,39 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_aragon_dependent_care_deduction.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
       "status": "ok",
-      "duration_seconds": 132.0
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_aragon_dependent_care_deduction.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b --color=never src/ccaa/tests/test_aragon_dependent_care_deduction.catala_en.md; done'",
       "status": "ok",
-      "duration_seconds": 57.1
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-AR-04 --coder-branch wave2/W2-AR-04/coder-r2 --oracle-branch wave2/W2-AR-04/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_dependent_care_deduction.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.5
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 1.2
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.3
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.1
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-04 --role coder",
       "status": "ok",
-      "duration_seconds": 0.1
+      "duration_seconds": null
     }
   ]
 }
