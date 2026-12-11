@@ -14304,6 +14304,691 @@
       "catala_metadata": "declaration scope MurciaInternetAccessDeduction:\n  # Art. 1.Dieciocho.1: «pueden deducir el 30 % de las cantidades satisfechas, en concepto de\n  # cuota de alta y cuotas mensuales, con un límite máximo de 300 euros».\n  input internet_access_amounts content money\n  # Art. 1.Dieciocho.1.a): residencia habitual en un municipio cuya «población de derecho a\n  # 31 de diciembre sea inferior a 15.000 habitantes».\n  input municipality_population content integer\n  # Art. 1.Dieciocho.2 y 3: el límite se aplica a todas las cantidades del ejercicio y se\n  # prorratea a partes iguales entre los contribuyentes con derecho.\n  input taxpayers_sharing_deduction content integer\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output internet_access_deduction content money\n\ndeclaration scope MurciaSportAndHealthyActivitiesDeduction:\n  # Art. 1.Veintidós.1: «podrán deducir un 30 % de las cantidades satisfechas en el periodo\n  # impositivo en gastos asociados a los servicios relativos al ejercicio físico y a la\n  # práctica deportiva»; «En el caso de mayores de sesenta y cinco años la deducción\n  # ascenderá al 100 % de estas cantidades».\n  input sport_expenses content money\n  # Art. 1.Veintidós.1 y ADR 002: la edad se mide en años cumplidos a la fecha de devengo\n  # (65 o más).\n  input taxpayer_age content integer\n  # Art. 1.Veintidós.2: la suma de las bases imponibles no puede superar 25.000 euros en\n  # individual ni 40.000 en conjunta.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 1.Veintidós.1, párrafo cuarto: «Esta deducción tendrá un límite máximo anual de 150\n  # euros. El límite de deducción se establecerá por contribuyente».\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output sport_and_healthy_activities_deduction content money\n\ndeclaration scope MurciaVeterinaryExpensesDeduction:\n  # Art. 1.Veinticinco.1: «una deducción del 30 % de las cantidades satisfechas en el período\n  # impositivo en concepto de gastos por servicios veterinarios prestados a sus animales\n  # domésticos. El importe máximo de la deducción será de 100 euros».\n  input veterinary_expenses content money\n  # Art. 1.Veinticinco.2: la suma de las bases imponibles no puede superar 25.000 euros en\n  # individual ni 40.000 en conjunta.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output veterinary_expenses_deduction content money\n",
       "catala_metadata_sha256": "48ae91c784dc54ddd612ff2cede2b97d34aa00dd8929a01d966a73696fd5ba2b",
       "scope_count": 3
+    },
+    {
+      "id": "W2-CA-08",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Canarias_primary_residence_rent_deductions",
+      "title": "Deducciones por el alquiler de la vivienda habitual y por el arrendamiento vinculado a la dación en pago",
+      "articles": [
+        "Canarias 15",
+        "Canarias 15 bis"
+      ],
+      "additional_articles": [
+        "Canarias 17",
+        "Canarias 18 bis"
+      ],
+      "module_header": "> Module Canarias_primary_residence_rent_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "alquiler_vivienda_habitual": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:579-605",
+        "dacion_en_pago": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:607-615",
+        "concepto_de_renta": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:769-773"
+      },
+      "scopes": [
+        "CanariasPrimaryResidenceRentDeduction",
+        "CanariasDeedInLieuRentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$740.00",
+        "$760.00",
+        "$1,200.00",
+        "$46,455.00",
+        "$61,770.00",
+        "$15,315.00",
+        "10 %",
+        "24 %",
+        "25 %",
+        "40 años",
+        "75 años"
+      ],
+      "threshold_articles": {
+        "$740.00": "art. 15.1, «con un máximo de 740 euros anuales por contribuyente» (Manual de Renta 2025)",
+        "$760.00": "art. 15.1, «tendrá un máximo de 760 euros anuales si el contribuyente tiene una edad inferior a 40 años o una edad igual o superior a 75 años»",
+        "$1,200.00": "art. 15 bis, «con un máximo de 1.200 euros anuales»",
+        "$46,455.00": "art. 15.1.a) y 15 bis, «no hayan obtenido rentas superiores a 46.455 euros»",
+        "$61,770.00": "art. 15.1.a) y 15 bis, «Este importe se incrementará en 15.315 euros en el supuesto de opción por la tributación conjunta»",
+        "$15,315.00": "art. 15.1.a), «se incrementará en 15.315 euros»",
+        "10 %": "art. 15.1.b), «excedan del 10% de las rentas obtenidas en el periodo impositivo»",
+        "24 %": "art. 15.1, «podrán deducirse el 24%»",
+        "25 %": "art. 15 bis, «podrán deducirse el 25%»",
+        "40 años": "art. 15.1, «una edad inferior a 40 años»",
+        "75 años": "art. 15.1, «una edad igual o superior a 75 años»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "CanariasPrimaryResidenceRentDeduction",
+          "name": "primary_residence_rent_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CanariasDeedInLieuRentDeduction",
+          "name": "deed_in_lieu_rent_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CanariasPrimaryResidenceRentDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "CanariasPrimaryResidenceRentDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Un solo redondeo por resultado legal: el porcentaje, el prorrateo y el tope se componen en `decimal` y se convierten a `money` una sola vez, en el último paso (ADR 003 §3.c.1 y §3.d, AGENTS.md §5.4).",
+        "Toda deducción en cuota es una minoración y se acota en `$0`: si una entrada fuera de dominio diera un resultado negativo, la salida es `Money.max of $0, (…)` (ADR 003 §4.1).",
+        "La comparación del art. 15.1.b) («excedan del 10%») se hace en `decimal`, convirtiendo la renta y las cantidades satisfechas, porque `money * decimal` redondea a céntimos antes de comparar y desplazaría el umbral (ADR 003 §3.a)."
+      ],
+      "notes": [
+        "Art. 15.1: el Manual de Renta 2025 fija el máximo en «740 euros anuales por contribuyente» y el incrementado en «760 euros anuales» para menores de 40 o mayores de 75 años; la ley enuncia la cuantía sin unidad, así que se congela la lectura del Manual.",
+        "Art. 15.1.b): el Manual confirma que las cantidades satisfechas se comparan con «la suma de la base imponible general y la base imponible del ahorro ... descontado, si lo hubiere, el importe de las subvenciones»; el 10 % se mide sobre rentas netas de subvención.",
+        "Art. 15: el Manual recuerda que en caso de matrimonio solo son deducibles las cantidades que satisfaga el cónyuge firmante del contrato (STS 220/2009): la entrada es el alquiler efectivamente satisfecho por este declarante.",
+        "Art. 15 bis: el Manual de Renta 2025 dice «El importe máximo de la deducción será de 1.200 euros anuales por contribuyente. En caso de tributación conjunta cada contribuyente aplicará su límite individual y se sumarán las deducciones correspondientes a cada uno de ellos»: el tope no se dobla por la unidad familiar, se aplica a cada contribuyente.",
+        "Art. 15 bis: el supuesto de hecho (arrendamiento vinculado a una operación de dación en pago del art. 35 bis) es una calificación del llamador; el módulo recibe la cantidad satisfecha."
+      ],
+      "ccaa": "canarias",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/canarias/canarias_primary_residence_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_primary_residence_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_primary_residence_rent_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope CanariasPrimaryResidenceRentDeduction:\n  # Art. 15.1: el 24 % de las cantidades satisfechas por el alquiler de la vivienda\n  # habitual, con un máximo de 740 euros anuales por contribuyente (760 euros si el\n  # contribuyente tiene una edad inferior a 40 años o igual o superior a 75 años).\n  input rent_paid content money\n  # Art. 15.1.a): renta no superior a 46.455 euros, con 15.315 euros más en tributación\n  # conjunta; art. 17 para el concepto de renta.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 15.1.b): «las cantidades satisfechas en concepto de alquiler excedan del 10% de las\n  # rentas obtenidas en el periodo impositivo, que a estos efectos se descontará, si lo\n  # hubiere, en el importe de las subvenciones que por este concepto hubiera percibido el\n  # arrendatario».\n  input housing_subsidies_received content money\n  input taxpayer_completed_age content integer\n  internal income_limit_met content boolean\n  internal net_income_for_ten_percent_test content decimal\n  internal rent_exceeds_ten_percent_of_income content boolean\n  internal annual_maximum content money\n  internal deduction_before_limit content decimal\n  output primary_residence_rent_deduction content money\n\ndeclaration scope CanariasDeedInLieuRentDeduction:\n  # Art. 15 bis: el 25 % de las cantidades satisfechas por el arrendamiento de la vivienda\n  # habitual, con un máximo de 1.200 euros anuales por contribuyente; en tributación\n  # conjunta cada contribuyente aplica su límite individual y se suman las deducciones.\n  input rent_paid content money\n  # Art. 15 bis: nivel de renta no superior a 46.455 euros, con 15.315 euros más en\n  # tributación conjunta.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal deduction_before_limit content decimal\n  internal annual_maximum content money\n  output deed_in_lieu_rent_deduction content money",
+      "catala_metadata_sha256": "a714cac1cd492fa5a025aa92cec07e5f94c7f9d04713e10f15695634d00db627",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-CV-15",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_housing_loan_cost_deduction",
+      "title": "Deducción por el incremento de los costes de financiación ajena de la vivienda habitual (art. 4.Uno.u)",
+      "articles": [
+        "Valencia 4.Uno.u"
+      ],
+      "additional_articles": [
+        "Valencia 4.Cuatro",
+        "Valencia 4.Cinco"
+      ],
+      "module_header": "> Module Valencia_housing_loan_cost_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "incremento_costes_financiacion": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:580-588"
+      },
+      "scopes": [
+        "ValenciaHousingLoanCostDeduction"
+      ],
+      "boundary_thresholds": [
+        "50 %",
+        "360 días"
+      ],
+      "fixed_amounts": [
+        "$100.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_housing_loan_cost_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_housing_loan_cost_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_housing_loan_cost_deduction_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaHousingLoanCostDeduction",
+          "name": "housing_loan_cost_increase_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaHousingLoanCostDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaHousingLoanCostDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        }
+      ],
+      "rounding_notes": [
+        "La diferencia positiva, su 50 % y el límite de 100 × coeficiente se calculan en `decimal` y se convierten a `money` una sola vez (ADR 003 §3.d.1); la comparación con cero se hace antes del redondeo, para que un medio céntimo no convierta una diferencia negativa en deducción.",
+        "El prorrateo del préstamo constituido el año anterior (intereses × días desde el día siguiente a la concesión / 360) se arrastra en `decimal`: el precepto lo presenta como el importe con el que se compara el año anterior (ADR 003 §3.d.2 y ADR 005 §16).",
+        "El coeficiente del art. 4.Cinco minora el límite de 100 euros y no el 50 % de la diferencia: min(50 % × diferencia; 100 × coeficiente) (ADR 005 §12)."
+      ],
+      "notes": [
+        "La deducción compara dos años: el importe satisfecho en el período y el satisfecho en el anterior. El scope no conoce el ejercicio anterior, así que entra como dato.",
+        "El requisito «siempre que no hubieran aplicado la deducción estatal por inversión en vivienda habitual» es una incompatibilidad con una deducción de la Oleada 1, no entre dos deducciones autonómicas: se declara como hecho del llamador y se anota en las dudas abiertas, porque el fragmento no puede nombrar la salida de la Oleada 1 en `incompatibilities`.",
+        "El suelo del cociente es 360 días aunque el año de la concesión no los tenga, como dice el precepto: «dividir entre 360 el número de días transcurridos desde el día siguiente a la fecha de la concesión del préstamo y el último día de año de concesión»; el resultado no puede superar los intereses efectivamente satisfechos en el ejercicio (ADR 005 §16).",
+        "El coeficiente del art. 4.Cinco minora el límite de 100 euros, no el 50 % de la diferencia positiva: la deducción es min(50 % × diferencia; 100 × coeficiente) (ADR 005 §12)."
+      ],
+      "catala_metadata": "declaration scope ValenciaHousingLoanCostDeduction:\n  # Art. 4.Uno.u): «podrán deducirse el 50 % de la diferencia positiva entre las cantidades\n  # abonadas durante el periodo impositivo y las satisfechas durante el año anterior, siempre que\n  # no hubieran aplicado la deducción estatal por inversión en vivienda habitual, con el límite de\n  # 100 euros».\n  input interest_paid_in_period content money\n  input interest_paid_in_previous_year content money\n  # «siempre que no hubieran aplicado la deducción estatal por inversión en vivienda habitual».\n  input state_home_investment_deduction_applied content boolean\n  # «En el supuesto de que el préstamo hubiera sido constituido durante el año natural anterior al\n  # periodo impositivo, los intereses satisfechos durante ese año se restarán del resultado de\n  # prorratear el importe de los intereses satisfechos durante el periodo impositivo por el\n  # cociente derivado de dividir entre 360 el número de días transcurridos desde el día siguiente a\n  # la fecha de la concesión del préstamo y el último día de año de concesión, sin que pueda\n  # resultar de este cálculo un importe superior a los efectivamente satisfechos en este\n  # ejercicio». El prorrateo es el literal (días / 360) y el tope, el de los intereses\n  # satisfechos en el año de la concesión (ADR 005 §16).\n  input loan_constituted_in_previous_year content boolean\n  input days_from_concession_to_year_end content integer\n  input general_income_limit_met content boolean\n  # Art. 4.Cinco sobre el art. 4.Uno.u): el coeficiente minora el LÍMITE de 100 euros y no\n  # el resultado: min(50 % × diferencia positiva; 100 × coeficiente) (ADR 005 §12).\n  input deduction_amount_coefficient content decimal\n  internal previous_year_reference_interest content decimal\n  # Diferencia positiva entre los intereses del período y los del año anterior, en\n  # `decimal`: su 50 % y el límite se comparan sin redondeos intermedios.\n  internal positive_difference content decimal\n  output housing_loan_cost_increase_deduction content money\n",
+      "catala_metadata_sha256": "88f3936bb6107e837bd58c5909d112165cba69595266504c4beeebf2ac66bb27"
+    },
+    {
+      "id": "W2-CV-17",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_home_works_deduction",
+      "title": "Deducción por obras de conservación o mejora de la vivienda habitual (art. 4.Uno.w)",
+      "articles": [
+        "Valencia 4.Uno.w"
+      ],
+      "additional_articles": [
+        "Valencia 4.Cuatro",
+        "Valencia 4.Cinco",
+        "Valencia 4.Uno.o"
+      ],
+      "module_header": "> Module Valencia_home_works_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "obras_vivienda": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:606-626"
+      },
+      "scopes": [
+        "ValenciaHomeWorksDeduction"
+      ],
+      "boundary_thresholds": [
+        "20 %",
+        "50 %",
+        "33 %",
+        "$5,500.00"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_home_works_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_home_works_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_home_works_deduction_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaHomeWorksDeduction",
+          "name": "home_works_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaHomeWorksDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaHomeWorksDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        }
+      ],
+      "rounding_notes": [
+        "El porcentaje (20 % o 50 %), la ponderación de la base por el porcentaje de titularidad y la minoración del art. 4.Cinco se arrastran en `decimal` y se convierten a `money` una sola vez (ADR 003 §3.d.1).",
+        "El porcentaje de titularidad se acota en [0, 1] antes de ponderar (ADR 003 §3.e.2): un porcentaje fuera de rango es un error del llamador y no puede encoger ni agrandar la base más allá del inmueble."
+      ],
+      "notes": [
+        "El precepto fija un solo límite (5.500 euros) y dos porcentajes alternativos: 20 % general y 50 % «hasta» cuando las obras mejoran la accesibilidad de personas con discapacidad del 33 % o más. El 50 % es el PORCENTAJE APLICABLE cuando concurre el hecho —el Manual de Renta 2025 lee «El 50 por 100 de las cantidades satisfechas»—, no un techo discrecional, y la persona con discapacidad puede ser el contribuyente u otra persona que conviva con él (ADR 005 §16).",
+        "«No darán derecho a practicar esta deducción ... b) Las inversiones para el aprovechamiento de fuentes de energía renovables en la vivienda habitual a las que resulte de aplicación la deducción prevista en la letra o del apartado uno del artículo cuarto de esta ley»: la exclusión se declara en `incompatibilities` del fragmento, porque son dos tickets distintos.",
+        "La base se limita a las cantidades pagadas por los medios de pago de la disposición adicional decimosexta; el pago en efectivo y la parte subvencionada quedan fuera de la base, y el llamador entrega la base ya depurada.",
+        "La identificación por NIF de quien realiza las obras es un requisito de acreditación, no de cálculo."
+      ],
+      "catala_metadata": "declaration scope ValenciaHomeWorksDeduction:\n  # Art. 4.Uno.w), párrafo tercero: «El importe de la deducción ascenderá al 20 por ciento de las\n  # cantidades satisfechas en el periodo impositivo por las obras realizadas. El importe de la\n  # deducción ascenderá hasta un 50 por ciento de las cantidades satisfechas en el mismo período\n  # impositivo por las obras realizadas dirigidas a mejorar la accesibilidad de personas con un\n  # grado de discapacidad igual o superior al 33 %». El 50 % es el porcentaje aplicable\n  # cuando concurre el hecho, no un techo discrecional por debajo del cual el llamador elige\n  # el porcentaje, y la persona con discapacidad puede ser el propio contribuyente u otra\n  # persona que conviva con él: el dato es que las obras se dirigen a esa accesibilidad, no\n  # quién sea el titular de la vivienda (ADR 005 §16).\n  input works_amount content money\n  input accessibility_works_for_disability_at_least_33 content boolean\n  # Letra b) del párrafo «No darán derecho a practicar esta deducción»: las inversiones para el\n  # aprovechamiento de fuentes de energía renovables a las que resulte de aplicación la deducción\n  # de la letra o) de este mismo apartado no dan derecho a esta deducción.\n  input renewable_energy_investment_under_letter_o content boolean\n  # «La parte de la inversión financiada con subvenciones públicas» no da derecho a deducción.\n  input public_subsidy_amount content money\n  # «La base máxima anual de esta deducción será de 5.500 euros. Cuando concurran varios\n  # contribuyentes declarantes con derecho a practicar la deducción respecto de una misma vivienda,\n  # la base máxima anual de deducción se ponderará para cada uno de ellos en función de su\n  # porcentaje de titularidad en el inmueble».\n  input ownership_percentage content decimal\n  input general_income_limit_met content boolean\n  input deduction_amount_coefficient content decimal\n  internal deduction_percentage content decimal\n  internal weighted_base_limit content money\n  output home_works_deduction content money\n",
+      "catala_metadata_sha256": "c1ac5922dd9980f0cd47e5bbf7064c7ed78fd78e611ce51bf80e1a62ce734f0f",
+      "zero_divisor_fields": [
+        "ownership"
+      ]
+    },
+    {
+      "id": "W2-CV-18",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_cultural_and_music_deductions",
+      "title": "Deducción por abonos culturales y por gastos de fomento y formación musical (art. 4.Uno.x, 4.Uno.ae)",
+      "articles": [
+        "Valencia 4.Uno.x",
+        "Valencia 4.Uno.ae"
+      ],
+      "additional_articles": [
+        "Valencia 4.Cinco"
+      ],
+      "module_header": "> Module Valencia_cultural_and_music_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "abonos_culturales": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:628-630",
+        "formacion_musical": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:746-762"
+      },
+      "scopes": [
+        "ValenciaCulturalVoucherDeduction",
+        "ValenciaMusicalEducationDeduction"
+      ],
+      "boundary_thresholds": [
+        "21 %",
+        "$50,000.00",
+        "$165.00",
+        "$60,000.00",
+        "$72,000.00",
+        "$78,000.00",
+        "$150.00"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_cultural_and_music_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_cultural_and_music_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_cultural_and_music_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaCulturalVoucherDeduction",
+          "name": "cultural_voucher_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaMusicalEducationDeduction",
+          "name": "musical_education_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaMusicalEducationDeduction",
+          "name": "high_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "high_income_limit_met"
+        },
+        {
+          "scope": "ValenciaMusicalEducationDeduction",
+          "name": "high_income_deduction_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "high_income_deduction_coefficient"
+        }
+      ],
+      "rounding_notes": [
+        "Las dos deducciones son un porcentaje de un importe topado: el producto, el tope y la minoración se arrastran en `decimal` y se convierten a `money` una sola vez (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "Las dos letras son deducciones culturales con la misma estructura (porcentaje del gasto, base máxima y límite por contribuyente) y llevan el mismo tipo de prorrateo entre declarantes; la diferencia está en el umbral de renta: la letra x) usa una renta de 50.000 euros sin minoración y la ae) el escalón de 60.000/78.000 con la fórmula / 6.000.",
+        "La letra x) usa «rentas inferiores a 50.000 €», umbral estricto (`<`), mientras que las letras ac, ad y ae usan «no sea superior a» (`<=`): la diferencia es de un céntimo y se resuelve con la desigualdad literal de cada precepto (ADR 003 §1.1).",
+        "La letra ae) admite cinco clases de gasto (tasas de conservatorios y escuelas, cuotas de sociedades musicales, formación y perfeccionamiento, instrumentos y partituras, y entradas a conciertos); todas suman en la misma base con el límite único de 150 euros."
+      ],
+      "catala_metadata": "declaration scope ValenciaCulturalVoucherDeduction:\n  # Art. 4.Uno.x): «Los contribuyentes con rentas inferiores a 50.000 € podrán deducirse el 21 %\n  # de las cantidades satisfechas por la adquisición de abonos culturales ... La base máxima de la\n  # deducción a estos efectos será de 165 € por periodo impositivo».\n  input culture_voucher_amount content money\n  # «se entenderá por renta del contribuyente que adquiera los abonos culturales la suma de su\n  # base liquidable general y de su base liquidable del ahorro».\n  input combined_taxable_base content money\n  internal deductible_voucher_amount content money\n  output cultural_voucher_deduction content money\n\ndeclaration scope ValenciaMusicalEducationDeduction:\n  # Art. 4.Uno.ae): «Por las cantidades satisfechas en el período impositivo para sufragar los\n  # siguientes gastos vinculados con el fomento y formación musicales, con el límite de 150 euros».\n  input musical_expenses_amount content money\n  # Número 2.º: «La suma de la base liquidable general y de la base liquidable del ahorro no debe\n  # superar 60.000 euros en tributación individual o 78.000 euros en caso de tributación conjunta.\n  # El límite de deducción se aplicará a los contribuyentes cuya suma ... sea inferior a 54.000\n  # euros en tributación individual, o inferior a 72.000 euros en tributación conjunta».\n  input high_income_limit_met content boolean\n  input high_income_deduction_coefficient content decimal\n  # Número 3.º: «El límite de deducción se establecerá por contribuyente ... Cuando dos\n  # contribuyentes declarantes tengan derecho ... la base de la deducción se prorrateará entre\n  # ellos por partes iguales». Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  internal sharing_share content decimal\n  internal deductible_musical_amount content money\n  output musical_education_deduction content money\n",
+      "catala_metadata_sha256": "2d15251179111a9473bf4ffe31a6b602d449ade54e4e7c6fba10096382503f0b",
+      "zero_divisor_fields": [
+        "taxpayers_sharing"
+      ]
+    },
+    {
+      "id": "W2-AR-14",
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-AR-01",
+        "W2-AR-02",
+        "W2-AR-03",
+        "W2-AR-04",
+        "W2-AR-05",
+        "W2-AR-06",
+        "W2-AR-07",
+        "W2-AR-08",
+        "W2-AR-09",
+        "W2-AR-10",
+        "W2-AR-11",
+        "W2-AR-12",
+        "W2-AR-13"
+      ],
+      "module_name": "Aragon_tax_liability",
+      "title": "Cierre de la comunidad: cuota líquida autonómica y ajuste del mínimo personal y familiar",
+      "articles": [
+        "LIRPF 56.3",
+        "LIRPF 73",
+        "LIRPF 77"
+      ],
+      "additional_articles": [
+        "LIRPF 67.1.b)",
+        "Aragón 110-1 a 110-22"
+      ],
+      "module_header": "> Module Aragon_tax_liability\n> Using Fiscal_types\n> Using Aragon_scale",
+      "source_lines": {
+        "cuota_liquida_autonomica": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2704-2723",
+        "cuota_integra_autonomica": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2630-2633",
+        "minimo_art_56": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2100-2115",
+        "cuota_liquida_estatal": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2356-2383"
+      },
+      "scopes": [
+        "AragonTaxLiability"
+      ],
+      "boundary_thresholds": [
+        "$0"
+      ],
+      "threshold_articles": {
+        "$0": "art. 77.2 LIRPF, «El resultado de las operaciones a que se refiere el apartado anterior no podrá ser negativo»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "produces": [
+        {
+          "scope": "AragonTaxLiability",
+          "name": "regional_allowance_adjustment",
+          "type": "money"
+        },
+        {
+          "scope": "AragonTaxLiability",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AragonTaxLiability",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AragonTaxLiability",
+          "name": "regional_net_tax_liability",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AragonTaxLiability",
+          "name": "general_base_regional_gross_tax",
+          "type": "money",
+          "from": "W2-AR-01",
+          "from_scope": "AragonGrossTax",
+          "from_name": "regional_general_gross_tax"
+        },
+        {
+          "scope": "AragonTaxLiability",
+          "name": "savings_base_regional_gross_tax",
+          "type": "money",
+          "from": "W2-AR-01",
+          "from_scope": "AragonGrossTax",
+          "from_name": "regional_savings_gross_tax"
+        },
+        {
+          "scope": "AragonTaxLiability",
+          "name": "article_68_2_to_68_5_deductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Art. 77.1.a) LIRPF: el 50 por ciento del importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68, que ningún ticket de la Oleada 1 publica (hueco ya registrado en `docs/WAVE1_BACKLOG.json`, W1-20): entra del llamador."
+        },
+        {
+          "scope": "AragonTaxLiability",
+          "name": "regional_deductions",
+          "type": "list of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Art. 77.1.b) LIRPF: suma de las deducciones autonómicas de la tanda (W2-AR-02 a W2-AR-13). La compone el Integrador al fusionar los módulos, porque los tickets se implementan en paralelo; las incompatibilidades las resuelve el llamador entregando $0 en las que no aplican (ADR 004 §2)."
+        }
+      ],
+      "rounding_notes": [
+        "La mitad de las deducciones de los arts. 68.2 a 68.5 se compone en `money` con un solo redondeo, igual que en `State_deductions` (W1-16) y que la decisión de ADR 004 §9, para que las dos capas resten el mismo céntimo.",
+        "Las dos cuotas íntegras llegan ya redondeadas de W2-AR-01; la cuota líquida es una suma y una resta de importes legales y se acota en `$0` con `Money.max` (art. 77.2 LIRPF)."
+      ],
+      "notes": [
+        "Este es el scope de cierre de la comunidad y la única puerta de la capa autonómica: publica exactamente `regional_general_gross_tax`, `regional_savings_gross_tax`, `regional_net_tax_liability` y `regional_allowance_adjustment`, los cuatro de tipo `money`, que son los inputs homónimos de `Filing_obligation_and_modelo100.Modelo100StateReturn` (W1-20) y de `Minimo_personal.TotalPersonalAndFamilyAllowance` (W1-11).",
+        "Art. 73 LIRPF: la cuota íntegra autonómica es la suma de las cuantías de los arts. 74 y 76; `regional_general_gross_tax` y `regional_savings_gross_tax` los calcula W2-AR-01 y este scope los recibe y publica sin recalcular.",
+        "Art. 77.1 LIRPF: la cuota líquida autonómica es la cuota íntegra menos el 50 por ciento de las deducciones de los apartados 2 a 5 del art. 68 y menos el importe de las deducciones autonómicas; art. 77.2: el resultado no puede ser negativo.",
+        "Art. 56.3 LIRPF: `regional_allowance_adjustment` es el importe en que la Comunidad ha incrementado o disminuido los mínimos del contribuyente y por descendientes, ascendientes y discapacidad. El capítulo I del título I del Decreto Legislativo 1/2005 no aprueba ninguno (sus arts. 110-1 a 110-22 son escala y deducciones), así que el ajuste es $0 y el mínimo que modula la escala autonómica es el estatal que entra por `personal_and_family_allowance` en W2-AR-01. Se publica igualmente para cerrar el contrato con `Minimo_personal`: si una reforma aragonesa aprobara importes propios, este scope y la spec de W2-AR-01 se recongelan.",
+        "`regional_deductions` llega como input con `status: pending`: lo compone el Integrador al fusionar los módulos de deducciones, igual que `Filing_obligation_and_modelo100` encadena los módulos de la Oleada 1. Las incompatibilidades de los arts. 110-8.3, 110-9.6, 110-16.3 y 110-19.4 las resuelve el llamador entregando $0 en las deducciones que no aplican (ADR 004 §2).",
+        "Este ticket es de la tanda W2-B y depende de todos los anteriores: usa `> Using Aragon_scale`, prohibido entre módulos de la misma tanda (docs/CATALA_1X_SPEC.md §7)."
+      ],
+      "catala_metadata": "declaration scope AragonTaxLiability:\n  # Art. 73 LIRPF: cuotas íntegras autonómicas de las bases general y del ahorro, calculadas en\n  # W2-AR-01 sobre la escala del art. 110-1.\n  input general_base_regional_gross_tax content money\n  input savings_base_regional_gross_tax content money\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas en los\n  # apartados 2, 3, 4 y 5 del artículo 68 de esta Ley». El otro 50 por ciento ya lo resta el\n  # art. 67.1.b) a la cuota íntegra estatal (State_deductions, W1-16).\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas del capítulo I del título I del Decreto\n  # Legislativo 1/2005 que el contribuyente aplica, cada una con sus límites y con las\n  # incompatibilidades ya resueltas por quien llama.\n  input regional_deductions content list of money\n  internal regional_half_of_article_68_deductions content money\n  internal regional_deductions_total content money\n  internal regional_net_tax_liability_before_floor content money\n  # Art. 56.3 LIRPF: Aragón no aprueba importes propios de mínimo personal y familiar, así que el\n  # ajuste autonómico es $0 y el mínimo aplicable a las dos capas es el estatal.\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_net_tax_liability content money",
+      "ccaa": "aragon",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "catala_metadata_sha256": "c5a6f4f0d30f88d28f169f0e45a011aa342d00dfc72a4af4f36c95423006bd9e",
+      "scope_count": 1,
+      "target_file": "src/ccaa/2026/aragon/aragon_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_aragon_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_aragon_tax_liability_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-CV-12",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_energy_installation_deduction",
+      "title": "Deducción por instalaciones de autoconsumo y de energía renovable en la vivienda (art. 4.Uno.o)",
+      "articles": [
+        "Valencia 4.Uno.o"
+      ],
+      "additional_articles": [
+        "Valencia 4.Dos"
+      ],
+      "module_header": "> Module Valencia_energy_installation_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "instalaciones": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:482-506"
+      },
+      "scopes": [
+        "ValenciaEnergyInstallationDeduction"
+      ],
+      "boundary_thresholds": [
+        "40 %",
+        "20 %",
+        "$8,800.00"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_energy_installation_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_energy_installation_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_energy_installation_deduction_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaEnergyInstallationDeduction",
+          "name": "energy_installation_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "El porcentaje (40 % o 20 %) se aplica en `decimal` sobre la base acotada en 8.800 euros y sin la parte subvencionada, y se convierte a `money` una sola vez (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "La base máxima es «8.800 euros por vivienda y ejercicio»: el tope es por vivienda, no por contribuyente, y en propiedad horizontal cada contribuyente deduce según su coeficiente de participación, que llega como base ya atribuida.",
+        "La segunda residencia reduce el porcentaje al 20 %; las instalaciones obligatorias por el Código Técnico de la Edificación y la parte subvencionada no dan derecho a deducción.",
+        "Las cantidades no deducidas por insuficiencia de cuota se aplican en los cuatro ejercicios siguientes: es una regla de arrastre del llamador y no se modela aquí.",
+        "Art. 4.Dos: la letra o) exige el incremento del patrimonio comprobado, como las letras j, k, l y m."
+      ],
+      "catala_metadata": "declaration scope ValenciaEnergyInstallationDeduction:\n  # Art. 4.Uno.o): «Los contribuyentes podrán deducirse un 40 % del importe de las cantidades\n  # invertidas en instalaciones realizadas en la vivienda habitual del contribuyente o en\n  # instalaciones colectivas del edificio» con las finalidades de las letras a), b) y c).\n  input investment_amount content money\n  # «Esta deducción podrá aplicarse a las inversiones realizadas en las viviendas que constituyan\n  # segundas residencias ... si bien en este supuesto el porcentaje de deducción será del 20 %».\n  input second_residence content boolean\n  # «No darán derecho a practicar esta deducción aquellas instalaciones que sean de carácter\n  # obligatorio en virtud de la aplicación del Real decreto 314/2006».\n  input mandatory_by_building_code content boolean\n  # «La parte de la inversión apoyada, en su caso, con subvenciones públicas no dará derecho a\n  # deducción».\n  input public_subsidy_amount content money\n  # «La base máxima anual de esta deducción se establece en 8.800 euros por vivienda y ejercicio».\n  internal deduction_percentage content decimal\n  internal deductible_base content money\n  output energy_installation_deduction content money\n",
+      "catala_metadata_sha256": "0094a12e67843dc4f0f4619500d5f950a503aeb2d2e563cacf4486673489e70a"
+    },
+    {
+      "id": "W2-MU-18",
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-MU-01"
+      ],
+      "module_name": "Murcia_tax_liability",
+      "title": "Cuota líquida autonómica: cuota íntegra, deducciones de los arts. 68.2 a 68.5 y deducciones autonómicas",
+      "articles": [
+        "LIRPF 73",
+        "LIRPF 77"
+      ],
+      "additional_articles": [
+        "Murcia 1",
+        "Murcia DT única",
+        "LIRPF 56.3",
+        "LIRPF 67.1.b)"
+      ],
+      "module_header": "> Module Murcia_tax_liability\n> Using Fiscal_types\n> Using Murcia_scale",
+      "source_lines": {
+        "cuota_integra_art_73": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2630-2633",
+        "cuota_liquida_art_77": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2704-2723",
+        "escala_y_minimo_art_74": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2634-2655"
+      },
+      "scopes": [
+        "MurciaTaxLiability"
+      ],
+      "boundary_thresholds": [],
+      "threshold_articles": {},
+      "edge_classes": [
+        "negative_money"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaTaxLiability",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaTaxLiability",
+          "name": "regional_allowance_adjustment",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaTaxLiability",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaTaxLiability",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaTaxLiability",
+          "name": "regional_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaTaxLiability",
+          "name": "regional_net_tax_liability",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaTaxLiability",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "MurciaTaxLiability",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "MurciaTaxLiability",
+          "name": "state_personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance"
+        },
+        {
+          "scope": "MurciaTaxLiability",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "MurciaTaxLiability",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "MurciaTaxLiability",
+          "name": "article_68_2_to_68_5_deductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "El art. 77.1.a) necesita el importe total de las deducciones de los arts. 68.2 a 68.5 LIRPF: lo calcula State_deductions (W1-16) pero el backlog fusionado de la Oleada 2 no lo declara como productor consumible por la capa territorial."
+        },
+        {
+          "scope": "MurciaTaxLiability",
+          "name": "regional_deductions",
+          "type": "list of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Lo compone el Integrador al fusionar los módulos de deducciones de la tanda: ningún ticket puede publicarlo porque se implementan en paralelo (art. 77.1.b LIRPF)."
+        }
+      ],
+      "rounding_notes": [
+        "El 50 % del art. 77.1.a) y la suma de las deducciones autonómicas se arrastran en `decimal` y la cuota líquida se convierte a `money` una sola vez, con suelo en `$0` (art. 77.2 y ADR 003 §3.d y §4.1).",
+        "La cuota íntegra no se recalcula: entra de `Murcia_scale` como sub-scope y sus dos importes ya están redondeados al céntimo."
+      ],
+      "notes": [
+        "El art. 77.1.b) resta «el importe de las deducciones establecidas por la Comunidad Autónoma»: el scope recibe la lista y la suma, con el suelo del apartado 2.",
+        "`regional_allowance_adjustment` es $0 porque la Región de Murcia no ha aprobado incrementos ni disminuciones del mínimo del art. 56.3 LIRPF: es la entrada que `Minimo_personal.TotalPersonalAndFamilyAllowance` (W1-11) consume para modular el mínimo.",
+        "El cierre consume `Murcia_scale.MurciaGrossTax` como sub-scope, por eso va en la tanda `W2-B`, después de fusionar la tanda `W2-A`."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_tax_liability_oracle.catala_en.md",
+      "catala_metadata": "declaration scope MurciaTaxLiability:\n  # Arts. 50 y 56.2 LIRPF: bases liquidables general y del ahorro (W1-14).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 56.3 LIRPF: el mínimo autonómico de la Región de Murcia es el estatal, porque la\n  # Comunidad no ha aprobado incrementos ni disminuciones.\n  input state_personal_and_family_allowance content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas en\n  # los apartados 2, 3, 4 y 5 del artículo 68 de esta Ley». El otro 50 % lo resta el\n  # art. 67.1.b) a la cuota íntegra estatal (State_deductions, W1-16).\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas del capítulo I del título I del Decreto\n  # Legislativo 1/2010 y de su disposición transitoria única que el contribuyente aplica,\n  # cada una ya con sus límites y con las incompatibilidades resueltas por quien llama.\n  input regional_deductions content list of money\n  internal article_68_half_of_deductions content decimal\n  internal regional_deductions_total content decimal\n  internal total_deductions content decimal\n  internal regional_net_tax_liability_before_floor content money\n  gross_tax_scope scope Murcia_scale.MurciaGrossTax\n  output regional_personal_and_family_allowance content money\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money\n  # Art. 77.2 LIRPF: «El resultado de las operaciones a que se refiere el apartado anterior\n  # no podrá ser negativo».\n  output regional_net_tax_liability content money\n",
+      "catala_metadata_sha256": "f1ab541bdd5a16762f8a3033dbb8e53731c051bc2dcc542ee6f83136b40b0388",
+      "scope_count": 1
     }
   ]
 }
