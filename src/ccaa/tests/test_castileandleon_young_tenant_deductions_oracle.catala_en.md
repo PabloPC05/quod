@@ -66,6 +66,12 @@ El importe deducible por el contribuyente por aplicación de los apartados 4 y 5
    regla especial del municipio próximo a la capital** (a menos de 30 km) y los 10.000 la regla
    general. Este fichero modela por tanto
    `rural ≡ población <= 10.000 and (distancia >= 30 or población <= 3.000)`.
+   De ahí la consecuencia que separa los dos porcentajes: **un municipio que no exceda de 10.000
+   habitantes es medio rural aunque diste de la capital**, y el 20 % del art. 7.4 con su tope de 459
+   exige un municipio de **más de 10.000 habitantes** (o de más de 3.000 si dista menos de 30 km). Los
+   casos que necesitan una vivienda no rural usan 15.000 habitantes a 45 km, 12.000 y 20.000: con
+   5.000 habitantes a 45 km, 9.000 a 50 km u 8.000 a 60 km el municipio **sí** es rural y el porcentaje
+   es el 25 % del art. 7.5.
    Es la frontera que separan §5, §6 y §7, y queda abierta como duda en el cierre JSON porque la
    `catala-metadata` congelada no la fija.
 5. **El tope del art. 7.4 (459) y el del art. 7.5 (612) son importes de deducción**, no bases: se
@@ -188,9 +194,10 @@ Producto: `20 % × 1.000,00 = 200,00`; tope del art. 7.4: 459,00.
 
 ## 3. Art. 7.4 y 61.3.ª — la frontera de los 36 años
 
-Canónico de todos los casos: un contrato en un municipio de 5.000 habitantes a 45 km de la capital
-(no rural, §1.4), `$1,000.00` de alquiler sin ayudas → `20 % × 1.000,00 = 200,00`, muy por debajo de
-todos los topes, de modo que el único resorte es la edad.
+Canónico de todos los casos: un contrato en un municipio de 15.000 habitantes, que excede los 10.000
+del art. 7.5 y por tanto **no** es medio rural (§1.4), `$1,000.00` de alquiler sin ayudas →
+`20 % × 1.000,00 = 200,00`, muy por debajo de todos los topes, de modo que el único resorte es la
+edad.
 
 ```catala
 #[test]
@@ -200,7 +207,7 @@ scope Test_W2CL10_Oracle_Age_35_Birthday_Reached:
   # u - 0,01 en años: nacido el 01-01-1991, al devengo 31-12-2026 tiene 35 años cumplidos (su
   # 36.º aniversario es el 01-01-2027). «Menor de 36 años» se cumple (35 < 36):
   # 20 % × 1.000,00 = 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1991-01-01|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -217,7 +224,7 @@ declaration scope Test_W2CL10_Oracle_Age_36_At_Devengo:
 scope Test_W2CL10_Oracle_Age_36_At_Devengo:
   # u en años: nacido el 31-12-1990, cumple 36 años EXACTAMENTE el día del devengo (31-12-2026),
   # de modo que ese día ya no es «menor de 36» y no hay deducción aunque el alquiler sea el mismo.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1990-12-31|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -234,7 +241,7 @@ declaration scope Test_W2CL10_Oracle_Age_36_One_Day_Over:
 scope Test_W2CL10_Oracle_Age_36_One_Day_Over:
   # u + 0,01 en años: nacido el 30-12-1990, el devengo le pilla con 36 años cumplidos y un día:
   # la deducción es 0,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1990-12-30|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -251,7 +258,7 @@ declaration scope Test_W2CL10_Oracle_Age_35_One_Day_Under:
 scope Test_W2CL10_Oracle_Age_35_One_Day_Under:
   # Simétrico del anterior por abajo: nacido el 02-01-1991 tiene 35 años al devengo y cumple el
   # requisito: 20 % × 1.000,00 = 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1991-01-02|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -269,7 +276,7 @@ scope Test_W2CL10_Oracle_Age_34_Anniversary_Pending:
   # Fecha de devengo de fin de mes (27-02-2026) con un aniversario aún no llegado: nacido el
   # 28-02-1991, al 27-02-2026 no ha cumplido los 35 (los cumple al día siguiente), luego tiene
   # 34 años cumplidos y el requisito se cumple: 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1991-02-28|
   definition result.accrual_date equals |2026-02-27|
   definition result.general_tax_base equals $15,000.00
@@ -287,7 +294,7 @@ scope Test_W2CL10_Oracle_Age_Month_End_Accrual:
   # Devengo en el último día de febrero (28-02-2026) con nacimiento el día 1.º del mes siguiente:
   # nacido el 01-03-1991, ese día no ha llegado su aniversario y tiene 34 años cumplidos.
   # Deducción 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1991-03-01|
   definition result.accrual_date equals |2026-02-28|
   definition result.general_tax_base equals $15,000.00
@@ -305,7 +312,7 @@ scope Test_W2CL10_Oracle_Age_Month_End_Day_Before:
   # Frontera de fin de mes por abajo: nacido el 31-01-1990 y devengo el 30-01-2026. Su 36.º
   # aniversario es el 31-01-2026, que todavía no ha llegado, así que tiene 35 años cumplidos y
   # deduce 20 % × 1.000,00 = 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1990-01-31|
   definition result.accrual_date equals |2026-01-30|
   definition result.general_tax_base equals $15,000.00
@@ -322,7 +329,7 @@ declaration scope Test_W2CL10_Oracle_Age_Month_End_At:
 scope Test_W2CL10_Oracle_Age_Month_End_At:
   # La otra mitad de la frontera de fin de mes: el mismo nacimiento (31-01-1990) con el devengo
   # el 31-01-2026 ya cumple los 36 años y no hay deducción.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1990-01-31|
   definition result.accrual_date equals |2026-01-31|
   definition result.general_tax_base equals $15,000.00
@@ -341,7 +348,7 @@ scope Test_W2CL10_Oracle_Age_Leap_Birthday:
   # (28-02-2026): el aniversario de 34 años se recorta al último día de febrero (art. 5.1 CC y
   # ADR 003 §2.2) y la edad cumplida es 34, así que deduce 200,00. Un cálculo que restara años en
   # crudo diría 35 ese día (§16.6: con este umbral el recorte no cambia el importe).
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1992-02-29|
   definition result.accrual_date equals |2026-02-28|
   definition result.general_tax_base equals $15,000.00
@@ -358,9 +365,10 @@ scope Test_W2CL10_Oracle_Age_Leap_Birthday:
 declaration scope Test_W2CL10_Oracle_Percentage_20_General:
   output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
 scope Test_W2CL10_Oracle_Percentage_20_General:
-  # Valor exacto del 20 % con la vivienda fuera del medio rural (5.000 habitantes a 45 km):
+  # Valor exacto del 20 % con la vivienda fuera del medio rural (15.000 habitantes, por encima de
+  # los 10.000 del art. 7.5):
   # 0,20 × 1.000,00 = 200,00, por debajo del tope de 459.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -571,7 +579,8 @@ scope Test_W2CL10_Oracle_Distance_Zero:
 
 ## 8. Art. 7.4 — tope de 459 euros (vivienda no rural)
 
-Municipio de 5.000 habitantes a 45 km en todos los casos. `20 % × u = 459,00` cuando `u = 2.295,00`.
+Municipio de 15.000 habitantes en todos los casos: excede los 10.000 del art. 7.5, así que la vivienda
+no es medio rural y el tope es el de 459 del art. 7.4. `20 % × u = 459,00` cuando `u = 2.295,00`.
 
 ```catala
 #[test]
@@ -579,7 +588,7 @@ declaration scope Test_W2CL10_Oracle_Cap_459_Under:
   output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
 scope Test_W2CL10_Oracle_Cap_459_Under:
   # Por debajo del tope con margen: 0,20 × 2.294,90 = 458,98 exactos.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,294.90 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,294.90 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -595,7 +604,7 @@ declaration scope Test_W2CL10_Oracle_Cap_459_One_Cent_Under:
   output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
 scope Test_W2CL10_Oracle_Cap_459_One_Cent_Under:
   # u - 0,01: 0,20 × 2.294,99 = 458,998 → redondeo a $459.00 (mitad alejándose de cero).
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,294.99 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,294.99 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -612,7 +621,7 @@ declaration scope Test_W2CL10_Oracle_Cap_459_At:
 scope Test_W2CL10_Oracle_Cap_459_At:
   # u: 0,20 × 2.295,00 = 459,00, exactamente el tope del art. 7.4 y entero deducible (el tope no
   # resta, acota).
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,295.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,295.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -628,7 +637,7 @@ declaration scope Test_W2CL10_Oracle_Cap_459_Over:
   output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
 scope Test_W2CL10_Oracle_Cap_459_Over:
   # u + 0,01: 0,20 × 2.295,01 = 459,002 → el tope muerde y deja 459,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,295.01 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,295.01 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -645,7 +654,7 @@ declaration scope Test_W2CL10_Oracle_Cap_459_Ten_Cents_Over:
 scope Test_W2CL10_Oracle_Cap_459_Ten_Cents_Over:
   # El caso que discrimina el tope del céntimo de redondeo: 0,20 × 2.295,10 = 459,02 sin tope;
   # con el tope de 459,00 el resultado es 459,00 y no 459,02.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,295.10 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,295.10 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -661,7 +670,7 @@ declaration scope Test_W2CL10_Oracle_Cap_459_Bites:
   output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
 scope Test_W2CL10_Oracle_Cap_459_Bites:
   # El tope muy dentro: 0,20 × 5.000,00 = 1.000,00 → 459,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $5,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $5,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -677,7 +686,7 @@ declaration scope Test_W2CL10_Oracle_Zero_Rent:
   output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
 scope Test_W2CL10_Oracle_Zero_Rent:
   # $0 en el producto y en el suelo: 0,20 × 0,00 = 0,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $0.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $0.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -693,7 +702,7 @@ declaration scope Test_W2CL10_Oracle_One_Cent_Rent:
   output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
 scope Test_W2CL10_Oracle_One_Cent_Rent:
   # $0,01 en el otro extremo: 0,20 × 0,01 = 0,002 → $0.00 (no llega a medio céntimo).
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $0.01 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $0.01 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -798,7 +807,7 @@ declaration scope Test_W2CL10_Oracle_Net_Aids_Bite:
 scope Test_W2CL10_Oracle_Net_Aids_Bite:
   # Renta 1.000,00 y ayudas 900,00: renta neta 100,00. El producto es 0,20 × 1.000,00 = 200,00 y
   # el tope de 459 no muerde; muerde el párrafo segundo: 100,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $900.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $900.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -815,7 +824,7 @@ declaration scope Test_W2CL10_Oracle_Net_Aids_Under_Product:
 scope Test_W2CL10_Oracle_Net_Aids_Under_Product:
   # u - 0,01 del tope de renta neta: ayudas 799,99 → renta neta 200,01, superior al producto
   # (200,00), luego la deducción sigue siendo el producto: 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $799.99 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $799.99 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -832,7 +841,7 @@ declaration scope Test_W2CL10_Oracle_Net_Aids_At_Product:
 scope Test_W2CL10_Oracle_Net_Aids_At_Product:
   # u: ayudas 800,00 → renta neta 200,00, exactamente igual al producto; el tope no resta y la
   # deducción es 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $800.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $800.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -849,7 +858,7 @@ declaration scope Test_W2CL10_Oracle_Net_Aids_Over_Product:
 scope Test_W2CL10_Oracle_Net_Aids_Over_Product:
   # u + 0,01: ayudas 800,01 → renta neta 199,99, que es ahora el menor de los tres topes y deja
   # 199,99 (el céntimo exacto, sin redondeo posterior porque el tope es él mismo un importe).
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $800.01 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $800.01 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -865,7 +874,7 @@ declaration scope Test_W2CL10_Oracle_Net_Aids_Equal_Rent:
   output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
 scope Test_W2CL10_Oracle_Net_Aids_Equal_Rent:
   # Ayudas iguales a la renta: renta neta 0,00 → deducción 0,00 aunque el producto sea 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $1,000.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $1,000.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -882,7 +891,7 @@ declaration scope Test_W2CL10_Oracle_Net_Aids_Above_Rent:
 scope Test_W2CL10_Oracle_Net_Aids_Above_Rent:
   # Ayudas superiores a la renta: renta neta -200,00. Una deducción negativa no tiene encaje legal
   # (ADR 003 §4.1), así que el resultado se acota en $0.00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $1,200.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $1,200.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -916,7 +925,7 @@ declaration scope Test_W2CL10_Oracle_Net_Aids_Negative:
 scope Test_W2CL10_Oracle_Net_Aids_Negative:
   # Importe negativo (dato fuera de dominio del llamador): ayudas -100,00 → renta neta 1.100,00,
   # que no muerde. La deducción sigue siendo el producto: 0,20 × 1.000,00 = 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: -$100.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: -$100.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -938,7 +947,7 @@ declaration scope Test_W2CL10_Oracle_Income_Individual_At:
 scope Test_W2CL10_Oracle_Income_Individual_At:
   # u: 18.000,00 + 900,00 - 0,00 = 18.900,00 exactos. El precepto excluye solo si «supere» la
   # cuantía, luego el límite se cumple: 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $18,000.00
@@ -955,7 +964,7 @@ declaration scope Test_W2CL10_Oracle_Income_Individual_Over:
 scope Test_W2CL10_Oracle_Income_Individual_Over:
   # u + 0,01: 18.000,00 + 900,01 = 18.900,01 supera la cuantía y el art. 10.1 deja la deducción
   # del art. 7 en 0,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $18,000.00
@@ -971,7 +980,7 @@ declaration scope Test_W2CL10_Oracle_Income_Individual_Under:
   output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
 scope Test_W2CL10_Oracle_Income_Individual_Under:
   # u - 0,01: 18.000,00 + 899,99 = 18.899,99, un céntimo por debajo del umbral: 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $18,000.00
@@ -989,7 +998,7 @@ scope Test_W2CL10_Oracle_Income_Allowance_At:
   # La misma frontera por el mínimo personal y familiar: 20.000,00 + 0,00 - 1.100,00 = 18.900,00.
   # Sin la resta del mínimo la base sería 20.000,00 y la deducción sería 0,00: el caso prueba que
   # el mínimo se resta. Resultado 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $20,000.00
@@ -1005,7 +1014,7 @@ declaration scope Test_W2CL10_Oracle_Income_Allowance_Over:
   output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
 scope Test_W2CL10_Oracle_Income_Allowance_Over:
   # Un céntimo menos de mínimo personal y familiar: 20.000,00 - 1.099,99 = 18.900,01 → 0,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $20,000.00
@@ -1023,7 +1032,7 @@ scope Test_W2CL10_Oracle_Income_Base_Negative:
   # Importe negativo (dato fuera de dominio, `negative_money`): base imponible total -5.000,00
   # menos mínimo 2.000,00 = -7.000,00, muy por debajo del umbral. El límite de renta se cumple y
   # la deducción es el producto del alquiler: 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals -$5,000.00
@@ -1042,7 +1051,7 @@ declaration scope Test_W2CL10_Oracle_Income_Joint_At:
 scope Test_W2CL10_Oracle_Income_Joint_At:
   # u de la conjunta: 30.000,00 + 1.500,00 - 0,00 = 31.500,00 exactos → el límite se cumple y la
   # deducción es 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $30,000.00
@@ -1058,7 +1067,7 @@ declaration scope Test_W2CL10_Oracle_Income_Joint_Over:
   output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
 scope Test_W2CL10_Oracle_Income_Joint_Over:
   # u + 0,01 de la conjunta: 30.000,00 + 1.500,01 = 31.500,01 → 0,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $30,000.00
@@ -1074,7 +1083,7 @@ declaration scope Test_W2CL10_Oracle_Income_Joint_Under:
   output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
 scope Test_W2CL10_Oracle_Income_Joint_Under:
   # u - 0,01 de la conjunta: 30.000,00 + 1.499,99 = 31.499,99 → 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $30,000.00
@@ -1091,7 +1100,7 @@ declaration scope Test_W2CL10_Oracle_Income_Individual_No_Joint_Extension:
 scope Test_W2CL10_Oracle_Income_Individual_No_Joint_Extension:
   # 20.000,00 + 5.000,00 = 25.000,00 en declaración INDIVIDUAL: el umbral de la conjunta (31.500)
   # no se extiende a la individual y la base supera 18.900,00 → 0,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $20,000.00
@@ -1108,7 +1117,7 @@ declaration scope Test_W2CL10_Oracle_Income_Joint_No_Individual_Restriction:
 scope Test_W2CL10_Oracle_Income_Joint_No_Individual_Restriction:
   # La simétrica: 18.000,00 + 900,01 = 18.900,01 en CONJUNTA. El umbral de la individual no limita
   # a la conjunta, que tiene 31.500,00 → 200,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,000.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $18,000.00
@@ -1164,7 +1173,7 @@ declaration scope Test_W2CL10_Oracle_List_Two_General_Contracts:
 scope Test_W2CL10_Oracle_List_Two_General_Contracts:
   # Dos viviendas no rurales de 500,00 cada una: 0,20 × 500,00 + 0,20 × 500,00 = 100,00 + 100,00
   # = 200,00 (suma en decimal, una sola conversión a money).
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $500.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $500.00 -- municipality_population: 12000 -- distance_to_provincial_capital_km: 10 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $500.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $500.00 -- municipality_population: 12000 -- distance_to_provincial_capital_km: 10 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -1181,7 +1190,7 @@ declaration scope Test_W2CL10_Oracle_List_Two_Uneven_Contracts:
 scope Test_W2CL10_Oracle_List_Two_Uneven_Contracts:
   # Importes distintos para que la suma se note: 0,20 × 300,00 + 0,20 × 400,00 = 60,00 + 80,00
   # = 140,00. Si el módulo se quedara con un solo contrato el resultado sería 60,00 u 80,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $300.00 -- municipality_population: 9000 -- distance_to_provincial_capital_km: 50 -- public_housing_aid_received: $0.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $400.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 5 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $300.00 -- municipality_population: 12000 -- distance_to_provincial_capital_km: 50 -- public_housing_aid_received: $0.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $400.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 5 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -1197,9 +1206,9 @@ declaration scope Test_W2CL10_Oracle_List_Mixed_Rural_And_General:
   output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
 scope Test_W2CL10_Oracle_List_Mixed_Rural_And_General:
   # Una vivienda rural y otra general: el porcentaje se aplica contrato a contrato.
-  # 0,25 × 400,00 = 100,00 (2.000 habitantes a 45 km) + 0,20 × 600,00 = 120,00 (5.000 a 45 km)
+  # 0,25 × 400,00 = 100,00 (2.000 habitantes a 45 km) + 0,20 × 600,00 = 120,00 (15.000 habitantes)
   # = 220,00. Un solo porcentaje sobre la suma daría 200,00 (20 %) o 250,00 (25 %).
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $400.00 -- municipality_population: 2000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $600.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $400.00 -- municipality_population: 2000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $600.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -1216,7 +1225,7 @@ declaration scope Test_W2CL10_Oracle_List_Three_Contracts:
 scope Test_W2CL10_Oracle_List_Three_Contracts:
   # Tres contratos, dos generales y uno rural intercalado:
   # 0,20 × 100,00 = 20,00  +  0,25 × 200,00 = 50,00  +  0,20 × 300,00 = 60,00  =  130,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $100.00 -- municipality_population: 8000 -- distance_to_provincial_capital_km: 60 -- public_housing_aid_received: $0.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $200.00 -- municipality_population: 1200 -- distance_to_provincial_capital_km: 10 -- public_housing_aid_received: $0.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $300.00 -- municipality_population: 20000 -- distance_to_provincial_capital_km: 3 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $100.00 -- municipality_population: 12000 -- distance_to_provincial_capital_km: 60 -- public_housing_aid_received: $0.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $200.00 -- municipality_population: 1200 -- distance_to_provincial_capital_km: 10 -- public_housing_aid_received: $0.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $300.00 -- municipality_population: 20000 -- distance_to_provincial_capital_km: 3 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -1235,7 +1244,7 @@ scope Test_W2CL10_Oracle_List_Net_Limit_On_Sum:
   # 1.500,00 (0,20 × 3.000,00 = 600,00) y 2.650,00 de ayudas → renta neta 350,00, que manda sobre
   # el producto y sobre los topes de 459 y 612, y además queda por debajo de 459,00 para no
   # depender del tope conjunto de la vivienda múltiple. Resultado 350,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,500.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $2,000.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,500.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $650.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,500.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $2,000.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $1,500.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $650.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -1254,7 +1263,7 @@ scope Test_W2CL10_Oracle_List_Negative_Contract:
   # dominio). El suelo de $0 se aplica a cada sumando por separado (ADR 003 §4.1), así que el
   # segundo aporta 0,00 y la deducción es 0,20 × 500,00 = 100,00. Sumar en crudo daría
   # 0,20 × 200,00 = 40,00.
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $500.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: -$300.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $500.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }; CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: -$300.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
@@ -1271,7 +1280,7 @@ declaration scope Test_W2CL10_Oracle_List_Single_Negative_Contract:
 scope Test_W2CL10_Oracle_List_Single_Negative_Contract:
   # Un único contrato con cantidad negativa (-500,00): 0,20 × -500,00 = -100,00, que el suelo del
   # ADR 003 §4.1 acota en $0.00 (una deducción en cuota nunca suma).
-  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: -$500.00 -- municipality_population: 5000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
+  definition result.rent_contracts equals [CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: -$500.00 -- municipality_population: 15000 -- distance_to_provincial_capital_km: 45 -- public_housing_aid_received: $0.00 }]
   definition result.taxpayer_birth_date equals |1995-06-15|
   definition result.accrual_date equals |2026-12-31|
   definition result.general_tax_base equals $15,000.00
