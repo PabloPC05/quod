@@ -73,6 +73,39 @@ scope Test_W2MU03_Apartado1_Base_General_24200_Frontera_Superior:
   assertion result.transitional_housing_deduction = $200.00
 ```
 
+```catala
+#[test]
+declaration scope Test_W2MU03_Apartado1_Frontera_24200_U_Menos_Literal:
+  output result scope Murcia_transitional_housing_deductions.MurciaTransitionalHousingDeduction
+
+scope Test_W2MU03_Apartado1_Frontera_24200_U_Menos_Literal:
+  # Frontera inferior del umbral con la diferencia del precepto en un solo importe:
+  # 24.199,99 - 0,00 = 24.199,99 es inferior a 24.200,00, así que el 3 % del apartado 1 se
+  # aplica sobre los 10.000,00 euros satisfechos.
+  definition result.housing_investment_amounts equals $10,000.00
+  definition result.general_tax_base equals $24,199.99
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.new_construction_housing equals true
+  assertion result.transitional_housing_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2MU03_Apartado1_Frontera_24200_U_Mas_Literal:
+  output result scope Murcia_transitional_housing_deductions.MurciaTransitionalHousingDeduction
+
+scope Test_W2MU03_Apartado1_Frontera_24200_U_Mas_Literal:
+  # Frontera superior del mismo umbral: 24.200,01 - 0,00 no es inferior a 24.200,00 y el tipo
+  # vuelve al 2 % general del apartado 1, 200,00 euros sobre 10.000,00 satisfechos.
+  definition result.housing_investment_amounts equals $10,000.00
+  definition result.general_tax_base equals $24,200.01
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.new_construction_housing equals true
+  assertion result.transitional_housing_deduction = $200.00
+```
+
 ## 2. Disposición transitoria única.1 — umbral de 1.800 euros de base del ahorro
 
 ```catala

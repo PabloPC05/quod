@@ -186,6 +186,20 @@ scope Test_W2MU09_Nuevas_Tope_Cuatro_Mil_U_Mas:
   assertion result.new_entity_investment_deduction = $4,000.00
 ```
 
+```catala
+#[test]
+declaration scope Test_W2MU09_Nuevas_Frontera_Tope_Cuatro_Mil_U_Mas:
+  output result scope Murcia_business_investment_deductions.MurciaNewEntityInvestmentDeduction
+scope Test_W2MU09_Nuevas_Frontera_Tope_Cuatro_Mil_U_Mas:
+  definition result.investment_amount equals $30,000.00
+  definition result.requirements_met equals true
+  # El 20 por 100 de 30.000,00 son 6.000,00 y el límite de 4.000 euros del art. 1.Seis.1 los
+  # deja en el importe legal: la deducción no alcanza nunca el céntimo siguiente al tope,
+  # 4.000,01 euros.
+  assertion result.new_entity_investment_deduction < $4,000.01
+  assertion result.new_entity_investment_deduction = $4,000.00
+```
+
 ## Art. 1.Siete.1: tope de 10.000 euros
 
 ```catala
@@ -219,6 +233,20 @@ scope Test_W2MU09_Mab_Tope_Diez_Mil_U_Mas:
   definition result.requirements_met equals true
   # u+0.01: el 20 % de 50.000,05 son 10.000,01 sin tope y el límite del art. 1.Siete.1 devuelve el
   # importe a 10.000,00.
+  assertion result.mab_investment_deduction = $10,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2MU09_Mab_Frontera_Tope_Diez_Mil_U_Mas:
+  output result scope Murcia_business_investment_deductions.MurciaMabInvestmentDeduction
+scope Test_W2MU09_Mab_Frontera_Tope_Diez_Mil_U_Mas:
+  definition result.investment_amount equals $60,000.00
+  definition result.requirements_met equals true
+  # El 20 por 100 de 60.000,00 son 12.000,00 y el límite de 10.000 euros del art. 1.Siete.1 los
+  # deja en el importe legal: la deducción no alcanza nunca el céntimo siguiente al tope,
+  # 10.000,01 euros.
+  assertion result.mab_investment_deduction < $10,000.01
   assertion result.mab_investment_deduction = $10,000.00
 ```
 

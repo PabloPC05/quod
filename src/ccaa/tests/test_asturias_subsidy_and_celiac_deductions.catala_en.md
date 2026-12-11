@@ -231,6 +231,39 @@ scope Test_W2AS16_Art14Novodecies_Conjunta_Justo_Encima:
 
 ```catala
 #[test]
+declaration scope Test_W2AS16_Art14Novodecies_Frontera_Conjunta_U_Menos_Literal:
+  output result scope Asturias_subsidy_and_celiac_deductions.AsturiasCeliacDeduction
+
+scope Test_W2AS16_Art14Novodecies_Frontera_Conjunta_U_Menos_Literal:
+  # Frontera inferior del umbral de 45.000 euros del art. 14 novodecies.5 con la base
+  # imponible total en un solo importe: 44.999,99 euros de base general y 0,00 de base del
+  # ahorro no superan el umbral y el miembro diagnosticado deduce 100,00 euros.
+  definition result.celiac_family_members equals 1
+  definition result.general_tax_base equals $44,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.celiac_deduction = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2AS16_Art14Novodecies_Frontera_Conjunta_U_Mas_Literal:
+  output result scope Asturias_subsidy_and_celiac_deductions.AsturiasCeliacDeduction
+
+scope Test_W2AS16_Art14Novodecies_Frontera_Conjunta_U_Mas_Literal:
+  # Frontera superior del mismo umbral en conjunta: 45.000,01 euros de base imponible total
+  # superan por un céntimo el límite del art. 14 novodecies.5 y la deducción es $0.00.
+  definition result.celiac_family_members equals 1
+  definition result.general_tax_base equals $45,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.celiac_deduction = $0.00
+```
+
+```catala
+#[test]
 declaration scope Test_W2AS16_Art14Novodecies_Individual_Con_Base_Conjunta:
   output result scope Asturias_subsidy_and_celiac_deductions.AsturiasCeliacDeduction
 
