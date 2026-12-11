@@ -1,0 +1,92 @@
+{
+  "ticket_id": "W2-CB-08",
+  "role": "oracle",
+  "module": "Cantabria_household_employee_deduction",
+  "thresholds_verified": [
+    "20 %",
+    "300 euros",
+    "75 años",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "2.14",
+      "summary": "El importe deducible es `max($0, min(300,00, 0,20 × cotización) × prorated_share)`. Se deduce el 20 % de la cotización anual («20 % del importe satisfecho […] correspondiente a la cotización anual»), se acota al límite de 300 euros («con un límite de 300 euros») y se reparte por la fracción del párrafo segundo. Los casos de §8 fijan que la cadena 0,20 × C × s se compone en decimal y se convierte a money una sola vez.",
+      "adr": "003"
+    },
+    {
+      "article": "2.14",
+      "summary": "El prorrateo del párrafo segundo admite dos lecturas —«pudiendo prorratearse entre ellos el importe de la deducción» (BOE) frente a «se prorrateará por mitades la suma de los pagos […] y el límite de 300 euros» (Manual 2025, que cita la spec)— y son aritméticamente la misma: s × min(300, 0,20C) = min(300s, 0,20Cs) para 0 ≤ s. No hay contradicción entre la spec y el BOE ni caso que las separe; lo que sí separa casos es ignorar la fracción, y eso se prueba en §4 (3.000,00 al 50 % → $150.00, no $300.00).",
+      "adr": null
+    },
+    {
+      "article": "2.14",
+      "summary": "El límite de 300 euros es un tope del importe, no del porcentaje: muerde a partir de una cotización de 1.500,00 (20 % × 1.500,00 = 300,00 exactos, valor que pertenece al tope porque es un máximo). Las fronteras se prueban en 1.499,90 → $299.98, 1.499,97 → $299.99, 1.499,99 → $300.00, 1.500,00 → $300.00, 1.500,01 → $300.00, 3.000,00 y 100.000,00 → $300.00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.14",
+      "summary": "El tope se compara en decimal, sobre 299,998, y no sobre el importe ya redondeado: por eso 1.499,99 da $300.00 sin que el tope muerda. El caso se incluye para dejar escrito que el resultado coincide por redondeo y no por límite legal.",
+      "adr": "003"
+    },
+    {
+      "article": "2.14",
+      "summary": "Las letras a), b) y c) y la afiliación en Cantabria al Sistema Especial son un solo hecho acreditado, requirements_met, que el módulo no recalcula; se prueban sus dos valores con la misma cotización (1.500,00: $0.00 con false, $300.00 con true).",
+      "adr": "003"
+    },
+    {
+      "article": "2.14",
+      "summary": "La cotización negativa deja la deducción en $0.00 (importes −$0,01 y −$1.000,00, con fracción 1 y 0,5): es una minoración de cuota y su importe nunca es negativo, y la ley habla de «importe satisfecho».",
+      "adr": "003"
+    },
+    {
+      "article": "2.14",
+      "summary": "La fracción de reparto se prueba solo dentro de [0, 1] (0, 0,1, 0,25, 0,5 y 1), que es el dominio que la metadata congelada declara y que las notas del Planner atribuyen al llamador. Fuera del intervalo no se asevera nada (duda abierta).",
+      "adr": "003"
+    },
+    {
+      "article": "2.14",
+      "summary": "No hay escala autonómica, ni listas, ni divisores, ni fechas de devengo en este artículo: `zero_divisor`, `empty_and_singleton_list` y `boundary_dates` no aplican a este ticket y la escala de Cantabria se prueba en Cantabria_scale.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.14",
+      "summary": "Valores de `prorated_share` fuera de [0, 1]: la metadata congelada dice «Fracción acotada en [0, 1]» mientras que las notas del Planner lo enumeran entre las precondiciones del llamador y ADR 003 §4.4 manda documentar la precondición en vez de enmascararla. Las dos lecturas dan resultados distintos (con s = 2, $300.00 si se acota frente a $600.00 si no), así que el test del Oracle no lo asevera. Hace falta un ADR que decida si la acotación va dentro del scope o queda en el contrato del llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.14.b) y 2.14.c)",
+      "summary": "Los umbrales de 75 años y del 65 % de discapacidad no son calculables desde la interfaz congelada: la spec los condensa en el booleano `requirements_met`, acreditado por el llamador, y el scope no recibe fecha de nacimiento ni grado. Sus fronteras (u−0,01, u, u+0,01) se cubren por contrato, no por cálculo; se deja escrito en el test (§9.1) para que la auditoría no lo lea como una frontera olvidada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-08 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: trabajo en paralelo sobre un esqueleto sin lógica; el cruce lo hace cross_check_wave2.py en la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
