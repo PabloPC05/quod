@@ -49,7 +49,6 @@ import copy
 import json
 import os
 import re
-import shutil
 import sys
 import threading
 import time
@@ -83,6 +82,7 @@ TICK_SEC = 1.0
 POLL_SEC = 10.0
 RATE_LIMIT_BACKOFF_BASE = 30.0
 RATE_LIMIT_BACKOFF_MAX = 600.0
+MERGE_RETRY_SEC = 60.0
 
 POOL_SIZE = 14
 POOL_EXTRA_LIMIT = 6  # reposiciones por cuarentena por encima de las 14 plazas
@@ -862,16 +862,19 @@ class MergeResult:
     expansion: list[Task] = field(default_factory=list)
 
 
-def mergeable_units(tasks: Sequence[Task]) -> list[MergeUnit]:
+def mergeable_units(tasks: Sequence[Task], now: float | None = None) -> list[MergeUnit]:
     """Unidades listas para fusionar, por prioridad y FIFO.
 
     Un ticket con Coder y Oracle es una unidad solo cuando los dos están en `VERIFYING`; un
-    Planner, solo aprobado; el resto (auditor, fuzz, cross_check, rebase suelto) va solo.
+    Planner, solo aprobado; el resto (auditor, fuzz, cross_check, rebase suelto) va solo. Una tarea
+    con `not_before` en el futuro (merge aplazado) espera.
     """
     units: list[MergeUnit] = []
     pairs: dict[str, list[Task]] = {}
     for task in tasks:
         if task.state != "VERIFYING":
+            continue
+        if now is not None and task.not_before > now:
             continue
         if task.role in ("coder", "oracle") and task.kind == "agent":
             pairs.setdefault(f"{task.ticket}@{task.target_branch}", []).append(task)
@@ -1631,12 +1634,12 @@ class Scheduler:
         slot = ""
         cwd = self.root
         worktree_base = ""
+        if self.merger is not None and hasattr(self.merger, "ensure_target"):
+            self.merger.ensure_target(task.target_branch)
         if self.pool_mode == "project":
             slot = self.pool.acquire(self.busy_slots(tasks))
             if not slot:
                 return None
-            if self.merger is not None and hasattr(self.merger, "ensure_target"):
-                self.merger.ensure_target(task.target_branch)
             ok, error = self.pool.assign(slot, task.branch, task.target_branch)
             if not ok:
                 self.pool.release(slot)
@@ -1721,7 +1724,7 @@ class Scheduler:
         if self.merger is None:
             return False
         with self.store.edit() as tasks:
-            units = mergeable_units(tasks)
+            units = mergeable_units(tasks, self.clock())
             if not units:
                 return False
             unit = units[0]
@@ -1759,7 +1762,8 @@ class Scheduler:
             if expansion_error and members:
                 self.escalate(members[0], f"Planner fusionado, pero la expansión a F1 falló: {expansion_error}")
             for task in expansion:
-                tasks.add(task)
+                if tasks.get(task.id) is None:
+                    tasks.add(task)
             if expansion:
                 self.log(f"merge_worker: {len(expansion)} tarea(s) F1 creadas desde {unit.key}")
         return True
@@ -1775,9 +1779,13 @@ class Scheduler:
                 tasks.add(followup)
             return
         if result.status == "retry":
+            # El target no se pudo avanzar (checkout sucio, rama movida): se reintenta en un minuto,
+            # sin gastar intento y sin martillear git en bucle.
             for task in members:
                 task.state = "VERIFYING"
-                self.note(task, f"merge aplazado: {one_line(result.error)}")
+                task.not_before = self.clock() + MERGE_RETRY_SEC
+                task.last_error = one_line(result.error, 300)
+                self.note(task, f"merge aplazado {MERGE_RETRY_SEC:g}s: {task.last_error}")
             return
         if result.status == "rebase_failed":
             for task in members:
@@ -1824,13 +1832,14 @@ class Scheduler:
         `t3 thread show` de los hilos vivos va fuera del cerrojo del fichero de tareas: nueve
         consultas no pueden bloquear al merge_worker ni a un `tasks approve` de Opus.
         """
+        now = self.clock()
+        due = now - self.last_poll >= self.poll_every
         with self.store.edit() as tasks:
             self.validate(tasks)
-            if recover:
+            if recover and due:
+                # Huérfanos al ritmo del sondeo (no en cada tick): cuesta llamadas a git y a t3.
                 self.recover_orphans(tasks)
             self.unblock(tasks)
-            now = self.clock()
-            due = now - self.last_poll >= self.poll_every
             threads = self.to_poll(tasks) if due else {}
         statuses: dict[str, ThreadStatus] = {}
         if due:
@@ -1852,7 +1861,7 @@ class Scheduler:
             task.is_agent and task.state == "READY" for task in tasks
         ):
             return False
-        return not mergeable_units(tasks) and self.merge_active == 0
+        return not mergeable_units(tasks, self.clock()) and self.merge_active == 0
 
     def run_loop(self, *, watch: bool = False, max_cycles: int | None = None, threaded_merge: bool = True) -> list[Task]:
         snapshot = self.cycle(recover=True)
@@ -1926,18 +1935,6 @@ class Scheduler:
         temporary.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         os.replace(temporary, self.status_path)
         return payload
-
-
-def pid_alive(pid: int) -> bool:
-    if pid <= 0:
-        return False
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    return True
 
 
 @contextlib.contextmanager

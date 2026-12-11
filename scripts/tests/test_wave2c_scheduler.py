@@ -369,6 +369,17 @@ class MergeTest(SchedulerTestCase):
         self.assertEqual(oracle.state, "ESCALATED")
         self.assertTrue((self.root / ws.ESCALATION_DIR / "W2-NA-01__oracle.err").is_file())
 
+    def test_merge_aplazado_espera_sin_martillear(self) -> None:
+        self.verifying_pair("W2-NA-01")
+        merger = FakeMerger([ws.MergeResult("retry", "main está sucia")])
+        scheduler = self.make(merger=merger)
+        self.assertTrue(scheduler.merge_step())
+        self.assertFalse(scheduler.merge_step(), "en el minuto de espera no se reintenta")
+        self.assertEqual(self.task("W2-NA-01:coder").attempts, 0)
+        self.clock.sleep(ws.MERGE_RETRY_SEC + 1)
+        self.assertTrue(scheduler.merge_step())
+        self.assertEqual(self.task("W2-NA-01:coder").state, "MERGED")
+
     def test_merge_secuencial_nunca_dos_a_la_vez(self) -> None:
         for index in range(1, 5):
             self.verifying_pair(f"W2-NA-{index:02d}")
@@ -508,6 +519,28 @@ class TerritoryTest(SchedulerTestCase):
     def test_f1_no_toca_indices(self) -> None:
         bad = self.coder("W2-NA-01", files_owned=["clerk.toml"])
         self.assertTrue(any("clerk.toml" in problem for problem in ws.task_problems(bad)))
+
+
+class CliTest(SchedulerTestCase):
+    def test_max_workers_detras_de_tasks_run(self) -> None:
+        args = rq.build_parser().parse_args(["tasks", "run", "--confirm", "--watch", "--max-workers", "9"])
+        self.assertEqual((args.max_workers, args.watch, args.tasks_cmd), (9, True, "run"))
+        args = rq.build_parser().parse_args(["--max-workers", "9", "tasks", "run", "--confirm"])
+        self.assertEqual(args.max_workers, 9)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(rq.main(["--root", str(self.root), "tasks", "run", "--max-workers", "25"]), 2)
+            self.assertEqual(rq.main(["--root", str(self.root), "tasks", "run"]), 2)
+
+    def test_add_retry_y_modo_por_tickets_intacto(self) -> None:
+        task = json.dumps({"id": "x:coder", "role": "coder", "ticket": "W2-NA-01", "ccaa": "navarra",
+                           "phase": "P4", "state": "ESCALATED", "attempts": 3})
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(rq.main(["--root", str(self.root), "tasks", "add", "--json", task]), 0)
+            self.assertEqual(rq.main(["--root", str(self.root), "tasks", "retry", "x:coder"]), 0)
+        retried = self.task("x:coder")
+        self.assertEqual((retried.state, retried.attempts), ("READY", 0))
+        args = rq.build_parser().parse_args(["run", "--confirm"])
+        self.assertEqual(args.func, rq.cmd_run)
 
 
 class StatusTest(SchedulerTestCase):
