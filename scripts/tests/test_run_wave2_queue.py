@@ -870,10 +870,33 @@ class NixCacheTest(QueueTestCase):
     def fake_run(self, log: list[list[str]], *, payload: dict | None = None, code: int = 0):
         def fake(argv, cwd, stdin=None, env=None):
             log.append(list(argv))
+            if list(argv[-2:]) == ["printenv", "PATH"]:
+                # El `shellHook` antepone el `ocamlc` envuelto (catala-ocamlc) al PATH del devShell.
+                return rq.CommandResult(code, self.HOOKED_PATH + "\n", "")
             salida = json.dumps(payload if payload is not None else self.NIX_JSON)
             return rq.CommandResult(code, salida, "")
 
         return fake
+
+    HOOKED_PATH = "/nix/store/zzz-catala-ocamlc/bin:/nix/store/aaa-catala/bin:/usr/bin"
+
+    def test_el_path_sale_del_shellhook_y_no_de_print_dev_env(self) -> None:
+        # Sin el `shellHook`, clerk no encuentra zarith y todo cruce da «0 de 0».
+        log: list[list[str]] = []
+        entorno = rq.NixEnvironment(self.root)
+        self.assertTrue(entorno.prepare(self.fake_run(log), which=lambda name: "/usr/bin/nix"))
+        self.assertIn(["/usr/bin/nix", "develop", "--command", "printenv", "PATH"], log)
+        self.assertIn("/nix/store/zzz-catala-ocamlc/bin", (entorno.environ() or {})["PATH"].split(":"))
+
+    def test_sin_path_del_shellhook_no_cachea(self) -> None:
+        def fake(argv, cwd, stdin=None, env=None):
+            if list(argv[-2:]) == ["printenv", "PATH"]:
+                return rq.CommandResult(1, "", "error")
+            return rq.CommandResult(0, json.dumps(self.NIX_JSON), "")
+
+        entorno = rq.NixEnvironment(self.root)
+        self.assertFalse(entorno.prepare(fake, which=lambda name: "/usr/bin/nix"))
+        self.assertIsNone(entorno.environ())
 
     def test_prepara_el_devshell_y_deja_el_nix_de_guardia(self) -> None:
         log: list[list[str]] = []
@@ -912,7 +935,9 @@ class NixCacheTest(QueueTestCase):
         self.assertTrue(
             entorno.prepare(self.fake_run(log, payload=plano), which=lambda name: "/usr/bin/nix")
         )
-        self.assertEqual(entorno.variables["PATH"], "/nix/store/zzz/bin:/usr/bin")
+        self.assertEqual(entorno.variables["NIX_CC"], "/nix/store/ccc")
+        # El PATH no sale del JSON, sino del `nix develop` con su `shellHook`.
+        self.assertEqual(entorno.variables["PATH"], self.HOOKED_PATH)
 
     def test_si_print_dev_env_falla_cae_al_nix_develop(self) -> None:
         log: list[list[str]] = []

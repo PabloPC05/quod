@@ -307,6 +307,21 @@ class NixEnvironment:
         if "PATH" not in variables:
             self.problems.append("el devShell no declara `PATH`: sin caché, no habría `clerk`")
             return False
+        # `print-dev-env` no ejecuta el `shellHook`, y el de Quod antepone `catala-ocamlc` (el
+        # `ocamlc` que encuentra zarith): sin él, `clerk test` falla en los tres backends con
+        # «Required OCaml library not found … zarith» y el cruce da «0 de 0». El PATH se toma
+        # de un `nix develop` real, una sola vez.
+        hooked = executor(run)(
+            [nix, "develop", "--command", "printenv", "PATH"], self.root, None, {"LD_LIBRARY_PATH": ""}
+        )
+        hooked_path = ((hooked.stdout or "").strip().splitlines() or [""])[-1].strip()
+        if hooked.returncode != 0 or not hooked_path.startswith("/"):
+            self.problems.append(
+                "`nix develop --command printenv PATH` falló: sin el PATH del `shellHook` el caché "
+                "no encontraría zarith (se sigue con `nix develop` en cada cruce)"
+            )
+            return False
+        variables["PATH"] = hooked_path
         self.variables = variables
         self.shim_dir = self._write_shim()
         self.ready = True
