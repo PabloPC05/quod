@@ -105,6 +105,12 @@
       "summary": "Los dos módulos están probados en todas las fronteras de sus umbrales, pero falta la coincidencia al céntimo contra un caso real del Manual Práctico de Renta 2025 o de Renta WEB: el Manual publica las cuatro cifras incrementadas del límite de renta y no un caso numérico del tramo del 20 % con ellas, y tampoco publica un caso del art. 4 quinquies con tope. La comprobación queda para el cierre de la comunidad y la Wave Gate.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "3 bis y 4 quinquies",
+      "summary": "`python3 scripts/check_repo.py` completo sigue en rojo en esta rama porque la mitad del Oracle del ticket no vive aquí: `docs/ticket_reports/W2-IB-04__oracle.json` no existe y `test_balearicislands_rent_deductions_oracle.catala_en.md` sigue siendo el esqueleto «Pendiente» de la rama base. El Coder no puede aportar esos dos ficheros (AGENTS.md §5.8 le prohíbe tocarlos); el cierre de la puerta es del Integrador al fusionar `wave2/W2-IB-04/oracle-r2`, donde el cruce ciego ya da verde.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
@@ -139,9 +145,34 @@
       "duration_seconds": 0.12
     },
     {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_balearicislands_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_balearicislands_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_balearicislands_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-04 --role coder --base 1ddd4af",
       "status": "ok",
       "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-IB-04 --coder-branch wave2/W2-IB-04/coder-r2 --oracle-branch wave2/W2-IB-04/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }
