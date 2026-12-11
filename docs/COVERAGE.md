@@ -99,7 +99,7 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | :--- | :--- | :--- | :--- |
 | W2-AN-01 | `Andalucia_scale` | `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md` | `auditado` |
 | W2-AN-02 | `Andalucia_minimum` | `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md` | `auditado` |
-| W2-AN-03 | `Andalucia_housing_deductions` | `src/ccaa/2026/andalucia/andalucia_housing_deductions.catala_en.md` | `pendiente` |
+| W2-AN-03 | `Andalucia_housing_deductions` | `src/ccaa/2026/andalucia/andalucia_housing_deductions.catala_en.md` | `auditado` |
 | W2-AN-04 | `Andalucia_birth_and_adoption_deductions` | `src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md` | `pendiente` |
 | W2-AN-05 | `Andalucia_family_deductions` | `src/ccaa/2026/andalucia/andalucia_family_deductions.catala_en.md` | `pendiente` |
 | W2-AN-06 | `Andalucia_education_deduction` | `src/ccaa/2026/andalucia/andalucia_education_deduction.catala_en.md` | `pendiente` |
@@ -264,3 +264,109 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-CM-12 | `CastileLaMancha_investment_deductions` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_investment_deductions.catala_en.md` | `pendiente` |
 | W2-CM-13 | `CastileLaMancha_assistance_dog_deduction` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_assistance_dog_deduction.catala_en.md` | `pendiente` |
 | W2-CM-14 | `CastileLaMancha_tax_liability` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_tax_liability.catala_en.md` | `pendiente` |
+
+## Oleada 2 — aragon (esqueletos con la spec congelada del Planner)
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W2-AR-01 | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` | `pendiente` |
+| W2-AR-02 | `Aragon_birth_and_disability_deductions` | `src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md` | `pendiente` |
+| W2-AR-03 | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` | `pendiente` |
+| W2-AR-04 | `Aragon_dependent_care_deduction` | `src/ccaa/2026/aragon/aragon_dependent_care_deduction.catala_en.md` | `pendiente` |
+| W2-AR-05 | `Aragon_ecological_and_research_donations_deduction` | `src/ccaa/2026/aragon/aragon_ecological_and_research_donations_deduction.catala_en.md` | `pendiente` |
+| W2-AR-06 | `Aragon_rural_housing_deductions` | `src/ccaa/2026/aragon/aragon_rural_housing_deductions.catala_en.md` | `pendiente` |
+| W2-AR-07 | `Aragon_investment_deductions` | `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md` | `pendiente` |
+| W2-AR-08 | `Aragon_school_materials_deduction` | `src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md` | `pendiente` |
+| W2-AR-09 | `Aragon_rent_deductions` | `src/ccaa/2026/aragon/aragon_rent_deductions.catala_en.md` | `pendiente` |
+| W2-AR-10 | `Aragon_senior_and_transport_deductions` | `src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md` | `pendiente` |
+| W2-AR-11 | `Aragon_childcare_deduction` | `src/ccaa/2026/aragon/aragon_childcare_deduction.catala_en.md` | `pendiente` |
+| W2-AR-12 | `Aragon_support_classes_and_autonomy_training_deductions` | `src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md` | `pendiente` |
+| W2-AR-13 | `Aragon_depopulation_residence_deduction` | `src/ccaa/2026/aragon/aragon_depopulation_residence_deduction.catala_en.md` | `pendiente` |
+| W2-AR-14 | `Aragon_tax_liability` | `src/ccaa/2026/aragon/aragon_tax_liability.catala_en.md` | `pendiente` |
+
+## Oleada 2 — canarias (esqueletos con la spec congelada del Planner)
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W2-CA-01 | `Canarias_scale` | `src/ccaa/2026/canarias/canarias_scale.catala_en.md` | `pendiente` |
+| W2-CA-02 | `Canarias_minimum` | `src/ccaa/2026/canarias/canarias_minimum.catala_en.md` | `pendiente` |
+| W2-CA-03 | `Canarias_deduction_limits` | `src/ccaa/2026/canarias/canarias_deduction_limits.catala_en.md` | `pendiente` |
+| W2-CA-04 | `Canarias_ecological_and_heritage_donations` | `src/ccaa/2026/canarias/canarias_ecological_and_heritage_donations.catala_en.md` | `pendiente` |
+| W2-CA-05 | `Canarias_cultural_and_nonprofit_donations` | `src/ccaa/2026/canarias/canarias_cultural_and_nonprofit_donations.catala_en.md` | `pendiente` |
+| W2-CA-06 | `Canarias_built_heritage_and_home_investment_deductions` | `src/ccaa/2026/canarias/canarias_built_heritage_and_home_investment_deductions.catala_en.md` | `pendiente` |
+| W2-CA-07 | `Canarias_home_works_deductions` | `src/ccaa/2026/canarias/canarias_home_works_deductions.catala_en.md` | `pendiente` |
+| W2-CA-08 | `Canarias_primary_residence_rent_deductions` | `src/ccaa/2026/canarias/canarias_primary_residence_rent_deductions.catala_en.md` | `pendiente` |
+| W2-CA-09 | `Canarias_landlord_expense_deductions` | `src/ccaa/2026/canarias/canarias_landlord_expense_deductions.catala_en.md` | `pendiente` |
+| W2-CA-10 | `Canarias_rental_market_placement_deduction` | `src/ccaa/2026/canarias/canarias_rental_market_placement_deduction.catala_en.md` | `pendiente` |
+| W2-CA-11 | `Canarias_birth_and_large_family_deductions` | `src/ccaa/2026/canarias/canarias_birth_and_large_family_deductions.catala_en.md` | `pendiente` |
+| W2-CA-12 | `Canarias_personal_circumstances_deductions` | `src/ccaa/2026/canarias/canarias_personal_circumstances_deductions.catala_en.md` | `pendiente` |
+| W2-CA-13 | `Canarias_foster_care_and_childcare_deductions` | `src/ccaa/2026/canarias/canarias_foster_care_and_childcare_deductions.catala_en.md` | `pendiente` |
+| W2-CA-14 | `Canarias_study_expense_deductions` | `src/ccaa/2026/canarias/canarias_study_expense_deductions.catala_en.md` | `pendiente` |
+| W2-CA-15 | `Canarias_company_investment_deduction` | `src/ccaa/2026/canarias/canarias_company_investment_deduction.catala_en.md` | `pendiente` |
+| W2-CA-16 | `Canarias_relocation_and_unemployment_deductions` | `src/ccaa/2026/canarias/canarias_relocation_and_unemployment_deductions.catala_en.md` | `pendiente` |
+| W2-CA-17 | `Canarias_health_and_care_deductions` | `src/ccaa/2026/canarias/canarias_health_and_care_deductions.catala_en.md` | `pendiente` |
+| W2-CA-18 | `Canarias_tax_liability` | `src/ccaa/2026/canarias/canarias_tax_liability.catala_en.md` | `pendiente` |
+
+## Oleada 2 — murcia (esqueletos con la spec congelada del Planner)
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W2-MU-01 | `Murcia_scale` | `src/ccaa/2026/murcia/murcia_scale.catala_en.md` | `pendiente` |
+| W2-MU-02 | `Murcia_housing_deductions` | `src/ccaa/2026/murcia/murcia_housing_deductions.catala_en.md` | `pendiente` |
+| W2-MU-03 | `Murcia_transitional_housing_deductions` | `src/ccaa/2026/murcia/murcia_transitional_housing_deductions.catala_en.md` | `pendiente` |
+| W2-MU-04 | `Murcia_rent_deduction` | `src/ccaa/2026/murcia/murcia_rent_deduction.catala_en.md` | `pendiente` |
+| W2-MU-05 | `Murcia_donations_deductions` | `src/ccaa/2026/murcia/murcia_donations_deductions.catala_en.md` | `pendiente` |
+| W2-MU-06 | `Murcia_childcare_deduction` | `src/ccaa/2026/murcia/murcia_childcare_deduction.catala_en.md` | `pendiente` |
+| W2-MU-07 | `Murcia_water_and_charging_deductions` | `src/ccaa/2026/murcia/murcia_water_and_charging_deductions.catala_en.md` | `pendiente` |
+| W2-MU-08 | `Murcia_energy_and_electric_vehicle_deductions` | `src/ccaa/2026/murcia/murcia_energy_and_electric_vehicle_deductions.catala_en.md` | `pendiente` |
+| W2-MU-09 | `Murcia_business_investment_deductions` | `src/ccaa/2026/murcia/murcia_business_investment_deductions.catala_en.md` | `pendiente` |
+| W2-MU-10 | `Murcia_school_materials_deduction` | `src/ccaa/2026/murcia/murcia_school_materials_deduction.catala_en.md` | `pendiente` |
+| W2-MU-11 | `Murcia_birth_and_disability_deductions` | `src/ccaa/2026/murcia/murcia_birth_and_disability_deductions.catala_en.md` | `pendiente` |
+| W2-MU-12 | `Murcia_household_care_deductions` | `src/ccaa/2026/murcia/murcia_household_care_deductions.catala_en.md` | `pendiente` |
+| W2-MU-13 | `Murcia_foster_care_deduction` | `src/ccaa/2026/murcia/murcia_foster_care_deduction.catala_en.md` | `pendiente` |
+| W2-MU-14 | `Murcia_single_parent_family_deduction` | `src/ccaa/2026/murcia/murcia_single_parent_family_deduction.catala_en.md` | `pendiente` |
+| W2-MU-15 | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` | `pendiente` |
+| W2-MU-16 | `Murcia_education_and_health_expense_deductions` | `src/ccaa/2026/murcia/murcia_education_and_health_expense_deductions.catala_en.md` | `pendiente` |
+| W2-MU-17 | `Murcia_sport_veterinary_and_internet_deductions` | `src/ccaa/2026/murcia/murcia_sport_veterinary_and_internet_deductions.catala_en.md` | `pendiente` |
+| W2-MU-18 | `Murcia_tax_liability` | `src/ccaa/2026/murcia/murcia_tax_liability.catala_en.md` | `pendiente` |
+
+## Oleada 2 — castilla_y_leon (esqueletos con la spec congelada del Planner)
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W2-CL-01 | `CastileAndLeon_scale` | `src/ccaa/2026/castilla_y_leon/castileandleon_scale.catala_en.md` | `pendiente` |
+| W2-CL-02 | `CastileAndLeon_minimum` | `src/ccaa/2026/castilla_y_leon/castileandleon_minimum.catala_en.md` | `pendiente` |
+| W2-CL-03 | `CastileAndLeon_large_family_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_large_family_deduction.catala_en.md` | `pendiente` |
+| W2-CL-04 | `CastileAndLeon_birth_and_adoption_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_birth_and_adoption_deductions.catala_en.md` | `pendiente` |
+| W2-CL-05 | `CastileAndLeon_multiple_birth_and_adoption_expenses_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_multiple_birth_and_adoption_expenses_deductions.catala_en.md` | `pendiente` |
+| W2-CL-06 | `CastileAndLeon_childcare_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_childcare_deductions.catala_en.md` | `pendiente` |
+| W2-CL-07 | `CastileAndLeon_household_employee_contributions_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_household_employee_contributions_deduction.catala_en.md` | `pendiente` |
+| W2-CL-08 | `CastileAndLeon_disability_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_disability_deduction.catala_en.md` | `pendiente` |
+| W2-CL-09 | `CastileAndLeon_housing_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_housing_deductions.catala_en.md` | `pendiente` |
+| W2-CL-10 | `CastileAndLeon_young_tenant_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_young_tenant_deductions.catala_en.md` | `pendiente` |
+| W2-CL-11 | `CastileAndLeon_entrepreneurship_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_entrepreneurship_deduction.catala_en.md` | `pendiente` |
+| W2-CL-12 | `CastileAndLeon_heritage_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_heritage_deductions.catala_en.md` | `pendiente` |
+| W2-CL-13 | `CastileAndLeon_donations_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_donations_deductions.catala_en.md` | `pendiente` |
+| W2-CL-14 | `CastileAndLeon_electric_vehicle_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_electric_vehicle_deduction.catala_en.md` | `pendiente` |
+| W2-CL-15 | `CastileAndLeon_tax_liability` | `src/ccaa/2026/castilla_y_leon/castileandleon_tax_liability.catala_en.md` | `pendiente` |
+
+## Oleada 2 — la_rioja (esqueletos con la spec congelada del Planner)
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W2-LR-01 | `LaRioja_scale` | `src/ccaa/2026/la_rioja/larioja_scale.catala_en.md` | `pendiente` |
+| W2-LR-02 | `LaRioja_minimum` | `src/ccaa/2026/la_rioja/larioja_minimum.catala_en.md` | `pendiente` |
+| W2-LR-03 | `LaRioja_deduction_limits` | `src/ccaa/2026/la_rioja/larioja_deduction_limits.catala_en.md` | `pendiente` |
+| W2-LR-04 | `LaRioja_birth_and_adoption_deduction` | `src/ccaa/2026/la_rioja/larioja_birth_and_adoption_deduction.catala_en.md` | `pendiente` |
+| W2-LR-05 | `LaRioja_small_municipality_home_deduction` | `src/ccaa/2026/la_rioja/larioja_small_municipality_home_deduction.catala_en.md` | `pendiente` |
+| W2-LR-06 | `LaRioja_childcare_deductions` | `src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md` | `pendiente` |
+| W2-LR-07 | `LaRioja_foster_care_deduction` | `src/ccaa/2026/la_rioja/larioja_foster_care_deduction.catala_en.md` | `pendiente` |
+| W2-LR-08 | `LaRioja_vehicle_deductions` | `src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md` | `pendiente` |
+| W2-LR-09 | `LaRioja_emancipated_young_deductions` | `src/ccaa/2026/la_rioja/larioja_emancipated_young_deductions.catala_en.md` | `pendiente` |
+| W2-LR-10 | `LaRioja_young_home_deductions` | `src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md` | `pendiente` |
+| W2-LR-11 | `LaRioja_patronage_and_heritage_deductions` | `src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md` | `pendiente` |
+| W2-LR-12 | `LaRioja_sport_and_ela_deductions` | `src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md` | `pendiente` |
+| W2-LR-13 | `LaRioja_agrarian_and_celiac_deductions` | `src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md` | `pendiente` |
+| W2-LR-14 | `LaRioja_transitional_home_deductions` | `src/ccaa/2026/la_rioja/larioja_transitional_home_deductions.catala_en.md` | `pendiente` |
+| W2-LR-15 | `LaRioja_rural_and_disability_works_deductions` | `src/ccaa/2026/la_rioja/larioja_rural_and_disability_works_deductions.catala_en.md` | `pendiente` |
+| W2-LR-16 | `LaRioja_tax_liability` | `src/ccaa/2026/la_rioja/larioja_tax_liability.catala_en.md` | `pendiente` |

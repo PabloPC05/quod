@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 187 |
-| Scopes | 398 |
-| Estructuras | 27 |
-| Enumeraciones | 25 |
-| Variantes de enumeración | 103 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 3954 |
+| Módulos | 268 |
+| Scopes | 562 |
+| Estructuras | 59 |
+| Enumeraciones | 29 |
+| Variantes de enumeración | 119 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5340 |
 
 ## 1. Resumen por módulo
 
@@ -33,6 +33,20 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Andalucia_scale` | `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Andalucia_sport_veterinary_and_celiac_deductions` | `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Andalucia_tax_liability` | `src/ccaa/2026/andalucia/andalucia_tax_liability.catala_en.md` | 1 | 0 | 0 | `Andalucia_scale`, `Fiscal_types` |
+| `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
+| `Aragon_birth_and_disability_deductions` | `src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
+| `Aragon_childcare_deduction` | `src/ccaa/2026/aragon/aragon_childcare_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Aragon_dependent_care_deduction` | `src/ccaa/2026/aragon/aragon_dependent_care_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Aragon_depopulation_residence_deduction` | `src/ccaa/2026/aragon/aragon_depopulation_residence_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Aragon_ecological_and_research_donations_deduction` | `src/ccaa/2026/aragon/aragon_ecological_and_research_donations_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Aragon_investment_deductions` | `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Aragon_rent_deductions` | `src/ccaa/2026/aragon/aragon_rent_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Aragon_rural_housing_deductions` | `src/ccaa/2026/aragon/aragon_rural_housing_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Aragon_school_materials_deduction` | `src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Aragon_senior_and_transport_deductions` | `src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Aragon_support_classes_and_autonomy_training_deductions` | `src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
+| `Aragon_tax_liability` | `src/ccaa/2026/aragon/aragon_tax_liability.catala_en.md` | 1 | 0 | 0 | `Aragon_scale`, `Fiscal_types` |
 | `Asturias_birth_and_adoption_deductions` | `src/ccaa/2026/asturias/asturias_birth_and_adoption_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `Asturias_childcare_deductions` | `src/ccaa/2026/asturias/asturias_childcare_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
 | `Asturias_company_investment_deduction` | `src/ccaa/2026/asturias/asturias_company_investment_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -53,6 +67,24 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Asturias_tax_liability` | `src/ccaa/2026/asturias/asturias_tax_liability.catala_en.md` | 1 | 0 | 0 | `Asturias_scale`, `Fiscal_types` |
 | `Asturias_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/asturias/asturias_taxpayer_and_ascendants_minimum.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Asturias_work_accident_descendants_deduction` | `src/ccaa/2026/asturias/asturias_work_accident_descendants_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Canarias_birth_and_large_family_deductions` | `src/ccaa/2026/canarias/canarias_birth_and_large_family_deductions.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
+| `Canarias_built_heritage_and_home_investment_deductions` | `src/ccaa/2026/canarias/canarias_built_heritage_and_home_investment_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Canarias_company_investment_deduction` | `src/ccaa/2026/canarias/canarias_company_investment_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Canarias_cultural_and_nonprofit_donations` | `src/ccaa/2026/canarias/canarias_cultural_and_nonprofit_donations.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
+| `Canarias_deduction_limits` | `src/ccaa/2026/canarias/canarias_deduction_limits.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Canarias_ecological_and_heritage_donations` | `src/ccaa/2026/canarias/canarias_ecological_and_heritage_donations.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Canarias_foster_care_and_childcare_deductions` | `src/ccaa/2026/canarias/canarias_foster_care_and_childcare_deductions.catala_en.md` | 2 | 2 | 0 | `Fiscal_types` |
+| `Canarias_health_and_care_deductions` | `src/ccaa/2026/canarias/canarias_health_and_care_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Canarias_home_works_deductions` | `src/ccaa/2026/canarias/canarias_home_works_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Canarias_landlord_expense_deductions` | `src/ccaa/2026/canarias/canarias_landlord_expense_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
+| `Canarias_minimum` | `src/ccaa/2026/canarias/canarias_minimum.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `Canarias_personal_circumstances_deductions` | `src/ccaa/2026/canarias/canarias_personal_circumstances_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
+| `Canarias_primary_residence_rent_deductions` | `src/ccaa/2026/canarias/canarias_primary_residence_rent_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Canarias_relocation_and_unemployment_deductions` | `src/ccaa/2026/canarias/canarias_relocation_and_unemployment_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Canarias_rental_market_placement_deduction` | `src/ccaa/2026/canarias/canarias_rental_market_placement_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Canarias_scale` | `src/ccaa/2026/canarias/canarias_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Canarias_study_expense_deductions` | `src/ccaa/2026/canarias/canarias_study_expense_deductions.catala_en.md` | 2 | 2 | 0 | `Fiscal_types` |
+| `Canarias_tax_liability` | `src/ccaa/2026/canarias/canarias_tax_liability.catala_en.md` | 1 | 0 | 0 | `Canarias_deduction_limits`, `Canarias_home_works_deductions`, `Canarias_scale`, `Fiscal_types` |
 | `Cantabria_childcare_deductions` | `src/ccaa/2026/cantabria/cantabria_childcare_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
 | `Cantabria_depopulation_relocation_deductions` | `src/ccaa/2026/cantabria/cantabria_depopulation_relocation_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Cantabria_depopulation_residence_deduction` | `src/ccaa/2026/cantabria/cantabria_depopulation_residence_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -85,6 +117,21 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `CastileLaMancha_rural_residence_deduction` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_rural_residence_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `CastileLaMancha_scale` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `CastileLaMancha_tax_liability` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_tax_liability.catala_en.md` | 1 | 0 | 0 | `CastileLaMancha_scale`, `Fiscal_types` |
+| `CastileAndLeon_birth_and_adoption_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_birth_and_adoption_deductions.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `CastileAndLeon_childcare_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_childcare_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `CastileAndLeon_disability_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_disability_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `CastileAndLeon_donations_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_donations_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `CastileAndLeon_electric_vehicle_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_electric_vehicle_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `CastileAndLeon_entrepreneurship_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_entrepreneurship_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `CastileAndLeon_heritage_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_heritage_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `CastileAndLeon_household_employee_contributions_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_household_employee_contributions_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `CastileAndLeon_housing_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_housing_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `CastileAndLeon_large_family_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_large_family_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `CastileAndLeon_minimum` | `src/ccaa/2026/castilla_y_leon/castileandleon_minimum.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `CastileAndLeon_multiple_birth_and_adoption_expenses_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_multiple_birth_and_adoption_expenses_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `CastileAndLeon_scale` | `src/ccaa/2026/castilla_y_leon/castileandleon_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `CastileAndLeon_tax_liability` | `src/ccaa/2026/castilla_y_leon/castileandleon_tax_liability.catala_en.md` | 1 | 0 | 0 | `CastileAndLeon_scale`, `Fiscal_types` |
+| `CastileAndLeon_young_tenant_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_young_tenant_deductions.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Catalonia_angel_investor_deduction` | `src/ccaa/2026/cataluna/catalonia_angel_investor_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Catalonia_birth_and_foster_deductions` | `src/ccaa/2026/cataluna/catalonia_birth_and_foster_deductions.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Catalonia_cooperative_deduction` | `src/ccaa/2026/cataluna/catalonia_cooperative_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -168,6 +215,22 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `BalearicIslands_selfemployment_and_hard_to_fill_deductions` | `src/ccaa/2026/illes_balears/balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
 | `BalearicIslands_subsidy_average_rate_deductions` | `src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 | `BalearicIslands_tax_liability` | `src/ccaa/2026/illes_balears/balearicislands_tax_liability.catala_en.md` | 1 | 0 | 0 | `BalearicIslands_scale`, `Fiscal_types` |
+| `LaRioja_agrarian_and_celiac_deductions` | `src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
+| `LaRioja_birth_and_adoption_deduction` | `src/ccaa/2026/la_rioja/larioja_birth_and_adoption_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `LaRioja_childcare_deductions` | `src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md` | 3 | 2 | 0 | `Fiscal_types` |
+| `LaRioja_deduction_limits` | `src/ccaa/2026/la_rioja/larioja_deduction_limits.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `LaRioja_emancipated_young_deductions` | `src/ccaa/2026/la_rioja/larioja_emancipated_young_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `LaRioja_foster_care_deduction` | `src/ccaa/2026/la_rioja/larioja_foster_care_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `LaRioja_minimum` | `src/ccaa/2026/la_rioja/larioja_minimum.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `LaRioja_patronage_and_heritage_deductions` | `src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md` | 5 | 0 | 0 | `Fiscal_types` |
+| `LaRioja_rural_and_disability_works_deductions` | `src/ccaa/2026/la_rioja/larioja_rural_and_disability_works_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `LaRioja_scale` | `src/ccaa/2026/la_rioja/larioja_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `LaRioja_small_municipality_home_deduction` | `src/ccaa/2026/la_rioja/larioja_small_municipality_home_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `LaRioja_sport_and_ela_deductions` | `src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
+| `LaRioja_tax_liability` | `src/ccaa/2026/la_rioja/larioja_tax_liability.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `LaRioja_transitional_home_deductions` | `src/ccaa/2026/la_rioja/larioja_transitional_home_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `LaRioja_vehicle_deductions` | `src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md` | 2 | 2 | 1 | `Fiscal_types` |
+| `LaRioja_young_home_deductions` | `src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
 | `Madrid_ascendants_and_selfemployment_deductions` | `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Madrid_birth_and_adoption_deductions` | `src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Madrid_deduction_limits` | `src/ccaa/2026/madrid/madrid_deduction_limits.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -186,6 +249,24 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Madrid_studies_deductions` | `src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md` | 2 | 1 | 0 | — |
 | `Madrid_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Madrid_vacant_and_depopulation_housing_deductions` | `src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Murcia_birth_and_disability_deductions` | `src/ccaa/2026/murcia/murcia_birth_and_disability_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Murcia_business_investment_deductions` | `src/ccaa/2026/murcia/murcia_business_investment_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Murcia_childcare_deduction` | `src/ccaa/2026/murcia/murcia_childcare_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Murcia_donations_deductions` | `src/ccaa/2026/murcia/murcia_donations_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Murcia_education_and_health_expense_deductions` | `src/ccaa/2026/murcia/murcia_education_and_health_expense_deductions.catala_en.md` | 3 | 1 | 0 | `Fiscal_types` |
+| `Murcia_energy_and_electric_vehicle_deductions` | `src/ccaa/2026/murcia/murcia_energy_and_electric_vehicle_deductions.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
+| `Murcia_foster_care_deduction` | `src/ccaa/2026/murcia/murcia_foster_care_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Murcia_household_care_deductions` | `src/ccaa/2026/murcia/murcia_household_care_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Murcia_housing_deductions` | `src/ccaa/2026/murcia/murcia_housing_deductions.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
+| `Murcia_rent_deduction` | `src/ccaa/2026/murcia/murcia_rent_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Murcia_scale` | `src/ccaa/2026/murcia/murcia_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types`, `State_gross_tax` |
+| `Murcia_school_materials_deduction` | `src/ccaa/2026/murcia/murcia_school_materials_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Murcia_single_parent_family_deduction` | `src/ccaa/2026/murcia/murcia_single_parent_family_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Murcia_sport_veterinary_and_internet_deductions` | `src/ccaa/2026/murcia/murcia_sport_veterinary_and_internet_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Murcia_tax_liability` | `src/ccaa/2026/murcia/murcia_tax_liability.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Murcia_scale` |
+| `Murcia_transitional_housing_deductions` | `src/ccaa/2026/murcia/murcia_transitional_housing_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Murcia_water_and_charging_deductions` | `src/ccaa/2026/murcia/murcia_water_and_charging_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 2 | 0 | 7 | — |
 | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` | 4 | 0 | 2 | `Differential_deductions`, `Fiscal_math`, `Fiscal_types` |
@@ -475,6 +556,301 @@ Dependencias: `Andalucia_scale`, `Fiscal_types`
 **`AndaluciaTaxLiability`**
 
 - entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
+- sub-scopes: —
+- salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
+
+### `Aragon_adoption_and_first_child_deductions` — `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonFirstAndSecondChildRuralDeduction`**
+
+- entradas: `born_or_adopted_children` (list of AragonBirthOrAdoptionChild), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `resided_in_small_municipality` (boolean), `savings_tax_base` (money)
+- internos: `deduction_per_child` (money), `income_limit_met` (boolean)
+- sub-scopes: —
+- salidas: `first_and_second_child_rural_deduction` (money)
+
+**`AragonInternationalAdoptionDeduction`**
+
+- entradas: `adopted_children` (list of AragonBirthOrAdoptionChild), `differentiated_taxation_regime` (boolean)
+- internos: `deduction_per_child` (money)
+- sub-scopes: —
+- salidas: `international_adoption_deduction` (money)
+
+#### Estructuras
+
+**`AragonBirthOrAdoptionChild`**
+
+- datos: `birth_ordinal` (integer), `taxpayers_sharing_deduction` (integer)
+
+### `Aragon_birth_and_disability_deductions` — `src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonDisabledChildBirthDeduction`**
+
+- entradas: `children_with_disability` (list of AragonBornOrAdoptedChild), `differentiated_taxation_regime` (boolean)
+- internos: `deduction_per_child` (money)
+- sub-scopes: —
+- salidas: `disabled_child_birth_deduction` (money)
+
+**`AragonThirdOrLaterChildDeduction`**
+
+- entradas: `children_from_third_onward` (list of AragonBornOrAdoptedChild), `descendants_allowance` (money), `differentiated_taxation_regime` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `taxpayer_personal_allowance` (money)
+- internos: `deduction_per_child` (money), `income_limit_met` (boolean)
+- sub-scopes: —
+- salidas: `third_or_later_child_deduction` (money)
+
+#### Estructuras
+
+**`AragonBornOrAdoptedChild`**
+
+- datos: `disability_level` (Fiscal_types.DisabilityLevel), `taxpayers_sharing_deduction` (integer)
+
+### `Aragon_childcare_deduction` — `src/ccaa/2026/aragon/aragon_childcare_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonChildcareDeduction`**
+
+- entradas: `descendants` (list of AragonChildcareExpense), `differentiated_taxation_regime` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_taxable_base` (money), `savings_tax_base` (money), `savings_taxable_base` (money)
+- internos: `deduction_per_child` (money), `income_limit_met` (boolean), `maximum_deduction_per_child` (money)
+- sub-scopes: —
+- salidas: `childcare_deduction` (money)
+
+#### Estructuras
+
+**`AragonChildcareExpense`**
+
+- datos: `child_turns_three_in_period` (boolean), `custody_expense` (money), `taxpayers_sharing_deduction` (integer)
+
+### `Aragon_dependent_care_deduction` — `src/ccaa/2026/aragon/aragon_dependent_care_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonDependentCareDeduction`**
+
+- entradas: `dependents` (list of AragonDependentPerson), `descendants_allowance` (money), `differentiated_taxation_regime` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `taxpayer_personal_allowance` (money)
+- internos: `deduction_per_dependent` (money), `income_limit_met` (boolean)
+- sub-scopes: —
+- salidas: `dependent_care_deduction` (money)
+
+#### Estructuras
+
+**`AragonDependentPerson`**
+
+- datos: `annual_income_excluding_exempt` (money), `cohabitation_months` (integer), `taxpayers_sharing_deduction` (integer)
+
+### `Aragon_depopulation_residence_deduction` — `src/ccaa/2026/aragon/aragon_depopulation_residence_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonDepopulationResidenceDeduction`**
+
+- entradas: `contributors_meeting_requirements` (integer), `filing_mode` (Fiscal_types.FilingMode), `general_taxable_base` (money), `savings_tax_base` (money), `savings_taxable_base` (money)
+- internos: `deduction_per_contributor` (money), `income_limit_met` (boolean)
+- sub-scopes: —
+- salidas: `depopulation_residence_deduction` (money)
+
+### `Aragon_ecological_and_research_donations_deduction` — `src/ccaa/2026/aragon/aragon_ecological_and_research_donations_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonEcologicalAndResearchDonationsDeduction`**
+
+- entradas: `donations_to_eligible_entities` (money), `regional_gross_tax` (money)
+- internos: `coefficient` (decimal), `donation_deduction` (money), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `ecological_and_research_donations_deduction` (money)
+
+### `Aragon_investment_deductions` — `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonMABExpansionInvestmentDeduction`**
+
+- entradas: `investment_in_mab_expansion_segment` (money)
+- internos: `coefficient` (decimal), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `mab_expansion_investment_deduction` (money)
+
+**`AragonNewCompanyInvestmentDeduction`**
+
+- entradas: `investment_exceeding_state_maximum_base` (money)
+- internos: `coefficient` (decimal), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `new_company_investment_deduction` (money)
+
+**`AragonSocialEconomyInvestmentDeduction`**
+
+- entradas: `social_economy_contributions` (money)
+- internos: `coefficient` (decimal), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `social_economy_investment_deduction` (money)
+
+### `Aragon_rent_deductions` — `src/ccaa/2026/aragon/aragon_rent_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonDacionEnPagoRentDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `rent_paid_after_dacion_en_pago` (money), `savings_tax_base` (money)
+- internos: `coefficient` (decimal), `eligible_base` (money), `income_limit_met` (boolean), `maximum_deduction_base` (money)
+- sub-scopes: —
+- salidas: `dacion_en_pago_rent_deduction` (money)
+
+**`AragonSocialHousingRentDeduction`**
+
+- entradas: `general_taxable_base` (money), `regional_general_gross_tax` (money), `rental_general_taxable_base` (money)
+- internos: `coefficient` (decimal), `deduction_base` (money), `rental_share` (decimal)
+- sub-scopes: —
+- salidas: `social_housing_rent_deduction` (money)
+
+### `Aragon_rural_housing_deductions` — `src/ccaa/2026/aragon/aragon_rural_housing_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonRuralHousingDeduction`**
+
+- entradas: `accrual_date` (date), `descendants_allowance` (money), `differentiated_taxation_regime` (boolean), `eligible_housing_amount` (money), `filing_mode` (Fiscal_types.FilingMode), `first_home` (boolean), `general_tax_base` (money), `located_in_rural_nucleus` (boolean), `savings_tax_base` (money), `taxpayer_birth_date` (date), `taxpayer_personal_allowance` (money)
+- internos: `coefficient` (decimal), `eligible_base` (money), `income_limit_met` (boolean), `maximum_deduction_base` (money), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `rural_housing_deduction` (money)
+
+**`AragonTerrorismVictimHousingDeduction`**
+
+- entradas: `eligible_housing_purchase_amount` (money), `protected_new_housing_for_primary_residence` (boolean), `victim_or_preferential_claimant` (boolean)
+- internos: `coefficient` (decimal), `eligible_base` (money), `maximum_deduction_base` (money)
+- sub-scopes: —
+- salidas: `terrorism_victim_housing_deduction` (money)
+
+### `Aragon_scale` — `src/ccaa/2026/aragon/aragon_scale.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`AragonGeneralScale`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `personal_and_family_allowance` (money), `regional_minimum_in_general_base` (money)
+- internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
+- sub-scopes: —
+- salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`AragonGrossTax`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+- sub-scopes: —
+- salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
+
+**`AragonMinimumAllocation`**
+
+- entradas: `general_taxable_base` (money), `personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `minimum_not_in_general_base` (money)
+- sub-scopes: —
+- salidas: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+
+**`AragonSavingsScale`**
+
+- entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
+- internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
+- sub-scopes: —
+- salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
+
+### `Aragon_school_materials_deduction` — `src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonSchoolMaterialsDeduction`**
+
+- entradas: `descendants` (list of AragonSchoolMaterialsExpense), `differentiated_taxation_regime` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `large_family_title` (boolean), `savings_tax_base` (money)
+- internos: `access_limit_met` (boolean), `income_sum` (money), `maximum_deduction_per_descendant` (money)
+- sub-scopes: —
+- salidas: `school_materials_deduction` (money)
+
+#### Estructuras
+
+**`AragonSchoolMaterialsExpense`**
+
+- datos: `deductible_expense` (money), `public_scholarship_for_same_expenses` (money)
+
+### `Aragon_senior_and_transport_deductions` — `src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonOver70Deduction`**
+
+- entradas: `accrual_date` (date), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `obtains_employment_or_business_income` (boolean), `savings_tax_base` (money), `taxpayer_birth_date` (date)
+- internos: `income_limit_met` (boolean), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `over_70_deduction` (money)
+
+**`AragonTransportPassDeduction`**
+
+- entradas: `deduction_in_force` (boolean), `transport_pass_expenses` (money)
+- internos: `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `transport_pass_deduction` (money)
+
+### `Aragon_support_classes_and_autonomy_training_deductions` — `src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AragonAutonomyTrainingDeduction`**
+
+- entradas: `descendants` (list of AragonDescendantTrainingExpense), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `large_family_title` (boolean), `savings_tax_base` (money)
+- internos: `access_limit_met` (boolean), `coefficient` (decimal), `income_sum` (money), `maximum_deduction_per_descendant` (money)
+- sub-scopes: —
+- salidas: `autonomy_training_deduction` (money)
+
+**`AragonSupportClassesDeduction`**
+
+- entradas: `descendants` (list of AragonDescendantTrainingExpense), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `large_family_title` (boolean), `savings_tax_base` (money)
+- internos: `access_limit_met` (boolean), `coefficient` (decimal), `income_sum` (money), `maximum_deduction_per_descendant` (money)
+- sub-scopes: —
+- salidas: `support_classes_deduction` (money)
+
+#### Estructuras
+
+**`AragonDescendantTrainingExpense`**
+
+- datos: `deductible_expense` (money), `public_aid_for_same_expenses` (money)
+
+### `Aragon_tax_liability` — `src/ccaa/2026/aragon/aragon_tax_liability.catala_en.md`
+
+Dependencias: `Aragon_scale`, `Fiscal_types`
+
+#### Scopes
+
+**`AragonTaxLiability`**
+
+- entradas: `article_68_2_to_68_5_deductions` (money), `general_base_regional_gross_tax` (money), `regional_deductions` (list of money), `savings_base_regional_gross_tax` (money)
 - internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
 - sub-scopes: —
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
@@ -868,6 +1244,457 @@ Dependencias: `Fiscal_types`
 - internos: —
 - sub-scopes: —
 - salidas: `work_accident_descendants_deduction` (money)
+
+### `Canarias_birth_and_large_family_deductions` — `src/ccaa/2026/canarias/canarias_birth_and_large_family_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasBirthOrAdoptionDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `newborn_children` (list of CanariasNewbornChild), `savings_tax_base` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `child_deductions` (list of decimal), `income_limit_met` (boolean)
+- sub-scopes: —
+- salidas: `birth_or_adoption_deduction` (money)
+
+**`CanariasLargeFamilyDeduction`**
+
+- entradas: `large_family_category` (CanariasLargeFamilyCategory), `member_with_disability_at_least_65_percent` (boolean), `taxpayers_sharing_deduction` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `large_family_deduction` (money)
+
+#### Estructuras
+
+**`CanariasNewbornChild`**
+
+- datos: `birth_order` (integer), `continuous_coexistence_since_birth` (boolean), `disability_level` (Fiscal_types.DisabilityLevel)
+
+#### Enumeraciones
+
+**`CanariasLargeFamilyCategory`**
+
+- variantes: `General`, `Special`
+
+### `Canarias_built_heritage_and_home_investment_deductions` — `src/ccaa/2026/canarias/canarias_built_heritage_and_home_investment_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasBuiltHeritageRestorationDeduction`**
+
+- entradas: `regional_gross_tax` (money), `restoration_expenses` (money)
+- internos: `deduction_before_limit` (decimal), `quota_limit` (money)
+- sub-scopes: —
+- salidas: `built_heritage_restoration_deduction` (money)
+
+**`CanariasPrimaryResidenceInvestmentDeduction`**
+
+- entradas: `general_tax_base` (money), `investment_amount` (money), `savings_tax_base` (money), `taxpayer_completed_age` (integer)
+- internos: `applicable_rate` (decimal), `contributor_tax_base` (money), `limited_base` (money)
+- sub-scopes: —
+- salidas: `primary_residence_investment_deduction` (money)
+
+### `Canarias_company_investment_deduction` — `src/ccaa/2026/canarias/canarias_company_investment_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasCompanyInvestmentDeduction`**
+
+- entradas: `general_investment_amount` (money), `labour_company_or_cooperative_investment_amount` (money), `university_or_research_company_investment_amount` (money)
+- internos: `general_investment_deduction` (decimal), `labour_investment_deduction` (decimal), `university_investment_deduction` (decimal)
+- sub-scopes: —
+- salidas: `company_investment_deduction` (money)
+
+### `Canarias_cultural_and_nonprofit_donations` — `src/ccaa/2026/canarias/canarias_cultural_and_nonprofit_donations.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasCulturalDonationsDeduction`**
+
+- entradas: `cultural_company_donation_base` (money), `higher_education_access_donation_base` (money), `public_administration_donation_base` (money), `regional_gross_tax` (money), `scientific_company_donation_base` (money), `technology_based_capital_contribution_base` (money), `university_or_research_donation_base` (money)
+- internos: `cultural_deduction_before_limit` (decimal), `limited_donation_bases` (list of money), `quota_limit` (money)
+- sub-scopes: —
+- salidas: `cultural_donations_deduction` (money)
+
+**`CanariasNonProfitDonationsDeduction`**
+
+- entradas: `donation_recipients` (list of CanariasDonationRecipient), `general_taxable_base` (money), `savings_taxable_base` (money)
+- internos: `base_scale_factor` (decimal), `contributor_taxable_base` (money), `deduction_base_limit` (money), `donations_deduction_before_limit` (decimal), `recipient_base_sum` (money)
+- sub-scopes: —
+- salidas: `non_profit_donations_deduction` (money)
+
+#### Estructuras
+
+**`CanariasDonationRecipient`**
+
+- datos: `deduction_base` (money), `repeated_donation_to_same_entity` (boolean)
+
+### `Canarias_deduction_limits` — `src/ccaa/2026/canarias/canarias_deduction_limits.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasAidReducedDeductionBase`**
+
+- entradas: `exempt_public_aid_covering_expenses` (money), `gross_deductible_expenses` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductible_base` (money)
+
+**`CanariasDeductionIncomeLimit`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money)
+- internos: `contributor_tax_base` (money), `income_threshold` (money)
+- sub-scopes: —
+- salidas: `income_limit_met` (boolean)
+
+**`CanariasDeductionsTotalLimit`**
+
+- entradas: `regional_deductions` (list of money), `regional_gross_tax` (money)
+- internos: `deductions_limit` (money), `regional_deductions_sum` (decimal)
+- sub-scopes: —
+- salidas: `applied_regional_deductions_total` (money)
+
+### `Canarias_ecological_and_heritage_donations` — `src/ccaa/2026/canarias/canarias_ecological_and_heritage_donations.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasEcologicalDonationsDeduction`**
+
+- entradas: `donation_amount` (money), `regional_gross_tax` (money)
+- internos: `annual_limit` (money), `donation_deduction_before_limits` (decimal), `quota_limit` (money)
+- sub-scopes: —
+- salidas: `ecological_donations_deduction` (money)
+
+**`CanariasHeritageDonationsDeduction`**
+
+- entradas: `donation_amount` (money), `regional_gross_tax` (money)
+- internos: `annual_limit` (money), `donation_deduction_before_limits` (decimal), `quota_limit` (money)
+- sub-scopes: —
+- salidas: `heritage_donations_deduction` (money)
+
+### `Canarias_foster_care_and_childcare_deductions` — `src/ccaa/2026/canarias/canarias_foster_care_and_childcare_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasChildcareDeduction`**
+
+- entradas: `childcare_expenses` (list of CanariasChildcareExpense), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money)
+- internos: `childcare_amounts` (list of decimal), `income_limit_met` (boolean), `period_share` (decimal)
+- sub-scopes: —
+- salidas: `childcare_deduction` (money)
+
+**`CanariasFosterCareDeduction`**
+
+- entradas: `fostered_minors` (list of CanariasFosteredMinor)
+- internos: `foster_care_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `foster_care_deduction` (money)
+
+#### Estructuras
+
+**`CanariasChildcareExpense`**
+
+- datos: `deductible_expenses` (money), `months_meeting_requirements` (integer), `taxpayers_sharing_deduction` (integer)
+
+**`CanariasFosteredMinor`**
+
+- datos: `adopted_within_period` (boolean), `foster_care_days_in_period` (integer), `taxpayers_sharing_deduction` (integer)
+
+### `Canarias_health_and_care_deductions` — `src/ccaa/2026/canarias/canarias_health_and_care_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasDisabledDependentDeduction`**
+
+- entradas: `disabled_dependant_requires_assistance` (boolean), `disabled_dependants_count` (integer), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `household_employee_contributions` (money), `savings_tax_base` (money)
+- internos: `assistance_contributions_deduction` (decimal), `dependants_deduction` (decimal), `income_limit_met` (boolean)
+- sub-scopes: —
+- salidas: `disabled_dependent_deduction` (money)
+
+**`CanariasHouseholdEmployeeContributionsDeduction`**
+
+- entradas: `entitled_to_descendants_allowance` (boolean), `household_employee_contributions` (money), `receives_employment_or_business_income` (boolean), `taxpayer_completed_age` (integer), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: `contributions_deduction` (decimal), `requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `household_employee_contributions_deduction` (money)
+
+**`CanariasIllnessExpenseDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `medical_devices_expenses` (money), `medical_expenses` (money), `savings_tax_base` (money), `taxpayer_completed_age` (integer), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: `annual_limit` (money), `deduction_before_limit` (decimal), `income_limit_met` (boolean)
+- sub-scopes: —
+- salidas: `illness_expense_deduction` (money)
+
+### `Canarias_home_works_deductions` — `src/ccaa/2026/canarias/canarias_home_works_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasDisabilityHomeAdaptationDeduction`**
+
+- entradas: `adaptation_expenses` (money), `cohabiting_disabled_person_completed_age` (integer), `cohabiting_disabled_person_level` (Fiscal_types.DisabilityLevel), `cohabiting_disabled_person_non_exempt_income` (money), `taxpayer_completed_age` (integer), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `taxpayers_sharing_deduction_base` (integer)
+- internos: `applicable_rate` (decimal), `limited_base` (money), `prorated_maximum_base` (money)
+- sub-scopes: —
+- salidas: `disability_home_adaptation_deduction` (money)
+
+**`CanariasEnergyRehabilitationDeduction`**
+
+- entradas: `regional_gross_tax` (money), `rehabilitation_expenses` (money)
+- internos: `deduction_before_limit` (decimal), `limited_base` (money), `quota_limit` (money)
+- sub-scopes: —
+- salidas: `energy_rehabilitation_deduction` (money)
+
+**`CanariasHousingDeductionsCap`**
+
+- entradas: `housing_deductions` (list of money), `regional_gross_tax` (money)
+- internos: `apportionment_factor` (decimal), `housing_deductions_limit` (money), `housing_deductions_sum` (decimal)
+- sub-scopes: —
+- salidas: `applied_housing_deductions` (list of money), `applied_housing_deductions_total` (money)
+
+### `Canarias_landlord_expense_deductions` — `src/ccaa/2026/canarias/canarias_landlord_expense_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasRentDefaultInsuranceDeduction`**
+
+- entradas: `insurance_premiums` (money), `monthly_rent` (money)
+- internos: `deduction_before_limit` (decimal), `monthly_rent_limit_met` (boolean)
+- sub-scopes: —
+- salidas: `rent_default_insurance_deduction` (money)
+
+**`CanariasRentalPropertyPreparationDeduction`**
+
+- entradas: `rented_properties` (list of CanariasRentedPropertyExpense)
+- internos: `property_deductions` (list of decimal)
+- sub-scopes: —
+- salidas: `rental_property_preparation_deduction` (money)
+
+#### Estructuras
+
+**`CanariasRentedPropertyExpense`**
+
+- datos: `deductible_expenses` (money), `ownership_share` (decimal)
+
+### `Canarias_minimum` — `src/ccaa/2026/canarias/canarias_minimum.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Minimo_personal`
+
+#### Scopes
+
+**`CanariasAscendantsAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_ascendants` (list of Minimo_personal.Ascendant)
+- internos: `regional_ascendant_amounts` (list of money)
+- sub-scopes: —
+- salidas: `regional_ascendants_allowance` (money)
+
+**`CanariasDescendantsAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_descendants` (list of Minimo_personal.Descendant)
+- internos: `regional_descendant_amounts` (list of money), `regional_descendants_prorated_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_descendants_allowance` (money)
+
+**`CanariasDisabilityAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_ascendants` (list of Minimo_personal.Ascendant), `allowance_generating_descendants` (list of Minimo_personal.Descendant), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `taxpayer_requires_assistance_or_reduced_mobility` (boolean)
+- internos: `ascendants_disability_allowance` (money), `descendants_disability_allowance` (money), `taxpayer_disability_allowance` (money)
+- sub-scopes: —
+- salidas: `regional_disability_allowance` (money)
+
+**`CanariasPersonalAndFamilyAllowance`**
+
+- entradas: `regional_ascendants_allowance` (money), `regional_descendants_allowance` (money), `regional_disability_allowance` (money), `regional_taxpayer_personal_allowance` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_personal_and_family_allowance` (money)
+
+**`CanariasTaxpayerAllowance`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `over_65_increase` (money), `over_75_increase` (money), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `regional_taxpayer_personal_allowance` (money)
+
+### `Canarias_personal_circumstances_deductions` — `src/ccaa/2026/canarias/canarias_personal_circumstances_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasSingleParentFamilyDeduction`**
+
+- entradas: `cohabitation_days_in_period` (integer), `cohabits_with_other_people` (boolean), `dependent_descendants_count` (integer), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money)
+- internos: `cohabitation_condition_met` (boolean), `income_limit_met` (boolean)
+- sub-scopes: —
+- salidas: `single_parent_family_deduction` (money)
+
+**`CanariasTaxpayerCircumstancesDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `taxpayers` (list of CanariasTaxpayerCircumstance)
+- internos: `circumstance_amounts` (list of money), `income_limit_met` (boolean)
+- sub-scopes: —
+- salidas: `taxpayer_circumstances_deduction` (money)
+
+#### Estructuras
+
+**`CanariasTaxpayerCircumstance`**
+
+- datos: `completed_age` (integer), `disability_level` (Fiscal_types.DisabilityLevel)
+
+### `Canarias_primary_residence_rent_deductions` — `src/ccaa/2026/canarias/canarias_primary_residence_rent_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasDeedInLieuRentDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `rent_paid` (money), `savings_tax_base` (money)
+- internos: `annual_maximum` (money), `deduction_before_limit` (decimal), `income_limit_met` (boolean)
+- sub-scopes: —
+- salidas: `deed_in_lieu_rent_deduction` (money)
+
+**`CanariasPrimaryResidenceRentDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `housing_subsidies_received` (money), `rent_paid` (money), `savings_tax_base` (money), `taxpayer_completed_age` (integer)
+- internos: `annual_maximum` (money), `deduction_before_limit` (decimal), `income_limit_met` (boolean), `net_income_for_ten_percent_test` (decimal), `rent_exceeds_ten_percent_of_income` (boolean)
+- sub-scopes: —
+- salidas: `primary_residence_rent_deduction` (money)
+
+### `Canarias_relocation_and_unemployment_deductions` — `src/ccaa/2026/canarias/canarias_relocation_and_unemployment_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasIslandRelocationDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `regional_gross_tax_from_employment_and_business_income` (money), `relocating_contributors_count` (integer), `savings_tax_base` (money)
+- internos: `income_limit_met` (boolean), `relocation_amount` (decimal)
+- sub-scopes: —
+- salidas: `island_relocation_deduction` (money)
+
+**`CanariasUnemployedDeduction`**
+
+- entradas: `employment_income_in_tax_base` (money), `general_tax_base` (money), `gross_employment_income` (money), `legal_unemployment_months` (integer), `savings_tax_base` (money), `unemployed_contributors_count` (integer)
+- internos: `income_conditions_met` (boolean), `unemployment_period_met` (boolean)
+- sub-scopes: —
+- salidas: `unemployed_deduction` (money)
+
+### `Canarias_rental_market_placement_deduction` — `src/ccaa/2026/canarias/canarias_rental_market_placement_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasRentalMarketPlacementDeduction`**
+
+- entradas: `placed_properties` (list of CanariasPropertyPlacedInRentalMarket)
+- internos: `prorated_deductions` (list of decimal)
+- sub-scopes: —
+- salidas: `rental_market_placement_deduction` (money)
+
+#### Estructuras
+
+**`CanariasPropertyPlacedInRentalMarket`**
+
+- datos: `ownership_share` (decimal)
+
+### `Canarias_scale` — `src/ccaa/2026/canarias/canarias_scale.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`CanariasGeneralScale`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
+- internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
+- sub-scopes: —
+- salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`CanariasGrossTax`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+- sub-scopes: —
+- salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
+
+**`CanariasMinimumAllocation`**
+
+- entradas: `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `minimum_not_in_general_base` (money)
+- sub-scopes: —
+- salidas: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+
+**`CanariasSavingsScale`**
+
+- entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
+- internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
+- sub-scopes: —
+- salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
+
+### `Canarias_study_expense_deductions` — `src/ccaa/2026/canarias/canarias_study_expense_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CanariasHigherEducationDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `regional_gross_tax` (money), `savings_tax_base` (money), `students` (list of CanariasHigherEducationStudent), `taxpayer_taxable_base` (money)
+- internos: `income_limit_met` (boolean), `quota_limit` (money), `student_deductions` (list of decimal), `study_deduction_before_limit` (decimal)
+- sub-scopes: —
+- salidas: `higher_education_deduction` (money)
+
+**`CanariasNonHigherEducationDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `school_expenses` (list of CanariasSchoolExpense)
+- internos: `deduction_limit` (decimal), `entitled_descendants_count` (integer), `income_limit_met` (boolean), `school_expense_deduction` (decimal), `taxpayers_sharing_limit` (integer)
+- sub-scopes: —
+- salidas: `non_higher_education_deduction` (money)
+
+#### Estructuras
+
+**`CanariasHigherEducationStudent`**
+
+- datos: `completed_age` (integer), `economically_dependent` (boolean), `full_course_or_minimum_30_credits` (boolean), `moved_domicile_within_the_island` (boolean), `public_offering_on_residence_island` (boolean), `single` (boolean), `student_income` (money), `studies_outside_residence_island` (boolean), `taxpayers_sharing_deduction` (integer)
+
+**`CanariasSchoolExpense`**
+
+- datos: `deductible_expenses` (money), `taxpayers_sharing_deduction` (integer)
+
+### `Canarias_tax_liability` — `src/ccaa/2026/canarias/canarias_tax_liability.catala_en.md`
+
+Dependencias: `Canarias_deduction_limits`, `Canarias_home_works_deductions`, `Canarias_scale`, `Fiscal_types`
+
+#### Scopes
+
+**`CanariasTaxLiability`**
+
+- entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `housing_deductions` (list of money), `other_regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `applied_housing_deductions_total` (money), `regional_deductions` (list of money), `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
+- sub-scopes: —
+- salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
 ### `Cantabria_childcare_deductions` — `src/ccaa/2026/cantabria/cantabria_childcare_deductions.catala_en.md`
 
@@ -1519,6 +2346,311 @@ Dependencias: `CastileLaMancha_scale`, `Fiscal_types`
 - internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
 - sub-scopes: —
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
+
+### `CastileAndLeon_birth_and_adoption_deductions` — `src/ccaa/2026/castilla_y_leon/castileandleon_birth_and_adoption_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CastileAndLeonBirthOrAdoptionDeduction`**
+
+- entradas: `born_or_adopted_children` (list of CastileAndLeonNewChild), `municipality_population` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `child_amounts` (list of money), `rural_municipality` (boolean), `sharing_share` (decimal), `total_amount` (money)
+- sub-scopes: —
+- salidas: `birth_or_adoption_deduction` (money), `birth_or_adoption_deduction_per_child` (list of money)
+
+#### Estructuras
+
+**`CastileAndLeonNewChild`**
+
+- datos: `birth_order` (integer), `died_before_accrual_date` (boolean), `disability_level` (Fiscal_types.DisabilityLevel), `public_birth_aid_received` (boolean)
+
+### `CastileAndLeon_childcare_deductions` — `src/ccaa/2026/castilla_y_leon/castileandleon_childcare_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CastileAndLeonHouseholdEmployeeChildcareDeduction`**
+
+- entradas: `analogous_public_aid_received` (boolean), `child_under_four_at_accrual_date` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `household_employee_expenses` (money), `household_employee_registered_with_social_security` (boolean), `parents_registered_with_social_security` (boolean), `public_subventions_received` (money), `savings_tax_base` (money), `state_personal_and_family_allowance` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `deduction_before_global_cap` (money), `global_expense_cap` (money), `income_limit_met` (boolean), `maximum_deduction` (money), `prorated_expenses` (decimal), `requirements_met` (boolean), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `household_employee_childcare_deduction` (money)
+
+**`CastileAndLeonNurseryChildcareDeduction`**
+
+- entradas: `analogous_public_aid_received` (boolean), `child_under_four_at_accrual_date` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `nursery_expenses` (money), `nursery_registered_for_work_life_balance` (boolean), `other_parent_deduction` (money), `parents_registered_with_social_security` (boolean), `public_aids_received` (money), `savings_tax_base` (money), `state_maternity_increment` (money), `state_personal_and_family_allowance` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `deduction_before_global_cap` (money), `global_expense_cap` (money), `income_limit_met` (boolean), `maximum_deduction` (money), `prorated_expenses` (decimal), `requirements_met` (boolean), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `nursery_childcare_deduction` (money)
+
+### `CastileAndLeon_disability_deduction` — `src/ccaa/2026/castilla_y_leon/castileandleon_disability_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CastileAndLeonDisabilityDeduction`**
+
+- entradas: `accrual_date` (date), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `public_or_concerted_residence_user` (boolean), `savings_tax_base` (money), `state_personal_and_family_allowance` (money), `taxpayer_birth_date` (date), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: `income_limit_met` (boolean), `requirements_met` (boolean), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `disability_deduction` (money)
+
+### `CastileAndLeon_donations_deductions` — `src/ccaa/2026/castilla_y_leon/castileandleon_donations_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CastileAndLeonFoundationDonationDeduction`**
+
+- entradas: `donated_amounts` (money), `donation_requirements_met` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `coefficient` (decimal), `income_limit_met` (boolean), `requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `foundation_donation_deduction` (money)
+
+**`CastileAndLeonNaturalSpaceDonationDeduction`**
+
+- entradas: `donated_amounts` (money), `donation_requirements_met` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `coefficient` (decimal), `income_limit_met` (boolean), `requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `natural_space_donation_deduction` (money)
+
+**`CastileAndLeonResearchDonationDeduction`**
+
+- entradas: `donated_amounts` (money), `donation_requirements_met` (boolean)
+- internos: `coefficient` (decimal)
+- sub-scopes: —
+- salidas: `research_donation_deduction` (money)
+
+### `CastileAndLeon_electric_vehicle_deduction` — `src/ccaa/2026/castilla_y_leon/castileandleon_electric_vehicle_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CastileAndLeonElectricVehicleDeduction`**
+
+- entradas: `state_electric_vehicle_deduction` (money), `vehicle_acquisition_amount` (money), `vehicle_affected_to_professional_activity` (boolean), `vehicle_held_for_four_years` (boolean), `vehicle_registered_in_tax_period` (boolean), `vehicle_value_including_taxes` (money)
+- internos: `coefficient` (decimal), `maximum_deduction` (money), `requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `electric_vehicle_deduction` (money)
+
+### `CastileAndLeon_entrepreneurship_deduction` — `src/ccaa/2026/castilla_y_leon/castileandleon_entrepreneurship_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CastileAndLeonEntrepreneurshipDeduction`**
+
+- entradas: `acquired_capital_percentage` (decimal), `dependent_self_employed_contracts` (integer), `entity_certificate_provided` (boolean), `family_collaborator_registrations` (integer), `holding_company_requirements_met` (boolean), `holding_period_years` (integer), `investment_amount` (money), `payroll_increment_person_years` (decimal)
+- internos: `coefficient` (decimal), `deductible_investment` (money), `maximum_computable_investment` (money), `maximum_deduction` (money), `requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `entrepreneurship_deduction` (money)
+
+### `CastileAndLeon_heritage_deductions` — `src/ccaa/2026/castilla_y_leon/castileandleon_heritage_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CastileAndLeonHeritageDonationDeduction`**
+
+- entradas: `donated_amounts` (money), `donation_requirements_met` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `coefficient` (decimal), `income_limit_met` (boolean), `requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `heritage_donation_deduction` (money)
+
+**`CastileAndLeonHeritageInvestmentDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `heritage_investment_amounts` (money), `property_registered_or_declared` (boolean), `savings_tax_base` (money), `state_personal_and_family_allowance` (money), `works_authorised_by_competent_body` (boolean)
+- internos: `coefficient` (decimal), `income_limit_met` (boolean), `requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `heritage_investment_deduction` (money)
+
+### `CastileAndLeon_household_employee_contributions_deduction` — `src/ccaa/2026/castilla_y_leon/castileandleon_household_employee_contributions_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CastileAndLeonHouseholdEmployeeContributionsDeduction`**
+
+- entradas: `analogous_public_aid_received` (boolean), `child_under_four_at_accrual_date` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `household_employee_social_security_contributions` (money), `savings_tax_base` (money), `state_personal_and_family_allowance` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `income_limit_met` (boolean), `maximum_deduction` (money), `prorated_contributions` (decimal), `requirements_met` (boolean), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `household_employee_contributions_deduction` (money)
+
+### `CastileAndLeon_housing_deductions` — `src/ccaa/2026/castilla_y_leon/castileandleon_housing_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CastileAndLeonRuralHousingRehabilitationForLeaseDeduction`**
+
+- entradas: `distance_to_provincial_capital_km` (integer), `housing_value_for_acquisition_tax` (money), `leased_to_non_relatives_for_five_years` (boolean), `legal_deposit_lodged` (boolean), `monthly_rent` (money), `municipality_population` (integer), `offered_for_rent_when_vacant` (boolean), `rehabilitation_amounts` (money)
+- internos: `coefficient` (decimal), `maximum_deduction_base` (money), `municipality_requirement_met` (boolean), `requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `rural_housing_rehabilitation_for_lease_deduction` (money)
+
+**`CastileAndLeonRuralYouthHousingAcquisitionDeduction`**
+
+- entradas: `accrual_date` (date), `acquisition_or_rehabilitation_date` (date), `distance_to_provincial_capital_km` (integer), `filing_mode` (Fiscal_types.FilingMode), `first_dwelling` (boolean), `general_tax_base` (money), `housing_acquisition_or_rehabilitation_amounts` (money), `housing_value_for_acquisition_tax` (money), `municipality_population` (integer), `new_construction_or_rehabilitation` (boolean), `savings_tax_base` (money), `state_personal_and_family_allowance` (money), `taxpayer_birth_date` (date)
+- internos: `coefficient` (decimal), `income_limit_met` (boolean), `maximum_deduction_base` (money), `municipality_requirement_met` (boolean), `requirements_met` (boolean), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `rural_youth_housing_acquisition_deduction` (money)
+
+**`CastileAndLeonSubsidisedRehabilitationDeduction`**
+
+- entradas: `dwelling_in_castile_and_leon` (boolean), `habitual_residence` (boolean), `rehabilitation_investment_amounts` (money), `subsidised_by_housing_plan` (boolean), `subsidy_payment_received_in_tax_period` (boolean)
+- internos: `coefficient` (decimal), `maximum_deduction_base` (money), `requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `subsidised_rehabilitation_deduction` (money)
+
+### `CastileAndLeon_large_family_deduction` — `src/ccaa/2026/castilla_y_leon/castileandleon_large_family_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Minimo_personal`
+
+#### Scopes
+
+**`CastileAndLeonLargeFamilyDeduction`**
+
+- entradas: `allowance_generating_descendants` (list of Minimo_personal.Descendant), `large_family_title` (boolean), `spouse_disability_level` (Fiscal_types.DisabilityLevel), `taxpayers_sharing_deduction` (integer)
+- internos: `base_amount` (money), `descendants_count` (integer), `disability_increase` (money), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `large_family_deduction` (money)
+
+### `CastileAndLeon_minimum` — `src/ccaa/2026/castilla_y_leon/castileandleon_minimum.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Minimo_personal`
+
+#### Scopes
+
+**`CastileAndLeonAscendantsAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_ascendants` (list of Minimo_personal.Ascendant)
+- internos: `regional_ascendant_amounts` (list of money), `regional_ascendants_prorated_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_ascendants_allowance` (money)
+
+**`CastileAndLeonDescendantsAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_descendants` (list of Minimo_personal.Descendant)
+- internos: `regional_descendant_amounts` (list of money), `regional_descendants_prorated_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_descendants_allowance` (money)
+
+**`CastileAndLeonDisabilityAllowance`**
+
+- entradas: `allowance_generating_ascendants` (list of Minimo_personal.Ascendant), `allowance_generating_descendants` (list of Minimo_personal.Descendant), `contributor_disability_level` (Fiscal_types.DisabilityLevel), `contributor_requires_assistance_or_reduced_mobility` (boolean)
+- internos: `ascendants_prorated_disability_amounts` (list of decimal), `contributor_assistance_expenses` (money), `contributor_disability_minimum` (money), `descendants_prorated_disability_amounts` (list of decimal), `disability_ascendants` (list of Minimo_personal.Ascendant), `disability_descendants` (list of Minimo_personal.Descendant)
+- sub-scopes: —
+- salidas: `regional_ascendants_disability_allowance` (money), `regional_contributor_disability_allowance` (money), `regional_descendants_disability_allowance` (money), `regional_disability_allowance` (money)
+
+**`CastileAndLeonPersonalAndFamilyAllowance`**
+
+- entradas: `regional_ascendants_allowance` (money), `regional_descendants_allowance` (money), `regional_disability_allowance` (money), `regional_taxpayer_personal_allowance` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_personal_and_family_allowance` (money)
+
+**`CastileAndLeonTaxpayerAllowance`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `regional_taxpayer_personal_allowance` (money)
+
+### `CastileAndLeon_multiple_birth_and_adoption_expenses_deductions` — `src/ccaa/2026/castilla_y_leon/castileandleon_multiple_birth_and_adoption_expenses_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CastileAndLeonAdoptionExpensesDeduction`**
+
+- entradas: `adoption_registered_in_tax_period` (boolean), `international_adoption` (boolean), `taxpayers_sharing_deduction` (integer)
+- internos: `base_amount` (money), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `adoption_expenses_deduction` (money)
+
+**`CastileAndLeonMultipleBirthDeduction`**
+
+- entradas: `birth_or_adoption_deduction_amounts` (list of money), `last_multiple_birth_or_adoption_year` (integer), `tax_year` (integer)
+- internos: `additional_deduction_applies` (boolean), `additional_multiple_birth_amount` (money), `children_count` (integer), `multiple_birth_amount` (money), `multiple_birth_percentage` (decimal), `years_since_last_multiple_birth` (integer)
+- sub-scopes: —
+- salidas: `multiple_birth_deduction` (money)
+
+### `CastileAndLeon_scale` — `src/ccaa/2026/castilla_y_leon/castileandleon_scale.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`CastileAndLeonGeneralScale`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
+- internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
+- sub-scopes: —
+- salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`CastileAndLeonGrossTax`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+- sub-scopes: —
+- salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
+
+**`CastileAndLeonMinimumAllocation`**
+
+- entradas: `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `minimum_not_in_general_base` (money)
+- sub-scopes: —
+- salidas: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+
+**`CastileAndLeonSavingsScale`**
+
+- entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
+- internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
+- sub-scopes: —
+- salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
+
+### `CastileAndLeon_tax_liability` — `src/ccaa/2026/castilla_y_leon/castileandleon_tax_liability.catala_en.md`
+
+Dependencias: `CastileAndLeon_scale`, `Fiscal_types`
+
+#### Scopes
+
+**`CastileAndLeonTaxLiability`**
+
+- entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
+- sub-scopes: —
+- salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
+
+### `CastileAndLeon_young_tenant_deductions` — `src/ccaa/2026/castilla_y_leon/castileandleon_young_tenant_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CastileAndLeonYoungTenantDeduction`**
+
+- entradas: `accrual_date` (date), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `rent_contracts` (list of CastileAndLeonRentContract), `savings_tax_base` (money), `state_personal_and_family_allowance` (money), `taxpayer_birth_date` (date)
+- internos: `contract_amounts` (list of money), `income_limit_met` (boolean), `joint_maximum_deduction` (money), `rents_net_of_aids_limit` (money), `taxpayer_age` (integer), `total_public_housing_aid` (money), `total_rent_amount_paid` (money)
+- sub-scopes: —
+- salidas: `young_tenant_deduction` (money)
+
+#### Estructuras
+
+**`CastileAndLeonRentContract`**
+
+- datos: `distance_to_provincial_capital_km` (integer), `municipality_population` (integer), `public_housing_aid_received` (money), `rent_amount_paid` (money)
 
 ### `Catalonia_angel_investor_deduction` — `src/ccaa/2026/cataluna/catalonia_angel_investor_deduction.catala_en.md`
 
@@ -3239,6 +4371,389 @@ Dependencias: `BalearicIslands_scale`, `Fiscal_types`
 - sub-scopes: —
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
+### `LaRioja_agrarian_and_celiac_deductions` — `src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaAgrarianFeesDeduction`**
+
+- entradas: `contributors_meeting_requirements` (integer), `fees_paid` (money)
+- internos: `deduction_limit` (money)
+- sub-scopes: —
+- salidas: `agrarian_fees_deduction` (money)
+
+**`LaRiojaCeliacDeduction`**
+
+- entradas: `family_members` (list of LaRiojaCeliacFamilyMember)
+- internos: `member_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `celiac_deduction` (money)
+
+#### Estructuras
+
+**`LaRiojaCeliacFamilyMember`**
+
+- datos: `celiac_condition_certified` (boolean), `taxpayers_sharing_deduction` (integer)
+
+### `LaRioja_birth_and_adoption_deduction` — `src/ccaa/2026/la_rioja/larioja_birth_and_adoption_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaBirthOrAdoptionDeduction`**
+
+- entradas: `born_or_adopted_children` (list of LaRiojaBornOrAdoptedChild), `filing_mode` (Fiscal_types.FilingMode), `taxpayers_sharing_deduction` (integer)
+- internos: `child_deduction_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `birth_or_adoption_deduction` (money)
+
+#### Estructuras
+
+**`LaRiojaBornOrAdoptedChild`**
+
+- datos: `child_order` (integer), `multiple_birth` (boolean), `other_parent_child_order` (optional of integer)
+
+### `LaRioja_childcare_deductions` — `src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaChildcareDeduction`**
+
+- entradas: `children` (list of LaRiojaChildcareExpense), `income_limit_met` (boolean), `taxpayers_sharing_deduction` (integer)
+- internos: `child_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `childcare_deduction` (money)
+
+**`LaRiojaSmallMunicipalityChildcareDeduction`**
+
+- entradas: `children` (list of LaRiojaChildcareExpense), `income_limit_met` (boolean), `taxpayers_sharing_deduction` (integer)
+- internos: `child_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `small_municipality_childcare_deduction` (money)
+
+**`LaRiojaUnderThreeMonthlyDeduction`**
+
+- entradas: `children` (list of LaRiojaUnderThreeChildMonths), `taxpayers_sharing_deduction` (integer)
+- internos: `child_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `under_three_monthly_deduction` (money)
+
+#### Estructuras
+
+**`LaRiojaChildcareExpense`**
+
+- datos: `deductible_childcare_expenses` (money)
+
+**`LaRiojaUnderThreeChildMonths`**
+
+- datos: `qualifying_months` (integer)
+
+### `LaRioja_deduction_limits` — `src/ccaa/2026/la_rioja/larioja_deduction_limits.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaDeductionsIncomeLimits`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_taxable_base` (money), `savings_taxable_base` (money)
+- internos: `general_base_limit` (money)
+- sub-scopes: —
+- salidas: `income_limit_met` (boolean)
+
+### `LaRioja_emancipated_young_deductions` — `src/ccaa/2026/la_rioja/larioja_emancipated_young_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaInternetAccessDeduction`**
+
+- entradas: `accrual_date` (date), `annual_expenses` (money), `income_limit_met` (boolean), `resident_in_small_municipality` (boolean), `single_parent_family_unit` (boolean), `taxpayer_birth_date` (date), `taxpayers_sharing_deduction` (integer)
+- internos: `applicable_rate` (decimal), `deduction_before_proration` (decimal), `young_taxpayer` (boolean)
+- sub-scopes: —
+- salidas: `internet_access_deduction` (money)
+
+**`LaRiojaUtilitiesDeduction`**
+
+- entradas: `accrual_date` (date), `annual_expenses` (money), `income_limit_met` (boolean), `resident_in_small_municipality` (boolean), `single_parent_family_unit` (boolean), `taxpayer_birth_date` (date), `taxpayers_sharing_deduction` (integer)
+- internos: `applicable_rate` (decimal), `deduction_before_proration` (decimal), `young_taxpayer` (boolean)
+- sub-scopes: —
+- salidas: `utilities_deduction` (money)
+
+### `LaRioja_foster_care_deduction` — `src/ccaa/2026/la_rioja/larioja_foster_care_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaFosterCareDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `foster_placements` (list of LaRiojaFosterPlacement), `taxpayers_sharing_deduction` (integer)
+- internos: `individual_placement_amounts` (list of decimal), `short_stays_amount` (decimal), `short_stays_total_days` (integer)
+- sub-scopes: —
+- salidas: `foster_care_deduction` (money)
+
+#### Estructuras
+
+**`LaRiojaFosterPlacement`**
+
+- datos: `adopted_by_same_family_in_period` (boolean), `cohabitation_days` (integer)
+
+### `LaRioja_minimum` — `src/ccaa/2026/la_rioja/larioja_minimum.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Minimo_personal`
+
+#### Scopes
+
+**`LaRiojaDescendantsDisabilityAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_descendants` (list of Minimo_personal.Descendant)
+- internos: `descendants_disability_amounts` (list of money), `descendants_prorated_disability_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_descendants_disability_allowance` (money)
+
+**`LaRiojaPersonalAndFamilyAllowance`**
+
+- entradas: `regional_descendants_disability_allowance` (money), `state_descendants_disability_allowance` (money), `state_personal_and_family_allowance` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_personal_and_family_allowance` (money)
+
+### `LaRioja_patronage_and_heritage_deductions` — `src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaAuthorsCulturalGoodsDonationDeduction`**
+
+- entradas: `cultural_goods_valuation` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `authors_cultural_goods_donation_deduction` (money)
+
+**`LaRiojaCulturalCompaniesDonationsDeduction`**
+
+- entradas: `donations_to_cultural_companies` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `cultural_companies_donations_deduction` (money)
+
+**`LaRiojaHeritageConservationDeduction`**
+
+- entradas: `conservation_amounts` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `heritage_conservation_deduction` (money)
+
+**`LaRiojaPatronageDeductionsLimit`**
+
+- entradas: `article_68_2_to_68_5_deductions` (money), `other_regional_deductions` (list of money), `patronage_and_heritage_deductions` (list of money), `regional_gross_tax` (money)
+- internos: `available_net_tax_liability` (decimal), `half_of_article_68_2_to_68_5_deductions` (decimal), `thirty_percent_limit` (money), `total_before_limit` (decimal)
+- sub-scopes: —
+- salidas: `patronage_and_heritage_deductions_total` (money), `patronage_deductions_limit` (money)
+
+**`LaRiojaPatronageDonationsDeduction`**
+
+- entradas: `heritage_donations` (money), `promotion_donations` (money)
+- internos: `heritage_donation_amount` (decimal), `joint_limit` (money), `promotion_donation_amount` (decimal)
+- sub-scopes: —
+- salidas: `heritage_patronage_donations_deduction` (money), `promotion_donations_deduction` (money)
+
+### `LaRioja_rural_and_disability_works_deductions` — `src/ccaa/2026/la_rioja/larioja_rural_and_disability_works_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaDisabilityHomeWorksDeduction`**
+
+- entradas: `amounts_satisfied` (money), `transitional_rehabilitation_deduction_base` (money)
+- internos: `deduction_base` (money), `maximum_base` (money)
+- sub-scopes: —
+- salidas: `disability_home_works_deduction` (money)
+
+**`LaRiojaRuralSecondHomeDeduction`**
+
+- entradas: `amounts_invested` (money), `state_home_investment_deduction_base` (money)
+- internos: `deduction_base` (money), `maximum_base` (money)
+- sub-scopes: —
+- salidas: `rural_second_home_deduction` (money)
+
+### `LaRioja_scale` — `src/ccaa/2026/la_rioja/larioja_scale.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaGeneralScale`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
+- internos: `art_75_applies` (boolean), `full_scale_gross_tax` (money), `minimum_scale_gross_tax` (money), `scale_base` (money)
+- sub-scopes: —
+- salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`LaRiojaGrossTax`**
+
+- entradas: `general_base_regional_gross_tax` (money), `savings_base_regional_gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
+
+**`LaRiojaMinimumAllocation`**
+
+- entradas: `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `minimum_not_in_general_base` (money)
+- sub-scopes: —
+- salidas: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+
+**`LaRiojaSavingsScale`**
+
+- entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
+- internos: `art_76_scale` (list of Fiscal_math.ScaleBracket), `full_scale_gross_tax` (money), `minimum_scale_gross_tax` (money)
+- sub-scopes: —
+- salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
+
+### `LaRioja_small_municipality_home_deduction` — `src/ccaa/2026/la_rioja/larioja_small_municipality_home_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaSmallMunicipalityHomeDeduction`**
+
+- entradas: `amounts_satisfied` (money)
+- internos: `deduction_base` (money), `maximum_base` (money)
+- sub-scopes: —
+- salidas: `small_municipality_home_deduction` (money)
+
+### `LaRioja_sport_and_ela_deductions` — `src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaElaDeduction`**
+
+- entradas: `amounts_paid` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `deduction_before_proration` (decimal)
+- sub-scopes: —
+- salidas: `ela_deduction` (money)
+
+**`LaRiojaSportDeduction`**
+
+- entradas: `accrual_date` (date), `expenses` (list of LaRiojaSportExpense), `taxpayers_sharing_deduction` (integer)
+- internos: `expense_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `sport_deduction` (money)
+
+#### Estructuras
+
+**`LaRiojaSportExpense`**
+
+- datos: `amounts_paid` (money), `beneficiary_disability_level` (Fiscal_types.DisabilityLevel), `beneficiary_over_65` (boolean)
+
+### `LaRioja_tax_liability` — `src/ccaa/2026/la_rioja/larioja_tax_liability.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaTaxLiability`**
+
+- entradas: `article_68_2_to_68_5_deductions` (money), `general_base_regional_gross_tax` (money), `patronage_and_heritage_deductions_total` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_base_regional_gross_tax` (money), `state_personal_and_family_allowance` (money)
+- internos: `half_of_article_68_2_to_68_5_deductions` (decimal), `regional_deductions_total` (decimal), `regional_net_tax_liability_before_floor` (decimal)
+- sub-scopes: —
+- salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
+
+### `LaRioja_transitional_home_deductions` — `src/ccaa/2026/la_rioja/larioja_transitional_home_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaTransitionalAcquisitionDeduction`**
+
+- entradas: `accrual_date` (date), `amounts_satisfied` (money), `income_limit_met` (boolean), `state_home_investment_deduction_base` (money), `taxpayer_birth_date` (date)
+- internos: `applicable_rate` (decimal), `deduction_base` (money), `maximum_base` (money), `young_taxpayer` (boolean)
+- sub-scopes: —
+- salidas: `transitional_acquisition_deduction` (money)
+
+**`LaRiojaTransitionalRehabilitationDeduction`**
+
+- entradas: `accrual_date` (date), `amounts_satisfied` (money), `filing_mode` (Fiscal_types.FilingMode), `income_limit_met` (boolean), `state_home_investment_deduction_base` (money), `taxpayer_birth_date` (date)
+- internos: `applicable_rate` (decimal), `deduction_base` (money), `maximum_base` (money), `young_taxpayer` (boolean)
+- sub-scopes: —
+- salidas: `transitional_rehabilitation_deduction` (money), `transitional_rehabilitation_deduction_base` (money)
+
+### `LaRioja_vehicle_deductions` — `src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaBicycleDeduction`**
+
+- entradas: `bicycles` (list of LaRiojaBicyclePurchase), `invoice_holders` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `bicycle_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `bicycle_deduction` (money)
+
+**`LaRiojaElectricVehicleDeduction`**
+
+- entradas: `purchases` (list of LaRiojaElectricVehiclePurchase), `state_electric_vehicle_deduction_in_force` (boolean)
+- internos: `maximum_deduction` (money), `purchase_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `electric_vehicle_deduction` (money)
+
+#### Estructuras
+
+**`LaRiojaBicyclePurchase`**
+
+- datos: `acquisition_amount` (money)
+
+**`LaRiojaElectricVehiclePurchase`**
+
+- datos: `acquisition_amount` (money), `category` (LaRiojaElectricVehicleCategory)
+
+#### Enumeraciones
+
+**`LaRiojaElectricVehicleCategory`**
+
+- variantes: `PassengerCarM1`, `LightTruckN1`, `MopedL1e`, `TricycleL2e`, `LightQuadricycleL6e`, `HeavyQuadricycleL7e`, `MotorcycleL3e`, `TricycleL5e`, `PowerAssistedBicycle`
+
+### `LaRioja_young_home_deductions` — `src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LaRiojaYoungHomeInvestmentDeduction`**
+
+- entradas: `accrual_date` (date), `amounts_satisfied` (money), `income_limit_met` (boolean), `taxpayer_birth_date` (date), `transitional_home_deduction_applies` (boolean)
+- internos: `deduction_base` (money), `maximum_base` (money), `young_taxpayer` (boolean)
+- sub-scopes: —
+- salidas: `young_home_investment_deduction` (money)
+
+**`LaRiojaYoungHomeRentDeduction`**
+
+- entradas: `accrual_date` (date), `home_investment_deduction_applies` (boolean), `income_limit_met` (boolean), `rental_contracts` (list of LaRiojaRentalContract), `taxpayer_birth_date` (date), `taxpayers_sharing_deduction` (integer)
+- internos: `contract_amounts` (list of decimal), `deduction_total` (decimal), `young_taxpayer` (boolean)
+- sub-scopes: —
+- salidas: `young_home_rent_deduction` (money)
+
+#### Estructuras
+
+**`LaRiojaRentalContract`**
+
+- datos: `housing_in_small_municipality` (boolean), `non_subsidised_rent_paid` (money)
+
 ### `Madrid_ascendants_and_selfemployment_deductions` — `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md`
 
 Dependencias: —
@@ -3611,6 +5126,414 @@ Dependencias: —
 - internos: `deduction_amount` (decimal)
 - sub-scopes: —
 - salidas: `vacant_housing_lease_deduction` (money)
+
+### `Murcia_birth_and_disability_deductions` — `src/ccaa/2026/murcia/murcia_birth_and_disability_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaBirthOrAdoptionDeduction`**
+
+- entradas: `child_birth_order` (integer), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `income_limit_met` (boolean), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `birth_or_adoption_deduction` (money)
+
+**`MurciaTaxpayerDisabilityDeduction`**
+
+- entradas: `general_tax_base` (money), `savings_tax_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: `income_limit_met` (boolean), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `taxpayer_disability_deduction` (money)
+
+### `Murcia_business_investment_deductions` — `src/ccaa/2026/murcia/murcia_business_investment_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaMabInvestmentDeduction`**
+
+- entradas: `investment_amount` (money), `requirements_met` (boolean)
+- internos: `coefficient` (decimal), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `mab_investment_deduction` (money)
+
+**`MurciaNewEntityInvestmentDeduction`**
+
+- entradas: `investment_amount` (money), `requirements_met` (boolean)
+- internos: `coefficient` (decimal), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `new_entity_investment_deduction` (money)
+
+**`MurciaSocialEconomyInvestmentDeduction`**
+
+- entradas: `investment_amount` (money), `requirements_met` (boolean)
+- internos: `coefficient` (decimal), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `social_economy_investment_deduction` (money)
+
+### `Murcia_childcare_deduction` — `src/ccaa/2026/murcia/murcia_childcare_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaChildcareDeduction`**
+
+- entradas: `descendants` (list of MurciaChildcareExpense), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `amount_per_descendant` (list of decimal), `coefficient` (decimal), `income_limit_met` (boolean), `maximum_deduction_per_descendant` (money)
+- sub-scopes: —
+- salidas: `childcare_deduction` (money)
+
+#### Estructuras
+
+**`MurciaChildcareExpense`**
+
+- datos: `childcare_expense` (money), `public_scholarship_amount` (money)
+
+### `Murcia_donations_deductions` — `src/ccaa/2026/murcia/murcia_donations_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaBiosanitaryResearchDonationDeduction`**
+
+- entradas: `donations_to_biosanitary_research` (money), `regional_patronage_tax_credit_applied` (boolean), `state_donation_deduction_base` (money)
+- internos: `coefficient` (decimal), `deductible_base` (decimal)
+- sub-scopes: —
+- salidas: `biosanitary_research_donation_deduction` (money)
+
+**`MurciaCulturalHeritageAssetDonationDeduction`**
+
+- entradas: `donated_asset_book_value` (money), `donated_asset_market_value` (money), `donated_asset_patrimonial_value` (money), `regional_patronage_tax_credit_applied` (boolean)
+- internos: `book_or_patrimonial_value` (money), `coefficient` (decimal), `deductible_base` (money)
+- sub-scopes: —
+- salidas: `cultural_heritage_asset_donation_deduction` (money)
+
+**`MurciaCulturalPatronageDonationDeduction`**
+
+- entradas: `donations_to_cultural_patronage` (money), `regional_patronage_tax_credit_applied` (boolean), `state_donation_deduction_base` (money)
+- internos: `coefficient` (decimal), `deductible_base` (decimal)
+- sub-scopes: —
+- salidas: `cultural_patronage_donation_deduction` (money)
+
+### `Murcia_education_and_health_expense_deductions` — `src/ccaa/2026/murcia/murcia_education_and_health_expense_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaLanguageLearningDeduction`**
+
+- entradas: `entitled_children` (list of MurciaLanguageCourseExpense), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `amount_per_child` (list of decimal), `income_limit_met` (boolean), `maximum_deduction_per_child` (money)
+- sub-scopes: —
+- salidas: `language_learning_deduction` (money)
+
+**`MurciaOpticalAidDeduction`**
+
+- entradas: `optical_aid_expenses` (money)
+- internos: `coefficient` (decimal), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `optical_aid_deduction` (money)
+
+**`MurciaRareDiseaseDeduction`**
+
+- entradas: `rare_disease_expenses` (money)
+- internos: `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `rare_disease_deduction` (money)
+
+#### Estructuras
+
+**`MurciaLanguageCourseExpense`**
+
+- datos: `language_course_expense` (money)
+
+### `Murcia_energy_and_electric_vehicle_deductions` — `src/ccaa/2026/murcia/murcia_energy_and_electric_vehicle_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaElectricVehiclePurchaseDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `public_subsidies_amount` (money), `savings_tax_base` (money), `taxpayers_sharing_deduction` (integer), `vehicle_acquisition_value` (money), `vehicle_kind` (MurciaElectricVehicleKind)
+- internos: `coefficient` (decimal), `maximum_deduction` (money), `maximum_deduction_base` (money), `total_income` (money)
+- sub-scopes: —
+- salidas: `electric_vehicle_purchase_deduction` (money)
+
+**`MurciaRenewableEnergyInstallationDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `installation_amounts` (money), `invested_share` (decimal), `public_subsidies_amount` (money), `savings_tax_base` (money)
+- internos: `coefficient` (decimal), `maximum_deduction` (money), `maximum_deduction_base` (money), `total_income` (money)
+- sub-scopes: —
+- salidas: `renewable_energy_installation_deduction` (money)
+
+#### Estructuras
+
+**`MurciaElectricVehicleKind`**
+
+- datos: `eight_or_nine_seat_bev` (boolean), `vehicle_category` (MurciaElectricVehicleCategory)
+
+#### Enumeraciones
+
+**`MurciaElectricVehicleCategory`**
+
+- variantes: `PassengerCar`, `Motorcycle`, `Moped`
+
+### `Murcia_foster_care_deduction` — `src/ccaa/2026/murcia/murcia_foster_care_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaUnpaidFosterCareDeduction`**
+
+- entradas: `fostered_persons` (list of MurciaFosterCarePerson)
+- internos: `amount_per_person` (list of decimal), `maximum_deduction_per_person` (money)
+- sub-scopes: —
+- salidas: `unpaid_foster_care_deduction` (money)
+
+#### Estructuras
+
+**`MurciaFosterCarePerson`**
+
+- datos: `age` (integer), `cohabitation_days` (integer), `disability_level` (Fiscal_types.DisabilityLevel), `fourth_degree_or_closer_kinship` (boolean), `received_regional_subsidies` (boolean), `taxpayers_sharing_deduction` (integer)
+
+### `Murcia_household_care_deductions` — `src/ccaa/2026/murcia/murcia_household_care_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaAscendantCareReconciliationDeduction`**
+
+- entradas: `general_tax_base` (money), `household_employee_contributions` (money), `requirements_met` (boolean), `savings_tax_base` (money)
+- internos: `coefficient` (decimal), `income_limit_met` (boolean), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `ascendant_care_reconciliation_deduction` (money)
+
+**`MurciaChildcareReconciliationDeduction`**
+
+- entradas: `family_unit_tax_bases_sum` (money), `household_employee_contributions` (money), `requirements_met` (boolean)
+- internos: `coefficient` (decimal), `income_limit_met` (boolean), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `childcare_reconciliation_deduction` (money)
+
+**`MurciaHouseholdCareDeductionLimit`**
+
+- entradas: `ascendant_care_reconciliation_deduction` (money), `childcare_reconciliation_deduction` (money), `has_contracted_distinct_persons` (boolean)
+- internos: `combined_deduction` (money)
+- sub-scopes: —
+- salidas: `combined_household_care_deductions` (money)
+
+### `Murcia_housing_deductions` — `src/ccaa/2026/murcia/murcia_housing_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaHousingInvestmentDeduction`**
+
+- entradas: `accrual_date` (date), `general_tax_base` (money), `housing_investment_amounts` (money), `savings_tax_base` (money), `state_housing_deduction_base` (money), `taxpayer_birth_date` (date)
+- internos: `age_requirement_met` (boolean), `coefficient` (decimal), `income_limit_met` (boolean), `maximum_deduction` (money), `maximum_deduction_base` (money), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `housing_investment_deduction` (money)
+
+**`MurciaLargeFamilyHousingDeduction`**
+
+- entradas: `housing_acquisition_amounts` (money), `large_family_category` (MurciaLargeFamilyCategory)
+- internos: `coefficient` (decimal), `maximum_deduction_base` (money)
+- sub-scopes: —
+- salidas: `large_family_housing_deduction` (money)
+
+#### Enumeraciones
+
+**`MurciaLargeFamilyCategory`**
+
+- variantes: `General`, `Special`
+
+### `Murcia_rent_deduction` — `src/ccaa/2026/murcia/murcia_rent_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaPrimaryResidenceRentDeduction`**
+
+- entradas: `accrual_date` (date), `disability_level` (Fiscal_types.DisabilityLevel), `entitled_to_home_investment_deduction` (boolean), `general_tax_base` (money), `large_family_title` (boolean), `owns_over_half_of_another_dwelling` (boolean), `rent_amounts` (money), `savings_tax_base` (money), `state_personal_and_family_allowance` (money), `taxpayer_birth_date` (date), `taxpayers_sharing_deduction` (integer)
+- internos: `coefficient` (decimal), `income_limit_met` (boolean), `maximum_deduction` (money), `subjective_requirement_met` (boolean), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `primary_residence_rent_deduction` (money)
+
+### `Murcia_scale` — `src/ccaa/2026/murcia/murcia_scale.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`, `State_gross_tax`
+
+#### Scopes
+
+**`MurciaGeneralScale`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `minimum_in_general_base` (money)
+- internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
+- sub-scopes: —
+- salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`MurciaGrossTax`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `minimum_in_general_base` (money), `minimum_in_savings_base` (money)
+- sub-scopes: —
+- salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
+
+**`MurciaMinimumAllocation`**
+
+- entradas: `general_taxable_base` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `minimum_not_in_general_base` (money)
+- sub-scopes: —
+- salidas: `minimum_in_general_base` (money), `minimum_in_savings_base` (money)
+
+**`MurciaSavingsScale`**
+
+- entradas: `minimum_in_savings_base` (money), `savings_taxable_base` (money)
+- internos: `regional_savings_minimum_tax` (money)
+- sub-scopes: —
+- salidas: `regional_savings_gross_tax` (money)
+
+### `Murcia_school_materials_deduction` — `src/ccaa/2026/murcia/murcia_school_materials_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaSchoolMaterialsDeduction`**
+
+- entradas: `descendants` (list of MurciaSchoolMaterialsDescendant), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `large_family_title` (boolean), `savings_tax_base` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `amount_per_descendant` (list of decimal), `income_limit_met` (boolean), `maximum_deduction_per_descendant` (money)
+- sub-scopes: —
+- salidas: `school_materials_deduction` (money)
+
+#### Estructuras
+
+**`MurciaSchoolMaterialsDescendant`**
+
+- datos: `scholarship_amount` (money)
+
+### `Murcia_single_parent_family_deduction` — `src/ccaa/2026/murcia/murcia_single_parent_family_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaSingleParentFamilyDeduction`**
+
+- entradas: `dependent_descendants_income_limit_met` (boolean), `exempt_food_annuities` (money), `general_tax_base` (money), `savings_tax_base` (money), `single_parent_family` (boolean)
+- internos: `income_limit_met` (boolean), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `single_parent_family_deduction` (money)
+
+### `Murcia_sport_veterinary_and_internet_deductions` — `src/ccaa/2026/murcia/murcia_sport_veterinary_and_internet_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaInternetAccessDeduction`**
+
+- entradas: `internet_access_amounts` (money), `municipality_population` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `coefficient` (decimal), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `internet_access_deduction` (money)
+
+**`MurciaSportAndHealthyActivitiesDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `sport_expenses` (money), `taxpayer_age` (integer)
+- internos: `coefficient` (decimal), `income_limit_met` (boolean), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `sport_and_healthy_activities_deduction` (money)
+
+**`MurciaVeterinaryExpensesDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `veterinary_expenses` (money)
+- internos: `coefficient` (decimal), `income_limit_met` (boolean), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `veterinary_expenses_deduction` (money)
+
+### `Murcia_tax_liability` — `src/ccaa/2026/murcia/murcia_tax_liability.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Murcia_scale`
+
+#### Scopes
+
+**`MurciaTaxLiability`**
+
+- entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `article_68_half_of_deductions` (decimal), `regional_deductions_total` (decimal), `regional_net_tax_liability_before_floor` (money), `total_deductions` (decimal)
+- sub-scopes: —
+- salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_net_tax_liability` (money), `regional_personal_and_family_allowance` (money), `regional_savings_gross_tax` (money)
+
+### `Murcia_transitional_housing_deductions` — `src/ccaa/2026/murcia/murcia_transitional_housing_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaPre2013HousingDeduction`**
+
+- entradas: `housing_investment_amounts` (money)
+- internos: `coefficient` (decimal), `maximum_deduction_base` (money)
+- sub-scopes: —
+- salidas: `pre2013_housing_deduction` (money)
+
+**`MurciaTransitionalHousingDeduction`**
+
+- entradas: `general_tax_base` (money), `housing_investment_amounts` (money), `new_construction_housing` (boolean), `savings_tax_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `coefficient` (decimal), `general_base_after_allowance` (money), `increased_rate_applies` (boolean)
+- sub-scopes: —
+- salidas: `transitional_housing_deduction` (money)
+
+### `Murcia_water_and_charging_deductions` — `src/ccaa/2026/murcia/murcia_water_and_charging_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaElectricVehicleChargingPointDeduction`**
+
+- entradas: `charging_point_installation_cost` (money), `public_subsidies_amount` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `coefficient` (decimal), `maximum_deduction_base` (money)
+- sub-scopes: —
+- salidas: `electric_vehicle_charging_point_deduction` (money)
+
+**`MurciaWaterSavingDeviceDeduction`**
+
+- entradas: `water_saving_device_investment` (money)
+- internos: `coefficient` (decimal), `maximum_deduction` (money), `maximum_deduction_base` (money)
+- sub-scopes: —
+- salidas: `water_saving_device_deduction` (money)
+
+### `Murcia_working_women_deduction` — `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`MurciaWorkingWomenDeduction`**
+
+- entradas: `days_in_tax_period` (integer), `dependent_persons_count` (integer), `entitled_children` (list of MurciaWorkingWomanChild), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `requirements_met` (boolean), `savings_tax_base` (money)
+- internos: `amount_per_child` (list of decimal), `apportionment_factor` (decimal), `dependent_person_amount` (decimal), `income_limit_met` (boolean)
+- sub-scopes: —
+- salidas: `working_women_deduction` (money)
+
+#### Estructuras
+
+**`MurciaWorkingWomanChild`**
+
+- datos: `birth_order` (integer), `days_worked` (integer)
 
 ### `Fiscal_math` — `src/core/fiscal_math.catala_en.md`
 
@@ -4435,6 +6358,37 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `AndaluciaTaxpayerAllowance` | scope | `Andalucia_minimum` | `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md` |
 | `AndaluciaTaxpayerDisabilityDeduction` | scope | `Andalucia_disability_deductions` | `src/ccaa/2026/andalucia/andalucia_disability_deductions.catala_en.md` |
 | `AndaluciaVeterinaryExpensesDeduction` | scope | `Andalucia_sport_veterinary_and_celiac_deductions` | `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md` |
+| `AragonAutonomyTrainingDeduction` | scope | `Aragon_support_classes_and_autonomy_training_deductions` | `src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md` |
+| `AragonBirthOrAdoptionChild` | structure | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` |
+| `AragonBornOrAdoptedChild` | structure | `Aragon_birth_and_disability_deductions` | `src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md` |
+| `AragonChildcareDeduction` | scope | `Aragon_childcare_deduction` | `src/ccaa/2026/aragon/aragon_childcare_deduction.catala_en.md` |
+| `AragonChildcareExpense` | structure | `Aragon_childcare_deduction` | `src/ccaa/2026/aragon/aragon_childcare_deduction.catala_en.md` |
+| `AragonDacionEnPagoRentDeduction` | scope | `Aragon_rent_deductions` | `src/ccaa/2026/aragon/aragon_rent_deductions.catala_en.md` |
+| `AragonDependentCareDeduction` | scope | `Aragon_dependent_care_deduction` | `src/ccaa/2026/aragon/aragon_dependent_care_deduction.catala_en.md` |
+| `AragonDependentPerson` | structure | `Aragon_dependent_care_deduction` | `src/ccaa/2026/aragon/aragon_dependent_care_deduction.catala_en.md` |
+| `AragonDepopulationResidenceDeduction` | scope | `Aragon_depopulation_residence_deduction` | `src/ccaa/2026/aragon/aragon_depopulation_residence_deduction.catala_en.md` |
+| `AragonDescendantTrainingExpense` | structure | `Aragon_support_classes_and_autonomy_training_deductions` | `src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md` |
+| `AragonDisabledChildBirthDeduction` | scope | `Aragon_birth_and_disability_deductions` | `src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md` |
+| `AragonEcologicalAndResearchDonationsDeduction` | scope | `Aragon_ecological_and_research_donations_deduction` | `src/ccaa/2026/aragon/aragon_ecological_and_research_donations_deduction.catala_en.md` |
+| `AragonFirstAndSecondChildRuralDeduction` | scope | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` |
+| `AragonGeneralScale` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
+| `AragonGrossTax` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
+| `AragonInternationalAdoptionDeduction` | scope | `Aragon_adoption_and_first_child_deductions` | `src/ccaa/2026/aragon/aragon_adoption_and_first_child_deductions.catala_en.md` |
+| `AragonMABExpansionInvestmentDeduction` | scope | `Aragon_investment_deductions` | `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md` |
+| `AragonMinimumAllocation` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
+| `AragonNewCompanyInvestmentDeduction` | scope | `Aragon_investment_deductions` | `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md` |
+| `AragonOver70Deduction` | scope | `Aragon_senior_and_transport_deductions` | `src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md` |
+| `AragonRuralHousingDeduction` | scope | `Aragon_rural_housing_deductions` | `src/ccaa/2026/aragon/aragon_rural_housing_deductions.catala_en.md` |
+| `AragonSavingsScale` | scope | `Aragon_scale` | `src/ccaa/2026/aragon/aragon_scale.catala_en.md` |
+| `AragonSchoolMaterialsDeduction` | scope | `Aragon_school_materials_deduction` | `src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md` |
+| `AragonSchoolMaterialsExpense` | structure | `Aragon_school_materials_deduction` | `src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md` |
+| `AragonSocialEconomyInvestmentDeduction` | scope | `Aragon_investment_deductions` | `src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md` |
+| `AragonSocialHousingRentDeduction` | scope | `Aragon_rent_deductions` | `src/ccaa/2026/aragon/aragon_rent_deductions.catala_en.md` |
+| `AragonSupportClassesDeduction` | scope | `Aragon_support_classes_and_autonomy_training_deductions` | `src/ccaa/2026/aragon/aragon_support_classes_and_autonomy_training_deductions.catala_en.md` |
+| `AragonTaxLiability` | scope | `Aragon_tax_liability` | `src/ccaa/2026/aragon/aragon_tax_liability.catala_en.md` |
+| `AragonTerrorismVictimHousingDeduction` | scope | `Aragon_rural_housing_deductions` | `src/ccaa/2026/aragon/aragon_rural_housing_deductions.catala_en.md` |
+| `AragonThirdOrLaterChildDeduction` | scope | `Aragon_birth_and_disability_deductions` | `src/ccaa/2026/aragon/aragon_birth_and_disability_deductions.catala_en.md` |
+| `AragonTransportPassDeduction` | scope | `Aragon_senior_and_transport_deductions` | `src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md` |
 | `Ascendant` | structure | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
 | `AscendantsAllowance` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
 | `AsturiasAlsSubsidyDeduction` | scope | `Asturias_subsidy_and_celiac_deductions` | `src/ccaa/2026/asturias/asturias_subsidy_and_celiac_deductions.catala_en.md` |
@@ -4527,6 +6481,57 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `BeckhamFamilyRelationship` | enumeration | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` |
 | `BeckhamTaxLiability` | scope | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` |
 | `BusinessIncomeReductions` | scope | `Business_objective_and_reductions` | `src/lirpf/2026/business_objective_and_reductions.catala_en.md` |
+| `CanariasAidReducedDeductionBase` | scope | `Canarias_deduction_limits` | `src/ccaa/2026/canarias/canarias_deduction_limits.catala_en.md` |
+| `CanariasAscendantsAllowance` | scope | `Canarias_minimum` | `src/ccaa/2026/canarias/canarias_minimum.catala_en.md` |
+| `CanariasBirthOrAdoptionDeduction` | scope | `Canarias_birth_and_large_family_deductions` | `src/ccaa/2026/canarias/canarias_birth_and_large_family_deductions.catala_en.md` |
+| `CanariasBuiltHeritageRestorationDeduction` | scope | `Canarias_built_heritage_and_home_investment_deductions` | `src/ccaa/2026/canarias/canarias_built_heritage_and_home_investment_deductions.catala_en.md` |
+| `CanariasChildcareDeduction` | scope | `Canarias_foster_care_and_childcare_deductions` | `src/ccaa/2026/canarias/canarias_foster_care_and_childcare_deductions.catala_en.md` |
+| `CanariasChildcareExpense` | structure | `Canarias_foster_care_and_childcare_deductions` | `src/ccaa/2026/canarias/canarias_foster_care_and_childcare_deductions.catala_en.md` |
+| `CanariasCompanyInvestmentDeduction` | scope | `Canarias_company_investment_deduction` | `src/ccaa/2026/canarias/canarias_company_investment_deduction.catala_en.md` |
+| `CanariasCulturalDonationsDeduction` | scope | `Canarias_cultural_and_nonprofit_donations` | `src/ccaa/2026/canarias/canarias_cultural_and_nonprofit_donations.catala_en.md` |
+| `CanariasDeductionIncomeLimit` | scope | `Canarias_deduction_limits` | `src/ccaa/2026/canarias/canarias_deduction_limits.catala_en.md` |
+| `CanariasDeductionsTotalLimit` | scope | `Canarias_deduction_limits` | `src/ccaa/2026/canarias/canarias_deduction_limits.catala_en.md` |
+| `CanariasDeedInLieuRentDeduction` | scope | `Canarias_primary_residence_rent_deductions` | `src/ccaa/2026/canarias/canarias_primary_residence_rent_deductions.catala_en.md` |
+| `CanariasDescendantsAllowance` | scope | `Canarias_minimum` | `src/ccaa/2026/canarias/canarias_minimum.catala_en.md` |
+| `CanariasDisabilityAllowance` | scope | `Canarias_minimum` | `src/ccaa/2026/canarias/canarias_minimum.catala_en.md` |
+| `CanariasDisabilityHomeAdaptationDeduction` | scope | `Canarias_home_works_deductions` | `src/ccaa/2026/canarias/canarias_home_works_deductions.catala_en.md` |
+| `CanariasDisabledDependentDeduction` | scope | `Canarias_health_and_care_deductions` | `src/ccaa/2026/canarias/canarias_health_and_care_deductions.catala_en.md` |
+| `CanariasDonationRecipient` | structure | `Canarias_cultural_and_nonprofit_donations` | `src/ccaa/2026/canarias/canarias_cultural_and_nonprofit_donations.catala_en.md` |
+| `CanariasEcologicalDonationsDeduction` | scope | `Canarias_ecological_and_heritage_donations` | `src/ccaa/2026/canarias/canarias_ecological_and_heritage_donations.catala_en.md` |
+| `CanariasEnergyRehabilitationDeduction` | scope | `Canarias_home_works_deductions` | `src/ccaa/2026/canarias/canarias_home_works_deductions.catala_en.md` |
+| `CanariasFosterCareDeduction` | scope | `Canarias_foster_care_and_childcare_deductions` | `src/ccaa/2026/canarias/canarias_foster_care_and_childcare_deductions.catala_en.md` |
+| `CanariasFosteredMinor` | structure | `Canarias_foster_care_and_childcare_deductions` | `src/ccaa/2026/canarias/canarias_foster_care_and_childcare_deductions.catala_en.md` |
+| `CanariasGeneralScale` | scope | `Canarias_scale` | `src/ccaa/2026/canarias/canarias_scale.catala_en.md` |
+| `CanariasGrossTax` | scope | `Canarias_scale` | `src/ccaa/2026/canarias/canarias_scale.catala_en.md` |
+| `CanariasHeritageDonationsDeduction` | scope | `Canarias_ecological_and_heritage_donations` | `src/ccaa/2026/canarias/canarias_ecological_and_heritage_donations.catala_en.md` |
+| `CanariasHigherEducationDeduction` | scope | `Canarias_study_expense_deductions` | `src/ccaa/2026/canarias/canarias_study_expense_deductions.catala_en.md` |
+| `CanariasHigherEducationStudent` | structure | `Canarias_study_expense_deductions` | `src/ccaa/2026/canarias/canarias_study_expense_deductions.catala_en.md` |
+| `CanariasHouseholdEmployeeContributionsDeduction` | scope | `Canarias_health_and_care_deductions` | `src/ccaa/2026/canarias/canarias_health_and_care_deductions.catala_en.md` |
+| `CanariasHousingDeductionsCap` | scope | `Canarias_home_works_deductions` | `src/ccaa/2026/canarias/canarias_home_works_deductions.catala_en.md` |
+| `CanariasIllnessExpenseDeduction` | scope | `Canarias_health_and_care_deductions` | `src/ccaa/2026/canarias/canarias_health_and_care_deductions.catala_en.md` |
+| `CanariasIslandRelocationDeduction` | scope | `Canarias_relocation_and_unemployment_deductions` | `src/ccaa/2026/canarias/canarias_relocation_and_unemployment_deductions.catala_en.md` |
+| `CanariasLargeFamilyCategory` | enumeration | `Canarias_birth_and_large_family_deductions` | `src/ccaa/2026/canarias/canarias_birth_and_large_family_deductions.catala_en.md` |
+| `CanariasLargeFamilyDeduction` | scope | `Canarias_birth_and_large_family_deductions` | `src/ccaa/2026/canarias/canarias_birth_and_large_family_deductions.catala_en.md` |
+| `CanariasMinimumAllocation` | scope | `Canarias_scale` | `src/ccaa/2026/canarias/canarias_scale.catala_en.md` |
+| `CanariasNewbornChild` | structure | `Canarias_birth_and_large_family_deductions` | `src/ccaa/2026/canarias/canarias_birth_and_large_family_deductions.catala_en.md` |
+| `CanariasNonHigherEducationDeduction` | scope | `Canarias_study_expense_deductions` | `src/ccaa/2026/canarias/canarias_study_expense_deductions.catala_en.md` |
+| `CanariasNonProfitDonationsDeduction` | scope | `Canarias_cultural_and_nonprofit_donations` | `src/ccaa/2026/canarias/canarias_cultural_and_nonprofit_donations.catala_en.md` |
+| `CanariasPersonalAndFamilyAllowance` | scope | `Canarias_minimum` | `src/ccaa/2026/canarias/canarias_minimum.catala_en.md` |
+| `CanariasPrimaryResidenceInvestmentDeduction` | scope | `Canarias_built_heritage_and_home_investment_deductions` | `src/ccaa/2026/canarias/canarias_built_heritage_and_home_investment_deductions.catala_en.md` |
+| `CanariasPrimaryResidenceRentDeduction` | scope | `Canarias_primary_residence_rent_deductions` | `src/ccaa/2026/canarias/canarias_primary_residence_rent_deductions.catala_en.md` |
+| `CanariasPropertyPlacedInRentalMarket` | structure | `Canarias_rental_market_placement_deduction` | `src/ccaa/2026/canarias/canarias_rental_market_placement_deduction.catala_en.md` |
+| `CanariasRentDefaultInsuranceDeduction` | scope | `Canarias_landlord_expense_deductions` | `src/ccaa/2026/canarias/canarias_landlord_expense_deductions.catala_en.md` |
+| `CanariasRentalMarketPlacementDeduction` | scope | `Canarias_rental_market_placement_deduction` | `src/ccaa/2026/canarias/canarias_rental_market_placement_deduction.catala_en.md` |
+| `CanariasRentalPropertyPreparationDeduction` | scope | `Canarias_landlord_expense_deductions` | `src/ccaa/2026/canarias/canarias_landlord_expense_deductions.catala_en.md` |
+| `CanariasRentedPropertyExpense` | structure | `Canarias_landlord_expense_deductions` | `src/ccaa/2026/canarias/canarias_landlord_expense_deductions.catala_en.md` |
+| `CanariasSavingsScale` | scope | `Canarias_scale` | `src/ccaa/2026/canarias/canarias_scale.catala_en.md` |
+| `CanariasSchoolExpense` | structure | `Canarias_study_expense_deductions` | `src/ccaa/2026/canarias/canarias_study_expense_deductions.catala_en.md` |
+| `CanariasSingleParentFamilyDeduction` | scope | `Canarias_personal_circumstances_deductions` | `src/ccaa/2026/canarias/canarias_personal_circumstances_deductions.catala_en.md` |
+| `CanariasTaxLiability` | scope | `Canarias_tax_liability` | `src/ccaa/2026/canarias/canarias_tax_liability.catala_en.md` |
+| `CanariasTaxpayerAllowance` | scope | `Canarias_minimum` | `src/ccaa/2026/canarias/canarias_minimum.catala_en.md` |
+| `CanariasTaxpayerCircumstance` | structure | `Canarias_personal_circumstances_deductions` | `src/ccaa/2026/canarias/canarias_personal_circumstances_deductions.catala_en.md` |
+| `CanariasTaxpayerCircumstancesDeduction` | scope | `Canarias_personal_circumstances_deductions` | `src/ccaa/2026/canarias/canarias_personal_circumstances_deductions.catala_en.md` |
+| `CanariasUnemployedDeduction` | scope | `Canarias_relocation_and_unemployment_deductions` | `src/ccaa/2026/canarias/canarias_relocation_and_unemployment_deductions.catala_en.md` |
 | `CantabriaAlsExpenseDeduction` | scope | `Cantabria_health_expense_deductions` | `src/ccaa/2026/cantabria/cantabria_health_expense_deductions.catala_en.md` |
 | `CantabriaBirthOrAdoption` | structure | `Cantabria_family_care_and_birth_deductions` | `src/ccaa/2026/cantabria/cantabria_family_care_and_birth_deductions.catala_en.md` |
 | `CantabriaBirthOrAdoptionDeduction` | scope | `Cantabria_family_care_and_birth_deductions` | `src/ccaa/2026/cantabria/cantabria_family_care_and_birth_deductions.catala_en.md` |
@@ -4564,6 +6569,37 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `CantabriaYoungHomeDepositDeduction` | scope | `Cantabria_young_home_acquisition_deduction` | `src/ccaa/2026/cantabria/cantabria_young_home_acquisition_deduction.catala_en.md` |
 | `CapitalAssetKind` | enumeration | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
 | `CapitalGainOrLoss` | scope | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
+| `CastileAndLeonAdoptionExpensesDeduction` | scope | `CastileAndLeon_multiple_birth_and_adoption_expenses_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_multiple_birth_and_adoption_expenses_deductions.catala_en.md` |
+| `CastileAndLeonAscendantsAllowance` | scope | `CastileAndLeon_minimum` | `src/ccaa/2026/castilla_y_leon/castileandleon_minimum.catala_en.md` |
+| `CastileAndLeonBirthOrAdoptionDeduction` | scope | `CastileAndLeon_birth_and_adoption_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_birth_and_adoption_deductions.catala_en.md` |
+| `CastileAndLeonDescendantsAllowance` | scope | `CastileAndLeon_minimum` | `src/ccaa/2026/castilla_y_leon/castileandleon_minimum.catala_en.md` |
+| `CastileAndLeonDisabilityAllowance` | scope | `CastileAndLeon_minimum` | `src/ccaa/2026/castilla_y_leon/castileandleon_minimum.catala_en.md` |
+| `CastileAndLeonDisabilityDeduction` | scope | `CastileAndLeon_disability_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_disability_deduction.catala_en.md` |
+| `CastileAndLeonElectricVehicleDeduction` | scope | `CastileAndLeon_electric_vehicle_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_electric_vehicle_deduction.catala_en.md` |
+| `CastileAndLeonEntrepreneurshipDeduction` | scope | `CastileAndLeon_entrepreneurship_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_entrepreneurship_deduction.catala_en.md` |
+| `CastileAndLeonFoundationDonationDeduction` | scope | `CastileAndLeon_donations_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_donations_deductions.catala_en.md` |
+| `CastileAndLeonGeneralScale` | scope | `CastileAndLeon_scale` | `src/ccaa/2026/castilla_y_leon/castileandleon_scale.catala_en.md` |
+| `CastileAndLeonGrossTax` | scope | `CastileAndLeon_scale` | `src/ccaa/2026/castilla_y_leon/castileandleon_scale.catala_en.md` |
+| `CastileAndLeonHeritageDonationDeduction` | scope | `CastileAndLeon_heritage_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_heritage_deductions.catala_en.md` |
+| `CastileAndLeonHeritageInvestmentDeduction` | scope | `CastileAndLeon_heritage_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_heritage_deductions.catala_en.md` |
+| `CastileAndLeonHouseholdEmployeeChildcareDeduction` | scope | `CastileAndLeon_childcare_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_childcare_deductions.catala_en.md` |
+| `CastileAndLeonHouseholdEmployeeContributionsDeduction` | scope | `CastileAndLeon_household_employee_contributions_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_household_employee_contributions_deduction.catala_en.md` |
+| `CastileAndLeonLargeFamilyDeduction` | scope | `CastileAndLeon_large_family_deduction` | `src/ccaa/2026/castilla_y_leon/castileandleon_large_family_deduction.catala_en.md` |
+| `CastileAndLeonMinimumAllocation` | scope | `CastileAndLeon_scale` | `src/ccaa/2026/castilla_y_leon/castileandleon_scale.catala_en.md` |
+| `CastileAndLeonMultipleBirthDeduction` | scope | `CastileAndLeon_multiple_birth_and_adoption_expenses_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_multiple_birth_and_adoption_expenses_deductions.catala_en.md` |
+| `CastileAndLeonNaturalSpaceDonationDeduction` | scope | `CastileAndLeon_donations_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_donations_deductions.catala_en.md` |
+| `CastileAndLeonNewChild` | structure | `CastileAndLeon_birth_and_adoption_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_birth_and_adoption_deductions.catala_en.md` |
+| `CastileAndLeonNurseryChildcareDeduction` | scope | `CastileAndLeon_childcare_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_childcare_deductions.catala_en.md` |
+| `CastileAndLeonPersonalAndFamilyAllowance` | scope | `CastileAndLeon_minimum` | `src/ccaa/2026/castilla_y_leon/castileandleon_minimum.catala_en.md` |
+| `CastileAndLeonRentContract` | structure | `CastileAndLeon_young_tenant_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_young_tenant_deductions.catala_en.md` |
+| `CastileAndLeonResearchDonationDeduction` | scope | `CastileAndLeon_donations_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_donations_deductions.catala_en.md` |
+| `CastileAndLeonRuralHousingRehabilitationForLeaseDeduction` | scope | `CastileAndLeon_housing_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_housing_deductions.catala_en.md` |
+| `CastileAndLeonRuralYouthHousingAcquisitionDeduction` | scope | `CastileAndLeon_housing_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_housing_deductions.catala_en.md` |
+| `CastileAndLeonSavingsScale` | scope | `CastileAndLeon_scale` | `src/ccaa/2026/castilla_y_leon/castileandleon_scale.catala_en.md` |
+| `CastileAndLeonSubsidisedRehabilitationDeduction` | scope | `CastileAndLeon_housing_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_housing_deductions.catala_en.md` |
+| `CastileAndLeonTaxLiability` | scope | `CastileAndLeon_tax_liability` | `src/ccaa/2026/castilla_y_leon/castileandleon_tax_liability.catala_en.md` |
+| `CastileAndLeonTaxpayerAllowance` | scope | `CastileAndLeon_minimum` | `src/ccaa/2026/castilla_y_leon/castileandleon_minimum.catala_en.md` |
+| `CastileAndLeonYoungTenantDeduction` | scope | `CastileAndLeon_young_tenant_deductions` | `src/ccaa/2026/castilla_y_leon/castileandleon_young_tenant_deductions.catala_en.md` |
 | `CastileLaManchaAssistanceDogDeduction` | scope | `CastileLaMancha_assistance_dog_deduction` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_assistance_dog_deduction.catala_en.md` |
 | `CastileLaManchaBirthOrAdoptionDeduction` | scope | `CastileLaMancha_birth_and_family_deductions` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_birth_and_family_deductions.catala_en.md` |
 | `CastileLaManchaChildcareDeduction` | scope | `CastileLaMancha_education_deductions` | `src/ccaa/2026/castilla_la_mancha/castilelamancha_education_deductions.catala_en.md` |
@@ -4720,6 +6756,49 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `InternationalDoubleTaxation` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `IrregularWorkReduction` | scope | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
 | `JointFilingReduction` | scope | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` |
+| `LaRiojaAgrarianFeesDeduction` | scope | `LaRioja_agrarian_and_celiac_deductions` | `src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md` |
+| `LaRiojaAuthorsCulturalGoodsDonationDeduction` | scope | `LaRioja_patronage_and_heritage_deductions` | `src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md` |
+| `LaRiojaBicycleDeduction` | scope | `LaRioja_vehicle_deductions` | `src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md` |
+| `LaRiojaBicyclePurchase` | structure | `LaRioja_vehicle_deductions` | `src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md` |
+| `LaRiojaBirthOrAdoptionDeduction` | scope | `LaRioja_birth_and_adoption_deduction` | `src/ccaa/2026/la_rioja/larioja_birth_and_adoption_deduction.catala_en.md` |
+| `LaRiojaBornOrAdoptedChild` | structure | `LaRioja_birth_and_adoption_deduction` | `src/ccaa/2026/la_rioja/larioja_birth_and_adoption_deduction.catala_en.md` |
+| `LaRiojaCeliacDeduction` | scope | `LaRioja_agrarian_and_celiac_deductions` | `src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md` |
+| `LaRiojaCeliacFamilyMember` | structure | `LaRioja_agrarian_and_celiac_deductions` | `src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md` |
+| `LaRiojaChildcareDeduction` | scope | `LaRioja_childcare_deductions` | `src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md` |
+| `LaRiojaChildcareExpense` | structure | `LaRioja_childcare_deductions` | `src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md` |
+| `LaRiojaCulturalCompaniesDonationsDeduction` | scope | `LaRioja_patronage_and_heritage_deductions` | `src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md` |
+| `LaRiojaDeductionsIncomeLimits` | scope | `LaRioja_deduction_limits` | `src/ccaa/2026/la_rioja/larioja_deduction_limits.catala_en.md` |
+| `LaRiojaDescendantsDisabilityAllowance` | scope | `LaRioja_minimum` | `src/ccaa/2026/la_rioja/larioja_minimum.catala_en.md` |
+| `LaRiojaDisabilityHomeWorksDeduction` | scope | `LaRioja_rural_and_disability_works_deductions` | `src/ccaa/2026/la_rioja/larioja_rural_and_disability_works_deductions.catala_en.md` |
+| `LaRiojaElaDeduction` | scope | `LaRioja_sport_and_ela_deductions` | `src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md` |
+| `LaRiojaElectricVehicleCategory` | enumeration | `LaRioja_vehicle_deductions` | `src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md` |
+| `LaRiojaElectricVehicleDeduction` | scope | `LaRioja_vehicle_deductions` | `src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md` |
+| `LaRiojaElectricVehiclePurchase` | structure | `LaRioja_vehicle_deductions` | `src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md` |
+| `LaRiojaFosterCareDeduction` | scope | `LaRioja_foster_care_deduction` | `src/ccaa/2026/la_rioja/larioja_foster_care_deduction.catala_en.md` |
+| `LaRiojaFosterPlacement` | structure | `LaRioja_foster_care_deduction` | `src/ccaa/2026/la_rioja/larioja_foster_care_deduction.catala_en.md` |
+| `LaRiojaGeneralScale` | scope | `LaRioja_scale` | `src/ccaa/2026/la_rioja/larioja_scale.catala_en.md` |
+| `LaRiojaGrossTax` | scope | `LaRioja_scale` | `src/ccaa/2026/la_rioja/larioja_scale.catala_en.md` |
+| `LaRiojaHeritageConservationDeduction` | scope | `LaRioja_patronage_and_heritage_deductions` | `src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md` |
+| `LaRiojaInternetAccessDeduction` | scope | `LaRioja_emancipated_young_deductions` | `src/ccaa/2026/la_rioja/larioja_emancipated_young_deductions.catala_en.md` |
+| `LaRiojaMinimumAllocation` | scope | `LaRioja_scale` | `src/ccaa/2026/la_rioja/larioja_scale.catala_en.md` |
+| `LaRiojaPatronageDeductionsLimit` | scope | `LaRioja_patronage_and_heritage_deductions` | `src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md` |
+| `LaRiojaPatronageDonationsDeduction` | scope | `LaRioja_patronage_and_heritage_deductions` | `src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md` |
+| `LaRiojaPersonalAndFamilyAllowance` | scope | `LaRioja_minimum` | `src/ccaa/2026/la_rioja/larioja_minimum.catala_en.md` |
+| `LaRiojaRentalContract` | structure | `LaRioja_young_home_deductions` | `src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md` |
+| `LaRiojaRuralSecondHomeDeduction` | scope | `LaRioja_rural_and_disability_works_deductions` | `src/ccaa/2026/la_rioja/larioja_rural_and_disability_works_deductions.catala_en.md` |
+| `LaRiojaSavingsScale` | scope | `LaRioja_scale` | `src/ccaa/2026/la_rioja/larioja_scale.catala_en.md` |
+| `LaRiojaSmallMunicipalityChildcareDeduction` | scope | `LaRioja_childcare_deductions` | `src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md` |
+| `LaRiojaSmallMunicipalityHomeDeduction` | scope | `LaRioja_small_municipality_home_deduction` | `src/ccaa/2026/la_rioja/larioja_small_municipality_home_deduction.catala_en.md` |
+| `LaRiojaSportDeduction` | scope | `LaRioja_sport_and_ela_deductions` | `src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md` |
+| `LaRiojaSportExpense` | structure | `LaRioja_sport_and_ela_deductions` | `src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md` |
+| `LaRiojaTaxLiability` | scope | `LaRioja_tax_liability` | `src/ccaa/2026/la_rioja/larioja_tax_liability.catala_en.md` |
+| `LaRiojaTransitionalAcquisitionDeduction` | scope | `LaRioja_transitional_home_deductions` | `src/ccaa/2026/la_rioja/larioja_transitional_home_deductions.catala_en.md` |
+| `LaRiojaTransitionalRehabilitationDeduction` | scope | `LaRioja_transitional_home_deductions` | `src/ccaa/2026/la_rioja/larioja_transitional_home_deductions.catala_en.md` |
+| `LaRiojaUnderThreeChildMonths` | structure | `LaRioja_childcare_deductions` | `src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md` |
+| `LaRiojaUnderThreeMonthlyDeduction` | scope | `LaRioja_childcare_deductions` | `src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md` |
+| `LaRiojaUtilitiesDeduction` | scope | `LaRioja_emancipated_young_deductions` | `src/ccaa/2026/la_rioja/larioja_emancipated_young_deductions.catala_en.md` |
+| `LaRiojaYoungHomeInvestmentDeduction` | scope | `LaRioja_young_home_deductions` | `src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md` |
+| `LaRiojaYoungHomeRentDeduction` | scope | `LaRioja_young_home_deductions` | `src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md` |
 | `LargeFamilyAndDisabilityDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `LargeFamilyDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `LargeFamilySituation` | structure | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
@@ -4766,6 +6845,50 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `MaternityDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `MinimumWithholdingRateCase` | enumeration | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
 | `Modelo100StateReturn` | scope | `Filing_obligation_and_modelo100` | `src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md` |
+| `MurciaAscendantCareReconciliationDeduction` | scope | `Murcia_household_care_deductions` | `src/ccaa/2026/murcia/murcia_household_care_deductions.catala_en.md` |
+| `MurciaBiosanitaryResearchDonationDeduction` | scope | `Murcia_donations_deductions` | `src/ccaa/2026/murcia/murcia_donations_deductions.catala_en.md` |
+| `MurciaBirthOrAdoptionDeduction` | scope | `Murcia_birth_and_disability_deductions` | `src/ccaa/2026/murcia/murcia_birth_and_disability_deductions.catala_en.md` |
+| `MurciaChildcareDeduction` | scope | `Murcia_childcare_deduction` | `src/ccaa/2026/murcia/murcia_childcare_deduction.catala_en.md` |
+| `MurciaChildcareExpense` | structure | `Murcia_childcare_deduction` | `src/ccaa/2026/murcia/murcia_childcare_deduction.catala_en.md` |
+| `MurciaChildcareReconciliationDeduction` | scope | `Murcia_household_care_deductions` | `src/ccaa/2026/murcia/murcia_household_care_deductions.catala_en.md` |
+| `MurciaCulturalHeritageAssetDonationDeduction` | scope | `Murcia_donations_deductions` | `src/ccaa/2026/murcia/murcia_donations_deductions.catala_en.md` |
+| `MurciaCulturalPatronageDonationDeduction` | scope | `Murcia_donations_deductions` | `src/ccaa/2026/murcia/murcia_donations_deductions.catala_en.md` |
+| `MurciaElectricVehicleCategory` | enumeration | `Murcia_energy_and_electric_vehicle_deductions` | `src/ccaa/2026/murcia/murcia_energy_and_electric_vehicle_deductions.catala_en.md` |
+| `MurciaElectricVehicleChargingPointDeduction` | scope | `Murcia_water_and_charging_deductions` | `src/ccaa/2026/murcia/murcia_water_and_charging_deductions.catala_en.md` |
+| `MurciaElectricVehicleKind` | structure | `Murcia_energy_and_electric_vehicle_deductions` | `src/ccaa/2026/murcia/murcia_energy_and_electric_vehicle_deductions.catala_en.md` |
+| `MurciaElectricVehiclePurchaseDeduction` | scope | `Murcia_energy_and_electric_vehicle_deductions` | `src/ccaa/2026/murcia/murcia_energy_and_electric_vehicle_deductions.catala_en.md` |
+| `MurciaFosterCarePerson` | structure | `Murcia_foster_care_deduction` | `src/ccaa/2026/murcia/murcia_foster_care_deduction.catala_en.md` |
+| `MurciaGeneralScale` | scope | `Murcia_scale` | `src/ccaa/2026/murcia/murcia_scale.catala_en.md` |
+| `MurciaGrossTax` | scope | `Murcia_scale` | `src/ccaa/2026/murcia/murcia_scale.catala_en.md` |
+| `MurciaHouseholdCareDeductionLimit` | scope | `Murcia_household_care_deductions` | `src/ccaa/2026/murcia/murcia_household_care_deductions.catala_en.md` |
+| `MurciaHousingInvestmentDeduction` | scope | `Murcia_housing_deductions` | `src/ccaa/2026/murcia/murcia_housing_deductions.catala_en.md` |
+| `MurciaInternetAccessDeduction` | scope | `Murcia_sport_veterinary_and_internet_deductions` | `src/ccaa/2026/murcia/murcia_sport_veterinary_and_internet_deductions.catala_en.md` |
+| `MurciaLanguageCourseExpense` | structure | `Murcia_education_and_health_expense_deductions` | `src/ccaa/2026/murcia/murcia_education_and_health_expense_deductions.catala_en.md` |
+| `MurciaLanguageLearningDeduction` | scope | `Murcia_education_and_health_expense_deductions` | `src/ccaa/2026/murcia/murcia_education_and_health_expense_deductions.catala_en.md` |
+| `MurciaLargeFamilyCategory` | enumeration | `Murcia_housing_deductions` | `src/ccaa/2026/murcia/murcia_housing_deductions.catala_en.md` |
+| `MurciaLargeFamilyHousingDeduction` | scope | `Murcia_housing_deductions` | `src/ccaa/2026/murcia/murcia_housing_deductions.catala_en.md` |
+| `MurciaMabInvestmentDeduction` | scope | `Murcia_business_investment_deductions` | `src/ccaa/2026/murcia/murcia_business_investment_deductions.catala_en.md` |
+| `MurciaMinimumAllocation` | scope | `Murcia_scale` | `src/ccaa/2026/murcia/murcia_scale.catala_en.md` |
+| `MurciaNewEntityInvestmentDeduction` | scope | `Murcia_business_investment_deductions` | `src/ccaa/2026/murcia/murcia_business_investment_deductions.catala_en.md` |
+| `MurciaOpticalAidDeduction` | scope | `Murcia_education_and_health_expense_deductions` | `src/ccaa/2026/murcia/murcia_education_and_health_expense_deductions.catala_en.md` |
+| `MurciaPre2013HousingDeduction` | scope | `Murcia_transitional_housing_deductions` | `src/ccaa/2026/murcia/murcia_transitional_housing_deductions.catala_en.md` |
+| `MurciaPrimaryResidenceRentDeduction` | scope | `Murcia_rent_deduction` | `src/ccaa/2026/murcia/murcia_rent_deduction.catala_en.md` |
+| `MurciaRareDiseaseDeduction` | scope | `Murcia_education_and_health_expense_deductions` | `src/ccaa/2026/murcia/murcia_education_and_health_expense_deductions.catala_en.md` |
+| `MurciaRenewableEnergyInstallationDeduction` | scope | `Murcia_energy_and_electric_vehicle_deductions` | `src/ccaa/2026/murcia/murcia_energy_and_electric_vehicle_deductions.catala_en.md` |
+| `MurciaSavingsScale` | scope | `Murcia_scale` | `src/ccaa/2026/murcia/murcia_scale.catala_en.md` |
+| `MurciaSchoolMaterialsDeduction` | scope | `Murcia_school_materials_deduction` | `src/ccaa/2026/murcia/murcia_school_materials_deduction.catala_en.md` |
+| `MurciaSchoolMaterialsDescendant` | structure | `Murcia_school_materials_deduction` | `src/ccaa/2026/murcia/murcia_school_materials_deduction.catala_en.md` |
+| `MurciaSingleParentFamilyDeduction` | scope | `Murcia_single_parent_family_deduction` | `src/ccaa/2026/murcia/murcia_single_parent_family_deduction.catala_en.md` |
+| `MurciaSocialEconomyInvestmentDeduction` | scope | `Murcia_business_investment_deductions` | `src/ccaa/2026/murcia/murcia_business_investment_deductions.catala_en.md` |
+| `MurciaSportAndHealthyActivitiesDeduction` | scope | `Murcia_sport_veterinary_and_internet_deductions` | `src/ccaa/2026/murcia/murcia_sport_veterinary_and_internet_deductions.catala_en.md` |
+| `MurciaTaxLiability` | scope | `Murcia_tax_liability` | `src/ccaa/2026/murcia/murcia_tax_liability.catala_en.md` |
+| `MurciaTaxpayerDisabilityDeduction` | scope | `Murcia_birth_and_disability_deductions` | `src/ccaa/2026/murcia/murcia_birth_and_disability_deductions.catala_en.md` |
+| `MurciaTransitionalHousingDeduction` | scope | `Murcia_transitional_housing_deductions` | `src/ccaa/2026/murcia/murcia_transitional_housing_deductions.catala_en.md` |
+| `MurciaUnpaidFosterCareDeduction` | scope | `Murcia_foster_care_deduction` | `src/ccaa/2026/murcia/murcia_foster_care_deduction.catala_en.md` |
+| `MurciaVeterinaryExpensesDeduction` | scope | `Murcia_sport_veterinary_and_internet_deductions` | `src/ccaa/2026/murcia/murcia_sport_veterinary_and_internet_deductions.catala_en.md` |
+| `MurciaWaterSavingDeviceDeduction` | scope | `Murcia_water_and_charging_deductions` | `src/ccaa/2026/murcia/murcia_water_and_charging_deductions.catala_en.md` |
+| `MurciaWorkingWomanChild` | structure | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` |
+| `MurciaWorkingWomenDeduction` | scope | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` |
 | `NetEmploymentIncome` | scope | `Employment_net` | `src/lirpf/2026/employment_net.catala_en.md` |
 | `NetMovableCapitalIncome` | scope | `Movable_capital_income` | `src/lirpf/2026/movable_capital_income.catala_en.md` |
 | `NetRealEstateIncome` | scope | `Real_estate_income` | `src/lirpf/2026/real_estate_income.catala_en.md` |

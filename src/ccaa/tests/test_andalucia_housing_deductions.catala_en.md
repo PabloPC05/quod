@@ -1062,3 +1062,116 @@ scope Test_W2AN03_Art10_Alquiler_Negativo:
   definition result.filing_mode equals Individual
   assertion result.primary_residence_rent_deduction = $0.00
 ```
+
+## Fronteras literales de los umbrales de renta y de los topes (añadidas por el Integrador)
+
+Las bases imponibles entran en un solo sumando para que cada frontera `u - 0,01` y `u + 0,01` del art. 9.2 y del art. 10.1.a) aparezca literal; los topes de 1.200 y 1.500 euros se prueban con discapacidad (art. 10.2), donde el tope de 1.200 no rige.
+
+```catala
+#[test]
+declaration scope Test_W2AN03_Integrador_Art9_Renta_Individual_Frontera_Inferior:
+  output result scope Andalucia_housing_deductions.AndaluciaPrimaryResidenceInvestmentDeduction
+
+scope Test_W2AN03_Integrador_Art9_Renta_Individual_Frontera_Inferior:
+  # Art. 9.2: 24.999,99 no es superior a 25.000: 5.000 × 6 % = 300,00.
+  definition result.housing_investment_amounts equals $5,000.00
+  definition result.protected_housing equals true
+  definition result.taxpayer_birth_date equals |1990-01-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_tax_base equals $24,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.primary_residence_investment_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2AN03_Integrador_Art9_Renta_Individual_Frontera_Superior:
+  output result scope Andalucia_housing_deductions.AndaluciaPrimaryResidenceInvestmentDeduction
+
+scope Test_W2AN03_Integrador_Art9_Renta_Individual_Frontera_Superior:
+  # Art. 9.2: 25.000,01 supera el límite individual: sin deducción.
+  definition result.housing_investment_amounts equals $5,000.00
+  definition result.protected_housing equals true
+  definition result.taxpayer_birth_date equals |1990-01-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_tax_base equals $25,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.primary_residence_investment_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2AN03_Integrador_Art9_Renta_Conjunta_Frontera_Inferior:
+  output result scope Andalucia_housing_deductions.AndaluciaPrimaryResidenceInvestmentDeduction
+
+scope Test_W2AN03_Integrador_Art9_Renta_Conjunta_Frontera_Inferior:
+  # Art. 9.2: 29.999,99 en conjunta no supera 30.000: 300,00.
+  definition result.housing_investment_amounts equals $5,000.00
+  definition result.protected_housing equals true
+  definition result.taxpayer_birth_date equals |1990-01-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_tax_base equals $29,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.primary_residence_investment_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2AN03_Integrador_Art9_Renta_Conjunta_Frontera_Superior:
+  output result scope Andalucia_housing_deductions.AndaluciaPrimaryResidenceInvestmentDeduction
+
+scope Test_W2AN03_Integrador_Art9_Renta_Conjunta_Frontera_Superior:
+  # Art. 9.2: 30.000,01 en conjunta supera el límite: sin deducción.
+  definition result.housing_investment_amounts equals $5,000.00
+  definition result.protected_housing equals true
+  definition result.taxpayer_birth_date equals |1990-01-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_tax_base equals $30,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.primary_residence_investment_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2AN03_Integrador_Art10_Discapacidad_Supera_El_Tope_De_1200:
+  output result scope Andalucia_housing_deductions.AndaluciaPrimaryResidenceRentDeduction
+
+scope Test_W2AN03_Integrador_Art10_Discapacidad_Supera_El_Tope_De_1200:
+  # Art. 10.2: con discapacidad el tope es 1.500, así que 8.000,07 × 15 % = 1.200,0105 da 1.200,01 (sin discapacidad quedaría en 1.200,00).
+  definition result.rent_deduction_base equals $8,000.07
+  definition result.taxpayer_birth_date equals |1980-06-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.victim_of_domestic_violence equals false
+  definition result.victim_of_terrorism_or_affected_person equals false
+  definition result.landlord_tax_identification_number_provided equals true
+  definition result.taxpayer_disability_level equals Between33And65
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.primary_residence_rent_deduction = $1,200.01
+```
+
+```catala
+#[test]
+declaration scope Test_W2AN03_Integrador_Art10_Discapacidad_Tope_1500_Frontera_Superior:
+  output result scope Andalucia_housing_deductions.AndaluciaPrimaryResidenceRentDeduction
+
+scope Test_W2AN03_Integrador_Art10_Discapacidad_Tope_1500_Frontera_Superior:
+  # Art. 10.2: 10.000,07 × 15 % = 1.500,0105; el tope de 1.500 impide llegar a 1.500,01.
+  definition result.rent_deduction_base equals $10,000.07
+  definition result.taxpayer_birth_date equals |1980-06-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.victim_of_domestic_violence equals false
+  definition result.victim_of_terrorism_or_affected_person equals false
+  definition result.landlord_tax_identification_number_provided equals true
+  definition result.taxpayer_disability_level equals Between33And65
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.primary_residence_rent_deduction < $1,500.01
+  assertion result.primary_residence_rent_deduction = $1,500.00
+```

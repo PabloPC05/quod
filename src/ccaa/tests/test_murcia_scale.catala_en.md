@@ -1,0 +1,5 @@
+> Using Murcia_scale
+
+# Tests (Coder) — W2-MU-01 Escala autonómica del IRPF: cuota íntegra de la base general y del ahorro
+
+Pendiente.
