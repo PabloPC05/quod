@@ -851,7 +851,9 @@ scope Test_Oracle_Valencia_W2CV04_Foster_Second_Position_Gate_Judged_On_Earlier_
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.foster_care_deduction = $805.48
+  # [Corregido por el Integrador en el cruce, ADR 005 §17: el requisito de los 183 días alcanza
+  # también al propio menor de la posición 2; con 100 días no devenga importe: 600,00 + 0,00.]
+  assertion result.foster_care_deduction = $600.00
 ```
 
 ### 8.3 Fronteras del divisor y del calendario
