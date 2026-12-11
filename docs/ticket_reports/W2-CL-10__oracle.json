@@ -14,7 +14,8 @@
     "$459.00 (art. 7.4): u = $2,295.00 de alquiler; 2.294,90 da $458.98 y 2.295,10 da $459.00 (tope)",
     "$612.00 (art. 7.5): u = $2,448.00 de alquiler rural; 2.447,90 da $611.98 y 10.000,00 da $612.00 (tope)",
     "renta neta de ayudas (art. 7.5, párrafo segundo): producto 200,00 sobre $1,000.00; ayudas 799,99 → $200.00, 800,00 → $200.00, 800,01 → $199.99, 900,00 → $100.00, 1.000,00 → $0.00, 1.200,00 → $0.00",
-    "$0 (suelo de la deducción, ADR 003 §4.1): alquiler de $0.00 y de $0.01 dan $0.00; contratos negativos dan $0.00"
+    "$0 (suelo de la deducción, ADR 003 §4.1): alquiler de $0.00 y de $0.01 dan $0.00; contratos negativos dan $0.00",
+    "10.000 habitantes (art. 7.5, umbral general): un municipio de 5.000 habitantes a 45 km de la capital es medio rural ($250.00 sobre $1,000.00 de alquiler) y el 20 % del art. 7.4 exige un municipio de más de 10.000 habitantes ($200.00 con 15.000)"
   ],
   "edge_classes_verified": [
     "boundary_dates",
@@ -81,12 +82,17 @@
       "article": "7.4, 7.5",
       "summary": "Este ticket no contiene escala autonómica ni divisor: el scope deduce directamente sobre la cuota, el porcentaje multiplica, los topes se aplican con Money.min y el backlog declara zero_divisor_fields vacío. Las fronteras de la escala y la columna «cuota íntegra» del cuadro del BOE son del ticket W2-CL-01; la clase zero_divisor no tiene evidencia posible y no se declara.",
       "adr": null
+    },
+    {
+      "article": "7.5",
+      "summary": "El umbral general de 10.000 habitantes del art. 7.5 alcanza a todo municipio que diste 30 km o más de la capital, no solo al próximo: 5.000 habitantes a 45 km, 8.000 a 60 km y 9.000 a 50 km son medio rural y deducen al 25 % (250,00 sobre 1.000,00; 25,00 sobre 100,00). La primera entrega de este fichero usaba esos municipios como base no rural y esperaba el 20 %, y de ahí las 27 aserciones que no cuadraban en la verificación ciega. Los casos corregidos usan 15.000 habitantes a 45 km, 12.000 a 50 y 60 km y 20.000 a 3 km para el 20 % y el tope de 459: ningún importe esperado cambió y el reparto rural/general de §5, §6, §7 y §13.6 sigue igual, porque el umbral de 3.000 del municipio próximo a la capital no se toca.",
+      "adr": null
     }
   ],
   "open_doubts": [
     {
       "article": "7.5",
-      "summary": "La catala-metadata congelada no fija cómo se combinan los umbrales de 10.000 y 3.000 habitantes con la distancia a la capital. Este fichero adopta la lectura que da efecto a las dos cifras (10.000 con carácter general; 3.000 cuando el municipio dista menos de 30 km) y la fija en §5, §6 y §7: si el módulo lee la disyunción al pie de la letra, los casos Population_3000_Over (3.001 habitantes a 20 km → $400.00), Distance_30_Under (5.000 habitantes a 29 km → $400.00) y Distance_Zero ($400.00) fallan porque darían $500.00. Hace falta que un ADR fije la lectura antes de fusionar, o que el Planner la escriba en la metadata.",
+      "summary": "La catala-metadata congelada no fija cómo se combinan los umbrales de 10.000 y 3.000 habitantes con la distancia a la capital. Este fichero adopta la lectura que da efecto a las dos cifras (10.000 con carácter general; 3.000 cuando el municipio dista menos de 30 km) y la fija en §5, §6 y §7. Leída como disyunción pura, harían falta otros valores en Population_3000_Over (3.001 habitantes a 20 km: $500.00 en lugar de $400.00) y Distance_30_Under (5.000 habitantes a 29 km: $500.00 en lugar de $400.00); el resto de casos no cambia. La lectura de §1.4 (un texto legal no contiene cláusulas inútiles) es la que sostiene los valores y coincide con la del módulo en el cruce ciego, así que no bloquea el cierre: lo que falta es que el Planner la escriba en la metadata congelada.",
       "severity": "media",
       "needs_adr": false
     },
@@ -111,18 +117,38 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
-      "status": "ok",
-      "duration_seconds": 47.0
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-10 --role oracle",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "clerk test --backend all (NO ejecutado: el módulo del Coder es un esqueleto sin lógica y las aserciones fallarían por construcción; el cruce lo hace cross_check_wave2.py)",
-      "status": "skipped",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret src/ccaa/tests/test_castileandleon_young_tenant_deductions_oracle.catala_en.md (worktree de cruce con wave2/W2-CL-10/coder)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_castileandleon_young_tenant_deductions_oracle.catala_en.md (worktree de cruce)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_castileandleon_young_tenant_deductions_oracle.catala_en.md (worktree de cruce)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_castileandleon_young_tenant_deductions_oracle.catala_en.md (worktree de cruce)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "nix develop --command python3 scripts/cross_check_wave2.py W2-CL-10 --coder-branch wave2/W2-CL-10/coder --oracle-branch wave2/W2-CL-10/oracle-r2",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-10 --role oracle --base 42c6b38",
+      "status": "ok",
       "duration_seconds": null
     }
   ]
