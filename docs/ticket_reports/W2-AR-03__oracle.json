@@ -1,0 +1,105 @@
+{
+  "ticket_id": "W2-AR-03",
+  "role": "oracle",
+  "module": "Aragon_adoption_and_first_child_deductions",
+  "thresholds_verified": [
+    "$23,000.00",
+    "$35,000.00",
+    "$600.00",
+    "$720.00",
+    "$100.00",
+    "$150.00",
+    "$200.00",
+    "$300.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "110-4.1",
+      "summary": "El art. 110-4 no distingue por orden de nacimiento («600 euros por cada hijo adoptado»), así que `birth_ordinal` no interviene en AragonInternationalAdoptionDeduction: un tercer hijo adoptado en el ámbito internacional sigue aportando 600,00. El art. 160-2.1 incrementa el art. 110-2, no el 110-4.",
+      "adr": null
+    },
+    {
+      "article": "160-2.3",
+      "summary": "El incremento del 20 por 100 se compone como 600,00 × 1,20 = 720,00 en `decimal`, no como 600,00 + 20,00: el precepto dice «se incrementará un 20 por 100».",
+      "adr": "003"
+    },
+    {
+      "article": "110-16.1.a)",
+      "summary": "«No sea superior a 35.000 (conjunta) / 23.000 (individual)» es `suma <= umbral`: los valores exactos 23.000,00 y 35.000,00 cumplen y el céntimo siguiente no. El umbral lo elige la modalidad de declaración y no el importe de la suma.",
+      "adr": "003"
+    },
+    {
+      "article": "110-16.1.a)",
+      "summary": "Los órdenes tercero y sucesivos no aportan sumando a esta deducción: el art. 110-16 alcanza solo al primer y al segundo hijo y el tercero es el art. 110-2 (art. 160-2.1 lo incrementa). Se prueban `birth_ordinal` 0, 3 y la lista 1-2-3.",
+      "adr": null
+    },
+    {
+      "article": "110-16.2",
+      "summary": "La residencia en el municipio de menos de 10.000 habitantes es condición de derecho anterior a la escala de importes: con `resided_in_small_municipality = false` la deducción es 0,00 incluso con dos hijos y la renta por debajo del umbral, y no se pagan los 100,00 del párrafo primero.",
+      "adr": null
+    },
+    {
+      "article": "110-4.3",
+      "summary": "Cada hijo lleva su propio divisor `taxpayers_sharing_deduction` («el importe de la deducción se prorrateará por partes iguales»); el texto no limita el reparto a dos contribuyentes, así que se prueban divisores 2, 3, 4 y 7.",
+      "adr": null
+    },
+    {
+      "article": "110-16.1.b)",
+      "summary": "Idéntico prorrateo por hijo en el art. 110-16, ejercitado con divisores 1, 2, 3 y 7 y con divisores distintos en el mismo caso (200,00 ÷ 1 + 300,00 ÷ 2 = 350,00).",
+      "adr": null
+    },
+    {
+      "article": "110-4.3",
+      "summary": "Divisor `taxpayers_sharing_deduction` a 0: fuera de dominio (el texto dice «más de un contribuyente»), pero la clase `zero_divisor` del ticket exige la evidencia y el divisor se protege a 1; el importe publicado es el íntegro (600,00 / 720,00 y 200,00 / 300,00).",
+      "adr": "003"
+    },
+    {
+      "article": "110-4.2",
+      "summary": "La compatibilidad con los arts. 110-2, 110-3 y 110-16 y la incompatibilidad del art. 110-16.3 no viven en ningún scope (ADR 004 §2): los casos prueban que cada salida publica su importe íntegro y que el llamador es quien entrega $0 en la deducción que no aplique.",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "110-4.3 y 110-16.1.b)",
+      "summary": "Redondeo del total cuando varios hijos llevan divisores fraccionarios. El caso de dos hijos con divisor 7 da 171,428571…: la lectura de ADR 003 §3.d.1 (arrastrar todo en `decimal` y convertir a `money` una sola vez) da 171,43, y la nota del fragmento («el prorrateo se aplica después, también en `decimal`, y la suma se hace en `money`») admite 85,71 + 85,71 = 171,42. El test sigue el ADR (171,43); si el módulo suma en `money`, el hallazgo es de redondeo, no de importe. Falta que un ADR fije la lectura para los sumandos con divisor no exacto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110-16.1.a)",
+      "summary": "La spec congelada no dice qué aporta un hijo con `birth_ordinal` 3 o más en AragonFirstAndSecondChildRuralDeduction. La lectura que se prueba (0,00, porque el tercer hijo es el art. 110-2 y este scope publica solo la deducción del art. 110-16) es la única compatible con el título del precepto y con el art. 160-2.1, pero conviene dejarla escrita en la spec para que el llamador no espere un sumando.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110-16.2",
+      "summary": "El precepto exige residencia «en el año del nacimiento y en el anterior» en municipios de menos de 10.000 habitantes, y el contrato congelado lo reduce a un único booleano `resided_in_small_municipality`. El scope no puede comprobar los dos ejercicios ni el umbral de población: la acreditación documental de los dos años queda entera en el llamador y el test solo prueba la consecuencia jurídica del booleano.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "110-4.3",
+      "summary": "La estructura congelada declara `taxpayers_sharing_deduction` con la precondición «entero >= 1», mientras el ticket pide la clase `zero_divisor` sobre ese mismo campo y `zero_divisor_fields` está vacío. Las dos cosas solo encajan si el módulo protege el divisor con `Integer.max of (n, 1)` en vez de tratar el 0 como error; es lo que se prueba (importe íntegro).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-03 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
