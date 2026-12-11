@@ -633,6 +633,10 @@ class T3Runner:
         t3 thread send <thread> - --wait --json
         t3 thread show <thread> --json
 
+    Son las tres operaciones del contrato del runner (`launch`/`send`/`wait`) y los equivalentes en
+    la CLI del servidor de las herramientas `t3_thread_launch`, `t3_thread_send` y `t3_thread_read`:
+    el demonio es un proceso de Python y habla con el servidor por su CLI.
+
     `--wait` bloquea hasta que el agente termina, así que `wait()` no hace falta en el camino
     normal: se usa solo para confirmar que el hilo quedó ocioso cuando `start` vuelve con éxito.
     """
