@@ -401,7 +401,9 @@ class ContratoDelTicketTest(unittest.TestCase):
 
     def test_los_fragmentos_reales_de_la_oleada_2_estan_congelados(self) -> None:
         """Los fragmentos del Planner existen y cada ticket tiene su spec congelada y válida."""
-        fragments = sorted((ow.ROOT / "docs" / "wave2_backlog").glob("*.json"))
+        directory = ow.ROOT / "docs" / "wave2_backlog"
+        # `schema.json` es el esquema de los fragmentos, no un fragmento: no tiene tickets.
+        fragments = sorted(path for path in directory.glob("*.json") if path.name != "schema.json")
         self.assertTrue(fragments)
         for fragment in fragments:
             backlog = json.loads(fragment.read_text(encoding="utf-8"))

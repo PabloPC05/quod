@@ -139,6 +139,84 @@ def wave2_ticket(**overrides: object) -> dict:
     return ticket
 
 
+FRAGMENT_SCHEMA = "docs/wave2_backlog/schema.json"
+FRAGMENT = "docs/wave2_backlog/madrid.json"
+FAKE_SHA256 = "a" * 64
+FRAGMENT_METADATA = (
+    "declaration scope Madrid_module.Deduction:\n"
+    "  input base_amount content money\n"
+    "  output deduction content money\n"
+)
+
+
+def contract_ticket(**overrides: object) -> dict:
+    """Ticket con el contrato completo de AGENTS.md §5, el que exige el esquema del fragmento."""
+    ticket: dict = {
+        "id": TICKET_ID,
+        "module_name": "Madrid_module",
+        "target_file": TARGET,
+        "test_file": CODER_TEST,
+        "oracle_test_file": ORACLE,
+        "articles": ["CCAA_MADRID 10", "CCAA_MADRID 12"],
+        "boundary_thresholds": ["$300.00", "$390,000.00"],
+        "edge_classes": ["negative_money", "boundary_dates"],
+        "edge_classes_strict": True,
+        "produces": [{"scope": "Madrid_module", "name": "deduction", "type": "money"}],
+        "consumes": [
+            {"scope": "Madrid_module", "name": "base_amount", "type": "money", "from": "W1-14"},
+            {"scope": "Madrid_module", "name": "pending_input", "type": "boolean", "from": None},
+        ],
+        "catala_metadata": FRAGMENT_METADATA,
+        "catala_metadata_sha256": FAKE_SHA256,
+    }
+    ticket.update(overrides)
+    return ticket
+
+
+def fragment(**overrides: object) -> dict:
+    """Fragmento mínimo válido: las claves del contrato con una incompatibilidad y un tope."""
+    data: dict = {
+        "ccaa": "madrid",
+        "wave": 2,
+        "source_norm": "CCAA_MADRID",
+        "planner_freeze": {
+            "catala_metadata": FRAGMENT_METADATA,
+            "catala_metadata_sha256": FAKE_SHA256,
+        },
+        "incompatibilities": [
+            {
+                "article": "CCAA_MADRID 10.4",
+                "deductions": [
+                    "MadridMortgageCostIncreaseDeduction.mortgage_cost_increase_deduction",
+                    "MadridYoungMortgageInterestDeduction.young_mortgage_interest_deduction",
+                ],
+                "chooser": "contribuyente",
+                "basis": "por los mismos intereses de la vivienda habitual",
+                "rule": "4. Esta deducción es incompatible con la deducción que regula "
+                "el artículo 12.",
+                "resolution": "La elección llega como dato del llamador, con `exception`.",
+                "tickets": [TICKET_ID],
+            }
+        ],
+        "global_caps": [
+            {
+                "article": "CCAA_MADRID 18.1",
+                "scope": "contribuyente",
+                "amount": "$26,414.22",
+                "deductions": ["MadridFamilyFosterCareDeduction.family_foster_care_deduction"],
+                "rule": "1. Solo tendrán derecho a la aplicación de las deducciones establecidas "
+                "en los artículos 6, 7 y 8 aquellos contribuyentes cuya base imponible no sea "
+                "superior a 26.414,22 euros en tributación individual.",
+                "resolution": "Se publica como `articles_6_7_8_income_limit_met`.",
+                "tickets": [TICKET_ID],
+            }
+        ],
+        "tickets": [contract_ticket()],
+    }
+    data.update(overrides)
+    return data
+
+
 class FenceDetectionTest(unittest.TestCase):
     """Detección de «implementado» y de `#[test]`: solo cuenta el código, no la prosa."""
 
@@ -382,6 +460,81 @@ class RealImplementedModuleNegativeControlTest(unittest.TestCase):
                 self.assertIn(f"docs/ticket_reports/{ticket_id}__oracle.json (no existe)", mine[0])
 
 
+class Wave2FragmentSchemaTest(unittest.TestCase):
+    """El fragmento del Planner valida contra `docs/wave2_backlog/schema.json` (AGENTS.md §5).
+
+    El esquema se copia del repo, no se imita: si el contrato cambia, el test lo sigue.
+    """
+
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def build(self, payload: dict, *, schema: bool = True) -> list[str]:
+        if schema:
+            destination = self.root / FRAGMENT_SCHEMA
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REPO_ROOT / FRAGMENT_SCHEMA, destination)
+        write_json(self.root, FRAGMENT, payload)
+        errors: list[str] = []
+        check_repo.check_wave2_fragments(self.root, errors)
+        return errors
+
+    def test_fragmento_valido_no_da_errores(self) -> None:
+        self.assertEqual(self.build(fragment()), [])
+
+    def test_las_listas_vacias_valen(self) -> None:
+        """La clave es obligatoria, la lista no tiene por qué traer nada."""
+        self.assertEqual(self.build(fragment(incompatibilities=[], global_caps=[])), [])
+
+    def test_fragmento_sin_incompatibilities_se_rechaza(self) -> None:
+        data = fragment()
+        del data["incompatibilities"]
+        errors = self.build(data)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("falta el campo obligatorio 'incompatibilities'", errors[0])
+
+    def test_fragmento_sin_global_caps_se_rechaza(self) -> None:
+        data = fragment()
+        del data["global_caps"]
+        errors = self.build(data)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("falta el campo obligatorio 'global_caps'", errors[0])
+
+    def test_un_ticket_con_cuatro_articulos_se_rechaza(self) -> None:
+        data = fragment(
+            tickets=[
+                contract_ticket(
+                    articles=[
+                        "CCAA_MADRID 10",
+                        "CCAA_MADRID 12",
+                        "CCAA_MADRID 12 bis",
+                        "CCAA_MADRID 18",
+                    ]
+                )
+            ]
+        )
+        errors = self.build(data)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("sobran elementos (4 > 3)", errors[0])
+        self.assertIn("$.tickets[0].articles", errors[0])
+
+    def test_una_edge_class_desconocida_se_rechaza(self) -> None:
+        data = fragment(tickets=[contract_ticket(edge_classes=["negative_money", "zero_division"])])
+        errors = self.build(data)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("no está entre los valores permitidos", errors[0])
+        self.assertIn("$.tickets[0].edge_classes[1]", errors[0])
+
+    def test_sin_el_esquema_el_fragmento_no_pasa(self) -> None:
+        errors = self.build(fragment(), schema=False)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn(FRAGMENT_SCHEMA, errors[0])
+
+
 class MainWiringTest(unittest.TestCase):
     """La puerta está enganchada en `main()`, activa por defecto y omisible en el worktree del Coder con `--skip-wave2-closures`."""
 
@@ -399,6 +552,7 @@ class MainWiringTest(unittest.TestCase):
             mock.patch.object(check_repo, "check_sources_manifest", lambda errors: None),
             mock.patch.object(check_repo, "check_catala_modules_and_duplicates", lambda errors: None),
             mock.patch.object(check_repo, "check_backlogs", lambda root, errors, warnings: None),
+            mock.patch.object(check_repo, "check_wave2_fragments", lambda root, errors: None),
             mock.patch.object(
                 check_repo, "check_legal_and_boundaries", lambda errors, warnings, **kwargs: None
             ),

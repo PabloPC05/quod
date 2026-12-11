@@ -17,6 +17,12 @@ mismo contrato de forma. Cada ticket declara sus ficheros de tests con `test_fil
 `test_files` (lista) o el par de la Oleada 2 `test_file` + `oracle_test_file`, y ninguno de
 ellos puede repetirse entre tickets ni confundirse con el del Oracle.
 
+Los fragmentos del Planner (`docs/wave2_backlog/*.json`) tienen además su propio esquema,
+`docs/wave2_backlog/schema.json`: fija el contrato de `AGENTS.md` §5 y las relaciones entre
+deducciones que ningún ticket puede ver por separado (`incompatibilities` y `global_caps`,
+obligatorias aunque estén vacías). La validación reutiliza `collect_reports.validate`, el
+validador propio del repo, que no depende de `jsonschema`.
+
 Desde la Oleada 2 hay además una puerta de cierre por ticket: **todo ticket cuyo `target_file`
 ya contiene un bloque ```` ```catala ```` con código efectivo** (un esqueleto con la
 `catala-metadata` congelada y nada más no cuenta) debe tener
@@ -47,6 +53,8 @@ import generate_symbol_index  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = ROOT / "src"
 BACKLOG_GLOB = "WAVE*_BACKLOG.json"
+WAVE2_FRAGMENTS_DIR_NAME = Path("docs") / "wave2_backlog"
+WAVE2_FRAGMENT_SCHEMA_FILE_NAME = "schema.json"
 
 MODULE_RE = re.compile(r"^>\s*Module\s+([A-Za-z0-9_]+)\s*$", re.MULTILINE)
 DECL_RE = re.compile(
@@ -257,6 +265,55 @@ def check_backlogs(root: Path, errors: list[str], warnings: list[str]) -> None:
                     )
                 else:
                     seen_modules[module] = tid
+
+
+def check_wave2_fragments(root: Path, errors: list[str]) -> None:
+    """Todo fragmento del Planner de `docs/wave2_backlog/` valida contra su esquema.
+
+    `schema.json` fija el contrato de `AGENTS.md` §5 —la spec congelada, los tickets y sus
+    salidas— y las relaciones entre deducciones que ningún ticket ve por separado:
+    `incompatibilities` y `global_caps` son obligatorias, aunque estén vacías, porque el
+    cierre de la comunidad (art. 77.1.b LIRPF) suma todas las deducciones del fragmento. Un
+    fragmento que no las declara deja al Integrador sumando dos incompatibles.
+
+    Se reutiliza `collect_reports.validate` en lugar de duplicar un validador: el repo no
+    depende de `jsonschema`. El propio `schema.json` no se valida contra sí mismo.
+    """
+    directory = root / WAVE2_FRAGMENTS_DIR_NAME
+    fragments = (
+        sorted(
+            path
+            for path in directory.glob("*.json")
+            if path.is_file() and path.name != WAVE2_FRAGMENT_SCHEMA_FILE_NAME
+        )
+        if directory.is_dir()
+        else []
+    )
+    if not fragments:
+        return
+
+    schema_rel = (WAVE2_FRAGMENTS_DIR_NAME / WAVE2_FRAGMENT_SCHEMA_FILE_NAME).as_posix()
+    schema_path = root / schema_rel
+    if not schema_path.is_file():
+        errors.append(
+            f"falta {schema_rel}: sin el esquema del fragmento no se puede validar ningún "
+            f"fragmento del Planner de la Oleada 2"
+        )
+        return
+    try:
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        errors.append(f"{schema_rel} no es JSON válido: {exc}")
+        return
+
+    for path in fragments:
+        rel = path.relative_to(root).as_posix()
+        try:
+            fragment = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"{rel} no es JSON válido: {exc}")
+            continue
+        errors.extend(f"{rel}: {issue}" for issue in collect_reports.validate(fragment, schema))
 
 
 def fenced_blocks(text: str) -> list[tuple[str, str]]:
@@ -500,6 +557,7 @@ def main(argv: list[str] | None = None) -> int:
     check_sources_manifest(errors)
     check_catala_modules_and_duplicates(errors)
     check_backlogs(ROOT, errors, warnings)
+    check_wave2_fragments(ROOT, errors)
     if not args.skip_wave2_closures:
         check_wave2_closures(ROOT, errors, warnings)
     if not args.skip_symbol_index:
@@ -522,7 +580,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(
         "check_repo.py OK: estructura, módulos y declaraciones sin duplicados ni huérfanos; "
-        f"backlogs, {closures}índice de símbolos y "
+        f"backlogs, fragmentos del Planner, {closures}índice de símbolos y "
         f"cierres de ticket en regla; texto legal y fronteras en regla ({len(warnings)} avisos)."
     )
     return 0

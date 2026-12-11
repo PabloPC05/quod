@@ -467,6 +467,193 @@
     "Publicar `article_68_2_to_68_5_deductions` (art. 68.2 a 68.5 LIRPF) en algún ticket de la Oleada 1 o recibirlo del llamador: es el hueco `mismatch` que el art. 77.1.a) necesita.",
     "Resolver las dudas D-1 y D-2 con ADR antes de la Oleada 2B: afectan a las 13 comunidades restantes y no solo a Madrid."
   ],
+  "incompatibilities": [
+    {
+      "article": "CCAA_MADRID 6.3",
+      "deductions": [
+        "MadridFamilyFosterCareDeduction.family_foster_care_deduction",
+        "MadridBirthOrAdoptionDeduction.birth_or_adoption_deduction"
+      ],
+      "chooser": "modelo",
+      "basis": "para el mismo menor adoptado en el período",
+      "rule": "3. No dará lugar a esta deducción el supuesto de acogimiento familiar preadoptivo cuando se produjera la adopción del menor durante el período impositivo, sin perjuicio de la aplicación de la deducción establecida en el artículo 4 de esta ley.",
+      "resolution": "El acogimiento preadoptivo de un menor adoptado en el período no computa en el número de orden del art. 6.2 y el mismo menor genera solo la deducción del art. 4.",
+      "tickets": [
+        "W2-M-05",
+        "W2-M-06"
+      ]
+    },
+    {
+      "article": "CCAA_MADRID 10.4",
+      "deductions": [
+        "MadridMortgageCostIncreaseDeduction.mortgage_cost_increase_deduction",
+        "MadridYoungMortgageInterestDeduction.young_mortgage_interest_deduction"
+      ],
+      "chooser": "contribuyente",
+      "basis": "por los mismos intereses de la vivienda habitual",
+      "rule": "4. Esta deducción es incompatible con la deducción que regula el artículo 12.",
+      "resolution": "La elección llega como dato `article_12_deduction_applied` y el art. 10 la modela con `label` propio y `exception`, nunca con una condición negativa en la regla general (AGENTS.md §1.2).",
+      "tickets": [
+        "W2-M-12"
+      ]
+    },
+    {
+      "article": "CCAA_MADRID 17.4",
+      "deductions": [
+        "MadridMabInvestmentDeduction.mab_investment_deduction",
+        "MadridNewEntityInvestmentDeduction.new_entity_investment_deduction"
+      ],
+      "chooser": "contribuyente",
+      "basis": "para las mismas inversiones",
+      "rule": "4. La deducción contenida en este artículo resultará incompatible, para las mismas inversiones, con la deducción establecida en el artículo 15 de esta ley.",
+      "resolution": "La elección llega como `articles_15_and_17_deductions_applied` y el llamador entrega $0 en la que no aplique.",
+      "tickets": [
+        "W2-M-15"
+      ]
+    },
+    {
+      "article": "CCAA_MADRID 17 bis.5",
+      "deductions": [
+        "MadridNewResidentInvestmentDeduction.new_resident_investment_deduction",
+        "MadridNewEntityInvestmentDeduction.new_entity_investment_deduction",
+        "MadridMabInvestmentDeduction.mab_investment_deduction"
+      ],
+      "chooser": "contribuyente",
+      "basis": "para las mismas inversiones",
+      "rule": "5. La deducción contenida en este artículo resultará incompatible, para las mismas inversiones, con las deducciones establecidas en los artículos 15 y 17.",
+      "resolution": "Las tres deducciones de inversión del fragmento compiten por la misma inversión y el llamador aplica una sola.",
+      "tickets": [
+        "W2-M-15"
+      ]
+    }
+  ],
+  "global_caps": [
+    {
+      "article": "CCAA_MADRID 18.1",
+      "scope": "contribuyente",
+      "amount": "$26,414.22",
+      "deductions": [
+        "MadridFamilyFosterCareDeduction.family_foster_care_deduction",
+        "MadridUnpaidElderlyFosterCareDeduction.unpaid_elderly_foster_care_deduction",
+        "MadridPrimaryResidenceLeaseDeduction.primary_residence_lease_deduction"
+      ],
+      "rule": "1. Solo tendrán derecho a la aplicación de las deducciones establecidas en los artículos 6, 7 y 8 aquellos contribuyentes cuya base imponible, entendiendo como tal la suma de la base imponible general y la del ahorro, no sea superior a 26.414,22 euros en tributación individual o a 37.322,20 euros en tributación conjunta.",
+      "resolution": "Se publica como `articles_6_7_8_income_limit_met` en `MadridDeductionsIncomeLimits` y cada deducción lo aplica como `exception`.",
+      "tickets": [
+        "W2-M-06",
+        "W2-M-07",
+        "W2-M-17"
+      ]
+    },
+    {
+      "article": "CCAA_MADRID 18.1",
+      "scope": "contribuyente",
+      "amount": "$30,930.00",
+      "deductions": [
+        "MadridBirthOrAdoptionDeduction.birth_or_adoption_deduction"
+      ],
+      "rule": "Solo tendrán derecho a la aplicación de la deducción establecida en el artículo 4 los contribuyentes cuya base imponible, considerada en los mismos términos anteriores, no sea superior a 30.930 euros en tributación individual o a 37.322,20 euros en tributación conjunta.",
+      "resolution": "Se publica como `article_4_income_limit_met`: un límite propio del art. 4, distinto del de los arts. 6, 7 y 8.",
+      "tickets": [
+        "W2-M-05",
+        "W2-M-17"
+      ]
+    },
+    {
+      "article": "CCAA_MADRID 18.1",
+      "scope": "unidad_familiar",
+      "amount": "$61,860.00",
+      "deductions": [
+        "MadridBirthOrAdoptionDeduction.birth_or_adoption_deduction",
+        "MadridPrimaryResidenceLeaseDeduction.primary_residence_lease_deduction"
+      ],
+      "rule": "Sin perjuicio de los límites generales establecidos en los párrafos anteriores, no se tendrá derecho a la aplicación de las deducciones contenidas en los artículos 4 y 8 cuando la suma de las bases imponibles de todos los miembros de la unidad familiar de la que el contribuyente pueda formar parte sea superior a 61.860 euros.",
+      "resolution": "Se publica como `family_unit_income_limit_met`; el límite anterior es individual o conjunto, este es de la unidad familiar entera.",
+      "tickets": [
+        "W2-M-05",
+        "W2-M-07",
+        "W2-M-17"
+      ]
+    },
+    {
+      "article": "CCAA_MADRID 18.2",
+      "scope": "unidad_familiar",
+      "deductions": [
+        "MadridMortgageCostIncreaseDeduction.mortgage_cost_increase_deduction",
+        "MadridDepopulationResidenceChangeDeduction.depopulation_residence_change_deduction",
+        "MadridDepopulationHousingAcquisitionDeduction.depopulation_housing_acquisition_deduction",
+        "MadridEducationExpensesDeduction.education_expenses_deduction",
+        "MadridHouseholdEmployeeContributionsDeduction.household_employee_contributions_deduction",
+        "MadridBirthOrAdoptionHousingDeduction.birth_or_adoption_housing_deduction",
+        "MadridLargeFamilyDeduction.large_family_deduction"
+      ],
+      "rule": "2. Solo tendrán derecho a la aplicación de las deducciones establecidas en los artículos 10, 10 bis, 10 ter, 11, 11 bis, 13, y 13 bis aquellos contribuyentes cuya base imponible, entendiendo como tal la suma de la base imponible general y la del ahorro, junto con la correspondiente al resto de miembros de su unidad familiar, no supere la cantidad en euros resultante de multiplicar por 30.930 el número de miembros de dicha unidad familiar.",
+      "resolution": "Se publica como `articles_10_to_13_bis_income_limit_met`; el número de miembros es una precondición entera protegida con `Integer.max of 1, …` (clase `zero_divisor`).",
+      "tickets": [
+        "W2-M-08",
+        "W2-M-09",
+        "W2-M-10",
+        "W2-M-11",
+        "W2-M-12",
+        "W2-M-14",
+        "W2-M-17"
+      ]
+    },
+    {
+      "article": "CCAA_MADRID 18.3",
+      "scope": "declaracion",
+      "amount": "10 %",
+      "deductions": [
+        "MadridDonationsDeduction.donations_deduction"
+      ],
+      "rule": "3. A efectos de la aplicación de la deducción contenida en el artículo 9, la base de la misma no podrá exceder del 10 por cien de la base liquidable, entendiendo como tal la suma de la base liquidable general y la del ahorro del contribuyente.",
+      "resolution": "`donations_base_limit` se publica en `money` para que el módulo de donativos no reimplemente el tope; una base liquidable negativa lo deja en cero.",
+      "tickets": [
+        "W2-M-16",
+        "W2-M-17"
+      ]
+    },
+    {
+      "article": "CCAA_MADRID 13 bis.1",
+      "scope": "declaracion",
+      "amount": "$6,186.00",
+      "deductions": [
+        "MadridLargeFamilyDeduction.large_family_deduction"
+      ],
+      "rule": "1. Los contribuyentes que obtengan la condición de titulares de una familia numerosa de categoría general podrán deducir el 50 por ciento de la cuota íntegra autonómica, con el límite de 6.186 euros en tributación individual y de 12.372 euros en tributación conjunta. La deducción será del 100 por ciento de la cuota íntegra, con el límite de 12.372 euros en tributación individual y de 24.744 euros en tributación conjunta, para los que obtengan la condición de titulares de una familia numerosa de categoría especial.",
+      "resolution": "El tope depende de la categoría del título y del modo de tributación: el límite aplicable se elige por `MadridLargeFamilyCategory` y `Fiscal_types.FilingMode`.",
+      "tickets": [
+        "W2-M-14"
+      ]
+    },
+    {
+      "article": "CCAA_MADRID 14",
+      "scope": "declaracion",
+      "amount": "10 %",
+      "deductions": [
+        "MadridLowIncomeLargeFamilyDeduction.low_income_large_family_deduction"
+      ],
+      "rule": "Los contribuyentes que tengan dos o más descendientes que generen a su favor el derecho a la aplicación del correspondiente mínimo establecido por la normativa reguladora del impuesto y cuya suma de bases imponibles no sea superior a 24.744 euros podrán aplicar una deducción del 10 por 100 del importe resultante de minorar la cuota íntegra autonómica en el resto de deducciones autonómicas aplicables en la Comunidad de Madrid y la parte de deducciones estatales que se apliquen sobre dicha cuota íntegra autonómica.",
+      "resolution": "Es la última deducción de la comunidad: su base es la cuota íntegra autonómica menos el resto de deducciones (incluida la del art. 13 bis) menos el 50 % de los arts. 68.2 a 68.5 LIRPF, acotada en $0 (ADR 004 §3).",
+      "tickets": [
+        "W2-M-14",
+        "W2-M-18"
+      ]
+    },
+    {
+      "article": "CCAA_MADRID 6.4 y 7.3",
+      "scope": "declaracion",
+      "deductions": [
+        "MadridFamilyFosterCareDeduction.family_foster_care_deduction",
+        "MadridUnpaidElderlyFosterCareDeduction.unpaid_elderly_foster_care_deduction"
+      ],
+      "rule": "4. En el supuesto de acogimiento de menores por matrimonios o uniones de hecho, el importe de la deducción se prorrateará por partes iguales en la declaración de cada uno de ellos si optaran por tributación individual. 3. Cuando la persona acogida genere el derecho a la deducción para más de un contribuyente simultáneamente, el importe de la misma se prorrateará por partes iguales en la declaración de cada uno de ellos si optaran por tributación individual.",
+      "resolution": "El número de contribuyentes que comparten la deducción entra como dato del llamador, protegido con `Integer.max of 1, …` y compuesto en `decimal` con un solo redondeo (ADR 003 §3.d.1).",
+      "tickets": [
+        "W2-M-06"
+      ]
+    }
+  ],
   "tickets": [
     {
       "id": "W2-M-01",
