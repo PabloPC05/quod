@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quod.local/schemas/wave2_fragment.json",
+  "title": "Fragmento del Planner de la Oleada 2",
+  "description": "Esquema del fragmento de una comunidad de la Oleada 2 (AGENTS.md §5), docs/wave2_backlog/<ccaa>.json. Fija el contrato del Planner —la spec congelada, los tickets y las relaciones entre deducciones que ningún ticket puede ver por separado— y lo valida scripts/check_repo.py con el validador de scripts/collect_reports.py, sin dependencias externas. `incompatibilities` y `global_caps` son obligatorias aunque estén vacías: un fragmento que no declara cómo se relacionan sus deducciones deja al Integrador sumando dos incompatibles en el cierre del art. 77.1.b) LIRPF. Las claves de contexto del Planner (`source`, `conventions`, `open_doubts`, `decisions`, `out_of_scope`, …) no se prohíben ni se validan aquí: el esquema fija el contrato, no el cuaderno de trabajo.",
+  "type": "object",
+  "required": [
+    "ccaa",
+    "wave",
+    "source_norm",
+    "planner_freeze",
+    "incompatibilities",
+    "global_caps",
+    "tickets"
+  ],
+  "properties": {
+    "ccaa": {
+      "type": "string",
+      "description": "Slug de la comunidad: el mismo de sources/ccaa/2026/<ccaa>/ y el del nombre del fichero (galicia, madrid).",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "wave": {
+      "type": "integer",
+      "const": 2,
+      "description": "Oleada del backlog. Este esquema es el de la Oleada 2; la Oleada 1 usa docs/WAVE1_BACKLOG.json."
+    },
+    "source_norm": {
+      "type": "string",
+      "minLength": 1,
+      "description": "`id` de la norma en sources/MANIFEST.json (p. ej. \"CCAA_GALICIA\"): el texto fijado contra el que se leyó el fragmento."
+    },
+    "planner_freeze": {
+      "type": "object",
+      "description": "Spec congelada de los scopes de la comunidad y su huella. `scripts/orchestrate_wave2.py` no emite el prompt de un ticket sin ella (AGENTS.md §5.1): dos lecturas distintas de la misma ley producen dos modelos distintos del mismo artículo.",
+      "required": ["catala_metadata", "catala_metadata_sha256"],
+      "additionalProperties": true,
+      "properties": {
+        "catala_metadata": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Texto exacto de la `catala-metadata` de los scopes de la comunidad, tal como se copia a los módulos."
+        },
+        "catala_metadata_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 de `catala_metadata`, en minúsculas y sin prefijo (\"0x\" ni \"sha256:\")."
+        }
+      }
+    },
+    "incompatibilities": {
+      "type": "array",
+      "description": "Deducciones que no pueden aplicarse conjuntamente porque la ley lo prohíbe, con el artículo que lo declara y quién resuelve el conflicto (ADR 004 §2). Vive en el fragmento y no en un ticket porque el conflicto es entre deducciones de tickets distintos y el cierre (art. 77.1.b LIRPF) las suma todas. Lista vacía admitida; la clave, no omitible.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["article", "deductions", "chooser"],
+        "properties": {
+          "article": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Precepto que declara la incompatibilidad, citado como en el fragmento (\"Galicia 5.Tres.4\", \"CCAA_MADRID 17 bis.5\")."
+          },
+          "deductions": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Deducciones incompatibles, nombradas `<scope>.<salida>` como en `tickets[].produces`. Un grupo declara todas las que compiten entre sí; cuando la ley dice «cualquier otra del artículo» se nombra la que el precepto señala y el alcance se explica en `rule`.",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Za-z0-9_]*\\.[a-z][A-Za-z0-9_]*$"
+            }
+          },
+          "chooser": {
+            "type": "string",
+            "enum": ["contribuyente", "modelo"],
+            "description": "Quién resuelve el conflicto. `contribuyente`: la elección entra como dato del llamador, que entrega $0 en la deducción que no aplica (ADR 004 §2). `modelo`: la ley no deja elección y el scope la modela con `label`/`exception`, nunca con una condición negativa (AGENTS.md §1.2)."
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Sobre qué se solapan las deducciones, con las palabras del texto (\"para las mismas inversiones\", \"para el mismo descendiente y curso escolar\")."
+          },
+          "rule": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Texto literal del precepto que declara la incompatibilidad, copiado de sources/ (AGENTS.md §1.1)."
+          },
+          "resolution": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Cómo lo resuelve el modelo: la entrada del llamador o el `label`/`exception` del scope, y el ticket que lo implementa."
+          },
+          "tickets": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Tickets del fragmento que calculan las deducciones en conflicto.",
+            "items": {
+              "type": "string",
+              "pattern": "^W2-[A-Z]{1,3}-[0-9]{2}$"
+            }
+          }
+        }
+      }
+    },
+    "global_caps": {
+      "type": "array",
+      "description": "Topes que abarcan varias deducciones o varios miembros de la unidad familiar (límite conjunto de un bloque de inversiones, tope por descendiente matriculado, límite de base imponible que condiciona varias deducciones, prorrateo por declaración), con su artículo y su alcance. Los topes de una sola deducción que no dependen de nada más van en `tickets[].fixed_amounts`; aquí van los que el ticket no puede aplicar solo. Lista vacía admitida; la clave, no omitible.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["article", "scope", "rule"],
+        "properties": {
+          "article": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Precepto que fija el tope, citado como en el fragmento (\"Galicia 5.Veinticinco.1\", \"CCAA_MADRID 18.2\")."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "contribuyente",
+              "declaracion",
+              "unidad_familiar",
+              "descendiente",
+              "ascendiente",
+              "menor_acogido",
+              "vivienda",
+              "inversion",
+              "entidad",
+              "ejercicio"
+            ],
+            "description": "A qué se refiere el tope: por contribuyente, por declaración (individual o conjunta), por unidad familiar, por descendiente, por ascendiente, por menor acogido, por vivienda, por inversión, por entidad o por ejercicio. Es la unidad que agota el tope, no la que lo consume."
+          },
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Cuantía o porcentaje del tope con el formato del backlog (\"$105.00\", \"$6,186.00\", \"10 %\"). Si el tope es una fórmula dependiente del número de miembros, el importe va en `rule` y esta clave se omite."
+          },
+          "deductions": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Deducciones que el tope abarca, nombradas `<scope>.<salida>`; vacía o ausente si el tope grava la base o la cuota y no una deducción concreta.",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Za-z0-9_]*\\.[a-z][A-Za-z0-9_]*$"
+            }
+          },
+          "rule": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Texto literal del tope, copiado de sources/ (AGENTS.md §1.1)."
+          },
+          "resolution": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Cómo lo aplica el modelo: qué scope o entrada lo recibe, y si lo publica un módulo de límites para el llamador."
+          },
+          "tickets": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Tickets del fragmento a los que el tope condiciona.",
+            "items": {
+              "type": "string",
+              "pattern": "^W2-[A-Z]{1,3}-[0-9]{2}$"
+            }
+          }
+        }
+      }
+    },
+    "tickets": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Tickets atómicos del fragmento: de 1 a 3 artículos de un bloque homogéneo (AGENTS.md §5.3).",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "module_name",
+          "target_file",
+          "test_file",
+          "oracle_test_file",
+          "articles",
+          "boundary_thresholds",
+          "edge_classes",
+          "edge_classes_strict",
+          "produces",
+          "consumes",
+          "catala_metadata",
+          "catala_metadata_sha256"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^W2-[A-Z]{1,3}-[0-9]{2}$",
+            "description": "`W2-<sigla de la comunidad>-NN` (W2-GA-01, W2-M-18), único en todos los fragmentos."
+          },
+          "ccaa": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Slug de la comunidad, igual al del fragmento: el ticket se puede leer suelto."
+          },
+          "wave": {
+            "type": "integer",
+            "const": 2,
+            "description": "Oleada del ticket; la puerta de cierres de check_repo.py la usa si el backlog no la declara."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Título del ticket para el prompt de los agentes."
+          },
+          "module_name": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9_]*$",
+            "description": "Nombre del módulo, el de su línea `> Module` (Madrid_descendants_minimum)."
+          },
+          "target_file": {
+            "type": "string",
+            "pattern": "^src/ccaa/2026/[a-z0-9_]+/.+\\.catala_en\\.md$",
+            "description": "Módulo Catala que implementa el ticket, dentro de src/ccaa/2026/<ccaa>/."
+          },
+          "test_file": {
+            "type": "string",
+            "pattern": "^src/ccaa/tests/.+\\.catala_en\\.md$",
+            "description": "Tests de frontera del Coder, en src/ccaa/tests/."
+          },
+          "oracle_test_file": {
+            "type": "string",
+            "pattern": "^src/ccaa/tests/.+\\.catala_en\\.md$",
+            "description": "Tests del Oracle, en src/ccaa/tests/. El Coder no lo escribe ni lo lee (AGENTS.md §5.2) y no puede coincidir con `test_file`."
+          },
+          "articles": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "description": "Los 1 a 3 artículos del ticket. Más de tres rompe el bloque homogéneo y lo rechaza orchestrate_wave2.py (AGENTS.md §5.3).",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "boundary_thresholds": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Umbrales del texto que se prueban en las cuatro fronteras de cada uno (0, u-0.01, u, u+0.01), con el importe o el tipo tal como figuran en el BOE (\"$17,673.52\", \"9,5 %\").",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "fixed_amounts": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Cuantías fijas y topes del resultado que no son límites de comparación de una entrada (\"$6,186.00\"). Se omite cuando el ticket no fija ninguna.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "edge_classes": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Clases de entrada obligatorias del ticket. La lista es cerrada y coincide con EDGE_CLASSES de scripts/check_boundaries.py y con el enum de docs/ticket_reports/schema.json. Puede ir vacía si el ticket no tiene ninguna clase aplicable (W2-M-10).",
+            "items": {
+              "type": "string",
+              "enum": ["negative_money", "zero_divisor", "empty_and_singleton_list", "boundary_dates"]
+            }
+          },
+          "edge_classes_strict": {
+            "type": "boolean",
+            "const": true,
+            "description": "`true` obligatorio en la Oleada 2: las clases de `edge_classes` son un mínimo exigible, no una sugerencia (AGENTS.md §5.1)."
+          },
+          "zero_divisor_fields": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Campos que el módulo usa como divisor y que el llamador debe proteger (número de cotitulares, de miembros de la unidad familiar). Se omite cuando el ticket no divide por ninguna entrada.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "scopes": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Scopes que crea el ticket, en el orden en que aparecen en la spec congelada.",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Za-z0-9_]*$"
+            }
+          },
+          "produces": {
+            "type": "array",
+            "description": "Contrato de salida del ticket (formato de docs/WAVE1_BACKLOG.json): lo que el Integrador puede consumir de él.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scope", "name", "type"],
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Za-z0-9_]*$"
+                },
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Tipo Catala de la salida (money, decimal, list of Fiscal_math.ScaleBracket)."
+                }
+              }
+            }
+          },
+          "consumes": {
+            "type": "array",
+            "description": "Contrato de entrada del ticket: qué sale de la Oleada 1 o de otro ticket de la Oleada 2 y con qué nombre.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scope", "name", "type", "from"],
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Za-z0-9_]*$"
+                },
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Tipo Catala de la entrada (money, decimal, boolean, list of …)."
+                },
+                "from": {
+                  "type": ["string", "null"],
+                  "minLength": 1,
+                  "description": "Ticket o módulo que lo publica (W1-14, W2-GA-01); null mientras el productor es un hueco documentado que aún no existe."
+                },
+                "from_scope": {
+                  "type": ["string", "null"],
+                  "description": "Scope que lo publica; null si el productor aún no existe."
+                },
+                "from_name": {
+                  "type": ["string", "null"],
+                  "description": "Nombre de la salida en el productor; null si el productor aún no existe."
+                },
+                "via": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Cómo llega cuando no es una entrada directa (subscope)."
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Estado del enlace mientras el productor no está fusionado."
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aclaración del enlace para el Integrador."
+                }
+              }
+            }
+          },
+          "notes": {
+            "type": "array",
+            "description": "Notas de lectura del Planner y de la auditoría, una por hallazgo.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "catala_metadata": {
+            "type": "string",
+            "minLength": 1,
+            "description": "`catala-metadata` congelada del ticket: los scopes, sus entradas y salidas. El Coder y el Oracle la reciben idéntica (AGENTS.md §5.1)."
+          },
+          "catala_metadata_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 de `catala_metadata`, en minúsculas y sin prefijo; se recongela con su ADR cuando cambia la spec."
+          }
+        }
+      }
+    }
+  }
+}

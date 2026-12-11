@@ -80,6 +80,281 @@
     "**Precondiciones del llamador.** La justificación documental del art. 5.Uno, la acreditación de la discapacidad y de la familia numerosa (art. 3.Tres y Cuatro), la delimitación de los centros históricos por orden y la subsunción en el Decreto 76/2025 son hechos acreditados que el módulo recibe, no comprueba (ADR 003 §4.2).",
     "**Sin texto de 2027.** La norma fijada de Galicia no contiene redacción con efectos 1 de enero de 2027 (comprobado en `sources/README.md` y en el cuerpo consolidado): `excluded_2027_notes` va vacío."
   ],
+  "incompatibilities": [
+    {
+      "article": "Galicia 5.Tres.4",
+      "deductions": [
+        "GaliciaChildrenFamilyDeduction.two_descendants_family_deduction",
+        "GaliciaChildrenFamilyDeduction.large_family_deduction"
+      ],
+      "chooser": "contribuyente",
+      "basis": "entre sí, dentro del mismo apartado",
+      "rule": "4. Las deducciones previstas en este apartado son incompatibles entre sí.",
+      "resolution": "El scope devuelve las dos deducciones por separado y no elige: el llamador entrega $0 en la que no aplique y el cierre del art. 77.1.b) resta la que llega (ADR 004 §2).",
+      "tickets": [
+        "W2-GA-04"
+      ]
+    },
+    {
+      "article": "Galicia 5.Cuatro",
+      "deductions": [
+        "GaliciaFosterCareDeduction.foster_care_deduction",
+        "GaliciaBirthOrAdoptionDeduction.birth_or_adoption_deduction"
+      ],
+      "chooser": "modelo",
+      "basis": "para el mismo menor adoptado en el período",
+      "rule": "No dará lugar a esta deducción el supuesto de acogimiento familiar preadoptivo cuando se produzca la adopción de la menor o del menor durante el período impositivo, sin perjuicio de la aplicación, en su caso, de la deducción por adopción.",
+      "resolution": "El scope recibe el contador `preadoptive_fostered_minors_adopted_in_period` y deduce 300 euros por cada menor acogido que no se haya adoptado en el período: el mismo menor no genera las dos deducciones.",
+      "tickets": [
+        "W2-GA-03",
+        "W2-GA-04"
+      ]
+    },
+    {
+      "article": "Galicia 5.Diez (párrafo final) y 5.Once.4",
+      "deductions": [
+        "GaliciaNewCompanyInvestmentDeduction.new_company_investment_deduction",
+        "GaliciaNewCompanyFinancingDeduction.new_company_financing_deduction",
+        "GaliciaExpansionMarketInvestmentDeduction.expansion_market_investment_deduction"
+      ],
+      "chooser": "contribuyente",
+      "basis": "para las mismas inversiones",
+      "rule": "«La deducción contenida en este número resultará incompatible, para las mismas inversiones, con las deducciones previstas en los números 9 y 11 de este artículo» (5.Diez) y «La deducción contenida en este apartado resultará incompatible, para las mismas inversiones, con las deducciones previstas en los apartados 9 y 10 anteriores» (5.Once.4).",
+      "resolution": "Los tres scopes calculan su deducción y el llamador aplica una sola por inversión; ninguna condición negativa silencia el conflicto (AGENTS.md §1.2).",
+      "tickets": [
+        "W2-GA-07",
+        "W2-GA-08"
+      ]
+    },
+    {
+      "article": "Galicia 5.Quince",
+      "deductions": [
+        "GaliciaAgrarianCompanyInvestmentDeduction.agrarian_company_investment_deduction",
+        "GaliciaNewCompanyInvestmentDeduction.new_company_investment_deduction",
+        "GaliciaNewCompanyFinancingDeduction.new_company_financing_deduction",
+        "GaliciaExpansionMarketInvestmentDeduction.expansion_market_investment_deduction"
+      ],
+      "chooser": "contribuyente",
+      "basis": "con las de los números nueve, diez y once del mismo artículo",
+      "rule": "Esta deducción es incompatible con las recogidas en los números nueve, diez y once de este artículo.",
+      "resolution": "El llamador aplica una sola de las cuatro deducciones de inversión de capital; el modelo no suma ni elige por él.",
+      "tickets": [
+        "W2-GA-07",
+        "W2-GA-08",
+        "W2-GA-09"
+      ]
+    },
+    {
+      "article": "Galicia 5.Dieciocho.5",
+      "deductions": [
+        "GaliciaEnergyEfficiencyWorksDeduction.energy_efficiency_works_deduction",
+        "GaliciaRenewableClimatizationDeduction.renewable_climatization_deduction"
+      ],
+      "chooser": "contribuyente",
+      "basis": "sobre la misma vivienda habitual",
+      "rule": "5. La deducción prevista en este número es incompatible con la prevista por inversión en instalaciones de climatización y/o agua caliente sanitaria que empleen energías renovables en la vivienda habitual y destinada exclusivamente al autoconsumo.",
+      "resolution": "Los dos scopes calculan su deducción y el llamador aplica una sola cuando las obras recaen sobre la misma vivienda.",
+      "tickets": [
+        "W2-GA-10"
+      ]
+    },
+    {
+      "article": "Galicia 5.Veinte",
+      "deductions": [
+        "GaliciaModelVillageHousingDeduction.model_village_housing_deduction",
+        "GaliciaRenewableClimatizationDeduction.renewable_climatization_deduction",
+        "GaliciaEnergyEfficiencyWorksDeduction.energy_efficiency_works_deduction"
+      ],
+      "chooser": "contribuyente",
+      "basis": "para las mismas inversiones",
+      "rule": "Esta deducción resultará incompatible, para las mismas inversiones, con las previstas en los números trece y dieciocho.",
+      "resolution": "El llamador aplica una sola de las tres deducciones por la misma vivienda: la de aldeas modelo, la de climatización del número trece o la de eficiencia energética del número dieciocho.",
+      "tickets": [
+        "W2-GA-10",
+        "W2-GA-11"
+      ]
+    },
+    {
+      "article": "Galicia 5.Veintiuno",
+      "deductions": [
+        "GaliciaSpecialInterestProjectInvestmentDeduction.special_interest_project_investment_deduction"
+      ],
+      "chooser": "contribuyente",
+      "basis": "por la misma inversión en capital",
+      "rule": "Esta deducción es incompatible con cualquier otra prevista en este artículo y que resulte de aplicación por la misma inversión en capital.",
+      "resolution": "El precepto alcanza a cualquier otra deducción del artículo 5: se nombra la que el precepto señala y el llamador aplica una sola por inversión en capital; el grupo completo no se puede enumerar sin inventar una lista que el texto deja abierta.",
+      "tickets": [
+        "W2-GA-08"
+      ]
+    }
+  ],
+  "global_caps": [
+    {
+      "article": "Galicia 5.Veinticinco.1",
+      "scope": "descendiente",
+      "amount": "$105.00",
+      "deductions": [
+        "GaliciaSchoolMaterialsDeduction.school_materials_deduction"
+      ],
+      "rule": "La deducción tendrá como límite 105 euros por descendiente matriculado.",
+      "resolution": "Se reparte por descendiente: suma de min(15 % × gasto, 105,00) de cada descendiente sin beca pública del mismo curso, con un solo redondeo por sumando (ADR 004 §8).",
+      "tickets": [
+        "W2-GA-14"
+      ]
+    },
+    {
+      "article": "Galicia 5.Doce.1",
+      "scope": "declaracion",
+      "amount": "10 %",
+      "deductions": [
+        "GaliciaResearchDonationsDeduction.research_donations_deduction"
+      ],
+      "rule": "Los contribuyentes podrán deducir de la cuota íntegra autonómica del impuesto el 25 %, hasta el límite del 10 % de dicha cuota, de los donativos monetarios que hagan a favor de centros de investigación adscritos a universidades gallegas.",
+      "resolution": "El tope se mide sobre la cuota íntegra autonómica total (`regional_gross_tax` de `GaliciaGrossTax`, art. 73 LIRPF), no sobre la cuota de una sola base.",
+      "tickets": [
+        "W2-GA-09"
+      ]
+    },
+    {
+      "article": "Galicia 5.Diez.1",
+      "scope": "contribuyente",
+      "amount": "$20,000.00",
+      "deductions": [
+        "GaliciaNewCompanyFinancingDeduction.new_company_financing_deduction"
+      ],
+      "rule": "Los contribuyentes podrán deducir en la cuota íntegra autonómica, y con límite conjunto de 20.000 euros, las siguientes cantidades.",
+      "resolution": "El límite es conjunto para el préstamo y la garantía del número 1; el 15 % adicional del número 2 lleva su propio tope de 35.000 euros (ADR 004 §6).",
+      "tickets": [
+        "W2-GA-07"
+      ]
+    },
+    {
+      "article": "Galicia 5.Quince.1",
+      "scope": "contribuyente",
+      "amount": "$20,000.00",
+      "deductions": [
+        "GaliciaAgrarianCompanyInvestmentDeduction.agrarian_company_investment_deduction"
+      ],
+      "rule": "Los contribuyentes podrán deducir en la cuota íntegra autonómica, y con un límite conjunto de 20.000 euros, el 20 % de las cantidades o, en caso de aportaciones no dinerarias, del valor de los bienes que destinen en el ejercicio a las siguientes inversiones.",
+      "resolution": "El tope es conjunto para todas las inversiones del número 1: el reparto por inversión lo hace el llamador.",
+      "tickets": [
+        "W2-GA-09"
+      ]
+    },
+    {
+      "article": "Galicia 5.Once.1",
+      "scope": "contribuyente",
+      "amount": "$4,000.00",
+      "deductions": [
+        "GaliciaExpansionMarketInvestmentDeduction.expansion_market_investment_deduction"
+      ],
+      "rule": "Los contribuyentes podrán deducir en la cuota íntegra autonómica, y con un límite de 4.000 euros, el 15 % de las cantidades invertidas durante el ejercicio en la adquisición de acciones como consecuencia de acuerdos de ampliación de capital suscritos por medio del segmento de empresas en expansión del mercado alternativo bolsista. La deducción total calculada conforme al párrafo anterior se prorrateará por partes iguales en el ejercicio en que se realice la inversión y en los tres ejercicios siguientes.",
+      "resolution": "Un solo tope para la inversión, repartido en cuatro ejercicios por partes iguales; el prorrateo se arrastra en `decimal` y se redondea una vez (ADR 004 §7).",
+      "tickets": [
+        "W2-GA-08"
+      ]
+    },
+    {
+      "article": "Galicia 5.Dos.3",
+      "scope": "declaracion",
+      "deductions": [
+        "GaliciaBirthOrAdoptionDeduction.birth_or_adoption_deduction"
+      ],
+      "rule": "Cuando, en el período impositivo de nacimiento o adopción, o en los dos siguientes, los hijos convivan con ambos progenitores la deducción se practicará por partes iguales en la declaración de cada uno de ellos.",
+      "resolution": "El número de progenitores entra como dato del llamador y la cuantía se divide por partes iguales en `decimal`.",
+      "tickets": [
+        "W2-GA-03"
+      ]
+    },
+    {
+      "article": "Galicia 5.Tres.3",
+      "scope": "declaracion",
+      "deductions": [
+        "GaliciaChildrenFamilyDeduction.two_descendants_family_deduction",
+        "GaliciaChildrenFamilyDeduction.large_family_deduction"
+      ],
+      "rule": "Cuando más de un contribuyente tenga derecho a la aplicación de las deducciones previstas en este apartado respecto de los mismos descendientes, su importe será prorrateado entre ellos por partes iguales.",
+      "resolution": "El prorrateo alcanza a las dos deducciones del apartado; el número de cotitulares lo aporta el llamador.",
+      "tickets": [
+        "W2-GA-04"
+      ]
+    },
+    {
+      "article": "Galicia 5.Cuatro",
+      "scope": "declaracion",
+      "deductions": [
+        "GaliciaFosterCareDeduction.foster_care_deduction"
+      ],
+      "rule": "En el caso de acogimiento de menores por matrimonios o por las parejas de hecho a que se refiere la disposición adicional tercera de la Ley 2/2006, de 14 de junio, de derecho civil de Galicia, el importe de la deducción se prorrateará por partes iguales en la declaración de cada uno de ellos, si optan por la declaración individual.",
+      "resolution": "Es el único punto del artículo 5 donde las parejas de hecho se nombran: el art. 3 bis no alcanza al IRPF.",
+      "tickets": [
+        "W2-GA-04"
+      ]
+    },
+    {
+      "article": "Galicia 5.Cinco",
+      "scope": "declaracion",
+      "deductions": [
+        "GaliciaChildcareDeduction.childcare_deduction"
+      ],
+      "rule": "Cuando más de un contribuyente tenga derecho a la aplicación de esa deducción con respecto a los mismos descendientes, su importe será prorrateado entre ellos.",
+      "resolution": "El tope de 400 o 600 euros es único para la unidad familiar y se reparte entre los contribuyentes con derecho.",
+      "tickets": [
+        "W2-GA-05"
+      ]
+    },
+    {
+      "article": "Galicia 5.Siete",
+      "scope": "declaracion",
+      "deductions": [
+        "GaliciaPrimaryResidenceRentDeduction.primary_residence_rent_deduction"
+      ],
+      "rule": "Cuando, cumpliendo estos requisitos, dos contribuyentes tengan derecho a la aplicación de esta deducción, el importe total de esta, sin exceder el límite establecido por contrato de arrendamiento, se prorrateará por partes iguales en la declaración de cada uno de ellos.",
+      "resolution": "El tope por contrato de arrendamiento se agota una vez y se reparte entre las dos declaraciones.",
+      "tickets": [
+        "W2-GA-05"
+      ]
+    },
+    {
+      "article": "Galicia 5.Dieciocho.1.b)",
+      "scope": "vivienda",
+      "amount": "$150.00",
+      "deductions": [
+        "GaliciaEnergyEfficiencyWorksDeduction.energy_efficiency_works_deduction"
+      ],
+      "rule": "El coste de los honorarios para la obtención del certificado que justifique el salto de letra en la calificación energética del inmueble, así como las tasas relacionadas con su inscripción en el Registro de Certificados de Eficiencia Energética de Edificios de la Comunidad Autónoma de Galicia, con un límite único de 150 € que será prorrateado en función del porcentaje de titularidad de la vivienda.",
+      "resolution": "El tope es único por vivienda y se prorratea por el porcentaje de titularidad; el prorrateo se hace en `decimal` sobre la suma de honorarios y tasas.",
+      "tickets": [
+        "W2-GA-10"
+      ]
+    },
+    {
+      "article": "Galicia 5.Veintidós.3 y 5.Veintidós.5",
+      "scope": "vivienda",
+      "amount": "$3,000.00",
+      "deductions": [
+        "GaliciaEmptyDwellingRefurbishmentDeduction.empty_dwelling_refurbishment_deduction"
+      ],
+      "rule": "3. La base máxima anual de esta deducción será de 3.000 euros por vivienda, tanto en tributación individual como en tributación conjunta. 5. En caso de que convivan en el tiempo la deducción regulada en este artículo para dos o para las tres viviendas, a los efectos del límite señalado en el apartado 3, se elevará hasta 6.000 euros la base máxima total anual.",
+      "resolution": "El tope es por inmueble, con un máximo conjunto de 6.000 euros de base cuando conviven dos o tres viviendas; el reparto entre inmuebles lo hace el llamador.",
+      "tickets": [
+        "W2-GA-12"
+      ]
+    },
+    {
+      "article": "Galicia 5.Veintitrés.1 y 5.Veintitrés.2",
+      "scope": "vivienda",
+      "amount": "$500.00",
+      "deductions": [
+        "GaliciaEmptyDwellingLeaseDeduction.empty_dwelling_lease_deduction"
+      ],
+      "rule": "1. Los contribuyentes propietarios o usufructuarios de viviendas vacías podrán deducir 500 euros por vivienda de la cuota íntegra autonómica del primer período impositivo en que pongan en arrendamiento la vivienda. 2. El importe de la deducción se prorrateará en función del porcentaje de participación en la propiedad del inmueble.",
+      "resolution": "500 euros por cada inmueble arrendado, prorrateados por el porcentaje de participación en la propiedad que aporta el llamador.",
+      "tickets": [
+        "W2-GA-12"
+      ]
+    }
+  ],
   "tickets": [
     {
       "id": "W2-GA-01",
