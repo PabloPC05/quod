@@ -58,6 +58,8 @@ scope Test_W2CA13_Art11bis_Cuantia_Integra:
       -- adopted_within_period: false
       -- taxpayers_sharing_deduction: 1 } ]
   assertion result.foster_care_deduction = $330.00
+  assertion result.foster_care_deduction > $329.99
+  assertion result.foster_care_deduction < $330.01
 
 #[test]
 declaration scope Test_W2CA13_Art11bis_Frontera_Inferior_Un_Dia_Menos:
@@ -306,16 +308,17 @@ declaration scope Test_W2CA13_Art12_Tope_Frontera_Inferior:
   output result scope Canarias_foster_care_and_childcare_deductions.CanariasChildcareDeduction
 
 scope Test_W2CA13_Art12_Tope_Frontera_Inferior:
-  # Frontera `u - 0,01` de gasto: 18 % × 2.944,43 = 529,9974, que redondea al tope de 530,00.
+  # Frontera `u - 0,01` del tope: 18 % × 2.944,39 = 529,9902, que queda en 529,99 euros, el céntimo
+  # inmediatamente inferior al máximo de 530 euros por descendiente.
   definition result.childcare_expenses equals
     [ Canarias_foster_care_and_childcare_deductions.CanariasChildcareExpense {
-      -- deductible_expenses: $2,944.43
+      -- deductible_expenses: $2,944.39
       -- months_meeting_requirements: 12
       -- taxpayers_sharing_deduction: 1 } ]
   definition result.general_tax_base equals $10,000.00
   definition result.savings_tax_base equals $0
   definition result.filing_mode equals Individual
-  assertion result.childcare_deduction = $530.00
+  assertion result.childcare_deduction = $529.99
 
 #[test]
 declaration scope Test_W2CA13_Art12_Tope_En_El_Umbral:
@@ -338,7 +341,8 @@ declaration scope Test_W2CA13_Art12_Tope_Frontera_Superior:
   output result scope Canarias_foster_care_and_childcare_deductions.CanariasChildcareDeduction
 
 scope Test_W2CA13_Art12_Tope_Frontera_Superior:
-  # Frontera `u + 0,01` de gasto: 18 % × 2.944,45 = 530,001 y el tope muerde: 530,00 euros.
+  # Frontera `u + 0,01` del tope: 18 % × 2.944,45 = 530,001 y el tope muerde: 530,00 euros, nunca
+  # 530,01.
   definition result.childcare_expenses equals
     [ Canarias_foster_care_and_childcare_deductions.CanariasChildcareExpense {
       -- deductible_expenses: $2,944.45
@@ -348,6 +352,7 @@ scope Test_W2CA13_Art12_Tope_Frontera_Superior:
   definition result.savings_tax_base equals $0
   definition result.filing_mode equals Individual
   assertion result.childcare_deduction = $530.00
+  assertion result.childcare_deduction < $530.01
 
 #[test]
 declaration scope Test_W2CA13_Art12_Justo_Por_Debajo_Del_Tope:
