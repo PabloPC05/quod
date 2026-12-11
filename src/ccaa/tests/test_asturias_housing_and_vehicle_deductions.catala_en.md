@@ -395,14 +395,15 @@ declaration scope Test_W2AS14_Decies_Limite_Conjunto_Frontera_Inferior:
   output result scope Asturias_housing_and_vehicle_deductions.AsturiasCollectiveHousingDeduction
 
 scope Test_W2AS14_Decies_Limite_Conjunto_Frontera_Inferior:
-  # Frontera `u - 0,01` del límite conjunto: 40.000,00 + 4.999,99 = 44.999,99 euros dan derecho.
+  # Frontera `u - 0,01` del límite conjunto: 44.999,99 euros de base imponible total dan derecho, con
+  # la base del ahorro a cero.
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
   definition result.taxpayer_up_to_35_years equals false
   definition result.large_or_single_parent_family_member equals false
-  definition result.general_tax_base equals $40,000.00
-  definition result.savings_tax_base equals $4,999.99
+  definition result.general_tax_base equals $44,999.99
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Joint
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.collective_housing_deduction = $500.00
@@ -412,24 +413,26 @@ declaration scope Test_W2AS14_Decies_Limite_Conjunto_En_El_Umbral:
   output result scope Asturias_housing_and_vehicle_deductions.AsturiasCollectiveHousingDeduction
 
 scope Test_W2AS14_Decies_Limite_Conjunto_En_El_Umbral:
-  # Frontera `u` del límite conjunto: 40.000,00 + 5.000,00 = 45.000,00 euros exactos dan derecho.
+  # Frontera `u` del límite conjunto: 45.000,00 euros exactos dan derecho, porque el apartado 5 dice
+  # «no excederá» (ADR 003 §1.1).
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
   definition result.taxpayer_up_to_35_years equals false
   definition result.large_or_single_parent_family_member equals false
-  definition result.general_tax_base equals $40,000.00
-  definition result.savings_tax_base equals $5,000.00
+  definition result.general_tax_base equals $45,000.00
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Joint
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.collective_housing_deduction = $500.00
 
 #[test]
-declaration scope Test_W2AS14_Decies_Limite_Conjunto_Frontera_Superior:
+declaration scope Test_W2AS14_Decies_Limite_Conjunto_Suma_De_Bases:
   output result scope Asturias_housing_and_vehicle_deductions.AsturiasCollectiveHousingDeduction
 
-scope Test_W2AS14_Decies_Limite_Conjunto_Frontera_Superior:
-  # Frontera `u + 0,01` del límite conjunto: 45.000,01 euros dejan la deducción en cero.
+scope Test_W2AS14_Decies_Limite_Conjunto_Suma_De_Bases:
+  # El límite se mide sobre la suma de las bases imponibles general (art. 48 LIRPF) y del ahorro (art.
+  # 49 LIRPF): 40.000,00 + 5.000,01 = 45.000,01 euros superan el umbral conjunto y no hay deducción.
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
@@ -437,6 +440,24 @@ scope Test_W2AS14_Decies_Limite_Conjunto_Frontera_Superior:
   definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $5,000.01
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.collective_housing_deduction = $0.00
+
+#[test]
+declaration scope Test_W2AS14_Decies_Limite_Conjunto_Frontera_Superior:
+  output result scope Asturias_housing_and_vehicle_deductions.AsturiasCollectiveHousingDeduction
+
+scope Test_W2AS14_Decies_Limite_Conjunto_Frontera_Superior:
+  # Frontera `u + 0,01` del límite conjunto: 45.000,01 euros de base imponible total dejan la
+  # deducción en cero.
+  definition result.amounts_paid equals $10,000.00
+  definition result.home_value equals $120,000.00
+  definition result.residence_in_depopulation_risk_council equals true
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
+  definition result.general_tax_base equals $45,000.01
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Joint
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.collective_housing_deduction = $0.00

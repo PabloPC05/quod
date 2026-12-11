@@ -124,12 +124,17 @@
       "duration_seconds": 0.17
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_housing_and_vehicle_deductions.catala_en.md' (rerun de la auditoria sobre review/W2-AS-14-coder, ya con la metadata recongelada del ADR 007 10: 42 casos, 0 fallidos)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_housing_and_vehicle_deductions.catala_en.md' (rerun de la auditoria sobre review/W2-AS-14-coder, ya con la metadata recongelada del ADR 007 10: 43 casos, 0 fallidos)",
       "status": "ok",
       "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_housing_and_vehicle_deductions.catala_en.md (rerun de la auditoria: el texto literal no cambia con la recongelacion)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AS-14 --coder-branch review/W2-AS-14-coder --oracle-branch review/W2-AS-14-oracle --base main --json (rerun de la auditoria: fronteras del limite conjunto reescritas como literales $44,999.99, $45,000.00 y $45,000.01, cada una con la base del ahorro a cero, y el caso de suma de bases en Limite_Conjunto_Suma_De_Bases)",
       "status": "ok",
       "duration_seconds": null
     }
