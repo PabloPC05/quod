@@ -159,10 +159,39 @@ scope Test_W2CB04_1_Familiar_Con_Rentas_Por_Encima_Del_Limite:
   definition result.ascendants_over_seventy equals 0
   definition result.relatives_with_disability_at_least_65 equals 0
   # Frontera de rentas del art. 2.2.b), lado que no computa: el ascendiente tiene rentas brutas
-  # anuales de 6.000,01 euros y supera el límite de 6.000 euros del texto —o el de 1,5 veces el
-  # IPREM si tuviera discapacidad—, así que el llamador no lo cuenta (ADR 003 §4.2).
+  # anuales de $6,000.01 y supera el límite de $6,000.00 del texto —o el de 1,5 veces el IPREM si
+  # tuviera discapacidad—, así que el llamador no lo cuenta (ADR 003 §4.2).
   assertion result.family_care_deduction = $0.00
 ```
+
+```catala
+#[test]
+declaration scope Test_W2CB04_1_Familiar_Con_Rentas_Un_Centimo_Por_Debajo:
+  output result scope Cantabria_family_care_and_birth_deductions.CantabriaFamilyCareDeduction
+scope Test_W2CB04_1_Familiar_Con_Rentas_Un_Centimo_Por_Debajo:
+  definition result.descendants_under_three equals 0
+  definition result.ascendants_over_seventy equals 1
+  definition result.relatives_with_disability_at_least_65 equals 0
+  # Frontera de rentas del art. 2.2.b), lado `u-0.01` del límite: el ascendiente tiene $5,999.99 de
+  # rentas brutas anuales, por debajo de los $6,000.00 del texto, así que el llamador lo cuenta y la
+  # cuantía fija de 100 euros por familiar se aplica.
+  assertion result.family_care_deduction = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CB04_1_Familiar_Con_Rentas_En_El_Limite:
+  output result scope Cantabria_family_care_and_birth_deductions.CantabriaFamilyCareDeduction
+scope Test_W2CB04_1_Familiar_Con_Rentas_En_El_Limite:
+  definition result.descendants_under_three equals 0
+  definition result.ascendants_over_seventy equals 1
+  definition result.relatives_with_disability_at_least_65 equals 0
+  # Frontera de rentas del art. 2.2.b), valor exacto del umbral: el texto excluye a quien tenga
+  # rentas «superiores a 6.000 euros», así que $6,000.00 exactos no lo excluyen (ADR 003 §1.1) y
+  # el ascendiente computa con sus 100 euros.
+  assertion result.family_care_deduction = $100.00
+```
+
 ```catala
 #[test]
 declaration scope Test_W2CB04_1_Contador_Negativo:

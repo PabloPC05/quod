@@ -839,3 +839,82 @@ scope Test_W2CL10_Nacido_En_Fin_De_Mes:
   definition result.filing_mode equals Individual
   assertion result.young_tenant_deduction = $200.00
 ```
+
+## 6. Artículo 10.1 — fronteras con la base imponible total en una sola casilla
+
+```catala
+#[test]
+declaration scope Test_W2CL10_Limite_Individual_Frontera_Inferior_Una_Casilla:
+  output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
+
+scope Test_W2CL10_Limite_Individual_Frontera_Inferior_Una_Casilla:
+  # Frontera `u - 0,01` del límite individual con la base imponible total en una sola casilla:
+  # $18,899.99 queda por debajo de los 18.900 euros del art. 10.1 y la deducción es el 20 % de
+  # 2.295,00 euros, 459,00.
+  definition result.rent_contracts equals [
+              CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,295.00 -- municipality_population: 20000 -- distance_to_provincial_capital_km: 50 -- public_housing_aid_received: $0.00 }]
+  definition result.taxpayer_birth_date equals |1995-06-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_tax_base equals $18,899.99
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.young_tenant_deduction = $459.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL10_Limite_Individual_Frontera_Superior_Una_Casilla:
+  output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
+
+scope Test_W2CL10_Limite_Individual_Frontera_Superior_Una_Casilla:
+  # Frontera `u + 0,01` del límite individual con la base en una sola casilla: $18,900.01 supera el
+  # umbral del art. 10.1 y retira la deducción.
+  definition result.rent_contracts equals [
+              CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,295.00 -- municipality_population: 20000 -- distance_to_provincial_capital_km: 50 -- public_housing_aid_received: $0.00 }]
+  definition result.taxpayer_birth_date equals |1995-06-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_tax_base equals $18,900.01
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.young_tenant_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL10_Limite_Conjunto_Frontera_Inferior_Una_Casilla:
+  output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
+
+scope Test_W2CL10_Limite_Conjunto_Frontera_Inferior_Una_Casilla:
+  # Frontera `u - 0,01` del límite de la conjunta con la base en una sola casilla: $31,499.99 no
+  # supera los 31.500 euros del art. 10.1 y la deducción es 459,00.
+  definition result.rent_contracts equals [
+              CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,295.00 -- municipality_population: 20000 -- distance_to_provincial_capital_km: 50 -- public_housing_aid_received: $0.00 }]
+  definition result.taxpayer_birth_date equals |1995-06-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_tax_base equals $31,499.99
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.young_tenant_deduction = $459.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL10_Limite_Conjunto_Frontera_Superior_Una_Casilla:
+  output result scope CastileAndLeon_young_tenant_deductions.CastileAndLeonYoungTenantDeduction
+
+scope Test_W2CL10_Limite_Conjunto_Frontera_Superior_Una_Casilla:
+  # Frontera `u + 0,01` del límite de la conjunta con la base en una sola casilla: $31,500.01 supera
+  # el umbral del art. 10.1 y la deducción es 0,00.
+  definition result.rent_contracts equals [
+              CastileAndLeon_young_tenant_deductions.CastileAndLeonRentContract { -- rent_amount_paid: $2,295.00 -- municipality_population: 20000 -- distance_to_provincial_capital_km: 50 -- public_housing_aid_received: $0.00 }]
+  definition result.taxpayer_birth_date equals |1995-06-15|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_tax_base equals $31,500.01
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.young_tenant_deduction = $0.00
+```

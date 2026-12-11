@@ -1080,3 +1080,48 @@ scope Test_W2CL06_2_Ayuda_Analoga_Concedida:
   definition result.public_aids_received equals $0.00
   assertion result.nursery_childcare_deduction = $0.00
 ```
+
+## Art. 10.1 — el techo de la conjunta en una sola base imponible
+
+```catala
+#[test]
+declaration scope Test_W2CL06_1_Renta_Conjunta_Techo_En_Una_Base:
+  output result scope CastileAndLeon_childcare_deductions.CastileAndLeonHouseholdEmployeeChildcareDeduction
+scope Test_W2CL06_1_Renta_Conjunta_Techo_En_Una_Base:
+  definition result.household_employee_expenses equals $1,000.00
+  definition result.child_under_four_at_accrual_date equals true
+  definition result.parents_registered_with_social_security equals true
+  definition result.household_employee_registered_with_social_security equals true
+  definition result.analogous_public_aid_received equals false
+  # u del techo de la tributación conjunta del art. 10.1 con el importe entero en la base general:
+  # $31,500.00 exactos menos el mínimo $0.00 siguen sin «superar» el límite, así que el 30 % de
+  # 1.000,00 son 300,00.
+  definition result.general_tax_base equals $31,500.00
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.public_subventions_received equals $0.00
+  assertion result.household_employee_childcare_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CL06_1_Renta_Conjunta_Techo_Mas_Un_Centimo_En_Una_Base:
+  output result scope CastileAndLeon_childcare_deductions.CastileAndLeonHouseholdEmployeeChildcareDeduction
+scope Test_W2CL06_1_Renta_Conjunta_Techo_Mas_Un_Centimo_En_Una_Base:
+  definition result.household_employee_expenses equals $1,000.00
+  definition result.child_under_four_at_accrual_date equals true
+  definition result.parents_registered_with_social_security equals true
+  definition result.household_employee_registered_with_social_security equals true
+  definition result.analogous_public_aid_received equals false
+  # u + 0.01 del techo de la conjunta con el importe entero en la base general: $31,500.01 «supere»
+  # el límite del art. 10.1 y la deducción es 0,00.
+  definition result.general_tax_base equals $31,500.01
+  definition result.savings_tax_base equals $0.00
+  definition result.state_personal_and_family_allowance equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.public_subventions_received equals $0.00
+  assertion result.household_employee_childcare_deduction = $0.00
+```

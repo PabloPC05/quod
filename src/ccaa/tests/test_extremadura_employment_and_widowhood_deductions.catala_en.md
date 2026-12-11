@@ -632,3 +632,137 @@ scope Test_W2EX02_Coder_Docebis_Conjunta_Excluye_El_Limite:
   definition result.single_parent_with_two_children equals false
   assertion result.widowhood_deduction = $200.00
 ```
+
+## 8. Artículo 7.1 — los umbrales con la base imponible en una sola casilla
+
+```catala
+#[test]
+declaration scope Test_W2EX02_Coder_Individual_29999_99_Base_Unica:
+  output result scope Extremadura_employment_and_widowhood_deductions.ExtremaduraWidowhoodDeduction
+
+scope Test_W2EX02_Coder_Individual_29999_99_Base_Unica:
+  # Art. 7.1: el límite se mide sobre la suma de las bases imponibles; con el importe entero en la
+  # base general y la del ahorro a cero, $29,999.99 no es superior a los 30.000 euros y dan derecho
+  # a los 100 euros.
+  # -- widowed_taxpayer: true (hecho del art. 7.1)
+  # -- filing_mode: Individual (art. 7.1)
+  definition result.widowed_taxpayer equals true
+  definition result.dependent_descendants_computing_for_allowance equals false
+  definition result.convicted_of_gender_violence_against_deceased_spouse equals false
+  definition result.general_tax_base equals $29,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.municipality_population equals 10000
+  definition result.large_family_title equals false
+  definition result.single_parent_with_two_children equals false
+  assertion result.widowhood_deduction = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2EX02_Coder_Individual_30000_00_Base_Unica:
+  output result scope Extremadura_employment_and_widowhood_deductions.ExtremaduraWidowhoodDeduction
+
+scope Test_W2EX02_Coder_Individual_30000_00_Base_Unica:
+  # Art. 7.1: $30,000.00 exactos en una sola base imponible siguen sin ser «superiores» al techo
+  # individual (ADR 003 §1.1) y dan derecho a los 100 euros.
+  # -- widowed_taxpayer: true (hecho del art. 7.1)
+  # -- filing_mode: Individual (art. 7.1)
+  definition result.widowed_taxpayer equals true
+  definition result.dependent_descendants_computing_for_allowance equals false
+  definition result.convicted_of_gender_violence_against_deceased_spouse equals false
+  definition result.general_tax_base equals $30,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.municipality_population equals 10000
+  definition result.large_family_title equals false
+  definition result.single_parent_with_two_children equals false
+  assertion result.widowhood_deduction = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2EX02_Coder_Individual_30000_01_Base_Unica:
+  output result scope Extremadura_employment_and_widowhood_deductions.ExtremaduraWidowhoodDeduction
+
+scope Test_W2EX02_Coder_Individual_30000_01_Base_Unica:
+  # Art. 7.1: $30,000.01 en una sola base imponible superan el techo individual y no hay deducción.
+  # -- widowed_taxpayer: true (hecho del art. 7.1)
+  # -- filing_mode: Individual (art. 7.1)
+  definition result.widowed_taxpayer equals true
+  definition result.dependent_descendants_computing_for_allowance equals false
+  definition result.convicted_of_gender_violence_against_deceased_spouse equals false
+  definition result.general_tax_base equals $30,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.municipality_population equals 10000
+  definition result.large_family_title equals false
+  definition result.single_parent_with_two_children equals false
+  assertion result.widowhood_deduction = $0
+```
+
+```catala
+#[test]
+declaration scope Test_W2EX02_Coder_Conjunta_54999_99_Base_Unica:
+  output result scope Extremadura_employment_and_widowhood_deductions.ExtremaduraWidowhoodDeduction
+
+scope Test_W2EX02_Coder_Conjunta_54999_99_Base_Unica:
+  # Art. 7.1: $54,999.99 en una sola base imponible quedan por debajo del techo de la conjunta y
+  # dan derecho a los 100 euros.
+  # -- widowed_taxpayer: true (hecho del art. 7.1)
+  # -- filing_mode: Joint (art. 7.1)
+  definition result.widowed_taxpayer equals true
+  definition result.dependent_descendants_computing_for_allowance equals false
+  definition result.convicted_of_gender_violence_against_deceased_spouse equals false
+  definition result.general_tax_base equals $54,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.municipality_population equals 10000
+  definition result.large_family_title equals false
+  definition result.single_parent_with_two_children equals false
+  assertion result.widowhood_deduction = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2EX02_Coder_Conjunta_55000_00_Base_Unica:
+  output result scope Extremadura_employment_and_widowhood_deductions.ExtremaduraWidowhoodDeduction
+
+scope Test_W2EX02_Coder_Conjunta_55000_00_Base_Unica:
+  # Art. 7.1: el límite exacto de $55,000.00 en conjunta, en una sola base imponible, da derecho a
+  # los 100 euros.
+  # -- widowed_taxpayer: true (hecho del art. 7.1)
+  # -- filing_mode: Joint (art. 7.1)
+  definition result.widowed_taxpayer equals true
+  definition result.dependent_descendants_computing_for_allowance equals false
+  definition result.convicted_of_gender_violence_against_deceased_spouse equals false
+  definition result.general_tax_base equals $55,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.municipality_population equals 10000
+  definition result.large_family_title equals false
+  definition result.single_parent_with_two_children equals false
+  assertion result.widowhood_deduction = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2EX02_Coder_Conjunta_55000_01_Base_Unica:
+  output result scope Extremadura_employment_and_widowhood_deductions.ExtremaduraWidowhoodDeduction
+
+scope Test_W2EX02_Coder_Conjunta_55000_01_Base_Unica:
+  # Art. 7.1: $55,000.01 en una sola base imponible superan el techo de la conjunta y no hay
+  # deducción.
+  # -- widowed_taxpayer: true (hecho del art. 7.1)
+  # -- filing_mode: Joint (art. 7.1)
+  definition result.widowed_taxpayer equals true
+  definition result.dependent_descendants_computing_for_allowance equals false
+  definition result.convicted_of_gender_violence_against_deceased_spouse equals false
+  definition result.general_tax_base equals $55,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.municipality_population equals 10000
+  definition result.large_family_title equals false
+  definition result.single_parent_with_two_children equals false
+  assertion result.widowhood_deduction = $0
+```

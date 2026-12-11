@@ -101,6 +101,26 @@ scope Test_W2CM06_9_Limite_Individual_Frontera_Superior:
 
 ```catala
 #[test]
+declaration scope Test_W2CM06_9_Limite_Conjunto_Frontera_Inferior:
+  output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
+
+scope Test_W2CM06_9_Limite_Conjunto_Frontera_Inferior:
+  # Frontera `u - 0,01` del límite de la declaración conjunta: 24.999,99 euros no superan el techo
+  # de 25.000 del art. 9.3.b) y la deducción es el 15 % de 2.000,00 euros, es decir 300,00.
+  definition result.rent_deduction_base equals $2,000.00
+  definition result.taxpayer_age equals 30
+  definition result.municipality_population equals 20000
+  definition result.distance_to_large_municipality_km equals 100
+  definition result.nearest_large_municipality_population equals 100000
+  definition result.general_tax_base equals $24,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.descendants_allowance equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.young_tenant_rent_deduction = $300.00
+```
+
+```catala
+#[test]
 declaration scope Test_W2CM06_9_Limite_Conjunto_En_El_Umbral:
   output result scope CastileLaMancha_rent_deductions.CastileLaManchaYoungTenantRentDeduction
 

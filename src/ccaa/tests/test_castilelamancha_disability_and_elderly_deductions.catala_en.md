@@ -739,3 +739,89 @@ scope Test_W2CM04_Coder_44_Ascendientes_Negativos:
   assertion result.taxpayer_over_75_deduction = $150.00
   assertion result.elderly_care_deduction = $0.00
 ```
+
+## Art. 13.2 — el umbral de renta como base imponible única
+
+```catala
+#[test]
+declaration scope Test_W2CM04_Coder_45_Limite_Individual_26999_99_Base_Unica:
+  output result scope CastileLaMancha_disability_and_elderly_deductions.CastileLaManchaTaxpayerDisabilityDeduction
+scope Test_W2CM04_Coder_45_Limite_Individual_26999_99_Base_Unica:
+  # Art. 13.2, u - 0.01 del umbral individual en una sola base imponible: $26,999.99 no es superior a
+  # los 27.000 euros del texto, de modo que el límite se cumple y la deducción del art. 4 es 300,00.
+  definition result.taxpayer_disability_level equals AtLeast65
+  definition result.general_tax_base equals $26,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.taxpayer_disability_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM04_Coder_46_Limite_Individual_27000_00_Base_Unica:
+  output result scope CastileLaMancha_disability_and_elderly_deductions.CastileLaManchaTaxpayerDisabilityDeduction
+scope Test_W2CM04_Coder_46_Limite_Individual_27000_00_Base_Unica:
+  # Art. 13.2, valor exacto del umbral individual en una sola base imponible: «no sea superior a
+  # 27.000 euros» deja dentro los $27,000.00 exactos (ADR 003 §1.1) y la deducción es 300,00.
+  definition result.taxpayer_disability_level equals AtLeast65
+  definition result.general_tax_base equals $27,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.taxpayer_disability_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM04_Coder_47_Limite_Individual_27000_01_Base_Unica:
+  output result scope CastileLaMancha_disability_and_elderly_deductions.CastileLaManchaTaxpayerDisabilityDeduction
+scope Test_W2CM04_Coder_47_Limite_Individual_27000_01_Base_Unica:
+  # Art. 13.2, u + 0.01 del umbral individual en una sola base imponible: $27,000.01 ya es superior
+  # al límite y la deducción cae a 0,00 aunque el grado sea del 65 por ciento.
+  definition result.taxpayer_disability_level equals AtLeast65
+  definition result.general_tax_base equals $27,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.taxpayer_disability_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM04_Coder_48_Limite_Conjunto_35999_99_Base_Unica:
+  output result scope CastileLaMancha_disability_and_elderly_deductions.CastileLaManchaTaxpayerDisabilityDeduction
+scope Test_W2CM04_Coder_48_Limite_Conjunto_35999_99_Base_Unica:
+  # Art. 13.2, u - 0.01 del umbral de la tributación conjunta en una sola base imponible:
+  # $35,999.99 está por debajo de los 36.000 euros y la deducción es 300,00.
+  definition result.taxpayer_disability_level equals AtLeast65
+  definition result.general_tax_base equals $35,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.taxpayer_disability_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM04_Coder_49_Limite_Conjunto_36000_00_Base_Unica:
+  output result scope CastileLaMancha_disability_and_elderly_deductions.CastileLaManchaTaxpayerDisabilityDeduction
+scope Test_W2CM04_Coder_49_Limite_Conjunto_36000_00_Base_Unica:
+  # Art. 13.2, valor exacto del umbral de la conjunta en una sola base imponible: $36,000.00 no
+  # supera el techo y la deducción se mantiene en 300,00.
+  definition result.taxpayer_disability_level equals AtLeast65
+  definition result.general_tax_base equals $36,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.taxpayer_disability_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM04_Coder_50_Limite_Conjunto_36000_01_Base_Unica:
+  output result scope CastileLaMancha_disability_and_elderly_deductions.CastileLaManchaTaxpayerDisabilityDeduction
+scope Test_W2CM04_Coder_50_Limite_Conjunto_36000_01_Base_Unica:
+  # Art. 13.2, u + 0.01 del umbral de la conjunta en una sola base imponible: $36,000.01 supera el
+  # techo y agota el derecho del art. 4.
+  definition result.taxpayer_disability_level equals AtLeast65
+  definition result.general_tax_base equals $36,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.taxpayer_disability_deduction = $0.00
+```
