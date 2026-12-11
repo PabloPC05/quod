@@ -1,0 +1,120 @@
+{
+  "ticket_id": "W2-CM-09",
+  "role": "oracle",
+  "module": "CastileLaMancha_housing_deductions",
+  "thresholds_verified": [
+    "$12,500.00",
+    "$25,000.00",
+    "$27,000.00",
+    "$36,000.00",
+    "$12,000.00",
+    "$180,000.00",
+    "$750.00",
+    "$150.00",
+    "$100.00",
+    "40 años",
+    "36 años",
+    "5.000 habitantes",
+    "15 %"
+  ],
+  "edge_classes_verified": ["negative_money"],
+  "decisions": [
+    {
+      "article": "12",
+      "summary": "«las cantidades satisfechas … en concepto de intereses» con los límites de las letras a) y b) se modela como min(intereses, tope): con $80.00 de intereses bajo el tope de $150.00 la deducción es $80.00 y no $150.00 (caso Art12_Interest_Below_Cap).",
+      "adr": null
+    },
+    {
+      "article": "12.a) y 12.b)",
+      "summary": "«no sea superior a» se traduce a <= (ADR 003 §1.1): el umbral exacto ($12,500.00 / $25,000.00 / $27,000.00 / $36,000.00) cumple y u+0,01 no. La magnitud limitada es la suma algebraica de la base general y la del ahorro, no cada base por separado.",
+      "adr": "003"
+    },
+    {
+      "article": "12",
+      "summary": "El paso de la letra a) a la b) es un escalón de la misma escalera: 12.500,01 (individual) sigue teniendo derecho, con el tope de 100,00, y solo por encima de $27,000.00 (individual) o $36,000.00 (conjunta) la deducción es $0.00. El límite pertenece al tramo inferior (ADR 003 §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "12",
+      "summary": "«menores de 40 años» es taxpayer_age < 40 con la edad en años cumplidos a la fecha de devengo (ADR 002 y ADR 003 §1.3): 39 deduce, 40 y 41 no.",
+      "adr": "002"
+    },
+    {
+      "article": "12 octies.3.a)",
+      "summary": "«las aportaciones … dentro del ejercicio en el que cumpla los 36 años» obliga a que el corte de edad sea taxpayer_age <= 36 con la edad tomada al devengo; con < 36 el apartado 3.a) no tendría efecto posible. Se prueba en los dos lados (36 deduce, 37 no).",
+      "adr": "002"
+    },
+    {
+      "article": "12 ter.1.a)",
+      "summary": "«población del mismo sea inferior a 5.000 habitantes» es < 5.000 (ADR 003 §1.1): 4.999 cumple, 5.000 ya no. Los tres requisitos del art. 12 ter.1 y el del art. 12 ter.5 son copulativos («simultáneamente»): el fallo de cualquiera deja la deducción en $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter.2",
+      "summary": "La base máxima total es min(180.000,00 × porcentaje de titularidad; importe de adquisición) y solo después se minoran las subvenciones de la Junta y las cantidades ya deducidas del art. 12 ter.3: el participio «minorado» recae sobre el menor de los dos topes. El tope de 180.000 euros se reparte por titularidad; la base anual de 12.000 euros es única por declaración y no se prorratea.",
+      "adr": null
+    },
+    {
+      "article": "12 ter.2 y 12 ter.3",
+      "summary": "Subvenciones y cantidades ya deducidas se aplican con suelo $0 en cada magnitud intermedia (ADR 003 §4.1): una subvención mayor que el importe satisfecho da $0.00 y nunca una base negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter",
+      "summary": "ownership_share se acota en [0, 1] antes de multiplicar (ADR 003 §3.e.2): 1,5 vale 1 y -0,5 vale 0; el reparto no se convierte en divisor cero.",
+      "adr": "003"
+    },
+    {
+      "article": "12 ter y 12 octies",
+      "summary": "El 15 por 100 se compone en decimal y se convierte a money una sola vez, al céntimo más próximo y alejándose de cero (ADR 003 §3.d): 0,15 × 11.999,99 = 1.799,9985 da $1,800.00 y 0,15 × 0,01 = 0,0015 da $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "12 octies.3.b)",
+      "summary": "El prorrateo de la tributación conjunta lo hace el llamador (la spec congela que el scope recibe la aportación propia ya separada), así que el scope no divide otra vez: $2.500,00 depositados por un cónyuge dan $375.00 y no $187.50.",
+      "adr": null
+    },
+    {
+      "article": "12 y 12 octies",
+      "summary": "Toda deducción se acota en $0 en cada scope (ADR 003 §4.1): intereses, depósitos o bases negativas dan $0.00, nunca una deducción negativa. Se prueban cinco casos de negative_money, la única clase de entrada declarada por el ticket.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "12 octies.1 y 12 octies.3.a)",
+      "summary": "La spec congelada no fija la fecha de referencia de taxpayer_age en CastileLaManchaHomeSavingsAccountDeduction (el scope del art. 12 sí la ancla al devengo). De ese anclaje depende el corte: con la edad al devengo, «menores de 36 años» más el apartado 3.a) exigen taxpayer_age <= 36 (quien cumple 36 durante el ejercicio tiene 36 en el devengo); si el llamador entregara la edad al 1 de enero, el corte sería < 36. Los dos casos del fichero (36 deduce, 37 no) fijan la lectura que da efecto al apartado 3.a); si el Coder implementó < 36 con la edad al devengo, el caso Art12octies_Age_Thirty_Six es el hallazgo. Cerrar la duda añadiendo el anclaje temporal al contrato de la entrada en la próxima congelación.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 ter.2",
+      "summary": "La interfaz recibe un solo importe (housing_investment_amounts_paid) que la spec usa a la vez como «cantidades satisfechas durante el período impositivo» (base del ejercicio) y como «importe de adquisición o rehabilitación de la vivienda» (contraste del tope de 180.000 euros). Cuando el precio se paga en varios ejercicios las dos magnitudes no coinciden y el tope de 180.000 no se puede modelar con exactitud. El fichero prueba el tope solo a través del reparto por titularidad (Art12ter_Total_Cap_*), que es donde la interfaz permite verlo. Haría falta una segunda entrada con el importe de adquisición.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 quater.1.a)",
+      "summary": "El backlog de Castilla-La Mancha declara $22,946.00 y $31,485.00 en los boundary_thresholds de W2-CM-09, pero esos importes son la base liquidable del art. 12 quater.1.a) (ticket W2-CM-11, línea 525 de la norma fijada) y ninguno de los tres scopes del art. 12, 12 ter y 12 octies los usa: su límite de renta es la base imponible (general más ahorro), no la base liquidable. Quedan sin cubrir a propósito y el backlog del ticket debería corregirse.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 (comprobación de literalidad: 3 bloques ```text del fichero comparados línea a línea contra sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-09 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
