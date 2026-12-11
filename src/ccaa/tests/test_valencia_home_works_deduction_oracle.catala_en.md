@@ -858,27 +858,28 @@ scope Test_Oracle_Valencia_W2CV17_Zero_Works_Twenty_Cents_At_Half:
    fija, de modo que el coeficiente del art. 4.Cinco multiplica el **importe** de la deducción. Los
    casos con base por encima del tope y coeficiente 0,5 (3.8) separan esa lectura de la de «coeficiente
    sobre el límite»; se siguen los ADR, que mandan sobre la interpretación libre.
-3. **D3 — los siete casos con datos fuera de dominio (duda abierta, `needs_adr: true`).** El cruce da
-   7 fallos de 39 en `c`, `ocaml` y `python` y, por el recuento (siete) y porque la línea 697 es la única
-   aserción citada, coinciden con estos siete casos fuera de dominio: 3.9 `Negative_Works_20/50`
-   (obras por −$1.000,00), 3.8 `Negative_Coefficient_Floor_At_Zero` (coeficiente −0,5; es el único que
-   falla como aserción y no como error de evaluación) y 3.6/3.7 `Ownership_Over_One_Clamped` (1,5),
-   `Ownership_Negative_Clamped_To_Zero` (−0,5) y `Zero_Ownership_20/50` (0,0). El artículo no regula
-   ninguno de esos datos —solo habla de «cantidades satisfechas» y de un «porcentaje de titularidad en
-   el inmueble»—, así que los siete valores no se deducen del BOE sino de las convenciones que lo
-   completan: ADR 003 §4.1 (una deducción en cuota nunca es negativa: se acota en `$0,00`) y las
-   `rounding_notes` congeladas del ticket (titularidad acotada en `[0, 1]`). Recalculados a mano desde
-   el texto y esas dos reglas: 0,00 / 0,00 / 0,00 / 1.100,00 / 0,00 / 0,00 / 0,00. No se ha adaptado
-   ningún caso a lo que devuelve el módulo (§5.2); la divergencia se escala en
-   `docs/ticket_reports/W2-CV-17__oracle.json`, porque el ADR 003 §4.4 sostiene lo contrario —«las
-   precondiciones son del llamador y se documentan, no se enmascaran»: un dato fuera de dominio no se
-   corrige ni se inventa un resultado— y mientras no se escriba cuál de los dos preceptos manda sobre
-   estas entradas, módulo y Oracle no pueden coincidir en esos siete casos. Una segunda pasada ciega
-   reproduce lo mismo sobre el commit `458e614` (siete fallos y la misma aserción, que ahora es la línea
-   698 solo porque el arreglo de una cita añadió un renglón). La pregunta que queda es acotada: en seis
-   de los siete el importe es 0,00 bajo cualquier lectura que conteste, y lo único en juego es si el
-   scope debe contestar o declarar la entrada precondición del llamador; en `Ownership_Over_One_Clamped`
-   el importe sí depende de la lectura (1.100,00 con el tope acotado en `[0, 1]` frente a 1.200,00 sin
-   acotar) y solo las `rounding_notes` congeladas lo fijan. Si el ADR se pronuncia por §4.4 estos casos
-   no pueden seguir siendo tests —un `#[test]` afirma valores de salida y no puede afirmar que una
-   entrada se rechaza— y la frontera tendría que ser una precondición declarada en el módulo.
+3. **D3 — los casos con datos fuera de dominio (resuelta, cierre del auditor; antes `needs_adr: true`).**
+   El cruce da 7 fallos de 39 en `c`, `ocaml` y `python`, pero **no son siete casos**: es una sola
+   aserción, 3.8 `Negative_Coefficient_Floor_At_Zero`, la que diverge. Con el backend `interpret`,
+   que ejecuta cada `#[test]` por separado, el fichero da 38 de 39 y el único rojo es ese, con
+   `-$100.00` donde el caso espera `$0.00`; los otros seis casos fuera de dominio de este fichero
+   —3.9 `Negative_Works_20/50`, 3.6 `Ownership_Over_One_Clamped` y
+   `Ownership_Negative_Clamped_To_Zero`, y 3.7 `Zero_Ownership_20/50`— pasan. Los seis fallos
+   restantes del recuento de los backends compilados son los tests que ese backend deja de contar
+   como pasados cuando el programa de pruebas generado se detiene en la primera aserción fallida
+   (32 pasados + 7 fallidos = 39, con un solo `Assertion failure` citado). La attribución anterior a
+   los siete casos fuera de dominio era, por tanto, un artefacto del recuento.
+   **Resuelta por** las dos reglas que completan el texto, que ya existían y no hay que inventar:
+   las `rounding_notes` congeladas del ticket fijan que «el porcentaje de titularidad se acota en
+   `[0, 1]` antes de ponderar (ADR 003 §3.e.2)» —de ahí 1.100,00 en `Ownership_Over_One_Clamped` y
+   0,00 en los dos `Zero_Ownership` y en `Ownership_Negative_Clamped_To_Zero`— y el ADR 003 §4.1,
+   «regla de las deducciones (Oleada 2)», fija que «toda deducción en cuota … su importe nunca es
+   negativo: si una entrada fuera de dominio (cantidad satisfecha, gasto o base de la deducción
+   negativa) diera un resultado negativo, la salida se acota en `$0`», con el precedente explícito
+   del ADR 005 §19 («el importe se acota en 0 (ADR 003 §4.1), también con un coeficiente fuera de
+   dominio»). No hay conflicto con el ADR 003 §4.4: el §4.1 es la regla específica de las
+   deducciones en cuota y la spec congelada ya decide la titularidad fuera de rango, de modo que el
+   *scope* contesta con un importe y esos siete casos pueden seguir siendo `#[test]`. Los valores
+   esperados no se han tocado: el arreglo es del módulo, que acota ahora la deducción entera en `$0`
+   en lugar de acotar solo la base. Recalculados a mano desde el texto y esas dos reglas: 0,00 /
+   0,00 / 0,00 / 1.100,00 / 0,00 / 0,00 / 0,00.

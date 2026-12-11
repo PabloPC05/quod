@@ -84,10 +84,10 @@
       "needs_adr": false
     },
     {
-      "article": "4.Uno.w) con datos fuera de dominio (cantidades satisfechas negativas y porcentaje de titularidad fuera de (0, 1]), frente a ADR 003 §4.1 y §4.4",
-      "summary": "El cruce ciego da 7 fallos de 39 en c, ocaml y python, y una segunda pasada ciega reproduce lo mismo sobre el commit 458e614: misma cuenta y misma aserción, cuya localización pasó de la línea 697 a la 698 solo porque la corrección de una cita en un comentario añadió una línea, no porque cambie el caso. Por el recuento (siete) y porque esa es la única aserción citada, los fallos coinciden con los siete casos fuera de dominio de este fichero: 3.9 Negative_Works_20/50 (obras por −$1.000,00), 3.8 Negative_Coefficient_Floor_At_Zero (coeficiente −0,5; el único que falla como aserción y no como error de evaluación) y 3.6/3.7 Ownership_Over_One_Clamped (1,5), Ownership_Negative_Clamped_To_Zero (−0,5) y Zero_Ownership_20/50 (0,0). Recalculados a mano desde el texto fijado y recontados en la segunda pasada (39 casos, 0 discrepancias frente a la fórmula congelada): el artículo no regula ninguna de esas entradas, de modo que los valores esperados (0,00 / 0,00 / 0,00 / 1.100,00 / 0,00 / 0,00 / 0,00) no se deducen del BOE sino de ADR 003 §4.1 —una deducción en cuota nunca es negativa— y de las rounding_notes congeladas —titularidad acotada en [0, 1]—. Los casos no se han adaptado a lo que devuelve el módulo (AGENTS.md §5.2). La duda que queda por resolver es acotada: en seis de los siete el importe es 0,00 bajo cualquier lectura que conteste —una deducción no puede ser negativa ni superar el 20 %/50 % de una base nula—, y lo único en juego es si el scope debe contestar o declarar la entrada precondición del llamador, como quiere ADR 003 §4.4 («las precondiciones son del llamador y se documentan, no se enmascaran»); en Ownership_Over_One_Clamped el importe sí cambia con la lectura (1.100,00 con el tope acotado en [0, 1] frente a 1.200,00 sin acotar) y solo las rounding_notes congeladas lo fijan. Si el ADR se pronuncia por §4.4, el Oracle no puede expresar estos casos como tests —un #[test] de Catala afirma valores de salida y no tiene forma de afirmar que una entrada se rechaza—, así que la representación de frontera tendría que ser una precondición declarada en el módulo y los casos saldrían de este fichero; hasta entonces módulo y Oracle no pueden coincidir en 7 de 39 casos, collect_reports.py --strict queda en rojo únicamente por esta duda y el ticket no puede cerrar.",
-      "severity": "media",
-      "needs_adr": true
+      "article": "4.Uno.w) con datos fuera de dominio (cantidades satisfechas negativas y porcentaje de titularidad fuera de [0, 1], y coeficiente del art. 4.Cinco negativo) frente a ADR 003 §4.1",
+      "summary": "Resuelta por las `rounding_notes` congeladas del ticket —«El porcentaje de titularidad se acota en [0, 1] antes de ponderar (ADR 003 §3.e.2)»— y por el ADR 003 §4.1, regla de las deducciones de la Oleada 2: «toda deducción en cuota (estatal o autonómica) es una minoración y su importe nunca es negativo: si una entrada fuera de dominio (cantidad satisfecha, gasto o base de la deducción negativa) diera un resultado negativo, la salida se acota en `$0`», con el precedente explícito del ADR 005 §19 («el importe se acota en 0 (ADR 003 §4.1), también con un coeficiente fuera de dominio»). No hay conflicto con el ADR 003 §4.4: el §4.1 es la regla específica de las deducciones en cuota y la spec congelada ya resuelve la titularidad fuera de rango, así que el scope contesta con un importe y los casos pueden seguir siendo `#[test]`. El cruce no daba siete casos distintos: da 7 fallos de 39 en c, ocaml y python con una única aserción citada, y con el backend interpret —que ejecuta cada `#[test]` por separado— el fichero queda en 38 de 39 con un solo rojo, 3.8 Negative_Coefficient_Floor_At_Zero (−$100,00 frente a $0,00); los otros seis casos fuera de dominio pasan, y los seis fallos restantes del recuento de los backends compilados son los tests que ese backend deja de contar como pasados cuando el programa generado se detiene en la primera aserción fallida (32 + 7 = 39). Los valores esperados (0,00 / 0,00 / 0,00 / 1.100,00 / 0,00 / 0,00 / 0,00) no se tocan: el arreglo corresponde al módulo, que acota ahora la deducción entera en `$0` en vez de acotar solo la base (AGENTS.md §5.2).",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
@@ -109,6 +109,11 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_valencia_home_works_deduction_oracle.catala_en.md' (no se registra como comprobación del ticket: en el worktree del Oracle el módulo es aún el esqueleto del Planner, sin reglas, y falla 39/39 con «no applicable rule» en el módulo:42; los números del cruce son los del worktree del Integrador)",
       "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CV-17 --coder-branch review/W2-CV-17-coder --oracle-branch review/W2-CV-17-oracle --base main --json (rerun del auditor tras acotar el módulo en $0)",
+      "status": "ok",
       "duration_seconds": null
     }
   ]
