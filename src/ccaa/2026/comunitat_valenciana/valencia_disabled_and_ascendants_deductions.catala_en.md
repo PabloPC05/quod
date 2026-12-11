@@ -9,7 +9,7 @@ texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-
 modifica sin pasar por el Planner.
 
 La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
-cambios** (huella `e2f8523f928e1d7cc0089f73d53fd430704c6debd6f7d451f57ed598c6f4eef0`) al implementar el bloque `catala`.
+cambios** (huella `6c3ee6f361c74f9c5fb46a947ddd27972b8b04bb1e4712ece03779f16a4c79b8`) al implementar el bloque `catala`.
 
 ```catala-metadata
 declaration scope ValenciaDisabledTaxpayerDeduction:
@@ -32,6 +32,10 @@ declaration structure ValenciaAscendantWithDeduction:
   # euros».
   data ascendant_birth_date content date
   data disability_level content Fiscal_types.DisabilityLevel
+  # «o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o
+  # superior al 33 %»: true si el grado acreditado es intelectual o mental y permanente
+  # (ADR 005 §19). Con `Between33And65` y false, el ascendiente de 65 a 74 años no da derecho.
+  data permanent_intellectual_or_mental_disability content boolean
   data non_exempt_annual_income content money
   # Regla 2.ª: «No procederá la aplicación de esta deducción cuando los ascendientes ... presenten
   # declaración ... con rentas superiores a 1.800 euros».

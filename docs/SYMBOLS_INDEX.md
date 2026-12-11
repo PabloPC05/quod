@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5350 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5351 |
 
 ## 1. Resumen por módulo
 
@@ -3059,7 +3059,7 @@ Dependencias: `Fiscal_types`
 
 **`ValenciaAscendantWithDeduction`**
 
-- datos: `ascendant_birth_date` (date), `cohabited_at_least_half_period` (boolean), `declaration_income` (money), `disability_level` (Fiscal_types.DisabilityLevel), `files_declaration` (boolean), `non_exempt_annual_income` (money), `taxpayers_sharing_deduction` (integer)
+- datos: `ascendant_birth_date` (date), `cohabited_at_least_half_period` (boolean), `declaration_income` (money), `disability_level` (Fiscal_types.DisabilityLevel), `files_declaration` (boolean), `non_exempt_annual_income` (money), `permanent_intellectual_or_mental_disability` (boolean), `taxpayers_sharing_deduction` (integer)
 
 ### `Valencia_ecological_and_heritage_donations` — `src/ccaa/2026/comunitat_valenciana/valencia_ecological_and_heritage_donations.catala_en.md`
 
