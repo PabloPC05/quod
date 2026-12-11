@@ -81,7 +81,7 @@
     },
     {
       "article": "Cantabria 2.8 y 2.11.2, clase `zero_divisor`",
-      "summary": "La spec congelada declara `total_deductible_expense_for_child > 0` como precondición del llamador y, a la vez, el ticket exige `edge_classes_strict` con la clase `zero_divisor`: el contrato pide un valor para un dato que él mismo declara fuera de dominio, y el BOE no lo regula (ADR 003 §4.4). Los dos casos implicados (gasto propio 100,00 con total del hijo 0,00) fijan la lectura del artículo —0,15 × 100,00 = $15.00 y 0,30 × 100,00 = $30.00, con el tope sin morder y el prorrateo sin objeto— y el módulo devuelve $0.00 en los dos. Medido: con `catala interpret` fallan solo esas dos aserciones (44 de 46 en verde); en los backends compilados el programa de test se detiene en el caso del art. 2.8 y el resto no llega a ejecutarse, que es de donde salen las cifras de 23 fallidos de 46 en `c`, `ocaml` y `python`. Falta una frase en la spec congelada (o un `optional of money` con `Absent`, como en ADR 003 §3.e.4) que diga qué devuelve el scope con el divisor a cero; no se adapta ningún caso al valor del módulo.",
+      "summary": "La spec congelada declara `total_deductible_expense_for_child > 0` como precondición del llamador y, a la vez, el ticket exige `edge_classes_strict` con la clase `zero_divisor`: el contrato pide un valor para un dato que él mismo declara fuera de dominio, y el BOE no lo regula (ADR 003 §4.4). Los dos casos implicados (gasto propio 100,00 con total del hijo 0,00) fijan la lectura del artículo —0,15 × 100,00 = $15.00 y 0,30 × 100,00 = $30.00, con el tope sin morder y el prorrateo sin objeto— y el módulo devuelve $0.00 en los dos. Medido dos veces (r1 y r2, esta última sobre el commit af3a5a9 y con la aserción del art. 2.8 en la línea 488): las 23 cifras de fallidos de 46 son este caso más los 22 que el programa de test compilado no llega a ejecutar, porque se detiene en la primera aserción y clerk cuenta como fallidos los que no corren. Comprobado al revés: retirados los dos casos del divisor cero con gasto positivo, los 44 restantes pasan al 100 % en `ocaml`, `c` y `python`, así que no queda ninguna otra divergencia escondida detrás de la parada. Falta una frase en la spec congelada (o un `optional of money` con `Absent`, como en ADR 003 §3.e.4) que diga qué devuelve el scope con el divisor a cero; no se adapta ningún caso al valor del módulo.",
       "severity": "media",
       "needs_adr": true
     },
@@ -128,6 +128,11 @@
       "command": "python3 scripts/cross_check_wave2.py W2-CB-03 --coder-branch wave2/W2-CB-03/coder --oracle-branch wave2/W2-CB-03/oracle-r2 --base feat/wave2b-luffy --json (medición, no puerta): 23 fallidas de 46 en c, ocaml y python, con la primera aserción en 469 y el resto de casos sin ejecutar porque el programa de test se detiene ahí; la divergencia se escala en las dudas",
       "status": "ok",
       "duration_seconds": 606.0
+    },
+    {
+      "command": "clerk test -b ocaml|c|python sobre copia del fichero sin los dos casos del divisor cero con gasto positivo (la cola de 22 que el programa compilado nunca ejecuta; worktree desechable /tmp/cb03suffix): 44 de 44 en verde en los tres backends, 100 %",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

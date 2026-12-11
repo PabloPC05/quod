@@ -461,6 +461,12 @@ prorrateo sin objeto— y la divergencia con el módulo se escala con `needs_adr
 *scope* con el divisor a cero, porque hoy declara `> 0` como precondición del llamador y a la vez
 exige la clase `zero_divisor`.
 
+Nota de la verificación (no cambia ningún valor): el programa de test de los backends compilados se
+detiene en la primera aserción que falla, así que el caso del divisor cero con gasto positivo arrastra
+a los 22 que vienen detrás. Retirados los dos casos del divisor cero con gasto positivo, los 44
+restantes pasan al 100 % en `ocaml`, `c` y `python`, y con `catala interpret` solo fallan las dos
+aserciones de §9 y §13: no hay ninguna otra discrepancia detrás de la parada.
+
 ```catala
 #[test]
 declaration scope Test_Oracle_Cantabria_W2CB03_Art28_Zero_Divisor_Zero_Expense_0_00:
