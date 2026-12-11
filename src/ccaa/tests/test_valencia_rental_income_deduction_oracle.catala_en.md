@@ -269,12 +269,9 @@ scope Test_Oracle_Valencia_Art4UnoJ_No_Previous_Lease_Tenant_Differs:
 declaration scope Test_Oracle_Valencia_Art4UnoJ_No_Previous_Lease_Tenant_Coincides:
   output result scope Valencia_rental_income_deduction.ValenciaRentalIncomeDeduction
 scope Test_Oracle_Valencia_Art4UnoJ_No_Previous_Lease_Tenant_Coincides:
-  # 0 meses se lee literalmente como «duración inferior a tres años», así que el requisito 2) se
-  # activa y exige que la persona inquilina no coincida: con la coincidencia marcada, la deducción
-  # es 0,00 (0,05 × 0,00). Lectura literal del precepto; la lectura alternativa (sin arrendamiento
-  # previo el requisito no se activa y la deducción sería 50,00) queda en las dudas abiertas del
-  # cierre JSON, porque la interfaz congelada no distingue «sin arrendamiento previo» de
-  # «arrendamiento previo inferior a tres años».
+  # Nota del Integrador (ADR 005 §18): 0 meses es «no hubo arrendamiento anterior»; no hay
+  # «contrato anterior» con el que comparar y el requisito 2) no se aplica, aunque la persona
+  # inquilina figure como coincidente. 5 % × 1.000,00 = 50,00.
   definition result.gross_rental_income equals $1,000.00
   definition result.contract_started_in_period equals true
   definition result.monthly_rent_within_reference_price equals true
@@ -282,7 +279,7 @@ scope Test_Oracle_Valencia_Art4UnoJ_No_Previous_Lease_Tenant_Coincides:
   definition result.previous_lease_duration_months equals 0
   definition result.tenant_differs_from_previous_contract equals false
   definition result.wealth_increase_covers_investment equals true
-  assertion result.rental_income_deduction = $0.00
+  assertion result.rental_income_deduction = $50.00
 ```
 
 ## 6. Art. 4.Dos — el crecimiento del patrimonio cubre las inversiones

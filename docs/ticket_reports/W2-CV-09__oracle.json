@@ -69,9 +69,9 @@
   "open_doubts": [
     {
       "article": "4.Uno.j).2",
-      "summary": "La interfaz congelada no puede distinguir «la vivienda no estuvo arrendada antes» de «estuvo arrendada menos de tres años»: previous_lease_duration_months es un entero sin valor ausente, de modo que 0 meses se lee literalmente como «inferior a tres años» y activa un requisito de no coincidencia que no tiene contrato anterior con el que comparar. El fichero del Oracle fija la lectura literal (0 meses + inquilino coincidente → 0,00; 0 meses + inquilino distinto → 50,00, válido en las dos lecturas), pero el caso de la vivienda que se arrienda por primera vez —el más común— depende de esta lectura: falta un booleano de arrendamiento previo en la spec.",
+      "summary": "La interfaz congelada no puede distinguir «la vivienda no estuvo arrendada antes» de «estuvo arrendada menos de tres años»: previous_lease_duration_months es un entero sin valor ausente, de modo que 0 meses se lee literalmente como «inferior a tres años» y activa un requisito de no coincidencia que no tiene contrato anterior con el que comparar. El fichero del Oracle fija la lectura literal (0 meses + inquilino coincidente → 0,00; 0 meses + inquilino distinto → 50,00, válido en las dos lecturas), pero el caso de la vivienda que se arrienda por primera vez —el más común— depende de esta lectura: falta un booleano de arrendamiento previo en la spec. Resuelta por el ADR 005 §18: 0 meses es ausencia de arrendamiento anterior y el requisito 2) no se aplica (caso corregido a 50,00 por el Integrador).",
       "severity": "alta",
-      "needs_adr": true
+      "needs_adr": false
     },
     {
       "article": "4.Uno.j), último párrafo",
