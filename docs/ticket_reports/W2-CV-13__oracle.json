@@ -41,19 +41,19 @@
   "open_doubts": [
     {
       "article": "4.Dos",
-      "summary": "La catala-metadata congelada declara donations_base_limit en los tres scopes, y su comentario afirma que «la base de esta deducción no puede superar el 30 por cien» también para la letra p). El texto legal limita ese tope a «los números 2 y 3 de la letra q, la letra r y la letra s»: no cita la letra p) ni el número 1 de la letra q). Si el módulo recorta con esa entrada la deducción del 4.Uno.p) o la del 4.Uno.q).1, los casos 12 y 13 de test_valencia_ecological_and_heritage_donations_oracle.catala_en.md lo detectan (esperan 237,50 con tope $0.00). Falta decidir, con ADR, si esas dos letras ignoran la entrada o si hacen falta entradas distintas por letra.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "La letra p) no está topada al 30 por cien de la base liquidable: el párrafo final del art. 4.Dos enumera «los números 2 y 3 de la letra q, la letra r y la letra s» y no la cita, y la nota 2 de la ficha del ticket lo declara en el mismo sentido («la letra p) y el número 1 de la letra q no llevan ese tope, y así se declara»). El comentario de la `catala-metadata` que acompaña a `donations_base_limit` en el scope ecológico es una paráfrasis del Planner que contradice ese texto; la entrada se conserva porque la especificación la congela en el contrato, pero el scope de la letra p) no la aplica y los casos 12 y 13 fijan 237,50 con el tope a $0.00 y a -$500.00. Resuelta por el art. 4.Dos, segundo inciso, del texto fijado y la nota 2 de la ficha del ticket; el reparto entre los números 1 y 2 de la letra q) sigue abierto en la duda 2.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "4.Uno.q).1 y 2",
-      "summary": "ValenciaHeritageDonationsDeduction cubre con una sola entrada donation_value y un solo donations_base_limit dos supuestos de régimen distinto: el número 1 (donación de bienes inventariados) no está topado y el número 2 (cantidades dinerarias para conservar bienes) sí. Hasta que la spec congele cómo distinguirlos, el tope de un mismo importe depende del número que el llamador tenga en mente y el módulo no puede saberlo; este fichero mantiene el tope holgado en ese bloque para no fijar una lectura que la spec no decide.",
+      "summary": "ValenciaHeritageDonationsDeduction cubre con una sola entrada donation_value y un solo donations_base_limit dos supuestos de régimen distinto: el número 1 (donación de bienes inventariados) no está topado y el número 2 (cantidades dinerarias para conservar bienes) sí. Ninguna lectura del texto se puede imponer con esa interfaz: aplicar el tope al agregado minora una deducción que la letra no limita, y no aplicarlo deja sin tope el número 2. Separar los dos supuestos exige una segunda entrada —el precedente es el recongelado de W2-CV-07 en el ADR 005 §19, cuando el tipo congelado no distinguía dos hechos con régimen distinto— y, por tanto, una decisión del Planner que este ticket no puede tomar. Este fichero mantiene el tope holgado en ese bloque (casos 21 a 31) y solo lo fija en el caso 32, donde es neutral entre las dos lecturas.",
       "severity": "alta",
       "needs_adr": true
     },
     {
       "article": "4.Dos (líneas 764-766)",
-      "summary": "El coeficiente del 4.Dos (fórmula 100 x (1 - (base - 54.000 o 72.000) / 6.000)) no se modela en este ticket: llega ya aplicado en donations_base_limit desde W2-CV-14. Si ese ticket entrega un tope sin el coeficiente, el 4.Uno.q).3 se apartará del 4.Dos sin que este módulo pueda detectarlo. Duda documental de interfaz entre los dos tickets.",
+      "summary": "El coeficiente del art. 4.Dos (fórmula 100 x (1 - (base - 54.000 o 72.000) / 6.000)) no se modela en este ticket: llega ya aplicado en donations_base_limit desde W2-CV-14. Si ese ticket entrega un tope sin el coeficiente, el 4.Uno.q).3 se apartará del 4.Dos sin que este módulo pueda detectarlo. Resuelta por la nota de `consumes` del ticket («Art. 4.Dos: tope del 30 % de la base liquidable, que publica el ticket W2-CV-14»): la frontera de las líneas 764-766 es de W2-CV-14 y no de este ticket.",
       "severity": "baja",
       "needs_adr": false
     }
