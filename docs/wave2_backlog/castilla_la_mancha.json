@@ -2025,7 +2025,7 @@
     "Castilla-La Mancha 12 bis.2, 12 sexies.3, 12 septies.3 y 12 quater.2 (integración en la cuota o devolución de lo deducido cuando se incumplen los requisitos): son regularizaciones de ejercicios posteriores y el módulo calcula el ejercicio corriente.",
     "Castilla-La Mancha 12 octies.3.d) a g) (reposición de cantidades, identificación separada de las cuentas y saldo a la fecha de devengo): los hechos entran como `optional` del llamador y no se reconstruyen.",
     "Secciones 2.ª a 4.ª del capítulo I y capítulos II y siguientes (arts. 14 a 41, disposiciones adicionales y finales): impuesto sobre sucesiones y donaciones, transmisiones patrimoniales y actos jurídicos documentados, tributos sobre el juego, tasas y normas de aplicación. Quedan para las oleadas 5 y 6 de `docs/PLAN.md`.",
-    "Castilla-La Mancha 12 bis.1, letra D) del Manual de Renta 2025 (zonas rurales intermedias con predominio de la actividad agrícola): depende de la disposición adicional sexta de la Ley 2/2021, que no está fijada en `sources/MANIFEST.json`. Ver `open_doubts` D-CM-02.",
+    "Castilla-La Mancha 12 bis.1, letra D) del Manual de Renta 2025 (zonas rurales intermedias con predominio de la actividad agrícola): no está en el texto fijado —el art. 12 bis.1 tiene tres letras— y depende de la disposición adicional sexta de la Ley 2/2021, que no está fijada en `sources/MANIFEST.json`. Ver ADR 007 §9 y `open_doubts` D-CM-02.",
     "Los hechos acreditados no se modelan: condición de familia numerosa o monoparental (Ley 40/2003 y art. 2 bis), grados de discapacidad, títulos de familia numerosa, unidad de vinculación con el perro de asistencia, zonas de despoblación del municipio, requisitos de las entidades donatarias (Ley 49/2002 y registros de la Comunidad), escrituras, altas en la Seguridad Social y permanencia en la vivienda. Entran como `input` documentados (ADR 003 §4.2)."
   ],
   "open_doubts": [
@@ -2047,13 +2047,14 @@
       "article": "Castilla-La Mancha 12 bis.1 y disposición adicional segunda",
       "ticket": "W2-CM-10",
       "question": "El fichero fijado enumera tres supuestos (zonas de intensa despoblación, de extrema despoblación y en riesgo de despoblación) con seis porcentajes. El Manual de Renta 2025 añade un cuarto supuesto —zonas rurales intermedias con predominio de la actividad agrícola, al 15 %— que apoya en la disposición adicional sexta de la Ley 2/2021 y en la disposición adicional segunda de la Ley 8/2013, normas que **no están fijadas** en `sources/MANIFEST.json`. ¿Se modela ese cuarto supuesto?",
-      "planner_reading": "No se modela: el art. 12 bis del texto fijado solo regula las letras a), b) y c), y modelar la letra D) exigiría fijar antes la Ley 2/2021 (y su disposición adicional sexta) en `sources/`, porque el texto que la describe no existe byte a byte en `CCAA_CASTILLA_LA_MANCHA`.",
+      "planner_reading": "Lectura previa al ADR 007 §9; la decisión vigente está en `resolution`. No se modela: el art. 12 bis del texto fijado solo regula las letras a), b) y c), y modelar la letra D) exigiría fijar antes la Ley 2/2021 (y su disposición adicional sexta) en `sources/`, porque el texto que la describe no existe byte a byte en `CCAA_CASTILLA_LA_MANCHA`.",
       "manual_quote": "D) Residencia habitual en municipios incluido de una de las zonas rurales intermedias con predominio de la actividad agrícola a que se refiere la disposición adicional sexta de la Ley 2/2021: El 15 por 100 de la cuota íntegra autonómica, si se trata de un municipio de una zona rural intermedia con predominio de la actividad agrícola, con población inferior a 2.000 habitantes, que hayan perdido población durante los cinco años anteriores a 1 de enero de 2021.",
       "manual_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-castilla-mancha/residencia-habitual-zonas-rurales.html",
       "manual_verdict": "el Manual añade un supuesto que el texto fijado no contiene",
       "severity": "alta",
-      "needs_adr": true,
-      "resolution": "Sin resolver: la decisión cambia el modelo (un cuarto supuesto y una entrada más en el scope) y requiere fijar una norma nueva en `sources/MANIFEST.json`, así que la toma un ADR antes de recongelar W2-CM-10. Mientras no exista, el fragmento modela solo los tres supuestos del texto fijado y la falta queda documentada aquí y en `out_of_scope`."
+      "needs_adr": false,
+      "resolution": "ADR 007 §9: el cuarto supuesto no se modela. El art. 12 bis.1 del texto fijado tiene tres letras y remite solo a los arts. 12 y 13 de la Ley 2/2021; la letra D) del Manual apoya en la disposición adicional sexta de esa ley —no fijada en `sources/MANIFEST.json`—, se contradice con su propio apartado de requisitos (que define las zonas intermedias con el art. 14) y la disposición adicional segunda de la Ley 8/2013 solo regula la población de referencia. Caso de control: municipio de 1.500 habitantes en zona rural intermedia → 0,00 euros; en zona de intensa despoblación, 441,40.",
+      "adr": "docs/ADR/007-dudas-planner-oleada-2b-sur-oeste.md §9"
     },
     {
       "id": "D-CM-03",

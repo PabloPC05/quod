@@ -1,0 +1,311 @@
+# ADR-007: Dudas de los Planners de la Oleada 2B (Extremadura, Illes Balears, Asturias y Castilla-La Mancha)
+
+- **Fecha:** 2026-12-11
+- **Estado:** Aceptado
+- **Artículos afectados:** Extremadura Decreto Legislativo 1/2018 arts. 3 bis.1, 11 septies y 11 nonies.1; Illes Balears Decreto Legislativo 1/2014 art. 2.a) y b); Asturias Decreto Legislativo 2/2014 arts. 2, 11.1 párrafo segundo, 14.3 y 14.4 y 14 sexdecies.1; Castilla-La Mancha Ley 8/2013 art. 12 bis.1 y disposición adicional segunda; LIRPF arts. 57.1, 63.2 y 74.2.
+- **Fuentes:**
+  - Textos fijados en `sources/ccaa/2026/extremadura/BOE-A-2018-8159.md`, `sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md`, `sources/ccaa/2026/asturias/BOE-A-2015-945.md`, `sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md` y `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md`. Todas las citas se han copiado de esos ficheros.
+  - Manual práctico de Renta 2025 de la AEAT, páginas descargadas el 2026-12-11 con `curl -sL` (cada una lleva su URL en el apartado que la cita). Las páginas están fechadas «17/marzo/2026» en el pie de la sede.
+  - `docs/ADR/003-convenciones-de-modelado.md` (§1.2, §3.c, §3.d, §3.e, §4.1 y §4.2), `docs/ADR/004-dudas-planner-oleada-2a.md` (§2 y §6) y `docs/ADR/005-dudas-planner-oleada-2b-canario.md` (§9 y §11).
+  - `src/core/fiscal_math.catala_en.md` §2, §3 y §4: contrato de `ScaleBracket`, cálculo de `ProgressiveScale` y redondeo nativo de `money`.
+
+## Contexto y ambigüedad detectada
+
+Los cuatro Planners de la Oleada 2B de este bloque dejaron nueve dudas con `needs_adr: true` —Extremadura D-10, D-11 y D-12; Illes Balears D-IB-10; Asturias D-AS-07, D-AS-08, D-AS-12 y D-AS-13; y Castilla-La Mancha D-CM-02—, que bloquean el arranque de Coders y Oracles (`AGENTS.md` §5.6, `docs/ticket_reports/schema.json`).
+
+Se han contrastado todas con el Manual práctico de Renta 2025 y con el texto fijado. El criterio de resolución, en este orden, es el del protocolo:
+
+1. **Manda el texto legal fijado.** El Manual solo desempata cuando el texto admite dos lecturas.
+2. **Una norma que no está en `sources/` no se modela:** el dato entra como `input` del llamador o el supuesto se queda fuera, explicándolo (ADR 003 §4.2).
+3. **En empate total**, la lectura más fiel a la letra y más simple de modelar, explicada.
+
+Cuatro de las nueve dudas se cierran confirmando la lectura ya congelada (§1, §2, §3, §4, §6, §7 y §9); **cinco la sustituyen** (§5 cambia el valor esperado de un caso, no la spec; §8 cambia la spec de `W2-AS-09`, que se recongela). Se sigue así la lección del ADR 004 §6 y del ADR 005: el 100 % de acuerdo entre Coder y Oracle no garantiza la lectura correcta si los dos comparten la misma interpretación.
+
+## Decisión adoptada
+
+### Extremadura
+
+#### 1. Art. 11 septies: «los tipos medios de gravamen» es el tipo medio general autonómico del art. 74.2 LIRPF (D-10, confirma `W2-EX-13`)
+
+**Pregunta.** La deducción es «el importe que resulte de aplicar los tipos medios de gravamen a la cuantía de la subvención o ayuda que se integre en la base liquidable». El plural «los tipos medios de gravamen» no identifica qué tipos: el medio general estatal (art. 63.2 LIRPF), el general autonómico (art. 74.2 LIRPF) o la suma de los dos. El importe cambia con cada lectura.
+
+**Texto fijado** (`sources/ccaa/2026/extremadura/BOE-A-2018-8159.md:623`):
+
+> Los contribuyentes que hubiesen integrado en la base imponible general el importe correspondiente a una subvención o cualquier otra ayuda pública otorgada por la Comunidad Autónoma de Extremadura a enfermos de Esclerosis Lateral Amiotrófica, podrán deducirse de la cuota íntegra el importe que resulte de aplicar los tipos medios de gravamen a la cuantía de la subvención o ayuda que se integre en la base liquidable.
+
+**Manual de la AEAT** (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-extremadura/obtencion-ayudas-subvenciones-personas-enfermedad-amiotrofica.html>), «Cuantía y requisito para la aplicación de la deducción»:
+
+> El importe de esta deducción será el resultado de aplicar los tipos medios de gravamen a la cuantía de la subvención o ayuda que se integre en la base liquidable.
+
+Reproduce el precepto y **no interpreta**: no dice qué tipo medio ni publica ningún ejemplo numérico. La página no desempata.
+
+**Decisión.** El tipo es **el tipo medio de gravamen general autonómico del art. 74.2 LIRPF**, aplicado a la cuantía de la subvención integrada en la base liquidable general. Tres razones, en este orden:
+
+1. La deducción se practica «de la cuota íntegra», y en una ley de tributos cedidos eso es la cuota íntegra **autonómica**: el tipo que mide la carga que esa ayuda soporta en la cuota que se minora es el del art. 74.2.
+2. El precepto integra la ayuda en la **base imponible general** y la mide sobre «la cuantía … que se integre en la base liquidable» general, no sobre la del ahorro.
+3. Es la lectura que el ADR 005 §9 fijó para la misma fórmula («los tipos medios de gravamen») en el art. 612-13 de Cataluña y la que el Planner de Asturias congeló para el art. 14 quaterdecies. Modelar dos veces las mismas palabras produciría dos importes distintos del mismo precepto.
+
+La suma «estatal + autonómica» queda descartada: el texto dice «los tipos medios de gravamen» en plural como fórmula genérica (la misma que el art. 74.2 usa en singular para su propio tipo), y ningún precepto del tramo autonómico permite minorar la cuota autonómica en un importe calculado con el tipo estatal.
+
+**Contrato.** El scope recibe el tipo como `optional of decimal` en `[0, 1]` (fracción, ADR 003 §3.e.2), con `Absent` cuando la base liquidable general es cero (ADR 003 §3.e.4); `Absent` resuelve en `$0`, porque sin base liquidable general no hay ayuda integrada que pueda soportar cuota. La deducción se acota en `$0` (ADR 003 §4.1) y el producto se hace en `decimal` con un único redondeo.
+
+**Caso de control numérico** (`W2-EX-13`). Entradas: `als_subsidy_in_taxable_base = $6,000.00`, `regional_general_average_tax_rate = 0.1046` (10,46 %, el tipo del art. 74.2 que publica `W2-EX-01`). Cálculo a mano: `6.000,00 × 0,1046 = 627,60`. Resultado: **`als_subsidy_deduction = $627.60`**. Caso con fracción de céntimo, para fijar el redondeo único: `als_subsidy_in_taxable_base = $4,738.55` y el mismo tipo: `4.738,55 × 0,1046 = 495,6523…` → **`$495.65`**. Bajo la lectura «estado + autonomía» (0,1046 + 0,1490 = 0,2508) la deducción del primer caso sería 1.504,80: el caso discrimina.
+
+#### 2. Art. 11 nonies.1: los 200 euros son el tope único de la deducción, no un segundo tramo sumable (D-11, confirma `W2-EX-14`)
+
+**Pregunta.** El art. 11 nonies es nuevo del ejercicio 2026. Fija un máximo de 100 euros por declaración «incrementándose hasta un máximo de 200 euros cuando los gastos estén vinculados a la tenencia de perros de asistencia». ¿Los 200 euros son el tope de toda la deducción o solo de la parte de gastos de perros de asistencia, de modo que con un animal de compañía y un perro de asistencia se deduzcan hasta 300 euros?
+
+**Texto fijado** (`sources/ccaa/2026/extremadura/BOE-A-2018-8159.md:663-665`):
+
+> 1\. Los contribuyentes podrán aplicar una deducción del 30 % de las cantidades satisfechas en el período impositivo en concepto de gastos por servicios veterinarios derivados de la tenencia de animales de compañía o de perros de asistencia.
+>
+> El importe máximo de la deducción será de 100 euros por declaración, incrementándose hasta un máximo de 200 euros cuando los gastos estén vinculados a la tenencia de perros de asistencia.
+
+**Manual de la AEAT.** Sin cita. El índice del Manual práctico de Renta 2025 para Extremadura (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-extremadura.html>, descargado el 2026-12-11 y comprobado entero) no incluye ninguna página de gastos veterinarios: el precepto se añadió por la disposición final 2.14 de la Ley 2/2026, de 3 de agosto, y el Manual cubre el ejercicio 2025.
+
+**Decisión.** **Un único tope**, que vale 200 euros cuando existen gastos vinculados a perros de asistencia y 100 euros en el resto de los casos, aplicado a la deducción del 30 % de la **suma** de los dos tipos de gasto. El sujeto de la frase es «el importe máximo de la deducción» —uno solo— y el verbo es «se incrementa»: la norma eleva el techo del mismo importe, no crea un segundo tramo. Un tramo adicional habría dicho «adicionales» (como el art. 5.Tres.2.b) de Galicia, ADR 004 §1) o habría descrito dos deducciones; la única deducción del artículo es el 30 % de las cantidades satisfechas. Es además la lectura más simple de modelar: un tope y un hecho del llamador, sin reparto de la base entre dos bloques.
+
+**Contrato.** Entradas `companion_animal_veterinary_expenses` y `assistance_dog_veterinary_expenses` (art. 11 nonies.1 y 2.b), el umbral de base imponible del art. 11 nonies.3 (`30.000` individual / `55.000` conjunta) y el tope del apartado 1. La base es la suma y el tope se aplica después del producto, ya en `money`.
+
+**Caso de control numérico** (`W2-EX-14`). Entradas: `companion_animal_veterinary_expenses = $600.00`, `assistance_dog_veterinary_expenses = $200.00`, bases imponibles por debajo del umbral. Cálculo a mano: base `600,00 + 200,00 = 800,00`; `30 % × 800,00 = 240,00`; tope con perro de asistencia, `200,00`; `240,00 > 200,00` → **`veterinary_expenses_deduction = $200.00`**. Con la lectura sumable serían 240,00 (el 30 % no llegaría ni a agotar los dos topes) y con 1.000 euros de gasto serían 300,00; el modelo da 200,00 en los dos casos. Segundo caso, solo animal de compañía: `companion_animal_veterinary_expenses = $400.00`, `assistance_dog_veterinary_expenses = $0.00` → `120,00` con tope `100,00` → **`$100.00`**.
+
+#### 3. Art. 3 bis.1: el ordinal del hijo se cuenta entre los hijos del contribuyente (D-12, confirma `W2-EX-03`)
+
+**Pregunta.** El art. 3 bis, nuevo del ejercicio 2026, da 500 euros «por el primer hijo», 1.000 «por el segundo» y 1.200 «por el tercero y siguientes», deducibles en el año del nacimiento o adopción y en los dos siguientes. No dice si el ordinal se cuenta entre todos los hijos del contribuyente, entre los nacidos en el período o entre los que generan deducción ese año, ni si con dos gemelos se aplican los ordinales primero y segundo.
+
+**Texto fijado** (`sources/ccaa/2026/extremadura/BOE-A-2018-8159.md:173-181`):
+
+> ###### Artículo 3 bis. Deducción en la cuota íntegra autonómica por nacimiento o adopción de descendientes.
+>
+> 1\. Por cada hijo nacido o adoptado en el período impositivo, los contribuyentes podrán deducir de la cuota íntegra autonómica de dicho año y de los dos siguientes:
+>
+> a) 500 euros por el primer hijo.
+>
+> b) 1.000 euros por el segundo hijo.
+>
+> c) 1.200 euros por el tercero y siguientes.
+
+**Manual de la AEAT.** Sin cita. El índice del Manual de Renta 2025 para Extremadura (misma URL que en §2, comprobado entero) no incluye ninguna página del art. 3 bis: se añadió por la disposición final 2.3 de la Ley 2/2026, de 3 de agosto, y el Manual cubre el ejercicio 2025.
+
+**Decisión.** El ordinal es **la posición del hijo entre todos los hijos del contribuyente** (no entre los nacidos en el período ni entre los que generan deducción ese año), y dos gemelos ocupan los ordinales primero y segundo. La escala 500 / 1.000 / 1.200 crece con el tamaño de la familia, igual que la escala de cuantías del mínimo por descendientes de los arts. 58.1 LIRPF y 2 ter de Asturias («por el primero», «por el segundo», «por el tercero»), que se cuenta por la posición del descendiente en la unidad familiar; contar solo los nacidos en el ejercicio convertiría el ordinal en un número de parto y dejaría sin sentido «el tercero y siguientes» para un matrimonio que lleva tres hijos tenidos en tres años distintos.
+
+**Contrato.** La entrada es `birth_or_adoption_ordinals`, la lista de ordinales de los hijos **cuya deducción corresponde al ejercicio** (el año del nacimiento o adopción y los dos siguientes); la ventana temporal la controla el llamador, que solo incluye los hijos que dan derecho, y el prorrateo del art. 3 bis.3 se aplica después, con la base imponible del art. 3 bis.2.
+
+**Caso de control numérico** (`W2-EX-03`). Tercer hijo nacido el 2026 en una unidad con dos hijos anteriores, base imponible 25.000 euros (por debajo de los 30.000 del art. 3 bis.2), un solo contribuyente con derecho: `birth_or_adoption_ordinals = [3]` → **`birth_or_adoption_deduction = $1,200.00`**, el mismo importe en 2026, 2027 y 2028. Mellizos como hijos primero y segundo: `birth_or_adoption_ordinals = [1, 2]` → `500,00 + 1.000,00 =` **`$1,500.00`**, y con dos contribuyentes que conviven con ellos (`taxpayers_sharing_deduction = 2`), `1.500,00 ÷ 2 =` **`$750.00`** cada uno.
+
+### Illes Balears
+
+#### 4. Art. 2: el 10 % no alcanza al mínimo general del contribuyente, que se queda en 5.550 euros (D-IB-10, confirma `W2-IB-02`)
+
+**Pregunta.** ¿El mínimo general del contribuyente se incrementa en el 10 % del art. 2? La página del Manual dedicada a Illes Balears dice 6.105 euros «por importe del mínimo por contribuyente general», el cuadro comparativo del mismo Manual dice 5.550 euros y la enumeración del art. 2 no incluye el mínimo general.
+
+**Texto fijado** (`sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:226-236`):
+
+> ###### Artículo 2. Incremento del mínimo personal y familiar.
+>
+> Se incrementan en un 10 % los importes correspondientes a los mínimos del contribuyente, por descendientes y por discapacidad, que forman parte del mínimo personal y familiar, siguientes:
+>
+> a) El mínimo del contribuyente mayor de sesenta y cinco años y mayor de setenta y cinco años.
+>
+> b) El mínimo por el segundo, el mínimo por el tercero y el mínimo por el cuarto y siguientes descendientes.
+>
+> c) El mínimo por ascendientes.
+>
+> d) El mínimo por discapacidad.
+
+El mínimo general no incrementado es el del art. 57.1 LIRPF (`sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2118`):
+
+> 1\. El mínimo del contribuyente será, con carácter general, de 5.550 euros anuales.
+
+**Manual de la AEAT.** Se contradice a sí mismo, y las dos páginas se han descargado enteras:
+
+- «Comunidad Autónoma de las Illes Balears: Importes de los mínimos del contribuyente, por descendientes y por discapacidad» (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/comunidad-autonoma-illes-balears.html>), bajo el epígrafe «Mínimo del contribuyente mayor de 65 años»: «6.105 euros anuales por importe del mínimo por contribuyente general / Más 1.265 euros anuales por contribuyente mayor de 65 años. / Adicionalmente 1.540 euros anuales por contribuyente mayor de 75 años.»
+- «Cuadro comparativo de los importes de los mínimos personales y familiares, estatal y autonómicos para 2025» (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/cuadro-minimos-personales-familiares-estatal-autonomicos.html>), fila «C.A Illes Balears»: «5.550 euros anuales, en general. / 6.105 euros anuales si tiene más de 65 años / + 1.265 euros anuales, mayor de 65 años / + 1.540 euros anuales adicionales, mayor de 75 años.»
+
+**El Manual no desempata; el texto fijado sí.** El art. 2 cierra su enumeración con «siguientes:» y la letra a) nombra solo «el mínimo del contribuyente mayor de sesenta y cinco años y mayor de setenta y cinco años»: es una lista cerrada y el mínimo general no está en ella. Los 6.105 euros de la primera página son, además, el mínimo general de **Asturias** (art. 2 bis.1 del Decreto Legislativo 2/2014, `sources/ccaa/2026/asturias/BOE-A-2015-945.md:197`), y la página balear reproduce literalmente las tres primeras líneas de la página asturiana del mismo Manual: es un error de copia, no una segunda lectura. La cifra 6.105 es también exactamente 5.550 × 1,1, de modo que quien lea el art. 2 como un incremento general obtiene la misma cifra por otra vía; el texto, la enumeración cerrada y el cuadro comparativo («5.550 euros anuales, en general») dicen lo contrario.
+
+**Decisión.** El mínimo general del contribuyente en Illes Balears es **5.550,00 euros** y **no se incrementa**. El 10 % alcanza solo a los cuatro supuestos enumerados: el incremento por mayor de 65 años (1.265,00), el incremento adicional por mayor de 75 años (1.540,00), el segundo, tercero y cuarto y siguientes descendientes (2.970,00 / 4.400,00 / 4.950,00), los ascendientes (1.265,00 más 1.540,00) y el mínimo por discapacidad (3.300,00 / 9.900,00 más 3.300,00). El primer descendiente (2.400,00) y el aumento por menor de tres años (2.800,00) quedan en la cuantía estatal.
+
+**Caso de control numérico** (`W2-IB-02`). Entradas: `taxpayer_birth_date = 1960-03-15`, `accrual_date = 2026-12-31` → 66 años cumplidos a la fecha de devengo (arts. 57 y 61.3.ª LIRPF y ADR 002), sin descendientes, ascendientes ni discapacidad. Cálculo a mano: `5.550,00 + 1.265,00 =` **`regional_taxpayer_personal_allowance = $6,815.00`**. Bajo la lectura que incrementa el mínimo general serían `6.105,00 + 1.265,00 = 7.370,00`, 555,00 euros más de mínimo. Y el ajuste del art. 56.3 LIRPF que publica el cierre (`W2-IB-15`) es `6.815,00 − (5.550,00 + 1.150,00) =` **`$115.00`**.
+
+### Asturias
+
+#### 5. Art. 2: la escala se calcula por tramos con `Fiscal_math.ProgressiveScale` y la columna «Cuota íntegra» del BOE no se usa como dato (D-AS-07, fija el valor esperado de `W2-AS-01`)
+
+**Pregunta.** Dos tramos de la escala autonómica tienen cuota con fracción de céntimo (5.257,20 × 12,00 % = 630,864 y 16.592,80 × 21,50 % = 3.567,452). La columna «Cuota íntegra» del BOE solo cierra con el cálculo acumulado exacto redondeado una vez (11.377,616 → 11.377,62), mientras que `Fiscal_math.ProgressiveScale` suma los productos ya redondeados y da 11.377,61. ¿Qué manda: la columna publicada o el cálculo por tramos?
+
+**Texto fijado** (`sources/ccaa/2026/asturias/BOE-A-2015-945.md:172-187`):
+
+> ###### Artículo 2. Escala autonómica aplicable a la base liquidable general.
+>
+> La escala autonómica aplicable a la base liquidable general del impuesto sobre la renta de las personas físicas será la siguiente:
+>
+> | Base liquidable – Hasta euros | Cuota íntegra – Euros | Resto base liquidable – Hasta euros | Tipo aplicable – Porcentaje |
+> | --- | --- | --- | --- |
+> | – | 0,00 | 12 450,00 | 9,00 |
+> | 12 450,00 | 1 120,50 | 5 257,20 | 12,00 |
+> | 17 707,20 | 1 751,36 | 15 300,00 | 14,00 |
+> | 33 007,20 | 3 893,36 | 20 400,00 | 19,20 |
+> | 53 407,20 | 7 810,16 | 16 592,80 | 21,50 |
+> | 70 000,00 | 11 377,62 | 20 000,00 | 22,50 |
+> | 90 000,00 | 15 877,62 | 85 000,00 | 25,00 |
+> | 175 000,00 | 37 127,62 | En adelante | 26,00 |
+
+**Manual de la AEAT.** Sin cita: el Manual no reproduce la escala autonómica ni sus cuotas acumuladas. No hay página que desempate.
+
+**Lo que ya está decidido en el repo, y por qué manda aquí.** Las escalas ya integradas —Andalucía (art. 23) y Madrid (art. 1)— se modelan con `Fiscal_math.ProgressiveScale` y **la columna «Cuota íntegra» no se guarda**: `docs/wave2_backlog/madrid.json`, `scale.brackets`, dice literalmente «la columna «Cuota íntegra» del BOE no se guarda: se contrasta en los tests», y `src/core/fiscal_math.catala_en.md` §2 lo razona («guardarla permitiría que la tabla se contradijera a sí misma»). El tipo `ScaleBracket` tiene tres campos —`bracket_floor`, `bracket_width`, `applicable_rate`— y no tiene cuota. Madrid sí tiene amplitudes con céntimos (13.362,22 / 5.642,41 / 16.421,05 / 21.894,72) y su columna cierra igual por los dos caminos, así que ninguna de las dos comunidades se topó con este caso: **la misma cuestión no estaba resuelta en ningún sitio y se resuelve aquí para toda la oleada.**
+
+Por otro lado, `src/core/fiscal_math.catala_en.md` §4.3 previó exactamente este supuesto y fijó la respuesta: «Amplitudes con céntimos impares podrían desviar hasta un céntimo por tramo. … Ninguna norma de `sources/` fija ese redondeo y `AGENTS.md` §1.1 prohíbe inventarlo, así que no se corrige: se documenta y se fija con un caso en los tests.»
+
+**Decisión.** Se usa **el cálculo por tramos de `Fiscal_math.ProgressiveScale`**, y **no** la cuota acumulada publicada. La cuota de la escala del art. 2 es la suma de los productos ya redondeados, un único redondeo por tramo (ADR 003 §3.c.2: un `money` intermedio es legítimo cuando el importe intermedio es él mismo un importe legal, y el producto de un tramo lo es). Consecuencias, todas verificadas:
+
+| Base liquidable general | Modelo (`ProgressiveScale`) | Columna del BOE | Diferencia |
+| --- | ---: | ---: | ---: |
+| 12.450,00 | 1.120,50 | 1.120,50 | 0,00 |
+| 17.707,20 | 1.751,36 | 1.751,36 | 0,00 |
+| 33.007,20 | 3.893,36 | 3.893,36 | 0,00 |
+| 53.407,20 | 7.810,16 | 7.810,16 | 0,00 |
+| 70.000,00 | 11.377,61 | 11.377,62 | −0,01 |
+| 90.000,00 | 15.877,61 | 15.877,62 | −0,01 |
+| 175.000,00 | 37.127,61 | 37.127,62 | −0,01 |
+
+La divergencia **no** se limita a los límites publicados: aparece en cualquier base en la que las fracciones de céntimo de los tramos se acumulen (con 20.000,00 la suma de tramos da 2.072,35 y el acumulado exacto 2.072,36). Es un artefacto de redondeo de la escala genérica, no un error del Coder ni del Oracle.
+
+Se descarta la otra salida —añadir la cuota acumulada a `ScaleBracket` o un scope de escala propio que acumule en `decimal`—: cambiaría un tipo del núcleo que usan las 15 comunidades y la Oleada 1 (`AGENTS.md` §5.1 y `docs/CATALA_1X_SPEC.md` §7 prohíben reimplementar la aritmética), contradeciría el ADR 003 §1.2.2 y dejaría la tabla del BOE como fuente de un importe que la propia tabla contradice en los tramos interiores. Si en el futuro se fija una regla de redondeo de escala en `sources/`, este apartado pasa a «Reemplazado» y se reescribe `Fiscal_math`.
+
+**Caso de control numérico** (`W2-AS-01`, obligatorio para el Coder y para el Oracle). Entrada: `general_taxable_base = $70,000.00`, mínimo autonómico `$0` y sin anualidades por alimentos:
+
+| Tramo | Base del tramo | Tipo | Producto | Redondeo |
+| --- | ---: | ---: | ---: | ---: |
+| 0,00 – 12.450,00 | 12.450,00 | 9,00 % | 1.120,50 | 1.120,50 |
+| 12.450,00 – 17.707,20 | 5.257,20 | 12,00 % | 630,864 | 630,86 |
+| 17.707,20 – 33.007,20 | 15.300,00 | 14,00 % | 2.142,00 | 2.142,00 |
+| 33.007,20 – 53.407,20 | 20.400,00 | 19,20 % | 3.916,80 | 3.916,80 |
+| 53.407,20 – 70.000,00 | 16.592,80 | 21,50 % | 3.567,452 | 3.567,45 |
+| **Suma** | | | | **11.377,61** |
+
+Resultado: **`regional_general_gross_tax = $11,377.61`** con `general_taxable_base = $70,000.00`, frente a los 11.377,62 de la columna del BOE: el Oracle **debe esperar 11.377,61** y no puede deducir el caso de la columna publicada. En `base_amount = $53,407.20` el modelo coincide con el BOE (**`$7,810.16`**), que es el caso que fija que la divergencia es de redondeo y no de escala.
+
+#### 6. Art. 14.3 y 14.4: se acota en 1.000 euros y se prorratea después (D-AS-08, confirma `W2-AS-17`)
+
+**Pregunta.** El art. 14.3 fija el importe máximo en «1.000 euros por contribuyente» y el art. 14.4 manda prorratear «la deducción» por partes iguales entre los contribuyentes con derecho sobre los mismos bienes. ¿Se acota primero en 1.000 euros y se prorratea después, o cada copropietario aplica su propio tope sobre su parte de inversión?
+
+**Texto fijado** (`sources/ccaa/2026/asturias/BOE-A-2015-945.md:431` y `:433`):
+
+> 3\. La deducción se aplicará en el ejercicio en que se obtenga la certificación de la gestión forestal sostenible y el importe máximo será de 1.000 euros por contribuyente.
+>
+> 4\. Cuando exista más de un contribuyente con derecho a la aplicación de la deducción en relación con los mismos bienes y aquéllos realicen declaración individual del impuesto, la deducción se prorrateará por partes iguales en la declaración de cada uno de ellos.
+
+**Manual de la AEAT** (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/certificacion-gestion-forestal-sostenible.html>), «Cuantía y límite máximo de la deducción» y «Condiciones y otros requisitos»:
+
+> La deducción se aplicará en el ejercicio en que se obtenga la certificación de la gestión forestal sostenible y el importe máximo será de 1.000 euros por contribuyente.
+>
+> Cuando exista más de un contribuyente con derecho a la aplicación de la deducción en relación con los mismos bienes y aquellos realicen declaración individual del impuesto, la deducción se prorrateará por partes iguales en la declaración de cada uno de ellos.
+>
+> Se entenderá por los mismos bienes, a efectos de aplicar el prorrateo de la deducción, los montes … que constituyan una finca o parcela independiente, con referencia catastral que la identifique delimitando su ámbito espacial, pertenecientes a varios dueños pro indiviso o en régimen de copropiedad.
+
+El Manual repite las dos reglas sin conciliarlas, pero su tercera frase decide el objeto: lo que se reparte es **una deducción referida a los montes**, es decir a una certificación y a una inversión comunes, no a una inversión por cabeza.
+
+**Decisión.** **Acotar primero, prorratear después**: `min(30 % × (inversión − subvenciones); 1.000,00) ÷ número de contribuyentes con derecho`. Es la única lectura que hace operativo el apartado 4 —si cada uno calculara sobre su parte de inversión, el prorrateo no tendría nada que repartir— y la única en la que la suma de lo deducido por todos los copropietarios no supera el importe máximo del apartado 3. El tope «por contribuyente» se cumple por construcción, porque cada parte es menor o igual que el total acotado. Toda la cadena (base, 30 %, tope y reparto) se arrastra en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.d.1).
+
+**Caso de control numérico** (`W2-AS-17`). Entradas: `investment_amount = $5,000.00`, `public_subsidies_for_certification = $0.00`, `taxpayers_sharing_deduction = 3`. Cálculo a mano: `30 % × 5.000,00 = 1.500,00`; tope `1.000,00`; `1.000,00 ÷ 3 = 333,3333…` → **`forest_certification_deduction = $333.33`** por contribuyente (un solo redondeo). Segundo caso, sin tope: `investment_amount = $2,000.00`, dos copropietarios → `600,00 ÷ 2 =` **`$300.00`**. Bajo la lectura «cada uno sobre su parte de inversión», con una inversión de 5.000,00 repartida en tercios, cada uno deduciría `min(30 % × 1.666,66; 1.000) = 499,998 → 500,00` y la suma sería 1.500,00: el caso discrimina.
+
+#### 7. Art. 14 sexdecies.1: los 28.000 euros son un umbral único de la declaración, sin distinguir modalidad (D-AS-12, confirma `W2-AS-15`)
+
+**Pregunta.** El umbral de 28.000 euros de base imponible de la deducción por gastos vitales no distingue entre tributación individual y conjunta, a diferencia de las demás deducciones personales del fragmento, que tienen un par 35.000 / 45.000. ¿Es un umbral único por declaración?
+
+**Texto fijado** (`sources/ccaa/2026/asturias/BOE-A-2015-945.md:767`):
+
+> 1\. Los contribuyentes de hasta 35 años de edad cuya base imponible no resulte superior a 28.000 euros anuales, podrán deducirse el importe de las cantidades satisfechas en concepto de: …
+
+**Manual de la AEAT** (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/gastos-vitales-que-incurran-contribuyentes-anos.html>), «Requisitos y otras condiciones para la aplicación de la deducción»:
+
+> Que la suma de las bases imponibles general y del ahorro, casillas [0435] y [0460] de la declaración, no supere los 28.000 euros anuales.
+
+Y la misma página, «Precisiones»:
+
+> En el supuesto de tributación conjunta, cuando varios miembros de la unidad familiar cumplan los requisitos para la aplicación de la deducción el límite anterior se aplicará para cada uno de ellos y no por declaración.
+
+**Decisión.** Se confirma la lectura congelada y el Manual la respalda en los dos sentidos: el umbral de 28.000 es **uno solo, por declaración**, medido sobre la suma de las bases imponibles general y del ahorro de la declaración (las casillas [0435] y [0460] que el Manual nombra son las de la declaración, no las de cada miembro), y no hay umbral de 45.000 para la conjunta porque el precepto no lo fija y añadirlo sería inventar una regla; el tope de la deducción, en cambio, **sí** es por contribuyente en la conjunta («el límite anterior se aplicará para cada uno de ellos y no por declaración»), que es lo que ya modela `maximum_deduction` con `youngest_completed_age_in_period`. La consecuencia se documenta y se acepta: en tributación conjunta la unidad familiar puede perder la deducción por la base agregada de uno solo de sus miembros, y es exactamente lo que el Manual describe.
+
+**Caso de control numérico** (`W2-AS-15`). Entradas: `general_tax_base = $26,000.00`, `savings_tax_base = $2,000.00` (suma 28.000,00, en el límite), `vital_expenses = $3,000.00`, `youngest_completed_age_in_period = 27` → tope del tramo 26-30: `1.500,00`; la deducción es el importe de los gastos acotado por el tope: **`vital_expenses_deduction = $1,500.00`**. Frontera superior: `general_tax_base = $26,000.01` y `savings_tax_base = $2,000.00` → **`$0.00`**. Y en conjunta con dos miembros de 27 y 40 años y bases agregadas de 40.000,00: **`$0.00`** para toda la declaración, sin umbral de 45.000 que la salve.
+
+#### 8. Art. 11.1, párrafo segundo: el límite de base imponible alcanza a toda unidad de uno o dos ascendientes con dos hijos, tenga o no el título (D-AS-13, sustituye la lectura congelada y recongela `W2-AS-09`)
+
+**Pregunta.** El párrafo segundo del art. 11.1 equipara a la categoría general «las familias que a fecha de devengo del impuesto estén constituidas por uno o dos ascendientes con dos hijos» y añade el límite de base imponible «en este supuesto». ¿El límite alcanza a una familia numerosa con título cuya unidad tenga dos hijos —por ejemplo, porque uno de ellos tiene una discapacidad—?
+
+**Texto fijado** (`sources/ccaa/2026/asturias/BOE-A-2015-945.md:377-383`):
+
+> 1\. Los contribuyentes que formen parte de una unidad familiar que, a fecha de devengo del impuesto, ostente el título de familia numerosa expedido por la autoridad competente en materia de servicios sociales, tendrán derecho a una deducción de:
+>
+> a) 1000 euros para familias numerosas de categoría general.
+>
+> b) 2000 euros para familias numerosas de categoría especial.
+>
+> Se equiparan a familia numerosa de categoría general, a los efectos de la presente deducción, las familias que a fecha de devengo del impuesto estén constituidas por uno o dos ascendientes con dos hijos, sean o no comunes. En este supuesto solo tendrá derecho a esta deducción el contribuyente cuya base imponible no resulte superior a 35 000 euros en tributación individual ni a 45 000 euros en tributación conjunta.
+
+**Manual de la AEAT** (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/familias-numerosas.html>), «Cuantía de la deducción»:
+
+> Se equiparan a familia numerosa de categoría general, a los efectos de la presente deducción, las familias que a fecha de devengo del impuesto estén constituidas por uno o dos ascendientes con dos hijos, sean o no comunes. En este supuesto sólo tendrá derecho a esta deducción el contribuyente cuya base imponible no resulte superior a 35.000 euros en tributación individual ni a 45.000 euros en tributación conjunta.
+
+Reproduce el texto palabra por palabra y **no resuelve** el caso de la unidad con dos hijos y título: no hay cita que desempate.
+
+**Decisión.** Se **sustituye** la lectura congelada. El límite de 35.000 / 45.000 alcanza a **toda** unidad familiar que a la fecha de devengo esté constituida por uno o dos ascendientes y **exactamente dos hijos**, **tenga o no** el título de familia numerosa. Razones, en orden:
+
+1. «En este supuesto» remite al supuesto que la frase anterior describe, y esa frase identifica a las familias **por su composición** («constituidas por uno o dos ascendientes con dos hijos, sean o no comunes»), no por la ausencia de un título. El texto no dice «sin título», «no equiparadas» ni «en el caso de la equiparación»; leerlo así añade una condición que el precepto no contiene (`AGENTS.md` §1.1 y ADR 003 §1.2.1).
+2. Una familia con título y dos hijos cumple literalmente la descripción: es una unidad de uno o dos ascendientes con dos hijos. Es un caso real y no teórico: la Ley 40/2003, de 18 de noviembre (a la que remite el art. 11.2 y que no está fijada en `sources/`) contempla unidades de dos hijos como familias numerosas cuando concurre una discapacidad, de modo que una unidad de dos hijos puede ostentar el título.
+3. La lectura anterior obligaba al llamador a declarar un hecho definido por la **ausencia** de otro (`two_children_household_without_title`), que es justo el tipo de condición negativa que `AGENTS.md` §1.2 prohíbe introducir en el modelo.
+
+**Alcance.** El límite se aplica sobre la cuantía que corresponda a la categoría (1.000,00 general o 2.000,00 especial). Qué categoría tiene una unidad concreta lo decide la Ley 40/2003, de 18 de noviembre, a la que remite el art. 11.2 y que **no está** en `sources/MANIFEST.json`: la categoría es un hecho del llamador y el modelo no lo reconstruye (ADR 003 §4.2). Las tres precisiones del Manual sobre el prorrateo se mantienen: el divisor es el número de contribuyentes con derecho a la fecha de devengo, sin mirar si sus bases alcanzan el límite.
+
+**Cambio de spec.** En `W2-AS-09` la entrada `two_children_household_without_title content boolean` pasa a `two_children_household content boolean`, con el comentario reescrito; `income_limit_required` sigue siendo interna y vale `two_children_household`. Se recongelan la huella del ticket y la de `planner_freeze` de `docs/wave2_backlog/asturias.json`.
+
+**Caso de control numérico** (`W2-AS-09`, el que discrimina las dos lecturas). Entradas: `large_family_category = General`, `two_children_household = true`, `general_tax_base = $38,000.00`, `savings_tax_base = $2,000.00` (base imponible 40.000,00), `filing_mode = Individual`, `taxpayers_sharing_deduction = 1` → supera los 35.000 del párrafo segundo → **`large_family_deduction = $0.00`**. La lectura anterior daba 1.000,00 (el título no estaba limitado): es la diferencia material que la duda describía. Los tres casos que fijan el resto de la regla: misma unidad con 30.000,00 de base → **`$1,000.00`**; unidad con tres hijos y título general con 40.000,00 → **`$1,000.00`** (el límite no aplica, el supuesto es de dos hijos); y unidad con título especial, tres hijos y 40.000,00 → **`$2,000.00`**.
+
+### Castilla-La Mancha
+
+#### 9. Art. 12 bis.1: el cuarto supuesto del Manual (zonas rurales intermedias) no se modela (D-CM-02, confirma `W2-CM-10`)
+
+**Pregunta.** El fichero fijado enumera tres supuestos (zonas de intensa despoblación, de extrema despoblación y en riesgo de despoblación) con seis porcentajes. El Manual de Renta 2025 añade un cuarto supuesto —zonas rurales intermedias con predominio de la actividad agrícola, al 15 %— y lo apoya en la disposición adicional sexta de la Ley 2/2021 y en la disposición adicional segunda de la Ley 8/2013. ¿Se modela ese cuarto supuesto?
+
+**Texto fijado** (`sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md:457-475`):
+
+> ###### Artículo 12 bis. Deducción por residencia habitual en zonas rurales.
+>
+> 1\. Los contribuyentes que teniendo su residencia habitual en alguno de los municipios incluidos en las zonas a que se refieren los artículos 12 y 13 de la Ley 2/2021, de 7 de mayo, de Medidas Económicas, Sociales y Tributarias frente a la Despoblación y para el Desarrollo del Medio Rural en Castilla-La Mancha, cumplan además el requisito de estancia efectiva en el mismo en los términos previstos en el artículo 5 de la ley antes citada, podrán aplicarse en la cuota íntegra autonómica la que corresponda de las siguientes deducciones:
+>
+> a) Por residencia habitual en un municipio incluido en una zona de intensa despoblación: …
+>
+> b) Por residencia habitual en un municipio incluido en una zona de extrema despoblación: …
+>
+> c) Por residencia habitual en un municipio incluido en una zona en riesgo de despoblación: …
+
+La disposición adicional segunda de la propia Ley 8/2013, que el Manual cita como apoyo, sí está fijada, y regula algo distinto (`sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md:1186-1188`):
+
+> A efectos de aplicación de las deducciones previstas en los artículos 12 bis, 12 ter y 12 quater se tomará como población de los municipios la que, conforme a su respectivo padrón municipal, tuvieran a 1 de enero de cada año.
+>
+> No obstante, a los efectos indicados en el párrafo anterior no se tomarán en consideración las variaciones de población respecto al padrón municipal de 2021 que supongan una minoración o inaplicación de las deducciones que conforme al mismo resultasen procedentes. …
+
+**Manual de la AEAT** (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-castilla-mancha/residencia-habitual-zonas-rurales.html>), «Cuantía de la deducción»:
+
+> D) Residencia habitual en municipios incluido de una de las zonas rurales intermedias con predominio de la actividad agrícola a que se refiere la disposición adicional sexta de la Ley 2/2021: El 15 por 100 de la cuota íntegra autonómica, si se trata de un municipio de una zona rural intermedia con predominio de la actividad agrícola, con población inferior a 2.000 habitantes, que hayan perdido población durante los cinco años anteriores a 1 de enero de 2021.
+
+**Decisión.** **No se modela.** El texto fijado del art. 12 bis tiene tres letras y su apartado 1 remite solo a «los artículos 12 y 13 de la Ley 2/2021»: el supuesto de las zonas rurales intermedias no está en el precepto. La regla del protocolo es que una norma que no está en `sources/` no se modela (ADR 003 §4.2, `AGENTS.md` §1.1), y aquí ni siquiera hace falta la norma ausente para decidir: el porcentaje del 15 % y la definición de la zona tampoco están en el texto fijado, así que modelarlos sería escribir en el módulo un supuesto y un tipo que ley fijada no contiene.
+
+Dos comprobaciones refuerzan la decisión y quedan anotadas:
+
+1. **El Manual no es coherente consigo mismo.** Su letra D) apoya el supuesto en la **disposición adicional sexta** de la Ley 2/2021, pero su propio apartado de requisitos define las zonas rurales intermedias con el **artículo 14** de la misma ley («aquellas agrupaciones de municipios o núcleos de población, con una densidad de población superior a 20 habitantes por km2 e inferior a 50 habitantes por km2…»). Ninguna de las dos está fijada.
+2. **La disposición adicional segunda de la Ley 8/2013 que el Manual cita no crea ningún supuesto:** solo fija qué padrón se toma como población y que no se aplican las minoraciones respecto del padrón de 2021. Ese contenido ya está modelado como dato del llamador (`municipality_population`).
+
+El supuesto queda fuera del fragmento (`out_of_scope`, entrada ya existente) y no entra como `input` del llamador: una entrada que solo sirviera para inyectar un tipo que la ley fijada no fija trasladaría al llamador una decisión que es de la norma. Si en una oleada posterior se fija la Ley 2/2021 en `sources/MANIFEST.json`, se abre la duda otra vez, se añade el cuarto supuesto con su 15 % y se recongela `W2-CM-10`.
+
+**Caso de control numérico** (`W2-CM-10`). Entradas: `regional_gross_tax = $2,207.00`, `municipality_population = 1500`, `intense_depopulation_zone = true` (los otros dos booleanos en `false`) → `20 % × 2.207,00 =` **`rural_residence_deduction = $441.40`**. Y el caso que fija la exclusión: municipio de 1.500 habitantes de una zona rural intermedia con predominio de la actividad agrícola, con los tres booleanos en `false` → **`$0.00`**; el 15 % que el Manual publica para ese supuesto serían `0,15 × 2.207,00 = 331,05`, importe que el modelo no produce y no debe producir.
+
+## Consecuencias
+
+- **`open_doubts` cerradas.** D-10, D-11, D-12, D-IB-10, D-AS-07, D-AS-08, D-AS-12, D-AS-13 y D-CM-02 pasan a `needs_adr: false` con su `resolution` y su `adr`, y `planner_reading` queda marcada como lectura previa a este ADR.
+- **Spec recongelada: solo `W2-AS-09`** (§8: `two_children_household_without_title` → `two_children_household`), con la huella del ticket y la de `planner_freeze` de `docs/wave2_backlog/asturias.json` recalculadas como las calcula `scripts/orchestrate_wave2.py` (SHA-256 del texto de la `catala_metadata` sin normalizar; la del `freeze`, del texto de los bloques unidos por una línea en blanco en el orden de `module_order`). Los otros ocho tickets no cambian de `catala_metadata`: sus decisiones confirman la lectura congelada.
+- **Casos de control obligatorios para el Coder y el Oracle:** los de §1 (627,60 y 495,65), §2 (200,00 y 100,00), §3 (1.200,00 / 1.500,00 / 750,00), §4 (6.815,00 y el ajuste de 115,00), §5 (11.377,61 en 70.000,00 frente a 11.377,62 del BOE, y 7.810,16 en 53.407,20), §6 (333,33 y 300,00), §7 (1.500,00 en el límite, 0,00 en 28.000,01 y 0,00 en la conjunta con 40.000,00), §8 (0,00 con 40.000,00 y título, 1.000,00 con 30.000,00 y 2.000,00 con tres hijos y categoría especial) y §9 (441,40 y el 0,00 del cuarto supuesto).
+- **El Oracle de `W2-AS-01` no puede deducir sus casos de la columna «Cuota íntegra».** Desde 70.000,00 euros, y en cualquier base interior en la que se acumulen fracciones de céntimo, la cifra correcta es la del cálculo por tramos; el caso de 53.407,20 fija que en los límites exactos las dos vías coinciden.
+- **Pendientes de contraste con Renta WEB:** §1 (qué tipo medio aplica la AEAT en la práctica), §2 (alcance del incremento), §3 (ordinal del hijo) y §8 (unidad con dos hijos y título). Ninguna de las cuatro tiene cita que las desempate; si un caso oficial contradice alguna, este ADR pasa a «Reemplazado» en ese apartado y se recongela el ticket.
+- **Deuda documental:** el cuarto supuesto del art. 12 bis de Castilla-La Mancha depende de la Ley 2/2021, de 7 de mayo, que no está en `sources/MANIFEST.json`. Fijarla con `scripts/fetch_norm.sh --add` es lo que desbloquearía §9; mientras tanto, el modelo cubre los tres supuestos del texto fijado.
