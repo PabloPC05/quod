@@ -1,0 +1,89 @@
+{
+  "ticket_id": "W2-CL-14",
+  "role": "oracle",
+  "module": "CastileAndLeon_electric_vehicle_deduction",
+  "thresholds_verified": [
+    "$40,000.00",
+    "$4,000.00",
+    "15%",
+    "cuatro años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "9.g)",
+      "summary": "El párrafo final del art. 9.g) manda minorar el tope: maximum_deduction = 4.000,00 − deducción estatal de la DA 58.ª, con suelo $0, y el Money.min con el 15 % se aplica después. La minoración nunca puede producir un tope negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "9",
+      "summary": "El 15 % es una constante legal, no una entrada: entra como coeficiente interno, se aplica en decimal y se convierte a money una sola vez al céntimo más próximo, mitad al alza. Los casos de 1.000,10 (150,015 → 150,02) y 26.666,66 (3.999,999 → 4.000,00) fijan el criterio frente al truncamiento y frente al redondeo por operación.",
+      "adr": "003"
+    },
+    {
+      "article": "9.g)",
+      "summary": "Los cuatro requisitos del precepto se acumulan en la interna requirements_met: el texto no hace prevalecer ninguno sobre otro, así que no hay label ni exception que probar y el incumplimiento simultáneo de los tres booleanos da $0,00 sin Conflict.",
+      "adr": null
+    },
+    {
+      "article": "9.g)",
+      "summary": "El valor de adquisición es una cota superior cerrada: 40.000,00 está dentro y 40.000,01 fuera. Se prueba como frontera con su caso $0,00 porque el texto solo escribe el límite superior.",
+      "adr": null
+    },
+    {
+      "article": "10.3.d)",
+      "summary": "La obligación de sumar lo indebidamente deducido más intereses cuando se incumplen los requisitos en períodos posteriores no se modela aquí: el propio precepto la sitúa en el ejercicio del incumplimiento y este módulo solo devuelve la deducción del período de matriculación.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art. 9.g), primer párrafo, y art. 10.2.j)",
+      "summary": "La spec congelada no tiene ninguna entrada para la condición que abre el precepto: que el vehículo sea eléctrico puro, eléctrico con autonomía extendida o híbrido enchufable con autonomía en modo eléctrico de más de 40 kilómetros (determinada por WLTP, art. 10.2.j). El umbral de los 40 kilómetros figura en boundary_thresholds pero no es observable, y con los seis campos actuales un vehículo de combustión con valor de adquisición de 20.000 euros, no afecto a actividad económica, matriculado en el período y mantenido cuatro años obtiene 3.000,00 euros de deducción. Falta un campo de categoría de vehículo y otro de autonomía en modo eléctrico (o un booleano único que resuma la condición) antes de fusionar.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "art. 9.g), párrafo cuarto, y art. 10.3.d)",
+      "summary": "El plazo de cuatro años entra como booleano vehicle_held_for_four_years: el umbral no es observable (no hay punto en cuatro años frente a cuatro años menos un día) y, si el llamador contesta con lo que ocurre a la fecha de devengo, ningún vehículo comprado en el ejercicio lo cumple y la deducción sería siempre $0,00, mientras que el art. 10.3.d) ya prevé recuperar lo deducido si se incumple después. Hay que documentar si el booleano significa «se mantendrá» (prospectivo) o si el módulo no debe condicionar la deducción a él. Se prueba la lectura de la spec congelada: false → $0,00.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "art. 9.g), primer párrafo",
+      "summary": "El precepto dice que el importe máximo «se prorrateará, en su caso, entre los adquirentes» y la metadata congelada no tiene ningún campo de cotitulares, de modo que el módulo devuelve el tope entero a cada llamada y dos copropietarios que invocaran el scope dos veces duplicarían la deducción del vehículo. La duda ya está registrada como D-13 en el fragmento del Planner; el Manual de Renta 2025 la inclina hacia la factura a nombre de un solo contribuyente.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "art. 9.g), párrafo final",
+      "summary": "Con una deducción estatal negativa (fuera de dominio, ADR 003 §4.4), la lectura literal de la minoración daría un tope de 4.500,00 euros, por encima del techo de 4.000 que el propio párrafo fija. El caso de §4.6 elige una cantidad en la que las dos lecturas coinciden (1.500,00), así que la duda no condiciona ningún valor esperado de este fichero.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: el Oracle no corre sus aserciones contra el esqueleto sin lógica; el cruce lo hace cross_check_wave2.py al juntar las dos ramas)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-14 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
