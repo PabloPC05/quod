@@ -1,0 +1,91 @@
+{
+  "ticket_id": "W2-MU-09",
+  "role": "oracle",
+  "module": "Murcia_business_investment_deductions",
+  "thresholds_verified": [
+    "$4,000.00",
+    "$10,000.00",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "1.Seis.1, 1.Siete.1 y 1.Veinticuatro.1",
+      "summary": "Los límites de 4.000 y de 10.000 euros son topes de la deducción y no de la cantidad invertida: el art. 1.Veinticuatro.1 dice «El importe máximo de esta deducción será de 4.000 euros» y los otros dos colocan el límite como aposición del importe que se deduce. Por eso las fronteras se prueban en 19.999,95 / 20.000,00 / 20.000,01 y 49.999,95 / 50.000,00 / 50.000,01 de base, y los casos de 21.000,00 y 51.000,00 distinguen esta lectura de la que topara la base.",
+      "adr": null
+    },
+    {
+      "article": "1.Seis.1 y 2, 1.Siete.2 y 3, 1.Veinticuatro.2 a 5",
+      "summary": "La participación máxima del 40 % (1.Seis.1.a y 1.Veinticuatro.2.a), la del 10 % (1.Siete.2.a), el domicilio y la actividad en Murcia, la plantilla mínima, la escritura pública, la comunicación previa y los plazos de mantenimiento de tres, dos y cinco años entran como hecho acreditado del llamador en `requirements_met`, y el booleano actúa como puerta del cálculo.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Seis.1, 1.Siete.1 y 1.Veinticuatro.1",
+      "summary": "Cada deducción es un producto único del 20 % por la base, acotado con `Money.min` en su tope y con un solo redondeo al céntimo. Con un tipo del 20 % no existen empates de medio céntimo (el tercer decimal del producto es 0, 2, 4, 6 u 8), así que redondear antes o después de topar no cambia ninguna salida; los casos 16 de 1.Seis y 11 de 1.Siete fijan que el tope absorbe el céntimo que el redondeo añadiría.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Seis.1, 1.Siete.1 y 1.Veinticuatro.1",
+      "summary": "Las tres deducciones se acotan en $0 después del producto y del tope (ADR 003 §4.1): un importe negativo en la base, que es un dato fuera de dominio del llamador, no puede producir una deducción negativa ni llegar al tope.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Seis.3, 1.Siete.4 y 1.Veinticuatro.6",
+      "summary": "La incompatibilidad de las tres deducciones «para las mismas inversiones» vive fuera de los scopes (grupo de `incompatibilities` de `docs/wave2_backlog/murcia.json` con `chooser: \"contribuyente\"`): los tres calculan y publican su deducción y el llamador entrega $0 en las que no aplique. El caso de la sección 7 fija que los tres se computan a la vez sobre la misma inversión y que ninguno anula a los otros.",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1.Veinticuatro.5, párrafo final",
+      "summary": "El art. 1.Veinticuatro.5 excluye expresamente el requisito de la escritura pública del régimen de pérdida del beneficio fiscal con ingreso de la cuota e intereses de demora, mientras que los arts. 1.Seis.2 y 1.Siete.3 someten «el incumplimiento de los requisitos anteriores» al régimen estatal sin excepción. La especificación congelada resume los tres preceptos en un único `requirements_met`, lo que no altera el importe del ejercicio (el incumplimiento de la escritura impide aplicar la deducción en ese año por el art. 1.Veinticuatro.3) pero pierde la distinción de cara al reintegro de ejercicios anteriores, que hoy está fuera de alcance. No cambia ningún valor esperado de este fichero de tests.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/check_boundaries.py",
+      "summary": "`docs/WAVE2_BACKLOG.json`, la fusión que leen `check_boundaries.py` y `check_repo.py`, no incluye ningún ticket de Murcia (113 tickets, ninguno con prefijo W2-MU), y el guion solo recorre `docs/WAVE*_BACKLOG.json`; además la ficha del ticket declara el fichero del Oracle en `oracle_test_file`, clave que `ticket_test_files` no lee. Por eso la comprobación mecánica no cubre todavía este ticket. La cobertura queda acreditada ejecutando las funciones del guion contra la ficha de `docs/wave2_backlog/murcia.json`: solo con el fichero del Coder faltan las seis fronteras ($3,999.99, $4,000.00, $4,000.01, $9,999.99, $10,000.00 y $10,000.01) y con el del Oracle añadido salen completas, con `negative_money` presente en los bloques de código catala de este fichero.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck src/ccaa/2026/murcia/murcia_business_investment_deductions.catala_en.md src/ccaa/tests/test_murcia_business_investment_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "control negativo: clerk typecheck del módulo contra una copia del fichero de tests con un campo de salida inexistente (zz_mutant_oracle_check.catala_en.md, borrado después)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.44
+    },
+    {
+      "command": "comprobación directa de las funciones de scripts/check_boundaries.py contra la ficha W2-MU-09 de docs/wave2_backlog/murcia.json, con test_file + oracle_test_file",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-09 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

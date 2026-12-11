@@ -1,0 +1,148 @@
+{
+  "ticket_id": "W2-CA-17",
+  "role": "oracle",
+  "module": "Canarias_health_and_care_deductions",
+  "thresholds_verified": [
+    "$500.00",
+    "$700.00",
+    "$600.00",
+    "$150.00",
+    "$100.00",
+    "$46,455.00",
+    "$61,770.00",
+    "12 %",
+    "20 %",
+    "65 años",
+    "75 años",
+    "65 %",
+    "33 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "16 ter.1",
+      "summary": "La deducción es 0,12 × gastos médicos más 0,12 × aparatos y complementos, cada sumando acotado en $0 por separado (ADR 003 §4.1) y el conjunto acotado una sola vez por el tope anual. Caso de control: 0,12 × 1.000,00 + 0,12 × 1.000,00 = 240,00 (Test_Canarias_Health_Illness_Both_Components_Added). Con un gasto negativo de 1.000,00 y aparatos de 2.000,00 el resultado es 240,00 y no los 120,00 de compensar los dos gastos (Test_Canarias_Health_Illness_Negative_Component_Does_Not_Offset).",
+      "adr": "003"
+    },
+    {
+      "article": "16 ter.1, párrafo cuarto",
+      "summary": "El tope es 500,00 en individual, 700,00 en conjunta y 600,00 en individual con 65 años cumplidos o discapacidad ≥ 65 %. El incremento de 100,00 no se extiende a la conjunta: con 80 años y tributación conjunta, 0,12 × 6.000,00 = 720,00 se recorta a 700,00 y no a 800,00 (Test_Canarias_Health_Illness_Joint_No_Increment_At_Eighty). Con 5.000,00 de gasto médico la salida es 600,00 con 65 y 66 años y 500,00 con 64.",
+      "adr": "003"
+    },
+    {
+      "article": "16 ter.1 y 16 quinquies.2",
+      "summary": "«mayor de 65 años» y «más de 65 años» se modelan como completed_age >= 65 y «edad igual o superior a 75 años» como >= 75 (ADR 002, integrado en ADR 003 §1.1). Por eso el incremento del art. 16 ter.1 y el supuesto 2.c del art. 16 quinquies se aplican a los 65 años exactos y el 2.b a los 75 exactos.",
+      "adr": "002"
+    },
+    {
+      "article": "16 ter.4",
+      "summary": "Umbral de rentas = general_tax_base + savings_tax_base, con «no … por importe superior a 46.455» como <= 46.455,00 (ADR 003 §1.1). Por encima, el tope es 150,00 y prevalece sobre 500,00, 600,00 y 700,00. Casos: 46.454,99 → 500,00; 46.455,00 → 500,00; 46.455,01 → 150,00; en conjunta 61.769,99 / 61.770,00 → 700,00 y 61.770,01 → 150,00. La base del ahorro cuenta: 40.000,00 + 6.455,01 = 46.455,01 → 150,00.",
+      "adr": "003"
+    },
+    {
+      "article": "16 ter.4",
+      "summary": "La frontera del céntimo se mide antes de aplicar el tope, porque por encima del tope el resultado es el propio tope. Con el factor 0,12 la rejilla de deducciones previas es de 0,12 céntimos: 499,99 no es alcanzable y la frontera de los 500,00 se fija en 499,98 (4.166,50), 500,00 (4.166,66 → 499,9992 redondeado) y 500,01 (4.166,75). Con el factor 0,20 la rejilla es de 0,20 céntimos y la frontera sí es exacta: 2.499,95 → 499,99 y 2.500,05 → 500,01.",
+      "adr": "003"
+    },
+    {
+      "article": "16 quater.1",
+      "summary": "600,00 por persona con discapacidad, sin tope propio: 0 → 0,00; 1 → 600,00; 2 → 1.200,00; 3 → 1.800,00. El conteo solo multiplica, así que el caso 0 es la evidencia de zero_divisor del campo declarado en el backlog («dependant»).",
+      "adr": null
+    },
+    {
+      "article": "16 quater.4",
+      "summary": "0,20 × cuotas con tope propio de 500,00 por contribuyente, no compartido con el del art. 16 quinquies.1 (ADR 006 §3). Caso de control del ADR replicado: cuotas 3.000,00, una persona con discapacidad que necesita ayuda, rentas 30.000,00 → 600,00 + 500,00 = 1.100,00 en este scope, y el otro scope suma sus 500,00 sobre las mismas cuotas (1.600,00 en el capítulo).",
+      "adr": "006"
+    },
+    {
+      "article": "16 quater.2",
+      "summary": "«Esta deducción no se aplicará cuando … por importe superior a 46.455 euros» extingue la deducción entera (apartados 1 y 4), no la reduce a 150,00: con 46.455,01 la salida es $0.00 y no 150,00. El umbral es propio del artículo y distinto del individual del art. 16 ter.4 solo en la conjunta (61.770,00).",
+      "adr": null
+    },
+    {
+      "article": "16 quinquies.1",
+      "summary": "0,20 × cuotas con tope único de 500,00 «con independencia del número de personas contratadas»: 5.000,00 de cuotas de dos empleadas dan 1.000,00 y la salida es 500,00, no 1.000,00. El tope no depende de ningún conteo, así que el scope no tiene divisor que blindar.",
+      "adr": null
+    },
+    {
+      "article": "16 quinquies.2",
+      "summary": "Los tres supuestos son alternativos. a) exige mínimo por descendientes Y rendimientos del trabajo o de actividades económicas (con el mínimo pero sin rendimientos la deducción es 0,00); b) 75 años cumplidos; c) 65 años cumplidos con discapacidad ≥ 65 % o ≥ 33 % (Between33And65 basta; None no). Sin ningún supuesto la salida es $0.00 aunque las cuotas lleguen al tope: el tope acota, no concede.",
+      "adr": "002"
+    },
+    {
+      "article": "metadata congelada",
+      "summary": "Los siete campos internal de la spec (income_limit_met, annual_limit, deduction_before_limit, dependants_deduction, assistance_contributions_deduction, requirements_met, contributions_deduction) no son observables desde un scope de test: Catala solo expone los output del scope invocado. Las aserciones se limitan a las tres salidas y cada caso se construye para que el importe distinga por sí solo la rama del texto.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "16 ter.4",
+      "summary": "Interpretación de la relación entre el apartado 4 y el límite del párrafo cuarto del apartado 1: el Manual de Renta 2025 lo resuelve como un tope de 150,00 para quien supera el umbral (duda D-7 del Planner), pero el texto admite leerse como una deducción distinta y no acumulable con la del párrafo cuarto. Los casos del §2 fijan la lectura del Manual (46.455,01 → 150,00, también con 65 años y con discapacidad ≥ 65 %). Si la auditoría o Renta WEB sostienen la otra lectura, hay que rehacer los cuatro casos del límite.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16 quater.4 y 16 quinquies.1",
+      "summary": "El ADR 006 §3 decide que las dos deducciones del 20 % son compatibles y que cada una lleva su propio tope de 500,00, pero deja la acumulación «pendiente de contraste con Renta WEB» porque no hay ejemplo publicado. Estos tests solo pueden fijar el tope de cada scope por separado; el total del capítulo (1.600,00 en el caso de control) y el límite del art. 18.1 deben verificarse al fusionar, en el módulo de límites.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16 quater.3",
+      "summary": "El prorrateo del art. 16 quater.3 entre varios contribuyentes con derecho a la deducción (reglas de convivencia y límites de la normativa estatal) no llega a este scope: la metadata congelada no recibe ni cotitulares ni porcentaje de reparto, y los 600,00 por persona se entregan íntegros. Solo dos de los tickets de Canarias reciben un campo de reparto (W2-CA-07 y W2-CA-11), así que la omisión es una decisión de spec, no un descuido de un artículo: si el prorrateo debe modelarse aquí, hace falta un input nuevo y una recongelación del Planner, no un cambio de los casos. Mientras no exista, el caso de rentas y personas fija el importe por unidad familiar y no por contribuyente (Test_Canarias_Health_Disabled_Dependant_Singleton).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16 quinquies.1",
+      "summary": "El texto fija el tope de 500,00 por contribuyente implícitamente («con independencia del número de personas contratadas») y el Manual lo hace explícito («en caso de tributación conjunta cada contribuyente aplicará su límite individual y se sumarán las deducciones»). Ninguno de los dos scopes del 20 % recibe el número de contribuyentes ni el modo de tributación, de modo que el 500,00 se aplica una sola vez por declaración y no por cónyuge. Queda como duda de spec, no del texto legal.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16 ter.1",
+      "summary": "La base del art. 16 ter.1 excluye la asistencia con fines estéticos, las primas de seguros médicos y las prestaciones reintegrables por la Seguridad Social, y el apartado 2 exige factura y el NIF del prestador. Ninguna de esas condiciones tiene entrada en la spec: medical_expenses y medical_devices_expenses llegan ya depuradas. Es coherente con ADR 003 §4 (lo que no está en sources entra como input), pero conviene que la spec del llamador lo diga por escrito.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "16 ter, 16 quater, 16 quinquies",
+      "summary": "La clase boundary_dates del ticket no tiene ninguna entrada de tipo date en la metadata congelada: los tres scopes reciben taxpayer_completed_age como entero. La evidencia se da sobre Fiscal_types.CompletedAge (fin de año del devengo, 30 de diciembre, 28 de febrero no bisiesto, 27 de febrero y 29 de febrero de 2024) para fijar de dónde salen los enteros 65 y 75. Si un ticket futuro recibe fechas en vez de edades, la clase tendrá que probarse en el propio módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18 bis",
+      "summary": "Ninguno de los tres artículos del ticket tiene escala, así que la comprobación de los tramos y de la columna «Cuota íntegra» del cuadro del BOE no aplica aquí: se cubre en test_canarias_scale_oracle.catala_en.md. El único límite de conjunto del capítulo es el del art. 18.1 y vive en Canarias_deduction_limits.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-17 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: la puerta del Oracle es el typecheck; el módulo es un esqueleto en paralelo, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

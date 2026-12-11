@@ -1,0 +1,74 @@
+{
+  "ticket_id": "W2-AS-18",
+  "role": "coder",
+  "module": "Asturias_work_accident_descendants_deduction",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "14 septendecies.1",
+      "summary": "Los 1.000 euros son una cuantía legal en `money`, no un umbral: se multiplican por el contador de descendientes con derecho y el producto de un entero por 1.000,00 no tiene fracción de céntimo, así que hay un solo redondeo y ningún importe intermedio que el texto nombre.",
+      "adr": "003"
+    },
+    {
+      "article": "14 septendecies.1",
+      "summary": "`entitled_descendants` llega ya filtrado por el llamador: el precepto no cuenta hijos, cuenta descendientes que generen derecho al mínimo del art. 58 LIRPF, y las precisiones del Manual (solo descendientes comunes con el progenitor difunto, nasciturus desde el nacimiento, fallecimiento anterior al ejercicio) son hechos acreditados que no están en `sources/`.",
+      "adr": "003"
+    },
+    {
+      "article": "14 septendecies.1",
+      "summary": "`other_parent_death_by_work_accident` es un hecho positivo del llamador y no se modela la fecha del siniestro: el texto no la acota al ejercicio y el Manual confirma que la deducción se aplica aunque sea anterior, de modo que no hay clase `boundary_dates` que cubrir.",
+      "adr": "003"
+    },
+    {
+      "article": "14 septendecies",
+      "summary": "Sin descendientes con derecho o sin el fallecimiento accidental, la deducción es cero mediante regla base más excepción positiva encadenada; no se usa ninguna condición negativa y la salida lleva suelo `$0`, de modo que una deducción en cuota nunca resulta negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "14 septendecies",
+      "summary": "No se añaden umbral de base imponible ni prorrateo: el precepto no los fija (a diferencia del art. 11.1, párrafo segundo, de la misma norma) y el derecho nace en el progenitor superviviente por cada descendiente.",
+      "adr": null
+    },
+    {
+      "article": "14 septendecies.2",
+      "summary": "El ámbito temporal («hasta la fecha en que el descendiente deje de generar el derecho») decide si el descendiente entra en el contador; esa comprobación la hace el llamador a la fecha de devengo y el módulo no recibe fechas.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_asturias_work_accident_descendants_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.58
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_work_accident_descendants_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 55.65
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_work_accident_descendants_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.33
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.11
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.27
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-18 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.11
+    }
+  ]
+}

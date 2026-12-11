@@ -1345,7 +1345,9 @@
           "type": "Fiscal_types.FilingMode",
           "from": null,
           "from_scope": null,
-          "from_name": null
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
         }
       ],
       "rounding_notes": [
@@ -1533,7 +1535,9 @@
           "type": "Fiscal_types.FilingMode",
           "from": null,
           "from_scope": null,
-          "from_name": null
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
         },
         {
           "scope": "MurciaElectricVehiclePurchaseDeduction",
@@ -1557,7 +1561,9 @@
           "type": "Fiscal_types.FilingMode",
           "from": null,
           "from_scope": null,
-          "from_name": null
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
         }
       ],
       "rounding_notes": [
@@ -1722,7 +1728,9 @@
           "type": "Fiscal_types.FilingMode",
           "from": null,
           "from_scope": null,
-          "from_name": null
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
         }
       ],
       "rounding_notes": [
@@ -1821,7 +1829,9 @@
           "type": "Fiscal_types.FilingMode",
           "from": null,
           "from_scope": null,
-          "from_name": null
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
         },
         {
           "scope": "MurciaTaxpayerDisabilityDeduction",
@@ -2173,7 +2183,9 @@
           "type": "Fiscal_types.FilingMode",
           "from": null,
           "from_scope": null,
-          "from_name": null
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
         }
       ],
       "rounding_notes": [
@@ -2283,7 +2295,9 @@
           "type": "Fiscal_types.FilingMode",
           "from": null,
           "from_scope": null,
-          "from_name": null
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
         }
       ],
       "rounding_notes": [
@@ -2395,7 +2409,9 @@
           "type": "Fiscal_types.FilingMode",
           "from": null,
           "from_scope": null,
-          "from_name": null
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
         },
         {
           "scope": "MurciaVeterinaryExpensesDeduction",
@@ -2419,7 +2435,9 @@
           "type": "Fiscal_types.FilingMode",
           "from": null,
           "from_scope": null,
-          "from_name": null
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
         }
       ],
       "rounding_notes": [

@@ -2264,7 +2264,7 @@
           "type": "scope Canarias_scale.CanariasGrossTax",
           "from": "W2-CA-01",
           "from_scope": "CanariasGrossTax",
-          "from_name": "regional_gross_tax",
+          "from_name": null,
           "via": "subscope",
           "note": "Las cuotas íntegras general y del ahorro (art. 73 LIRPF) llegan por el sub-scope de la escala declarado en la catala-metadata congelada; el contrato anterior citaba dos nombres que el scope no declara (corregido por el Integrador)."
         },

@@ -1,0 +1,115 @@
+{
+  "ticket_id": "W2-AS-03",
+  "role": "oracle",
+  "module": "Asturias_descendants_minimum",
+  "thresholds_verified": [
+    "3 años",
+    "$2,640.00",
+    "$2,970.00",
+    "$4,400.00",
+    "$4,950.00",
+    "$3,080.00",
+    "$2,400.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "2 ter.1",
+      "summary": "La escalera por ordinal del art. 2 ter.1 (2.640 / 2.970 / 4.400 / 4.950 por el 1.º, 2.º, 3.º y 4.º y siguientes) se asigna en el orden de la lista de entrada, sin ordenar por edad: los escenarios de dos menores de tres con el mismo nacimiento dan 11.770,00 y no otra combinación, y no existe en la ley ningún criterio distinto del orden de la lista (nota 2 de Minimo_personal).",
+      "adr": "003"
+    },
+    {
+      "article": "2 ter.1",
+      "summary": "«Cuarto y siguientes» no tiene techo: cinco descendientes dan 19.910,00 y seis 24.860,00, con la misma lectura que ADR 003 §1.2 hace del último tramo de una escala.",
+      "adr": "003"
+    },
+    {
+      "article": "2 ter.2",
+      "summary": "El aumento de 3.080,00 euros se suma una vez por descendiente menor de 3 años a la cuantía de su ordinal, y alcanza también al tramo «cuarto y siguientes» (18.040,00 con tres adultos y el 4.º menor de tres). «Menor de 3 años» es completed_age < 3 a la fecha de devengo: el día del tercer aniversario ya no cumple (2.640,00) y el día anterior sí (5.720,00).",
+      "adr": "003"
+    },
+    {
+      "article": "2 ter.2, párrafo segundo",
+      "summary": "El mismo aumento se aplica «con independencia de la edad del menor» cuando el llamador sitúa el devengo en la ventana de la inscripción o resolución y los dos ejercicios siguientes (5 años adoptado en ventana → 5.720,00; fuera de ventana → 2.640,00), y no se duplica en un menor de tres adoptado (5.720,00 y no 8.800,00).",
+      "adr": "004"
+    },
+    {
+      "article": "61.4.ª",
+      "summary": "El descendiente fallecido computa por 2.400,00 euros, cuantía que sustituye a la del ordinal y también al aumento del art. 2 ter.2 (menor de tres fallecido → 2.400,00), porque Asturias no fija cuantía propia de fallecimiento.",
+      "adr": "004"
+    },
+    {
+      "article": "61.1.ª",
+      "summary": "El importe formado por descendiente se prorratea entre los contribuyentes con derecho a ese descendiente concreto (taxpayers_sharing_minimum), por persona y no por declaración, con la cadena en decimal y una sola conversión a money: 2.640,00/7 + 2.970,00 + 4.400,00 + 4.950,00/7 = 8.454,285714… → $8,454.29, frente a los $8,454.28 de redondear cada parte.",
+      "adr": "003"
+    },
+    {
+      "article": "2 ter.1",
+      "summary": "Este scope no vuelve a filtrar por el art. 2 ter.1 ni por el art. 61.2.ª: la lista llega ya depurada por el llamador, de modo que un descendiente de 30 años con discapacidad computa 2.640,00 y unas rentas negativas literales no alteran el importe.",
+      "adr": null
+    },
+    {
+      "article": "2 ter.1",
+      "summary": "Un taxpayers_sharing_minimum de 0 o negativo está fuera del contrato del campo y se acota a 1 para blindar la división: el descendiente computa por su cuantía íntegra (2.640,00) y el signo no se invierte.",
+      "adr": "003"
+    },
+    {
+      "article": "2 ter",
+      "summary": "El art. 2 ter no contiene tabla de tarifa ni cuota íntegra: la frontera de la escala autonómica del art. 2 y la coherencia de su columna «Cuota íntegra» son del ticket W2-AS-01 y quedan fijadas en ADR 007 §5 (70.000,00 → 11.377,61; 53.407,20 → 7.810,16), así que no se duplican en este fichero.",
+      "adr": "007"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "61.1.ª",
+      "summary": "La catala-metadata congelada de W2-AS-03 no declara el prorrateo del art. 61.1.ª (solo hereda taxpayers_sharing_minimum del tipo Minimo_personal.Descendant) y las notas del ticket tampoco lo nombran, mientras que el texto fijado del art. 61 sí lo manda. Los casos de prorrateo de este Oracle se deducen del art. 61.1.ª y de la convención del fragmento («los prorrateos por partes iguales se hacen en decimal y se convierten una sola vez»); si el Coder no prorratea, el hallazgo es de la spec, no del Oracle, y hay que recongelar la metadata con la regla explícita.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "61.1.ª",
+      "summary": "El prorrateo del aumento del art. 2 ter.2 se supone una sola división sobre el mínimo ya aumentado —(2.640,00 + 3.080,00) / 2 = 2.860,00— porque el aumento forma parte del mínimo «a que se refiere el apartado 1»; la lectura alternativa (prorratear solo la cuantía del ordinal y sumar el aumento íntegro) daría 4.400,00 y no tiene apoyo literal. Queda como duda documental hasta un caso de Renta WEB.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "61.4.ª y 2 ter.1",
+      "summary": "El art. 61.4.ª no dice si el descendiente fallecido sigue ocupando su ordinal en la escalera del art. 2 ter.1. Los casos de este fichero no lo discriminan (el fallecido va siempre en la última posición de las listas de más de un elemento, y en la de dos elementos ambas lecturas dan 5.040,00), así que la duda no afecta a ninguna aserción; hay que fijarla si aparece un caso con el fallecido en un ordinal interior.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_ASTURIAS 2 ter",
+      "summary": "docs/WAVE2_BACKLOG.json, la fusión que leen check_repo.py y check_boundaries.py, todavía no incluye ningún ticket de Asturias (95 tickets, ninguno W2-AS-*), así que la comprobación mecánica del umbral «3 años» y de las clases de entrada no cubre este ticket. La cobertura se acreditó ejecutando EDGE_CLASSES de scripts/check_boundaries.py contra el fichero de tests: las cuatro clases (negative_money, zero_divisor, empty_and_singleton_list y boundary_dates) dan True, y las dos declaradas en el fragmento son empty_and_singleton_list y boundary_dates. Queda para el Integrador regenerar la fusión.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-03 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c 'check_boundaries.edge_class_present sobre src/ccaa/tests/test_asturias_descendants_minimum_oracle.catala_en.md para las cuatro EDGE_CLASSES'",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

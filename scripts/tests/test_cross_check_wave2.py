@@ -580,6 +580,76 @@ class ParseoTest(unittest.TestCase):
         self.assertEqual(plain["backends"]["python"]["failed"], 3)
 
 
+class CeroCasosTest(TemporaryRepoTest):
+    """Un backend con `total == 0` es un error, no un backend en verde (ADR 007 §17).
+
+    Es el fallo de W2-CB-05: 35 casos marcados con `##[test]` que Catala no reconoce, y un
+    `clerk test` que informa de cero fallos porque no ejecutó ninguno.
+    """
+
+    def test_cero_fallos_sobre_cero_casos_no_es_un_backend_en_verde(self) -> None:
+        row = cc.backend_result(summary_row("python", passed=0), "python")
+        self.assertEqual(
+            (row["passed"], row["failed"], row["total"], row["status"]), (0, 0, 0, "error")
+        )
+        self.assertEqual(cc.backend_result(GREEN_OUTPUT, "python")["status"], "ok")
+
+    def test_un_backend_sin_casos_deja_el_cruce_en_rojo_y_lo_explica(self) -> None:
+        executor = FakeExecutor(
+            files={ORACLE_FILE: ORACLE_OK},
+            outputs={f"python|{ORACLE_FILE}": summary_row("python", passed=0)},
+        )
+        report = self.run_cross_check(executor)
+
+        self.assertFalse(report["ok"])
+        oracle_python = report["files"]["oracle"]["python"]
+        self.assertEqual((oracle_python["total"], oracle_python["status"]), (0, "error"))
+        problems = " ".join(report["problems"])
+        self.assertIn("0 tests", problems)
+        self.assertIn(ORACLE_FILE, problems)
+        self.assertIn("ADR 007 §17", problems)
+        # Los demás backends siguen corriendo: el cruce informa, no se salta la ejecución.
+        self.assertEqual(report["files"]["oracle"]["c"]["status"], "ok")
+
+    def test_el_json_del_cli_sale_en_rojo_con_un_backend_sin_casos(self) -> None:
+        executor = FakeExecutor(
+            files={ORACLE_FILE: ORACLE_OK},
+            outputs={f"python|{CODER_FILE}": summary_row("python", passed=0)},
+        )
+        output = io.StringIO()
+        with mock.patch.object(cc, "run_command", executor), contextlib.redirect_stdout(output):
+            code = cc.main(
+                [
+                    "--root",
+                    str(self.root),
+                    TICKET_ID,
+                    "--coder-branch",
+                    "t3/coder",
+                    "--oracle-branch",
+                    "t3/oracle",
+                    "--json",
+                ]
+            )
+        report = json.loads(output.getvalue())
+        self.assertEqual(code, 1)
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["files"]["coder"]["python"]["total"], 0)
+        self.assertEqual(report["files"]["coder"]["python"]["status"], "error")
+        self.assertEqual(report["files"]["oracle"]["python"]["status"], "ok")
+
+    def test_el_resumen_legible_marca_el_backend_sin_casos(self) -> None:
+        executor = FakeExecutor(
+            files={ORACLE_FILE: ORACLE_OK},
+            outputs={f"ocaml|{ORACLE_FILE}": summary_row("ocaml", passed=0)},
+        )
+        rendered = cc.render_report(self.run_cross_check(executor))
+
+        self.assertIn("Oracle · ocaml: 0 pasados, 0 fallidos (0 tests", rendered)
+        self.assertIn("[error]", rendered)
+        self.assertIn("0 tests", rendered)
+        self.assertIn("CRUCE EN ROJO", rendered)
+
+
 class CliTest(TemporaryRepoTest):
     def run_main(self, argv: list[str]) -> tuple[int, str]:
         output = io.StringIO()
