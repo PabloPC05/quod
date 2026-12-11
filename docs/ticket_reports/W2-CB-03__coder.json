@@ -32,7 +32,7 @@
     },
     {
       "article": "Cantabria 2.8",
-      "summary": "El divisor del prorrateo (`total_deductible_expense_for_child`) no se lleva nunca al denominador con valor cero: si no es positivo, ese hijo no aporta nada, porque la precondición «> 0» es del llamador y el módulo no inventa un resultado.",
+      "summary": "El divisor del prorrateo (`total_deductible_expense_for_child`) no se lleva nunca al denominador con valor cero, pero la deducción tampoco se anula: con el divisor a cero el término del reparto «tope × gasto propio / gasto total del hijo» no tiene cociente y el mínimo del párrafo primero se queda en el 15 por 100 (30 por 100 en el art. 2.11.2), que es el límite de `min(tipo; tope / 0)` y la única regla positiva del precepto. La precondición «> 0» es del llamador y se documenta sin enmascararse con un resultado que la letra no concede (ADR 003 §4.4). Corregido en la revisión de la escalada W2-CB-03.",
       "adr": "003"
     },
     {
@@ -94,6 +94,11 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-03 --role coder --base 0018c7285f76b2afe1939a72a212facf8e425652",
       "status": "ok",
       "duration_seconds": 0.13
+    },
+    {
+      "command": "Rerun tras la revisión de la escalada: los dos casos `zero_divisor` del test del Coder fijan el valor del artículo sin reparto (0,15 × 2.000,00 = $300.00 y, en el art. 2.11.2, 600,00 + 300,00 = $900.00) y el total negativo sigue en $0 por el suelo de ADR 003 §4.1",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

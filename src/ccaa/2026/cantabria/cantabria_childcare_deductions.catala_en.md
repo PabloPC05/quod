@@ -88,7 +88,10 @@ ese tope ya prorrateado. Es la misma cuenta que resulta de prorratear el tope de
 
 El tipo, el tope prorrateado y la suma de los hijos se arrastran en `decimal` y la conversión a
 `money` es única, al final (ADR 003 §3.d.1); cada sumando lleva su suelo en cero (ADR 003 §4.1). El
-divisor del prorrateo es el gasto total del hijo, que el llamador garantiza positivo (ADR 003 §4.4).
+divisor del prorrateo es el gasto total del hijo, que el llamador garantiza positivo (ADR 003 §4.4):
+con el divisor a cero el término del reparto `300 / gasto total del hijo` diverge, el mínimo del
+precepto se queda en el tipo y la deducción no se anula, porque la precondición del llamador se
+documenta y no se enmascara con un resultado que la letra no concede (ADR 003 §4.4).
 
 La `catala-metadata` congelada declara `rate_and_shared_cap` como un `decimal` del *scope*, es decir,
 como un escalar. El único factor de la cadena que es común a todos los hijos es el tipo legal (15 % o
@@ -114,10 +117,12 @@ scope CantabriaChildcareDeduction:
   #     en proporción a lo satisfecho por cada uno, así que la parte del tope de este contribuyente
   #     por un hijo es `300 × gasto propio / gasto total del hijo` y el mínimo del precepto se toma
   #     contra ese tope ya prorrateado.
-  #   - El divisor es el gasto total del hijo, que el llamador garantiza positivo; si no lo fuera,
-  #     no hay tope que aplicar y ese hijo no aporta nada (ADR 003 §4.4). El suelo en cero de cada
-  #     sumando cubre un gasto o un total fuera de dominio: una deducción en cuota no es negativa
-  #     (ADR 003 §4.1).
+  #   - El divisor es el gasto total del hijo, que el llamador garantiza positivo (ADR 003 §4.4).
+  #     Con el divisor a cero el cociente del reparto no existe y el mínimo del precepto se queda en
+  #     el 15 por 100: el tope es una cota y una cota no puede convertir en cero una deducción que el
+  #     párrafo primero concede sobre un gasto justificado. El suelo en cero de cada sumando cubre un
+  #     gasto o un total negativo, que sí producen un importe negativo: una deducción en cuota no es
+  #     negativa (ADR 003 §4.1).
   # Art. 2.8 y ADR 003 §3.e.2: la fracción del precepto es el 15 por 100, común a todos los hijos y
   # en [0, 1]. El tope compartido no cabe en un escalar del scope —lo que se reparte es el tope de
   # cada hijo, en proporción al gasto total de ese hijo, y por eso la entrada lleva un elemento por
@@ -126,17 +131,20 @@ scope CantabriaChildcareDeduction:
   definition rate_and_shared_cap equals 15%
 
   # Art. 2.8, párrafo primero: el mínimo entre el 15 por 100 de lo satisfecho y el tope de 300 euros
-  # ya prorrateado, hijo a hijo, y la suma de los hijos en `decimal`.
+  # ya prorrateado, hijo a hijo, y la suma de los hijos en `decimal`. Con el gasto total del hijo a
+  # `$0` el término del reparto no tiene cociente y el mínimo se queda en el 15 por 100, que es el
+  # límite de `min(15 %; 300 / 0)` y la única regla positiva del precepto.
   definition deduction_amount equals
     Decimal.sum of
       (map each child among children to
-         (if child.total_deductible_expense_for_child > $0 then
-            Decimal.max of 0.0,
-              (Decimal.min of
-                 ((rate_and_shared_cap * (decimal of child.deductible_expense)),
-                  ((300.00 * (decimal of child.deductible_expense))
-                   / (decimal of child.total_deductible_expense_for_child))))
-          else 0.0))
+         (Decimal.max of 0.0,
+            (if child.total_deductible_expense_for_child = $0 then
+               (rate_and_shared_cap * (decimal of child.deductible_expense))
+             else
+               (Decimal.min of
+                  ((rate_and_shared_cap * (decimal of child.deductible_expense)),
+                   ((300.00 * (decimal of child.deductible_expense))
+                    / (decimal of child.total_deductible_expense_for_child)))))))
 
   # Art. 2.8 y ADR 003 §3.d.1: la suma ya está en `decimal`, así que la conversión a `money` es
   # única. El suelo en cero cubre un gasto fuera de dominio y garantiza que la deducción no reste de
@@ -155,8 +163,10 @@ scope CantabriaDepopulationChildcareDeduction:
   #     el contrato de la entrada no necesita una regla propia: si los dos cónyuges satisfacen la
   #     mitad del gasto del hijo, el cociente `gasto propio / gasto total del hijo` ya da 1/2 a cada
   #     uno y el tope se reparte por mitades.
-  #   - El divisor positivo es precondición del llamador (ADR 003 §4.4) y cada sumando lleva su suelo
-  #     en cero (ADR 003 §4.1).
+  #   - El divisor positivo es precondición del llamador (ADR 003 §4.4). Con el divisor a cero el
+  #     cociente del reparto no existe y el mínimo se queda en el 30 por 100, sin anular la
+  #     deducción; cada sumando lleva además su suelo en cero para un gasto o un total negativo
+  #     (ADR 003 §4.1).
   # Art. 2.11.2 y ADR 003 §3.e.2: la fracción del precepto es el 30 por 100, común a todos los hijos
   # y en [0, 1]. Como en el apartado 8, el tope compartido se aplica hijo a hijo, en el mínimo de
   # `deduction_amount`, porque la parte del tope de 600 euros que corresponde a este contribuyente
@@ -164,17 +174,19 @@ scope CantabriaDepopulationChildcareDeduction:
   definition rate_and_shared_cap equals 30%
 
   # Art. 2.11.2: el mínimo entre el 30 por 100 de lo satisfecho y el tope de 600 euros ya prorrateado,
-  # hijo a hijo, y la suma de los hijos en `decimal`.
+  # hijo a hijo, y la suma de los hijos en `decimal`. Como en el apartado 8, con el gasto total del
+  # hijo a `$0` el término del reparto no tiene cociente y el mínimo se queda en el 30 por 100.
   definition deduction_amount equals
     Decimal.sum of
       (map each child among children to
-         (if child.total_deductible_expense_for_child > $0 then
-            Decimal.max of 0.0,
-              (Decimal.min of
-                 ((rate_and_shared_cap * (decimal of child.deductible_expense)),
-                  ((600.00 * (decimal of child.deductible_expense))
-                   / (decimal of child.total_deductible_expense_for_child))))
-          else 0.0))
+         (Decimal.max of 0.0,
+            (if child.total_deductible_expense_for_child = $0 then
+               (rate_and_shared_cap * (decimal of child.deductible_expense))
+             else
+               (Decimal.min of
+                  ((rate_and_shared_cap * (decimal of child.deductible_expense)),
+                   ((600.00 * (decimal of child.deductible_expense))
+                    / (decimal of child.total_deductible_expense_for_child)))))))
 
   # Art. 2.11.2: la deducción exige que «la vivienda habitual del contribuyente se encuentre situada
   # en municipios afectados por riesgo de despoblamiento»; fuera de esos municipios este apartado no

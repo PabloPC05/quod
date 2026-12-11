@@ -524,14 +524,16 @@ declaration scope Test_W2CB03_Coder_Guarderia_Divisor_Cero:
 
 scope Test_W2CB03_Coder_Guarderia_Divisor_Cero:
   # Clase `zero_divisor`: `total_deductible_expense_for_child` vale 0, fuera de la precondición «> 0»
-  # del dato congelado. Sin gasto total del hijo no hay tope que prorratear y el hijo no aporta nada,
-  # en lugar de llevar el cero al denominador (ADR 003 §4.4).
+  # del dato congelado. No se lleva el cero al denominador, pero la deducción tampoco se anula: el
+  # término del reparto `300 × gasto / 0` diverge y el mínimo del párrafo primero se queda en el
+  # 15 por 100 de los 2.000,00 satisfechos, que es además el tope (ADR 003 §4.4: la precondición se
+  # documenta, no se enmascara).
   definition result.children equals
     [Cantabria_childcare_deductions.CantabriaChildcareExpense {
        -- deductible_expense: $2,000.00
        -- total_deductible_expense_for_child: $0
      }]
-  assertion result.childcare_deduction = $0
+  assertion result.childcare_deduction = $300.00
   assertion result.childcare_deduction > -$0.01
 ```
 
@@ -541,8 +543,9 @@ declaration scope Test_W2CB03_Coder_Despoblacion_Divisor_Cero:
   output result scope Cantabria_childcare_deductions.CantabriaDepopulationChildcareDeduction
 
 scope Test_W2CB03_Coder_Despoblacion_Divisor_Cero:
-  # La misma clase `zero_divisor` en el apartado 11.2: el elemento con gasto total cero no aporta y
-  # el hijo restante se computa con su propio tope.
+  # La misma clase `zero_divisor` en el apartado 11.2: el elemento con gasto total cero aporta el
+  # 30 por 100 de su gasto sin reparto (0,30 × 2.000,00 = 600,00, que es el tope) y el segundo hijo,
+  # con gasto total 2.000,00, su tope prorrateado (600 × 1.000 / 2.000 = 300,00).
   definition result.children equals
     [Cantabria_childcare_deductions.CantabriaChildcareExpense {
        -- deductible_expense: $2,000.00
@@ -553,7 +556,7 @@ scope Test_W2CB03_Coder_Despoblacion_Divisor_Cero:
        -- total_deductible_expense_for_child: $2,000.00
      }]
   definition result.residence_in_depopulation_municipality equals true
-  assertion result.depopulation_childcare_deduction = $300.00
+  assertion result.depopulation_childcare_deduction = $900.00
 ```
 
 ```catala
@@ -582,8 +585,9 @@ declaration scope Test_W2CB03_Coder_Despoblacion_Total_Negativo:
 
 scope Test_W2CB03_Coder_Despoblacion_Total_Negativo:
   # Clase `negative_money` sobre el divisor del prorrateo: un gasto total del hijo negativo está
-  # fuera de la precondición del dato y no hay tope que repartir; la salida se queda en `$0` y nunca
-  # resta de la cuota (ADR 003 §4.1).
+  # fuera de la precondición del dato y hace negativo el término del reparto (600 × 2.000,00 /
+  # −1.000,00), que es el que manda en el mínimo; el suelo en cero lleva la salida a `$0` y la
+  # deducción nunca resta de la cuota (ADR 003 §4.1).
   definition result.children equals
     [Cantabria_childcare_deductions.CantabriaChildcareExpense {
        -- deductible_expense: $2,000.00
