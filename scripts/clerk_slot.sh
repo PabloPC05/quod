@@ -14,6 +14,16 @@ if [ $# -eq 0 ]; then
   echo "clerk_slot.sh: falta el comando que ejecutar" >&2
   exit 2
 fi
+if ! command -v flock >/dev/null 2>&1; then
+  for candidate in /run/current-system/sw/bin /usr/bin /bin; do
+    if [ -x "$candidate/flock" ]; then PATH="$PATH:$candidate"; export PATH; break; fi
+  done
+fi
+if ! command -v flock >/dev/null 2>&1; then
+  # Sin `flock` el bucle de abajo esperaría para siempre: se falla en el acto.
+  echo "clerk_slot.sh: no hay \`flock\` en PATH (util-linux)" >&2
+  exit 127
+fi
 slots=${QUOD_CLERK_SLOTS:-2}
 dir=${QUOD_CLERK_LOCK_DIR:-${XDG_RUNTIME_DIR:-/tmp}/quod-clerk-slots}
 mkdir -p "$dir"

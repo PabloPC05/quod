@@ -17,6 +17,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -894,6 +895,15 @@ class NixCacheTest(QueueTestCase):
         self.assertIn("develop", texto)
         self.assertIn("/usr/bin/nix", texto)
         self.assertIn("devShell cacheado", entorno.describe())
+
+    def test_el_path_del_anfitrion_va_detras_del_devshell(self) -> None:
+        # Como `nix develop`: sin el PATH del llamador falta `flock` y `clerk_slot.sh` no avanza.
+        entorno = rq.NixEnvironment(self.root)
+        self.assertTrue(entorno.prepare(self.fake_run([]), which=lambda name: "/usr/bin/nix"))
+        with unittest.mock.patch.dict(rq.os.environ, {"PATH": "/run/current-system/sw/bin"}):
+            partes = (entorno.environ() or {})["PATH"].split(":")
+        self.assertEqual(partes[0], str(self.root / rq.NIX_BIN_DIR))
+        self.assertLess(partes.index("/nix/store/aaa-catala/bin"), partes.index("/run/current-system/sw/bin"))
 
     def test_admite_el_json_plano_de_otras_versiones(self) -> None:
         log: list[list[str]] = []

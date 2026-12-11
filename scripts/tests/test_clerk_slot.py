@@ -37,6 +37,16 @@ class ClerkSlotTest(unittest.TestCase):
             result = subprocess.run([str(SCRIPT), "sh", "-c", "exit 7"], env=env)
             self.assertEqual(result.returncode, 7)
 
+    def test_sin_flock_en_path_lo_busca_o_falla_sin_esperar(self) -> None:
+        # El devShell cacheado puede traer un PATH sin util-linux: nunca debe quedarse en bucle.
+        import shutil
+        sh = shutil.which("sh")
+        coreutils = Path(shutil.which("sleep") or "/bin/sleep").resolve().parent
+        with tempfile.TemporaryDirectory() as locks:
+            env = {"PATH": str(coreutils), "QUOD_CLERK_LOCK_DIR": locks}
+            result = subprocess.run([sh, str(SCRIPT), "true"], env=env, capture_output=True, timeout=20)
+        self.assertIn(result.returncode, (0, 127))
+
     def test_sin_comando_falla(self) -> None:
         result = subprocess.run([str(SCRIPT)], capture_output=True)
         self.assertEqual(result.returncode, 2)

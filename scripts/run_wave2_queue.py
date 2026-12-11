@@ -348,6 +348,11 @@ class NixEnvironment:
         if not self.ready:
             return None
         environment = dict(self.variables)
+        # `nix develop` antepone el PATH del devShell al del llamador, no lo sustituye: sin el del
+        # anfitrión faltan herramientas como `flock` y `scripts/clerk_slot.sh` esperaría para siempre.
+        host_path = os.environ.get("PATH", "")
+        if host_path:
+            environment["PATH"] = f"{environment.get('PATH', '')}:{host_path}"
         if self.shim_dir is not None:
             environment["PATH"] = f"{self.shim_dir}:{environment.get('PATH', '')}"
         return environment
