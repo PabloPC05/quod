@@ -10,17 +10,66 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 55 |
-| Scopes | 139 |
-| Estructuras | 14 |
+| Módulos | 104 |
+| Scopes | 235 |
+| Estructuras | 18 |
 | Enumeraciones | 22 |
 | Variantes de enumeración | 96 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 1722 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 2510 |
 
 ## 1. Resumen por módulo
 
 | Módulo | Archivo | Scopes | Estructuras | Enumeraciones | Dependencias (`> Using`) |
 | :--- | :--- | ---: | ---: | ---: | :--- |
+| `Andalucia_birth_and_adoption_deductions` | `src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Andalucia_care_deductions` | `src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `Andalucia_company_investment_deduction` | `src/ccaa/2026/andalucia/andalucia_company_investment_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Andalucia_disability_deductions` | `src/ccaa/2026/andalucia/andalucia_disability_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Andalucia_education_deduction` | `src/ccaa/2026/andalucia/andalucia_education_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Andalucia_family_deductions` | `src/ccaa/2026/andalucia/andalucia_family_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Andalucia_housing_deductions` | `src/ccaa/2026/andalucia/andalucia_housing_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Andalucia_legal_defence_and_donations_deductions` | `src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Andalucia_minimum` | `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `Andalucia_scale` | `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Andalucia_sport_veterinary_and_celiac_deductions` | `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Andalucia_tax_liability` | `src/ccaa/2026/andalucia/andalucia_tax_liability.catala_en.md` | 1 | 0 | 0 | `Andalucia_scale`, `Fiscal_types` |
+| `Catalonia_angel_investor_deduction` | `src/ccaa/2026/cataluna/catalonia_angel_investor_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Catalonia_birth_and_foster_deductions` | `src/ccaa/2026/cataluna/catalonia_birth_and_foster_deductions.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Catalonia_cooperative_deduction` | `src/ccaa/2026/cataluna/catalonia_cooperative_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Catalonia_environment_and_forest_deductions` | `src/ccaa/2026/cataluna/catalonia_environment_and_forest_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Catalonia_housing_deductions` | `src/ccaa/2026/cataluna/catalonia_housing_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Catalonia_language_and_research_donations_deductions` | `src/ccaa/2026/cataluna/catalonia_language_and_research_donations_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Catalonia_master_loan_and_multipayer_deductions` | `src/ccaa/2026/cataluna/catalonia_master_loan_and_multipayer_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Catalonia_minimum` | `src/ccaa/2026/cataluna/catalonia_minimum.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Catalonia_rent_deductions` | `src/ccaa/2026/cataluna/catalonia_rent_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Catalonia_scale` | `src/ccaa/2026/cataluna/catalonia_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Catalonia_tax_liability` | `src/ccaa/2026/cataluna/catalonia_tax_liability.catala_en.md` | 1 | 0 | 0 | `Catalonia_scale`, `Fiscal_types` |
+| `Catalonia_thalidomide_deduction` | `src/ccaa/2026/cataluna/catalonia_thalidomide_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Catalonia_widowhood_and_celiac_deductions` | `src/ccaa/2026/cataluna/catalonia_widowhood_and_celiac_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Valencia_birth_and_foster_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
+| `Valencia_business_investment_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_business_investment_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Valencia_childcare_and_reconciliation_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_childcare_and_reconciliation_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
+| `Valencia_cultural_and_music_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_cultural_and_music_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Valencia_cultural_patronage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_cultural_patronage_donations.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Valencia_deduction_limits` | `src/ccaa/2026/comunitat_valenciana/valencia_deduction_limits.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Valencia_depopulation_residence_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_depopulation_residence_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Valencia_disabled_and_ascendants_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_disabled_and_ascendants_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
+| `Valencia_ecological_and_heritage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_ecological_and_heritage_donations.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Valencia_electric_vehicle_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_electric_vehicle_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Valencia_energy_installation_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_energy_installation_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Valencia_family_structure_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_family_structure_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Valencia_fertility_treatment_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_fertility_treatment_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Valencia_health_and_sport_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_health_and_sport_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Valencia_home_acquisition_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Valencia_home_lease_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_lease_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Valencia_home_works_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_home_works_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Valencia_household_employee_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_household_employee_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Valencia_housing_loan_cost_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_housing_loan_cost_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Valencia_minimum` | `src/ccaa/2026/comunitat_valenciana/valencia_minimum.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
+| `Valencia_rental_income_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_rental_income_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Valencia_scale` | `src/ccaa/2026/comunitat_valenciana/valencia_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Valencia_school_materials_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_school_materials_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Valencia_tax_liability` | `src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Galicia_assistance_and_internet_deductions` | `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Galicia_birth_deduction` | `src/ccaa/2026/galicia/galicia_birth_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Galicia_care_and_rent_deductions` | `src/ccaa/2026/galicia/galicia_care_and_rent_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
@@ -78,6 +127,996 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` | 4 | 0 | 3 | `Fiscal_math`, `Fiscal_types` |
 
 ## 2. Símbolos por módulo
+
+### `Andalucia_birth_and_adoption_deductions` — `src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AndaluciaBirthAdoptionOrFosterDeduction`**
+
+- entradas: `multiple_birth_adoption_or_foster_placement` (boolean), `municipality_population` (integer), `qualifying_births_adoptions_or_foster_placements` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `amount_per_child` (money), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `birth_adoption_or_foster_deduction` (money)
+
+**`AndaluciaInternationalAdoptionDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `internationally_adopted_children_count` (integer), `savings_tax_base` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `income_limit_met` (boolean), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `international_adoption_deduction` (money)
+
+### `Andalucia_care_deductions` — `src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Minimo_personal`
+
+#### Scopes
+
+**`AndaluciaDependentCareContributionsDeduction`**
+
+- entradas: `disabled_person_requires_third_party_assistance` (boolean), `household_family_title_holder_registered_in_andalusia` (boolean), `social_security_household_employee_contributions` (money)
+- internos: `coefficient` (decimal), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `dependent_care_contributions_deduction` (money)
+
+**`AndaluciaDisabledPersonAssistanceDeduction`**
+
+- entradas: `allowance_generating_ascendants` (list of Minimo_personal.Ascendant), `allowance_generating_descendants` (list of Minimo_personal.Descendant), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `amount_per_disabled_person` (money), `disabled_persons_generating_allowance` (integer), `income_limit_met` (boolean), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `disabled_person_assistance_deduction` (money)
+
+**`AndaluciaHouseholdEmploymentDeduction`**
+
+- entradas: `accrual_date` (date), `children_entitled_to_descendants_allowance` (boolean), `household_family_title_holder_registered_in_andalusia` (boolean), `social_security_household_employee_contributions` (money), `spouse_or_partner_birth_date` (optional of date), `spouse_or_partner_work_or_business_income` (boolean), `title_holder_birth_date` (date), `title_holder_work_or_business_income` (boolean)
+- internos: `age_requirement_met` (boolean), `coefficient` (decimal), `maximum_deduction` (money), `spouse_or_partner_age` (optional of integer), `title_holder_age` (integer), `work_income_requirement_met` (boolean)
+- sub-scopes: —
+- salidas: `household_employment_deduction` (money)
+
+### `Andalucia_company_investment_deduction` — `src/ccaa/2026/andalucia/andalucia_company_investment_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AndaluciaCompanyInvestmentDeduction`**
+
+- entradas: `general_investment_base` (money), `requirements_met` (boolean), `university_or_research_center_investment_base` (money)
+- internos: `general_deduction` (decimal), `university_or_research_center_deduction` (decimal)
+- sub-scopes: —
+- salidas: `company_investment_deduction` (money)
+
+### `Andalucia_disability_deductions` — `src/ccaa/2026/andalucia/andalucia_disability_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AndaluciaSpouseDisabilityDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `spouse_or_partner_disability_level` (Fiscal_types.DisabilityLevel), `spouse_or_partner_files_individual_return` (boolean)
+- internos: `income_limit_met` (boolean), `spouse_requirement_met` (boolean)
+- sub-scopes: —
+- salidas: `spouse_disability_deduction` (money)
+
+**`AndaluciaTaxpayerDisabilityDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel)
+- internos: `income_limit_met` (boolean)
+- sub-scopes: —
+- salidas: `taxpayer_disability_deduction` (money)
+
+### `Andalucia_education_deduction` — `src/ccaa/2026/andalucia/andalucia_education_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AndaluciaEducationExpensesDeduction`**
+
+- entradas: `descendant_education_expenses` (list of money), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money)
+- internos: `coefficient` (decimal), `deduction_per_descendant` (list of money), `income_limit_met` (boolean), `maximum_deduction_per_descendant` (money)
+- sub-scopes: —
+- salidas: `education_expenses_deduction` (money)
+
+### `Andalucia_family_deductions` — `src/ccaa/2026/andalucia/andalucia_family_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AndaluciaLargeFamilyDeduction`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `large_family_special_category` (boolean), `large_family_title` (boolean), `orphan_siblings_in_large_family` (boolean), `savings_tax_base` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `base_amount` (money), `entitlement_met` (boolean), `income_limit_met` (boolean), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `large_family_deduction` (money)
+
+**`AndaluciaSingleParentFamilyDeduction`**
+
+- entradas: `cohabiting_ascendants_over_75_count` (integer), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `single_parent_family` (boolean), `taxpayers_sharing_deduction` (integer)
+- internos: `ascendants_increment` (money), `base_amount` (money), `income_limit_met` (boolean), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `single_parent_family_deduction` (money)
+
+### `Andalucia_housing_deductions` — `src/ccaa/2026/andalucia/andalucia_housing_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AndaluciaPrimaryResidenceInvestmentDeduction`**
+
+- entradas: `accrual_date` (date), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `housing_investment_amounts` (money), `protected_housing` (boolean), `savings_tax_base` (money), `taxpayer_birth_date` (date)
+- internos: `age_requirement_met` (boolean), `coefficient` (decimal), `income_limit_met` (boolean), `maximum_deduction_base` (money), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `primary_residence_investment_deduction` (money)
+
+**`AndaluciaPrimaryResidenceRentDeduction`**
+
+- entradas: `accrual_date` (date), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `landlord_tax_identification_number_provided` (boolean), `rent_deduction_base` (money), `savings_tax_base` (money), `taxpayer_birth_date` (date), `taxpayer_disability_level` (Fiscal_types.DisabilityLevel), `victim_of_domestic_violence` (boolean), `victim_of_terrorism_or_affected_person` (boolean)
+- internos: `coefficient` (decimal), `income_limit_met` (boolean), `maximum_deduction` (money), `subjective_requirement_met` (boolean), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `primary_residence_rent_deduction` (money)
+
+### `Andalucia_legal_defence_and_donations_deductions` — `src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AndaluciaEcologicalDonationsDeduction`**
+
+- entradas: `ecological_donations_amount` (money)
+- internos: `coefficient` (decimal), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `ecological_donations_deduction` (money)
+
+**`AndaluciaLegalDefenceExpensesDeduction`**
+
+- entradas: `legal_defence_expenses` (money)
+- internos: `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `legal_defence_expenses_deduction` (money)
+
+### `Andalucia_minimum` — `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Minimo_personal`
+
+#### Scopes
+
+**`AndaluciaAscendantsAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_ascendants` (list of Minimo_personal.Ascendant)
+- internos: `regional_ascendant_amounts` (list of money), `regional_ascendants_prorated_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_ascendants_allowance` (money)
+
+**`AndaluciaDescendantsAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_descendants` (list of Minimo_personal.Descendant)
+- internos: `regional_descendant_amounts` (list of money), `regional_descendants_prorated_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_descendants_allowance` (money)
+
+**`AndaluciaDisabilityAllowance`**
+
+- entradas: `allowance_generating_ascendants` (list of Minimo_personal.Ascendant), `allowance_generating_descendants` (list of Minimo_personal.Descendant), `contributor_disability_level` (Fiscal_types.DisabilityLevel), `contributor_requires_assistance_or_reduced_mobility` (boolean)
+- internos: `ascendants_prorated_disability_amounts` (list of decimal), `contributor_assistance_expenses` (money), `contributor_disability_minimum` (money), `descendants_prorated_disability_amounts` (list of decimal), `disability_ascendants` (list of Minimo_personal.Ascendant), `disability_descendants` (list of Minimo_personal.Descendant)
+- sub-scopes: —
+- salidas: `regional_ascendants_disability_allowance` (money), `regional_contributor_disability_allowance` (money), `regional_descendants_disability_allowance` (money), `regional_disability_allowance` (money)
+
+**`AndaluciaPersonalAndFamilyAllowance`**
+
+- entradas: `regional_ascendants_allowance` (money), `regional_descendants_allowance` (money), `regional_disability_allowance` (money), `regional_taxpayer_personal_allowance` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_personal_and_family_allowance` (money)
+
+**`AndaluciaTaxpayerAllowance`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `regional_taxpayer_personal_allowance` (money)
+
+### `Andalucia_scale` — `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`AndaluciaGeneralScale`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
+- internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
+- sub-scopes: —
+- salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`AndaluciaGrossTax`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+- sub-scopes: —
+- salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
+
+**`AndaluciaMinimumAllocation`**
+
+- entradas: `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `minimum_not_in_general_base` (money)
+- sub-scopes: —
+- salidas: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+
+**`AndaluciaSavingsScale`**
+
+- entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
+- internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
+- sub-scopes: —
+- salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
+
+### `Andalucia_sport_veterinary_and_celiac_deductions` — `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`AndaluciaCeliacDiseaseFamilyDeduction`**
+
+- entradas: `celiac_family_members_count` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `amount_per_member` (money), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `celiac_disease_family_deduction` (money)
+
+**`AndaluciaSportAndPhysicalActivityDeduction`**
+
+- entradas: `sport_activity_fees` (money)
+- internos: `coefficient` (decimal), `maximum_deduction` (money)
+- sub-scopes: —
+- salidas: `sport_and_physical_activity_deduction` (money)
+
+**`AndaluciaVeterinaryExpensesDeduction`**
+
+- entradas: `accrual_date` (date), `animal_acquisition_or_adoption_date` (date), `animal_adopted` (boolean), `assistance_dog` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `savings_tax_base` (money), `veterinary_expenses` (money)
+- internos: `coefficient` (decimal), `income_limit_met` (boolean), `maximum_deduction` (money), `qualifying_expense_period_met` (boolean)
+- sub-scopes: —
+- salidas: `veterinary_expenses_deduction` (money)
+
+### `Andalucia_tax_liability` — `src/ccaa/2026/andalucia/andalucia_tax_liability.catala_en.md`
+
+Dependencias: `Andalucia_scale`, `Fiscal_types`
+
+#### Scopes
+
+**`AndaluciaTaxLiability`**
+
+- entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
+- sub-scopes: —
+- salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
+
+### `Catalonia_angel_investor_deduction` — `src/ccaa/2026/cataluna/catalonia_angel_investor_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaAngelInvestorDeduction`**
+
+- entradas: `investment_amount` (money), `university_or_research_created_or_participated_company` (boolean)
+- internos: `applicable_percentage` (decimal), `deduction_before_cap` (decimal), `maximum_amount` (money)
+- sub-scopes: —
+- salidas: `angel_investor_deduction` (money)
+
+### `Catalonia_birth_and_foster_deductions` — `src/ccaa/2026/cataluna/catalonia_birth_and_foster_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaBirthOrAdoptionDeduction`**
+
+- entradas: `children_born_or_adopted_in_period` (integer), `filing_mode` (Fiscal_types.FilingMode), `fostered_minors_not_adopted_in_period` (integer), `single_parent_family` (boolean)
+- internos: `amount_per_child` (money), `children_generating_deduction` (integer), `individual_declaration_amount` (money), `joint_declaration_amount` (money), `single_parent_family_amount` (money)
+- sub-scopes: —
+- salidas: `birth_or_adoption_deduction` (money), `foster_care_deduction` (money)
+
+### `Catalonia_cooperative_deduction` — `src/ccaa/2026/cataluna/catalonia_cooperative_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaCooperativeDeduction`**
+
+- entradas: `capital_contributions_to_cooperative` (money), `contribution_to_touristic_housing_cooperative` (boolean)
+- internos: `deduction_before_cap` (decimal), `maximum_amount` (money)
+- sub-scopes: —
+- salidas: `cooperative_deduction` (money)
+
+### `Catalonia_environment_and_forest_deductions` — `src/ccaa/2026/cataluna/catalonia_environment_and_forest_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaEnvironmentDonationsDeduction`**
+
+- entradas: `environment_donations_paid` (money), `regional_gross_tax` (money)
+- internos: `deduction_before_cap` (decimal), `maximum_deduction` (decimal)
+- sub-scopes: —
+- salidas: `environment_donations_deduction` (money)
+
+**`CataloniaForestInvestmentDeduction`**
+
+- entradas: `forest_investment_paid` (money), `regional_gross_tax` (money)
+- internos: `deduction_before_cap` (decimal), `maximum_deduction` (decimal)
+- sub-scopes: —
+- salidas: `forest_investment_deduction` (money)
+
+### `Catalonia_housing_deductions` — `src/ccaa/2026/cataluna/catalonia_housing_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaPrimaryResidenceInvestmentDeduction`**
+
+- entradas: `accrual_date` (date), `acquisition_or_payments_before_30_july_2011` (boolean), `days_registered_as_unemployed` (integer), `disability_adaptation_works_amounts_paid` (money), `disability_level` (Fiscal_types.DisabilityLevel), `family_unit_includes_at_least_one_child` (boolean), `housing_investment_amounts_paid` (money), `taxpayer_birth_date` (date), `taxpayer_income_minus_allowance` (money)
+- internos: `adaptation_works_deduction` (decimal), `applicable_percentage` (decimal), `circumstances_of_section_2_met` (boolean), `income_limit_met` (boolean), `investment_deduction` (decimal), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `primary_residence_investment_deduction` (money)
+
+**`CataloniaRehabilitationDeduction`**
+
+- entradas: `rehabilitation_amounts_paid` (money)
+- internos: `deduction_amount` (decimal), `deduction_base` (money)
+- sub-scopes: —
+- salidas: `rehabilitation_deduction` (money)
+
+### `Catalonia_language_and_research_donations_deductions` — `src/ccaa/2026/cataluna/catalonia_language_and_research_donations_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaLanguageDonationsDeduction`**
+
+- entradas: `donations_to_catalan_language_entities` (money), `regional_gross_tax` (money)
+- internos: `deduction_before_cap` (decimal), `maximum_deduction` (decimal)
+- sub-scopes: —
+- salidas: `language_donations_deduction` (money)
+
+**`CataloniaResearchDonationsDeduction`**
+
+- entradas: `donations_to_research_entities` (money), `regional_gross_tax` (money), `state_donations_deduction_for_same_donations` (money)
+- internos: `combined_rate_limit` (decimal), `deduction_before_cap` (decimal), `maximum_deduction` (decimal)
+- sub-scopes: —
+- salidas: `research_donations_deduction` (money)
+
+### `Catalonia_master_loan_and_multipayer_deductions` — `src/ccaa/2026/cataluna/catalonia_master_loan_and_multipayer_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaMasterLoanInterestDeduction`**
+
+- entradas: `ageur_loan_interest_paid` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `master_loan_interest_deduction` (money)
+
+**`CataloniaMultiplePayersDeduction`**
+
+- entradas: `regional_gross_tax` (money), `special_withholding_procedure_applies` (boolean), `state_gross_tax` (money)
+- internos: `deduction_applies` (boolean), `gross_tax_difference` (money)
+- sub-scopes: —
+- salidas: `multiple_payers_deduction` (money)
+
+### `Catalonia_minimum` — `src/ccaa/2026/cataluna/catalonia_minimum.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaPersonalAndFamilyAllowance`**
+
+- entradas: `regional_taxpayer_personal_allowance` (money), `state_ascendants_allowance` (money), `state_descendants_allowance` (money), `state_disability_allowance` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_personal_and_family_allowance` (money)
+
+**`CataloniaTaxpayerAllowance`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `regional_general_taxpayer_allowance` (money), `taxpayer_age` (integer), `taxpayer_age_increase` (money)
+- sub-scopes: —
+- salidas: `regional_taxpayer_personal_allowance` (money)
+
+### `Catalonia_rent_deductions` — `src/ccaa/2026/cataluna/catalonia_rent_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaGenderViolenceRentDeduction`**
+
+- entradas: `disability_level` (Fiscal_types.DisabilityLevel), `gender_violence_victim_accredited` (boolean), `has_dependent_minor_child` (boolean), `rent_amounts_paid` (money), `taxpayer_income_minus_allowance` (money), `years_applying_deduction` (integer)
+- internos: `applicable_cap` (money), `applicable_percentage` (decimal), `deduction_after_income_limit` (decimal), `enhanced_percentage_and_cap` (boolean)
+- sub-scopes: —
+- salidas: `gender_violence_rent_deduction` (money)
+
+**`CataloniaPrimaryResidenceRentDeduction`**
+
+- entradas: `accrual_date` (date), `days_registered_as_unemployed` (integer), `disability_level` (Fiscal_types.DisabilityLevel), `family_unit_income_minus_allowance` (money), `filing_mode` (Fiscal_types.FilingMode), `large_or_single_parent_family` (boolean), `taxpayer_birth_date` (date), `taxpayer_income_minus_allowance` (money), `taxpayers_with_right_for_same_dwelling` (integer), `total_dwelling_rent_expenditure` (money), `widow_or_widower_aged_65_or_over` (boolean)
+- internos: `applicable_cap` (money), `circumstances_of_letter_a_met` (boolean), `dwelling_dividend` (decimal), `income_limit_met` (boolean), `prorated_deduction` (decimal), `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `primary_residence_rent_deduction` (money)
+
+### `Catalonia_scale` — `src/ccaa/2026/cataluna/catalonia_scale.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaGeneralScale`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
+- internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
+- sub-scopes: —
+- salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`CataloniaGrossTax`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+- sub-scopes: —
+- salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
+
+**`CataloniaMinimumAllocation`**
+
+- entradas: `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `minimum_not_in_general_base` (money)
+- sub-scopes: —
+- salidas: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+
+**`CataloniaSavingsScale`**
+
+- entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
+- internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
+- sub-scopes: —
+- salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
+
+### `Catalonia_tax_liability` — `src/ccaa/2026/cataluna/catalonia_tax_liability.catala_en.md`
+
+Dependencias: `Catalonia_scale`, `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaTaxLiability`**
+
+- entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
+- internos: `regional_deductions_total` (money), `regional_half_of_article_68_deductions` (money), `regional_net_tax_liability_before_floor` (money)
+- sub-scopes: —
+- salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
+
+### `Catalonia_thalidomide_deduction` — `src/ccaa/2026/cataluna/catalonia_thalidomide_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaThalidomideDeduction`**
+
+- entradas: `public_aid_in_general_base` (money), `regional_general_average_tax_rate` (decimal)
+- internos: `deduction_amount` (decimal)
+- sub-scopes: —
+- salidas: `thalidomide_deduction` (money)
+
+### `Catalonia_widowhood_and_celiac_deductions` — `src/ccaa/2026/cataluna/catalonia_widowhood_and_celiac_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`CataloniaCeliacDeduction`**
+
+- entradas: `celiac_deduction_in_force` (boolean), `celiac_family_members` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `prorated_amount` (decimal), `total_amount` (money)
+- sub-scopes: —
+- salidas: `celiac_deduction` (money)
+
+**`CataloniaWidowhoodDeduction`**
+
+- entradas: `dependent_descendants_computing_for_allowance` (boolean), `years_since_widowhood` (integer)
+- internos: `deduction_applies` (boolean), `general_amount` (money), `with_dependent_descendants_amount` (money)
+- sub-scopes: —
+- salidas: `widowhood_deduction` (money)
+
+### `Valencia_birth_and_foster_deductions` — `src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaBirthOrAdoptionDeduction`**
+
+- entradas: `child_position_among_qualifying_children` (integer), `deduction_amount_coefficient` (decimal), `general_income_limit_met` (boolean), `periods_since_birth_or_adoption` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `birth_or_adoption_deduction` (money)
+
+**`ValenciaFosterCareDeduction`**
+
+- entradas: `deduction_amount_coefficient` (decimal), `fostered_minors` (list of ValenciaFosteredMinor), `general_income_limit_met` (boolean), `period_days` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `fostered_minor_amounts` (list of decimal), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `foster_care_deduction` (money)
+
+#### Estructuras
+
+**`ValenciaFosteredMinor`**
+
+- datos: `adopted_within_period` (boolean), `days_in_period` (integer), `kept_more_than_183_days` (boolean), `position_among_fostered_minors` (integer)
+
+### `Valencia_business_investment_deduction` — `src/ccaa/2026/comunitat_valenciana/valencia_business_investment_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaBusinessInvestmentDeduction`**
+
+- entradas: `additional_increment_conditions_met` (boolean), `investment_amount` (money), `public_subsidy_amount` (money)
+- internos: `additional_deduction` (money), `base_deduction` (money), `deductible_investment` (money)
+- sub-scopes: —
+- salidas: `business_investment_deduction` (money)
+
+### `Valencia_childcare_and_reconciliation_deductions` — `src/ccaa/2026/comunitat_valenciana/valencia_childcare_and_reconciliation_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaChildcareDeduction`**
+
+- entradas: `children` (list of ValenciaChildcareExpense), `deduction_amount_coefficient` (decimal), `general_income_limit_met` (boolean), `parents_work_for_third_parties` (boolean), `period_days` (integer)
+- internos: `childcare_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `childcare_deduction` (money)
+
+**`ValenciaWorkFamilyReconciliationDeduction`**
+
+- entradas: `deduction_amount_coefficient` (decimal), `eligible_children_count` (integer), `general_income_limit_met` (boolean), `qualifying_months` (integer), `social_security_contributions_in_age_window` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `monthly_share` (decimal), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `work_family_reconciliation_deduction` (money)
+
+#### Estructuras
+
+**`ValenciaChildcareExpense`**
+
+- datos: `childcare_amount` (money), `days_under_three` (integer), `taxpayers_sharing_deduction` (integer)
+
+### `Valencia_cultural_and_music_deductions` — `src/ccaa/2026/comunitat_valenciana/valencia_cultural_and_music_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaCulturalVoucherDeduction`**
+
+- entradas: `combined_taxable_base` (money), `culture_voucher_amount` (money)
+- internos: `deductible_voucher_amount` (money)
+- sub-scopes: —
+- salidas: `cultural_voucher_deduction` (money)
+
+**`ValenciaMusicalEducationDeduction`**
+
+- entradas: `high_income_deduction_coefficient` (decimal), `high_income_limit_met` (boolean), `musical_expenses_amount` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `deductible_musical_amount` (money), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `musical_education_deduction` (money)
+
+### `Valencia_cultural_patronage_donations` — `src/ccaa/2026/comunitat_valenciana/valencia_cultural_patronage_donations.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaCulturalPatronageDonationsDeduction`**
+
+- entradas: `arms_length_market_value` (money), `donation_or_loan_value` (money), `donations_base_limit` (money), `state_article_68_3_a_deduction_applied` (boolean)
+- internos: `deductible_value` (money), `first_bracket_amount` (decimal), `remaining_bracket_amount` (decimal)
+- sub-scopes: —
+- salidas: `cultural_patronage_donations_deduction` (money)
+
+**`ValenciaDonationsBaseLimit`**
+
+- entradas: `general_taxable_base` (money), `savings_taxable_base` (money)
+- internos: `combined_taxable_base` (decimal)
+- sub-scopes: —
+- salidas: `donations_base_limit` (money)
+
+**`ValenciaValencianLanguageDonationsDeduction`**
+
+- entradas: `donation_amount` (money), `donations_base_limit` (money)
+- internos: `deductible_donation` (money), `first_bracket_amount` (decimal), `remaining_bracket_amount` (decimal)
+- sub-scopes: —
+- salidas: `valencian_language_donations_deduction` (money)
+
+### `Valencia_deduction_limits` — `src/ccaa/2026/comunitat_valenciana/valencia_deduction_limits.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaDeductionsIncomeLimits`**
+
+- entradas: `filing_mode` (Fiscal_types.FilingMode), `general_taxable_base` (money), `savings_taxable_base` (money)
+- internos: `combined_taxable_base` (money), `general_limit` (money), `general_phase_out_floor` (money), `general_phase_out_width` (money), `high_income_floor` (money), `high_income_limit` (money), `high_income_width` (money), `special_category_floor` (money), `special_category_limit` (money), `special_category_width` (money)
+- sub-scopes: —
+- salidas: `deduction_amount_coefficient` (decimal), `general_income_limit_met` (boolean), `high_income_deduction_coefficient` (decimal), `high_income_limit_met` (boolean), `special_category_deduction_coefficient` (decimal), `special_category_income_limit_met` (boolean)
+
+### `Valencia_depopulation_residence_deduction` — `src/ccaa/2026/comunitat_valenciana/valencia_depopulation_residence_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaDepopulationResidenceDeduction`**
+
+- entradas: `descendants` (list of ValenciaDepopulationDescendant), `municipality_beneficiary_of_depopulation_fund` (boolean), `resident_in_depopulation_risk_municipality` (boolean)
+- internos: `descendant_increment` (decimal)
+- sub-scopes: —
+- salidas: `depopulation_descendant_increment` (money), `depopulation_residence_deduction` (money)
+
+#### Estructuras
+
+**`ValenciaDepopulationDescendant`**
+
+- datos: `taxpayers_sharing_increment` (integer)
+
+### `Valencia_disabled_and_ascendants_deductions` — `src/ccaa/2026/comunitat_valenciana/valencia_disabled_and_ascendants_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaAscendantsDeduction`**
+
+- entradas: `accrual_date` (date), `ascendants` (list of ValenciaAscendantWithDeduction), `deduction_amount_coefficient` (decimal), `general_income_limit_met` (boolean)
+- internos: `qualifying_ascendant_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `ascendants_deduction` (money)
+
+**`ValenciaDisabledTaxpayerDeduction`**
+
+- entradas: `age_at_accrual` (integer), `deduction_amount_coefficient` (decimal), `disability_level` (Fiscal_types.DisabilityLevel), `general_income_limit_met` (boolean), `receives_exempt_disability_benefit` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `disabled_taxpayer_deduction` (money)
+
+#### Estructuras
+
+**`ValenciaAscendantWithDeduction`**
+
+- datos: `ascendant_birth_date` (date), `cohabited_at_least_half_period` (boolean), `declaration_income` (money), `disability_level` (Fiscal_types.DisabilityLevel), `files_declaration` (boolean), `non_exempt_annual_income` (money), `taxpayers_sharing_deduction` (integer)
+
+### `Valencia_ecological_and_heritage_donations` — `src/ccaa/2026/comunitat_valenciana/valencia_ecological_and_heritage_donations.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaEcologicalDonationsDeduction`**
+
+- entradas: `donation_amount` (money), `donations_base_limit` (money)
+- internos: `deductible_donation` (money), `first_bracket_amount` (decimal), `remaining_bracket_amount` (decimal)
+- sub-scopes: —
+- salidas: `ecological_donations_deduction` (money)
+
+**`ValenciaHeritageConservationDeduction`**
+
+- entradas: `conservation_amount` (money), `donations_base_limit` (money)
+- internos: `deductible_conservation_amount` (money), `first_bracket_amount` (decimal), `remaining_bracket_amount` (decimal)
+- sub-scopes: —
+- salidas: `heritage_conservation_deduction` (money)
+
+**`ValenciaHeritageDonationsDeduction`**
+
+- entradas: `donation_value` (money), `donations_base_limit` (money)
+- internos: `deductible_donation_value` (money), `first_bracket_amount` (decimal), `remaining_bracket_amount` (decimal)
+- sub-scopes: —
+- salidas: `heritage_donations_deduction` (money)
+
+### `Valencia_electric_vehicle_deduction` — `src/ccaa/2026/comunitat_valenciana/valencia_electric_vehicle_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaElectricVehicleDeduction`**
+
+- entradas: `deduction_amount_coefficient` (decimal), `general_income_limit_met` (boolean), `maximum_subsidised_amount` (money), `public_subsidy_amount` (money), `vehicle_amount` (money)
+- internos: `maximum_deductible_base` (money)
+- sub-scopes: —
+- salidas: `electric_vehicle_deduction` (money)
+
+### `Valencia_energy_installation_deduction` — `src/ccaa/2026/comunitat_valenciana/valencia_energy_installation_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaEnergyInstallationDeduction`**
+
+- entradas: `investment_amount` (money), `mandatory_by_building_code` (boolean), `public_subsidy_amount` (money), `second_residence` (boolean)
+- internos: `deductible_base` (money), `deduction_percentage` (decimal)
+- sub-scopes: —
+- salidas: `energy_installation_deduction` (money)
+
+### `Valencia_family_structure_deductions` — `src/ccaa/2026/comunitat_valenciana/valencia_family_structure_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaDisabledChildBirthDeduction`**
+
+- entradas: `another_person_generating_the_deduction` (boolean), `deduction_amount_coefficient` (decimal), `disabled_children_count` (integer), `general_income_limit_met` (boolean), `taxpayers_sharing_deduction` (integer)
+- internos: `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `disabled_child_birth_deduction` (money)
+
+**`ValenciaLargeOrSingleParentFamilyDeduction`**
+
+- entradas: `deduction_amount_coefficient` (decimal), `general_income_limit_met` (boolean), `large_or_single_parent_family_title` (boolean), `special_category` (boolean), `special_category_deduction_coefficient` (decimal), `special_category_income_limit_met` (boolean), `taxpayers_sharing_deduction` (integer)
+- internos: `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `large_or_single_parent_family_deduction` (money)
+
+**`ValenciaMultipleBirthDeduction`**
+
+- entradas: `deduction_amount_coefficient` (decimal), `general_income_limit_met` (boolean), `multiple_birth_or_adoption_events` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `multiple_birth_deduction` (money)
+
+### `Valencia_fertility_treatment_deduction` — `src/ccaa/2026/comunitat_valenciana/valencia_fertility_treatment_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaFertilityTreatmentDeduction`**
+
+- entradas: `deduction_amount_coefficient` (decimal), `general_income_limit_met` (boolean), `taxpayer_age` (integer), `treatment_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `fertility_treatment_deduction` (money)
+
+### `Valencia_health_and_sport_deductions` — `src/ccaa/2026/comunitat_valenciana/valencia_health_and_sport_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaHealthExpensesDeduction`**
+
+- entradas: `acquired_brain_damage_or_alzheimer_expense` (money), `chronic_or_rare_disease_expense` (money), `graduated_lenses_expense` (money), `high_income_deduction_coefficient` (decimal), `high_income_limit_met` (boolean), `large_or_single_parent_family` (boolean), `mental_health_expense` (money), `oral_health_expense` (money), `taxpayers_sharing_deduction` (integer)
+- internos: `concept_amounts` (list of decimal), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `health_expenses_deduction` (money)
+
+**`ValenciaSportDeduction`**
+
+- entradas: `disability_level` (Fiscal_types.DisabilityLevel), `high_income_deduction_coefficient` (decimal), `high_income_limit_met` (boolean), `sport_expenses_amount` (money), `taxpayer_age` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `deduction_percentage` (decimal), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `sport_deduction` (money)
+
+### `Valencia_home_acquisition_deductions` — `src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaDisabledHomeAcquisitionDeduction`**
+
+- entradas: `acquisition_amount_excluding_interest` (money), `deduction_amount_coefficient` (decimal), `disability_level` (Fiscal_types.DisabilityLevel), `general_income_limit_met` (boolean), `wealth_increase_covers_investment` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `disabled_home_acquisition_deduction` (money)
+
+**`ValenciaPublicAidHomeDeduction`**
+
+- entradas: `imputation_years` (integer), `public_aid_amount` (money), `regional_general_average_tax_rate` (optional of decimal), `urban_rehabilitation_area_aid` (boolean)
+- internos: `deductible_aid_amount` (decimal)
+- sub-scopes: —
+- salidas: `public_aid_home_deduction` (money)
+
+**`ValenciaYoungFirstHomeDeduction`**
+
+- entradas: `acquisition_amount_excluding_interest` (money), `deduction_amount_coefficient` (decimal), `general_income_limit_met` (boolean), `taxpayer_age` (integer), `wealth_increase_covers_investment` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `young_first_home_deduction` (money)
+
+### `Valencia_home_lease_deductions` — `src/ccaa/2026/comunitat_valenciana/valencia_home_lease_deductions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaPrimaryResidenceLeaseDeduction`**
+
+- entradas: `deduction_amount_coefficient` (decimal), `disability_level` (Fiscal_types.DisabilityLevel), `entitled_to_home_investment_deduction` (boolean), `gender_violence_victim` (boolean), `general_income_limit_met` (boolean), `lease_days_within_period` (integer), `period_days` (integer), `rent_amount` (money), `taxpayer_age` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `applicable_limit` (decimal), `applicable_percentage` (decimal), `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `primary_residence_lease_deduction` (money)
+
+**`ValenciaWorkRelocationLeaseDeduction`**
+
+- entradas: `deduction_amount_coefficient` (decimal), `distance_from_previous_residence_km` (integer), `general_income_limit_met` (boolean), `lease_days_within_period` (integer), `period_days` (integer), `rent_amount` (money), `rent_reimbursed_by_employer` (boolean), `taxpayers_sharing_deduction` (integer)
+- internos: `sharing_share` (decimal)
+- sub-scopes: —
+- salidas: `work_relocation_lease_deduction` (money)
+
+### `Valencia_home_works_deduction` — `src/ccaa/2026/comunitat_valenciana/valencia_home_works_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaHomeWorksDeduction`**
+
+- entradas: `accessibility_works_for_disability_at_least_33` (boolean), `deduction_amount_coefficient` (decimal), `general_income_limit_met` (boolean), `ownership_percentage` (decimal), `public_subsidy_amount` (money), `renewable_energy_investment_under_letter_o` (boolean), `works_amount` (money)
+- internos: `deduction_percentage` (decimal), `weighted_base_limit` (money)
+- sub-scopes: —
+- salidas: `home_works_deduction` (money)
+
+### `Valencia_household_employee_deduction` — `src/ccaa/2026/comunitat_valenciana/valencia_household_employee_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaHouseholdEmployeeDeduction`**
+
+- entradas: `deduction_amount_coefficient` (decimal), `dependent_ascendants` (integer), `dependent_minors_under_five` (integer), `general_income_limit_met` (boolean), `household_employee_contributions` (money), `single_parent_family` (boolean), `taxpayer_works_for_third_parties` (boolean), `taxpayers_sharing_deduction` (integer)
+- internos: `ascendants_limit` (decimal), `deduction_limit` (decimal), `descendants_limit` (decimal)
+- sub-scopes: —
+- salidas: `household_employee_deduction` (money)
+
+### `Valencia_housing_loan_cost_deduction` — `src/ccaa/2026/comunitat_valenciana/valencia_housing_loan_cost_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaHousingLoanCostDeduction`**
+
+- entradas: `days_from_concession_to_year_end` (integer), `deduction_amount_coefficient` (decimal), `general_income_limit_met` (boolean), `interest_paid_in_period` (money), `interest_paid_in_previous_year` (money), `loan_constituted_in_previous_year` (boolean), `state_home_investment_deduction_applied` (boolean)
+- internos: `positive_difference` (decimal), `previous_year_reference_interest` (decimal)
+- sub-scopes: —
+- salidas: `housing_loan_cost_increase_deduction` (money)
+
+### `Valencia_minimum` — `src/ccaa/2026/comunitat_valenciana/valencia_minimum.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Minimo_personal`
+
+#### Scopes
+
+**`ValenciaAscendantsAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_ascendants` (list of Minimo_personal.Ascendant)
+- internos: `regional_ascendant_amounts` (list of money), `regional_ascendants_prorated_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_ascendants_allowance` (money)
+
+**`ValenciaDescendantsAllowance`**
+
+- entradas: `accrual_date` (date), `allowance_generating_descendants` (list of Minimo_personal.Descendant)
+- internos: `regional_descendant_amounts` (list of money), `regional_descendants_prorated_amounts` (list of decimal)
+- sub-scopes: —
+- salidas: `regional_descendants_allowance` (money)
+
+**`ValenciaDisabilityAllowance`**
+
+- entradas: `allowance_generating_ascendants` (list of Minimo_personal.Ascendant), `allowance_generating_descendants` (list of Minimo_personal.Descendant), `contributor_disability_level` (Fiscal_types.DisabilityLevel), `contributor_requires_assistance_or_reduced_mobility` (boolean)
+- internos: `ascendants_prorated_disability_amounts` (list of decimal), `contributor_assistance_expenses` (money), `contributor_disability_minimum` (money), `descendants_prorated_disability_amounts` (list of decimal), `disability_ascendants` (list of Minimo_personal.Ascendant), `disability_descendants` (list of Minimo_personal.Descendant)
+- sub-scopes: —
+- salidas: `regional_ascendants_disability_allowance` (money), `regional_contributor_disability_allowance` (money), `regional_descendants_disability_allowance` (money), `regional_disability_allowance` (money)
+
+**`ValenciaPersonalAndFamilyAllowance`**
+
+- entradas: `regional_ascendants_allowance` (money), `regional_descendants_allowance` (money), `regional_disability_allowance` (money), `regional_taxpayer_personal_allowance` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_personal_and_family_allowance` (money)
+
+**`ValenciaTaxpayerAllowance`**
+
+- entradas: `accrual_date` (date), `taxpayer_birth_date` (date)
+- internos: `taxpayer_age` (integer)
+- sub-scopes: —
+- salidas: `regional_taxpayer_personal_allowance` (money)
+
+### `Valencia_rental_income_deduction` — `src/ccaa/2026/comunitat_valenciana/valencia_rental_income_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaRentalIncomeDeduction`**
+
+- entradas: `contract_started_in_period` (boolean), `deposit_paid_to_generalitat` (boolean), `gross_rental_income` (money), `monthly_rent_within_reference_price` (boolean), `previous_lease_duration_months` (integer), `tenant_differs_from_previous_contract` (boolean), `wealth_increase_covers_investment` (boolean)
+- internos: `deductible_rental_income` (money)
+- sub-scopes: —
+- salidas: `rental_income_deduction` (money)
+
+### `Valencia_scale` — `src/ccaa/2026/comunitat_valenciana/valencia_scale.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaGeneralScale`**
+
+- entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
+- internos: `art_75_applies` (boolean), `full_scale_gross_tax` (money), `minimum_scale_gross_tax` (money), `scale_base` (money)
+- sub-scopes: —
+- salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
+
+**`ValenciaGrossTax`**
+
+- entradas: `general_base_regional_gross_tax` (money), `savings_base_regional_gross_tax` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
+
+**`ValenciaMinimumAllocation`**
+
+- entradas: `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
+- internos: `minimum_not_in_general_base` (money)
+- sub-scopes: —
+- salidas: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
+
+**`ValenciaSavingsScale`**
+
+- entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
+- internos: `art_76_scale` (list of Fiscal_math.ScaleBracket), `full_scale_gross_tax` (money), `minimum_scale_gross_tax` (money)
+- sub-scopes: —
+- salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
+
+### `Valencia_school_materials_deduction` — `src/ccaa/2026/comunitat_valenciana/valencia_school_materials_deduction.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaSchoolMaterialsDeduction`**
+
+- entradas: `days_meeting_unemployment_requirement` (integer), `deduction_amount_coefficient` (decimal), `eligible_children_count` (integer), `general_income_limit_met` (boolean), `period_days` (integer), `taxpayers_sharing_deduction` (integer), `unemployed_and_registered` (boolean)
+- internos: `sharing_share` (decimal), `unemployment_days_share` (decimal)
+- sub-scopes: —
+- salidas: `school_materials_deduction` (money)
+
+### `Valencia_tax_liability` — `src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`ValenciaTaxLiability`**
+
+- entradas: `additional_provision_48_deduction_imputed_to_regional_quota` (money), `article_68_2_to_68_5_deductions` (money), `family_unit_tax_bases_sum` (money), `general_base_regional_gross_tax` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_base_regional_gross_tax` (money), `state_personal_and_family_allowance` (money), `two_or_more_allowance_generating_descendants` (boolean)
+- internos: `half_of_article_68_2_to_68_5_deductions` (decimal), `multi_descendant_deduction_base` (decimal), `regional_deductions_total` (decimal), `regional_net_tax_liability_before_floor` (decimal)
+- sub-scopes: —
+- salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_multi_descendant_deduction` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
 ### `Galicia_assistance_and_internet_deductions` — `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md`
 
@@ -1574,6 +2613,34 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `AbroadTaxScales` | scope | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` |
 | `AllowanceGeneratingAscendants` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
 | `AllowanceGeneratingDescendants` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
+| `AndaluciaAscendantsAllowance` | scope | `Andalucia_minimum` | `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md` |
+| `AndaluciaBirthAdoptionOrFosterDeduction` | scope | `Andalucia_birth_and_adoption_deductions` | `src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md` |
+| `AndaluciaCeliacDiseaseFamilyDeduction` | scope | `Andalucia_sport_veterinary_and_celiac_deductions` | `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md` |
+| `AndaluciaCompanyInvestmentDeduction` | scope | `Andalucia_company_investment_deduction` | `src/ccaa/2026/andalucia/andalucia_company_investment_deduction.catala_en.md` |
+| `AndaluciaDependentCareContributionsDeduction` | scope | `Andalucia_care_deductions` | `src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md` |
+| `AndaluciaDescendantsAllowance` | scope | `Andalucia_minimum` | `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md` |
+| `AndaluciaDisabilityAllowance` | scope | `Andalucia_minimum` | `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md` |
+| `AndaluciaDisabledPersonAssistanceDeduction` | scope | `Andalucia_care_deductions` | `src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md` |
+| `AndaluciaEcologicalDonationsDeduction` | scope | `Andalucia_legal_defence_and_donations_deductions` | `src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md` |
+| `AndaluciaEducationExpensesDeduction` | scope | `Andalucia_education_deduction` | `src/ccaa/2026/andalucia/andalucia_education_deduction.catala_en.md` |
+| `AndaluciaGeneralScale` | scope | `Andalucia_scale` | `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md` |
+| `AndaluciaGrossTax` | scope | `Andalucia_scale` | `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md` |
+| `AndaluciaHouseholdEmploymentDeduction` | scope | `Andalucia_care_deductions` | `src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md` |
+| `AndaluciaInternationalAdoptionDeduction` | scope | `Andalucia_birth_and_adoption_deductions` | `src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md` |
+| `AndaluciaLargeFamilyDeduction` | scope | `Andalucia_family_deductions` | `src/ccaa/2026/andalucia/andalucia_family_deductions.catala_en.md` |
+| `AndaluciaLegalDefenceExpensesDeduction` | scope | `Andalucia_legal_defence_and_donations_deductions` | `src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md` |
+| `AndaluciaMinimumAllocation` | scope | `Andalucia_scale` | `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md` |
+| `AndaluciaPersonalAndFamilyAllowance` | scope | `Andalucia_minimum` | `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md` |
+| `AndaluciaPrimaryResidenceInvestmentDeduction` | scope | `Andalucia_housing_deductions` | `src/ccaa/2026/andalucia/andalucia_housing_deductions.catala_en.md` |
+| `AndaluciaPrimaryResidenceRentDeduction` | scope | `Andalucia_housing_deductions` | `src/ccaa/2026/andalucia/andalucia_housing_deductions.catala_en.md` |
+| `AndaluciaSavingsScale` | scope | `Andalucia_scale` | `src/ccaa/2026/andalucia/andalucia_scale.catala_en.md` |
+| `AndaluciaSingleParentFamilyDeduction` | scope | `Andalucia_family_deductions` | `src/ccaa/2026/andalucia/andalucia_family_deductions.catala_en.md` |
+| `AndaluciaSportAndPhysicalActivityDeduction` | scope | `Andalucia_sport_veterinary_and_celiac_deductions` | `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md` |
+| `AndaluciaSpouseDisabilityDeduction` | scope | `Andalucia_disability_deductions` | `src/ccaa/2026/andalucia/andalucia_disability_deductions.catala_en.md` |
+| `AndaluciaTaxLiability` | scope | `Andalucia_tax_liability` | `src/ccaa/2026/andalucia/andalucia_tax_liability.catala_en.md` |
+| `AndaluciaTaxpayerAllowance` | scope | `Andalucia_minimum` | `src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md` |
+| `AndaluciaTaxpayerDisabilityDeduction` | scope | `Andalucia_disability_deductions` | `src/ccaa/2026/andalucia/andalucia_disability_deductions.catala_en.md` |
+| `AndaluciaVeterinaryExpensesDeduction` | scope | `Andalucia_sport_veterinary_and_celiac_deductions` | `src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md` |
 | `Ascendant` | structure | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
 | `AscendantsAllowance` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
 | `AutonomousCity` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
@@ -1587,6 +2654,29 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `BusinessIncomeReductions` | scope | `Business_objective_and_reductions` | `src/lirpf/2026/business_objective_and_reductions.catala_en.md` |
 | `CapitalAssetKind` | enumeration | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
 | `CapitalGainOrLoss` | scope | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
+| `CataloniaAngelInvestorDeduction` | scope | `Catalonia_angel_investor_deduction` | `src/ccaa/2026/cataluna/catalonia_angel_investor_deduction.catala_en.md` |
+| `CataloniaBirthOrAdoptionDeduction` | scope | `Catalonia_birth_and_foster_deductions` | `src/ccaa/2026/cataluna/catalonia_birth_and_foster_deductions.catala_en.md` |
+| `CataloniaCeliacDeduction` | scope | `Catalonia_widowhood_and_celiac_deductions` | `src/ccaa/2026/cataluna/catalonia_widowhood_and_celiac_deductions.catala_en.md` |
+| `CataloniaCooperativeDeduction` | scope | `Catalonia_cooperative_deduction` | `src/ccaa/2026/cataluna/catalonia_cooperative_deduction.catala_en.md` |
+| `CataloniaEnvironmentDonationsDeduction` | scope | `Catalonia_environment_and_forest_deductions` | `src/ccaa/2026/cataluna/catalonia_environment_and_forest_deductions.catala_en.md` |
+| `CataloniaForestInvestmentDeduction` | scope | `Catalonia_environment_and_forest_deductions` | `src/ccaa/2026/cataluna/catalonia_environment_and_forest_deductions.catala_en.md` |
+| `CataloniaGenderViolenceRentDeduction` | scope | `Catalonia_rent_deductions` | `src/ccaa/2026/cataluna/catalonia_rent_deductions.catala_en.md` |
+| `CataloniaGeneralScale` | scope | `Catalonia_scale` | `src/ccaa/2026/cataluna/catalonia_scale.catala_en.md` |
+| `CataloniaGrossTax` | scope | `Catalonia_scale` | `src/ccaa/2026/cataluna/catalonia_scale.catala_en.md` |
+| `CataloniaLanguageDonationsDeduction` | scope | `Catalonia_language_and_research_donations_deductions` | `src/ccaa/2026/cataluna/catalonia_language_and_research_donations_deductions.catala_en.md` |
+| `CataloniaMasterLoanInterestDeduction` | scope | `Catalonia_master_loan_and_multipayer_deductions` | `src/ccaa/2026/cataluna/catalonia_master_loan_and_multipayer_deductions.catala_en.md` |
+| `CataloniaMinimumAllocation` | scope | `Catalonia_scale` | `src/ccaa/2026/cataluna/catalonia_scale.catala_en.md` |
+| `CataloniaMultiplePayersDeduction` | scope | `Catalonia_master_loan_and_multipayer_deductions` | `src/ccaa/2026/cataluna/catalonia_master_loan_and_multipayer_deductions.catala_en.md` |
+| `CataloniaPersonalAndFamilyAllowance` | scope | `Catalonia_minimum` | `src/ccaa/2026/cataluna/catalonia_minimum.catala_en.md` |
+| `CataloniaPrimaryResidenceInvestmentDeduction` | scope | `Catalonia_housing_deductions` | `src/ccaa/2026/cataluna/catalonia_housing_deductions.catala_en.md` |
+| `CataloniaPrimaryResidenceRentDeduction` | scope | `Catalonia_rent_deductions` | `src/ccaa/2026/cataluna/catalonia_rent_deductions.catala_en.md` |
+| `CataloniaRehabilitationDeduction` | scope | `Catalonia_housing_deductions` | `src/ccaa/2026/cataluna/catalonia_housing_deductions.catala_en.md` |
+| `CataloniaResearchDonationsDeduction` | scope | `Catalonia_language_and_research_donations_deductions` | `src/ccaa/2026/cataluna/catalonia_language_and_research_donations_deductions.catala_en.md` |
+| `CataloniaSavingsScale` | scope | `Catalonia_scale` | `src/ccaa/2026/cataluna/catalonia_scale.catala_en.md` |
+| `CataloniaTaxLiability` | scope | `Catalonia_tax_liability` | `src/ccaa/2026/cataluna/catalonia_tax_liability.catala_en.md` |
+| `CataloniaTaxpayerAllowance` | scope | `Catalonia_minimum` | `src/ccaa/2026/cataluna/catalonia_minimum.catala_en.md` |
+| `CataloniaThalidomideDeduction` | scope | `Catalonia_thalidomide_deduction` | `src/ccaa/2026/cataluna/catalonia_thalidomide_deduction.catala_en.md` |
+| `CataloniaWidowhoodDeduction` | scope | `Catalonia_widowhood_and_celiac_deductions` | `src/ccaa/2026/cataluna/catalonia_widowhood_and_celiac_deductions.catala_en.md` |
 | `CommonRegimeAutonomousCommunity` | enumeration | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `CompletedAge` | scope | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` |
 | `DT9AssetType` | enumeration | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
@@ -1741,6 +2831,55 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `TotalPersonalAndFamilyAllowance` | scope | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` |
 | `TransferTitle` | enumeration | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
 | `UnjustifiedCapitalGain` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
+| `ValenciaAscendantWithDeduction` | structure | `Valencia_disabled_and_ascendants_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_disabled_and_ascendants_deductions.catala_en.md` |
+| `ValenciaAscendantsAllowance` | scope | `Valencia_minimum` | `src/ccaa/2026/comunitat_valenciana/valencia_minimum.catala_en.md` |
+| `ValenciaAscendantsDeduction` | scope | `Valencia_disabled_and_ascendants_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_disabled_and_ascendants_deductions.catala_en.md` |
+| `ValenciaBirthOrAdoptionDeduction` | scope | `Valencia_birth_and_foster_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md` |
+| `ValenciaBusinessInvestmentDeduction` | scope | `Valencia_business_investment_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_business_investment_deduction.catala_en.md` |
+| `ValenciaChildcareDeduction` | scope | `Valencia_childcare_and_reconciliation_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_childcare_and_reconciliation_deductions.catala_en.md` |
+| `ValenciaChildcareExpense` | structure | `Valencia_childcare_and_reconciliation_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_childcare_and_reconciliation_deductions.catala_en.md` |
+| `ValenciaCulturalPatronageDonationsDeduction` | scope | `Valencia_cultural_patronage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_cultural_patronage_donations.catala_en.md` |
+| `ValenciaCulturalVoucherDeduction` | scope | `Valencia_cultural_and_music_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_cultural_and_music_deductions.catala_en.md` |
+| `ValenciaDeductionsIncomeLimits` | scope | `Valencia_deduction_limits` | `src/ccaa/2026/comunitat_valenciana/valencia_deduction_limits.catala_en.md` |
+| `ValenciaDepopulationDescendant` | structure | `Valencia_depopulation_residence_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_depopulation_residence_deduction.catala_en.md` |
+| `ValenciaDepopulationResidenceDeduction` | scope | `Valencia_depopulation_residence_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_depopulation_residence_deduction.catala_en.md` |
+| `ValenciaDescendantsAllowance` | scope | `Valencia_minimum` | `src/ccaa/2026/comunitat_valenciana/valencia_minimum.catala_en.md` |
+| `ValenciaDisabilityAllowance` | scope | `Valencia_minimum` | `src/ccaa/2026/comunitat_valenciana/valencia_minimum.catala_en.md` |
+| `ValenciaDisabledChildBirthDeduction` | scope | `Valencia_family_structure_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_family_structure_deductions.catala_en.md` |
+| `ValenciaDisabledHomeAcquisitionDeduction` | scope | `Valencia_home_acquisition_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md` |
+| `ValenciaDisabledTaxpayerDeduction` | scope | `Valencia_disabled_and_ascendants_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_disabled_and_ascendants_deductions.catala_en.md` |
+| `ValenciaDonationsBaseLimit` | scope | `Valencia_cultural_patronage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_cultural_patronage_donations.catala_en.md` |
+| `ValenciaEcologicalDonationsDeduction` | scope | `Valencia_ecological_and_heritage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_ecological_and_heritage_donations.catala_en.md` |
+| `ValenciaElectricVehicleDeduction` | scope | `Valencia_electric_vehicle_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_electric_vehicle_deduction.catala_en.md` |
+| `ValenciaEnergyInstallationDeduction` | scope | `Valencia_energy_installation_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_energy_installation_deduction.catala_en.md` |
+| `ValenciaFertilityTreatmentDeduction` | scope | `Valencia_fertility_treatment_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_fertility_treatment_deduction.catala_en.md` |
+| `ValenciaFosterCareDeduction` | scope | `Valencia_birth_and_foster_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md` |
+| `ValenciaFosteredMinor` | structure | `Valencia_birth_and_foster_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md` |
+| `ValenciaGeneralScale` | scope | `Valencia_scale` | `src/ccaa/2026/comunitat_valenciana/valencia_scale.catala_en.md` |
+| `ValenciaGrossTax` | scope | `Valencia_scale` | `src/ccaa/2026/comunitat_valenciana/valencia_scale.catala_en.md` |
+| `ValenciaHealthExpensesDeduction` | scope | `Valencia_health_and_sport_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_health_and_sport_deductions.catala_en.md` |
+| `ValenciaHeritageConservationDeduction` | scope | `Valencia_ecological_and_heritage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_ecological_and_heritage_donations.catala_en.md` |
+| `ValenciaHeritageDonationsDeduction` | scope | `Valencia_ecological_and_heritage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_ecological_and_heritage_donations.catala_en.md` |
+| `ValenciaHomeWorksDeduction` | scope | `Valencia_home_works_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_home_works_deduction.catala_en.md` |
+| `ValenciaHouseholdEmployeeDeduction` | scope | `Valencia_household_employee_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_household_employee_deduction.catala_en.md` |
+| `ValenciaHousingLoanCostDeduction` | scope | `Valencia_housing_loan_cost_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_housing_loan_cost_deduction.catala_en.md` |
+| `ValenciaLargeOrSingleParentFamilyDeduction` | scope | `Valencia_family_structure_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_family_structure_deductions.catala_en.md` |
+| `ValenciaMinimumAllocation` | scope | `Valencia_scale` | `src/ccaa/2026/comunitat_valenciana/valencia_scale.catala_en.md` |
+| `ValenciaMultipleBirthDeduction` | scope | `Valencia_family_structure_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_family_structure_deductions.catala_en.md` |
+| `ValenciaMusicalEducationDeduction` | scope | `Valencia_cultural_and_music_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_cultural_and_music_deductions.catala_en.md` |
+| `ValenciaPersonalAndFamilyAllowance` | scope | `Valencia_minimum` | `src/ccaa/2026/comunitat_valenciana/valencia_minimum.catala_en.md` |
+| `ValenciaPrimaryResidenceLeaseDeduction` | scope | `Valencia_home_lease_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_lease_deductions.catala_en.md` |
+| `ValenciaPublicAidHomeDeduction` | scope | `Valencia_home_acquisition_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md` |
+| `ValenciaRentalIncomeDeduction` | scope | `Valencia_rental_income_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_rental_income_deduction.catala_en.md` |
+| `ValenciaSavingsScale` | scope | `Valencia_scale` | `src/ccaa/2026/comunitat_valenciana/valencia_scale.catala_en.md` |
+| `ValenciaSchoolMaterialsDeduction` | scope | `Valencia_school_materials_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_school_materials_deduction.catala_en.md` |
+| `ValenciaSportDeduction` | scope | `Valencia_health_and_sport_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_health_and_sport_deductions.catala_en.md` |
+| `ValenciaTaxLiability` | scope | `Valencia_tax_liability` | `src/ccaa/2026/comunitat_valenciana/valencia_tax_liability.catala_en.md` |
+| `ValenciaTaxpayerAllowance` | scope | `Valencia_minimum` | `src/ccaa/2026/comunitat_valenciana/valencia_minimum.catala_en.md` |
+| `ValenciaValencianLanguageDonationsDeduction` | scope | `Valencia_cultural_patronage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_cultural_patronage_donations.catala_en.md` |
+| `ValenciaWorkFamilyReconciliationDeduction` | scope | `Valencia_childcare_and_reconciliation_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_childcare_and_reconciliation_deductions.catala_en.md` |
+| `ValenciaWorkRelocationLeaseDeduction` | scope | `Valencia_home_lease_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_lease_deductions.catala_en.md` |
+| `ValenciaYoungFirstHomeDeduction` | scope | `Valencia_home_acquisition_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md` |
 | `WashSaleLossBlock` | scope | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
 | `WithholdingExclusionLimit` | scope | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
 | `WithholdingExclusionSituation` | enumeration | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` |
