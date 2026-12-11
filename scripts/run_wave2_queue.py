@@ -1446,6 +1446,18 @@ def judge(
         # El contrato de su propio fichero sí es información del Oracle, y de nadie más.
         verdict.oracle.append(str(problem))
 
+    # Huecos de fronteras y clases de borde: el cruce ya no da verde con ellos, y cada rol recibe
+    # solo el hueco de *su* fichero de tests. Si no se pueden atribuir (el ticket no declara tests),
+    # el hueco es del ticket y va al canal compartido.
+    boundaries = report.get("boundaries") or {}
+    if boundaries.get("problems"):
+        per_role = boundaries.get("per_role") or {}
+        if per_role.get("coder") or per_role.get("oracle"):
+            verdict.coder.extend(str(problem) for problem in per_role.get("coder") or [])
+            verdict.oracle.extend(str(problem) for problem in per_role.get("oracle") or [])
+        else:
+            verdict.shared.extend(str(problem) for problem in boundaries["problems"])
+
     typecheck = report.get("typecheck") or {}
     if typecheck.get("status") == "fail":
         tail = [str(line) for line in typecheck.get("tail") or []]
