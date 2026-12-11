@@ -852,22 +852,6 @@
           "from_name": "general_taxable_base"
         },
         {
-          "scope": "MurciaGeneralScale",
-          "name": "savings_taxable_base",
-          "type": "money",
-          "from": "W1-14",
-          "from_scope": "TaxableBases",
-          "from_name": "savings_taxable_base"
-        },
-        {
-          "scope": "MurciaSavingsScale",
-          "name": "general_taxable_base",
-          "type": "money",
-          "from": "W1-14",
-          "from_scope": "TaxableBases",
-          "from_name": "general_taxable_base"
-        },
-        {
           "scope": "MurciaSavingsScale",
           "name": "savings_taxable_base",
           "type": "money",
@@ -1934,19 +1918,13 @@
       "consumes": [
         {
           "scope": "MurciaChildcareReconciliationDeduction",
-          "name": "general_tax_base",
+          "name": "family_unit_tax_bases_sum",
           "type": "money",
-          "from": "W1-13",
-          "from_scope": "GeneralTaxBase",
-          "from_name": "general_tax_base"
-        },
-        {
-          "scope": "MurciaChildcareReconciliationDeduction",
-          "name": "savings_tax_base",
-          "type": "money",
-          "from": "W1-13",
-          "from_scope": "SavingsTaxBase",
-          "from_name": "savings_tax_base"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Suma de las bases imponibles general y del ahorro de todos los miembros de la unidad familiar: la compone el llamador con las salidas de W1-13 (GeneralTaxBase y SavingsTaxBase) de cada miembro; el scope congelado recibe solo la suma (corregido por el Integrador)."
         },
         {
           "scope": "MurciaAscendantCareReconciliationDeduction",

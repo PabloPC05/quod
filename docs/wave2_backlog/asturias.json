@@ -596,14 +596,6 @@
           "from_name": "savings_taxable_base"
         },
         {
-          "scope": "AsturiasSavingsScale",
-          "name": "savings_scale_source",
-          "type": "list of Fiscal_math.ScaleBracket",
-          "from": "W1-15",
-          "from_scope": "StateGrossTax",
-          "from_name": "state_savings_scale"
-        },
-        {
           "scope": "AsturiasGrossTax",
           "name": "regional_taxpayer_minimum",
           "type": "money",
@@ -902,16 +894,6 @@
           "scope": "AsturiasDisabilityMinimum",
           "name": "regional_disability_allowance",
           "type": "money"
-        },
-        {
-          "scope": "AsturiasDisabilityMinimum",
-          "name": "allowance_generating_ascendants",
-          "type": "list of Minimo_personal.Ascendant"
-        },
-        {
-          "scope": "AsturiasDisabilityMinimum",
-          "name": "allowance_generating_descendants",
-          "type": "list of Minimo_personal.Descendant"
         }
       ],
       "consumes": [

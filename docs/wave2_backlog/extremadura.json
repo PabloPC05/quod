@@ -470,22 +470,6 @@
           "from_name": "general_taxable_base"
         },
         {
-          "scope": "ExtremaduraGeneralScale",
-          "name": "savings_taxable_base",
-          "type": "money",
-          "from": "W1-14",
-          "from_scope": "TaxableBases",
-          "from_name": "savings_taxable_base"
-        },
-        {
-          "scope": "ExtremaduraSavingsScale",
-          "name": "general_taxable_base",
-          "type": "money",
-          "from": "W1-14",
-          "from_scope": "TaxableBases",
-          "from_name": "general_taxable_base"
-        },
-        {
           "scope": "ExtremaduraSavingsScale",
           "name": "savings_taxable_base",
           "type": "money",

@@ -1521,19 +1521,13 @@
       "consumes": [
         {
           "scope": "AndaluciaTaxLiability",
-          "name": "general_base_regional_gross_tax",
-          "type": "money",
+          "name": "gross_tax_scope",
+          "type": "scope Andalucia_scale.AndaluciaGrossTax",
           "from": "W2-AN-01",
           "from_scope": "AndaluciaGrossTax",
-          "from_name": "regional_general_gross_tax"
-        },
-        {
-          "scope": "AndaluciaTaxLiability",
-          "name": "savings_base_regional_gross_tax",
-          "type": "money",
-          "from": "W2-AN-01",
-          "from_scope": "AndaluciaGrossTax",
-          "from_name": "regional_savings_gross_tax"
+          "from_name": "regional_gross_tax",
+          "via": "subscope",
+          "note": "Las cuotas íntegras general y del ahorro (art. 73 LIRPF) llegan por el sub-scope de la escala declarado en la catala-metadata congelada; el contrato anterior citaba dos nombres que el scope no declara (corregido por el Integrador)."
         },
         {
           "scope": "AndaluciaTaxLiability",

@@ -96,9 +96,13 @@ Manual 2025, «Contribuyentes con dos o más descendientes»: la base resta de l
 - **w)**, «hasta un 50 por ciento»: el 50 % es el porcentaje aplicable, no un techo discrecional (Manual: «El 50 por 100 de las cantidades satisfechas»). La persona con discapacidad puede ser el contribuyente u otra persona que conviva con él; se documenta en el comentario de la entrada.
 - **Art. 7**: sus remisiones internas están desactualizadas y no sirven como fuente de umbrales; solo se usa su regla de no multiplicación en conjunta, que confirma el Manual.
 
+#### 17. Art. 4.Uno.a).2: el requisito de los 183 días alcanza también a la persona de la posición que se valora
+
+Cruce de W2-CV-04. El párrafo dice «Para que puedan aplicarse los importes de las letras b) y c) anteriores será necesario que la primera y sucesivas personas computadas hayan permanecido acogidas o guardadas por el contribuyente durante más de ciento ochenta y tres días del período impositivo» (`sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:292`). El Coder exigía los 183 días a todas las personas hasta la posición valorada, ella incluida; el Oracle, solo a las anteriores. El Manual de Renta no se pudo descargar en el cruce (la sede rechaza el acceso automatizado). **Decisión:** «la primera y sucesivas» incluye a la persona cuya cuantía de la letra b) o c) se valora: el segundo menor devenga 750 euros solo si él y el primero superan los 183 días, y el tercero o siguientes, 900 euros solo si todos los computados hasta él los superan. Si no se cumple, la persona no devenga importe en este apartado: la letra a) («600 euros si se trata del primero») no es aplicable a quien ocupa la segunda posición o una posterior. Es la lectura literal; la contraria dejaría sin efecto el requisito para la última persona computada. **Caso de control:** primer menor 365 días y segundo 100 días, sin prorrateo entre declarantes y coeficiente 1: 600,00 + 0,00 = **600,00** (la lectura del Oracle daba 805,48). Queda pendiente de contraste con Renta WEB.
+
 ## Consecuencias
 
 - Se recongelan: W2-AN-09; W2-CT-04, W2-CT-05, W2-CT-08, W2-CT-12 (y W2-CT-06 si no separa las bases del §7); W2-CV-06, W2-CV-08, W2-CV-11, W2-CV-15, W2-CV-21, W2-CV-24. Cada recongelado actualiza la huella del ticket y la de `planner_freeze`.
 - Las `open_doubts` resueltas aquí pasan a `needs_adr: false` con `resolution` que cita el apartado de este ADR.
 - Los casos de control de los §4, §8, §12 y §13 entran como casos obligatorios del Oracle del ticket.
-- Quedan pendientes de contraste con Renta WEB: §6 (612-11), §8, §9 y §10.
+- Quedan pendientes de contraste con Renta WEB: §6 (612-11), §8, §9, §10 y §17.

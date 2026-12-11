@@ -2260,19 +2260,13 @@
       "consumes": [
         {
           "scope": "CanariasTaxLiability",
-          "name": "general_base_regional_gross_tax",
-          "type": "money",
+          "name": "gross_tax_scope",
+          "type": "scope Canarias_scale.CanariasGrossTax",
           "from": "W2-CA-01",
           "from_scope": "CanariasGrossTax",
-          "from_name": "regional_general_gross_tax"
-        },
-        {
-          "scope": "CanariasTaxLiability",
-          "name": "savings_base_regional_gross_tax",
-          "type": "money",
-          "from": "W2-CA-01",
-          "from_scope": "CanariasGrossTax",
-          "from_name": "regional_savings_gross_tax"
+          "from_name": "regional_gross_tax",
+          "via": "subscope",
+          "note": "Las cuotas íntegras general y del ahorro (art. 73 LIRPF) llegan por el sub-scope de la escala declarado en la catala-metadata congelada; el contrato anterior citaba dos nombres que el scope no declara (corregido por el Integrador)."
         },
         {
           "scope": "CanariasTaxLiability",

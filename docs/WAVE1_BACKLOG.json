@@ -705,6 +705,16 @@
           "scope": "DisabilityAllowance",
           "name": "disability_allowance",
           "type": "money"
+        },
+        {
+          "scope": "AllowanceGeneratingDescendants",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant"
+        },
+        {
+          "scope": "AllowanceGeneratingAscendants",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant"
         }
       ],
       "consumes": [],

@@ -1802,7 +1802,7 @@
           "from": "W2-IB-01",
           "from_scope": "BalearicIslandsGrossTax",
           "from_name": "regional_gross_tax",
-          "via": "subscope BalearicIslands_scale.BalearicIslandsGrossTax"
+          "via": "subscope"
         }
       ],
       "rounding_notes": [

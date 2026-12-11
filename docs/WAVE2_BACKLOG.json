@@ -4391,6 +4391,431 @@
       ],
       "catala_metadata": "declaration scope ValenciaDeductionsIncomeLimits:\n  # Art. 4.Cuatro, párrafo primero: «la suma de la base liquidable general y de la base\n  # liquidable del ahorro no podrá ser superior a los 30.000 euros, en tributación individual, o\n  # a 47.000 euros, en tributación conjunta», para las deducciones que el párrafo enumera.\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 4.Cinco.1: «los importes y límites de deducción se aplicarán a los contribuyentes cuya\n  # suma de la base liquidable general y de la base liquidable del ahorro sea inferior a 27.000\n  # euros, en tributación individual, o inferior a 44.000 euros, en tributación conjunta», y la\n  # minoración proporcional entre esos importes y los del apartado cuatro.\n  internal combined_taxable_base content money\n  internal general_limit content money\n  internal general_phase_out_floor content money\n  internal general_phase_out_width content money\n  internal high_income_limit content money\n  internal high_income_floor content money\n  internal high_income_width content money\n  internal special_category_limit content money\n  internal special_category_floor content money\n  internal special_category_width content money\n  # Art. 4.Cuatro, párrafo primero y Cinco.1: deducciones que llevan el límite general.\n  output general_income_limit_met content boolean\n  output deduction_amount_coefficient content decimal\n  # Art. 4.Cuatro, párrafo segundo: «cuando el contribuyente pertenezca a una familia numerosa o\n  # monoparental de categoría especial, la suma ... no podrá ser superior a 35.000 euros, en\n  # tributación individual, o a 58.000 euros, en tributación conjunta»; Cinco.2 la minora entre\n  # 31.000 y 35.000 euros (individual) y entre 54.000 y 58.000 (conjunta).\n  output special_category_income_limit_met content boolean\n  output special_category_deduction_coefficient content decimal\n  # Letras ac, ad y ae del apartado uno: «no sea superior a 60.000 euros en tributación\n  # individual y a 78.000 euros en caso de tributación conjunta», con el límite de deducción\n  # aplicable por debajo de 54.000 y 72.000 euros y la fórmula 100 × (1 – diferencia / 6.000).\n  output high_income_limit_met content boolean\n  output high_income_deduction_coefficient content decimal\n",
       "catala_metadata_sha256": "acb3883e2f9b2580a21ed07a638a02000186280cf798696b56849e8e25f0454c"
+    },
+    {
+      "id": "W2-AN-04",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_birth_and_adoption_deductions",
+      "title": "Deducciones por nacimiento, adopción, acogimiento familiar y adopción internacional",
+      "articles": [
+        "Andalucía 11",
+        "Andalucía 12"
+      ],
+      "additional_articles": [
+        "Andalucía 5",
+        "Andalucía 8",
+        "LIRPF 58"
+      ],
+      "module_header": "> Module Andalucia_birth_and_adoption_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "nacimiento_adopcion_acogimiento": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:289-308",
+        "adopcion_internacional": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:309-318",
+        "municipios_despoblacion": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:233-242"
+      },
+      "scopes": [
+        "AndaluciaBirthAdoptionOrFosterDeduction",
+        "AndaluciaInternationalAdoptionDeduction"
+      ],
+      "boundary_thresholds": [
+        "$80,000.00",
+        "$100,000.00",
+        "3.000 habitantes",
+        "90 días"
+      ],
+      "threshold_articles": {
+        "$80,000.00": "art. 12.2, «no sea superior a 80.000 euros, en caso de tributación individual»",
+        "$100,000.00": "art. 12.2, «o a 100.000 euros, en caso de tributación conjunta»",
+        "3.000 habitantes": "art. 8.1, «aquellos cuya cifra de población sea de menos de 3.000 habitantes», y art. 11.2",
+        "90 días": "art. 11.6, «será necesario que el menor conviva con el contribuyente al menos 90 días durante el período impositivo»"
+      },
+      "fixed_amounts": [
+        "$200.00",
+        "$400.00",
+        "$600.00"
+      ],
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaBirthAdoptionOrFosterDeduction",
+          "name": "birth_adoption_or_foster_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaInternationalAdoptionDeduction",
+          "name": "international_adoption_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaInternationalAdoptionDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaInternationalAdoptionDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "La cuantía por hijo y el reparto por partes iguales se componen en `decimal` y se convierten a `money` una sola vez (ADR 003 §3.c.1 y §3.d.1); el resultado se acota en `$0` (ADR 003 §4.1).",
+        "Los importes de 200, 400 y 600 euros y el incremento de 200 euros son cuantías legales en `money`."
+      ],
+      "notes": [
+        "Art. 11.1: 200 euros por cada hijo nacido o adoptado y por cada menor en régimen de acogimiento familiar simple, permanente o preadoptivo, administrativo o judicial. Art. 11.2: 400 euros si el contribuyente reside en un municipio con problemas de despoblación (art. 8: menos de 3.000 habitantes).",
+        "Art. 11.3: en los partos, adopciones o acogimientos múltiples «la cuantía correspondiente de la deducción se incrementará en 200 euros por cada hijo o, en su caso, por cada menor»: el incremento es por hijo, de modo que con dos gemelos son 400 euros por cada uno.",
+        "Art. 11.4: cuando sean dos los contribuyentes con derecho, el importe se distribuye por partes iguales (duda D-1, por la nota de renumeración de la Ley 8/2025).",
+        "Art. 11.5: la deducción es incompatible con la del art. 12 y con la del art. 14; se declara en `incompatibilities` del fragmento y el llamador entrega $0 en las que no aplique (ADR 004 §2).",
+        "Art. 11.6: el acogimiento exige que el contribuyente no haya recibido ayudas de la Administración de la Comunidad Autónoma vinculadas al acogimiento y que el menor conviva al menos 90 días en el período; el acogimiento preadoptivo no da derecho cuando se produce la adopción en el período. El contador de hijos con derecho llega ya depurado por el llamador.",
+        "Art. 12.1: 600 euros por cada hijo adoptado en el ámbito internacional, en el período en que se inscribe la adopción en el Registro Civil; art. 12.2: límite de bases imponibles de 80.000 euros en individual y 100.000 en conjunta; art. 12.4: partes iguales entre dos contribuyentes con derecho."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_birth_and_adoption_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_birth_and_adoption_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaBirthAdoptionOrFosterDeduction:\n  # Art. 11.1: 200 euros por cada hijo nacido o adoptado y por cada menor en régimen de\n  # acogimiento familiar simple, permanente o preadoptivo, administrativo o judicial. El\n  # llamador excluye los supuestos que no dan derecho: ayudas de la Administración\n  # vinculadas al acogimiento, convivencia inferior a 90 días y acogimiento preadoptivo\n  # con adopción en el período (art. 11.6).\n  input qualifying_births_adoptions_or_foster_placements content integer\n  # Art. 11.2 y art. 8: 400 euros si el contribuyente reside en un municipio con\n  # problemas de despoblación (cifra de población inferior a 3.000 habitantes).\n  input municipality_population content integer\n  # Art. 11.3: partos, adopciones o acogimientos múltiples; la cuantía correspondiente se\n  # incrementa en 200 euros por cada hijo o menor.\n  input multiple_birth_adoption_or_foster_placement content boolean\n  # Art. 11.4: cuando sean dos los contribuyentes con derecho, partes iguales.\n  input taxpayers_sharing_deduction content integer\n  internal amount_per_child content money\n  internal sharing_share content decimal\n  output birth_adoption_or_foster_deduction content money\n\ndeclaration scope AndaluciaInternationalAdoptionDeduction:\n  # Art. 12.1: 600 euros por cada hijo adoptado en el ámbito internacional, en el período\n  # en que se inscribe la adopción en el Registro Civil.\n  input internationally_adopted_children_count content integer\n  # Art. 12.2: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 12.4: cuando sean dos los contribuyentes con derecho, partes iguales.\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal sharing_share content decimal\n  output international_adoption_deduction content money",
+      "catala_metadata_sha256": "493d02e34ed46a7edd3a9321aebdccb85df08bb6cfb2256f0eaa707fe6f0e409",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-CT-03",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "cataluna",
+      "wave": 2,
+      "title": "Deducción por nacimiento o adopción de un hijo o de una hija o por acogimiento (art. 612-1)",
+      "module_name": "Catalonia_birth_and_foster_deductions",
+      "articles": [
+        "Cataluña 612-1"
+      ],
+      "module_header": "> Module Catalonia_birth_and_foster_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "nacimiento_adopcion_acogimiento_art_612_1": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:252-264"
+      },
+      "scopes": [
+        "CataloniaBirthOrAdoptionDeduction"
+      ],
+      "boundary_thresholds": [],
+      "fixed_amounts": [
+        "$300.00",
+        "$150.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "CataloniaBirthOrAdoptionDeduction",
+          "name": "birth_or_adoption_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaBirthOrAdoptionDeduction",
+          "name": "foster_care_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "La cuantía es una cantidad fija por hijo (300 o 150 euros) multiplicada por un contador entero: el producto se compone en `decimal` y se convierte a `money` una sola vez, con suelo en `$0` (ADR 003 §3.d.1 y §4.1)."
+      ],
+      "notes": [
+        "Copia literal del art. 612-1 completo: apartado 1 con las letras a), b) y c), apartado 2 (acogimiento familiar de personas menores de edad de la Ley 14/2010) y apartado 3 (incompatibilidad entre adopción y acogimiento).",
+        "Prelación de las letras del apartado 1: la letra b) (declaración individual de cada progenitor, 150 euros) es la regla general de la declaración individual y la letra c) (familia monoparental, 300 euros) es su excepción, porque el progenitor de una familia monoparental declara individualmente. Se modela con `label`/`exception` en ese orden, nunca con una condición negativa (AGENTS.md §1.2).",
+        "En la declaración conjunta de los progenitores la deducción es de 300 euros una sola vez (letra a); en la individual cada progenitor aplica 150 euros (letra b), que es el prorrateo que el texto ya incorpora en la cuantía y que no vuelve a dividirse.",
+        "El acogimiento (apartado 2) genera la **misma** deducción y con las mismas cuantías. La entrada `fostered_minors_not_adopted_in_period` es el número de menores acogidos que no se hayan adoptado en el período: el apartado 3 impide que la misma persona genere las dos deducciones, y la exclusión es un requisito del supuesto (chooser `modelo` en `incompatibilities`), no una elección del contribuyente (ADR 004 §2).",
+        "Duda abierta con `needs_adr` en el fragmento: el texto reformado por el Decreto-ley 5/2025 fija las cuantías por declaración («la deducción es de 300 euros») sin repetir «por cada hijo», y este ticket las aplica por cada hijo nacido, adoptado o acogido en el período. La lectura contraria (una sola cuantía por declaración) está en `open_doubts` con el contraste pendiente, para que el Oracle y la auditoría no la den por resuelta.",
+        "No hay umbral en dinero que comparar: las cuantías son fijas (`fixed_amounts`) y los contadores son datos del llamador."
+      ],
+      "catala_metadata": "declaration scope CataloniaBirthOrAdoptionDeduction:\n  # Art. 612-1.1 del Decreto Legislativo 1/2024: 300 euros en la declaración conjunta de\n  # los progenitores (letra a), 150 euros para cada progenitor en la declaración individual\n  # (letra b) y 300 euros en la declaración del progenitor de una familia monoparental\n  # (letra c).\n  input filing_mode content Fiscal_types.FilingMode\n  input single_parent_family content boolean\n  # Art. 612-1.1 y 2: hijos e hijas nacidos, adoptados o acogidos en el período impositivo.\n  input children_born_or_adopted_in_period content integer\n  # Art. 612-1.2 y 3: menores en acogimiento familiar, excluidos los adoptados en el\n  # período, porque «la deducción por adopción es incompatible con la deducción por\n  # acogimiento».\n  input fostered_minors_not_adopted_in_period content integer\n  # Cuantías del apartado 1, en `money` y sin prorrateo posterior: la letra b) ya reparte\n  # los 300 euros de la conjunta entre los dos progenitores.\n  internal joint_declaration_amount content money\n  internal individual_declaration_amount content money\n  internal single_parent_family_amount content money\n  internal amount_per_child content money\n  internal children_generating_deduction content integer\n  output birth_or_adoption_deduction content money\n  output foster_care_deduction content money",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_birth_and_foster_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_birth_and_foster_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_birth_and_foster_deductions_oracle.catala_en.md",
+      "edge_classes_strict": true,
+      "scope_count": 1,
+      "catala_metadata_sha256": "b5f7859a18fd05b94af43fb702cf181d27d0e72533c5fba2430cac5e0fbf7345"
+    },
+    {
+      "id": "W2-CV-02",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_minimum",
+      "title": "Mínimo personal y familiar autonómico (art. 2 bis)",
+      "articles": [
+        "Valencia 2 bis"
+      ],
+      "additional_articles": [
+        "LIRPF 56.3",
+        "LIRPF 57",
+        "LIRPF 58",
+        "LIRPF 59",
+        "LIRPF 60",
+        "LIRPF 61"
+      ],
+      "module_header": "> Module Valencia_minimum\n> Using Fiscal_types\n> Using Minimo_personal",
+      "source_lines": {
+        "minimo_contribuyente": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:194-204",
+        "minimo_descendientes": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:206-216",
+        "minimo_ascendientes": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:218-222",
+        "minimo_discapacidad": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:224-238",
+        "modulacion_art_56_3": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2110-2114"
+      },
+      "scopes": [
+        "ValenciaTaxpayerAllowance",
+        "ValenciaDescendantsAllowance",
+        "ValenciaAscendantsAllowance",
+        "ValenciaDisabilityAllowance",
+        "ValenciaPersonalAndFamilyAllowance"
+      ],
+      "boundary_thresholds": [
+        "65 años",
+        "75 años",
+        "33 %",
+        "65 %"
+      ],
+      "fixed_amounts": [
+        "$6,105.00",
+        "$1,265.00",
+        "$1,540.00",
+        "$2,640.00",
+        "$2,970.00",
+        "$4,400.00",
+        "$4,950.00",
+        "$3,080.00",
+        "$3,300.00",
+        "$9,900.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_minimum_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaTaxpayerAllowance",
+          "name": "regional_taxpayer_personal_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaDescendantsAllowance",
+          "name": "regional_descendants_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaAscendantsAllowance",
+          "name": "regional_ascendants_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaDisabilityAllowance",
+          "name": "regional_contributor_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaDisabilityAllowance",
+          "name": "regional_descendants_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaDisabilityAllowance",
+          "name": "regional_ascendants_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaDisabilityAllowance",
+          "name": "regional_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaPersonalAndFamilyAllowance",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaTaxpayerAllowance",
+          "name": "accrual_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
+        },
+        {
+          "scope": "ValenciaDescendantsAllowance",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants"
+        },
+        {
+          "scope": "ValenciaAscendantsAllowance",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingAscendants",
+          "from_name": "allowance_generating_ascendants"
+        },
+        {
+          "scope": "ValenciaDisabilityAllowance",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants"
+        },
+        {
+          "scope": "ValenciaDisabilityAllowance",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingAscendants",
+          "from_name": "allowance_generating_ascendants"
+        }
+      ],
+      "rounding_notes": [
+        "Los importes del art. 2 bis son cuantías fijas: no hay producto ni cociente que redondear en `ValenciaTaxpayerAllowance`, y el aumento de 65/75 años es una suma exacta de importes legales.",
+        "El prorrateo del art. 61.1.ª entre declarantes se arrastra en `decimal` (lista `regional_descendants_prorated_amounts`) y se convierte a `money` una sola vez al sumar (ADR 003 §3.c.1 y §3.d.1)."
+      ],
+      "notes": [
+        "El art. 2 bis SUSTITUYE las cuantías estatales de los arts. 57 a 60 LIRPF; no las incrementa. Las listas de descendientes y ascendientes llegan ya depuradas por `Minimo_personal` (W1-11), que aplica los supuestos de derecho al mínimo (arts. 58.1, 59.1 y 61) y el prorrateo entre declarantes.",
+        "El aumento de 3.080 euros del art. 2 bis.2.b) es el del art. 58.2 LIRPF (menor de tres años, adopción o acogimiento) y se aplica también en la ventana de adopción o acogimiento, como fijó el ADR 004 §5 para Galicia y Madrid: el art. 2 bis sustituye cuantías, no supuestos.",
+        "El art. 61.4.ª LIRPF (descendiente o ascendiente fallecido: 2.400 y 1.150 euros anuales) es norma estatal de aplicación del mínimo y la Ley 13/1997 no fija cuantía propia para el fallecimiento, así que se aplica el criterio del ADR 004 §4.",
+        "El mínimo por discapacidad del art. 2 bis.4 no numera sus párrafos: las cuantías del contribuyente y las de ascendientes y descendientes se transcriben tal cual, incluido el aumento de 3.300 euros del párrafo segundo de los arts. 60.1 y 60.2 LIRPF."
+      ],
+      "catala_metadata": "declaration scope ValenciaTaxpayerAllowance:\n  # Art. 2 bis.1.a): «El mínimo del contribuyente será, con carácter general, de 6.105 euros\n  # anuales». Art. 61.3.ª LIRPF: la edad se determina a la fecha de devengo.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  internal taxpayer_age content integer\n  # Art. 2 bis.1.b): «Cuando el contribuyente tenga una edad superior a 65 años, el mínimo se\n  # aumentará en 1.265 euros anuales; si la edad es superior a 75 años, el mínimo se aumentará\n  # adicionalmente en 1.540 euros anuales».\n  output regional_taxpayer_personal_allowance content money\n\ndeclaration scope ValenciaDescendantsAllowance:\n  # Arts. 58 y 61 LIRPF: la lista llega ya depurada por Minimo_personal (AllowanceGenerating\n  # Descendants, W1-11) con los requisitos de derecho al mínimo; este módulo solo sustituye las\n  # cuantías del art. 2 bis.2: «2.640 euros anuales por el primer descendiente», «2.970 euros\n  # anuales por el segundo», «4.400 euros anuales por el tercero», «4.950 euros anuales por el\n  # cuarto y siguientes», y el aumento de 3.080 euros del art. 58.2.\n  input accrual_date content date\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  internal regional_descendant_amounts content list of money\n  # Prorrateo del art. 61.1.ª en `decimal`, con un único redondeo final (ADR 003 §3.c.1).\n  internal regional_descendants_prorated_amounts content list of decimal\n  output regional_descendants_allowance content money\n\ndeclaration scope ValenciaAscendantsAllowance:\n  # Art. 2 bis.3: 1.265 euros anuales y aumento de 1.540 euros del art. 59.2 LIRPF. La lista\n  # llega depurada por Minimo_personal (AllowanceGeneratingAscendants, W1-11).\n  input accrual_date content date\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal regional_ascendant_amounts content list of money\n  internal regional_ascendants_prorated_amounts content list of decimal\n  output regional_ascendants_allowance content money\n\ndeclaration scope ValenciaDisabilityAllowance:\n  # Art. 2 bis.4: «3.300 euros anuales cuando el contribuyente sea una persona con discapacidad»,\n  # «9.900 euros anuales cuando ... acredite un grado de discapacidad igual o superior al 65 %»,\n  # el aumento de 3.300 euros del párrafo segundo del art. 60.1 LIRPF y las mismas cuantías para\n  # ascendientes y descendientes del art. 60.2.\n  input contributor_disability_level content Fiscal_types.DisabilityLevel\n  input contributor_requires_assistance_or_reduced_mobility content boolean\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal contributor_disability_minimum content money\n  internal contributor_assistance_expenses content money\n  internal disability_descendants content list of Minimo_personal.Descendant\n  internal disability_ascendants content list of Minimo_personal.Ascendant\n  internal descendants_prorated_disability_amounts content list of decimal\n  internal ascendants_prorated_disability_amounts content list of decimal\n  output regional_contributor_disability_allowance content money\n  output regional_descendants_disability_allowance content money\n  output regional_ascendants_disability_allowance content money\n  output regional_disability_allowance content money\n\ndeclaration scope ValenciaPersonalAndFamilyAllowance:\n  # Art. 56.3 LIRPF: mínimo personal y familiar autonómico = contribuyente + descendientes +\n  # ascendientes + discapacidad, con los importes del art. 2 bis.\n  input regional_taxpayer_personal_allowance content money\n  input regional_descendants_allowance content money\n  input regional_ascendants_allowance content money\n  input regional_disability_allowance content money\n  output regional_personal_and_family_allowance content money\n",
+      "catala_metadata_sha256": "040428047ee090d26570c821af0efa8f174667d436359b1197450fbda9e23b09",
+      "zero_divisor_fields": [
+        "taxpayers_sharing"
+      ]
+    },
+    {
+      "id": "W2-CV-04",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_birth_and_foster_deductions",
+      "title": "Deducciones por nacimiento, adopción, acogimiento y delegación de guarda (art. 4.Uno.a)",
+      "articles": [
+        "Valencia 4.Uno.a"
+      ],
+      "additional_articles": [
+        "Valencia 4.Cuatro",
+        "Valencia 4.Cinco"
+      ],
+      "module_header": "> Module Valencia_birth_and_foster_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "nacimiento_adopcion": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:270-284",
+        "acogimiento": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:285-298"
+      },
+      "scopes": [
+        "ValenciaBirthOrAdoptionDeduction",
+        "ValenciaFosterCareDeduction"
+      ],
+      "boundary_thresholds": [
+        "183 días",
+        "1 año",
+        "2 años"
+      ],
+      "fixed_amounts": [
+        "$600.00",
+        "$750.00",
+        "$900.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_birth_and_foster_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_birth_and_foster_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_birth_and_foster_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaBirthOrAdoptionDeduction",
+          "name": "birth_or_adoption_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaFosterCareDeduction",
+          "name": "foster_care_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaBirthOrAdoptionDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaBirthOrAdoptionDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        },
+        {
+          "scope": "ValenciaFosterCareDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaFosterCareDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        }
+      ],
+      "rounding_notes": [
+        "El importe es una cuantía legal que solo se multiplica por la minoración del art. 4.Cinco en `decimal` y por el prorrateo entre declarantes: un único producto y un único redondeo final (ADR 003 §3.d.1).",
+        "El prorrateo por días del acogimiento (días de la situación / días del período) se arrastra en `decimal`: dos redondeos encadenados darían un céntimo distinto (ADR 003 §3.d.2)."
+      ],
+      "notes": [
+        "Se modela la letra a) completa con dos scopes porque son dos requisitos de hecho distintos: el número 1 exige nacimiento o adopción y permite aplicarla en los dos ejercicios posteriores; el número 2 exige acogimiento familiar o delegación de guarda y prorratea por días.",
+        "El tope de 183 días del número 2 condiciona solo las posiciones segunda y sucesivas («será necesario que la primera y sucesivas personas computadas hayan permanecido acogidas o guardadas ... durante más de ciento ochenta y tres días»): el primer menor acogido no lo necesita.",
+        "Los requisitos de renta del apartado cuatro se consumen del módulo de límites y no se recalculan aquí; el prorrateo «por partes iguales» entre declarantes entra como dato (`taxpayers_sharing_deduction`), igual que en Galicia (W2-GA-04), para no inventar el reparto.",
+        "Los requisitos de acreditación (título de familia numerosa, resolución administrativa de acogimiento, inscripción en el Registro Civil) son hechos del llamador y no se modelan."
+      ],
+      "catala_metadata": "declaration structure ValenciaFosteredMinor:\n  # Art. 4.Uno.a).2: acogimiento familiar en cualquiera de sus modalidades o delegación de guarda\n  # con fines de adopción. `days_in_period` son los días de la situación dentro del período\n  # impositivo, que prorratean la cantidad cuando la duración es inferior a la del período.\n  data days_in_period content integer\n  data kept_more_than_183_days content boolean\n  data adopted_within_period content boolean\n  data position_among_fostered_minors content integer\n\ndeclaration scope ValenciaBirthOrAdoptionDeduction:\n  # Art. 4.Uno.a).1: «600 euros si se trata del primero», «750 euros si se trata del segundo»,\n  # «900 euros si se trata del tercero y sucesivos», «por cada hijo o hija nacido o adoptado» y\n  # «Esta deducción podrá ser aplicada también en los dos ejercicios posteriores al del\n  # nacimiento o adopción». 0 es el período del nacimiento o adopción; 1 y 2, los dos siguientes.\n  input periods_since_birth_or_adoption content integer\n  input child_position_among_qualifying_children content integer\n  input general_income_limit_met content boolean\n  # Art. 4.Cinco.1: el importe se multiplica por la minoración proporcional.\n  input deduction_amount_coefficient content decimal\n  # «Cuando más de un contribuyente declarante tenga derecho a la aplicación de las deducciones\n  # a las que se refiere esta letra a), su importe respectivo se prorrateará entre ellos por\n  # partes iguales». Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  internal sharing_share content decimal\n  output birth_or_adoption_deduction content money\n\ndeclaration scope ValenciaFosterCareDeduction:\n  # Art. 4.Uno.a).2: 600, 750 y 900 euros según la posición del menor acogido o guardado; «Para\n  # que puedan aplicarse los importes de las letras b) y c) anteriores será necesario que la\n  # primera y sucesivas personas computadas hayan permanecido acogidas o guardadas por el\n  # contribuyente durante más de ciento ochenta y tres días del período impositivo».\n  input fostered_minors content list of ValenciaFosteredMinor\n  # «se prorrateará dicha cantidad en función del número de días de duración dentro del período\n  # impositivo». Precondición: > 0.\n  input period_days content integer\n  input general_income_limit_met content boolean\n  input deduction_amount_coefficient content decimal\n  input taxpayers_sharing_deduction content integer\n  internal sharing_share content decimal\n  internal fostered_minor_amounts content list of decimal\n  output foster_care_deduction content money\n",
+      "catala_metadata_sha256": "e0804731bcd070e143f397b44e896531f87a2cee1b325e9bbe272932dcebc77f",
+      "zero_divisor_fields": [
+        "period_days",
+        "taxpayers_sharing"
+      ]
     }
   ]
 }

@@ -94,17 +94,7 @@ PRODUCES_KINDS = ("output",)
 # declara con esa clase. Se listan por (ticket, lista, scope, nombre) para no amparar entradas
 # futuras del mismo ticket, y no se corrigen aquí: el fragmento lo congela el Planner.
 WAVE2_CONTRACT_NAME_EXCEPTIONS: dict[tuple[str, str, str, str], str] = {
-    ("W2-AN-12", "consumes", "AndaluciaTaxLiability", "general_base_regional_gross_tax"): (
-        "La `catala-metadata` congelada del ticket enlaza la cuota por el sub-scope "
-        "`gross_tax_scope scope Andalucia_scale.AndaluciaGrossTax` y publica "
-        "`regional_general_gross_tax`; el `consumes` conserva el nombre previo a la fusión de "
-        "escalas, que el scope nunca declara. Se registra y no se toca: el fragmento es del "
-        "Planner y el módulo sigue siendo un esqueleto."
-    ),
-    ("W2-AN-12", "consumes", "AndaluciaTaxLiability", "savings_base_regional_gross_tax"): (
-        "Mismo caso que `general_base_regional_gross_tax`: el sub-scope `gross_tax_scope` cubre "
-        "las dos cuotas y el módulo publica `regional_savings_gross_tax`, no esta entrada."
-    ),
+    # Vacío: W2-AN-12 se corrigió en el fragmento (las dos cuotas llegan por el sub-scope).
 }
 
 

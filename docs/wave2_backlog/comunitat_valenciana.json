@@ -715,9 +715,11 @@
           "scope": "ValenciaTaxpayerAllowance",
           "name": "accrual_date",
           "type": "date",
-          "from": "W1-01",
-          "from_scope": "TaxPeriod",
-          "from_name": "accrual_date"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
         },
         {
           "scope": "ValenciaDescendantsAllowance",
@@ -1345,9 +1347,11 @@
           "scope": "ValenciaAscendantsDeduction",
           "name": "accrual_date",
           "type": "date",
-          "from": "W1-01",
-          "from_scope": "TaxPeriod",
-          "from_name": "accrual_date"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
         }
       ],
       "rounding_notes": [
