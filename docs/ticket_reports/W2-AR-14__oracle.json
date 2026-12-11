@@ -1,0 +1,125 @@
+{
+  "ticket_id": "W2-AR-14",
+  "role": "oracle",
+  "module": "Aragon_tax_liability",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$2,074.99",
+    "$2,075.00",
+    "$2,075.01",
+    "$1,000.01",
+    "$1,000.05",
+    "50%",
+    "-$1,000.00",
+    "-$250.00",
+    "-$5,000.00",
+    "-$200.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "77.1",
+      "summary": "La cuota líquida autonómica se compone como una sola resta sobre una sola magnitud: la cuota íntegra autonómica del art. 73 (general + ahorro) menos la mitad del art. 77.1.a) menos la suma de la letra b), y el suelo del art. 77.2 se aplica una vez al resultado de las dos letras. Los casos F3 a F5 prueban que el minuendo es la suma de las dos cuotas y no una de ellas, y F19 a F21 que las dos letras se restan juntas del mismo minuendo.",
+      "adr": "003"
+    },
+    {
+      "article": "77.1.a)",
+      "summary": "La mitad del agregado de los apartados 2 a 5 del art. 68 se lleva en `money`, con un solo redondeo al céntimo alejándose de cero (ADR 004 §9, que cita `State_deductions`, y la nota de redondeo del backlog). Los tres casos de medio céntimo son la evidencia: 1.000,01 × 50 % = 500,005 → 500,01 (F7), 1.000,05 × 50 % = 500,025 → 500,03 (F8) y 0,01 × 50 % = 0,005 → 0,01 (F9). Un redondeo al par daría 500,00, 500,02 y 0,00 y los tres casos fallarían.",
+      "adr": "004"
+    },
+    {
+      "article": "77.1.b)",
+      "summary": "`regional_deductions` es una lista y su tratamiento es la suma de cada sumando acotado en `$0` por separado (ADR 003 §4.1), no la suma acotada al final: F15 con [-250,00; 100,00] espera 1.975,00 y no 2.075,00. La lista vacía (F11) aporta 0,00 y la de un elemento (F12) su único importe, que son los dos extremos del recorrido.",
+      "adr": "003"
+    },
+    {
+      "article": "77.2",
+      "summary": "«El resultado de las operaciones a que se refiere el apartado anterior no podrá ser negativo» es el único suelo del *scope* y se prueba en los tres puntos: 2.074,99 de deducciones dejan 0,01 (F16), 2.075,00 dejan 0,00 exacto (F17) y 2.075,01 dejarían -0,01, que el precepto lleva a 0,00 (F18).",
+      "adr": null
+    },
+    {
+      "article": "56.3",
+      "summary": "`regional_allowance_adjustment` es `$0.00` en todos los casos, porque el capítulo I del título I del Decreto Legislativo 1/2005 (arts. 110-1 a 110-22) solo contiene la escala y las deducciones y no aprueba importes propios de mínimo del contribuyente, por descendientes, ascendientes o discapacidad. El mínimo que modula la escala autonómica es el estatal y entra por `Aragon_scale` (W2-AR-01), no por este *scope*. F1, F2 y F22 lo fijan en la declaración a cero, en una liquidación completa y con cuotas íntegras negativas.",
+      "adr": null
+    },
+    {
+      "article": "73",
+      "summary": "Las dos cuotas íntegras se publican tal como llegan, sin recalcular: la spec congelada lo dice expresamente y el caso F22 fija la lectura con cuotas negativas (-5.000,00 y -200,00 salen con su signo). El suelo del art. 77.2 actúa sobre la cuota líquida (max(0, -5.200,00) = 0,00) y no sobre las cuotas publicadas.",
+      "adr": null
+    },
+    {
+      "article": "77 y 73",
+      "summary": "Este ticket no tiene escala ni tabla propia: las fronteras de tramo del art. 110-1 se prueban en `test_aragon_scale_oracle.catala_en.md` (W2-AR-01). Aquí la coherencia con la columna «Cuota íntegra» del BOE se conserva usando cuotas que la tabla publica (4.580,89 es la de 36.960,00) como importes de entrada del art. 73. Tampoco hay fechas ni divisores en el contrato congelado, así que `zero_divisor` y `boundary_dates` no tienen objeto: el *scope* solo suma y resta importes ya redondeados.",
+      "adr": "003"
+    },
+    {
+      "article": "77.1",
+      "summary": "El precepto no establece ninguna prelación entre sus dos letras: se acumulan («la suma de»), no hay supuesto que prevalezca sobre otro y por tanto no procede cadena de `label`/`exception` en este *scope* (AGENTS.md §1.2, ADR 003 §4.3). F19 es el caso que lo fija: las dos letras se restan una detrás de la otra, sin exclusión.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "77.1.a)",
+      "summary": "El precepto resta el 50 % del importe total de las deducciones de los apartados 2 a 5 del art. 68 «con los límites y requisitos de situación patrimonial previstos en sus artículos 69 y 70», pero el contrato congelado recibe un único agregado `article_68_2_to_68_5_deductions` y no puede comprobar esos límites: quedan enteros del llamador. Los casos de este fichero suponen que el agregado ya viene limitado; si el Integrador conecta el importe bruto de las deducciones, la cuota líquida autonómica se desvía en la mitad del exceso sobre el límite del art. 69. Conviene que el cableado de la Oleada 2 lo verifique por nombre.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "77.1.a)",
+      "summary": "La nota de redondeo del backlog manda componer la mitad en `money`, como `State_deductions`, y el ADR 004 §9 documenta la consecuencia: con un agregado impar las dos capas restan cada una su propio céntimo y la suma puede separarse 0,01 del importe legal. Los casos F7 y F8 fijan el céntimo autonómico (500,01 y 500,03); si el Coder la lleva en `decimal` y redondea solo al final de la cuota líquida, la diferencia aparece únicamente cuando otra operación aporte fracción de céntimo, y sería un hallazgo de redondeo, no de aritmética.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "77.1.b) y 77.2",
+      "summary": "Un importe negativo dentro de `regional_deductions` o un agregado negativo del art. 68 están fuera del dominio del llamador y a la vez una deducción en cuota nunca puede ser negativa (ADR 003 §4.1). Los casos F10, F14 y F15 esperan el acotado por sumando en $0; si el módulo resta el negativo, la cuota sube (1.500,00 en F10, 2.325,00 en F14) y la discrepancia es de acotación, no de aritmética.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "73",
+      "summary": "Una cuota íntegra autonómica negativa no es una magnitud legal: el art. 73 la obtiene aplicando tipos a bases que el art. 50 declara no negativas, y W2-AR-01 ya acota en $0 sus dos salidas. La spec congelada manda publicarlas «sin recalcular», así que F22 las espera con su signo (-5.000,00 y -200,00) y solo la cuota líquida queda en 0,00. Si el módulo las acota en $0, el único caso afectado es F22 y ningún resultado real cambia, pero la lectura debe quedar cerrada con su cita.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "56.3",
+      "summary": "El ajuste autonómico del mínimo se fija en $0,00 por ausencia de importes propios en el capítulo I del título I del Decreto Legislativo 1/2005, que este Oracle no ha podido verificar artículo por artículo: el texto fijado del ticket solo trae el art. 110-1 y el bloque de deducciones. Si alguna reforma aragonesa aprobara importes propios de mínimo, el ajuste dejaría de ser $0,00 y el contrato con `Minimo_personal` habría que recongelarlo; queda constancia para que la auditoría lo contraste con `sources/ccaa/2026/aragon/`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "77.2",
+      "summary": "El umbral `$0` del backlog se prueba en `$0.00` (F17) y `$0.01` (F16), y el punto inferior exigido por AGENTS.md §3 (`u - 0,01`) se cubre con el resultado negativo de F18, que no es una base liquidable sino el resultado de la resta. Queda constancia de que la frontera inferior de este umbral es un resultado, no un importe de entrada, igual que en los demás cierres autonómicos de la oleada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-14 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Aragon_tax_liability (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, así que las aserciones fallarían por construcción)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

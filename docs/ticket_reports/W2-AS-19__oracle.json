@@ -1,0 +1,94 @@
+{
+  "ticket_id": "W2-AS-19",
+  "role": "oracle",
+  "module": "Asturias_company_investment_deduction",
+  "thresholds_verified": [
+    "$6,000.00",
+    "30 %",
+    "$5,999.99",
+    "$6,000.01",
+    "$0.00",
+    "$0.01"
+  ],
+  "edge_classes_verified": ["negative_money"],
+  "decisions": [
+    {
+      "article": "14 octodecies.1",
+      "summary": "La deducción es el 30 por ciento de las cantidades invertidas, calculado en `decimal` y convertido a `money` una sola vez; los casos 9 a 17 fijan el redondeo al céntimo más próximo con mitad alejándose de cero (999,999 → $1,000.00; 3.000,045 → $3,000.05; 0,015 → $0.02) y descartan el truncamiento que advierte el ADR 003 §3.e.",
+      "adr": "003 §3.d.1 y §4"
+    },
+    {
+      "article": "14 octodecies.2",
+      "summary": "El tope de 6.000 euros acota la deducción y no la inversión: la frontera se traduce a la inversión que la produce (6.000 ÷ 0,30 = 20.000) y se prueba en 19.999,97 → $5,999.99, 20.000,00 → $6,000.00 y 20.000,03 → $6,000.00. El punto $6,000.01 es inalcanzable por construcción.",
+      "adr": null
+    },
+    {
+      "article": "14 octodecies.2",
+      "summary": "El tope se compara con el producto exacto en `decimal` y no con un `money` intermedio (ADR 003 §3.c.2): 19.999,99 × 30 % = 5.999,997 redondea hasta $6,000.00 en lugar de quedarse en $5,999.99.",
+      "adr": "003 §3.c.2"
+    },
+    {
+      "article": "14 octodecies.3",
+      "summary": "El booleano `company_investment_requirements_met` es una puerta y no un sumando: sin requisitos la salida es $0.00 con la inversión a cero, en una franja intermedia (3.000,00, que sin puerta daría 900,00) y por encima del tope (100.000,00).",
+      "adr": "003 §4.2"
+    },
+    {
+      "article": "14 octodecies.2",
+      "summary": "El tope es por contribuyente y sin prorrateo —la nota del backlog cita el Manual práctico de Renta 2025—, así que el scope no recibe número de contribuyentes ni divide por nada: no hay divisor que pueda valer cero y la clase `zero_divisor` no tiene campo donde aplicarse.",
+      "adr": null
+    },
+    {
+      "article": "14 octodecies",
+      "summary": "La deducción se acota en $0 (ADR 003 §4.1, regla de las deducciones de la Oleada 2): una inversión negativa es un dato fuera de dominio del llamador que el scope no corrige más allá de no devolver un importe negativo. Casos 24 a 27 con -$1,000.00, -$0.01 y -$100,000.00.",
+      "adr": "003 §4.1 y §4.4"
+    },
+    {
+      "article": "14 octodecies",
+      "summary": "El artículo no tiene escala autonómica ni cadena de `label`/`exception`: su única condición es el booleano del apartado 3. La escala del art. 2 y su caso de control (11.377,61 frente a los 11.377,62 del BOE) son del ticket W2-AS-01 y no se prueban aquí.",
+      "adr": "007 §5"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 octodecies.3.a) y 3.b)",
+      "summary": "El texto fija dos umbrales que no llegan al scope: el 40 por ciento del capital social o de los derechos de voto y el mantenimiento de la participación durante tres años. La spec congelada los resume en `company_investment_requirements_met` (ADR 003 §4.2), de modo que el Oracle no puede probar la frontera del porcentaje (40,00 / 40,01 por ciento) ni la del plazo (tres años exactos frente a dos años y 364 días) y solo prueba que el booleano es la única vía de la deducción. La lectura literal que el llamador debe aplicar, y que queda escrita en el fichero de tests, es que «más del 40 por ciento» excluye el 40 por ciento exacto y que «un mínimo de tres años» admite los tres años exactos. Si el Integrador quiere esos umbrales vigilados por tests, hay que abrir dos entradas al scope, lo que exige una spec nueva.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "14 octodecies.2",
+      "summary": "El BOE solo dice «6.000 euros anuales» y no precisa si el límite es por declaración o por contribuyente; la lectura por contribuyente sin prorrateo entra en la spec por el Manual práctico de Renta 2025, que no está en `sources/` ni tiene huella en `sources/MANIFEST.json`. No contradice al BOE (que calla), pero es la única magnitud de este ticket cuyo respaldo no es texto fijado: queda documentado para que la auditoría no la trate como lectura literal del artículo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 octodecies.3.c)",
+      "summary": "La letra c) remite para la condición de microempresa o pyme a una definición externa (anexo I del Reglamento 651/2014, por la remisión habitual del art. 68.1 LIRPF) que no está en `sources/MANIFEST.json`; el número de trabajadores y el volumen de negocio de la entidad son un hecho del llamador, igual que el cómputo del parentesco hasta el tercer grado de la letra a). Se deja constancia para que la spec no se lea como si el módulo pudiera comprobarlos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 octodecies.2",
+      "summary": "El backlog declara `boundary_thresholds` con «$6,000.00», «30 %», «40 %» y «tres años», pero `scripts/check_boundaries.py` solo mira `test_file` y no `oracle_test_file`, así que las fronteras de este ticket se vigilan únicamente con los tests del Coder. Este fichero contiene los tres puntos ($5,999.99, $6,000.00 y la mención del inalcanzable $6,000.01) por si el script pasa a considerar el fichero del Oracle.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-19 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Asturias_company_investment_deduction (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

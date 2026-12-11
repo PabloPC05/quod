@@ -81,8 +81,8 @@
   "open_doubts": [
     {
       "article": "14 decies.1 y .2",
-      "summary": "La spec congelada entrega un solo booleano -enhanced_percentage_condition_met- para dos hechos que el texto separa: el colectivo del 10 por ciento del apartado 1 -hasta 35 anos, familia numerosa o monoparental- y la condicion del apartado 2, que solo alcanza a los contribuyentes de hasta 35 anos. El modelo aplica el booleano a los dos supuestos, asi que un miembro de familia numerosa fuera de los concejos daria derecho por el apartado 2 si el llamador pusiera el booleano a cierto. Para no inventar una entrada se documenta que el llamador debe pasar false cuando la vivienda este fuera de los concejos y el contribuyente no sea de hasta 35 anos; discriminar los dos hechos exigiria un re-congelado del Planner, no un cambio del Coder.",
-      "severity": "media",
+      "summary": "La spec congelada entregaba un solo booleano -enhanced_percentage_condition_met- para dos hechos que el texto separa: el colectivo del 10 por ciento del apartado 1 -hasta 35 anos, familia numerosa o monoparental- y la condicion del apartado 2, que solo alcanza a los contribuyentes de hasta 35 anos. El Planner recongelo la metadata en dos entradas, taxpayer_up_to_35_years y large_or_single_parent_family_member, y el modulo pasa a implementar la metadata recongelada (huella 6e5cbc70d858334dad13afe93ad839651cd7586a3a970857fea3c17aad51d193): dentro de los concejos del apartado 1 cualquiera de los dos hechos eleva el tipo al 10 por ciento y fuera de ellos solo la edad da derecho al 5 por ciento. Resuelta por ADR 007 10, con sus tres casos de control en el test del Coder (familia numerosa sin la edad fuera de concejo: $0.00; el mismo dentro de concejo: $1,000.00; 30 anos fuera de concejo con valor 250.000,00: $500.00).",
+      "severity": "baja",
       "needs_adr": false
     },
     {
@@ -122,6 +122,16 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-14 --role coder",
       "status": "ok",
       "duration_seconds": 0.17
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_housing_and_vehicle_deductions.catala_en.md' (rerun de la auditoria sobre review/W2-AS-14-coder, ya con la metadata recongelada del ADR 007 10: 42 casos, 0 fallidos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_housing_and_vehicle_deductions.catala_en.md (rerun de la auditoria: el texto literal no cambia con la recongelacion)",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

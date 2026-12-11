@@ -1190,7 +1190,7 @@
         }
       ],
       "rounding_notes": [
-        "El 50 % de la declaración individual y el reparto entre declarantes se arrastran en `decimal` y se convierten a `money` una sola vez al cerrar la deducción (ADR 003 §3.d.1)."
+        "El 50 % de la declaración individual es el reparto entre los contribuyentes con derecho: una sola fracción, `1 / taxpayers_sharing_deduction` en la individual y 1 en la conjunta, sin apilar un 0,5 adicional; se arrastra en `decimal` y se convierte a `money` una sola vez al cerrar la deducción (ADR 006 §16 y ADR 003 §3.d.1)."
       ],
       "notes": [
         "Copia literal del art. 32.4: 300 euros por menor «siempre que el contribuyente conviva con el menor 183 días o más»; 150 euros «Si el tiempo de convivencia durante el periodo impositivo fuese inferior a 183 días y superior a 90 días»; «Si se optase por declaraciones individuales, cada uno de los contribuyentes con derecho a la deducción se aplicará el 50 % de la misma»; «No procederá la deducción por acogimiento familiar cuando se hubiese producido la adopción del menor por la misma familia durante el periodo impositivo».",

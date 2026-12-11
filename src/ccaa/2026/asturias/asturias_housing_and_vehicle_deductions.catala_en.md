@@ -19,15 +19,16 @@ el ejercicio 2026 a la lista del art. 14 undecies.1.
 
 Decisiones de modelado que la letra de los dos artículos no cierra y que se aplican aquí:
 
-1. **El porcentaje del art. 14 decies.1 y el del apartado 2 se resuelven en un solo campo.** El
-   apartado 1 fija un 5 por ciento base y lo eleva al 10 por ciento «cuando la adquisición o
-   rehabilitación se lleve a cabo por contribuyentes de hasta 35 años, así como por los miembros de
-   familias numerosas o monoparentales»; el apartado 2 fija el 5 por ciento para los contribuyentes de
-   hasta 35 años que adquieran fuera de los concejos, con el límite de valor de 250.000 euros. La spec
-   congelada entrega en `enhanced_percentage_condition_met` el hecho de estar en alguno de esos
-   colectivos, con la precisión del Manual práctico de Renta 2025 de que el 10 por ciento alcanza
-   también al año en que el contribuyente cumple los 36, y `deduction_percentage` lo traduce al tipo
-   aplicable.
+1. **La edad y la familia numerosa o monoparental son dos hechos distintos, y la spec recongelada los
+   separa.** El apartado 1 fija un 5 por ciento base y lo eleva al 10 por ciento «cuando la adquisición
+   o rehabilitación se lleve a cabo por contribuyentes de hasta 35 años, así como por los miembros de
+   familias numerosas o monoparentales»; el apartado 2 concede el 5 por ciento solo a «los contribuyentes
+   de hasta 35 años de edad» que adquieran fuera de los concejos, con el límite de valor de 250.000
+   euros. La `catala-metadata` recongelada por el Planner (ADR 007 §10) entrega los dos hechos por
+   separado, en `taxpayer_up_to_35_years` y `large_or_single_parent_family_member`: fuera de los
+   concejos solo la edad da derecho, y dentro de ellos cualquiera de los dos eleva el tipo al 10 por
+   ciento. La edad incluye el año en que el contribuyente cumple los 36 (Manual práctico de Renta 2025)
+   y la resuelve el llamador (ADR 007 §10).
 2. **El tope de 250.000 euros del art. 14 decies.2 solo condiciona el supuesto de fuera de los
    concejos.** El apartado 1 no lo menciona, de modo que la condición del derecho es disyuntiva: o la
    vivienda está en un concejo en riesgo de despoblamiento o en crisis demográfica —y entonces el
@@ -56,8 +57,8 @@ Decisiones de modelado que la letra de los dos artículos no cierra y que se apl
    domicilio fiscal en el concejo durante al menos tres años, la acreditación documental del gasto por
    factura y las condiciones de familia numerosa y monoparental —esta última por remisión al art. 12—
    son circunstancias que el contribuyente acredita y que el llamador aporta ya depuradas (ADR 003
-   §4.2 y §4.4); el *scope* recibe únicamente las cantidades que dan derecho y el hecho del colectivo
-   del porcentaje reforzado.
+   §4.2 y §4.4); el *scope* recibe únicamente las cantidades que dan derecho y los dos hechos del
+   colectivo, `taxpayer_up_to_35_years` y `large_or_single_parent_family_member` (ADR 007 §10).
 7. **El art. 14 undecies.3 reduce la base antes de acotarla.** «la base de la deducción se reducirá,
    en su caso, por el importe de las ayudas públicas percibidas por el contribuyente para la
    adquisición del vehículo» y la base máxima es de 50.000 euros: el orden importa y es
@@ -89,8 +90,9 @@ Decisiones de modelado que la letra de los dos artículos no cierra y que se apl
 ## La `catala-metadata` congelada por el Planner
 
 Es la de `docs/wave2_backlog/asturias.json`, ticket `W2-AS-14`, huella
-`d93a64c1a752e86dde88199c2e051d83e9b8a3107c228dd3f422098515ec1b72`, reproducida aquí completa y sin
-cambios. No se modifica sin pasar por el Planner (`AGENTS.md` §5.1 y §5.8).
+`6e5cbc70d858334dad13afe93ad839651cd7586a3a970857fea3c17aad51d193`, reproducida aquí completa y sin
+cambios. No se modifica sin pasar por el Planner (`AGENTS.md` §5.1 y §5.8); la recongelación que separa
+la edad de la condición de familia numerosa o monoparental es la del ADR 007 §10.
 
 ```catala-metadata
 declaration scope AsturiasCollectiveHousingDeduction:
@@ -104,13 +106,18 @@ declaration scope AsturiasCollectiveHousingDeduction:
   # Art. 14 decies.4: la base máxima es de 10.000 euros. Art. 14 decies.5: base imponible no
   # superior a 35.000 euros en individual ni a 45.000 en conjunta y prorrateo de la base
   # máxima entre los contribuyentes con derecho por los mismos bienes.
-  # El Manual práctico de Renta 2025 precisa que el 10 por ciento se aplica asimismo durante
-  # el año en que el contribuyente cumple los 36 años: ese hecho entra en
-  # `enhanced_percentage_condition_met`, que resuelve el llamador.
+  # El Manual práctico de Renta 2025 precisa que la condición de «hasta 35 años» se mantiene
+  # durante el año en que el contribuyente cumple los 36: ese hecho entra en
+  # `taxpayer_up_to_35_years`, que resuelve el llamador (ADR 007 §10).
   input amounts_paid content money
   input home_value content money
   input residence_in_depopulation_risk_council content boolean
-  input enhanced_percentage_condition_met content boolean
+  # Apartados 1 y 2: «contribuyente de hasta 35 años». Fuera de los concejos (apartado 2) es el
+  # único que da derecho, al 5 %; dentro (apartado 1) eleva el porcentaje al 10 % (ADR 007 §10).
+  input taxpayer_up_to_35_years content boolean
+  # Apartados 1, 7 y 8: «miembro de familia numerosa o monoparental». Solo eleva el porcentaje al
+  # 10 % dentro de los concejos; fuera de ellos no da derecho (ADR 007 §10).
+  input large_or_single_parent_family_member content boolean
   input general_tax_base content money
   input savings_tax_base content money
   input filing_mode content Fiscal_types.FilingMode
@@ -188,10 +195,13 @@ scope AsturiasCollectiveHousingDeduction:
   # -- residence_in_depopulation_risk_council: la vivienda se ubica en un concejo en riesgo de
   #    despoblamiento o en crisis demográfica del Decreto 83/2025, con el domicilio fiscal mantenido
   #    tres años (art. 14 decies.1 y 3; hecho acreditado, ADR 003 §4.2).
-  # -- enhanced_percentage_condition_met: el contribuyente está en alguno de los colectivos del
-  #    porcentaje del 10 por ciento —hasta 35 años, miembro de familia numerosa o de familia
-  #    monoparental del art. 12—, con la precisión del Manual práctico de Renta 2025 sobre el año en
-  #    que se cumplen los 36 (art. 14 decies.1).
+  # -- taxpayer_up_to_35_years: el contribuyente es «de hasta 35 años» en los apartados 1 y 2, con la
+  #    precisión del Manual práctico de Renta 2025 de que la condición se mantiene durante el año en
+  #    que se cumplen los 36 (art. 14 decies.1 y .2, ADR 007 §10).
+  # -- large_or_single_parent_family_member: el contribuyente es miembro de una familia numerosa
+  #    (apartado 7) o monoparental (apartado 8, por remisión al art. 12) a la fecha de devengo. Solo
+  #    eleva el tipo al 10 por ciento dentro de los concejos; fuera de ellos no da derecho (art. 14
+  #    decies.1 y .2, ADR 007 §10).
   # -- general_tax_base y -- savings_tax_base: bases imponibles general (art. 48 LIRPF) y del ahorro
   #    (art. 49 LIRPF), que el llamador entrega sin sumar (art. 14 decies.5).
   # -- filing_mode: modalidad de tributación resuelta por `Joint_filing` (W1-12) (art. 14 decies.5).
@@ -229,12 +239,15 @@ scope AsturiasCollectiveHousingDeduction:
   # Art. 14 decies.1: «El porcentaje de deducción será del 10 por ciento cuando la adquisición o
   # rehabilitación se lleve a cabo por contribuyentes de hasta 35 años, así como por los miembros de
   # familias numerosas o monoparentales». Es una excepción positiva del tipo base, no una condición
-  # negativa (AGENTS.md §1.2 y nota 1). Fuera de los concejos el tipo sigue siendo el 5 por ciento y
-  # lo que cambia es la condición del derecho (art. 14 decies.2).
+  # negativa (AGENTS.md §1.2 y nota 1), y dentro de los concejos basta cualquiera de los dos hechos
+  # (ADR 007 §10). Fuera de los concejos el tipo sigue siendo el 5 por ciento y lo que cambia es la
+  # condición del derecho, que solo ampara a la edad (art. 14 decies.2).
   label enhanced_deduction_percentage_art_14_decies_1
   exception base_deduction_percentage_art_14_decies_1
   definition deduction_percentage
-  under condition residence_in_depopulation_risk_council and enhanced_percentage_condition_met
+  under condition
+    residence_in_depopulation_risk_council
+    and (taxpayer_up_to_35_years or large_or_single_parent_family_member)
   consequence equals 10%
 
   # Art. 14 decies.4: la base es «las cantidades invertidas durante el ejercicio en la adquisición o
@@ -245,23 +258,24 @@ scope AsturiasCollectiveHousingDeduction:
     Decimal.max of 0.0,
       (Decimal.min of (decimal of amounts_paid), maximum_deduction_base)
 
-  # Art. 14 decies.1, 2 y 5: sin la vivienda en un concejo del apartado 1, sin el colectivo y el valor
-  # del apartado 2, o con la base imponible por encima de su límite, no hay deducción.
+  # Art. 14 decies.1, 2 y 5: sin la vivienda en un concejo del apartado 1, sin la edad del apartado 2
+  # y el valor de la vivienda dentro de su umbral, o con la base imponible por encima de su límite, no
+  # hay deducción.
   label no_right_to_collective_housing_deduction_art_14_decies
   definition collective_housing_deduction equals $0
 
   # Art. 14 decies.1, 2 y 5: el derecho es disyuntivo —el supuesto de los concejos del apartado 1, que
-  # no mira el valor del inmueble, o el de fuera de los concejos del apartado 2, con el colectivo del
-  # porcentaje reforzado y el valor de la vivienda sin exceder de 250.000 euros— y acumulativo con el
-  # límite de base imponible del apartado 5 (notas 2 y 5). La cadena se compone en `decimal` con una
-  # sola conversión a `money` y el importe se acota en `$0`, porque ninguna deducción en cuota puede
-  # ser negativa (ADR 003 §3.d.1 y §4.1).
+  # no mira el valor del inmueble, o el de fuera de los concejos del apartado 2, que solo alcanza a los
+  # contribuyentes de hasta 35 años y con el valor de la vivienda sin exceder de 250.000 euros (ADR 007
+  # §10)— y acumulativo con el límite de base imponible del apartado 5 (notas 2 y 5). La cadena se
+  # compone en `decimal` con una sola conversión a `money` y el importe se acota en `$0`, porque
+  # ninguna deducción en cuota puede ser negativa (ADR 003 §3.d.1 y §4.1).
   label collective_housing_deduction_art_14_decies
   exception no_right_to_collective_housing_deduction_art_14_decies
   definition collective_housing_deduction
   under condition
     (residence_in_depopulation_risk_council
-     or (enhanced_percentage_condition_met and home_value <= $250,000.00))
+     or (taxpayer_up_to_35_years and home_value <= $250,000.00))
     and income_limit_met
   consequence equals
     Money.max of $0, ($1.00 * (deduction_percentage * deduction_base))

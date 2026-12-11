@@ -1,0 +1,114 @@
+{
+  "ticket_id": "W2-MU-06",
+  "role": "coder",
+  "module": "Murcia_childcare_deduction",
+  "thresholds_verified": [
+    "$30,000.00",
+    "$50,000.00",
+    "$1,000.00",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "1.Tres.1",
+      "summary": "El 20 por 100 del apartado 1 se modela como `coefficient` = `20%`, que es 0.2 en `decimal`, y se arrastra sin redondear; el único redondeo de la cadena es la conversión final a `money` (`$1.00 * (Decimal.sum of amount_per_descendant)`). Ninguna magnitud intermedia se redondea.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres.2",
+      "summary": "La base de la deducción es `childcare_expense - public_scholarship_amount` por descendiente, acotada en `$0` con `Money.max of $0, (...)` antes de aplicar el 20 por 100: una beca superior al gasto deja ese descendiente en 0,00 y no resta del resto (suelo por sumando de la regla de deducciones en cuota).",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres.3",
+      "summary": "El tope de 1.000 euros es por descendiente, no por declaración, y se aplica con `Decimal.min` sobre la lista de sumandos: el punto 1.000,01 no lo alcanza un solo descendiente y se prueba con dos (5.000,00 y 0,05). El tope vive en `money` porque la ley lo nombra como importe legal, y su producto es único, sin redondeos encadenados.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres.3 y 1.Tres.5",
+      "summary": "El tope por descendiente se divide entre los declarantes con derecho ANTES de acotar el sumando, tal como congela la spec (duda D-15: el Manual 2025 lo fija en 500 euros para cada uno cuando ambos tienen derecho): `maximum_deduction_per_descendant` = 1.000,00 / declarantes. La cantidad satisfecha entra ya repartida por el llamador, de modo que no hay doble prorrateo.",
+      "adr": null
+    },
+    {
+      "article": "1.Tres.4",
+      "summary": "«No supere la cantidad de 30.000 euros en declaraciones individuales y 50.000 en conjuntas» es `<=`: el umbral exacto da derecho y un céntimo más lo retira. La comparación se hace sobre la suma de la base imponible general y la del ahorro tal como llegan, con su signo.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres.4",
+      "summary": "Sin bases imponibles dentro del límite no hay derecho: la regla base del `scope` es `definition childcare_deduction equals $0` con `label`, y la regla del apartado 1 es una `exception` positiva `under condition income_limit_met`. No hay ninguna condición negativa, así que no se silencia ningún `Conflict`.",
+      "adr": null
+    },
+    {
+      "article": "1.Tres.5",
+      "summary": "El divisor del prorrateo se acota con `Integer.max of (taxpayers_sharing_deduction, 1)`: un cero es un dato fuera de contrato del llamador (entero >= 1) y no puede dividir por cero. Caso de frontera fijado en los tests con `taxpayers_sharing_deduction = 0`.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres.1 y 58 LIRPF",
+      "summary": "Un elemento de la lista por cada hijo o descendiente con derecho al mínimo por descendientes del art. 58 LIRPF, porque el tope del apartado 3 y la minoración por becas del apartado 2 son por descendiente. La convivencia del apartado 5 y la etapa educativa del apartado 1 son hechos acreditados del llamador y no se reconstruyen en el módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres.6",
+      "summary": "El apartado 6 (conservación de facturas durante el plazo de prescripción) no altera el importe de la deducción: es una obligación de conservación de justificantes y queda fuera del cálculo, documentado en el módulo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1.Tres.5",
+      "summary": "El prorrateo del tope entre los declarantes con derecho (duda D-15) se apoya en la spec congelada y en el Manual práctico de Renta 2025 («un máximo de 500 euros cada uno»), no en el texto del apartado 5, que habla del «importe de la deducción» y no del tope. Si el Auditor quiere fijarlo con un ADR propio, este ticket debería citarlo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Tres.3",
+      "summary": "Con más de dos declarantes con derecho el tope prorrateado se redondea a céntimos al construirse como importe legal en `money` (1.000,00 / 3 = 333,33), mientras que el cociente exacto sería 333,3333…. Con los casos del Manual (uno o dos declarantes) no hay diferencia, y el texto no regula el supuesto de tres o más.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_murcia_childcare_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 123.26
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_murcia_childcare_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 175.48
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/murcia/murcia_childcare_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.5
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.69
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.32
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.38
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-06 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}

@@ -13,7 +13,7 @@ Los ocho umbrales del ticket se prueban en sus tres puntos de frontera (`u - 0,0
 | `$35,000.00` | art. 14 decies.5, base imponible individual | suma de las bases imponibles, contribuyente individual | deducción en 34.999,99 y en 35.000,00; `$0` en 35.000,01 |
 | `$45,000.00` | art. 14 decies.5, base imponible conjunta | suma de las bases imponibles, tributación conjunta | deducción en 44.999,99 y en 45.000,00; `$0` en 45.000,01 |
 | `5 %` | art. 14 decies.1 y .2 | tipo del supuesto base y del supuesto de fuera de los concejos | 500,00 euros sobre 10.000,00 de cantidades |
-| `10 %` | art. 14 decies.1, colectivo del porcentaje reforzado | tipo en concejo con el colectivo | 1.000,00 euros sobre 10.000,00 de cantidades |
+| `10 %` | art. 14 decies.1, porcentaje reforzado (edad o familia numerosa o monoparental) | tipo en concejo con cualquiera de los dos hechos | 1.000,00 euros sobre 10.000,00 de cantidades |
 | `15 %` | art. 14 undecies.1 | tipo del vehículo eléctrico | 3.000,00 euros sobre 20.000,00 de cantidades |
 
 Las dos bases se prueban además en `$0` y en `$0.01`: el 5, el 10 y el 15 por ciento de un céntimo no
@@ -35,6 +35,14 @@ Los importes esperados están calculados a mano desde los arts. 14 decies y 14 u
 `porcentaje × min(cantidades; 10.000 ÷ contribuyentes)`; art. 14 undecies,
 `15 % × min(50.000; max(0; cantidades − ayudas))`.
 
+El art. 14 decies.1 separa dos hechos que la `catala-metadata` recongelada entrega en dos entradas
+(ADR 007 §10): `taxpayer_up_to_35_years` y `large_or_single_parent_family_member`. Dentro de los
+concejos del apartado 1 cualquiera de los dos eleva el tipo al 10 por ciento; fuera de ellos el
+apartado 2 solo ampara a la edad, al 5 por ciento. Los dos casos de control del ADR 007 §10 se prueban
+en §2 (`Fuera_De_Concejo_Familia_Numerosa_Cuarenta_Anos` → `$0.00` y
+`En_El_Concejo_Familia_Numerosa_Cuarenta_Anos` → `$1.000.00`), y el tercero —30 años fuera de concejo
+con el valor exactamente en `$250,000.00` → `$500.00`— es el caso `Valor_En_El_Umbral`.
+
 ## 1. Artículo 14 decies — porcentajes del 5 y del 10 por ciento (art. 14 decies.1 y .2)
 
 ```catala
@@ -48,7 +56,8 @@ scope Test_W2AS14_Decies_Porcentaje_5_En_El_Concejo:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -66,7 +75,8 @@ scope Test_W2AS14_Decies_Porcentaje_10_En_El_Concejo:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -84,7 +94,8 @@ scope Test_W2AS14_Decies_El_Apartado_1_No_Mira_El_Valor:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $500,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -101,7 +112,8 @@ scope Test_W2AS14_Decies_Concejo_Sin_Colectivo_Con_Valor_Alto:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $500,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -121,7 +133,8 @@ scope Test_W2AS14_Decies_Valor_Frontera_Inferior:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $249,999.99
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -138,7 +151,8 @@ scope Test_W2AS14_Decies_Valor_En_El_Umbral:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $250,000.00
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -155,7 +169,8 @@ scope Test_W2AS14_Decies_Valor_Frontera_Superior:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $250,000.01
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -172,12 +187,56 @@ scope Test_W2AS14_Decies_Fuera_De_Concejo_Sin_Colectivo:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $100,000.00
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.collective_housing_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2AS14_Decies_Fuera_De_Concejo_Familia_Numerosa_Cuarenta_Anos:
+  output result scope Asturias_housing_and_vehicle_deductions.AsturiasCollectiveHousingDeduction
+
+scope Test_W2AS14_Decies_Fuera_De_Concejo_Familia_Numerosa_Cuarenta_Anos:
+  # Caso de control del ADR 007 §10: el apartado 2 solo ampara a «los contribuyentes de hasta 35 años
+  # de edad», así que un miembro de familia numerosa que ya no tiene esa edad y compra fuera de un
+  # concejo no deduce nada —ni el 5 por ciento del apartado 1, que exige el concejo, ni el del
+  # apartado 2, que exige la edad—: $0.00 aunque el valor de la vivienda quede por debajo de 250.000
+  # euros y la base imponible cumpla el límite.
+  definition result.amounts_paid equals $10,000.00
+  definition result.home_value equals $120,000.00
+  definition result.residence_in_depopulation_risk_council equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals true
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.collective_housing_deduction = $0.00
+```
+```catala
+#[test]
+declaration scope Test_W2AS14_Decies_En_El_Concejo_Familia_Numerosa_Cuarenta_Anos:
+  output result scope Asturias_housing_and_vehicle_deductions.AsturiasCollectiveHousingDeduction
+
+scope Test_W2AS14_Decies_En_El_Concejo_Familia_Numerosa_Cuarenta_Anos:
+  # El otro lado del caso de control del ADR 007 §10: dentro del concejo del apartado 1 basta ser
+  # «miembro de familia numerosa o monoparental», sin la edad, para elevar el tipo al 10 por ciento.
+  # 10 % × 10.000,00 = 1.000,00 euros, el mismo importe que con la edad y sin la condición familiar.
+  definition result.amounts_paid equals $10,000.00
+  definition result.home_value equals $120,000.00
+  definition result.residence_in_depopulation_risk_council equals true
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals true
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.collective_housing_deduction = $1,000.00
 ```
 
 ## 3. Artículo 14 decies.4 — base máxima de 10.000 euros
@@ -193,7 +252,8 @@ scope Test_W2AS14_Decies_Base_Maxima_Frontera_Inferior:
   definition result.amounts_paid equals $9,999.99
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -209,7 +269,8 @@ scope Test_W2AS14_Decies_Base_Maxima_En_El_Umbral:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -226,7 +287,8 @@ scope Test_W2AS14_Decies_Base_Maxima_Frontera_Superior:
   definition result.amounts_paid equals $10,000.01
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -243,7 +305,8 @@ scope Test_W2AS14_Decies_Base_Maxima_Absorbe_El_Producto:
   definition result.amounts_paid equals $60,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -263,7 +326,8 @@ scope Test_W2AS14_Decies_Limite_Individual_Frontera_Inferior:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $34,999.99
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -279,7 +343,8 @@ scope Test_W2AS14_Decies_Limite_Individual_En_El_Umbral:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $35,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -295,7 +360,8 @@ scope Test_W2AS14_Decies_Limite_Individual_Frontera_Superior:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $35,000.01
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -312,7 +378,8 @@ scope Test_W2AS14_Decies_Limite_Individual_Suma_De_Bases:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $34,000.00
   definition result.savings_tax_base equals $1,000.01
   definition result.filing_mode equals Individual
@@ -332,7 +399,8 @@ scope Test_W2AS14_Decies_Limite_Conjunto_Frontera_Inferior:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $4,999.99
   definition result.filing_mode equals Joint
@@ -348,7 +416,8 @@ scope Test_W2AS14_Decies_Limite_Conjunto_En_El_Umbral:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $5,000.00
   definition result.filing_mode equals Joint
@@ -364,7 +433,8 @@ scope Test_W2AS14_Decies_Limite_Conjunto_Frontera_Superior:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $5,000.01
   definition result.filing_mode equals Joint
@@ -386,7 +456,8 @@ scope Test_W2AS14_Decies_Prorrateo_Dos_Contribuyentes:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -403,7 +474,8 @@ scope Test_W2AS14_Decies_Prorrateo_Tres_Contribuyentes:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -420,7 +492,8 @@ scope Test_W2AS14_Decies_Prorrateo_Con_Cantidades_Menores:
   definition result.amounts_paid equals $2,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -438,7 +511,8 @@ scope Test_W2AS14_Decies_Prorrateo_Divisor_Cero:
   definition result.amounts_paid equals $20,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -458,7 +532,8 @@ scope Test_W2AS14_Decies_Cantidades_Cero:
   definition result.amounts_paid equals $0.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -474,7 +549,8 @@ scope Test_W2AS14_Decies_Cantidades_Un_Centimo:
   definition result.amounts_paid equals $0.01
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -491,7 +567,8 @@ scope Test_W2AS14_Decies_Cantidades_Negativas:
   definition result.amounts_paid equals -$1,234.56
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -509,7 +586,8 @@ scope Test_W2AS14_Decies_Base_Imponible_Negativa:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $120,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals -$5,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
