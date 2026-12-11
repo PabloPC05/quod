@@ -1,0 +1,159 @@
+{
+  "ticket_id": "W2-AR-08",
+  "role": "oracle",
+  "module": "Aragon_school_materials_deduction",
+  "thresholds_verified": [
+    "$12,000.00 (art. 110-11.2.1.a, frontera del tramo de 100)",
+    "$11,999.99 (u−0,01 de 12.000,00 en conjunta)",
+    "$12,000.01 (u+0,01 de 12.000,00 en conjunta)",
+    "$20,000.00 (art. 110-11.2.1.a, frontera del tramo de 50)",
+    "$19,999.99 (u−0,01 de 20.000,00 en conjunta)",
+    "$20,000.01 (u+0,01 de 20.000,00 en conjunta)",
+    "$25,000.00 (art. 110-11.2.1.a y 110-11.5.a: último tramo y límite de acceso en conjunta)",
+    "$24,999.99 (u−0,01 de 25.000,00 en conjunta)",
+    "$25,000.01 (u+0,01 de 25.000,00 en conjunta)",
+    "$6,500.00 (art. 110-11.2.2.a, frontera del tramo de 50 en individual)",
+    "$6,499.99 (u−0,01 de 6.500,00 en individual)",
+    "$6,500.01 (u+0,01 de 6.500,00 en individual)",
+    "$10,000.00 (art. 110-11.2.2.a, frontera del tramo de 37,50)",
+    "$9,999.99 (u−0,01 de 10.000,00 en individual)",
+    "$10,000.01 (u+0,01 de 10.000,00 en individual)",
+    "$12,500.00 (art. 110-11.2.2.a y 110-11.5.a: último tramo y límite de acceso en individual)",
+    "$12,499.99 (u−0,01 de 12.500,00 en individual)",
+    "$12,500.01 (u+0,01 de 12.500,00 en individual)",
+    "$30,000.00 (art. 110-11.5.b, límite de acceso individual con familia numerosa)",
+    "$29,999.99 (u−0,01 de 30.000,00)",
+    "$30,000.01 (u+0,01 de 30.000,00)",
+    "$40,000.00 (art. 110-11.5.b, límite de acceso conjunto con familia numerosa)",
+    "$39,999.99 (u−0,01 de 40.000,00)",
+    "$40,000.01 (u+0,01 de 40.000,00)",
+    "$100.00 (art. 110-11.2.1.a, tope por descendiente en conjunta)",
+    "$50.00 (art. 110-11.2.1.a y 2.2.a, tope por descendiente)",
+    "$37.50 (art. 110-11.2.1.a y 2.2.a, tope por descendiente)",
+    "$25.00 (art. 110-11.2.2.a, tope por descendiente en individual)",
+    "$150.00 (art. 110-11.2.1.b, cuantía fija de familia numerosa en conjunta)",
+    "$75.00 (art. 110-11.2.2.b, cuantía fija de familia numerosa en individual)",
+    "$120.00 (art. 160-2.6.1: 100 × 1,20)",
+    "$60.00 (art. 160-2.6.1 y 6.2: 50 × 1,20)",
+    "$45.00 (art. 160-2.6.1 y 6.2: 37,50 × 1,20)",
+    "$30.00 (art. 160-2.6.2: 25 × 1,20)",
+    "$180.00 (art. 160-2.6.1: 150 × 1,20)",
+    "$90.00 (art. 160-2.6.2: 75 × 1,20)",
+    "$0.00 y $0.01 (suelo de la deducción y mínimo positivo del gasto)",
+    "20 por 100 (art. 160-2.6, incremento de los topes por descendiente)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "110-11.1 y 110-11.2",
+      "summary": "La deducción es el 100 por 100 del gasto y el único acote es el tope por descendiente del tramo: min(gasto, tope). El precepto no fija porcentaje, y la nota de la spec congelada recoge la lectura del Manual práctico de Renta 2025.",
+      "adr": null
+    },
+    {
+      "article": "110-11.2.1 y 110-11.2.2",
+      "summary": "El tope se agota descendiente a descendiente y no sobre el agregado: dos gastos de 1.000,00 en el tramo de 100,00 dan 200,00 y no 100,00; un descendiente en el tope (100,00) y otro por debajo (5,00) dan 105,00.",
+      "adr": "004"
+    },
+    {
+      "article": "110-11.2 y 110-11.5",
+      "summary": "Los límites de los tramos pertenecen al tramo inferior: «Hasta 12.000 euros» incluye 12.000,00 y «Entre 12.000,01 y 20.000,00» incluye 20.000,00; en el acceso, «no supere» deja dentro el valor exacto (12.500,00, 25.000,00, 30.000,00 y 40.000,00 deducen).",
+      "adr": "003"
+    },
+    {
+      "article": "110-11.2.1.b y 110-11.2.2.b",
+      "summary": "La familia numerosa no tiene tramos: cobra la cuantía fija (150,00 en conjunta y 75,00 en individual) sea cual sea la base dentro del límite del art. 110-11.5.b). Con 20.000,00 en individual la familia no numerosa no deduce nada y la numerosa deduce 75,00.",
+      "adr": null
+    },
+    {
+      "article": "110-11.3",
+      "summary": "La beca se resta de la deducción ya acotada por el tope y por descendiente: 100,00 − 30,00 = 70,00 con gasto 1.000,00. Restar la beca del gasto antes del tope daría 100,00, que es la lectura que el texto descarta («la deducción resultante … deberá minorarse»).",
+      "adr": null
+    },
+    {
+      "article": "110-11.3",
+      "summary": "La beca de un descendiente no consume el tope del hermano (100,00 de total con una beca de 150,00 sobre un tope de 100,00 y un hermano sin beca).",
+      "adr": "004"
+    },
+    {
+      "article": "110-11 y art. 160-2.6",
+      "summary": "El incremento del 20 por 100 se aplica al tope del tramo y no al importe ya calculado: el gasto no se multiplica, solo sube el límite (120, 60, 45, 180, 60, 45, 30 y 90). Caso que lo aísla: gasto 40,00 en el tramo de 50,00 diferenciado → 40,00 y no 48,00.",
+      "adr": "006"
+    },
+    {
+      "article": "art. 160-2.6 y 110-11.5",
+      "summary": "El art. 160-2.6 solo incrementa los topes por descendiente, no los límites de acceso: 12.500,01 en individual y 25.000,01 en conjunta siguen sin derecho con fiscalidad diferenciada.",
+      "adr": "006"
+    },
+    {
+      "article": "110-11",
+      "summary": "Toda deducción en cuota se acota en $0: el suelo se aplica a cada sumando (gasto negativo, beca mayor que la deducción) y al total (ADR 003 §4.1). $0 se prueba en $0,00 y en $0,01.",
+      "adr": "003"
+    },
+    {
+      "article": "110-11",
+      "summary": "No hay cadena de excepciones que probar: la letra a) del apartado 2.1 y del 2.2 rige «en el supuesto de contribuyentes que no tengan la condición legal de familia numerosa» y la letra b) para quienes la tengan, de modo que los dos supuestos son excluyentes y el límite de acceso del apartado 5 es una puerta previa. La partición se prueba a los dos lados de cada frontera.",
+      "adr": null
+    },
+    {
+      "article": "110-11",
+      "summary": "El artículo no contiene escala autonómica ni cuadro de cuota íntegra que contrastar (ADR 003 §1.2 no tiene objeto aquí): los únicos «tramos» son los tres escalones de base imponible de cada modalidad, probados en sus extremos. La deducción se resta de una cuota que calcula otro módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "110-11.4, 110-11.1 y 110-11.5.c)",
+      "summary": "Quedan fuera de la interfaz congelada, y por tanto sin probar aquí, la depuración de los descendientes con derecho al mínimo del art. 58 LIRPF, la calificación del gasto como material escolar y la acreditación con factura: son hechos del llamador (ADR 003 §4.2 y §4.4) y la lista llega con el gasto ya atribuido.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "art. 160-2.6.1 y 6.2 (concordante con el art. 110-11.2)",
+      "summary": "El BOE dice que «la deducción prevista en el punto 2.1 del artículo 110-11 … se incrementará un 20 por 100», y la spec congelada lee que lo que se incrementa es el límite por descendiente. Las dos lecturas solo discrepan cuando el gasto no llega al tope: con gasto 40,00 y tramo de 50,00 diferenciado, la lectura del límite da 40,00 (lo que asertan estos tests) y multiplicar la deducción daría 48,00. El Manual práctico publica las cuantías 120, 60, 45, 180, 60, 45, 30 y 90 como límites, lo que respalda la spec, pero no publica ningún supuesto con gasto por debajo del límite. Si se confirma la lectura literal del incremento de la deducción, hay que recongelar la spec y cambiar el caso Diff_Ind_Expense_Below_Cap_40_00; el caso queda escrito con la lectura de la spec y lo expondrá el cruce con la implementación.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110-11.6",
+      "summary": "La atribución del gasto entre cónyuges (consorcio conyugal aragonés: «las cantidades satisfechas se atribuirán a ambos cónyuges por partes iguales») no tiene campo en la interfaz congelada: la spec supone que el llamador entrega el gasto ya atribuido a este declarante. Si un futuro consumidor entrega el gasto del matrimonio sin repartirlo, la deducción se duplica sin que el scope pueda detectarlo; conviene dejarlo escrito en el comentario del contrato del módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "110-11 (backend del ticket)",
+      "summary": "El ticket declara la clase de entrada zero_divisor con zero_divisor_fields vacío, pero el scope no recibe ningún divisor: no hay reparto que blindar. La clase se evidencia en este fichero con bases a $0.00 en campos cuyo nombre contiene «base» (general_tax_base y savings_tax_base), que es la evidencia que admite check_boundaries.py, no con un divisor real. Si la intención era cubrir el prorrateo del art. 110-11.6, falta el campo en la spec.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "segunda pasada propia: recálculo exacto con Decimal de los 83 casos parseados del fichero contra la tabla de topes deducida del BOE (1 discrepancia corregida: Joint_At_Individual_Threshold_12500_00, 37,50 → 50,00; después 0 discrepancias)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 128
+    },
+    {
+      "command": "prueba de inclusión: error deliberado en el fichero propio y clerk typecheck para confirmar que el test se compila (revertido después; typecheck final en verde)",
+      "status": "ok",
+      "duration_seconds": 190
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-08 --role oracle",
+      "status": "ok",
+      "duration_seconds": 1
+    }
+  ]
+}
