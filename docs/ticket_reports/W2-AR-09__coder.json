@@ -75,9 +75,24 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_aragon_rent_deductions.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 225.0
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_aragon_rent_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_aragon_rent_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_aragon_rent_deductions.catala_en.md",
+      "status": "ok"
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-AR-09 --coder-branch wave2/W2-AR-09/coder-r2 --oracle-branch wave2/W2-AR-09/oracle-r2 --json",
+      "status": "ok"
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_rent_deductions.catala_en.md",
