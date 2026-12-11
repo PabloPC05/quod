@@ -1,0 +1,357 @@
+"""Tests de `scripts/generate_ccaa_fuzzing.py` (generador del fuzzing autonómico)."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import generate_ccaa_fuzzing  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+FISCAL_TYPES = """> Module Fiscal_types
+
+# Tipos fiscales compartidos
+
+```catala-metadata
+declaration enumeration FilingMode:
+  -- Individual
+  -- Joint
+
+declaration enumeration DisabilityLevel:
+  -- NoDisability
+  -- Between33And65
+  -- AtLeast65
+```
+"""
+
+GALICIA_TEST = """> Module Galicia_test
+> Using Fiscal_types
+
+# Módulo de prueba
+
+```catala-metadata
+declaration enumeration LocalCategory:
+  -- General
+  -- Special
+
+declaration structure LocalExpense:
+  data amount content money
+  data days content integer
+
+declaration scope LocalDeduction:
+  input birth_date content date
+  input amount content money
+  input rate content decimal
+  input filing_mode content Fiscal_types.FilingMode
+  input disability_level content Fiscal_types.DisabilityLevel
+  input category content LocalCategory
+  input expenses content list of LocalExpense
+  input anticipo content optional of decimal
+  input requirements_met content boolean
+  input taxpayers_sharing_deduction content integer
+  output local_deduction content money
+  output regional_gross_tax content money
+  output regional_allowance_adjustment content money
+  output local_average_tax_rate content decimal
+
+declaration scope UnknownDeduction:
+  input weird content SomethingUnknown
+  output unknown_result content money
+```
+
+## Implementación
+
+```catala
+scope LocalDeduction:
+  definition local_deduction equals
+    amount
+  definition regional_gross_tax equals
+    $0
+  definition regional_allowance_adjustment equals
+    $0
+  definition local_average_tax_rate equals
+    0.0
+
+scope UnknownDeduction:
+  definition unknown_result equals
+    $0
+```
+
+Texto de prosa del módulo, sin texto legal copiado.
+"""
+
+# Esqueleto de `wire_wave2.py`: solo la `catala-metadata` congelada, sin implementación.
+GALICIA_SKELETON = """> Module Galicia_skeleton
+
+```catala-metadata
+declaration scope SkeletonDeduction:
+  input amount content money
+  output skeleton_deduction content money
+```
+"""
+
+BACKLOG = {
+    "ccaa": "galicia",
+    "wave": 2,
+    "tickets": [
+        {
+            "id": "W2-GA-99",
+            "module_name": "Galicia_test",
+            "boundary_thresholds": ["$0", "$280.00", "$1,298.35", "9 %", "11,65 %", "En adelante"],
+            "edge_classes": ["negative_money", "zero_divisor", "boundary_dates"],
+        }
+    ],
+}
+
+
+def build_repo(root: Path) -> None:
+    """Repo mínimo: un tipo compartido, un módulo autonómico y el fragmento del Planner."""
+    core = root / "src" / "core" / "fiscal_types.catala_en.md"
+    core.parent.mkdir(parents=True, exist_ok=True)
+    core.write_text(FISCAL_TYPES, encoding="utf-8")
+    module = root / "src" / "ccaa" / "2026" / "galicia" / "galicia_test.catala_en.md"
+    module.parent.mkdir(parents=True, exist_ok=True)
+    module.write_text(GALICIA_TEST, encoding="utf-8")
+    skeleton = root / "src" / "ccaa" / "2026" / "galicia" / "galicia_skeleton.catala_en.md"
+    skeleton.write_text(GALICIA_SKELETON, encoding="utf-8")
+    backlog = root / "docs" / "wave2_backlog"
+    backlog.mkdir(parents=True, exist_ok=True)
+    (backlog / "galicia.json").write_text(json.dumps(BACKLOG), encoding="utf-8")
+    (backlog / "schema.json").write_text(json.dumps({"title": "esquema"}), encoding="utf-8")
+
+
+class ThresholdParsingTest(unittest.TestCase):
+    """Los umbrales del Planner vienen en los dos formatos: importes ingleses y tipos españoles."""
+
+    def test_importes_en_formato_ingles(self) -> None:
+        self.assertEqual(generate_ccaa_fuzzing.parse_money_threshold("$0"), 0)
+        self.assertEqual(generate_ccaa_fuzzing.parse_money_threshold("$12,985.35"), 1_298_535)
+        self.assertEqual(generate_ccaa_fuzzing.parse_money_threshold("$280"), 28_000)
+
+    def test_importes_en_formato_espanol(self) -> None:
+        self.assertEqual(generate_ccaa_fuzzing.parse_money_threshold("$12.985,35"), 1_298_535)
+        self.assertEqual(generate_ccaa_fuzzing.parse_money_threshold("$1.980,00"), 198_000)
+        # Un `$3.000` sin decimales es separador de millar, no 3,00 euros.
+        self.assertEqual(generate_ccaa_fuzzing.parse_money_threshold("$3.000"), 300_000)
+
+    def test_tipos_porcentuales(self) -> None:
+        self.assertEqual(generate_ccaa_fuzzing.parse_rate_threshold("9 %"), (9, 100))
+        self.assertEqual(generate_ccaa_fuzzing.parse_rate_threshold("11,65 %"), (1165, 10_000))
+        self.assertEqual(generate_ccaa_fuzzing.parse_rate_threshold("9,5 %"), (95, 1_000))
+        self.assertEqual(generate_ccaa_fuzzing.parse_rate_threshold("9.5 %"), (95, 1_000))
+
+    def test_lo_que_no_es_una_frontera_no_se_parsea(self) -> None:
+        self.assertIsNone(generate_ccaa_fuzzing.parse_money_threshold("En adelante"))
+        self.assertIsNone(generate_ccaa_fuzzing.parse_money_threshold("9 %"))
+        self.assertIsNone(generate_ccaa_fuzzing.parse_rate_threshold("$280"))
+
+    def test_snake_convierte_el_nombre_publicado_por_clerk(self) -> None:
+        self.assertEqual(generate_ccaa_fuzzing.snake("GaliciaGrossTax"), "galicia_gross_tax")
+        self.assertEqual(generate_ccaa_fuzzing.snake("Madrid"), "madrid")
+
+
+class BacklogTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        build_repo(self.root)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_lee_fronteras_y_edge_classes_por_modulo(self) -> None:
+        boundaries = generate_ccaa_fuzzing.load_backlog(self.root)
+        self.assertEqual(sorted(boundaries), ["Galicia_test"])
+        module = boundaries["Galicia_test"]
+        self.assertEqual(module.money_cents, (0, 28_000, 129_835))
+        self.assertEqual(module.rates, ((9, 100), (1165, 10_000)))
+        self.assertIn("zero_divisor", module.edge_classes)
+
+    def test_el_esquema_del_backlog_se_ignora(self) -> None:
+        self.assertNotIn("schema", generate_ccaa_fuzzing.load_backlog(self.root))
+
+    def test_sin_fragmentos_devuelve_vacio(self) -> None:
+        vacio = self.root / "docs" / "wave2_backlog"
+        for path in vacio.glob("*.json"):
+            path.unlink()
+        self.assertEqual(generate_ccaa_fuzzing.load_backlog(self.root), {})
+
+
+class GenerationTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        build_repo(self.root)
+        self.source, self.summary = generate_ccaa_fuzzing.generate(self.root, ccaa=["galicia"])
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_genera_un_test_por_scope_sorteable(self) -> None:
+        self.assertEqual(self.summary["tests"], 1)
+        self.assertIn("def test_galicia_test_local_deduction(inputs):", self.source)
+        self.assertNotIn("def test_galicia_test_unknown_deduction", self.source)
+
+    def test_el_scope_con_un_tipo_sin_resolver_se_omite_con_su_motivo(self) -> None:
+        self.assertEqual(len(self.summary["omitidos"]), 1)
+        self.assertIn("Galicia_test.UnknownDeduction", self.summary["omitidos"][0])
+        self.assertIn("SomethingUnknown", self.summary["omitidos"][0])
+
+    def test_compila(self) -> None:
+        compile(self.source, "<generado>", "exec")
+
+    def test_omite_los_modulos_sin_implementacion(self) -> None:
+        self.assertEqual(self.summary["esqueletos"], ["Galicia_skeleton"])
+        self.assertNotIn("test_galicia_skeleton", self.source)
+
+    def test_include_skeletons_genera_tambien_los_esqueletos(self) -> None:
+        source, summary = generate_ccaa_fuzzing.generate(
+            self.root, ccaa=["galicia"], include_skeletons=True
+        )
+        self.assertEqual(summary["esqueletos"], [])
+        self.assertIn("def test_galicia_skeleton_skeleton_deduction(inputs):", source)
+
+    def test_detecta_los_scopes_implementados_frente_a_los_declarados(self) -> None:
+        registry = generate_ccaa_fuzzing.Registry.build(self.root)
+        module = registry.module("Galicia_test")
+        self.assertEqual(
+            generate_ccaa_fuzzing.implemented_scopes(self.root, module),
+            {"LocalDeduction", "UnknownDeduction"},
+        )
+        skeleton = registry.module("Galicia_skeleton")
+        self.assertEqual(generate_ccaa_fuzzing.implemented_scopes(self.root, skeleton), set())
+
+    def test_las_entradas_llevan_el_sufijo_in_que_anade_clerk(self) -> None:
+        self.assertIn("birth_date_in=boundary_date()", self.source)
+        self.assertIn("expenses_in=st.lists(", self.source)
+        self.assertFalse(
+            [
+                line
+                for line in self.source.splitlines()
+                if line.strip().startswith("birth_date=")
+            ],
+            "los campos de `<Scope>In` se llaman `<entrada>_in`",
+        )
+
+    def test_los_campos_de_las_estructuras_conservan_su_nombre(self) -> None:
+        self.assertIn("amount=signed_money(extra)", self.source)
+        self.assertIn("days=bounded_integer()", self.source)
+
+    def test_las_fronteras_del_ticket_van_en_la_constante_del_modulo(self) -> None:
+        self.assertIn("GALICIA_TEST_MONEY = (0, 28000, 129835)", self.source)
+        self.assertIn("Decimal(9, 100)", self.source)
+        self.assertIn("Decimal(1165, 10000)", self.source)
+
+    def test_las_estrategias_universales_estan_presentes(self) -> None:
+        self.assertIn("anticipo_in=st.one_of(st.none(), fraction(rates)).map(Option)", self.source)
+        self.assertIn("category_in=enum_of(Galicia_test.LocalCategory)", self.source)
+        self.assertIn("filing_mode_in=enum_of(Fiscal_types.FilingMode)", self.source)
+        self.assertIn("requirements_met_in=st.booleans().map(Bool)", self.source)
+        self.assertIn("taxpayers_sharing_deduction_in=bounded_integer()", self.source)
+
+    def test_las_estrategias_cubren_las_cuatro_fronteras_de_cada_tipo(self) -> None:
+        # money con signo, integer con `-1`, decimal mayor que 1 y fechas frontera.
+        self.assertIn("def signed_money(extra=(), max_cents=50_000_000):", self.source)
+        self.assertIn("Money(-max_cents + offset)", self.source)
+        # Las fronteras van envueltas en el tipo del runtime: un céntimo «pelado» hace
+        # saltar `UncomparableValues` al compararlo con el `Money('0.00')` de un módulo.
+        self.assertIn("tuple(Money(value) for value in thresholds)", self.source)
+        self.assertIn("tuple(Integer(value) for value in INTEGER_THRESHOLDS)", self.source)
+        self.assertIn("INTEGER_THRESHOLDS = (\n    -1, 0, 1, 2, 3,", self.source)
+        self.assertIn("Decimal(3, 2)", self.source)
+        self.assertIn("Date((2024, 2, 29))", self.source)
+        self.assertIn("Date((2026, 12, 31))", self.source)
+        self.assertIn("Date((2026, 1, 1))", self.source)
+
+    def test_aserta_la_no_negatividad_de_las_salidas_en_cuota(self) -> None:
+        self.assertIn("assert int(result.local_deduction) >= 0", self.source)
+        self.assertIn("assert int(result.regional_gross_tax) >= 0", self.source)
+
+    def test_no_aserta_la_no_negatividad_de_un_ajuste_con_signo(self) -> None:
+        self.assertNotIn("assert int(result.regional_allowance_adjustment) >= 0", self.source)
+        self.assertIn("es un ajuste con signo: puede ser negativo", self.source)
+
+    def test_no_captura_excepciones_del_runtime(self) -> None:
+        self.assertNotIn("except Conflict", self.source)
+        self.assertNotIn("except DivisionByZero", self.source)
+        self.assertIn("result = Galicia_test.local_deduction(inputs)", self.source)
+
+    def test_la_dos_veces_el_mismo_resultado(self) -> None:
+        otra, _summary = generate_ccaa_fuzzing.generate(self.root, ccaa=["galicia"])
+        self.assertEqual(otra, self.source)
+
+    def test_lista_los_scopes_implementados(self) -> None:
+        lineas = "\n".join(generate_ccaa_fuzzing.list_modules(self.root, ccaa=["galicia"]))
+        self.assertIn("Galicia_test.LocalDeduction", lineas)
+        self.assertIn("birth_date: date", lineas)
+
+
+class CliTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        build_repo(self.root)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_escribe_el_fichero_pedido(self) -> None:
+        out = self.root / "generated" / "test_galicia.py"
+        with contextlib.redirect_stderr(io.StringIO()):
+            code = generate_ccaa_fuzzing.main(
+                ["--root", str(self.root), "--ccaa", "galicia", "--out", str(out)]
+            )
+        self.assertEqual(code, 0)
+        texto = out.read_text(encoding="utf-8")
+        self.assertIn("def test_galicia_test_local_deduction(inputs):", texto)
+        compile(texto, str(out), "exec")
+
+    def test_sin_modulos_que_generar_falla(self) -> None:
+        with contextlib.redirect_stderr(io.StringIO()):
+            code = generate_ccaa_fuzzing.main(
+                ["--root", str(self.root), "--ccaa", "madrid"]
+            )
+        self.assertEqual(code, 1)
+
+    def test_list_no_genera(self) -> None:
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = generate_ccaa_fuzzing.main(["--root", str(self.root), "--list"])
+        self.assertEqual(code, 0)
+        self.assertIn("Galicia_test.LocalDeduction", buffer.getvalue())
+
+
+class RepositorioActualTest(unittest.TestCase):
+    """El generador tiene que cubrir toda la capa autonómica implementada del repo."""
+
+    def test_genera_la_capa_autonomica_implementada_sin_omitir_scopes(self) -> None:
+        source, summary = generate_ccaa_fuzzing.generate(REPO_ROOT)
+        self.assertEqual(summary["omitidos"], [], "ningún tipo de la capa autonómica sin resolver")
+        self.assertGreaterEqual(summary["tests"], 40, "un test por scope implementado")
+        self.assertEqual(summary["tests"], len(summary["scopes"]))
+        compile(source, "<generado>", "exec")
+
+    def test_los_esqueletos_de_la_oleada_2b_no_se_fuzzean(self) -> None:
+        _source, summary = generate_ccaa_fuzzing.generate(REPO_ROOT)
+        # El cierre de la comunidad es el último ticket que se implementa: sigue siendo esqueleto
+        # mientras la tanda avanza (Valencia_scale ya está implementado desde W2-CV-01).
+        self.assertIn("Valencia_tax_liability", summary["esqueletos"])
+        self.assertNotIn("Valencia_tax_liability", summary["modulos"])
+        self.assertIn("Valencia_scale", summary["modulos"])
+
+    def test_cubre_galicia_y_madrid(self) -> None:
+        modulos = set(generate_ccaa_fuzzing.generate(REPO_ROOT)[1]["modulos"])
+        self.assertIn("Galicia_scale", modulos)
+        self.assertIn("Madrid_regional_gross_tax", modulos)
+
+
+if __name__ == "__main__":
+    unittest.main()

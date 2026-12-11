@@ -27,6 +27,13 @@ El orquestador **exige la `catala-metadata` congelada antes de lanzar** al Coder
 sin ella los dos escribirían contra dos lecturas distintas de la norma. `verify-scope` cierra
 el contrato de archivos por rol y es la puerta de la auditoría *streaming* por rama.
 
+Los prompts del Coder y del Oracle no mandan leer siete documentos enteros (2.978 líneas): llevan
+incrustado el **extracto exacto del BOE** que el ticket tiene fijado en `source_lines`
+(`extract_boe_excerpts`, con techo de 450 líneas y las redacciones de 2027 solo citadas como
+excluidas), una **chuleta de 20 líneas** con las reglas duras de Catala 1.3.2 y de los ADR, y solo los
+**apartados de ADR** que nombran el ticket o su comunidad y sus artículos (`relevant_adr_excerpts`).
+La lista completa de ADR sigue en el prompt como consulta si surge una duda.
+
 Uso:
     python3 scripts/orchestrate_wave2.py list [--ccaa galicia]
     python3 scripts/orchestrate_wave2.py prompt-planner <ccaa>
@@ -43,9 +50,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import textwrap
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -354,6 +363,379 @@ def adr_reading_list(root: Path) -> str:
     return ", ".join(f"`{path}`" for path in adr_paths(root)) or "(ninguno)"
 
 
+# --------------------------------------------------------------------------------------------
+# Chuleta de reglas duras (Coder y Oracle)
+# --------------------------------------------------------------------------------------------
+
+# Las reglas que un Coder no puede incumplir y que hasta ahora solo estaban en `docs/CATALA_1X_SPEC.md`
+# (115 líneas), los ADR (1.500 líneas entre todos) y `AGENTS.md`. Se incrustan en 15-20 líneas: el
+# texto completo se queda como consulta, pero el agente arranca sabiendo lo que rompe el repo.
+CHEATSHEET = (
+    "## Chuleta de reglas duras (Catala 1.3.2) — incumplirlas deja el repo en rojo\n"
+    "- Dinero con `$`, **nunca** `€` (no parsea en `catala_en`), y dos decimales como mucho.\n"
+    "- Booleanos `and` / `or`; la negación `not (…)`, **con paréntesis**.\n"
+    "- Contrato de cada entrada en un comentario: `-- campo: valor` (qué entrega el llamador y con qué cita).\n"
+    "- `Money.min` / `Money.max` con paréntesis en el segundo argumento: `Money.max of $0, (a - b)`.\n"
+    "- `Decimal.truncate` / `integer of` truncan hacia cero en **unidades**, no en céntimos: para dos\n"
+    "  decimales, multiplica por 100, trunca a `integer` y divide por 10.000 (ADR 003 §3.e).\n"
+    "- `label` / `exception` para las excepciones legales: prohibido `not cond_B` para silenciar un\n"
+    "  `Conflict` (`AGENTS.md` §1.2); encadena excepciones, nunca hermanas.\n"
+    "- Redondeo único (ADR 003 §3.d): la cadena en `decimal` y una sola conversión a `money`, nunca dos\n"
+    "  productos o divisiones encadenados sobre `money`.\n"
+    "- Suelo `$0` en toda deducción y en **cada sumando** por separado (ADR 003 §4.1).\n"
+    "- Cuotas de titularidad, porcentajes y fracciones que prorratean se acotan en `[0, 1]` (ADR 003 §3.e.2).\n"
+    "- Divisores a salvo de cero con `Integer.max of (n, 1)`.\n"
+    "- En una escala el límite es del tramo inferior y la «cuota íntegra» del BOE cierra la comprobación\n"
+    "  (ADR 003 §1.2).\n"
+    "- Un test por frontera: cada umbral `u` en `u-0.01`, `u` y `u+0.01`; `$0` en `$0` y `$0.01`.\n"
+    "- Prohibido un `/tmp` fijo: `mktemp -d` o un directorio del worktree sin commitear.\n"
+    "- Los ADR mandan: el de abajo resuelve tus artículos y tu módulo lo cumple; si la spec congelada\n"
+    "  contradice el BOE, ábrelo como duda, no lo cambies.\n"
+)
+
+
+# --------------------------------------------------------------------------------------------
+# Extracto exacto del BOE que el ticket tiene fijado
+# --------------------------------------------------------------------------------------------
+
+# Techo del texto legal que se incrusta en un prompt. Los tickets de la Oleada 2 apuntan a ficheros
+# de 1.400 a 7.000 líneas y el agente solo necesita su rango: por encima de este techo el prompt
+# deja de pegar bloques y dice cuáles quedan para lectura selectiva, en vez de cortar en silencio.
+BOE_EXCERPT_LINE_CEILING = 450
+
+# Una referencia con rango es `ruta:inicio-fin`, con las líneas 1-indexadas e inclusivas.
+_SOURCE_RANGE = re.compile(r"^(?P<path>.+):(?P<start>\d+)-(?P<end>\d+)$")
+
+# Redacciones con efectos 1 de enero de 2027: `AGENTS.md` §5.10 manda excluirlas. La etiqueta del
+# Planner las marca (`nota_2027_excluida`) y lo único admisible es citarlas como excluidas, jamás
+# pegarlas como si fueran texto vigente.
+_EXCLUDED_MARKERS = ("excluida", "excluido", "2027")
+
+
+def source_line_refs(ticket: dict) -> list[tuple[str, str]]:
+    """Pares `(etiqueta, referencia)` de `ticket['source_lines']`.
+
+    El Planner lo escribe como dict `{etiqueta: "sources/…md:A-B"}`. Se acepta también una lista de
+    referencias sueltas (la etiqueta es la propia referencia) para no romper un fragmento que las
+    escriba así.
+    """
+    raw = ticket.get("source_lines")
+    if isinstance(raw, dict):
+        return [(str(label), str(ref)) for label, ref in raw.items() if isinstance(ref, str)]
+    if isinstance(raw, list):
+        return [(str(ref), str(ref)) for ref in raw if isinstance(ref, str)]
+    return []
+
+
+def _excluded_in_2027(label: str) -> bool:
+    """Si la etiqueta de `source_lines` nombra una redacción de 2027 (o ya marcada como excluida)."""
+    folded = label.lower()
+    return any(marker in folded for marker in _EXCLUDED_MARKERS)
+
+
+def extract_boe_excerpts(root: Path, ticket: dict) -> dict:
+    """Texto literal que el ticket tiene fijado, con sus rangos ya resueltos contra `sources/`.
+
+    Devuelve un dict con cinco listas y el recuento de líneas:
+
+    - `blocks`: `{label, ref, path, start, end, text, lines}` con el texto exacto de `sources/`, líneas
+      1-indexadas e inclusivas, listo para pegar byte a byte.
+    - `excluded`: las etiquetas de redacción 2027. **Su texto no se lee**: van como aviso
+      «EXCLUIDO (redacción 2027, NO copiar)».
+    - `optional`: referencias sin `:A-B` (una ruta con su artículo entre paréntesis) o rutas que no
+      existen en este checkout. Se citan como lectura opcional y no fallan.
+    - `omitted`: bloques que no caben en `BOE_EXCERPT_LINE_CEILING`, con su número de líneas.
+    - `total_lines`, `ceiling`: lo que se ha incrustado y el techo que se aplicó.
+    """
+    blocks: list[dict] = []
+    excluded: list[dict] = []
+    optional: list[dict] = []
+    omitted: list[dict] = []
+    total = 0
+
+    for label, ref in source_line_refs(ticket):
+        if _excluded_in_2027(label):
+            excluded.append({"label": label, "ref": ref.strip()})
+            continue
+
+        match = _SOURCE_RANGE.match(ref.strip())
+        lines: list[str] | None = None
+        start = end = 0
+        path_text = ""
+        if match is not None:
+            path_text = match.group("path")
+            start, end = int(match.group("start")), int(match.group("end"))
+            source = root / path_text
+            if source.is_file() and start >= 1 and end >= start:
+                content = source.read_text(encoding="utf-8").splitlines()
+                if start <= len(content):
+                    end = min(end, len(content))
+                    lines = content[start - 1 : end]
+
+        if lines is None:
+            optional.append({"label": label, "ref": ref.strip()})
+            continue
+
+        if total + len(lines) > BOE_EXCERPT_LINE_CEILING:
+            omitted.append({"label": label, "ref": ref.strip(), "lines": len(lines)})
+            continue
+
+        blocks.append(
+            {
+                "label": label,
+                "ref": ref.strip(),
+                "path": path_text,
+                "start": start,
+                "end": end,
+                "text": "\n".join(lines),
+                "lines": len(lines),
+            }
+        )
+        total += len(lines)
+
+    return {
+        "blocks": blocks,
+        "excluded": excluded,
+        "optional": optional,
+        "omitted": omitted,
+        "total_lines": total,
+        "ceiling": BOE_EXCERPT_LINE_CEILING,
+    }
+
+
+def _fence_for(text: str) -> str:
+    """Valla de código que no choca con el texto incrustado."""
+    fence = "```"
+    while fence in text:
+        fence += "`"
+    return fence
+
+
+def render_boe_excerpts(excerpts: dict, norm_line: str = "") -> str:
+    """Sección del prompt con el texto literal del BOE ya resuelto."""
+    norm = f"Norma fijada de la comunidad (el único texto admisible): `{norm_line}`.\n" if norm_line else ""
+    if excerpts["blocks"]:
+        count = (
+            f"Son {excerpts['total_lines']} líneas exactas de `sources/`, sacadas de los `source_lines`\n"
+            f"del ticket (techo {excerpts['ceiling']}). Pégalo **intacto**: `scripts/check_legal_text.py`\n"
+            "compara párrafo a párrafo contra `sources/`; prohibido resumir o parafrasear. Si te hace\n"
+            "falta un párrafo que no está aquí, ábrelo en `sources/` con la ruta y las líneas de su bloque.\n"
+        )
+    else:
+        count = (
+            "El ticket no declara `source_lines` con rango, así que aquí no se incrusta texto legal:\n"
+            "léelo en la norma fijada y cita las líneas en el cierre.\n"
+        )
+    parts = [f"## Texto literal fijado del BOE (listo para copiar byte a byte)\n\n{norm}{count}"]
+    for block in excerpts["blocks"]:
+        fence = _fence_for(block["text"])
+        parts.append(
+            f"### {block['label']} — `{block['path']}` líneas {block['start']}–{block['end']}\n"
+            f"\n{fence}text\n{block['text']}\n{fence}\n"
+        )
+    if excerpts["excluded"]:
+        parts.append(
+            "### Redacciones de 2027 excluidas (no son texto vigente)\n"
+            "\n"
+            + "\n".join(
+                f"- EXCLUIDO (redacción 2027, NO copiar): {item['ref']}" for item in excerpts["excluded"]
+            )
+            + "\n"
+        )
+    if excerpts["optional"]:
+        parts.append(
+            "### Lectura opcional (sin rango fijado o ruta ausente en este checkout)\n"
+            "\n"
+            + "\n".join(f"- `{item['ref']}`" for item in excerpts["optional"])
+            + "\n"
+        )
+    if excerpts["omitted"]:
+        parts.append(
+            f"### Fuera del techo de {excerpts['ceiling']} líneas: lectura selectiva\n"
+            "\n"
+            "No pegados para no inflar el prompt; ábrelos solo si te hacen falta:\n"
+            "\n"
+            + "\n".join(
+                f"- `{item['label']}`: `{item['ref']}` ({item['lines']} líneas)"
+                for item in excerpts["omitted"]
+            )
+            + "\n"
+        )
+    return "\n".join(parts)
+
+
+# --------------------------------------------------------------------------------------------
+# ADR filtrados al ticket
+# --------------------------------------------------------------------------------------------
+
+_ADR_HEADING = re.compile(r"^(?P<hashes>#{1,6})\s+(?P<title>\S.*)$")
+_ADR_SECTION_NUMBER = re.compile(r"^(?P<number>\d+(?:\s+bis)?)[.)]\s")
+
+# Normas estatales: sus artículos no identifican un apartado de ADR autonómico y sus convenciones
+# (arts. 56.3, 61.4.ª, 74, 76, 77) ya están en la chuleta y en los ADR 003/004. Se usan solo para el
+# respaldo por comunidad, no para seleccionar apartados.
+_STATE_NORM_PREFIXES = ("LIRPF", "RIRPF", "LIS", "LIVA", "TRLITPyAJD")
+
+
+def _fold(text: str) -> str:
+    """Texto comparable: sin acentos, sin guiones bajos ni medios y con espacios simples."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    without_accents = "".join(char for char in decomposed if not unicodedata.combining(char))
+    compact = without_accents.replace("-", " ").replace("_", " ")
+    return " ".join(compact.lower().split())
+
+
+def _mentions(haystack: str, needle: str) -> bool:
+    """Si `needle` aparece en `haystack` como palabra completa (evita `612 1` dentro de `612 13`)."""
+    if not needle:
+        return False
+    return re.search(rf"(?<![0-9a-z]){re.escape(needle)}(?![0-9a-z])", haystack) is not None
+
+
+def adr_sections(root: Path = ROOT) -> list[dict]:
+    """Apartados numerados de los ADR (`###`/`####`), con su cuerpo y el epígrafe que los contiene.
+
+    El ADR se parte por encabezados de nivel 3 o más; un encabezado de nivel 1 o 2 cierra el
+    apartado en curso (es el título del ADR o una sección general como «Decisión adoptada»). Así
+    cada apartado se puede incrustar solo, sin arrastrar el ADR entero.
+    """
+    sections: list[dict] = []
+    for rel in adr_paths(root):
+        text = (root / rel).read_text(encoding="utf-8")
+        current: dict | None = None
+        parent = ""
+        for line in text.splitlines():
+            heading = _ADR_HEADING.match(line)
+            level = len(heading.group("hashes")) if heading else 0
+            if heading and level >= 3:
+                current = {"adr": rel, "title": heading.group("title").strip(), "parent": parent, "body": []}
+                sections.append(current)
+                if level == 3:
+                    # Un `### 12. …` numerado es un apartado más; el epígrafe contenedor es el
+                    # `### Comunitat Valenciana` que lo precede, no el apartado anterior.
+                    parent = "" if _ADR_SECTION_NUMBER.match(current["title"]) else current["title"]
+                continue
+            if heading and level <= 2:
+                current = None
+                parent = ""
+                continue
+            if current is not None:
+                current["body"].append(line)
+
+    for section in sections:
+        section["body"] = "\n".join(section["body"]).strip()
+        number = _ADR_SECTION_NUMBER.match(section["title"])
+        section["number"] = number.group("number") if number else ""
+        # El epígrafe contenedor cuenta como contexto: en el ADR 005 los apartados se numeran por
+        # comunidad (`### Comunitat Valenciana` → `#### 12. …`, que es el apartado 12 de la CV).
+        section["folded"] = _fold(f"{section['title']}\n{section['parent']}\n{section['body']}")
+        section["header_folded"] = _fold(f"{section['title']}\n{section['parent']}")
+    return [section for section in sections if section["body"]]
+
+
+def section_label(section: dict) -> str:
+    """`ADR §12 (Comunitat Valenciana)` para citar un apartado concreto sin ambigüedad."""
+    reference = f"§{section['number']}" if section["number"] else section["title"]
+    return f"{reference} ({section['parent']})" if section["parent"] else reference
+
+
+def _article_needles(article: str) -> list[str]:
+    """Formas con las que un ADR cita un artículo del ticket.
+
+    `Galicia 5.Tres` se busca entero y como `5.Tres`, que es la forma abreviada del ADR. Un artículo
+    de numeración simple (`Andalucía 9`) **no** se busca como `9` —un dígito suelto aparece en
+    cualquier apartado—: se busca como `art. 9`, `arts. 9` o `artículo 9`. Los artículos estatales
+    (`LIRPF 74`) no se usan para filtrar: sus convenciones están en la chuleta y en el ADR 003.
+    """
+    text = str(article).strip()
+    if not text:
+        return []
+    needles = [_fold(text)]
+    head, _, body = text.partition(" ")
+    if not body or head.upper() in _STATE_NORM_PREFIXES:
+        return needles
+    if body.isdigit():
+        needles.extend(_fold(f"{prefix} {body}") for prefix in ("art.", "arts.", "artículo"))
+    else:
+        needles.append(_fold(body))
+    return needles
+
+
+def _relevance_needles(ticket: dict, backlog: dict) -> tuple[list[str], list[str], list[str]]:
+    """(agujas del ticket, agujas de sus artículos, agujas de su comunidad) para filtrar los ADR."""
+    ticket_needles: list[str] = []
+    ticket_id = str(ticket.get("id") or "")
+    if ticket_id:
+        ticket_needles.append(_fold(ticket_id))
+    article_needles: list[str] = []
+    for article in ticket.get("articles") or []:
+        article_needles.extend(_article_needles(article))
+    ccaa = str(ticket.get("ccaa") or backlog.get("ccaa") or "")
+    ccaa_needles = [_fold(ccaa)] if ccaa else []
+    return (
+        [needle for needle in ticket_needles if needle],
+        [needle for needle in article_needles if needle],
+        [needle for needle in ccaa_needles if needle],
+    )
+
+
+def relevant_adr_excerpts(root: Path, ticket: dict, backlog: dict) -> dict:
+    """Los apartados de ADR que hablan de este ticket, no los siete ADR enteros.
+
+    Un apartado entra si nombra el `id` del ticket, o si nombra **su comunidad y uno de sus
+    artículos** (la comunidad sola es demasiado amplia, y el artículo solo choca con otra comunidad
+    que numera igual: el art. 5.Cuatro de Extremadura no es el de Galicia). Si nada lo nombra, se cae
+    al respaldo por comunidad; si tampoco, `sections` queda vacío y `basis` en `""`, y el prompt deja
+    la lista completa de ADR como consulta.
+    """
+    ticket_needles, article_needles, ccaa_needles = _relevance_needles(ticket, backlog)
+    sections = adr_sections(root)
+
+    def names_ticket(section: dict) -> bool:
+        return any(_mentions(section["folded"], needle) for needle in ticket_needles)
+
+    def in_community(section: dict) -> bool:
+        # Solo el encabezado: el cuerpo cita a las demás comunidades como precedente («las escalas
+        # ya integradas —Andalucía (art. 23) y Madrid (art. 1)—»), y eso no es un apartado andaluz.
+        return any(_mentions(section["header_folded"], needle) for needle in ccaa_needles)
+
+    def names_article(section: dict) -> bool:
+        return any(_mentions(section["folded"], needle) for needle in article_needles)
+
+    selected = [s for s in sections if names_ticket(s) or (in_community(s) and names_article(s))]
+    basis = "ticket"
+    if not selected:
+        selected = [s for s in sections if in_community(s)]
+        basis = "comunidad" if selected else ""
+    return {"sections": selected, "basis": basis, "adrs": adr_paths(root)}
+
+
+def render_adr_excerpts(relevant: dict, root: Path = ROOT) -> str:
+    """Sección del prompt con los apartados de ADR que aplican al ticket."""
+    intro = (
+        "## ADR que aplican a este ticket (solo los apartados que lo mencionan)\n"
+        "\n"
+        "No los leas enteros: aquí está lo que un ADR dice de tus artículos, y manda sobre tu lectura.\n"
+    )
+    if not relevant["sections"]:
+        consult = ", ".join(f"`{path}`" for path in relevant["adrs"]) or "(ninguno)"
+        return (
+            f"{intro}\nNingún apartado de los ADR menciona este ticket ni sus artículos. Si te surge una\n"
+            f"duda, consulta solo el que corresponda: {consult}.\n"
+        )
+
+    reason = (
+        "elegidos porque nombran el ticket o sus artículos"
+        if relevant["basis"] == "ticket"
+        else "elegidos porque nombran esta comunidad (ninguno cita el ticket por su nombre)"
+    )
+    consult = ", ".join(f"`{path}`" for path in relevant["adrs"]) or "(ninguno)"
+    parts = [f"{intro}\nSon {len(relevant['sections'])} apartados {reason}. Lista completa de ADR, solo\npara consulta si ninguno resuelve tu duda: {consult}.\n"]
+    for section in relevant["sections"]:
+        parts.append(f"### `{section['adr']}` {section_label(section)}\n\n{section['body']}\n")
+    return "\n".join(parts)
+
+
 def build_planner_prompt(root: Path, ccaa: str) -> str:
     norm_line, norm_id = norm_references(root, ccaa)
     identifier = COMMON_REGIME_CCAA.get(ccaa, "?")
@@ -530,17 +912,13 @@ def build_coder_prompt(root: Path, ticket: dict, backlog: dict) -> str:
     scopes = "\n".join(f"- {scope}" for scope in ticket.get("scopes") or []) or "- (los de la spec)"
     thresholds = ", ".join(str(t) for t in ticket.get("boundary_thresholds") or []) or "(no aplica)"
     articles = ", ".join(str(a) for a in ticket.get("articles") or [])
+    target_file = str(ticket.get("target_file") or "")
+    test_file = str(ticket.get("test_file") or "")
     return f"""Proyecto Quod: Oleada 2 (capa territorial del IRPF), rol **Catala Coder**.
 Ticket `{ticket_id}` — comunidad `{ccaa}` — artículos: {articles}.
 
-Lee ANTES de escribir nada, enteros: `AGENTS.md` (§2, §3 y §5), `docs/CATALA_1X_SPEC.md`,
-`docs/GLOSSARY.md`, `sources/README.md` y todos los ADR: {adr_reading_list(root)}. Los ADR
-mandan sobre tu lectura: si uno resuelve una duda de tus artículos o fija un caso de control, tu
-módulo lo cumple y tus tests lo incluyen.
-
-Texto legal fijado: `{norm_line}`. Copia el texto del BOE **literalmente**; prohibido resumir o
-parafrasear (`scripts/check_legal_text.py` compara párrafo a párrafo contra `sources/`).
-
+{CHEATSHEET}
+{render_boe_excerpts(extract_boe_excerpts(root, ticket), norm_line)}
 ## Spec congelada por el Planner (no la cambies)
 
 Esta es la `catala-metadata` congelada del ticket, con su huella
@@ -561,34 +939,41 @@ Scopes obligatorios:
 Umbrales de frontera del backlog (los válidos son los del texto legal; cada umbral `u` lleva tests
 en `u-0.01`, `u` y `u+0.01`, y `$0` en `$0` y `$0.01`): {thresholds}
 
+{render_adr_excerpts(relevant_adr_excerpts(root, ticket, backlog), root)}
 ## Archivos que puedes crear o editar
 
-- `{ticket.get('target_file')}` (tu módulo)
-- `{ticket.get('test_file')}` (tus tests de frontera)
+- `{target_file}` (tu módulo)
+- `{test_file}` (tus tests de frontera)
 - `{report_path(ticket_id, 'coder')}` (cierre JSON)
+- `docs/glossary_proposals/{ticket_id}.md` (solo si propones un término nuevo para `docs/GLOSSARY.md`)
 
 Cualquier otro cambio hace fallar `verify-scope`. **No escribas ni leas el fichero del Oracle**
 (`{ticket.get('oracle_test_file')}`): sus casos son ciegos y verlos invalida la auditoría.
 
-## Reglas del contrato
+## Verificación (rápida: una sola sesión de `nix develop`)
 
-- `label`/`exception` para las excepciones legales; prohibido `not cond_B` para silenciar un
-  `Conflict` (`AGENTS.md` §1.2). Las condiciones `not` que sean literales del BOE se justifican en
-  el comentario del módulo.
-- Nombres: los de la spec congelada y `docs/GLOSSARY.md`; un término nuevo se propone en
-  `docs/glossary_proposals/{ticket_id}.md`.
-- Redondeo único (ADR 003 §3.d): la cadena se calcula en `decimal` y se convierte a `money` una
-  sola vez; nunca dos productos o divisiones encadenados sobre `money`.
-- Todo dato que la norma no define entra como `input` documentado; prohibido inventar cifras.
+Mientras escribes, itera **solo** con el intérprete: detecta el error de sintaxis o de contrato en
+segundos y no compila los tres backends para nada (el cruce compilado lo corre
+`cross_check_wave2.py` al fusionar tu rama con la del Oracle).
 
-## Comprobaciones antes de cerrar (todo en verde)
+**Toda** llamada a `clerk` va dentro de `scripts/clerk_slot.sh`: la máquina admite como mucho dos
+compilaciones a la vez (`flock`) y el script espera su plaza; no lo saltes ni lances `clerk` suelto.
 
-1. `LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'` — global: el
-   typecheck es del proyecto entero, no de tu módulo.
-2. `LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test'` **solo de tu
-   módulo**: los tests de los demás módulos son de sus tickets y no bloquean tu entrega.
-3. `python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures` (el índice y la puerta de cierres los completa el Integrador al fusionar, cuando ya existe el Oracle) y `python3 scripts/check_contracts.py`.
-4. `python3 scripts/orchestrate_wave2.py verify-scope {ticket_id} --role coder`.
+- Iteración: `LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret {test_file}'`
+
+Puerta de cierre, en este orden y con **una sola** invocación a `nix develop`:
+
+1. `LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret {test_file}'`
+   — el `typecheck` es del proyecto entero (siempre); el `test` es **solo de tu módulo**.
+2. `python3 scripts/check_legal_text.py --file {target_file}` — compara tu texto párrafo a párrafo
+   contra `sources/` en 0,3 s. Si este checkout aún no tiene `--file` (llega con la fusión de
+   `Pipe 3/4` y responde «unrecognized arguments»), corre `python3 scripts/check_legal_text.py` sin
+   argumentos (~58 s) y espera: no lo omitas.
+3. `python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/orchestrate_wave2.py verify-scope {ticket_id} --role coder`
+   — el texto legal ya lo comprobó el paso 2 (de ahí `--skip-legal-text`) y el índice de símbolos y la
+   puerta de cierres los completa el Integrador al fusionar.
+
+No corras `clerk test` de otros módulos ni `--backend ocaml|python|c`: son de sus tickets y del cruce.
 
 ## Cierre JSON obligatorio
 
@@ -608,6 +993,7 @@ def build_oracle_prompt(root: Path, ticket: dict, backlog: dict) -> str:
     articles = ", ".join(str(a) for a in ticket.get("articles") or [])
     thresholds = ", ".join(str(t) for t in ticket.get("boundary_thresholds") or []) or "(no aplica)"
     edges = ", ".join(str(e) for e in ticket.get("edge_classes") or []) or "(no declaradas)"
+    oracle_test_file = str(ticket.get("oracle_test_file") or "")
     return f"""Proyecto Quod: Oleada 2 (capa territorial del IRPF), rol **Test & Oracle**.
 Ticket `{ticket_id}` — comunidad `{ccaa}` — artículos: {articles} — módulo `{ticket.get('module_name')}`.
 
@@ -616,24 +1002,23 @@ forman parte de tu material y no se te dan sus rutas a propósito. Tu valor es q
 deduzcan del texto legal y de la spec, no de la implementación: si un caso falla, el hallazgo es
 que el módulo o la spec están mal, y se escala con el cierre JSON.
 
-Material que sí tienes:
+{CHEATSHEET}
+{render_boe_excerpts(extract_boe_excerpts(root, ticket), norm_line)}
+## Spec congelada por el Planner (material de trabajo, no la edites)
 
-1. El texto legal fijado: `{norm_line}`. Léelo entero en la parte de tus artículos.
-2. La spec congelada por el Planner (huella
-   `{ticket.get('catala_metadata_sha256') or backlog.get('freeze', {}).get('catala_metadata_sha256')}`):
+Huella `{ticket.get('catala_metadata_sha256') or backlog.get('freeze', {}).get('catala_metadata_sha256')}`.
+Si contradice el BOE, no la cambies: ábrelo como duda.
 
 ```catala-metadata
 {metadata}
 ```
 
-3. Los ADR del proyecto, enteros: {adr_reading_list(root)}. Si un ADR resuelve una duda de
-   tus artículos o fija un caso de control, ese caso es obligatorio en tus tests.
-4. Tu fichero de tests: `{ticket.get('oracle_test_file')}`.
-
+{render_adr_excerpts(relevant_adr_excerpts(root, ticket, backlog), root)}
 ## Qué escribes
 
 Un fichero `.catala_en.md` de tests con escenarios `#[test]` independientes y valores esperados
-**deducidos del texto legal a mano** (no de una ejecución). Cubre, como mínimo:
+**deducidos del texto legal a mano** (no de una ejecución). Tu fichero: `{oracle_test_file}`.
+Cubre, como mínimo:
 
 - Las fronteras de cada umbral declarado: `u-0.01`, `u` y `u+0.01` de cada importe y el valor
   exacto de los umbrales en años o porcentajes. Umbrales del backlog: {thresholds}.
@@ -646,14 +1031,18 @@ Un fichero `.catala_en.md` de tests con escenarios `#[test]` independientes y va
 
 ## Comprobaciones y cierre
 
-1. `LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'`.
+**Toda** llamada a `clerk` va dentro de `scripts/clerk_slot.sh`: la máquina admite como mucho dos
+compilaciones a la vez (`flock`) y el script espera su plaza; no lo saltes ni lances `clerk` suelto.
+
+1. `LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'` (una sola
+   sesión de `nix develop`; el `typecheck` es del proyecto entero).
 2. **Tu puerta es `clerk typecheck` en verde**, que prueba que tus tests encajan con la
    `catala-metadata` congelada. NO ejecutes `clerk test` como criterio de entrega: trabajas en
    paralelo al Coder sobre un esqueleto sin lógica y tus aserciones fallarían por construcción.
    El cruce de tus tests contra la implementación lo hace la auditoría *streaming* al juntar las
    dos ramas.
 3. `python3 scripts/orchestrate_wave2.py verify-scope {ticket_id} --role oracle`: solo puedes
-   haber tocado `{ticket.get('oracle_test_file')}` y `{report_path(ticket_id, 'oracle')}`.
+   haber tocado `{oracle_test_file}` y `{report_path(ticket_id, 'oracle')}`.
 4. Escribe `{report_path(ticket_id, 'oracle')}` con `docs/ticket_reports/schema.json`, con
    `open_doubts` para cada discrepancia entre la spec congelada y el texto legal (severidad
    `alta` y `needs_adr: true` si la spec contradice el BOE).

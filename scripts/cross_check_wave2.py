@@ -49,6 +49,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import orchestrate_wave2  # noqa: E402  (hermano del script, no un paquete)
 
 ROOT = Path(__file__).resolve().parents[1]
+# Plaza de compilación compartida por toda la máquina (`flock`, 2 por defecto): ver el script.
+CLERK_SLOT = str(ROOT / "scripts" / "clerk_slot.sh")
 
 BACKENDS = ("ocaml", "python", "c")
 BASE_BRANCH = "main"
@@ -359,7 +361,7 @@ def cross_check(
         )
 
         report["typecheck"] = typecheck_status(
-            run(["nix", "develop", "--command", "clerk", "typecheck"], worktree.path)
+            run(["nix", "develop", "--command", CLERK_SLOT, "clerk", "typecheck"], worktree.path)
         )
         if report["typecheck"]["status"] != "ok":
             # Sin typecheck no hay nada que ejecutar: se informa y no se pierde el resumen.
@@ -372,6 +374,7 @@ def cross_check(
                         "nix",
                         "develop",
                         "--command",
+                        CLERK_SLOT,
                         "clerk",
                         "test",
                         "--backend",

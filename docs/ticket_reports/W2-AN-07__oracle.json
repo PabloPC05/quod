@@ -1,0 +1,117 @@
+{
+  "ticket_id": "W2-AN-07",
+  "role": "oracle",
+  "module": "Andalucia_disability_deductions",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$25,000.00",
+    "$30,000.00",
+    "$150.00",
+    "$100.00",
+    "33 %",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "16.2 y 17.2",
+      "summary": "«la suma de las bases imponibles general y del ahorro no sea superior a 25.000 euros … o a 30.000 euros» se modela como general_tax_base + savings_tax_base <= $25,000.00 (individual) o <= $30,000.00 (conjunta). El valor exacto del umbral cumple y u + 0,01 no (ADR 003 §1.1) y la magnitud limitada es la suma, no cada base: 12.500,00 + 12.500,00 = 25.000,00 da los 150,00 del art. 16 aunque ninguna base llegue sola al umbral, y 25.000,00 + 0,01 en la base del ahorro deja la deducción en 0,00. Los dos umbrales se prueban en u - 0,01, u y u + 0,01 en las cuatro combinaciones de artículo y modalidad, más el caso que cruza la frontera equivocada (25.000,01 en conjunta sí deduce, 30.000,00 en individual no).",
+      "adr": "003"
+    },
+    {
+      "article": "3.1 y 16.1",
+      "summary": "La «consideración de personas con discapacidad» del art. 3.1 (grado igual o superior al 33 por ciento) se traduce a la enumeración como cualquier constructor distinto de None: Between33And65 (que arranca en el 33 %) y AtLeast65 dan los 150,00 del art. 16.1 y None no. La cuantía no se gradúa: el grado del 65 % o superior cobra los mismos 150,00. La frontera es de enumeración, porque Fiscal_types.DisabilityLevel no lleva el grado numérico.",
+      "adr": null
+    },
+    {
+      "article": "17.1",
+      "summary": "«un grado de discapacidad igual o superior al 65%» es Fiscal_types.DisabilityLevel.AtLeast65: el valor exacto del 65 % deduce y Between33And65 (33 % a 64 %) no, aunque cumpla el umbral del 33 % del art. 3.1. Se prueba el grado exacto del 65 % y el escalón inmediatamente inferior de la enumeración.",
+      "adr": null
+    },
+    {
+      "article": "17.1",
+      "summary": "«que no sean declarantes por tributación individual del impuesto en el ejercicio» es un requisito negativo sobre spouse_or_partner_files_individual_return: false cumple y true anula los 100,00 aunque el grado sea del 65 % y las bases estén exactamente en el umbral. Es un hecho que el módulo no puede deducir de sus entradas, así que entra del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "16.1 y 17.1",
+      "summary": "Las dos deducciones son cuantías legales fijas (150,00 y 100,00 euros): no hay porcentaje, producto, división ni prorrateo, así que no hay redondeo que probar y el importe no se reduce cuando las bases son pequeñas. Con bases a cero y con bases de 0,01 la deducción es la íntegra, y el suelo en $0 del ADR 003 §4.1 no llega a activarse porque una cuantía fija nunca es negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "16.2 y 17.2",
+      "summary": "Las bases negativas entran en la suma con su signo (art. 48.a LIRPF): -10.000,00 + 35.000,00 = 25.000,00 deduce y -10.000,00 + 35.000,01 = 25.000,01 no, y con las dos bases negativas (-3.000,00) la deducción sigue siendo la cuantía legal íntegra, nunca un importe negativo. Es la evidencia de la clase negative_money, que el scope no corrige ni reinterpreta (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "17.3",
+      "summary": "La incompatibilidad entre las dos deducciones no vive en ninguno de los dos scopes: cada uno solo conoce sus entradas y el fragmento de Andalucía la declara en incompatibilities con chooser contribuyente. El test fija que los dos scopes devuelven su importe legal completo a la vez (150,00 y 100,00) sin Conflict y sin que ninguno elija, y deja al llamador la dirección asimétrica del texto (cede la del art. 17).",
+      "adr": "004"
+    },
+    {
+      "article": "16 y 17",
+      "summary": "La cuantía se cobra una sola vez y no se duplica ni se reparte en tributación conjunta: ni el art. 16.1 ni el art. 17.1 dicen que la deducción se multiplique por los miembros de la unidad familiar, así que los casos de la conjunta esperan el mismo importe que los de la individual.",
+      "adr": null
+    },
+    {
+      "article": "16 y 17",
+      "summary": "No hay escala autonómica ni columna «Cuota íntegra» en este ticket: las dos deducciones son cuantías fijas que se restan de la cuota íntegra autonómica (art. 77.1.b LIRPF) y la comprobación de los tramos y de su columna de cuota es del ticket de la escala de Andalucía. Tampoco hay divisores, listas ni fechas que probar: zero_divisor_fields está vacío y las entradas son un grado, un booleano, dos importes y una modalidad de tributación.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "17.1",
+      "summary": "La spec congelada no tiene ninguna entrada para el requisito de que la pareja de hecho esté «inscrita en el Registro de Parejas de Hecho de la Comunidad Autónoma de Andalucía o en registros análogos de otras administraciones públicas»: solo hay spouse_or_partner_disability_level y spouse_or_partner_files_individual_return. Como el otro requisito no derivable del art. 17.1 sí se convirtió en booleano, la falta de este deja al módulo sin forma de distinguir una pareja registrada de una que no lo está, y la deducción de 100 euros se aplicaría a un conviviente no inscrito. Los tests del Oracle suponen que la entrada designa un cónyuge o una pareja inscrita y no pueden falsar la carencia; se cierra recongelando la catala-metadata con una entrada propia (ADR 003 §4.2: lo que no está en sources/ entra como input).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "17.1",
+      "summary": "El constructor Fiscal_types.DisabilityLevel.Between33And65 se lee en castellano como «entre 33 y 65», cerrado por arriba, y con esa lectura una pareja con un grado exactamente del 65 % caería en el constructor equivocado y perdería los 100 euros del art. 17.1. La convención del repo es la contraria (AtLeast65 = grado igual o superior al 65 %, como en src/core/fiscal_types.catala_en.md §5 y en galicia_minimum.catala_en.md:47), y los tests la fijan con el grado exacto del 65 % en AtLeast65 y el escalón inferior en Between33And65; conviene que la lectura quede escrita en el glosario o en el comentario de la enumeración, porque el nombre invita al error.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16.1 y 17.1",
+      "summary": "El ticket declara la clase de entrada negative_money, pero ninguno de los dos scopes produce un importe negativo con una cuantía fija y el suelo en $0 del ADR 003 §4.1 es inalcanzable: la clase se cubre solo como dominio de las bases (importes negativos literales en general_tax_base y savings_tax_base). No es un defecto del módulo, pero si el backlog quiere que negative_money mida el suelo de la deducción en este ticket, el dato no lo puede dar un importe negativo de base.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AN-07 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (comprobación propia: los tres bloques ```text del fichero del Oracle son byte a byte las líneas 357-362, 363-370 y 201-208 de sources/ccaa/2026/andalucia/BOE-A-2021-17915.md)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c con cross_check_wave2.oracle_contract_problems('W2-AN-07', 'Andalucia_disability_deductions')",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Andalucia_disability_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo se está escribiendo en paralelo, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

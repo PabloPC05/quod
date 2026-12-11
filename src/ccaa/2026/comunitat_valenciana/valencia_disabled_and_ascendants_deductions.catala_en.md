@@ -17,8 +17,9 @@ cuenta» no se transcribe ni se usa (`sources/README.md`, «Comunitat Valenciana
 entraron en el mismo commit y no hay instantánea `pre2027` posible; `AGENTS.md` §5.10).
 
 La `catala-metadata` es la congelada por el Planner en `docs/wave2_backlog/comunitat_valenciana.json`
-(ticket `W2-CV-07`, huella `e2f8523f928e1d7cc0089f73d53fd430704c6debd6f7d451f57ed598c6f4eef0`) y se
-reproduce aquí completa y sin cambios, con su sub-estructura `ValenciaAscendantWithDeduction`.
+(ticket `W2-CV-07`, huella `6c3ee6f361c74f9c5fb46a947ddd27972b8b04bb1e4712ece03779f16a4c79b8`) y se
+reproduce aquí completa y sin cambios, con su sub-estructura `ValenciaAscendantWithDeduction`. La
+`catala-metadata` congelada no lleva sub-scopes: el bloque `catala` de abajo la pega entera, tal cual.
 
 Decisiones de modelado que la letra del artículo no cierra y que se aplican en este módulo:
 
@@ -72,8 +73,9 @@ Decisiones de modelado que la letra del artículo no cierra y que se aplican en 
    §12). Las dos entradas que lo resuelven —`general_income_limit_met` y
    `deduction_amount_coefficient`— llegan resueltas de `Valencia_deduction_limits` (W2-CV-03) y el
    módulo no lee bases liquidables ni calcula el coeficiente.
-9. **Redondeo único (ADR 003 §3.d.1 y `AGENTS.md` §5.4).** En la letra g) hay un solo producto y
-   por tanto un solo redondeo: `$197.00 * deduction_amount_coefficient`. En la letra h) la cadena de
+9. **Redondeo único (ADR 003 §3.d.1 y `AGENTS.md` §5.4).** En la letra g) el producto y la
+   acotación se hacen en `decimal` y la conversión a `money` es única, al final:
+   `$1.00 * (Decimal.max of 0.0, (197.0 * deduction_amount_coefficient))`. En la letra h) la cadena de
    cada ascendiente —197 euros por el coeficiente y por el reparto entre declarantes— se arrastra
    entera en `decimal` (`qualifying_ascendant_amounts`), se suma también en `decimal` y se convierte
    a `money` una sola vez con `$1.00 * (…)`, que es el patrón ya fusionado en las demás comunidades
@@ -82,11 +84,20 @@ Decisiones de modelado que la letra del artículo no cierra y que se aplican en 
    redondeo intermedio, y la conversión única se hace sobre el total, exactamente igual que en
    `Valencia_birth_and_foster_deductions` (W2-CV-04). Redondear cada sumando por separado diferiría
    un céntimo cuando el reparto entre declarantes no es exacto; queda en las dudas del cierre.
-10. **Acotación a `$0` (ADR 003 §4.1).** Una deducción en cuota es una minoración y su importe nunca
-    es negativo. Ninguna de las dos salidas puede serlo con las cuantías legales —197 euros por el
-    coeficiente del art. 4.Cinco, que está en `[0, 1]`, y por un divisor `>= 1`—, así que el módulo
-    no recorta con `Money.max`: un coeficiente o un reparto fuera de dominio son un error del
-    llamador (ADR 003 §4.4) y se ven en el resultado.
+10. **Acotación a `$0` (ADR 003 §4.1 y ADR 005 §19).** Una deducción en cuota es una minoración y su
+    importe nunca es negativo. Las dos salidas se acotan con `Decimal.max of 0.0, (…)` sobre el
+    `decimal` de la cadena, y la conversión a `money` sigue siendo única (decisión 9): un coeficiente
+    del art. 4.Cinco negativo —fuera de dominio, ADR 003 §4.4— da `$0.00` y no un importe negativo. En
+    la letra h) el máximo se aplica a cada sumando decimal, antes de la suma, para que un ascendiente
+    fuera de dominio no reste del importe de los demás.
+11. **Naturaleza del grado en la letra h) (ADR 005 §19).** El párrafo primero admite, junto a los
+    ascendientes «mayores de 75 años», a los «mayores de 65 años que tengan un grado de discapacidad
+    igual o superior al 65 %, o un grado de discapacidad intelectual o mental reconocido de manera
+    permanente igual o superior al 33 %». `Fiscal_types.DisabilityLevel` no distingue la naturaleza
+    del grado, así que la estructura congelada lleva `permanent_intellectual_or_mental_disability`
+    como dato del ascendiente: de 65 a 74 años cumplidos el derecho exige `AtLeast65`, o
+    `Between33And65` con el booleano a *true*; con 75 años o más el grado no importa. La letra g)
+    —el contribuyente— no recibe el booleano porque su texto no califica la discapacidad.
 
 ## Artículo 4, apartado Uno, letra g). Contribuyentes con discapacidad
 
@@ -114,13 +125,10 @@ No obstante, cuando los contribuyentes declarantes tengan distinto grado de pare
 
 Entre otros casos, se considerará que conviven con el contribuyente los ascendientes con discapacidad que, dependiendo del mismo, sean internados en centros especializados.
 
-El grado del 33 % de la letra h) no distingue entre la discapacidad intelectual o mental reconocida de
-manera permanente y las demás: `Fiscal_types.DisabilityLevel` solo separa «sin grado», «del 33 % al
-65 %» y «65 % o más». Un ascendiente de 65 a 74 años con un grado del 33 % al 65 % acreditado cumple
-la condición, sea cual sea la naturaleza de su discapacidad; un ascendiente de esa edad con un grado
-inferior al 33 % no la cumple. La diferencia con la letra del precepto —que exige, por debajo del
-65 %, que la discapacidad sea intelectual o mental y permanente— no se puede representar con la
-estructura congelada y queda como duda abierta del ticket.
+El grado del 33 % de la letra h) sí distingue la naturaleza de la discapacidad desde el ADR 005 §19:
+`Fiscal_types.DisabilityLevel` solo separa «sin grado», «del 33 % al 65 %» y «65 % o más», así que la
+recongelación del ticket añade al ascendiente el dato propio
+`permanent_intellectual_or_mental_disability` (decisión 11).
 
 ```catala-metadata
 declaration scope ValenciaDisabledTaxpayerDeduction:
@@ -143,6 +151,10 @@ declaration structure ValenciaAscendantWithDeduction:
   # euros».
   data ascendant_birth_date content date
   data disability_level content Fiscal_types.DisabilityLevel
+  # «o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o
+  # superior al 33 %»: true si el grado acreditado es intelectual o mental y permanente
+  # (ADR 005 §19). Con `Between33And65` y false, el ascendiente de 65 a 74 años no da derecho.
+  data permanent_intellectual_or_mental_disability content boolean
   data non_exempt_annual_income content money
   # Regla 2.ª: «No procederá la aplicación de esta deducción cuando los ascendientes ... presenten
   # declaración ... con rentas superiores a 1.800 euros».
@@ -167,57 +179,54 @@ declaration scope ValenciaAscendantsDeduction:
 
 ## Letra g). Contribuyente con discapacidad
 
-La regla general concede los 197 euros y las cuatro excepciones se encadenan en el orden del texto
-—requisito de grado, requisito de edad, prestación exenta y límite de base liquidable— para que dos
-supuestos que pueden concurrir no hagan saltar un `Conflict` (ADR 003 §4.3). Las tres primeras son
-requisitos del propio precepto; la cuarta remite al párrafo primero del apartado Cuatro.
+El párrafo primero concede los 197 euros al contribuyente que reúne los tres requisitos —grado del
+33 % o más, edad igual o superior a 65 años y suma de bases liquidables dentro de los límites del
+apartado Cuatro—, y el párrafo segundo excluye la deducción cuando percibe una prestación exenta. El
+patrón es el que ya usan los demás módulos de deducción: una regla base de importe cero con su
+`label` y una `exception` **positiva** que concede cuando se cumplen los tres requisitos, con la
+exclusión por prestación exenta como excepción de la concesión —el texto dice «en cualquier
+caso»—, de modo que dos supuestos que pueden concurrir no hagan saltar un `Conflict` (ADR 003 §4.3) y
+sin ningún `not` que lo esconda (`AGENTS.md` §1.2).
 
 ```catala
 scope ValenciaDisabledTaxpayerDeduction:
-  # Art. 4.Uno.g), párrafo primero: «197 euros por cada contribuyente». La letra es una deducción
-  # de cuantía fija, así que el coeficiente del art. 4.Cinco multiplica el importe y no un límite
-  # en euros (ADR 005 §12). Es el único producto de la cadena y, por tanto, el único redondeo
-  # (ADR 003 §3.d.1).
-  label disabled_taxpayer_deduction_art_4_uno_g
-  definition disabled_taxpayer_deduction equals $197.00 * deduction_amount_coefficient
+  # Art. 4.Uno.g): sin grado del 33 % o más, sin 65 años cumplidos o fuera de los límites de base
+  # liquidable del apartado Cuatro no hay deducción. Es la regla base del importe y la concede la
+  # excepción positiva de abajo, sin ningún `not` (`AGENTS.md` §1.2).
+  label no_right_to_disabled_taxpayer_deduction_art_4_uno_g
+  definition disabled_taxpayer_deduction equals $0
 
-  # Art. 4.Uno.g), párrafo primero: «con un grado de discapacidad igual o superior al 33 %». El
-  # grado acreditado es cualquier constructor de `Fiscal_types.DisabilityLevel` distinto de `None`
-  # (decisión 1); el grado no se recalcula aquí.
-  label disability_requirement_art_4_uno_g
+  # Art. 4.Uno.g), párrafo primero: «Para contribuyentes con discapacidad, con un grado de
+  # discapacidad igual o superior al 33 %, de edad igual o superior a 65 años, siempre que la suma de
+  # la base liquidable general y de la base liquidable del ahorro del contribuyente no sea superior a
+  # los límites establecidos en el párrafo primero del apartado Cuatro de este artículo: 197 euros
+  # por cada contribuyente». «Igual o superior al 33 %» son los dos constructores con grado de
+  # `Fiscal_types.DisabilityLevel` (decisión 1); «igual o superior a 65 años» son 65 años cumplidos o
+  # más (ADR 003 §1.3) y la edad llega calculada a la fecha de devengo (decisión 2); el límite llega
+  # resuelto desde `Valencia_deduction_limits` (W2-CV-03). La letra es una deducción de cuantía fija,
+  # así que el coeficiente del art. 4.Cinco multiplica el importe y no un límite en euros (ADR 005
+  # §12). La cadena se arrastra en `decimal`, se acota en 0 —una deducción en cuota nunca es negativa
+  # (ADR 003 §4.1 y ADR 005 §19)— y la conversión a `money` es única, al final (ADR 003 §3.d.1).
+  label disabled_taxpayer_deduction_art_4_uno_g
+  exception no_right_to_disabled_taxpayer_deduction_art_4_uno_g
+  definition disabled_taxpayer_deduction
+  under condition
+    (disability_level = Between33And65 or disability_level = AtLeast65)
+    and age_at_accrual >= 65
+    and general_income_limit_met
+  consequence equals $1.00 * (Decimal.max of 0.0, (197.0 * deduction_amount_coefficient))
+
+  # Art. 4.Uno.g), párrafo segundo: «En cualquier caso, no procederá esta deducción si, como
+  # consecuencia de la situación de discapacidad contemplada en el párrafo anterior, el contribuyente
+  # percibe algún tipo de prestación que, de acuerdo con lo dispuesto en la normativa estatal
+  # reguladora del Impuesto sobre la Renta de las Personas Físicas, se halle exenta en el mismo». «En
+  # cualquier caso» la hace prevalecer sobre la concesión, que es el `label` anterior; el hecho —la
+  # percepción y su exención— llega resuelto del llamador y el *scope* no recalcula la exención del
+  # art. 7 LIRPF.
+  label exempt_benefit_exclusion_art_4_uno_g
   exception disabled_taxpayer_deduction_art_4_uno_g
   definition disabled_taxpayer_deduction
-  under condition disability_level = None
-  consequence equals $0
-
-  # Art. 4.Uno.g), párrafo primero: «de edad igual o superior a 65 años» son 65 años cumplidos o
-  # más (ADR 003 §1.3). `age_at_accrual` llega calculada con `Fiscal_types.CompletedAge` a la
-  # fecha de devengo, como exige el párrafo tercero (decisión 2).
-  label age_requirement_art_4_uno_g
-  exception disability_requirement_art_4_uno_g
-  definition disabled_taxpayer_deduction
-  under condition age_at_accrual < 65
-  consequence equals $0
-
-  # Art. 4.Uno.g), párrafo segundo: «no procederá esta deducción si, como consecuencia de la
-  # situación de discapacidad …, el contribuyente percibe algún tipo de prestación que … se halle
-  # exenta». El hecho —la percepción y su exención— llega resuelto del llamador.
-  label exempt_benefit_exclusion_art_4_uno_g
-  exception age_requirement_art_4_uno_g
-  definition disabled_taxpayer_deduction
   under condition receives_exempt_disability_benefit
-  consequence equals $0
-
-  # Art. 4.Uno.g), párrafo primero, última oración: la deducción procede «siempre que la suma de la
-  # base liquidable general y de la base liquidable del ahorro … no sea superior a los límites
-  # establecidos en el párrafo primero del apartado Cuatro». El límite llega ya resuelto desde
-  # `Valencia_deduction_limits.ValenciaDeductionsIncomeLimits` (W2-CV-03). El `not` no esquiva
-  # ningún `Conflict`: la entrada es el resultado del test del precepto y esta excepción es su otra
-  # rama («no sea superior a»).
-  label income_limit_art_4_uno_g
-  exception exempt_benefit_exclusion_art_4_uno_g
-  definition disabled_taxpayer_deduction
-  under condition not general_income_limit_met
   consequence equals $0
 ```
 
@@ -228,7 +237,12 @@ entre los contribuyentes con derecho a ese ascendiente, todo en `decimal`, y la 
 `money` una sola vez (decisión 9). Las cuatro condiciones —edad y grado, convivencia de al menos la
 mitad del período, renta anual no superior a 8.000 euros y ausencia de declaración con rentas
 superiores a 1.800 euros— filtran la lista; el ascendiente que no las cumple no devenga importe y no
-impide el de los demás.
+impide el de los demás. El grado es el del ADR 005 §19: de 65 a 74 años cumplidos hace falta el 65 %,
+o el 33 % con la discapacidad intelectual o mental reconocida de manera permanente, y con 75 años o
+más el grado no importa. El importe nunca es negativo, por dos vías y las dos en `decimal`: el máximo
+de cada sumando, para que un coeficiente fuera de dominio no reste del importe de los demás, y la
+regla base de importe cero del límite de base liquidable, que concede la `exception` positiva del
+párrafo primero (ADR 003 §4.1 y ADR 005 §19).
 
 ```catala
 scope ValenciaAscendantsDeduction:
@@ -236,13 +250,17 @@ scope ValenciaAscendantsDeduction:
   # coeficiente del art. 4.Cinco —cuantía fija, ADR 005 §12— divididos entre los contribuyentes con
   # derecho a él «por partes iguales», y solo si cumple las cuatro condiciones del precepto. La
   # edad se calcula a la fecha de devengo con `Fiscal_types.CompletedAge` (art. 61.3.ª LIRPF y
-  # regla 3.ª); «mayores de 75 años» y «mayores de 65 años» son 75 y 65 años cumplidos o más
-  # (ADR 002, ADR 003 §1.3). Las rentas del ascendiente se comparan con 8.000 euros en `money`
-  # porque el texto dice «no … superiores a 8.000 euros» (ADR 003 §1.1 y §3.b), y la regla 2.ª es
-  # la negación literal de su supuesto —declarar con rentas superiores a 1.800 euros—, no una
-  # condición negativa para esquivar un `Conflict` (AGENTS.md §1.2). El divisor se acota a 1
-  # porque la precondición «>= 1» es del llamador y un cero fuera de contrato no puede llegar al
-  # denominador (ADR 003 §4.4). Todo se arrastra en `decimal` (decisión 9).
+  # regla 3.ª); «ascendientes mayores de 75 años» son 75 cumplidos o más y con esa edad el grado no
+  # importa, y «mayores de 65 años» exigen un grado igual o superior al 65 % o un grado de
+  # discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %, que
+  # es el dato propio `permanent_intellectual_or_mental_disability` de la estructura (ADR 005 §19 y
+  # decisión 11). Las rentas del ascendiente se comparan con 8.000 euros en `money` porque el texto
+  # dice «no … superiores a 8.000 euros» (ADR 003 §1.1 y §3.b), y la regla 2.ª es la negación
+  # literal de su supuesto —declarar con rentas superiores a 1.800 euros— dentro del filtro de la
+  # lista, no una condición negativa que esquive un `Conflict` (`AGENTS.md` §1.2). El divisor se
+  # acota a 1 porque la precondición «>= 1» es del llamador y un cero fuera de contrato no puede
+  # llegar al denominador (ADR 003 §4.4). Todo se arrastra en `decimal` (decisión 9) y cada sumando
+  # se acota en 0 antes de la suma (ADR 003 §4.1 y ADR 005 §19).
   definition qualifying_ascendant_amounts equals
     map each a among ascendants to
       (let ascendant_age equals
@@ -251,30 +269,33 @@ scope ValenciaAscendantsDeduction:
            -- reference_date: accrual_date
          }).completed_age in
        if ((ascendant_age >= 75
-            or (ascendant_age >= 65 and a.disability_level != None))
+            or (ascendant_age >= 65
+                and (a.disability_level = AtLeast65
+                     or (a.disability_level = Between33And65
+                         and a.permanent_intellectual_or_mental_disability))))
            and a.cohabited_at_least_half_period
            and a.non_exempt_annual_income <= $8,000.00
            and not (a.files_declaration and a.declaration_income > $1,800.00))
        then
-         (197.0 * deduction_amount_coefficient)
-           / (decimal of (Integer.max of (a.taxpayers_sharing_deduction, 1)))
+         Decimal.max of 0.0,
+           ((197.0 * deduction_amount_coefficient)
+             / (decimal of (Integer.max of (a.taxpayers_sharing_deduction, 1))))
        else 0.0)
-
-  # Art. 4.Uno.h), párrafo primero: «197 euros por cada ascendiente». La suma de los importes ya
-  # repartidos se hace en `decimal` y la conversión a `money` es única, al final (ADR 003 §3.d.1);
-  # sin ascendientes con derecho la suma vacía da `$0`.
-  label ascendants_deduction_art_4_uno_h
-  definition ascendants_deduction equals
-    $1.00 * (Decimal.sum of qualifying_ascendant_amounts)
 
   # Art. 4.Uno.h), párrafo primero, última oración: la deducción exige que la suma de la base
   # liquidable general y de la base liquidable del ahorro «no sea superior a los límites
-  # establecidos en el párrafo primero del apartado Cuatro». El límite llega resuelto desde
-  # `Valencia_deduction_limits.ValenciaDeductionsIncomeLimits` (W2-CV-03) y el `not` es su otra
-  # rama, igual que en la letra g).
-  label income_limit_art_4_uno_h
-  exception ascendants_deduction_art_4_uno_h
+  # establecidos en el párrafo primero del apartado Cuatro». Es la regla base del importe y la
+  # concede en positivo la excepción de abajo, sin ningún `not` (`AGENTS.md` §1.2).
+  label no_right_to_ascendants_deduction_art_4_uno_h
+  definition ascendants_deduction equals $0
+
+  # Art. 4.Uno.h), párrafo primero: «197 euros por cada ascendiente». La suma de los importes ya
+  # repartidos se hace en `decimal` y la conversión a `money` es única, al final (ADR 003 §3.d.1);
+  # sin ascendientes con derecho la suma vacía da `$0` y ningún sumando es negativo, así que el
+  # total tampoco lo es (ADR 003 §4.1).
+  label ascendants_deduction_art_4_uno_h
+  exception no_right_to_ascendants_deduction_art_4_uno_h
   definition ascendants_deduction
-  under condition not general_income_limit_met
-  consequence equals $0
+  under condition general_income_limit_met
+  consequence equals $1.00 * (Decimal.sum of qualifying_ascendant_amounts)
 ```

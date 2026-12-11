@@ -6,13 +6,15 @@
     "65 años (letra g): `age_at_accrual` en 64 (no devenga), 65 (devenga) y 66 (devenga)",
     "65 años (letra h): ascendiente de 64 años con el grado del 65 % no devenga; de 65 años con el grado del 33 % devenga; de 65 años sin grado no devenga",
     "75 años (letra h): 74 años sin grado no devenga, 75 y 76 años devengan los 197 euros sin grado",
-    "33 %: `Fiscal_types.DisabilityLevel.None` no devenga y `Between33And65` sí, en las dos letras",
+    "33 %: `Fiscal_types.DisabilityLevel.None` no devenga en las dos letras; `Between33And65` devenga siempre en la letra g) y en la h) solo de 65 a 74 años con `permanent_intellectual_or_mental_disability` (ADR 005 §19)",
     "65 %: `AtLeast65` devenga con 65 y con 66 años",
     "$8,000.00 de rentas anuales del ascendiente, con su frontera en $7,999.99, $8,000.00 y $8,000.01",
     "$1,800.00 de renta declarada, con su frontera en $1,799.99, $1,800.00 y $1,800.01, y la misma renta declarada sin declaración presentada",
     "$197.00 con su frontera en $196.99 (coeficiente 0,9999) y $197.01, en las dos letras",
     "$0 y $0.01 en las rentas anuales del ascendiente",
-    "redondeo único: (197 ÷ 3) + (197 ÷ 3) = 131,3333… → $131.33, frente a los $131.34 de redondear cada sumando"
+    "redondeo único: (197 ÷ 3) + (197 ÷ 3) = 131,3333… → $131.33, frente a los $131.34 de redondear cada sumando",
+    "65 a 74 años con el grado del 33 % (ADR 005 §19): ascendiente de 66 años, `Between33And65` y el booleano a true devenga $197.00; el mismo ascendiente con el booleano a false no devenga",
+    "coeficiente del art. 4.Cinco negativo (-0,5): las deducciones g) y h) valen $0.00 y nunca un importe negativo (ADR 003 §4.1 y ADR 005 §19)"
   ],
   "edge_classes_verified": [
     "negative_money",
@@ -42,7 +44,7 @@
     },
     {
       "article": "Valencia 4.Uno.g y h, límite de base liquidable",
-      "summary": "Las cuatro exclusiones de la letra g) y el límite de la letra h) se encadenan con `label`/`exception` en el orden del texto, y la del límite usa `under condition not general_income_limit_met` como la otra rama del precepto («no sea superior a»), no como atajo para silenciar un `Conflict`: el dato llega resuelto de `Valencia_deduction_limits` (W2-CV-03).",
+      "summary": "Letra g): el patrón es el del repo —regla base `$0` con `label` y una `exception` positiva que concede cuando se cumplen los tres requisitos (grado del 33 % o más, 65 años cumplidos o más y `general_income_limit_met`)—, con la exclusión por prestación exenta como excepción de la concesión, que el texto ordena «en cualquier caso». Ningún `not` (AGENTS.md §1.2) y, al no hermanar excepciones, ningún `Conflict` que silenciar (ADR 003 §4.3). Igual en la letra h), cuya regla base `$0` concede en positivo con `general_income_limit_met`. El dato llega resuelto de `Valencia_deduction_limits` (W2-CV-03).",
       "adr": "003"
     },
     {
@@ -82,15 +84,20 @@
     },
     {
       "article": "Valencia 4.Uno.g y h",
-      "summary": "Las salidas no se acotan con `Money.max`: con las cuantías y el dominio del precepto no pueden ser negativas, y un coeficiente o un reparto fuera de contrato son un error del llamador que debe verse en el resultado.",
+      "summary": "Las dos salidas se acotan en `$0` con `Decimal.max of 0.0, (…)` sobre el `decimal` de la cadena (ADR 003 §4.1 y ADR 005 §19): una deducción en cuota nunca es negativa y un coeficiente del art. 4.Cinco fuera de dominio (-0,5) da `$0.00`. En la letra h) el máximo se aplica a cada sumando decimal, antes de la suma, y la conversión a `money` sigue siendo única (ADR 003 §3.d.1).",
       "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.h, párrafo primero",
+      "summary": "«Un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %» entra como dato propio del ascendiente, `permanent_intellectual_or_mental_disability` (campo nuevo de la recongelación, huella 6c3ee6f361c74f9c5fb46a947ddd27972b8b04bb1e4712ece03779f16a4c79b8): de 65 a 74 años cumplidos el ascendiente da derecho con `AtLeast65` o con `Between33And65` y el booleano a true, y con 75 años o más el grado no importa. La letra g) no recibe el booleano porque su texto no califica la discapacidad (ADR 005 §19).",
+      "adr": "005"
     }
   ],
   "open_doubts": [
     {
       "article": "Valencia 4.Uno.h, párrafo primero",
-      "summary": "La letra exige, para los ascendientes de 65 a 74 años, «un grado de discapacidad igual o superior al 65 %, o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %». `Fiscal_types.DisabilityLevel` solo distingue `None`, `Between33And65` y `AtLeast65`, de modo que no puede separar una discapacidad intelectual o mental permanente del 33 % de una discapacidad de otra naturaleza del 33 % al 65 %: se implementa la lectura amplia (cualquier grado del 33 % o más cuenta, como en `Valencia_minimum` y `Minimo_personal`) y con ella un ascendiente de 65 a 74 años con un grado físico del 33 % al 65 % devenga una deducción que el texto no le concede. Cerrarla exige recongelar la `catala-metadata` con un dato que separe las dos naturalezas (un segundo campo o un constructor propio); queda pendiente de contraste con Renta WEB.",
-      "severity": "media",
+      "summary": "Cerrada por el ADR 005 §19, que recongela la `catala-metadata` del ticket con el campo `permanent_intellectual_or_mental_disability` de `ValenciaAscendantWithDeduction`: de 65 a 74 años cumplidos el ascendiente da derecho con `AtLeast65`, o con `Between33And65` y el booleano a true, y con `Between33And65` y false no da derecho; con 75 años o más el grado no importa. La lectura amplia anterior —cualquier `Between33And65` devengaba— concedía la deducción a un grado del 33 % de otra naturaleza, que el texto excluye. Queda pendiente de contraste con Renta WEB.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
@@ -114,39 +121,29 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b src/ccaa/tests/test_valencia_disabled_and_ascendants_deductions.catala_en.md; done'",
       "status": "ok",
-      "duration_seconds": 81.3
+      "duration_seconds": 95.6
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_valencia_disabled_and_ascendants_deductions.catala_en.md'",
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_disabled_and_ascendants_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 29.5
-    },
-    {
-      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_valencia_disabled_and_ascendants_deductions.catala_en.md && clerk test --backend c src/ccaa/tests/test_valencia_disabled_and_ascendants_deductions.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 40.2
+      "duration_seconds": 0.4
     },
     {
       "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 81.0
+      "duration_seconds": 21.4
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.3
-    },
-    {
-      "command": "python3 scripts/check_boundaries.py",
-      "status": "ok",
-      "duration_seconds": 0.1
+      "duration_seconds": 0.2
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-07 --role coder",
       "status": "ok",
-      "duration_seconds": 0.3
+      "duration_seconds": 0.1
     }
   ]
 }

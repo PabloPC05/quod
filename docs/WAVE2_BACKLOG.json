@@ -4816,6 +4816,726 @@
         "period_days",
         "taxpayers_sharing"
       ]
+    },
+    {
+      "id": "W2-AN-05",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_family_deductions",
+      "title": "Deducciones por familia monoparental (con ascendientes mayores de 75 años) y por familia numerosa",
+      "articles": [
+        "Andalucía 13",
+        "Andalucía 14"
+      ],
+      "additional_articles": [
+        "Andalucía 4",
+        "Andalucía 5",
+        "LIRPF 59",
+        "LIRPF 61"
+      ],
+      "module_header": "> Module Andalucia_family_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "familia_monoparental": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:319-328",
+        "familia_numerosa": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:329-338",
+        "concepto_familia_monoparental": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:209-216",
+        "concepto_familia_numerosa": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:217-222"
+      },
+      "scopes": [
+        "AndaluciaSingleParentFamilyDeduction",
+        "AndaluciaLargeFamilyDeduction"
+      ],
+      "boundary_thresholds": [
+        "$80,000.00",
+        "$100,000.00",
+        "$25,000.00",
+        "$30,000.00",
+        "75 años"
+      ],
+      "threshold_articles": {
+        "$80,000.00": "art. 13.1, párrafo segundo, «no sea superior a 80.000 euros en tributación individual»",
+        "$100,000.00": "art. 13.1, párrafo segundo, «o a 100.000 euros en caso de tributación conjunta»",
+        "$25,000.00": "art. 14.3, «no sea superior a 25.000 euros en tributación individual»",
+        "$30,000.00": "art. 14.3, «o a 30.000 euros en caso de tributación conjunta»",
+        "75 años": "art. 13.2, «mínimo por ascendientes mayores de 75 años»"
+      },
+      "fixed_amounts": [
+        "$100.00",
+        "$200.00",
+        "$400.00"
+      ],
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaSingleParentFamilyDeduction",
+          "name": "single_parent_family_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaLargeFamilyDeduction",
+          "name": "large_family_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaSingleParentFamilyDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaSingleParentFamilyDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AndaluciaLargeFamilyDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaLargeFamilyDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Las cuantías son importes legales en `money` que se suman tal cual; solo el reparto por partes iguales se compone en `decimal` con un único redondeo final (ADR 003 §3.c.1), y el resultado se acota en `$0` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Art. 13.1: 100 euros para las madres o padres de familia monoparental (art. 4), con el límite de bases imponibles de 80.000 euros en individual y 100.000 en conjunta.",
+        "Art. 13.2: «La deducción prevista en el apartado anterior se incrementará adicionalmente en 100 euros por cada ascendiente que conviva con la familia monoparental», siempre que genere el derecho al mínimo por ascendientes mayores de 75 años: el incremento se suma a los 100 euros del apartado 1 y es por ascendiente (duda D-5).",
+        "Art. 13.3: cuando varios contribuyentes tengan derecho, se aplican las reglas de prorrateo, convivencia y demás límites de la normativa estatal (arts. 61 y 82 LIRPF): el número de contribuyentes con derecho entra como dato del llamador.",
+        "Art. 14.1 y 14.2: 200 euros para las familias numerosas de categoría general y 400 euros para las de categoría especial; también pueden aplicarla los hermanos huérfanos de los párrafos d) y e) del art. 2.2 de la Ley 40/2003.",
+        "Art. 14.3 y 14.4: límite de bases imponibles de 25.000 euros en individual y 30.000 en conjunta, y reparto por partes iguales cuando sean varios los contribuyentes con derecho.",
+        "El título de familia numerosa vigente a la fecha de devengo y su categoría son hechos acreditados del llamador (art. 5.2); el módulo no los comprueba.",
+        "Los importes de la deducción por familia numerosa (200 o 400 euros) no se prorratean por hijo: son una cuantía única por familia que se reparte, en su caso, entre los contribuyentes con derecho (ADR 004 §1 y §(d))."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_family_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaSingleParentFamilyDeduction:\n  # Arts. 4 y 13.1: 100 euros para las madres o padres de familia monoparental a la\n  # fecha de devengo.\n  input single_parent_family content boolean\n  # Art. 13.1, párrafo segundo: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 13.2: la deducción se incrementa adicionalmente en 100 euros por cada\n  # ascendiente que conviva con la familia monoparental y genere el derecho al mínimo por\n  # ascendientes mayores de 75 años (arts. 59 y 61 LIRPF).\n  input cohabiting_ascendants_over_75_count content integer\n  # Art. 13.3: reglas de prorrateo, convivencia y límites de la normativa estatal\n  # (arts. 61 y 82 LIRPF): número de contribuyentes con derecho.\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal base_amount content money\n  internal ascendants_increment content money\n  internal sharing_share content decimal\n  output single_parent_family_deduction content money\n\ndeclaration scope AndaluciaLargeFamilyDeduction:\n  # Arts. 5.2 y 14.1: título de familia numerosa vigente a la fecha de devengo y\n  # categoría; 200 euros si es general y 400 euros si es especial.\n  input large_family_title content boolean\n  input large_family_special_category content boolean\n  # Art. 14.2: hermanos huérfanos en los supuestos de los párrafos d) y e) del art. 2.2\n  # de la Ley 40/2003, de 18 de noviembre.\n  input orphan_siblings_in_large_family content boolean\n  # Art. 14.3: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 14.4: cuando sean varios los contribuyentes con derecho, partes iguales.\n  input taxpayers_sharing_deduction content integer\n  internal entitlement_met content boolean\n  internal income_limit_met content boolean\n  internal base_amount content money\n  internal sharing_share content decimal\n  output large_family_deduction content money",
+      "catala_metadata_sha256": "38478afa06552a0200d1e252a109f03996bd5e3f0b24fbb3ded53ae2bd3b2175",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-AN-06",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_education_deduction",
+      "title": "Deducción por gastos educativos de idiomas e informática",
+      "articles": [
+        "Andalucía 15"
+      ],
+      "additional_articles": [
+        "LIRPF 58",
+        "Andalucía 60"
+      ],
+      "module_header": "> Module Andalucia_education_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "gastos_educativos": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:339-356",
+        "obligaciones_formales": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:1231-1236"
+      },
+      "scopes": [
+        "AndaluciaEducationExpensesDeduction"
+      ],
+      "boundary_thresholds": [
+        "$150.00",
+        "$80,000.00",
+        "$100,000.00"
+      ],
+      "threshold_articles": {
+        "$150.00": "art. 15.1, «con un máximo de 150 euros anuales por cada descendiente»",
+        "$80,000.00": "art. 15.4, «no sea superior a 80.000 euros en caso de tributación individual»",
+        "$100,000.00": "art. 15.4, «o a 100.000 euros en caso de tributación conjunta»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaEducationExpensesDeduction",
+          "name": "education_expenses_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaEducationExpensesDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaEducationExpensesDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Cada sumando se compone en `decimal`, se convierte a `money` una sola vez y se acota en `$0` y en su tope con `Money.max`/`Money.min` antes de sumar (ADR 003 §3.d.1, §4.1 y ADR 004 §8)."
+      ],
+      "notes": [
+        "Art. 15.1: 15 por ciento de las cantidades satisfechas por gastos de enseñanza escolar o extraescolar de idiomas, de informática o de ambas, con un máximo de 150 euros anuales por cada descendiente.",
+        "Art. 15.2 y 15.2 bis: los conceptos de enseñanza escolar (proporción por horas lectivas) y extraescolar (academias, escuelas oficiales de idiomas y clases particulares de personas dadas de alta en el IAE) son calificaciones del gasto que aporta el llamador: el módulo recibe el importe que da derecho a la deducción.",
+        "Art. 15.3: solo se aplica respecto de los descendientes por los que se tenga derecho al mínimo por descendientes (art. 58 LIRPF), y la lista llega depurada por el llamador.",
+        "Art. 15.5: la deducción la aplica quien satisface de forma efectiva los gastos, «con el límite máximo de deducción previsto en el apartado 1»: el tope de 150 euros es por descendiente y por declarante, así que cada elemento de la lista es el gasto de este declarante (duda D-3).",
+        "Art. 15.6: el derecho a la deducción se justifica de acuerdo con el art. 60 (obligaciones formales); la documentación es un hecho acreditado del llamador.",
+        "El tope de 150 euros por descendiente matriculado se declara además en `global_caps` del fragmento, con `scope: \"descendiente\"`, porque agota una unidad que el ticket no puede ver cuando la lista trae varios descendientes."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_education_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_education_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_education_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaEducationExpensesDeduction:\n  # Art. 15.1: 15 % de las cantidades satisfechas en el período por gastos de enseñanza\n  # escolar o extraescolar de idiomas, de informática o de ambas, con un máximo de 150\n  # euros anuales por cada descendiente. Un elemento por descendiente con derecho al\n  # mínimo por descendientes (art. 15.3) y por el gasto que este declarante ha satisfecho\n  # (art. 15.5), porque el tope es por descendiente (ADR 004 §8).\n  input descendant_education_expenses content list of money\n  # Art. 15.4: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal coefficient content decimal\n  internal maximum_deduction_per_descendant content money\n  # Cada sumando se acota en $0 y en su tope antes de sumar (ADR 003 §4.1 y §3.d.1).\n  internal deduction_per_descendant content list of money\n  output education_expenses_deduction content money",
+      "catala_metadata_sha256": "69dd1ecaa044a308ad124a38416851cd69d0eef14802f31c8416f0701b124587",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-AN-07",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_disability_deductions",
+      "title": "Deducciones por discapacidad del contribuyente y de su cónyuge o pareja de hecho",
+      "articles": [
+        "Andalucía 16",
+        "Andalucía 17"
+      ],
+      "additional_articles": [
+        "Andalucía 3",
+        "LIRPF 60"
+      ],
+      "module_header": "> Module Andalucia_disability_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "discapacidad_contribuyente": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:357-362",
+        "discapacidad_conyuge": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:363-370",
+        "concepto_discapacidad": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:201-208"
+      },
+      "scopes": [
+        "AndaluciaTaxpayerDisabilityDeduction",
+        "AndaluciaSpouseDisabilityDeduction"
+      ],
+      "boundary_thresholds": [
+        "$25,000.00",
+        "$30,000.00",
+        "65 %"
+      ],
+      "threshold_articles": {
+        "$25,000.00": "art. 16.2 y art. 17.2, «no sea superior a 25.000 euros, en caso de tributación individual»",
+        "$30,000.00": "art. 16.2 y art. 17.2, «o a 30.000 euros en caso de tributación conjunta»",
+        "65 %": "art. 17.1, «con un grado de discapacidad igual o superior al 65%»"
+      },
+      "fixed_amounts": [
+        "$150.00",
+        "$100.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaTaxpayerDisabilityDeduction",
+          "name": "taxpayer_disability_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaSpouseDisabilityDeduction",
+          "name": "spouse_disability_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaTaxpayerDisabilityDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaTaxpayerDisabilityDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AndaluciaSpouseDisabilityDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaSpouseDisabilityDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Las dos deducciones son cuantías legales en `money` que no se multiplican ni se dividen; solo se acotan en `$0` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Art. 16.1: 150 euros para los contribuyentes que tengan la consideración de personas con discapacidad (art. 3: grado igual o superior al 33 por ciento), con el límite de bases imponibles de 25.000 euros en individual y 30.000 en conjunta (art. 16.2).",
+        "Art. 17.1: 100 euros cuando el cónyuge o la pareja inscrita en el Registro de Parejas de Hecho de Andalucía o en registro análogo no sea declarante por tributación individual y tenga un grado de discapacidad igual o superior al 65 por ciento; mismo límite de bases imponibles (art. 17.2).",
+        "Art. 17.3: «No tendrán derecho a aplicar esta deducción los contribuyentes con cónyuges o parejas de hecho con discapacidad que hayan aplicado la deducción prevista en el artículo anterior». Se declara en `incompatibilities` con `chooser: \"contribuyente\"`: los dos scopes publican su deducción y el llamador entrega $0 en la que no aplique (ADR 004 §2).",
+        "Art. 17.1 exige que el cónyuge o pareja no sea declarante por tributación individual: el booleano `spouse_or_partner_files_individual_return` documenta ese hecho, que el módulo no puede deducir de sus entradas."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_disability_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_disability_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_disability_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaTaxpayerDisabilityDeduction:\n  # Arts. 3 y 16.1: 150 euros para los contribuyentes que tengan la consideración de\n  # personas con discapacidad (grado igual o superior al 33 por ciento).\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  # Art. 16.2: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  output taxpayer_disability_deduction content money\n\ndeclaration scope AndaluciaSpouseDisabilityDeduction:\n  # Art. 17.1: 100 euros cuando el cónyuge o la pareja inscrita en el Registro de Parejas\n  # de Hecho de Andalucía o en registro análogo no sea declarante por tributación\n  # individual y tenga un grado de discapacidad igual o superior al 65 por ciento.\n  input spouse_or_partner_disability_level content Fiscal_types.DisabilityLevel\n  input spouse_or_partner_files_individual_return content boolean\n  # Art. 17.2: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal spouse_requirement_met content boolean\n  internal income_limit_met content boolean\n  output spouse_disability_deduction content money",
+      "catala_metadata_sha256": "9f7f846b5b7a59ae8bb581b27a7c7488de5bbad1c8aaf12624431f883915b268",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-CT-04",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "cataluna",
+      "wave": 2,
+      "title": "Deducción por viudedad y deducción por enfermedad celiaca (arts. 612-2 y 612-15)",
+      "module_name": "Catalonia_widowhood_and_celiac_deductions",
+      "articles": [
+        "Cataluña 612-2",
+        "Cataluña 612-15"
+      ],
+      "module_header": "> Module Catalonia_widowhood_and_celiac_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "viudedad_art_612_2": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:268-272",
+        "celiaquia_art_612_15": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:442-454"
+      },
+      "scopes": [
+        "CataloniaWidowhoodDeduction",
+        "CataloniaCeliacDeduction"
+      ],
+      "boundary_thresholds": [
+        "dos ejercicios"
+      ],
+      "threshold_articles": {
+        "dos ejercicios": "art. 612-2.1 y 2: «en la declaración correspondiente al ejercicio en que los contribuyentes queden viudos y a los dos ejercicios inmediatamente posteriores»"
+      },
+      "fixed_amounts": [
+        "$150.00",
+        "$300.00",
+        "$250.00"
+      ],
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [
+        "taxpayers_sharing_deduction"
+      ],
+      "produces": [
+        {
+          "scope": "CataloniaWidowhoodDeduction",
+          "name": "widowhood_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaCeliacDeduction",
+          "name": "celiac_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "La deducción por celiaquía se compone en `decimal` (250 euros × personas con derecho) y se divide por `taxpayers_sharing_deduction` en la misma cadena, con un solo redondeo a `money` (ADR 003 §3.c.1 y §3.d.1): con dos declarantes con derecho y una persona celiaca el importe es 125,00 euros exactos, y con tres declarantes 83,33 euros (250 / 3 = 83,333…)."
+      ],
+      "notes": [
+        "Copia literal de los arts. 612-2 y 612-15 completos, incluido el apartado 3 del art. 612-15 (reparto por partes iguales cuando dos o más contribuyentes tienen derecho por la misma persona) y el apartado 4 (acreditación mediante certificado médico).",
+        "Art. 612-2: 150 euros con carácter general y 300 euros si el contribuyente viudo tiene a su cargo uno o más descendientes que computen a efectos del mínimo por descendientes; se aplica en el ejercicio de la viudedad y en los dos siguientes, y el apartado 2 exige que los descendientes mantengan los requisitos durante ese período. Los tres hechos (ejercicio dentro de la ventana, descendientes a cargo y mantenimiento de los requisitos) son datos del llamador: el módulo no reclasifica personas.",
+        "Art. 612-15: 250 euros por cada persona integrante de la unidad familiar con enfermedad celiaca diagnosticada; el apartado 2 define la unidad familiar a estos efectos (el propio contribuyente, su cónyuge y las personas que den derecho al mínimo por ascendientes o descendientes de la normativa estatal).",
+        "Art. 612-15.3: «Cuando dos o más contribuyentes tengan derecho a la aplicación de la deducción por enfermedad celiaca diagnosticada por razón de una misma persona, su importe se distribuirá por partes iguales». Es un prorrateo por declaración, declarado en `global_caps`, y el divisor `taxpayers_sharing_deduction` tiene que ser >= 1 (precondición del llamador, documento de contrato).",
+        "Vigencia del art. 612-15 (ADR 005 §10): la nota «Téngase en cuenta» de la Ley 11/2026, de 9 de julio (disposición final 8.2) condiciona la entrada en vigor del precepto a que el Gobierno no haya aprobado el 31 de diciembre de 2026 el sistema específico de ayudas destinado a compensar el sobrecoste alimentario que comporta la enfermedad celiaca. No es una redacción 2027 (AGENTS.md §5.10) sino una condición de vigencia: no va en `excluded_2027_notes`, y el scope recibe el hecho como `celiac_deduction_in_force` (booleano) y devuelve `$0` si es falso, en lugar de confiar en que el llamador entregue $0. Así una deducción nula por la condición se distingue en la entrada de una deducción nula por falta de personas celiacas. El hecho no se puede fijar desde `sources/` y queda pendiente el contraste con Renta WEB.",
+        "No hay umbrales en dinero que comparar: las tres cuantías son fijas (`fixed_amounts`). El único umbral es la ventana de dos ejercicios posteriores a la viudedad."
+      ],
+      "catala_metadata": "declaration scope CataloniaWidowhoodDeduction:\n  # Art. 612-2.1 del Decreto Legislativo 1/2024: 150 euros para quien queda viudo durante\n  # el ejercicio, aplicables en ese ejercicio y en los dos inmediatamente posteriores.\n  # Art. 612-2.2: 300 euros si tiene a su cargo uno o más descendientes que computen a\n  # efectos del mínimo por descendientes, siempre que mantengan los requisitos.\n  input years_since_widowhood content integer\n  input dependent_descendants_computing_for_allowance content boolean\n  internal deduction_applies content boolean\n  internal general_amount content money\n  internal with_dependent_descendants_amount content money\n  output widowhood_deduction content money\n\ndeclaration scope CataloniaCeliacDeduction:\n  # Art. 612-15.1: 250 euros «por cada persona integrante de su unidad familiar que tenga\n  # enfermedad celiaca diagnosticada». Art. 612-15.2: la unidad familiar a estos efectos\n  # son el contribuyente, su cónyuge y las personas que den derecho al mínimo por\n  # ascendientes o descendientes de la normativa estatal, que el llamador ya cuenta.\n  # Vigencia (ADR 005 §10): la disposición final 8.2 de la Ley 11/2026 condiciona la entrada\n  # en vigor del art. 612-15 a que el Gobierno no haya aprobado el 31 de diciembre de 2026 el\n  # sistema específico de ayudas que compense el sobrecoste alimentario de la enfermedad\n  # celiaca. El llamador entrega el hecho y, si es falso, la deducción es $0: así una\n  # deducción nula por vigencia se distingue de una deducción nula por falta de personas\n  # celiacas.\n  input celiac_deduction_in_force content boolean\n  input celiac_family_members content integer\n  # Art. 612-15.3: «su importe se distribuirá por partes iguales» entre los contribuyentes\n  # con derecho por razón de una misma persona. Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  internal total_amount content money\n  # El reparto se arrastra en `decimal` y se redondea una sola vez (ADR 003 §3.c.1).\n  internal prorated_amount content decimal\n  output celiac_deduction content money",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_widowhood_and_celiac_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_widowhood_and_celiac_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_widowhood_and_celiac_deductions_oracle.catala_en.md",
+      "edge_classes_strict": true,
+      "scope_count": 2,
+      "catala_metadata_sha256": "4bb8f5a6ecccecb24acd164a151f04327c89a1532485f94670061a96e104db1c"
+    },
+    {
+      "id": "W2-CT-06",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "cataluna",
+      "wave": 2,
+      "title": "Deducciones de vivienda habitual: rehabilitación y tramo autonómico de la inversión (arts. 612-4 y 613-1)",
+      "module_name": "Catalonia_housing_deductions",
+      "articles": [
+        "Cataluña 612-4",
+        "Cataluña 613-1"
+      ],
+      "additional_articles": [
+        "LIRPF 68.1.4",
+        "LIRPF 78.2",
+        "LIRPF DT 18.ª"
+      ],
+      "module_header": "> Module Catalonia_housing_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "rehabilitacion_art_612_4": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:310-314",
+        "inversion_vivienda_habitual_art_613_1": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:460-478"
+      },
+      "scopes": [
+        "CataloniaRehabilitationDeduction",
+        "CataloniaPrimaryResidenceInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "1,5 %",
+        "7,5 %",
+        "15 %",
+        "9 %",
+        "treinta y dos años",
+        "183 días",
+        "65 %",
+        "$9,040.00",
+        "$30,000.00"
+      ],
+      "threshold_articles": {
+        "1,5 %": "art. 612-4.1: «se establece una deducción del 1,5 % de las cantidades satisfechas»",
+        "$9,040.00": "art. 612-4.2: «La base máxima de la deducción es de 9.040 euros anuales»",
+        "7,5 %": "art. 613-1.1.a): «Con carácter general, el 7,5 %»",
+        "15 %": "art. 613-1.1.b): «El 15 % si se trata de las obras de adecuación de la vivienda habitual de personas con discapacidad»",
+        "9 %": "art. 613-1.2: «se aplican el porcentaje del 9 %»",
+        "treinta y dos años": "art. 613-1.2.a): «Tener treinta y dos años o menos en la fecha de devengo del impuesto»",
+        "183 días": "art. 613-1.2.b): «Haber estado en el paro durante ciento ochenta y tres días o más durante el ejercicio»",
+        "65 %": "art. 613-1.2.c): «Tener un grado de discapacidad igual o superior al 65 %»",
+        "$30,000.00": "art. 613-1.2, párrafo final: «no exceda de 30.000 euros»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "CataloniaRehabilitationDeduction",
+          "name": "rehabilitation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaPrimaryResidenceInvestmentDeduction",
+          "name": "primary_residence_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Las dos deducciones componen el producto (base × porcentaje) en `decimal` y lo convierten a `money` una sola vez (ADR 003 §3.d.1); el tope de base del art. 612-4.2 se aplica antes, en `money`, con `Money.min` (ADR 003 §3.b).",
+        "Art. 613-1: los dos sumandos —el porcentaje del apartado 1.a) o del 2 sobre la inversión y el 15 % sobre las obras de adecuación— se componen en `decimal` y se suman en `decimal`; el total se convierte a `money` una sola vez, con un único redondeo (ADR 003 §3.d.1 y ADR 005 §7)."
+      ],
+      "notes": [
+        "Copia literal de los arts. 612-4 y 613-1 completos, con los cuatro apartados del art. 613-1 (las letras a) a d) del apartado 2 y el párrafo final del límite de 30.000 euros).",
+        "El art. 612-4 se aplica «sin perjuicio de la aplicación del tramo autonómico de la deducción por inversión en la vivienda habitual»: las dos deducciones son **compatibles** y el precepto lo dice expresamente, así que no hay entrada en `incompatibilities` y el cierre del art. 77.1.b) suma las dos si el llamador las aplica.",
+        "Art. 612-4: 1,5 % de las cantidades satisfechas por la rehabilitación de la vivienda habitual, con base máxima de 9.040 euros anuales. El concepto de rehabilitación es el de la disposición transitoria decimoctava LIRPF y no se redefine aquí: el llamador entrega la base ya calificada.",
+        "Art. 613-1: es el tramo autonómico de la deducción por inversión en la vivienda habitual del régimen transitorio de la disposición transitoria decimoctava LIRPF (art. 78.2 LIRPF). Los porcentajes son el 7,5 % general, el 15 % en las obras de adecuación de la vivienda de personas con discapacidad del art. 68.1.4 LIRPF y el 9 % para quien adquirió la vivienda antes del 30 de julio de 2011 (o satisfizo cantidades para su construcción antes de esa fecha) y está en alguna de las circunstancias de las letras a) a d) del apartado 2, con el límite de 30.000 euros de base imponible general más ahorro menos el mínimo personal y familiar.",
+        "Lectura adoptada del art. 613-1 (ADR 005 §7): el 9 % **sustituye** al 7,5 % general —no se suman, el precepto dice «se aplican el porcentaje del 9 %»— y el 15 % de las obras de adecuación se aplica a su propia base, las cantidades satisfechas en esas obras (art. 68.1.4 LIRPF), así que no compite con el 9 % ni con el 7,5 %: son bases distintas, cada una con su porcentaje. El contrato separa las dos bases (`housing_investment_amounts_paid` y `disability_adaptation_works_amounts_paid`) y suma los dos productos en `decimal` antes del único redondeo (ADR 003 §3.d.1).",
+        "Art. 613-1.2, párrafo final: el límite de 30.000 euros «se computa de modo individual para cada uno de los contribuyentes que tenga derecho a la deducción» en tributación conjunta: es un tope por contribuyente y así se declara en `global_caps`.",
+        "Precondiciones del llamador: las circunstancias del apartado 2 (edad a la fecha de devengo, días en paro, discapacidad, hijo en la unidad familiar) y la fecha de adquisición son hechos acreditados; el importe satisfecho no puede ser negativo y su resultado se acota en `$0` (ADR 003 §4.1).",
+        "El 15 % de las obras de adecuación ya no se decide con un booleano sobre una base única: la base de esas obras entra por su propia entrada y con $0 no hay deducción del 15 % (ADR 005 §7). El reparto de las cantidades entre las dos bases lo hace el llamador, que es quien tiene los justificantes de cada concepto."
+      ],
+      "catala_metadata": "declaration scope CataloniaRehabilitationDeduction:\n  # Art. 612-4.1 del Decreto Legislativo 1/2024: deducción del 1,5 % de las cantidades\n  # satisfechas en el período impositivo por la rehabilitación de la vivienda habitual, sin\n  # perjuicio del tramo autonómico de la deducción por inversión en la vivienda habitual.\n  # Art. 612-4.2: la base máxima de la deducción es de 9.040 euros anuales.\n  input rehabilitation_amounts_paid content money\n  internal deduction_base content money\n  internal deduction_amount content decimal\n  output rehabilitation_deduction content money\n\ndeclaration scope CataloniaPrimaryResidenceInvestmentDeduction:\n  # Art. 613-1.1.a): «Con carácter general, el 7,5 %» de las cantidades satisfechas por la\n  # inversión en la vivienda habitual. Art. 613-1.1.b): «El 15 % si se trata de las obras de\n  # adecuación de la vivienda habitual de personas con discapacidad a las que se refiere el\n  # número 4 del artículo 68.1» de la Ley 35/2006. Art. 613-1.2: «Los contribuyentes que han\n  # adquirido la vivienda habitual antes del 30 de julio de 2011, o han satisfecho antes de\n  # esta fecha cantidades para la construcción de la vivienda habitual y tengan derecho a la\n  # deducción por inversión en la vivienda, se aplican el porcentaje del 9 %» si están en\n  # alguna de las situaciones de las letras a) a d), con el límite de 30.000 euros.\n  # ADR 005 §7: el 9 % sustituye al 7,5 % —no se suman— y el 15 % de las obras de adecuación\n  # tiene base propia, las cantidades de esas obras (art. 68.1.4 LIRPF), así que no compite\n  # con el 9 %: son dos bases y cada una lleva su porcentaje.\n  # Base del 7,5 % o del 9 %: cantidades satisfechas por la inversión en la vivienda habitual.\n  input housing_investment_amounts_paid content money\n  # Base del 15 %: cantidades satisfechas en las obras de adecuación de la vivienda habitual\n  # de personas con discapacidad del art. 68.1.4 LIRPF (ADR 005 §7).\n  input disability_adaptation_works_amounts_paid content money\n  # Art. 613-1.2: «han adquirido la vivienda habitual antes del 30 de julio de 2011, o han\n  # satisfecho antes de esta fecha cantidades para la construcción».\n  input acquisition_or_payments_before_30_july_2011 content boolean\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  input days_registered_as_unemployed content integer\n  input disability_level content Fiscal_types.DisabilityLevel\n  # Art. 613-1.2.d): «Formar parte de una unidad familiar que incluya por lo menos un hijo\n  # en la fecha de devengo del impuesto».\n  input family_unit_includes_at_least_one_child content boolean\n  # Art. 613-1.2, párrafo final: base imponible general más ahorro menos el mínimo personal y\n  # familiar de cada contribuyente con derecho; en tributación conjunta se computa de modo\n  # individual para cada uno.\n  input taxpayer_income_minus_allowance content money\n  internal taxpayer_age content integer\n  internal circumstances_of_section_2_met content boolean\n  internal income_limit_met content boolean\n  # Art. 613-1.1.a) y 613-1.2: 7,5 % con carácter general y 9 % —en lugar del 7,5 %— para\n  # quien está en alguna de las situaciones del apartado 2 y no excede los 30.000 euros\n  # (ADR 005 §7: el 9 % sustituye al 7,5 %, no se suma).\n  internal applicable_percentage content decimal\n  # Art. 613-1.1.a) y 613-1.2: el porcentaje que corresponda sobre la base de la inversión, en\n  # `decimal` y sin redondear.\n  internal investment_deduction content decimal\n  # Art. 613-1.1.b) y art. 68.1.4 LIRPF: el 15 % sobre su propia base, la de las obras de\n  # adecuación (ADR 005 §7).\n  internal adaptation_works_deduction content decimal\n  output primary_residence_investment_deduction content money",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_housing_deductions_oracle.catala_en.md",
+      "edge_classes_strict": true,
+      "scope_count": 2,
+      "catala_metadata_sha256": "6f9a833401e7d42a2b8d8c869d66a6c261e25ff6b8ee05a473dd4c5172f46290"
+    },
+    {
+      "id": "W2-CV-05",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_family_structure_deductions",
+      "title": "Deducciones por nacimiento múltiple, discapacidad del nacido y familia numerosa o monoparental (art. 4.Uno.b, c, d)",
+      "articles": [
+        "Valencia 4.Uno.b",
+        "Valencia 4.Uno.c",
+        "Valencia 4.Uno.d"
+      ],
+      "additional_articles": [
+        "Valencia 4.Cuatro",
+        "Valencia 4.Cinco",
+        "Ley 40/2003"
+      ],
+      "module_header": "> Module Valencia_family_structure_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "nacimiento_multiple": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:300-304",
+        "discapacidad_del_nacido": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:306-314",
+        "familia_numerosa_monoparental": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:316-324"
+      },
+      "scopes": [
+        "ValenciaMultipleBirthDeduction",
+        "ValenciaDisabledChildBirthDeduction",
+        "ValenciaLargeOrSingleParentFamilyDeduction"
+      ],
+      "boundary_thresholds": [
+        "65 %",
+        "33 %"
+      ],
+      "fixed_amounts": [
+        "$246.00",
+        "$303.00",
+        "$330.00",
+        "$660.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_family_structure_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_family_structure_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_family_structure_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaMultipleBirthDeduction",
+          "name": "multiple_birth_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaDisabledChildBirthDeduction",
+          "name": "disabled_child_birth_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaLargeOrSingleParentFamilyDeduction",
+          "name": "large_or_single_parent_family_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaMultipleBirthDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaMultipleBirthDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        },
+        {
+          "scope": "ValenciaDisabledChildBirthDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaDisabledChildBirthDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        },
+        {
+          "scope": "ValenciaLargeOrSingleParentFamilyDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaLargeOrSingleParentFamilyDeduction",
+          "name": "special_category_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "special_category_income_limit_met"
+        },
+        {
+          "scope": "ValenciaLargeOrSingleParentFamilyDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        },
+        {
+          "scope": "ValenciaLargeOrSingleParentFamilyDeduction",
+          "name": "special_category_deduction_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "special_category_deduction_coefficient"
+        }
+      ],
+      "rounding_notes": [
+        "Las tres deducciones son cuantías fijas: el producto por el coeficiente del art. 4.Cinco y por el prorrateo entre declarantes se arrastra en `decimal` y se redondea una sola vez (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "Las letras b), c) y d) comparten la misma estructura —cuantía fija por hecho, condicionada por los límites de base liquidable del apartado cuatro— y son mutuamente compatibles con la letra a) («La aplicación de esta deducción resultará compatible con la de las recogidas en las letras a), c) y d)», y así en las tres), por eso van en un solo ticket.",
+        "La letra c) tiene dos cuantías alternativas (246 euros si es el único hijo con discapacidad y 303 si convive con otra persona que dé derecho a la deducción): el scope recibe el hecho (`another_person_generating_the_deduction`) y no lo deriva del recuento, porque el precepto no lo define.",
+        "La letra d) lleva DOS límites distintos: el párrafo primero del apartado cuatro para la categoría general (30.000/47.000) y el párrafo segundo para la especial (35.000/58.000), con la minoración del art. 4.Cinco.2 (divisor 4.000) para la especial.",
+        "«Esta deducción se practicará por el contribuyente con quien convivan los restantes miembros de la familia» es un requisito de hecho del llamador (art. 3.2 de la Ley 13/1997 y Ley 40/2003, de 18 de noviembre); el título y la categoría entran como datos."
+      ],
+      "catala_metadata": "declaration scope ValenciaMultipleBirthDeduction:\n  # Art. 4.Uno.b): «Por nacimiento o adopción múltiples ... como consecuencia de parto múltiple\n  # o de dos o más adopciones constituidas en la misma fecha: 246 euros».\n  input multiple_birth_or_adoption_events content integer\n  input general_income_limit_met content boolean\n  input deduction_amount_coefficient content decimal\n  # «Cuando más de un contribuyente declarante tenga derecho a la aplicación de esta deducción,\n  # su importe se prorrateará entre ellos por partes iguales». Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  internal sharing_share content decimal\n  output multiple_birth_deduction content money\n\ndeclaration scope ValenciaDisabledChildBirthDeduction:\n  # Art. 4.Uno.c): «246 euros, cuando sea el único hijo o hija, o persona menor de edad acogida o\n  # con delegación de guarda con fines de adopción por el contribuyente que padezca dicha\n  # discapacidad» y «303 euros, cuando conviva con otra persona que dé derecho a la aplicación de\n  # esta deducción».\n  input disabled_children_count content integer\n  input another_person_generating_the_deduction content boolean\n  input general_income_limit_met content boolean\n  input deduction_amount_coefficient content decimal\n  input taxpayers_sharing_deduction content integer\n  internal sharing_share content decimal\n  output disabled_child_birth_deduction content money\n\ndeclaration scope ValenciaLargeOrSingleParentFamilyDeduction:\n  # Art. 4.Uno.d): «330 euros, cuando se trate de familia numerosa o monoparental de categoría\n  # general» y «660 euros, cuando se trate de ... categoría especial». Párrafo primero del\n  # apartado cuatro para la general y párrafo segundo para la especial.\n  input large_or_single_parent_family_title content boolean\n  input special_category content boolean\n  input general_income_limit_met content boolean\n  input special_category_income_limit_met content boolean\n  # Art. 4.Cinco.1 para la categoría general y Cinco.2 para la especial.\n  input deduction_amount_coefficient content decimal\n  input special_category_deduction_coefficient content decimal\n  # «Cuando más de un contribuyente declarante del impuesto tenga derecho a la aplicación de\n  # esta deducción, su importe se prorrateará entre ellos por partes iguales».\n  input taxpayers_sharing_deduction content integer\n  internal sharing_share content decimal\n  output large_or_single_parent_family_deduction content money\n",
+      "catala_metadata_sha256": "45cb5cb06d0875c774edcd2766bbce67a37cce3d1897745e48cd8b33715418c2",
+      "zero_divisor_fields": [
+        "taxpayers_sharing"
+      ]
+    },
+    {
+      "id": "W2-CV-06",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_childcare_and_reconciliation_deductions",
+      "title": "Deducciones por custodia de menores de tres años y por conciliación del trabajo con la vida familiar (art. 4.Uno.e, f)",
+      "articles": [
+        "Valencia 4.Uno.e",
+        "Valencia 4.Uno.f"
+      ],
+      "additional_articles": [
+        "Valencia 4.Cuatro",
+        "Valencia 4.Cinco",
+        "Valencia 4.Uno.i"
+      ],
+      "module_header": "> Module Valencia_childcare_and_reconciliation_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "custodia_guarderia": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:326-336",
+        "conciliacion": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:338-366"
+      },
+      "scopes": [
+        "ValenciaChildcareDeduction",
+        "ValenciaWorkFamilyReconciliationDeduction"
+      ],
+      "boundary_thresholds": [
+        "3 años",
+        "5 años",
+        "15 %"
+      ],
+      "fixed_amounts": [
+        "$297.00",
+        "$460.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_childcare_and_reconciliation_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_childcare_and_reconciliation_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_childcare_and_reconciliation_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaChildcareDeduction",
+          "name": "childcare_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaWorkFamilyReconciliationDeduction",
+          "name": "work_family_reconciliation_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaChildcareDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaChildcareDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        },
+        {
+          "scope": "ValenciaWorkFamilyReconciliationDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaWorkFamilyReconciliationDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        }
+      ],
+      "rounding_notes": [
+        "En la letra e) el límite de 297 euros se minora por el coeficiente del art. 4.Cinco, se prorratea por días y se reparte entre los declarantes ANTES del mínimo: el reparto va en `decimal` y el `Money.min` con el producto se hace una sola vez por menor (ADR 003 §3.d.1 y ADR 005 §12).",
+        "En la letra f) el importe es 460 × coeficiente euros × meses / 12, con el reparto mensual en `decimal` y una única conversión a `money`, y después el tope por cotizaciones, que no se minora (ADR 005 §12); dos redondeos encadenados darían un céntimo distinto (ADR 003 §3.d.2)."
+      ],
+      "notes": [
+        "Las dos letras van juntas porque son los dos tramos de edad del mismo cuidado del menor (menos de 3 años en la e) y de 3 a 5 años en la f), con la misma estructura: porcentaje o cuantía fija, prorrateo por tiempo y tope propio.",
+        "La letra e) prorratea el LÍMITE por los días del período en que el menor es menor de tres años y lo reparte entre los dos declarantes; la letra f) prorratea el IMPORTE por los meses en que se cumplen los requisitos y lo topa en las cotizaciones devengadas en la ventana de 3 a 5 años.",
+        "La letra f) «corresponderá exclusivamente a la madre o acogedora», con las salvedades de fallecimiento de la madre, atribución exclusiva de la guarda al padre y acogimientos sin acogedora: el llamador decide quién es el titular y el scope no lo deduce.",
+        "La letra i) (empleado del hogar) declara incompatible su deducción con las letras e), f) y h): se resuelve en `incompatibilities` del fragmento, no aquí.",
+        "El coeficiente del art. 4.Cinco minora el LÍMITE de la letra e) y el IMPORTE de 460 euros de la f) —nunca el resultado ya topado—: con 1.000 euros de guardería y un coeficiente de 0,5 la deducción es min(15 % × 1.000; 297 × 0,5) = 148,50 euros, no 75,00 (ADR 005 §12, caso de control obligatorio del Oracle).",
+        "El prorrateo por días de la letra e) y el reparto entre declarantes se aplican al límite ya minorado, y el de la letra f) al importe ya minorado: el coeficiente es una minoración del importe o del límite legal, no del resultado (ADR 005 §12)."
+      ],
+      "catala_metadata": "declaration structure ValenciaChildcareExpense:\n  # Art. 4.Uno.e): «las cantidades destinadas ... a la custodia no ocasional en guarderías y\n  # centros de primer ciclo de educación infantil de hijos e hijas o personas adoptadas, acogidas\n  # o con delegación de guarda con fines de adopción menores de 3 años».\n  data childcare_amount content money\n  # «El límite de esta deducción se prorrateará por el número de días del periodo impositivo en\n  # que el niño o niña sea menor de 3 años»: días del período en que el menor tiene menos de tres.\n  data days_under_three content integer\n  data taxpayers_sharing_deduction content integer\n\ndeclaration scope ValenciaChildcareDeduction:\n  # Art. 4.Uno.e): «el 15 por 100 de las cantidades satisfechas, con un límite de 297 euros por\n  # cada una de ellas».\n  input children content list of ValenciaChildcareExpense\n  # Precondición: > 0 (denominador del prorrateo por días).\n  input period_days content integer\n  # Art. 4.Uno.e).1: los padres o acogedores desarrollan actividades por cuenta propia o ajena.\n  input parents_work_for_third_parties content boolean\n  input general_income_limit_met content boolean\n  # Art. 4.Cinco sobre el art. 4.Uno.e): se multiplican «los importes y límites de\n  # deducción», así que el coeficiente minora el LÍMITE de 297 euros y no el resultado:\n  # min(15 % × gasto; 297 × coeficiente), antes del prorrateo por días y del reparto entre\n  # declarantes (ADR 005 §12).\n  input deduction_amount_coefficient content decimal\n  # Un importe por menor en `decimal`, con el límite ya minorado y prorrateado y el reparto\n  # aplicado, y un único redondeo al convertir la lista a `money`.\n  internal childcare_amounts content list of decimal\n  output childcare_deduction content money\n\ndeclaration scope ValenciaWorkFamilyReconciliationDeduction:\n  # Art. 4.Uno.f): «460 euros por cada hijo o hija o persona acogida o con delegación de guarda\n  # con fines de adopción mayor de tres años y menor de cinco años», «se calculará de forma\n  # proporcional al número de meses en que se cumplan los requisitos anteriores».\n  input eligible_children_count content integer\n  input qualifying_months content integer\n  # «La deducción tendrá como límite las cotizaciones y cuotas totales a la Seguridad Social y\n  # mutualidades de carácter alternativo devengadas ... desde el día en que el menor cumpla los\n  # tres años y hasta el día anterior al que cumpla los cinco años».\n  input social_security_contributions_in_age_window content money\n  input general_income_limit_met content boolean\n  # Art. 4.Cinco sobre el art. 4.Uno.f): el coeficiente minora el importe de 460 euros y no\n  # el tope de las cotizaciones, que se computan «por sus importes íntegros»:\n  # min(460 × coeficiente; cotizaciones) (ADR 005 §12).\n  input deduction_amount_coefficient content decimal\n  # «Cuando existan varios contribuyentes declarantes con derecho a la aplicación de esta\n  # deducción con respecto a una misma persona, su importe se prorrateará entre ellos por partes\n  # iguales». Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  # 460 × coeficiente × meses / 12, en `decimal`.\n  internal monthly_share content decimal\n  # Importe ya minorado por el coeficiente y prorrateado por meses, dividido entre los\n  # declarantes con derecho y topado después por las cotizaciones: todo en `decimal`, con un\n  # único redondeo al final.\n  internal sharing_share content decimal\n  output work_family_reconciliation_deduction content money\n",
+      "catala_metadata_sha256": "59ff703faa7ebf056167768ed59f7e134a8e53b5e6e3575f58648832eb59f1be",
+      "zero_divisor_fields": [
+        "period_days",
+        "month",
+        "taxpayers_sharing"
+      ]
     }
   ]
 }

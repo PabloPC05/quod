@@ -1,0 +1,144 @@
+{
+  "ticket_id": "W2-AN-05",
+  "role": "oracle",
+  "module": "Andalucia_family_deductions",
+  "thresholds_verified": [
+    "$80,000.00",
+    "$100,000.00",
+    "$25,000.00",
+    "$30,000.00",
+    "75 años",
+    "$100.00",
+    "$200.00",
+    "$400.00"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "13.1",
+      "summary": "«No sea superior a 80.000 euros en tributación individual o a 100.000 euros en caso de tributación conjunta» es una desigualdad no estricta (ADR 003 §1.1, fila «no supere U»): el umbral exacto cumple y un céntimo más no. Se prueban u − 0,01, u y u + 0,01 de los dos umbrales y el extremo 0, con el límite medido sobre la suma de las bases general y del ahorro (art. 50 LIRPF).",
+      "adr": "003"
+    },
+    {
+      "article": "13.1",
+      "summary": "El umbral lo elige la modalidad y no el importe: 100.000,00 incumple en individual (80.000) y cumple en conjunta, y 85.000,00 al revés. Una base del ahorro negativa (82.000,00 + (−2.000,01) = 79.999,99) hace cumplir el límite porque la base imponible es la suma de las dos bases.",
+      "adr": null
+    },
+    {
+      "article": "13.2",
+      "summary": "El incremento es suma y no sustitución (duda D-5 del backlog): 100,00 + 100,00 × n. El caso discriminante es el de cero ascendientes, que da 100,00 y no 0,00; con n = 1 son 200,00, con n = 2 son 300,00 y con n = 3 son 400,00. El texto no pone tope al incremento, y el límite de renta del art. 13.1 condiciona «esta deducción», incremento incluido (80.000,01 con dos ascendientes → 0,00).",
+      "adr": null
+    },
+    {
+      "article": "13.1 y 13.2",
+      "summary": "La condición de familia monoparental (art. 4) es puerta única: sin ella no hay deducción ni incremento. Con dos ascendientes y sin familia monoparental la deducción es 0,00 y no 200,00, porque no existe «deducción prevista en el apartado anterior» que incrementar.",
+      "adr": null
+    },
+    {
+      "article": "13.2",
+      "summary": "«Mayor de 75 años» (art. 59.2 LIRPF, invocado por el art. 13.2) es completed_age >= 75 a la fecha de devengo (ADR 002 y ADR 003 §1.3). El scope no recibe edades sino el contador ya resuelto, así que la frontera en años no es ejercitable aquí; se prueban los extremos del contador (0, 1, 2 y 3) y queda anotada como duda.",
+      "adr": "002"
+    },
+    {
+      "article": "13.3",
+      "summary": "El prorrateo se compone en decimal y se convierte a money una sola vez (ADR 003 §3.c.1 y §3.d.1, AGENTS.md §5.4). El caso que discrimina el redondeo por sumando del redondeo único es 200,00 ÷ 3 = 66,666… → 66,67, frente a 33,33 + 33,33 = 66,66.",
+      "adr": "003"
+    },
+    {
+      "article": "13.3 y 14.4",
+      "summary": "taxpayers_sharing_deduction = 0 está fuera de dominio (el art. 61.1.ª LIRPF habla de «dos o más» contribuyentes y el art. 14.4 de «varios»): el divisor se blinda a 1 y el importe es el íntegro. Es la evidencia de la clase zero_divisor que declara el ticket, probada en los dos scopes, incluido un caso en que el divisor ciego no debe inventar derecho (0,00).",
+      "adr": null
+    },
+    {
+      "article": "14.1",
+      "summary": "Las cuantías son excluyentes: 200,00 en categoría general y 400,00 en especial, nunca 600,00. La categoría por sí sola no crea derecho: sin título ni hermanos huérfanos, «especial» da 0,00 igual que «general».",
+      "adr": null
+    },
+    {
+      "article": "14.3",
+      "summary": "«No sea superior a 25.000 euros en tributación individual o a 30.000 euros en caso de tributación conjunta» es <= y se mide sobre la suma de las dos bases: se prueban u − 0,01, u y u + 0,01 de los dos umbrales, el extremo 0, el cruce de modalidades (30.000,00 incumple en individual y 26.000,00 cumple en conjunta) y la base del ahorro negativa (26.000,00 + (−1.000,01) = 24.999,99). El límite prevalece sobre la categoría especial y sobre la habilitación del art. 14.2.",
+      "adr": "003"
+    },
+    {
+      "article": "14.2",
+      "summary": "Los hermanos huérfanos de los párrafos d) y e) del art. 2.2 de la Ley 40/2003 tienen derecho a «esta deducción» sin ser ascendientes del art. 14.1: el caso de título falso y huérfanos verdaderos devuelve 200,00, y la habilitación no duplica la cuantía (título general más huérfanos siguen siendo 200,00). La cuantía de un huérfano sin título de categoría especial es la general.",
+      "adr": null
+    },
+    {
+      "article": "14.4",
+      "summary": "«Por partes iguales» con un único redondeo: 200,00 ÷ 3 = 66,67, 400,00 ÷ 3 = 133,33, 400,00 ÷ 7 = 57,14 y 200,00 ÷ 7 = 28,57 (el redondeo por sumando de 100,00 + 100,00 daría 28,58).",
+      "adr": "003"
+    },
+    {
+      "article": "11.5 y 14",
+      "summary": "La incompatibilidad del art. 11.5 con la deducción del art. 14 no se modela dentro del scope: cada módulo publica su importe íntegro y el llamador entrega $0 en la que no aplique (ADR 004 §2). El art. 14 devuelve 400,00 con categoría especial sin anularse por nada.",
+      "adr": "004"
+    },
+    {
+      "article": "13 y 14",
+      "summary": "Ninguna deducción puede resultar negativa (ADR 003 §4.1): las cuantías son importes legales positivos y el suelo en $0 solo actúa si el llamador entrega un divisor absurdo o una base fuera de dominio, que no son supuestos regulados.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "13.3",
+      "summary": "El art. 13.3 prorratea «la deducción prevista en el apartado 2». Se prueba la lectura de que el apartado 2 no crea una deducción nueva —dice «La deducción prevista en el apartado anterior se incrementará»— y que, por tanto, lo que se divide es la deducción ya incrementada (100,00 + 100,00 × n) ÷ k, que es la única magnitud que la spec congelada reparte con sharing_share y taxpayers_sharing_deduction. La lectura alternativa (no dividir los 100,00 del apartado 1 y dividir solo el incremento) da 100,00 + 100,00 × n ÷ k y difiere en cinco casos del fichero: Shared_Two_No_Ascendant (100,00 frente a 50,00), Shared_Two_One_Ascendant (150,00 frente a 100,00), Shared_Three_One_Ascendant (133,33 frente a 66,67), Shared_Seven_No_Ascendant (100,00 frente a 14,29) y Shared_Seven_Three_Ascendants (142,86 frente a 57,14). El texto no desempata y la spec es silenciosa sobre qué se divide: si la auditoría streaming encuentra la lectura alternativa en el módulo, es una discrepancia de lectura del art. 13.3, no del importe de las cuantías.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "13.2",
+      "summary": "El ticket declara «75 años» como frontera, pero la catala-metadata congelada no expone ninguna fecha ni edad: el scope recibe cohabiting_ascendants_over_75_count ya resuelto y la edad cumplida a la fecha de devengo (completed_age >= 75, ADR 002), la convivencia de al menos la mitad del período (art. 61.5.ª) y los límites de rentas de los arts. 59.1 y 61.2.ª se resuelven en el llamador. El Oracle no puede ejercitar 74, 75 ni 76 años. Si el Planner quería esa frontera probada en el módulo hace falta un input de fecha de nacimiento; si la delegación en el llamador es la lectura querida, «75 años» debería salir de boundary_thresholds del ticket para que check_boundaries no la exija a quien no puede probarla.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "14.2 y 5.2",
+      "summary": "El art. 5.2 condiciona «la aplicación de los beneficios fiscales previstos en esta Ley para los miembros de familias numerosas» a ostentar el título a la fecha de devengo, y el art. 5.1 remite al art. 2 de la Ley 40/2003, que incluye los supuestos del apartado 2.2 (hermanos huérfanos). Se modela el art. 14.2 como habilitación autónoma (título o huérfanos) porque es la regla específica y porque sin ella el apartado no tendría efecto útil: un huérfano no es «ascendiente» del art. 14.1. Si la lectura correcta fuera acumulativa (título también exigible a los huérfanos), el caso Orphan_Siblings_200_00 debería dar 0,00. La Ley 40/2003 no está fijada en sources/MANIFEST.json y no hay cita que desempate; pendiente de contraste con Renta WEB.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "14.1 y 14.2",
+      "summary": "La categoría del art. 14.1 es un atributo del título («el título de familia numerosa que acredita dicha condición y categoría», art. 5.2) y la clasificación por categorías la fija la Ley 40/2003, que no está en sources/. La interfaz congelada permite large_family_special_category = true junto con orphan_siblings_in_large_family = true y sin título, combinación que daría 400,00 sin título del que predique la categoría. Mis casos fijan el huérfano sin título con categoría general (200,00) y no ejercitan esa combinación: es una precondición del llamador (ADR 003 §4.4) que conviene documentar en el comentario del campo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "13 y 14",
+      "summary": "Los dos scopes reciben taxpayers_sharing_deduction como entero sin tope, pero el art. 13.3 remite al art. 61.1.ª LIRPF, que reparte entre los contribuyentes con derecho «respecto de los mismos ascendientes», y el art. 14.4 habla de «varios». Mis casos de 3 y 7 contribuyentes fijan el comportamiento del contrato (cociente exacto redondeado una vez), no un supuesto legal: con más de dos contribuyentes la lectura necesita respaldo documental del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AN-05 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Andalucia_family_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica en paralelo al Coder, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

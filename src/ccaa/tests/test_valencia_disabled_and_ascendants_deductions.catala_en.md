@@ -11,7 +11,9 @@ Umbrales del ticket y cómo se prueban:
 - **65 años y 75 años (letra h):** fechas de nacimiento que cumplen 64, 65 y 66 años, y 74, 75 y 76
   años, el 31 de diciembre de 2026, que es la fecha de devengo que se pasa como `accrual_date`.
 - **33 % y 65 %:** los tres constructores de `Fiscal_types.DisabilityLevel` —`None` (sin grado),
-  `Between33And65` (33 % o más) y `AtLeast65` (65 % o más)—.
+  `Between33And65` (33 % o más) y `AtLeast65` (65 % o más)—, con los dos valores del booleano
+  `permanent_intellectual_or_mental_disability` del ascendiente (ADR 005 §19) en el tramo de 65 a 74
+  años, que es donde el precepto exige que el 33 % sea intelectual o mental y permanente.
 - **$8,000.00** de rentas anuales del ascendiente: `$7,999.99`, `$8,000.00` y `$8,000.01`.
 - **$1,800.00** de renta declarada: `$1,799.99`, `$1,800.00` y `$1,800.01`.
 - **$0:** `$0` y `$0.01` en las rentas del ascendiente, y las salidas nulas de cada supuesto que el
@@ -19,7 +21,9 @@ Umbrales del ticket y cómo se prueban:
 
 El `$197.00` se prueba con su frontera por los dos lados —`$196.99` y `$197.01`— en la letra g) y en
 la letra h). Los tres puntos de cada umbral en dinero son literales de los bloques `catala`, no sumas
-de dos entradas (`scripts/check_boundaries.py`).
+de dos entradas (`scripts/check_boundaries.py`). Un coeficiente del art. 4.Cinco fuera de
+dominio —negativo— deja las dos deducciones en `$0.00`, nunca en un importe negativo (ADR 003 §4.1 y
+ADR 005 §19).
 
 Las tres clases de entrada del ticket se cubren en la última sección: `negative_money` con una renta
 anual y una renta declarada negativas y la cota `> -$0.01` sobre la salida —el céntimo negativo más
@@ -240,6 +244,7 @@ scope Test_W2CV07_Coder_H_Ascendiente_74_Sin_Grado_No_Devenga:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1952-06-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -264,6 +269,7 @@ scope Test_W2CV07_Coder_H_Ascendiente_75_Devenga:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1951-06-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -289,6 +295,7 @@ scope Test_W2CV07_Coder_H_Ascendiente_76_Devenga:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1950-06-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -307,12 +314,14 @@ declaration scope Test_W2CV07_Coder_H_Ascendiente_65_Con_Grado_Devenga:
   output result scope Valencia_disabled_and_ascendants_deductions.ValenciaAscendantsDeduction
 
 scope Test_W2CV07_Coder_H_Ascendiente_65_Con_Grado_Devenga:
-  # «Mayores de 65 años que tengan un grado de discapacidad igual o superior al 65 %, o un grado …
-  # igual o superior al 33 %»: 65 años exactos con el grado del 33 % acreditado devengan.
+  # «Mayores de 65 años que tengan un grado de discapacidad igual o superior al 65 %, o un grado de
+  # discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %»
+  # (ADR 005 §19): 65 años exactos con el grado del 33 % intelectual o mental permanente devengan.
   definition result.ascendants equals
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1961-06-01|
        -- disability_level: Between33And65
+       -- permanent_intellectual_or_mental_disability: true
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -336,6 +345,7 @@ scope Test_W2CV07_Coder_H_Ascendiente_65_Sin_Grado_No_Devenga:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1961-06-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -359,6 +369,7 @@ scope Test_W2CV07_Coder_H_Ascendiente_64_Con_Grado65_No_Devenga:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1962-06-01|
        -- disability_level: AtLeast65
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -385,6 +396,7 @@ scope Test_W2CV07_Coder_H_Renta_7999_99:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $7,999.99
        -- files_declaration: false
        -- declaration_income: $0
@@ -409,6 +421,7 @@ scope Test_W2CV07_Coder_H_Renta_8000_00:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $8,000.00
        -- files_declaration: false
        -- declaration_income: $0
@@ -432,6 +445,7 @@ scope Test_W2CV07_Coder_H_Renta_8000_01_No_Devenga:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $8,000.01
        -- files_declaration: false
        -- declaration_income: $0
@@ -457,6 +471,7 @@ scope Test_W2CV07_Coder_H_Declara_1799_99:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $3,000.00
        -- files_declaration: true
        -- declaration_income: $1,799.99
@@ -481,6 +496,7 @@ scope Test_W2CV07_Coder_H_Declara_1800_00:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $3,000.00
        -- files_declaration: true
        -- declaration_income: $1,800.00
@@ -505,6 +521,7 @@ scope Test_W2CV07_Coder_H_Declara_1800_01_No_Devenga:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $3,000.00
        -- files_declaration: true
        -- declaration_income: $1,800.01
@@ -529,6 +546,7 @@ scope Test_W2CV07_Coder_H_No_Declara_Renta_Alta:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $3,000.00
        -- files_declaration: false
        -- declaration_income: $50,000.00
@@ -555,6 +573,7 @@ scope Test_W2CV07_Coder_H_Sin_Convivencia_Suficiente:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -580,6 +599,7 @@ scope Test_W2CV07_Coder_H_Dos_Declarantes:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -605,6 +625,7 @@ scope Test_W2CV07_Coder_H_Dos_Ascendientes_Tres_Declarantes_Redondeo_Unico:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -614,6 +635,7 @@ scope Test_W2CV07_Coder_H_Dos_Ascendientes_Tres_Declarantes_Redondeo_Unico:
      Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1940-01-01|
        -- disability_level: AtLeast65
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -639,6 +661,7 @@ scope Test_W2CV07_Coder_H_Reparto_Y_Coeficiente:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -665,6 +688,7 @@ scope Test_W2CV07_Coder_H_Dos_Ascendientes_Uno_Sin_Derecho:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1952-06-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -674,6 +698,7 @@ scope Test_W2CV07_Coder_H_Dos_Ascendientes_Uno_Sin_Derecho:
      Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -697,6 +722,7 @@ scope Test_W2CV07_Coder_H_Tres_Ascendientes_Devengan:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -706,6 +732,7 @@ scope Test_W2CV07_Coder_H_Tres_Ascendientes_Devengan:
      Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1944-01-01|
        -- disability_level: AtLeast65
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -715,6 +742,7 @@ scope Test_W2CV07_Coder_H_Tres_Ascendientes_Devengan:
      Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1940-01-01|
        -- disability_level: Between33And65
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -740,6 +768,7 @@ scope Test_W2CV07_Coder_H_Limite_Renta_No_Cumplido:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -781,6 +810,7 @@ scope Test_W2CV07_Coder_Lista_Un_Solo_Ascendiente:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -807,6 +837,7 @@ scope Test_W2CV07_Coder_Divisor_Cero:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -833,6 +864,7 @@ scope Test_W2CV07_Coder_Renta_Anual_Negativa:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: -$1,000.00
        -- files_declaration: false
        -- declaration_income: $0
@@ -858,6 +890,7 @@ scope Test_W2CV07_Coder_Renta_Declarada_Negativa:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $3,000.00
        -- files_declaration: true
        -- declaration_income: -$500.00
@@ -901,6 +934,7 @@ scope Test_W2CV07_Coder_H_Renta_Cero:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0
        -- files_declaration: false
        -- declaration_income: $0
@@ -924,6 +958,7 @@ scope Test_W2CV07_Coder_H_Renta_Un_Centimo:
     [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
        -- ascendant_birth_date: |1946-01-01|
        -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
        -- non_exempt_annual_income: $0.01
        -- files_declaration: false
        -- declaration_income: $0
@@ -934,4 +969,130 @@ scope Test_W2CV07_Coder_H_Renta_Un_Centimo:
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
   assertion result.ascendants_deduction = $197.00
+```
+
+## 11. Cruce del ADR 005 §19 y acotación en `$0` del coeficiente
+
+```catala
+#[test]
+declaration scope Test_W2CV07_Coder_H_Ascendiente_66_Grado33_Intelectual_Permanente_Devenga:
+  output result scope Valencia_disabled_and_ascendants_deductions.ValenciaAscendantsDeduction
+
+scope Test_W2CV07_Coder_H_Ascendiente_66_Grado33_Intelectual_Permanente_Devenga:
+  # Caso de control del ADR 005 §19: ascendiente de 66 años, grado del 33 % al 65 % acreditado como
+  # discapacidad intelectual o mental permanente, coeficiente 1 y sin reparto → 197,00 euros.
+  definition result.ascendants equals
+    [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
+       -- ascendant_birth_date: |1960-06-01|
+       -- disability_level: Between33And65
+       -- permanent_intellectual_or_mental_disability: true
+       -- non_exempt_annual_income: $0
+       -- files_declaration: false
+       -- declaration_income: $0
+       -- cohabited_at_least_half_period: true
+       -- taxpayers_sharing_deduction: 1
+     }]
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  assertion result.ascendants_deduction = $197.00
+  assertion result.ascendants_deduction > $196.99
+  assertion result.ascendants_deduction < $197.01
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV07_Coder_H_Ascendiente_66_Grado33_Sin_Intelectual_No_Devenga:
+  output result scope Valencia_disabled_and_ascendants_deductions.ValenciaAscendantsDeduction
+
+scope Test_W2CV07_Coder_H_Ascendiente_66_Grado33_Sin_Intelectual_No_Devenga:
+  # El otro lado del caso de control del ADR 005 §19: con 66 años, el grado del 33 % que no es
+  # intelectual o mental permanente no da derecho → 0,00 euros.
+  definition result.ascendants equals
+    [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
+       -- ascendant_birth_date: |1960-06-01|
+       -- disability_level: Between33And65
+       -- permanent_intellectual_or_mental_disability: false
+       -- non_exempt_annual_income: $0
+       -- files_declaration: false
+       -- declaration_income: $0
+       -- cohabited_at_least_half_period: true
+       -- taxpayers_sharing_deduction: 1
+     }]
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  assertion result.ascendants_deduction = $0
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV07_Coder_H_Ascendiente_66_Grado65_Sin_Intelectual_Devenga:
+  output result scope Valencia_disabled_and_ascendants_deductions.ValenciaAscendantsDeduction
+
+scope Test_W2CV07_Coder_H_Ascendiente_66_Grado65_Sin_Intelectual_Devenga:
+  # Con 66 años, el grado igual o superior al 65 % da derecho sin necesidad del booleano: el texto
+  # admite las dos vías y solo la del 33 % exige que la discapacidad sea intelectual o mental
+  # permanente (ADR 005 §19).
+  definition result.ascendants equals
+    [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
+       -- ascendant_birth_date: |1960-06-01|
+       -- disability_level: AtLeast65
+       -- permanent_intellectual_or_mental_disability: false
+       -- non_exempt_annual_income: $0
+       -- files_declaration: false
+       -- declaration_income: $0
+       -- cohabited_at_least_half_period: true
+       -- taxpayers_sharing_deduction: 1
+     }]
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  assertion result.ascendants_deduction = $197.00
+  assertion result.ascendants_deduction > $196.99
+  assertion result.ascendants_deduction < $197.01
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV07_Coder_G_Coeficiente_Negativo_Acotado:
+  output result scope Valencia_disabled_and_ascendants_deductions.ValenciaDisabledTaxpayerDeduction
+
+scope Test_W2CV07_Coder_G_Coeficiente_Negativo_Acotado:
+  # Un coeficiente del art. 4.Cinco negativo está fuera del dominio del precepto (ADR 003 §4.4): la
+  # deducción es una minoración en cuota y se acota en `$0.00`, nunca negativa (ADR 003 §4.1 y
+  # ADR 005 §19).
+  definition result.disability_level equals AtLeast65
+  definition result.age_at_accrual equals 66
+  definition result.receives_exempt_disability_benefit equals false
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals -0.5
+  assertion result.disabled_taxpayer_deduction = $0
+  assertion result.disabled_taxpayer_deduction > -$0.01
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV07_Coder_H_Coeficiente_Negativo_Acotado:
+  output result scope Valencia_disabled_and_ascendants_deductions.ValenciaAscendantsDeduction
+
+scope Test_W2CV07_Coder_H_Coeficiente_Negativo_Acotado:
+  # El máximo se aplica a cada sumando decimal de la letra h) antes de la suma: con el coeficiente
+  # negativo el ascendiente con derecho aporta 0 y el total es `$0.00` (ADR 003 §4.1 y ADR 005 §19).
+  definition result.ascendants equals
+    [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction {
+       -- ascendant_birth_date: |1946-01-01|
+       -- disability_level: None
+       -- permanent_intellectual_or_mental_disability: false
+       -- non_exempt_annual_income: $0
+       -- files_declaration: false
+       -- declaration_income: $0
+       -- cohabited_at_least_half_period: true
+       -- taxpayers_sharing_deduction: 1
+     }]
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals -0.5
+  assertion result.ascendants_deduction = $0
+  assertion result.ascendants_deduction > -$0.01
 ```
