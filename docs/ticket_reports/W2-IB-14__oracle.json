@@ -71,9 +71,9 @@
   "open_doubts": [
     {
       "article": "7 ter.5, párrafo primero",
-      "summary": "El texto limita el ajuste del 30 % a «los contribuyentes mencionados en el apartado 2» (Policía Nacional y Guardia Civil con destino efectivo en las islas), pero la catala-metadata congelada no tiene ninguna entrada que distinga a esos contribuyentes de los perceptores del complemento de difícil cobertura del apartado 1: destination_island es la única señal. Un perceptor del complemento destinado en Mallorca sale con el tope reducido a 1.400,00 cuando el BOE le da 2.000,00 (y en Formentera al revés, 2.600,00 frente a 2.000,00). Los tests del Oracle fijan el comportamiento de la interfaz congelada (coeficiente por isla) porque es la única magnitud expresable; cerrar la discrepancia exige añadir a la spec una entrada booleana de pertenencia al apartado 2 (o documentar que destination_island solo se entrega para esos contribuyentes) y reescribir los casos de §11 a §14 del fichero de tests.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "El texto limita el ajuste del 30 % a «los contribuyentes mencionados en el apartado 2» (Policía Nacional y Guardia Civil con destino efectivo en las islas), pero la catala-metadata congelada no tiene ninguna entrada que distinga a esos contribuyentes de los perceptores del complemento de difícil cobertura del apartado 1: destination_island es la única señal. Un perceptor del complemento destinado en Mallorca saldría con el tope reducido a 1.400,00 cuando el BOE le da 2.000,00, y en Formentera al revés. Resuelta por ADR 007 §14 (W2-IB-14, sin recongelado): destination_island significa «isla a efectos del ajuste del apartado 5», de modo que el llamador entrega `Mallorca` o `Formentera` solo para los contribuyentes del apartado 2 destinados en esas islas y `OtherIsland` para todos los perceptores del complemento del apartado 1, estén en la isla que estén, y para los del apartado 2 destinados en Menorca, Ibiza o Cabrera. Con `OtherIsland` los topes de 2.000 y 1.000 euros se aplican sin ajuste: el perceptor del complemento en Mallorca da 2.000,00, el guardia civil destinado en Mallorca 1.400,00 y en Formentera 2.600,00, que es lo que ya fijan §9.4, §11.4 y §13.4. No hay que añadir ninguna entrada a la spec ni reescribir los casos.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "7 ter.1 y 7 ter.2",

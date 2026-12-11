@@ -740,7 +740,8 @@ scope Test_Oracle_BalearicIslands_Art7ter_Cap_2000_At:
 declaration scope Test_Oracle_BalearicIslands_Art7ter_Cap_2000_Over:
   output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
 scope Test_Oracle_BalearicIslands_Art7ter_Cap_2000_Over:
-  # u + 0,01 en gasto: 5.000,02 × 40 % = 2.000,008, que el tope recorta a
+  # u + 0,01 en gasto: 5.000,02 × 40 % = 2.000,008, que en `money` es
+  # $2,000.01 — el primer céntimo por encima del tope — y el tope recorta a
   # $2,000.00.
   definition result.eligible_expenses equals $5,000.02
   definition result.general_tax_base equals $30,000.00
@@ -809,7 +810,9 @@ scope Test_Oracle_BalearicIslands_Art7ter_Cap_1000_At:
 declaration scope Test_Oracle_BalearicIslands_Art7ter_Cap_1000_Over:
   output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
 scope Test_Oracle_BalearicIslands_Art7ter_Cap_1000_Over:
-  # u + 0,01 en gasto: 2.500,02 × 40 % = 1.000,008, recortado a $1,000.00.
+  # u + 0,01 en gasto: 2.500,02 × 40 % = 1.000,008, que en `money` es
+  # $1,000.01 — el primer céntimo por encima del tope — y el tope recorta a
+  # $1,000.00.
   definition result.eligible_expenses equals $2,500.02
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $0.00
@@ -876,7 +879,9 @@ scope Test_Oracle_BalearicIslands_Art7ter_Mallorca_Cap_1400_At:
 declaration scope Test_Oracle_BalearicIslands_Art7ter_Mallorca_Cap_1400_Over:
   output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
 scope Test_Oracle_BalearicIslands_Art7ter_Mallorca_Cap_1400_Over:
-  # u + 0,01 en gasto: 3.500,02 × 40 % = 1.400,008, recortado a $1,400.00.
+  # u + 0,01 en gasto: 3.500,02 × 40 % = 1.400,008, que en `money` es
+  # $1,400.01 — el primer céntimo por encima del tope — y el tope lo deja en
+  # $1,400.00.
   definition result.eligible_expenses equals $3,500.02
   definition result.general_tax_base equals $30,000.00
   definition result.savings_tax_base equals $0.00
@@ -943,7 +948,9 @@ scope Test_Oracle_BalearicIslands_Art7ter_Mallorca_Cap_700_At:
 declaration scope Test_Oracle_BalearicIslands_Art7ter_Mallorca_Cap_700_Over:
   output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
 scope Test_Oracle_BalearicIslands_Art7ter_Mallorca_Cap_700_Over:
-  # u + 0,01 en gasto: 1.750,02 × 40 % = 700,008, recortado a $700.00.
+  # u + 0,01 en gasto: 1.750,02 × 40 % = 700,008, que en `money` es $700.01 —
+  # el primer céntimo por encima de los 1.000 × 0,7 de Mallorca — y el tope lo
+  # deja en $700.00.
   definition result.eligible_expenses equals $1,750.02
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $0.00
@@ -1009,7 +1016,9 @@ scope Test_Oracle_BalearicIslands_Art7ter_Formentera_Cap_2600_At:
 declaration scope Test_Oracle_BalearicIslands_Art7ter_Formentera_Cap_2600_Over:
   output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
 scope Test_Oracle_BalearicIslands_Art7ter_Formentera_Cap_2600_Over:
-  # u + 0,01 en gasto: 6.500,02 × 40 % = 2.600,008, recortado a $2,600.00.
+  # u + 0,01 en gasto: 6.500,02 × 40 % = 2.600,008, que en `money` es
+  # $2,600.01 — el primer céntimo por encima de los 2.000 × 1,3 de Formentera —
+  # y el tope lo deja en $2,600.00.
   definition result.eligible_expenses equals $6,500.02
   definition result.general_tax_base equals $30,000.00
   definition result.savings_tax_base equals $0.00
@@ -1076,7 +1085,9 @@ scope Test_Oracle_BalearicIslands_Art7ter_Formentera_Cap_1300_At:
 declaration scope Test_Oracle_BalearicIslands_Art7ter_Formentera_Cap_1300_Over:
   output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
 scope Test_Oracle_BalearicIslands_Art7ter_Formentera_Cap_1300_Over:
-  # u + 0,01 en gasto: 3.250,02 × 40 % = 1.300,008, recortado a $1,300.00.
+  # u + 0,01 en gasto: 3.250,02 × 40 % = 1.300,008, que en `money` es
+  # $1,300.01 — el primer céntimo por encima de los 1.000 × 1,3 de Formentera —
+  # y el tope lo deja en $1,300.00.
   definition result.eligible_expenses equals $3,250.02
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $0.00
@@ -1440,7 +1451,95 @@ scope Test_Oracle_BalearicIslands_Art7ter_Negative_General_Base:
   assertion result.hard_to_fill_post_deduction = $2,000.00
 ```
 
-## 19. Qué queda fuera de este fichero y por qué
+## 19. Los céntimos vecinos de los topes y de los límites de renta
+
+Cada tope del art. 7 ter.3 y 7 ter.5 es un máximo, así que el `u + 0,01` de un tope no puede salir
+como deducción: lo que se prueba es el gasto cuyo 40 % ya lo rebasa (`2,5 × u + 0,02` euros, cuyo
+40 % son `u` + 0,008, es decir `u` + 0,01 en `money`) y que la salida siga clavada en el tope. Esos
+casos ya están, con su `u - 0,01`, su `u` y su `u + 0,01` documentados, en §9 a §14 (los topes de
+2.000,00, 1.000,00, 1.400,00, 700,00, 2.600,00 y 1.300,00 euros). Aquí quedan los tres límites de
+renta, que se prueban en el céntimo que aún cabe dentro del límite (32.999,99 y 52.799,99), en el
+que ya no (84.480,01) y en el que adelanta un escalón (52.800,01).
+
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_Art7bis_Limit_Individual_Minus_One_Cent:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsSelfEmploymentStartupDeduction
+scope Test_Oracle_BalearicIslands_Art7bis_Limit_Individual_Minus_One_Cent:
+  # u - 0,01 del límite individual del art. 7 bis: 32.999,99 todavía no lo
+  # supera, así que la deducción fija se practica entera.
+  definition result.first_time_census_registration equals true
+  definition result.activity_mainly_in_the_balearic_islands equals true
+  definition result.remains_in_census_at_least_one_year equals true
+  definition result.general_tax_base equals $32,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.selfemployment_startup_deduction = $1,000.00
+```
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_Art7bis_Limit_Joint_Minus_One_Cent:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsSelfEmploymentStartupDeduction
+scope Test_Oracle_BalearicIslands_Art7bis_Limit_Joint_Minus_One_Cent:
+  # u - 0,01 del límite conjunto: 52.799,99 cabe bajo los 52.800,00 euros.
+  definition result.first_time_census_registration equals true
+  definition result.activity_mainly_in_the_balearic_islands equals true
+  definition result.remains_in_census_at_least_one_year equals true
+  definition result.general_tax_base equals $52,799.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.selfemployment_startup_deduction = $1,000.00
+```
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_Art7ter_Limit_Joint_Tier_Plus_One_Cent:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
+scope Test_Oracle_BalearicIslands_Art7ter_Limit_Joint_Tier_Plus_One_Cent:
+  # u + 0,01 del primer escalón en conjunta: 52.800,01 supera los 52.800,00 y
+  # baja el tope a 1.000,00, pero sigue bajo los 84.480,00 del segundo.
+  definition result.eligible_expenses equals $10,000.00
+  definition result.general_tax_base equals $52,800.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.destination_island equals OtherIsland
+  definition result.days_at_destination equals 365
+  definition result.period_days equals 365
+  assertion result.hard_to_fill_post_deduction = $1,000.00
+```
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_Art7ter_Limit_Joint_Minus_One_Cent:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
+scope Test_Oracle_BalearicIslands_Art7ter_Limit_Joint_Minus_One_Cent:
+  # u - 0,01 del segundo escalón en conjunta: 84.479,99 aún no supera los
+  # 84.480,00 y el tope de 1.000,00 sigue vigente frente al 40 % de 10.000,00.
+  definition result.eligible_expenses equals $10,000.00
+  definition result.general_tax_base equals $84,479.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.destination_island equals OtherIsland
+  definition result.days_at_destination equals 365
+  definition result.period_days equals 365
+  assertion result.hard_to_fill_post_deduction = $1,000.00
+```
+```catala
+#[test]
+declaration scope Test_Oracle_BalearicIslands_Art7ter_Limit_Joint_Plus_One_Cent:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
+scope Test_Oracle_BalearicIslands_Art7ter_Limit_Joint_Plus_One_Cent:
+  # u + 0,01 del segundo escalón: 84.480,01 ya no tiene tope en el apartado 3 y
+  # la deducción se queda en $0.00, ni siquiera el 40 % del gasto.
+  definition result.eligible_expenses equals $10,000.00
+  definition result.general_tax_base equals $84,480.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.destination_island equals OtherIsland
+  definition result.days_at_destination equals 365
+  definition result.period_days equals 365
+  assertion result.hard_to_fill_post_deduction = $0.00
+```
+
+## 20. Qué queda fuera de este fichero y por qué
 
 1. **Los `internal` de la spec congelada** (`income_limit_met`, `island_adjustment_coefficient`,
    `annual_cap`, `deduction_amount`) no se asertan ni se definen: un test de Catala no puede
