@@ -1,0 +1,122 @@
+{
+  "ticket_id": "W2-CL-04",
+  "role": "oracle",
+  "module": "CastileAndLeon_birth_and_adoption_deductions",
+  "thresholds_verified": [
+    "5.000 habitantes",
+    "5.001 habitantes",
+    "4.999 habitantes",
+    "33%",
+    "65%",
+    "$1,010.00",
+    "$1,475.00",
+    "$2,351.00",
+    "$1,420.00",
+    "$2,070.00",
+    "$3,300.00",
+    "$2,020.00",
+    "$2,840.00",
+    "$2,950.00",
+    "$4,702.00",
+    "$6,600.00"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4.1",
+      "summary": "Las cuantías son por hijo y dependen del número de orden: 1.010,00 el primero, 1.475,00 el segundo y 2.351,00 el tercero y sucesivos, sin cuantía nueva para el cuarto (Order_Scale_Four_Children_General: 1.010,00 + 1.475,00 + 2.351,00 + 2.351,00 = 7.187,00). Coincide con las fixed_amounts del fragmento y con el caso de control del ADR 006 §9 (gemelos: 2.485,00 antes de repartir).",
+      "adr": null
+    },
+    {
+      "article": "4.2",
+      "summary": "«Población no exceda de 5.000 habitantes» es un tope inclusivo (ADR 003 §1.1): con 5.000 habitantes exactos se cobran 1.420,00/2.070,00/3.300,00 (6.790,00 por tres hijos) y con 5.001 las del art. 4.1 (4.836,00 por los mismos tres). La población es integer, así que la frontera u-0,01 no tiene literal: los dos valores que la separan son 5.000 y 5.001, más 4.999 como punto inferior.",
+      "adr": "003"
+    },
+    {
+      "article": "4.3",
+      "summary": "«Igual o superior al 33 %» se traduce al enumerado Fiscal_types.DisabilityLevel: Between33And65 y AtLeast65 duplican, None no. La duplicación alcanza al art. 4.2 («las cantidades que resulten de los apartados anteriores»): 1.420,00 x 2 = 2.840,00 y 3.300,00 x 2 = 6.600,00. Es por hijo y no del total: 1.010,00 sin grado y 2.950,00 con grado suman 3.960,00, no 4.970,00.",
+      "adr": "003"
+    },
+    {
+      "article": "10.2.b)",
+      "summary": "El número de orden lo entrega el llamador en birth_order y el módulo no lo recalcula; el único efecto propio del art. 10.2.b) en esta interfaz es el hijo fallecido antes del devengo, que deduce siempre 1.010,00 (Manual de Renta 2025 y decisión del fragmento sobre la duda D-6: «siempre 1.010 euros, sin duplicación por discapacidad»). Se prueba con orden 2 (Died_Child_Takes_First_Child_Amount), junto a un hermano vivo (2.020,00) y con grado ≥ 65 % (Died_Child_Disability_Does_Not_Double: 1.010,00 y no 4.702,00).",
+      "adr": null
+    },
+    {
+      "article": "10.3.a)",
+      "summary": "El reparto «por partes iguales» divide el importe ya calculado entre taxpayers_sharing_deduction. La salida por hijo es anterior al reparto (comentario de la spec congelada y ADR 006 §9), así que en los casos compartidos la lista no se prorratea y solo el total se divide. El divisor 0 se blinda con Integer.max (n, 1) y no reduce la cuantía legal (Zero_Sharing_Taxpayers_Single_Child: 1.010,00; Zero_Sharing_Taxpayers_Two_Children: 2.485,00).",
+      "adr": "003"
+    },
+    {
+      "article": "10.3.a)",
+      "summary": "Redondeo único (ADR 003 §3.d.1 y rounding_notes del ticket): (1.010,00 + 1.475,00) / 3 = 828,3333... da 828,33, mientras que prorratear hijo a hijo daría 336,67 + 491,67 = 828,34. Los divisores 3 y 4 de Shared_By_Three_Rounds_Once, Shared_By_Three_Rural (6.790,00 / 3 = 2.263,33) y Shared_By_Four_General (7.187,00 / 4 = 1.796,75) son sondas de la cadena de redondeo, no supuestos legales: el art. 10.3.a) habla de «ambos» contribuyentes.",
+      "adr": "003"
+    },
+    {
+      "article": "10.3.c)",
+      "summary": "La incompatibilidad con las ayudas de la Junta se determina por hijo (Manual de Renta 2025 y duda D-16 del fragmento), de modo que el hijo con public_birth_aid_received aporta 0,00 y los demás conservan su cuantía: 0,00 + 1.475,00 + 2.351,00 = 3.826,00. La letra c) prevalece sobre el derecho del art. 4.3: un hijo con ayuda y grado entre 33 % y 65 % cobra 0,00 y no 4.702,00. El suelo de $0 se aplica sumando a sumando (ADR 003 §4.1), así que ningún caso puede dar un total negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "4.1 a 4.3",
+      "summary": "Los arts. 4.1 a 4.3 no contienen escala ni tramos, de modo que la comprobación de la columna «cuota íntegra» del cuadro del BOE (ADR 003 §1.2) no se aplica a este ticket: en su lugar se prueban los tres puntos de la población, los dos valores del enumerado de discapacidad y el cierre exacto de cada uno de los seis importes legales y de sus dobles.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.2 y 4.3 con el hijo fallecido antes del devengo (art. 10.2.b)",
+      "summary": "La decisión del fragmento sobre la duda D-6 fija «siempre 1.010 euros, sin duplicación por discapacidad» para el hijo fallecido antes de la fecha de devengo, y la cita del Manual coloca esa regla en el apartado general. No dice si «siempre» alcanza también a un municipio del medio rural, donde el art. 4.2 daría 1.420 euros. Los tests solo asertan el caso general y el general con discapacidad, donde las dos lecturas coinciden (1.010,00); falta que el Planner o el Coder fijen el importe del hijo fallecido en el medio rural.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "10.3.c) y la salida birth_or_adoption_deduction_per_child",
+      "summary": "La spec no dice si el hijo excluido por el Bono Nacimiento deja un elemento de 0,00 en birth_or_adoption_deduction_per_child o desaparece de la lista. El importe total no cambia, pero W2-CL-05 (partos múltiples) cuenta los hijos con la longitud de esa lista para elegir el 50 % o el 100 % del art. 4.4, y el ADR 006 §9 habla de «un importe por cada hijo del parto»: si el elemento se omite, un parto de tres hijos con una ayuda concedida pasaría a computarse como de dos. Los casos con ayuda no asertan la lista por esa razón.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.3, párrafo segundo (el plazo de cinco años)",
+      "summary": "El párrafo segundo del art. 4.3 reconoce la deducción cuando el grado se reconoce «antes de que el menor cumpla cinco años», pero la interfaz congelada no recibe ni la fecha de nacimiento ni la de reconocimiento: la comprobación del plazo es, por contrato del fragmento, un hecho acreditado del llamador. El umbral de «cinco años» del backlog no es ejercitable por este módulo y no se ha podido probar en sus tres puntos; lo que sí se prueba es que el hijo de un período anterior cobra «los mismos importes establecidos en los apartados anteriores».",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.2 (municipality_population fuera de dominio)",
+      "summary": "El precepto solo pone un techo a la población, de modo que una población de 0 habitantes cae en el medio rural por lectura literal (Rural_Population_Zero: 1.420,00). La spec no acota municipality_population a un mínimo y el código del módulo podría añadir una condición de población positiva, que el texto no escribe. Lo mismo con un birth_order de 0 o negativo: la norma empieza en el primer hijo y no dice qué cuantía corresponde fuera de ese rango.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 -c \"assert text in legal_text\" sobre sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md:220-228,230-238,240-242,480,504 (texto literal byte a byte)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-04 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: el módulo es el esqueleto cableado y las aserciones fallarían por construcción; el cruce contra la implementación lo hace scripts/cross_check_wave2.py en la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
