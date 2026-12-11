@@ -80,14 +80,24 @@
   ],
   "checks_run": [
     {
-      "command": "clerk test --backend interpret src/ccaa/tests/test_aragon_rural_housing_deductions.catala_en.md",
+      "command": "clerk typecheck",
       "status": "ok",
-      "duration_seconds": 106.8
+      "duration_seconds": 191.3
     },
     {
-      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_aragon_rural_housing_deductions.catala_en.md",
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_aragon_rural_housing_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 70.4
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_aragon_rural_housing_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_aragon_rural_housing_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_rural_housing_deductions.catala_en.md",
@@ -98,6 +108,11 @@
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/orchestrate_wave2.py verify-scope W2-AR-06 --role coder",
       "status": "ok",
       "duration_seconds": 1.5
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AR-06 --coder-branch wave2/W2-AR-06/coder-r2 --oracle-branch wave2/W2-AR-06/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }
