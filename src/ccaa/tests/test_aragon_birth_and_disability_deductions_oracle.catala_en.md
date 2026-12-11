@@ -775,8 +775,10 @@ scope Test_Oracle_Aragon_W2AR02_Third_Two_Children_Shared_By_Three:
 
 La frontera del 33 % se prueba con el enumerado `Fiscal_types.DisabilityLevel`: `Between33And65` y
 `AtLeast65` cumplen «igual o superior al 33 por 100» y cobran la misma cuantía; el 65 % no añade
-escalón, a diferencia de la duplicación gallega ya cerrada. El art. 160-2.2 incrementa la cuantía un
-20 por 100 (240 euros) con el régimen de fiscalidad diferenciada.
+escalón, a diferencia de la duplicación gallega ya cerrada, y `None` queda por debajo del umbral y no
+devenga los 200 euros, porque el precepto los liga a «un hijo con un grado de discapacidad igual o
+superior al 33 por 100». El art. 160-2.2 incrementa la cuantía un 20 por 100 (240 euros) con el
+régimen de fiscalidad diferenciada.
 
 ```catala
 #[test]
@@ -915,17 +917,18 @@ scope Test_Oracle_Aragon_W2AR02_Disabled_Zero_Sharing_Taxpayers:
 declaration scope Test_Oracle_Aragon_W2AR02_Disabled_None_Level_In_List:
   output result scope Aragon_birth_and_disability_deductions.AragonDisabledChildBirthDeduction
 scope Test_Oracle_Aragon_W2AR02_Disabled_None_Level_In_List:
-  # Frontera del 33 % por abajo. Lectura del llamador (la que aserta este caso): el *scope* recibe
-  # «children_with_disability», hijos ya filtrados por el grado a la fecha de devengo, igual que
-  # `children_from_third_onward` recibe solo los tercero y sucesivos; el módulo suma la lista sin
-  # volver a mirar el grado. Un hijo con 33 % o más y otro sin grado: 200 ÷ 1 + 200 ÷ 1 = 400 →
-  # $400.00. Si el módulo filtrase por `disability_level`, este caso daría 200,00: es una duda del
-  # cierre (ADR 003 §4.4 delega las precondiciones en el llamador), no un error de cálculo.
+  # Frontera del 33 % por abajo. El art. 110-3 otorga la deducción por «un hijo con un grado de
+  # discapacidad igual o superior al 33 por 100», así que el hijo sin grado reconocido no devenga
+  # nada y el que sí lo tiene devenga su cuantía: 200 ÷ 1 = 200 → $200.00 (no 400,00). La lista
+  # trae a propósito un hijo sin grado junto al que lo tiene: si el módulo pagase por el primero,
+  # duplicaría una deducción que el texto no concede. Queda como duda de cierre el contrato de
+  # `children_with_disability` (si llega filtrada por el llamador, ADR 003 §4.4), pero no el
+  # importe: para este hecho el BOE da 200 euros.
   definition result.children_with_disability equals [
               Aragon_birth_and_disability_deductions.AragonBornOrAdoptedChild { -- disability_level: Between33And65 -- taxpayers_sharing_deduction: 1 };
               Aragon_birth_and_disability_deductions.AragonBornOrAdoptedChild { -- disability_level: None -- taxpayers_sharing_deduction: 1 }]
   definition result.differentiated_taxation_regime equals false
-  assertion result.disabled_child_birth_deduction = $400.00
+  assertion result.disabled_child_birth_deduction = $200.00
 ```
 
 ## 13. Compatibilidad de los dos artículos

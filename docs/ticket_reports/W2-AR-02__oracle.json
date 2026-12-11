@@ -43,7 +43,7 @@
     },
     {
       "article": "110-3",
-      "summary": "200 euros por cada hijo con grado igual o superior al 33 por 100: `Between33And65` y `AtLeast65` cobran lo mismo y el 65 por 100 no añade escalón (no hay duplicación como en el art. 5.Dos gallego). El art. 110-2 no se duplica por la discapacidad del hijo, porque el art. 110-3 es una deducción distinta y «compatible»: 600,00 en un *scope* y 200,00 en el otro.",
+      "summary": "200 euros por cada hijo con grado igual o superior al 33 por 100: `Between33And65` y `AtLeast65` cobran lo mismo y el 65 por 100 no añade escalón (no hay duplicación como en el art. 5.Dos gallego); `None` queda por debajo del umbral y no devenga nada, porque el precepto liga la deducción a «un hijo con un grado de discapacidad igual o superior al 33 por 100» y no a la simple condición de hijo. El art. 110-2 no se duplica por la discapacidad del hijo, porque el art. 110-3 es una deducción distinta y «compatible»: 600,00 en un *scope* y 200,00 en el otro.",
       "adr": null
     },
     {
@@ -60,13 +60,18 @@
       "article": "110-2 y 110-3",
       "summary": "Las listas de hijos se prueban en sus dos extremos: lista vacía → $0,00 aunque el límite de renta se cumpla, y lista de un solo elemento → 600,00 / 500,00 / 200,00. El suelo $0 de ADR 003 §4.1 no tiene caso propio en este ticket porque ninguna cuantía legal es negativa; el importe negativo entra por la base imponible general (−$1.234,56), que cumple el techo del apartado b).",
       "adr": "003"
+    },
+    {
+      "article": "110-3",
+      "summary": "Revisión del 11 de diciembre de 2026 a raíz del cruce ciego (47/48 en los tres *backend*, fallo único en `Disabled_None_Level_In_List`). Recalculado desde el texto, el caso estaba mal: yo asertaba 400,00 por una lista {hijo del 33-65 por 100, hijo sin grado} apoyándome en la convención de que el llamador filtra (ADR 003 §4.4), pero el art. 110-3 no concede los 200 euros por un hijo sin grado reconocido, así que el importe legal del hecho es 200,00. Corregido el esperado a $200.00 por lectura literal, no por la implementación: un módulo que pagase 400,00 estaría duplicando una deducción que el BOE no otorga, y el caso queda como la frontera «por abajo» del 33 por 100 (ADR 003 §1.1, fila «igual o superior a U»). El resto de los 47 casos se sostiene sin cambios frente a los 48 recalculados a mano.",
+      "adr": "003"
     }
   ],
   "open_doubts": [
     {
       "article": "110-3",
-      "summary": "La spec congela `children_with_disability` sobre `AragonBornOrAdoptedChild`, que lleva `disability_level`, pero no dice si el módulo vuelve a filtrar los hijos con grado inferior al 33 por 100 o si confía en el llamador (como hace `children_from_third_onward` con el ordinal). El caso `Disabled_None_Level_In_List` aserta la lectura del llamador, que es la de ADR 003 §4.4 («las precondiciones son del llamador y se documentan, no se enmascaran»): 400,00 por un hijo con grado y otro sin él. Si el módulo filtra, dará 200,00 y el hallazgo es de la auditoría streaming; una frase en el comentario del `input` cerraría la duda sin ADR nuevo.",
-      "severity": "media",
+      "summary": "El contrato de `children_with_disability` no dice si la lista llega ya filtrada por el grado (precondición del llamador, ADR 003 §4.4) o si el módulo vuelve a mirar `disability_level`, que es lo que hace `children_from_third_onward` con el ordinal. Tras la revisión del caso `Disabled_None_Level_In_List` el importe está cerrado en los 200 euros que da el texto para {hijo con grado ≥ 33 %, hijo sin grado}, así que solo falta que la `catala-metadata` congelada diga en el comentario del `input` quién filtra; no cambia ningún resultado y no pide ADR nuevo.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
@@ -84,16 +89,29 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
-      "status": "ok"
+      "command": "recalculo a mano de los 48 casos desde sources/ccaa/2026/aragon/BOA-d-2005-90006.md (arts. 110-2, 110-3, 160-2) y sources/lirpf_35_2006/2026/BOE-A-2006-20764.md (arts. 57 y 58), con la aritmética escrita junto a cada caso",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": 168.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-AR-02 --coder-branch wave2/W2-AR-02/coder-r2 --oracle-branch wave2/W2-AR-02/oracle-r2 --json → typecheck ok, contrato del fichero ok; Oracle 48/48 en c, ocaml y python (0 fallidos), Coder 28/28 en los tres",
+      "status": "ok",
+      "duration_seconds": 300.0
     },
     {
       "command": "python3 scripts/check_boundaries.py",
-      "status": "ok"
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-02 --role oracle",
-      "status": "ok"
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }
