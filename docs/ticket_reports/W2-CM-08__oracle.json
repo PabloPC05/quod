@@ -118,8 +118,8 @@
   "open_doubts": [
     {
       "article": "11 bis.4",
-      "summary": "Divergencia verificada en la repetición ciega. El art. 11 bis.4 topa «la suma de las bases de las deducciones establecidas en los apartados 1, 2 y 3»: en el caso 52 la suma es −1.000,00 + 500,00 + 500,00 = 0,00 y la deducción, 15 % × 0,00 = $0.00 (el tope, 10 % × 10.000,00 = 1.000,00, no actúa). El ADR 003 §4.1 acota en $0 «la salida» de la deducción, no cada sumando, así que el caso no se ajusta. La implementación acota cada base antes de sumar (0 + 500,00 + 500,00) y devuelve $150.00; la divergencia no se puede cerrar sin fijar en un ADR o en la spec congelada si el suelo por sumando forma parte del contrato. El caso 52 se deja como está.",
-      "severity": "media",
+      "summary": "El suelo en $0 recae sobre la deducción o sobre cada sumando de la base, y el cruce ciego deja la divergencia abierta: el caso 52 devuelve $150.00 en los tres backends y el BOE, con el §4.1 del ADR 003, da $0.00. Cálculo a mano, sin mirar el módulo: el art. 11 bis.4 topa «la suma de las bases de las deducciones establecidas en los apartados 1, 2 y 3», no cada base, así que la suma algebraica es −1.000,00 + 500,00 + 500,00 = 0,00; el tope es 10 % × (6.000,00 + 4.000,00) = 1.000,00 y 0,00 no lo excede, luego no hay recorte; las tres deducciones son el 15 % de su base (arts. 11 bis.1, 2 y 3) y 0,15 × (−1.000,00) + 0,15 × 500,00 + 0,15 × 500,00 = −150,00 + 75,00 + 75,00 = 0,00, que no es negativo y por tanto no se acota. El §4.1 del ADR 003 fija esa lectura al decir que el suelo «afecta a la deducción, no a la base». El $150.00 del módulo (0,15 × 1.000,00) es el suelo por sumando, que solo coincide con la lectura del ADR si la base negativa se recorta a 0,00 antes de sumar. El caso no se ajusta (AGENTS.md §5.2): hace falta que el ADR 003 diga si el suelo del §4.1 se aplica a la salida agregada o a la base de cada apartado, y cuál es el importe correcto cuando una base fuera de dominio es negativa.",
+      "severity": "alta",
       "needs_adr": true
     },
     {
@@ -148,7 +148,7 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-08 --role oracle",
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-08 --role oracle --base feat/wave2b-luffy",
       "status": "ok",
       "duration_seconds": null
     },
