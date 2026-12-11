@@ -59,14 +59,29 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_aragon_senior_and_transport_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck --color=never",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_aragon_senior_and_transport_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_aragon_senior_and_transport_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 143.0
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_aragon_senior_and_transport_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_aragon_senior_and_transport_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/cross_check_wave2.py W2-AR-10 --coder-branch wave2/W2-AR-10/coder-r2 --oracle-branch wave2/W2-AR-10/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md",
@@ -74,9 +89,24 @@
       "duration_seconds": 0.38
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py",
+      "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 1.42
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.09
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-10 --role coder",
