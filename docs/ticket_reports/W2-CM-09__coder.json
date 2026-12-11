@@ -8,8 +8,6 @@
     "$25,000.00",
     "$27,000.00",
     "$36,000.00",
-    "$22,946.00",
-    "$31,485.00",
     "$100.00",
     "$150.00",
     "$750.00",
@@ -51,8 +49,13 @@
     },
     {
       "article": "12 ter.2",
-      "summary": "La base se compone en `money` con una sola conversion final: `min(12.000; min(base maxima total; cantidades satisfechas))`, donde la base maxima total es `max(0; min(180.000 x cuota de titularidad; cantidades) - subvenciones - cantidades ya deducidas)`, y el 15 por 100 se aplica despues en `decimal` sobre esa base. El tope prorrateado de 180.000 euros es un importe legal intermedio y su redondeo es el del importe que la ley manda calcular.",
+      "summary": "La base se compone en `decimal` con una sola conversion final: `min(12.000; min(base maxima total; cantidades satisfechas))`, donde la base maxima total es `max(0; min(180.000 x cuota de titularidad; cantidades) - subvenciones - cantidades ya deducidas)`, y el 15 por 100 se aplica en `decimal` sobre esa cadena antes de la unica conversion a `money`. El tope de 180.000 euros repartido por titularidad es un importe calculado y no un importe que la ley nombre, asi que no se redondea a `money` a mitad de cadena.",
       "adr": "003"
+    },
+    {
+      "article": "12 ter.2",
+      "summary": "El tope de 180.000 euros del art. 12 ter.2, repartido por titularidad, no se redondea a `money`: se arrastra en `decimal` hasta la unica conversion final, que es la que produce la deduccion (ADR 007 §16, con ADR 003 §3.d.1 y ADR 004 §7). La `catala-metadata` congelada declara `money` los dos intermedios —`maximum_total_base` y `deduction_base`, que el tope prorrateado es un importe calculado—, asi que cada uno conserva su propia conversion en su definicion y la composicion del 15 por 100 escribe la cadena exacta en el `consequence` de la deduccion, sin encadenarse a ellos. `clerk` rechaza un interno que la metadata no declare, de modo que el gemelo `decimal` del campo no se puede anadir sin recongelar la spec, que este ticket no hace. El caso 8 del test lo discrimina: 4,629609 % de titularidad deja el tope en 8.333,2962 euros, y 15 % x 8.333,2962 = 1.249,99443 -> 1.249,99 euros frente a los 1.250,00 que daria el redondeo intermedio.",
+      "adr": "007"
     },
     {
       "article": "12 ter.2",
@@ -91,17 +94,17 @@
     },
     {
       "article": "plan de pruebas",
-      "summary": "69 tests, todos en verde con los interpretes interpret, python y ocaml. Cada umbral en dinero se prueba en `u - 0,01`, `u` y `u + 0,01` (12.500, 25.000, 27.000, 36.000, 180.000, 12.000 y 750 euros) con la suma de las bases como un unico literal, de modo que la comprobacion mecanica de fronteras ve el importe exacto; las edades en `u - 1`, `u` y `u + 1` (40 y 36 anos) y la poblacion en 4.999, 5.000 y 5.001. Los dos umbrales del art. 12 quater se prueban como puntos de continuidad (seccion 8). Las bases se prueban en `$0` y en `$0.01` en los tres scopes, mas casos de cuota de titularidad 0, 1,5 y negativa y de subvencion que agota la base. Los importes salen calculados a mano desde el BOE, sin replicar el codigo.",
+      "summary": "65 tests, todos en verde con los backends ocaml, python y c. Cada umbral en dinero se prueba en `u - 0,01`, `u` y `u + 0,01` (12.500, 25.000, 27.000, 36.000, 180.000, 12.000 y 750 euros) con la suma de las bases como un unico literal, de modo que la comprobacion mecanica de fronteras ve el importe exacto; las edades en `u - 1`, `u` y `u + 1` (40 y 36 anos) y la poblacion en 4.999, 5.000 y 5.001. Las bases se prueban en `$0` y en `$0.01` en los tres scopes, mas casos de cuota de titularidad 0, 1,5 y negativa, de subvencion que agota la base y del redondeo unico del tope prorrateado. Los importes salen calculados a mano desde el BOE, sin replicar el codigo.",
       "adr": null
     },
     {
       "article": "fronteras del backlog",
-      "summary": "Los umbrales $22,946.00 y $31,485.00 que el fragmento declara en este ticket son los limites de base liquidable del art. 12 quater.1.a) (BOE-A-2014-1368:525, ticket W2-CM-11) y no un umbral de los arts. 12, 12 ter ni 12 octies. Se prueban como puntos de continuidad —22.945,99, 22.946,00 y 22.946,01 en individual, y 31.484,99, 31.485,00 y 31.485,01 en conjunta— con la deduccion del art. 12 en 100,00 euros en los seis casos, de modo que el fichero cubre todas las fronteras que declara el fragmento sin modelar un umbral ajeno; la seccion 8 del test lo documenta y el Planner puede moverlos a W2-CM-11 en una recongelacion. `check_boundaries.py` sobre el fragmento ya no avisa: los seis umbrales en dinero tienen sus tres puntos literales en el fichero.",
-      "adr": null
+      "summary": "Los umbrales $22,946.00 y $31,485.00 son los limites de base liquidable del art. 12 quater.1.a) (BOE-A-2014-1368:525, ticket W2-CM-11) y no un umbral de los arts. 12, 12 ter ni 12 octies: ningun scope de este ticket recibe esa magnitud. Salen de los `boundary_thresholds` del ticket y de este fichero de tests (ADR 007 §16), de modo que el ticket se queda con los ocho umbrales que su `catala-metadata` congelada puede alcanzar; la seccion 8 del test pasa a fijar el redondeo unico del tope prorrateado.",
+      "adr": "007"
     },
     {
       "article": "estado del repositorio",
-      "summary": "`check_repo.py` en verde con `--skip-legal-text --skip-symbol-index --skip-wave2-closures`. La ejecucion completa sigue en rojo por dos causas ajenas a este ticket y anteriores a esta rama: falta el cierre y el `#[test]` del Oracle de W2-CM-09 (el fichero del Oracle no lo toca el Coder) y `docs/SYMBOLS_INDEX.md` esta desactualizado por los modulos de otros tickets ya fusionados (comprobado tambien con los cambios de esta rama guardados, sin tocar el indice). Ninguna de las dos se corrige aqui porque `verify-scope` acota la entrega al modulo, su test y este cierre.",
+      "summary": "La cadena en `decimal` no toca el texto legal ni el contrato: `check_legal_text.py --file` sobre el modulo sigue en 0 avisos (40 parrafos revisados, 33 identicos byte a byte al BOE) y `check_contracts.py` en verde. `cross_check_wave2.py` con base `main` devuelve `ok: true` —typecheck global en verde, fronteras y clases de borde sin huecos y 65/65 casos del Coder y 78/78 del Oracle en ocaml, python y c— sin tocar el fichero del Oracle. `verify-scope --role coder --base HEAD~1` acota la entrega al modulo, su test y este cierre.",
       "adr": null
     }
   ],
@@ -127,39 +130,44 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
       "status": "ok",
-      "duration_seconds": 61.43
+      "duration_seconds": 193.9
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md (ejecutado por cross_check_wave2.py en el worktree del cruce)",
       "status": "ok",
-      "duration_seconds": 28.5
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md && clerk test --backend ocaml src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 13.17
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md (ejecutado por cross_check_wave2.py en el worktree del cruce)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CM-09 --coder-branch review/W2-CM-09-coder --oracle-branch refs/remotes/luffy/wave2/W2-CM-09/oracle-r2 --base main --json",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/castilelamancha_housing_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.14
+      "duration_seconds": 0.25
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.14
+      "duration_seconds": 0.2
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-09 --role coder --base HEAD~1",
       "status": "ok",
-      "duration_seconds": 0.7
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-09 --role coder --base a8f27c2",
-      "status": "ok",
-      "duration_seconds": 0.13
+      "duration_seconds": 0.15
     }
   ]
 }

@@ -13,8 +13,6 @@ Los umbrales del texto legal que caen en este ticket se prueban en sus tres punt
 | `$27,000.00` | art. 12.b), límite individual | suma de las bases imponibles | 100,00 euros en 26.999,99 y en 27.000,00; `$0` en 27.000,01 |
 | `$25,000.00` | art. 12.a), límite conjunto del tramo de 150 euros | suma de las bases imponibles | 150,00 euros en 24.999,99 y en 25.000,00; 100,00 en 25.000,01 |
 | `$36,000.00` | art. 12.b) y art. 12 octies.5, límite conjunto | suma de las bases imponibles | art. 12: 100,00 euros en 35.999,99 y en 36.000,00; `$0` en 36.000,01. Art. 12 octies: 750,00 euros en 35.999,99 y en 36.000,00; `$0` en 36.000,01 |
-| `$22,946.00` | art. 12 quater.1.a), base liquidable del traslado de vivienda (umbral ajeno a estos tres artículos que el fragmento declara) | suma de las bases imponibles del art. 12 | 100,00 euros en 22.945,99, 22.946,00 y 22.946,01: no es un umbral de estos artículos y la deducción no cambia (sección 8) |
-| `$31,485.00` | art. 12 quater.1.a), límite conjunto del traslado de vivienda (umbral ajeno a estos tres artículos que el fragmento declara) | suma de las bases imponibles del art. 12 en tributación conjunta | 100,00 euros en 31.484,99, 31.485,00 y 31.485,01: tampoco es un umbral de estos artículos (sección 8) |
 | `40 años` | art. 12, «menores de 40 años» | edad cumplida a la fecha de devengo | 39 años da derecho; 40 y 41 no (`< 40`, ADR 003 §1.1) |
 | `$180,000.00` | art. 12 ter.2, base máxima total de la vivienda | base máxima total repartida por titularidad | el tope anual de 12.000 euros lo absorbe en el ejercicio (1.800,00 euros en los tres puntos), y se ve cuando la cuota de titularidad lo reduce por debajo de 12.000 euros (9.000,00 de base con el 5 % de titularidad → 1.350,00 euros) |
 | `$12,000.00` | art. 12 ter.2, base máxima anual | base de la deducción | 1.800,00 euros en 11.999,99, 12.000,00 y 12.000,01; y también con 800.000,00 de inversión, donde sin el tope serían 27.000,00 |
@@ -32,13 +30,14 @@ La clase de entrada del ticket se cubre así:
   dominio del llamador y la salida se acota en `$0`, porque ninguna deducción en cuota puede ser
   negativa (ADR 003 §4.1, regla de las deducciones).
 
-Los dos últimos umbrales de la tabla —22.946 y 31.485 euros— son de otro artículo y se prueban como
-puntos de continuidad en la sección 8: el fragmento del Planner los declara en este ticket, pero la
-letra de los arts. 12, 12 ter y 12 octies no los usa.
+Los umbrales de la tabla son los ocho que declara el fragmento del Planner para este ticket. Los
+22.946 y 31.485 euros —límites de base liquidable del art. 12 quater.1.a), ticket W2-CM-11— no están
+en la `catala-metadata` de este ticket y no se prueban aquí (ADR 007 §16).
 
 Los importes esperados están calculados a mano desde los arts. 12, 12 ter y 12 octies de la Ley 8/2013,
 con una sola conversión a `money` por deducción (ADR 003 §3.d.1): art. 12, `min(100 % × intereses;
-150 o 100)`, sin ningún producto; art. 12 ter, `15 % × min(12.000; min(base máxima total; cantidades))`;
+150 o 100)`, sin ningún producto; art. 12 ter, `15 % × min(12.000; min(base máxima total; cantidades))`,
+con el tope de 180.000 euros repartido por titularidad arrastrado en `decimal` (ADR 007 §16);
 art. 12 octies, `min(15 % × aportación; 750)`.
 
 ## 1. Artículo 12 — suma de las bases imponibles en el límite individual (12.500 y 27.000 euros)
@@ -1001,99 +1000,47 @@ scope Test_W2CM09_Art12Octies_Base_General_Negativa:
   assertion result.home_savings_deduction = $750.00
 ```
 
-## 8. Artículo 12 — puntos de continuidad del umbral del art. 12 quater (22.946 y 31.485 euros)
+## 8. Artículo 12 ter — un solo redondeo con el tope de la vivienda repartido por titularidad
 
-El `boundary_thresholds` del ticket declara también 22.946 y 31.485 euros, que son los límites de base
-liquidable del art. 12 quater.1.a) —traslado de la vivienda habitual, ticket W2-CM-11— y no un umbral de
-los arts. 12, 12 ter ni 12 octies. Se prueban aquí como puntos de continuidad: en los tres puntos de
-cada uno la deducción del art. 12 se mantiene en el límite de 100 euros de la letra b), de modo que el
-fichero cubre las fronteras que declara el fragmento y deja constancia de que esos importes no cambian
-el resultado de este módulo.
+El tope de 180.000 euros del art. 12 ter.2 está «referido a la vivienda» y se reparte entre los
+adquirentes en proporción a su porcentaje de titularidad. Ese tope repartido es un importe calculado y
+no un importe que la ley nombre, así que se arrastra en `decimal` y no se redondea a `money` antes de
+aplicar el 15 por 100: la conversión a `money` es única y es la que produce la deducción (ADR 007 §16 y
+ADR 003 §3.d.1). Los dos casos siguientes discriminan esa lectura frente al redondeo intermedio.
 
 ```catala
 #[test]
-declaration scope Test_W2CM09_Art12_Quater_Individual_Frontera_Inferior:
-  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+declaration scope Test_W2CM09_Art12Ter_Redondeo_Unico_Titularidad_Fraccionaria:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaRuralHomeAcquisitionDeduction
 
-scope Test_W2CM09_Art12_Quater_Individual_Frontera_Inferior:
-  # 22.945,99 de base imponible general: por encima de 12.500 y por debajo de 27.000, el art. 12 da
-  # 100,00 euros. El valor no es un umbral de este artículo (lo es del art. 12 quater.1.a), W2-CM-11).
-  definition result.mortgage_interest_amounts_paid equals $300.00
-  definition result.taxpayer_age equals 35
-  definition result.variable_interest_loan equals true
-  definition result.general_tax_base equals $22,945.99
-  definition result.savings_tax_base equals $0.00
-  definition result.filing_mode equals Individual
-  assertion result.first_home_interest_deduction = $100.00
-
-#[test]
-declaration scope Test_W2CM09_Art12_Quater_Individual_En_El_Umbral:
-  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
-
-scope Test_W2CM09_Art12_Quater_Individual_En_El_Umbral:
-  # 22.946,00 exactos: la continuidad se mantiene y la deducción sigue en 100,00 euros.
-  definition result.mortgage_interest_amounts_paid equals $300.00
-  definition result.taxpayer_age equals 35
-  definition result.variable_interest_loan equals true
-  definition result.general_tax_base equals $22,946.00
-  definition result.savings_tax_base equals $0.00
-  definition result.filing_mode equals Individual
-  assertion result.first_home_interest_deduction = $100.00
+scope Test_W2CM09_Art12Ter_Redondeo_Unico_Titularidad_Fraccionaria:
+  # Una cuota de titularidad de 4,629609 % deja el tope de la vivienda en 180.000,00 × 0,04629609 =
+  # 8.333,2962 euros, con fracción de céntimo. El 15 % se aplica sobre esa cifra exacta
+  # —8.333,2962 × 0,15 = 1.249,99443— y redondea a 1.249,99 euros. Si el tope repartido se redondeara
+  # antes a `money` (8.333,30), el 15 % daría 1.249,995 y la deducción subiría a 1.250,00: el caso
+  # discrimina las dos lecturas (ADR 007 §16).
+  definition result.housing_investment_amounts_paid equals $20,000.00
+  definition result.municipality_population equals 1500
+  definition result.municipality_in_article_12_zone equals true
+  definition result.ownership_share equals 0.04629609
+  definition result.previous_deducted_investment_amounts equals $0.00
+  definition result.regional_subsidies_received equals $0.00
+  definition result.patrimony_increase_met equals true
+  assertion result.rural_home_acquisition_deduction = $1,249.99
 
 #[test]
-declaration scope Test_W2CM09_Art12_Quater_Individual_Frontera_Superior:
-  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+declaration scope Test_W2CM09_Art12Ter_Redondeo_Unico_Titularidad_Entera:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaRuralHomeAcquisitionDeduction
 
-scope Test_W2CM09_Art12_Quater_Individual_Frontera_Superior:
-  # 22.946,01 tampoco cambia nada en el art. 12: 100,00 euros.
-  definition result.mortgage_interest_amounts_paid equals $300.00
-  definition result.taxpayer_age equals 35
-  definition result.variable_interest_loan equals true
-  definition result.general_tax_base equals $22,946.01
-  definition result.savings_tax_base equals $0.00
-  definition result.filing_mode equals Individual
-  assertion result.first_home_interest_deduction = $100.00
-
-#[test]
-declaration scope Test_W2CM09_Art12_Quater_Conjunta_Frontera_Inferior:
-  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
-
-scope Test_W2CM09_Art12_Quater_Conjunta_Frontera_Inferior:
-  # 31.484,99 en tributación conjunta: por encima de 25.000 y por debajo de 36.000, el art. 12 da
-  # 100,00 euros. El valor es un umbral del art. 12 quater.1.a) (W2-CM-11), no de este artículo.
-  definition result.mortgage_interest_amounts_paid equals $300.00
-  definition result.taxpayer_age equals 35
-  definition result.variable_interest_loan equals true
-  definition result.general_tax_base equals $31,484.99
-  definition result.savings_tax_base equals $0.00
-  definition result.filing_mode equals Joint
-  assertion result.first_home_interest_deduction = $100.00
-
-#[test]
-declaration scope Test_W2CM09_Art12_Quater_Conjunta_En_El_Umbral:
-  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
-
-scope Test_W2CM09_Art12_Quater_Conjunta_En_El_Umbral:
-  # 31.485,00 exactos: la deducción del art. 12 sigue en 100,00 euros.
-  definition result.mortgage_interest_amounts_paid equals $300.00
-  definition result.taxpayer_age equals 35
-  definition result.variable_interest_loan equals true
-  definition result.general_tax_base equals $31,485.00
-  definition result.savings_tax_base equals $0.00
-  definition result.filing_mode equals Joint
-  assertion result.first_home_interest_deduction = $100.00
-
-#[test]
-declaration scope Test_W2CM09_Art12_Quater_Conjunta_Frontera_Superior:
-  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
-
-scope Test_W2CM09_Art12_Quater_Conjunta_Frontera_Superior:
-  # 31.485,01 tampoco mueve el límite de la letra b) del art. 12: 100,00 euros.
-  definition result.mortgage_interest_amounts_paid equals $300.00
-  definition result.taxpayer_age equals 35
-  definition result.variable_interest_loan equals true
-  definition result.general_tax_base equals $31,485.01
-  definition result.savings_tax_base equals $0.00
-  definition result.filing_mode equals Joint
-  assertion result.first_home_interest_deduction = $100.00
+scope Test_W2CM09_Art12Ter_Redondeo_Unico_Titularidad_Entera:
+  # Control sin fracción de céntimo: con la titularidad íntegra el tope anual de 12.000 euros muerde
+  # antes que el de la vivienda y el 15 % de 12.000,00 son 1.800,00 euros exactos.
+  definition result.housing_investment_amounts_paid equals $150,000.00
+  definition result.municipality_population equals 1500
+  definition result.municipality_in_article_12_zone equals true
+  definition result.ownership_share equals 1.0
+  definition result.previous_deducted_investment_amounts equals $0.00
+  definition result.regional_subsidies_received equals $0.00
+  definition result.patrimony_increase_met equals true
+  assertion result.rural_home_acquisition_deduction = $1,800.00
 ```

@@ -46,13 +46,17 @@ Decisiones de modelado que la letra de los tres artículos no cierra por sí sol
    agota su supuesto hasta 12.500 euros individuales o 25.000 conjuntos; por encima de ese importe y
    hasta 27.000 o 36.000 el límite es el de la letra b); por encima de 27.000 o 36.000 no hay
    deducción. Los dos tramos se aplican sobre la misma suma de bases, así que no pueden concurrir.
-6. **La base del art. 12 ter se compone en `money` con una sola conversión final (AGENTS.md §5.4 y
-   ADR 003 §3.d.1).** La base es `min(12.000; min(base máxima total; cantidades satisfechas))`, donde
-   la base máxima total es `min(180.000 × cuota de titularidad; cantidades satisfechas) − subvenciones
-   − cantidades ya deducidas en viviendas anteriores`, y el 15 por 100 se aplica después en `decimal`
-   sobre esa base con una única conversión a `money`. El tope prorrateado de 180.000 euros es un
-   importe legal intermedio y su redondeo es el del propio importe que la ley manda calcular (ADR 003
-   §3.c.2).
+6. **La base del art. 12 ter se compone en `decimal` con una sola conversión final (AGENTS.md §5.4,
+   ADR 003 §3.d.1 y ADR 007 §16).** La base es `min(12.000; min(base máxima total; cantidades
+   satisfechas))`, donde la base máxima total es `min(180.000 × cuota de titularidad; cantidades
+   satisfechas) − subvenciones − cantidades ya deducidas en viviendas anteriores`, y el 15 por 100 se
+   aplica después en `decimal` sobre esa base. El tope de 180.000 euros repartido por titularidad es un
+   importe calculado y no un importe que la ley nombre, así que se arrastra en `decimal` y no se
+   redondea a `money` a mitad de la cadena: la única conversión es la que produce la deducción. La
+   `catala-metadata` congelada declara `money` los dos intermedios —`maximum_total_base` y
+   `deduction_base`—, y como el bloque es un contrato cerrado que no admite variables nuevas
+   (`clerk` rechaza un interno que la metadata no declare), cada uno se convierte una sola vez en su
+   propia definición y la composición de la deducción escribe la cadena exacta en su `consequence`.
 7. **El tope de 180.000 euros está «referido a la vivienda» y se prorratea por titularidad; el de
    12.000 euros no.** Así lo fija el art. 12 ter.2 y lo confirma el Manual de Renta 2025: la base
    máxima total de la deducción se distribuye entre los adquirentes en proporción a su porcentaje de
@@ -275,26 +279,29 @@ scope CastileLaManchaRuralHomeAcquisitionDeduction:
   # importes recibidos ... en concepto de subvenciones», y el apartado 3 la minora además en las
   # cantidades ya deducidas por viviendas anteriores. El tope de 180.000 euros está «referido a la
   # vivienda» y se distribuye entre los adquirentes en proporción a su porcentaje de titularidad, que
-  # se acota en `[0, 1]` (ADR 003 §3.e.2). El tope prorrateado es un importe legal intermedio y las
-  # restas son exactas (ADR 003 §3.c.2); el suelo en `$0` cubre una subvención o una cantidad ya
-  # deducida que agoten la base.
+  # se acota en `[0, 1]` (ADR 003 §3.e.2). La `catala-metadata` congelada declara este campo `money`, así
+  # que se convierte a `money` solo aquí; la deducción **no** se encadena a él, porque el tope repartido
+  # es un importe calculado y no se redondea a mitad de la cadena (ADR 007 §16 y ADR 003 §3.d.1). El
+  # suelo en `$0` cubre una subvención o una cantidad ya deducida que agoten la base.
   definition maximum_total_base equals
     Money.max of $0,
-      ((Money.min of
-          ($1.00
-           * (decimal of $180,000.00
-              * Decimal.max of 0.0, (Decimal.min of 1.0, ownership_share))),
-          housing_investment_amounts_paid)
-       - regional_subsidies_received
-       - previous_deducted_investment_amounts)
+      ($1.00
+       * (Decimal.max of 0.0,
+            ((Decimal.min of
+                (decimal of $180,000.00
+                 * Decimal.max of 0.0, (Decimal.min of 1.0, ownership_share)),
+                decimal of housing_investment_amounts_paid)
+             - (decimal of regional_subsidies_received)
+             - (decimal of previous_deducted_investment_amounts))))
 
   # Art. 12 ter.2: «la base máxima a aplicar en cada ejercicio será de 12.000 euros», que es un tope
   # único por declaración, no prorrateable por titularidad (nota 7).
   definition maximum_annual_base equals $12,000.00
 
   # Art. 12 ter.2: «La base de esta deducción estará constituida por las cantidades satisfechas para la
-  # adquisición o rehabilitación de la vivienda», acotada por los dos topes. El suelo en `$0` cubre una
-  # cantidad satisfecha negativa, que es un dato fuera de dominio del llamador.
+  # adquisición o rehabilitación de la vivienda», acotada por los dos topes. También `money` por la
+  # `catala-metadata` congelada: una sola conversión, y la deducción no se encadena a ella (ADR 007
+  # §16). El suelo en `$0` cubre una cantidad satisfecha negativa, dato fuera de dominio del llamador.
   definition deduction_base equals
     Money.max of $0,
       (Money.min of maximum_annual_base,
@@ -307,9 +314,13 @@ scope CastileLaManchaRuralHomeAcquisitionDeduction:
   definition rural_home_acquisition_deduction equals $0
 
   # Art. 12 ter.1, 2, 3 y 5: las condiciones son acumulativas —«siempre que se cumplan, simultáneamente,
-  # los siguientes requisitos»— y el 15 por 100 se compone en `decimal` sobre la base ya acotada, con
-  # una sola conversión a `money` (ADR 003 §3.d.1). El importe se acota en `$0` porque una deducción en
-  # cuota no puede ser negativa (ADR 003 §4.1).
+  # los siguientes requisitos»— y el 15 por 100 se compone en `decimal` con la base acotada, que incluye
+  # el tope de la vivienda repartido por titularidad sin redondear: la conversión a `money` es única
+  # (ADR 007 §16 y ADR 003 §3.d.1). La cadena se escribe aquí, y no encadenada a `maximum_total_base` ni
+  # a `deduction_base`, porque esos dos campos son `money` por la `catala-metadata` congelada y su
+  # redondeo no puede entrar en el importe de la deducción. El `Decimal.max of 0.0` y el `Money.max of
+  # $0` dejan a salvo una subvención o una cantidad satisfecha fuera de dominio, que nunca pueden
+  # convertir la deducción en una suma (ADR 003 §4.1).
   label rural_home_acquisition_deduction_art_12_ter
   exception no_right_to_rural_home_acquisition_deduction_art_12_ter
   definition rural_home_acquisition_deduction
@@ -318,7 +329,17 @@ scope CastileLaManchaRuralHomeAcquisitionDeduction:
     and municipality_population < 5000
     and patrimony_increase_met
   consequence equals
-    Money.max of $0, ($1.00 * (deduction_coefficient * decimal of deduction_base))
+    Money.max of $0,
+      ($1.00
+       * (deduction_coefficient
+          * (Decimal.min of ((decimal of maximum_annual_base),
+              (Decimal.max of 0.0,
+                ((Decimal.min of
+                    ((decimal of $180,000.00)
+                     * Decimal.max of 0.0, (Decimal.min of 1.0, ownership_share)),
+                    (decimal of housing_investment_amounts_paid))
+                 - (decimal of regional_subsidies_received)
+                 - (decimal of previous_deducted_investment_amounts)))))))
 ```
 
 ###### Artículo 12 octies. Deducción por ahorro-inversión en la adquisición o construcción de la primera vivienda habitual.
