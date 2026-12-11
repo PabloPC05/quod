@@ -61,6 +61,7 @@ import check_boundaries  # noqa: E402  (hermano del script, no un paquete)
 import check_legal_text  # noqa: E402
 import collect_reports  # noqa: E402
 import generate_symbol_index  # noqa: E402
+import wire_wave2  # noqa: E402  (comprobación del fragmento al congelar, compartida con el cableado)
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = ROOT / "src"
@@ -509,6 +510,38 @@ def check_wave2_fragments(root: Path, errors: list[str], warnings: list[str]) ->
         errors.extend(f"{rel}: {issue}" for issue in collect_reports.validate(fragment, schema))
         if isinstance(fragment, dict):
             check_fragment_contract_names(rel, fragment, errors, warnings)
+            check_fragment_freeze_interface(rel, fragment, errors, warnings)
+
+
+def check_fragment_freeze_interface(
+    rel: str, fragment: dict, errors: list[str], warnings: list[str]
+) -> None:
+    """Fragmento completo al congelar (red de seguridad de la 2B, `HANDOFF_2C.md` §4.5 y §4.8).
+
+    Reutiliza `wire_wave2.freeze_interface_problems` —la misma comprobación que corre el cableado,
+    también con `--check`— para que un fragmento incompleto se vea en la CI al congelar y no al
+    cablear: `produces[].scope` sin declarar en la metadata del ticket (W2-IB-11),
+    `zero_divisor_fields` sin campo en la interfaz (W2-LR-14) y `consumes` `via: subscope` con
+    `from_name`. Además, cada `id` lleva la sigla de su territorio (`W2-NA-NN` en Navarra). Los
+    huecos ya congelados que ampara `wire_wave2.FREEZE_INTERFACE_EXCEPTIONS` salen en un solo
+    WARNING por fragmento, para que la excepción se vea en cada pasada sin inundar el informe.
+    """
+    ccaa = str(fragment.get("ccaa") or "")
+    excused_tickets: list[str] = []
+    for ticket in fragment.get("tickets") or []:
+        if not isinstance(ticket, dict):
+            continue
+        where = f"{rel} ({ticket.get('id') or '?'})"
+        errors.extend(f"{where}: {problem}" for problem in wire_wave2.ticket_id_problems(ticket, ccaa))
+        found, excused = wire_wave2.freeze_interface_problems(ticket, fragment)
+        errors.extend(f"{where}: {problem}" for problem in found)
+        if excused:
+            excused_tickets.append(f"{ticket.get('id')} ({len(excused)})")
+    if excused_tickets:
+        warnings.append(
+            f"{rel}: contrato congelado incompleto amparado por `FREEZE_INTERFACE_EXCEPTIONS` de "
+            f"`wire_wave2.py` en {', '.join(excused_tickets)}: se corrige al recongelar"
+        )
 
 
 def fenced_blocks(text: str) -> list[tuple[str, str]]:

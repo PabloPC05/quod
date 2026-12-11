@@ -23,6 +23,24 @@ automatiza: lo que hace, en este orden, sobre el fragmento de **una** comunidad,
    que ya estaban) y **añade la fila `pendiente` de cada ticket a `docs/COVERAGE.md`**.
 6. **Regenera `docs/SYMBOLS_INDEX.md`** con `generate_symbol_index.py`.
 
+Antes de escribir nada comprueba también que el fragmento esté **completo al congelar** (red de
+seguridad de la 2B, `HANDOFF_2C.md` §4.5 y §4.8; `freeze_interface_problems`): cada
+`produces[].scope` declarado en la `catala-metadata` del ticket, cada `zero_divisor_fields` un
+campo de su interfaz y ningún `consumes` `via: subscope` con `from_name`; y que cada `id` lleve la
+sigla de su territorio (`W2-<sigla>-NN`, `orchestrate_wave2.TICKET_PREFIXES`). Los fragmentos ya
+congelados que lo incumplen están en `FREEZE_INTERFACE_EXCEPTIONS`, con su ticket, para que no
+amparen entradas nuevas.
+
+**Territorios forales (Oleada 2C).** Navarra, Bizkaia, Gipuzkoa y Álava se cablean con este mismo
+script y en el **mismo target `ccaa_2026`**: sus módulos viven en `src/ccaa/2026/<territorio>/` y
+sus tests en el directorio plano `src/ccaa/tests/`, que es el `tests` de ese target. Un target
+propio (`foral_2026`) obligaría a partir ese directorio —un target de `clerk` compila los tests de
+su carpeta contra sus módulos, y los de un territorio no se pueden separar de los de régimen
+común sin moverlos—, y el target ya está en `default_targets`, en el cruce
+(`cross_check_wave2.py`) y en la cola. Lo que sí cambia es la sección de `docs/COVERAGE.md`:
+«Oleada 2C — <territorio> (régimen foral…)», para que la matriz distinga la ley foral completa de
+un tramo autonómico.
+
 `docs/WAVE2_BACKLOG.json` **no se toca nunca**: es la fusión del Integrador y solo admite tickets
 auditados.
 
@@ -48,6 +66,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import generate_symbol_index  # noqa: E402  (hermano del script, no un paquete)
+import orchestrate_wave2  # noqa: E402  (territorios, siglas y forales de la Oleada 2)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -74,6 +93,55 @@ DECL_RE = re.compile(
 )
 FIELD_RE = re.compile(r"^\s*(input|internal|output)\s+([A-Za-z0-9_]+)\s+content", re.MULTILINE)
 MODULE_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
+
+# Interfaz de una `catala-metadata`: los miembros de cada scope (con todas sus clases, `input
+# output …` incluido), los campos `data` de sus estructuras y los sub-scopes.
+META_SCOPE_RE = re.compile(r"^\s*declaration\s+scope\s+([A-Za-z0-9_.]+)\s*:")
+META_MEMBER_RE = re.compile(
+    r"^\s*((?:(?:input|internal|output|context)\s+)+)([a-z][A-Za-z0-9_]*)\s+content\b"
+)
+META_DATA_RE = re.compile(r"^\s*data\s+([a-z][A-Za-z0-9_]*)\s+content\b")
+META_SUBSCOPE_RE = re.compile(r"^\s*([a-z][A-Za-z0-9_]*)\s+scope\s+([A-Za-z0-9_.]+)\s*$")
+
+# Fragmentos ya congelados en `main` que incumplen la comprobación de interfaz al congelar
+# (`freeze_interface_problems`). Se listan por (ticket, regla, nombre) para no amparar entradas
+# nuevas del mismo ticket, y no se corrigen aquí: el fragmento lo recongela el Planner. Un
+# `zero_divisor_fields` que nombra una estructura, un elemento de lista o un `internal` en vez de
+# la entrada que el llamador protege es exactamente el hueco de W2-LR-14 (`HANDOFF_2C.md` §4.5).
+FREEZE_INTERFACE_EXCEPTIONS: frozenset[tuple[str, str, str]] = frozenset(
+    {
+        ("W2-CA-05", "zero_divisor_fields", "recipient"),
+        ("W2-CA-07", "zero_divisor_fields", "taxpayer"),
+        ("W2-CA-10", "zero_divisor_fields", "ownership"),
+        ("W2-CA-12", "zero_divisor_fields", "descendant"),
+        ("W2-CA-13", "zero_divisor_fields", "fostered"),
+        ("W2-CA-14", "zero_divisor_fields", "student"),
+        ("W2-CA-14", "zero_divisor_fields", "descendant"),
+        ("W2-CA-16", "zero_divisor_fields", "contributor"),
+        ("W2-CA-17", "zero_divisor_fields", "dependant"),
+        ("W2-CB-11", "zero_divisor_fields", "total_donation_base"),
+        ("W2-CV-02", "zero_divisor_fields", "taxpayers_sharing"),
+        ("W2-CV-04", "zero_divisor_fields", "taxpayers_sharing"),
+        ("W2-CV-05", "zero_divisor_fields", "taxpayers_sharing"),
+        ("W2-CV-06", "zero_divisor_fields", "month"),
+        ("W2-CV-06", "zero_divisor_fields", "taxpayers_sharing"),
+        ("W2-CV-07", "zero_divisor_fields", "taxpayers_sharing"),
+        ("W2-CV-08", "zero_divisor_fields", "taxpayers_sharing"),
+        ("W2-CV-10", "zero_divisor_fields", "imputation_year"),
+        ("W2-CV-11", "zero_divisor_fields", "taxpayers_sharing"),
+        ("W2-CV-16", "zero_divisor_fields", "taxpayers_sharing"),
+        ("W2-CV-17", "zero_divisor_fields", "ownership"),
+        ("W2-CV-18", "zero_divisor_fields", "taxpayers_sharing"),
+        ("W2-CV-21", "zero_divisor_fields", "taxpayers_sharing"),
+        ("W2-CV-22", "zero_divisor_fields", "taxpayers_sharing"),
+        ("W2-IB-02", "zero_divisor_fields", "taxpayers_sharing_minimum"),
+        ("W2-IB-11", "zero_divisor_fields", "days_under_six_content"),
+        ("W2-LR-02", "zero_divisor_fields", "taxpayers_sharing_minimum"),
+        ("W2-LR-14", "zero_divisor_fields", "taxpayers_sharing_deduction"),
+        ("W2-IB-15", "subscope_from_name", "gross_tax_scope"),
+        ("W2-M-01", "subscope_from_name", "savings_scale_source"),
+    }
+)
 
 
 # --------------------------------------------------------------------------------------------
@@ -134,6 +202,127 @@ def freeze_problems(ticket: dict, fragment: dict) -> list[str]:
             f"(declarado {declared}, calculado {digest(text)}): vuelve a congelarla con el Planner"
         ]
     return []
+
+
+# --------------------------------------------------------------------------------------------
+# Fragmento completo al congelar (red de seguridad de la 2B)
+# --------------------------------------------------------------------------------------------
+
+
+def metadata_interface(metadata: str) -> dict[str, dict]:
+    """Interfaz de una `catala-metadata`: `{scopes: {scope: {miembro: {clases}}}, data: {campos},
+    subscopes: {scope: {nombre: Módulo.Scope}}}`."""
+    scopes: dict[str, dict[str, set[str]]] = {}
+    subscopes: dict[str, dict[str, str]] = {}
+    data: set[str] = set()
+    scope: str | None = None
+    for line in metadata.splitlines():
+        if line.lstrip().startswith("declaration"):
+            match = META_SCOPE_RE.match(line)
+            scope = match.group(1) if match else None
+            if scope is not None:
+                scopes.setdefault(scope, {})
+                subscopes.setdefault(scope, {})
+            continue
+        field = META_DATA_RE.match(line)
+        if field is not None:
+            data.add(field.group(1))
+            continue
+        if scope is None:
+            continue
+        member = META_MEMBER_RE.match(line)
+        if member is not None:
+            scopes[scope].setdefault(member.group(2), set()).update(member.group(1).split())
+            continue
+        sub = META_SUBSCOPE_RE.match(line)
+        if sub is not None:
+            subscopes[scope][sub.group(1)] = sub.group(2)
+    return {"scopes": scopes, "data": data, "subscopes": subscopes}
+
+
+def freeze_interface_findings(ticket: dict, fragment: dict) -> list[tuple[tuple[str, str, str], str]]:
+    """Huecos del contrato del ticket frente a su `catala-metadata`, con su clave de excepción.
+
+    Tres reglas de la red de seguridad de la 2B (`HANDOFF_2C.md` §4.5 y §4.8):
+
+    - `produces_scope`: cada `produces[].scope` está declarado en la metadata del propio ticket
+      (W2-IB-11 publicaba la salida de un scope que su metadata no declaraba);
+    - `zero_divisor_fields`: cada campo es de la interfaz del ticket, un `input`/`context` de un
+      scope o un `data` de una estructura de su metadata (W2-LR-14 nombraba uno que no existía);
+    - `subscope_from_name`: un `consumes` con `via: subscope` enlaza el sub-scope entero y va sin
+      `from_name` (o con `null`), como W2-AN-12 y W2-CA-18 (W2-CL-15 lo llevaba).
+    """
+    ticket_id = str(ticket.get("id") or "?")
+    interface = metadata_interface(frozen_metadata(ticket, fragment))
+    scopes = interface["scopes"]
+    findings: list[tuple[tuple[str, str, str], str]] = []
+
+    for entry in ticket.get("produces") or []:
+        if not isinstance(entry, dict):
+            continue
+        scope = str(entry.get("scope") or "").strip()
+        if scope and scope not in scopes:
+            declared = ", ".join(f"`{name}`" for name in sorted(scopes)) or "ninguno"
+            findings.append(
+                (
+                    (ticket_id, "produces_scope", scope),
+                    f"`produces` publica `{scope}.{entry.get('name')}` y la `catala-metadata` del "
+                    f"ticket no declara el scope `{scope}` (declara {declared})",
+                )
+            )
+
+    fields = {
+        name
+        for members in scopes.values()
+        for name, kinds in members.items()
+        if kinds & {"input", "context"}
+    } | interface["data"]
+    for name in ticket.get("zero_divisor_fields") or []:
+        name = str(name)
+        if name not in fields:
+            findings.append(
+                (
+                    (ticket_id, "zero_divisor_fields", name),
+                    f"`zero_divisor_fields` cita `{name}` y la `catala-metadata` del ticket no lo "
+                    "declara como `input`/`context` de un scope ni como `data` de una estructura: "
+                    "el llamador no tiene campo que proteger",
+                )
+            )
+
+    for entry in ticket.get("consumes") or []:
+        if not isinstance(entry, dict) or str(entry.get("via") or "") != "subscope":
+            continue
+        if entry.get("from_name"):
+            name = str(entry.get("name") or "")
+            findings.append(
+                (
+                    (ticket_id, "subscope_from_name", name),
+                    f"`consumes` `{entry.get('scope')}.{name}` llega `via: subscope` y lleva "
+                    f"`from_name: {entry.get('from_name')}`: un sub-scope se enlaza entero, sin "
+                    "`from_name`",
+                )
+            )
+    return findings
+
+
+def freeze_interface_problems(ticket: dict, fragment: dict) -> tuple[list[str], list[str]]:
+    """(errores, excepciones amparadas) de `freeze_interface_findings`."""
+    errors: list[str] = []
+    excused: list[str] = []
+    for key, message in freeze_interface_findings(ticket, fragment):
+        (excused if key in FREEZE_INTERFACE_EXCEPTIONS else errors).append(message)
+    return errors, excused
+
+
+def ticket_id_problems(ticket: dict, ccaa: str) -> list[str]:
+    """El `id` del ticket lleva la sigla de su territorio (`W2-NA-01` en Navarra)."""
+    prefix = orchestrate_wave2.ticket_prefix(ccaa)
+    ticket_id = str(ticket.get("id") or "")
+    if not prefix or not ticket_id:
+        return []
+    if re.fullmatch(rf"W2-{re.escape(prefix)}-[0-9]{{2}}", ticket_id):
+        return []
+    return [f"el `id` '{ticket_id}' no lleva la sigla de '{ccaa}': se espera `W2-{prefix}-NN`"]
 
 
 # --------------------------------------------------------------------------------------------
@@ -399,6 +588,17 @@ def coverage_has_row(coverage_text: str, ticket: dict) -> bool:
     return bool(re.search(rf"^\|\s*{ticket_id}\s*\|", coverage_text, re.MULTILINE))
 
 
+def coverage_heading(ccaa: str) -> str:
+    """Encabezado de la sección de `docs/COVERAGE.md` de un territorio.
+
+    Los forales (Oleada 2C) llevan su propia etiqueta: su fragmento es la ley foral completa, no un
+    tramo autonómico de la LIRPF, y la matriz tiene que distinguirlo de un vistazo.
+    """
+    if orchestrate_wave2.is_foral(ccaa):
+        return f"## Oleada 2C — {ccaa} (régimen foral: esqueletos con la spec congelada del Planner)"
+    return f"## Oleada 2 — {ccaa} (esqueletos con la spec congelada del Planner)"
+
+
 def add_coverage_rows(coverage_text: str, ccaa: str, tickets: list[dict]) -> str:
     """Añade al final las filas que falten, en una sección propia de la comunidad."""
     pending = [ticket for ticket in tickets if not coverage_has_row(coverage_text, ticket)]
@@ -407,7 +607,7 @@ def add_coverage_rows(coverage_text: str, ccaa: str, tickets: list[dict]) -> str
     text = coverage_text if coverage_text.endswith("\n") else coverage_text + "\n"
     lines = [
         "",
-        f"## Oleada 2 — {ccaa} (esqueletos con la spec congelada del Planner)",
+        coverage_heading(ccaa),
         "",
         "| Ticket | Módulo Catala | Archivo | Estado |",
         "| :--- | :--- | :--- | :--- |",
@@ -506,6 +706,8 @@ def fragment_problems(root: Path, ccaa: str, fragment: dict) -> list[str]:
     for ticket in tickets:
         problems = [f"[{ccaa}] {problem}" for problem in freeze_problems(ticket, fragment)]
         problems.extend(name_problems(ticket, ccaa))
+        problems.extend(ticket_id_problems(ticket, ccaa))
+        problems.extend(freeze_interface_problems(ticket, fragment)[0])
         if problems:
             errors.append(f"{ticket.get('id', '?')}: " + "; ".join(problems))
     return errors

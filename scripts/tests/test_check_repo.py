@@ -142,9 +142,12 @@ def wave2_ticket(**overrides: object) -> dict:
 FRAGMENT_SCHEMA = "docs/wave2_backlog/schema.json"
 FRAGMENT = "docs/wave2_backlog/madrid.json"
 FAKE_SHA256 = "a" * 64
+# El scope se llama como el de `produces`/`consumes` del ticket: un `produces` de un scope que su
+# `catala-metadata` no declara es el hueco de W2-IB-11 y lo rechaza `check_fragment_freeze_interface`.
 FRAGMENT_METADATA = (
-    "declaration scope Madrid_module.Deduction:\n"
+    "declaration scope Madrid_module:\n"
     "  input base_amount content money\n"
+    "  input pending_input content boolean\n"
     "  output deduction content money\n"
 )
 
@@ -846,6 +849,53 @@ class Wave2ContractNamesTest(unittest.TestCase):
             ),
             "declaration scope Otro:\n",
         )
+
+
+class Wave2FreezeInterfaceTest(unittest.TestCase):
+    """Fragmento completo al congelar (HANDOFF_2C.md §4.5 y §4.8), en la CI y no al cablear."""
+
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def build(self, payload: dict) -> tuple[list[str], list[str]]:
+        destination = self.root / FRAGMENT_SCHEMA
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPO_ROOT / FRAGMENT_SCHEMA, destination)
+        write_json(self.root, FRAGMENT, payload)
+        errors: list[str] = []
+        warnings: list[str] = []
+        check_repo.check_wave2_fragments(self.root, errors, warnings)
+        return errors, warnings
+
+    def test_produces_de_un_scope_sin_declarar_se_rechaza(self) -> None:
+        ticket = contract_ticket(produces=[{"scope": "Madrid_otro", "name": "deduction", "type": "money"}])
+        errors, _ = self.build(fragment(tickets=[ticket]))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("no declara el scope `Madrid_otro`", errors[0])
+
+    def test_zero_divisor_sin_campo_en_la_interfaz_se_rechaza(self) -> None:
+        self.assertEqual(self.build(fragment(tickets=[contract_ticket(zero_divisor_fields=["base_amount"])])), ([], []))
+        errors, _ = self.build(fragment(tickets=[contract_ticket(zero_divisor_fields=["taxpayers_sharing"])]))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("`zero_divisor_fields` cita `taxpayers_sharing`", errors[0])
+
+    def test_una_excepcion_amparada_es_un_solo_aviso(self) -> None:
+        ticket = contract_ticket(zero_divisor_fields=["taxpayers_sharing", "owners"])
+        keys = frozenset({(TICKET_ID, "zero_divisor_fields", "taxpayers_sharing"), (TICKET_ID, "zero_divisor_fields", "owners")})
+        with mock.patch.object(check_repo.wire_wave2, "FREEZE_INTERFACE_EXCEPTIONS", keys):
+            errors, warnings = self.build(fragment(tickets=[ticket]))
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1, warnings)
+        self.assertIn(f"{TICKET_ID} (2)", warnings[0])
+
+    def test_el_id_lleva_la_sigla_del_territorio(self) -> None:
+        errors, _ = self.build(fragment(tickets=[contract_ticket(id="W2-MD-01")]))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("se espera `W2-M-NN`", errors[0])
 
 
 class MainWiringTest(unittest.TestCase):
