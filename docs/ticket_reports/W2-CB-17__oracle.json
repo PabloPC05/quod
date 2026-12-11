@@ -1,0 +1,129 @@
+{
+  "ticket_id": "W2-CB-17",
+  "role": "oracle",
+  "module": "Cantabria_sport_and_environment_deductions",
+  "thresholds_verified": [
+    "30 %",
+    "$150.00",
+    "$100.00",
+    "$22,946.00",
+    "$31,485.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "2.18",
+      "summary": "El porcentaje es el 30 % de los gastos y se aplica en decimal, con una sola conversión a money al final de la cadena (ADR 003 §3.d): 400,00 → 120,00; 400,01 → 120,003 → $120.00; 400,02 → 120,006 → $120.01; 400,03 → 120,009 → $120.01. El medio céntimo exacto sube: 30 % × 0,05 = 0,015 → $0.02. Los tres casos de 400,0x fijan el redondeo del céntimo y descartan tanto el truncamiento como el redondeo por exceso.",
+      "adr": "003"
+    },
+    {
+      "article": "2.18, párrafo segundo",
+      "summary": "«El límite máximo de esta deducción será 150 euros anuales» es un tope alcanzable, no una cantidad que haya que superar: la frontera se fija en 500,00 (30 % = 150,00 exactos → $150.00), con 499,90 → 149,97 por debajo y 500,10 → 150,03 recortado a $150.00. Con 1.000,00 de gasto la deducción es $150.00 y nunca $300.00.",
+      "adr": null
+    },
+    {
+      "article": "2.18, párrafo final",
+      "summary": "«sea inferior a 22.946 euros en tributación individual o a 31.485 euros en tributación conjunta» es un `<` estricto en los dos umbrales (ADR 003 §1.1, fila «inferior a U»): el valor exacto queda fuera del requisito. Individual: 22.945,99 → $150.00, 22.946,00 → $0.00 y 22.946,01 → $0.00. Conjunta: 31.484,99 → $150.00, 31.485,00 → $0.00 y 31.485,01 → $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.18, párrafo final",
+      "summary": "El modo de tributación elige el umbral, no lo recarga: los mismos 30.000,00 de base dan $150.00 en conjunta (30.000,00 < 31.485,00) y $0.00 en individual (30.000,00 no es inferior a 22.946,00). El requisito es un máximo de base, así que una base de 0,00 o de −100.000,00 también lo cumple.",
+      "adr": null
+    },
+    {
+      "article": "2.18, párrafo tercero",
+      "summary": "«las cantidades satisfechas y el límite de la misma se prorratearán por partes iguales»: la deducción de cada contribuyente es mínimo(30 % × gastos, 150,00) / n, con el tope también dividido. n = 2 con 1.000,00 → 75,00; n = 3 → 50,00; n = 4 → 37,50; n = 6 → 25,00; n = 7 → 150,00/7 = 21,428571 → $21.43. El caso de n = 2 es el que discrimina la lectura: si el tope no se prorratease saldría $150.00. Sin tope: n = 2 con 300,00 → 45,00 y n = 7 → 12,86; n = 3 con 100,00 → 10,00. El reparto puede dejar la parte en cero: n = 4 con 0,04 → 0,003 → $0.00, y n = 4 con 0,10 → 0,0075 → $0.01.",
+      "adr": "003"
+    },
+    {
+      "article": "2.20",
+      "summary": "El límite del art. 2.20 es doble y se lee como mínimo(tasa satisfecha, 100,00) / n: «El límite de esta deducción será el importe satisfecho por la citada tasa, con un máximo de 100 euros». Frontera del tope: 99,99 → $99.99, 100,00 → $100.00, 100,01 → $100.00 y 300,00 → $100.00. Base 0,01 → $0.01 y 0,00 → $0.00. La base no es un gasto voluntario, sino la tasa municipal efectivamente pagada.",
+      "adr": null
+    },
+    {
+      "article": "2.20, párrafo segundo",
+      "summary": "«En el caso de que varios propietarios o arrendatarios [...] tuviesen derecho a la deducción se prorrateará entre todos ellos» recae sobre «esta deducción», es decir, sobre el importe ya limitado: n = 2 con tasa 300,00 → mínimo(300,00; 100,00) = 100,00 → $50.00 y no $100.00. Sin tope: n = 2 con 100,00 → 50,00; n = 4 → 25,00; n = 3 con 90,00 → 30,00. Redondeo del reparto: 100,00/3 → 33,33; 100,00/7 → 14,29; 50,00/3 → 16,67; 1,00/8 = 0,125 (medio céntimo exacto) → $0.13; 0,04/8 = 0,005 → $0.01; 0,04/9 = 0,004444 → $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.18; 2.20",
+      "summary": "Suelo $0 en las dos deducciones (ADR 003 §4.1, regla de las deducciones de la Oleada 2): un gasto de −0,01 o −1.000,00 en el 2.18 y una tasa de −0,01, −100,00 o −1.000,00 con n = 3 en el 2.20 dan $0.00, nunca un importe negativo. En el 2.18 la base negativa es otra cosa: el requisito es «inferior a 22.946» y se cumple, así que la deducción sigue siendo $150.00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.18; 2.20",
+      "summary": "Clase zero_divisor: el divisor es taxpayers_with_right_to_the_deduction (precondición >= 1 en la metadata congelada y en zero_divisor_fields del backlog) y la convención Integer.max of (n, 1) lo deja a salvo de la división. Los casos fijan ese comportamiento: n = 0 equivale a 1 (2.18 con 1.000,00 → $150.00 y con 400,00 → $120.00; 2.20 con 80,00 → $80.00 y con 300,00 → $100.00) y un divisor negativo también se acota a 1 (2.18, n = −2 → $120.00; 2.20, n = −1 → $80.00).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Un scope de test de Catala solo expone los outputs del scope probado: los internal congelados (income_limit_met y prorated_deduction en los dos scopes) no se pueden aseverar y el typecheck los rechaza con «is not a declared output of scope». Por eso las 55 aserciones del fichero son sobre sport_deduction y environmental_commitment_deduction, y cada caso elige las entradas de modo que el valor del output identifique la rama legal aplicada (p. ej. el tope de 150,00 frente al 30 % del caso de 400,00).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Este ticket no tiene escala autonómica ni entradas de tipo lista ni fechas, así que de la checklist del protocolo solo aplican las fronteras de importe y las clases negative_money y zero_divisor: los tramos de escala son del ticket de Cantabria_scale, empty_and_singleton_list no tiene entrada que probar y boundary_dates no aplica porque ningún scope de W2-CB-17 recibe una fecha. Se deja escrito en §11 del test para que la auditoría no lo lea como una omisión.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.18, párrafo tercero",
+      "summary": "El BOE dice que se prorratean «las cantidades satisfechas y el límite de la misma», y el test lo fija así (n = 2 con 1.000,00 → $75.00). La metadata congelada no escribe en el contrato si el tope de 150,00 se divide con las cantidades; si el módulo prorratea solo la base (mínimo(30 % × gastos / n; 150,00)), el caso de n = 2 dará $150.00 en lugar de $75.00. Es un hallazgo del cruce, no una duda de texto: el BOE es explícito y el módulo debe seguirlo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.20, párrafo segundo",
+      "summary": "«se prorrateará entre todos ellos» se interpreta sobre «esta deducción» ya limitada, de modo que el tope de 100,00 también se reparte (n = 2 con tasa 300,00 → $50.00). La lectura alternativa —prorratear solo la tasa y aplicar luego el tope por titular— daría $100.00 en ese mismo caso. El texto dice «esta deducción», que es la del párrafo anterior con su doble límite, pero la metadata congelada no lo declara y conviene que el contrato del scope lo escriba.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.20, párrafo primero",
+      "summary": "El párrafo primero dice «podrá deducirse hasta un máximo de 100 euros por realización de actuaciones medioambientales» y el segundo concreta que «el límite de esta deducción será el importe satisfecho por la citada tasa, con un máximo de 100 euros». Se modela el segundo (la tasa es base y tope). Si se leyera el primero como una deducción fija de 100,00 por actuación, con una tasa de 30,00 la deducción sería 100,00 y no 30,00; el segundo párrafo cierra esa lectura, pero no hay Manual práctico ni consulta de la DGT que lo confirme porque la deducción nació en 2026.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.18, párrafo cuarto y último; 2.20, párrafos primero y tercero",
+      "summary": "El 2.18 limita la deducción a los servicios de las letras a) a d), exige que se hayan realizado en el ámbito territorial de Cantabria y dentro del periodo impositivo, y excluye el pago en efectivo; el 2.20 exige ser propietario o arrendatario de la vivienda habitual en Cantabria, pagar la tasa municipal y aportar el certificado de la actuación expedido por la entidad convenida. Ninguno de esos hechos es una entrada de la metadata congelada: son precondiciones del llamador y no hay test posible de una entrada que no existe, pero el contrato del scope debería decirlo para que la auditoría no lo lea como una omisión del módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.18; 2.20",
+      "summary": "Con un divisor 0 o negativo los dos scopes reciben un dato fuera de su precondición (>= 1) y el BOE no regula el caso. Los tests fijan la convención del repo (Integer.max of (n, 1), es decir, se comporta como un titular único: $150.00, $120.00, $80.00, $100.00). Si el módulo devolviera $0.00 o $150.00 sin dividir, el fallo sería de convención y no de texto legal; conviene que la protección quede escrita al lado del scope.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.18",
+      "summary": "La base del requisito es «la base liquidable del periodo, después de las reducciones por mínimo personal y familiar», que en tributación conjunta es una sola magnitud de la unidad familiar; la metadata recibe un único taxpayer_income_minus_allowance. La duda es del llamador: si en conjunta entregase la base de un solo declarante, el umbral de 31.485,00 se compararía contra la mitad de la base real y el requisito se cumpliría de más.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.18; 2.20",
+      "summary": "Ninguna de las dos deducciones tiene página en el Manual práctico de Renta 2025 (se añadieron por la Ley 5/2026, con efectos desde el 1-5-2026), así que las cuantías de este test se deducen solo del texto fijado y no se pueden contrastar al céntimo contra un caso AEAT. Es la duda D-CB-06 que el Planner ya registró; se repite aquí para que el cierre de la Wave Gate no la pierda.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-17 --role oracle --base c204ca4",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
