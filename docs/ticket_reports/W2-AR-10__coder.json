@@ -55,6 +55,12 @@
       "summary": "El Manual de Renta 2025 no incluye esta deducción entre las autonómicas de Aragón (no consta el reglamento en vigor), así que su importe no se ha podido contrastar contra ninguna fuente AEAT; queda pendiente de contraste con Renta WEB cuando el reglamento se publique. El módulo la deja condicionada a deduction_in_force y el resultado es reproducible en cuanto el llamador aporte el dato.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "W2-AR-10 (cruce ciego)",
+      "summary": "El veredicto «backend c/ocaml/python: 0 fallidos de 0 (—)» no viene ni del módulo ni de los tests. Se reproduce fusionando las dos ramas en un worktree temporal (las dos fusiones entran sin conflicto y el test_file llega con sus 24 #[test]) y ejecutando `clerk test` con el entorno que cachea `run_wave2_queue.py` (`NixEnvironment.environ()`, superpuesto a os.environ como hace su `run_command`): los tres backends abortan antes de compilar nada con «Required OCaml library not found at /nix/store/ap1rcdzx…-ocaml-5.5.2/lib/ocaml/zarith» (rc=123) y sin tabla de resumen, que es exactamente lo que el cruce parsea como 0/0 con «—». La causa es que `NixEnvironment.prepare()` toma el `PATH` de `nix print-dev-env --json` sin ejecutar el `shellHook`, y el wrapper que hace visible zarith se exporta justo ahí (`flake.nix:60`, `export PATH=${packages.catala-ocamlc}/bin:$PATH`): en el devShell real `ocamlc` es /nix/store/i75mg35yk8f4bn75k29yw2wwlkxrpdm4-ocamlc/bin/ocamlc, cuyo `ocamlc -where` (/nix/store/8wfibkdrgxr99qacgy16yrmmvl2iyirn-catala-ocaml-libdir/lib/ocaml) sí contiene zarith, mientras que el `PATH` cacheado resuelve el compilador pelado /nix/store/ap1rcdzx…-ocaml-5.5.2/bin/ocamlc, que no lo tiene. Con el devShell real, el mismo árbol fusionado da 24/24 en ocaml, python y c (y 36/36 al Oracle) y `cross_check_wave2.py` devuelve ok: true sobre las dos cabezas actuales. El arreglo vive en `scripts/run_wave2_queue.py` (aplicar el `shellHook` al caché o anteponer `packages.catala-ocamlc/bin`), fuera del contrato de ficheros del Coder (AGENTS.md §5.8), así que no se toca aquí.",
+      "severity": "media",
+      "needs_adr": false
     }
   ],
   "checks_run": [
