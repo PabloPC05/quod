@@ -1,0 +1,132 @@
+{
+  "ticket_id": "W2-CV-09",
+  "role": "coder",
+  "module": "Valencia_rental_income_deduction",
+  "thresholds_verified": [
+    "3 años: el requisito 2.º de la letra se prueba en meses —35, 36 y 37—; a 35 meses con la misma persona inquilina no hay deducción, a 35 con inquilino distinto sí, y a 36 y 37 el requisito ya no se plantea porque «inferior a tres años» es el operador estricto (ADR 003 §1.1)",
+    "3 años, supuesto de hecho: con 0 meses de arrendamiento previo el número 2.º no se activa y la deducción se devenga sin exigir inquilino distinto",
+    "5 %: 5 % × $1,234.56 = $61.73 con la cadena compuesta en `decimal` y una sola conversión a `money`; 5 % × $0.10 = $0.01 (medio céntimo al alza) y 5 % × $0.09 = $0.00",
+    "$3,300.00, con su frontera en $3,299.99, $3,300.00 y $3,300.01 como literales `money` en bloques ```catala del fichero de tests",
+    "$3,300.00, cota observable: en $3,320.00 la deducción es $165.00 y no los $166.00 que daría el 5 % sin tope, y en $60,000.00 sigue siendo $165.00",
+    "$0: con $0.00 y con $0.01 de rendimientos íntegros la deducción es $0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "Valencia 4.Uno.j) y 4.Dos",
+      "summary": "Un solo `scope` con la letra j) y la atestación del apartado Dos: la letra del apartado Dos no concede nada por sí sola y condiciona la aplicación de las deducciones de las letras j, k, l, m y o a que el patrimonio comprobado crezca al menos en la cuantía de las inversiones. El «importe comprobado del patrimonio» es el resultado de un procedimiento de comprobación que no está en `sources/`, así que entra como atestación del llamador y no se recalcula.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.j)",
+      "summary": "Los cuatro requisitos del número se exigen a la vez («siempre que se cumplan los requisitos siguientes»), de modo que el incumplimiento de uno solo deja la deducción en `$0`. Se modela con una regla base de importe `$0` con su `label` y una sola `exception` cuya condición es la conjunción positiva de los cuatro requisitos más la atestación del apartado Dos: el módulo no escribe ninguna condición `not` que silencie un `Conflict` (AGENTS.md §1.2) ni deja dos excepciones hermanas sobre la misma definición (ADR 003 §4.3).",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.j).2",
+      "summary": "«una duración inferior a tres años» se modela como `previous_lease_duration_months < 36`, es decir, el requisito se cumple con 36 meses o más, con un inquilino distinto del contrato anterior o con 0 meses. El 0 es el caso en que «la vivienda hubiese estado arrendada con anterioridad» no se da —no hay inquilino anterior con el que comparar— y el supuesto de hecho del número no se activa.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.j), cabecera y número 3.º",
+      "summary": "«cuya renta no supere el precio de referencia» (cabecera) y «La renta mensual pactada no supere el precio de referencia» (número 3.º) comparan la misma renta con el mismo índice, y el precio de referencia de los alquileres privados de la Comunitat Valenciana no está en `sources/`: los dos supuestos entran resueltos en el único booleano `monthly_rent_within_reference_price`, sin inventar el índice.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.j), párrafo último",
+      "summary": "«La base máxima anual de esta deducción se establece en 3.300 euros» es una cota de la BASE (los rendimientos íntegros deducibles), no del importe deducible: el tope se aplica antes del 5 % y la deducción no puede exceder de 165 euros. Se expresa con `Money.min` sobre `money` y un literal sin fracción de céntimo, así que no añade ningún redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.j)",
+      "summary": "Redondeo único (ADR 003 §3.d.1): la base topada se arrastra en `money` exacto y el 5 % se compone en `decimal`, con una sola conversión a `money` al final, sin dos productos encadenados. El suelo en `0.0` acota la salida en `$0` para que unos rendimientos negativos del llamador no devuelvan una deducción negativa, porque toda deducción en cuota es una minoración (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Cinco.1",
+      "summary": "El coeficiente de minoración por renta no alcanza a la letra j): el apartado Cinco.1 reduce «los importes y límites de deducción» solo «en los supuestos a los que se refiere el párrafo primero del apartado cuatro», y esa enumeración (a).1 y .2, b), c), d) para la familia numerosa general, e).2, f).3, g), h), i).6, k), l), n).4, ñ).3, u).4, v).3, w).2, y).1 y ab).2) no la incluye. La deducción se publica en su importe legal y el `scope` no recibe ni la base liquidable ni la minoración, como fija la spec congelada.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno (redacción vigente en 2026)",
+      "summary": "La nota de consolidación del artículo solo modifica las letras c), h), i), l), n) y z) del apartado uno (art. 82.1 de la Ley 3/2026), así que no hay redacción con efectos 2027 que excluir en la letra j) ni en el apartado Dos y el texto se transcribe del cuerpo del precepto (AGENTS.md §5.10).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Valencia 4.Uno.j).2",
+      "summary": "El alcance de «0 meses de arrendamiento previo» admite dos lecturas. Se implementa que 0 significa que la vivienda no estuvo arrendada con anterioridad y que, por tanto, el número 2.º no se activa; la alternativa es que `previous_lease_duration_months` solo tenga sentido cuando hubo arrendamiento y que un 0 fuera de dominio niegue la deducción. Las dos lecturas solo divergen en el primer arrendamiento de una vivienda, y la implementada es la que respeta el supuesto de hecho del número («hubiese estado arrendada con anterioridad»). Queda pendiente de contraste con el Manual de Renta o un caso de Renta WEB.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.j).2",
+      "summary": "El precepto no dice cómo se computa la «duración» del arrendamiento anterior —desde la fecha del contrato, desde la entrega de la vivienda, en meses completos o naturales—, y el dato entra como número de meses ya contado por el llamador. Una duración con fracción de mes queda fuera del contrato del `scope`.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.j), cabecera y número 3.º",
+      "summary": "La cabecera y el número 3.º podrían comparar magnitudes distintas —la «renta» del arrendamiento y la «renta mensual pactada»— y se han unificado en un solo booleano porque el texto nombra el mismo precio de referencia en los dos sitios y la spec congelada no separa las dos entradas. Si el Manual de Renta distingue ambas comparaciones, el contrato necesitaría dos datos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.j), párrafo último",
+      "summary": "La «base máxima anual» de 3.300 euros no lleva en esta letra ninguna regla de prorrateo por días —a diferencia de las letras n) y ñ), que sí la traen—, de modo que el módulo no prorratea aunque el arrendamiento no cubra todo el período impositivo. Es la lectura literal del silencio del precepto; queda pendiente de contraste con el Manual de Renta.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA (cobertura mecánica del ticket)",
+      "summary": "`docs/WAVE2_BACKLOG.json` —la fusión que leen `check_repo.py` y `check_boundaries.py`— todavía no incluye W2-CV-09, así que las comprobaciones mecánicas no cubren este ticket hasta que el Integrador regenere la fusión con `docs/wave2_backlog/comunitat_valenciana.json`. La cobertura se acreditó ejecutando las funciones de `scripts/check_boundaries.py` contra el ticket de su fragmento, sin avisos ni errores: las tres fronteras de `$3,300.00` aparecen como literales en bloques ```catala del fichero de tests y la clase `negative_money` está cubierta con `-$1,000.00`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 246.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_valencia_rental_income_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 25.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_valencia_rental_income_deduction.catala_en.md && clerk test --backend c src/ccaa/tests/test_valencia_rental_income_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 28.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 90.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 32.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.25
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.28
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-09 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.18
+    }
+  ]
+}
