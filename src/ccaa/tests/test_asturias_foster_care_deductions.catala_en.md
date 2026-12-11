@@ -106,7 +106,7 @@ scope Test_W2AS05_Coder_No_Remunerado_Individual_25_999_99:
   # en tributación individual, así que la deducción es la entera.
   definition result.fostered_elderly_cohabitation_days equals [200]
   definition result.general_tax_base equals $20,000.00
-  definition result.savings_tax_base equals $5,999.99
+  definition result.savings_tax_base equals $25,999.99 - $20,000.00
   definition result.filing_mode equals Individual
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.non_remunerated_foster_care_deduction = $500.00
@@ -138,7 +138,7 @@ scope Test_W2AS05_Coder_No_Remunerado_Individual_26_000_01:
   # la deducción aunque se cumpla la convivencia del art. 3.1.
   definition result.fostered_elderly_cohabitation_days equals [200]
   definition result.general_tax_base equals $20,000.00
-  definition result.savings_tax_base equals $6,000.01
+  definition result.savings_tax_base equals $26,000.01 - $20,000.00
   definition result.filing_mode equals Individual
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.non_remunerated_foster_care_deduction = $0
@@ -156,7 +156,7 @@ scope Test_W2AS05_Coder_No_Remunerado_Conjunta_36_999_99:
   # 37.000 euros del art. 3.3 y la deducción es la entera.
   definition result.fostered_elderly_cohabitation_days equals [190]
   definition result.general_tax_base equals $30,000.00
-  definition result.savings_tax_base equals $6,999.99
+  definition result.savings_tax_base equals $36,999.99 - $30,000.00
   definition result.filing_mode equals Joint
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.non_remunerated_foster_care_deduction = $500.00
@@ -188,7 +188,7 @@ scope Test_W2AS05_Coder_No_Remunerado_Conjunta_37_000_01:
   # Un céntimo por encima del límite del art. 3.3 en conjunta: no hay deducción.
   definition result.fostered_elderly_cohabitation_days equals [190]
   definition result.general_tax_base equals $30,000.00
-  definition result.savings_tax_base equals $7,000.01
+  definition result.savings_tax_base equals $37,000.01 - $30,000.00
   definition result.filing_mode equals Joint
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.non_remunerated_foster_care_deduction = $0

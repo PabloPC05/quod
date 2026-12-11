@@ -220,6 +220,7 @@ scope Test_W2AS07_Concejo_En_Riesgo_Limite_Frontera_Superior:
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   definition result.taxpayers_sharing_deduction equals 1
+  assertion result.rent_deduction < $1,500.01
   assertion result.rent_deduction = $1,500.00
 
 #[test]
@@ -365,7 +366,7 @@ scope Test_W2AS07_Base_Individual_Frontera_Superior:
   definition result.residence_in_depopulation_risk_council equals true
   definition result.enhanced_rate_condition_met equals false
   definition result.general_tax_base equals $35,000.00
-  definition result.savings_tax_base equals $0.01
+  definition result.savings_tax_base equals $35,000.01 - $35,000.00
   definition result.filing_mode equals Individual
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.rent_deduction = $0.00
@@ -444,7 +445,7 @@ scope Test_W2AS07_Base_Conjunta_Frontera_Superior:
   definition result.residence_in_depopulation_risk_council equals false
   definition result.enhanced_rate_condition_met equals true
   definition result.general_tax_base equals $45,000.00
-  definition result.savings_tax_base equals $0.01
+  definition result.savings_tax_base equals $45,000.01 - $45,000.00
   definition result.filing_mode equals Joint
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.rent_deduction = $0.00

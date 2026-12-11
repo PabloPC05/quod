@@ -263,6 +263,7 @@ scope Test_W2AS13_Tope_Mil_U_Mas:
   definition result.highly_qualified_work equals false
   # u+0.01: 15 por ciento de 6.666,80 euros = 1.000,02 euros sin tope; el límite del apartado 1 los
   # devuelve a 1.000,00. El punto u+0.01 de un tope no es alcanzable como resultado.
+  assertion result.relocation_deduction < $1,000.01
   assertion result.relocation_deduction = $1,000.00
 ```
 

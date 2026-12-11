@@ -8937,6 +8937,346 @@
       "scope_count": 1,
       "catala_metadata": "declaration scope AsturiasWorkAccidentDescendantsDeduction:\n  # Art. 14 septendecies.1: 1.000 euros por cada descendiente que genere derecho a la\n  # aplicación del mínimo por descendientes del art. 58 LIRPF, cuando se haya producido el\n  # fallecimiento del otro progenitor como consecuencia de un accidente laboral.\n  # Art. 14 septendecies.2: la deducción se aplica hasta la fecha en que el descendiente deje\n  # de generar ese derecho. El Manual práctico de Renta 2025 precisa que solo se computan los\n  # descendientes comunes con el progenitor difunto; el llamador entrega el número ya\n  # filtrado por esa circunstancia y por el fallecimiento accidental.\n  input entitled_descendants content integer\n  input other_parent_death_by_work_accident content boolean\n  output work_accident_descendants_deduction content money",
       "catala_metadata_sha256": "41068e051e4b87204bb293064ad61a2651cf4feb9c3d3af222249dc1a5fe192a"
+    },
+    {
+      "id": "W2-AS-05",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Acogimiento no remunerado de mayores de 65 años y acogimiento familiar de menores (arts. 3 y 13)",
+      "module_name": "Asturias_foster_care_deductions",
+      "articles": [
+        "Asturias 3",
+        "Asturias 13"
+      ],
+      "module_header": "> Module Asturias_foster_care_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "acogimiento_no_remunerado_mayores_65_art_3": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:257-273",
+        "acogimiento_familiar_menores_art_13": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:417-423"
+      },
+      "scopes": [
+        "AsturiasNonRemuneratedFosterCareDeduction",
+        "AsturiasFamilyFosterCareDeduction"
+      ],
+      "boundary_thresholds": [
+        "183 días",
+        "90 días",
+        "$26,000.00",
+        "$37,000.00"
+      ],
+      "threshold_articles": {
+        "183 días": "art. 3.1 («conviva con él durante más de 183 días al año») y art. 13.1 («siempre que conviva con el menor 183 días»)",
+        "90 días": "art. 13.1 («superior a 90 e inferior a 183 días»)",
+        "$26,000.00": "art. 3.3: base imponible en tributación individual",
+        "$37,000.00": "art. 3.3: base imponible en tributación conjunta"
+      },
+      "fixed_amounts": [
+        "$500.00",
+        "$250.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasNonRemuneratedFosterCareDeduction",
+          "name": "non_remunerated_foster_care_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasFamilyFosterCareDeduction",
+          "name": "family_foster_care_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasNonRemuneratedFosterCareDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AsturiasNonRemuneratedFosterCareDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AsturiasNonRemuneratedFosterCareDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); usa los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
+        },
+        {
+          "scope": "AsturiasNonRemuneratedFosterCareDeduction",
+          "name": "fostered_elderly_cohabitation_days",
+          "type": "list of integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Un elemento por persona acogida mayor de 65 años, con los días de convivencia del ejercicio. El llamador acredita los requisitos del art. 3.2 (ausencia de ayudas del Principado, parentesco de grado superior al tercero y documento acreditativo del acogimiento)."
+        },
+        {
+          "scope": "AsturiasFamilyFosterCareDeduction",
+          "name": "fostered_minors_cohabitation_days",
+          "type": "list of integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Un elemento por menor en acogimiento familiar sin finalidad preadoptiva, con los días de convivencia. El llamador acredita la modalidad del acogimiento (art. 13.1 y art. 173 bis del Código Civil)."
+        }
+      ],
+      "notes": [
+        "Los dos artículos comparten estructura: cuantía fija por persona acogida, umbral legal en días de convivencia y prorrateo por partes iguales entre los contribuyentes con derecho. Por eso van en el mismo ticket y no se separan (AGENTS.md §5.3: 1 a 3 artículos de un bloque homogéneo).",
+        "«más de 183 días» es `> 183` (ADR 003 §1.1), mientras que los 183 días del art. 13.1 conceden los 500 euros porque el precepto los nombra como condición de la convivencia. El tramo de 250 euros es `> 90 and < 183`: los 90 días exactos no dan derecho, porque el precepto dice «superior a 90».",
+        "El tope diario se prueba por persona con la lista vacía y la de un solo elemento, que son la clase `empty_and_singleton_list`; el prorrateo exige un divisor ≥ 1 (ADR 004 §8 y nota 3 de `Minimo_personal` para el mismo problema).",
+        "El art. 3.3 solo limita la deducción por acogimiento no remunerado; el art. 13 no tiene límite de base imponible.",
+        "El Manual práctico de Renta 2025, «Por acogimiento no remunerado de mayores de 65 años», confirma los 500 euros, los 183 días y los umbrales de 26.000 y 37.000 euros; «Por acogimiento familiar de menores» confirma los 500 y 250 euros y los tramos de días. Sin duda abierta: el Manual confirma los dos artículos y los dos tramos de días."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_foster_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_foster_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_foster_care_deductions_oracle.catala_en.md",
+      "scope_count": 2,
+      "catala_metadata": "declaration scope AsturiasNonRemuneratedFosterCareDeduction:\n  # Art. 3.1: 500 euros por cada persona mayor de 65 años que conviva con el contribuyente\n  # durante más de 183 días al año en régimen de acogimiento sin contraprestación.\n  # Art. 3.2: no hay deducción si el acogedor o el acogido perciben ayudas del Principado\n  # por causa del acogimiento ni si media parentesco de consanguinidad o afinidad de grado\n  # igual o inferior al tercero; ambos hechos los acredita el llamador y llegan filtrados en\n  # `fostered_elderly_cohabitation_days`.\n  # Art. 3.3: base imponible no superior a 26.000 euros en individual ni a 37.000 en\n  # conjunta. Art. 3.4: prorrateo por partes iguales entre los contribuyentes que convivan\n  # con el acogido.\n  input fostered_elderly_cohabitation_days content list of integer\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal entitled_persons content integer\n  internal sharing_share content decimal\n  output non_remunerated_foster_care_deduction content money\n\ndeclaration scope AsturiasFamilyFosterCareDeduction:\n  # Art. 13.1: 500 euros por cada menor en régimen de acogimiento familiar, con exclusión\n  # de los que tengan finalidad preadoptiva, si convive con él 183 días durante el período\n  # impositivo; 250 euros si el tiempo de convivencia es superior a 90 e inferior a 183\n  # días. Art. 13.2: prorrateo por partes iguales entre los contribuyentes con derecho.\n  input fostered_minors_cohabitation_days content list of integer\n  input taxpayers_sharing_deduction content integer\n  internal amount_per_minor content list of decimal\n  internal sharing_share content decimal\n  output family_foster_care_deduction content money",
+      "catala_metadata_sha256": "f8321e809ca74b0ee6b38e229e271ee943700133a2f0e769e65403c282e4b426"
+    },
+    {
+      "id": "W2-AS-07",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Arrendamiento de la vivienda habitual y gastos de los arrendamientos de viviendas (arts. 7 y 14 quindecies)",
+      "module_name": "Asturias_rent_deductions",
+      "articles": [
+        "Asturias 7",
+        "Asturias 14 quindecies"
+      ],
+      "module_header": "> Module Asturias_rent_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "arrendamiento_vivienda_habitual_art_7": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:323-347",
+        "gastos_arrendamiento_viviendas_art_14_quindecies": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:757-763"
+      },
+      "scopes": [
+        "AsturiasRentDeduction",
+        "AsturiasLeaseManagementExpensesDeduction"
+      ],
+      "boundary_thresholds": [
+        "$500.00",
+        "$1,500.00",
+        "$35,000.00",
+        "$45,000.00",
+        "10 %",
+        "30 %"
+      ],
+      "threshold_articles": {
+        "$500.00": "art. 7.1: «con un máximo de 500 euros»",
+        "$1,500.00": "art. 7.2 y art. 7.3: «con el límite de 1.500 euros»",
+        "$35,000.00": "art. 7.1, .2 y .3: base imponible en tributación individual",
+        "$45,000.00": "art. 7.1, .2 y .3: base imponible en tributación conjunta",
+        "10 %": "art. 7.1: «podrá deducirse el 10 por ciento de las cantidades satisfechas»",
+        "30 %": "art. 7.2 y art. 7.3: «El porcentaje de deducción será del 30 por ciento»"
+      },
+      "fixed_amounts": [
+        "$500.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasRentDeduction",
+          "name": "rent_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasLeaseManagementExpensesDeduction",
+          "name": "lease_management_expenses_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasRentDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AsturiasRentDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AsturiasRentDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."
+        },
+        {
+          "scope": "AsturiasRentDeduction",
+          "name": "residence_in_depopulation_risk_council",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Concejo en riesgo de despoblamiento o en crisis demográfica del Decreto 83/2025, de 23 de junio, en relación con el concejo de residencia habitual del art. 9 LIRPF. El Manual práctico de Renta 2025 precisa que el criterio se aplica al ejercicio de la deducción con independencia de que la residencia se mantenga después."
+        },
+        {
+          "scope": "AsturiasRentDeduction",
+          "name": "enhanced_rate_condition_met",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Joven de hasta 35 años, familia numerosa, familia monoparental del art. 12 o mujer víctima de violencia de género, a la fecha de devengo. El Manual práctico de Renta 2025 precisa que el porcentaje y el límite incrementados se aplican asimismo en el año en que el contribuyente cumple los 36 años: ese hecho entra aquí."
+        },
+        {
+          "scope": "AsturiasLeaseManagementExpensesDeduction",
+          "name": "social_sustainability_price_lease",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Arrendamiento retribuido a precios con sostenibilidad social según la normativa del Principado; el Manual práctico de Renta 2025 indica que, mientras no existan precios de referencia autonómicos, se aplica supletoriamente el sistema estatal de índices de referencia del precio del alquiler."
+        }
+      ],
+      "notes": [
+        "El art. 7 tiene tres supuestos (10 % con 500 euros; 30 % con 1.500 euros en concejos; 30 % con 1.500 euros por edad o colectivo) que comparten los umbrales de base imponible y el prorrateo del apartado 7: van en un solo scope con `label`/`exception` encadenadas (ADR 003 §4.3), nunca con condiciones negativas.",
+        "El art. 14 quindecies grava gastos del arrendador, no del arrendatario, y su límite de 500 euros es global y por contribuyente: no hay prorrateo y el scope no lo pide.",
+        "«hasta 35 años» del art. 7.3 se mide a la fecha de devengo y alcanza el año en que se cumplen los 36, según el Manual práctico de Renta 2025; el hecho entra como dato del llamador en `enhanced_rate_condition_met` (duda D-AS-03).",
+        "El Manual práctico de Renta 2025, «Por arrendamiento de vivienda habitual», publica los tres supuestos con los mismos porcentajes y límites del texto fijado y confirma que el límite de 500 euros es «tanto en tributación individual como en conjunta»; precisa además que solo son deducibles las cantidades que satisface el cónyuge firmante del contrato de arrendamiento.",
+        "«Por gastos derivados del arrendamiento de viviendas» precisa que el límite de 500 euros es «un límite de deducción global, independiente del número de inmuebles arrendados» y que en tributación conjunta «la deducción resultará aplicable por cada miembro de la unidad familiar que realice la inversión con sus propios ingresos, siendo el límite para cada uno de ellos de 500 euros anuales». La duda D-AS-14 fija esa lectura."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_rent_deductions_oracle.catala_en.md",
+      "scope_count": 2,
+      "catala_metadata": "declaration scope AsturiasRentDeduction:\n  # Art. 7.1: 10 por ciento de las cantidades satisfechas en el período por arrendamiento\n  # de la vivienda habitual, con un máximo de 500 euros. Art. 7.2: 30 por ciento con el\n  # límite de 1.500 euros para los contribuyentes con residencia habitual en concejos en\n  # riesgo de despoblamiento o en crisis demográfica, clasificados por el Decreto 83/2025.\n  # Art. 7.3: 30 por ciento con el límite de 1.500 euros para los jóvenes de hasta 35 años,\n  # familias numerosas, familias monoparentales y mujeres víctimas de violencia de género.\n  # Los tres supuestos exigen que la base imponible no exceda de 35.000 euros en\n  # tributación individual ni de 45.000 en tributación conjunta. Art. 7.7: prorrateo por\n  # partes iguales entre los contribuyentes con derecho por los mismos bienes.\n  # El Manual práctico de Renta 2025 precisa que el porcentaje y el límite incrementados se\n  # aplican asimismo en el año en que el contribuyente cumple los 36 años: ese hecho entra\n  # en `enhanced_rate_condition_met` y en `residence_in_depopulation_risk_council`, que el\n  # llamador resuelve con el art. 9 LIRPF y el Decreto 83/2025.\n  input rent_paid content money\n  input residence_in_depopulation_risk_council content boolean\n  input enhanced_rate_condition_met content boolean\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal deduction_percentage content decimal\n  internal annual_cap content money\n  internal deduction_before_sharing content decimal\n  internal sharing_share content decimal\n  output rent_deduction content money\n\ndeclaration scope AsturiasLeaseManagementExpensesDeduction:\n  # Art. 14 quindecies: el importe de las cantidades satisfechas en el ejercicio por gastos\n  # de conservación y reparación, formalización de contratos de arrendamiento, primas de\n  # seguros por daños e impagos y obtención de certificados de eficiencia energética\n  # vinculados a arrendamientos de vivienda habitual retribuidos a precios con\n  # sostenibilidad social, con un límite de deducción de 500 euros anuales.\n  # El Manual práctico de Renta 2025 precisa que es un límite global, independiente del\n  # número de inmuebles, y que en tributación conjunta cada miembro que realice la\n  # inversión con sus propios ingresos aplica su propio límite de 500 euros: no hay\n  # prorrateo, y el reparto de los gastos entre los miembros lo hace el llamador.\n  input eligible_lease_expenses content money\n  input social_sustainability_price_lease content boolean\n  output lease_management_expenses_deduction content money",
+      "catala_metadata_sha256": "5959f33fbe8f0aad19a8b3c487422e479f4efa7ce12b2071ead9f055e43b1c95"
+    },
+    {
+      "id": "W2-AS-13",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Gastos de formación de trabajos cualificados y traslado del domicilio fiscal por motivos laborales (arts. 14 septies y 14 octies)",
+      "module_name": "Asturias_qualification_and_relocation_deductions",
+      "articles": [
+        "Asturias 14 septies",
+        "Asturias 14 octies"
+      ],
+      "module_header": "> Module Asturias_qualification_and_relocation_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "gastos_formacion_art_14_septies": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:561-613",
+        "traslado_domicilio_art_14_octies": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:615-647"
+      },
+      "scopes": [
+        "AsturiasTrainingExpensesDeduction",
+        "AsturiasRelocationDeduction"
+      ],
+      "boundary_thresholds": [
+        "$2,000.00",
+        "$1,000.00",
+        "15 %"
+      ],
+      "threshold_articles": {
+        "$2,000.00": "art. 14 septies.1: «con el límite máximo de 2.000 euros»",
+        "$1,000.00": "art. 14 octies.1: «con el límite de 1000 euros»",
+        "15 %": "art. 14 octies.1: «podrán practicar en la cuota íntegra autonómica una deducción del 15 por ciento»"
+      },
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasTrainingExpensesDeduction",
+          "name": "training_expenses_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasRelocationDeduction",
+          "name": "relocation_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasTrainingExpensesDeduction",
+          "name": "training_requirements_met",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hechos acreditados por el llamador: no más de tres años desde el fin de la formación académica, residencia habitual en el Principado mantenida al menos tres años y contrato de trabajo o alta en el régimen especial (art. 14 septies.1), más la consideración de trabajo especialmente cualificado del art. 14 septies.3."
+        },
+        {
+          "scope": "AsturiasRelocationDeduction",
+          "name": "relocation_period_applies",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Ejercicio del traslado o uno de los tres posteriores (art. 14 octies.2); el llamador acredita además los requisitos de las letras a) a d) del apartado 1 y, para los ejercicios posteriores, que se mantienen los trabajos especialmente cualificados."
+        },
+        {
+          "scope": "AsturiasRelocationDeduction",
+          "name": "highly_qualified_work",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Trabajo especialmente cualificado de los definidos en el art. 14 septies.3, que eleva el límite a 2.000 euros (art. 14 octies.1, párrafo segundo) y activa la incompatibilidad del apartado 5."
+        }
+      ],
+      "notes": [
+        "Los dos artículos forman el par que la ley declara incompatible: el art. 14 septies.4 y el art. 14 octies.5 se remiten el uno al otro para los trabajos especialmente cualificados. Van en el mismo ticket para que el Coder vea el par completo; la incompatibilidad se declara en `incompatibilities` con `chooser: contribuyente`, porque el Manual práctico de Renta 2025 precisa que se determina «por contribuyente, no por declaración» y que en conjunta, si las deducciones se generan por distintos contribuyentes, ambas son aplicables (ADR 004 §2).",
+        "El art. 14 septies es el importe de los gastos de formación con límite de 2.000 euros; el art. 14 octies, el 15 por ciento de los gastos de traslado con límite de 1.000 o 2.000 euros. Ninguno tiene límite de base imponible.",
+        "El Manual práctico de Renta 2025, «Por gastos de formación en que hayan incurrido los contribuyentes que desarrollen trabajos especialmente cualificados…», confirma el 100 por cien con límite de 2.000 euros y que la deducción «se aplicará una sola vez, por todos los gastos en que hayan incurrido los contribuyentes durante la formación, en el período impositivo en el que se produzca la incorporación al mercado laboral».",
+        "«Para contribuyentes que trasladen su domicilio fiscal al Principado de Asturias por motivos laborales» precisa que «en el caso de tributación conjunta, el límite de la deducción será respectivamente de 1.000 o 2.000 euros por cada contribuyente que tengan derecho a su aplicación»: el tope es por contribuyente y por eso el scope no pide prorrateo, sino el límite que corresponde a este contribuyente (declarado en `global_caps`).",
+        "El Manual añade que, para que la deducción del art. 14 octies resulte aplicable en los ejercicios posteriores al del traslado, «se exige que continúen desarrollándose trabajos especialmente cualificados»: ese hecho entra en `relocation_period_applies`."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_qualification_and_relocation_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_qualification_and_relocation_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_qualification_and_relocation_deductions_oracle.catala_en.md",
+      "scope_count": 2,
+      "catala_metadata": "declaration scope AsturiasTrainingExpensesDeduction:\n  # Art. 14 septies.1: el importe de los gastos de formación satisfechos para el desarrollo\n  # de trabajos especialmente cualificados relacionados con actividades de investigación y\n  # desarrollo, científicas o de carácter técnico, con el límite máximo de 2.000 euros, con\n  # los requisitos de las letras a) a c), que el llamador acredita en\n  # `training_requirements_met`: no más de tres años desde el fin de la formación académica,\n  # residencia habitual en el Principado mantenida tres años y contrato de trabajo o alta en\n  # el régimen especial. Art. 14 septies.2: la deducción se aplica una sola vez, en el\n  # período de incorporación al mercado laboral. Art. 14 septies.4: incompatible con la\n  # deducción del art. 14 octies.\n  input qualifying_training_expenses content money\n  input training_requirements_met content boolean\n  output training_expenses_deduction content money\n\ndeclaration scope AsturiasRelocationDeduction:\n  # Art. 14 octies.1: el 15 por ciento de los gastos que se generen como consecuencia del\n  # traslado del domicilio fiscal al Principado por motivos laborales, con el límite de\n  # 1.000 euros, que pasa a 2.000 cuando el contribuyente desarrolla trabajos especialmente\n  # cualificados de los definidos en el art. 14 septies.3. El Manual práctico de Renta 2025\n  # precisa que en tributación conjunta el límite es por cada contribuyente con derecho a\n  # su aplicación, y no por declaración. Art. 14 octies.2: la deducción se aplica en el\n  # período del traslado y en los tres ejercicios posteriores. Art. 14 octies.5: es\n  # incompatible con la del art. 14 septies para los trabajadores que desarrollen trabajos\n  # especialmente cualificados, incompatibilidad que el Manual determina por contribuyente y\n  # no por declaración.\n  input relocation_expenses content money\n  input relocation_period_applies content boolean\n  input highly_qualified_work content boolean\n  internal annual_cap content money\n  output relocation_deduction content money",
+      "catala_metadata_sha256": "cac4c6df18742139a4095daaec1f8209975db0a841e9d17953b08745de8d5bed"
     }
   ]
 }
