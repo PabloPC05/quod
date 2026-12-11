@@ -67,7 +67,7 @@
   "open_doubts": [
     {
       "article": "110-8.1, 110-9.2 y 110-19.1",
-      "summary": "La verificación del ticket devuelve «0 fallidos de 0» en los tres backends y esas cifras no salen de este fichero: son las de un `clerk` que no encuentra ningún `#[test]`, que es lo que pasa con el esqueleto de `main` (5 líneas «Pendiente.» en el test y 40 líneas de `catala-metadata` sin implementar en el módulo), donde `clerk test` imprime «NO TESTS WERE RUN» y ningún backend publica fila de resumen, de modo que el parser del cruce cae al relleno 0/0/«—». Los 43 casos están en `wave2/W2-AR-07/oracle-r2`, y el cruce ciego con el Coder (`python3 scripts/cross_check_wave2.py W2-AR-07 --coder-branch wave2/W2-AR-07/coder-r2 --oracle-branch wave2/W2-AR-07/oracle-r2`, AGENTS.md §5.13) devuelve `clerk typecheck` en verde y 43/43 en ocaml, python y c, sin una sola aserción fallida. El recuento a mano de las 43 expectativas desde los arts. 110-8.1, 110-9.2 y 110-19.1 —20 por 100, topes de 10.000 y 4.000 euros, franquicia de 100.000 euros del art. 68.1 LIRPF, un solo redondeo al céntimo mitad al alza y suelo en `$0`— coincide en 43 de 43: no hay ningún caso que corregir. La divergencia está en la medida y no en los valores —la verificación tiene que correr sobre el par fusionado o sobre la rama del Oracle, nunca sobre `main`— y la duda queda abierta hasta que el Integrador la repita sobre el par de ramas.",
+      "summary": "La verificación del ticket devuelve «0 fallidos de 0» en los tres backends y esas cifras no salen de este fichero: son las de un `clerk` que no encuentra ningún `#[test]`, que es lo que pasa con el esqueleto de `main` (5 líneas «Pendiente.» en el test y 40 líneas de `catala-metadata` sin implementar en el módulo), donde `clerk test` imprime «NO TESTS WERE RUN» y ningún backend publica fila de resumen, de modo que el parser del cruce cae al relleno 0/0/«—». Los 43 casos están en `wave2/W2-AR-07/oracle-r2`, y el cruce ciego con el Coder (`python3 scripts/cross_check_wave2.py W2-AR-07 --coder-branch wave2/W2-AR-07/coder-r2 --oracle-branch wave2/W2-AR-07/oracle-r2`, AGENTS.md §5.13) devuelve `clerk typecheck` en verde y 43/43 en ocaml, python y c, sin una sola aserción fallida. El recuento a mano de las 43 expectativas desde los arts. 110-8.1, 110-9.2 y 110-19.1 —20 por 100, topes de 10.000 y 4.000 euros, franquicia de 100.000 euros del art. 68.1 LIRPF, un solo redondeo al céntimo mitad al alza y suelo en `$0`— coincide en 43 de 43: no hay ningún caso que corregir. La divergencia está en la medida y no en los valores —la verificación tiene que correr sobre el par fusionado o sobre la rama del Oracle, nunca sobre `main`— El mismo cruce con la rama anterior del Coder (`--coder-branch wave2/W2-AR-07/coder`) repite el verde 43/43 en los tres backends, y la rama del Oracle ejecutada sola da 43 fallidos con `no applicable rule` (esqueleto sin implementar), no 0 de 0: ninguna de las tres medidas produce las cifras del parte. La duda queda abierta hasta que el Integrador repita la verificación sobre el par de ramas.",
       "severity": "alta",
       "needs_adr": true
     },
@@ -131,6 +131,11 @@
     },
     {
       "command": "python3 scripts/cross_check_wave2.py W2-AR-07 --coder-branch wave2/W2-AR-07/coder-r2 --oracle-branch wave2/W2-AR-07/oracle-r2 (typecheck OK; Oracle 43/43 en ocaml, python y c; Coder 21/21; CRUCE EN VERDE)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AR-07 --coder-branch wave2/W2-AR-07/coder --oracle-branch wave2/W2-AR-07/oracle-r2 (segunda pareja, rama anterior del Coder: typecheck OK; Oracle 43/43 en ocaml, python y c; CRUCE EN VERDE)",
       "status": "ok",
       "duration_seconds": null
     }
