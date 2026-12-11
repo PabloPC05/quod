@@ -73,11 +73,16 @@ Uso:
     python3 scripts/run_wave2_queue.py --dry-run          # plan de cola, no lanza nada
     python3 scripts/run_wave2_queue.py status             # estado persistente
     python3 scripts/run_wave2_queue.py run --confirm      # lanza la flota (12 agentes)
-    python3 scripts/run_wave2_queue.py run --confirm --thinking-policy adaptive \
-        --cache-nix-env                                   # valores por defecto de la 2B
-    python3 scripts/run_wave2_queue.py run --confirm --base feat/wave2c-luffy --ccaa gipuzkoa \
-        alava --max-workers 12 --watch --watch-interval 45 --auto-merge --cleanup-worktrees \
-        --auto-push-every 6                               # demonio de la 2C en `luffy`
+    python3 scripts/run_wave2_queue.py --thinking-policy adaptive --cache-nix-env \
+        run --confirm                                     # valores por defecto de la 2B
+    python3 scripts/run_wave2_queue.py --base feat/wave2c-luffy --max-workers 12 \
+        run --confirm --ccaa gipuzkoa alava --watch --watch-interval 45 --auto-merge \
+        --cleanup-worktrees --auto-push-every 6           # demonio de la 2C en `luffy`
+
+Los flags de la máquina (`--root`, `--base`, `--max-workers`, `--thinking-policy`,
+`--cache-nix-env`, `--state`) van **antes** del subcomando; los del alcance y del demonio
+(`--ccaa`, `--exclude-ccaa`, `--tickets`, `--watch…`, `--auto-merge`, `--auto-push-every`) van
+después, en `run`.
 
 Código de salida: 1 si el plan no se puede construir (backlog ilegible, DAG con ciclo) o si algún
 ticket queda escalado tras `run`; 2 si los argumentos no son válidos o falta `--confirm`.
@@ -1853,8 +1858,11 @@ class Wave2Queue:
         self.auto_push_every = auto_push_every
         self.ccaa = tuple(dict.fromkeys(name for name in ccaa if name))
         self.exclude_ccaa = tuple(dict.fromkeys(name for name in exclude_ccaa if name))
-        # Fusiones exitosas desde el último `git push origin <base>` (solo con `--auto-push-every`).
+        # Fusiones exitosas desde el último `git push origin <base>` (solo con `--auto-push-every`):
+        # `merges_since_push` cuenta las del lote en curso y `unpushed_merges` las que aún no están
+        # en el remoto (no se limpia si el push falla, para que el drenaje lo reintente).
         self.merges_since_push = 0
+        self.unpushed_merges = 0
         self._push_lock = threading.RLock()
         self.environment: dict[str, str] | None = None
         self._prepared = False
@@ -1870,6 +1878,18 @@ class Wave2Queue:
     def plan(self) -> Plan:
         """Plan de cola sobre el backlog real y el estado persistente."""
         return plan_of(discover(self.root), self.state)
+
+    def reload_state(self) -> None:
+        """Recarga el estado de disco antes de cada ciclo del demonio.
+
+        Un `ESCALATE_OPUS` que Opus resolvió a mano o un `NOT_FROZEN` que el Planner acaba de
+        congelar cambian en disco, no en memoria: sin esta recarga el demonio no los vería nunca.
+        Con la cola sin fichero de estado (`--state` a `None` en tests) no hay nada que recargar.
+        """
+        path = self.state.path
+        if path is None:
+            return
+        self.state = QueueState.load(path)
 
     def in_scope(self, ticket: Ticket, wanted: set[str] | None = None) -> bool:
         """El ticket entra en el alcance del demonio: `--ccaa`, `--exclude-ccaa` y `--tickets`.
@@ -2465,6 +2485,7 @@ class Wave2Queue:
             return
         with self._push_lock:
             self.merges_since_push += 1
+            self.unpushed_merges += 1
             due = self.merges_since_push >= self.auto_push_every
         if due:
             self.push_base()
@@ -2473,7 +2494,7 @@ class Wave2Queue:
         """Empuja lo que quede del lote al cerrar la ronda (drenaje de la cola)."""
         if not (self.auto_merge and self.auto_push_every > 0):
             return False
-        if self.merges_since_push <= 0:
+        if self.unpushed_merges <= 0:
             return False
         try:
             with self.integration_lock():
@@ -2485,12 +2506,14 @@ class Wave2Queue:
     def push_base(self) -> bool:
         """`git push origin <base>`; un fallo es un aviso, nunca un escalado ni un aborto.
 
-        Se llama con el `flock` de integración tomado. Si el push falla (sin red, sin
-        credenciales), el lote **no** se descarta: el contador se queda como está y el siguiente
-        lote lo reintenta, que es lo que evita perder el respaldo por un corte de red.
+        Se llama con el `flock` de integración tomado. El contador del lote se reinicia en cada
+        intento —una red caída reintenta cada `N` fusiones, no en cada fusión, que sería un
+        `git push` fallando durante 30 s dentro del cerrojo— y `unpushed_merges` solo se limpia si
+        el push sale bien: eso es lo que hace que el drenaje vuelva a intentar el lote entero.
         """
         with self._push_lock:
-            pending = self.merges_since_push
+            pending = self.unpushed_merges
+            self.merges_since_push = 0
         if pending <= 0:
             return False
         result = self.run(["git", "push", "origin", self.base], self.root, None)
@@ -2502,7 +2525,7 @@ class Wave2Queue:
             )
             return False
         with self._push_lock:
-            self.merges_since_push = max(0, self.merges_since_push - pending)
+            self.unpushed_merges = max(0, self.unpushed_merges - pending)
         self.log(f"`git push origin {self.base}`: {pending} fusión(es) empujadas")
         return True
 
@@ -2584,11 +2607,11 @@ class Wave2Queue:
             self.prepare_environment()
             self._prepared = True
         wanted = set(selected or ())
-        finished: set[str] = set()
         outcomes: list[TicketOutcome] = []
         cycles = 0
         try:
             while True:
+                self.reload_state()
                 plan = self.plan()
                 discovery = plan.discovery
                 candidates = [
@@ -2601,6 +2624,10 @@ class Wave2Queue:
                     for ticket_id, ticket_state in self.state.tickets.items()
                     if ticket_state.status in DONE_STATUSES
                 }
+                # `finished` es de este ciclo y no del demonio entero: lo que se cierra queda fuera
+                # por `done`, y un ticket que Opus sacó de `ESCALATE_OPUS` tiene que poder volver a
+                # la cola sin reiniciar el proceso.
+                finished: set[str] = set()
                 self.log(
                     f"Cola: {len(candidates)} ticket(s) encolables · {self.slots} agentes "
                     f"({self.ticket_workers} ticket(s) a la vez)"
@@ -2614,7 +2641,9 @@ class Wave2Queue:
                 self.flush_push()
                 if not self.watch:
                     break
-                waiting = self.watch_pending(plan, wanted)
+                # El plan se rehace **después** del drenaje: con el de antes de lanzar, el demonio
+                # se quedaría esperando un ticket que este mismo ciclo acaba de cerrar.
+                waiting = self.watch_pending(self.plan(), wanted)
                 if not waiting:
                     self.log(
                         "watch: no queda ningún ticket abierto en el alcance "
@@ -2870,9 +2899,11 @@ def cmd_dry_run(args: argparse.Namespace) -> int:
     )
     print("")
     print("No se ha lanzado ningún agente. Para arrancar la flota:")
+    # Los flags de la máquina van **antes** del subcomando: `argparse` no los admite detrás de
+    # `run`, y la línea se copia tal cual al terminal.
     print(
-        f"  python3 scripts/run_wave2_queue.py run --confirm --max-workers {args.max_workers} "
-        f"--thinking-policy {args.thinking_policy}"
+        f"  python3 scripts/run_wave2_queue.py --max-workers {args.max_workers} "
+        f"--thinking-policy {args.thinking_policy} run --confirm"
     )
     return 0
 

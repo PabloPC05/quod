@@ -1845,6 +1845,32 @@ class WatchTest(QueueTestCase):
         )
         self.assertEqual(self.state(queue)["tickets"]["W2-GA-02"]["status"], "READY_TO_MERGE")
 
+    def test_el_estado_se_recarga_y_un_escalado_reencolado_vuelve_a_la_cola(self) -> None:
+        """Opus saca un ticket de `ESCALATE_OPUS` editando el estado: el demonio lo relanza solo."""
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        self.cross_reports = [cross_report(ticket.raw, ok=False, oracle_assertions=["no cuadra"])]
+
+        def sleep_then_requeue(seconds: float) -> None:
+            self.sleeps.append(seconds)
+            # Lo que hace Opus a mano entre dos ciclos, sin tocar el demonio.
+            path = self.root / rq.STATE_FILE
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["tickets"]["W2-GA-01"]["status"] = "PENDING"
+            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+        queue = self.make_queue(
+            watch=True, watch_interval=10.0, max_retries=0, sleep=sleep_then_requeue
+        )
+        outcomes = queue.run_queue(max_watch_cycles=2)
+
+        self.assertEqual(
+            [outcome.status for outcome in outcomes], ["ESCALATE_OPUS", "READY_TO_MERGE"]
+        )
+        self.assertEqual(self.sleeps, [10.0])
+        self.assertEqual(self.state(queue)["tickets"]["W2-GA-01"]["status"], "READY_TO_MERGE")
+        self.assertEqual(len(self.runner.launched("coder")), 2)
+
     def test_sale_limpio_cuando_no_quedan_tickets_pendientes(self) -> None:
         """Sin nada abierto no hay ni un ciclo de espera: el demonio cierra en la primera pasada."""
         self.single_ticket_repo()
@@ -2198,6 +2224,26 @@ class ArgumentosTest(QueueTestCase):
             ),
             (True, 7.0, True, 3, ["navarra", "gipuzkoa"], ["bizkaia"], ["W2-NA-01"]),
         )
+
+
+    def test_la_orden_que_imprime_el_dry_run_se_puede_pegar_tal_cual(self) -> None:
+        """La línea de arranque que sugiere el plan tiene que pasar el propio `argparse`."""
+        import shlex
+
+        self.single_ticket_repo()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(
+                rq.main(["--root", str(self.root), "--dry-run", "--max-workers", "8"]), 0
+            )
+        hint = next(
+            line.strip()
+            for line in out.getvalue().splitlines()
+            if "run --confirm" in line and "run_wave2_queue.py" in line
+        )
+        argv = shlex.split(hint.removeprefix("python3 scripts/run_wave2_queue.py"))
+        parsed = rq.build_parser().parse_args(argv)
+        self.assertEqual((parsed.cmd, parsed.max_workers, parsed.confirm), ("run", 8, True))
 
 
 if __name__ == "__main__":
