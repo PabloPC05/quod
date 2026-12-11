@@ -1,0 +1,131 @@
+{
+  "ticket_id": "W2-CV-22",
+  "role": "coder",
+  "module": "Valencia_health_and_sport_deductions",
+  "thresholds_verified": [
+    "30 %",
+    "50 %",
+    "100 %",
+    "65 años",
+    "75 años",
+    "33 %",
+    "65 %",
+    "$100.00",
+    "$150.00",
+    "$54,000.00",
+    "$60,000.00",
+    "$72,000.00",
+    "$78,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.ac",
+      "summary": "Cada uno de los cinco conceptos es independiente y compatible: se calcula por separado con su propio máximo por contribuyente y se suman en decimal, con una única conversión a money.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.ac",
+      "summary": "Los conceptos 1 y 2 son min(gasto, tope) con tope 100, o 150 si el contribuyente es familia numerosa o monoparental; ese título solo afecta a los dos primeros conceptos.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.ac",
+      "summary": "Los conceptos 3, 4 y 5 son el 30 % del gasto con tope de 150 (bucodental y salud mental) o 100 (lentes).",
+      "adr": null
+    },
+    {
+      "article": "4.Cinco",
+      "summary": "El coeficiente del requisito a) multiplica el límite en euros de cada concepto, no el resultado: min(base; tope x coeficiente) en los porcentajes con tope y min(gasto; tope x coeficiente) en los conceptos 1 y 2.",
+      "adr": "005"
+    },
+    {
+      "article": "4.Uno.ac",
+      "summary": "La base se prorratea entre los declarantes con derecho por partes iguales (division de cada gasto entre declarantes) mientras el límite es por contribuyente; no se prorratea el resultado ni el límite.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.ac",
+      "summary": "Las primas de seguros médicos, las prestaciones reintegrables de la Seguridad Social y las cantidades a asociaciones de utilidad pública no forman parte de la base: el llamador entrega los gastos ya depurados.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.ad",
+      "summary": "El porcentaje escala al 50 % con más de 65 años o discapacidad igual o superior al 33 %, y al 100 % con más de 75 años o discapacidad igual o superior al 65 %; el tramo del 100 % se comprueba primero.",
+      "adr": "002"
+    },
+    {
+      "article": "4.Uno.ad",
+      "summary": "«Mayor de 65 años» y «mayor de 75 años» se modelan con la edad cumplida >= N a la fecha de devengo.",
+      "adr": "002"
+    },
+    {
+      "article": "4.Uno.ad",
+      "summary": "La deducción es min(porcentaje x base prorrateada; 150 x coeficiente): el coeficiente del art. 4.Cinco minora el límite de 150 euros y la base se prorratea entre declarantes.",
+      "adr": "005"
+    },
+    {
+      "article": "4.Uno.ac",
+      "summary": "Redondeo único: las cadenas se calculan en decimal y se convierten a money una sola vez, al sumar los conceptos o al aplicar el mínimo de la letra ad).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.ac",
+      "summary": "Suelo en 0.0 en cada sumando y en la salida: un gasto o un coeficiente negativos, fuera de dominio, no producen una deducción negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.ac",
+      "summary": "El divisor del prorrateo entre declarantes se acota a 1 con Integer.max, porque la precondición >= 1 es del llamador.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Uno.ad",
+      "summary": "La nota de redondeo del backlog describe «el porcentaje y el tope de 150 euros ... antes de la minoración del art. 4.Cinco y del prorrateo», mientras que el requisito a) y el ADR 005 §12 hacen que el coeficiente multiplique el límite (min(porcentaje x base; 150 x coeficiente)). Se ha seguido el ADR 005 §12; conviene confirmar la lectura en el cruce con el Oracle.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_valencia_health_and_sport_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 30.0
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_valencia_health_and_sport_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 58.2
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_health_and_sport_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.52
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.55
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.27
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.27
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-22 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}
