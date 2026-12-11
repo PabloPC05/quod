@@ -2745,33 +2745,36 @@
       "article": "Extremadura 11 septies",
       "summary": "La deducción es «el importe que resulte de aplicar los tipos medios de gravamen a la cuantía de la subvención o ayuda que se integre en la base liquidable». El plural «los tipos medios de gravamen» no identifica qué tipos: el medio general estatal (art. 63.2), el general autonómico (art. 74.2), el del ahorro o la suma de los dos. El importe de la deducción cambia con cada lectura y el Manual no la resuelve.",
       "severity": "alta",
-      "needs_adr": true,
+      "needs_adr": false,
       "manual_citation": "«El importe de esta deducción será el resultado de aplicar los tipos medios de gravamen a la cuantía de la subvención o ayuda que se integre en la base liquidable.» (el Manual reproduce el texto y no lo interpreta).",
       "manual_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-extremadura/obtencion-ayudas-subvenciones-personas-enfermedad-amiotrofica.html",
       "decision_taken": "Se congela el tipo medio de gravamen general autonómico del art. 74.2 LIRPF, que es el tipo de la base en la que el art. 11 septies integra la ayuda («la base imponible general»), aplicado a la cuantía integrada en la base liquidable. Es la lectura que el ADR 005 §9 fijó para el art. 612-13 de Cataluña.",
-      "resolution": "Pendiente de ADR: el Manual no lo resuelve y el texto admite al menos dos lecturas. El scope recibe el tipo como `optional of decimal` (`Absent` con base cero, ADR 003 §3.e.4), de modo que un ADR posterior puede cambiar únicamente la entrada sin recongelar el contrato de la deducción."
+      "resolution": "ADR 007 §1: «los tipos medios de gravamen» es el tipo medio de gravamen general autonómico del art. 74.2 LIRPF, como fracción en [0, 1] y `Absent` con base liquidable general cero, porque la deducción se practica sobre la cuota íntegra autonómica y la ayuda se integra en la base imponible general; la suma del tipo estatal y el autonómico queda descartada y el Manual práctico de Renta 2025 solo reproduce el precepto. Caso de control: 6.000,00 euros de ayuda al 0,1046 dan 627,60 euros; 4.738,55 al mismo tipo dan 495,65.",
+      "adr": "docs/ADR/007-dudas-planner-oleada-2b-sur-oeste.md §1"
     },
     {
       "id": "D-11",
       "article": "Extremadura 11 nonies.1",
       "summary": "El art. 11 nonies es nuevo del ejercicio 2026. Fija un importe máximo de 100 euros por declaración «incrementándose hasta un máximo de 200 euros cuando los gastos estén vinculados a la tenencia de perros de asistencia». No se sabe si los 200 euros son un tope único de toda la deducción (lectura congelada) o solo de la parte de gastos de perros de asistencia, que permitiría deducir hasta 300 euros con un animal de compañía y un perro de asistencia.",
       "severity": "media",
-      "needs_adr": true,
+      "needs_adr": false,
       "manual_citation": "sin cita",
       "manual_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-extremadura/(el índice del Manual de Renta 2025 no incluye ninguna página de gastos veterinarios: el art. 11 nonies se añadió por la Ley 2/2026)",
       "decision_taken": "Se congela un tope único de 200 euros para toda la deducción cuando haya gastos de perros de asistencia, y de 100 euros en el resto de los casos, sobre la suma de los dos tipos de gasto: «se incrementa hasta un máximo de 200 euros» describe el límite, no una segunda deducción, igual que el art. 9.2 tiene «límites incrementados» y no dos deducciones sumables.",
-      "resolution": "Pendiente de ADR: el Manual 2025 no cubre el artículo y no hay otra fuente en sources/ que decida el alcance del incremento. Se contrastará con Renta WEB 2026."
+      "resolution": "ADR 007 §2: los 200 euros son el tope único de la deducción, que se incrementa cuando hay gastos vinculados a la tenencia de perros de asistencia, y se aplican a la suma de los dos tipos de gasto. Caso de control: 600,00 euros de animal de compañía y 200,00 de perro de asistencia dan un 30 % de 240,00 y una deducción de 200,00, no de 240,00 ni de 300,00; con 400,00 euros y ningún gasto de perro de asistencia, 120,00 acotados en 100,00. El Manual de Renta 2025 no tiene página de gastos veterinarios (el artículo se añadió por la Ley 2/2026).",
+      "adr": "docs/ADR/007-dudas-planner-oleada-2b-sur-oeste.md §2"
     },
     {
       "id": "D-12",
       "article": "Extremadura 3 bis.1",
       "summary": "El art. 3 bis, nuevo del ejercicio 2026, da 500 euros «por el primer hijo», 1.000 «por el segundo» y 1.200 «por el tercero y siguientes», deducibles en el año del nacimiento o adopción y en los dos siguientes. No dice si el ordinal se cuenta entre todos los hijos del contribuyente, entre los nacidos en el período o entre los que generan deducción ese año, ni si con dos hijos gemelos se aplican los ordinales primero y segundo.",
       "severity": "media",
-      "needs_adr": true,
+      "needs_adr": false,
       "manual_citation": "sin cita",
       "manual_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-extremadura/(el índice del Manual de Renta 2025 no incluye ninguna página del art. 3 bis: el artículo se añadió por la Ley 2/2026)",
       "decision_taken": "Se congela que el ordinal es la posición del hijo entre los hijos del contribuyente (primero, segundo, tercero y siguientes) y que la entrada es la lista de ordinales de los hijos cuya deducción corresponde al ejercicio, de modo que dos gemelos reciben 500 y 1.000 euros. La ventana temporal (el año y los dos siguientes) la controla el llamador, que solo incluye los hijos que dan derecho en el ejercicio.",
-      "resolution": "Pendiente de ADR: sin Manual y sin otra fuente en sources/, la lectura del ordinal es propia. Se contrastará con Renta WEB 2026."
+      "resolution": "ADR 007 §3: el ordinal es la posición del hijo entre todos los hijos del contribuyente y dos gemelos ocupan los ordinales primero y segundo; la entrada es la lista de ordinales de los hijos cuya deducción corresponde al ejercicio y la ventana de tres años la controla el llamador. Caso de control: tercer hijo nacido en 2026 → 1.200,00 euros; mellizos primero y segundo → 1.500,00; con dos contribuyentes con derecho, 750,00 cada uno. El Manual de Renta 2025 no cubre el artículo.",
+      "adr": "docs/ADR/007-dudas-planner-oleada-2b-sur-oeste.md §3"
     },
     {
       "id": "D-13",
@@ -2855,7 +2858,7 @@
     },
     {
       "article": "Extremadura 11 ter, 11 sexies y 11 septies",
-      "summary": "Las tres deducciones se calculan sobre magnitudes de la escala (la cuota íntegra autonómica y el tipo medio), que entran como `input` desde W2-EX-01 porque ningún ticket de la tanda puede declarar `> Using` de otro (docs/CATALA_1X_SPEC.md §7). El Integrador las encamina al fusionar.",
+      "summary": "Las tres deducciones se calculan sobre magnitudes de la escala (la cuota íntegra autonómica y el tipo medio), que entran como `input` desde W2-EX-01 porque ningún ticket de la tanda puede declarar `> Using` de otro (docs/CATALA_1X_SPEC.md §7). El Integrador las encamina al fusionar. El «tipo medio» del art. 11 septies es el general autonómico del art. 74.2 LIRPF (ADR 007 §1).",
       "adr": "003"
     },
     {

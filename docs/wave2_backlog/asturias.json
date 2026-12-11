@@ -658,7 +658,7 @@
       ],
       "notes": [
         "Copia literal de la tabla del art. 2, con sus cuatro columnas, en la redacción del art. único.1 de la Ley 3/2025, de 19 de noviembre (efectos 1-1-2026). El límite de cada tramo pertenece al tramo inferior y la columna «Cuota íntegra» cierra al céntimo: 12.450,00 × 9,00 % = 1.120,50; 5.257,20 × 12,00 % = 630,864 y 1.120,50 + 630,864 = 1.751,364; 15.300,00 × 14,00 % = 2.142,00 y 1.751,364 + 2.142,00 = 3.893,364; 20.400,00 × 19,20 % = 3.916,80 y 3.893,364 + 3.916,80 = 7.810,164; 16.592,80 × 21,50 % = 3.567,452 y 7.810,164 + 3.567,452 = 11.377,616; 20.000,00 × 22,50 % = 4.500,00 y 11.377,616 + 4.500,00 = 15.877,616; 85.000,00 × 25,00 % = 21.250,00 y 15.877,616 + 21.250,00 = 37.127,616. Es la prueba aritmética de ADR 003 §1.2 y la duda D-AS-07.",
-        "Dos tramos del art. 2 tienen una cuota acumulada con fracción de céntimo (5.257,20 × 12,00 % = 630,864 y 16.592,80 × 21,50 % = 3.567,452), de modo que la columna del BOE solo cierra con el cálculo acumulado exacto: desde 70.000 euros, la suma de los tramos redondeados uno a uno da 11.377,61 y el BOE publica 11.377,62. La spec congela `Fiscal_math.ProgressiveScale` (AGENTS.md §5 y prompt del Planner) y traslada la discrepancia a la duda D-AS-07 con `needs_adr`.",
+        "Dos tramos del art. 2 tienen una cuota acumulada con fracción de céntimo (5.257,20 × 12,00 % = 630,864 y 16.592,80 × 21,50 % = 3.567,452), de modo que la columna del BOE solo cierra con el cálculo acumulado exacto: desde 70.000 euros, la suma de los tramos redondeados uno a uno da 11.377,61 y el BOE publica 11.377,62. El ADR 007 §5 lo resuelve a favor del cálculo por tramos de `Fiscal_math.ProgressiveScale`: la cuota de la escala es 11.377,61 y el Oracle no puede deducir el caso de la columna publicada. La divergencia de un céntimo aparece en cualquier base en la que se acumulen fracciones (20.000,00 → 2.072,35 frente a 2.072,36) y desaparece en los límites exactos hasta 53.407,20.",
         "La escala del ahorro no es competencia de la Comunidad Autónoma: el art. 2 solo fija la escala de la base liquidable general, así que se transcribe la del art. 76.1.º LIRPF del texto estatal fijado (6.000 / 50.000 / 200.000 / 300.000 y 9,5 / 10,5 / 11,5 / 13,5 / 15), modulada por la parte del mínimo autonómico que corresponde a la base del ahorro (art. 56.2 LIRPF). Su columna también cierra: 6.000 × 9,5 % = 570,00; 44.000 × 10,5 % = 4.620,00 y 570,00 + 4.620,00 = 5.190,00; 150.000 × 11,5 % = 17.250,00 y 5.190,00 + 17.250,00 = 22.440,00; 100.000 × 13,5 % = 13.500,00 y 22.440,00 + 13.500,00 = 35.940,00.",
         "Ningún tipo de escala propio: la tabla se declara como `list of Fiscal_math.ScaleBracket` y se aplica con `Fiscal_math.ProgressiveScale`, sin reimplementar la aritmética (AGENTS.md §5 y `docs/GLOSSARY.md` § Aritmética fiscal).",
         "La cuota íntegra autonómica de la base general es «escala(base) − escala(parte de la base correspondiente al mínimo autonómico)» (art. 74.1.1.º y 2.º LIRPF), el mismo esquema que el art. 63.1 estatal ya modelado en `State_gross_tax.StateGeneralScale` (W1-15).",
@@ -2438,7 +2438,7 @@
         "El art. 14 terdecies y el art. 14 sexdecies son las dos deducciones por edad del contribuyente joven, con la base imponible como umbral y un importe máximo por tramos o por contribuyente: el bloque homogéneo de AGENTS.md §5.3.",
         "El art. 14 terdecies solo dice «una deducción de hasta 1.000 euros»: el Manual práctico de Renta 2025 concreta que es el 100 por cien de los gastos con máximo de 1.000 euros por contribuyente. Se congela la lectura del Manual (duda D-AS-05) porque sin ella el scope no tiene base que aplicar.",
         "El art. 14 sexdecies.2 solapa el tramo de 30 años («entre los 26 y los 30» y «entre los 30 y los 35») y no dice qué pasa si el contribuyente cambia de tramo dentro del ejercicio. El Manual práctico de Renta 2025 resuelve las dos cosas: los tramos son 26-30 y 31-35, y quien está en dos tramos aplica el importe mayor. El scope lo recibe como la menor edad cumplida del período (duda D-AS-04).",
-        "El umbral de 28.000 euros del art. 14 sexdecies.1 no distingue entre tributación individual y conjunta y el Manual práctico de Renta 2025 tampoco lo aclara: se congela como un único umbral sobre la suma de las bases imponibles (duda D-AS-12, con `needs_adr`).",
+        "El umbral de 28.000 euros del art. 14 sexdecies.1 no distingue entre tributación individual y conjunta. El Manual práctico de Renta 2025 sí lo concreta: mide «la suma de las bases imponibles general y del ahorro, casillas [0435] y [0460] de la declaración», de modo que es un umbral único por declaración, y su tope de deducción en conjunta se aplica a cada contribuyente (ADR 007 §7).",
         "El Manual práctico de Renta 2025, «Por emancipación de jóvenes de hasta 35 años de edad», confirma el 100 por cien de los gastos, el máximo de 1.000 euros por contribuyente, los umbrales de 35.000 / 45.000 euros y que la deducción se aplica una única vez en el ejercicio de la primera emancipación; «Por los gastos vitales en que incurran los contribuyentes de hasta 35 años» confirma los tres tramos y precisa que el límite en conjunta se aplica a cada contribuyente y no por declaración."
       ],
       "target_file": "src/ccaa/2026/asturias/asturias_emancipation_and_vital_expenses_deductions.catala_en.md",
@@ -2640,7 +2640,7 @@
       ],
       "notes": [
         "Un solo artículo con tres operaciones encadenadas: excluir las subvenciones de la base (art. 14.2), aplicar el 30 por ciento y acotar en 1.000 euros por contribuyente (art. 14.3). La cadena se arrastra en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.d.1).",
-        "El art. 14.3 limita el importe en 1.000 euros «por contribuyente» y el art. 14.4 prorratea «la deducción» por partes iguales entre los contribuyentes con derecho sobre los mismos bienes. Las dos frases no se reconcilian solas y el Manual práctico de Renta 2025 repite las dos: la duda D-AS-08 lo eleva a ADR y la spec congela la lectura literal —acotar en 1.000 euros y después prorratear—, que es la que no deja a ningún contribuyente por encima de su tope.",
+        "El art. 14.3 limita el importe en 1.000 euros «por contribuyente» y el art. 14.4 prorratea «la deducción» por partes iguales entre los contribuyentes con derecho sobre los mismos bienes. Las dos frases no se reconcilian solas y el Manual práctico de Renta 2025 repite las dos, pero precisa que los «mismos bienes» son los montes de varios dueños pro indiviso: lo que se reparte es una deducción referida a una certificación común. El ADR 007 §6 confirma la lectura literal —acotar en 1.000 euros y después prorratear—, que es la única que hace operativo el apartado 4 y no deja a ningún contribuyente por encima de su tope.",
         "«Por certificación de la gestión forestal sostenible» confirma el 30 por ciento, la exclusión de las subvenciones y el máximo de 1.000 euros por contribuyente, y precisa que «se entenderá por los mismos bienes… los montes… que constituyan una finca o parcela independiente»: el hecho llega ya atribuido por el llamador."
       ],
       "target_file": "src/ccaa/2026/asturias/asturias_forest_certification_deduction.catala_en.md",
@@ -3037,26 +3037,28 @@
       "article": "Asturias 2",
       "ticket": "W2-AS-01",
       "question": "Dos tramos de la escala autonómica tienen cuota acumulada con fracción de céntimo (5.257,20 × 12,00 % = 630,864 y 16.592,80 × 21,50 % = 3.567,452). La columna «Cuota íntegra» del BOE solo cierra con el cálculo acumulado exacto redondeado una vez (11.377,616 → 11.377,62), mientras que `Fiscal_math.ProgressiveScale` redondea cada producto y suma 11.377,61. ¿Qué manda: el único redondeo de ADR 003 §3.d o el uso de la escala genérica que ordena el protocolo?",
-      "planner_reading": "La spec congela `Fiscal_math.ProgressiveScale`, como ordena el prompt de esta oleada («la escala autonómica se modela con `Fiscal_math.ProgressiveScale`, sin reimplementar la aritmética»), y traslada la discrepancia de un céntimo a esta duda. Con una base de 70.000 euros o más, el Coder y el Oracle obtendrán 11.377,61 y el BOE publica 11.377,62: el Oracle lo verá como fallo y no lo es.",
+      "planner_reading": "Lectura previa al ADR 007 §5; la decisión vigente está en `resolution`. La spec congela `Fiscal_math.ProgressiveScale`, como ordena el prompt de esta oleada («la escala autonómica se modela con `Fiscal_math.ProgressiveScale`, sin reimplementar la aritmética»), y traslada la discrepancia de un céntimo a esta duda. Con una base de 70.000 euros o más, el Coder y el Oracle obtendrán 11.377,61 y el BOE publica 11.377,62: el Oracle lo verá como fallo y no lo es.",
       "severity": "alta",
-      "needs_adr": true,
-      "resolution": "Pendiente de ADR: o se acepta la escala genérica con su redondeo por tramo y se documenta la divergencia de un céntimo frente a la columna del BOE, o se fija que la cuota de la escala se acumula en `decimal` y se redondea una sola vez —lo que exige un scope de escala propio—. Hasta que el ADR lo resuelva, el Coder implementa `Fiscal_math.ProgressiveScale` y el Oracle deduce sus casos de la columna del BOE con el cálculo a la vista.",
+      "needs_adr": false,
+      "resolution": "ADR 007 §5: manda el cálculo por tramos de `Fiscal_math.ProgressiveScale`, no la columna «Cuota íntegra» publicada. Con una base liquidable general de 70.000,00 euros la cuota de la escala es 11.377,61 frente a los 11.377,62 del BOE, y la divergencia de un céntimo es el artefacto de redondeo que ya documenta `src/core/fiscal_math.catala_en.md` §4.3: ninguna norma de `sources/` fija el redondeo de la escala acumulada y el tipo `ScaleBracket` no guarda la cuota. El Oracle debe esperar 11.377,61 y no puede deducir el caso de la columna publicada; en los límites exactos hasta 53.407,20 (7.810,16) y en 33.007,20 (3.893,36) las dos vías coinciden.",
       "manual_verdict": "sin cita",
       "manual_citation": "sin cita",
-      "manual_url": null
+      "manual_url": null,
+      "adr": "docs/ADR/007-dudas-planner-oleada-2b-sur-oeste.md §5"
     },
     {
       "id": "D-AS-08",
       "article": "Asturias 14.3 y 14.4",
       "ticket": "W2-AS-17",
       "question": "El art. 14.3 fija el importe máximo en «1.000 euros por contribuyente» y el art. 14.4 manda prorratear «la deducción» por partes iguales entre los contribuyentes con derecho sobre los mismos bienes. ¿Se acota primero en 1.000 euros y se prorratea después, o cada copropietario aplica su propio tope sobre su parte de inversión?",
-      "planner_reading": "Se congela la lectura secuencial del artículo: acotar en 1.000 euros y prorratear el resultado. Es la única que hace operativo el prorrateo del apartado 4 y la que no deja a nadie por encima del tope «por contribuyente».",
+      "planner_reading": "Lectura previa al ADR 007 §6; la decisión vigente está en `resolution`. Se congela la lectura secuencial del artículo: acotar en 1.000 euros y prorratear el resultado. Es la única que hace operativo el prorrateo del apartado 4 y la que no deja a nadie por encima del tope «por contribuyente».",
       "severity": "media",
-      "needs_adr": true,
-      "resolution": "Pendiente de ADR: las dos frases del precepto no se reconcilian y el Manual práctico de Renta 2025 se limita a repetirlas. El Coder implementa la lectura congelada y el Oracle prueba las dos formas con dos copropietarios para que el caso quede fijado cuando el ADR decida.",
+      "needs_adr": false,
+      "resolution": "ADR 007 §6: se acota primero en 1.000 euros y se prorratea después —`min(30 % × (inversión − subvenciones); 1.000,00) ÷ número de contribuyentes con derecho`—, que es lo único que hace operativo el apartado 4 y lo que garantiza que la suma de los copropietarios no supere el máximo del apartado 3; toda la cadena va en `decimal` con un solo redondeo. Caso de control: 5.000,00 de inversión y tres copropietarios → 333,33 cada uno; 2.000,00 y dos copropietarios → 300,00.",
       "manual_verdict": "no resuelve: repite las dos reglas sin conciliarlas",
       "manual_citation": "«La deducción se aplicará en el ejercicio en que se obtenga la certificación de la gestión forestal sostenible y el importe máximo será de 1.000 euros por contribuyente.» y «Cuando exista más de un contribuyente con derecho a la aplicación de la deducción en relación con los mismos bienes y aquellos realicen declaración individual del impuesto, la deducción se prorrateará por partes iguales en la declaración de cada uno de ellos.»",
-      "manual_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/certificacion-gestion-forestal-sostenible.html"
+      "manual_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/certificacion-gestion-forestal-sostenible.html",
+      "adr": "docs/ADR/007-dudas-planner-oleada-2b-sur-oeste.md §6"
     },
     {
       "id": "D-AS-09",
@@ -3102,26 +3104,28 @@
       "article": "Asturias 14 sexdecies.1",
       "ticket": "W2-AS-15",
       "question": "El umbral de 28.000 euros de base imponible de la deducción por gastos vitales no distingue entre tributación individual y conjunta, a diferencia de las demás deducciones personales del fragmento, que tienen un par 35.000 / 45.000. ¿Es un umbral único por declaración?",
-      "planner_reading": "Se congela un umbral único sobre la suma de las bases imponibles general y del ahorro, sin `filing_mode`, porque el precepto no separa modalidades y añadir una separación sería inventar una regla.",
+      "planner_reading": "Lectura previa al ADR 007 §7; la decisión vigente está en `resolution`. Se congela un umbral único sobre la suma de las bases imponibles general y del ahorro, sin `filing_mode`, porque el precepto no separa modalidades y añadir una separación sería inventar una regla.",
       "severity": "media",
-      "needs_adr": true,
-      "resolution": "Pendiente de ADR: el Manual práctico de Renta 2025 publica el umbral con las mismas palabras que la ley y no aclara el caso de la conjunta, en el que la suma de bases de la unidad familiar puede excluir a todos sus miembros por el importe de uno solo. El Coder implementa el umbral único.",
+      "needs_adr": false,
+      "resolution": "ADR 007 §7: el umbral de 28.000 euros es único y por declaración —el Manual práctico de Renta 2025 lo mide sobre las casillas [0435] y [0460] de la declaración— y no hay umbral de 45.000 para la conjunta; el tope de la deducción, en cambio, sí es por contribuyente en conjunta. Caso de control: bases de 26.000,00 + 2.000,00 con 3.000,00 de gastos y 27 años → 1.500,00; con 26.000,01 + 2.000,00 → 0,00; en conjunta con bases agregadas de 40.000,00 → 0,00 para toda la declaración.",
       "manual_verdict": "no resuelve",
       "manual_citation": "«Que la suma de las bases imponibles general y del ahorro, casillas [0435] y [0460] de la declaración, no supere los 28.000 euros anuales.»",
-      "manual_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/gastos-vitales-que-incurran-contribuyentes-anos.html"
+      "manual_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/gastos-vitales-que-incurran-contribuyentes-anos.html",
+      "adr": "docs/ADR/007-dudas-planner-oleada-2b-sur-oeste.md §7"
     },
     {
       "id": "D-AS-13",
       "article": "Asturias 11.1, párrafo segundo",
       "ticket": "W2-AS-09",
       "question": "El párrafo segundo del art. 11.1 equipara a la categoría general «las familias que a fecha de devengo del impuesto estén constituidas por uno o dos ascendientes con dos hijos» y añade el límite de base imponible «en este supuesto». ¿El límite alcanza a una familia numerosa con título cuya unidad tenga dos hijos —por ejemplo, porque uno tiene discapacidad—?",
-      "planner_reading": "Se congela que no: el límite califica solo la equiparación de quien no tiene título, y una familia numerosa con título conserva la deducción sin límite de base imponible. Es la lectura que evita que la misma unidad familiar tenga dos regímenes distintos según tenga o no el título.",
+      "planner_reading": "Se congela que no: el límite califica solo la equiparación de quien no tiene título, y una familia numerosa con título conserva la deducción sin límite de base imponible.",
       "severity": "media",
-      "needs_adr": true,
-      "resolution": "Pendiente de ADR: ni el texto ni el Manual práctico de Renta 2025 resuelven el caso de dos hijos con título, y la diferencia es material. El scope lo recibe como `two_children_household_without_title`, un hecho que el llamador marca únicamente cuando no hay título.",
+      "needs_adr": false,
+      "resolution": "ADR 007 §8 confirma la lectura congelada: «En este supuesto» remite al supuesto de la equiparación que la frase anterior acaba de crear, no a cualquier unidad con dos hijos; quien ostenta el título entra por el párrafo primero, que no tiene límite de base imponible. El Manual de Renta 2025 repite el texto y no resuelve. La spec de W2-AS-09 no cambia (`two_children_household_without_title` es el hecho positivo «la unidad accede por la equiparación del párrafo segundo»). Caso de control: dos hijos sin título y base imponible de 40.000,00 → 0,00 euros; con 30.000,00 → 1.000,00; dos hijos con título general y 40.000,00 → 1.000,00.",
       "manual_verdict": "no resuelve",
       "manual_citation": "«Se equiparan a familia numerosa de categoría general, a los efectos de la presente deducción, las familias que a fecha de devengo del impuesto estén constituidas por uno o dos ascendientes con dos hijos, sean o no comunes. En este supuesto sólo tendrá derecho a esta deducción el contribuyente cuya base imponible no resulte superior a 35.000 euros en tributación individual ni a 45.000 euros en tributación conjunta.»",
-      "manual_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/familias-numerosas.html"
+      "manual_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/familias-numerosas.html",
+      "adr": "docs/ADR/007-dudas-planner-oleada-2b-sur-oeste.md §8"
     },
     {
       "id": "D-AS-14",
@@ -3140,8 +3144,8 @@
   "decisions": [
     {
       "article": "Asturias 2",
-      "summary": "La tabla se transcribe con sus cuatro columnas y se modela como `list of Fiscal_math.ScaleBracket` aplicada con `Fiscal_math.ProgressiveScale`; el límite de cada tramo pertenece al tramo inferior y la columna «Cuota íntegra» cierra al céntimo con el cálculo acumulado exacto (ADR 003 §1.2). La divergencia de un céntimo del redondeo por tramo queda en la duda D-AS-07.",
-      "adr": "003"
+      "summary": "La tabla se transcribe con sus cuatro columnas y se modela como `list of Fiscal_math.ScaleBracket` aplicada con `Fiscal_math.ProgressiveScale`; el límite de cada tramo pertenece al tramo inferior y la columna «Cuota íntegra» cierra al céntimo con el cálculo acumulado exacto hasta 53.407,20 (ADR 003 §1.2). La divergencia de un céntimo del redondeo por tramo la resuelve el ADR 007 §5 a favor del cálculo por tramos: desde 70.000,00 euros la cuota de la escala es 11.377,61 y la columna del BOE 11.377,62.",
+      "adr": "003 y 007 §5"
     },
     {
       "article": "LIRPF 74",
