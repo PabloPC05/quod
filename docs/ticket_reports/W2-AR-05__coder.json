@@ -76,38 +76,64 @@
       "summary": "La aplicación del tope del 10 por 100 a la deducción —y no a la base de la deducción— no se ha contrastado con un caso publicado de Renta WEB o del Manual práctico de Renta 2025, que no publica ningún ejemplo de este artículo. La lectura es la literal y coincide con la del art. 5.Doce gallego, de redacción idéntica, pero queda pendiente de ese contraste documental.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "110-6",
+      "summary": "El rojo del cruce ciego no viene del módulo ni de los tests. `scripts/run_wave2_queue.py` cachea el devShell con `nix print-dev-env --json`, que no ejecuta el `shellHook` de `flake.nix` (`export PATH=${packages.catala-ocamlc}/bin:$PATH`), así que su PATH no lleva el `ocamlc` envuelto que expone zarith. Con ese entorno `clerk typecheck` pasa, pero `clerk test` aborta en los tres backends con «Required OCaml library not found» en `<store>/ocaml-5.5.2/lib/ocaml/zarith` y el cruce no encuentra tabla que parsear, de ahí el «0 fallidos de 0 (—)». Reproducido con el entorno cacheado y descartado: el mismo cruce con `nix develop` real da 13/13 tests del Coder y 32/32 del Oracle en ocaml, python y c. El arreglo es de la cola (anteponer al PATH cacheado el del `ocamlc` envuelto o ejecutar el `shellHook`), no del ticket.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_aragon_ecological_and_research_donations_deduction.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
-      "duration_seconds": 4.83
+      "duration_seconds": 55.08
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_aragon_ecological_and_research_donations_deduction.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend ocaml --color=never src/ccaa/tests/test_aragon_ecological_and_research_donations_deduction.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 102.44
+      "duration_seconds": 2.83
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend python --color=never src/ccaa/tests/test_aragon_ecological_and_research_donations_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 0.88
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend c --color=never src/ccaa/tests/test_aragon_ecological_and_research_donations_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.19
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-AR-05 --coder-branch wave2/W2-AR-05/coder-r2 --oracle-branch wave2/W2-AR-05/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_ecological_and_research_donations_deduction.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.44
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 1.0
+      "duration_seconds": 0.43
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.24
+      "duration_seconds": 0.22
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.17
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.23
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-05 --role coder",
       "status": "ok",
-      "duration_seconds": 0.11
+      "duration_seconds": 0.12
     }
   ]
 }
