@@ -1,0 +1,114 @@
+{
+  "ticket_id": "W2-GA-13",
+  "role": "oracle",
+  "module": "Galicia_subsidy_deductions",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "5.Dieciséis, párrafo segundo",
+      "summary": "Los tres apartados son una sola operación: deducción = redondeo_al_céntimo(importe_de_la_ayuda × tipo medio general autonómico). No hay porcentaje propio, ni prorrateo, ni tope, así que no hay cadena que arrastrar en decimal: un único producto y una única conversión a money (ADR 003 §3.c.1, §3.c.3 y §3.d.1; ADR 004 §7). El redondeo es al céntimo más próximo con la mitad al alza y no truncamiento: 125,00 × 0,105 = 13,125000 → $13.13, frente a los $13.12 de truncar, y 3.999,99 × 0,1376 = 550,398624 → $550.40 frente a $550.39 truncado.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Veinticuatro y 5.Veintiséis",
+      "summary": "El tipo que corresponde es el medio general autonómico del art. 74.2 LIRPF (fracción en [0, 1], cuatro decimales de fracción = dos decimales del porcentaje, ADR 003 §3.e.2), porque la ayuda se integra en la base imponible general y no interviene el tipo del ahorro. El módulo lo aplica TAL COMO LLEGA y no lo reconstruye: con una base liquidable general de 35.200,00 el cociente exacto es 0,1049701… y el tipo redondeado 0,1050, de modo que una subvención de 35.200,00 deduce 3.696,00 (1,05 euros más que la cuota íntegra de 3.694,95); recalcular el tipo desde la base daría $3,694.95 y el caso Test_Oracle_Galicia_W2GA13_Fuego_Tipo_No_Se_Recalcula lo separa.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "Suelo en $0.00 de las tres deducciones (ADR 003 §4.1, regla de las deducciones de la Oleada 2): el importe de una deducción en cuota es una minoración y nunca es negativo. Ninguno de los tres apartados tiene cláusula expresa de no negatividad —a diferencia de los apartados 22.1 y 23.5 del mismo artículo 5—, así que el suelo es convención del proyecto y se prueba en §9 con la aritmética a la vista: -1.000,00 × 0,1376 = -137,60 → $0.00, y -125,00 × 0,105 = -13,125, que money redondea a -13,13 y el suelo lleva a $0.00 (el criterio no es «redondear a cero» sino «nunca negativo»).",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis (clase zero_divisor)",
+      "summary": "La clase de entrada declarada se cubre con las dos únicas formas en que el «divisor» de la cadena —la base liquidable general del art. 74.2— puede ser cero: el tipo Present con valor 0.0, que es lo que devuelve Galicia_scale cuando la base es toda mínimo autonómico (5.789,00 → cuota 0,00 → cociente 0,0000), y el tipo Absent, que es lo que devuelve cuando la base liquidable general es $0.00 (ADR 003 §3.e.4). En los dos casos la salida es $0.00, que es la rama que congela el rounding_notes del ticket («no hay cuota que devolver»). Se prueban las cuatro combinaciones en el primer scope y las dos del tipo ausente en ELA y talidomida; zero_divisor_fields está vacío y el módulo no tiene ninguna otra división.",
+      "adr": null
+    },
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "No hay tope y ningún caso debe recortarse: el boundary_thresholds del ticket está vacío y el texto no fija importe máximo, porcentaje ni edad. El contraste con el Manual práctico de Renta 2025 (ADR 004 §6) confirma que la AEAT reproduce la fórmula sin límite para ELA y talidomida («El importe de esta deducción será el resultado de aplicar los tipos medios de gravamen al importe de la subvención o ayuda pública que se integre en la base liquidable»), así que ningún tope de los que el artículo 5 usa en otros apartados (600, 300, 280, 4.000, 9.000, 20.000, 35.000 euros) se traslada aquí: 100.000,00 × 0,1726 = 17.260,00 y 185.000,00 × 0,1988 = 36.778,00 quedarían destrozados por cualquiera de ellos.",
+      "adr": null
+    },
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "No hay cadena de excepciones que probar: ninguno de los tres apartados hace prevalecer un supuesto sobre otro ni los declara incompatibles entre sí, y la catala-metadata congelada no tiene ningún label/exception. El caso Test_Oracle_Galicia_W2GA13_Ela_Y_Talidomida_A_La_Vez fija la consecuencia práctica: quien integre las dos ayudas deduce las dos (246,30 + 246,30 = 492,60), porque el texto no las declara alternativas. El requisito general de justificación documental del art. 5.Uno, párrafo segundo, es un hecho acreditado del llamador y no una entrada del scope (ADR 003 §4.2).",
+      "adr": null
+    },
+    {
+      "article": "5.Dieciséis",
+      "summary": "Las fronteras de este ticket son internas al redondeo, porque no hay umbral legal. Se prueban con sus tres puntos las dos únicas discontinuidades de la fórmula: el primer céntimo de deducción con tipo 0,0499 (u = 0,10: 0,004990 → $0.00; u + 0,01 = 0,11: 0,005489 → $0.01) y el medio céntimo exacto con tipo 0,1050 (124,99 → $13.12; 125,00 → $13.13; 125,01 → $13.13). La frontera inferior $0 / $0.01 abre el fichero y se repite en los tres scopes, y hay además tres casos con producto exacto que aíslan la fórmula del redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "Los tipos de los casos no son cifras inventadas: son los que produce la escala del art. 4 con el mínimo autonómico de 5.789,00 (mismo importe que usa el Oracle de W2-GA-01), y se documentan con su base liquidable, su cuota y su cociente: 12.985,35 → 647,67/12.985,35 = 0,0499; 21.068,60 → 0,0754; 35.200,00 → 0,1050; 60.000,00 → 0,1376; 100.000,00 → 0,1726; 200.000,00 → 0,1988. La columna «Cuota íntegra» del cuadro del BOE cierra con un solo redondeo final en sus cuatro límites (1.168,6815 → 1.168,68; 2.110,380125 → 2.110,38; 4.215,958725 → 4.215,96; 8.779,158725 → 8.779,16), que es la prueba de que el límite del tramo pertenece al tramo inferior (ADR 003 §1.2); la coherencia completa de la escala es de W2-GA-01.",
+      "adr": "003"
+    },
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "Puerta de entrega: clerk typecheck en verde (salida 0 y cero [ERROR]; los avisos que quedan son del esqueleto del módulo del Coder —salidas declaradas y no definidas, entradas sin usar—, ninguno de este fichero), no clerk test, porque el ticket corre en paralelo al Coder sobre un esqueleto sin lógica y las aserciones fallarían por construcción. Se comprobó que el fichero se typechequea de verdad con un control negativo (campo inventado en el primer caso → ERROR «unknown identifier for a variable of scope» y salida 123; fichero restaurado idéntico byte a byte).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "«Los tipos medios de gravamen» va en plural y el preámbulo de la Ley 5/2025 (DOG 31/12/2025 y BOE-A-2026-3385) lo concreta en «los tipos medios de gravamen de la base imponible general», que en LIRPF son dos (el general estatal del art. 63.2 y el general autonómico del art. 74.2). La spec congelada aplica solo el autonómico, y es la lectura que sostienen dos razones: la deducción es «en la cuota íntegra autonómica» y la suma de los dos tipos superaría esa misma cuota cuando la ayuda se integra en la base (un 19 % aproximado de deducción contra un 10 % de cuota autonómica sobre el mismo importe). El Manual práctico de Renta 2025 no distingue y no publica ningún ejemplo numérico, así que la duda no se puede cerrar con AEAT: hace falta un caso de Renta WEB.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "El tipo Absent se resuelve en $0.00 porque no hay cuota que devolver (rounding_notes del ticket y ADR 003 §3.e.4), pero el BOE no regula ese supuesto: es una convención de la spec, coherente con el suelo en $0 de ADR 003 §4.1. Los casos §8.3, §8.4, §10.4 y §11.3 la fijan; si la auditoría prefiere otra rama (por ejemplo, que el llamador no pueda invocar el scope sin tipo porque la subvención no se habría integrado en ninguna base), la spec necesita decirlo antes de re-congelarse.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Uno, párrafo segundo, y 5.Dieciséis, 5.Veinticuatro y 5.Veintiséis",
+      "summary": "El artículo 5 no tiene cláusula general de no negatividad de la cuota (los apartados 22.1 y 23.5 la llevan dentro de su propio apartado) y estos tres apartados no la tienen, de modo que la interfaz congelada no recibe la cuota íntegra autonómica y la deducción se calcula sin acotar a ella. Con importes coherentes (la ayuda ≤ la base liquidable general) la deducción no puede superar la cuota salvo por el redondeo del tipo —el caso Test_Oracle_Galicia_W2GA13_Fuego_Tipo_No_Se_Recalcula da 3.696,00 frente a 3.694,95 de cuota—, pero un llamador que pasara una ayuda mayor que su base liquidable podría obtener una deducción mayor que la cuota. El límite lo tiene que aplicar el cierre (W2-GA-15); el módulo hace lo que dice el texto.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.Dieciséis",
+      "summary": "El apartado está redactado para las ayudas del Decreto 76/2025 por los incendios del verano y el otoño de 2025 y surte efectos desde el 1 de enero de 2025 (disposición final tercera.2 de la Ley 5/2025), mientras que el módulo es de 2026 y no tiene entrada de ejercicio: la subsunción de que la ayuda es una de las incluidas en el Decreto 76/2025 y la del período impositivo en que se integra en la base son hechos del llamador (ADR 003 §4.2), no condiciones que el módulo pueda comprobar. Se documenta como deuda del contrato del llamador, no del cálculo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-GA-13",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 41.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk typecheck'  (control negativo: campo inventado en el primer caso → ERROR «unknown identifier for a variable of scope» y salida 123; fichero restaurado idéntico byte a byte, salida 0 y cero [ERROR])",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-GA-13 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test'",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
