@@ -513,6 +513,10 @@ Trampas de `{ccaa}` documentadas en `sources/README.md` (se emiten solo las de e
   demás comunidades (`wire_wave2.py` falla si un test choca con el de otra comunidad) y el nombre
   de fichero del módulo igual a su `> Module`.
 {closing_report}
+- Cada `consumes[].name` debe ser un `input`/`context` declarado en el `scope` de tu
+  `catala-metadata` y cada `produces[].name` un `output`; lo comprueba `check_repo.py`. Un nombre
+  que el scope congelado no declara (consumir `general_tax_base` donde la escala declara
+  `general_taxable_base`) deja el repo en rojo al congelar, sin esperar a integrar el ticket.
 - Informe final: tickets y artículos de cada uno, umbrales extraídos, clases de entrada, notas
   2027 excluidas, `incompatibilities` y `global_caps` declaradas y dudas abiertas (con `needs_adr`
   cuando la duda pida un ADR)."""

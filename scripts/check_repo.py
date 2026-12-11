@@ -21,7 +21,11 @@ Los fragmentos del Planner (`docs/wave2_backlog/*.json`) tienen además su propi
 `docs/wave2_backlog/schema.json`: fija el contrato de `AGENTS.md` §5 y las relaciones entre
 deducciones que ningún ticket puede ver por separado (`incompatibilities` y `global_caps`,
 obligatorias aunque estén vacías). La validación reutiliza `collect_reports.validate`, el
-validador propio del repo, que no depende de `jsonschema`.
+validador propio del repo, que no depende de `jsonschema`. Contra la `catala-metadata` congelada
+de cada ticket se comprueba además el contrato de nombres: cada `consumes[].name` tiene que ser un
+`input`/`context` de su `scope` y cada `produces[].name` un `output`, para que un Planner no
+congele `general_tax_base` donde la escala declara `general_taxable_base` y la errata no llegue
+hasta `check_contracts.py`, ya con el ticket integrado.
 
 Desde la Oleada 2 hay además una puerta de cierre por ticket: **todo ticket cuyo `target_file`
 ya contiene un bloque ```` ```catala ```` con código efectivo** (un esqueleto con la
@@ -75,6 +79,33 @@ WAVE2_ROLES = {"coder": "Coder", "oracle": "Oracle"}
 WAVE2_CLOSURE_HINT = (
     "la Oleada 2 exige cierre del Coder, cierre del Oracle y un `#[test]` real en el oracle_test_file"
 )
+
+# Declaraciones de una `catala-metadata`: el `scope`, sus miembros y sus sub-scopes.
+METADATA_SCOPE_RE = re.compile(r"^\s*declaration\s+scope\s+([A-Za-z0-9_.]+)\s*:")
+METADATA_MEMBER_RE = re.compile(r"^\s*(input|internal|output|context)\s+([A-Za-z0-9_]+)\s+content\s+")
+METADATA_SUBSCOPE_RE = re.compile(r"^\s*([a-z][A-Za-z0-9_]*)\s+scope\s+([A-Za-z0-9_.]+)\s*$")
+
+# Qué declara la `catala-metadata` congelada para cada lado del contrato.
+CONSUMES_KINDS = ("input", "context")
+INLINE_CONSUMES_KINDS = ("input", "context", "internal")
+PRODUCES_KINDS = ("output",)
+
+# `consumes`/`produces` que hoy citan un nombre que la `catala-metadata` congelada del ticket no
+# declara con esa clase. Se listan por (ticket, lista, scope, nombre) para no amparar entradas
+# futuras del mismo ticket, y no se corrigen aquí: el fragmento lo congela el Planner.
+WAVE2_CONTRACT_NAME_EXCEPTIONS: dict[tuple[str, str, str, str], str] = {
+    ("W2-AN-12", "consumes", "AndaluciaTaxLiability", "general_base_regional_gross_tax"): (
+        "La `catala-metadata` congelada del ticket enlaza la cuota por el sub-scope "
+        "`gross_tax_scope scope Andalucia_scale.AndaluciaGrossTax` y publica "
+        "`regional_general_gross_tax`; el `consumes` conserva el nombre previo a la fusión de "
+        "escalas, que el scope nunca declara. Se registra y no se toca: el fragmento es del "
+        "Planner y el módulo sigue siendo un esqueleto."
+    ),
+    ("W2-AN-12", "consumes", "AndaluciaTaxLiability", "savings_base_regional_gross_tax"): (
+        "Mismo caso que `general_base_regional_gross_tax`: el sub-scope `gross_tax_scope` cubre "
+        "las dos cuotas y el módulo publica `regional_savings_gross_tax`, no esta entrada."
+    ),
+}
 
 
 def check_required_files(errors: list[str]) -> None:
@@ -267,7 +298,161 @@ def check_backlogs(root: Path, errors: list[str], warnings: list[str]) -> None:
                     seen_modules[module] = tid
 
 
-def check_wave2_fragments(root: Path, errors: list[str]) -> None:
+def metadata_scope_index(text: str) -> tuple[dict[str, dict[str, str]], dict[str, dict[str, str]]]:
+    """(miembros, sub-scopes) de cada `declaration scope` de una `catala-metadata`.
+
+    `miembros` va de scope a `{nombre: clase}` (`input`, `internal`, `output`, `context`) y
+    `sub-scopes` de scope a `{nombre: Módulo.Scope}`. Es un parseo de líneas, el mismo que hace
+    `check_contracts.py` sobre los módulos de `src/`: la metadata es texto Catala, no JSON.
+    """
+    members: dict[str, dict[str, str]] = {}
+    subscopes: dict[str, dict[str, str]] = {}
+    scope: str | None = None
+    for line in text.splitlines():
+        scope_match = METADATA_SCOPE_RE.match(line)
+        if scope_match is not None:
+            scope = scope_match.group(1)
+            members.setdefault(scope, {})
+            subscopes.setdefault(scope, {})
+            continue
+        if scope is None:
+            continue
+        member_match = METADATA_MEMBER_RE.match(line)
+        if member_match is not None:
+            members[scope][member_match.group(2)] = member_match.group(1)
+            continue
+        subscope_match = METADATA_SUBSCOPE_RE.match(line)
+        if subscope_match is not None:
+            subscopes[scope][subscope_match.group(1)] = subscope_match.group(2)
+    return members, subscopes
+
+
+def frozen_contract_metadata(ticket: dict, fragment: dict) -> str:
+    """La `catala-metadata` del ticket; si no la trae propia, la congelada del fragmento."""
+    own = ticket.get("catala_metadata")
+    if isinstance(own, str) and own.strip():
+        return own
+    freeze = fragment.get("planner_freeze")
+    frozen = freeze.get("catala_metadata") if isinstance(freeze, dict) else None
+    return frozen if isinstance(frozen, str) else ""
+
+
+def _declared_names(members: dict[str, str]) -> str:
+    return ", ".join(f"`{name}`" for name in sorted(members)) or "ninguno"
+
+
+def consumes_contract_problem(
+    where: str, entry: dict, members: dict[str, dict[str, str]], subscopes: dict[str, dict[str, str]]
+) -> str | None:
+    """Problema de un `consumes` con la metadata del ticket, o `None` si no lo hay.
+
+    Un `scope` que la metadata no declara no se comprueba: puede ser el scope de otro ticket.
+    """
+    scope = str(entry.get("scope") or "").strip()
+    name = str(entry.get("name") or "").strip()
+    if not scope or not name or scope not in members:
+        return None
+    via = str(entry.get("via") or "input").strip()
+    if via == "subscope":
+        declared = subscopes.get(scope, {})
+        if name in declared:
+            return None
+        return (
+            f"{where}: `consumes` enlaza `{scope}.{name}` con `via: subscope` y la "
+            f"`catala-metadata` del ticket no declara ese sub-scope (declara "
+            f"{', '.join(f'`{sub}`' for sub in sorted(declared)) or 'ninguno'})"
+        )
+    allowed = INLINE_CONSUMES_KINDS if via == "inline" else CONSUMES_KINDS
+    kind = members[scope].get(name)
+    if kind is None:
+        return (
+            f"{where}: `consumes` cita `{scope}.{name}` y la `catala-metadata` del ticket no "
+            f"declara ese nombre en el scope `{scope}` (declara {_declared_names(members[scope])})"
+        )
+    if kind not in allowed:
+        return (
+            f"{where}: `consumes` cita `{scope}.{name}`, que la `catala-metadata` declara como "
+            f"`{kind}` y no como `{'` o `'.join(allowed)}`: el `consumes` solo enlaza entradas"
+        )
+    return None
+
+
+def produces_contract_problem(
+    where: str,
+    entry: dict,
+    members: dict[str, dict[str, str]],
+    _subscopes: dict[str, dict[str, str]],
+) -> str | None:
+    """Problema de un `produces` con la metadata del ticket, o `None` si no lo hay.
+
+    `_subscopes` no se usa: existe para que las dos listas del contrato se recorran con la misma
+    llamada.
+    """
+    scope = str(entry.get("scope") or "").strip()
+    name = str(entry.get("name") or "").strip()
+    if not scope or not name or scope not in members:
+        return None
+    kind = members[scope].get(name)
+    if kind is None:
+        return (
+            f"{where}: `produces` publica `{scope}.{name}` y la `catala-metadata` del ticket no "
+            f"declara ese nombre en el scope `{scope}` (declara {_declared_names(members[scope])})"
+        )
+    if kind not in PRODUCES_KINDS:
+        return (
+            f"{where}: `produces` publica `{scope}.{name}`, que la `catala-metadata` declara como "
+            f"`{kind}` y no como `{'` o `'.join(PRODUCES_KINDS)}`"
+        )
+    return None
+
+
+def check_fragment_contract_names(
+    rel: str, fragment: dict, errors: list[str], warnings: list[str]
+) -> None:
+    """Los `consumes`/`produces` de cada ticket nombran lo que declara su `catala-metadata`.
+
+    El contrato de nombres tiene que cerrarse al congelar: un `consumes` que cita un nombre que
+    el scope congelado no declara (W2-AN-01 consumía `general_tax_base` donde la escala declara
+    `general_taxable_base`) solo se detectaba en `check_contracts.py`, con el ticket ya integrado.
+    Se admite `input`/`context` en un `consumes` (`internal` si el enlace es `via: inline`, y el
+    sub-scope que corresponde a `via: subscope`) y `output` en un `produces`: el esquema del
+    fragmento no deja marcar un `produces` como `internal`, así que ningún fragmento legítimo
+    necesita la excepción. Los casos ya congelados que la incumplen están en
+    `WAVE2_CONTRACT_NAME_EXCEPTIONS`, con su ticket y su motivo, en vez de corregir el fragmento
+    del Planner desde aquí; se emiten como WARNING para que la excepción se vea en cada pasada.
+    """
+    tickets = fragment.get("tickets")
+    if not isinstance(tickets, list):
+        return
+    for ticket in tickets:
+        if not isinstance(ticket, dict):
+            continue
+        ticket_id = str(ticket.get("id") or "").strip()
+        where = f"{rel} ({ticket_id or '?'})"
+        members, subscopes = metadata_scope_index(frozen_contract_metadata(ticket, fragment))
+        for list_name, entry_problem in (
+            ("consumes", consumes_contract_problem),
+            ("produces", produces_contract_problem),
+        ):
+            for entry in ticket.get(list_name) or []:
+                if not isinstance(entry, dict):
+                    continue
+                scope = str(entry.get("scope") or "")
+                name = str(entry.get("name") or "")
+                exception = WAVE2_CONTRACT_NAME_EXCEPTIONS.get((ticket_id, list_name, scope, name))
+                if exception is not None:
+                    warnings.append(
+                        f"{where}: `{list_name}` cita `{scope}.{name}`, que la `catala-metadata` "
+                        f"del ticket no declara: se admite por la lista de excepciones de "
+                        f"`check_repo.py` — {exception}"
+                    )
+                    continue
+                problem = entry_problem(where, entry, members, subscopes)
+                if problem is not None:
+                    errors.append(problem)
+
+
+def check_wave2_fragments(root: Path, errors: list[str], warnings: list[str]) -> None:
     """Todo fragmento del Planner de `docs/wave2_backlog/` valida contra su esquema.
 
     `schema.json` fija el contrato de `AGENTS.md` §5 —la spec congelada, los tickets y sus
@@ -278,6 +463,10 @@ def check_wave2_fragments(root: Path, errors: list[str]) -> None:
 
     Se reutiliza `collect_reports.validate` en lugar de duplicar un validador: el repo no
     depende de `jsonschema`. El propio `schema.json` no se valida contra sí mismo.
+
+    Además del esquema se comprueba el contrato de nombres de cada ticket contra su
+    `catala-metadata` congelada (`check_fragment_contract_names`): un `consumes` que cita un
+    nombre que el scope no declara se ve aquí, al congelar, y no con el ticket ya integrado.
     """
     directory = root / WAVE2_FRAGMENTS_DIR_NAME
     fragments = (
@@ -314,6 +503,8 @@ def check_wave2_fragments(root: Path, errors: list[str]) -> None:
             errors.append(f"{rel} no es JSON válido: {exc}")
             continue
         errors.extend(f"{rel}: {issue}" for issue in collect_reports.validate(fragment, schema))
+        if isinstance(fragment, dict):
+            check_fragment_contract_names(rel, fragment, errors, warnings)
 
 
 def fenced_blocks(text: str) -> list[tuple[str, str]]:
@@ -557,7 +748,7 @@ def main(argv: list[str] | None = None) -> int:
     check_sources_manifest(errors)
     check_catala_modules_and_duplicates(errors)
     check_backlogs(ROOT, errors, warnings)
-    check_wave2_fragments(ROOT, errors)
+    check_wave2_fragments(ROOT, errors, warnings)
     if not args.skip_wave2_closures:
         check_wave2_closures(ROOT, errors, warnings)
     if not args.skip_symbol_index:
