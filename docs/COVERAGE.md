@@ -243,7 +243,7 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-AS-16 | `Asturias_subsidy_and_celiac_deductions` | `src/ccaa/2026/asturias/asturias_subsidy_and_celiac_deductions.catala_en.md` | `pendiente` |
 | W2-AS-17 | `Asturias_forest_certification_deduction` | `src/ccaa/2026/asturias/asturias_forest_certification_deduction.catala_en.md` | `auditado` |
 | W2-AS-18 | `Asturias_work_accident_descendants_deduction` | `src/ccaa/2026/asturias/asturias_work_accident_descendants_deduction.catala_en.md` | `auditado` |
-| W2-AS-19 | `Asturias_company_investment_deduction` | `src/ccaa/2026/asturias/asturias_company_investment_deduction.catala_en.md` | `pendiente` |
+| W2-AS-19 | `Asturias_company_investment_deduction` | `src/ccaa/2026/asturias/asturias_company_investment_deduction.catala_en.md` | `auditado` |
 | W2-AS-20 | `Asturias_tax_liability` | `src/ccaa/2026/asturias/asturias_tax_liability.catala_en.md` | `pendiente` |
 
 ## Oleada 2 — castilla_la_mancha (esqueletos con la spec congelada del Planner)

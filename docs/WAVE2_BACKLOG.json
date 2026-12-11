@@ -10168,6 +10168,82 @@
       "catala_metadata": "declaration scope CanariasEnergyRehabilitationDeduction:\n  # Art. 14 bis.1: el 12 % de las cantidades destinadas a obras de rehabilitación energética\n  # de la vivienda habitual, con el límite del 10 % de la cuota íntegra autonómica.\n  input rehabilitation_expenses content money\n  # Art. 14 bis.3: la base máxima anual es de 7.000 euros por contribuyente.\n  input regional_gross_tax content money\n  internal limited_base content money\n  internal deduction_before_limit content decimal\n  internal quota_limit content money\n  output energy_rehabilitation_deduction content money\n\ndeclaration scope CanariasDisabilityHomeAdaptationDeduction:\n  # Art. 14 ter.1 y 2: el 14 % de las cantidades satisfechas en la adecuación de la vivienda\n  # habitual y el 18 % si la persona con discapacidad es además mayor de 65 años. La base\n  # máxima es de 15.000 euros por contribuyente.\n  input adaptation_expenses content money\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  input taxpayer_completed_age content integer\n  # Art. 14 ter.2: la discapacidad puede ser la del cónyuge, ascendiente o descendiente que\n  # conviva con el contribuyente y no tenga rentas anuales superiores a 35.735 euros.\n  input cohabiting_disabled_person_level content Fiscal_types.DisabilityLevel\n  input cohabiting_disabled_person_completed_age content integer\n  input cohabiting_disabled_person_non_exempt_income content money\n  # Art. 14 ter.6: la base máxima se prorratea por partes iguales entre los contribuyentes\n  # con derecho respecto de los mismos ascendientes o descendientes.\n  input taxpayers_sharing_deduction_base content integer\n  internal applicable_rate content decimal\n  internal prorated_maximum_base content money\n  internal limited_base content money\n  output disability_home_adaptation_deduction content money\n\ndeclaration scope CanariasHousingDeductionsCap:\n  # Art. 14 quater: «El importe de las deducciones previstas en los artículos 6, 14, 14-bis y\n  # 14-ter ... no podrá superar el 15 por 100 de la cuota íntegra autonómica». Los cuatro\n  # importes llegan en ese orden desde los tickets W2-CA-06 y W2-CA-07.\n  input housing_deductions content list of money\n  input regional_gross_tax content money\n  internal housing_deductions_sum content decimal\n  internal housing_deductions_limit content money\n  # ADR 006 §4: si la suma supera el límite, el recorte se reparte a prorrata —factor =\n  # límite ÷ suma, en `decimal`— con un solo redondeo por sumando y el céntimo residual en la\n  # deducción de mayor importe aplicado (en empate, la del artículo de número menor).\n  internal apportionment_factor content decimal\n  output applied_housing_deductions content list of money\n  output applied_housing_deductions_total content money",
       "catala_metadata_sha256": "e0199254148d8cf05123b0b08ed588b8a7e4728280d9cf2e4449e1223589c8c2",
       "scope_count": 3
+    },
+    {
+      "id": "W2-AS-19",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Inversión en acciones y participaciones de nuevas entidades o de reciente creación (art. 14 octodecies)",
+      "module_name": "Asturias_company_investment_deduction",
+      "articles": [
+        "Asturias 14 octodecies"
+      ],
+      "module_header": "> Module Asturias_company_investment_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "inversion_acciones_art_14_octodecies": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:801-825"
+      },
+      "scopes": [
+        "AsturiasCompanyInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$6,000.00",
+        "30 %",
+        "40 %",
+        "tres años"
+      ],
+      "threshold_articles": {
+        "$6,000.00": "art. 14 octodecies.2: «El límite de deducción aplicable será de 6.000 euros anuales»",
+        "30 %": "art. 14 octodecies.1: «podrán aplicar una deducción del 30 por ciento de las cantidades invertidas»",
+        "40 %": "art. 14 octodecies.3.a): «no se llegue a poseer durante ningún día del año natural más del 40 por ciento del total del capital social»",
+        "tres años": "art. 14 octodecies.3.b): «Que dicha participación se mantenga un mínimo de tres años»"
+      },
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasCompanyInvestmentDeduction",
+          "name": "company_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasCompanyInvestmentDeduction",
+          "name": "investment_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cantidades invertidas durante el ejercicio en la adquisición de acciones y participaciones sociales por acuerdos de constitución o ampliación de capital (art. 14 octodecies.1)."
+        },
+        {
+          "scope": "AsturiasCompanyInvestmentDeduction",
+          "name": "company_investment_requirements_met",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hechos acreditados por el llamador: el 40 por ciento del capital de la letra a), el mantenimiento de la participación tres años de la letra b) y, de la letra c), el domicilio social y fiscal en el Principado, la condición de microempresa o pyme, la actividad económica y la plantilla del art. 14 octodecies.3."
+        }
+      ],
+      "notes": [
+        "Un solo artículo con un porcentaje, un límite anual y una batería de requisitos que la ley no puede calcular: el scope recibe la inversión y un booleano de requisitos, y aplica el 30 por ciento con el tope de 6.000 euros.",
+        "El art. 14 octodecies.2 fija un límite «de 6.000 euros anuales» y el Manual práctico de Renta 2025 precisa que «en los supuestos de tributación conjunta el citado límite se aplicará a las inversiones realizadas por cada uno de los miembros de la unidad familiar que cumplan los requisitos»: el tope es por contribuyente y no hay prorrateo, que es lo que declara `global_caps`.",
+        "El art. 14 octodecies no se declara incompatible con ninguna otra deducción del fragmento y no tiene umbral de base imponible."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_company_investment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_company_investment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_company_investment_deduction_oracle.catala_en.md",
+      "scope_count": 1,
+      "catala_metadata": "declaration scope AsturiasCompanyInvestmentDeduction:\n  # Art. 14 octodecies.1: 30 por ciento de las cantidades invertidas durante el ejercicio en\n  # la adquisición de acciones y participaciones sociales como consecuencia de acuerdos de\n  # constitución de sociedades o de ampliación de capital en sociedades anónimas, de\n  # responsabilidad limitada y cooperativas, incluidas las sociedades laborales.\n  # Art. 14 octodecies.2: el límite de deducción es de 6.000 euros anuales; el Manual\n  # práctico de Renta 2025 precisa que en tributación conjunta se aplica a las inversiones de\n  # cada uno de los miembros de la unidad familiar que cumplan los requisitos, de modo que no\n  # hay prorrateo. Art. 14 octodecies.3: los requisitos de la letra a) —no superar el 40 por\n  # ciento del capital—, de la letra b) —mantener la participación tres años— y de la letra\n  # c) —domicilio, tamaño, actividad económica y plantilla de la entidad— los acredita el\n  # llamador en `company_investment_requirements_met`.\n  input investment_amount content money\n  input company_investment_requirements_met content boolean\n  output company_investment_deduction content money",
+      "catala_metadata_sha256": "f48cbadc64065973f00ad1e7bbac5d9f895d003b786a16f4f2efe16d6cbecf82"
     }
   ]
 }
