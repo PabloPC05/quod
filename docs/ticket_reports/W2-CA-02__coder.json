@@ -1,0 +1,144 @@
+{
+  "ticket_id": "W2-CA-02",
+  "role": "coder",
+  "module": "Canarias_minimum",
+  "thresholds_verified": [
+    "65 años",
+    "75 años",
+    "tres años",
+    "33 %",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "18 quater",
+      "summary": "El art. 18 quater aplica sus importes «en sustitución de» los de los arts. 57 a 60 LIRPF: se transcriben las cuantías canarias (5.606; 1.162 y 1.414 por edad; 2.424, 2.727, 4.040 y 4.545 por ordinal de descendiente; 2.828 por menor de tres años; 1.162 y 1.414 por ascendiente; 3.030 y 9.090 por discapacidad y 3.030 por gastos de asistencia) y los requisitos de derecho al mínimo se dejan en Minimo_personal (W1-11), cuyas listas ya depuradas entran como input. El módulo no reclasifica a nadie.",
+      "adr": null
+    },
+    {
+      "article": "18 quater.Uno.b) y 18 quater.Tres.b)",
+      "summary": "«Edad superior a 65 años», «superior a 75 años» y «mayor de 75 años» se modelan con completed_age >= 65 y >= 75, calculados con Fiscal_types.CompletedAge a la fecha de devengo del art. 61.3.ª. El aumento de 75 años es «adicional» y se acumula sobre el de 65: 5.606 + 1.162 + 1.414 = 8.182 euros. El importe del contribuyente se compone sumando los dos incrementos internos del contrato, cada uno con su regla base de $0 y su excepción etiquetada, para no necesitar condición negativa.",
+      "adr": "002"
+    },
+    {
+      "article": "18 quater.Dos, párrafo último",
+      "summary": "«Menor de 3 años» es completed_age < 3 a la fecha de devengo (ADR 003 §1.1 y §1.3) y el aumento de 2.828 euros se practica también en la ventana de adopción o acogimiento del art. 58.2, párrafo segundo, porque el art. 18 quater sustituye el importe del aumento, no su supuesto (ADR 004 §5). Tests en 2, 3 y 4 años y en las dos fechas de frontera de fin de año.",
+      "adr": "003"
+    },
+    {
+      "article": "61.4.ª LIRPF",
+      "summary": "El descendiente o ascendiente fallecido computa por la cuantía propia del art. 61.4.ª (2.400 euros por el descendiente y 1.150 por el ascendiente), que sustituye también al aumento de 2.828 euros y al de 1.414, porque la norma canaria no fija cuantía propia para el fallecimiento. La sustitución se aplica por elemento con la condición explícita death_date != Absent, sin condición negativa, y no alcanza al mínimo por discapacidad del art. 60.",
+      "adr": "004"
+    },
+    {
+      "article": "61.1.ª LIRPF",
+      "summary": "El prorrateo es por persona (taxpayers_sharing_minimum de cada descendiente y ascendiente), se arrastra en decimal y se convierte a money una sola vez con $1.00 * …, con el divisor acotado por Integer.max. Tests que discriminan el redondeo único: cuatro descendientes con ocho cotitulares dan 1.717,00 (redondear cada parte daría 1.717,01) y dos ascendientes con dieciséis cotitulares dan 233,63.",
+      "adr": "003"
+    },
+    {
+      "article": "18 quater.Cuatro.a) y b)",
+      "summary": "Ser persona con discapacidad es DisabilityLevel distinto de None (33 por ciento, art. 60.3 LIRPF) y el grado igual o superior al 65 por ciento es AtLeast65. El mínimo del contribuyente es 3.030 euros, 9.090 con el 65 por ciento y 3.030 más en concepto de gastos de asistencia; el aumento reproduce la doble condición del párrafo segundo de los arts. 60.1 y 60.2 —el 65 por ciento lo concede por sí solo y, con un grado del 33 por ciento, exige además ayuda de terceras personas o movilidad reducida— y es único: el grado del 65 por ciento no lo duplica acreditando también la asistencia. Los dos tramos van encadenados con label/exception.",
+      "adr": null
+    },
+    {
+      "article": "18 quater.Cuatro.c) y d)",
+      "summary": "El mínimo por discapacidad de ascendientes y descendientes se calcula por persona (3.030 o 9.090 más 3.030 de gastos de asistencia si acredita el 65 por ciento o la ayuda de terceras personas), se prorratea con el art. 61.1.ª en decimal y se convierte a money una sola vez. Solo entran las personas con discapacidad acreditada; el fallecimiento no reduce este mínimo. El filtro y la lista prorrateada van en `let` dentro de los tres importes internos porque la catala-metadata congelada no declara esas listas.",
+      "adr": null
+    },
+    {
+      "article": "18 quater.Dos y 18 quater.Tres",
+      "summary": "El ordinal de los descendientes (primero, segundo, tercero, cuarto y siguientes) se asigna en el orden de la lista que aporta el llamador, criterio de la nota 2 de Minimo_personal para el art. 58.1, que tampoco lo establece; se recorre con List.sequence of 1, (n + 1) porque el rango es semiabierto en Catala 1.3.2. Las listas vacías dan $0 sin rama especial.",
+      "adr": null
+    },
+    {
+      "article": "56.3 LIRPF",
+      "summary": "El mínimo personal y familiar autonómico es la suma de los cuatro mínimos del art. 18 quater, cada uno ya redondeado por su scope, de modo que la suma no arrastra cadena que redondear; se publica como regional_personal_and_family_allowance para Canarias_scale y Canarias_tax_liability.",
+      "adr": null
+    },
+    {
+      "article": "18 quater",
+      "summary": "El texto literal del art. 18 quater se copia de sources/ccaa/2026/canarias/BOC-j-2009-90008.md líneas 831-877 y el de los arts. 57 y 61 LIRPF de sources/lirpf_35_2006/2026/BOE-A-2006-20764.md líneas 2116-2131 y 2204-2229, sin resumir ni parafrasear. Las dos notas de consolidación <small> que cierran el artículo se transcriben como lista con prefijo «- » y no como cita «> »: Catala 1.3.2 no admite blockquotes en la prosa del módulo y check_legal_text.py las excluye de la comparación. No se modelan.",
+      "adr": null
+    },
+    {
+      "article": "18 quater",
+      "summary": "El bloque catala-metadata se pega completo y sin cambios desde docs/wave2_backlog/canarias.json (huella 350d53deca3df833843a44def78ed97678f8391a51a25aba6216057280e858e1, byte a byte salvo el salto de línea final de la cerca, igual que en el resto de módulos fusionados). La falta de internas para las listas prorrateadas de discapacidad y para los filtros de personas con discapacidad se resuelve con `let` dentro de los tres importes internos declarados, sin tocar la spec congelada.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "61.4.ª LIRPF",
+      "summary": "Se aplica la cuantía estatal del art. 61.4.ª (2.400 y 1.150 euros) al descendiente y al ascendiente fallecidos, por la decisión del ADR 004 §4 y porque el Decreto Legislativo 1/2009 no fija importe canario propio para el fallecimiento. La lectura alternativa —que el art. 18 quater, al fijar los mínimos de los arts. 58 y 59 en sus importes, deje sin sustrato la sustitución del art. 61.4.ª— no la resuelve el texto y no hay ejemplo oficial que la discrimine.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "18 quater.Dos, párrafo último",
+      "summary": "El aumento de 2.828 euros se aplica en la ventana de adopción o acogimiento del art. 58.2, párrafo segundo, LIRPF (ADR 004 §5), y no se suma cuando el descendiente fallece dentro del período impositivo, porque el art. 61.4.ª sustituye «la cuantía». Ningún caso oficial discrimina ninguna de las dos lecturas; quedan pendientes de contraste con Renta WEB.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18 quater.Cuatro.b) y d)",
+      "summary": "El aumento de 3.030 euros por gastos de asistencia se concede por el propio grado del 65 por ciento sin exigir la ayuda de terceras personas, lectura heredada del párrafo segundo de los arts. 60.1 y 60.2 LIRPF, que el art. 18 quater no repite porque sustituye cuantías y no supuestos. Falta un caso de Renta WEB con grado del 65 por ciento sin ayuda acreditada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18 quater.Dos",
+      "summary": "El ordinal primero, segundo, tercero y «cuarto y siguientes» no tiene criterio legal de orden; se usa el de la lista que aporta el llamador, como en Minimo_personal (nota 2) y en las demás comunidades. Si la AEAT ordenase por edad, los importes por tramo cambiarían con dos o más descendientes.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18 quater.Cuatro",
+      "summary": "La catala-metadata congelada declara accrual_date como input del scope CanariasDisabilityAllowance y el mínimo por discapacidad no depende de la edad (art. 60.2 lo concede «cualquiera que sea su edad»), así que clerk typecheck avisa de variable no usada. El input se conserva porque el contrato está congelado; no se inventa ningún uso artificial para silenciar el aviso.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "61.1.ª, párrafo segundo, LIRPF",
+      "summary": "La regla de grado de parentesco más cercano del segundo párrafo del art. 61.1.ª exige un modelo de parentescos que no pertenece a este módulo: queda fuera del alcance del ticket, igual que en Minimo_personal, y el llamador entrega la lista ya resuelta.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_canarias_minimum.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 276.85
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_canarias_minimum.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 150.53
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/canarias_minimum.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.78
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 3.13
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.76
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-02 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.3
+    }
+  ]
+}
