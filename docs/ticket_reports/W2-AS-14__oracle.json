@@ -89,8 +89,8 @@
     },
     {
       "article": "14 undecies.3",
-      "summary": "El apartado 3 no dice si la base se reduce por las ayudas antes o después de acotarse en 50.000,00 euros, y el orden cambia el resultado cuando la compra supera el tope y la ayuda es apreciable: con $60,000.00 de compra y $10,000.00 de ayuda, «reducir y después acotar» da base $50,000.00 → $7,500.00, mientras que acotar antes da base $40,000.00 → $6,000.00. La nota del backlog fija reducir y después acotar, y los casos de §5.3 del fichero del Oracle son solo los que coinciden por los dos caminos ($55,000.00 − $5,000.00 y $50,000.00 − $5,000.00); el caso discriminante queda para que la auditoría streaming lo contraste con el módulo, sin que este fichero lo afirme.",
-      "severity": "media",
+      "summary": "El apartado 3 no dice si la base se reduce por las ayudas antes o despues de acotarse en 50.000,00 euros, y el orden cambia el resultado cuando la compra supera el tope y la ayuda es apreciable: con $60,000.00 de compra y $10,000.00 de ayuda, «reducir y despues acotar» da base $50,000.00 -> $7,500.00, mientras que acotar antes da base $40,000.00 -> $6,000.00. Resuelta por la nota 3 del fragmento congelado, que fija reducir y despues acotar: el caso discriminante queda afirmado en el fichero (Vehicle_Aid_Reaching_Cap_Reduce_Then_Cap, $55,000.00 de compra con $5,000.00 de ayuda -> $7,500.00 y no $6,750.00) y los demas casos de §5.3 coinciden por los dos caminos.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
@@ -136,6 +136,16 @@
     {
       "command": "clerk test (no ejecutado: el Oracle trabaja en paralelo sobre el esqueleto sin lógica y la entrega se juzga por clerk typecheck; el cruce contra la implementación lo hace la auditoría streaming con scripts/cross_check_wave2.py)",
       "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (rerun de la auditoria sobre review/W2-AS-14-oracle, con la metadata recongelada del ADR 007 10)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AS-14 --coder-branch review/W2-AS-14-coder --oracle-branch review/W2-AS-14-oracle --base main --json (rerun de la auditoria: 79 casos de este fichero en verde en ocaml, python y c, fronteras y clases de borde sin huecos y contrato del Oracle OK)",
+      "status": "ok",
       "duration_seconds": null
     }
   ]

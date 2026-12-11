@@ -1327,12 +1327,13 @@ scope Test_Oracle_Asturias_W2AS14_Vehicle_Aid_Below_Cap_Both_Orders:
 ```
 ```catala
 #[test]
-declaration scope Test_Oracle_Asturias_W2AS14_Vehicle_Aid_Reaching_Cap_Both_Orders:
+declaration scope Test_Oracle_Asturias_W2AS14_Vehicle_Aid_Reaching_Cap_Reduce_Then_Cap:
   output result scope Asturias_housing_and_vehicle_deductions.AsturiasElectricVehicleDeduction
-scope Test_Oracle_Asturias_W2AS14_Vehicle_Aid_Reaching_Cap_Both_Orders:
-  # $55,000.00 − $5,000.00 = $50,000.00, exactamente el tope → 15 % = $7,500.00. Tanto restando
-  # antes como después del tope se llega al mismo importe: es el punto donde las dos lecturas del
-  # apartado 3 coinciden (ver §6, duda D2).
+scope Test_Oracle_Asturias_W2AS14_Vehicle_Aid_Reaching_Cap_Reduce_Then_Cap:
+  # El caso que discrimina el orden del apartado 3 (ver §6, duda D2): reducir y después acotar da
+  # $55,000.00 − $5,000.00 = $50,000.00, que es el tope → 15 % = $7,500.00; acotando antes saldría
+  # $50,000.00 − $5,000.00 = $45,000.00 → $6,750.00. El texto reduce «la base de la deducción» y la
+  # nota 3 del fragmento congelado fija ese orden, así que se espera $7,500.00.
   definition result.vehicle_purchase_amount equals $55,000.00
   definition result.public_aid_for_vehicle equals $5,000.00
   definition result.acquisition_within_deduction_period equals true
@@ -1436,12 +1437,13 @@ scope Test_Oracle_Asturias_W2AS14_Vehicle_Negative_Purchase_And_Aid:
   (`Out_Of_Council_Large_Family_No_Age_Zero`) y dentro del concejo da `$1,000.00`
   (`In_Council_Large_Family_No_Age_Ten_Pct`), que son dos de los tres casos de control del ADR 007
   §10. El tercero —30 años, fuera de concejo, valor `$250,000.00` → `$500.00`— es `Home_Value_Exact`.
-- **Duda D2 (`media`).** El art. 14 undecies.3 no dice si la base se reduce antes o después de
-  acotarse en 50.000. La nota del backlog fija «reducir y después acotar», y con esa lectura
-  `$60,000.00` de compra con `$10,000.00` de ayuda daría base `$50,000.00` → `$7,500.00`, mientras
-  que acotando antes saldría `$40,000.00` → `$6,000.00`. Este fichero solo afirma los casos que
-  coinciden por los dos caminos (§5.3) y deja el caso discriminante para que la auditoría lo
-  contraste con el módulo.
+- **Duda D2 (`media`): cerrada por la nota 3 del fragmento congelado.** El art. 14 undecies.3 no dice
+  si la base se reduce antes o después de acotarse en 50.000, pero la nota del backlog fija «reducir
+  y después acotar» (`min(50.000; max(0; C − H))`), y con esa lectura `$60,000.00` de compra con
+  `$10,000.00` de ayuda da base `$50,000.00` → `$7,500.00`, mientras que acotando antes saldría
+  `$40,000.00` → `$6,000.00`. El caso discriminante está afirmado en §5.3
+  (`Vehicle_Aid_Reaching_Cap_Reduce_Then_Cap`: `$55,000.00` de compra con `$5,000.00` de ayuda →
+  `$7,500.00`, y no `$6,750.00`); los demás casos de §5.3 coinciden por los dos caminos.
 - **Duda D3 (`baja`).** El art. 14 undecies.5 (vehículos afectos a actividades económicas) y el
   art. 14 undecies.2 (prorrateo entre cónyuges en gananciales) no tienen entrada en la spec
   congelada ni divisor en el `scope`, así que son hechos del llamador y aquí no se pueden probar. El
