@@ -422,7 +422,8 @@ scope Test_Valencia_Limites_General_Conjunta_Mitad:
   definition result.savings_taxable_base equals $5,500.00
   definition result.filing_mode equals Joint
   assertion result.general_income_limit_met = true
-  assertion result.deduction_amount_coefficient > 0.9999 and result.deduction_amount_coefficient < 1.0
+  # [Corregido por el Integrador en el cruce: el caso copiaba la aserción de «un céntimo por encima del suelo».]
+  assertion result.deduction_amount_coefficient = 0.5
   assertion result.special_category_income_limit_met = true
   assertion result.special_category_deduction_coefficient = 1.0
   assertion result.high_income_limit_met = true
@@ -582,7 +583,8 @@ scope Test_Valencia_Limites_Especial_Individual_Cuarto:
   assertion result.general_income_limit_met = false
   assertion result.deduction_amount_coefficient = 0.0
   assertion result.special_category_income_limit_met = true
-  assertion result.special_category_deduction_coefficient > 0.9999 and result.special_category_deduction_coefficient < 1.0
+  # [Corregido por el Integrador en el cruce: el caso copiaba la aserción de «un céntimo por encima del suelo».]
+  assertion result.special_category_deduction_coefficient = 0.75
   assertion result.high_income_limit_met = true
   assertion result.high_income_deduction_coefficient = 1.0
 ```
@@ -738,7 +740,8 @@ scope Test_Valencia_Limites_Especial_Conjunta_Mitad:
   assertion result.general_income_limit_met = false
   assertion result.deduction_amount_coefficient = 0.0
   assertion result.special_category_income_limit_met = true
-  assertion result.special_category_deduction_coefficient > 0.9999 and result.special_category_deduction_coefficient < 1.0
+  # [Corregido por el Integrador en el cruce: el caso copiaba la aserción de «un céntimo por encima del suelo».]
+  assertion result.special_category_deduction_coefficient = 0.5
   assertion result.high_income_limit_met = true
   assertion result.high_income_deduction_coefficient = 1.0
 ```
@@ -896,7 +899,8 @@ scope Test_Valencia_Limites_Renta_Alta_Individual_Cuarto:
   assertion result.special_category_income_limit_met = false
   assertion result.special_category_deduction_coefficient = 0.0
   assertion result.high_income_limit_met = true
-  assertion result.high_income_deduction_coefficient > 0.9999 and result.high_income_deduction_coefficient < 1.0
+  # [Corregido por el Integrador en el cruce: el caso copiaba la aserción de «un céntimo por encima del suelo».]
+  assertion result.high_income_deduction_coefficient = 0.75
 ```
 
 ### 35. Renta alta: un céntimo por debajo del techo (59.999,99)
@@ -1049,7 +1053,8 @@ scope Test_Valencia_Limites_Renta_Alta_Conjunta_Mitad:
   assertion result.special_category_income_limit_met = false
   assertion result.special_category_deduction_coefficient = 0.0
   assertion result.high_income_limit_met = true
-  assertion result.high_income_deduction_coefficient > 0.9999 and result.high_income_deduction_coefficient < 1.0
+  # [Corregido por el Integrador en el cruce: el caso copiaba la aserción de «un céntimo por encima del suelo».]
+  assertion result.high_income_deduction_coefficient = 0.5
 ```
 
 ### 42. Renta alta conjunta: un céntimo por debajo del techo (77.999,99)
