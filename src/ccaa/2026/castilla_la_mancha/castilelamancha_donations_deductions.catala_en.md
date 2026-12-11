@@ -125,11 +125,13 @@ Decisiones de modelado que la letra de los artículos no cierra y que se aplican
    liquidable ni sobre una cuota líquida. Los dos lados del tope son importes legales en `money`, de
    modo que se comparan con `Money.min` y no en `decimal` (ADR 003 §3.b), igual que en el art. 110-6
    aragonés.
-6. **Suelo en `$0` en cada sumando y en la salida (ADR 003 §4.1).** Una deducción en cuota es una
-   minoración y su importe nunca es negativo; y en el art. 11 bis la suma de las tres bases se hace
-   sobre cada sumando ya acotado, de modo que una base negativa —dato fuera de dominio del llamador,
-   ADR 003 §4.4— no resta de las otras dos. El recorte alcanza a la deducción y a las bases de la
-   deducción, no a las entradas del contrato, que el módulo no toca.
+6. **Suelo en `$0` en la salida, no en la base (ADR 003 §4.1).** Una deducción en cuota es una
+   minoración y su importe nunca es negativo, pero el suelo recae sobre la deducción y no sobre la
+   base: «afecta a la deducción, no a la base» (ADR 003 §4.1, que remite a la conservación del signo
+   de los arts. 48.a y 50.3 LIRPF). Por eso las tres bases del art. 11 bis se suman con su signo
+   algebraico —una base negativa es dato fuera de dominio del llamador, ADR 003 §4.4, y compensa a
+   las otras dos, como una base liquidable negativa compensa a la positiva— y la acotación en `$0`
+   se aplica una sola vez, al importe de la deducción (y al tope, que tampoco puede ser negativo).
 7. **El art. 11 bis.4 se comprueba sobre la suma de las tres bases.** El precepto lo dice con todas
    las letras («la suma de las bases [...] no podrá exceder»), y por eso las tres se acumulan en
    `total_bases` antes de aplicar el tope. Como los tres apartados aplican el mismo 15 por 100, el
@@ -277,12 +279,13 @@ scope CastileLaManchaCulturalHeritageDonationsDeduction:
   definition combined_taxable_base equals
     general_taxable_base + savings_taxable_base
 
-  # Art. 11 bis.1 a 11 bis.3: la suma de las tres bases, cada sumando acotado en `$0` por separado
-  # para que una base negativa no reste de las otras dos (ADR 003 §4.1 y §4.4, nota 6).
+  # Art. 11 bis.1 a 11 bis.3: la suma algebraica de las tres bases, con el signo de una base negativa
+  # conservado (arts. 48.a y 50.3 LIRPF). El suelo en `$0` del ADR 003 §4.1 recae sobre la deducción,
+  # no sobre la base, así que no se acota ningún sumando (nota 6).
   definition total_bases equals
-    (Money.max of $0, cultural_goods_donations_amount)
-    + (Money.max of $0, conservation_amounts_paid)
-    + (Money.max of $0, cultural_patronage_donations_amount)
+    cultural_goods_donations_amount
+    + conservation_amounts_paid
+    + cultural_patronage_donations_amount
 
   # Art. 11 bis.4: el 10 por 100 de la base liquidable, importe legal en `money` y acotado en `$0`
   # (ADR 003 §3.b y §4.1).

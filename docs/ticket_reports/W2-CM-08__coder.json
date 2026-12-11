@@ -68,7 +68,7 @@
     },
     {
       "article": "10, 11 y 11 bis",
-      "summary": "Suelo en $0 en cada sumando y en cada salida (art. 11 bis: las tres bases se acotan por separado antes de sumar). Una deduccion en cuota es una minoracion y no puede valer menos que cero; una base o una donacion negativa es dato fuera de dominio del llamador y no resta de la cuota ni de las otras bases.",
+      "summary": "Suelo en $0 en la salida y no en la base (ADR 003 §4.1, que lo cierra con la frase «afecta a la deduccion, no a la base»). Una deduccion en cuota es una minoracion y no puede valer menos que cero, pero una base o una donacion negativa —dato fuera de dominio del llamador, ADR 003 §4.4— se suma con su signo y compensa a las demas, igual que una base liquidable negativa compensa a la positiva (arts. 48.a y 50.3 LIRPF): la acotacion se aplica una sola vez, al importe de la deduccion y al tope, y no a cada sumando del art. 11 bis.",
       "adr": "003"
     },
     {

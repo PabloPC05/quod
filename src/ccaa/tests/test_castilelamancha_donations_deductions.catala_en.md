@@ -665,8 +665,10 @@ scope Test_W2CM08_Patrimonio_Credito_No_Aplicado:
 ```catala
 #[test]
 declaration scope Test_W2CM08_Patrimonio_Base_Negativa_No_Resta:
-  # Una base negativa está fuera de dominio del llamador (ADR 003 §4.4) y se acota en $0 antes de
-  # sumar: no resta de la base de conservación, de modo que el 15 % se aplica a 2.000,00 y da 300,00.
+  # Una base negativa está fuera de dominio del llamador (ADR 003 §4.4) y se suma con su signo, porque
+  # el suelo en $0 del ADR 003 §4.1 recae sobre la deducción y no sobre la base: la suma algebraica es
+  # −1.000,00 + 2.000,00 + 0,00 = 1.000,00, no excede del tope (10 % × 100.000,00 = 10.000,00) y la
+  # deducción es el 15 % de 1.000,00 = 150,00.
   output result scope CastileLaMancha_donations_deductions.CastileLaManchaCulturalHeritageDonationsDeduction
 scope Test_W2CM08_Patrimonio_Base_Negativa_No_Resta:
   definition result.cultural_goods_donations_amount equals -$1,000.00
@@ -675,13 +677,14 @@ scope Test_W2CM08_Patrimonio_Base_Negativa_No_Resta:
   definition result.general_taxable_base equals $100,000.00
   definition result.savings_taxable_base equals $0
   definition result.cultural_patronage_tax_credit_applied equals false
-  assertion result.cultural_heritage_donations_deduction = $300.00
+  assertion result.cultural_heritage_donations_deduction = $150.00
 ```
 
 ```catala
 #[test]
 declaration scope Test_W2CM08_Patrimonio_Tres_Bases_Negativas:
-  # Las tres bases en negativo: la suma acotada es $0 y la deducción también.
+  # Las tres bases en negativo: suma algebraica −1.750,00, el tope no muerde y el 15 % daría −262,50,
+  # de modo que el suelo en $0 de la salida (ADR 003 §4.1) deja la deducción en $0.
   output result scope CastileLaMancha_donations_deductions.CastileLaManchaCulturalHeritageDonationsDeduction
 scope Test_W2CM08_Patrimonio_Tres_Bases_Negativas:
   definition result.cultural_goods_donations_amount equals -$1,000.00
