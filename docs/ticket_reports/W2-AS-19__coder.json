@@ -48,37 +48,69 @@
       "adr": "003"
     }
   ],
-  "open_doubts": [],
+  "open_doubts": [
+    {
+      "article": "14 octodecies (entrega, no derecho aplicable)",
+      "summary": "El cruce ciego sigue en rojo por un fichero que no es del Coder: el `clerk typecheck` global sale con código 123 porque src/ccaa/tests/test_asturias_company_investment_deduction_oracle.catala_en.md:42 es la línea `> <small>Se añade por el 39.8 de la Ley 8/2024, de 27 de diciembre. [Ref. BOE-A-2025-3124](…)</small>`, que empieza por `>` y Catala lee como directiva de módulo (las demás copias de esa nota del repo van dentro de un bloque ```). Se arregla indentándola o metiéndola en un bloque; el Coder no puede tocarla (AGENTS.md §5.8 y `verify-scope --role coder`). Probado en un worktree desechable con main + las dos ramas del ticket: neutralizada esa línea, el typecheck sale en verde (código 0) y pasan 28/28 escenarios del Oracle y 15/15 del Coder, sin una sola aserción fallida. El módulo no cambia. Además, `run_wave2_queue.judge()` reparte el fallo del typecheck mirando solo las seis últimas líneas de la salida, que aquí son los avisos de los esqueletos de otros tickets (W2-MU-15), así que nombra al Coder en vez de al Oracle: por eso el ticket vuelve a esta rama en cada ronda. La nota del art. 14 octodecies ya se excluye correctamente en el módulo, que la cita y la deja fuera del texto articulado (AGENTS.md §5.10).",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_company_investment_deduction.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 151.7
+      "command": "python3 scripts/cross_check_wave2.py W2-AS-19 --coder-branch wave2/W2-AS-19/coder-r2 --oracle-branch wave2/W2-AS-19/oracle --json (cruce en rojo por el error de parseo del fichero del Oracle descrito en la duda abierta: paró en el typecheck y no llegó a correr los backends; se reproduce y se acota a mano con los dos comandos siguientes)",
+      "status": "skipped",
+      "duration_seconds": 150.0
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_company_investment_deduction.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck (en un worktree desechable de `mktemp -d` con main + wave2/W2-AS-19/coder-r2 + wave2/W2-AS-19/oracle y la línea 42 del fichero del Oracle neutralizada: sale en verde con código 0, solo con los avisos de variables sin usar de los esqueletos de otros tickets)",
       "status": "ok",
-      "duration_seconds": 57.5
+      "duration_seconds": 50.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend interpret --color=never src/ccaa/tests/test_asturias_company_investment_deduction_oracle.catala_en.md; clerk test --backend interpret --color=never src/ccaa/tests/test_asturias_company_investment_deduction.catala_en.md' (en ese mismo worktree: 28/28 del Oracle y 15/15 del Coder, sin una sola aserción fallida; incluye la espera de plaza de clerk_slot.sh)",
+      "status": "ok",
+      "duration_seconds": 600.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_company_investment_deduction.catala_en.md' (worktree del ticket: typecheck global en verde y 15/15 del fichero del Coder)",
+      "status": "ok",
+      "duration_seconds": 58.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_asturias_company_investment_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 16.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_asturias_company_investment_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_asturias_company_investment_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 3.0
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_company_investment_deduction.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.4
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 1.1
+      "duration_seconds": 0.62
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.3
+      "duration_seconds": 0.45
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-19 --role coder",
       "status": "ok",
-      "duration_seconds": 0.1
+      "duration_seconds": 0.19
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.58
     }
   ]
 }
