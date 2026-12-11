@@ -1,0 +1,158 @@
+{
+  "ticket_id": "W2-EX-01",
+  "role": "coder",
+  "module": "Extremadura_scale",
+  "thresholds_verified": [
+    "$0",
+    "$12,450.00",
+    "$20,200.00",
+    "$24,200.00",
+    "$35,200.00",
+    "$60,000.00",
+    "$80,200.00",
+    "$99,200.00",
+    "$120,200.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "7,75 %",
+    "9,75 %",
+    "16 %",
+    "17,5 %",
+    "21 %",
+    "23,5 %",
+    "24 %",
+    "24,5 %",
+    "25 %",
+    "9,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "1",
+      "summary": "La tabla se transcribe con sus cuatro columnas en el cuerpo Markdown y se declara como list of Fiscal_math.ScaleBracket aplicada por Fiscal_math.ProgressiveScale; ningun tipo de escala propio. Cada limite pertenece al tramo inferior: el primer tramo cierra en 12.450,00 x 7,75 % = 964,875 (publicado 964,88) y la fila siguiente arranca de ahi sumando el 9,75 % del resto, de modo que el limite no se grava dos veces.",
+      "adr": "003"
+    },
+    {
+      "article": "1",
+      "summary": "El redondeo por tramo de Fiscal_math.ProgressiveScale (ADR 003 §3.c.2, ordenado por la catala-metadata congelada) da 964,88 + 755,63 = 1.720,51 en el segundo limite, un centimo por encima de la columna impresa (1.720,50), que es la suma exacta 964,875 + 755,625 redondeada una sola vez. La misma desviacion se repite en todos los limites hasta 23.945,51. Se documenta en la seccion del art. 1 y se abre como duda con needs_adr; no se corrige con una segunda regla de redondeo ni con una cuota base por tramo.",
+      "adr": "003"
+    },
+    {
+      "article": "74.1.1.º y 74.1.2.º",
+      "summary": "La cuota de la base liquidable general es la escala aplicada a toda la base menos la escala aplicada a la parte de esa base que corresponde al minimo, literalmente el numero 1.º seguido del numero 2.º; no se simplifica a escala(base - minimo). La cuota es la resta de dos importes de escala ya redondeados por ProgressiveScale, sin cadena en decimal.",
+      "adr": "003"
+    },
+    {
+      "article": "56.2",
+      "summary": "Los tres parrafos del art. 56.2 son un solo reparto continuo: regla general (el minimo forma parte de la base general), excepcion cuando el minimo supera la base general (entra por el importe de la base y el resto al ahorro) y el parrafo tercero como caso de base cero. Una base general negativa (arts. 48.a y 50.3) cae en el parrafo tercero y la parte del minimo se acota a $0 con Money.max, sin condicion negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "56.2 y 76.2.º",
+      "summary": "La parte del minimo que va al ahorro se recorta por arriba con la base del ahorro y por abajo con $0: un resto negativo o una base del ahorro negativa no pueden convertir la minoracion del art. 76 en una suma. Casos fijados en la seccion 8 de los tests.",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "La especialidad exige tres hechos del precepto: anualidades del art. 7.k por importe positivo, hijos sin derecho al minimo por descendientes del art. 58 e importe de las anualidades estrictamente inferior a la base liquidable general (<, ADR 003 §1.1). El minimo de la minoracion se incrementa en 1.980 euros y se recorta a la base; la cuota resultante se acota en $0 con Money.max por la clausula «sin que pueda resultar negativa como consecuencia de tal minoracion».",
+      "adr": "003"
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio de gravamen general autonomico se devuelve como fraccion en [0, 1] con cuatro decimales (dos del porcentaje) mediante Decimal.round_to_decimal, y Absent cuando la base liquidable general es cero o negativa: el cociente no existe y la ley no fija entonces ningun tipo. La cuota es una diferencia de dos aplicaciones de la misma escala progresiva a bases anidadas, asi que el cociente no supera la unidad y no se acota.",
+      "adr": "003"
+    },
+    {
+      "article": "76",
+      "summary": "La escala del ahorro no es competencia autonoma: se transcribe la tabla del texto estatal fijado (6.000, 50.000, 200.000 y 300.000 euros; 9,5 %, 10,5 %, 11,5 %, 13,5 % y 15 %) y la unica intervencion de la Comunidad es la parte del minimo que el art. 56.2 atribuye a la base del ahorro, que entra como input ya repartida por ExtremaduraMinimumAllocation.",
+      "adr": null
+    },
+    {
+      "article": "73",
+      "summary": "La cuota integra autonoma es la suma de las dos cuotas y publica ademas la de cada tipo de renta (regional_general_gross_tax y regional_savings_gross_tax), que son las que el art. 80.2 necesita y las que consume Extremadura_tax_liability (W2-EX-15). La suma es exacta sobre dos importes ya redondeados; no hay clausula de no negatividad en el art. 73 y no se inventa ninguna.",
+      "adr": "003"
+    },
+    {
+      "article": "56.3",
+      "summary": "El texto refundido de Extremadura no contiene precepto que apruebe importes propios de minimo personal y familiar, asi que el input regional_personal_and_family_allowance es el minimo estatal de Minimo_personal (W1-11) y el modulo no lo recalcula ni lo comprueba: es contrato del llamador (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "1",
+      "summary": "La tabla se copia literalmente del texto fijado, incluida su cabecera, y se transcriben las dos notas de la Ley 2/2026 sin el caracter de cita inicial para no romper el typecheck. check_legal_text.py --file revisa 49 parrafos sin alteraciones imputables al modulo (32 identicos byte a byte).",
+      "adr": null
+    },
+    {
+      "article": "78",
+      "summary": "El art. 78 LIRPF (tramo autonomico de la deduccion por inversion en vivienda habitual) esta suprimido con efectos 1 de enero de 2013, de modo que en 2026 no hay tramo estatal que sumar a las deducciones del texto refundido de Extremadura: el modulo no lo modela y lo documenta en la nota 8.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1",
+      "summary": "La columna «Cuota integra» del art. 1 no cierra al centimo con la aritmetica que ordena la catala-metadata congelada (Fiscal_math.ProgressiveScale redondea cada producto por tramo, sin cadena en decimal): el primer tramo vale 964,875 y se publica 964,88, y la cuota acumulada impresa (1.720,50, 2.360,50, 4.285,50, 9.493,50, 14.240,50, 18.800,50, 23.945,50) es la suma exacta redondeada una sola vez, no la suma de productos redondeados. El modulo devuelve 1.720,51, 2.360,51, 4.285,51, 9.493,51, 14.240,51, 18.800,51 y 23.945,51, un centimo por encima desde el segundo limite, y los tests afirman ese importe. Falta decidir si la AEAT calcula la escala con el redondeo por tramo (lectura de ADR 003 §3.c.2 y de money en Catala 1.3.2) o con la cuota base por tramo que publica la tabla: la segunda exigiria un campo de cuota de escala en Fiscal_math.ScaleBracket, que hoy no existe y que AGENTS.md §1.3 prohibe duplicar. Hace falta un ADR (o una enmienda del 003) antes de fusionar, porque la diferencia de un centimo afecta a toda cuota general con base superior a 20.200 euros y el Oracle ciego, que calcula desde el BOE, fijara 1.720,50.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "75",
+      "summary": "El precepto manda minorar la cuantia total en la escala aplicada a «la parte de la base liquidable general correspondiente al minimo ... incrementado en 1.980 euros», sin decir que esa parte se recorte a la base. El modulo aplica el recorte (Money.min con la base positiva) por coherencia con el art. 74.1.2.º y con StateGeneralScale, y de ahi sale el suelo en $0 del caso Sin_Cuota_Negativa; si el minimo incrementado pudiera superar la base, el texto no lo regula. Falta contraste con un caso de Renta WEB con anualidades y minimo alto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "56.2",
+      "summary": "El reparto acota la parte del minimo que va al ahorro con la base del ahorro y con $0, que es la lectura del parrafo segundo cuando el minimo supera las dos bases. El texto no dice que ocurre si la base del ahorro llega negativa (dato fuera de dominio de los arts. 50.1 y 50.2): el modulo la trata con el suelo y no inventa un supuesto regulado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio se calcula sobre la cuota del apartado 1, que ya incorpora la especialidad del art. 75 cuando procede, y hereda la desviacion de un centimo de la duda del art. 1. El texto no aclara si el tipo medio debe calcularse antes o despues de esa especialidad; se toma la cuota efectivamente publicada por el scope, que es la que el contribuyente lleva a la casilla. No hay ejemplo oficial que discrimine.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_extremadura_scale.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 47.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/extremadura/extremadura_scale.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.21
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.68
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.09
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.07
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-01 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.15
+    }
+  ]
+}
