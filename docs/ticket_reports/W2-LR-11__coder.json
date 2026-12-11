@@ -1,0 +1,154 @@
+{
+  "ticket_id": "W2-LR-11",
+  "role": "coder",
+  "module": "LaRioja_patronage_and_heritage_deductions",
+  "thresholds_verified": [
+    "$500.00 (límite conjunto de las letras a) y b), art. 32.14.c)",
+    "$500.00 (tope por contribuyente del art. 32.14.d)",
+    "$500.00 (tope por contribuyente del art. 32.14.e)",
+    "$500.00 (tope por contribuyente del art. 32.15)",
+    "$300,000.00 (fondos propios de la empresa cultural, art. 32.14.d)",
+    "30 % (de la cuota íntegra autonómica, art. 32.14.g)",
+    "$0 y $0.01 de la base de cada deducción",
+    "$0 y $0.01 de la cuota íntegra autonómica de la que salen los dos techos",
+    "$0 y $0.01 de la cuota líquida autonómica disponible"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "32.14.c)",
+      "summary": "El límite de 500 euros es conjunto, no individual: «Las deducciones previstas en las letras a) y b) de este apartado 14 tendrán un límite conjunto de 500 euros anuales» acota la suma de las dos deducciones. Con 400,00 euros por la letra a) y 400,00 por la b) el contribuyente aplica 500,00 y no 800,00.",
+      "adr": "003"
+    },
+    {
+      "article": "32.14.c)",
+      "summary": "Excedido el límite conjunto, la letra a) se aplica primero —el orden del texto— y la letra b) solo el resto. Ni el precepto ni el Manual de Renta 2025 reparten el exceso, y el Planner deja el reparto al orden en que el llamador las aplica; el módulo fija ese orden y lo documenta (duda 1). Mientras la suma no exceda, las dos letras se publican enteras.",
+      "adr": null
+    },
+    {
+      "article": "32.14.a), b), d), e) y 32.15",
+      "summary": "Cada tipo es un producto único sobre la base de la deducción: se arrastra en `decimal` y se convierte a `money` una sola vez, sin productos ni divisiones encadenados sobre `money`. El 15 % de 2.333,33 es 349,9995 y se publica como 350,00, no como 349,99.",
+      "adr": "003"
+    },
+    {
+      "article": "32.14.c)",
+      "summary": "La comparación con el límite conjunto se hace en `decimal`, antes de convertir a `money`: comparar dos importes ya redondeados desplazaría el umbral un céntimo. 150,00 + 349,9995 = 499,9995 no supera los 500,00 y el tope no muerde, como muerde con 150,00 + 350,01 = 500,01.",
+      "adr": "003"
+    },
+    {
+      "article": "32.14.d)",
+      "summary": "El umbral de 300.000 euros mide los fondos propios de la empresa cultural receptora, no la donación, y la `catala-metadata` congelada no lo recibe: llega resuelto como calificación del llamador (fondos propios, domicilio fiscal riojano y destino de la donación a las actividades del apartado d). Los tres puntos de la frontera se prueban en la base de la donación, donde el módulo sí los ve, y dan el mismo tope de 500,00 en los tres.",
+      "adr": "003"
+    },
+    {
+      "article": "32.14.a), b) y e) y 32.15",
+      "summary": "Las condiciones del expediente de las otras deducciones son datos del llamador: las actividades del art. 1 de la Ley 3/2021 y de la Estrategia Regional de Mecenazgo, la titularidad pública riojana o la declaración de bien de interés cultural de los bienes del art. 32.14.b), la calidad garantizada y la aceptación por la consejería competente en materia de Cultura del art. 32.14.e), y la titularidad, la inscripción en el Registro General del Patrimonio Cultural, Histórico y Artístico de La Rioja y la exclusión de las inversiones empresariales del art. 32.15.",
+      "adr": "003"
+    },
+    {
+      "article": "32.14.c), párrafo segundo",
+      "summary": "Las donaciones en especie se reciben ya valoradas: el precepto equipara a las donaciones dinerarias «las donaciones o aportaciones de medios materiales» y remite su valoración al art. 18 de la Ley 49/2002, que no está en la norma fijada; el módulo recibe el resultado en `money` y no reproduce la regla de valoración.",
+      "adr": "003"
+    },
+    {
+      "article": "32.14.g)",
+      "summary": "El 30 % se mide sobre la cuota íntegra autonómica —la que resulta de aplicar los tipos de la comunidad a la base liquidable general y del ahorro— y no sobre una base liquidable ni sobre la suma de deducciones: entra como `regional_gross_tax` y el límite es un importe legal con un solo producto. Con 10.000,00 de cuota íntegra el techo son 3.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "32.16",
+      "summary": "«La cuota líquida autonómica no podrá arrojar un resultado negativo como consecuencia del resultado de las operaciones derivadas de la aplicación de las deducciones recogidas en los apartados 14 y 15» añade un segundo techo: la cuota íntegra menos el 50 % de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 LIRPF (art. 77.1.a) LIRPF) y menos las demás deducciones autonómicas del ejercicio, arrastrada en `decimal`. El techo efectivo es el menor entre ella y el 30 %, y el total aplicado es el menor entre lo solicitado y ese techo.",
+      "adr": "003"
+    },
+    {
+      "article": "32.14.d), e), 32.15 y 32.16",
+      "summary": "Cada deducción y cada sumando se acotan en `$0`: una donación, una valoración, una cantidad destinada o una cuota íntegra negativas son datos fuera de dominio del llamador y una deducción en cuota es una minoración que nunca vale menos que cero. El recorte alcanza a las salidas y no a las entradas.",
+      "adr": "003"
+    },
+    {
+      "article": "32.14 y 32.15",
+      "summary": "El módulo no divide: ninguno de los artículos prorratea la deducción entre cotitulares, por meses o por miembros de una unidad familiar, así que no hace falta `Integer.max of (…, 1)`. Los ceros que colapsan los productos son la base de cada deducción, la cuota íntegra y la cuota líquida disponible, todos probados en $0 y $0.01.",
+      "adr": "003"
+    },
+    {
+      "article": "32.14.a) y b)",
+      "summary": "Una sola regla de cálculo por *scope*, sin `label` ni `exception`: no hay hipótesis alternativas que puedan concurrir sobre la misma salida y no hay condición negativa que silencie un `Conflict`.",
+      "adr": null
+    },
+    {
+      "article": "32.14.f) y 32.16",
+      "summary": "Las dos incompatibilidades quedan fuera del módulo como hechos del llamador: la de las letras a) y b) con las letras d) y e) enfrenta salidas del mismo módulo pero la `catala-metadata` congelada no recibe el dato que decide cuál aplica el contribuyente (duda 2), y el «crédito fiscal a que se refiere la Ley de Mecenazgo» del art. 32.16 no es una deducción ni un importe de la norma fijada (duda 3).",
+      "adr": null
+    },
+    {
+      "article": "32.14.h)",
+      "summary": "La letra h) es una obligación de suministro de información de las entidades beneficiarias, no una deducción: se copia el texto y no se modela.",
+      "adr": null
+    },
+    {
+      "article": "32.14, 32.15 y 32.16",
+      "summary": "Ninguno de los apartados de ADR que nombran La Rioja resuelve estos artículos: el ADR 006 §10 (art. 32.10), §11 (art. 32.9), §12 (arts. 32.2 y 32.11) y §13 (arts. 32.3 y 32.6) tratan preceptos distintos, de modo que se aplican la letra del BOE y las convenciones del ADR 003.",
+      "adr": "006"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "32.14.c)",
+      "summary": "El reparto del exceso sobre el límite conjunto de 500 euros entre las letras a) y b) no está publicado: el precepto solo fija el tope de la suma y el Manual de Renta 2025 no trae ningún ejemplo del art. 32.14 con las dos letras a la vez. El módulo aplica la letra a) primero, en el orden del texto, y deja el resto a la b); falta el contraste con Renta WEB o con una consulta de la DGT, y el Planner debería fijar el criterio para que el Oracle no tenga que adivinarlo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.14.f)",
+      "summary": "La incompatibilidad de las letras a) y b) con las letras d) y e) no se puede modelar con la `catala-metadata` congelada: no hay ninguna entrada que declare cuál de las dos familias aplica el contribuyente, y el Manual de Renta 2025 añade dos reglas de reparto (declaración conjunta con deducciones incompatibles de cada cónyuge y donaciones con cargo a la sociedad de gananciales) que necesitan datos de la unidad familiar. Hoy el llamador elige; si se quiere modelar, el Planner tiene que añadir la entrada o el ticket de cierre de la comunidad.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.16",
+      "summary": "La incompatibilidad con el crédito fiscal de la Ley de Mecenazgo de La Rioja no se modela: el crédito no es una deducción de este fragmento ni un importe de la norma fijada, y su vigencia es un hecho del llamador. Queda como dato de entrada si el ticket de cierre de la comunidad lo necesita.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_larioja_patronage_and_heritage_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_larioja_patronage_and_heritage_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 90.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.23
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.62
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.17
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-11 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.15
+    }
+  ]
+}
