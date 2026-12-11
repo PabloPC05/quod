@@ -1,0 +1,108 @@
+{
+  "ticket_id": "W2-AS-09",
+  "role": "coder",
+  "module": "Asturias_family_deductions",
+  "thresholds_verified": [
+    "$35,000.00",
+    "$45,000.00",
+    "183 días"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "11.1, párrafo segundo",
+      "summary": "El límite de 35.000 euros en individual y 45.000 en conjunta alcanza solo a la unidad que accede a la deducción por la equiparación del párrafo segundo; la que ostenta el título del párrafo primero no tiene límite. Se modela con `income_limit_required` (la entrada positiva `two_children_household_without_title`) y la condición `income_limit_required and income_limit_met`.",
+      "adr": "007 §8"
+    },
+    {
+      "article": "11.1, párrafo segundo, y 12.5",
+      "summary": "«No resulte superior» y «excedan de» son `<=`: el valor exacto del umbral da derecho y el céntimo siguiente lo quita. La base imponible es la suma de las bases general y del ahorro, con el signo que traigan, sin recortar una base negativa.",
+      "adr": "003 §1.1 y §4.1"
+    },
+    {
+      "article": "12.5",
+      "summary": "El apartado 5 tiene dos umbrales de 45.000 euros y se cumplen los dos: la base imponible y la suma de renta del período con las anualidades por alimentos exentas del art. 7.k LIRPF, que el módulo compone como base general más base del ahorro más `exempt_food_annuities`.",
+      "adr": null
+    },
+    {
+      "article": "11.1 a) y b), y 12.1",
+      "summary": "Las cuantías son importes legales en `money` —1.000, 2.000 y 500 euros—, no umbrales: la unidad equiparada del art. 11 percibe la cuantía de la categoría general porque la equiparación es «a familia numerosa de categoría general».",
+      "adr": null
+    },
+    {
+      "article": "11.2",
+      "summary": "La categoría del título de familia numerosa es un hecho del llamador: la decide la Ley 40/2003, que no está en `sources/MANIFEST.json`, y el módulo no la reconstruye. La entrada `two_children_household_without_title` es la vía de acceso, no la negación de otro hecho.",
+      "adr": "003 §4.2 y 007 §8 (alcance)"
+    },
+    {
+      "article": "11.3",
+      "summary": "El prorrateo por partes iguales se compone en `decimal` (`sharing_share`) con el número de contribuyentes con derecho, sin mirar si alcanzan el límite, y se blinda con `Integer.max of (…, 1)` para que un valor fuera de contrato no divida por cero; el único producto sobre `money` redondea una sola vez al céntimo (1.000 entre tres son 333,33).",
+      "adr": "003 §3.c.1, §3.d.1 y §4.4"
+    },
+    {
+      "article": "12.6",
+      "summary": "La custodia compartida excluye del supuesto de hecho y se escribe como `not (shared_custody)` dentro de la condición positiva que concede la deducción; no hay ningún `Conflict` que silenciar, igual que la exclusión del art. 15.3 de la Ley 5/2021 en `Andalucia_disability_deductions`.",
+      "adr": null
+    },
+    {
+      "article": "12.7",
+      "summary": "«Al menos 183 días al año» es `>= 183`: 183 días de convivencia dan derecho y 182 no, sobre el período impositivo de 2026 completo.",
+      "adr": "003 §1.1"
+    },
+    {
+      "article": "11 y 12",
+      "summary": "Sin derecho, importe cero: regla base de `$0` y la concesión como excepción encadenada bajo condición positiva, de modo que la deducción en cuota nunca resulta negativa (`Money.max of $0, …`).",
+      "adr": "003 §4.1"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "12.5",
+      "summary": "El segundo umbral mide «la suma de renta del período y anualidades por alimentos exentas». La spec congelada solo entrega las dos bases imponibles, así que el módulo compone ese importe como base general más base del ahorro más las anualidades exentas; la «renta del período» en sentido estricto se mide antes de las reducciones de los arts. 48 y 50 LIRPF, que no llegan al scope. Si el Integrador quiere el criterio exacto de la AEAT, hace falta una entrada adicional con la renta del período ya calculada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12.1, 12.2, 12.3 y 12.4",
+      "summary": "Que el contribuyente tenga descendientes a su cargo, que no conviva con terceros ajenos —salvo ascendientes del art. 59 LIRPF— y los requisitos de renta de los descendientes (8.000 euros) son precondiciones del llamador: la spec congelada no recibe ninguna de las tres y el módulo las da por acreditadas. Un llamador que invoque el scope sin comprobarlas obtendría la deducción.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_family_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 45.33
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_family_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 57.43
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_family_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.44
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.1
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.23
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-09 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.11
+    }
+  ]
+}

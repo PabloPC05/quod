@@ -1,0 +1,116 @@
+{
+  "ticket_id": "W2-AS-06",
+  "role": "oracle",
+  "module": "Asturias_home_acquisition_deductions",
+  "thresholds_verified": [
+    "$15,000.00",
+    "$5,000.00",
+    "$1,000.00",
+    "3%"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4.1",
+      "summary": "«podrán deducir el 3 por ciento de las cantidades satisfechas» se calcula en decimal y se convierte a money una sola vez (ADR 003 §3.d.1): 1.000,00 → 30,00; 5.000,00 → 150,00; 33,33 → 0,9999 → 1,00 (redondeo al céntimo, no truncamiento) y 0,01 → 0,0003 → 0,00. La frontera inferior del importe queda fijada en $0.00 y $0.01.",
+      "adr": "003"
+    },
+    {
+      "article": "4.5",
+      "summary": "«La base máxima de esta deducción será de 15 000 euros» es un tope de BASE, así que se aplica antes del producto: 0,03 × min(cantidades; 15.000,00). En euros el tope de la deducción es 450,00 y no 15.000,00. La frontera se fija en 14.999,99 → 449,9997 → $450.00, 15.000,00 → $450.00 y 15.000,01 → $450.00; el caso que discrimina el tope es 15.003,34 (sin acotar 450,10, acotado 450,00) y 20.000,00 (600,00 sin tope). «Hasta» incluye el extremo (ADR 003 §1.1).",
+      "adr": "003"
+    },
+    {
+      "article": "4.6",
+      "summary": "«la base máxima de la deducción se prorrateará entre ellos por partes iguales» recae sobre la base máxima y NO sobre las cantidades satisfechas ni sobre la deducción: la fórmula es 0,03 × min(A; 15.000,00 ÷ n), con la división dentro del min y la cadena en decimal (internal maximum_deduction_base content decimal en la spec congelada). El caso que discrimina la lectura es n = 2 con 1.000,00 satisfechos: prorratear la base máxima da $30.00 y prorratear la deducción o las cantidades daría $15.00. Con n = 2 el tope prorrateado es 7.500,00 y con n = 7 es 2.142,857142857… × 0,03 = 64,2857 → $64.29.",
+      "adr": null
+    },
+    {
+      "article": "6.1 y 6.2",
+      "summary": "«Hasta 5.000 euros en el ejercicio en el que se lleve a cabo la adquisición o rehabilitación» y «Hasta 1.000 euros en los ejercicios sucesivos» son topes de IMPORTE de la deducción, y el apartado 2 fija el límite máximo en el gasto efectivo cuando no los supera y prohíbe superarlos en ningún caso: la deducción es min(gasto efectivo; tope anual), es decir el 100 por 100 del gasto acotado. Fronteras: 4.999,99 → $4,999.99, 5.000,00 → $5,000.00, 5.000,01 → $5,000.00; y 999,99 → $999.99, 1.000,00 → $1,000.00, 1.000,01 → $1,000.00. El par que discrimina la entrada booleana del art. 6.1 es 1.000,01 en el primer ejercicio ($1,000.01) frente al mismo gasto en un ejercicio sucesivo ($1,000.00).",
+      "adr": null
+    },
+    {
+      "article": "6.6",
+      "summary": "«el importe máximo de la deducción se prorrateará entre ellos por partes iguales» se aplica DESPUÉS de acotar, al revés que el art. 4.6: min(E; tope) ÷ n. Con E = 6.000,00 y n = 2 el esperado es 5.000,00 ÷ 2 = $2,500.00 (no 3.000,00, que sería repartir sin tope) y con E = 10.000,00 y n = 3, 5.000,00 ÷ 3 = 1.666,666… → $1,666.67. La suma de las declaraciones no supera el tope del art. 6.1.",
+      "adr": null
+    },
+    {
+      "article": "4.1, 4.2 y 6.1",
+      "summary": "Los hechos acreditados del llamador no se recalculan (ADR 003 §4.2): el grado de discapacidad del art. 4.1 o el supuesto del art. 4.2 (cónyuge, ascendientes o descendientes, convivencia de más de 183 días y rentas de hasta 35.000 euros) llegan en qualifying_disability_requirement_met, y la consideración de vivienda protegida, la residencia habitual en el Principado y la acreditación del art. 4.3 dentro de eligible_expenditure / amounts_paid. Lo que sí se prueba es que el booleano frena la deducción: sin el hecho acreditado y con 15.000,00 satisfechos o con 20.000,00 entre tres, la salida es $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "4 y 6",
+      "summary": "Suelo $0 en toda deducción (ADR 003 §4.1): cantidad satisfecha de −5.000,00 (−150,00), de −0,01 y de −6.000,00 con prorrateo, y gasto efectivo de −1.000,00, −0,01 y −5.000,00 entre dos dan $0.00, nunca un importe negativo. Se acota la deducción y no la base.",
+      "adr": "003"
+    },
+    {
+      "article": "4.6 y 6.6",
+      "summary": "Divisores a salvo de cero: con taxpayers_sharing_deduction a 0 el módulo se comporta como un solo contribuyente (Integer.max of (n, 1)) y da el importe íntegro — 15.000,00 × 0,03 = $450.00 en el art. 4 y min(6.000,00; 5.000,00) = $5,000.00 en el art. 6 —, no $0.00 ni un importe indefinido; con −2 y −3 ocurre lo mismo, sin que el divisor negativo produzca un importe negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "2 (escala autonómica)",
+      "summary": "Los arts. 4 y 6 no contienen escala: no hay tramos que probar ni columna «Cuota íntegra» que contrastar. La comprobación de los tramos del art. 2 y de la divergencia de un céntimo que fija el ADR 007 §5 (base de 70.000,00 → $11,377.61 por tramos frente a 11.377,62 de la columna del BOE) corresponde a W2-AS-01, src/ccaa/tests/test_asturias_scale_oracle.catala_en.md, y se cita aquí como fuera de alcance.",
+      "adr": "007"
+    },
+    {
+      "article": "cierre del ticket (medida del Oracle)",
+      "summary": "Recálculo ciego de los 57 casos desde el texto fijado, sin ejecutar el módulo: las dos fórmulas de §2 y §3 (0,03 × min(A; 15.000,00 ÷ n) con suelo $0, y min(E; 5.000,00 o 1.000,00) ÷ n con suelo $0) reproducen los 57 valores esperados, incluidos los prorrateos con fracción (15.000 ÷ 7 → 64,29; 5.000 ÷ 3 → 1.666,67; 1.000 ÷ 3 → 333,33; 0,02 ÷ 3 → 0,01). Ningún caso se ha ajustado a lo que devuelve el módulo, que no se ha leído ni ejecutado.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.6, segunda frase",
+      "summary": "«No obstante, cuando los contribuyentes tengan distinto grado de parentesco con el ascendiente o descendiente, la aplicación de la reducción corresponderá a los de grado más cercano» no tiene entrada en la catala-metadata congelada: sólo existe taxpayers_sharing_deduction, que se interpreta como el número de contribuyentes CON DERECHO, ya resuelta la preferencia por el llamador. Es la única lectura que sostiene la spec (su comentario dice «entre los contribuyentes con derecho») y la que usan Madrid (W2-MA) y el transporte público asturiano al modelar el grado de parentesco: el módulo no puede deducir del texto quién es el más cercano sin un dato de parentesco. Si el Integrador quiere que la prelación sea comprobable desde el módulo, hace falta una entrada nueva (grado de parentesco o booleano de preferencia) y una spec nueva; mientras no exista, los casos de §6 fijan el reparto por partes iguales entre los que ya tienen derecho y el llamador responde de no invocar el scope para el contribuyente desplazado.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.2",
+      "summary": "El umbral de 35.000 euros de rentas del familiar conviviente («no tengan rentas anuales, incluidas las exentas, superiores a 35 000 euros», <= según ADR 003 §1.1) y los 183 días de convivencia quedan dentro del booleano qualifying_disability_requirement_met, de modo que este fichero no puede probar sus fronteras (35.000,00 / 35.000,01 ni 183 / 184 días). Se acepta como hecho del llamador (ADR 003 §4.2), pero conviene que el contrato del scope lo diga al lado de la entrada para que el recálculo del auditor sepa que la frontera no está cubierta por ningún test del ticket.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.1 y 6.1",
+      "summary": "«con residencia habitual en el Principado de Asturias» (art. 4.1) y «una vivienda habitual que tenga la consideración de protegida» (art. 6.1) no tienen booleano propio en la spec congelada: se suponen concurrentes cuando se invoca el scope. No cambia ninguna cifra de este fichero, pero es una precondición del llamador que el módulo debe documentar; si en el futuro se modela, ambos casos necesitan su propia frontera.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6.1 y 6.2",
+      "summary": "El apartado 1 fija «Hasta 5.000 euros en el ejercicio en el que se lleve a cabo la adquisición o rehabilitación» y el Manual práctico precisa (según la nota del Planner en docs/wave2_backlog/asturias.json) que en la rehabilitación el límite de 5.000 euros se aplica en cada ejercicio en que se lleve a cabo, hecho que la spec resume en el booleano first_year_of_acquisition_or_rehabilitation. El texto fijado del BOE no contiene esa precisión, así que el reparto entre «primer ejercicio» y «ejercicios sucesivos» es una decisión del Planner respaldada en el Manual y no en sources/: se acepta, pero no es verificable desde el texto legal y este fichero lo prueba sólo a través del booleano.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4 y 6 (redondeo)",
+      "summary": "Los dos scopes convierten una cadena en decimal a money una sola vez (ADR 003 §3.d.1), pero src/core/fiscal_types.catala_en.md §4.2 documenta el redondeo de las OPERACIONES sobre money, no el de la conversión final decimal → money en el empate exacto de medio céntimo. Ningún caso de este fichero cae en un empate (0,005 de deducción) a propósito, para que ninguna aserción dependa de esa política; si una implementación devolviera el empate hacia abajo, el hallazgo sería del núcleo y no de este módulo. El contraste con un caso real de Renta WEB que caiga en medio céntimo es lo que cerraría la duda.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 118
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-06 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (recálculo aritmético independiente de los 57 valores esperados con decimal.ROUND_HALF_UP a partir de las fórmulas de §2 y §3)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

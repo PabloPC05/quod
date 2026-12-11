@@ -388,6 +388,10 @@ CHEATSHEET = (
     "- En una escala el límite es del tramo inferior y la «cuota íntegra» del BOE cierra la comprobación\n"
     "  (ADR 003 §1.2).\n"
     "- Un test por frontera: cada umbral `u` en `u-0.01`, `u` y `u+0.01`; `$0` en `$0` y `$0.01`.\n"
+    "- Nunca una línea que empiece por `>` fuera de una directiva Catala (`> Module`, `> Using`,\n"
+    "  `> Include`): Catala lee cualquier `>` inicial como directiva de módulo. Las notas del BOE\n"
+    "  tipo `> <small>…</small>` se copian **sin el `>` inicial** (o sangradas), o el `typecheck`\n"
+    "  global rompe y el ticket entero se para.\n"
     "- Prohibido un `/tmp` fijo: `mktemp -d` o un directorio del worktree sin commitear.\n"
     "- Los ADR mandan: el de abajo resuelve tus artículos y tu módulo lo cumple; si la spec congelada\n"
     "  contradice el BOE, ábrelo como duda, no lo cambies.\n"
@@ -438,14 +442,17 @@ def extract_boe_excerpts(root: Path, ticket: dict) -> dict:
 
     Devuelve un dict con cinco listas y el recuento de líneas:
 
-    - `blocks`: `{label, ref, path, start, end, text, lines}` con el texto exacto de `sources/`, líneas
-      1-indexadas e inclusivas, listo para pegar byte a byte.
+    - `blocks`: `{label, ref, path, start, end, text, lines, blockquotes}` con el texto exacto de
+      `sources/`, líneas 1-indexadas e inclusivas, listo para pegar byte a byte. `blockquotes` cuenta
+      las líneas que empiezan por `>` (notas del BOE tipo `> <small>…</small>`): Catala las lee como
+      directivas de módulo, así que hay que quitarles el `>` al copiarlas.
     - `excluded`: las etiquetas de redacción 2027. **Su texto no se lee**: van como aviso
       «EXCLUIDO (redacción 2027, NO copiar)».
     - `optional`: referencias sin `:A-B` (una ruta con su artículo entre paréntesis) o rutas que no
       existen en este checkout. Se citan como lectura opcional y no fallan.
     - `omitted`: bloques que no caben en `BOE_EXCERPT_LINE_CEILING`, con su número de líneas.
-    - `total_lines`, `ceiling`: lo que se ha incrustado y el techo que se aplicó.
+    - `total_lines`, `blockquote_lines`, `ceiling`: lo que se ha incrustado, cuántas líneas del
+      extracto empiezan por `>` y el techo que se aplicó.
     """
     blocks: list[dict] = []
     excluded: list[dict] = []
@@ -489,6 +496,7 @@ def extract_boe_excerpts(root: Path, ticket: dict) -> dict:
                 "end": end,
                 "text": "\n".join(lines),
                 "lines": len(lines),
+                "blockquotes": sum(1 for line in lines if line.startswith(">")),
             }
         )
         total += len(lines)
@@ -499,6 +507,7 @@ def extract_boe_excerpts(root: Path, ticket: dict) -> dict:
         "optional": optional,
         "omitted": omitted,
         "total_lines": total,
+        "blockquote_lines": sum(block["blockquotes"] for block in blocks),
         "ceiling": BOE_EXCERPT_LINE_CEILING,
     }
 
@@ -527,6 +536,18 @@ def render_boe_excerpts(excerpts: dict, norm_line: str = "") -> str:
             "léelo en la norma fijada y cita las líneas en el cierre.\n"
         )
     parts = [f"## Texto literal fijado del BOE (listo para copiar byte a byte)\n\n{norm}{count}"]
+    if excerpts.get("blockquote_lines"):
+        # Las notas del BOE vienen a veces como `> <small>…</small>`. Catala lee cualquier línea
+        # que empiece por `>` como directiva de módulo, así que el aviso va aquí, en el encabezado
+        # del bloque, sin tocar ni una línea del extracto (es texto literal y los tests lo comparan
+        # byte a byte contra `sources/`).
+        parts.append(
+            f"Ninguna de las {excerpts['blockquote_lines']} línea(s) de este extracto que empiezan\n"
+            "por `>` es una directiva de módulo: son notas del BOE (`> <small>…</small>`). Al\n"
+            "copiarlas a un `.catala_en.md`, **quita el `>` inicial** o sangra la línea: Catala\n"
+            "trata cualquier `>` inicial como directiva (`> Module`, `> Using`, `> Include`) y rompe\n"
+            "el `typecheck` global.\n"
+        )
     for block in excerpts["blocks"]:
         fence = _fence_for(block["text"])
         parts.append(
@@ -969,9 +990,11 @@ Puerta de cierre, en este orden y con **una sola** invocación a `nix develop`:
    contra `sources/` en 0,3 s. Si este checkout aún no tiene `--file` (llega con la fusión de
    `Pipe 3/4` y responde «unrecognized arguments»), corre `python3 scripts/check_legal_text.py` sin
    argumentos (~58 s) y espera: no lo omitas.
-3. `python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/orchestrate_wave2.py verify-scope {ticket_id} --role coder`
+3. `python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/check_boundaries.py && python3 scripts/orchestrate_wave2.py verify-scope {ticket_id} --role coder`
    — el texto legal ya lo comprobó el paso 2 (de ahí `--skip-legal-text`) y el índice de símbolos y la
-   puerta de cierres los completa el Integrador al fusionar.
+   puerta de cierres los completa el Integrador al fusionar. `check_boundaries.py` es la puerta de
+   las fronteras: cada umbral `u` en `u-0.01`, `u` y `u+0.01`, y la evidencia de las clases de borde
+   que declara el ticket; si tu fichero no la cubre, el cruce automático no puede dar verde.
 
 No corras `clerk test` de otros módulos ni `--backend ocaml|python|c`: son de sus tickets y del cruce.
 
@@ -982,6 +1005,8 @@ Escribe `{report_path(ticket_id, 'coder')}` con el esquema de `docs/ticket_repor
 (con `adr` cuando la decisión se apoye en un ADR), `open_doubts` y `checks_run` con `status` y
 `duration_seconds` medidos.
 **No uses ficheros compartidos en `/tmp`** (copias de seguridad, sondas, borradores): otros agentes trabajan en paralelo y se pisan. Usa un directorio propio creado con `mktemp -d` o uno dentro de tu worktree que no commitees. Antes de commitear, comprueba que tu fichero empieza por `> Using` de TU módulo y que sus scopes llevan TU prefijo.
+
+**Ninguna otra línea de tu fichero puede empezar por `>`**: fuera de las directivas Catala (`> Module`, `> Using`, `> Include`), Catala lee cualquier `>` inicial como directiva de módulo y el `typecheck` global rompe. Las notas del BOE tipo `> <small>…</small>` que copies del extracto van **sin el `>` inicial** o sangradas.
 Commits en español en la rama del worktree; sin push ni PR."""
 
 
@@ -1043,11 +1068,17 @@ compilaciones a la vez (`flock`) y el script espera su plaza; no lo saltes ni la
    dos ramas.
 3. `python3 scripts/orchestrate_wave2.py verify-scope {ticket_id} --role oracle`: solo puedes
    haber tocado `{oracle_test_file}` y `{report_path(ticket_id, 'oracle')}`.
-4. Escribe `{report_path(ticket_id, 'oracle')}` con `docs/ticket_reports/schema.json`, con
+4. `python3 scripts/check_boundaries.py`: es la puerta de las fronteras de tu fichero. Cada umbral
+   `u` del ticket necesita `u-0.01`, `u` y `u+0.01`, y cada clase de borde declarada su evidencia
+   (importe negativo literal, divisor a `$0`/`0`, lista vacía y lista de un solo elemento, y fecha de
+   fin de mes o 29 de febrero bisiesto). Si falta alguna, el cruce automático no puede dar verde.
+5. Escribe `{report_path(ticket_id, 'oracle')}` con `docs/ticket_reports/schema.json`, con
    `open_doubts` para cada discrepancia entre la spec congelada y el texto legal (severidad
    `alta` y `needs_adr: true` si la spec contradice el BOE).
 
 **No uses ficheros compartidos en `/tmp`** (copias de seguridad, sondas, borradores): otros agentes trabajan en paralelo y se pisan. Usa un directorio propio creado con `mktemp -d` o uno dentro de tu worktree que no commitees. Antes de commitear, comprueba que tu fichero empieza por `> Using` de TU módulo y que sus scopes llevan TU prefijo.
+
+**Ninguna otra línea de tu fichero puede empezar por `>`**: fuera de las directivas Catala (`> Module`, `> Using`, `> Include`), Catala lee cualquier `>` inicial como directiva de módulo y el `typecheck` global rompe. Las notas del BOE tipo `> <small>…</small>` que copies del extracto van **sin el `>` inicial** o sangradas.
 Commits en español en la rama del worktree; sin push ni PR. En el informe, di qué casos escribiste,
 con el cálculo a mano de cada valor esperado desde el BOE, para que la auditoría *streaming* los
 cruce con la implementación."""

@@ -1,0 +1,103 @@
+{
+  "ticket_id": "W2-CV-19",
+  "role": "coder",
+  "module": "Valencia_electric_vehicle_deduction",
+  "thresholds_verified": [
+    "10 %: el tipo de la deducción se prueba en su punto exacto (10 por 100 de $20,000.00 = $2,000.00) y con un coeficiente fraccionario, y el incremento del 10 por 100 de la base máxima se prueba con un máximo subvencionable de $1,000.00, que da una base de $1,100.00 y una deducción de $110.00",
+    "base máxima $1,100.00, con su frontera en $1,099.99, $1,100.00 y $1,100.01 sobre el importe destinado",
+    "$0 y $0.01: el 10 por 100 de un céntimo son 0,001 euros y redondea a $0; ninguna de las dos salidas es negativa",
+    "subvención pública: se excluye de la base máxima ($1,100.00 − $500.00 = $600.00, deducción $60.00), la agota en cero ($0) y el exceso de subvención también da $0",
+    "coeficiente del art. 4.Cinco: 0,5 minora el importe de $2,000.00 a $1,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "Valencia 4.Uno.y), párrafo segundo",
+      "summary": "La base máxima de la deducción es `maximum_subsidised_amount × 1,10 − public_subsidy_amount`, acotada en cero: «La base máxima ... estará constituida por el importe máximo subvencionable ... incrementado en un 10 %, del que se excluirá la parte de la adquisición financiada con subvenciones o ayudas públicas». El importe subvencionable por tipo de vehículo no está en el BOE y entra como dato del llamador.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.y), párrafo primero",
+      "summary": "La deducción es el 10 por 100 de la base acotada: `min(vehicle_amount, maximum_deductible_base)`, de modo que la adquisición nunca supera la base máxima legal.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.y), párrafo tercero",
+      "summary": "«Por periodo impositivo cada contribuyente podrá deducirse las cantidades destinadas a la adquisición de un único vehículo»: el scope recibe el importe de un solo vehículo y no una lista; si hay varias adquisiciones, el llamador entrega el vehículo que devenga la deducción y no las suma.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Cinco.1",
+      "summary": "ADR 005 §12 clasifica la letra y) entre las deducciones de cuantía fija a efectos de la minoración, así que el coeficiente multiplica el importe del 10 por 100 y no la base máxima. El coeficiente llega calculado del ticket W2-CV-03.",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.y), párrafo primero, y 4.Cuatro, párrafo primero",
+      "summary": "El perímetro de renta del párrafo primero del apartado cuatro entra como hecho del llamador en `general_income_limit_met`; sin él la deducción es cero aunque la adquisición y la base estén completas.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.y)",
+      "summary": "Redondeo único (ADR 003 §3.d.1): la base máxima se compone en `decimal` —incremento del 10 por 100 y exclusión de la subvención— y se convierte a `money` una sola vez; el 10 por 100, el mínimo y el coeficiente se arrastran en `decimal` y la salida se convierte una sola vez. Nunca hay dos productos ni divisiones encadenados sobre `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.y), datos fuera de dominio",
+      "summary": "Un importe destinado, una base máxima o un coeficiente negativos están fuera de dominio y la salida se acota en cero: una deducción en cuota es una minoración y su importe no es negativo (ADR 003 §4.1).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Valencia 4.Uno.y), párrafo segundo",
+      "summary": "El BOE no publica el «importe máximo subvencionable para cada tipo de vehículo» de la Orden 5/2020: es un dato del llamador (`maximum_subsidised_amount`). Si la Orden se actualiza, el módulo no cambia, pero el llamador debe aportar el importe vigente en 2026. Queda pendiente de contraste con Renta WEB o el Manual para confirmar que el incremento del 10 por 100 y la exclusión de la subvención se aplican en ese orden.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.y), párrafo primero",
+      "summary": "El 10 por 100 es un tipo, no un umbral en euros, así que sus puntos `u-0.01`, `u` y `u+0.01` no se pueden expresar sobre el tipo. Su frontera se acredita con el tipo exacto, con el incremento del 10 por 100 de la base y con la frontera en dinero de la base máxima ($1,099.99, $1,100.00, $1,100.01). `check_boundaries.py` no exige puntos de frontera en dinero para un umbral porcentual.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_valencia_electric_vehicle_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 27
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_valencia_electric_vehicle_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 365
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_electric_vehicle_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.36
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 2
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-19 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.3
+    }
+  ]
+}

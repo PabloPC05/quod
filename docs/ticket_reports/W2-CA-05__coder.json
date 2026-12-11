@@ -1,0 +1,133 @@
+{
+  "ticket_id": "W2-CA-05",
+  "role": "coder",
+  "module": "Canarias_cultural_and_nonprofit_donations",
+  "thresholds_verified": [
+    "$150.00",
+    "$3,000.00",
+    "$50,000.00",
+    "10 %",
+    "15 %",
+    "17,5 %",
+    "20 %",
+    "5 %"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4 bis",
+      "summary": "Las seis bases máximas del art. 4 bis son topes de la base y no de la deducción: la deducción es el 15 por 100 de cada base ya acotada (60.000,00 euros de donación a la Administración pública canaria dan 7.500,00 y no 9.000,00). Es la misma lectura del art. 110-12 aragonés.",
+      "adr": null
+    },
+    {
+      "article": "4 bis",
+      "summary": "El límite del 5 por 100 de la cuota íntegra autonómica es uno solo para todo el artículo, porque la cabecera lo enuncia antes de las letras, y opera sobre la deducción resultante: min(15 % × bases acotadas, 5 % × cuota). En tributación conjunta se calcula sobre la cuota conjunta.",
+      "adr": null
+    },
+    {
+      "article": "4 ter.1",
+      "summary": "La escala del art. 4 ter.1 se aplica por entidad beneficiaria y no sobre una bolsa única del contribuyente: el tramo del 20 por 100 y el del 17,5 por 100 son «en favor de esa misma entidad», así que la entrada es una lista con un elemento por entidad.",
+      "adr": null
+    },
+    {
+      "article": "4 ter.1",
+      "summary": "El límite de los 150 euros pertenece al tramo inferior y «exceda de 150 euros» empieza por encima: con 150,00 euros exactos los 150,00 llevan el 20 por 100 y no queda resto.",
+      "adr": "003"
+    },
+    {
+      "article": "4 ter.2",
+      "summary": "«La base liquidable del contribuyente» es la suma de la base liquidable general y de la del ahorro (arts. 50 y 51 LIRPF); el caso de control del ADR 006 §5 da 382,50 euros y no los 307,50 de contar solo la base general.",
+      "adr": "006"
+    },
+    {
+      "article": "4 ter.2",
+      "summary": "Cuando el 10 por 100 recorta la base, el exceso se reparte entre entidades en proporción a la base de cada una con `base_scale_factor` en decimal, acotado en [0, 1] y sin redondear, porque el texto no privilegia ninguna entidad y llevan tipos distintos.",
+      "adr": "003"
+    },
+    {
+      "article": "4 bis",
+      "summary": "Un solo redondeo por resultado legal: en el art. 4 bis el 15 por 100 se compone en decimal sobre la suma de bases acotadas (céntimos exactos) y se convierte a money una sola vez al aplicar el límite del 5 por 100.",
+      "adr": "003"
+    },
+    {
+      "article": "4 ter.1",
+      "summary": "Un solo redondeo por resultado legal: la escala entera del art. 4 ter —20 por 100 del tramo bajo, 15 por 100 o 17,5 por 100 del resto y el prorrateo del exceso— se arrastra en decimal sobre todas las entidades y se convierte a money una sola vez en la salida.",
+      "adr": "003"
+    },
+    {
+      "article": "4 bis",
+      "summary": "Suelo en $0 por cada base de entrada, por cada base del art. 4 bis y en las dos salidas: una deducción en cuota nunca es una minoración negativa y un donativo negativo de una entidad no resta de las demás.",
+      "adr": "003"
+    },
+    {
+      "article": "4 ter.2",
+      "summary": "El cociente de `base_scale_factor` no divide cuando la base que se reparte es cero (lista vacía o todas las entidades en $0.00): la rama explícita del cero vale 1.0 y el techo del 10 por 100 no recorta una base nula.",
+      "adr": "003"
+    },
+    {
+      "article": "4 ter.2",
+      "summary": "La base de la deducción de la Ley 49/2002 no está en sources/: entra como dato del llamador (el importe del donativo a cada entidad ya con derecho a deducción). Lo fijado —la escala de tipos y el 10 por 100— sí se modela.",
+      "adr": "003"
+    },
+    {
+      "article": "4 ter.3",
+      "summary": "La incompatibilidad del art. 4 ter.3 con los arts. 3 y 4 bis sobre las mismas cantidades aportadas a los mismos beneficiarios la resuelve el llamador: las tres deducciones viven en tickets distintos y el módulo no la modela con condiciones negativas.",
+      "adr": "004"
+    },
+    {
+      "article": "5",
+      "summary": "Los requisitos de certificación del art. 5 —certificación de la entidad donataria, identificación del proyecto de interés cultural, deportivo, de investigación o docente y carácter irrevocable de la donación— son hechos acreditados que la spec congelada no recibe: el módulo no los reconstruye ni los enmascara.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4 ter.2",
+      "summary": "El techo del 10 por 100 se materializa en `deduction_base_limit` como un importe en money, redondeado a céntimos, y la base de las entidades se compara con él en money. El ADR 003 §3.a pide comparar en decimal las condiciones con porcentaje: cuando el 10 % de la base liquidable tiene fracción de céntimo (por ejemplo 29.999,99 → 2.999,999) las dos lecturas pueden separarse en un céntimo de base. Se sigue el precedente del art. 69.1 LIRPF en `State_deductions.DonationsDeduction` (§3.c.2: es un importe que la ley nombra) y queda abierta la duda hasta que el Oracle fije un caso con fracción de céntimo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4 bis",
+      "summary": "Las bases máximas del art. 4 bis son «por periodo impositivo» y el Manual de Renta 2025 las describe «por período impositivo y contribuyente»: en tributación conjunta cada contribuyente aplicaría su propio máximo y el 5 por 100 se calcularía sobre la cuota conjunta. Esa atribución no está en el texto fijado y el módulo no la practica: recibe las seis bases ya atribuidas al contribuyente. Falta contraste con Renta WEB.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_canarias_cultural_and_nonprofit_donations.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 25.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_canarias_cultural_and_nonprofit_donations.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 64.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/canarias_cultural_and_nonprofit_donations.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.45
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.36
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.33
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-05 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.21
+    }
+  ]
+}

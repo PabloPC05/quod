@@ -1,0 +1,154 @@
+{
+  "ticket_id": "W2-CA-16",
+  "role": "oracle",
+  "module": "Canarias_relocation_and_unemployment_deductions",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$300.00",
+    "$46,455.00",
+    "$61,770.00",
+    "$120.00",
+    "$15,876.00",
+    "$22,000.00",
+    "$1,600.00",
+    "seis meses"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "8.1 y 8.2",
+      "summary": "La cuantía es 300,00 euros por cada contribuyente que traslada su residencia y genera derecho, y el tope es de cuota y agregado: min(300,00 × n; parte autonómica de la cuota íntegra de rendimientos del trabajo y de actividades económicas). Con un trasladado y tope holgado, 300,00; con dos en conjunta y tope 599,99, 599,99; con dos y tope 600,00, 600,00; con tres y tope 5.000,00, 900,00. El tope no se reparte entre contribuyentes: es el que «corresponda a las personas contribuyentes que generen derecho», un único importe.",
+      "adr": null
+    },
+    {
+      "article": "8.1",
+      "summary": "La cuantía sale del conteo y no de la modalidad: el art. 8.1 no condiciona los 300 euros a la tributación conjunta y el art. 8.2 solo aclara que en conjunta se aplica a cada uno. Caso de coherencia con el conteo a dos y filing_mode individual: 300,00 × 2 = 600,00.",
+      "adr": null
+    },
+    {
+      "article": "8.4",
+      "summary": "«no hayan obtenido rentas […] por importe superior a 46.455 euros» es `<=`: 46.455,00 exactos tienen derecho y 46.455,01 no. Se prueba en 46.454,99 / 46.455,00 / 46.455,01 en individual y en 61.769,99 / 61.770,00 / 61.770,01 en conjunta. El mismo importe de 50.000,00 da 0,00 en individual y 300,00 en conjunta, que es el discriminador de que el umbral depende de filing_mode.",
+      "adr": "003"
+    },
+    {
+      "article": "8.4 y 17",
+      "summary": "«Rentas» es la base imponible general más la del ahorro (art. 17: las referencias a «renta» se entienden hechas a la base imponible general y del ahorro), y el ADR 006 §5 fija esa misma lectura. Los casos 20.000,00 de general + 26.455,01 de ahorro (46.455,01 → 0,00) y 20.000,00 + 26.454,99 (46.454,99 → 300,00) discriminan la suma frente a mirar solo la base general.",
+      "adr": "006"
+    },
+    {
+      "article": "8.4",
+      "summary": "El requisito de renta es de la unidad familiar, no de cada contribuyente con derecho: con 61.770,01 y dos trasladados en conjunta la deducción cae entera, de 600,00 a 0,00, y no solo la de uno.",
+      "adr": null
+    },
+    {
+      "article": "16 bis",
+      "summary": "Los 120 euros son por cada contribuyente desempleado con derecho (120,00 × n) y los tres guiones son copulativos («siempre que concurran todos los siguientes requisitos»): con dos desempleados y un rendimiento de 15.000,00 el resultado es 0,00, no 240,00 ni 120,00. El tramo de rendimientos del guion segundo no se dobla en conjunta, porque el texto dice que es el mismo «tanto en tributación individual como en tributación conjunta» y el scope no recibe filing_mode.",
+      "adr": null
+    },
+    {
+      "article": "16 bis, guion primero",
+      "summary": "«durante más de seis meses del periodo impositivo» es `> 6` sobre la entrada entera legal_unemployment_months: seis meses exactos NO cumplen (0,00) y siete sí (120,00); cero y cinco tampoco.",
+      "adr": "003"
+    },
+    {
+      "article": "16 bis, guion segundo",
+      "summary": "«superior a 15.876 euros e igual o inferior a 22.000» es 15.876,00 < x <= 22.000,00: 15.875,99 y 15.876,00 no cumplen, 15.876,01 sí; 22.000,00 sí y 22.000,01 no. Los seis puntos se prueban con las demás condiciones cumplidas.",
+      "adr": "003"
+    },
+    {
+      "article": "16 bis, guion tercero",
+      "summary": "La base del requisito es general_tax_base + savings_tax_base − employment_income_in_tax_base y se compara con `<= 1.600,00` («no podrá superar»): 1.599,99 cumple, 1.600,00 cumple, 1.600,01 no. Se prueba en las dos formas (resta explícita 12.600,00 − 11.000,00 y resto directo 1.599,99 / 1.600,01) y se discrimina que el ahorro entra en la suma (1.000,00 + 600,01 = 1.600,01 → 0,00). Un resto negativo (2.000,00 de rendimientos imputados a la base por encima de la base) también cumple: el guion es un techo, no un suelo.",
+      "adr": null
+    },
+    {
+      "article": "8 y 16 bis",
+      "summary": "Suelo de 0,00 en las dos deducciones (ADR 003 §4.1 y rounding_notes del ticket): un tope de cuota de −100,00 da 0,00 y un conteo de −1 da 0,00 en los dos scopes. Ningún importe negativo de entrada produce una deducción que sume a la cuota.",
+      "adr": "003"
+    },
+    {
+      "article": "8 y 16 bis",
+      "summary": "No hay cadena de excepciones: el art. 8.4 es un requisito de acceso («Solo tendrán derecho») y los tres guiones del art. 16 bis son copulativos, así que ningún supuesto prevalece sobre otro y el módulo no necesita label/exception. La prueba es el conjunto de casos de requisito fallido en solitario (46.455,01 con conteo y tope intactos; seis meses; 22.000,01; 1.600,01; rendimiento fuera de tramo con dos desempleados), en los que solo falla una condición y el resultado baja a 0,00.",
+      "adr": null
+    },
+    {
+      "article": "8 y 16 bis",
+      "summary": "El ticket no tiene escala autonómica ni columna «Cuota íntegra» que contrastar: la cuota llega ya calculada en regional_gross_tax_from_employment_and_business_income y solo actúa como tope. Los tramos y su coherencia se prueban en test_canarias_scale_oracle.catala_en.md (W2-CA-01).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Evidencia de las clases de entrada del ticket: negative_money con un importe negativo literal en cada magnitud de dinero (tope de cuota, base general, base del ahorro, rendimientos íntegros y rendimientos imputados a la base) y zero_divisor con el conteo de contribuyentes (zero_divisor_fields: [\"contributor\"]) a 0 en los dos scopes, solo y combinado con el tope a $0,00. Ninguno de los dos artículos divide, así que la clase se cubre en la frontera del producto.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "8.4",
+      "summary": "El art. 8.4 mide las rentas «en el periodo impositivo en el que se origina el derecho a la deducción», pero la deducción se aplica en el año del traslado y en el siguiente, y el scope recibe general_tax_base y savings_tax_base del ejercicio que está calculando: en el segundo año el llamador tiene que pasar las bases del año del traslado, y la catala-metadata no lo dice. Los tests usan las mismas bases en los dos ejercicios. Falta que la spec documente el contrato o que el llamador lo garantice.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16 bis, guion primero",
+      "summary": "legal_unemployment_months es un entero de meses y la ley habla de «más de seis meses»: seis meses y un día cumple y no se puede expresar con la entrada congelada. Los tests fijan 6 (no cumple) y 7 (cumple) y dejan el mes parcial fuera de dominio; si el llamador redondea hacia abajo perdería casos con derecho.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16 bis, guion tercero",
+      "summary": "El guion tercero puede leerse como la base imponible entera (general y del ahorro) en lugar de la base menos «la parte correspondiente a los rendimientos del trabajo». Los tests esperan la resta: 12.600,00 de base con 11.000,00 de rendimientos del trabajo imputados da 1.600,00 y concede 120,00, y un resto negativo también cumple. Si el módulo comparase la base sin restar, los casos de resta explícita fallarían.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16 bis",
+      "summary": "La spec no tiene entrada para «perciban prestaciones por desempleo» ni para «estar en situación legal de desempleo»: se dan por acreditados dentro de unemployed_contributors_count. Un contribuyente contado como desempleado pero sin prestación percibiría 120,00 en el modelo; la regularización es del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "8.1 y 8.3",
+      "summary": "La permanencia en la isla de destino «durante el año […] y los tres siguientes» y la integración de lo deducido con intereses de demora si se incumple no se modelan: son hechos acreditados y regularización posterior, como ya recogen las notes del ticket. Los tests suponen la permanencia cumplida.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "8.2",
+      "summary": "En tributación conjunta el límite es «el que corresponda a las personas contribuyentes que generen derecho»; la spec lo reduce a un único importe agregado y el ADR/Manual lo confirman, pero no hay caso publicado que lo contraste con Renta WEB. El caso de dos trasladados con el tope justo en 600,00 es la lectura que se fija aquí.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "8.2",
+      "summary": "Ninguno de los dos artículos tiene tope de cuota propio en el scope del art. 16 bis: los 120,00 por desempleado no se acotan contra ninguna cuota íntegra autonómica, aunque el art. 18.1 del mismo texto limita el conjunto del capítulo a la cuota íntegra. Si un llamador sumase las deducciones sin ese límite el resultado podría exceder la cuota; el recorte es del módulo de límites (W2-CA-03/W2-CA-07), no de este.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-16 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Canarias_relocation_and_unemployment_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5; el cruce lo hace la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

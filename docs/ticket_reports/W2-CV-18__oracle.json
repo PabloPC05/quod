@@ -1,0 +1,155 @@
+{
+  "ticket_id": "W2-CV-18",
+  "role": "oracle",
+  "module": "Valencia_cultural_and_music_deductions",
+  "thresholds_verified": [
+    "21 %",
+    "$50,000.00",
+    "$49,999.99",
+    "$50,000.01",
+    "$165.00",
+    "$164.99",
+    "$165.01",
+    "$60,000.00",
+    "$59,999.99",
+    "$60,000.01",
+    "$72,000.00",
+    "$71,999.99",
+    "$72,000.01",
+    "$78,000.00",
+    "$77,999.99",
+    "$78,000.01",
+    "$150.00",
+    "$149.99",
+    "$150.01",
+    "$54,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.x",
+      "summary": "«La base máxima de la deducción … será de 165 €» es un tope sobre la BASE, no sobre la cuota: se recorta la cantidad de abonos a 165,00 y después se aplica el 21 %, luego el máximo legal es 0,21 × 165,00 = 34,65. Mismo criterio que la decisión del fragmento para W2-CV-09 («base máxima … es un tope sobre la BASE … el porcentaje se aplica después del tope»). Caso discriminante: 1.000,00 de abonos dan 34,65 (no 165,00 ni 210,00).",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.x",
+      "summary": "Corrección de la verificación anterior: el caso del tipo no puede usar 300,00 de abonos, porque con la base topada en 165,00 el texto no da 21 % × 300,00 = 63,00 sino 34,65. El caso `Voucher_Rate_Exact` se recalcula con 120,00 → 21 % × 120,00 = 25,20, importe por debajo del tope, de modo que mide el tipo y no la base máxima.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.x",
+      "summary": "«Rentas inferiores a 50.000 €» es un umbral estricto: 49.999,99 deduce y 50.000,00 no; una renta negativa también es inferior al umbral. La renta es la suma de la base liquidable general y de la de ahorro, y llega como combined_taxable_base.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.ae",
+      "summary": "El coeficiente del número 2.º minora el LÍMITE de 150 euros y no el resultado: el BOE dice «multiplicar el límite de deducción por un porcentaje» y ADR 005 §12 lo confirma. Caso de control: coeficiente 0,5 y 200,00 de gasto dan 75,00 (no 37,50).",
+      "adr": "005"
+    },
+    {
+      "article": "4.Uno.ae",
+      "summary": "Las cinco clases de gasto de las letras a) a e) se suman en una sola base con el límite único de 150 euros; el contrato congelado recibe la suma como musical_expenses_amount, de modo que el scope no distingue la naturaleza del gasto.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.ae, número 3.º",
+      "summary": "Corrección de esta entrega, y es la que estaba mal: el prorrateo alcanza a la BASE y se hace ANTES del tope de 150, de modo que cada declarante acota su propia parte — min(gasto ÷ declarantes; 150 × coeficiente) — y no min(gasto; 150 × coeficiente) ÷ declarantes. El número 3.º manda prorratear «la base de la deducción», que son las cantidades satisfechas y no han pasado aún por el límite, y acto seguido fija el límite «por contribuyente»; acotar la base conjunta antes de repartir convertiría ese límite por contribuyente en un límite compartido por la unidad familiar. El precedente del ADR 007 §6 (arts. 14.3 y 14.4 de Asturias) no se traslada: allí lo que se prorratea es «la deducción» ya topada, aquí «la base». Casos corregidos: coeficiente 0,5, gasto 200,00 y n = 3 → 66,67 (antes 25,00); coeficiente 0,9999, gasto 400,00 y n = 2 → 149,99 (antes 74,99 con gasto 200,00); coeficiente 1,0, gasto 149,99 y n = 2 → 75,00 (antes 74,85 con coeficiente 0,998).",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.ae",
+      "summary": "Un solo redondeo por resultado legal (ADR 003 §3.d.1): el reparto se arrastra en decimal y no se redondea antes (200,00 ÷ 3 = 66,6667 → 66,67; con 0,33 daría 66,00), la división que cae en el medio céntimo redondea al alza (149,99 ÷ 2 = 74,995 → 75,00) y el límite conserva sus milésimas hasta el último paso (150,00 × 0,9999 = 149,985 → 149,99).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.ae, número 3.º",
+      "summary": "El reparto «por partes iguales» divide la base entre los declarantes con derecho; con taxpayers_sharing_deduction = 0 se aplica la convención de la casa: un divisor nulo no reparte, no anula (W2-CV-04, W2-CV-05, W2-CV-08), y el importe legal queda íntegro.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.ae, número 2.º",
+      "summary": "Los umbrales 54.000/60.000 (individual) y 72.000/78.000 (conjunta) no son entradas de este scope: high_income_limit_met y high_income_deduction_coefficient llegan ya resueltos de W2-CV-03. Se prueban como el booleano y los valores extremos del coeficiente que producen esas bases (1,0 en el suelo, 0,0 en el techo, casi 0 un céntimo antes). La frontera exacta del intervalo corresponde al Oracle de W2-CV-03.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.x y 4.Uno.ae",
+      "summary": "Ninguna deducción en cuota puede ser negativa (ADR 003 §4.1): un importe negativo o un coeficiente negativo producen un resultado acotado en $0.00, comprobado además con la cota > -$0.01.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Uno.ae, número 3.º",
+      "summary": "Documental: el ADR 007 §6 resuelve el orden tope/prorrateo para los arts. 14.3 y 14.4 de Asturias a favor de acotar primero, porque allí se prorratea «la deducción». En las letras valencianas con esta cláusula (4.Uno.g, 4.Uno.h, 4.Uno.ac, 4.Uno.ad y 4.Uno.ae) lo que se prorratea es «la base de la deducción», de modo que el tope se aplica después, a la parte de cada declarante. Convendría que un ADR dejara escrita la diferencia entre las dos redacciones, para que nadie reaplique la regla asturiana a la valenciana: no bloquea nada porque las dos ramas del ticket ya coinciden en las cifras.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.ae, número 3.º",
+      "summary": "El texto no regula taxpayers_sharing_deduction = 0 y la precondición congelada es >= 1. Los tests aplican la convención de la casa (el divisor nulo no reparte: el importe queda íntegro). Si el Coder optara por anular la deducción, Test_Oracle_Valencia_W2CV18_Music_Sharing_Zero_No_Prorate fallaría; ADR 003 §4.4 lo deja como error del llamador y no fija resultado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.ae, número 2.º",
+      "summary": "En el valor exacto de 60.000,00 individuales (78.000,00 conjuntos) el texto dice «no debe superar», luego high_income_limit_met debería ser true y el coeficiente 0; el resultado es 0,00 en cualquier caso. Se deja constancia para que W2-CV-03 fije el booleano en el límite exacto y no un céntimo antes; no cambia la deducción de este ticket.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git worktree add --detach <tmp> wave2/W2-CV-18/coder-r1 && git merge wave2/W2-CV-18/oracle-r2-r1",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_valencia_cultural_and_music_deductions_oracle.catala_en.md (worktree de cruce, entrega anterior: 38/41, los tres casos de orden tope/prorrateo en rojo)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_valencia_cultural_and_music_deductions_oracle.catala_en.md (worktree de cruce, tras corregir los tres casos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_valencia_cultural_and_music_deductions_oracle.catala_en.md (worktree de cruce, 41/41)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python src/ccaa/tests/test_valencia_cultural_and_music_deductions_oracle.catala_en.md (worktree de cruce, 41/41)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_valencia_cultural_and_music_deductions_oracle.catala_en.md (worktree de cruce, 41/41)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-18 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CV-18 --coder-branch wave2/W2-CV-18/coder-r1 --oracle-branch review/W2-CV-18-oracle --base main --json (rerun del auditor: oracle 41/41 y coder 26/26 en ocaml, python y c; typecheck ok; sin huecos de fronteras ni de clases de borde)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

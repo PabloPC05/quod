@@ -1,0 +1,120 @@
+{
+  "ticket_id": "W2-CV-17",
+  "role": "oracle",
+  "module": "Valencia_home_works_deduction",
+  "thresholds_verified": [
+    "20 % (tipo general del párrafo tercero)",
+    "50 % (tipo aplicable cuando las obras mejoran la accesibilidad de personas con discapacidad ≥ 33 %)",
+    "33 % (umbral de discapacidad, recibido como booleano y probado en sus dos lados)",
+    "$5,500.00 (base máxima anual)",
+    "$5,499.98 (control por debajo del tope: 2.749,99 al 50 %)",
+    "$5,499.99 (u − 0,01 de la base máxima)",
+    "$5,500.00 (u de la base máxima)",
+    "$5,500.01 (u + 0,01 de la base máxima)",
+    "$10,000.00 (importe muy por encima del tope: 2.750,00 al 50 %)",
+    "$2,750.00 (deducción máxima al 50 %: 50 % × 5.500,00; el tope es de base, no de cuota)",
+    "$1,100.00 (deducción máxima al 20 %: 20 % × 5.500,00)",
+    "$2,749.995 (50 % × 5.499,99, se redondea a 2.750,00)",
+    "$0.00 y $0.01 (fronteras de base: 20 % y 50 %)",
+    "-$1,000.00 (clase negative_money: suelo 0,00)",
+    "ownership_percentage = 0.0 (clase zero_divisor), 0.5, 0.25, 1.5 acotado a 1 y -0.5 acotado a 0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.w), párrafo tercero",
+      "summary": "El 20 % y el 50 % son porcentajes aplicables sobre la base, no cuotas fijas: 1.000,00 de obras dan 200,00 al 20 % y 500,00 al 50 %. «Hasta un 50 %» es el tipo cuando concurre la accesibilidad, no un techo discrecional (ADR 005 §16).",
+      "adr": "005"
+    },
+    {
+      "article": "4.Uno.w), párrafo tercero",
+      "summary": "El umbral del 33 % llega resuelto en la entrada booleana accessibility_works_for_disability_at_least_33; el scope no recibe el grado numérico, de modo que se prueban los dos lados del booleano con importes que hacen visible el 20 % frente al 50 %.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.w), párrafo «La base máxima anual»",
+      "summary": "Los 5.500 € son una base máxima, no un importe máximo de deducción: la deducción es porcentaje × min(base; 5.500,00), con máximo 2.750,00 al 50 % y 1.100,00 al 20 %.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.w), párrafo «Cuando concurran varios contribuyentes»",
+      "summary": "El tope se pondera por el porcentaje de titularidad acotado en [0, 1]: weighted_base_limit = 5.500,00 × clamp(ownership, 0, 1). Una titularidad de 0,5 topa la base en 2.750,00 y una de 1,5 en 5.500,00.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.w), letra c)",
+      "summary": "La parte financiada con subvenciones públicas se resta de la base antes de aplicar el tope, porque no es una cantidad satisfecha por el contribuyente; una subvención igual o mayor que las obras deja la base en 0,00.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.w), letra b)",
+      "summary": "La inversión renovable con derecho a la letra o) es una exclusión: si renewable_energy_investment_under_letter_o es cierto, la deducción es 0,00 aunque concurra el tipo del 50 %.",
+      "adr": null
+    },
+    {
+      "article": "4.Cuatro y 4.Cinco",
+      "summary": "general_income_limit_met es una puerta: si es falso no hay deducción; deduction_amount_coefficient multiplica el importe de la deducción (la letra w figura entre las de cuantía fija del ADR 005 §12), no el límite. Con base por encima del tope y coeficiente 0,5: 550,00 al 20 %, no 1.200,00.",
+      "adr": "005"
+    },
+    {
+      "article": "4.Uno.w), toda la deducción",
+      "summary": "La cadena porcentaje × base × coeficiente se arrastra en decimal y se convierte a money una sola vez; el redondeo del céntimo es mitad hacia arriba en valor absoluto. El resultado nunca es negativo (suelo 0,00), también con coeficiente o importe de obras negativos.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.w)",
+      "summary": "Este ticket no cubre la escala autonómica ni la columna «cuota íntegra» del cuadro del art. 2: el scope no recibe base liquidable ni devuelve cuota íntegra, y esas fronteras son del ticket Valencia_scale.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Uno.w), letra c) y párrafo «La base máxima anual»",
+      "summary": "El texto no explicita si la subvención se resta antes o después de aplicar el tope de 5.500,00. Se adopta la lectura literal de restar antes (la parte subvencionada no es cantidad satisfecha); los casos Subsidy_Subtracted_Before_Cap_20/50 lo hacen visible (1.000,00/2.500,00 frente a 900,00/2.250,00 si se topara antes). Solo cambia el resultado cuando la subvención es positiva y la base supera el tope.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.w) y ADR 005 §12",
+      "summary": "La letra w) expresa un porcentaje (20 %/50 %) pero el ADR 005 §12 la incluye entre las deducciones de cuantía fija, de modo que el coeficiente del art. 4.Cinco multiplica el importe de la deducción. Se siguen los ADR, que mandan, y los casos con base sobre el tope y coeficiente 0,5 separan esta lectura de la de «coeficiente × límite» (550,00 frente a 1.200,00 al 20 %). Conviene dejarlo escrito en el ADR para evitar una futura relectura.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.w) con datos fuera de dominio (cantidades satisfechas negativas y porcentaje de titularidad fuera de [0, 1], y coeficiente del art. 4.Cinco negativo) frente a ADR 003 §4.1",
+      "summary": "Resuelta por las `rounding_notes` congeladas del ticket —«El porcentaje de titularidad se acota en [0, 1] antes de ponderar (ADR 003 §3.e.2)»— y por el ADR 003 §4.1, regla de las deducciones de la Oleada 2: «toda deducción en cuota (estatal o autonómica) es una minoración y su importe nunca es negativo: si una entrada fuera de dominio (cantidad satisfecha, gasto o base de la deducción negativa) diera un resultado negativo, la salida se acota en `$0`», con el precedente explícito del ADR 005 §19 («el importe se acota en 0 (ADR 003 §4.1), también con un coeficiente fuera de dominio»). No hay conflicto con el ADR 003 §4.4: el §4.1 es la regla específica de las deducciones en cuota y la spec congelada ya resuelve la titularidad fuera de rango, así que el scope contesta con un importe y los casos pueden seguir siendo `#[test]`. El cruce no daba siete casos distintos: da 7 fallos de 39 en c, ocaml y python con una única aserción citada, y con el backend interpret —que ejecuta cada `#[test]` por separado— el fichero queda en 38 de 39 con un solo rojo, 3.8 Negative_Coefficient_Floor_At_Zero (−$100,00 frente a $0,00); los otros seis casos fuera de dominio pasan, y los seis fallos restantes del recuento de los backends compilados son los tests que ese backend deja de contar como pasados cuando el programa generado se detiene en la primera aserción fallida (32 + 7 = 39). Los valores esperados (0,00 / 0,00 / 0,00 / 1.100,00 / 0,00 / 0,00 / 0,00) no se tocan: el arreglo corresponde al módulo, que acota ahora la deducción entera en `$0` en vez de acotar solo la base (AGENTS.md §5.2).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 (recomputo exacto con Decimal y ROUND_HALF_UP de los 39 casos a partir de la fórmula congelada y del texto fijado, contrastado contra cada assertion del fichero)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.73
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_valencia_home_works_deduction_oracle.catala_en.md' (no se registra como comprobación del ticket: en el worktree del Oracle el módulo es aún el esqueleto del Planner, sin reglas, y falla 39/39 con «no applicable rule» en el módulo:42; los números del cruce son los del worktree del Integrador)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CV-17 --coder-branch review/W2-CV-17-coder --oracle-branch review/W2-CV-17-oracle --base main --json (rerun del auditor tras acotar el módulo en $0)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

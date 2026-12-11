@@ -1,0 +1,98 @@
+{
+  "ticket_id": "W2-CT-10",
+  "role": "oracle",
+  "module": "Catalonia_angel_investor_deduction",
+  "thresholds_verified": [
+    "40%",
+    "50%",
+    "$12,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "612-9.1",
+      "summary": "El tipo general es el 40 % de las cantidades invertidas: `angel_investor_deduction = min(0,40 × investment_amount; 12.000,00)`. Casos de control al 40 %: $1,000.00 → $400.00, $10,000.00 → $4,000.00, $20,000.00 → $8,000.00 y $1,234.57 → 493,828 → $493.83.",
+      "adr": "003"
+    },
+    {
+      "article": "612-9.4",
+      "summary": "El 50 % es la misma deducción con otro tipo: «La deducción referida en los apartados anteriores es del 50 %, con un límite de 12.000 euros». Sustituye al 40 % y no se suma, y el tope no cambia. Pares de control obligatorios del mismo importe con el booleano en las dos ramas: $10,000.00 → $4,000.00 / $5,000.00; $20,000.00 → $8,000.00 / $10,000.00; $25,000.00 → $10,000.00 / $12,000.00.",
+      "adr": null
+    },
+    {
+      "article": "612-9.1",
+      "summary": "El tope de 12.000 euros es un tope de la deducción, no de la inversión («El importe máximo de esta deducción es de 12.000 euros»). Por eso la frontera se escribe en la base que lo produce: 12.000 ÷ 0,40 = 30.000,00 al 40 % (casos: $29,999.98 → $11,999.99; $29,999.99 → $12,000.00; $30,000.00 → $12,000.00; $30,000.01 → $12,000.00; $1,000,000.00 → $12,000.00) y 12.000 ÷ 0,50 = 24.000,00 al 50 % ($23,999.98 → $11,999.99; $23,999.99 → $12,000.00; $24,000.00 → $12,000.00; $24,000.01 → $12,000.00; $1,000,000.00 → $12,000.00). El par $25,000.00 → $10,000.00 al 40 % frente a $12,000.00 al 50 % separa el tope de la deducción del tope de la base.",
+      "adr": "003"
+    },
+    {
+      "article": "612-9.1",
+      "summary": "Una sola conversión a `money`, al céntimo más próximo y mitad al alza (ADR 003 §3.c.1 y §3.d.1; nota de redondeo de la spec). Casos que lo fijan: $1,234.57 × 0,40 = 493,828 → $493.83 (truncar daría 493,82); $12.55 × 0,50 = 6,275 → $6.28 (mitad exacta al alza); $29,999.99 × 0,40 = 11,999,996 → $12,000.00 y $23,999.99 × 0,50 = 11,999,995 → $12,000.00, donde el redondeo alcanza el tope sin que el tope recorte nada.",
+      "adr": "003"
+    },
+    {
+      "article": "612-9.1",
+      "summary": "La deducción se acota en $0: un importe negativo literal deja la salida en $0.00 y nunca en un importe negativo (ADR 003 §4.1, regla de las deducciones de la Oleada 2). Casos: -$5,000.00 al 40 % (producto -2.000,00), -$1,000.00 al 50 % (-500,00) y -$0.01 al 40 % (-0,004). No hay sumandos que acotar por separado: la deducción tiene un único término universal.",
+      "adr": "003"
+    },
+    {
+      "article": "612-9.1",
+      "summary": "El tope es por contribuyente y no se reparte: «En caso de declaración conjunta estos límites se aplican a cada una de las personas contribuyentes». El scope no recibe indicador de tributación conjunta ni número de declarantes, así que devuelve el importe de una persona y el llamador lo invoca una vez por cada una; dos personas con 20.000,00 cada una deducen 8.000,00 cada una, no 4.000,00.",
+      "adr": null
+    },
+    {
+      "article": "612-9",
+      "summary": "Los tres `internal` de la spec congelada (`applicable_percentage`, `deduction_before_cap`, `maximum_amount`) no se pueden definir ni aseverar desde un test de Catala: el 40 %, el 50 % y el tope se prueban por la salida, que es lo único que ve el consumidor.",
+      "adr": null
+    },
+    {
+      "article": "612-9",
+      "summary": "El artículo no tiene escala autonómica ni cadena de excepciones: el único porcentaje es un tipo fijo sobre un importe y la spec no declara ningún `exception`. Los puntos del encargo sobre los tramos de la escala y la coherencia de la columna «cuota íntegra» no tienen objeto en este ticket (se cubren en `catalonia_scale`).",
+      "adr": null
+    },
+    {
+      "article": "612-9",
+      "summary": "Única clase de entrada declarada, `negative_money`, cubierta con importes negativos literales en las dos ramas del booleano y en los dos extremos de magnitud (-$5,000.00, -$1,000.00, -$0.01). `zero_divisor`, `empty_and_singleton_list` y `boundary_dates` no aplican: la interfaz congelada no tiene divisores, listas ni fechas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "612-9.2.a), 612-9.2.b) quinto y sexto, 612-9.2.e) y f)",
+      "summary": "El ticket declara «35 %», «un millón de euros» y «tres años» como umbrales de frontera que el Oracle debe cubrir en `u - 0.01`, `u` y `u + 0.01`, pero la `catala-metadata` congelada no expone ningún campo para ellos: los requisitos del apartado 2 son hechos acreditados del llamador y el scope solo recibe `investment_amount` y el booleano de universidad. Quedan documentados en el fichero como precondición del llamador (el 35 % exacto no incumple «no puede ser superior al 35 %»; 1.000.000,00 euros no «supera» el millón; y los tres plazos de tres años de los apartados 2.b) quinto, 2.e) y 2.f)), pero no se pueden probar por la salida. Conviene que el Integrador lo deje escrito en `docs/WAVE2_BACKLOG.json` o en la precondición del módulo, para que la cobertura declarada no se lea como cobertura probada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "612-9.2.a) y 612-9.2.b)",
+      "summary": "La spec congelada no tiene una puerta booleana para los requisitos del apartado 2 (participación no superior al 35 %, domicilio social y fiscal en Cataluña, actividad económica, persona ocupada a jornada completa, constitución en los tres años anteriores y no cotizar, facturación no superior a un millón). A diferencia de otros tickets de la oleada, que reciben un `requirements_met`, aquí el módulo devolverá la deducción aunque la entidad incumpla todos los requisitos, y el Oracle no puede probar el efecto de un incumplimiento. Es coherente con las notas del backlog (hechos del llamador, ADR 003 §4.4), pero deja el requisito legal fuera del modelo computable: procede contrastarlo antes del cierre de la oleada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "612-9.3",
+      "summary": "La pérdida del beneficio fiscal con regularización de intereses de demora al incumplir los apartados 2.a), e) y f) no tiene superficie en el scope: es una obligación de los ejercicios posteriores y el módulo calcula el ejercicio en que se practica la deducción. Se documenta como precondición del llamador (el incumplimiento se regulariza fuera de este cálculo) y no se prueba.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "612-9.4",
+      "summary": "Las notas del ticket piden modelar el 50 % del apartado 4 con `label`/`exception` sobre el porcentaje «para que el tope sea único», pero la `catala-metadata` congelada no declara ninguna excepción: el tipo lo selecciona el booleano `university_or_research_created_or_participated_company`. La conducta observable es la misma y los casos la fijan por la salida, pero si la implementación eligiera el tipo por otra vía (o lo sumara al 40 %) el Oracle solo lo vería por la salida, no por la estructura; la forma final es materia de auditoría.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CT-10 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

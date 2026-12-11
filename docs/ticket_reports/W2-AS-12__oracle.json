@@ -1,0 +1,111 @@
+{
+  "ticket_id": "W2-AS-12",
+  "role": "oracle",
+  "module": "Asturias_selfemployment_and_transport_deductions",
+  "thresholds_verified": [
+    "$35,000.00",
+    "$45,000.00",
+    "$100.00",
+    "$300.00",
+    "10 %",
+    "$1,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "14 quinquies.5",
+      "summary": "La base imponible que compara el umbral es la suma de la base general y la del ahorro de la declaración (20.000,00 + 15.000,00 = 35.000,00 practica la deducción; 35.000,01 no), y «no resulte superior a» incluye el valor exacto (ADR 003 §1.1).",
+      "adr": "003, 007"
+    },
+    {
+      "article": "14 quinquies.5",
+      "summary": "En tributación conjunta el importe es 1.000,00 × número de contribuyentes con derecho: no se prorratea, y el límite de 45.000,00 prevalece sobre el número de contribuyentes (45.000,01 con dos contribuyentes da 0,00).",
+      "adr": "003"
+    },
+    {
+      "article": "14 quinquies.2, 14 quinquies.3, 14 quinquies.4",
+      "summary": "Los requisitos de alta, su mantenimiento durante un año, el cese en los seis meses anteriores, la residencia en el concejo y la exclusión de autónomos colaboradores y socios de sociedades de capital son precondiciones del llamador: la catala-metadata congelada no los expone como entradas y el backlog los atribuye expresamente a quien llama.",
+      "adr": "003"
+    },
+    {
+      "article": "14 sexies.1 y 14 sexies.2 párrafo cuarto",
+      "summary": "La deducción por abonos es min(gastos efectivos; 100,00) en individual y min(gastos efectivos; 100,00 × n) en conjunta: el tope se multiplica por el número de contribuyentes con derecho y nunca se deduce más que los gastos efectivos, por lo que con gastos de 150,00 y dos contribuyentes el resultado es 150,00 y no 200,00.",
+      "adr": "007"
+    },
+    {
+      "article": "14 sexies.2",
+      "summary": "El incremento es el 10 % de los gastos de cada descendiente con un tope de 300,00 por descendiente y no por deducción: dos descendientes por encima del tope suman 600,00.",
+      "adr": null
+    },
+    {
+      "article": "14 sexies.2 párrafo cuarto",
+      "summary": "El multiplicador de la conjunta alcanza solo al tope de 100 euros del apartado 1; el incremento del 10 % ya se calcula por descendiente y no se vuelve a multiplicar (200,00 + 150,00, no 200,00 + 300,00).",
+      "adr": null
+    },
+    {
+      "article": "14 sexies.5",
+      "summary": "La condición de base imponible (35.000,00 individual / 45.000,00 conjunta) anula la deducción completa, es decir los dos sumandos, no solo el tope de 100 euros.",
+      "adr": "003, 007"
+    },
+    {
+      "article": "14 sexies.1, 14 sexies.2",
+      "summary": "La cadena completa se arrastra en decimal (transport_pass_limit y descendant_increments son decimal en la spec) y se convierte a money una sola vez: dos descendientes con 1.234,57 de gasto dan 246,914 → 246,91 y no 246,92, y 50,00 + 123,457 dan 173,46.",
+      "adr": "003"
+    },
+    {
+      "article": "14 sexies.1 y 14 sexies.2",
+      "summary": "El suelo $0 se aplica a la deducción y a cada sumando por separado: un gasto negativo en abonos da 0,00 y un descendiente con gasto negativo aporta 0,00 sin restar de la parte de abonos (50,00 + 0,00, no 40,00).",
+      "adr": "003"
+    },
+    {
+      "article": "2",
+      "summary": "La escala autonómica no forma parte de este ticket ni de su catala-metadata; el caso de control de 11.377,61 frente a 11.377,62 de la columna del BOE corresponde a W2-AS-01 (ADR 007 §5) y no se prueba aquí.",
+      "adr": "007"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 sexies.2 párrafo cuarto",
+      "summary": "El contrato recibe un solo importe de gastos en abonos para todos los contribuyentes con derecho, mientras el párrafo cuarto razona por contribuyente: la suma de mínimos por contribuyente no coincide con el mínimo de la suma cuando un contribuyente supera los 100 euros y otro no. Los casos del fichero se construyeron para que ambas lecturas coincidan salvo en la frontera que el texto sí decide (gastos de 150,00 con dos contribuyentes → 150,00). Queda documentado; la lectura agregada es la única compatible con la spec congelada y con la nota del backlog («gastos efectivos … de los contribuyentes con derecho»).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "14 quinquies.5",
+      "summary": "El scope multiplica por entitled_taxpayers sin mirar filing_mode, pero el texto solo ordena multiplicar en tributación conjunta y el backlog fija entitled_taxpayers = 1 en individual. No se le asigna valor esperado a un caso individual con dos contribuyentes porque sería una entrada contradictoria; el contrato debe garantizar 1 en individual.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck src/ccaa/tests/test_asturias_selfemployment_and_transport_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.23
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-12 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: el criterio de entrega del Oracle es typecheck; las aserciones se cruzan en la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
