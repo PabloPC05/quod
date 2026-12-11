@@ -83,9 +83,9 @@
   "open_doubts": [
     {
       "article": "14 decies.1 segunda frase frente a 14 decies.2",
-      "summary": "La catala-metadata congelada mete en un solo booleano, enhanced_percentage_condition_met, dos hechos que el BOE separa: ser «de hasta 35 años» —que el apartado 2 exige por sí solo para deducir fuera de los concejos— y ser miembro de familia numerosa o monoparental —que solo sirve para elevar el tipo del 5 al 10 por ciento dentro de los concejos—. Con un único booleano, un contribuyente de 40 años de familia numerosa que compra fuera de un concejo recibe el 5 por ciento si el llamador alimenta el booleano con su condición familiar, cuando el apartado 2 solo ampara a los menores de 36 años (y, según el Manual de Renta 2025, a quienes cumplen 36 en el ejercicio). El hueco no se puede falsar con la interfaz actual, así que no hay caso que lo discrimine en el fichero del Oracle: los casos Out_Of_Council_* solo prueban lo que la interfaz permite expresar. Para cerrarlo hace falta separar la edad en una entrada propia (taxpayer_up_to_35_years) de la condición de familia numerosa o monoparental, es decir, una enmienda de la spec congelada respaldada por un ADR.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "La catala-metadata congelada metia en un solo booleano, enhanced_percentage_condition_met, dos hechos que el BOE separa: ser «de hasta 35 años» —que el apartado 2 exige por si solo para deducir fuera de los concejos— y ser miembro de familia numerosa o monoparental —que solo sirve para elevar el tipo del 5 al 10 por ciento dentro de los concejos—. Resuelta por ADR 007 10: el Planner recongelo AsturiasCollectiveHousingDeduction con taxpayer_up_to_35_years y large_or_single_parent_family_member en lugar del booleano unico (huella 6e5cbc70d858334dad13afe93ad839651cd7586a3a970857fea3c17aad51d193), y este fichero prueba ya los dos hechos por separado: identico al caso de control del ADR, un miembro de familia numerosa que no es de hasta 35 años fuera de concejo da $0,00 (Out_Of_Council_Large_Family_No_Age_Zero) y dentro de concejo da $1.000,00 (In_Council_Large_Family_No_Age_Ten_Pct); el tercer caso de control —30 años, fuera de concejo, valor 250.000,00: $500,00— es Home_Value_Exact.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "14 undecies.3",

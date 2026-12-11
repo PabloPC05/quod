@@ -13,7 +13,9 @@ Texto fijado: `sources/ccaa/2026/asturias/BOE-A-2015-945.md` (BOE-A-2015-945, co
 `f5bc52e42410dd553485148208fe2b952c8d15cc`), artículo 14 decies (líneas 663-693) y artículo 14
 undecies (líneas 695-713), copiados literalmente en §0. La interfaz que se prueba es la
 `catala-metadata` congelada por el Planner en `docs/wave2_backlog/asturias.json`, con huella
-`d93a64c1a752e86dde88199c2e051d83e9b8a3107c228dd3f422098515ec1b72`.
+`6e5cbc70d858334dad13afe93ad839651cd7586a3a970857fea3c17aad51d193`: la recongelación del ADR 007 §10
+separa la edad (`taxpayer_up_to_35_years`) de la condición de familia numerosa o monoparental
+(`large_or_single_parent_family_member`), y este fichero prueba los dos hechos por separado.
 
 ## 0. Texto literal de los dos artículos
 
@@ -56,7 +58,7 @@ undecies (líneas 695-713), copiados literalmente en §0. La interfaz que se pru
 | Precepto | Magnitud del BOE | Entrada | Operador (ADR 003 §1.1) |
 | :--- | :--- | :--- | :--- |
 | 14 decies.1 | vivienda en concejo en riesgo de despoblamiento o crisis demográfica | `residence_in_depopulation_risk_council` | hecho del llamador (ADR 003 §4.2), incluido el trienio del apartado 3 |
-| 14 decies.1, 2.ª frase | «contribuyentes de hasta 35 años, así como … familias numerosas o monoparentales» | `enhanced_percentage_condition_met` | hecho del llamador |
+| 14 decies.1, 2.ª frase | «contribuyentes de hasta 35 años, así como … familias numerosas o monoparentales» | `taxpayer_up_to_35_years` (apartados 1 y 2) y `large_or_single_parent_family_member` (solo apartado 1) | dos hechos del llamador (ADR 007 §10) |
 | 14 decies.1 | «el 5 por ciento» / «el 10 por ciento» | — | tipo, por la salida |
 | 14 decies.2 | «siempre y cuando el valor de los mismos no exceda de 250.000 euros» | `home_value` | «no exceda de U» → `<=` |
 | 14 decies.4 | «la base máxima … será de 10.000 euros» y «cantidades invertidas durante el ejercicio» | `amounts_paid` | tope sobre la base |
@@ -76,8 +78,14 @@ undecies (líneas 695-713), copiados literalmente en §0. La interfaz que se pru
 ## 2. Reglas con las que se calculan los esperados
 
 Para el art. 14 decies, con `P` = `amounts_paid`, `A` = 10.000,00 del apartado 4, `n` =
-`taxpayers_sharing_deduction`, `t` = tipo (0,05 o 0,10) y `BI` = `general_tax_base` +
-`savings_tax_base`:
+`taxpayers_sharing_deduction`, `V` = `home_value`, `X` = `residence_in_depopulation_risk_council`,
+`J` = `taxpayer_up_to_35_years`, `F` = `large_or_single_parent_family_member` y `BI` =
+`general_tax_base` + `savings_tax_base`:
+
+hay derecho cuando `X`, o cuando `J` y `V <= 250.000,00` (el apartado 2 solo nombra a los
+contribuyentes de hasta 35 años, así que `F` por sí solo no abre el supuesto de fuera de los
+concejos); y el tipo es `t = 0,10` cuando `X` y (`J` o `F`), `t = 0,05` en cualquier otro caso con
+derecho (ADR 007 §10). Con eso,
 
 `base = min(max(0, P), A ÷ max(n, 1))`, `D = max(0, t × base)` si `BI <= 35.000` (individual) o
 `BI <= 45.000` (conjunta), y si no `D = 0`.
@@ -121,6 +129,11 @@ Convenciones que fijan cada céntimo:
 - **El límite de base imponible es un requisito, no una escala**: cuando `BI` supera el umbral por un
   céntimo el resultado pasa a `$0.00`, sin reducción proporcional (`Individual_Base_Plus_One_Cent`,
   `Joint_Base_Plus_One_Cent`), porque el apartado 5 dice «no excederá».
+- **La edad y la familia numerosa o monoparental son dos hechos distintos** (ADR 007 §10): fuera de
+  los concejos solo la edad da derecho, de modo que un miembro de familia numerosa que ya no es «de
+  hasta 35 años» queda en `$0.00` (`Out_Of_Council_Large_Family_No_Age_Zero`); dentro del concejo
+  basta la condición familiar para el 10 por ciento (`In_Council_Large_Family_No_Age_Ten_Pct` →
+  `$1,000.00`).
 
 ## 3. Fronteras de cada umbral (importe o tipo exacto)
 
@@ -132,7 +145,7 @@ Convenciones que fijan cada céntimo:
 | `$35,000.00` (art. 14 decies.5, individual) | `$34,999.99` → 500,00 | `$35,000.00` → 500,00 | `$35,000.01` → 0,00 | `Individual_Base_*` |
 | `$45,000.00` (art. 14 decies.5, conjunta) | `$44,999.99` → 500,00 | `$45,000.00` → 500,00 | `$45,000.01` → 0,00 | `Joint_Base_*` |
 | 5 % (art. 14 decies.1 y .2) | 5 % × `$10,000.00` = 500,00 frente a 10 % × `$10,000.00` = 1.000,00 | | | `In_Council_No_Enhancement_Five_Pct` |
-| 10 % (art. 14 decies.1, 2.ª frase) | el mismo par: el céntimo de diferencia entre 500,00 y 1.000,00 solo lo produce el tipo | | | `In_Council_Enhanced_Ten_Pct` |
+| 10 % (art. 14 decies.1, 2.ª frase) | el mismo par: el céntimo de diferencia entre 500,00 y 1.000,00 solo lo produce el tipo, tanto con la edad como con la condición familiar | | | `In_Council_Enhanced_Ten_Pct`, `In_Council_Large_Family_No_Age_Ten_Pct` |
 | 15 % (art. 14 undecies.1) | 15 % × `$10,000.00` = 1.500,00, frente a 1.000,00 del 10 % y 500,00 del 5 % | | | `Vehicle_Ten_Thousand` |
 
 Los tres porcentajes se fijan además sobre una base de `$1,000.00`: 50,00 con el 5 %
@@ -152,7 +165,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Zero_Paid:
   definition result.amounts_paid equals $0.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -168,7 +182,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_One_Cent_Paid:
   definition result.amounts_paid equals $0.01
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -184,7 +199,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Twenty_Cents_Paid:
   definition result.amounts_paid equals $0.20
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -201,7 +217,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Ten_Cents_Paid_Ten_Pct:
   definition result.amounts_paid equals $0.10
   definition result.home_value equals $400,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -217,7 +234,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Rounding_Down_Thousandths:
   definition result.amounts_paid equals $1,000.03
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -234,7 +252,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Rounding_Up_Thousandths:
   definition result.amounts_paid equals $1,000.23
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -253,7 +272,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_In_Council_No_Enhancement_Five_Pct:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -270,7 +290,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_In_Council_Enhanced_Ten_Pct:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -287,7 +308,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_In_Council_Enhanced_Base_Capped:
   definition result.amounts_paid equals $20,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -303,7 +325,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_In_Council_No_Enhancement_Base_Capped:
   definition result.amounts_paid equals $20,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -316,12 +339,13 @@ declaration scope Test_Oracle_Asturias_W2AS14_Housing_Out_Of_Council_Enhanced_Fi
   output result scope Asturias_housing_and_vehicle_deductions.AsturiasCollectiveHousingDeduction
 scope Test_Oracle_Asturias_W2AS14_Housing_Out_Of_Council_Enhanced_Five_Pct:
   # Art. 14 decies.2: fuera de los concejos y con valor de $200,000.00 (no excede de 250.000), 5 % ×
-  # min($10,000.00; $10,000.00) = $500.00. El hecho potenciador fuera de concejo NO eleva el tipo al
-  # 10 por ciento: el 10 por ciento solo existe en el apartado 1.
+  # min($10,000.00; $10,000.00) = $500.00. La edad da el derecho pero NO eleva el tipo al 10 por
+  # ciento: el 10 por ciento solo existe en el apartado 1 (ADR 007 §10).
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -334,18 +358,61 @@ declaration scope Test_Oracle_Asturias_W2AS14_Housing_Out_Of_Council_No_Enhancem
   output result scope Asturias_housing_and_vehicle_deductions.AsturiasCollectiveHousingDeduction
 scope Test_Oracle_Asturias_W2AS14_Housing_Out_Of_Council_No_Enhancement_Zero:
   # Fuera de los concejos el art. 14 decies.2 exige «contribuyentes de hasta 35 años de edad», hecho
-  # que la interfaz congelada entrega en `enhanced_percentage_condition_met`. Sin ese hecho y sin
+  # que la metadata recongelada entrega en `taxpayer_up_to_35_years` (ADR 007 §10). Sin la edad y sin
   # concejo no hay supuesto aplicable: $0.00 aunque la base imponible cumpla y la vivienda valga
   # $200,000.00.
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.collective_housing_deduction = $0.00
+```
+```catala
+#[test]
+declaration scope Test_Oracle_Asturias_W2AS14_Housing_Out_Of_Council_Large_Family_No_Age_Zero:
+  output result scope Asturias_housing_and_vehicle_deductions.AsturiasCollectiveHousingDeduction
+scope Test_Oracle_Asturias_W2AS14_Housing_Out_Of_Council_Large_Family_No_Age_Zero:
+  # Caso de control del ADR 007 §10, que es el que la duda D1 no podía escribir contra la interfaz
+  # anterior: un miembro de familia numerosa que ya no es «de hasta 35 años» y compra fuera de un
+  # concejo. El apartado 2 solo nombra a los contribuyentes de hasta 35 años de edad («los
+  # contribuyentes de hasta 35 años de edad que adquieran o rehabiliten inmuebles … que no se ubique en
+  # un concejo en riesgo de despoblamiento») y el apartado 1 exige el concejo, así que el valor de
+  # $200,000.00 y la base imponible de $20,000.00 no sirven de nada: $0.00.
+  definition result.amounts_paid equals $10,000.00
+  definition result.home_value equals $200,000.00
+  definition result.residence_in_depopulation_risk_council equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals true
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.collective_housing_deduction = $0.00
+```
+```catala
+#[test]
+declaration scope Test_Oracle_Asturias_W2AS14_Housing_In_Council_Large_Family_No_Age_Ten_Pct:
+  output result scope Asturias_housing_and_vehicle_deductions.AsturiasCollectiveHousingDeduction
+scope Test_Oracle_Asturias_W2AS14_Housing_In_Council_Large_Family_No_Age_Ten_Pct:
+  # La otra mitad del caso de control del ADR 007 §10: «El porcentaje de deducción será del 10 por
+  # ciento cuando la adquisición o rehabilitación se lleve a cabo por contribuyentes de hasta 35 años,
+  # así como por los miembros de familias numerosas o monoparentales» —dentro del concejo del apartado
+  # 1 basta la condición familiar—. 10 % × min($10,000.00; $10,000.00) = $1,000.00, sin la edad.
+  definition result.amounts_paid equals $10,000.00
+  definition result.home_value equals $200,000.00
+  definition result.residence_in_depopulation_risk_council equals true
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals true
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.collective_housing_deduction = $1,000.00
 ```
 
 ### 4.3 Base máxima de 10.000 (art. 14 decies.4)
@@ -360,7 +427,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Base_Max_Minus_One_Cent:
   definition result.amounts_paid equals $9,999.99
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -376,7 +444,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Base_Max_Exact:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -392,7 +461,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Base_Max_Plus_One_Cent:
   definition result.amounts_paid equals $10,000.01
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -409,7 +479,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Base_Max_Plus_Ten_Cents:
   definition result.amounts_paid equals $10,000.10
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -426,7 +497,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Base_Max_Five_Pct_Capped:
   definition result.amounts_paid equals $10,002.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -442,7 +514,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Base_Max_Five_Pct_Minus:
   definition result.amounts_paid equals $9,999.99
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -461,7 +534,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Home_Value_Minus_One_Cent:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $249,999.99
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -478,7 +552,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Home_Value_Exact:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $250,000.00
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -494,7 +569,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Home_Value_Plus_One_Cent:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $250,000.01
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -510,7 +586,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Home_Value_Way_Over:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $400,000.00
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -528,7 +605,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_In_Council_Enhanced_Home_Value_Over:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $400,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -545,7 +623,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_In_Council_No_Enhancement_Home_Value_O
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $400,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -565,7 +644,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Individual_Base_Minus_One_Cent:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $30,000.00
   definition result.savings_tax_base equals $4,999.99
   definition result.filing_mode equals Individual
@@ -581,7 +661,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Individual_Base_Exact:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $30,000.00
   definition result.savings_tax_base equals $5,000.00
   definition result.filing_mode equals Individual
@@ -598,7 +679,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Individual_Base_Plus_One_Cent:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $30,000.01
   definition result.savings_tax_base equals $5,000.00
   definition result.filing_mode equals Individual
@@ -615,7 +697,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Individual_Base_Over_Right:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -631,7 +714,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Joint_Base_Minus_One_Cent:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $4,999.99
   definition result.filing_mode equals Joint
@@ -647,7 +731,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Joint_Base_Exact:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $40,000.00
   definition result.savings_tax_base equals $5,000.00
   definition result.filing_mode equals Joint
@@ -663,7 +748,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Joint_Base_Plus_One_Cent:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $40,000.01
   definition result.savings_tax_base equals $5,000.00
   definition result.filing_mode equals Joint
@@ -680,7 +766,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Joint_Base_Above_Individual_Limit:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $36,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Joint
@@ -700,7 +787,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Sharing_Two_Taxpayers:
   definition result.amounts_paid equals $12,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -716,7 +804,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Sharing_Two_Taxpayers_Ten_Pct:
   definition result.amounts_paid equals $12,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -733,7 +822,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Sharing_Two_Below_Prorated_Cap:
   definition result.amounts_paid equals $4,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -750,7 +840,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Sharing_Three_Thirds_Thousandths:
   definition result.amounts_paid equals $12,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -766,7 +857,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Sharing_Three_Ten_Pct:
   definition result.amounts_paid equals $12,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -782,7 +874,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Sharing_Three_Below_Cap:
   definition result.amounts_paid equals $2,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -798,7 +891,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Sharing_Four_Exact:
   definition result.amounts_paid equals $12,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -814,7 +908,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Sharing_Five_Exact:
   definition result.amounts_paid equals $12,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -835,7 +930,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Zero_Sharing_Divisor:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -852,7 +948,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Zero_Sharing_Divisor_Five_Pct:
   definition result.amounts_paid equals $20,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -870,7 +967,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Negative_Sharing_Divisor:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -887,7 +985,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Negative_Amounts_Paid:
   definition result.amounts_paid equals -$5,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -903,7 +1002,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Negative_Amounts_Paid_One_Cent:
   definition result.amounts_paid equals -$0.01
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -921,7 +1021,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Negative_Home_Value:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals -$100.00
   definition result.residence_in_depopulation_risk_council equals false
-  definition result.enhanced_percentage_condition_met equals true
+  definition result.taxpayer_up_to_35_years equals true
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -938,7 +1039,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Negative_General_Tax_Base:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals -$0.01
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
@@ -955,7 +1057,8 @@ scope Test_Oracle_Asturias_W2AS14_Housing_Negative_Savings_Tax_Base:
   definition result.amounts_paid equals $10,000.00
   definition result.home_value equals $200,000.00
   definition result.residence_in_depopulation_risk_council equals true
-  definition result.enhanced_percentage_condition_met equals false
+  definition result.taxpayer_up_to_35_years equals false
+  definition result.large_or_single_parent_family_member equals false
   definition result.general_tax_base equals $10,000.00
   definition result.savings_tax_base equals -$1,000.00
   definition result.filing_mode equals Individual
@@ -1318,18 +1421,21 @@ scope Test_Oracle_Asturias_W2AS14_Vehicle_Negative_Purchase_And_Aid:
   escala del art. 2 es del ticket `W2-AS-01` (`test_asturias_scale…`) y el caso de control del ADR
   007 §5 (`general_taxable_base = $70,000.00` → `regional_general_gross_tax = $11,377.61`) no se
   reejecuta aquí.
-- **La cadena de excepciones del art. 14 decies** tiene tres ramas con deducción —concejo con hecho
-  potenciador al 10 %, concejo sin él al 5 %, fuera de concejo al 5 % con el umbral de 250.000— y una
-  rama muda (`$0.00`). Se prueban las cuatro en §4.2 y la precedencia del apartado 1 sobre el umbral
-  del apartado 2 en §4.4.
-- **Duda D1 (`alta`, necesita ADR).** La interfaz congelada mete en `enhanced_percentage_condition_met`
-  dos hechos que el BOE separa: ser «de hasta 35 años» (art. 14 decies.2, supuesto de fuera de los
-  concejos) y ser miembro de familia numerosa o monoparental (art. 14 decies.1, solo para elevar el
-  tipo dentro de los concejos). Con un solo booleano, un contribuyente de 40 años de familia
-  numerosa que compra fuera de un concejo recibiría el 5 por ciento si el llamador alimenta el
-  booleano con su condición familiar, cuando el apartado 2 solo ampara a los menores de 36. No es un
-  caso que se pueda escribir contra la interfaz actual: hace falta una entrada
-  `taxpayer_up_to_35_years` separada de la condición de familia numerosa o monoparental.
+- **La cadena de excepciones del art. 14 decies** tiene tres ramas con deducción —concejo con la edad
+  o la condición familiar al 10 %, concejo sin ninguno de los dos al 5 %, fuera de concejo al 5 % con
+  la edad y el umbral de 250.000— y una rama muda (`$0.00`), que es la del apartado 2 sin la edad
+  aunque haya familia numerosa. Se prueban las cuatro en §4.2 y la precedencia del apartado 1 sobre el
+  umbral del apartado 2 en §4.4.
+- **Duda D1 (`alta`, necesita ADR): cerrada por el ADR 007 §10.** La interfaz anterior metía en
+  `enhanced_percentage_condition_met` dos hechos que el BOE separa: ser «de hasta 35 años» (art. 14
+  decies.2, supuesto de fuera de los concejos) y ser miembro de familia numerosa o monoparental (art.
+  14 decies.1, solo para elevar el tipo dentro de los concejos). El Planner recongeló la metadata con
+  dos entradas, `taxpayer_up_to_35_years` y `large_or_single_parent_family_member`, y con ellas el
+  caso que antes no se podía escribir ya está en §4.2: un contribuyente que no es «de hasta 35 años»
+  y sí es miembro de familia numerosa fuera de un concejo da `$0.00`
+  (`Out_Of_Council_Large_Family_No_Age_Zero`) y dentro del concejo da `$1,000.00`
+  (`In_Council_Large_Family_No_Age_Ten_Pct`), que son dos de los tres casos de control del ADR 007
+  §10. El tercero —30 años, fuera de concejo, valor `$250,000.00` → `$500.00`— es `Home_Value_Exact`.
 - **Duda D2 (`media`).** El art. 14 undecies.3 no dice si la base se reduce antes o después de
   acotarse en 50.000. La nota del backlog fija «reducir y después acotar», y con esa lectura
   `$60,000.00` de compra con `$10,000.00` de ayuda daría base `$50,000.00` → `$7,500.00`, mientras
