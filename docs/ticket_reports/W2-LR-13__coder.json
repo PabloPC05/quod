@@ -1,0 +1,113 @@
+{
+  "ticket_id": "W2-LR-13",
+  "role": "coder",
+  "module": "LaRioja_agrarian_and_celiac_deductions",
+  "thresholds_verified": [
+    "$100.00",
+    "$250.00"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "32.19",
+      "summary": "Los 100 euros del art. 32.19 son un tope por contribuyente y no un tope único por declaración: el párrafo segundo dice que «la cuantía de 100 euros de deducción podrá aplicarse por cada uno de los contribuyentes que cumplan los requisitos» y el Manual de Renta 2025 lo confirma («un límite máximo de 100 euros anuales por cada contribuyente que cumpla los requisitos»). El `scope` calcula el límite como 100 euros por el número de contribuyentes que entrega el llamador, sin repartirlo entre cónyuges.",
+      "adr": null
+    },
+    {
+      "article": "32.19",
+      "summary": "La deducción es el 100 % de las cuotas acotado por el tope. Las dos magnitudes son importes legales en `money` y se comparan con `Money.min` sin conversión ni redondeo intermedio; el tope es él mismo un importe legal, así que el `money` intermedio está justificado.",
+      "adr": "003"
+    },
+    {
+      "article": "32.19",
+      "summary": "`contributors_meeting_requirements` es una precondición (entero >= 1) y se acota con `Integer.max of (…, 1)` para que un valor fuera de contrato no anule el tope (clase `zero_divisor` del ticket). El módulo documenta el contrato y no enmascara el dato.",
+      "adr": "003"
+    },
+    {
+      "article": "32.20.a) y c)",
+      "summary": "Los 250 euros se reparten por partes iguales en `decimal` (250,00 / contribuyentes) por cada persona con derecho y la lista se convierte a `money` una sola vez sobre la suma, de modo que dos personas con tres contribuyentes dan 166,67 y no 166,66: el reparto por partes iguales no es un importe que la ley mande redondear antes de aplicarlo.",
+      "adr": "003"
+    },
+    {
+      "article": "32.20.c)",
+      "summary": "`taxpayers_sharing_deduction` es una precondición (entero >= 1) y se acota con `Integer.max of (…, 1)` antes de dividir (clase `zero_divisor` del ticket): con el valor fuera de contrato 0 la cuantía queda entera en lugar de dividir por cero.",
+      "adr": "003"
+    },
+    {
+      "article": "32.20.a) y d)",
+      "summary": "Cada sumando lleva su suelo en cero por separado y la deducción también: una persona integrante de la unidad familiar sin el certificado médico de la letra d) aporta 0 y no resta del resto de la lista, y un importe fuera de dominio negativo no puede convertir una deducción en cuota en un importe negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "32.20.b) y d)",
+      "summary": "La composición de la unidad familiar a los exclusivos efectos de la letra b) y la acreditación del diagnóstico por el certificado médico de la letra d) son hechos del llamador: la entrada `family_members` trae una entrada por persona con derecho, con la condición ya acreditada y el número de contribuyentes que comparten su cuantía. El módulo no reclasifica personas ni revisa el documento.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "32.19",
+      "summary": "Con la entrada congelada `fees_paid` (un único importe total) el tope por contribuyente se aplica sobre el total de cuotas de la declaración. Si en tributación conjunta cada contribuyente pagó cuotas distintas y solo uno supera los 100 euros, el cálculo legal sería 100,00 del que supera más las cuotas íntegras del otro, y el módulo daría el total recortado al tope agregado. La spec congelada no permite separar las cuotas por contribuyente; queda para el contraste con Renta WEB 2026 o para una revisión del Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.20.c)",
+      "summary": "El reparto «por partes iguales» de una cuantía que no es divisible al céntimo deja 83,33 a cada uno de los tres contribuyentes y 0,01 sin asignar (250,00 / 3). El módulo devuelve 83,33 para el contribuyente que liquida y no redistribuye el resto; si Renta WEB 2026 permite que uno de ellos aplique 83,34, el importe individual diferiría en un céntimo. No afecta a la suma de la unidad familiar.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "32.20",
+      "summary": "La nota de consolidación que acompaña al art. 32.20 declara la inconstitucionalidad y nulidad del apartado 8 en la redacción de la Ley 5/2025 (STC 63/2026). Ese apartado no es de este ticket y el 20 queda intacto, pero conviene comprobar que el ticket que implemente el apartado 8 no lo modele como vigente.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 15.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 27.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.14
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.48
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.08
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-13 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.08
+    }
+  ]
+}
