@@ -120,7 +120,7 @@ deducción sigue siendo $200.00, no se acota al importe de la renta.
 ### 3.1 Art. 2.5 — fronteras del tope de 1.200 y del importe de 240
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Zero_Minors_Zero_Share_Nothing:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Zero_Minors_Zero_Share_Nothing:
@@ -132,7 +132,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Zero_Minors_Zero_Share_Nothing:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Zero_Minors_Full_Share_Nothing:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Zero_Minors_Full_Share_Nothing:
@@ -143,7 +143,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Zero_Minors_Full_Share_Nothing:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_One_Minor_General_Amount_240_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_One_Minor_General_Amount_240_00:
@@ -156,7 +156,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_One_Minor_General_Amount_240_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_One_Minor_Half_Share_120_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_One_Minor_Half_Share_120_00:
@@ -168,7 +168,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_One_Minor_Half_Share_120_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_One_Minor_Quarter_Share_60_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_One_Minor_Quarter_Share_60_00:
@@ -179,7 +179,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_One_Minor_Quarter_Share_60_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_One_Minor_Tenth_Share_24_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_One_Minor_Tenth_Share_24_00:
@@ -190,7 +190,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_One_Minor_Tenth_Share_24_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Two_Minors_480_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Two_Minors_480_00:
@@ -201,7 +201,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Two_Minors_480_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Two_Minors_Half_Share_240_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Two_Minors_Half_Share_240_00:
@@ -213,7 +213,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Two_Minors_Half_Share_240_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Two_Minors_Three_Quarter_Share_360_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Two_Minors_Three_Quarter_Share_360_00:
@@ -224,7 +224,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Two_Minors_Three_Quarter_Share_360_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Three_Minors_720_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Three_Minors_720_00:
@@ -235,7 +235,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Three_Minors_720_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Three_Minors_Zero_Share_Nothing:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Three_Minors_Zero_Share_Nothing:
@@ -246,7 +246,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Three_Minors_Zero_Share_Nothing:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Four_Minors_960_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Four_Minors_960_00:
@@ -257,7 +257,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Four_Minors_960_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Five_Minors_Cap_At_1_200_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Five_Minors_Cap_At_1_200_00:
@@ -269,7 +269,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Five_Minors_Cap_At_1_200_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Five_Minors_Cap_Minus_Cent_1_199_99:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Five_Minors_Cap_Minus_Cent_1_199_99:
@@ -282,7 +282,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Five_Minors_Cap_Minus_Cent_1_199_99:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Six_Minors_Capped_1_200_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Six_Minors_Capped_1_200_00:
@@ -294,7 +294,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Six_Minors_Capped_1_200_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Ten_Minors_Capped_1_200_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Ten_Minors_Capped_1_200_00:
@@ -305,7 +305,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Ten_Minors_Capped_1_200_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Cap_Before_Proration_Six_Half_600_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Cap_Before_Proration_Six_Half_600_00:
@@ -318,7 +318,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Cap_Before_Proration_Six_Half_600_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Five_Minors_Half_Share_600_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Five_Minors_Half_Share_600_00:
@@ -329,7 +329,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Five_Minors_Half_Share_600_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Five_Minors_Quarter_Share_300_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Five_Minors_Quarter_Share_300_00:
@@ -342,7 +342,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Five_Minors_Quarter_Share_300_00:
 ### 3.2 Art. 2.5 — redondeo único al céntimo y suelo en `$0`
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Rounding_Half_Up_1_01:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Rounding_Half_Up_1_01:
@@ -354,7 +354,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Rounding_Half_Up_1_01:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Rounding_Third_Decimal_29_63:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Rounding_Third_Decimal_29_63:
@@ -365,7 +365,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Rounding_Third_Decimal_29_63:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Share_Just_Below_One_240_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Share_Just_Below_One_240_00:
@@ -376,7 +376,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Share_Just_Below_One_240_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_One_Cent_Top_0_01:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_One_Cent_Top_0_01:
@@ -388,7 +388,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_One_Cent_Top_0_01:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Negative_Minors_Floored_At_Zero:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Negative_Minors_Floored_At_Zero:
@@ -401,7 +401,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Negative_Minors_Floored_At_Zero:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Share_Above_One_Clamped_240_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Share_Above_One_Clamped_240_00:
@@ -413,7 +413,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Share_Above_One_Clamped_240_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_Foster_Negative_Share_Clamped_Zero:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaFosterCareDeduction
 scope Test_Oracle_Cantabria_CB05_Foster_Negative_Share_Clamped_Zero:
@@ -427,7 +427,7 @@ scope Test_Oracle_Cantabria_CB05_Foster_Negative_Share_Clamped_Zero:
 ### 3.3 Art. 2.9 — fronteras de «inferior a 31.485 euros»
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_SP_Income_Zero_200_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaSingleParentFamilyDeduction
 scope Test_Oracle_Cantabria_CB05_SP_Income_Zero_200_00:
@@ -439,7 +439,7 @@ scope Test_Oracle_Cantabria_CB05_SP_Income_Zero_200_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_SP_Income_One_Cent_200_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaSingleParentFamilyDeduction
 scope Test_Oracle_Cantabria_CB05_SP_Income_One_Cent_200_00:
@@ -451,7 +451,7 @@ scope Test_Oracle_Cantabria_CB05_SP_Income_One_Cent_200_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_SP_Income_31_484_99_200_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaSingleParentFamilyDeduction
 scope Test_Oracle_Cantabria_CB05_SP_Income_31_484_99_200_00:
@@ -462,7 +462,7 @@ scope Test_Oracle_Cantabria_CB05_SP_Income_31_484_99_200_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_SP_Income_31_485_00_Zero:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaSingleParentFamilyDeduction
 scope Test_Oracle_Cantabria_CB05_SP_Income_31_485_00_Zero:
@@ -474,7 +474,7 @@ scope Test_Oracle_Cantabria_CB05_SP_Income_31_485_00_Zero:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_SP_Income_31_485_01_Zero:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaSingleParentFamilyDeduction
 scope Test_Oracle_Cantabria_CB05_SP_Income_31_485_01_Zero:
@@ -485,7 +485,7 @@ scope Test_Oracle_Cantabria_CB05_SP_Income_31_485_01_Zero:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_SP_Income_50_000_00_Zero:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaSingleParentFamilyDeduction
 scope Test_Oracle_Cantabria_CB05_SP_Income_50_000_00_Zero:
@@ -497,7 +497,7 @@ scope Test_Oracle_Cantabria_CB05_SP_Income_50_000_00_Zero:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_SP_Not_Holder_Zero_Income_Zero:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaSingleParentFamilyDeduction
 scope Test_Oracle_Cantabria_CB05_SP_Not_Holder_Zero_Income_Zero:
@@ -521,7 +521,7 @@ scope Test_Oracle_Cantabria_CB05_SP_Not_Holder_Under_Limit_Zero:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_SP_Negative_Income_200_00:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaSingleParentFamilyDeduction
 scope Test_Oracle_Cantabria_CB05_SP_Negative_Income_200_00:
@@ -534,7 +534,7 @@ scope Test_Oracle_Cantabria_CB05_SP_Negative_Income_200_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB05_SP_Not_Holder_Negative_Income_Zero:
   output result scope Cantabria_foster_and_single_parent_deductions.CantabriaSingleParentFamilyDeduction
 scope Test_Oracle_Cantabria_CB05_SP_Not_Holder_Negative_Income_Zero:

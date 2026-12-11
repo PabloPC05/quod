@@ -108,6 +108,11 @@
       "command": "clerk test (no ejecutado como criterio de entrega: el módulo es un esqueleto sin lógica en paralelo al Coder, AGENTS.md §5.5; el cruce lo hace la auditoría streaming)",
       "status": "skipped",
       "duration_seconds": null
+    },
+    {
+      "command": "ADR 007 §17 — reapertura por marcador: sustituidos los 35 «##[test]» por «#[test]» en src/ccaa/tests/test_cantabria_foster_and_single_parent_deductions_oracle.catala_en.md (36 marcadores válidos, 0 variantes; el diff son las 35 líneas del marcador y nada más). clerk typecheck global en verde y clerk test del Oracle 36/36 pasados en ocaml, 36/36 en python y 36/36 en c, sin ningún fallo; el test del Coder, ya correcto, da 26/26 en los tres backends. Antes de la corrección el fichero ejecutaba 1 caso de 36 (1/1 en ocaml, 0 fallos), no 0: la única marca bien escrita era la de SP_Not_Holder_Under_Limit_Zero.",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }
