@@ -60,19 +60,19 @@
   "open_doubts": [
     {
       "article": "32.19",
-      "summary": "El backlog declara la clase de borde boundary_dates para este ticket, pero la metadata congelada no recibe ninguna fecha: ni el art. 32.19 ni el art. 32.20 tienen una entrada de tipo date (las fechas de emisión y diagnóstico del certificado del art. 32.20.d y el cierre anual de la certificación del art. 32.19 se resuelven en el llamador). No he inventado un campo de fecha que contradiga la spec: la evidencia de la clase queda documentada en el apartado 8 del fichero de tests y no ejecutada. Falta que el Planner retire boundary_dates de edge_classes en la próxima revisión del fragmento, o que declare los campos de fecha.",
-      "severity": "media",
+      "summary": "El backlog declara la clase de borde boundary_dates para este ticket, pero la metadata congelada no recibe ninguna fecha: ni el art. 32.19 ni el art. 32.20 tienen una entrada de tipo date (las fechas de emisión y diagnóstico del certificado del art. 32.20.d y el cierre anual de la certificación del art. 32.19 se resuelven en el llamador). No he inventado un campo de fecha que contradiga la spec: la evidencia de la clase queda documentada en el apartado 8 del fichero de tests y no ejecutada. Resuelta por la `catala-metadata` congelada del ticket (`docs/wave2_backlog/la_rioja.json`, huella a3feeffc…b866a: ninguna entrada de tipo `date`) y ADR 003 §4.2 («Prohibido inventar cifras o fechas»: lo que la spec no recibe entra como dato del llamador), de modo que la clase se documenta y no se le añade un campo que la metadata no tiene.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "32.19",
-      "summary": "contributors_meeting_requirements está en zero_divisor_fields, pero el precepto lo usa como multiplicador del tope, no como divisor. Con 0 (fuera de la precondición >= 1) la lectura literal da tope 0,00 y deducción $0.00 (caso Zero_Contributors), mientras que aplicar el blindaje Integer.max of (n, 1) daría $100.00. Las dos lecturas son defendibles y solo discrepan fuera de contrato: conviene que la spec diga si el blindaje alcanza también a este campo.",
-      "severity": "media",
+      "summary": "contributors_meeting_requirements está en zero_divisor_fields, pero el precepto lo usa como multiplicador del tope, no como divisor. Con 0 (fuera de la precondición >= 1) la lectura literal da tope 0,00 y deducción $0.00 (caso Zero_Contributors), mientras que aplicar el blindaje Integer.max of (n, 1) daría $100.00. Resuelta por ADR 003 §4.4 («las precondiciones son del llamador y se documentan, no se enmascaran: el scope no lo corrige ni inventa un resultado») junto con la precondición «>= 1» de la `catala-metadata` congelada: el tope es un producto, así que fuera de dominio vale su valor literal 0,00 y la deducción se queda en el suelo $0.00.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "32.20",
-      "summary": "El art. 32.20.c distribuye el importe «por partes iguales» entre los contribuyentes con derecho por la misma persona, pero la metadata congela una sola entrada por persona con el recuento taxpayers_sharing_deduction y no el importe ya repartido. Si el llamador declarara un recuento superior al real, el módulo repartiría de más sin poder detectarlo: la coherencia del recuento es responsabilidad de la capa de entrada y conviene dejarlo escrito en la spec.",
+      "summary": "El art. 32.20.c distribuye el importe «por partes iguales» entre los contribuyentes con derecho por la misma persona, pero la metadata congela una sola entrada por persona con el recuento taxpayers_sharing_deduction y no el importe ya repartido. Si el llamador declarara un recuento superior al real, el módulo repartiría de más sin poder detectarlo: la coherencia del recuento es responsabilidad de la capa de entrada y conviene dejarlo escrito en la spec. Resuelta por ADR 003 §4.2 y la `catala-metadata` congelada: el recuento `taxpayers_sharing_deduction` viaja en la entrada «con precondición >= 1» y su coherencia es del llamador; el scope no puede detectar un recuento superior al real porque la metadata no recibe la lista de contribuyentes.",
       "severity": "baja",
       "needs_adr": false
     }

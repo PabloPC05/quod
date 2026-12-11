@@ -402,7 +402,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Singleton_Certified_One_Taxpayer:
 scope Test_W2LR13_Oracle_Art3220_Singleton_Certified_One_Taxpayer:
   # Clase empty_and_singleton_list, extremo de un solo elemento. Cálculo a mano:
   # 250,00 ÷ 1 = 250,00 → $250.00. Es el importe fijo del art. 32.20.a) sin reparto.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }]
   assertion result.celiac_deduction = $250.00
 ```
 
@@ -413,7 +413,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Singleton_Not_Certified:
 scope Test_W2LR13_Oracle_Art3220_Singleton_Not_Certified:
   # Art. 32.20.d): sin certificado médico que acredite el diagnóstico no hay deducción, aunque la
   # persona integre la unidad familiar. Cálculo a mano: la condición no se cumple → 0,00 → $0.00.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: false -- taxpayers_sharing_deduction: 1 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: false -- taxpayers_sharing_deduction: 1 }]
   assertion result.celiac_deduction = $0.00
 ```
 
@@ -424,7 +424,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Two_Not_Certified:
 scope Test_W2LR13_Oracle_Art3220_Two_Not_Certified:
   # Dos personas sin certificado: 0,00 + 0,00 = 0,00 → $0.00. El reparto (1 y 2) es irrelevante
   # cuando ningún sumando existe.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: false -- taxpayers_sharing_deduction: 1 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: false -- taxpayers_sharing_deduction: 2 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: false -- taxpayers_sharing_deduction: 1 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: false -- taxpayers_sharing_deduction: 2 }]
   assertion result.celiac_deduction = $0.00
 ```
 
@@ -434,7 +434,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Two_Certified_One_Taxpayer_Each:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacDeduction
 scope Test_W2LR13_Oracle_Art3220_Two_Certified_One_Taxpayer_Each:
   # Una entrada por persona (art. 32.20.b): 250,00 ÷ 1 + 250,00 ÷ 1 = 500,00 → $500.00.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }]
   assertion result.celiac_deduction = $500.00
 ```
 
@@ -444,7 +444,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Three_Certified_One_Taxpayer_Each:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacDeduction
 scope Test_W2LR13_Oracle_Art3220_Three_Certified_One_Taxpayer_Each:
   # Tres personas acreditadas sin reparto: 3 × 250,00 = 750,00 → $750.00.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }]
   assertion result.celiac_deduction = $750.00
 ```
 
@@ -455,7 +455,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Certified_And_Not_Certified:
 scope Test_W2LR13_Oracle_Art3220_Certified_And_Not_Certified:
   # Mixta: la persona acreditada aporta 250,00 ÷ 1 = 250,00 y la no acreditada 0,00, aunque su
   # reparto sea 2. Total 250,00 → $250.00.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: false -- taxpayers_sharing_deduction: 2 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 1 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: false -- taxpayers_sharing_deduction: 2 }]
   assertion result.celiac_deduction = $250.00
 ```
 
@@ -484,7 +484,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Shared_By_Two:
 scope Test_W2LR13_Oracle_Art3220_Shared_By_Two:
   # Reparto entre dos contribuyentes con derecho por la misma persona (art. 32.20.c):
   # 250,00 ÷ 2 = 125,00 → $125.00.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 2 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 2 }]
   assertion result.celiac_deduction = $125.00
 ```
 
@@ -494,7 +494,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Shared_By_Three:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacDeduction
 scope Test_W2LR13_Oracle_Art3220_Shared_By_Three:
   # 250,00 ÷ 3 = 83,333333… → $83.33 (medio céntimo 83,335 no se alcanza).
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }]
   assertion result.celiac_deduction = $83.33
 ```
 
@@ -504,7 +504,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Shared_By_Four:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacDeduction
 scope Test_W2LR13_Oracle_Art3220_Shared_By_Four:
   # 250,00 ÷ 4 = 62,50 exacto → $62.50.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 4 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 4 }]
   assertion result.celiac_deduction = $62.50
 ```
 
@@ -514,7 +514,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Shared_By_Seven:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacDeduction
 scope Test_W2LR13_Oracle_Art3220_Shared_By_Seven:
   # 250,00 ÷ 7 = 35,714285… → $35.71.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 7 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 7 }]
   assertion result.celiac_deduction = $35.71
 ```
 
@@ -524,7 +524,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Shared_By_Eight:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacDeduction
 scope Test_W2LR13_Oracle_Art3220_Shared_By_Eight:
   # 250,00 ÷ 8 = 31,25 exacto → $31.25.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 8 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 8 }]
   assertion result.celiac_deduction = $31.25
 ```
 
@@ -534,7 +534,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Shared_By_Nine:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacDeduction
 scope Test_W2LR13_Oracle_Art3220_Shared_By_Nine:
   # 250,00 ÷ 9 = 27,777777… → $27.78.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 9 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 9 }]
   assertion result.celiac_deduction = $27.78
 ```
 
@@ -545,7 +545,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Shared_By_ThirtyTwo:
 scope Test_W2LR13_Oracle_Art3220_Shared_By_ThirtyTwo:
   # Cociente pequeño: 250,00 ÷ 32 = 7,8125 → $7.81. Prueba que el suelo no se dispara y que
   # el cociente no se trunca a cero.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 32 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 32 }]
   assertion result.celiac_deduction = $7.81
 ```
 
@@ -558,7 +558,7 @@ scope Test_W2LR13_Oracle_Art3220_Shared_By_Zero:
   # precondición >= 1 el divisor se blinda con Integer.max of (n, 1), así que se comporta como un
   # contribuyente y la deducción es 250,00 ÷ 1 = 250,00 → $250.00. Nunca un importe indefinido ni
   # un cero: el art. 32.20.a) reconoce los 250 euros por persona acreditada.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 0 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 0 }]
   assertion result.celiac_deduction = $250.00
 ```
 
@@ -570,7 +570,7 @@ scope Test_W2LR13_Oracle_Art3220_Shared_By_Negative_Two:
   # Un reparto negativo está fuera de contrato: Integer.max of (n, 1) lo lleva a 1, de modo que la
   # deducción sigue siendo 250,00 ÷ 1 = 250,00 → $250.00 y no aparece un importe negativo por un
   # divisor negativo (ADR 003 §3.e.2 y suelo de §4.1).
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: -2 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: -2 }]
   assertion result.celiac_deduction = $250.00
 ```
 
@@ -594,7 +594,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Two_Members_Shared_By_Three:
 scope Test_W2LR13_Oracle_Art3220_Two_Members_Shared_By_Three:
   # Redondeo único (ADR 003 §3.d): 83,333333… + 83,333333… = 166,666666… → $166.67.
   # Si el módulo convirtiera cada sumando a money, daría 166,66 y este caso lo detecta.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }]
   assertion result.celiac_deduction = $166.67
 ```
 
@@ -605,7 +605,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Three_And_Seven_Shared:
 scope Test_W2LR13_Oracle_Art3220_Three_And_Seven_Shared:
   # Repartos distintos en la misma lista: 83,333333… + 35,714285… = 119,047619… → $119.05.
   # Con dos conversiones daría 119,04.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 7 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 7 }]
   assertion result.celiac_deduction = $119.05
 ```
 
@@ -616,7 +616,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Three_Members_Shared_By_Three:
 scope Test_W2LR13_Oracle_Art3220_Three_Members_Shared_By_Three:
   # Tres personas acreditadas, cada una repartida entre tres: 3 × 83,333333… = 250,000000 →
   # $250.00. El reparto no pierde céntimos cuando la suma cierra exacta.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }]
   assertion result.celiac_deduction = $250.00
 ```
 
@@ -626,7 +626,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Five_Members_Shared_By_Two:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacDeduction
 scope Test_W2LR13_Oracle_Art3220_Five_Members_Shared_By_Two:
   # Cinco personas acreditadas repartidas entre dos: 5 × 125,00 = 625,00 → $625.00.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 2 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 2 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 2 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 2 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 2 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 2 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 2 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 2 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 2 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 2 }]
   assertion result.celiac_deduction = $625.00
 ```
 
@@ -637,7 +637,7 @@ declaration scope Test_W2LR13_Oracle_Art3220_Eight_Members_Shared_By_Three:
 scope Test_W2LR13_Oracle_Art3220_Eight_Members_Shared_By_Three:
   # Lista larga con reparto no exacto: 8 × 83,333333… = 666,666666… → $666.67. El error de
   # redondear cada sumando se acumularía hasta 666,64.
-  definition result.family_members equals [LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }]
+  definition result.family_members equals [LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }; LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember { -- celiac_condition_certified: true -- taxpayers_sharing_deduction: 3 }]
   assertion result.celiac_deduction = $666.67
 ```
 
