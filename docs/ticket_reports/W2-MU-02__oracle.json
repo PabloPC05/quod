@@ -38,7 +38,7 @@
     },
     {
       "article": "1.Uno.6",
-      "summary": "El tope de 300 euros del párrafo segundo topa la DEDUCCIÓN (min(5 % × base, 300,00)), no la base. Consecuencia registrada para la auditoría: toda base superior a 6.000,00 da 300,00, de modo que la frontera de 9.040,00 no es observable por la salida (5 % × 9.040,00 = 452,00, siempre topado); el tope de la base se discrimina a través de la minoración y el tope de 300 en el caso de base 6.000,20, que sin tope daría 300,01.",
+      "summary": "El tope de 300 euros del párrafo segundo topa la DEDUCCIÓN (min(5 % × base, 300,00)), no la base. Consecuencia registrada para la auditoría: toda base superior a 6.000,00 da 300,00, de modo que la frontera de 9.040,00 no es observable por la salida (5 % × 9.040,00 = 452,00, siempre topado); el tope de la base se discrimina a través de la minoración y el tope de 300 en el caso de base 6.000,20, que sin tope daría $300.01. Como el tope acota el importe «en todo caso», el vecino superior del umbral no es alcanzable como salida: se ejerce sobre la magnitud que el tope recorta (5 % × 6.000,20 = $300.01), que es la que el fichero escribe como importe, con los tres puntos $299.99 / $300.00 / $300.01.",
       "adr": "003"
     },
     {
@@ -89,7 +89,7 @@
     },
     {
       "article": "1.Uno.6",
-      "summary": "El umbral de 9.040,00 y el de 5.000,00 quedan cubiertos en u − 0,01, u y u + 0,01, pero en los dos casos el céntimo de exceso no es observable en el importe: en el art. 1.Uno porque el tope de 300 euros deja plano todo lo que supera una base de 6.000,00, y en el art. 1.Quince porque el 10 % de 4.999,99 y el 15 % de 4.999,99 redondean ya a 500,00 y 750,00. El fichero discrimina los dos topes donde la diferencia supera el céntimo (base 6.000,20 → 300,00 frente a 300,01; cantidades 5.001,00 → 500,00 frente a 500,10; 5.002,00 → 750,00 frente a 750,30) y lo deja anotado para que la auditoría no tome la coincidencia por un tope ausente.",
+      "summary": "El umbral de 9.040,00 y el de 5.000,00 quedan cubiertos en u − 0,01, u y u + 0,01, pero en los dos casos el céntimo de exceso no es observable en el importe: en el art. 1.Uno porque el tope de 300 euros deja plano todo lo que supera una base de 6.000,00, y en el art. 1.Quince porque el 10 % de 4.999,99 y el 15 % de 4.999,99 redondean ya a 500,00 y 750,00. El fichero discrimina los dos topes donde la diferencia supera el céntimo (base 6.000,20 → $300.01 sin tope, topado a 300,00; cantidades 5.001,00 → 500,00 frente a 500,10; 5.002,00 → 750,00 frente a 750,30) y lo deja anotado para que la auditoría no tome la coincidencia por un tope ausente. El punto u + 0,01 del tope de $300.00 solo puede escribirse sobre la magnitud anterior al tope —$300.01 es legalmente inalcanzable como salida—, y así queda literal en §6.3: no hay duda de importe, sino de forma de evidenciar una frontera que la propia norma cierra por arriba.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -97,6 +97,16 @@
   "checks_run": [
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "auditoría de fronteras del fichero del Oracle con la lógica de scripts/check_boundaries.py (los tres puntos de $40,000.00, $1,800.00, $9,040.00, $300.00 y $5,000.00 presentes en el texto completo y dentro de los bloques ```catala)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck' (reejecutado tras corregir las fronteras del tope de $300.00)",
       "status": "ok",
       "duration_seconds": null
     },

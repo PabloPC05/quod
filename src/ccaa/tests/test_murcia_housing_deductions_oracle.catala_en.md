@@ -108,7 +108,7 @@ En el caso de que el inmueble adquirido sea contiguo a la vivienda habitual y se
    topado a 300,00—. Por eso §5 prueba el tope de la base con las cantidades (donde el tope no muerde
    todavía o donde el resultado es plano a propósito, y se dice cuál es cuál) y lo prueba de verdad a
    través de la **minoración** (§5.5 y §5.6), y §6 prueba el tope de 300 donde sí discrimina
-   (base 6.000,20 daría 300,01 sin tope).
+   (base 6.000,20 daría `$300.01` sin tope).
 7. **Art. 1.Quince.1 y .2 — 10 % general y 15 % especial sobre una base topada en 5.000,00**: la
    cadena es `base = min(cantidades, 5.000,00)` y `deducción = porcentaje × base`, con el porcentaje
    compuesto en `decimal` y una sola conversión a `money` (`rounding_notes`). No hay tope de 300 en
@@ -658,6 +658,15 @@ Constantes: base estatal `$0.00` (base máxima 9.040,00, nunca vinculante en est
 `|1986-12-31|`, devengo `|2026-12-31|`, base general `$30,000.00`, base del ahorro `$1,000.00`.
 El tope de 300,00 muerde a partir de una base de 6.000,00 (5 % × 6.000,00 = 300,00).
 
+**Cómo se leen los tres puntos del tope de `$300.00`.** El tope acota el importe de la deducción
+«en todo caso», así que la propia norma hace inalcanzable el vecino superior como *salida*: ninguna
+base produce `$300.01` de deducción. El punto `u + 0,01` del tope se ejerce por tanto sobre la
+magnitud que el tope recorta, que es un importe en euros deducido de la ley: 5 % × 6.000,20 =
+`$300.01`, rebajado por el párrafo segundo a `$300.00`. Los tres puntos del umbral quedan así:
+`$299.99` (§6.1, base 5.999,80, el tope no muerde), `$300.00` (§6.2, base 6.000,00, tope exacto) y
+`$300.01` → `$300.00` (§6.3, base 6.000,20, primer céntimo que el tope recorta; §6.4 un euro de
+recorte, 300,05 → 300,00).
+
 ```catala
 #[test]
 declaration scope Test_Oracle_W2MU02_Uno_Deduction_Cap_U_Minus:
@@ -693,8 +702,11 @@ scope Test_Oracle_W2MU02_Uno_Deduction_Cap_U:
 declaration scope Test_Oracle_W2MU02_Uno_Deduction_Cap_U_Plus:
   output result scope Murcia_housing_deductions.MurciaHousingInvestmentDeduction
 scope Test_Oracle_W2MU02_Uno_Deduction_Cap_U_Plus:
-  # u + 0,01 y este caso SÍ discrimina el tope: base 6.000,20 → 5 % × 6.000,20 =
-  # 300,01 sin tope, y el texto lo rebaja al límite → 300,00.
+  # u + 0,01 del tope y este caso SÍ lo discrimina: base 6.000,20 (todas las
+  # cantidades entran, la base máxima de 9.040,00 no muerde) → 5 % × 6.000,20 =
+  # $300.01 sin tope, y el párrafo segundo del art. 1.Uno.6 lo rebaja al límite
+  # → 300,00. Es el primer céntimo que el tope recorta, y el único sitio donde
+  # 300,01 es observable: como importe anterior al tope, nunca como salida.
   definition result.housing_investment_amounts equals $6,000.20
   definition result.state_housing_deduction_base equals $0.00
   definition result.taxpayer_birth_date equals |1986-12-31|
@@ -994,7 +1006,7 @@ scope Test_Oracle_W2MU02_Quince_Amounts_Negative:
 | `$40,000.00` (base imponible general, `<`) | §3.1 → 200,00 | §3.2 → 0,00 | §3.3 → 0,00 | estricta: el límite incumple |
 | `$1,800.00` (base del ahorro, `<=`) | §4.1 → 200,00 | §4.2 → 200,00 | §4.3 → 0,00 | no estricta: el límite cumple |
 | `$9,040.00` (base máxima del art. 1.Uno.6) | §5.2 → 300,00 | §5.3 → 300,00 | §5.4 → 300,00 | plano por el tope de 300; discriminado en §5.5/§5.6 |
-| `$300.00` (tope de la deducción) | §6.1 → 299,99 | §6.2 → 300,00 | §6.3 → 300,00 | §6.3 discrimina el tope |
+| `$300.00` (tope de la deducción) | §6.1 → 299,99 | §6.2 → 300,00 | §6.3 → `$300.01` sin tope, topado a 300,00 | §6.3 discrimina el tope; §6.4, un euro de recorte |
 | `$5,000.00` (base máxima del art. 1.Quince.2) | §7.5 / §7.10 | §7.3 / §7.7 | §7.4 / §7.8 | discriminado en §7.6 y §7.9 |
 | `5 %` (art. 1.Uno.1) | — | §6.5 → 200,00 sobre 4.000,00 | — | §6.6 fija el redondeo |
 | `10 %` (art. 1.Quince.1, general) | — | §7.1 → 400,00 sobre 4.000,00 | — | §7.12 fija el redondeo |
