@@ -27,6 +27,13 @@ El orquestador **exige la `catala-metadata` congelada antes de lanzar** al Coder
 sin ella los dos escribirían contra dos lecturas distintas de la norma. `verify-scope` cierra
 el contrato de archivos por rol y es la puerta de la auditoría *streaming* por rama.
 
+Los prompts del Coder y del Oracle no mandan leer siete documentos enteros (2.978 líneas): llevan
+incrustado el **extracto exacto del BOE** que el ticket tiene fijado en `source_lines`
+(`extract_boe_excerpts`, con techo de 450 líneas y las redacciones de 2027 solo citadas como
+excluidas), una **chuleta de 20 líneas** con las reglas duras de Catala 1.3.2 y de los ADR, y solo los
+**apartados de ADR** que nombran el ticket o su comunidad y sus artículos (`relevant_adr_excerpts`).
+La lista completa de ADR sigue en el prompt como consulta si surge una duda.
+
 Uso:
     python3 scripts/orchestrate_wave2.py list [--ccaa galicia]
     python3 scripts/orchestrate_wave2.py prompt-planner <ccaa>
