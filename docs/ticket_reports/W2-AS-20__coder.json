@@ -1,0 +1,109 @@
+{
+  "ticket_id": "W2-AS-20",
+  "role": "coder",
+  "module": "Asturias_tax_liability",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "50%"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "77.1.a)",
+      "summary": "El 50 por ciento del agregado del art. 68.2 a 68.5 se compone en `decimal` y entra en el único redondeo de la cuota líquida (`$1.00 * ...`), como fija la catala-metadata congelada: el medio céntimo de un agregado impar no minora nada (con 0,01 de deducciones la cuota queda en 11.377,61) y 0,015 minora un céntimo (11.377,60).",
+      "adr": "003"
+    },
+    {
+      "article": "77.2",
+      "summary": "El suelo se modela con `label` en la regla del apartado 1 y `exception` en el apartado 2 cuando el resultado previo es negativo, sin acotarlo en la regla base: el apartado 2 es un supuesto con consecuencia propia ($0) y AGENTS.md §1.2 prohíbe el `not` sobre la regla base para silenciar el conflicto.",
+      "adr": "003"
+    },
+    {
+      "article": "77.1",
+      "summary": "Cada sumando se acota en $0 por separado —el agregado del art. 68 antes del porcentaje y cada elemento de `regional_deductions`—, porque una deducción negativa no puede aumentar la cuota líquida ni restar de las demás; el único recorte que la ley ordena sobre la cuota es el suelo del apartado 2.",
+      "adr": "003"
+    },
+    {
+      "article": "56.3",
+      "summary": "El ajuste del mínimo es la diferencia entre el mínimo autonómico y el estatal con su signo y sin recorte, porque `Minimo_personal.TotalPersonalAndFamilyAllowance` reconstruye el mínimo autonómico como estatal más ajuste y el precepto admite «incrementados o disminuidos»; no hay cláusula de no negatividad para la diferencia.",
+      "adr": "003"
+    },
+    {
+      "article": "77.1.b)",
+      "summary": "`regional_deductions` entra como lista con las incompatibilidades de los arts. 14 bis.7, 14 duodecies.5, 14 septies.4 y 14 octies.5 ya resueltas por el llamador, que entrega $0 en las que no aplica y los importes ya prorrateados; el cierre solo suma el importe del art. 77.1.b).",
+      "adr": "004"
+    },
+    {
+      "article": "73",
+      "summary": "Las dos cuotas íntegras se publican por separado desde `Asturias_scale.AsturiasGrossTax` (el art. 80.2 LIRPF las necesita) y la cuota líquida disminuye su suma del art. 73. La escala del art. 2 se aplica por tramos, de modo que en 70.000,00 de base la cuota es 11.377,61 y no los 11.377,62 de la columna «Cuota íntegra» del BOE, y en 20.000,00 es 2.072,35.",
+      "adr": "007"
+    },
+    {
+      "article": "2 bis a 2 quinquies",
+      "summary": "El cierre recibe el mínimo autonómico ya sumado y el sub-scope lo recibe descompuesto en los cuatro conceptos: se le entrega el total en el mínimo del contribuyente y $0 en los demás, que conserva la suma al céntimo porque `AsturiasGrossTax` solo usa la suma y ninguna de sus cuotas depende de la descomposición.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "56.3 y arts. 2 bis a 2 quinquies",
+      "summary": "Las dos interfaces congeladas no encajan entre sí: W2-AS-20 recibe el mínimo autonómico sumado y `Asturias_scale.AsturiasGrossTax` (W2-AS-01) lo recibe descompuesto en los cuatro conceptos. El cierre lo puentea con el total en el mínimo del contribuyente y $0 en los otros tres, lo que deja las cuatro salidas idénticas, pero alinear las dos specs —los cuatro mínimos como entradas del cierre— es un cambio de spec del Planner; hasta entonces el puente queda documentado y probado (la suma se conserva al céntimo porque el sub-scope solo usa la suma).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2 y 73",
+      "summary": "Los tests de este ticket esperan 11.377,61 en 70.000,00 de base y 2.072,35 en 20.000,00, que es la suma de los productos ya redondeados tramo a tramo; quien deduzca la cuota de la columna «Cuota íntegra» del BOE esperará 11.377,62 y 2.072,36. El ADR 007 §5 resuelve a favor del cálculo por tramos y el desacuerdo se cierra contra el ADR, no contra el módulo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "77.1.a)",
+      "summary": "La mitad se redondea una sola vez al final de la cadena (spec en `decimal`), mientras que `State_deductions` (W1-16) redondea su propia mitad en `money`: con un agregado impar de céntimos las dos mitades practicadas pueden separarse un céntimo del importe legal. El ADR 004 §9 lo admite con esa cota y los casos de 0,01 y 0,03 la fijan aquí; el re-congelado que alinearía las dos capas con `money` sigue pendiente.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_tax_liability.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 116.69
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_tax_liability.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 108.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.25
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.11
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.76
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-20 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.15
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 3.4
+    }
+  ]
+}
