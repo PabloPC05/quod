@@ -76,8 +76,8 @@
   "open_doubts": [
     {
       "article": "74.2",
-      "summary": "El precepto define el tipo medio como la cuota del apartado 1 dividida por la base liquidable general; no dice si esa cuota debe ser la de la especialidad del art. 75 cuando se satisfacen anualidades por alimentos. El módulo lo calcula sobre `regional_general_gross_tax`, que es la cuota efectivamente liquidada, y no añade un segundo tipo medio sin la especialidad. Falta una consulta a la DGT o un caso del Manual con anualidades para cerrarlo.",
-      "severity": "media",
+      "summary": "El precepto define el tipo medio como la cuota del apartado 1 dividida por la base liquidable general; no dice si esa cuota debe ser la de la especialidad del art. 75 cuando se satisfacen anualidades por alimentos. El módulo lo calcula sobre `regional_general_gross_tax`, que es la cuota efectivamente liquidada, y no añade un segundo tipo medio sin la especialidad. Resuelta por ADR 007 §1 y ADR 005 §9: el tipo medio es la cuota íntegra autonómica de la base liquidable general —la efectivamente liquidada— dividida por esa base, de modo que en el supuesto del art. 75 el numerador es la cuota que resulta de sus dos escalas y de la minoración por el mínimo incrementado en 1.980 euros, y no una cuota que la ley no liquida.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
