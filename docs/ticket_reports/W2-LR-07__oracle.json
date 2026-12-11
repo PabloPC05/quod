@@ -44,7 +44,7 @@
     },
     {
       "article": "32.4",
-      "summary": "Un menor adoptado en el período tampoco computa días en la bolsa del párrafo cuarto: 60 días adoptado + 60 no adoptado quedan en una suma de 60 y no generan derecho ($0.00), mientras que computándolo serían 120 y 150,00. Es el caso que discrimina la lectura (`Test_Oracle_LR07_Adopted_Days_Not_In_Bag_Zero`).",
+      "summary": "Un menor adoptado en el período tampoco computa días en la bolsa del párrafo cuarto: 60 días adoptado + 60 no adoptado quedan en una suma de 60 y no generan derecho ($0.00), mientras que computándolo serían 120 y 150,00. Es el caso que discrimina la lectura (`Test_W2LR07_Oracle_Adopted_Days_Not_In_Bag_Zero`).",
       "adr": null
     },
     {
@@ -71,13 +71,19 @@
   "open_doubts": [
     {
       "article": "32.4",
-      "summary": "El 50 % de la declaración individual y el divisor `taxpayers_sharing_deduction` son la misma regla del BOE y la spec congela las dos como entradas. El texto dice «cada uno de los contribuyentes con derecho a la deducción se aplicará el 50 % de la misma», y la spec describe `taxpayers_sharing_deduction` como «contribuyentes con derecho sobre los mismos menores»: con dos progenitores en individual el BOE da 150,00 a cada uno (50 %) y la lectura que apila las dos reglas da 75,00 (50 % ÷ 2), es decir, la mitad de lo que dice la ley. Los tests se escriben con la lectura literal de la nota del backlog, que arrastra los dos factores en la cadena `decimal` (`Test_Oracle_LR07_Individual_Two_Taxpayers_75_00` → $75.00, `Test_Oracle_LR07_Joint_Two_Taxpayers_150_00` → $150.00, `Test_Oracle_LR07_Individual_Mixed_Reparto_56_25` → $56.25); si el Coder aplica solo una de las dos reglas, esos tres casos fallan y hay que decidir en un ADR si el divisor se aplica únicamente cuando la declaración es conjunta o si el 50 % ya es el reparto y el divisor sobra.",
+      "summary": "Divergencia medida en el cruce ciego: el módulo devuelve el importe íntegro e ignora las dos reglas de reducción de la interfaz congelada. Con `filing_mode = Individual`, `taxpayers_sharing_deduction = 1` y un menor de 200 días da $300.00, donde el párrafo segundo del art. 32.4 («Si se optase por declaraciones individuales, cada uno de los contribuyentes con derecho a la deducción se aplicará el 50 % de la misma») da 300,00 × 0,5 = $150.00; y con `Joint` y `taxpayers_sharing_deduction = 2`, el mismo menor, da $300.00 donde el reparto entre los dos contribuyentes con derecho da $150.00 (medido con una sonda desechable fuera del repo, que no forma parte de la entrega). Los casos no se ajustan a la implementación: sus cifras se deducen del BOE. Son las ocho divergencias reales del fichero — los siete casos del 50 % y el reparto de `Test_W2LR07_Oracle_Joint_Two_Taxpayers_150_00` —; los otros dos rojos de los diez que cuenta el cruce (`Test_W2LR07_Oracle_Zero_Divisor_Joint_300_00` y `Test_W2LR07_Oracle_Negative_Days_Zero`) pasan cuando se ejecutan aislados y solo cuentan como fallidos porque `clerk test` aborta el fichero en la primera aserción fallida (línea 513). Los 25 tests del Coder pasan en los tres backends: la divergencia es de lectura del precepto, no de compilación ni de la interfaz. Hace falta el ADR que fije si el 50 % del párrafo segundo y el reparto entre contribuyentes con derecho se aplican en el módulo y cómo se combinan.",
       "severity": "alta",
       "needs_adr": true
     },
     {
       "article": "32.4",
-      "summary": "La suma de exactamente 90 días en la bolsa de estancias cortas queda sin ejemplo oficial. La nota del backlog la resuelve por la lectura literal de ADR 003 §1.1 («sí supere, al menos, dicho plazo» = `>`), y así se prueba en `Test_Oracle_LR07_Short_Sum_90_Zero` ($0.00) y `Test_Oracle_LR07_Days_90_Zero` ($0.00), frente a 91 días ($150.00). Si el módulo devuelve 150,00 con 90 días, la discrepancia es de lectura del párrafo cuarto.",
+      "summary": "El 50 % de la declaración individual y el divisor `taxpayers_sharing_deduction` son la misma regla del BOE y la spec congela las dos como entradas. El texto dice «cada uno de los contribuyentes con derecho a la deducción se aplicará el 50 % de la misma», y la spec describe `taxpayers_sharing_deduction` como «contribuyentes con derecho sobre los mismos menores»: con dos progenitores en individual el BOE da 150,00 a cada uno (50 %) y la lectura que apila las dos reglas da 75,00 (50 % ÷ 2), es decir, la mitad de lo que dice la ley. Los tests se escriben con la lectura literal de la nota del backlog, que arrastra los dos factores en la cadena `decimal` (`Test_W2LR07_Oracle_Individual_Two_Taxpayers_75_00` → $75.00, `Test_W2LR07_Oracle_Joint_Two_Taxpayers_150_00` → $150.00, `Test_W2LR07_Oracle_Individual_Mixed_Reparto_56_25` → $56.25); si el Coder aplica solo una de las dos reglas, esos tres casos fallan y hay que decidir en un ADR si el divisor se aplica únicamente cuando la declaración es conjunta o si el 50 % ya es el reparto y el divisor sobra.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "32.4",
+      "summary": "La suma de exactamente 90 días en la bolsa de estancias cortas queda sin ejemplo oficial. La nota del backlog la resuelve por la lectura literal de ADR 003 §1.1 («sí supere, al menos, dicho plazo» = `>`), y así se prueba en `Test_W2LR07_Oracle_Short_Sum_90_Zero` ($0.00) y `Test_W2LR07_Oracle_Days_90_Zero` ($0.00), frente a 91 días ($150.00). Si el módulo devuelve 150,00 con 90 días, la discrepancia es de lectura del párrafo cuarto.",
       "severity": "media",
       "needs_adr": false
     },
@@ -89,7 +95,7 @@
     },
     {
       "article": "32.4",
-      "summary": "El párrafo cuarto exige que «la estancia de ninguno de ellos supere los 90 días», de modo que una estancia de 91 a 182 días devenga sus 150,00 por sí sola y no entra en la bolsa; pero el texto no dice si los días de esa estancia puedan sumarse a la bolsa de las cortas para alcanzar los 183. Los tests no suman: un menor de 200 días más otro de 90 dan $300.00 (`Test_Oracle_LR07_Long_Plus_Short_Exact_90_300_00`), porque la bolsa solo recoge estancias de 90 días o menos. Si el módulo mezcla ambos grupos al comparar con 183, ese caso lo revela.",
+      "summary": "El párrafo cuarto exige que «la estancia de ninguno de ellos supere los 90 días», de modo que una estancia de 91 a 182 días devenga sus 150,00 por sí sola y no entra en la bolsa; pero el texto no dice si los días de esa estancia puedan sumarse a la bolsa de las cortas para alcanzar los 183. Los tests no suman: un menor de 200 días más otro de 90 dan $300.00 (`Test_W2LR07_Oracle_Long_Plus_Short_Exact_90_300_00`), porque la bolsa solo recoge estancias de 90 días o menos. Si el módulo mezcla ambos grupos al comparar con 183, ese caso lo revela.",
       "severity": "media",
       "needs_adr": false
     },
@@ -122,8 +128,18 @@
       "duration_seconds": null
     },
     {
-      "command": "clerk test (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
-      "status": "skipped",
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/cross_check_wave2.py W2-LR-07 --coder-branch wave2/W2-LR-07/coder-r3 --oracle-branch wave2/W2-LR-07/oracle-r3 --json (tras renombrar los scopes: 0 problemas de contrato en el fichero del Oracle, 0 huecos de fronteras, typecheck global en verde; Coder 25/25 en ocaml, python y c; Oracle 26/36 en los tres backends, con una sola aserción fallida, la línea 513)",
+      "status": "fail",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_larioja_foster_care_deduction_oracle.catala_en.md en el worktree fusionado de las dos ramas (la primera aserción fallida, la de `Test_W2LR07_Oracle_Individual_Single_150_00`, aborta el fichero: los nueve casos siguientes no se ejecutan)",
+      "status": "fail",
+      "duration_seconds": null
+    },
+    {
+      "command": "sonda desechable en un worktree temporal fuera del repo, borrada después (no forma parte de la entrega): `Joint` + `taxpayers_sharing_deduction = 2` + 200 días devuelve $300.00; y los dos casos que el cruce cuenta como fallidos sin ejecutarlos se lanzan aislados y pasan (`Zero_Divisor_Joint_300_00` → $300.00, `Negative_Days_Zero` → $0.00)",
+      "status": "ok",
       "duration_seconds": null
     }
   ]
