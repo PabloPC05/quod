@@ -1,0 +1,1935 @@
+#!/usr/bin/env python3
+"""Demonio de cola continua de la Oleada 2B (`docs/PLAN.md` §Oleada 2, mejoras del flujo, punto 2).
+
+En la 2A el Integrador lanzaba a mano tandas de dos agentes por ticket y esperaba a que cerraran.
+Con 13 comunidades en la 2B eso deja la flota parada entre tanda y tanda. Este script mantiene la
+cola llena: descubre los tickets pendientes de `docs/wave2_backlog/*.json`, resuelve su DAG de
+`depends_on`, lanza `Coder` y `Oracle` de cada ticket en paralelo y en worktrees aislados, corre el
+cruce ciego (`verify-scope` + `scripts/cross_check_wave2.py`) y reintenta con el *feedback* acotado
+hasta que el ticket cruza, o lo escala a Opus.
+
+Reglas que este script **no** puede saltarse (son las de `AGENTS.md` §5):
+
+1. **El Oracle nunca ve el código del Coder.** Su prompt lo construye
+   `orchestrate_wave2.py prompt-oracle`, que solo lleva la spec congelada y el texto fijado; el
+   *feedback* de reintento pasa por `oracle_feedback()`, que solo puede citar el fichero del Oracle,
+   su contrato y sus propias aserciones, y por `assert_oracle_isolation()`, que **aborta** el envío
+   si aparece la ruta del Coder, la de sus tests, su rama o un diff.
+2. **Sin `catala-metadata` congelada no se arranca nada.** El ticket que no la tiene queda
+   `NOT_FROZEN` y solo lo puede desbloquear el Planner.
+3. **Un ticket son 1 a 3 artículos** y la puerta de archivos por rol es `verify-scope`: un agente
+   que se sale de su módulo no pasa el cruce.
+
+Estados de un ticket (`_target/wave2_queue_state.json`, reanudable tras un corte):
+
+| Estado | Significado |
+| :--- | :--- |
+| `INTEGRATED` | Ya está en `docs/WAVE2_BACKLOG.json` y su módulo tiene código efectivo. |
+| `PENDING` | Pendiente y bloqueado por `depends_on` o por el cierre de su comunidad. |
+| `NOT_FROZEN` | Al Planner le falta congelar la `catala-metadata` del ticket. |
+| `READY` | Se puede lanzar: sus dependencias están integradas. |
+| `RUNNING` / `CROSS_CHECKING` | En vuelo. Un corte los devuelve a `READY` al reanudar. |
+| `READY_TO_MERGE` | Cruzó al 100 % y `collect_reports` no pide ADR. |
+| `MERGED` | Integrado en la rama base (solo con `--auto-merge`). |
+| `ESCALATE_OPUS` | Discrepancia persistente tras `--max-retries` o un `needs_adr`. |
+
+Uso:
+    python3 scripts/run_wave2_queue.py --dry-run          # plan de cola, no lanza nada
+    python3 scripts/run_wave2_queue.py status             # estado persistente
+    python3 scripts/run_wave2_queue.py run --confirm      # lanza la flota (12 agentes)
+
+Código de salida: 1 si el plan no se puede construir (backlog ilegible, DAG con ciclo) o si algún
+ticket queda escalado tras `run`; 2 si los argumentos no son válidos o falta `--confirm`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait as wait_futures
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable, Iterable, Sequence
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import check_repo  # noqa: E402  (hermano del script, no un paquete)
+import collect_reports  # noqa: E402
+import orchestrate_wave2  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# Estado y artefactos del demonio: `_target/` está en `.gitignore`, así que un corte no ensucia la
+# rama y la reanudación no depende de nada versionado.
+TARGET_DIR = Path("_target")
+STATE_FILE = TARGET_DIR / "wave2_queue_state.json"
+LOCK_FILE = TARGET_DIR / "wave2_queue.lock"
+ESCALATION_DIR = TARGET_DIR / "wave2_escalations"
+STATE_VERSION = 1
+
+BACKLOG_FRAGMENT_DIR = Path("docs") / "wave2_backlog"
+AGGREGATED_BACKLOG = Path("docs") / "WAVE2_BACKLOG.json"
+
+DEFAULT_MAX_WORKERS = 12
+MAX_WORKERS_LIMIT = 20
+DEFAULT_MAX_RETRIES = 2
+BASE_BRANCH = "main"
+
+# Un ticket lanza dos agentes en paralelo (Coder y Oracle), así que el semáforo cuenta **agentes**,
+# no tickets: con `--max-workers 12` vuelan 6 tickets y 12 agentes.
+AGENTS_PER_TICKET = 2
+
+# Runner por defecto: el de `dev-machine` (T3 Code con el registro ACP de Mistral Vibe).
+T3_PROVIDER = "acpRegistry_mistral_vibe"
+T3_MODEL = "deepseek-v4-1-flash-1017"
+
+# *Backoff* exponencial ante 429 / rate-limit / timeout del proveedor.
+DEFAULT_BACKOFF_BASE = 30.0
+DEFAULT_MAX_BACKOFF = 600.0
+DEFAULT_BACKOFF_RETRIES = 5
+# Solo estos fallos se reintentan con *backoff*: un agente que termina mal (compilación, aserciones)
+# se resuelve por el bucle del cruce, no repitiendo el mismo lanzamiento.
+RETRYABLE_KINDS = ("rate_limit", "timeout")
+RATE_LIMIT_RE = re.compile(
+    r"\b429\b|rate[\s_-]?limit|too many requests|quota|overloaded|capacity",
+    re.IGNORECASE,
+)
+TIMEOUT_RE = re.compile(r"timed?[\s_-]?out|timeout|ETIMEDOUT|deadline exceeded", re.IGNORECASE)
+
+# Estados en los que el ticket ya no ocupa cola: su módulo existe (o va a existir) en la base.
+DONE_STATUSES = ("MERGED", "READY_TO_MERGE")
+# Estados de los que se reanuda: un corte a mitad deja el ticket en vuelo y hay que relanzarlo.
+INTERRUPTED_STATUSES = ("RUNNING", "CROSS_CHECKING")
+
+
+def utc_now() -> str:
+    """Marca de tiempo del estado, siempre en UTC y ordenable como texto."""
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+# --------------------------------------------------------------------------------------------
+# Ejecución de comandos (inyectable en tests, como en `cross_check_wave2.py`)
+# --------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class CommandResult:
+    """Resultado de un comando: lo justo para decidir y reportar."""
+
+    returncode: int
+    stdout: str = ""
+    stderr: str = ""
+
+    @property
+    def output(self) -> str:
+        return f"{self.stdout}\n{self.stderr}"
+
+
+# `stdin` es el prompt del agente: `t3 thread start|send` lo lee de la entrada estándar con `-`.
+Run = Callable[..., CommandResult]
+
+
+def run_command(argv: Sequence[str], cwd: Path, stdin: str | None = None) -> CommandResult:
+    """Ejecutor real. `LD_LIBRARY_PATH` vacío porque el devShell de Quod lo exige."""
+    environment = dict(os.environ)
+    environment["LD_LIBRARY_PATH"] = ""
+    completed = subprocess.run(
+        list(argv),
+        cwd=cwd,
+        text=True,
+        input=stdin,
+        capture_output=True,
+        env=environment,
+        check=False,
+    )
+    return CommandResult(completed.returncode, completed.stdout, completed.stderr)
+
+
+def executor(run: Run | None) -> Run:
+    """El ejecutor pedido o el real."""
+    return run_command if run is None else run
+
+
+def python_script(argv: Sequence[str]) -> list[str]:
+    """Comando de un script del repo con el intérprete que está corriendo este proceso."""
+    return [sys.executable, *argv]
+
+
+# --------------------------------------------------------------------------------------------
+# Descubrimiento de tickets
+# --------------------------------------------------------------------------------------------
+
+
+@dataclass
+class Ticket:
+    """Un ticket de la Oleada 2 con lo que la cola necesita para lanzarlo y cerrarlo."""
+
+    id: str
+    ccaa: str
+    batch: str
+    module_name: str
+    target_file: str
+    test_file: str
+    oracle_test_file: str
+    depends_on: tuple[str, ...]
+    articles: tuple[str, ...]
+    needs_adr: bool
+    is_closing: bool
+    fragment: str
+    raw: dict = field(repr=False, default_factory=dict)
+    backlog: dict = field(repr=False, default_factory=dict)
+
+    @property
+    def closing_label(self) -> str:
+        return "cierre" if self.is_closing else "módulo"
+
+
+@dataclass
+class Discovery:
+    """Lo que dice el backlog: tickets, cuáles están integrados y qué ticket cierra cada CCAA."""
+
+    tickets: dict[str, Ticket] = field(default_factory=dict)
+    integrated: set[str] = field(default_factory=set)
+    not_frozen: dict[str, list[str]] = field(default_factory=dict)
+    problems: list[str] = field(default_factory=list)
+
+    def of_ccaa(self, ccaa: str) -> list[Ticket]:
+        """Tickets de una comunidad en orden de id, que es el orden del Planner."""
+        return sorted(
+            (ticket for ticket in self.tickets.values() if ticket.ccaa == ccaa),
+            key=lambda ticket: ticket.id,
+        )
+
+    def ccaa_order(self) -> list[str]:
+        """Las comunidades con tickets, en el orden de `docs/GLOSSARY.md` y luego alfabético."""
+        present = {ticket.ccaa for ticket in self.tickets.values()}
+        known = [ccaa for ccaa in orchestrate_wave2.COMMON_REGIME_CCAA if ccaa in present]
+        return known + sorted(present - set(known))
+
+
+def fragment_paths(root: Path = ROOT) -> list[Path]:
+    """Fragmentos del Planner: un `docs/wave2_backlog/<ccaa>.json` por comunidad (sin el esquema)."""
+    directory = root / BACKLOG_FRAGMENT_DIR
+    if not directory.is_dir():
+        return []
+    return [
+        path
+        for path in sorted(directory.glob("*.json"))
+        if path.is_file() and path.name != "schema.json"
+    ]
+
+
+def aggregated_ticket_ids(root: Path = ROOT) -> set[str]:
+    """Ids de la fusión `docs/WAVE2_BACKLOG.json`, que es la que mantiene el Integrador."""
+    path = root / AGGREGATED_BACKLOG
+    if not path.is_file():
+        return set()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        str(ticket.get("id"))
+        for ticket in data.get("tickets") or []
+        if isinstance(ticket, dict) and ticket.get("id")
+    }
+
+
+def is_integrated(root: Path, ticket: dict, aggregated: set[str]) -> bool:
+    """Un ticket está integrado si su fusión lo recoge y su módulo ya tiene código efectivo.
+
+    Que el fichero exista no basta: `wire_wave2.py` deja esqueletos con la `catala-metadata`
+    congelada y nada más, y un esqueleto no es una entrega (`check_repo.py`, cierre de Oleada 2).
+    """
+    if str(ticket.get("id")) not in aggregated:
+        return False
+    return bool(check_repo.implemented_target_files(root, ticket))
+
+
+def ticket_needs_adr(ticket: dict) -> bool:
+    """El Planner marcó el ticket como dependiente de un ADR antes de implementarlo."""
+    if ticket.get("needs_adr") is True:
+        return True
+    for doubt in ticket.get("open_doubts") or []:
+        if isinstance(doubt, dict) and doubt.get("needs_adr") is True:
+            return True
+    return False
+
+
+def build_ticket(raw: dict, backlog: dict) -> Ticket:
+    """Ticket tipado a partir del JSON del Planner."""
+    depends_on = raw.get("depends_on") or []
+    if not isinstance(depends_on, list):
+        depends_on = []
+    articles = raw.get("articles") or []
+    if not isinstance(articles, list):
+        articles = []
+    return Ticket(
+        id=str(raw.get("id") or ""),
+        ccaa=str(backlog.get("ccaa") or raw.get("ccaa") or ""),
+        batch=str(raw.get("batch") or ""),
+        module_name=str(raw.get("module_name") or ""),
+        target_file=str(raw.get("target_file") or ""),
+        test_file=str(raw.get("test_file") or ""),
+        oracle_test_file=str(raw.get("oracle_test_file") or ""),
+        depends_on=tuple(str(dep) for dep in depends_on if dep),
+        articles=tuple(str(article) for article in articles),
+        needs_adr=ticket_needs_adr(raw),
+        is_closing=False,
+        fragment=backlog.get("path", ""),
+        raw=raw,
+        backlog=backlog,
+    )
+
+
+def discover(root: Path = ROOT) -> Discovery:
+    """Tickets del Planner, cuáles están integrados y qué ticket cierra cada comunidad.
+
+    Se leen **solo** los fragmentos: `docs/WAVE2_BACKLOG.json` es la fusión que mantiene el
+    Integrador y contarla también duplicaría cada ticket integrado.
+    """
+    discovery = Discovery()
+    aggregated = aggregated_ticket_ids(root)
+    paths = fragment_paths(root)
+    if not paths:
+        discovery.problems.append(
+            "no hay fragmentos del Planner en docs/wave2_backlog/*.json: no hay cola que llenar"
+        )
+        return discovery
+
+    for path in paths:
+        relative = path.relative_to(root).as_posix()
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as error:
+            discovery.problems.append(f"{relative}: JSON no válido ({error})")
+            continue
+        if not isinstance(data, dict):
+            discovery.problems.append(f"{relative}: el fragmento debe ser un objeto JSON")
+            continue
+        backlog = orchestrate_wave2.wrap_backlog(data, relative)
+        closing = str((data.get("closing_interface") or {}).get("ticket") or "")
+        for raw in backlog["tickets"]:
+            ticket_id = str(raw.get("id") or "")
+            if not ticket_id:
+                discovery.problems.append(f"{relative}: hay un ticket sin `id`")
+                continue
+            if ticket_id in discovery.tickets:
+                discovery.problems.append(
+                    f"{relative}: el ticket '{ticket_id}' ya lo declara "
+                    f"{discovery.tickets[ticket_id].fragment}; dos fragmentos no pueden declararlo"
+                )
+                continue
+            ticket = build_ticket(raw, backlog)
+            ticket.is_closing = ticket_id == closing
+            discovery.tickets[ticket_id] = ticket
+            if is_integrated(root, raw, aggregated):
+                discovery.integrated.add(ticket_id)
+            problems = orchestrate_wave2.freeze_problems(raw, backlog)
+            if problems:
+                discovery.not_frozen[ticket_id] = problems
+    return discovery
+
+
+# --------------------------------------------------------------------------------------------
+# DAG de dependencias
+# --------------------------------------------------------------------------------------------
+
+
+def ccaa_peers(discovery: Discovery, ticket: Ticket) -> list[str]:
+    """Los demás tickets de la comunidad del ticket (los que consume su cierre)."""
+    return [other.id for other in discovery.of_ccaa(ticket.ccaa) if other.id != ticket.id]
+
+
+def blocking_dependencies(discovery: Discovery, ticket: Ticket, done: set[str]) -> list[str]:
+    """Lo que falta para lanzar el ticket: `depends_on` sin cerrar y, en un cierre, su comunidad.
+
+    El cierre de una comunidad importa los módulos de todos sus tickets (`closing_interface`), así
+    que se lanza **siempre al final de su CCAA**, aunque el Planner no haya declarado el
+    `depends_on` completo (en Extremadura y Baleares lo dejó vacío).
+    """
+    missing = [dep for dep in ticket.depends_on if dep not in done]
+    if ticket.is_closing:
+        missing.extend(peer for peer in ccaa_peers(discovery, ticket) if peer not in done)
+    return sorted(dict.fromkeys(missing))
+
+
+def resolve_order(discovery: Discovery) -> list[Ticket]:
+    """Orden topológico estable: `depends_on` primero y el cierre de cada CCAA al final de la suya.
+
+    Un ciclo en `depends_on` es un error del Planner y la cola lo dice en vez de tragarse tickets.
+    """
+    ordered: list[Ticket] = []
+    placed: set[str] = set()
+    pending = list(discovery.tickets.values())
+    for _round in range(len(pending) + 1):
+        progress = False
+        for ccaa in discovery.ccaa_order():
+            for ticket in discovery.of_ccaa(ccaa):
+                if ticket.id in placed:
+                    continue
+                if any(dep in discovery.tickets and dep not in placed for dep in ticket.depends_on):
+                    continue
+                if ticket.is_closing and any(
+                    peer not in placed for peer in ccaa_peers(discovery, ticket)
+                ):
+                    continue
+                ordered.append(ticket)
+                placed.add(ticket.id)
+                progress = True
+        if not progress:
+            break
+    leftover = [ticket.id for ticket in pending if ticket.id not in placed]
+    if leftover:
+        raise ValueError(
+            "el DAG de depends_on tiene un ciclo (o un cierre imposible de ordenar): "
+            + ", ".join(sorted(leftover))
+        )
+    return ordered
+
+
+@dataclass
+class PlanRow:
+    """Una fila del plan: el ticket, el estado que le toca y por qué."""
+
+    ticket: Ticket
+    status: str
+    reasons: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Plan:
+    """Plan de cola completo, en el orden en el que se lanzaría."""
+
+    rows: list[PlanRow] = field(default_factory=list)
+    ready: list[Ticket] = field(default_factory=list)
+    discovery: Discovery = field(default_factory=Discovery)
+
+    def count(self, *statuses: str) -> int:
+        return sum(1 for row in self.rows if row.status in statuses)
+
+    def by_ccaa(self) -> dict[str, list[PlanRow]]:
+        grouped: dict[str, list[PlanRow]] = {}
+        for row in self.rows:
+            grouped.setdefault(row.ticket.ccaa, []).append(row)
+        return grouped
+
+
+def plan_of(discovery: Discovery, state: "QueueState | None" = None) -> Plan:
+    """Estado de la cola: lo integrado, lo que se puede lanzar y lo que sigue bloqueado."""
+    state = state if state is not None else QueueState(path=None)
+    done = set(discovery.integrated)
+    for ticket_id, ticket_state in state.tickets.items():
+        if ticket_state.status in DONE_STATUSES:
+            done.add(ticket_id)
+
+    rows: list[PlanRow] = []
+    ready: list[Ticket] = []
+    for ticket in resolve_order(discovery):
+        ticket_state = state.tickets.get(ticket.id)
+        status = ticket_state.status if ticket_state else "PENDING"
+        reasons: list[str] = []
+        if ticket.id in discovery.integrated:
+            status = "INTEGRATED"
+        elif status in INTERRUPTED_STATUSES:
+            # Un corte a mitad de vuelo: se reanuda como si nunca hubiera arrancado.
+            status = "READY"
+            reasons.append("interrumpido: se relanza")
+        elif status in DONE_STATUSES or status == "ESCALATE_OPUS":
+            reasons.append("estado persistente")
+        elif ticket.id in discovery.not_frozen:
+            status = "NOT_FROZEN"
+            reasons.extend(discovery.not_frozen[ticket.id])
+        elif ticket.needs_adr:
+            status = "ESCALATE_OPUS"
+            reasons.append("el Planner marcó `needs_adr: true` antes de implementarlo")
+        else:
+            missing = blocking_dependencies(discovery, ticket, done)
+            if missing:
+                status = "PENDING"
+                reasons.append("bloqueado por depends_on: " + ", ".join(missing))
+            else:
+                status = "READY"
+                ready.append(ticket)
+        rows.append(PlanRow(ticket=ticket, status=status, reasons=reasons))
+
+    return Plan(rows=rows, ready=ready, discovery=discovery)
+
+
+# --------------------------------------------------------------------------------------------
+# Estado persistente (reanudable)
+# --------------------------------------------------------------------------------------------
+
+
+@dataclass
+class TicketState:
+    """Lo que hay que recordar de un ticket para reanudarlo sin repetir trabajo."""
+
+    status: str = "PENDING"
+    attempts: int = 0
+    coder_branch: str = ""
+    oracle_branch: str = ""
+    coder_thread: str = ""
+    oracle_thread: str = ""
+    last_error: str = ""
+    updated_at: str = ""
+    history: list[str] = field(default_factory=list)
+
+    def note(self, message: str) -> None:
+        """Apunta un hito del ticket, con marca de tiempo y sin crecer sin límite."""
+        self.history.append(f"{utc_now()} {message}")
+        del self.history[:-40]
+        self.updated_at = utc_now()
+
+    def to_dict(self) -> dict:
+        return {
+            "status": self.status,
+            "attempts": self.attempts,
+            "coder_branch": self.coder_branch,
+            "oracle_branch": self.oracle_branch,
+            "coder_thread": self.coder_thread,
+            "oracle_thread": self.oracle_thread,
+            "last_error": self.last_error,
+            "updated_at": self.updated_at,
+            "history": list(self.history),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "TicketState":
+        return cls(
+            status=str(data.get("status") or "PENDING"),
+            attempts=int(data.get("attempts") or 0),
+            coder_branch=str(data.get("coder_branch") or ""),
+            oracle_branch=str(data.get("oracle_branch") or ""),
+            coder_thread=str(data.get("coder_thread") or ""),
+            oracle_thread=str(data.get("oracle_thread") or ""),
+            last_error=str(data.get("last_error") or ""),
+            updated_at=str(data.get("updated_at") or ""),
+            history=[str(line) for line in data.get("history") or []],
+        )
+
+
+@dataclass
+class QueueState:
+    """Estado de la cola en disco: `_target/wave2_queue_state.json`."""
+
+    path: Path | None = None
+    tickets: dict[str, TicketState] = field(default_factory=dict)
+    version: int = STATE_VERSION
+
+    @classmethod
+    def load(cls, path: Path | None) -> "QueueState":
+        """Carga el estado; un fichero corrupto no puede tumbar la cola (se rehace el plan)."""
+        state = cls(path=path)
+        if path is None or not path.is_file():
+            return state
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            return state
+        for ticket_id, raw in (data.get("tickets") or {}).items():
+            if isinstance(raw, dict):
+                state.tickets[str(ticket_id)] = TicketState.from_dict(raw)
+        return state
+
+    def ticket(self, ticket_id: str) -> TicketState:
+        """Estado del ticket, creándolo en `PENDING` la primera vez."""
+        return self.tickets.setdefault(ticket_id, TicketState())
+
+    def save(self) -> None:
+        """Guarda de forma atómica: un corte a mitad no deja un JSON a medias."""
+        if self.path is None:
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "version": self.version,
+            "updated_at": utc_now(),
+            "tickets": {ticket_id: state.to_dict() for ticket_id, state in self.tickets.items()},
+        }
+        temporary = self.path.with_suffix(self.path.suffix + ".tmp")
+        temporary.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        os.replace(temporary, self.path)
+
+
+def state_path_of(root: Path, override: Path | None = None) -> Path:
+    """`_target/wave2_queue_state.json`, o el que pida `--state`."""
+    return override if override is not None else root / STATE_FILE
+
+
+# --------------------------------------------------------------------------------------------
+# Runners (interfaz enchufable: T3Runner para dev-machine, MockRunner para tests)
+# --------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class AgentRun:
+    """Resultado de lanzar (o reenviar a) un agente."""
+
+    thread_id: str = ""
+    ok: bool = True
+    exit_code: int = 0
+    output: str = ""
+    branch: str = ""
+    worktree: str = ""
+
+    @property
+    def kind(self) -> str:
+        """`ok`, `rate_limit`, `timeout` o `failure`: decide si se reintenta con *backoff*."""
+        return failure_kind(self.output, self.exit_code)
+
+    @property
+    def rate_limited(self) -> bool:
+        return self.kind == "rate_limit"
+
+    @property
+    def timed_out(self) -> bool:
+        return self.kind == "timeout"
+
+
+def failure_kind(output: str, exit_code: int) -> str:
+    """Clasifica un fallo del runner: un 429 o un timeout se reintentan, el resto se reporta."""
+    if exit_code == 0:
+        return "ok"
+    if RATE_LIMIT_RE.search(output or ""):
+        return "rate_limit"
+    if TIMEOUT_RE.search(output or ""):
+        return "timeout"
+    return "failure"
+
+
+def thread_id_of(stdout: str) -> str:
+    """Id del hilo en la salida JSON de `t3 thread start`, con reserva por expresión regular."""
+    try:
+        data = json.loads(stdout or "{}")
+    except json.JSONDecodeError:
+        match = re.search(r"\b([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b", stdout or "")
+        return match.group(1) if match else ""
+    if isinstance(data, dict):
+        for key in ("threadId", "thread_id", "id"):
+            value = data.get(key)
+            if isinstance(value, str) and value:
+                return value
+        thread = data.get("thread")
+        if isinstance(thread, dict) and isinstance(thread.get("id"), str):
+            return thread["id"]
+    return ""
+
+
+class T3Runner:
+    """Runner de `dev-machine`: hilos de T3 Code sobre el modelo barato de la flota.
+
+    Usa la CLI del servidor de T3 (`t3 thread start|send|show`), con el proyecto apuntando al
+    worktree del rol, de modo que **cada agente corre en su propio worktree** y no ve el del otro:
+
+        t3 thread start <worktree> - --title <ticket · rol> --provider <p> --model <m> --wait --json
+        t3 thread send <thread> - --wait --json
+        t3 thread show <thread> --json
+
+    `--wait` bloquea hasta que el agente termina, así que `wait()` no hace falta en el camino
+    normal: se usa solo para confirmar que el hilo quedó ocioso cuando `start` vuelve con éxito.
+    """
+
+    def __init__(
+        self,
+        root: Path = ROOT,
+        *,
+        provider: str = T3_PROVIDER,
+        model: str = T3_MODEL,
+        run: Run | None = None,
+        executable: Sequence[str] = ("t3",),
+    ):
+        self.root = root
+        self.provider = provider
+        self.model = model
+        self.run = executor(run)
+        self.executable = tuple(executable)
+        self.calls: list[dict] = []
+
+    def _exec(self, argv: Sequence[str], cwd: Path, stdin: str | None) -> CommandResult:
+        self.calls.append({"argv": list(argv), "cwd": str(cwd)})
+        return self.run(list(argv), cwd, stdin)
+
+    def launch(
+        self, ticket: Ticket, role: str, prompt: str, *, branch: str, worktree: Path
+    ) -> AgentRun:
+        """Lanza el agente del rol en su worktree con el prompt que da `orchestrate_wave2.py`."""
+        argv = [
+            *self.executable,
+            "thread",
+            "start",
+            str(worktree),
+            "-",
+            "--title",
+            f"{ticket.id} · {role} ({ticket.module_name})",
+            "--provider",
+            self.provider,
+            "--model",
+            self.model,
+            "--wait",
+            "--json",
+        ]
+        result = self._exec(argv, worktree, prompt)
+        return AgentRun(
+            thread_id=thread_id_of(result.stdout),
+            ok=result.returncode == 0,
+            exit_code=result.returncode,
+            output=result.output,
+            branch=branch,
+            worktree=str(worktree),
+        )
+
+    def send(self, thread_id: str, message: str, *, cwd: Path | None = None) -> AgentRun:
+        """Reencauza un reintento al mismo hilo (conserva contexto y rama)."""
+        argv = [*self.executable, "thread", "send", thread_id, "-", "--wait", "--json"]
+        result = self._exec(argv, cwd or self.root, message)
+        return AgentRun(
+            thread_id=thread_id,
+            ok=result.returncode == 0,
+            exit_code=result.returncode,
+            output=result.output,
+        )
+
+    def wait(self, thread_id: str) -> dict:
+        """Estado del hilo: confirmación de que quedó ocioso (`--wait` ya bloqueó antes)."""
+        result = self.run(
+            [*self.executable, "thread", "show", thread_id, "--json"], self.root, None
+        )
+        try:
+            data = json.loads(result.stdout or "{}")
+        except json.JSONDecodeError:
+            return {"idle": True, "raw": result.stdout}
+        if not isinstance(data, dict):
+            return {"idle": True}
+        busy = data.get("busy") or data.get("running") or data.get("activeTurn")
+        return {"idle": not bool(busy), "raw": data}
+
+
+class MockRunner:
+    """Runner de mentira: no lanza nada y apunta lo que la cola le pide.
+
+    Es el que usan los tests (y `--runner mock`, para ver el bucle entero sin gastar cuota). El
+    `hook` permite forzar un resultado por llamada, bloquear para medir concurrencia o fallar.
+    """
+
+    def __init__(
+        self,
+        hook: Callable[[str, str, str], AgentRun | None] | None = None,
+        *,
+        default: AgentRun | None = None,
+    ):
+        self.hook = hook
+        # Sin `thread_id` fijo: cada lanzamiento recibe el suyo (`mock-<ticket>-<rol>`), que es lo
+        # que permite comprobar a qué hilo viaja cada mensaje.
+        self.default = default or AgentRun(ok=True)
+        self.calls: list[dict] = []
+        self.kinds: list[str] = []
+
+    def launch(
+        self, ticket: Ticket, role: str, prompt: str, *, branch: str, worktree: Path
+    ) -> AgentRun:
+        self.calls.append(
+            {
+                "kind": "launch",
+                "ticket": ticket.id,
+                "role": role,
+                "branch": branch,
+                "worktree": str(worktree),
+                "prompt": prompt,
+            }
+        )
+        self.kinds.append(f"launch:{ticket.id}:{role}")
+        run = self.hook("launch", ticket.id, role) if self.hook else None
+        result = run or self.default
+        return AgentRun(
+            thread_id=result.thread_id or f"mock-{ticket.id}-{role}",
+            ok=result.ok,
+            exit_code=result.exit_code,
+            output=result.output,
+            branch=branch,
+            worktree=str(worktree),
+        )
+
+    def send(self, thread_id: str, message: str, *, cwd: Path | None = None) -> AgentRun:
+        self.calls.append({"kind": "send", "thread": thread_id, "message": message})
+        self.kinds.append(f"send:{thread_id}")
+        run = self.hook("send", thread_id, "") if self.hook else None
+        return run or AgentRun(thread_id=thread_id, ok=True)
+
+    def wait(self, thread_id: str) -> dict:
+        self.calls.append({"kind": "wait", "thread": thread_id})
+        return {"idle": True}
+
+    def launched(self, role: str | None = None) -> list[dict]:
+        """Llamadas de lanzamiento, opcionalmente filtradas por rol."""
+        return [
+            call
+            for call in self.calls
+            if call.get("kind") == "launch" and (role is None or call.get("role") == role)
+        ]
+
+    def sent(self) -> list[dict]:
+        """Reintentos reenviados a un hilo."""
+        return [call for call in self.calls if call.get("kind") == "send"]
+
+
+# --------------------------------------------------------------------------------------------
+# Worktrees aislados
+# --------------------------------------------------------------------------------------------
+
+
+@dataclass
+class Workspace:
+    """Worktree desechable creado con `mktemp -d` (nunca una ruta fija de `/tmp`)."""
+
+    temp_dir: Path | None = None
+    path: Path | None = None
+    created: bool = False
+    removed: bool = False
+    problems: list[str] = field(default_factory=list)
+
+
+class WorktreeFactory:
+    """Crea y destruye los worktrees de los agentes, uno por rol y ticket."""
+
+    def __init__(self, root: Path = ROOT, *, run: Run | None = None, base: str = BASE_BRANCH):
+        self.root = root
+        self.run = executor(run)
+        self.base = base
+
+    def create(self, branch: str, base: str | None = None) -> Workspace:
+        """`mktemp -d` + `git worktree add -b <rama> <ruta> <base>`."""
+        workspace = Workspace()
+        target = base or self.base
+        temporary = self.run(["mktemp", "-d"], self.root, None)
+        location = (temporary.stdout or "").strip().splitlines()[:1]
+        if temporary.returncode != 0 or not location or not location[0]:
+            workspace.problems.append(
+                f"no se pudo crear el directorio temporal con `mktemp -d`: "
+                f"{temporary.output.strip()}"
+            )
+            return workspace
+        workspace.temp_dir = Path(location[0])
+        workspace.path = workspace.temp_dir / "worktree"
+        added = self.run(
+            ["git", "worktree", "add", "-b", branch, str(workspace.path), target], self.root, None
+        )
+        if added.returncode != 0 and "already exists" in added.output:
+            # La rama quedó de un intento anterior (un ticket reanudado): se reutiliza tal cual en
+            # vez de fallar, que es lo que un corte de la cola necesita.
+            added = self.run(
+                ["git", "worktree", "add", str(workspace.path), branch], self.root, None
+            )
+        if added.returncode != 0:
+            workspace.problems.append(
+                f"`git worktree add -b {branch} {workspace.path} {target}` falló: "
+                f"{added.output.strip()}"
+            )
+            return workspace
+        workspace.created = True
+        return workspace
+
+    def remove(self, workspace: Workspace) -> None:
+        """Elimina el worktree y el temporal; si `git worktree remove` falla, poda y borra."""
+        if workspace.created and workspace.path is not None:
+            removed = self.run(
+                ["git", "worktree", "remove", "--force", str(workspace.path)], self.root, None
+            )
+            workspace.removed = removed.returncode == 0 and not workspace.path.exists()
+            if removed.returncode != 0:
+                self.run(["git", "worktree", "prune"], self.root, None)
+                workspace.problems.append(
+                    f"`git worktree remove --force` falló: {removed.output.strip()}"
+                )
+        if workspace.temp_dir is not None:
+            shutil.rmtree(workspace.temp_dir, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------------------------
+# Veredicto del cruce y feedback acotado por rol
+# --------------------------------------------------------------------------------------------
+
+
+@dataclass
+class Verdict:
+    """Lo que devuelve el cruce, ya repartido: nada del Coder va al Oracle."""
+
+    ok: bool = False
+    coder: list[str] = field(default_factory=list)
+    oracle: list[str] = field(default_factory=list)
+    shared: list[str] = field(default_factory=list)
+    summary: list[str] = field(default_factory=list)
+
+
+class IsolationError(RuntimeError):
+    """El mensaje pensado para el Oracle contenía material del Coder: se aborta, no se envía."""
+
+
+def role_failures(report: dict, role: str, own_file: str) -> list[str]:
+    """Fallos del fichero de un rol: sus backends y sus propias aserciones."""
+    lines: list[str] = []
+    per_backend = (report.get("files") or {}).get(role) or {}
+    for backend, data in per_backend.items():
+        if data.get("status") == "ok":
+            continue
+        lines.append(
+            f"backend {backend}: {data.get('failed', 0)} fallidos de {data.get('total', 0)} "
+            f"({data.get('ratio', '?')})"
+        )
+    name = Path(own_file).name
+    for data in per_backend.values():
+        for assertion in data.get("failed_assertions") or []:
+            location = str(assertion.get("location") or "")
+            # Solo se citan líneas del fichero del propio rol: el cruce corre los dos ficheros y
+            # la salida de `clerk` puede traer aserciones del otro.
+            if name and name not in location:
+                continue
+            lines.append(f"{location}: {assertion.get('message', '')}".strip())
+    return lines
+
+
+def judge(
+    ticket: Ticket, report: dict | None, *, coder_scope: str = "", oracle_scope: str = ""
+) -> Verdict:
+    """Reparte el resultado del cruce entre los dos roles sin mezclar su material.
+
+    El reparto es la regla de oro de la Oleada 2: al Oracle solo le llega **su** fichero, **su**
+    typecheck y **sus** aserciones. Un fallo del módulo del Coder, de su `test_file` o de su
+    `verify-scope` no se le menciona jamás.
+    """
+    verdict = Verdict()
+    if coder_scope:
+        verdict.coder.append(coder_scope)
+    if oracle_scope:
+        verdict.oracle.append(oracle_scope)
+
+    if report is None:
+        verdict.shared.append("no se pudo ejecutar el cruce ciego")
+        return verdict
+
+    for problem in report.get("problems") or []:
+        verdict.shared.append(str(problem))
+    for problem in report.get("contract_problems") or []:
+        # El contrato de su propio fichero sí es información del Oracle, y de nadie más.
+        verdict.oracle.append(str(problem))
+
+    typecheck = report.get("typecheck") or {}
+    if typecheck.get("status") == "fail":
+        tail = [str(line) for line in typecheck.get("tail") or []]
+        oracle_name = Path(ticket.oracle_test_file).name
+        coder_names = [name for name in (Path(ticket.target_file).name,
+                                         Path(ticket.test_file).name) if name]
+        blames_oracle = bool(oracle_name) and any(oracle_name in line for line in tail)
+        blames_coder = any(any(name in line for line in tail) for name in coder_names)
+        detail = "; ".join(tail[-3:]) or "sin detalle"
+        if blames_oracle:
+            verdict.oracle.append(f"el `clerk typecheck` global falla en tu fichero ({detail})")
+        if blames_coder or not (blames_oracle or blames_coder):
+            verdict.coder.append(f"el `clerk typecheck` global falla ({detail})")
+
+    verdict.coder.extend(role_failures(report, "coder", ticket.test_file))
+    verdict.oracle.extend(role_failures(report, "oracle", ticket.oracle_test_file))
+
+    verdict.summary = [
+        f"cruce: {'verde' if report.get('ok') else 'rojo'}",
+        f"typecheck: {typecheck.get('status', 'no ejecutado')}",
+    ]
+    for role in ("coder", "oracle"):
+        for backend, data in ((report.get("files") or {}).get(role) or {}).items():
+            verdict.summary.append(
+                f"{role} · {backend}: {data.get('passed', 0)} pasados, "
+                f"{data.get('failed', 0)} fallidos [{data.get('status')}]"
+            )
+    verdict.ok = bool(report.get("ok")) and not (verdict.coder or verdict.oracle or verdict.shared)
+    return verdict
+
+
+ORACLE_FORBIDDEN_MARKERS = ("diff --git", "--- a/", "+++ b/", "git diff", "```diff")
+
+
+def oracle_isolation_problems(
+    message: str, ticket: Ticket, *, extra_forbidden: Sequence[str] = ()
+) -> list[str]:
+    """Lo que un mensaje al Oracle no puede contener nunca (`AGENTS.md` §5.2).
+
+    Se comprueba sobre el mensaje ya construido, así que sirve de red de seguridad aunque alguien
+    cambie `oracle_feedback()` en el futuro: aparece la ruta del módulo del Coder, la de sus tests,
+    su rama o un diff, y el envío se aborta con `IsolationError`.
+    """
+    forbidden = [ticket.target_file, ticket.test_file, *extra_forbidden]
+    problems = [
+        f"el mensaje al Oracle menciona material del Coder: '{token}'"
+        for token in forbidden
+        if token and token in message
+    ]
+    problems.extend(
+        f"el mensaje al Oracle parece llevar un diff ('{marker}')"
+        for marker in ORACLE_FORBIDDEN_MARKERS
+        if marker in message
+    )
+    return problems
+
+
+def assert_oracle_isolation(
+    message: str, ticket: Ticket, *, extra_forbidden: Sequence[str] = ()
+) -> None:
+    """Aborta el envío si el mensaje al Oracle filtra algo del Coder."""
+    problems = oracle_isolation_problems(message, ticket, extra_forbidden=extra_forbidden)
+    if problems:
+        raise IsolationError(
+            f"[{ticket.id}] mensaje al Oracle descartado por aislamiento: " + "; ".join(problems)
+        )
+
+
+def redact_for_oracle(
+    text: str, ticket: Ticket, *, extra_forbidden: Sequence[str] = ()
+) -> str:
+    """Tacha del texto cualquier ruta o rama del Coder antes de que llegue al Oracle.
+
+    No basta con no citarlas al construirlo: si el Oracle se salió de su contrato, el mensaje de
+    `verify-scope` puede nombrar el módulo del Coder y entonces el filtro se activaría. Se tacha
+    aquí, y `assert_oracle_isolation()` sigue siendo la red que aborta si algo se escapa.
+    """
+    redacted = text
+    for token in (ticket.target_file, ticket.test_file, *extra_forbidden):
+        if token:
+            redacted = redacted.replace(token, "<fichero que no es el tuyo>")
+    return redacted
+
+
+def oracle_feedback(
+    ticket: Ticket, verdict: Verdict, *, extra_forbidden: Sequence[str] = ()
+) -> str:
+    """Mensaje de reintento para el Oracle: solo su contrato, su typecheck y sus casos.
+
+    Nunca dice qué implementó el Coder ni qué valores esperaba. Si un caso suyo divergió, se le
+    pide que lo recalcule **a mano desde el BOE** y que, si el texto no sostiene el cálculo, abra
+    una duda `needs_adr`: ajustar el caso para que cuadre con el código es lo que la Oleada 2
+    prohíbe (`AGENTS.md` §5.2 y §5.13).
+    """
+    lines = [
+        f"[{ticket.id}] verificación ciega de tu fichero de tests: no cuadra.",
+        f"Tu fichero: {ticket.oracle_test_file} (módulo `{ticket.module_name}`).",
+        "",
+        "Lo que hay que revisar de tu entrega:",
+    ]
+    lines.extend(
+        f"- {redact_for_oracle(reason, ticket, extra_forbidden=extra_forbidden)}"
+        for reason in verdict.oracle
+    )
+    lines.extend(
+        [
+            "",
+            "Qué hacer, en este orden:",
+            "1. Recalcula a mano cada caso implicado desde el texto literal del BOE fijado en",
+            "   `sources/`, sin mirar ninguna implementación: tus valores salen de la ley.",
+            "2. Si tu cálculo era correcto y el texto no deja lugar a dudas, deja el caso como está",
+            "   y abre una duda con `needs_adr: true` en tu cierre",
+            f"   `docs/ticket_reports/{ticket.id}__oracle.json` explicando la divergencia.",
+            "3. Si el error era tuyo (tramo mal leído, redondeo, frontera `u±0.01`), corrige el caso.",
+            "",
+            "No adaptes ningún caso a lo que devuelva el módulo: el valor del Oracle es que sus",
+            "cifras se deducen del BOE y no de la implementación (`AGENTS.md` §5.2).",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+
+
+def coder_feedback(ticket: Ticket, verdict: Verdict) -> str:
+    """Mensaje de reintento para el Coder: su contrato, su typecheck y sus fallos."""
+    lines = [
+        f"[{ticket.id}] el cruce ciego sigue en rojo.",
+        f"Tu módulo: {ticket.target_file} · tus tests: {ticket.test_file}.",
+        "",
+        "Lo que hay que corregir:",
+    ]
+    lines.extend(f"- {reason}" for reason in verdict.coder + verdict.shared)
+    lines.extend(
+        [
+            "",
+            "Reglas de la entrega (AGENTS.md §5):",
+            "- Solo tu módulo y tu `test_file`; el fichero del Oracle no se toca.",
+            "- Redondeo único al final (ADR 003 §3.d): arrastra en `decimal` y convierte a `money`",
+            "  una sola vez.",
+            "- `clerk typecheck` global en verde y `clerk test` de tu módulo en verde.",
+            f"- Cierre en `docs/ticket_reports/{ticket.id}__coder.json`.",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+
+
+# --------------------------------------------------------------------------------------------
+# Verificación: verify-scope, cruce ciego y puerta de cierres
+# --------------------------------------------------------------------------------------------
+
+
+def verify_scope(
+    worktree: Path, ticket: Ticket, role: str, *, base: str = BASE_BRANCH, run: Run | None = None
+) -> tuple[bool, str]:
+    """`orchestrate_wave2.py verify-scope` dentro del worktree del rol. Devuelve (ok, mensaje)."""
+    result = executor(run)(
+        python_script(
+            [
+                "scripts/orchestrate_wave2.py",
+                "verify-scope",
+                ticket.id,
+                "--role",
+                role,
+                "--base",
+                base,
+            ]
+        ),
+        worktree,
+        None,
+    )
+    if result.returncode == 0:
+        return True, ""
+    paths = [line.strip() for line in result.output.splitlines() if line.strip().startswith("-")]
+    detail = "; ".join(paths[:5]) or (result.output.strip().splitlines() or [""])[-1]
+    return False, (
+        f"`verify-scope --role {role}`: el agente tocó archivos fuera de su contrato "
+        f"({detail or 'sin detalle'})"
+    )
+
+
+def cross_check(
+    root: Path,
+    ticket: Ticket,
+    coder_branch: str,
+    oracle_branch: str,
+    *,
+    base: str = BASE_BRANCH,
+    run: Run | None = None,
+) -> dict | None:
+    """`scripts/cross_check_wave2.py --json` en su worktree desechable. None si no se puede leer."""
+    result = executor(run)(
+        python_script(
+            [
+                "scripts/cross_check_wave2.py",
+                ticket.id,
+                "--coder-branch",
+                coder_branch,
+                "--oracle-branch",
+                oracle_branch,
+                "--base",
+                base,
+                "--json",
+            ]
+        ),
+        root,
+        None,
+    )
+    text = (result.stdout or "").strip()
+    if not text:
+        return None
+    try:
+        report = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    return report if isinstance(report, dict) else None
+
+
+def escalation_reasons(worktree: Path, ticket: Ticket) -> list[str]:
+    """Cierres del ticket que piden ADR o que dejan una comprobación en rojo.
+
+    Se leen del worktree del agente (donde viven sus `docs/ticket_reports/`), no del repo base.
+    """
+    errors, _warnings, collection = collect_reports.collect(worktree, strict=False)
+    reasons: list[str] = []
+    for doubt in collection.doubts:
+        if doubt.ticket_id != ticket.id:
+            continue
+        if doubt.needs_adr:
+            reasons.append(f"duda con `needs_adr` ({doubt.role}): {doubt.summary}")
+        elif doubt.severity == "alta":
+            reasons.append(f"duda de severidad alta ({doubt.role}): {doubt.summary}")
+    for summary in collection.reports:
+        if summary.ticket_id == ticket.id and summary.checks_failed:
+            reasons.append(
+                f"el cierre del {summary.role} deja {summary.checks_failed} comprobación(es) en rojo"
+            )
+    for error in errors:
+        if ticket.id in error:
+            reasons.append(f"cierre inválido: {error}")
+    return reasons
+
+
+# --------------------------------------------------------------------------------------------
+# La cola
+# --------------------------------------------------------------------------------------------
+
+
+@dataclass
+class TicketOutcome:
+    """Resultado de procesar un ticket en la cola."""
+
+    ticket: Ticket
+    status: str
+    attempts: int = 0
+    reasons: list[str] = field(default_factory=list)
+
+
+class Wave2Queue:
+    """Cola continua: semáforo de agentes, Coder + Oracle en paralelo y cruce automático."""
+
+    def __init__(
+        self,
+        root: Path = ROOT,
+        *,
+        runner: object | None = None,
+        slots: int = DEFAULT_MAX_WORKERS,
+        max_retries: int = DEFAULT_MAX_RETRIES,
+        base: str = BASE_BRANCH,
+        state: QueueState | None = None,
+        run: Run | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+        backoff_base: float = DEFAULT_BACKOFF_BASE,
+        max_backoff: float = DEFAULT_MAX_BACKOFF,
+        backoff_retries: int = DEFAULT_BACKOFF_RETRIES,
+        auto_merge: bool = False,
+        verify: Callable[..., tuple[bool, str]] | None = None,
+        cross: Callable[..., dict | None] | None = None,
+        escalate: Callable[[Path, Ticket], list[str]] | None = None,
+        worktrees: WorktreeFactory | None = None,
+        log: Callable[[str], None] = print,
+    ):
+        if slots < 1 or slots > MAX_WORKERS_LIMIT:
+            raise ValueError(
+                f"--max-workers fuera de rango: {slots} (1 a {MAX_WORKERS_LIMIT}; por defecto "
+                f"{DEFAULT_MAX_WORKERS})"
+            )
+        self.root = root
+        self.runner = runner if runner is not None else T3Runner(root, run=run)
+        self.slots = slots
+        self.agents_per_ticket = min(AGENTS_PER_TICKET, slots)
+        # Un ticket ocupa dos agentes: su pool es la mitad del semáforo y el semáforo es el que
+        # manda cuando coincide con varios tickets a la vez.
+        self.ticket_workers = max(1, slots // self.agents_per_ticket)
+        self.max_retries = max_retries
+        self.base = base
+        self.state = state if state is not None else QueueState(path=state_path_of(root))
+        self.run = executor(run)
+        self.sleep = sleep
+        self.backoff_base = backoff_base
+        self.max_backoff = max_backoff
+        self.backoff_retries = backoff_retries
+        self.auto_merge = auto_merge
+        self.verify = verify or verify_scope
+        self.cross = cross or cross_check
+        self.escalate = escalate or escalation_reasons
+        self.worktrees = worktrees or WorktreeFactory(root, run=run, base=base)
+        self.log = log
+        self._semaphore = threading.BoundedSemaphore(slots)
+        self._state_lock = threading.RLock()
+        self._worktree_lock = threading.RLock()
+        self.worktree_paths: dict[tuple[str, str], Path] = {}
+        self.workspaces: dict[tuple[str, str], Workspace] = {}
+
+    # -- plan y reanudación -------------------------------------------------------------------
+
+    def plan(self) -> Plan:
+        """Plan de cola sobre el backlog real y el estado persistente."""
+        return plan_of(discover(self.root), self.state)
+
+    def resume(self) -> list[str]:
+        """Devuelve a `READY` los tickets que quedaron en vuelo: un corte no los pierde."""
+        resumed: list[str] = []
+        with self._state_lock:
+            for ticket_id, ticket_state in self.state.tickets.items():
+                if ticket_state.status in INTERRUPTED_STATUSES:
+                    ticket_state.status = "READY"
+                    ticket_state.note("reanudado tras un corte")
+                    resumed.append(ticket_id)
+            if resumed:
+                self.state.save()
+        return sorted(resumed)
+
+    # -- backoff exponencial ------------------------------------------------------------------
+
+    def backoff_delay(self, attempt: int) -> float:
+        """Retardo exponencial del intento `attempt` (base, 2·base, 4·base… con tope)."""
+        if attempt < 1:
+            return 0.0
+        return min(self.backoff_base * (2 ** (attempt - 1)), self.max_backoff)
+
+    def _launch(
+        self, ticket: Ticket, role: str, prompt: str, branch: str, worktree: Path
+    ) -> AgentRun:
+        """Lanza un agente reintentando con *backoff* mientras el proveedor diga 429 o timeout."""
+        last = AgentRun(ok=False, output="el runner no respondió")
+        for attempt in range(1, self.backoff_retries + 1):
+            last = self.runner.launch(ticket, role, prompt, branch=branch, worktree=worktree)
+            if last.kind not in RETRYABLE_KINDS or attempt >= self.backoff_retries:
+                break
+            delay = self.backoff_delay(attempt)
+            with self._state_lock:
+                self.state.ticket(ticket.id).note(
+                    f"{role}: {last.kind} en el intento {attempt}; backoff {delay:g}s"
+                )
+            self.log(
+                f"[{ticket.id}] {role}: {last.kind} (intento {attempt}); reintento en {delay:g}s"
+            )
+            self.sleep(delay)
+        return last
+
+    def _send(self, ticket: Ticket, role: str, thread_id: str, message: str) -> AgentRun:
+        """Reenvía el *feedback* al mismo hilo, con el mismo tratamiento de 429 y timeouts."""
+        last = AgentRun(thread_id=thread_id, ok=True)
+        if not thread_id:
+            return last
+        for attempt in range(1, self.backoff_retries + 1):
+            last = self.runner.send(thread_id, message)
+            if last.kind not in RETRYABLE_KINDS or attempt >= self.backoff_retries:
+                break
+            delay = self.backoff_delay(attempt)
+            with self._state_lock:
+                self.state.ticket(ticket.id).note(
+                    f"{role}: {last.kind} al reenviar (intento {attempt}); backoff {delay:g}s"
+                )
+            self.sleep(delay)
+        return last
+
+    # -- worktrees ----------------------------------------------------------------------------
+
+    def _create_worktree(self, ticket: Ticket, role: str, branch: str) -> Path:
+        """Crea el worktree del rol y recuerda su ruta para `verify-scope` y el cierre."""
+        workspace = self.worktrees.create(branch, self.base)
+        if not workspace.created or workspace.path is None:
+            raise RuntimeError(
+                f"[{ticket.id}] no se pudo crear el worktree del {role}: "
+                + "; ".join(workspace.problems)
+            )
+        with self._worktree_lock:
+            self.workspaces[(ticket.id, role)] = workspace
+            self.worktree_paths[(ticket.id, role)] = workspace.path
+        return workspace.path
+
+    def worktree_of(self, ticket_id: str, role: str) -> Path | None:
+        """Ruta del worktree de un rol, o None si no se llegó a crear."""
+        with self._worktree_lock:
+            return self.worktree_paths.get((ticket_id, role))
+
+    def release_worktrees(self, ticket_id: str) -> list[str]:
+        """Elimina los worktrees del ticket cuando su rama ya lleva la entrega."""
+        with self._worktree_lock:
+            workspaces = [
+                self.workspaces.pop(key) for key in list(self.workspaces) if key[0] == ticket_id
+            ]
+            for key in [key for key in self.worktree_paths if key[0] == ticket_id]:
+                self.worktree_paths.pop(key, None)
+        problems: list[str] = []
+        for workspace in workspaces:
+            self.worktrees.remove(workspace)
+            problems.extend(workspace.problems)
+        return problems
+
+    # -- un ticket ----------------------------------------------------------------------------
+
+    def _launch_pair(self, ticket: Ticket) -> tuple[AgentRun, AgentRun]:
+        """Lanza Coder y Oracle a la vez, cada uno en su worktree y con su prompt."""
+        coder_prompt = orchestrate_wave2.build_coder_prompt(self.root, ticket.raw, ticket.backlog)
+        oracle_prompt = orchestrate_wave2.build_oracle_prompt(self.root, ticket.raw, ticket.backlog)
+        ticket_state = self.state.ticket(ticket.id)
+        ticket_state.coder_branch = ticket_state.coder_branch or f"wave2/{ticket.id}/coder"
+        ticket_state.oracle_branch = ticket_state.oracle_branch or f"wave2/{ticket.id}/oracle"
+        coder_path = self._create_worktree(ticket, "coder", ticket_state.coder_branch)
+        oracle_path = self._create_worktree(ticket, "oracle", ticket_state.oracle_branch)
+
+        results: dict[str, AgentRun] = {}
+
+        def launch(role: str, prompt: str, branch: str, worktree: Path) -> None:
+            try:
+                results[role] = self._launch(ticket, role, prompt, branch, worktree)
+            except Exception as error:  # noqa: BLE001  (un rol caído no tumba al otro)
+                results[role] = AgentRun(ok=False, output=f"el runner falló: {error}")
+
+        pairs = [
+            ("coder", coder_prompt, ticket_state.coder_branch, coder_path),
+            ("oracle", oracle_prompt, ticket_state.oracle_branch, oracle_path),
+        ]
+        if self.agents_per_ticket < AGENTS_PER_TICKET:
+            # Con un solo permiso de agente los dos roles no caben a la vez: se encadenan en vez
+            # de saltarse el semáforo, que es el techo real de agentes en vuelo.
+            for role, prompt, branch, worktree in pairs:
+                launch(role, prompt, branch, worktree)
+        else:
+            threads = [
+                threading.Thread(target=launch, args=pair, name=f"{ticket.id}-{pair[0]}",
+                                 daemon=True)
+                for pair in pairs
+            ]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        coder_run = results.get("coder") or AgentRun(ok=False, output="el Coder no arrancó")
+        oracle_run = results.get("oracle") or AgentRun(ok=False, output="el Oracle no arrancó")
+        if coder_run.thread_id:
+            ticket_state.coder_thread = coder_run.thread_id
+        if oracle_run.thread_id:
+            ticket_state.oracle_thread = oracle_run.thread_id
+        for run in (coder_run, oracle_run):
+            # `--wait` ya bloqueó: esto solo confirma que el hilo quedó ocioso.
+            if run.thread_id and hasattr(self.runner, "wait"):
+                try:
+                    self.runner.wait(run.thread_id)
+                except Exception:  # noqa: BLE001  (confirmar no puede tumbar el ticket)
+                    pass
+        return coder_run, oracle_run
+
+    def process(self, ticket: Ticket) -> TicketOutcome:
+        """Bucle completo de un ticket, con los permisos de agente del semáforo reservados."""
+        acquired = self.semaphore_for_ticket()
+        try:
+            return self._process(ticket)
+        finally:
+            for _permit in range(acquired):
+                self._semaphore.release()
+
+    def semaphore_for_ticket(self) -> int:
+        """Reserva los permisos de agente de un ticket en el semáforo y devuelve cuántos son.
+
+        `threading.Semaphore` no admite reservar varios permisos de golpe (`acquire` no tiene
+        cuenta), así que se piden de uno en uno: el semáforo es el techo real de agentes en vuelo.
+        """
+        for _permit in range(self.agents_per_ticket):
+            self._semaphore.acquire()
+        return self.agents_per_ticket
+
+    def _process(self, ticket: Ticket) -> TicketOutcome:
+        ticket_state = self.state.ticket(ticket.id)
+        if ticket_state.status in DONE_STATUSES or ticket_state.status == "ESCALATE_OPUS":
+            return TicketOutcome(ticket, ticket_state.status, ticket_state.attempts)
+
+        ticket_state.status = "RUNNING"
+        ticket_state.note("lanzado")
+        with self._state_lock:
+            self.state.save()
+
+        try:
+            coder_run, oracle_run = self._launch_pair(ticket)
+        except Exception as error:  # noqa: BLE001  (worktree, prompt o runner)
+            return self._escalate(ticket, [str(error)], infra=True)
+
+        verdict = Verdict()
+        for attempt in range(1, self.max_retries + 2):
+            ticket_state.attempts = attempt
+            ticket_state.status = "CROSS_CHECKING"
+            with self._state_lock:
+                self.state.save()
+
+            coder_scope = oracle_scope = ""
+            if coder_run.ok:
+                _, coder_scope = self.verify(
+                    self.worktree_of(ticket.id, "coder") or self.root, ticket, "coder",
+                    base=self.base,
+                )
+            if oracle_run.ok:
+                _, oracle_scope = self.verify(
+                    self.worktree_of(ticket.id, "oracle") or self.root, ticket, "oracle",
+                    base=self.base,
+                )
+            report = None
+            if coder_run.ok and oracle_run.ok and not coder_scope and not oracle_scope:
+                report = self.cross(
+                    self.root,
+                    ticket,
+                    ticket_state.coder_branch,
+                    ticket_state.oracle_branch,
+                    base=self.base,
+                )
+            verdict = judge(ticket, report, coder_scope=coder_scope, oracle_scope=oracle_scope)
+            if not coder_run.ok:
+                verdict.coder.append("tu agente terminó con error: no hay entrega que verificar")
+                verdict.ok = False
+            if not oracle_run.ok:
+                verdict.oracle.append("tu agente terminó con error: no hay entrega que verificar")
+                verdict.ok = False
+
+            self.log(
+                f"[{ticket.id}] intento {attempt}: "
+                + ("verde" if verdict.ok else "rojo")
+            )
+            if verdict.ok:
+                closure = self._closure_reasons(ticket)
+                if closure:
+                    return self._escalate(
+                        ticket, ["el cierre pide ADR o deja una comprobación en rojo"] + closure
+                    )
+                return self._ready(ticket)
+
+            reasons = verdict.coder + verdict.oracle + verdict.shared
+            if attempt > self.max_retries:
+                return self._escalate(
+                    ticket, [f"discrepancia persistente tras {attempt} intento(s)"] + reasons
+                )
+            if not (ticket_state.coder_thread or ticket_state.oracle_thread):
+                return self._escalate(
+                    ticket, ["no hay hilo al que reencauzar el reintento"] + reasons, infra=True
+                )
+            self._retry(ticket, verdict)
+
+        return self._escalate(ticket, ["sin veredicto tras los reintentos"], infra=True)
+
+    def _retry(self, ticket: Ticket, verdict: Verdict) -> None:
+        """Reenvía el *feedback* a cada rol, con aislamiento estricto para el Oracle."""
+        ticket_state = self.state.ticket(ticket.id)
+        ticket_state.note("reintento: " + "; ".join((verdict.coder + verdict.oracle)[:3]))
+        with self._state_lock:
+            self.state.save()
+        threads: list[threading.Thread] = []
+        if verdict.coder or verdict.shared:
+            message = coder_feedback(ticket, verdict)
+            threads.append(
+                threading.Thread(
+                    target=self._send,
+                    args=(ticket, "coder", ticket_state.coder_thread, message),
+                    daemon=True,
+                )
+            )
+        if verdict.oracle:
+            extra = [
+                ticket_state.coder_branch,
+                str(self.worktree_of(ticket.id, "coder") or ""),
+            ]
+            message = oracle_feedback(ticket, verdict, extra_forbidden=extra)
+            # Red de seguridad: si el mensaje filtra algo del Coder, no se envía y se escala.
+            assert_oracle_isolation(message, ticket, extra_forbidden=extra)
+            threads.append(
+                threading.Thread(
+                    target=self._send,
+                    args=(ticket, "oracle", ticket_state.oracle_thread, message),
+                    daemon=True,
+                )
+            )
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+    def _closure_reasons(self, ticket: Ticket) -> list[str]:
+        """Cierres del ticket en los dos worktrees (el Coder y el Oracle tienen cada uno el suyo)."""
+        reasons: list[str] = []
+        for role in ("coder", "oracle"):
+            worktree = self.worktree_of(ticket.id, role)
+            if worktree is None or not worktree.exists():
+                continue
+            reasons.extend(self.escalate(worktree, ticket))
+        return sorted(dict.fromkeys(reasons))
+
+    def _ready(self, ticket: Ticket) -> TicketOutcome:
+        """El ticket cruzó: `READY_TO_MERGE` o integración inmediata con `flock`."""
+        ticket_state = self.state.ticket(ticket.id)
+        ticket_state.status = "READY_TO_MERGE"
+        ticket_state.note("cruce en verde")
+        with self._state_lock:
+            self.state.save()
+        self.log(f"[{ticket.id}] READY_TO_MERGE (intentos {ticket_state.attempts})")
+        reasons: list[str] = []
+        if self.auto_merge:
+            ok, detail = self.merge(ticket)
+            ticket_state.status = "MERGED" if ok else "READY_TO_MERGE"
+            ticket_state.last_error = detail
+            ticket_state.note("integrado" if ok else f"la integración falló: {detail}")
+            with self._state_lock:
+                self.state.save()
+            self.log(f"[{ticket.id}] {'MERGED' if ok else 'READY_TO_MERGE'} {detail}".rstrip())
+            if detail:
+                reasons.append(detail)
+        self.release_worktrees(ticket.id)
+        return TicketOutcome(ticket, ticket_state.status, ticket_state.attempts, reasons)
+
+    def merge(self, ticket: Ticket) -> tuple[bool, str]:
+        """Integra las dos ramas del ticket en la base, bajo `flock` (`AGENTS.md` §1.6)."""
+        ticket_state = self.state.ticket(ticket.id)
+        lock_path = self.root / LOCK_FILE
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            import fcntl
+        except ImportError:  # pragma: no cover  (POSIX siempre en el devShell de Quod)
+            return False, "sin `fcntl`: no se puede integrar con `flock`"
+        with open(lock_path, "w", encoding="utf-8") as lock:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            try:
+                for branch in (ticket_state.coder_branch, ticket_state.oracle_branch):
+                    merged = self.run(
+                        ["git", "merge", "--no-ff", "--no-edit", branch], self.root, None
+                    )
+                    if merged.returncode != 0:
+                        self.run(["git", "merge", "--abort"], self.root, None)
+                        return False, f"la fusión de '{branch}' falló: {merged.output.strip()}"
+            finally:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+        return True, ""
+
+    def _escalate(
+        self, ticket: Ticket, reasons: list[str], *, infra: bool = False
+    ) -> TicketOutcome:
+        """Marca el ticket para Opus y deja un informe resumido en `_target/wave2_escalations/`."""
+        ticket_state = self.state.ticket(ticket.id)
+        ticket_state.status = "ESCALATE_OPUS"
+        ticket_state.last_error = "; ".join(reasons[:4])
+        ticket_state.note("escalado a Opus: " + "; ".join(reasons[:2]))
+        with self._state_lock:
+            self.state.save()
+        path = self._write_escalation(ticket, reasons, infra=infra)
+        self.log(f"[{ticket.id}] ESCALATE_OPUS · informe {path}")
+        return TicketOutcome(ticket, "ESCALATE_OPUS", ticket_state.attempts, reasons)
+
+    def _write_escalation(self, ticket: Ticket, reasons: list[str], *, infra: bool) -> str:
+        """Informe de escalado: lo que Opus necesita para decidir sin releer todo el cruce."""
+        ticket_state = self.state.ticket(ticket.id)
+        directory = self.root / ESCALATION_DIR
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / f"{ticket.id}.md"
+        coder_worktree = self.worktree_of(ticket.id, "coder")
+        oracle_worktree = self.worktree_of(ticket.id, "oracle")
+        lines = [
+            f"# Escalado a Opus · {ticket.id}",
+            "",
+            f"- Comunidad: `{ticket.ccaa}` · lote `{ticket.batch}` · {ticket.closing_label}",
+            f"- Módulo: `{ticket.target_file}` (`{ticket.module_name}`)",
+            f"- Tests del Coder: `{ticket.test_file}`",
+            f"- Tests del Oracle: `{ticket.oracle_test_file}`",
+            f"- Artículos: {', '.join(ticket.articles) or '—'}",
+            f"- Intentos: {ticket_state.attempts} · motivo: "
+            f"{'infraestructura' if infra else 'discrepancia o needs_adr'}",
+            f"- Ramas: `{ticket_state.coder_branch}` (Coder) y "
+            f"`{ticket_state.oracle_branch}` (Oracle)",
+            f"- Worktrees: `{coder_worktree or '—'}` (Coder), "
+            f"`{oracle_worktree or '—'}` (Oracle)",
+            "",
+            "## Por qué se escala",
+            "",
+        ]
+        lines.extend(f"- {reason}" for reason in reasons)
+        lines.extend(
+            [
+                "",
+                "## Qué tiene que decidir Opus",
+                "",
+                "1. ¿La divergencia es del Coder (implementación) o del Oracle (caso mal calculado)?",
+                "2. Si es del Planner (la spec congelada contra el BOE), abrir ADR y recongelar el",
+                "   fragmento antes de volver a encolar el ticket.",
+                "3. Si es de infraestructura (worktree, `clerk`, red), relanzar sin tocar el backlog.",
+                "",
+                "El informe no incluye el código del Coder: el aislamiento del Oracle se mantiene",
+                "aunque el ticket se revise a mano (`AGENTS.md` §5.2, §5.13).",
+            ]
+        )
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return path.relative_to(self.root).as_posix()
+
+    # -- la flota -----------------------------------------------------------------------------
+
+    def run_queue(self, selected: Iterable[str] | None = None) -> list[TicketOutcome]:
+        """Bucle continuo: mantiene el semáforo lleno hasta que no quede nada lanzable."""
+        plan = self.plan()
+        discovery = plan.discovery
+        wanted = set(selected or ())
+        candidates = [
+            row.ticket for row in plan.rows if row.status in ("READY", "PENDING")
+        ]
+        if wanted:
+            candidates = [ticket for ticket in candidates if ticket.id in wanted]
+        done = set(discovery.integrated) | {
+            ticket_id
+            for ticket_id, ticket_state in self.state.tickets.items()
+            if ticket_state.status in DONE_STATUSES
+        }
+        finished: set[str] = set()
+        outcomes: list[TicketOutcome] = []
+        in_flight: dict = {}
+        self.log(
+            f"Cola: {len(candidates)} ticket(s) encolables · {self.slots} agentes "
+            f"({self.ticket_workers} ticket(s) a la vez)"
+        )
+
+        with ThreadPoolExecutor(max_workers=self.ticket_workers) as pool:
+            while True:
+                launchable = [
+                    ticket
+                    for ticket in candidates
+                    if ticket.id not in finished
+                    and ticket.id not in done
+                    and not blocking_dependencies(discovery, ticket, done)
+                ]
+                while launchable and len(in_flight) < self.ticket_workers:
+                    ticket = launchable.pop(0)
+                    if ticket.id in finished:
+                        continue
+                    finished.add(ticket.id)
+                    in_flight[pool.submit(self.process, ticket)] = ticket
+                if not in_flight:
+                    break
+                completed, _pending = wait_futures(
+                    set(in_flight), return_when=FIRST_COMPLETED
+                )
+                for future in completed:
+                    ticket = in_flight.pop(future)
+                    try:
+                        outcome = future.result()
+                    except Exception as error:  # noqa: BLE001  (un ticket no tumba la flota)
+                        outcome = self._escalate(
+                            ticket, [f"excepción en la cola: {error}"], infra=True
+                        )
+                    outcomes.append(outcome)
+                    if outcome.status in DONE_STATUSES:
+                        done.add(ticket.id)
+
+        blocked = [ticket.id for ticket in candidates if ticket.id not in finished]
+        if blocked:
+            self.log(f"Bloqueados por depends_on: {', '.join(sorted(blocked))}")
+        return outcomes
+
+
+# --------------------------------------------------------------------------------------------
+# Presentación
+# --------------------------------------------------------------------------------------------
+
+
+def format_plan(plan: Plan, *, limit: int = 20) -> list[str]:
+    """Plan de cola en texto: totales, tabla por comunidad y la cola lista para lanzar."""
+    total = len(plan.rows)
+    integrated = plan.count("INTEGRATED")
+    ready = plan.count("READY")
+    blocked = plan.count("PENDING")
+    frozen = plan.count("NOT_FROZEN")
+    escalated = plan.count("ESCALATE_OPUS")
+    crossed = plan.count(*DONE_STATUSES)
+    lines = [
+        f"Cola de la Oleada 2 · {total} tickets en docs/wave2_backlog/*.json",
+        f"  ya integrados: {integrated} · listos (Ready): {ready} · "
+        f"bloqueados por depends_on: {blocked}",
+        f"  sin congelar: {frozen} · escalados a Opus: {escalated} · "
+        f"en READY_TO_MERGE/MERGED: {crossed}",
+        "",
+        f"{'CCAA':<22}{'tickets':>8}{'integ':>7}{'ready':>7}{'block':>7}{'otros':>7}",
+    ]
+    for ccaa, rows in plan.by_ccaa().items():
+        integrated_rows = sum(1 for row in rows if row.status == "INTEGRATED")
+        ready_rows = sum(1 for row in rows if row.status == "READY")
+        blocked_rows = sum(1 for row in rows if row.status == "PENDING")
+        others = len(rows) - integrated_rows - ready_rows - blocked_rows
+        lines.append(
+            f"{ccaa:<22}{len(rows):>8}{integrated_rows:>7}{ready_rows:>7}{blocked_rows:>7}"
+            f"{others:>7}"
+        )
+
+    closings = [row for row in plan.rows if row.ticket.is_closing and row.status != "INTEGRATED"]
+    if closings:
+        lines.extend(["", "Cierres de comunidad pendientes (van al final de su CCAA):"])
+        for row in closings:
+            lines.append(f"  {row.ticket.id:<11} {row.ticket.ccaa:<20} {row.status}")
+
+    if plan.ready:
+        shown = plan.ready[:limit] if limit else plan.ready
+        lines.extend(["", f"Cola lista ({len(plan.ready)}); los primeros {len(shown)}:"])
+        for ticket in shown:
+            lines.append(
+                f"  {ticket.id:<11} {ticket.ccaa:<20} {ticket.module_name:<46} "
+                f"{ticket.closing_label}"
+            )
+        if limit and len(plan.ready) > limit:
+            lines.append(f"  … y {len(plan.ready) - limit} más")
+    else:
+        lines.extend(
+            ["", "No hay ningún ticket lanzable: todo está integrado, bloqueado o escalado."]
+        )
+    return lines
+
+
+def format_status(state: QueueState, plan: Plan | None = None) -> list[str]:
+    """Estado persistente: qué hay en `_target/wave2_queue_state.json`."""
+    lines = [f"Estado: {state.path if state.path is not None else '(sin fichero)'}"]
+    if not state.tickets:
+        lines.append("  vacío: todavía no se ha lanzado ningún ticket")
+        return lines
+    counts: dict[str, int] = {}
+    for ticket_state in state.tickets.values():
+        counts[ticket_state.status] = counts.get(ticket_state.status, 0) + 1
+    lines.append("  " + " · ".join(f"{status}: {count}" for status, count in sorted(counts.items())))
+    for ticket_id in sorted(state.tickets):
+        ticket_state = state.tickets[ticket_id]
+        detail = f" ({ticket_state.attempts} intento(s))" if ticket_state.attempts else ""
+        lines.append(f"  {ticket_id:<11} {ticket_state.status:<15}{detail}")
+        if ticket_state.last_error:
+            lines.append(f"              {ticket_state.last_error[:160]}")
+    resumable = sorted(
+        ticket_id
+        for ticket_id, ticket_state in state.tickets.items()
+        if ticket_state.status in INTERRUPTED_STATUSES
+    )
+    if resumable:
+        lines.append(
+            "  reanudables tras un corte (vuelven a READY al arrancar): " + ", ".join(resumable)
+        )
+    if plan is not None:
+        lines.append(
+            f"  plan actual: {plan.count('READY')} listos · {plan.count('PENDING')} bloqueados"
+        )
+    return lines
+
+
+# --------------------------------------------------------------------------------------------
+# CLI
+# --------------------------------------------------------------------------------------------
+
+
+def cmd_dry_run(args: argparse.Namespace) -> int:
+    """Plan de cola real: no lanza agentes ni escribe estado."""
+    state = QueueState.load(state_path_of(args.root, args.state))
+    discovery = discover(args.root)
+    for problem in discovery.problems:
+        print(f"AVISO: {problem}", file=sys.stderr)
+    try:
+        plan = plan_of(discovery, state)
+    except ValueError as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 1
+    print("\n".join(format_plan(plan, limit=args.limit)))
+    print("")
+    print("No se ha lanzado ningún agente. Para arrancar la flota:")
+    print(f"  python3 scripts/run_wave2_queue.py run --confirm --max-workers {args.max_workers}")
+    return 0
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    """Estado persistente de la cola."""
+    state = QueueState.load(state_path_of(args.root, args.state))
+    try:
+        plan = plan_of(discover(args.root), state)
+    except ValueError as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 1
+    print("\n".join(format_status(state, plan)))
+    return 0
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    """Arranca la flota. Sin `--confirm` no se lanza ni un agente."""
+    if not args.confirm:
+        print(
+            "ERROR: `run` requiere `--confirm`: lanzar la flota ocupa a los agentes de la máquina.",
+            file=sys.stderr,
+        )
+        return 2
+    state_path = state_path_of(args.root, args.state)
+    queue = Wave2Queue(
+        args.root,
+        runner=T3Runner(args.root) if args.runner == "t3" else MockRunner(),
+        slots=args.max_workers,
+        max_retries=args.max_retries,
+        base=args.base,
+        state=QueueState.load(state_path),
+        backoff_base=args.backoff_base,
+        max_backoff=args.max_backoff,
+        auto_merge=args.auto_merge,
+    )
+    resumed = queue.resume()
+    if resumed:
+        print(f"Reanudados tras un corte: {', '.join(resumed)}")
+    outcomes = queue.run_queue(selected=args.tickets)
+    if not outcomes:
+        print("No había ningún ticket lanzable.")
+        return 0
+    counts: dict[str, int] = {}
+    for outcome in outcomes:
+        counts[outcome.status] = counts.get(outcome.status, 0) + 1
+    print("")
+    print("Resumen: " + " · ".join(f"{status}: {count}" for status, count in sorted(counts.items())))
+    for outcome in outcomes:
+        if outcome.status == "ESCALATE_OPUS":
+            print(f"  ESCALATE_OPUS {outcome.ticket.id}: {'; '.join(outcome.reasons[:3])}")
+    return 1 if counts.get("ESCALATE_OPUS") else 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """CLI del demonio de cola."""
+    parser = argparse.ArgumentParser(
+        description="Cola continua de la Oleada 2B (Coder + Oracle en paralelo, cruce automático)"
+    )
+    parser.add_argument(
+        "--root", type=Path, default=ROOT, help="raíz del repo (por defecto, este checkout)"
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="imprime el plan de cola y no lanza nada (modo por defecto)",
+    )
+    parser.add_argument(
+        "--max-workers",
+        type=int,
+        default=DEFAULT_MAX_WORKERS,
+        help=f"agentes en paralelo (1 a {MAX_WORKERS_LIMIT}; por defecto {DEFAULT_MAX_WORKERS})",
+    )
+    parser.add_argument(
+        "--max-retries",
+        type=int,
+        default=DEFAULT_MAX_RETRIES,
+        help=f"reintentos del cruce antes de escalar (por defecto {DEFAULT_MAX_RETRIES})",
+    )
+    parser.add_argument(
+        "--base", default=BASE_BRANCH, help=f"rama base (por defecto {BASE_BRANCH})"
+    )
+    parser.add_argument("--state", type=Path, default=None, help="estado alternativo (tests)")
+    parser.add_argument(
+        "--limit", type=int, default=20, help="cuántos tickets de la cola lista se imprimen"
+    )
+    sub = parser.add_subparsers(dest="cmd")
+
+    p_status = sub.add_parser("status", help="estado persistente de la cola")
+    p_status.set_defaults(func=cmd_status)
+
+    p_run = sub.add_parser("run", help="lanza la flota (requiere --confirm)")
+    p_run.add_argument("--confirm", action="store_true", help="confirma el lanzamiento")
+    p_run.add_argument(
+        "--runner",
+        choices=("t3", "mock"),
+        default="t3",
+        help="runner de los agentes: `t3` (dev-machine) o `mock` (sin cuota)",
+    )
+    p_run.add_argument("--auto-merge", action="store_true", help="integra con `flock` al cruzar")
+    p_run.add_argument("--tickets", nargs="*", default=[], help="subconjunto de tickets a lanzar")
+    p_run.add_argument(
+        "--backoff-base",
+        type=float,
+        default=DEFAULT_BACKOFF_BASE,
+        help="segundos del primer backoff",
+    )
+    p_run.add_argument(
+        "--max-backoff",
+        type=float,
+        default=DEFAULT_MAX_BACKOFF,
+        help="tope del backoff, en segundos",
+    )
+    p_run.set_defaults(func=cmd_run)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.max_workers < 1 or args.max_workers > MAX_WORKERS_LIMIT:
+        print(
+            f"ERROR: --max-workers fuera de rango: {args.max_workers} (1 a {MAX_WORKERS_LIMIT})",
+            file=sys.stderr,
+        )
+        return 2
+    if args.max_retries < 0:
+        print("ERROR: --max-retries no puede ser negativo", file=sys.stderr)
+        return 2
+    if getattr(args, "cmd", None) is None:
+        return cmd_dry_run(args)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
