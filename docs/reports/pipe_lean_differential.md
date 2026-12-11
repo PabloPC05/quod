@@ -193,6 +193,9 @@ sin las cuotas publicadas: esa suma acumula el error de truncamiento de cada tra
 | Discrepancias conocidas de Galicia | 2 | 0 | 0 | 2 |
 | **Total** | **34** | **24** | **8** | **2** |
 
+Fuera del barrido, la suite comprueba además el aumento por menor de tres años del art. 58.2 LIRPF
+en las dos comunidades: los dos casos son exactos.
+
 Las ocho diferencias de redondeo son **todas de un céntimo** y todas en la cuota íntegra, nunca en
 un mínimo ni en una base:
 
