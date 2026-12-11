@@ -1,0 +1,116 @@
+{
+  "ticket_id": "W2-CB-15",
+  "role": "oracle",
+  "module": "Cantabria_depopulation_residence_deduction",
+  "thresholds_verified": [
+    "20 %",
+    "40 años",
+    "500 euros",
+    "0 contribuyentes con derecho",
+    "1 contribuyente",
+    "2 contribuyentes",
+    "3 contribuyentes",
+    "5 contribuyentes",
+    "6 contribuyentes",
+    "residencia habitual durante todo el año natural"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "2.11.5",
+      "summary": "El supuesto de hecho son dos condiciones copulativas: «menor de 40 años» y «residencia habitual durante todo el año natural». La edad es `completed_age < 40` a la fecha de devengo (ADR 003 §1.1 y §1.3, que integran el ADR 002 en sentido inverso; art. 61.3.ª LIRPF y Manual 2025 «menor de 40 años a la fecha de devengo»), de modo que quien cumple 40 años el mismo día del devengo ya no deduce: nacido el 31-12-1986 con devengo 31-12-2026 son 40 años → $0.00, y con devengo 30-12-2026 son 39 → $200.00. La residencia llega resuelta del llamador porque la delimitación de municipios es una orden administrativa y el concepto es el art. 72 LIRPF (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "2.11.5",
+      "summary": "La cuantía es `min($500.00, 0.20 × regional_gross_tax)` por contribuyente con derecho: «el 20 % de su importe» se refiere a la cuota íntegra autonómica que entra como `regional_gross_tax` y «hasta un límite de 500 euros» es el tope de esa misma magnitud. Comprobado a mano: 20 % × 1.234,56 = 246,912 → $246.91; 20 % × 2.499,95 = 499,99 → $499.99; 20 % × 2.500,00 = 500,00 → $500.00; 20 % × 2.500,05 = 500,01 → recortado a $500.00; 20 % × 50.000,00 = 10.000,00 → $500.00.",
+      "adr": null
+    },
+    {
+      "article": "2.11.5",
+      "summary": "El 20 % se redondea una sola vez al céntimo (ADR 003 §3.d.1) y en este porcentaje no puede haber empate de medio céntimo: 0,20 × c céntimos es c/5 y ningún entero dividido entre 5 tiene fracción exacta de 0,5 céntimos. Los casos fijan los dos sentidos del redondeo sin depender de la dirección del empate: 20 % × 1.000,02 = 200,004 → $200.00 y 20 % × 1.000,03 = 200,006 → $200.01; 20 % × 999,99 = 199,998 → $200.00, y 20 % × 2.499,99 = 499,998 → $500.00, que alcanza el tope por redondeo y no por recorte.",
+      "adr": "003"
+    },
+    {
+      "article": "2.11.5, párrafo segundo",
+      "summary": "«la cuantía de la deducción será aplicable por cada uno de los contribuyentes que cumpla los requisitos establecidos»: el tope de 500 euros y el 20 % son por contribuyente y el total es el producto por `qualifying_contributors` (nota de redondeo del fragmento del Planner: el producto por un entero no vuelve a redondear). Comprobado a mano: 200,00 × 2 = $400.00; 200,00 × 3 = $600.00; 500,00 × 2 = $1.000.00 con cuota 5.000,00 (si el tope fuera del total saldría $500.00); 500,00 × 3 = $1.500.00 con cuota 2.500,00; 400,00 × 5 = $2.000.00, que iguala exactamente la cuota íntegra de 2.000,00.",
+      "adr": null
+    },
+    {
+      "article": "2.11.5",
+      "summary": "Suelo `$0` de la deducción (ADR 003 §4.1, regla de las deducciones de la Oleada 2): una cuota íntegra autonómica negativa, fuera del dominio del llamador, no fabrica una deducción negativa. El suelo se aplica a cada sumando antes de multiplicar por los contribuyentes: -10.000,00 con dos contribuyentes da $0.00 y no -4.000,00; -1.000,00 da $0.00; -0,01 da $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.11.5",
+      "summary": "El cómputo de la edad usa `Fiscal_types.CompletedAge` (aniversario recortado al último día del mes cuando el día no existe, ADR 003 §2.2). Clase boundary_dates cubierta en sus dos trampas: aniversario en fin de mes (nacido el 31-01-1986: devengo 30-01-2026 → 39 años → $200.00; devengo 31-01-2026 → 40 → $0.00) y nacido el 29 de febrero (29-02-1988: con devengo 28-02-2028 y 2028 bisiesto el aniversario es el 29-02-2028 y todavía no ha llegado → 39 años → $200.00; con devengo 29-02-2028 → 40 → $0.00; con devengo 31-12-2026 el aniversario se recorta al 28-02-2026 → 38 años → $200.00).",
+      "adr": "003"
+    },
+    {
+      "article": "2.11.5",
+      "summary": "El art. 2.11.5 no trae escala, tramos ni columna «cuota íntegra»: la deducción se aplica sobre la cuota íntegra autonómica ya calculada, que el fragmento del backlog declara como `consumes` de `Cantabria_scale.CantabriaGrossTax`. Por eso la comprobación de la columna «cuota íntegra» del cuadro del BOE (ADR 003 §1.2) no se aplica a este ticket y aquí se recorre la cuota de $0,00 a $50.000,00 con el 20 % y el tope.",
+      "adr": "003"
+    },
+    {
+      "article": "2.11.5",
+      "summary": "La `catala-metadata` congelada no publica ningún `label` ni `exception` y el texto del 2.11.5 no declara incompatibilidad con otras deducciones: no hay cadena de excepciones que probar dentro del scope. Las incompatibilidades del artículo 2.11 son de otros apartados (2.11.1 con 2.1, 2.11.2 con 2.8) y de otros tickets.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.11.5",
+      "summary": "El párrafo segundo no acota el total a la cuota íntegra autonómica y el apartado vecino 2.11.3 sí escribe ese límite («El importe de la deducción no podrá exceder de la parte autonómica de la cuota íntegra procedente de los rendimientos del trabajo y de actividades económicas», líneas 284-286 de la norma fijada). Con seis contribuyentes y una cuota de 2.000,00 el producto de la lectura literal es 400,00 × 6 = $2,400.00, que excede la cuota que se minora; el test `Count_Six_Exceeds_Quota` espera ese valor porque es el que publica la nota de redondeo del fragmento congelado. Falta decidir si el 2.11.5 hereda el límite de lesión del 2.11.3, y con qué dato (el scope no recibe la parte de la cuota procedente de rendimientos del trabajo y de actividades económicas).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.11.5, párrafo segundo",
+      "summary": "En tributación conjunta el scope recibe una sola `regional_gross_tax` (la cuota íntegra autonómica de la unidad familiar) y multiplica el 20 % acotado por el número de contribuyentes con derecho. La lectura literal del precepto permite también entender que cada contribuyente deduce el 20 % de su parte de cuota, que daría lo mismo solo si las partes fueran iguales. Los tests fijan la lectura del fragmento congelado (base única compartida); si la cuota que publica W2-CB-01 no es la de la unidad sino la del contribuyente, el producto por `qualifying_contributors` cuenta dos veces la misma base y el caso `Count_Two_Capped` ($1.000.00) lo delataría.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.11.5",
+      "summary": "El requisito de residencia entra como un único booleano más un contador de contribuyentes, así que el llamador no puede expresar que solo uno de los dos cónyuges reside todo el año en el municipio delimitado. El párrafo segundo exige que cada contribuyente «cumpla los requisitos establecidos» uno por uno, de modo que la interfaz obliga a resolver fuera del scope qué miembros computan; conviene fijar en el contrato del llamador que `qualifying_contributors` cuenta solo a los que cumplen edad y residencia.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.11.5",
+      "summary": "Un `qualifying_contributors` negativo está fuera de la precondición escrita en el fragmento del Planner (`>= 0`) y el texto no lo regula: el test `Negative_Contributors` espera $0.00 aplicando el suelo de ADR 003 §4.1 al producto final, que es una decisión de modelado y no una lectura del BOE. Si el auditor prefiere no acotar por debajo (tratarlo como error del llamador), el caso sobra.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-15 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "control negativo del typecheck: definition result.campo_que_no_existe en el primer caso → 'unknown identifier for a variable of scope Cantabria_depopulation_residence_deduction.CantabriaDepopulationResidenceDeduction' sobre test_cantabria_depopulation_residence_deduction_oracle.catala_en.md y salida 123; fichero restaurado idéntico (SHA-256 d519e5f8ff56203d479e8cd56412fa214e4e9cb6a817e8c509808e551e12a266)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Cantabria_depopulation_residence_deduction (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y los casos se cruzan en la auditoría streaming, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict (valida el informe contra docs/ticket_reports/schema.json)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
