@@ -14989,6 +14989,114 @@
       "catala_metadata": "declaration scope MurciaTaxLiability:\n  # Arts. 50 y 56.2 LIRPF: bases liquidables general y del ahorro (W1-14).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 56.3 LIRPF: el mínimo autonómico de la Región de Murcia es el estatal, porque la\n  # Comunidad no ha aprobado incrementos ni disminuciones.\n  input state_personal_and_family_allowance content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas en\n  # los apartados 2, 3, 4 y 5 del artículo 68 de esta Ley». El otro 50 % lo resta el\n  # art. 67.1.b) a la cuota íntegra estatal (State_deductions, W1-16).\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas del capítulo I del título I del Decreto\n  # Legislativo 1/2010 y de su disposición transitoria única que el contribuyente aplica,\n  # cada una ya con sus límites y con las incompatibilidades resueltas por quien llama.\n  input regional_deductions content list of money\n  internal article_68_half_of_deductions content decimal\n  internal regional_deductions_total content decimal\n  internal total_deductions content decimal\n  internal regional_net_tax_liability_before_floor content money\n  gross_tax_scope scope Murcia_scale.MurciaGrossTax\n  output regional_personal_and_family_allowance content money\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money\n  # Art. 77.2 LIRPF: «El resultado de las operaciones a que se refiere el apartado anterior\n  # no podrá ser negativo».\n  output regional_net_tax_liability content money\n",
       "catala_metadata_sha256": "f1ab541bdd5a16762f8a3033dbb8e53731c051bc2dcc542ee6f83136b40b0388",
       "scope_count": 1
+    },
+    {
+      "id": "W2-CV-22",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_health_and_sport_deductions",
+      "title": "Deducciones por gastos sanitarios y por deporte y actividades saludables (art. 4.Uno.ac, 4.Uno.ad)",
+      "articles": [
+        "Valencia 4.Uno.ac",
+        "Valencia 4.Uno.ad"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Valencia_health_and_sport_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "gastos_sanitarios": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:680-712",
+        "deporte": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:714-744"
+      },
+      "scopes": [
+        "ValenciaHealthExpensesDeduction",
+        "ValenciaSportDeduction"
+      ],
+      "boundary_thresholds": [
+        "30 %",
+        "50 %",
+        "100 %",
+        "65 años",
+        "75 años",
+        "33 %",
+        "65 %",
+        "$100.00",
+        "$150.00",
+        "$54,000.00",
+        "$60,000.00",
+        "$72,000.00",
+        "$78,000.00"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_health_and_sport_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_health_and_sport_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_health_and_sport_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaHealthExpensesDeduction",
+          "name": "health_expenses_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaSportDeduction",
+          "name": "sport_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaHealthExpensesDeduction",
+          "name": "high_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "high_income_limit_met"
+        },
+        {
+          "scope": "ValenciaHealthExpensesDeduction",
+          "name": "high_income_deduction_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "high_income_deduction_coefficient"
+        },
+        {
+          "scope": "ValenciaSportDeduction",
+          "name": "high_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "high_income_limit_met"
+        },
+        {
+          "scope": "ValenciaSportDeduction",
+          "name": "high_income_deduction_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "high_income_deduction_coefficient"
+        }
+      ],
+      "rounding_notes": [
+        "Los cinco conceptos de la letra ac) se calculan por separado en `decimal` (porcentaje o cuantía con su propio máximo), se suman en `decimal` y se convierten a `money` una sola vez: redondear cada concepto daría hasta cinco céntimos de diferencia (ADR 003 §3.d.1).",
+        "En las letras ac) y ad) se prorratea la base entre los declarantes con derecho y cada uno aplica después su porcentaje y su propio límite («El límite de deducción se establecerá por contribuyente»), con el coeficiente del art. 4.Cinco sobre el límite; toda la cadena en `decimal` y una sola conversión a `money` (ADR 004 §11 y ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "Las dos letras comparten el mismo escalón de renta (60.000/78.000 euros, límite intacto por debajo de 54.000/72.000 y fórmula / 6.000), el límite por contribuyente y el prorrateo entre declarantes; por eso van en un ticket.",
+        "La letra ac) declara expresamente compatibles sus cinco conceptos y publica un único importe por contribuyente con los máximos de cada concepto (100 euros, 150 euros en familia numerosa o monoparental, 30 % con máximo de 150 y 30 % con máximo de 100).",
+        "La letra ad) escala el porcentaje por edad o discapacidad —30 % general, 50 % con más de 65 años o discapacidad del 33 %, 100 % con más de 75 años o discapacidad del 65 %— y mantiene el límite de 150 euros en los tres casos.",
+        "No forman parte de la base las primas de seguros médicos, las prestaciones reintegrables de la Seguridad Social ni las cantidades satisfechas a asociaciones de utilidad pública que disfruten de la deducción por donativos: el llamador entrega la base ya depurada."
+      ],
+      "catala_metadata": "declaration scope ValenciaHealthExpensesDeduction:\n  # Art. 4.Uno.ac), números 1 a 5: «Para el tratamiento y cuidado de las personas afectadas por\n  # enfermedades crónicas de alta complejidad y las denominadas “raras”, hasta 100 euros. En el\n  # supuesto de que se trate de una familia numerosa o monoparental, la deducción será de hasta\n  # 150 euros»; daño cerebral adquirido o alzhéimer, las mismas cuantías; salud bucodental «el 30 %\n  # de los gastos generados. El importe máximo de la deducción será de 150 euros»; salud mental, el\n  # 30 % con el mismo máximo; lentes graduadas y de contacto, el 30 % con un máximo de 100 euros.\n  input chronic_or_rare_disease_expense content money\n  input acquired_brain_damage_or_alzheimer_expense content money\n  input oral_health_expense content money\n  input mental_health_expense content money\n  input graduated_lenses_expense content money\n  input large_or_single_parent_family content boolean\n  # «Los anteriores conceptos serán compatibles entre sí» y «El límite de deducción se establecerá\n  # por contribuyente».\n  input high_income_limit_met content boolean\n  input high_income_deduction_coefficient content decimal\n  # «Cuando dos contribuyentes declarantes tengan derecho a la aplicación de esta deducción por el\n  # hecho de desembolsar los gastos relacionados con los tratamientos o cuidados recibidos por\n  # otras personas, la base de la deducción se prorrateará entre ellos por partes iguales».\n  # Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  internal concept_amounts content list of decimal\n  internal sharing_share content decimal\n  output health_expenses_deduction content money\n\ndeclaration scope ValenciaSportDeduction:\n  # Art. 4.Uno.ad): «el 30 % con el límite de 150 euros de importe de la deducción»; «Si el\n  # declarante es mayor de sesenta y cinco años o tiene una discapacidad igual o superior al 33 %,\n  # el porcentaje de deducción será del 50 %»; «Si el declarante es mayor de setenta y cinco años o\n  # tiene una discapacidad igual o superior al 65 %, el porcentaje de deducción será del 100 %»,\n  # con el mismo límite de 150 euros.\n  input sport_expenses_amount content money\n  input taxpayer_age content integer\n  input disability_level content Fiscal_types.DisabilityLevel\n  input high_income_limit_met content boolean\n  input high_income_deduction_coefficient content decimal\n  input taxpayers_sharing_deduction content integer\n  internal deduction_percentage content decimal\n  internal sharing_share content decimal\n  output sport_deduction content money\n",
+      "catala_metadata_sha256": "2565d3abade482584c94ed39a2c12e4e63b448a75dce538d7ce473290e4b6eab",
+      "zero_divisor_fields": [
+        "taxpayers_sharing"
+      ]
     }
   ]
 }
