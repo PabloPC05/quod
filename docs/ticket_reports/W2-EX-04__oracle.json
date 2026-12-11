@@ -41,7 +41,7 @@
     },
     {
       "article": "5.1.a",
-      "summary": "El prorrateo «por partes iguales» se aplica por persona sobre su número de cotitulares: 150,00 ÷ 3 = 50,00; 220,00 ÷ 3 = 73,33; dos familiares de 220,00 con tres cotitulares dan 73,33 + 73,33 = 146,66, porque la conversión a money es una sola vez por persona (rounding_notes del ticket y ADR 003 §3.c.1). El divisor 0 o negativo se comporta como 1 (Integer.max of (n, 1), ADR 003 §3.e.2): deducción íntegra.",
+      "summary": "El prorrateo «por partes iguales» se aplica por persona sobre su número de cotitulares y la deducción del contribuyente es la suma en decimal de sus cuotas, convertida a money una sola vez al final (ADR 003 §3.c.1 y §3.d.1): 150,00 ÷ 3 = 50,00 y 220,00 ÷ 3 = 73,33. Dos familiares de 220,00 con tres cotitulares dan 146,666… → 146,67, no 73,33 + 73,33 = 146,66: la cuota de un familiar no es un importe que la ley nombre, así que redondearla a money antes de sumarla es el money intermedio que §3.c.2 no admite. El divisor 0 o negativo se comporta como 1 (Integer.max of (n, 1), ADR 003 §3.e.2): deducción íntegra.",
       "adr": "003"
     },
     {
@@ -112,8 +112,13 @@
       "duration_seconds": null
     },
     {
-      "command": "clerk test --module Extremadura_care_deductions (no ejecutado: el módulo es un esqueleto sin lógica y el cruce lo hace la auditoría streaming, AGENTS.md §5.5)",
+      "command": "clerk test --module Extremadura_care_deductions (no ejecutado en la primera entrega: el módulo era un esqueleto sin lógica y el cruce lo hace la auditoría streaming, AGENTS.md §5.5)",
       "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c sobre el fichero del Oracle cruzado con la rama del Coder wave2/W2-EX-04/coder-r3 (worktree temporal, solo para localizar los casos implicados de la revisión: los valores se recalcularon desde el BOE y el ADR 003, no se copiaron de esta ejecución)",
+      "status": "ok",
       "duration_seconds": null
     }
   ]

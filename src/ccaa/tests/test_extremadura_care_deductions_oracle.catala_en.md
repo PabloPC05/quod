@@ -7,7 +7,10 @@
 fijado, con la aritmética escrita al lado del caso, y no procede de ninguna ejecución del módulo
 (`AGENTS.md` §5.2). No se ha leído el módulo del Coder ni sus tests: si un caso falla, el hallazgo
 es que el módulo o la `catala-metadata` congelada están mal, y se escala con el cierre JSON del
-ticket.
+ticket. La única excepción es el caso que la revisión posterior devolvió
+(`Test_W2EX04_Oracle_Art5_Prorated_220_Two_Relatives_Three_Taxpayers`): se recalculó desde el
+art. 5.1.a) y el ADR 003 §3.c y su valor pasó de `146,66` a `146,67`, porque el error era del
+cálculo a mano —un `money` intermedio por familiar— y no del módulo.
 
 Norma fijada: `sources/ccaa/2026/extremadura/BOE-A-2018-8159.md` (BOE-A-2018-8159, commit
 `63d32a0bcea7b274aeb235759cbe7879c99d2eb1`), artículo **5** (líneas 201-221), artículo **6**
@@ -116,9 +119,12 @@ b) sean ascendientes separado legalmente, o sin vínculo matrimonial, con dos hi
    persona** («por cada ascendiente o descendiente»); dos familiares suman `300,00` o `370,00` si
    uno de ellos está en el supuesto del apartado 2.
 6. **Prorrateo del art. 5.1.a).** «su importe se prorrateará entre ellos por partes iguales» →
-   `cuantía ÷ max(taxpayers_sharing_deduction, 1)`, el cociente en `decimal` y **una sola**
-   conversión a `money` **por persona** (`rounding_notes` del ticket y ADR 003 §3.c.1). El divisor
-   a `0` (o negativo) se comporta como `1` (`Integer.max of (n, 1)`).
+   `cuantía ÷ max(taxpayers_sharing_deduction, 1)`, el cociente en `decimal`; la deducción del
+   contribuyente es la **suma en `decimal`** de sus cuotas de todos los familiares, convertida a
+   `money` **una sola vez** al final (ADR 003 §3.c.1 y §3.d.1). La cuota de un familiar no es un
+   importe que la ley nombre, así que redondearla a `money` antes de sumarla sería el `money`
+   intermedio que §3.c.2 no admite. El divisor a `0` (o negativo) se comporta como `1`
+   (`Integer.max of (n, 1)`).
 7. **Art. 12 bis.** «no existirá ningún límite en las bases imponibles general y del ahorro» si el
    contribuyente reside en un municipio de población **inferior a 3.000** habitantes (`< 3.000`,
    es decir `<= 2.999`; el valor exacto `3.000` **no** exime) **y además** es familia numerosa (a)
@@ -143,7 +149,7 @@ b) sean ascendientes separado legalmente, o sin vínculo matrimonial, con dos hi
 
 | Scope | Deducción |
 | :--- | :--- |
-| `ExtremaduraDisabledRelativeCareDeduction` (arts. 5 y 12 bis) | `Σ por familiar que cumple: (220,00 si ayuda a la dependencia pendiente, si no 150,00) ÷ max(cotitulares, 1)`, sólo si `bases <= 30.000,00` (individual) / `<= 55.000,00` (conjunta) o si el art. 12 bis exime del límite |
+| `ExtremaduraDisabledRelativeCareDeduction` (arts. 5 y 12 bis) | `Σ en decimal por cada familiar que cumple: (220,00 si ayuda a la dependencia pendiente, si no 150,00) ÷ max(cotitulares, 1)`, con una sola conversión a `money` al final, sólo si `bases <= 30.000,00` (individual) / `<= 55.000,00` (conjunta) o si el art. 12 bis exime del límite |
 | `ExtremaduraChildCareDeduction` (arts. 6 y 12 bis) | `min(0,10 × gasto propio, 400,00 × gasto propio ÷ gasto de la unidad)` si los requisitos a) a e) se cumplen y `bases <= 30.000,00` / `<= 55.000,00`, o si el art. 12 bis exime del límite |
 
 En cualquier otro caso la deducción es `$0.00`.
@@ -770,9 +776,10 @@ declaration scope Test_W2EX04_Oracle_Art5_Prorated_220_Two_Relatives_Three_Taxpa
   output result scope Extremadura_care_deductions.ExtremaduraDisabledRelativeCareDeduction
 scope Test_W2EX04_Oracle_Art5_Prorated_220_Two_Relatives_Three_Taxpayers:
   # Dos familiares en el supuesto del art. 5.2 y tres cotitulares cada uno: 220,00 ÷ 3 =
-  # 73,333…, que se convierte a money UNA VEZ POR PERSONA (73,33) y luego se suma:
-  # 73,33 + 73,33 = 146,66. Sumar en decimal antes de convertir daría 146,67 y sería un
-  # segundo redondeo prohibido (ADR 003 §3.c.1 y rounding_notes del ticket).
+  # 73,333… por familiar. La deducción del contribuyente es la suma en decimal de sus dos
+  # cuotas, 146,666…, convertida a money UNA SOLA VEZ al final: 146,67. Redondear cada cuota a
+  # 73,33 antes de sumar daría 146,66 y sería el `money` intermedio que ADR 003 §3.c.2 no
+  # admite: la cuota de un familiar no es un importe legal, la deducción sí (§3.c.1 y §3.d.1).
   definition result.disabled_relatives equals [
               Extremadura_care_deductions.ExtremaduraDisabledRelative { -- disability_level: AtLeast65 -- judicial_incapacitation_or_representative_curatorship: false -- cohabitation_at_least_half_period: true -- relative_income: $0 -- patrimony_return_filing_obligation: false -- dependency_assistance_pending_payment: true -- taxpayers_sharing_deduction: 3 };
               Extremadura_care_deductions.ExtremaduraDisabledRelative { -- disability_level: AtLeast65 -- judicial_incapacitation_or_representative_curatorship: false -- cohabitation_at_least_half_period: true -- relative_income: $0 -- patrimony_return_filing_obligation: false -- dependency_assistance_pending_payment: true -- taxpayers_sharing_deduction: 3 }]
@@ -783,7 +790,7 @@ scope Test_W2EX04_Oracle_Art5_Prorated_220_Two_Relatives_Three_Taxpayers:
   definition result.municipality_population equals 500
   definition result.large_family_title equals false
   definition result.single_parent_with_two_children equals false
-  assertion result.disabled_relative_care_deduction = $146.66
+  assertion result.disabled_relative_care_deduction = $146.67
 ```
 
 ```catala
@@ -1353,7 +1360,7 @@ scope Test_W2EX04_Oracle_Art6_Art12bis_Keeps_Prorated_Limit:
 | `65 %` (art. 5.1) | `Between33And65` (no cumple), `AtLeast65` (cumple) y vía alternativa de incapacitación o curatela |
 | `3,000 habitantes` (art. 12 bis) | `2,999` (exime), `3,000` (no exime), `2,999` sin condición familiar (no exime) |
 | `$400.00` por unidad familiar (art. 6.1) | `399,99`, `400,00`, `400,01`-`1.000,00` cortados, `200,00` y `133,33` prorrateados |
-| `$150.00` / `$220.00` (art. 5) | cuantía unitaria, dos familiares (`370,00`), prorrateos `50,00`, `73,33`, `146,66`, `9,38`, `225,00` |
+| `$150.00` / `$220.00` (art. 5) | cuantía unitaria, dos familiares (`370,00`), prorrateos `50,00`, `73,33`, `146,67`, `9,38`, `225,00` |
 | doble IPREM (art. 5.1.c) | `16,799.99`, `16,800.00`, `16,800.01`, renta negativa |
 | `negative_money` | bases y rentas negativas (§5 y §4) y gasto negativo (§10) |
 | `zero_divisor` | `taxpayers_sharing_deduction` a `0` y a `-2` (§8); `family_unit_child_care_expenses` a `$0` (§10) |
