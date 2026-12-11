@@ -278,10 +278,12 @@ scope Test_Oracle_BalearicIslands_W2IB06_Ter_Producto_Exacto_Dieciocho:
 declaration scope Test_Oracle_BalearicIslands_W2IB06_Ter_Producto_Exacto_Ultimo_Tramo:
   output result scope BalearicIslands_subsidy_average_rate_deductions.BalearicIslandsCivilProtectionEmergencyAidDeduction
 scope Test_Oracle_BalearicIslands_W2IB06_Ter_Producto_Exacto_Ultimo_Tramo:
-  # Tipo del último tramo («En adelante», 24,75 % sobre la escala): 0,2004.
-  # 5.000,00 x 0,2004 = 1.002,000000 -> $1,002.00, es decir 2,00 euros más que
-  # la cuota íntegra de la escala en 5.000,00 (450,00): el tipo es una media y el
-  # módulo no lo sustituye por el marginal del 20,04 % aplicado a otra base.
+  # Tipo del último tramo («En adelante», 24,75 % sobre la escala): 0,2004, el
+  # cociente medio del tramo (35.077,50 / 175.000,00). 5.000,00 x 0,2004 =
+  # 1.002,000000 -> $1,002.00, que son 552,00 euros más que la cuota íntegra de
+  # la escala en 5.000,00 (450,00 al 9 %) y 235,50 menos que el marginal del
+  # 24,75 % aplicado a la misma base (1.237,50): el tipo es una media y el módulo
+  # aplica el que recibe, sin sustituirlo por el marginal.
   definition result.subsidy_included_in_regional_general_base equals $5,000.00
   definition result.regional_general_average_tax_rate equals Present content 0.2004
   assertion result.civil_protection_emergency_aid_deduction = $1,002.00
