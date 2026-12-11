@@ -570,6 +570,10 @@ declaration scope Test_State_Net_Tax_Liability_Additional_Deductions_Have_No_Flo
 #[test]
 declaration scope Test_W1_16_Audit_Negative_Deductions_Do_Not_Raise_The_Net_Liability:
   output unit scope State_deductions.StateNetTaxLiability
+
+#[test]
+declaration scope Test_State_Net_Tax_Liability_Negative_Additional_Deductions_Do_Not_Raise_The_Liability:
+  output unit scope State_deductions.StateNetTaxLiability
 ```
 
 ```catala
@@ -665,4 +669,17 @@ scope Test_W1_16_Audit_Negative_Deductions_Do_Not_Raise_The_Net_Liability:
   definition unit.energy_efficiency_housing_deduction equals $0.00
   definition unit.electric_vehicle_and_charging_point_deduction equals $0.00
   assertion unit.state_net_tax_liability = $20,200.00
+
+scope Test_State_Net_Tax_Liability_Negative_Additional_Deductions_Do_Not_Raise_The_Liability:
+  # Wave Gate 2A: los dos sumandos de la DA 50.ª.6 y de la DA 58.ª.5 se acotan en `$0` por
+  # separado, así que un importe negativo fuera de dominio de uno de ellos no minora al otro ni
+  # eleva la cuota líquida estatal (ADR 003 §4.1). Sin el acotado, −500,00 + 300,00 = −200,00 y la
+  # cuota tras las adicionales saldría $1,200.00 en lugar de $700.00.
+  definition unit.state_gross_tax equals $1,000.00
+  definition unit.article_68_1_and_68_6_deductions equals $0.00
+  definition unit.article_68_2_to_68_5_deductions equals $0.00
+  definition unit.energy_efficiency_housing_deduction equals -$500.00
+  definition unit.electric_vehicle_and_charging_point_deduction equals $300.00
+  assertion unit.state_net_tax_liability = $1,000.00
+  assertion unit.state_net_tax_liability_after_additional_state_deductions = $700.00
 ```

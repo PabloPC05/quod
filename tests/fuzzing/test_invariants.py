@@ -944,6 +944,43 @@ def test_modelo100_core_identities(inputs):
 
 
 @given(gen.modelo100_state_return_inputs())
+def test_modelo100_negative_additional_state_deductions_do_not_raise_the_liability(inputs):
+    """DA 50.ª.6 y DA 58.ª.5 · arts. 67.2 y 79: una deducción en cuota negativa no sube la cuota.
+
+    Los dos sumandos de las deducciones adicionales son deducciones en cuota y su importe nunca
+    es negativo (ADR 003 §4.1), así que cada uno se acota en `$0` por separado y un importe
+    negativo fuera de dominio —la cantidad satisfecha no puede serlo— no minora al otro. Sin el
+    acotado, −500,00 € de la DA 50.ª y 300,00 € de la DA 58.ª sobre una cuota líquida del art. 67
+    de 1.000,00 € dan 1.200,00 € en lugar de 700,00 €, y la cuota líquida estatal llega a superar
+    la cuota íntegra. La estrategia del Modelo 100 sortea las dos adicionales no negativas, así
+    que el caso fuera de dominio se construye reescribiendo esas dos entradas.
+    """
+    # Los dos sumandos negativos: no hay deducción adicional que practicar y la cuota no se mueve.
+    both_negative = rebuild(
+        inputs,
+        energy_efficiency_housing_deduction_in=Money(-50_000),
+        electric_vehicle_and_charging_point_deduction_in=Money(-50_000),
+    )
+    result = gen.modelo100.modelo100_state_return(both_negative)
+    assert cents(result.state_net_tax_liability) == cents(
+        result.state_net_tax_liability_art_67
+    )
+
+    # Uno negativo y el otro positivo: resta solo el positivo, sin que el negativo lo reduzca.
+    mixed = rebuild(
+        inputs,
+        energy_efficiency_housing_deduction_in=Money(-50_000),
+        electric_vehicle_and_charging_point_deduction_in=Money(30_000),
+    )
+    mixed_result = gen.modelo100.modelo100_state_return(mixed)
+    art_67 = cents(mixed_result.state_net_tax_liability_art_67)
+    assert art_67 - cents(mixed_result.state_net_tax_liability) == min(art_67, 30_000)
+    assert 0 <= cents(mixed_result.state_net_tax_liability) <= cents(
+        mixed_result.state_gross_tax
+    )
+
+
+@given(gen.modelo100_state_return_inputs())
 def test_modelo100_total_liability_is_state_plus_regional(inputs):
     """Art. 79: la cuota líquida total es la suma de la estatal y la autonómica.
 
