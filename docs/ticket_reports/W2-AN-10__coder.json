@@ -62,11 +62,17 @@
       "summary": "`check_repo.py` sin exclusiones está en rojo en la rama aislada del Coder por dos condiciones que no son de este rol: el cierre del Oracle (`docs/ticket_reports/W2-AN-10__oracle.json`) y los `#[test]` reales de `test_andalucia_legal_defence_and_donations_deductions_oracle.catala_en.md` viven en la rama del Oracle, y en `main` los dos ficheros son esqueletos «Pendiente». Sobre el árbol fusionado de las dos ramas —el estado que describe la Definition of Done— `check_repo.py` pasa en verde sin exclusiones (RC=0, 18 avisos heredados), igual que `collect_reports.py --strict`. Si el Integrador vuelve a correr la comprobación sobre la rama del Coder a solas, esos dos errores reaparecen y no son una regresión del ticket.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "21 y 22",
+      "summary": "El aviso de ronda que llega al Coder («backend c: 0 fallidos de 0 (—)», «backend ocaml: 0 fallidos de 0 (—)», «backend python: 0 fallidos de 0 (—)») no describe este módulo ni estos tests: es la lectura de un cruce ejecutado antes de que las dos ramas tuvieran tests. Con un fichero de tests todavía en esqueleto «Pendiente.», `clerk test` imprime «NO TESTS WERE RUN» sin cuadro de resumen y `parse_test_output` de `scripts/cross_check_wave2.py` lo traduce a `total: 0`, `ratio: \"—\"` y `status: \"error\"`, que el reparto por rol presenta como tres líneas de cero fallidos. Se confirma el mismo diagnóstico que el cierre del Oracle de la ronda anterior: el cruce de esta entrega, con `main` en `3a0c66c`, devuelve 15/15 en `c`, `ocaml` y `python` para el fichero del Coder y 34/34 para el del Oracle, con `clerk typecheck` en verde. La corrección que falta es del verificador —«NO TESTS WERE RUN» debería ser un fallo explícito del cruce y no un cero sin más—, no de ningún caso ni de esta implementación, y el ADR lo ha pedido el cierre del Oracle (`needs_adr: true`); esta duda solo lo respalda desde el lado del Coder y no lo duplica como bloqueo.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "python3 scripts/cross_check_wave2.py W2-AN-10 --coder-branch wave2/W2-AN-10/coder-r2 --oracle-branch wave2/W2-AN-10/oracle-r2 --json",
+      "command": "python3 scripts/cross_check_wave2.py W2-AN-10 --coder-branch wave2/W2-AN-10/coder-r2 --oracle-branch wave2/W2-AN-10/oracle-r2 --backends c,ocaml,python --json (main en 3a0c66c: 15/15 en los tres backends; CRUCE EN VERDE, exit 0)",
       "status": "ok",
       "duration_seconds": null
     },
