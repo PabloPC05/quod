@@ -11560,6 +11560,280 @@
       "edge_classes_strict": true,
       "scope_count": 1,
       "catala_metadata_sha256": "efe16486aa76ffd74b593e865235426498d840753f91f541cbfb509a25d0f258"
+    },
+    {
+      "id": "W2-CT-13",
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-CT-01",
+        "W2-CT-02",
+        "W2-CT-03",
+        "W2-CT-04",
+        "W2-CT-05",
+        "W2-CT-06",
+        "W2-CT-07",
+        "W2-CT-08",
+        "W2-CT-09",
+        "W2-CT-10",
+        "W2-CT-11",
+        "W2-CT-12"
+      ],
+      "ccaa": "cataluna",
+      "wave": 2,
+      "title": "Cierre de la comunidad: ajuste del mínimo del art. 56.3 y cuota líquida autonómica del art. 77",
+      "module_name": "Catalonia_tax_liability",
+      "articles": [
+        "LIRPF 73",
+        "LIRPF 77"
+      ],
+      "additional_articles": [
+        "LIRPF 56.3",
+        "LIRPF 67.1.b)",
+        "Cataluña 611-1"
+      ],
+      "module_header": "> Module Catalonia_tax_liability\n> Using Fiscal_types\n> Using Catalonia_scale",
+      "source_lines": {
+        "cuota_integra_autonomica_art_73": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2630-2632",
+        "cuota_liquida_autonomica_art_77": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2699-2720",
+        "minimo_autonomico_art_56_3": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2112-2116"
+      },
+      "scopes": [
+        "CataloniaTaxLiability"
+      ],
+      "boundary_thresholds": [
+        "$0"
+      ],
+      "threshold_articles": {
+        "$0": "art. 77.2 LIRPF: «La cuota líquida autonómica no podrá ser negativa» (suelo del cierre)"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "CataloniaTaxLiability",
+          "name": "regional_allowance_adjustment",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaTaxLiability",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaTaxLiability",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaTaxLiability",
+          "name": "regional_net_tax_liability",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CataloniaTaxLiability",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-CT-02",
+          "from_scope": "CataloniaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "CataloniaTaxLiability",
+          "name": "state_personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance"
+        },
+        {
+          "scope": "CataloniaTaxLiability",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "CataloniaTaxLiability",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "CataloniaTaxLiability",
+          "name": "article_68_2_to_68_5_deductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 LIRPF: es input de StateNetTaxLiability (W1-16) y de Filing_obligation_and_modelo100 (W1-20), y ningún ticket lo publica; el llamador lo aporta calculado."
+        },
+        {
+          "scope": "CataloniaTaxLiability",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 7.k y 75 LIRPF); también input de Filing_obligation_and_modelo100 (W1-20)."
+        },
+        {
+          "scope": "CataloniaTaxLiability",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (arts. 64 y 75 LIRPF); también input de Filing_obligation_and_modelo100 (W1-20)."
+        },
+        {
+          "scope": "CataloniaTaxLiability",
+          "name": "regional_deductions",
+          "type": "list of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Agregación de las deducciones autonómicas de los tickets W2-CT-03 a W2-CT-12: cada una publica su importe y el llamador entrega la lista de las que aplica, ya resuelta la incompatibilidad del art. 612-1.3 y descartadas las que no correspondan al ejercicio por la vigencia condicionada del art. 612-15. La suma la hace este scope."
+        }
+      ],
+      "rounding_notes": [
+        "La mitad de las deducciones del art. 68.2 a 68.5 se calcula en `money` con un solo producto (`× 50 %`) y alejándose de cero, igual que `StateNetTaxLiability` (W1-16) sobre la cuota estatal: las dos capas redondean su propia mitad con el mismo tipo y la misma fórmula (ADR 004 §9).",
+        "La resta de las deducciones autonómicas es una suma en `money` de importes ya redondeados por sus módulos, sin cadena en `decimal` (ADR 003 §3.c.2); el suelo del art. 77.2 se aplica con `Money.max of $0, (…)`.",
+        "El ajuste del mínimo del art. 56.3 es una resta de dos importes legales en `money`, sin prorrateo (art. 61.1.ª LIRPF)."
+      ],
+      "notes": [
+        "Esta es la **interfaz de salida común** de la comunidad: publica `regional_general_gross_tax`, `regional_savings_gross_tax`, `regional_net_tax_liability` y `regional_allowance_adjustment`, los cuatro de tipo `money`, que son exactamente los `input` de `Filing_obligation_and_modelo100.Modelo100StateReturn` (tres) y de `Minimo_personal.TotalPersonalAndFamilyAllowance` (el ajuste). No se exporta ninguna otra salida: el resto son `internal`.",
+        "`regional_allowance_adjustment` = mínimo personal y familiar autonómico (art. 611-2 más los mínimos por descendientes, ascendientes y discapacidad) − mínimo estatal de `Minimo_personal` (W1-11). Es la lectura del art. 56.3 LIRPF («incrementados o disminuidos [...] en los importes [...] aprobados por la Comunidad Autónoma»). El signo se conserva: si la Comunidad fijara cuantías inferiores a las estatales, el ajuste sería negativo.",
+        "La cuota líquida es la del art. 77.1: cuota íntegra autonómica (suma de las de las bases general y del ahorro, art. 73 LIRPF) menos el 50 % de «el importe total de las deducciones previstas en los apartados 2, 3, 4 y 5 del artículo 68» y menos las deducciones autonómicas; con el suelo del art. 77.2 («no podrá ser negativa»), que se modela con `label`/`exception` y `Money.max of $0, (…)`.",
+        "El 50 % restante de las deducciones del art. 68.2 a 68.5 lo resta el art. 67.1.b) a la cuota íntegra estatal (`State_deductions.StateNetTaxLiability`, W1-16): los dos módulos consumen el mismo importe total y no se solapan.",
+        "`> Using Catalonia_scale` es válido porque la tanda W2-B se ejecuta después de fusionar W2-A en `main` (`docs/CATALA_1X_SPEC.md` §7 y AGENTS.md §5). Las deducciones **no** se invocan como subscope: sus importes entran como datos, porque cada scope de deducción exige los hechos de su artículo y la elección entre deducciones incompatibles es del contribuyente (ADR 004 §2).",
+        "ADR 004 §2: el cierre suma las deducciones que aporta el llamador, que ya eligió entre las incompatibles; el comentario del módulo lo dice y el fichero de tests cubre una lista vacía y una de un solo elemento.",
+        "El 50 % se resta «con los límites y requisitos de situación patrimonial previstos en sus artículos 69 y 70», que son materia estatal y llegan ya aplicados en el importe total del llamador."
+      ],
+      "catala_metadata": "declaration scope CataloniaTaxLiability:\n  # Art. 56.3 LIRPF y art. 611-2 del Decreto Legislativo 1/2024: el mínimo autonómico y el\n  # mínimo estatal antes de la modulación. Su diferencia es el ajuste del art. 56.3.\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Arts. 50 y 56.2 LIRPF: bases liquidables general y del ahorro (W1-14).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas en\n  # los apartados 2, 3, 4 y 5 del artículo 68 de esta Ley». El otro 50 % ya lo resta el\n  # art. 67.1.b) a la cuota íntegra estatal (State_deductions, W1-16).\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas de los arts. 612-1 a 612-15 que el\n  # contribuyente aplica, cada una ya con sus límites y resuelta por quien llama la\n  # incompatibilidad del art. 612-1.3.\n  input regional_deductions content list of money\n  internal regional_half_of_article_68_deductions content money\n  internal regional_deductions_total content money\n  internal regional_net_tax_liability_before_floor content money\n  gross_tax_scope scope Catalonia_scale.CataloniaGrossTax\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_net_tax_liability content money",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_tax_liability_oracle.catala_en.md",
+      "edge_classes_strict": true,
+      "scope_count": 1,
+      "catala_metadata_sha256": "b853ae4895ac86c36b0e837179430e7326fd81ce4868d3b41a6b6690b9111265"
+    },
+    {
+      "id": "W2-CV-14",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_cultural_patronage_donations",
+      "title": "Donaciones al fomento del valenciano y al mecenazgo cultural, científico o deportivo, y tope del 30 % de la base liquidable (art. 4.Uno.r, 4.Uno.s, 4.Dos)",
+      "articles": [
+        "Valencia 4.Uno.r",
+        "Valencia 4.Uno.s",
+        "Valencia 4.Dos"
+      ],
+      "additional_articles": [
+        "Valencia 4.Tres"
+      ],
+      "module_header": "> Module Valencia_cultural_patronage_donations\n> Using Fiscal_types",
+      "source_lines": {
+        "fomento_valenciano": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:526-534",
+        "otros_fines_culturales": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:536-564",
+        "tope_30_por_cien": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:764-766"
+      },
+      "scopes": [
+        "ValenciaValencianLanguageDonationsDeduction",
+        "ValenciaCulturalPatronageDonationsDeduction",
+        "ValenciaDonationsBaseLimit"
+      ],
+      "boundary_thresholds": [
+        "20 %",
+        "25 %",
+        "30 %",
+        "$250.00"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_cultural_patronage_donations.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_cultural_patronage_donations.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_cultural_patronage_donations_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaValencianLanguageDonationsDeduction",
+          "name": "valencian_language_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaCulturalPatronageDonationsDeduction",
+          "name": "cultural_patronage_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaDonationsBaseLimit",
+          "name": "donations_base_limit",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaValencianLanguageDonationsDeduction",
+          "name": "donations_base_limit",
+          "type": "money",
+          "from": "W2-CV-14",
+          "from_scope": "ValenciaDonationsBaseLimit",
+          "from_name": "donations_base_limit",
+          "note": "Mismo módulo: el tope del art. 4.Dos lo publica el único scope del apartado Dos."
+        },
+        {
+          "scope": "ValenciaCulturalPatronageDonationsDeduction",
+          "name": "donations_base_limit",
+          "type": "money",
+          "from": "W2-CV-14",
+          "from_scope": "ValenciaDonationsBaseLimit",
+          "from_name": "donations_base_limit",
+          "note": "Mismo módulo: el tope del art. 4.Dos lo publica el único scope del apartado Dos."
+        },
+        {
+          "scope": "ValenciaDonationsBaseLimit",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "ValenciaDonationsBaseLimit",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        }
+      ],
+      "rounding_notes": [
+        "El tope del art. 4.Dos se calcula en `decimal` (30 % de la base liquidable) y se convierte a `money` una sola vez, para que la comparación entre la base de la donación y el tope no dependa de un céntimo redondeado dos veces (ADR 003 §3.d.1).",
+        "En la letra s) las dos cuantías (20 % de los primeros 250 euros si se aplica la deducción estatal del art. 68.3.a) y 25 % del resto) se suman en `decimal` antes del único redondeo."
+      ],
+      "notes": [
+        "Las letras r) y s) comparten los tipos del 20 % y 25 % de la letra r) y el tope del 30 % de la base liquidable: es el bloque de donaciones de mecenazgo con la misma estructura, y por eso van juntas con el apartado Dos, que es el que fija el tope.",
+        "La letra s) rebaja al 20 % los primeros 250 euros «en el caso de que el contribuyente se aplique la deducción prevista en la letra a) del apartado 3 del artículo 68 de la Ley 35/2006»: es una regla de tipo, no una incompatibilidad, y entra como hecho del llamador.",
+        "El apartado Dos solo topa las deducciones de los números 2 y 3 de la letra q, la letra r y la letra s; el módulo publica el tope como importe en `money` para que ningún ticket de donaciones lo recalcule con su propio redondeo.",
+        "La base de las donaciones en especie y de los comodatos se valora con las reglas del número 2 de la letra s (valor contable, 4 % del valor catastral, interés legal del dinero, Junta de Valoración) y su límite es el valor normal de mercado: el valor llega calculado del llamador y el scope solo lo topa."
+      ],
+      "catala_metadata": "declaration scope ValenciaValencianLanguageDonationsDeduction:\n  # Art. 4.Uno.r): «el 20 por ciento para los primeros 250 euros y el 25 por ciento para el resto\n  # del importe de las donaciones de importes dinerarios ... en favor de las siguientes\n  # entidades» que fomentan el valenciano.\n  input donation_amount content money\n  input donations_base_limit content money\n  internal deductible_donation content money\n  internal first_bracket_amount content decimal\n  internal remaining_bracket_amount content decimal\n  output valencian_language_donations_deduction content money\n\ndeclaration scope ValenciaCulturalPatronageDonationsDeduction:\n  # Art. 4.Uno.s).1: «una deducción del 25 por ciento de las cuantías en que se valoren las\n  # donaciones o los préstamos de uso o comodato efectuadas a proyectos o actividades culturales,\n  # científicas o deportivas no profesionales declarados o considerados de interés social».\n  input donation_or_loan_value content money\n  # «No obstante, en el caso de que el contribuyente se aplique la deducción prevista en la letra\n  # a) del apartado 3 del artículo 68 de la Ley 35/2006 ... los primeros 250 euros del valor de la\n  # donación disfrutarán de una deducción del 20 por ciento».\n  input state_article_68_3_a_deduction_applied content boolean\n  # Número 3: «El valor determinado de acuerdo con lo dispuesto en el apartado anterior, tendrá\n  # como límite máximo el valor normal en el mercado del bien o derecho transmitido».\n  input arms_length_market_value content money\n  input donations_base_limit content money\n  internal deductible_value content money\n  internal first_bracket_amount content decimal\n  internal remaining_bracket_amount content decimal\n  output cultural_patronage_donations_deduction content money\n\ndeclaration scope ValenciaDonationsBaseLimit:\n  # Art. 4.Dos, segundo inciso: «la base de las deducciones a las que se refieren los números 2 y\n  # 3 de la letra q, la letra r y la letra s del citado apartado uno no podrá superar el 30 por\n  # cien de la base liquidable del contribuyente».\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  internal combined_taxable_base content decimal\n  output donations_base_limit content money\n",
+      "catala_metadata_sha256": "52380d8a5374df8830b9745fee9124b01d4670e363dc2f044e5a90b00c4bb6ea"
     }
   ]
 }
