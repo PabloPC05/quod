@@ -1,0 +1,136 @@
+{
+  "ticket_id": "W2-CA-12",
+  "role": "oracle",
+  "module": "Canarias_personal_circumstances_deductions",
+  "thresholds_verified": [
+    "$400.00",
+    "$160.00",
+    "$133.00",
+    "$46,455.00",
+    "$61,770.00",
+    "$8,000.00",
+    "33 %",
+    "65 años",
+    "183 días"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "11.1",
+      "summary": "«Por cada contribuyente» se modela como la composición de la lista `taxpayers`: cada elemento aporta su cuantía y la salida es la suma (dos contribuyentes con discapacidad del 33 % dan 800,00 y no 400,00; dos con las dos circunstancias dan 1.120,00). Es lo que permiten a la vez el art. 11.1 y el art. 1.1.a) en conjunta, donde la deducción de la unidad familiar es la que habría correspondido a cada contribuyente.",
+      "adr": "003"
+    },
+    {
+      "article": "11.1.a)",
+      "summary": "«Discapacidad igual o superior al 33 %» es el escalón del enum Fiscal_types.DisabilityLevel: None queda fuera y Between33And65 y AtLeast65 entran con la misma cuantía de 400,00. El texto no gradúa el importe por el grado acreditado, así que un módulo que distinguiera los dos escalones falla en uno de los dos casos.",
+      "adr": "003"
+    },
+    {
+      "article": "11.1.b)",
+      "summary": "«Mayor de 65 años» se compara como completed_age >= 65 (ADR 002, integrado en ADR 003 §1.3), con la edad a la fecha de devengo del art. 2.2, que el llamador entrega ya calculada con Fiscal_types.CompletedAge. Frontera en años cumplidos: 64 no, 65 sí, 66 sí.",
+      "adr": "002"
+    },
+    {
+      "article": "11.1",
+      "summary": "Las cantidades de las letras a) y b) son «compatibles entre sí»: un contribuyente de 65 años o más con discapacidad igual o superior al 33 % acumula 400,00 + 160,00 = 560,00, con cualquiera de los dos escalones válidos del enum.",
+      "adr": null
+    },
+    {
+      "article": "11.2",
+      "summary": "«Por importe superior a 46.455 euros» es la causa de exclusión, de modo que el derecho se tiene con renta <= 46.455 en individual y <= 61.770 en conjunta (ADR 003 §1.1). El límite excluye la deducción entera, también la acumulada de las dos letras: con 46.455,01 la salida es 0,00 y no un importe reducido ni los 560,00.",
+      "adr": "003"
+    },
+    {
+      "article": "11.2 y 11 ter.3",
+      "summary": "Los dos umbrales de renta son excluyentes por modo de declaración: 61.770,00 leído en individual no da derecho (supera 46.455,00) y 46.455,00 leído en conjunta sí lo da (no supera 61.770,00). Un módulo que aplicase un único umbral a los dos modos falla en uno de los cuatro casos.",
+      "adr": null
+    },
+    {
+      "article": "17",
+      "summary": "«Renta» es base imponible general más base imponible del ahorro, y el umbral se compara con la suma: cada frontera se prueba con la base entera en la general y partida entre las dos, para que un módulo que mirase una sola base falle. El céntimo que decide está en el reparto: 30.000,00 + 16.455,01 no cumple y 30.000,00 + 16.455,00 sí.",
+      "adr": null
+    },
+    {
+      "article": "11 ter.1",
+      "summary": "«La cantidad única de 133 euros» no se multiplica por el número de descendientes: con 2 y con 5 descendientes la deducción sigue siendo 133,00. Es la diferencia con el «por cada contribuyente» del art. 11.1, y el caso de cinco descendientes (665,00 si multiplicara) lo fija.",
+      "adr": null
+    },
+    {
+      "article": "11 ter.4",
+      "summary": "«Al menos 183 días al año» se compara con cohabitation_days_in_period >= 183: 182 días no dan derecho, 183 y 184 sí. La norma fija el número, así que no se aplica la regla de la mitad del período del art. 61.5.ª (ADR 003 §2.3).",
+      "adr": "003"
+    },
+    {
+      "article": "11 ter.1",
+      "summary": "La condición de convivencia es conjuntiva con las demás: con cohabits_with_other_people = true la salida es 0,00 aunque se cumplan los 133 euros por descendientes, los 183 días y el límite de renta. El caso en conjunta con renta holgada demuestra que lo que falla es la convivencia y no el art. 11 ter.3.",
+      "adr": null
+    },
+    {
+      "article": "11 y 11 ter",
+      "summary": "Los dos scopes son minoraciones en cuota: toda salida se acota en $0 y las bases negativas no se recortan en la entrada (ADR 003 §4.1). Una renta negativa cumple cualquier umbral positivo, y la lista puede traer un elemento que aporte 0,00 sin arrastrar a los demás.",
+      "adr": "003"
+    },
+    {
+      "article": "11 y 11 ter",
+      "summary": "No hay producto, prorrateo ni porcentaje en ninguno de los dos scopes: las cuantías son constantes legales y las únicas operaciones son sumas y comparaciones. El redondeo único de ADR 003 §3.d no tiene nada que decidir aquí, y todas las salidas esperadas son múltiplos exactos de 10 euros.",
+      "adr": "003"
+    },
+    {
+      "article": "18 bis y 18.1",
+      "summary": "La escala autonómica y el tope de la cuota íntegra no intervienen en este ticket: son el objeto de W2-CA-01 y W2-CA-03 y ninguno de los dos scopes recibe cuota íntegra ni base liquidable, solo bases imponibles. El fichero de tests no contiene por eso casos de tramos de escala.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11 ter.1.a), b) y 11 ter.2",
+      "summary": "El umbral de 8.000 euros de renta anual del descendiente no es una entrada de la catala-metadata congelada: el scope recibe dependent_descendants_count ya calificado por el llamador, como dejó escrito el Planner en las notas del backlog. Las fronteras $7,999.99, $8,000.00 y $8,000.01 no se pueden probar sin inventar una entrada que no existe, así que este fichero no las prueba y la cobertura del umbral queda del lado del llamador. Si la spec quisiera el umbral dentro del módulo, harían falta una entrada de renta por descendiente y un cambio de spec.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11 ter.1",
+      "summary": "La salvedad «salvo que se trate de ascendientes que generen el derecho a la aplicación del mínimo por ascendientes» se resuelve en el booleano cohabits_with_other_people que entrega el llamador, de modo que dentro del scope no hay ninguna cadena de label / exception que probar: la excepción del texto de estos dos artículos no llega al módulo. Se prueba el booleano en los dos sentidos. Conviene que el contrato de la entrada diga expresamente que el llamador ya ha aplicado la salvedad.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11 ter.4",
+      "summary": "El art. 11 ter.4 cuenta los 183 días «cuando a lo largo del periodo impositivo se lleve a cabo una alteración de la situación familiar»; la spec congelada hace la condición incondicional (internal cohabitation_condition_met a partir de los días recibidos). Para todos los supuestos del texto los dos resultados coinciden (sin alteración la convivencia es todo el año, 365 días), y solo un llamador incoherente —menos de 183 días sin alteración— daría resultados distintos. Se prueban las tres fronteras del cómputo; si el Planner quiere que la alteración sea una entrada explícita, es ampliación de spec, no errata de los casos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.1.a) y 11.1.b)",
+      "summary": "El backlog declara $400.00 y $160.00 como boundary_thresholds, pero son cuantías fijas y no umbrales: ninguna cantidad de dinero las hace cambiar de lado. Sus fronteras reales (el escalón del enum del 33 %, la edad cumplida 64/65/66, la presencia del contribuyente en la lista) están cubiertas, y los puntos mecánicos $399.99 / $400.00 / $400.01, $159.99 / $160.00 / $160.01 y $132.99 / $133.00 / $133.01 se citan en el fichero para que check_boundaries los registre. Lo mismo con $133.00.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-12 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo se escribe en paralelo, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

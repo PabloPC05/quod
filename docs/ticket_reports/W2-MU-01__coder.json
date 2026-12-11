@@ -1,0 +1,141 @@
+{
+  "ticket_id": "W2-MU-01",
+  "role": "coder",
+  "module": "Murcia_scale",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$12,450.00",
+    "$20,200.00",
+    "$34,000.00",
+    "$60,000.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "$1,980.00",
+    "9,50 %",
+    "11,20 %",
+    "13,30 %",
+    "17,90 %",
+    "22,50 %",
+    "9,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "Murcia 2",
+      "summary": "La tabla vigente en 2026 es la del cuerpo del art. 2 del Decreto Legislativo 1/2010 (cinco tramos, del 9,50 % al 22,50 %) y no la de la disposición adicional quinta, que el propio precepto limita a «los ejercicios 2019, 2020, 2021 y 2022». Los cinco tramos cierran al céntimo contra la columna «Cuota íntegra» del BOE y los tests de frontera reproducen esa columna en cada límite (ADR 003 §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "Murcia 2, disposición adicional quinta",
+      "summary": "Las cuatro escalas de la disposición adicional quinta (2019 a 2022) se transcriben en el módulo junto al art. 2 para dejar constancia del descarte, pero no se usan en ningún scope ni se declaran como tramos de `regional_general_scale`: su ámbito temporal es anterior al ejercicio 2026, que es el que modela la capa autonómica.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 56.3",
+      "summary": "El mínimo que modula el art. 74.1.2.º es el estatal, sin incremento ni disminución: el capítulo I del título I del Decreto Legislativo 1/2010 solo contiene el art. 1 (deducciones autonómicas) y el art. 2 (escala) y no aprueba ninguna cuantía de mínimo personal y familiar, de modo que el llamador entrega `state_personal_and_family_allowance` de `Minimo_personal` (W1-11) sin ajuste (duda D-1 de la spec congelada).",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 56.2",
+      "summary": "El reparto del mínimo entre las dos bases liquidables se modela con `label`/`exception` sobre la regla del párrafo primero (el párrafo segundo como excepción y el tercero como su caso extremo, la base general igual a cero), con `Money.max of $0, general_taxable_base` para la base negativa de los arts. 48.a y 50.3 LIRPF y con suelo y techo en la parte del ahorro (`Money.max of ($0, (Money.min of resto, savings_taxable_base))`), cada sumando acotado por separado (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 74.1.2.º",
+      "summary": "La cuota de la base general es `escala(base) − escala(parte de la base correspondiente al mínimo)`, literalmente el número 1.º seguido del número 2.º: dos aplicaciones de `Fiscal_math.ProgressiveScale` y una resta exacta entre importes ya redondeados al céntimo por el redondeo nativo de `money`. No se simplifica a `escala(base − mínimo)` ni se encadena la diferencia en `decimal` (ADR 003 §3.c.2).",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 74.2",
+      "summary": "El tipo medio de gravamen general autonómico se publica como fracción en `[0, 1]` con cuatro decimales de fracción (`Decimal.round_to_decimal`), que son los dos decimales del porcentaje que pide el precepto, y `Absent` cuando la base liquidable general es cero o negativa, que es cuando el cociente no existe y la ley no fija ningún tipo (ADR 003 §3.e.2 y §3.e.4).",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 75",
+      "summary": "La especialidad de las anualidades por alimentos se modela como excepción (`label`/`exception`) de la regla del art. 74.1, con las tres condiciones literales del precepto (anualidades del art. 7.k positivas, hijos sin derecho al mínimo por descendientes del art. 58 y anualidades inferiores a la base liquidable general), el incremento de `$1,980.00` en el mínimo, el recorte del mínimo incrementado a la propia base y el suelo `Money.max of $0, (…)` sobre el resultado, nunca con una condición negativa que silencie el conflicto (`AGENTS.md` §1.2).",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 76",
+      "summary": "La escala del ahorro no se duplica: se consume `State_gross_tax.StateSavingsScale` (W1-15), que publica la tabla del art. 66.1 y ya la contrasta límite a límite. Como su salida compone los números 1.º y 2.º, la cuota sobre la parte de la base correspondiente al mínimo se obtiene aplicando la misma tabla en línea a esa parte con el mínimo en `$0`, de modo que la minoración del art. 76 no puede divergir de la del art. 66.1 y la resta sigue siendo exacta sobre dos importes de escala (ADR 003 §3.c.2).",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 73",
+      "summary": "`MurciaGrossTax` compone el reparto del mínimo invocando `MurciaMinimumAllocation` en línea —la spec congelada no declara ese sub-scope— y lo pasa a las dos escalas, de modo que el art. 56.2 se calcula una sola vez y con una única definición de sus reglas. Publica además la cuota de cada base porque el art. 80.2 las necesita para diferenciar el tipo de gravamen de cada tipo de renta (ADR 003 §3.e.5).",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 56.2 y 74 a 76",
+      "summary": "Redondeo único: todas las cuotas salen de `Fiscal_math.ProgressiveScale`, que redondea cada producto al céntimo, y las restas del art. 74.1 y del art. 76 y la suma del art. 73 son exactas sobre importes ya redondeados. El único redondeo propio del módulo es el del tipo medio, que es un tipo y no un importe (ADR 003 §3.d.1).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LIRPF 76",
+      "summary": "`regional_savings_minimum_tax` es un `internal` de la spec congelada, pero `State_gross_tax.StateSavingsScale` solo publica la cuota neta de los números 1.º y 2.º, así que la cuota parcial sobre el mínimo se obtiene con una segunda aplicación en línea de la misma tabla. Si el Planner quería la composición con dos instancias explícitas (como `MadridSavingsScale`), la spec debería declarar `base_scale` y `minimum_scale` en `MurciaSavingsScale`; con la spec actual la cuota es la misma y el submódulo estatal no se duplica.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 75",
+      "summary": "`food_annuities_to_children` y `children_entitled_to_descendants_allowance` figuran en el backlog con `status: pending`: los aporta el llamador ya calificados por el art. 7.k y el art. 58 LIRPF y ningún ticket los publica. El módulo los recibe como entradas y no deduce el supuesto de hecho de ningún otro dato.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "W2-MU-01",
+      "summary": "`docs/WAVE2_BACKLOG.json`, la fusión que lee `check_boundaries.py`, todavía no incluye W2-MU-01, así que la comprobación mecánica de las fronteras no verifica este ticket hasta que el Integrador regenere la fusión. Las tres fronteras de cada uno de los nueve umbrales en dinero y las clases `negative_money` y `zero_divisor` ya están en el fichero de tests y se comprobaron invocando `check_boundaries.check_money_boundaries` y `check_boundaries.check_edge_classes` sobre el fragmento del Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_murcia_scale.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 65.31
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/murcia/murcia_scale.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 2.93
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.52
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.48
+    },
+    {
+      "command": "python3 /tmp/tmp.k9uAc0EpDa/check_mu_boundaries.py (fronteras y clases de entrada de W2-MU-01 contra check_boundaries.py, ticket ausente de docs/WAVE2_BACKLOG.json)",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-01 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.19
+    }
+  ]
+}

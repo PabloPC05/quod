@@ -1,0 +1,120 @@
+{
+  "ticket_id": "W2-MU-06",
+  "role": "oracle",
+  "module": "Murcia_childcare_deduction",
+  "thresholds_verified": [
+    "$30,000.00",
+    "$50,000.00",
+    "$1,000.00",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "1.Tres.1",
+      "summary": "El tipo es el 20 por 100 de las cantidades satisfechas y se aplica descendiente a descendiente: 20 % × 1.000,00 = 200,00 y 20 % × 3.333,35 = 666,67. La frontera del porcentaje no es una entrada del scope (el coeficiente está congelado), así que se prueba con aritmética exacta y no con 19,99 % / 20,01 %.",
+      "adr": null
+    },
+    {
+      "article": "1.Tres.2",
+      "summary": "La base es el gasto del descendiente minorado en su beca, no una base agregada: (3.000,00 − 1.000,00) × 20 % = 400,00 y (1.000,00 − 0,00) × 20 % = 200,00 suman 600,00, y el exceso de beca de un hermano no minora al otro (0,00 + 400,00).",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres.2",
+      "summary": "Con beca igual o superior al gasto la base es 0,00 y no negativa: el suelo se aplica a cada sumando por separado (ADR 003 §4.1), de modo que un gasto de -$100.00 da 0,00 y no resta del hermano positivo.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres.3",
+      "summary": "El tope de 1.000,00 euros es por descendiente, no por declaración: dos hijos con 5.000,00 de base deducen 2.000,00 y tres deducen 3.000,00. Su frontera en el espacio de entrada está en 5.000,00 de base (999,99 / 1.000,00 / 1.000,01 de deducción).",
+      "adr": null
+    },
+    {
+      "article": "1.Tres.4",
+      "summary": "«No supere» es <= y la comparación se hace sobre la suma de las dos bases imponibles: 30.000,00 en individual conserva la deducción y 30.000,01 la anula; 20.000,00 + 10.000,01 = 30.000,01 la anula aunque la base general esté muy por debajo del umbral, y 50.000,00 en conjunta se conserva con 50.000,01 anulada.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres.4",
+      "summary": "El modo de tributación elige el umbral: la misma renta de 30.000,00 deja la deducción a 0,00 en individual (si se suma 0,01) y a 1.000,00 en conjunta; 40.000,00 se anula en individual y no en conjunta.",
+      "adr": null
+    },
+    {
+      "article": "1.Tres.5",
+      "summary": "El tope por descendiente se divide entre los declarantes con derecho antes de acotar el sumando (duda D-15 y Manual 2025: 500 euros cada uno): 1.000,00 ÷ 2 = 500,00 con gasto en el tope, y 400,00 cuando el 20 % del gasto ya está por debajo de 500,00.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres.5",
+      "summary": "La división del tope es por descendiente y nunca por declaración: dos hijos con el tope a la mitad dan 500,00 + 500,00 = 1.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres.5",
+      "summary": "Un divisor nulo no reparte ni anula la deducción: el tope se blinda con Integer.max of (n, 1) y devuelve 1.000,00 (o el 20 % del gasto si es menor). Es la convención de los tickets hermanos, no un supuesto del texto.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres.4 y 1.Tres.5",
+      "summary": "Los dos límites son acumulativos y el de renta prevalece: con la suma por encima del umbral la deducción es 0,00 aunque el prorrateo del apartado 5 estuviera disponible. No hay cadena de excepciones que probar porque el artículo no enfrenta dos preceptos.",
+      "adr": null
+    },
+    {
+      "article": "1.Tres.1",
+      "summary": "El derecho al mínimo por descendientes del art. 58 LIRPF, la etapa de Primer Ciclo de Educación Infantil, la inscripción del centro y la convivencia con el menor son hechos que acredita el llamador: `descendants` llega ya filtrada y no se prueban como condiciones del scope (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres",
+      "summary": "El artículo no aplica ningún tramo de escala: la deducción minora la cuota íntegra autonómica ya calculada por Murcia_scale (W2-MU-01), así que la coherencia de la columna «cuota íntegra» del cuadro del BOE y las fronteras de los tramos se contrastan en el oracle de la escala y no en este fichero.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Tres (puerta de entrega)",
+      "summary": "Puerta de entrega: `clerk typecheck` del proyecto entero en verde («Typechecking successful!», EXIT 0, cero [ERROR] y ningun diagnostico sobre el fichero del Oracle), no `clerk test`, porque el ticket corre en paralelo al Coder sobre un esqueleto sin logica y las aserciones fallarian por construccion (AGENTS.md §5.5). Se comprobo con un control negativo que el fichero de test se typechequea de verdad: un scope temporal con `definition result.descendants equals oops_probe` produjo «\"oops_probe\": unknown identifier for a local, scope-wide or global variable» sobre este fichero, y el scope se retiro despues, dejando el fichero con sus 54 escenarios. `scripts/check_boundaries.py` da verde global y, sobre este fichero, las tres fronteras de $30,000.00, $50,000.00 y $1,000.00 mas las tres clases de entrada.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1.Tres.5",
+      "summary": "El BOE limita el prorrateo a que los progenitores «optaran por tributación individual», pero la `catala-metadata` congela `taxpayers_sharing_deduction` como entero del llamador y no lo liga a `filing_mode`: en declaración conjunta el llamador debe entregar 1 para que el tope no se divida, y nada en la interfaz lo impide. El fichero prueba la lectura literal (caso E11: conjunta, divisor 1, 1.000,00); si en conjunta llegara un divisor 2, el módulo repartiría el tope sin que el texto lo permita. Cerrarlo exige o bien derivar el divisor de `filing_mode`, o bien documentar la precondición en el ADR que ampara la duda D-15.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Tres.2",
+      "summary": "El precepto minora la base «en el importe de las becas y ayudas obtenidas de cualquier Administración Pública que cubran todos o parte de los gastos citados», sin acotar la beca al gasto ni excluir becas que cubran conceptos distintos de custodia, alimentación y vestuario. La `catala-metadata` recibe `public_scholarship_amount` como importe ya depurado por el llamador y este fichero solo prueba el suelo de 0,00 por sumando (C04, C08 y F05). Una beca negativa (fuera de dominio) no se prueba: el texto no dice qué hacer con ella y el módulo podría tanto acotarla a 0,00 como restarla.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Tres.1",
+      "summary": "El 20 por 100 es un coeficiente fijo del módulo, no una entrada: la frontera «20 %» del backlog no admite los puntos u−0,01 y u+0,01 sobre el tipo (19,99 % y 20,01 %). Se cubre con aritmética exacta sobre bases que devengan importes redondos (A05: 20 % × 2,50 = 0,50; A07: 20 % × 3.333,35 = 666,67). Si el Integrador exige la tripleta sobre el porcentaje, hace falta una entrada de tipo para la deducción, que la spec congelada no tiene.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.28
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-06 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

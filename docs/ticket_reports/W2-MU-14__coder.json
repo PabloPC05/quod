@@ -1,0 +1,90 @@
+{
+  "ticket_id": "W2-MU-14",
+  "role": "coder",
+  "module": "Murcia_single_parent_family_deduction",
+  "thresholds_verified": [
+    "$35,240.00",
+    "$8,000.00",
+    "183 días"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "1.Dieciséis.1",
+      "summary": "La deducción es una cuantía única de 303,00 euros por contribuyente, no una cuantía por descendiente: el apartado 1 dice «una deducción de 303 euros» y el apartado 2 solo delimita qué se entiende por descendiente. Entra como importe legal en `money`, sin producto ni prorrateo que redondear.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Dieciséis.1",
+      "summary": "El requisito de convivencia —no convivir con persona ajena a los descendientes, salvo ascendientes que generen el mínimo del art. 59 LIRPF— es un hecho acreditado del llamador y entra como booleano `single_parent_family`; el scope no reconstruye la unidad familiar.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Dieciséis.2",
+      "summary": "Los apartados 2, 3 y 4 (techo de 8.000 euros de rentas de los descendientes, asimilación de tutela y acogimiento, y conservación del derecho con descendientes que no lo generan) no alteran el importe, solo la procedencia, y se condensan en el booleano `dependent_descendants_income_limit_met` del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Dieciséis.6",
+      "summary": "Los 183 días al año son la regla de cómputo de la convivencia cuando la situación familiar se altera en el ejercicio: alimentan la calificación del llamador en `single_parent_family` y el scope no recibe fechas ni días de convivencia.",
+      "adr": null
+    },
+    {
+      "article": "1.Dieciséis.5",
+      "summary": "El límite se mide sobre la suma de la base imponible general, la del ahorro y las anualidades por alimentos exentas percibidas por los hijos que dan derecho, en `money` contra `money`. «Excedan de 35.240 euros» es `>`, así que el límite se cumple con `<=`: 35.240,00 euros exactos conservan la deducción y 35.240,01 la retiran. El límite es único y no se dobla en tributación conjunta.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Dieciséis.1",
+      "summary": "La deducción se modela con regla base de `$0` y la concesión como excepción encadenada bajo la condición positiva conjunta de los tres requisitos, sin ningún `not` en `under condition`.",
+      "adr": null
+    },
+    {
+      "article": "1.Dieciséis",
+      "summary": "Una base imponible general negativa se conserva con su signo al sumarla al límite del apartado 5, y el importe de la deducción se acota en `$0` con `Money.max`, porque es una minoración de la cuota íntegra autonómica y nunca resta.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1.Dieciséis.2 y 1.Dieciséis.6",
+      "summary": "El techo de 8.000 euros de rentas de los descendientes y los 183 días de convivencia llegan como hechos acreditados del llamador (booleanos de la catala-metadata congelada), así que el módulo no puede probarlos con importes ni días propios: los tests cubren las dos ramas de cada booleano y anotan en cada caso el importe o el número de días que representa. Queda abierto para el Planner si en una próxima congelación esos dos umbrales deben llegar como importe y entero para poder probarse en `u-0.01`, `u` y `u+0.01` con datos del propio scope.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_murcia_single_parent_family_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 53.9
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_murcia_single_parent_family_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 183.7
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/murcia/murcia_single_parent_family_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.7
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.3
+    }
+  ]
+}

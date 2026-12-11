@@ -1,0 +1,103 @@
+{
+  "ticket_id": "W2-CV-14",
+  "role": "oracle",
+  "module": "Valencia_cultural_patronage_donations",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01",
+    "$249.99",
+    "$250.00",
+    "$250.01",
+    "20 %",
+    "25 %",
+    "30 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.r)",
+      "summary": "La letra r) es una escala de dos tramos con el umbral en 250,00 euros: 0,20 × min(base, 250,00) más 0,25 × max(base − 250,00; 0) (casos 16 a 21). El límite pertenece al tramo inferior (ADR 003 §1.2.3): con 250,00 la deducción es 50,00 y con 250,01 es 50,0025 → 50,00, y no queda hueco entre 249,99 y 250,00 porque money tiene dos decimales. Los casos 17 y 19 son los tres puntos de frontera del umbral (u − 0,01, u, u + 0,01), y el 33 a 37 los mismos en la letra s).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.s).1",
+      "summary": "El tipo de la letra s) es el 25 % del valor, salvo que el contribuyente se aplique la deducción estatal del art. 68.3.a) LIRPF: entonces los primeros 250,00 euros del valor van al 20 % y el resto al 25 % (casos 29 a 32, 34 y 35). No es una incompatibilidad ni un supuesto de exclusión —el texto lo escribe como «No obstante … disfrutarán»—, así que entra como hecho del llamador (state_article_68_3_a_deduction_applied) y no como excepción del módulo: con el booleano a falso la salida es 0,25 × base, aun con la base por debajo de 250,00 (caso 37).",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.s).3",
+      "summary": "«El valor determinado … tendrá como límite máximo el valor normal en el mercado del bien o derecho transmitido» es un tercer tope de la BASE, no un tipo ni un límite de la deducción: se encadena como min(valor, valor de mercado, tope del 30 %) antes de aplicar los tipos (casos 38, 39, 43, 50). El valor de las donaciones en especie y de los comodatos se recibe ya calculado del llamador (valor contable, 4 % del catastral, interés legal del dinero o Junta de Valoración; nota del ticket), de modo que el scope sólo lo topa.",
+      "adr": null
+    },
+    {
+      "article": "4.Dos",
+      "summary": "El tope es 0,30 × (base liquidable general + base liquidable del ahorro): la spec recibe las dos bases y «la base liquidable del contribuyente» es su suma (caso 03, donde usar sólo la general daría 9.000,00 en vez de 15.000,00). Se calcula en decimal y se convierte a money una sola vez (nota de redondeo del ticket), y una base general negativa se compensa con la del ahorro sin recortarla antes de sumar (caso 11: −1.000,00 + 5.000,00 → 1.200,00).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Dos y letras r) y s)",
+      "summary": "El tope del apartado Dos recorta la BASE de la donación antes de partirla en tramos, no el resultado de la deducción: «la base de las deducciones … no podrá superar el 30 por cien». Con 1.000,00 de donación y 500,00 de tope, la deducción es 0,20 × 250,00 + 0,25 × 250,00 = 112,50 (caso 22) y no 0,20 × 500,00 + 0,25 × 500,00. Los casos 23 a 26, 40 a 42, 44 y 49 fijan el tope a cero, a un céntimo, en el umbral y con céntimos.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.r), 4.Uno.s) y 4.Dos",
+      "summary": "Redondeo único (ADR 003 §3.d.1, y nota de redondeo de la spec): las dos cuantías se suman en decimal y se convierten a money una sola vez, al céntimo más próximo y mitad al alza. Los casos con fracción de céntimo son deliberados: 249,99 × 0,20 = 49,998 → 50,00 (17 y 33); 250,01 → 50,0025 → 50,00 (19, 36 y 52); 0,30 × 0,05 = 0,015 → 0,02 (08) y 0,30 × 0,02 = 0,006 → 0,01 (09); 0,30 × 99.999,99 = 29.999,997 → 30.000,00 (10), que el truncamiento dejaría en 29.999,99.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.r) y 4.Uno.s), entradas fuera de dominio",
+      "summary": "Suelo $0 en las DOS salidas de deducción (ADR 003 §4.1: toda deducción en cuota es una minoración y su importe nunca es negativo). Se aplica a la base —max(0; min(…))— de modo que una donación negativa, un valor de mercado negativo o un tope negativo dan 0,00 (casos 27, 28, 47, 48 y 49). La clase negative_money queda cubierta con esos cinco importes literales y con las dos bases liquidables negativas de los casos 12 y 13.",
+      "adr": "003"
+    },
+    {
+      "article": "ticket completo",
+      "summary": "La puerta de este rol es clerk typecheck sobre la catala-metadata congelada (huella 52380d8a5374df8830b9745fee9124b01d4670e363dc2f044e5a90b00c4bb6ea): el ticket corre en paralelo al Coder sobre un esqueleto sin lógica y clerk test fallaría por construcción. El fichero declara 55 escenarios y 55 aserciones, una por salida y por caso, de forma que un fallo identifica el scope y la regla. Los cinco campos internal de la spec no son accesibles desde un subscope y se comprueban a través de las tres salidas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Dos",
+      "summary": "Qué publica ValenciaDonationsBaseLimit cuando la suma de las dos bases liquidables es negativa: 0,30 × (−10.000,00) = −3.000,00, y el texto no dice si el tope se acota en $0 como una deducción o conserva el signo como una base (ADR 003 §4.1 distingue las dos cosas y aquí la magnitud es un techo, no una minoración). Mis casos 12 y 13 se acotan por la banda «<= $0.00» en lugar de fijar un valor exacto; hace falta que el Planner o un ADR decidan qué se publica, porque los dos scopes de deducción reciben ese importe como entrada y hoy el resultado final es 0,00 en ambos casos por el suelo de la deducción.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.s).3",
+      "summary": "arms_length_market_value es un money obligatorio y su $0.00 es ambiguo: puede significar «el valor normal de mercado es cero» (mi lectura, caso 43: la base y la deducción se van a 0,00) o «el llamador no dispone de valor de mercado» (y entonces el tope del número 3 no debería aplicarse). El mismo problema tiene el valor de un comodato sin valoración. La spec congelada no ofrece una forma de distinguirlos —un optional of money lo haría— y ningún caso puede fijarlo hasta que se decida.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.r) y 4.Uno.s)",
+      "summary": "Las dos letras reciben UN importe de donación por ejercicio, mientras que el texto habla de «el importe de las donaciones … efectuadas durante el periodo impositivo» en favor de varias entidades (letra r, números 1 a 5) y de donaciones a proyectos distintos. La lectura que adopto es la literal —el tramo de 250,00 euros se aplica una sola vez sobre el total del ejercicio, sin reiniciarlo por entidad o por proyecto— y la spec la sostiene al no recibir una lista de donaciones; conviene que quede escrito en el contrato del módulo para que ningún llamador lo llame una vez por entidad.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.s), segundo párrafo",
+      "summary": "El «No obstante» del 20 % se condiciona a que el contribuyente «se aplique la deducción prevista en la letra a) del apartado 3 del artículo 68 de la Ley 35/2006». El módulo no puede verificar ese hecho (el importe de la donación al mecenazgo estatal), así que entra como booleano del llamador y la precondición no se enmascara (ADR 003 §4.4). Queda pendiente de contraste con Renta WEB si el contribuyente que no se aplica la estatal por insuficiencia de cuota puede aun así disfrutar del 20 %, cuestión de la que depende el caso 30 y el 32.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.27
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-14 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

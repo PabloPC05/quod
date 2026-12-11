@@ -1575,7 +1575,8 @@
           "from": "W2-CT-01",
           "from_scope": "CataloniaGeneralScale",
           "from_name": "regional_general_average_tax_rate",
-          "note": "Tipo medio de gravamen general autonómico del art. 74.2 LIRPF, como fracción en [0, 1] y ya redondeado a dos decimales por `CataloniaGeneralScale` (ADR 003 §3.e.2). ADR 005 §9 lo deja como dato `decimal` no opcional: es el único tipo que la deducción aplica."
+          "note": "Tipo medio de gravamen general autonómico del art. 74.2 LIRPF, como fracción en [0, 1] y ya redondeado a dos decimales por `CataloniaGeneralScale` (ADR 003 §3.e.2). ADR 005 §9 lo deja como dato `decimal` no opcional: es el único tipo que la deducción aplica. El productor lo publica como `optional of decimal` (`Absent` cuando la base liquidable general es negativa y no hay cuota); el llamador lo desenvuelve antes de pasarlo, y con `Absent` no hay cuota que deducir.",
+          "status": "mismatch"
         }
       ],
       "rounding_notes": [

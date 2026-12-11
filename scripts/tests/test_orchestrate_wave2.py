@@ -622,6 +622,85 @@ class ExtractoBoeTest(TemporaryRepoTest):
         self.assertNotIn("L301", prompt)
 
 
+class BlockquotesDelBoeTest(TemporaryRepoTest):
+    """Las notas del BOE con `>` inicial rompen el `typecheck`: los prompts lo avisan y el extracto no se toca."""
+
+    NORMA = "sources/ccaa/2026/galicia/notas.md"
+    TEXTO = (
+        "linea 1\n"
+        "> <small>Nota del BOE con blockquote</small>\n"
+        "linea 3\n"
+    )
+    LLANO = "linea 1\nlinea 2\nlinea 3\n"
+
+    def build(self, texto: str = "") -> tuple[dict, dict]:
+        build_repo(
+            self.root,
+            backlog=backlog_payload(
+                tickets=[ticket_payload(source_lines={"nota_boe": f"{self.NORMA}:1-3"})]
+            ),
+            source_files={self.NORMA: texto or self.TEXTO},
+        )
+        found = ow.find_ticket(self.root, "W2-GA-01")
+        assert found is not None
+        return found
+
+    def test_el_extracto_cuenta_las_lineas_con_mayor_que_sin_tocarlas(self) -> None:
+        ticket, _backlog = self.build()
+        excerpts = ow.extract_boe_excerpts(self.root, ticket)
+        self.assertEqual(excerpts["blockquote_lines"], 1)
+        self.assertEqual(excerpts["blocks"][0]["blockquotes"], 1)
+        # El bloque sigue siendo literal: el aviso va en el encabezado, no dentro del extracto.
+        self.assertIn("> <small>Nota del BOE con blockquote</small>", excerpts["blocks"][0]["text"])
+
+    def test_el_prompt_avisa_de_quitar_el_mayor_al_copiarlas(self) -> None:
+        ticket, backlog = self.build()
+        for prompt in (
+            ow.build_coder_prompt(self.root, ticket, backlog),
+            ow.build_oracle_prompt(self.root, ticket, backlog),
+        ):
+            self.assertIn("son notas del BOE", prompt)
+            self.assertIn("quita el `>` inicial", prompt)
+            self.assertIn("directiva de módulo", prompt)
+            self.assertIn("> <small>Nota del BOE con blockquote</small>", prompt)
+
+    def test_sin_lineas_con_mayor_que_no_hay_aviso(self) -> None:
+        ticket, backlog = self.build(texto=self.LLANO)
+        excerpts = ow.extract_boe_excerpts(self.root, ticket)
+        self.assertEqual(excerpts["blockquote_lines"], 0)
+        prompt = ow.build_coder_prompt(self.root, ticket, backlog)
+        self.assertNotIn("son notas del BOE", prompt)
+        self.assertNotIn("quita el `>` inicial", prompt)
+
+    def test_la_chuleta_prohibe_las_lineas_que_empiezan_por_mayor_que(self) -> None:
+        for directiva in ("> Module", "> Using", "> Include"):
+            self.assertIn(directiva, ow.CHEATSHEET)
+        self.assertIn("Nunca una línea que empiece por `>`", ow.CHEATSHEET)
+        self.assertIn("sin el `>` inicial", ow.CHEATSHEET)
+
+    def test_los_dos_prompts_llevan_la_regla_visible_del_mayor_que(self) -> None:
+        ticket, backlog = self.build()
+        for prompt in (
+            ow.build_coder_prompt(self.root, ticket, backlog),
+            ow.build_oracle_prompt(self.root, ticket, backlog),
+        ):
+            self.assertIn("Ninguna otra línea de tu fichero puede empezar por `>`", prompt)
+            self.assertIn("sin el `>` inicial", prompt)
+
+    def test_la_puerta_de_cierre_de_los_dos_roles_incluye_check_boundaries(self) -> None:
+        ticket, backlog = self.build()
+        coder = ow.build_coder_prompt(self.root, ticket, backlog)
+        oracle = ow.build_oracle_prompt(self.root, ticket, backlog)
+        self.assertIn("python3 scripts/check_boundaries.py", coder)
+        self.assertIn("python3 scripts/check_boundaries.py", oracle)
+        # En el Coder, `check_boundaries.py` va antes de `verify-scope` en la misma cadena.
+        self.assertIn(
+            "python3 scripts/check_boundaries.py && python3 scripts/orchestrate_wave2.py "
+            "verify-scope W2-GA-01 --role coder",
+            coder,
+        )
+
+
 class AdrFiltradoTest(TemporaryRepoTest):
     """Solo entran los apartados de ADR que hablan del ticket, no los siete ADR enteros."""
 
