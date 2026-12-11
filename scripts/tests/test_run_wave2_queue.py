@@ -211,6 +211,7 @@ def cross_report(
     typecheck: str = "ok",
     typecheck_tail: list[str] | None = None,
     contract_problems: list[str] | None = None,
+    boundaries: dict | None = None,
 ) -> dict:
     """Informe del cruce con la forma que imprime `cross_check_wave2.py --json`."""
 
@@ -239,6 +240,7 @@ def cross_report(
         },
         "typecheck": {"status": typecheck, "tail": typecheck_tail or []},
         "contract_problems": contract_problems or [],
+        "boundaries": boundaries or {"problems": [], "per_role": {"coder": [], "oracle": []}},
         "problems": [],
         "oracle_file": ticket["oracle_test_file"],
         "coder_file": ticket["test_file"],
@@ -709,6 +711,90 @@ class IsolationTest(QueueTestCase):
         self.assertEqual([send["thread"] for send in sends], ["mock-W2-GA-01-coder"])
         self.assertIn("verify-scope", sends[0]["message"])
         self.assertNotIn(self.ticket_of("W2-GA-01").oracle_test_file, sends[0]["message"])
+
+
+class FronterasDelCruceTest(QueueTestCase):
+    """Los huecos de fronteras y clases de borde vuelven al rol dueño del fichero, no a Opus."""
+
+    def informe_con_hueco(self, ticket, *, coder: str = "", oracle: str = "", conjunto: str = "") -> dict:
+        """Informe del cruce en rojo por un hueco de fronteras, con su reparto por rol."""
+        problemas = [texto for texto in (conjunto, coder, oracle) if texto]
+        return cross_report(
+            ticket.raw,
+            ok=False,
+            boundaries={
+                "problems": problemas,
+                "per_role": {
+                    "coder": [coder] if coder else [],
+                    "oracle": [oracle] if oracle else [],
+                },
+            },
+        )
+
+    def test_un_hueco_del_oracle_llega_al_oracle_y_no_al_coder(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        hueco = f"{ticket.oracle_test_file}: fronteras incompletas: falta $12,450.01"
+        self.cross_reports = [
+            self.informe_con_hueco(ticket, oracle=hueco),
+            cross_report(ticket.raw, ok=True),
+        ]
+
+        queue = self.make_queue(max_retries=2, thinking_policy="high")
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        self.assertEqual(len(self.runner.launched("oracle")), 1)
+        self.assertEqual(len(self.runner.launched("coder")), 1)
+        mensajes = [call["message"] for call in self.runner.sent()]
+        self.assertEqual(len(mensajes), 1)
+        self.assertIn("$12,450.01", mensajes[0])
+        self.assertIn("verificación ciega", mensajes[0])
+        self.assertNotIn(ticket.test_file, mensajes[0])
+
+    def test_un_hueco_del_coder_no_llega_al_oracle(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        hueco = f"{ticket.test_file}: sin evidencia de las clases de entrada negative_money"
+        self.cross_reports = [
+            self.informe_con_hueco(ticket, coder=hueco),
+            cross_report(ticket.raw, ok=True),
+        ]
+
+        queue = self.make_queue(max_retries=2, thinking_policy="high")
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        mensajes = [call["message"] for call in self.runner.sent()]
+        self.assertEqual(len(mensajes), 1)
+        self.assertIn("negative_money", mensajes[0])
+        self.assertNotIn("verificación ciega", mensajes[0])
+
+    def test_un_hueco_sin_fichero_va_al_canal_compartido(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        hueco = "W2-GA-01: declara umbrales en dinero y no declara 'test_file' ni 'test_files'"
+        self.cross_reports = [
+            self.informe_con_hueco(ticket, conjunto=hueco),
+            cross_report(ticket.raw, ok=True),
+        ]
+
+        queue = self.make_queue(max_retries=2, thinking_policy="high")
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        mensajes = [call["message"] for call in self.runner.sent()]
+        self.assertEqual(len(mensajes), 1)
+        self.assertIn("no declara 'test_file' ni 'test_files'", mensajes[0])
+
+    def test_sin_huecos_de_fronteras_el_cruce_en_verde_no_gasta_reintento(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        self.cross_reports = [cross_report(ticket.raw, ok=True)]
+
+        queue = self.make_queue()
+        self.assertEqual(queue.run_queue()[0].status, "READY_TO_MERGE")
+        self.assertEqual(self.runner.sent(), [])
 
 
 class EscalationTest(QueueTestCase):
