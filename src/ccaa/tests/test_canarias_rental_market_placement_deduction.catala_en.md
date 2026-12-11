@@ -5,11 +5,13 @@
 Dos umbrales del art. 16: los 1.000 euros por inmueble del apartado 1, prorrateados por el
 porcentaje de participación del apartado 2, y los cinco inmuebles del apartado 3.c). El de 1.000
 euros es el techo del importe de un inmueble, de modo que su `u-0.01` es una cuota de titularidad
-que deja el importe un céntimo por debajo (0,99999) y su `u+0.01` solo se alcanza rebasando la
-cuota del 100 por ciento, que el módulo acota en `[0, 1]` (ADR 003 §3.e.2). El tope de cinco
-inmuebles es un recuento, no un importe: se prueba en cuatro, cinco y seis inmuebles —`u-1`, `u` y
-`u+1`, que es el paso de una lista— y la lista vacía y la de un solo elemento son los dos extremos
-del recorrido.
+que deja el importe un céntimo por debajo (0,99999) y su `u+0.01` se prueba sobre la suma de dos
+inmuebles (0,5 y 0,50001), que es donde el techo deja de ser el límite de la deducción: 1.000,01.
+La cuota por encima del 100 por ciento (1,00001) es un valor fuera de contrato que el módulo acota
+en `[0, 1]` (ADR 003 §3.e.2) y que deja la deducción en los 1.000,00 del apartado 1. El tope de
+cinco inmuebles es un recuento, no un importe: se prueba en cuatro, cinco y seis inmuebles —`u-1`,
+`u` y `u+1`, que es el paso de una lista— y la lista vacía y la de un solo elemento son los dos
+extremos del recorrido.
 
 Los importes esperados están calculados a mano desde el art. 16, sin ejecutar el módulo: cada
 inmueble aporta `1.000 × cuota` arrastrado en `decimal`, la suma se convierte a `money` una sola vez
@@ -74,10 +76,25 @@ scope Test_W2CA10_Mil_Euros_U_Mas_Cuota_Fuera_De_Rango:
   definition result.placed_properties equals
       [Canarias_rental_market_placement_deduction.CanariasPropertyPlacedInRentalMarket {
         -- ownership_share: 1.00001 }]
-  # u+0.01: una cuota de participación superior al 100 % no existe y el módulo la acota en 1
+  # Una cuota de participación superior al 100 % no existe y el módulo la acota en 1
   # (ADR 003 §3.e.2), de modo que el importe se queda en los 1.000 euros del apartado 1 y la
   # deducción no puede superar la cuantía legal por inmueble.
   assertion result.rental_market_placement_deduction = $1,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CA10_Mil_Euros_U_Mas_En_La_Suma:
+  output result scope Canarias_rental_market_placement_deduction.CanariasRentalMarketPlacementDeduction
+scope Test_W2CA10_Mil_Euros_U_Mas_En_La_Suma:
+  definition result.placed_properties equals
+      [Canarias_rental_market_placement_deduction.CanariasPropertyPlacedInRentalMarket {
+        -- ownership_share: 0.5 }; Canarias_rental_market_placement_deduction.CanariasPropertyPlacedInRentalMarket {
+        -- ownership_share: 0.50001 }]
+  # u+0.01 del techo de 1.000 euros: los 1.000 euros son el máximo de cada inmueble, no de la
+  # deducción, así que la suma sí pasa de 1.000,01. Los dos inmuebles respetan el techo por
+  # separado —500,00 y 500,01— y la deducción es 1.000,01, sin que el redondeo mueva un céntimo.
+  assertion result.rental_market_placement_deduction = $1,000.01
 ```
 
 ```catala

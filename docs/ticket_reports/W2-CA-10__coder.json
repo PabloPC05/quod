@@ -53,7 +53,12 @@
     },
     {
       "article": "16.3.c)",
-      "summary": "El tope de cinco inmuebles se prueba en cuatro, cinco y seis inmuebles (u-1, u y u+1): es un recuento y su paso es de una unidad, no de un centimo. El umbral de 1.000 euros se prueba en 999,99 (cuota 0,99999), 1.000,00 (cuota 1) y en su u+0.01, que solo se alcanza con una cuota superior al 100 por ciento y que el modulo acota.",
+      "summary": "El tope de cinco inmuebles se prueba en cuatro, cinco y seis inmuebles (u-1, u y u+1): es un recuento y su paso es de una unidad, no de un centimo. El umbral de 1.000 euros se prueba en 999,99 (cuota 0,99999), 1.000,00 (cuota 1) y en su u+0.01 sobre la suma de dos inmuebles (cuotas 0,5 y 0,50001), que es donde el techo deja de acotar porque es un maximo por inmueble y no por contribuyente: 1.000,01. La cuota superior al 100 por ciento se prueba aparte (1,00001) y el modulo la acota en 1, asi que la deduccion se queda en 1.000,00.",
+      "adr": null
+    },
+    {
+      "article": "16",
+      "summary": "Las dos notas de consolidacion del BOE («Se modifica ...») se citan como viñeta (`- <small> ...`), no con el prefijo de cita de Markdown (`> <small> ...`): en el Markdown de Catala una linea que empieza por `>` es una directiva (`> Module`, `> Using`) y las notas copiadas tal cual del fichero de `sources/` rompian el parser con «Parsing error after token \\\" \\\"» y dejaban el modulo sin nombre de modulo. El texto de las notas queda identico caracter a caracter; solo cambia el adorno, y `check_legal_text.py` sigue descartandolas como notas del BOE, no como texto legal.",
       "adr": null
     }
   ],
@@ -101,6 +106,41 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-10 --role coder",
       "status": "ok",
       "duration_seconds": 0.12
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": 232.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml src/ccaa/tests/test_canarias_rental_market_placement_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 96.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python src/ccaa/tests/test_canarias_rental_market_placement_deduction.catala_en.md && clerk test --backend c src/ccaa/tests/test_canarias_rental_market_placement_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 105.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/canarias_rental_market_placement_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.26
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 40.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-CA-10 --coder-branch wave2/W2-CA-10/coder-r2 --oracle-branch wave2/W2-CA-10/oracle",
+      "status": "ok",
+      "duration_seconds": 210.0
+    },
+    {
+      "command": "python3 -c 'check_boundaries.check_money_boundaries + check_edge_classes contra docs/wave2_backlog/canarias.json (W2-CA-10)'",
+      "status": "ok",
+      "duration_seconds": 0.2
     }
   ]
 }
