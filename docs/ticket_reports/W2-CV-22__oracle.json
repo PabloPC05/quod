@@ -1,0 +1,105 @@
+{
+  "ticket_id": "W2-CV-22",
+  "role": "oracle",
+  "module": "Valencia_health_and_sport_deductions",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01",
+    "$99.99",
+    "$100.00",
+    "$100.01",
+    "$149.99",
+    "$150.00",
+    "$150.01",
+    "$53,999.99",
+    "$54,000.00",
+    "$54,000.01",
+    "$59,999.99",
+    "$60,000.00",
+    "$60,000.01",
+    "$71,999.99",
+    "$72,000.00",
+    "$72,000.01",
+    "$77,999.99",
+    "$78,000.00",
+    "$78,000.01",
+    "30 %",
+    "50 %",
+    "100 %",
+    "33 %",
+    "65 %",
+    "64 años",
+    "65 años",
+    "66 años",
+    "74 años",
+    "75 años",
+    "76 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.ac) números 1 y 2",
+      "summary": "Las cuantías de crónicas/raras y daño cerebral/alzhéimer son un gasto acotado («hasta 100 euros», «hasta 150» en familia numerosa o monoparental): la deducción es min(gasto, tope). El aumento a 150 sólo alcanza a estos dos conceptos, no a los porcentajes de los números 3 a 5. Casos 03-10.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.ac) números 3 a 5",
+      "summary": "Bucodental y salud mental son el 30 % del gasto con máximo 150,00; lentes y de contacto el 30 % con máximo 100,00. Los cinco conceptos son compatibles y se suman en decimal; el suelo en $0 se aplica a cada sumando (ADR 003 §4.1). Casos 11-15, 20-21.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.ac) y ad) requisito a)",
+      "summary": "La minoración por renta (54.000/60.000 individual, 72.000/78.000 conjunta) llega como high_income_limit_met + coeficiente; el coeficiente multiplica el límite, no el resultado (ADR 005 §12). Los casos con coeficiente < 1 agotan todos los topes para que el resultado no dependa del orden cap/coeficiente: 600,00 × 0,5 = 300,00. Casos 16-17, 22-25, 50-54.",
+      "adr": "005"
+    },
+    {
+      "article": "4.Uno.ad)",
+      "summary": "El porcentaje escala por edad o discapacidad con precedencia 100 % > 50 % > 30 %: 65 años o discapacidad del 33 % → 50 %; 75 años o discapacidad del 65 % → 100 %; el límite de 150,00 es común a los tres tramos. Edad leída como >= (ADR 002) y discapacidad como escaños del enum DisabilityLevel. Casos 26-43.",
+      "adr": "002"
+    },
+    {
+      "article": "4.Uno.ac) y ad) prorrateo",
+      "summary": "El prorrateo entre declarantes se aplica después del tope y de la minoración, conforme a la nota de redondeo de la letra ad («… antes de la minoración del art. 4.Cinco y del prorrateo»), y la división se blinda con Integer.max(n, 1) (ADR 003 §3.e.4). Casos 18, 19, 46-48.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Uno.ad)",
+      "summary": "La nota de redondeo de la spec dice que «el porcentaje y el tope de 150 euros se aplican antes de la minoración del art. 4.Cinco» (min(porcentaje × base, 150) × coeficiente), mientras que ADR 005 §12 fija min(porcentaje × base, límite × coeficiente). Las dos lecturas difieren cuando el coeficiente es menor que 1 y el tope no está agotado. No hace falta un ADR nuevo (ADR 005 §12 ya decide para las deducciones de porcentaje con límite); se anota para que la auditoría streaming compruebe la lectura del Coder en ese tramo, y los casos de este fichero eligen siempre el tope agotado cuando el coeficiente es < 1 para que ambas den el mismo resultado (150,00 × coeficiente).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.ac) y ad) requisito a)",
+      "summary": "Los cuatro umbrales 54.000/60.000/72.000/78.000 los calcula W2-CV-03 (Valencia_deduction_limits) y aquí sólo se consumen como high_income_limit_met y coeficiente. Este fichero cubre las tres fronteras u−0,01 / u / u+0,01 sólo como literales en la tabla del apartado 6; la aritmética exacta del coeficiente en esas fronteras corresponde al Oracle de W2-CV-03. Se deja constancia para que el cruce no atribuya a este ticket una cobertura que no le pertenece.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-22 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Valencia_health_and_sport_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo se entrega en paralelo, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
