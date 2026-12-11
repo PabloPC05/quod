@@ -60,10 +60,10 @@
   ],
   "open_doubts": [
     {
-      "article": "cierre del ticket",
-      "summary": "La verificación ciega recibida da «0 fallidos de 0 (—)» en los tres backends del fichero del Oracle, que es la fila que `run_wave2_queue.role_failures` imprime cuando el backend queda en `status: error`, es decir cuando `clerk test` no emite ninguna fila de resumen: no es que 46 casos fallaran, es que no se ejecutó ninguno. La misma máquina y las mismas ramas (oracle 37ccd37, coder 2f138db) dan el resultado contrario al repetir el cruce ciego: `clerk typecheck` en verde, contrato del fichero en verde y 46/46 casos pasando en c, ocaml y python (el fichero del Coder, 31/31 en los tres). En la rama del Oracle sola el módulo es todavía el esqueleto de `wire_wave2.py` (las variables están declaradas y nunca definidas, «no applicable rule to define this variable»), de modo que allí los 46 casos fallan por construcción y el único número interpretable es el del cruce. No hay nada que un ADR pueda decidir aquí: los valores son los del texto fijado y el módulo concuerda con ellos al céntimo, así que no se marca `needs_adr` (bloquearía la puerta de tanda por un artefacto de medida). Lo que hay que repetir es la medición, no los casos.",
-      "severity": "baja",
-      "needs_adr": false
+      "article": "cierre del ticket (medida del Oracle)",
+      "summary": "La verificación ciega devuelve «0 fallidos de 0 (—)» en los tres backends, y esa es la rama de `run_wave2_queue.role_failures` para un backend en `status: error`: `clerk test` no emitió ninguna fila de resumen, así que no se ejecutó ni un caso. No es un valor mío que no cuadre ni un caso en rojo. Recalculados los 46 desde el texto fijado (arts. 110-12 y 110-13 del BOA-d-2005-90006 y escala del 110-1) sin ejecutar el módulo, los 46 importes se reproducen al céntimo, y el cruce ciego sale verde en las dos cabezas medidas (coder 2f138db y 1a220e8, oracle 37ccd37 y 84b0c14): `clerk typecheck` en verde, contrato del fichero en verde y 46/46 en c, ocaml y python, con el fichero del Coder en 31/31. `needs_adr` porque lo que hay que decidir no es una cifra sino la regla de medida: `role_failures` no distingue «no se ejecutó ningún test» (`status: error`, ratio «—») de «fallaron N de M», y entrega al rol la misma frase en los dos casos, de modo que una caída de `clerk` o de `nix develop` en el worktree del cruce se lee como defecto de la entrega. Hasta que un ADR fije esa distinción y quién reintenta la medida, el ticket queda bloqueado en `collect_reports.py --strict` por una medición que aquí sale en verde dos veces.",
+      "severity": "media",
+      "needs_adr": true
     },
     {
       "article": "110-13.2",
@@ -93,6 +93,11 @@
       "command": "python3 scripts/cross_check_wave2.py W2-AR-09 --coder-branch wave2/W2-AR-09/coder-r2 --oracle-branch wave2/W2-AR-09/oracle-r2 --json",
       "status": "ok",
       "duration_seconds": 913
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AR-09 --coder-branch wave2/W2-AR-09/coder-r2 --oracle-branch wave2/W2-AR-09/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": 1381
     }
   ]
 }
