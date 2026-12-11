@@ -83,7 +83,7 @@
     },
     {
       "article": "110-7 y 110-10",
-      "summary": "Verificación ciega del 2026-12-11: los 51 casos del fichero se volvieron a calcular a mano desde `sources/` (art. 68.1.1.º pre2013, arts. 110-7 y 110-10 del BOA y art. 160-2.5) y ninguno cambia — ni tramo, ni redondeo, ni frontera u ± 0,01 ni edad —, así que no se ha tocado ningún caso. El «0 fallidos de 0 (—)» del cruce no es una divergencia de valores: es la fila por defecto de `scripts/cross_check_wave2.py` (`backend_result`, `ratio` «—», `status` «error») cuando `clerk test` no llega a imprimir el cuadro resumen, de modo que significa «no ejecutado» y no «sin fallos». El cruce limpio de las ramas r2 devuelve 51/51 en ocaml, python y c sobre los dos ficheros.",
+      "summary": "Verificación ciega del 2026-12-11: los 51 casos del fichero se volvieron a calcular a mano desde `sources/` (art. 68.1.1.º pre2013, arts. 110-7 y 110-10 del BOA y art. 160-2.5) y ninguno cambia — ni tramo, ni redondeo, ni frontera u ± 0,01 ni edad —, así que no se ha tocado ningún caso. El «0 fallidos de 0 (—)» no es una divergencia de valores: es lo que devuelve `clerk test` sobre un fichero sin ningún `#[test]` («NO TESTS WERE RUN», sin fila de cifras), y `scripts/cross_check_wave2.py` (`backend_result`) lo normaliza a `failed` 0, `total` 0, `ratio` «—» y `status` «error». En `main`, `src/ccaa/tests/test_aragon_rural_housing_deductions_oracle.catala_en.md` es un esqueleto de 5 líneas con «Pendiente.» y cero tests: ese es el fichero que midió la verificación, no el de la rama, que tiene 51. El cruce limpio de las ramas r2 devuelve 51/51 en ocaml, python y c sobre los dos ficheros, en dos ejecuciones independientes.",
       "adr": null
     }
   ],
@@ -152,6 +152,11 @@
     },
     {
       "command": "repetición del mismo cruce ciego (segunda ejecución independiente, para descartar un 0/0 de instrumentación): typecheck OK, Oracle 51/51 en ocaml, python y c, Coder 44/44, sin aserciones fallidas, CRUCE EN VERDE",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/2026/aragon/aragon_scale.catala_en.md (experimento de control sobre un fichero sin ningún #[test]): imprime «NO TESTS WERE RUN» y ninguna fila de cifras, que es el 0/0 con ratio «—» que el cruce reporta sobre el esqueleto «Pendiente.» de `main`",
       "status": "ok",
       "duration_seconds": null
     }
