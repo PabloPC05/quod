@@ -1,0 +1,78 @@
+{
+  "ticket_id": "W2-CV-13",
+  "role": "oracle",
+  "module": "Valencia_ecological_and_heritage_donations",
+  "thresholds_verified": [
+    "$250.00",
+    "20 %",
+    "25 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.p)",
+      "summary": "La base de la deducción es max(donation_amount, 0) y sobre ella se aplica 0,20 x min(B, 250,00) + 0,25 x max(B - 250,00; 0); el umbral de 250,00 pertenece al tramo del 20 % (ADR 003 §1.2) y la suma se convierte a money una sola vez (ADR 003 §3.d.1). Caso 04: 250,00 -> 50,00; caso 06: 250,02 -> 50,005 -> 50,01.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.p)",
+      "summary": "El párrafo final del art. 4.Dos limita «los números 2 y 3 de la letra q, la letra r y la letra s»: la letra p) no está topada. Los casos 12 y 13 fijan que donations_base_limit a $0.00 y a -$500.00 no minoran la deducción del 4.Uno.p) (1.000,00 -> 237,50).",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.q).1 y 2",
+      "summary": "Misma escala que la letra p) sobre «el valor» de lo donado. Los casos 21 a 31 usan un tope holgado y el 32 un tope igual al valor, para que el bloque no dependa del reparto interno entre el número 1 (sin tope) y el número 2 (con tope), que la spec no separa.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.q).3",
+      "summary": "El número 3 sí está en la lista del art. 4.Dos: la base es min(max(conservation_amount, 0), max(donations_base_limit, 0)) y el tope se aplica antes de la escala, no después (caso 57). Tope $500.00 sobre 1.000,00 -> 112,50; tope $250.00 -> 50,00; tope $999.99 -> 237,4975 -> 237,50.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.q).3",
+      "summary": "Suelo $0 en las tres deducciones (ADR 003 §4.1): una donación negativa (-$1,000.00, casos 10, 30 y 54) o un tope negativo (casos 13 y 53) no producen deducción negativa. Evidencia negative_money del ticket.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Dos",
+      "summary": "La catala-metadata congelada declara donations_base_limit en los tres scopes, y su comentario afirma que «la base de esta deducción no puede superar el 30 por cien» también para la letra p). El texto legal limita ese tope a «los números 2 y 3 de la letra q, la letra r y la letra s»: no cita la letra p) ni el número 1 de la letra q). Si el módulo recorta con esa entrada la deducción del 4.Uno.p) o la del 4.Uno.q).1, los casos 12 y 13 de test_valencia_ecological_and_heritage_donations_oracle.catala_en.md lo detectan (esperan 237,50 con tope $0.00). Falta decidir, con ADR, si esas dos letras ignoran la entrada o si hacen falta entradas distintas por letra.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "4.Uno.q).1 y 2",
+      "summary": "ValenciaHeritageDonationsDeduction cubre con una sola entrada donation_value y un solo donations_base_limit dos supuestos de régimen distinto: el número 1 (donación de bienes inventariados) no está topado y el número 2 (cantidades dinerarias para conservar bienes) sí. Hasta que la spec congele cómo distinguirlos, el tope de un mismo importe depende del número que el llamador tenga en mente y el módulo no puede saberlo; este fichero mantiene el tope holgado en ese bloque para no fijar una lectura que la spec no decide.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "4.Dos (líneas 764-766)",
+      "summary": "El coeficiente del 4.Dos (fórmula 100 x (1 - (base - 54.000 o 72.000) / 6.000)) no se modela en este ticket: llega ya aplicado en donations_base_limit desde W2-CV-14. Si ese ticket entrega un tope sin el coeficiente, el 4.Uno.q).3 se apartará del 4.Dos sin que este módulo pueda detectarlo. Duda documental de interfaz entre los dos tickets.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-13 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
