@@ -70,19 +70,19 @@
   "open_doubts": [
     {
       "article": "3 quinquies.2",
-      "summary": "La spec congelada declara dos representaciones del mismo cociente del art. 3 quinquies.2: `subsidy_share_of_gross_income` (la fracción ayuda/ingresos íntegros) y `total_gross_income` (su denominador). El módulo usa la fracción del llamador como parte proporcional y el total de ingresos íntegros como blindaje del divisor, de modo que las dos entradas se usan; si el Planner quiere una sola, la poda de la `catala-metadata` en la próxima revisión dejaría el módulo igual. Cualquier lectura que calcule el cociente en el módulo daría el mismo importe con entradas coherentes.",
+      "summary": "La spec congelada declara dos representaciones del mismo cociente del art. 3 quinquies.2: `subsidy_share_of_gross_income` (la fracción ayuda/ingresos íntegros) y `total_gross_income` (su denominador). El módulo usa la fracción del llamador como parte proporcional y el total de ingresos íntegros como blindaje del divisor, de modo que las dos entradas se usan; si el Planner quiere una sola, la poda de la `catala-metadata` en la próxima revisión dejaría el módulo igual. Cualquier lectura que calcule el cociente en el módulo daría el mismo importe con entradas coherentes. Resuelta por la `catala-metadata` congelada del ticket, que nombra la fracción (`subsidy_share_of_gross_income`) y describe `total_gross_income` como «denominador de la parte proporcional (`zero_divisor_fields`)», y por ADR 003 §4.4: si los dos datos llegaran incoherentes es un dato fuera de dominio del llamador, que el scope no corrige ni reinterpreta. No hace falta recongelar la interfaz.",
       "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "3 quinquies.2",
-      "summary": "El precepto pide «la parte proporcional del rendimiento neto reducido» sin decir si sobre el rendimiento neto reducido del art. 32.2 ya aplicadas las reducciones de los arts. 48 y 50 LIRPF ni si el prorrateo se hace sobre el rendimiento neto o sobre el neto reducido. Se recibe `business_net_income` como el rendimiento neto reducido ya depurado por el llamador y el módulo no lo reconstruye; si Renta WEB 2026 prorratea otra magnitud, el importe cambia en el supuesto de actividad económica.",
-      "severity": "media",
+      "summary": "El precepto pide «la parte proporcional del rendimiento neto reducido» sin decir si sobre el rendimiento neto reducido del art. 32.2 ya aplicadas las reducciones de los arts. 48 y 50 LIRPF ni si el prorrateo se hace sobre el rendimiento neto o sobre el neto reducido. Se recibe `business_net_income` como el rendimiento neto reducido ya depurado por el llamador y el módulo no lo reconstruye; si Renta WEB 2026 prorratea otra magnitud, el importe cambia en el supuesto de actividad económica. Resuelta por el texto literal del art. 3 quinquies.2, que nombra la magnitud ya reducida («la parte proporcional del rendimiento neto reducido»), por la `catala-metadata` congelada, que la recibe como `business_net_income`, y por ADR 003 §4.2: el dato entra en el contrato del llamador y el módulo no lo reconstruye.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "3 ter",
-      "summary": "El texto fijado dice «tipo mediano de gravamen» y el módulo aplica el tipo medio (D-IB-12). El tipo mediano no está definido en ninguna fuente fijada y el Manual de la AEAT lee «tipo medio»; queda pendiente el contraste con Renta WEB del ejercicio 2026, que es el único que puede confirmar que la AEAT aplica el tipo medio autonómico del art. 74.2 LIRPF.",
+      "summary": "El texto fijado dice «tipo mediano de gravamen» y el módulo aplica el tipo medio (D-IB-12). El tipo mediano no está definido en ninguna fuente fijada y el Manual de la AEAT lee «tipo medio»; queda pendiente el contraste con Renta WEB del ejercicio 2026, que es el único que puede confirmar que la AEAT aplica el tipo medio autonómico del art. 74.2 LIRPF. Resuelta por D-IB-12 del fragmento congelado (`severity: alta`, `needs_adr: false`, con la cita del Manual práctico de Renta 2025) y por la convención D-6 del mismo fragmento, que declara errata el «tipo mediano» y congela el tipo medio.",
       "severity": "baja",
       "needs_adr": false
     }
