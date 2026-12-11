@@ -54,9 +54,20 @@
       "article": "32.7 y 32.13",
       "summary": "Suelo de 0,00 en cada sumando por separado (ADR 003 §4.1): `Importe_Negativo_No_Resta_Al_Positivo` espera 150,00 y no 75,00 (sumar antes de acotar) ni 0,00 (acotar el total). Los divisores `invoice_holders` y `taxpayers_sharing_deduction` se blinda con Integer.max of (n, 1) y a 0 se comportan como 1.",
       "adr": "003"
+    },
+    {
+      "article": "32.13",
+      "summary": "Verificación ciega de la 2.ª ronda: nueve de los 25 casos del scope de bicicletas aplicaban el 15 % sin el «límite máximo de 50 euros por vehículo» del art. 32.13, y esa era la aserción que rompía la tanda (línea 732, `Bicicleta_Simple`). El importe por vehículo es min(15 % x importe; 50,00) antes de prorratear entre titulares de la factura y entre cónyuges en gananciales, tal como ya decía la convención 6 del fichero; recalculados: `Bicicleta_Simple` 150,00 -> 50,00; `Prorrateo_Dos_Titulares` y `Prorrateo_Gananciales_Individuales` 75,00 -> 25,00; `Prorrateo_Dos_Titulares_Y_Gananciales` 37,50 -> 12,50; `Singleton_Con_Prorrateo` 75,00 -> 25,00; `Divisor_Cero_Titulares`, `Divisor_Cero_Contribuyentes` y `Divisor_Cero_Los_Dos` 150,00 -> 50,00. El caso `Redondeo_Mitad_Al_Alza` pasa a base 200,10 (30,015 -> 30,02) porque con 1.000,10 el límite de 50,00 borraba el redondeo que el caso debe probar. Ningún caso se ha movido hacia la implementación: los 61 valores que ya coincidían siguen tal cual y los nueve corregidos salen del texto del art. 32.13.",
+      "adr": "003"
     }
   ],
   "open_doubts": [
+    {
+      "article": "32.13",
+      "summary": "El «25 fallidos de 70» del cruce ciego no son 25 discrepancias: `clerk test` aborta en la primera aserción que falla y cuenta como fallidos los casos que ya no llegan a ejecutarse (en la tanda, 45 pasaron, la línea 732 falló y los 24 casos restantes del scope de bicicletas quedaron sin correr). Conviene que `scripts/cross_check_wave2.py` reejecute test a test o registre el número de aserciones fallidas reales para que el Integrador no confunda un fallo con 25.",
+      "severity": "baja",
+      "needs_adr": false
+    },
     {
       "article": "32.7.2.a), b) y c), y el «Además» del apartado 2",
       "summary": "La interfaz congelada solo puede observar el requisito de la letra d) (importe de adquisición). Los requisitos de «Vehículos no afectos a actividades profesionales o empresariales», del tipo de propulsión (GLP/GNC/GNL/bifuel, BEV, REEV, exclusivamente eléctrico en la categoría L) y del plus de baterías de litio de 3 kW/h con 70 km de autonomía (y la Norma UNE-EN 15194:2009 en las bicicletas) viajan como precondición del llamador, sin ningún campo que los declare ni ningún test que los pueda ejercer: si el Integrador quiere trazabilidad de esos requisitos, la spec necesita un campo booleano o una estructura de requisitos.",
@@ -78,17 +89,12 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python|ocaml|c src/ccaa/tests/test_larioja_vehicle_deductions_oracle.catala_en.md (worktree de cruce con wave2/W2-LR-08/coder-r1)",
       "status": "ok",
       "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-08 --role oracle --base fd97b57",
       "status": "ok",
       "duration_seconds": null
     }

@@ -138,29 +138,29 @@ justificación documental mediante la correspondiente factura».
 
 | Caso | Bicicletas | Titulares | Contribuyentes | Cálculo a mano | Esperado |
 | :--- | :--- | ---: | ---: | :--- | ---: |
-| `Bicicleta_Simple` | 1.000,00 | 1 | 1 | 15 % = 150,00 | `$150.00` |
+| `Bicicleta_Simple` | 1.000,00 | 1 | 1 | 15 % = 150,00 -> límite 50,00 | `$50.00` |
 | `Limite_50_Por_Debajo_Que_Redondea_Al_Limite` | 333,33 | 1 | 1 | 49,9995 -> 50,00 | `$50.00` |
 | `Limite_50_Mitad_Al_Alza` | 333,30 | 1 | 1 | 49,995 -> 50,00 | `$50.00` |
 | `Limite_50_Justo_Encima` | 333,34 | 1 | 1 | 50,001 -> 50,00 | `$50.00` |
 | `Limite_50_Mordiendo` | 400,00 | 1 | 1 | 60,00 -> 50,00 | `$50.00` |
 | `Bicicleta_Pequena` | 50,00 | 1 | 1 | 7,50 | `$7.50` |
 | `Dos_Vehiculos_Tope_Por_Vehiculo` | 2.000,00 y 2.500,00 | 1 | 1 | 50,00 + 50,00 | `$100.00` |
-| `Prorrateo_Dos_Titulares` | 1.000,00 | 2 | 1 | 150,00 / 2 | `$75.00` |
-| `Prorrateo_Gananciales_Individuales` | 1.000,00 | 1 | 2 | 150,00 / 2 | `$75.00` |
-| `Prorrateo_Dos_Titulares_Y_Gananciales` | 1.000,00 | 2 | 2 | 150,00 / 4 | `$37.50` |
+| `Prorrateo_Dos_Titulares` | 1.000,00 | 2 | 1 | min(150,00; 50,00) / 2 = 25,00 | `$25.00` |
+| `Prorrateo_Gananciales_Individuales` | 1.000,00 | 1 | 2 | min(150,00; 50,00) / 2 = 25,00 | `$25.00` |
+| `Prorrateo_Dos_Titulares_Y_Gananciales` | 1.000,00 | 2 | 2 | min(150,00; 50,00) / 4 = 12,50 | `$12.50` |
 | `Prorrateo_Alcanza_Al_Limite` | 400,00 | 2 | 1 | min(30,00; 25,00) | `$25.00` |
 | `Prorrateo_Limite_Entre_Gananciales` | 400,00 | 1 | 2 | min(60,00; 50,00) / 2 | `$25.00` |
 | `Prorrateo_Dos_Bicicletas_Dos_Por_Dos` | 100,00 y 200,00 | 2 | 2 | (15,00 + 30,00) / 4 | `$11.25` |
-| `Redondeo_Mitad_Al_Alza` | 1.000,10 | 1 | 1 | 150,015 -> 150,02 | `$150.02` |
+| `Redondeo_Mitad_Al_Alza` | 200,10 | 1 | 1 | 30,015 -> 30,02 | `$30.02` |
 | `Redondeo_Una_Sola_Vez_Sobre_La_Suma` | 0,10 y 0,10 | 1 | 1 | 0,015 + 0,015 = 0,03 | `$0.03` |
 | `Lista_Vacia` | — | 1 | 1 | 0,00 | `$0.00` |
 | `Lista_Vacia_Con_Prorrateo` | — | 2 | 2 | 0,00 | `$0.00` |
-| `Singleton_Con_Prorrateo` | 1.000,00 | 2 | 1 | 150,00 / 2 | `$75.00` |
+| `Singleton_Con_Prorrateo` | 1.000,00 | 2 | 1 | min(150,00; 50,00) / 2 = 25,00 | `$25.00` |
 | `Importe_Negativo` | -500,00 | 1 | 1 | -75,00 -> suelo 0,00 | `$0.00` |
 | `Importe_Negativo_Con_Prorrateo` | -500,00 | 2 | 1 | -37,50 -> suelo 0,00 | `$0.00` |
-| `Divisor_Cero_Titulares` | 1.000,00 | 0 | 1 | 150,00 / 1 | `$150.00` |
-| `Divisor_Cero_Contribuyentes` | 1.000,00 | 1 | 0 | 150,00 / 1 | `$150.00` |
-| `Divisor_Cero_Los_Dos` | 1.000,00 | 0 | 0 | 150,00 / 1 | `$150.00` |
+| `Divisor_Cero_Titulares` | 1.000,00 | 0 | 1 | min(150,00; 50,00) / 1 = 50,00 | `$50.00` |
+| `Divisor_Cero_Contribuyentes` | 1.000,00 | 1 | 0 | min(150,00; 50,00) / 1 = 50,00 | `$50.00` |
+| `Divisor_Cero_Los_Dos` | 1.000,00 | 0 | 0 | min(150,00; 50,00) / 1 = 50,00 | `$50.00` |
 | `Importe_Cero` | 0,00 | 1 | 1 | 0,00 | `$0.00` |
 | `Importe_Un_Centimo` | 0,01 | 1 | 1 | 0,0015 -> 0,00 | `$0.00` |
 
@@ -724,12 +724,13 @@ redondeo único y las clases de entrada `negative_money`, `zero_divisor` y
 declaration scope Test_Oracle_LR_W2LR08_Bi_Bicicleta_Simple:
   output result scope LaRioja_vehicle_deductions.LaRiojaBicycleDeduction
 scope Test_Oracle_LR_W2LR08_Bi_Bicicleta_Simple:
-  # Art. 32.13: 15 % x 1.000,00 = 150,00, por debajo del «límite máximo de 50 euros por
-  # vehículo». Un titular de la factura y una sola declaración.
+  # Art. 32.13: 15 % x 1.000,00 = 150,00, pero la deducción lleva «un límite máximo de 50
+  # euros por vehículo», así que se queda en 50,00. Un titular de la factura y una sola
+  # declaración, de modo que el límite no se prorratea.
   definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $1,000.00 }]
   definition result.invoice_holders equals 1
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.bicycle_deduction = $150.00
+  assertion result.bicycle_deduction = $50.00
 ```
 
 ```catala
@@ -817,11 +818,13 @@ declaration scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Dos_Titulares:
 scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Dos_Titulares:
   # Manual de Renta 2025: «Cuando haya más de un titular de la factura, el importe
   # satisfecho y el límite máximo de deducción por vehículo se prorrateará entre ellos».
-  # 15 % x 1.000,00 = 150,00 entre 2 titulares -> 75,00.
+  # 15 % x 1.000,00 = 150,00, que el límite de 50,00 acota, y los dos se dividen entre los
+  # 2 titulares: min(150,00; 50,00) / 2 = 25,00. Prorratear solo el importe daría 75,00 y
+  # no prorratear el límite, 50,00.
   definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $1,000.00 }]
   definition result.invoice_holders equals 2
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.bicycle_deduction = $75.00
+  assertion result.bicycle_deduction = $25.00
 ```
 
 ```catala
@@ -831,11 +834,12 @@ declaration scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Gananciales_Individuales:
 scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Gananciales_Individuales:
   # Art. 32.13: «En el caso de matrimonios en régimen de gananciales que presenten
   # declaraciones individuales, se prorrateará el importe de las deducciones por partes
-  # iguales». 150,00 entre 2 -> 75,00.
+  # iguales». 15 % x 1.000,00 = 150,00, acotado en el límite de 50,00 por vehículo; entre
+  # los 2 cónyuges -> 25,00.
   definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $1,000.00 }]
   definition result.invoice_holders equals 1
   definition result.taxpayers_sharing_deduction equals 2
-  assertion result.bicycle_deduction = $75.00
+  assertion result.bicycle_deduction = $25.00
 ```
 
 ```catala
@@ -843,12 +847,12 @@ scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Gananciales_Individuales:
 declaration scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Dos_Titulares_Y_Gananciales:
   output result scope LaRioja_vehicle_deductions.LaRiojaBicycleDeduction
 scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Dos_Titulares_Y_Gananciales:
-  # Los dos prorrateos se acumulan: 15 % x 1.000,00 = 150,00; entre 2 titulares -> 75,00;
-  # y por partes iguales entre los 2 cónyuges -> 37,50.
+  # Los dos prorrateos se acumulan sobre el importe y sobre el límite: 15 % x 1.000,00 =
+  # 150,00, acotado en 50,00; entre 2 titulares y 2 cónyuges -> 50,00 / 4 = 12,50.
   definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $1,000.00 }]
   definition result.invoice_holders equals 2
   definition result.taxpayers_sharing_deduction equals 2
-  assertion result.bicycle_deduction = $37.50
+  assertion result.bicycle_deduction = $12.50
 ```
 
 ```catala
@@ -897,12 +901,13 @@ scope Test_Oracle_LR_W2LR08_Bi_Prorrateo_Dos_Bicicletas_Dos_Por_Dos:
 declaration scope Test_Oracle_LR_W2LR08_Bi_Redondeo_Mitad_Al_Alza:
   output result scope LaRioja_vehicle_deductions.LaRiojaBicycleDeduction
 scope Test_Oracle_LR_W2LR08_Bi_Redondeo_Mitad_Al_Alza:
-  # Caso de redondeo: 15 % x 1.000,10 = 150,015, que al céntimo más próximo y mitad al
-  # alza es 150,02. Truncar daría 150,01 y se vería aquí (ADR 003 §3.d.1).
-  definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $1,000.10 }]
+  # Caso de redondeo con el límite de 50,00 fuera de juego: 15 % x 200,10 = 30,015, que al
+  # céntimo más próximo y mitad al alza es 30,02 (truncar daría 30,01, ADR 003 §3.d.1). Con
+  # una base mayor el límite de 50,00 borraría el redondeo y el caso no probaría nada.
+  definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $200.10 }]
   definition result.invoice_holders equals 1
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.bicycle_deduction = $150.02
+  assertion result.bicycle_deduction = $30.02
 ```
 
 ```catala
@@ -950,12 +955,12 @@ scope Test_Oracle_LR_W2LR08_Bi_Lista_Vacia_Con_Prorrateo:
 declaration scope Test_Oracle_LR_W2LR08_Bi_Singleton_Con_Prorrateo:
   output result scope LaRioja_vehicle_deductions.LaRiojaBicycleDeduction
 scope Test_Oracle_LR_W2LR08_Bi_Singleton_Con_Prorrateo:
-  # empty_and_singleton_list (un solo elemento) con 2 titulares: 15 % x 1.000,00 = 150,00
-  # -> / 2 = 75,00.
+  # empty_and_singleton_list (un solo elemento) con 2 titulares: 15 % x 1.000,00 = 150,00,
+  # acotado en el límite de 50,00 por vehículo y dividido entre los 2 titulares -> 25,00.
   definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $1,000.00 }]
   definition result.invoice_holders equals 2
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.bicycle_deduction = $75.00
+  assertion result.bicycle_deduction = $25.00
 ```
 
 ```catala
@@ -990,11 +995,11 @@ declaration scope Test_Oracle_LR_W2LR08_Bi_Divisor_Cero_Titulares:
 scope Test_Oracle_LR_W2LR08_Bi_Divisor_Cero_Titulares:
   # zero_divisor: el número de titulares de la factura a 0 está fuera de contrato, pero
   # el divisor se blinda con Integer.max of (n, 1) y se comporta como un titular:
-  # 15 % x 1.000,00 / 1 = 150,00 (nunca un importe indefinido ni 0,00).
+  # min(15 % x 1.000,00 = 150,00; 50,00) / 1 = 50,00 (nunca un importe indefinido ni 0,00).
   definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $1,000.00 }]
   definition result.invoice_holders equals 0
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.bicycle_deduction = $150.00
+  assertion result.bicycle_deduction = $50.00
 ```
 
 ```catala
@@ -1003,11 +1008,11 @@ declaration scope Test_Oracle_LR_W2LR08_Bi_Divisor_Cero_Contribuyentes:
   output result scope LaRioja_vehicle_deductions.LaRiojaBicycleDeduction
 scope Test_Oracle_LR_W2LR08_Bi_Divisor_Cero_Contribuyentes:
   # zero_divisor: el número de contribuyentes que comparten la deducción a 0 se blinda
-  # igual con Integer.max of (n, 1): 150,00 / 1 = 150,00.
+  # igual con Integer.max of (n, 1): min(150,00; 50,00) / 1 = 50,00.
   definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $1,000.00 }]
   definition result.invoice_holders equals 1
   definition result.taxpayers_sharing_deduction equals 0
-  assertion result.bicycle_deduction = $150.00
+  assertion result.bicycle_deduction = $50.00
 ```
 
 ```catala
@@ -1015,12 +1020,12 @@ scope Test_Oracle_LR_W2LR08_Bi_Divisor_Cero_Contribuyentes:
 declaration scope Test_Oracle_LR_W2LR08_Bi_Divisor_Cero_Los_Dos:
   output result scope LaRioja_vehicle_deductions.LaRiojaBicycleDeduction
 scope Test_Oracle_LR_W2LR08_Bi_Divisor_Cero_Los_Dos:
-  # zero_divisor en los dos divisores a la vez: Integer.max of (n, 1) en cada uno deja la
-  # deducción íntegra: 15 % x 1.000,00 = 150,00.
+  # zero_divisor en los dos divisores a la vez: Integer.max of (n, 1) en cada uno deja el
+  # importe por vehículo sin prorratear: min(15 % x 1.000,00 = 150,00; 50,00) = 50,00.
   definition result.bicycles equals [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase { -- acquisition_amount: $1,000.00 }]
   definition result.invoice_holders equals 0
   definition result.taxpayers_sharing_deduction equals 0
-  assertion result.bicycle_deduction = $150.00
+  assertion result.bicycle_deduction = $50.00
 ```
 
 ```catala
