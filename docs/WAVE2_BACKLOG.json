@@ -1103,6 +1103,192 @@
       "scope_count": 2
     },
     {
+      "id": "W2-GA-12",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_empty_dwelling_deductions",
+      "title": "Deducción por adecuación de inmuebles vacíos y por el arrendamiento de viviendas vacías",
+      "articles": [
+        "Galicia 5.Veintidós",
+        "Galicia 5.Veintitrés"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_empty_dwelling_deductions",
+      "source_lines": {
+        "adecuacion_inmueble_vacio": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:629-657",
+        "arrendamiento_viviendas_vacias": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:659-677"
+      },
+      "scopes": [
+        "GaliciaEmptyDwellingRefurbishmentDeduction",
+        "GaliciaEmptyDwellingLeaseDeduction"
+      ],
+      "boundary_thresholds": [
+        "$9,000.00",
+        "$3,000.00",
+        "$6,000.00",
+        "$250,000.00",
+        "$700.00",
+        "$500.00",
+        "15 %",
+        "un año",
+        "dos años",
+        "seis meses",
+        "tres años",
+        "tres viviendas",
+        "tercer grado"
+      ],
+      "threshold_articles": {
+        "$9,000.00": "art. 5.Veintidós.2, base máxima por vivienda",
+        "$3,000.00": "art. 5.Veintidós.3, base máxima anual por vivienda",
+        "$6,000.00": "art. 5.Veintidós.5, base máxima total anual con dos o tres viviendas",
+        "$250,000.00": "art. 5.Veintidós.4.d), valor máximo del inmueble",
+        "$700.00": "art. 5.Veintitrés.3.b), precio mensual máximo del alquiler",
+        "$500.00": "art. 5.Veintitrés.1, importe por vivienda",
+        "15 %": "art. 5.Veintidós.1, porcentaje de deducción",
+        "un año": "art. 5.Veintidós.4.a) y art. 5.Veintitrés.3.a) (inmueble vacío al menos un año antes)",
+        "dos años": "art. 5.Veintidós.4.b) (plazo máximo de conclusión de las obras)",
+        "seis meses": "art. 5.Veintidós.4.c) y art. 5.Veintitrés.4) (plazo para arrendar o para el nuevo contrato)",
+        "tres años": "art. 5.Veintidós.6 y art. 5.Veintitrés.4) (duración mínima del arrendamiento)",
+        "tres viviendas": "art. 5.Veintidós.4.g) y art. 5.Veintitrés.3.d)",
+        "tercer grado": "art. 5.Veintidós.4.e) y art. 5.Veintitrés.3.c) (parentesco del arrendatario)"
+      },
+      "edge_classes": [
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaEmptyDwellingRefurbishmentDeduction",
+          "name": "empty_dwelling_refurbishment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaEmptyDwellingLeaseDeduction",
+          "name": "empty_dwelling_lease_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Art. 5.Veintidós: el 15 % se aplica con un solo producto sobre la base acotada (9.000 / 3.000 / 6.000 euros) y se limita después a la cuota íntegra autonómica disponible con `Money.min`, porque los apartados 1 y 7 prohíben que la deducción genere una cuota autonómica negativa.",
+        "Art. 5.Veintitrés: 500 euros por vivienda prorrateados por el porcentaje de participación en la propiedad; el porcentaje se compone en `decimal` y el producto es único (ADR 003 §3.d.1). El suelo de la cuota autonómica se aplica después, en `money`."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Veintidós (siete números con sus letras) y del art. 5.Veintitrés (cinco números con sus letras).",
+        "Los dos scopes reciben la cuota íntegra autonómica (`regional_gross_tax`) porque el texto prohíbe expresamente que la deducción la deje negativa (art. 5.Veintidós.1 y 7, art. 5.Veintitrés.5): es un suelo legal, no un criterio del módulo.",
+        "Las cantidades no deducidas por exceso de base se arrastran a ejercicios siguientes (art. 5.Veintidós.3, 5 y 7): el arrastre es del llamador, el módulo no guarda historial (ADR 003 §4.2).",
+        "`dwellings_leased_in_period` distingue el límite de 3.000 euros por vivienda del de 6.000 euros cuando conviven dos o tres viviendas; los requisitos de los apartados 4 y 3 (vacía un año, obras, plazos, valor catastral, parentesco y número de viviendas) entran como un solo hecho acreditado."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_empty_dwelling_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_empty_dwelling_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_empty_dwelling_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaEmptyDwellingRefurbishmentDeduction:\n  # Art. 5.Veintidós.1: «el 15 % de las cantidades satisfechas por las obras de reparación\n  # y conservación [...] en el periodo impositivo en que se constituya el arrendamiento».\n  input works_deduction_base content money\n  # Art. 5.Veintidós.3 y 5: base máxima anual de 3.000 euros por vivienda, ampliable a\n  # 6.000 euros cuando convivan en el tiempo dos o tres viviendas.\n  input dwellings_leased_in_period content integer\n  # Art. 5.Veintidós.4: vacía durante al menos un año, obras concluidas en dos años,\n  # arrendada en seis meses, valor no superior a 250.000 euros, arrendatario no pariente\n  # hasta el tercer grado y un máximo de tres viviendas.\n  input requirements_met content boolean\n  # Art. 5.Veintidós.1 y 7: «La aplicación de la deducción no podrá dar como resultado una\n  # cuota autonómica negativa». El suelo se aplica con `Money.min` sobre la cuota.\n  input regional_gross_tax content money\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  internal deduction_before_quota_limit content money\n  output empty_dwelling_refurbishment_deduction content money\n\ndeclaration scope GaliciaEmptyDwellingLeaseDeduction:\n  # Art. 5.Veintitrés.1: «podrán deducir 500 euros por vivienda de la cuota íntegra\n  # autonómica del primer período impositivo en que pongan en arrendamiento la vivienda».\n  input vacant_dwellings_leased content integer\n  # Art. 5.Veintitrés.2: «El importe de la deducción se prorrateará en función del\n  # porcentaje de participación en la propiedad del inmueble».\n  input ownership_share content decimal\n  # Art. 5.Veintitrés.3.b): «el precio mensual del alquiler [...] no supere los 700 euros».\n  input monthly_rent content money\n  # Art. 5.Veintitrés.3: vacía un año antes, arrendatario no pariente hasta el tercer\n  # grado y un máximo de tres viviendas.\n  input requirements_met content boolean\n  # Art. 5.Veintitrés.5: la deducción no puede generar una cuota autonómica negativa.\n  input regional_gross_tax content money\n  internal deduction_before_share content money\n  output empty_dwelling_lease_deduction content money",
+      "catala_metadata_sha256": "fb443f2a9a138f44a85ffce0246e0834affe014f98150f952d2cf57dfbb137e0",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-GA-13",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_subsidy_deductions",
+      "title": "Deducción de subvenciones por incendios forestales, ELA y talidomida mediante los tipos medios de gravamen",
+      "articles": [
+        "Galicia 5.Dieciséis",
+        "Galicia 5.Veinticuatro",
+        "Galicia 5.Veintiséis"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_subsidy_deductions",
+      "source_lines": {
+        "incendios_forestales": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:555-559",
+        "ela": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:679-681",
+        "talidomida": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:701-703"
+      },
+      "scopes": [
+        "GaliciaForestFireSubsidyDeduction",
+        "GaliciaAlsSubsidyDeduction",
+        "GaliciaThalidomideAidDeduction"
+      ],
+      "boundary_thresholds": [],
+      "threshold_articles": {},
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaForestFireSubsidyDeduction",
+          "name": "forest_fire_subsidy_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaAlsSubsidyDeduction",
+          "name": "als_subsidy_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaThalidomideAidDeduction",
+          "name": "thalidomide_aid_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaForestFireSubsidyDeduction",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal",
+          "from": "W2-GA-01",
+          "from_scope": "GaliciaGeneralScale",
+          "from_name": "regional_general_average_tax_rate",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        },
+        {
+          "scope": "GaliciaAlsSubsidyDeduction",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal",
+          "from": "W2-GA-01",
+          "from_scope": "GaliciaGeneralScale",
+          "from_name": "regional_general_average_tax_rate",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        },
+        {
+          "scope": "GaliciaThalidomideAidDeduction",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal",
+          "from": "W2-GA-01",
+          "from_scope": "GaliciaGeneralScale",
+          "from_name": "regional_general_average_tax_rate",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        }
+      ],
+      "rounding_notes": [
+        "Los tres scopes multiplican un tipo (fracción en [0, 1], cuatro decimales) por un importe: un solo producto y una sola conversión a `money` (ADR 003 §3.e.3). Si el tipo es `Absent` —base liquidable general cero (ADR 003 §3.e.4)— la deducción es $0, porque no hay cuota que devolver.",
+        "Prohibido reconstruir el tipo medio dentro del módulo: se recibe ya calculado del art. 74.2 (W2-GA-01) para que el redondeo del tipo sea el único legal."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Dieciséis (dos párrafos), del art. 5.Veinticuatro (un párrafo) y del art. 5.Veintiséis (un párrafo).",
+        "Los tres apartados describen la misma mecánica: cuando el contribuyente integra en la base imponible general una subvención o ayuda pública, la deducción es «el resultado de aplicar los tipos medios de gravamen al importe de la subvención en la base liquidable». El tipo que corresponde es el medio general autonómico (art. 74.2), porque la subvención se integra en la base general; el tipo del ahorro no interviene.",
+        "Art. 5.Dieciséis exige que la ayuda sea de las incluidas en el Decreto 76/2025, que no está fijado en `sources/`: la subsunción entra como hecho acreditado del llamador (ADR 003 §4.2).",
+        "Art. 5.Veinticinco (libros de texto) tiene su propio ticket (W2-GA-14) porque su estructura es un porcentaje con tope, no un tipo medio."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_subsidy_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_subsidy_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaForestFireSubsidyDeduction:\n  # Art. 5.Dieciséis: subvenciones del Decreto 76/2025 por los incendios forestales de\n  # 2025 integradas en la base imponible general.\n  input subsidy_deduction_base content money\n  # Art. 5.Dieciséis, párrafo segundo: «el resultado de aplicar los tipos medios de\n  # gravamen al importe de la subvención en la base liquidable». El tipo que corresponde\n  # es el general autonómico (Galicia_scale, art. 74.2 LIRPF).\n  input regional_general_average_tax_rate content optional of decimal\n  output forest_fire_subsidy_deduction content money\n\ndeclaration scope GaliciaAlsSubsidyDeduction:\n  # Art. 5.Veinticuatro: ayudas públicas a personas con diagnóstico de esclerosis lateral\n  # amiotrófica o con sus fenotipos, integradas en la base imponible general.\n  input subsidy_deduction_base content money\n  # Art. 5.Veinticuatro: «aplicar los tipos medios de gravamen al importe de la subvención\n  # o ayuda pública en la base liquidable» (tipo medio general autonómico).\n  input regional_general_average_tax_rate content optional of decimal\n  output als_subsidy_deduction content money\n\ndeclaration scope GaliciaThalidomideAidDeduction:\n  # Art. 5.Veintiséis: ayuda pública a las personas afectadas por la talidomida en España\n  # durante el período 1950-1985, integrada en la base imponible general.\n  input subsidy_deduction_base content money\n  # Art. 5.Veintiséis: «aplicar los tipos medios de gravamen al importe de la ayuda\n  # pública en la base liquidable» (tipo medio general autonómico).\n  input regional_general_average_tax_rate content optional of decimal\n  output thalidomide_aid_deduction content money",
+      "catala_metadata_sha256": "1cf13a01026435fb611f5774bd70a98e5090efdb8b40fc8b87c89131c91c4225",
+      "scope_count": 3
+    },
+    {
       "id": "W2-M-01",
       "ccaa": "madrid",
       "wave": 2,
@@ -1902,6 +2088,149 @@
       ],
       "catala_metadata": "declaration scope MadridDepopulationHousingAcquisitionDeduction:\n  # Art. 10 ter: 10 % del precio de adquisición, prorrateado por décimas\n  # partes en el período y los nueve siguientes, con el límite anual de\n  # 1.546,50 euros.\n  input taxpayer_age content integer\n  input acquisition_price content money\n  input municipality_population content integer\n  input residence_maintained content boolean\n  input articles_10_to_13_bis_income_limit_met content boolean\n  internal deduction_tenths content integer\n  internal deduction_amount content decimal\n  output depopulation_housing_acquisition_deduction content money\n\ndeclaration scope MadridBirthOrAdoptionHousingDeduction:\n  # Art. 13.1: 10 % del precio de adquisición, prorrateado por décimas partes\n  # en el período y los nueve siguientes, con el límite anual de 1.546,50 euros.\n  input acquisition_price content money\n  input articles_10_to_13_bis_income_limit_met content boolean\n  internal deduction_tenths content integer\n  internal deduction_amount content decimal\n  output birth_or_adoption_housing_deduction content money\n",
       "catala_metadata_sha256": "d14afb12916bf534333faaa15687ed2ff7afdafa921574bee38c818dc7344757"
+    },
+    {
+      "id": "W2-M-11",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Deducción por gastos educativos y por cuidado de hijos menores de tres años, mayores dependientes y personas con discapacidad (arts. 11 y 11 bis)",
+      "module_name": "Madrid_education_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_education_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_education_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_education_deductions_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 11",
+        "CCAA_MADRID 11 bis"
+      ],
+      "scopes": [
+        "MadridEducationExpensesDeduction",
+        "MadridHouseholdEmployeeContributionsDeduction"
+      ],
+      "using_modules": [],
+      "produces": [
+        {
+          "scope": "MadridEducationExpensesDeduction",
+          "name": "education_expenses_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MadridHouseholdEmployeeContributionsDeduction",
+          "name": "household_employee_contributions_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MadridEducationExpensesDeduction",
+          "name": "articles_10_to_13_bis_income_limit_met",
+          "type": "boolean",
+          "from": "W2-M-17",
+          "from_scope": "MadridDeductionsIncomeLimits",
+          "from_name": "articles_10_to_13_bis_income_limit_met",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        },
+        {
+          "scope": "MadridHouseholdEmployeeContributionsDeduction",
+          "name": "articles_10_to_13_bis_income_limit_met",
+          "type": "boolean",
+          "from": "W2-M-17",
+          "from_scope": "MadridDeductionsIncomeLimits",
+          "from_name": "articles_10_to_13_bis_income_limit_met",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        }
+      ],
+      "boundary_thresholds": [
+        "$412.40",
+        "$927.90",
+        "$1,031.00",
+        "$463.95",
+        "$618.60",
+        "15%",
+        "5%",
+        "25%",
+        "40%"
+      ],
+      "edge_classes": [
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 11.3: 15 por ciento de los gastos de escolaridad y de enseñanza de idiomas y 5 por ciento de los gastos de adquisición de vestuario de uso exclusivo escolar. Art. 11.2: la base se minora en las becas y ayudas que cubran esos gastos; si la minoración deja la base en cero o negativa, la deducción es cero (se acota a `$0` porque la ley habla de una base de deducción, no de un importe negativo).",
+        "Art. 11.4: la cantidad a deducir no excede de 412,40 euros por hijo; si hay derecho a la deducción por gastos de escolaridad el límite se eleva a 927,90 euros; y en el primer ciclo de Educación Infantil el límite es de 1.031 euros por hijo. Los tres topes conviven: se eligen por hijo y se aplican con `Money.min`.",
+        "Art. 11.5: prorrateo por partes iguales cuando el hijo convive con ambos padres o ascendientes y la tributación es individual (`Fiscal_types.FilingMode`). Porcentajes y prorrateo se componen en `decimal` y se redondean una sola vez (ADR 003 §3.d.1).",
+        "Art. 11 bis.1: 25 por ciento de las cuotas ingresadas por el Sistema Especial de Empleados de Hogar, con el límite de 463,95 euros anuales; 40 por ciento con el límite de 618,60 euros cuando el contribuyente es titular de una familia numerosa.",
+        "Art. 11 bis.2: la deducción solo alcanza a las cotizaciones de los meses en que concurra alguna de las circunstancias de las letras a) a d). El reparto mensual lo aporta el llamador ya resuelto (ADR 003 §2.3: el módulo no reconstruye cuándo nace el derecho); el scope recibe el importe de las cuotas de esos meses.",
+        "Artes. 11.2 y 11 bis.3: los requisitos personales (etapas educativas, grados de dependencia o discapacidad, convivencia de más de 183 días, rentas no superiores a 8.000 euros) los aporta el llamador; el módulo solo aplica los porcentajes y los topes."
+      ],
+      "catala_metadata": "declaration structure MadridStudentEducationExpenses:\n  data schooling_and_languages_amount content money\n  data school_uniform_amount content money\n  data first_cycle_infant_education content boolean\n  data grants_covering_expenses content money\n  data taxpayers_sharing_deduction content integer\n\ndeclaration scope MadridEducationExpensesDeduction:\n  # Art. 11: 15 % de los gastos de escolaridad y de enseñanza de idiomas y 5 %\n  # del vestuario escolar, con los límites de 412,40, 927,90 y 1.031 euros por\n  # cada hijo o descendiente.\n  input students content list of MadridStudentEducationExpenses\n  input articles_10_to_13_bis_income_limit_met content boolean\n  internal amount_per_student content list of decimal\n  output education_expenses_deduction content money\n\ndeclaration scope MadridHouseholdEmployeeContributionsDeduction:\n  # Art. 11 bis: 25 % de las cuotas ingresadas del Sistema Especial de\n  # Empleados de Hogar (40 % si el contribuyente es titular de una familia\n  # numerosa), con los límites de 463,95 y 618,60 euros anuales.\n  input household_employee_contributions content money\n  input large_family_titleholder content boolean\n  input articles_10_to_13_bis_income_limit_met content boolean\n  internal deduction_amount content decimal\n  output household_employee_contributions_deduction content money\n",
+      "catala_metadata_sha256": "24d3820ff8840273a66c6517a939a0ee4980b7445941d919a106c3ae866b3fd5"
+    },
+    {
+      "id": "W2-M-12",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Deducción por el incremento de los costes de la financiación ajena de la vivienda habitual y por intereses de préstamos de jóvenes menores de 30 años (arts. 10 y 12)",
+      "module_name": "Madrid_mortgage_interest_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_mortgage_interest_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_mortgage_interest_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_mortgage_interest_deductions_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 10",
+        "CCAA_MADRID 12"
+      ],
+      "scopes": [
+        "MadridMortgageCostIncreaseDeduction",
+        "MadridYoungMortgageInterestDeduction"
+      ],
+      "using_modules": [],
+      "produces": [
+        {
+          "scope": "MadridMortgageCostIncreaseDeduction",
+          "name": "mortgage_cost_increase_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MadridYoungMortgageInterestDeduction",
+          "name": "young_mortgage_interest_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MadridMortgageCostIncreaseDeduction",
+          "name": "articles_10_to_13_bis_income_limit_met",
+          "type": "boolean",
+          "from": "W2-M-17",
+          "from_scope": "MadridDeductionsIncomeLimits",
+          "from_name": "articles_10_to_13_bis_income_limit_met",
+          "status": "pending",
+          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+        }
+      ],
+      "boundary_thresholds": [
+        "$300.00",
+        "$390,000.00",
+        "$1,031.00",
+        "25%",
+        "30"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 10.2: la deducción es el 25 por ciento del exceso de los intereses satisfechos sobre los que se habrían satisfecho aplicando el euríbor de diciembre de 2022, con el límite de 300 euros anuales. El exceso puede ser negativo (si el euríbor de referencia supera el tipo del préstamo): se acota a `$0` con `Money.max`, que es la clase `negative_money`.",
+        "Art. 10.3: solo hay derecho si el precio de adquisición, sin gastos ni tributos, es igual o inferior a 390.000,00 euros («igual o inferior» es `<=`, ADR 003 §1.1).",
+        "Art. 10.4: la deducción es incompatible con la del art. 12. La elección la hace el contribuyente y llega como `article_12_deduction_applied`; la incompatibilidad se modela con `label` propio y `exception` sobre la regla del art. 10, nunca con una condición negativa en la regla general (AGENTS.md §1.2 y ADR 003 §4.3).",
+        "Art. 12.1: 25 por ciento de los intereses satisfechos por préstamos hipotecarios para la vivienda habitual de menores de treinta años, con el límite de 1.031 euros anuales. Art. 12.2: solo por los intereses devengados hasta el mes anterior a aquel en que el contribuyente cumpla los treinta años; el reparto mensual de los intereses lo aporta el llamador (ADR 003 §2.3).",
+        "Cadena en `decimal` (exceso × porcentaje) y un solo redondeo a `money` (ADR 003 §3.d.1); los topes con `Money.min`.",
+        "El límite de base imponible del art. 18.2 se aplica solo al art. 10; el art. 12 no está en la enumeración del art. 18.2."
+      ],
+      "catala_metadata": "declaration scope MadridMortgageCostIncreaseDeduction:\n  # Art. 10: 25 % del exceso de intereses sobre los que resultarían del euríbor\n  # de diciembre de 2022, con el límite de 300 euros anuales y precio de\n  # adquisición igual o inferior a 390.000,00 euros. El art. 10.4 la declara\n  # incompatible con la deducción del art. 12.\n  input interest_paid content money\n  input interest_at_december_2022_euribor content money\n  input acquisition_price content money\n  input articles_10_to_13_bis_income_limit_met content boolean\n  input article_12_deduction_applied content boolean\n  internal excess_interest content decimal\n  internal deduction_amount content decimal\n  output mortgage_cost_increase_deduction content money\n\ndeclaration scope MadridYoungMortgageInterestDeduction:\n  # Art. 12: 25 % de los intereses satisfechos, con el límite de 1.031 euros\n  # anuales, por los intereses devengados hasta el mes anterior a aquel en que\n  # el contribuyente cumpla los treinta años.\n  input taxpayer_age content integer\n  input interest_paid content money\n  internal deduction_amount content decimal\n  output young_mortgage_interest_deduction content money\n",
+      "catala_metadata_sha256": "db63784b286be9dce5235afc9fb82beeddd14575e5e79a20a6f07c4b129e27cc"
     }
   ]
 }

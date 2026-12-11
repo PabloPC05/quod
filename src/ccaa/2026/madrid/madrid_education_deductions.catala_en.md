@@ -187,7 +187,9 @@ scope MadridEducationExpensesDeduction:
        let uniform_base equals
          (if student.first_cycle_infant_education then 0.00
           else Decimal.max of 0.00,
-            (uniform_amount - (Decimal.max of 0.00, (grants_amount - schooling_amount)))) in
+            (uniform_amount
+             - (Decimal.max of 0.00,
+                (grants_amount - (Decimal.max of 0.00, schooling_amount))))) in
        # Art. 11.3: «a) El 15 por ciento de los gastos de escolaridad y de enseñanza de idiomas. b) El
        # 5 por ciento de los gastos de adquisición de vestuario de uso exclusivo escolar».
        let percentage_amount equals (15% * schooling_base) + (5% * uniform_base) in

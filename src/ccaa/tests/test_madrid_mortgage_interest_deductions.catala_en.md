@@ -3,6 +3,8 @@
 # Tests (Coder) — W2-M-12 Deducción por el incremento de los costes de la financiación ajena de la vivienda habitual y por intereses de préstamos de jóvenes menores de 30 años (arts. 10 y 12)
 
 Cubre los cinco umbrales del ticket: el tope de **300,00 euros** del art. 10.2, el precio de
+
+El punto `u+0,01` de los dos topes no es alcanzable como salida: $300.01 y $1,031.01 se recortan a $300.00 y $1,031.00 en cuanto el producto los supera, así que la frontera se prueba en `u-0,01` y `u` en la salida y en el importe de entrada que hace morder el tope.
 adquisición de **390.000,00 euros** del art. 10.3, el tope de **1.031,00 euros** y la edad de
 **treinta años** del art. 12 y el porcentaje del **25 por ciento** de los dos preceptos.
 

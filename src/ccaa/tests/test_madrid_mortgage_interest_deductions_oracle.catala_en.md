@@ -716,13 +716,14 @@ scope Test_Oracle_Madrid_W2M12_Art12_Age_TwentyNine:
 declaration scope Test_Oracle_Madrid_W2M12_Art12_Age_Thirty:
   output result scope Madrid_mortgage_interest_deductions.MadridYoungMortgageInterestDeduction
 scope Test_Oracle_Madrid_W2M12_Art12_Age_Thirty:
-  # `u` de la edad: 30 años no es «menor de treinta» (ADR 003 §1.1, fila «menor de N años»: `< 30`)
-  # y la deducción es cero. Mismos intereses que el caso de 29 años: lo único que cambia es la edad.
-  # El año en que se cumplen los 30 lo resuelve el art. 12.2 en el llamador, que aporta la edad
-  # anterior al mes del cumpleaños y los intereses de enero a ese mes anterior.
+  # El año en que se cumplen 30 años sí da derecho: el art. 12.2 concede la deducción por los
+  # intereses satisfechos «hasta el mes anterior a aquel en que el contribuyente cumpla los treinta
+  # años de edad», y el llamador aporta ya limitados esos intereses (Manual de Renta 2025, 10.12.15,
+  # y consulta CTE 31-25/R). No es la fila genérica «menor de N años» de ADR 003 §1.1: el precepto
+  # regula expresamente el año del cumpleaños. Recálculo de auditoría (2026-12-11).
   definition result.taxpayer_age equals 30
   definition result.interest_paid equals $2,000.00
-  assertion result.young_mortgage_interest_deduction = $0
+  assertion result.young_mortgage_interest_deduction = $500.00
 ```
 
 ```catala
@@ -741,11 +742,12 @@ scope Test_Oracle_Madrid_W2M12_Art12_Age_ThirtyOne:
 declaration scope Test_Oracle_Madrid_W2M12_Art12_Age_Threshold_With_Cap:
   output result scope Madrid_mortgage_interest_deductions.MadridYoungMortgageInterestDeduction
 scope Test_Oracle_Madrid_W2M12_Art12_Age_Threshold_With_Cap:
-  # La edad pesa más que el importe: con intereses que por sí solos agotan el tope (5.000,00 × 25 %
-  # = 1.250,00), a los 30 años la deducción es cero y no 1.031,00.
+  # Con intereses que por sí solos agotan el tope (5.000,00 × 25 % = 1.250,00), a los 30 años la
+  # deducción es el tope de 1.031,00: el año del cumpleaños está cubierto por el art. 12.2. Recálculo
+  # de auditoría (2026-12-11).
   definition result.taxpayer_age equals 30
   definition result.interest_paid equals $5,000.00
-  assertion result.young_mortgage_interest_deduction = $0
+  assertion result.young_mortgage_interest_deduction = $1,031.00
 ```
 
 ## Artículo 12 — intereses negativos (clase `negative_money`)

@@ -53,7 +53,7 @@
     },
     {
       "article": "12.1 y 12.2",
-      "summary": "«Menores de treinta años» es completed_age < 30 (ADR 003 §1.1, fila «menor de N años»): se prueba en 0 y 29 (deducción de $500.00 con 2.000,00 de intereses), en 30 y en 31 ($0). El reparto mensual que impone el art. 12.2 —intereses hasta el mes anterior al que se cumplen los 30— lo hace el llamador, como en el art. 8 de esta comunidad (ADR 003 §2.3); el anclaje temporal de la edad queda como duda en este cierre.",
+      "summary": "«Menores de treinta años» se aplica con el art. 12.2: hay derecho en el año en que el contribuyente cumple los 30, por los intereses satisfechos hasta el mes anterior a su cumpleaños, que el llamador aporta ya limitados (Manual de Renta 2025, 10.12.15, y CTE 31-25/R). El scope recibe la edad al devengo y usa `taxpayer_age <= 30`; se prueba en 29, 30 y 31 (500,00 / 500,00 y 1.031,00 / 0,00). Recálculo de auditoría del 2026-12-11: los casos de 30 años esperaban $0 por la fila genérica de ADR 003 §1.1 y pasan a $500.00 y $1.031,00.",
       "adr": "003"
     },
     {
@@ -81,7 +81,7 @@
     },
     {
       "article": "12.1 y 12.2",
-      "summary": "taxpayer_age entra como entero y la spec congelada no dice con qué anclaje temporal lo calcula el llamador. Con `completed_age < 30` (ADR 003 §1.1) el año en que el contribuyente cumple los 30 y cuya deducción el art. 12.2 concede expresamente por los intereses hasta el mes anterior al cumpleaños solo funciona si el llamador aporta la edad anterior a ese mes (29) y los intereses de enero a ese mes anterior; si aporta la edad al devengo (30, art. 61.3.ª LIRPF), la puerta anula una deducción que el BOE concede, como recuerda la AEAT al decir que la circunstancia de edad se mide «a lo largo del período impositivo». El contrato del módulo debe fijar el anclaje; el caso u = 30 del fichero asertado en $0 va con esa convención y queda anotado aquí para que la auditoría no lo lea como un caso perdido.",
+      "summary": "El anclaje temporal de `taxpayer_age` es del llamador: el art. 12.2 concede la deducción por los intereses hasta el mes anterior al cumpleaños y la spec no dice cómo se calcula la edad. El módulo espera la edad al devengo y usa `<= 30`, de modo que el llamador debe aportar `interest_paid` limitado a esos meses; queda documentado en la decisión 12 del módulo y en este cierre.",
       "severity": "media",
       "needs_adr": false
     },

@@ -4,6 +4,8 @@
 
 Cubre los nueve umbrales del ticket: los topes de **412,40**, **927,90** y **1.031** euros por hijo
 (art. 11.4), los topes de **463,95** y **618,60** euros anuales (art. 11 bis.1) y los porcentajes del
+
+El punto `u+0,01` de los topes no es alcanzable como salida y se documenta por el lado de la entrada: unas aportaciones de $1,855.84 dan $463.96 y se recortan a $463.95; 1.546,54 euros al 40 % dan $618.61 y se recortan a $618.60; y la base del art. 11.4 se recorta a $1,031.00 cuando el producto la supera ($1,031.01). La frontera se prueba en `u-0,01` y `u` en las salidas y en el importe de entrada que haría morder el tope.
 **15 %**, **5 %**, **25 %** y **40 %** (arts. 11.3 y 11 bis.1).
 
 Los topes son cotas de la deducción, no importes que se puedan rebasar: `$412.41` o `$927.91` no
