@@ -327,7 +327,7 @@ scope Test_W2IB14_7ter_Tope_Dos_Mil_Mas_Un_Centimo:
   definition result.destination_island equals OtherIsland
   definition result.days_at_destination equals 365
   definition result.period_days equals 365
-  # El 40 % de 5.000,03 son 2.000,012: el tope corta el exceso de céntimo.
+  # El 40 % de 5.000,03 son 2.000,012, que en `money` es $2,000.01 — el primer céntimo por encima del tope de 2.000 euros — y el tope lo deja en 2.000,00.
   assertion result.hard_to_fill_post_deduction = $2,000.00
 ```
 ```catala
@@ -703,5 +703,149 @@ scope Test_W2IB14_7ter_Base_Repartida_General_Y_Ahorro:
   definition result.days_at_destination equals 365
   definition result.period_days equals 365
   # Los dos umbrales del apartado 3 se aplican sobre la base imponible total: 30.000 + 3.000,01 = 33.000,01 baja el tope a 1.000.
+  assertion result.hard_to_fill_post_deduction = $1,000.00
+```
+
+## Fronteras de los cuatro topes del apartado 5 y de los tres límites de renta
+
+Cada tope del art. 7 ter.5 es un máximo, así que por encima de él el importe no crece: el punto
+`u + 0,01` de cada tope se prueba con el gasto cuyo 40 % ya lo rebasa —`2,5 × u + 0,02` euros, cuyo
+40 % son `u` + 0,008, es decir `u` + 0,01 redondeado a céntimos— y con la aserción en el tope. El
+punto `u - 0,01` sale del gasto que deja el 40 % un céntimo decimal por debajo, y el `u` exacto está
+en los casos de cada tope. Los tres límites de renta se prueban en el céntimo que aún cabe dentro
+del límite.
+
+```catala
+#[test]
+declaration scope Test_W2IB14_7ter_Tope_Mil_Menos_Un_Centimo:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
+scope Test_W2IB14_7ter_Tope_Mil_Menos_Un_Centimo:
+  definition result.eligible_expenses equals $2,499.98
+  definition result.general_tax_base equals $40,000
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.destination_island equals OtherIsland
+  definition result.days_at_destination equals 365
+  definition result.period_days equals 365
+  # Art. 7 ter.3, párrafo segundo: el 40 % de 2.499,98 son 999,992, un céntimo decimal por debajo del tope de 1.000 euros del segundo escalón.
+  assertion result.hard_to_fill_post_deduction = $999.99
+```
+```catala
+#[test]
+declaration scope Test_W2IB14_7ter_Mallorca_Tope_Mil_Cuatrocientos_Menos_Un_Centimo:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
+scope Test_W2IB14_7ter_Mallorca_Tope_Mil_Cuatrocientos_Menos_Un_Centimo:
+  definition result.eligible_expenses equals $3,499.98
+  definition result.general_tax_base equals $30,000
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.destination_island equals Mallorca
+  definition result.days_at_destination equals 365
+  definition result.period_days equals 365
+  # Art. 7 ter.5: el 40 % de 3.499,98 son 1.399,992, un céntimo decimal por debajo de los 1.400 euros del tope de Mallorca.
+  assertion result.hard_to_fill_post_deduction = $1,399.99
+```
+```catala
+#[test]
+declaration scope Test_W2IB14_7ter_Mallorca_Tope_Mil_Cuatrocientos_Sobre_El_Tope:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
+scope Test_W2IB14_7ter_Mallorca_Tope_Mil_Cuatrocientos_Sobre_El_Tope:
+  definition result.eligible_expenses equals $3,500.02
+  definition result.general_tax_base equals $30,000
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.destination_island equals Mallorca
+  definition result.days_at_destination equals 365
+  definition result.period_days equals 365
+  # Art. 7 ter.5: el 40 % de 3.500,02 son 1.400,008, que en `money` es $1,400.01 — el primer céntimo por encima de los 2.000 × 0,7 del tope de Mallorca — y el tope lo deja en 1.400,00.
+  assertion result.hard_to_fill_post_deduction = $1,400.00
+```
+```catala
+#[test]
+declaration scope Test_W2IB14_7ter_Mallorca_Tope_Setecientos_Mas_Un_Centimo:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
+scope Test_W2IB14_7ter_Mallorca_Tope_Setecientos_Mas_Un_Centimo:
+  definition result.eligible_expenses equals $1,750.02
+  definition result.general_tax_base equals $40,000
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.destination_island equals Mallorca
+  definition result.days_at_destination equals 365
+  definition result.period_days equals 365
+  # Art. 7 ter.5: el 40 % de 1.750,02 son 700,008, que en `money` es $700.01 — el primer céntimo por encima de los 1.000 × 0,7 del tope de Mallorca — y el tope lo deja en 700,00.
+  assertion result.hard_to_fill_post_deduction = $700.00
+```
+```catala
+#[test]
+declaration scope Test_W2IB14_7ter_Formentera_Tope_Dos_Mil_Seiscientos_Menos_Un_Centimo:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
+scope Test_W2IB14_7ter_Formentera_Tope_Dos_Mil_Seiscientos_Menos_Un_Centimo:
+  definition result.eligible_expenses equals $6,499.98
+  definition result.general_tax_base equals $30,000
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.destination_island equals Formentera
+  definition result.days_at_destination equals 365
+  definition result.period_days equals 365
+  # Art. 7 ter.5: el 40 % de 6.499,98 son 2.599,992, un céntimo decimal por debajo de los 2.600 euros del tope de Formentera.
+  assertion result.hard_to_fill_post_deduction = $2,599.99
+```
+```catala
+#[test]
+declaration scope Test_W2IB14_7ter_Formentera_Tope_Dos_Mil_Seiscientos_Mas_Un_Centimo:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
+scope Test_W2IB14_7ter_Formentera_Tope_Dos_Mil_Seiscientos_Mas_Un_Centimo:
+  definition result.eligible_expenses equals $6,500.02
+  definition result.general_tax_base equals $30,000
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.destination_island equals Formentera
+  definition result.days_at_destination equals 365
+  definition result.period_days equals 365
+  # Art. 7 ter.5: el 40 % de 6.500,02 son 2.600,008, que en `money` es $2,600.01 — el primer céntimo por encima de los 2.000 × 1,3 del tope de Formentera — y el tope lo deja en 2.600,00.
+  assertion result.hard_to_fill_post_deduction = $2,600.00
+```
+```catala
+#[test]
+declaration scope Test_W2IB14_7ter_Formentera_Tope_Mil_Trescientos_Mas_Un_Centimo:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
+scope Test_W2IB14_7ter_Formentera_Tope_Mil_Trescientos_Mas_Un_Centimo:
+  definition result.eligible_expenses equals $3,250.02
+  definition result.general_tax_base equals $40,000
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.destination_island equals Formentera
+  definition result.days_at_destination equals 365
+  definition result.period_days equals 365
+  # Art. 7 ter.5: el 40 % de 3.250,02 son 1.300,008, que en `money` es $1,300.01 — el primer céntimo por encima de los 1.000 × 1,3 del tope de Formentera — y el tope lo deja en 1.300,00.
+  assertion result.hard_to_fill_post_deduction = $1,300.00
+```
+```catala
+#[test]
+declaration scope Test_W2IB14_7bis_Limite_Conjunto_Menos_Un_Centimo:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsSelfEmploymentStartupDeduction
+scope Test_W2IB14_7bis_Limite_Conjunto_Menos_Un_Centimo:
+  definition result.first_time_census_registration equals true
+  definition result.activity_mainly_in_the_balearic_islands equals true
+  definition result.remains_in_census_at_least_one_year equals true
+  definition result.general_tax_base equals $52,799.99
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Joint
+  # Art. 7 bis, párrafo cuarto: 52.799,99 es el céntimo que aún cabe bajo el límite de 52.800 euros en tributación conjunta.
+  assertion result.selfemployment_startup_deduction = $1,000.00
+```
+```catala
+#[test]
+declaration scope Test_W2IB14_7ter_Base_Conjunta_Limite_Mil_Menos_Un_Centimo:
+  output result scope BalearicIslands_selfemployment_and_hard_to_fill_deductions.BalearicIslandsHardToFillPostDeduction
+scope Test_W2IB14_7ter_Base_Conjunta_Limite_Mil_Menos_Un_Centimo:
+  definition result.eligible_expenses equals $10,000
+  definition result.general_tax_base equals $84,479.99
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Joint
+  definition result.destination_island equals OtherIsland
+  definition result.days_at_destination equals 365
+  definition result.period_days equals 365
+  # Art. 7 ter.3, párrafo segundo: 84.479,99 no supera el techo de 84.480 euros en conjunta, así que el tope de 1.000 euros sigue vigente y el 40 % del gasto (4.000) no manda.
   assertion result.hard_to_fill_post_deduction = $1,000.00
 ```
