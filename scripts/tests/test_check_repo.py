@@ -480,7 +480,8 @@ class Wave2FragmentSchemaTest(unittest.TestCase):
             shutil.copyfile(REPO_ROOT / FRAGMENT_SCHEMA, destination)
         write_json(self.root, FRAGMENT, payload)
         errors: list[str] = []
-        check_repo.check_wave2_fragments(self.root, errors)
+        warnings: list[str] = []
+        check_repo.check_wave2_fragments(self.root, errors, warnings)
         return errors
 
     def test_fragmento_valido_no_da_errores(self) -> None:
@@ -535,6 +536,150 @@ class Wave2FragmentSchemaTest(unittest.TestCase):
         self.assertIn(FRAGMENT_SCHEMA, errors[0])
 
 
+# La `catala-metadata` de estos tests declara el scope del contrato: es lo que se compara.
+CONTRACT_METADATA = (
+    "declaration scope Madrid_module:\n"
+    "  input base_amount content money\n"
+    "  internal helper_amount content money\n"
+    "  output deduction content money\n"
+    "  scale_source scope Fiscal_math.ProgressiveScale\n"
+)
+
+PRODUCES_DEDUCTION = {"scope": "Madrid_module", "name": "deduction", "type": "money"}
+CONSUMES_BASE = {"scope": "Madrid_module", "name": "base_amount", "type": "money", "from": "W1-14"}
+CONSUMES_SCALE = {
+    "scope": "Madrid_module",
+    "name": "scale_source",
+    "type": "list of Fiscal_math.ScaleBracket",
+    "from": "W1-15",
+    "via": "subscope",
+}
+
+
+def contract_fragment(
+    *,
+    consumes: list[dict] | None = None,
+    produces: list[dict] | None = None,
+    metadata: str = CONTRACT_METADATA,
+) -> dict:
+    """Fragmento con el contrato de nombres apuntando a la metadata declarada del ticket."""
+    return fragment(
+        tickets=[
+            contract_ticket(
+                catala_metadata=metadata,
+                consumes=[CONSUMES_BASE] if consumes is None else consumes,
+                produces=[PRODUCES_DEDUCTION] if produces is None else produces,
+            )
+        ]
+    )
+
+
+class Wave2ContractNamesTest(unittest.TestCase):
+    """El contrato de nombres se cierra al congelar, contra la `catala-metadata` del ticket.
+
+    Un `consumes` que cita un nombre que su scope no declara (consumir `general_tax_base` donde
+    la escala declara `general_taxable_base`) solo se veía en `check_contracts.py`, con el ticket
+    ya integrado: esta puerta lo rechaza en el fragmento del Planner. Un `scope` que la metadata
+    no declara no se comprueba: puede ser el de otro ticket.
+    """
+
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def build(self, payload: dict) -> tuple[list[str], list[str]]:
+        """(errores, avisos) de la comprobación del fragmento escrito en el repo temporal."""
+        destination = self.root / FRAGMENT_SCHEMA
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPO_ROOT / FRAGMENT_SCHEMA, destination)
+        write_json(self.root, FRAGMENT, payload)
+        errors: list[str] = []
+        warnings: list[str] = []
+        check_repo.check_wave2_fragments(self.root, errors, warnings)
+        return errors, warnings
+
+    def errors_of(self, payload: dict) -> list[str]:
+        return self.build(payload)[0]
+
+    def test_consume_y_produce_que_nombran_la_metadata_no_dan_errores(self) -> None:
+        self.assertEqual(self.build(contract_fragment()), ([], []))
+
+    def test_un_consume_con_nombre_inexistente_se_rechaza(self) -> None:
+        typo = {**CONSUMES_BASE, "name": "general_tax_base"}
+        errors = self.errors_of(contract_fragment(consumes=[typo]))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn(TICKET_ID, errors[0])
+        self.assertIn("Madrid_module.general_tax_base", errors[0])
+        self.assertIn("no declara ese nombre", errors[0])
+        # El mensaje lista lo que el scope sí declara, que es lo que hay que citar.
+        self.assertIn("`base_amount`", errors[0])
+
+    def test_un_consume_de_un_scope_que_la_metadata_no_declara_no_se_comprueba(self) -> None:
+        """El scope puede ser el de otro ticket del fragmento: sin declaración no hay veredicto."""
+        other = {**CONSUMES_BASE, "scope": "Madrid_otro_scope", "name": "base_amount_ajena"}
+        self.assertEqual(self.build(contract_fragment(consumes=[other])), ([], []))
+
+    def test_un_consume_que_cita_una_salida_se_rechaza(self) -> None:
+        wrong = {**CONSUMES_BASE, "name": "deduction"}
+        errors = self.errors_of(contract_fragment(consumes=[wrong]))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("declara como `output` y no como `input`", errors[0])
+
+    def test_un_consume_por_subscope_tiene_que_ser_un_subscope(self) -> None:
+        self.assertEqual(self.errors_of(contract_fragment(consumes=[CONSUMES_SCALE])), [])
+        unknown = {**CONSUMES_SCALE, "name": "scale_source_inexistente"}
+        errors = self.errors_of(contract_fragment(consumes=[unknown]))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("no declara ese sub-scope", errors[0])
+        self.assertIn("`scale_source`", errors[0])
+
+    def test_un_produce_que_no_es_output_se_rechaza(self) -> None:
+        for name, kind in (("helper_amount", "internal"), ("base_amount", "input")):
+            with self.subTest(name=name):
+                wrong = {**PRODUCES_DEDUCTION, "name": name}
+                errors = self.errors_of(contract_fragment(produces=[wrong]))
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn(f"declara como `{kind}` y no como `output`", errors[0])
+
+    def test_un_produce_con_nombre_inexistente_se_rechaza(self) -> None:
+        wrong = {**PRODUCES_DEDUCTION, "name": "deduction_ajena"}
+        errors = self.errors_of(contract_fragment(produces=[wrong]))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("Madrid_module.deduction_ajena", errors[0])
+        self.assertIn("no declara ese nombre", errors[0])
+
+    def test_una_excepcion_documentada_avisa_y_no_bloquea(self) -> None:
+        """Lo que la lista de excepciones ampara pasa como WARNING, con el motivo a la vista."""
+        typo = {**CONSUMES_BASE, "name": "general_tax_base"}
+        key = (TICKET_ID, "consumes", "Madrid_module", "general_tax_base")
+        exceptions = {key: "hueco ya congelado"}
+        with mock.patch.dict(check_repo.WAVE2_CONTRACT_NAME_EXCEPTIONS, exceptions):
+            errors, warnings = self.build(contract_fragment(consumes=[typo]))
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1, warnings)
+        self.assertIn("lista de excepciones", warnings[0])
+        self.assertIn("hueco ya congelado", warnings[0])
+
+    def test_sin_metadata_propia_manda_la_congelada_del_fragmento(self) -> None:
+        self.assertEqual(check_repo.frozen_contract_metadata({}, {}), "")
+        self.assertEqual(
+            check_repo.frozen_contract_metadata(
+                {"catala_metadata": ""}, {"planner_freeze": {"catala_metadata": CONTRACT_METADATA}}
+            ),
+            CONTRACT_METADATA,
+        )
+        self.assertEqual(
+            check_repo.frozen_contract_metadata(
+                {"catala_metadata": "declaration scope Otro:\n"},
+                {"planner_freeze": {"catala_metadata": CONTRACT_METADATA}},
+            ),
+            "declaration scope Otro:\n",
+        )
+
+
 class MainWiringTest(unittest.TestCase):
     """La puerta está enganchada en `main()`, activa por defecto y omisible en el worktree del Coder con `--skip-wave2-closures`."""
 
@@ -552,7 +697,9 @@ class MainWiringTest(unittest.TestCase):
             mock.patch.object(check_repo, "check_sources_manifest", lambda errors: None),
             mock.patch.object(check_repo, "check_catala_modules_and_duplicates", lambda errors: None),
             mock.patch.object(check_repo, "check_backlogs", lambda root, errors, warnings: None),
-            mock.patch.object(check_repo, "check_wave2_fragments", lambda root, errors: None),
+            mock.patch.object(
+                check_repo, "check_wave2_fragments", lambda root, errors, warnings: None
+            ),
             mock.patch.object(
                 check_repo, "check_legal_and_boundaries", lambda errors, warnings, **kwargs: None
             ),

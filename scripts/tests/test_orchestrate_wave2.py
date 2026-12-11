@@ -309,6 +309,17 @@ class PromptsTest(TemporaryRepoTest):
         self.assertIn("mktemp -d", prompt)
         self.assertIn("nunca un `/tmp` fijo", prompt)
 
+    def test_el_prompt_del_planner_cierra_el_contrato_de_nombres(self) -> None:
+        """El cierre avisa de la puerta nueva: el nombre del contrato sale de la metadata."""
+        build_repo(self.root, backlog=backlog_payload())
+        prompt = " ".join(ow.build_planner_prompt(self.root, "galicia").split())
+        self.assertIn(
+            "Cada `consumes[].name` debe ser un `input`/`context` declarado en el `scope` de tu "
+            "`catala-metadata` y cada `produces[].name` un `output`; lo comprueba `check_repo.py`",
+            prompt,
+        )
+        self.assertIn("`general_tax_base` donde la escala declara `general_taxable_base`", prompt)
+
     def test_el_prompt_del_planner_no_pide_ejecutar_el_cableado(self) -> None:
         build_repo(self.root, backlog=backlog_payload())
         prompt = ow.build_planner_prompt(self.root, "galicia")
