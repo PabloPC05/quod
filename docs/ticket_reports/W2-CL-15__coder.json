@@ -1,0 +1,128 @@
+{
+  "ticket_id": "W2-CL-15",
+  "role": "coder",
+  "module": "CastileAndLeon_tax_liability",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "50%"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "LIRPF 77.1, 77.1.a) y 77.1.b)",
+      "summary": "Los dos sumandos que aporta el llamador se acotan en `$0` antes de restar, por sumando y no sobre el total: `Money.max of $0, (article_68_2_to_68_5_deductions * 50%)` y `Money.max of $0, amount` dentro del `Money.sum` de `regional_deductions`. Así ninguna deducción fuera de dominio puede subir la cuota líquida; lo fijan `Test_W2CL15_Coder_Agregado_Negativo_No_Sube_La_Cuota` (con el agregado a −1.000,00 y la lista a −500,00 la cuota no pasa de la íntegra) y `Test_W2CL15_Coder_Deduccion_Autonomica_Negativa_No_Resta` (una lista de −500,00 y 100,00 resta 100,00 y no −400,00).",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1.a)",
+      "summary": "El 50 por ciento se lleva en `money` porque así lo declara la `catala-metadata` congelada (`regional_half_of_article_68_deductions content money`), y es un único producto sobre un importe legal: el medio céntimo se va alejando de cero (0,01 × 50 % = 0,005 → 0,01). La nota de redondeo del backlog pide componerlo en `decimal`; con un solo factor las dos formas dan el mismo céntimo —en `decimal` el producto no redondea y la conversión final redondea igual— y el repo no tiene ninguna conversión `money of (…)` en uso, así que se sigue el patrón de los demás cierres autonómicos (Galicia, Andalucía, Aragón, Cataluña). Casos obligatorios: `Test_W2CL15_Coder_Medio_Centimo_Art_77_1_a` (2.026,50 − 0,01 = 2.026,49), `Test_W2CL15_Coder_Medio_Centimo_Al_Alza_Art_77_1_a` (0,03 → 0,02 → 2.026,48) y `Test_W2CL15_Coder_Medio_Centimo_En_La_Cuota` (cuota íntegra de 0,01 y deducción de 0,01: la cuota líquida queda en 0,00 y una mitad truncada dejaría 0,01).",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1.a) y LIRPF 67.1.b)",
+      "summary": "El 50 por ciento no duplica ni adelanta la mitad estatal: `State_deductions.StateNetTaxLiability` (W1-16) resta el 50 % del mismo agregado a la cuota íntegra estatal y este scope lo resta a la autonómica, cada uno a partir del importe total que aporta el llamador, sin consumir la salida del otro. `Test_W2CL15_Coder_Cuota_Liquida_Estructura_Art_77_1` fija que 1.000,00 euros de deducciones minoran 500,00 (cuota líquida 1.226,50 = 2.026,50 − 500,00 − 300,00) y no 1.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.2",
+      "summary": "El suelo en cero se modela con `label` y `exception` sobre la regla del apartado 1 (patrón del art. 67.2 en `StateNetTaxLiability`), no con `Money.max` en la regla base ni con una condición negativa, porque el apartado 2 es un supuesto de hecho propio. La frontera se prueba en los tres puntos: `Test_W2CL15_Coder_Suelo_Cero_Art_77_2` (resultado previo exactamente 0,00 con 4.053,00 de deducciones del art. 68), `Test_W2CL15_Coder_Suelo_Cero_Un_Centimo_Por_Encima` (0,01) y `Test_W2CL15_Coder_Suelo_Cero_Por_Debajo` (−0,01 → 0,00), más `Test_W2CL15_Coder_Deducciones_Superan_La_Cuota` (−973,50 → 0,00).",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 56.3 y CCAA_CASTILLA_Y_LEON 1 bis",
+      "summary": "El ajuste es `regional_personal_and_family_allowance − state_personal_and_family_allowance`, con su signo y sin recorte, porque el art. 56.3 admite el aumento y la disminución («incrementados o disminuidos») y el art. 1 bis del Decreto Legislativo 1/2013 es la aprobación autonómica de las cuantías. Se prueba en los dos sentidos y en el valor nulo: `Test_W2CL15_Coder_Ajuste_Positivo_Art_56_3` (7.950,00 = 5.550,00 + 2.400,00 del art. 1 bis.Dos.a) frente a 5.550,00 estatales → +2.400,00 y cuota íntegra 1.311,00), `Test_W2CL15_Coder_Ajuste_Negativo_Art_56_3` (→ −2.400,00) y `Test_W2CL15_Coder_Ajuste_Cero_Art_56_3` (5.550,00 frente a 5.550,00 → 0,00, que es el valor observable hoy en Castilla y León).",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_CASTILLA_Y_LEON 2 y art. 10",
+      "summary": "`regional_deductions` llega con las incompatibilidades del capítulo I del título I y con las normas comunes del art. 10 ya resueltas por el llamador, que aporta solo las deducciones que el contribuyente aplica; el scope suma los importes y no decide entre incompatibles porque no conoce las circunstancias que las excluyen. La lista se prueba vacía, con un solo importe y con dos sumandos (`Test_W2CL15_Coder_Lista_De_Dos_Deducciones_Se_Suma`, 250,00 + 750,00 = 1.000,00).",
+      "adr": "004"
+    },
+    {
+      "article": "CCAA_CASTILLA_Y_LEON 10.3.a)",
+      "summary": "El cierre suma `regional_deductions` sin dividir y no vuelve a prorratear entre los contribuyentes con derecho: el reparto del art. 10.3.a) del Decreto Legislativo 1/2013 lo aplica cada scope de deducción antes de publicar su importe, que es la decisión del ADR 007 §18 al recongelar W2-CL-05 (el art. 4.5 pasó a llevar `taxpayers_sharing_deduction` y `sharing_share`, y el 901 euros de la letra c) se prorratea con el resto). El diagnóstico que abrió el ADR —«`CastileAndLeonTaxLiability` (W2-CL-15) suma `regional_deductions` sin dividir» y por tanto cada declaración publicaba el importe entero— queda cerrado en el módulo de la deducción, no aquí: dividir en este scope repartiría dos veces lo ya repartido.",
+      "adr": "007"
+    },
+    {
+      "article": "LIRPF 73",
+      "summary": "La cuota íntegra autonómica no se recalcula: la publica `CastileAndLeon_scale.CastileAndLeonGrossTax` (arts. 1 y 1 bis del Decreto Legislativo 1/2013 y arts. 56.2 y 73 a 76 LIRPF, W2-CL-01), que se invoca como sub-scope con las dos bases liquidables, el mínimo autonómico y los dos datos del art. 75. Se publican por separado `regional_general_gross_tax` y `regional_savings_gross_tax` porque el art. 80.2 LIRPF los necesita para diferenciar el tipo de cada tipo de renta; la suma del art. 73 y el art. 75 se fijan en `Test_W2CL15_Coder_Las_Dos_Bases_Se_Suma_Art_73` (2.026,50 + 990,00 = 3.016,50; cuota líquida 2.216,50), `Test_W2CL15_Coder_Base_Del_Ahorro` (990,00) y `Test_W2CL15_Coder_Anualidades_Art_75` (450,00 + 1.426,50 − 178,20 = 1.698,30).",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1.a) y LIRPF 69 y 70",
+      "summary": "Los «límites y requisitos de situación patrimonial previstos en sus artículos 69 y 70» los aplica el módulo que calcula las deducciones del art. 68 antes de agregarlas; este scope recibe el importe total ya limitado, igual que lo recibe `State_deductions` (W1-16), y no vuelve a aplicarlos. No hay dato del art. 69 o 70 en la `catala-metadata` congelada, de modo que reconstruirlos aquí sería inventar una interfaz.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 56.3 y CCAA_CASTILLA_Y_LEON 1 bis",
+      "summary": "El mínimo personal y familiar autonómico no se recompone aquí: llega como `regional_personal_and_family_allowance` de `CastileAndLeonPersonalAndFamilyAllowance` (W2-CL-02), que es quien transcribe y modela las cuantías del art. 1 bis. El módulo solo publica la diferencia con el mínimo estatal y la pasa al sub-scope de la escala autonómica. Las cuantías del art. 1 bis reproducen hoy las estatales (5.550; 2.400 / 2.700 / 4.000 / 4.500; 1.150 y +1.400; 3.000 / 9.000), así que el ajuste observable es 0,00 salvo por el aumento de 2.800 del art. 1 bis.Dos.b).",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 77.1",
+      "summary": "Redondeo único (ADR 003 §3.c.2 y §3.d.1, AGENTS.md §5.4): las cuotas íntegras y el ajuste son sumas y restas de importes legales ya redondeados por la escala, el 50 % es un único producto sobre un importe legal y la suma de la lista es exacta porque sus elementos son céntimos redondeados. No hay ninguna cadena con dos productos o divisiones que arrastrar en `decimal`, y por eso el módulo no convierte nada a `decimal`.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1",
+      "summary": "Una base liquidable general negativa (arts. 48.a y 50.3) no se recorta aquí: la acota la escala en el reparto del mínimo del art. 56.2 y `Fiscal_math.ProgressiveScale` no grava por debajo de $0, de modo que da cuota íntegra cero y el suelo del art. 77.2 deja la cuota líquida en 0,00 (`Test_W2CL15_Coder_Base_Liquidable_Negativa`). El resto de datos fuera de contrato son errores de quien llama y no se enmascaran (ADR 003 §4.4).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LIRPF 77.1.a)",
+      "summary": "El backlog pide en `rounding_notes` componer el 50 por ciento en `decimal` y convertir una sola vez, mientras la `catala-metadata` congelada declara el interno como `money` y el repo no usa ninguna conversión `money of (…)`. Con un único factor las dos formas dan el mismo céntimo (0,01 × 50 % = 0,005 → 0,01), y los tests del medio céntimo lo fijan en los dos sentidos, pero la divergencia entre la nota de redondeo y el tipo del campo se resuelve aquí por el patrón del resto de los cierres autonómicos. Unificarlo exigiría una convención escrita (o enmendar la spec).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 56.3 y CCAA_CASTILLA_Y_LEON 1 bis",
+      "summary": "Las cuantías del art. 1 bis del Decreto Legislativo 1/2013 reproducen las estatales en todas las composiciones que he podido contrastar (contribuyente, descendientes, ascendientes y discapacidad), de modo que el ajuste del art. 56.3 es 0,00 salvo por el aumento de 2.800 euros del art. 1 bis.Dos.b). La dirección negativa del ajuste no es observable con esta norma y el test que la fija (`Test_W2CL15_Coder_Ajuste_Negativo_Art_56_3`) es una frontera de dominio del campo, documentada como tal en el módulo y en el propio test, no un supuesto legal de Castilla y León.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 77.2",
+      "summary": "`docs/WAVE2_BACKLOG.json`, la fusión que lee `check_boundaries.py`, todavía no incluye W2-CL-15 (solo el fragmento `docs/wave2_backlog/castilla_y_leon.json`), así que la comprobación mecánica de la frontera de `$0` y de las clases `empty_and_singleton_list` y `negative_money` no verifica este ticket hasta que el Integrador regenere la fusión. Lo he comprobado a mano con las mismas funciones del script sobre el fragmento: la frontera de `$0` no deja ningún punto sin cubrir (`$0.00` y `$0.01`), y las dos clases están en el fichero de tests, de modo que la comprobación pasará en cuanto se fusione.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castileandleon_tax_liability.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 127.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_y_leon/castileandleon_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.04
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 7.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.43
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.38
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-15 --role coder --base integ/wave2b-dev",
+      "status": "ok",
+      "duration_seconds": 0.19
+    }
+  ]
+}
