@@ -80,6 +80,11 @@
       "article": "110-7 y 110-10",
       "summary": "No hay listas ni divisores en la interfaz congelada (zero_divisor_fields vacío, ningún input de tipo lista), así que empty_and_singleton_list y zero_divisor no se prueban ni se declaran, y no hay cadena de label/exception que probar: ningún artículo del ticket declara incompatibilidades ni prelaciones entre deducciones.",
       "adr": null
+    },
+    {
+      "article": "110-7 y 110-10",
+      "summary": "Verificación ciega del 2026-12-11: los 51 casos del fichero se volvieron a calcular a mano desde `sources/` (art. 68.1.1.º pre2013, arts. 110-7 y 110-10 del BOA y art. 160-2.5) y ninguno cambia — ni tramo, ni redondeo, ni frontera u ± 0,01 ni edad —, así que no se ha tocado ningún caso. El «0 fallidos de 0 (—)» del cruce no es una divergencia de valores: es la fila por defecto de `scripts/cross_check_wave2.py` (`backend_result`, `ratio` «—», `status` «error») cuando `clerk test` no llega a imprimir el cuadro resumen, de modo que significa «no ejecutado» y no «sin fallos». El cruce limpio de las ramas r2 devuelve 51/51 en ocaml, python y c sobre los dos ficheros.",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -91,9 +96,9 @@
     },
     {
       "article": "110-7.2 y 110-10.2",
-      "summary": "Los dos apartados remiten «la base máxima de la deducción y su límite máximo» (110-7.2) y «la base de deducción y su límite máximo» (110-10.2) a la normativa estatal de 2012, donde el art. 68.1.1.º solo publica la base máxima de 9.040 euros y ningún límite en euros distinto de ella. Este fichero fija la lectura de la duda D-4 (base máxima = límite máximo, con tope en euros 271,20 / 452,00 / 678,00) y no encuentra en el BOE un límite alternativo; si un contraste con Renta WEB mostrara otro tope, la discrepancia sería de lectura del apartado 2 y no del porcentaje.",
-      "severity": "baja",
-      "needs_adr": false
+      "summary": "Los dos apartados remiten «la base máxima de la deducción y su límite máximo» (110-7.2) y «la base de deducción y su límite máximo» (110-10.2) a la normativa estatal de 2012, donde el art. 68.1.1.º solo publica la base máxima de 9.040 euros y ningún límite en euros distinto de ella. Recalculados a mano los 51 casos del fichero desde `sources/` (art. 68.1.1.º en la instantánea pre2013, arts. 110-7 y 110-10 del BOA y art. 160-2.5), todos los importes en euros de §4 a §6 dependen de una única decisión de lectura: que «límite máximo» sea la propia base máxima y que el tope se aplique a la base (9.040,00 × 3 % = 271,20; × 5 % = 452,00; × 7,5 % = 678,00) y no al resultado. Con las lecturas alternativas (sin tope, o tope sobre la deducción) los casos de u + 0,01 y el del céntimo de §2 cambian de valor, así que ninguna cifra del fichero es atribuible al porcentaje sin fijar antes este punto. El cruce ciego de las dos ramas r2 da 51/51 en ocaml, python y c con el `clerk typecheck` global en verde: no hay divergencia de valores que corregir, y lo que queda abierto es que un ADR fije la lectura de D-4 —hoy solo respaldada por el precedente de Andalucía (ADR 004 §4)— para que una discrepancia futura se diagnostique como lectura del apartado 2 y no como error de porcentaje.",
+      "severity": "media",
+      "needs_adr": true
     },
     {
       "article": "110-10.1.c)",
@@ -141,8 +146,13 @@
       "duration_seconds": null
     },
     {
-      "command": "clerk test --backend ocaml|python|c (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5; el cruce contra la implementación es del script cross_check_wave2.py)",
-      "status": "skipped",
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/cross_check_wave2.py W2-AR-06 --coder-branch wave2/W2-AR-06/coder-r2 --oracle-branch wave2/W2-AR-06/oracle-r2 --json (clerk typecheck global + clerk test --backend ocaml|python|c sobre los dos ficheros en un worktree desechable): typecheck OK, Oracle 51/51 en ocaml, python y c, Coder 44/44, sin aserciones fallidas, CRUCE EN VERDE",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "repetición del mismo cruce ciego (segunda ejecución independiente, para descartar un 0/0 de instrumentación): typecheck OK, Oracle 51/51 en ocaml, python y c, Coder 44/44, sin aserciones fallidas, CRUCE EN VERDE",
+      "status": "ok",
       "duration_seconds": null
     }
   ]
