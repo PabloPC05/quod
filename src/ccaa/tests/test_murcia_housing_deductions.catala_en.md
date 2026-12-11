@@ -10,7 +10,7 @@ dos bases en `$0` y en `$0.01`:
 | `$40,000.00` | art. 1.Uno.1, «cuya base imponible sea inferior a 40.000 euros» | base imponible general del art. 1.Uno | deducción en 39.999,99 €; `$0` en 40.000,00 € y en 40.000,01 € («inferior a» es `<`, ADR 003 §1.1) |
 | `$1,800.00` | art. 1.Uno.1, «siempre que la base imponible del ahorro no supere los 1.800 euros» | base imponible del ahorro | deducción en 1.799,99 € y en 1.800,00 €; `$0` en 1.800,01 € («no supere» es `<=`) |
 | `$9,040.00` | art. 1.Uno.6, base máxima | base de la deducción del art. 1.Uno | 300,00 € en los tres puntos, porque el 5 % de la base acotada (452,00 €) queda absorbido por el tope de 300 €; el efecto de la base máxima se ve con la minoración estatal (8.940,00 € de base estatal dan una base máxima de 100,00 € y una deducción de 5,00 €) |
-| `$300.00` | art. 1.Uno.6, párrafo segundo, tope del importe | importe de la deducción del art. 1.Uno | 299,99 € con 5.999,80 € de cantidades; 300,00 € con 6.000,00 €; y 300,00 € con 6.000,20 €, donde el producto 300,01 queda absorbido por el tope |
+| `$300.00` | art. 1.Uno.6, párrafo segundo, tope del importe | importe de la deducción del art. 1.Uno | 299,99 € con 5.999,80 € de cantidades; 300,00 € con 6.000,00 €; y 300,00 € con 6.000,20 €, donde el producto sin tope es `$300.01` y el tope lo absorbe |
 | `$5,000.00` | art. 1.Quince.2, base máxima | base de la deducción del art. 1.Quince | 500,00 € en los tres puntos con categoría general (el 10 % de 4.999,99 € es 499,999 y redondea a 500,00) y 750,00 € con categoría especial |
 | `5 %` | art. 1.Uno.1 | coeficiente del art. 1.Uno | 61,73 € con 1.234,56 € de cantidades satisfechas |
 | `10 %` | art. 1.Quince.1, categoría general | coeficiente del art. 1.Quince | 123,46 € con 1.234,56 € de cantidades |
@@ -18,6 +18,12 @@ dos bases en `$0` y en `$0.01`:
 
 Las dos bases se prueban además en `$0` y en `$0.01`: el 5 % y el 10 % de un céntimo no llegan al
 céntimo de deducción y las dos salidas quedan en `$0.00`.
+
+El tope de 300 euros corta el resultado por arriba, así que el punto `u + 0,01` de ese umbral solo se
+ve en el producto sin tope: 5.999,80 euros de cantidades dan `$299.99` de deducción, 6.000,00 euros
+dan `$300.00` exactos y 6.000,20 euros dan un producto de `$300.01` que el tope devuelve a `$300.00`.
+La base máxima de 9.040 euros no es un tope del importe sino una cota de la base, y por eso sus tres
+puntos se ven directamente en las cantidades satisfechas.
 
 La clase de entrada del ticket (`negative_money`) se cubre con una base imponible general negativa
 —supuesto legal de los arts. 48.a) y 50.3 LIRPF, que se conserva con su signo y no altera el
@@ -256,7 +262,9 @@ declaration scope Test_W2MU02_Uno_Tope_300_Frontera_Superior:
   output result scope Murcia_housing_deductions.MurciaHousingInvestmentDeduction
 
 scope Test_W2MU02_Uno_Tope_300_Frontera_Superior:
-  # Frontera `u + 0,01`: 6.000,20 × 5 % son 300,01 euros y el tope los reduce a 300,00.
+  # Frontera `u + 0,01`: el producto sin tope es `$300.01` (6.000,20 × 5 % = 300,010 arrastrados en
+  # `decimal`, ADR 003 §3.d.1) y el tope lo devuelve a 300,00. Un tope corta por arriba, así que su
+  # punto superior solo existe antes del tope: el importe deducible es 300,00 y no 300,01.
   definition result.housing_investment_amounts equals $6,000.20
   definition result.state_housing_deduction_base equals $0.00
   definition result.taxpayer_birth_date equals |1990-01-15|

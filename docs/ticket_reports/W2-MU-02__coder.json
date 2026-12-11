@@ -77,6 +77,11 @@
       "article": "1.Uno y 1.Quince",
       "summary": "Texto literal copiado byte a byte de sources/ccaa/2026/murcia/BOE-A-2011-10542.md (commit 902fb303..., SHA-256 8569e361...), líneas 133-158 y 481-502, sin resumir ni parafrasear, con el `> ` inicial reservado a las directivas del módulo. La catala-metadata congelada se reproduce completa y sin cambios: su SHA-256 es fdc3180f...003f5, el del backlog.",
       "adr": null
+    },
+    {
+      "article": "1.Uno.6, párrafo segundo",
+      "summary": "La frontera superior del tope de 300 euros no es alcanzable como importe deducible: un tope corta por arriba, así que su `u + 0,01` se mide en el producto sin tope. 5.999,80 euros de cantidades dan 299,99 de deducción, 6.000,00 dan 300,00 exactos y 6.000,20 dan un producto de 300,01 que el tope devuelve a 300,00, con el redondeo único en `decimal` (ADR 003 §3.d.1). Los tres puntos quedan escritos en el fichero de tests y la base máxima de 9.040 euros, que es una cota de la base y no del importe, lleva sus tres puntos directamente en las cantidades satisfechas.",
+      "adr": "003"
     }
   ],
   "open_doubts": [
@@ -107,39 +112,49 @@
   ],
   "checks_run": [
     {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 68.0
+    },
+    {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_murcia_housing_deductions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 115.85
+      "duration_seconds": 2.0
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_murcia_housing_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_murcia_housing_deductions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 190.54
+      "duration_seconds": 3.0
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/murcia/murcia_housing_deductions.catala_en.md",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_murcia_housing_deductions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 2.82
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_murcia_housing_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.0
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 1.77
+      "duration_seconds": 2.22
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.31
+      "duration_seconds": 1.33
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.26
+      "duration_seconds": 1.11
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-02 --role coder",
       "status": "ok",
-      "duration_seconds": 0.11
+      "duration_seconds": 0.73
     }
   ]
 }
