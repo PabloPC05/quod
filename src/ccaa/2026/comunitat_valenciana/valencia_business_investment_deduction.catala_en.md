@@ -26,7 +26,7 @@ declaration scope ValenciaBusinessInvestmentDeduction:
   # y, en general, la inversión no puede estar subvencionada.
   input public_subsidy_amount content money
   internal deductible_investment content money
-  internal base_deduction content money
-  internal additional_deduction content money
+  internal base_deduction content decimal
+  internal additional_deduction content decimal
   output business_investment_deduction content money
 ```

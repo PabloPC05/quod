@@ -1,0 +1,118 @@
+{
+  "ticket_id": "W2-MU-01",
+  "role": "oracle",
+  "module": "Murcia_scale",
+  "thresholds_verified": [
+    "$0",
+    "$12,450.00",
+    "$20,200.00",
+    "$34,000.00",
+    "$60,000.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "$1,980.00",
+    "9,50%",
+    "11,20%",
+    "13,30%",
+    "17,90%",
+    "22,50%",
+    "9,5%",
+    "10,5%",
+    "11,5%",
+    "13,5%",
+    "15%"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "2 (CCAA_MURCIA)",
+      "summary": "La tabla de 2026 es la del cuerpo del art. 2 (Ley 14/2018) y se transcribe como cinco tramos con sus cuatro columnas. La columna «Cuota íntegra» cierra al céntimo fila a fila (12.450,00 × 9,50 % = 1.182,75; + 7.750,00 × 11,20 % = 868,00 → 2.050,75; + 13.800,00 × 13,30 % = 1.835,40 → 3.886,15; + 26.000,00 × 17,90 % = 4.654,00 → 8.540,15) y las amplitudes encadenan con el límite siguiente (0 + 12.450,00; 12.450,00 + 7.750,00 = 20.200,00; 20.200,00 + 13.800,00 = 34.000,00; 34.000,00 + 26.000,00 = 60.000,00). El límite de cada tramo pertenece al tramo inferior (ADR 003 §1.2, regla 2).",
+      "adr": "003"
+    },
+    {
+      "article": "2 y disposición adicional quinta (CCAA_MURCIA)",
+      "summary": "La escala vigente no es la de la disposición adicional quinta, que fija escalas «aplicable en los ejercicios 2019, 2020, 2021 y 2022». Se prueba con un caso que distingue las dos tablas: en $21,028.20 el art. 2 da $2,160.90 (2.050,75 + 828,20 × 13,30 %) y la tabla de 2022 daría $2,168.76; en $60,000.00 el art. 2 da $8,540.15 y el apartado 4 de la disposición daría $8,716.67.",
+      "adr": null
+    },
+    {
+      "article": "74.1.1.º",
+      "summary": "Las fronteras de la escala general con minimum_in_general_base a $0.00 dan la columna «Cuota íntegra» en cada límite: $12,450.00, $20,200.00, $34,000.00 y $60,000.00, cada uno en u - $0.01, u y u + $0.01, más $0 en $0.00 y $0.01. Por el redondeo por operación de money (ADR 003 §3.d) los tres puntos de cada umbral dan la misma cuota en estos tramos: un céntimo de exceso al 9,50 % son 0,00095 €. El tramo «En adelante.» del 22,50 % se prueba en $100,000.00 → $17,540.15.",
+      "adr": "003"
+    },
+    {
+      "article": "74.1.2.º",
+      "summary": "La cuota general es escala(base liquidable general) menos escala(parte de la base correspondiente al mínimo), aplicando la misma escala dos veces y no restando el mínimo de la base: con base $30,000.00 y mínimo $5,790.00 da $3,354.15 - $550.05 = $2,804.10, frente a los $2,584.05 de la lectura que restase la base. Se prueba también con base $60,000.00 ($7,990.10) y con el mínimo igual a la base ($0.00 y tipo medio 0,0).",
+      "adr": null
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio de gravamen general autonómico se devuelve como fracción de [0, 1] con cuatro decimales (los dos del porcentaje, ADR 003 §3.e.2) y es Absent cuando la base liquidable general es cero (ADR 003 §3.e.4). Valores calculados a mano: 0,095 (12.450,00); 0,1015 (20.200,00); 0,1143 (34.000,00); 0,1423 (60.000,00); 0,1754 (100.000,00); 0,0935 (30.000,00 con mínimo 5.790,00); 0,1332 (60.000,00 con mínimo 5.790,00); 0,0796 (30.000,00 con anualidades del art. 75); 0,0 con base $0,01.",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "La especialidad exige tres hechos: se satisfacen anualidades por alimentos del art. 7.k), los hijos no tienen derecho al mínimo por descendientes del art. 58 y las anualidades son inferiores a la base liquidable general. Se prueba cada uno: con anualidades $6,000.00 y base $30,000.00 la cuota es $2,388.00 (570,00 + 2.556,15 - 738,15) frente a $2,804.10 del art. 74; con children_entitled true, con anualidades iguales a la base («inferior» no incluye la igualdad) y con anualidades un céntimo por encima de la base vuelve el art. 74; con anualidades $0.00 también. El incremento de 1.980,00 € se aísla con mínimo $0.00: base $20,000.00 y anualidades $5,000.00 dan $1,943.35 - $188.10 = $1,755.25.",
+      "adr": null
+    },
+    {
+      "article": "75",
+      "summary": "La cláusula «sin que pueda resultar negativa como consecuencia de tal minoración» se fija con base $10,000.00, mínimo $9,000.00 y anualidades $1,000.00: la resta es $950.00 - $1,043.10 = -$93.10 y la cuota esperada es $0.00. El recorte del mínimo incrementado a la base (min(10.980,00, 10.000,00)) da el mismo $0.00, así que el valor esperado es el mismo con las dos lecturas del recorte.",
+      "adr": "003"
+    },
+    {
+      "article": "76",
+      "summary": "La tabla del art. 76.1.º es la del art. 66.1 LIRPF (límites 0; 6.000; 50.000; 200.000; 300.000 y tipos 9,5; 10,5; 11,5; 13,5; 15) y la publica State_gross_tax.StateSavingsScale; los tests la contrastan por el importe resultante en u - $0.01, u y u + $0.01 de cada límite (570,00 / 5.190,00 / 22.440,00 / 35.940,00) y en $400,000.00 ($50,940.00, tramo «En adelante» del 15 %). La minoración del número 2.º se prueba con base $50,000.00 y mínimo $10,000.00 ($4,200.00) y con el mínimo igual a la base ($0.00).",
+      "adr": null
+    },
+    {
+      "article": "56.2 y 56.3",
+      "summary": "El mínimo se reparte como el art. 56.2: parte de la base general por su importe cuando la base es superior ($5,790.00 y $0.00 con base $30,000.00), por el importe de la base cuando es inferior ($2,000.00 y $3,790.00, y la frontera del céntimo en $5,789.99 → $5,789.99 y $0.01) y íntegro en la del ahorro cuando no hay base general. El resto se recorta a la base del ahorro porque el precepto dice que el mínimo «formará parte de» esa base ($1,000.00 / $2,000.00 con resto 4.790,00). El importe es el mínimo estatal sin incremento ni disminución, porque el capítulo I del título I del Decreto Legislativo 1/2010 no aprueba mínimo autonómico (solo arts. 1 y 2: deducciones y escala).",
+      "adr": null
+    },
+    {
+      "article": "56.2 y 50",
+      "summary": "Una base liquidable general negativa no puede absorber mínimo por un importe negativo: equivale a «no existe base liquidable general» y el mínimo pasa al ahorro recortado a su base (ADR 003 §4.1). El caso con `-$1,234.56` de base general, $5,000.00 de ahorro y $5,790.00 de mínimo da mínimo en general $0.00, mínimo en el ahorro $5,000.00 y cuota $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "73",
+      "summary": "La cuota íntegra autonómica es la suma de la cuota general (art. 74, con la especialidad del art. 75 cuando procede) y la del ahorro (art. 76). Los casos de MurciaGrossTax comprueban las dos cuotas por separado y su suma: $2,804.10 + $1,515.00 = $4,319.10; $0.00 + $724.95 = $724.95; $0.00 + $0.00; $2,028.35 + $0.00; $2,388.00 + $1,515.00 = $3,903.00.",
+      "adr": null
+    },
+    {
+      "article": "74 y 76",
+      "summary": "Todos los importes esperados se obtuvieron con el redondeo nativo de money en cada operación (ADR 003 §3.d) y el límite en el tramo inferior (ADR 003 §1.2), no con el redondeo de la suma exacta ni con la base minorada. La cuota es una función escalonada del céntimo en estos tramos, y así se fija en los tests.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "74.2",
+      "summary": "El art. 74.2 define el tipo medio como el cociente de «la cuota obtenida por la aplicación de lo previsto en el apartado anterior» entre la base liquidable general, y el art. 75 sustituye esa cuota cuando procede la especialidad de las anualidades por alimentos. La spec congelada no dice si regional_general_average_tax_rate se calcula sobre la cuota del art. 75 o sobre la del art. 74 sin la especialidad. Los tests fijan la lectura literal (la cuota del apartado anterior tal como queda con el art. 75): 2.388,00 / 30.000,00 = 0,0796. Falta el contraste con la casilla del Manual de Renta para cerrarla.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.3
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

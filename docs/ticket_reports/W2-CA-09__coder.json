@@ -1,0 +1,131 @@
+{
+  "ticket_id": "W2-CA-09",
+  "role": "coder",
+  "module": "Canarias_landlord_expense_deductions",
+  "thresholds_verified": [
+    "$0",
+    "$150.00",
+    "$800.00",
+    "10 %",
+    "75 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "15 ter.3",
+      "summary": "El tope de 150 euros es por inmueble arrendado y se aplica ANTES del prorrateo entre cotitulares: el apartado 3 acota la deduccion de la finca y el parrafo siguiente manda prorratear «su importe», que es el importe ya acotado. La cadena por inmueble es `min(10 % x gastos, 150) x cuota`, de modo que las partes de una misma finca nunca suman mas de 150 euros; si el tope se aplicara despues del prorrateo, 2.000,00 de gastos al 50 % darian 100,00 en lugar de 75,00.",
+      "adr": null
+    },
+    {
+      "article": "15 ter",
+      "summary": "Un solo redondeo para toda la lista: porcentaje, tope y prorrateo se arrastran en `decimal` y la conversion a `money` es unica, sobre la suma (`$1.00 * (Decimal.sum of property_deductions)`). Tres fincas de un tercio dan 100,00 euros y no 99,99: redondear por inmueble se aparta de la cadena exacta.",
+      "adr": "003"
+    },
+    {
+      "article": "15 ter.3",
+      "summary": "Suelo `$0` en cada sumando por separado: el importe de cada inmueble se acota en 0,0 antes de sumarse, de manera que una finca con gastos negativos (dato fuera de dominio del llamador) aporta 0 y no rebaja la deduccion de otra finca. La suma de sumandos no negativos no necesita segundo suelo.",
+      "adr": "003"
+    },
+    {
+      "article": "15 ter.3",
+      "summary": "La cuota de participacion en la propiedad o usufructo se acota en [0, 1] con `Decimal.min of 1.0, (Decimal.max of ..., 0.0)` porque es el factor de prorrateo: 1,5 es el 100 % de la finca y una cuota negativa el 0 %.",
+      "adr": "003"
+    },
+    {
+      "article": "15 ter.2",
+      "summary": "La base del art. 15 ter son las cantidades justificadas con factura, es decir el importe de los gastos del apartado 1 (reparacion y conservacion, formalizacion de contratos, primas de seguros por danos e impagos y certificados de eficiencia energetica). El scope recibe `deductible_expenses` ya depurada y no clasifica gastos.",
+      "adr": null
+    },
+    {
+      "article": "15 ter.4 y 15 ter.5",
+      "summary": "Que el arrendamiento sea de los previstos en el art. 2 de la Ley 29/1994 y que el contribuyente declare el NIF del prestador de los servicios y su importe anual son hechos que el llamador aporta ya acreditados: la spec congelada no tiene campo para ellos y el modulo no los comprueba.",
+      "adr": "003"
+    },
+    {
+      "article": "15 quater, letras a) a d)",
+      "summary": "La duracion del contrato de un ano o mas, la fianza depositada ante la Comunidad Autonoma, las rentas declaradas como rendimientos del capital inmobiliario y la identificacion del arrendatario y de la referencia catastral son hechos del llamador. Solo la letra e) -el importe mensual del arrendamiento- tiene campo en la spec congelada y es la unica condicion que el modulo compara.",
+      "adr": "003"
+    },
+    {
+      "article": "15 quater.e)",
+      "summary": "«Que el importe mensual del arrendamiento no sea superior a 800 euros» es `<=`: 800,00 euros cumplen el requisito y 800,01 no. El limite es una condicion de la deduccion y no un tope del importe, asi que con la renta fuera del limite la salida es `$0` aunque las primas sean altas.",
+      "adr": "003"
+    },
+    {
+      "article": "15 quater",
+      "summary": "El 75 % de las primas se compone en `decimal`, la conversion a `money` es unica y el tope de 150 euros anuales se aplica despues con `Money.min` sobre ese importe ya en euros; la salida se acota en `$0` porque toda deduccion en cuota es una minoracion.",
+      "adr": "003"
+    },
+    {
+      "article": "15 ter.6",
+      "summary": "La incompatibilidad con la deduccion del art. 15 quater sobre las mismas cantidades la resuelve el llamador: cada scope calcula su propia deduccion y el llamador aporta `$0` en la que no aplica, como fija el ADR 004 §2 para las incompatibilidades que no dejan eleccion modelable. La spec congelada no tiene campo compartido con el que el modulo pudiera declararla.",
+      "adr": "004"
+    },
+    {
+      "article": "15 ter y 15 quater",
+      "summary": "Ninguna condicion negativa: la regla general de los dos scopes es «sin el requisito no hay deduccion» y el derecho entra como `exception` con la condicion positiva completa, de modo que no hay ningun `not` esquivando un `Conflict`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "15 quater",
+      "summary": "El tope de 150 euros del art. 15 quater es «anuales por contribuyente». En tributacion conjunta la spec congelada recibe un unico `insurance_premiums`, de modo que el llamador debe invocar el scope por contribuyente y sumar los importes si quiere el limite individual de cada uno; si el criterio correcto fuera un unico tope compartido por la unidad familiar, habria que cambiar la spec con el Planner. Pendiente de contraste con Renta WEB, que no publica ejemplo del art. 15 quater en conjunta.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15 ter.6",
+      "summary": "El modulo no puede expresar la incompatibilidad con el art. 15 quater porque la spec congelada no tiene ninguna entrada comun con la que declarar «no pudiendo aplicarse sobre las mismas cantidades ambas deducciones»: queda en manos del llamador y el cierre de la comunidad tiene que documentarla. Si el Integrador quiere la garantia dentro del modelo, hace falta una entrada nueva del Planner (por ejemplo, las primas ya aplicadas en el otro articulo).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15 ter.3",
+      "summary": "Que el tope de 150 euros se aplique antes del prorrateo (lectura del backlog y del propio parrafo: se prorratea «su importe» ya acotado) solo se separa de la lectura alternativa cuando el 10 % de los gastos supera 150 euros y la cuota es menor que 1: 2.000,00 de gastos al 50 % dan 75,00 con la lectura aplicada y 100,00 con el tope posterior al prorrateo. No hay pagina del Manual de Renta 2025 que publique un ejemplo de cotitularidad en este articulo; queda para el contraste con Renta WEB.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_canarias_landlord_expense_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 63.51
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_canarias_landlord_expense_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 135.81
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/canarias_landlord_expense_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.36
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.09
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.17
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.33
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-09 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.14
+    }
+  ]
+}

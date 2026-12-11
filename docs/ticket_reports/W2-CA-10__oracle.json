@@ -1,0 +1,108 @@
+{
+  "ticket_id": "W2-CA-10",
+  "role": "oracle",
+  "module": "Canarias_rental_market_placement_deduction",
+  "thresholds_verified": [
+    "$1,000.00",
+    "cinco inmuebles",
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "16.1",
+      "summary": "El importe legal es 1.000 euros por cada bien inmueble: un sumando de 1.000,00 por elemento de la lista, no un importe único por declaración. Cinco inmuebles aportan 5.000,00 y el fichero lo fija con 4 y 5 inmuebles, que son los dos puntos del tope del art. 16.3.c) alcanzables desde el contrato.",
+      "adr": null
+    },
+    {
+      "article": "16.2",
+      "summary": "El prorrateo es 1.000,00 x ownership_share por inmueble: el porcentaje multiplica el importe de cada sumando y no el total de la declaración. Los casos de 50 %, 25 % y de cuotas mezcladas (1.000,00 x 0,5 = 500,00) lo fijan.",
+      "adr": null
+    },
+    {
+      "article": "16.2",
+      "summary": "El porcentaje de participación que prorratea se acota en [0, 1]: 1,00001 se acota a 1 y da 1.000,00 (no 1.000,01) y -0,5 se acota a 0 y da 0,00. El maximo por inmueble queda asi en el importe del art. 16.1.",
+      "adr": "003"
+    },
+    {
+      "article": "16.1 y 16.2",
+      "summary": "Redondeo único (ADR 003 §3.d): los sumandos se calculan y se suman en decimal (la spec declara prorated_deductions como list of decimal) y se convierten a money una sola vez. El caso discriminador es [0,333333 x 3] = 999,999 -> 1.000,00, frente a 999,99 si se redondeara cada sumando; el segundo discriminador es [0,000004 x 2] = 0,008 -> 0,01 frente a 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "16.2 y 4.1 del ADR 003",
+      "summary": "Suelo en $0,00 en el total y en cada sumando: una cuota de participación negativa no descuenta del resto de la declaración. El caso [-0,5, 1,0] espera 1.000,00 y no 500,00.",
+      "adr": "003"
+    },
+    {
+      "article": "16.3.c)",
+      "summary": "El tope de cinco inmuebles es precondición del llamador (la spec congela la lista con cinco como máximo) y no se modela como entrada del scope. Se prueba el limite por arriba con cinco inmuebles (5.000,00) y la regla del párrafo segundo (cada inmueble computa como una unidad con independencia de la titularidad) con cinco inmuebles al 50 %, que agotan el tope y dan 2.500,00.",
+      "adr": "003"
+    },
+    {
+      "article": "16.1, 16.3.a) y 16.3.b)",
+      "summary": "La imputación de renta inmobiliaria del art. 85 LIRPF en el ejercicio anterior, el plazo de seis meses desde la adquisición, la duración de tres años o la cadena de contratos con expectativa de alquiler, la exclusión del cónyuge y de los parientes hasta el tercer grado, la no consideración de actividad económica y la radicación en Canarias son condiciones de derecho del llamador: el contrato congelado no les da campo ni tipo, así que se documentan como no probables desde este fichero y no se declara boundary_dates.",
+      "adr": null
+    },
+    {
+      "article": "18.1 y 18.2",
+      "summary": "El limite de la cuota íntegra autonómica (art. 18.1) y la regla de no aplicar más de una deducción del capítulo sobre un mismo bien (art. 18.2) no viven en este scope: los resuelven Canarias_deduction_limits y Canarias_tax_liability. Aquí se prueba que la salida publica el importe íntegro de la deducción, sin recortarlo, y el art. 16 no declara ninguna incompatibilidad, así que no hay ningún label ni exception que encadenar en este módulo.",
+      "adr": "006"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "16.3.c)",
+      "summary": "La lista llega como precondición del llamador y el scope no recibe el número de inmuebles del contribuyente, así que no hay forma de tantear el sexto inmueble desde la interfaz congelada: se prueba el tope con cinco (5.000,00) y seis quedan fuera del contrato. Si la implementación no acota el número de elementos, seis inmuebles devolverían 6.000,00 y el exceso solo lo frenaría el llamador. La auditoría streaming debe confirmar que la precondición está documentada en el módulo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16.2",
+      "summary": "«La deducción será única por cada inmueble» no tiene campo de identidad en la estructura: dos elementos de la lista que representen el mismo inmueble se sumarían dos veces. Es un error del llamador que el contrato no puede detectar; se deja anotado por si el Planner quiere añadir un identificador al data en una revisión de la spec.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "16.2 (porcentaje de participación)",
+      "summary": "El BOE no fija ni el redondeo ni la cota del porcentaje de participación; ambos vienen del ADR 003 (§3.d y §3.e.2). El fichero asume la cota en [0, 1] (1,00001 -> 1.000,00) y el redondeo único de la suma. Si el Coder hubiera acotado el porcentaje al construir el sumando en money y redondeado por sumando, fallarían tres casos (threshold + 0,01, las tres terceras partes y las dos cuotas minúsculas) y el hallazgo sería de redondeo, no del texto.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "sonda de comprobación: se inyectó una assertion sobre un campo inexistente (result.un_campo_que_no_existe) y el typecheck la señaló en este fichero; confirma que clerk typecheck compila de verdad los tests del Oracle contra la catala-metadata congelada (la sonda se retiró antes de la entrega y el fichero restaurado da typecheck verde)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-10 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Canarias_rental_market_placement_deduction (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica sobre el que las aserciones fallarían por construcción, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

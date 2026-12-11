@@ -170,6 +170,7 @@ class FakeWorktrees:
 
     def __init__(self):
         self.created: list[str] = []
+        self.reused: list[str] = []
         self.removed: list[str] = []
         self.removed_branches: list[str] = []
         self.temps: list[Path] = []
@@ -181,6 +182,11 @@ class FakeWorktrees:
         path.mkdir()
         self.created.append(branch)
         return rq.Workspace(temp_dir=temporary, path=path, branch=branch, created=True)
+
+    def reuse(self, branch: str) -> rq.Workspace:
+        """Worktree sobre una rama ya entregada: no crea rama, la reutiliza."""
+        self.reused.append(branch)
+        return self.create(branch)
 
     def remove(self, workspace: rq.Workspace) -> None:
         if workspace.path is not None:
@@ -205,6 +211,7 @@ def cross_report(
     typecheck: str = "ok",
     typecheck_tail: list[str] | None = None,
     contract_problems: list[str] | None = None,
+    boundaries: dict | None = None,
 ) -> dict:
     """Informe del cruce con la forma que imprime `cross_check_wave2.py --json`."""
 
@@ -233,12 +240,71 @@ def cross_report(
         },
         "typecheck": {"status": typecheck, "tail": typecheck_tail or []},
         "contract_problems": contract_problems or [],
+        "boundaries": boundaries or {"problems": [], "per_role": {"coder": [], "oracle": []}},
         "problems": [],
         "oracle_file": ticket["oracle_test_file"],
         "coder_file": ticket["test_file"],
         "worktree": {"created": True, "removed": True},
         "ok": ok,
     }
+
+
+class FakeGit:
+    """Ejecutor de `git` de mentira: dice qué ramas existen y cuántos commits llevan encima.
+
+    `ahead` es el número de commits por delante de la base de cada rama (0 = worktree huérfano);
+    `branches` añade ramas que existen sin commits por delante; `worktrees` dice qué worktree tiene
+    echada cada rama; `dirty` son los worktrees con cambios sin commitear.
+    """
+
+    def __init__(
+        self,
+        *,
+        ahead: dict[str, int] | None = None,
+        branches: dict[str, str] | None = None,
+        worktrees: dict[str, str] | None = None,
+        dirty: set[str] | None = None,
+    ):
+        self.ahead = dict(ahead or {})
+        self.branches = dict(branches or {})
+        self.worktrees = dict(worktrees or {})
+        self.dirty = set(dirty or ())
+        self.commands: list[list[str]] = []
+
+    def __call__(self, argv, cwd, stdin=None, env=None):  # type: ignore[no-untyped-def]
+        argv = [str(argument) for argument in argv]
+        self.commands.append(argv)
+
+        if argv[:3] == ["git", "rev-list", "--count"]:
+            spec = argv[3]
+            branch = spec.split("..", 1)[1] if ".." in spec else spec
+            if branch in self.ahead:
+                return rq.CommandResult(0, f"{self.ahead[branch]}\n", "")
+            return rq.CommandResult(128, "", f"fatal: bad revision '{branch}'")
+
+        if argv[:3] == ["git", "rev-parse", "--verify"]:
+            branch = argv[-1]
+            if branch in self.ahead or branch in self.branches:
+                return rq.CommandResult(0, f"{'0' * 40}\n", "")
+            return rq.CommandResult(1, "", "")
+
+        if argv[:3] == ["git", "worktree", "list"]:
+            blocks = [
+                f"worktree {path}\nHEAD {'0' * 40}\nbranch refs/heads/{branch}\n"
+                for branch, path in self.worktrees.items()
+            ]
+            return rq.CommandResult(0, "\n".join(blocks), "")
+
+        if argv[:3] == ["git", "status", "--porcelain"]:
+            if str(cwd) in self.dirty:
+                return rq.CommandResult(0, " M modulo.catala_en.md\n", "")
+            return rq.CommandResult(0, "", "")
+
+        return rq.CommandResult(0, "", "")
+
+    def commands_of(self, *prefix: str) -> list[list[str]]:
+        """Comandos que empiezan por `prefix`, en orden."""
+        return [command for command in self.commands if command[: len(prefix)] == list(prefix)]
 
 
 class QueueTestCase(unittest.TestCase):
@@ -632,6 +698,90 @@ class IsolationTest(QueueTestCase):
         self.assertEqual([send["thread"] for send in sends], ["mock-W2-GA-01-coder"])
         self.assertIn("verify-scope", sends[0]["message"])
         self.assertNotIn(self.ticket_of("W2-GA-01").oracle_test_file, sends[0]["message"])
+
+
+class FronterasDelCruceTest(QueueTestCase):
+    """Los huecos de fronteras y clases de borde vuelven al rol dueño del fichero, no a Opus."""
+
+    def informe_con_hueco(self, ticket, *, coder: str = "", oracle: str = "", conjunto: str = "") -> dict:
+        """Informe del cruce en rojo por un hueco de fronteras, con su reparto por rol."""
+        problemas = [texto for texto in (conjunto, coder, oracle) if texto]
+        return cross_report(
+            ticket.raw,
+            ok=False,
+            boundaries={
+                "problems": problemas,
+                "per_role": {
+                    "coder": [coder] if coder else [],
+                    "oracle": [oracle] if oracle else [],
+                },
+            },
+        )
+
+    def test_un_hueco_del_oracle_llega_al_oracle_y_no_al_coder(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        hueco = f"{ticket.oracle_test_file}: fronteras incompletas: falta $12,450.01"
+        self.cross_reports = [
+            self.informe_con_hueco(ticket, oracle=hueco),
+            cross_report(ticket.raw, ok=True),
+        ]
+
+        queue = self.make_queue(max_retries=2, thinking_policy="high")
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        self.assertEqual(len(self.runner.launched("oracle")), 1)
+        self.assertEqual(len(self.runner.launched("coder")), 1)
+        mensajes = [call["message"] for call in self.runner.sent()]
+        self.assertEqual(len(mensajes), 1)
+        self.assertIn("$12,450.01", mensajes[0])
+        self.assertIn("verificación ciega", mensajes[0])
+        self.assertNotIn(ticket.test_file, mensajes[0])
+
+    def test_un_hueco_del_coder_no_llega_al_oracle(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        hueco = f"{ticket.test_file}: sin evidencia de las clases de entrada negative_money"
+        self.cross_reports = [
+            self.informe_con_hueco(ticket, coder=hueco),
+            cross_report(ticket.raw, ok=True),
+        ]
+
+        queue = self.make_queue(max_retries=2, thinking_policy="high")
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        mensajes = [call["message"] for call in self.runner.sent()]
+        self.assertEqual(len(mensajes), 1)
+        self.assertIn("negative_money", mensajes[0])
+        self.assertNotIn("verificación ciega", mensajes[0])
+
+    def test_un_hueco_sin_fichero_va_al_canal_compartido(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        hueco = "W2-GA-01: declara umbrales en dinero y no declara 'test_file' ni 'test_files'"
+        self.cross_reports = [
+            self.informe_con_hueco(ticket, conjunto=hueco),
+            cross_report(ticket.raw, ok=True),
+        ]
+
+        queue = self.make_queue(max_retries=2, thinking_policy="high")
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        mensajes = [call["message"] for call in self.runner.sent()]
+        self.assertEqual(len(mensajes), 1)
+        self.assertIn("no declara 'test_file' ni 'test_files'", mensajes[0])
+
+    def test_sin_huecos_de_fronteras_el_cruce_en_verde_no_gasta_reintento(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        self.cross_reports = [cross_report(ticket.raw, ok=True)]
+
+        queue = self.make_queue()
+        self.assertEqual(queue.run_queue()[0].status, "READY_TO_MERGE")
+        self.assertEqual(self.runner.sent(), [])
 
 
 class EscalationTest(QueueTestCase):
@@ -1166,8 +1316,249 @@ class StateTest(QueueTestCase):
         self.assertFalse((self.root / rq.STATE_FILE).exists())
 
 
+class RamasEntregadasTest(QueueTestCase):
+    """Qué cuenta como entrega: una rama con commits por delante de la base, y nada más."""
+
+    def test_una_rama_con_commits_es_una_entrega(self) -> None:
+        git = FakeGit(ahead={"wave2/W2-GA-01/oracle": 3})
+        delivery = rq.delivered_role_branch(self.root, "W2-GA-01", "oracle", "", "main", git)
+        self.assertTrue(delivery.delivered)
+        self.assertEqual((delivery.branch, delivery.commits), ("wave2/W2-GA-01/oracle", 3))
+        self.assertIn(["git", "rev-list", "--count", "main..wave2/W2-GA-01/oracle"], git.commands)
+
+    def test_una_rama_con_cero_commits_no_es_una_entrega(self) -> None:
+        git = FakeGit(
+            ahead={"wave2/W2-GA-01/oracle": 0},
+            branches={"wave2/W2-GA-01/oracle": "0" * 40},
+        )
+        self.assertFalse(
+            rq.delivered_role_branch(self.root, "W2-GA-01", "oracle", "", "main", git).delivered
+        )
+
+    def test_la_rama_registrada_en_el_estado_gana_a_la_canonica(self) -> None:
+        git = FakeGit(ahead={"wave2/W2-GA-01/oracle-r2": 5})
+        delivery = rq.delivered_role_branch(
+            self.root, "W2-GA-01", "oracle", "wave2/W2-GA-01/oracle-r2", "main", git
+        )
+        self.assertEqual(delivery.branch, "wave2/W2-GA-01/oracle-r2")
+
+    def test_sin_rama_no_se_declara_entrega(self) -> None:
+        self.assertEqual(rq.branch_commits_ahead(self.root, "wave2/X/coder", "main", FakeGit()), -1)
+        self.assertEqual(
+            rq.delivered_role_branch(self.root, "W2-X-09", "coder", "", "main", FakeGit()),
+            rq.RoleDelivery(),
+        )
+
+    def test_el_sufijo_libre_esquiva_la_rama_preexistente(self) -> None:
+        git = FakeGit(
+            ahead={"wave2/W2-GA-01/coder": 0},
+            branches={"wave2/W2-GA-01/coder-r1": "0" * 40},
+        )
+        self.assertEqual(
+            rq.free_role_branch(self.root, "W2-GA-01", "coder", "", git),
+            "wave2/W2-GA-01/coder-r2",
+        )
+
+    def test_sin_colisiones_la_rama_lanzada_es_la_canonica(self) -> None:
+        self.assertEqual(
+            rq.free_role_branch(self.root, "W2-GA-01", "coder", "", FakeGit()),
+            "wave2/W2-GA-01/coder",
+        )
+
+    def test_el_relanzamiento_no_acumula_sufijos(self) -> None:
+        self.assertEqual(rq.attempt_branch("wave2/W2-GA-01/oracle-r2", 3), "wave2/W2-GA-01/oracle-r3")
+        self.assertEqual(rq.attempt_branch("wave2/W2-GA-01/oracle", 2), "wave2/W2-GA-01/oracle-r2")
+
+
+class ReanudacionInteligenteTest(QueueTestCase):
+    """Tras un corte no se relanza lo que ya está entregado: el cruce va directo y no hay falso escalado."""
+
+    def write_state(self, status: str = "RUNNING", **ticket_state) -> None:
+        path = self.root / rq.STATE_FILE
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {"version": 1, "attempts": 1, "status": status, **ticket_state}
+        path.write_text(
+            json.dumps({"version": 1, "tickets": {"W2-GA-01": payload}}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+
+    def test_los_dos_roles_entregados_van_al_cruce_sin_lanzar_agentes(self) -> None:
+        self.single_ticket_repo()
+        git = FakeGit(ahead={"wave2/W2-GA-01/coder": 2, "wave2/W2-GA-01/oracle": 3})
+        self.write_state()
+
+        queue = self.make_queue(run=git)
+        self.assertEqual(queue.resume(), ["W2-GA-01"])
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        # Ni un agente lanzado: las dos ramas ya tenían la entrega dentro.
+        self.assertEqual(self.runner.launched(), [])
+        self.assertEqual(
+            self.cross_calls,
+            [("W2-GA-01", "wave2/W2-GA-01/coder", "wave2/W2-GA-01/oracle")],
+        )
+        self.assertEqual(
+            sorted(role for _ticket, role, _path in self.verify_calls), ["coder", "oracle"]
+        )
+
+    def test_resume_apunta_en_el_estado_las_ramas_ya_entregadas(self) -> None:
+        self.single_ticket_repo()
+        git = FakeGit(ahead={"wave2/W2-GA-01/coder": 2, "wave2/W2-GA-01/oracle": 3})
+        self.write_state()
+        queue = self.make_queue(run=git)
+        queue.resume()
+
+        historial = " ".join(self.state(queue)["tickets"]["W2-GA-01"]["history"])
+        self.assertIn("wave2/W2-GA-01/coder` ya lleva 2 commit(s)", historial)
+        self.assertIn("wave2/W2-GA-01/oracle` ya lleva 3 commit(s)", historial)
+
+    def test_con_un_solo_rol_entregado_solo_se_lanza_el_que_falta(self) -> None:
+        self.single_ticket_repo()
+        git = FakeGit(ahead={"wave2/W2-GA-01/coder": 4})
+        self.write_state()
+
+        queue = self.make_queue(run=git)
+        queue.resume()
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        lanzados = self.runner.launched()
+        self.assertEqual([call["role"] for call in lanzados], ["oracle"])
+        self.assertEqual(lanzados[0]["branch"], "wave2/W2-GA-01/oracle")
+        self.assertEqual(
+            self.cross_calls[0][1:], ("wave2/W2-GA-01/coder", "wave2/W2-GA-01/oracle")
+        )
+
+    def test_una_rama_vacia_preexistente_no_escala_por_colision(self) -> None:
+        self.single_ticket_repo()
+        git = FakeGit(
+            ahead={"wave2/W2-GA-01/coder": 0},
+            branches={"wave2/W2-GA-01/coder": "0" * 40},
+        )
+        self.write_state()
+
+        queue = self.make_queue(run=git)
+        queue.resume()
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        lanzados = self.runner.launched("coder")
+        self.assertEqual(len(lanzados), 1)
+        # La rama canónica ya existía: el lanzamiento usa el siguiente sufijo libre.
+        self.assertEqual(lanzados[0]["branch"], "wave2/W2-GA-01/coder-r1")
+
+    def test_el_worktree_huerfano_de_una_rama_vacia_se_retira_si_esta_limpio(self) -> None:
+        self.single_ticket_repo()
+        huerfano = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, huerfano, ignore_errors=True)
+        git = FakeGit(
+            ahead={"wave2/W2-GA-01/coder": 0},
+            branches={"wave2/W2-GA-01/coder": "0" * 40},
+            worktrees={"wave2/W2-GA-01/coder": str(huerfano)},
+        )
+
+        queue = self.make_queue(run=git)
+        queue.run_queue()
+
+        self.assertEqual(
+            [command[-1] for command in git.commands_of("git", "worktree", "remove")],
+            [str(huerfano)],
+        )
+
+    def test_el_worktree_huerfano_sucio_no_se_toca(self) -> None:
+        self.single_ticket_repo()
+        huerfano = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, huerfano, ignore_errors=True)
+        git = FakeGit(
+            ahead={"wave2/W2-GA-01/oracle": 0},
+            branches={"wave2/W2-GA-01/oracle": "0" * 40},
+            worktrees={"wave2/W2-GA-01/oracle": str(huerfano)},
+            dirty={str(huerfano)},
+        )
+
+        queue = self.make_queue(run=git)
+        queue.run_queue()
+
+        self.assertEqual(git.commands_of("git", "worktree", "remove"), [])
+        self.assertEqual(self.runner.launched("oracle")[0]["branch"], "wave2/W2-GA-01/oracle-r1")
+
+    def test_el_worktree_del_rol_reutilizado_se_echa_sobre_su_rama(self) -> None:
+        """Sin agente al que pedirle el worktree, la cola lo echa sobre la rama entregada."""
+        self.single_ticket_repo()
+        git = FakeGit(ahead={"wave2/W2-GA-01/coder": 2})
+        self.write_state()
+
+        queue = self.make_queue(run=git)
+        queue.resume()
+        queue.run_queue()
+
+        self.assertEqual(self.worktrees.reused, ["wave2/W2-GA-01/coder"])
+        self.assertIn("wave2/W2-GA-01/oracle", self.worktrees.created)
+
+    def test_un_rol_reutilizado_se_relanza_en_el_reintento(self) -> None:
+        """Un rol sin hilo vivo no puede recibir `thread send`: el feedback lo relanza."""
+        self.single_ticket_repo()
+        git = FakeGit(ahead={"wave2/W2-GA-01/coder": 2})
+        ticket = self.ticket_of("W2-GA-01")
+        self.cross_reports = [
+            cross_report(ticket.raw, ok=False, coder_assertions=["no cuadra"]),
+            cross_report(ticket.raw, ok=True),
+        ]
+
+        queue = self.make_queue(run=git, max_retries=2, thinking_policy="high")
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        self.assertEqual(self.runner.sent(), [])
+        relanzado = self.runner.launched("coder")[0]
+        self.assertEqual(relanzado["branch"], "wave2/W2-GA-01/coder-r2")
+        self.assertIn("el cruce ciego sigue en rojo", relanzado["prompt"])
+        self.assertEqual(self.cross_calls[1][1], "wave2/W2-GA-01/coder-r2")
+
+
 class RunnerTest(QueueTestCase):
     """Runner de T3 y runner de mentira."""
+
+    def test_t3_runner_admite_otro_proveedor_y_su_opcion_de_razonamiento(self) -> None:
+        commands: list[list[str]] = []
+
+        def fake_run(argv, cwd, stdin_text=None, env=None):
+            commands.append(list(argv))
+            if argv[:3] == ["t3", "thread", "start"]:
+                return rq.CommandResult(0, json.dumps({"threadId": "hilo-oc"}), "")
+            return rq.CommandResult(0, "{}", "")
+
+        runner = rq.T3Runner(
+            self.root,
+            provider="opencode",
+            model="opencode-go/deepseek-v4.1-flash",
+            effort_option="variant",
+            run=fake_run,
+        )
+        runner.launch(
+            self.ticket_only(), "oracle", "PROMPT", base="main",
+            branch="wave2/W2-GA-01/oracle", thinking="high",
+        )
+        argv = commands[0]
+        self.assertEqual(argv[argv.index("--provider") + 1], "opencode")
+        self.assertEqual(argv[argv.index("--model") + 1], "opencode-go/deepseek-v4.1-flash")
+        self.assertEqual(argv[argv.index("--option") + 1], "variant=high")
+
+    def test_run_pasa_el_proveedor_de_la_linea_de_ordenes(self) -> None:
+        args = rq.build_parser().parse_args(
+            ["run", "--provider", "opencode", "--model", "opencode-go/deepseek-v4.1-flash",
+             "--effort-option", "variant"]
+        )
+        self.assertEqual(
+            (args.provider, args.model, args.effort_option),
+            ("opencode", "opencode-go/deepseek-v4.1-flash", "variant"),
+        )
+        defaults = rq.build_parser().parse_args(["run"])
+        self.assertEqual(
+            (defaults.provider, defaults.model, defaults.effort_option),
+            (rq.T3_PROVIDER, rq.T3_MODEL, rq.T3_EFFORT_OPTION),
+        )
 
     def test_t3_runner_construye_el_comando_del_hilo(self) -> None:
         commands: list[list[str]] = []
@@ -1322,6 +1713,7 @@ class RunnerTest(QueueTestCase):
         self.assertTrue(workspace.removed)
 
     def test_worktree_factory_reutiliza_una_rama_que_ya_existe(self) -> None:
+        """La rama sobrante se detecta con `rev-parse`, no leyendo el error de git."""
         commands: list[list[str]] = []
         temporary = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, temporary, ignore_errors=True)
@@ -1330,6 +1722,8 @@ class RunnerTest(QueueTestCase):
             commands.append(list(argv))
             if argv[:2] == ["mktemp", "-d"]:
                 return rq.CommandResult(0, f"{temporary}\n", "")
+            if argv[:3] == ["git", "rev-parse", "--verify"]:
+                return rq.CommandResult(0, f"{'0' * 40}\n", "")
             if argv[:3] == ["git", "worktree", "add"] and "-b" in argv:
                 return rq.CommandResult(
                     128, "", "fatal: a branch named 'wave2/W2-GA-01/coder' already exists"
@@ -1340,6 +1734,65 @@ class RunnerTest(QueueTestCase):
         self.assertTrue(workspace.created)
         self.assertEqual(commands[-1][:3], ["git", "worktree", "add"])
         self.assertNotIn("-b", commands[-1])
+
+    def test_worktree_factory_reutiliza_aunque_git_conteste_traducido(self) -> None:
+        """El mensaje de git va traducido en una máquina en español: no puede romper el reintento."""
+        commands: list[list[str]] = []
+        temporary = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, temporary, ignore_errors=True)
+
+        def fake_run(argv, cwd, stdin=None, env=None):
+            commands.append(list(argv))
+            if argv[:2] == ["mktemp", "-d"]:
+                return rq.CommandResult(0, f"{temporary}\n", "")
+            if argv[:3] == ["git", "rev-parse", "--verify"]:
+                return rq.CommandResult(0, f"{'0' * 40}\n", "")
+            if argv[:3] == ["git", "worktree", "add"] and "-b" in argv:
+                return rq.CommandResult(
+                    255, "", "fatal: una rama llamada 'wave2/W2-GA-01/coder' ya existe"
+                )
+            return rq.CommandResult(0, "", "")
+
+        workspace = rq.WorktreeFactory(self.root, run=fake_run).create("wave2/W2-GA-01/coder")
+        self.assertTrue(workspace.created, workspace.problems)
+
+    def test_worktree_factory_reuse_se_echa_sobre_la_rama_sin_crear_otra(self) -> None:
+        commands: list[list[str]] = []
+        temporary = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, temporary, ignore_errors=True)
+
+        def fake_run(argv, cwd, stdin=None, env=None):
+            commands.append(list(argv))
+            if argv[:2] == ["mktemp", "-d"]:
+                return rq.CommandResult(0, f"{temporary}\n", "")
+            return rq.CommandResult(0, "", "")
+
+        workspace = rq.WorktreeFactory(self.root, run=fake_run).reuse("wave2/W2-GA-01/coder")
+        self.assertTrue(workspace.created)
+        self.assertEqual(
+            commands[-1],
+            ["git", "worktree", "add", str(temporary / "worktree"), "wave2/W2-GA-01/coder"],
+        )
+
+    def test_worktree_factory_reuse_usa_el_worktree_donde_ya_esta_echada_la_rama(self) -> None:
+        commands: list[list[str]] = []
+        listing = (
+            "worktree /repo\nHEAD abc\nbranch refs/heads/main\n\n"
+            "worktree /t3/worktrees/quod/agente\nHEAD def\n"
+            "branch refs/heads/wave2/W2-GA-01/coder\n"
+        )
+
+        def fake_run(argv, cwd, stdin=None, env=None):
+            commands.append(list(argv))
+            if argv[:3] == ["git", "worktree", "list"]:
+                return rq.CommandResult(0, listing, "")
+            return rq.CommandResult(1, "", "no debería llamarse")
+
+        workspace = rq.WorktreeFactory(self.root, run=fake_run).reuse("wave2/W2-GA-01/coder")
+        self.assertTrue(workspace.created)
+        self.assertEqual(workspace.path, Path("/t3/worktrees/quod/agente"))
+        self.assertIsNone(workspace.temp_dir)
+        self.assertFalse(any(argv[:3] == ["git", "worktree", "add"] for argv in commands))
 
     def test_clasificacion_de_fallos(self) -> None:
         self.assertEqual(rq.failure_kind("", 0), "ok")

@@ -1,0 +1,132 @@
+{
+  "ticket_id": "W2-MU-05",
+  "role": "oracle",
+  "module": "Murcia_donations_deductions",
+  "thresholds_verified": [
+    "50 %",
+    "15 %",
+    "$0.00",
+    "$0.01",
+    "$0.02",
+    "$0.03",
+    "$0.49",
+    "$0.50",
+    "$0.51",
+    "$1.49",
+    "$1.50",
+    "$1.51",
+    "$18.51",
+    "$18.52",
+    "$135.00",
+    "$150.00",
+    "$499.99",
+    "$500.00",
+    "$617.27",
+    "$617.28",
+    "$617.29",
+    "$15,000.00",
+    "$500,000.00"
+  ],
+  "edge_classes_verified": ["negative_money"],
+  "decisions": [
+    {
+      "article": "1.Dos.1.a) y 1.Dos.2.a)",
+      "summary": "La deducción dineraria es el 50 % de la base y la base es la donación minorada en la base de la deducción estatal (letra d): `base = donación − state_donation_deduction_base`, y el porcentaje se compone en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.c.1 y §3.d.1). Casos 10 a 14: 1.000,00 − 200,00 = 800,00 → 400,00; 1.000,00 − 1.000,00 = 0,00 → 0,00; 1.000,00 − 1.200,00 = −200,00 → 0,00 (suelo); 1.000,00 − 0,01 = 999,99 → 499,995 → 500,00; 1.000,00 − 0,02 = 999,98 → 499,99.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Dos.1.a) y 1.Dos.2.a)",
+      "summary": "El coeficiente es 0,50 exacto, no una aproximación: con base 1,00 la deducción es 0,50 (caso 07; un 0,49 daría 0,49 y un 0,51 daría 0,51). La frontera del umbral se prueba en los tres puntos de AGENTS.md §3 sobre la deducción —0,49 / 0,50 / 0,51 con bases 0,97 / 1,00 / 1,01 (casos 06 a 08)— y en el céntimo de base que mueve el resultado (casos 13 y 14).",
+      "adr": null
+    },
+    {
+      "article": "1.Dos.3",
+      "summary": "El coeficiente de la donación de bienes es 0,15 exacto y se aplica a la base completa: base 1.000,00 → 150,00 (caso 35), base 10,00 → 1,50 (caso 48). La frontera del umbral se prueba en 1,49 / 1,50 / 1,51 con bases 9,90 / 10,00 / 10,07 (casos 47 a 49) y en el céntimo de base con 123,43 / 123,45 / 123,46 → 18,51 / 18,52 / 18,52 (casos 44 a 46).",
+      "adr": null
+    },
+    {
+      "article": "1.Dos.3, párrafos segundo y tercero",
+      "summary": "La base es el valor contable y, en su defecto, el del Impuesto sobre el Patrimonio, con el límite del valor normal en el mercado, y el límite es `≤` inclusivo (ADR 003 §1.2): se modela como `Money.min` sobre `money` y se aplica antes del 15 %. Casos 36 a 38: mercado 900,00 acota la base de 1.000,00 y da 135,00; mercado 1.000,00 deja 150,00; mercado 999,99 da 149,9985 → 150,00. Caso 40: el límite muerde también la base patrimonial (0,15 × 500,00 = 75,00).",
+      "adr": "003"
+    },
+    {
+      "article": "1.Dos.4",
+      "summary": "Única cadena de excepciones del artículo: con `regional_patronage_tax_credit_applied = true` la deducción es 0,00 en las tres superficies (casos 17, 18, 19, 34 y 52) y con `false` se aplica la regla general (caso 20: misma donación del caso 17 → 500,00). El crédito prevalece sobre la minoración de la letra d (caso 18: donación 1.000,00 y base estatal 200,00, ambas irrelevantes) y no se modela con una condición negativa que silencie el conflicto (AGENTS.md §1.2 y ADR 003 §4.3).",
+      "adr": "003"
+    },
+    {
+      "article": "1.Dos.1, 1.Dos.2 y 1.Dos.3",
+      "summary": "Toda deducción en cuota se acota en $0 cuando la base es negativa (ADR 003 §4.1): donación −1.000,00 (caso 16) y −0,01 (caso 15), biosanitaria −0,01 (caso 33), base estatal mayor que la donación (caso 12), valor contable −1.000,00 (caso 50) y valor de mercado −1,00 (caso 51) dan 0,00. Hacia arriba no se acota nada: el art. 1.Dos no fija tope a ninguna de las tres deducciones, de modo que el 50 % y el 15 % se aplican a la base íntegra (casos 21 y 53: 500.000,00 y 15.000,00).",
+      "adr": "003"
+    },
+    {
+      "article": "1.Dos",
+      "summary": "Redondeo único mitad al alza y sin truncar (ADR 003 §3.d.1 y §3.e.1). Con coeficiente 0,50 la mitad de los céntimos impares cae en medio céntimo y varios casos discriminan el criterio: 0,50 × 0,01 = 0,005 → 0,01 (caso 02, truncar daría 0,00), 0,50 × 0,05 = 0,025 → 0,03 (caso 05, truncar 0,02), 0,50 × 1,01 = 0,505 → 0,51 (caso 08, truncar 0,50), 0,50 × 1.234,55 = 617,275 → 617,28 (caso 23, truncar 617,27), 0,50 × 999,99 = 499,995 → 500,00 (caso 13, truncar 499,99), 0,15 × 9,90 = 1,485 → 1,49 (caso 47, truncar 1,48) y 0,15 × 123,45 = 18,5175 → 18,52 (caso 45, truncar 18,51).",
+      "adr": "003"
+    },
+    {
+      "article": "1.Dos",
+      "summary": "Escala autonómica: este ticket no tiene tramos ni columna «cuota íntegra» que cuadrar. El art. 1.Dos solo fija dos porcentajes sobre una base y ninguna de las tres deducciones se compara con la cuota, así que la coherencia de la escala de Murcia pertenece a Murcia_scale (W2-MU-01) y aquí no se prueba ningún tramo.",
+      "adr": null
+    },
+    {
+      "article": "1.Dos.3",
+      "summary": "La clase `negative_money` del ticket se cubre con importes negativos literales en las tres superficies: casos 15 y 16 (donación al mecenazgo), 33 (donación biosanitaria), 50 (valor contable) y 51 (valor de mercado). El backlog no declara `zero_divisor` (el art. 1.Dos no divide por ninguna magnitud) ni listas ni fechas: la interfaz congelada recibe tres `money` y un `boolean`. Aun así, los casos 01, 25 y 41 llevan a $0.00 la base estatal, la donación y los tres valores del bien.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1.Dos.3, párrafo segundo («y, en su defecto»)",
+      "summary": "La spec congela los tres valores del bien como `money` no opcionales (`donated_asset_book_value`, `donated_asset_patrimonial_value`, `donated_asset_market_value`), de modo que «en su defecto» solo se puede representar con `donated_asset_book_value = $0.00`. Los casos 39 y 40 presuponen esa lectura (contable 0,00 → base patrimonial 2.000,00 → 300,00 / 75,00). La lectura rival —un bien con valor contable real de cero, que es un hecho posible— daría 0,00 en los dos casos. El texto no resuelve cuál es el disparador de «en su defecto» y la spec tampoco; los dos casos quedan escritos con la lectura literal del precepto para que la auditoría streaming vea la discrepancia si el módulo hace la otra.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Dos.1.b) y c), 1.Dos.2.b) y c), 1.Dos.3.a) a c)",
+      "summary": "Ningún `scope` recibe un hecho del llamador sobre los requisitos subjetivos y de destino: que la donación se haga a favor de los titulares de los proyectos del art. 3 de la Ley de Mecenazgo de la Región de Murcia o de la Comunidad y sus entidades dependientes, que el destino sea la protección del patrimonio cultural o la promoción de actividades culturales, artísticas, sociales, científico-tecnológicas y medioambientales (o la investigación biosanitaria de la Ley 4/1994), y que los bienes estén inscritos en el Inventario del Patrimonio Cultural y se donen a las entidades de las letras a) a c). La spec lo deja implícito en el nombre de los campos de entrada (`donations_to_cultural_patronage`, `donations_to_biosanitary_research`, `donated_asset_*`). No cambia ninguna aritmética de este fichero —todos los casos suponen que el llamador ya ha calificado el hecho—, pero conviene que el contrato del módulo lo diga.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "catálogo de la spec para los tres scopes",
+      "summary": "La spec congela `internal deductible_base content decimal` en los dos scopes dinerarios y `internal deductible_base content money` en el de bienes, y en el de bienes también `internal book_or_patrimonial_value content money`. Son dos cadenas distintas: en el 50 % la base viaja en `decimal` hasta la conversión única, y en el 15 % el `Money.min` del límite del mercado exige `money` (ADR 003 §3.b: los dos operandos son importes legales). Las dos son compatibles con el redondeo único de ADR 003 §3.d, y este fichero no depende de cuál se use porque solo mira la salida; se deja escrito para que el auditor no lea la asimetría como un error.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Dos.1.d) y 1.Dos.2.d)",
+      "summary": "El texto no regula una base de la deducción estatal negativa: la letra d) habla de «las cantidades que constituyan la base de deducción en aquellas» y una cantidad negativa no es una base. Si el llamador la entrega, la minoración de un negativo **aumenta** la base autonómica (`base = donación − (−x)`). No se escribe ningún caso, porque sería una precondición del llamador y no un supuesto regulado (ADR 003 §4.4), pero el contrato del módulo debería decir que `state_donation_deduction_base >= $0`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Dos.1.a), 1.Dos.2.a) y 1.Dos.3",
+      "summary": "Los casos que caen en medio céntimo (02, 05, 08, 13, 23, 30, 45 y 47) dan por buena la regla de ADR 003 §3.d.1 —mitad al alza— también en la conversión de `decimal` a `money` de un producto con fracción de céntimo. Si la conversión nativa de Catala 1.3.2 redondeara al par más próximo, cuatro de esos casos cambiarían (0,005 → 0,00 en el 02; 0,025 → 0,02 en el 05; 0,505 → 0,50 en el 08; 1,485 → 1,48 en el 47), y el hallazgo sería del ADR o del módulo, no del caso: los valores esperados se quedan como están.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-05 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

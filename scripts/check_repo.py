@@ -17,6 +17,14 @@ mismo contrato de forma. Cada ticket declara sus ficheros de tests con `test_fil
 `test_files` (lista) o el par de la Oleada 2 `test_file` + `oracle_test_file`, y ninguno de
 ellos puede repetirse entre tickets ni confundirse con el del Oracle.
 
+Desde el ADR 007 §17 hay además una puerta de marcadores sobre **todos** los
+`src/**/tests/test_*.catala_en.md`, declarados en un backlog o no: un fichero de tests que no
+lleva ningún `#[test]` dentro de un bloque ```` ```catala ```` no ejecuta ningún caso, y una
+variante del marcador (`##[test]`, `#[Test]`, `# [test]`) tampoco: `clerk test` informa de cero
+fallos sobre cero casos ejecutados y el fichero no acredita nada. El error lleva fichero y línea.
+Los esqueletos «Pendiente.» —sin código Catala ni marcas— no se tocan: el backlog puede ir por
+delante del código, igual que en la puerta de cierres de la Oleada 2.
+
 Los fragmentos del Planner (`docs/wave2_backlog/*.json`) tienen además su propio esquema,
 `docs/wave2_backlog/schema.json`: fija el contrato de `AGENTS.md` §5 y las relaciones entre
 deducciones que ningún ticket puede ver por separado (`incompatibilities` y `global_caps`,
@@ -74,6 +82,12 @@ FENCED_BLOCK_RE = re.compile(
 )
 CATALA_LANG = "catala"
 TEST_ATTRIBUTE = "#[test]"
+# Ficheros de tests de `src/`: `src/**/tests/test_*.catala_en.md` (ADR 007 §17).
+TEST_FILES_PATTERN = "test_*.catala_en.md"
+TESTS_DIR_NAME = "tests"
+# Una línea que parece la marca de test pero no lo es: `##[test]`, `#[Test]`, `# [test]`. El
+# atributo válido es `#[test]`, solo, y dentro de un bloque ```` ```catala ````.
+TEST_MARKER_LIKE_RE = re.compile(r"^#*\s*\[\s*(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\]$")
 
 WAVE2_ROLES = {"coder": "Coder", "oracle": "Oracle"}
 WAVE2_CLOSURE_HINT = (
@@ -548,6 +562,97 @@ def has_oracle_test(text: str) -> bool:
     return any(line.strip() == TEST_ATTRIBUTE for line in test_code_lines(text))
 
 
+def catala_code_lines(text: str) -> list[tuple[int, str]]:
+    """(número de línea, texto sin espacios) de cada línea de los bloques ```` ```catala ````."""
+    lines: list[tuple[int, str]] = []
+    for match in FENCED_BLOCK_RE.finditer(text):
+        if match.group("lang") != CATALA_LANG:
+            continue
+        first = text.count("\n", 0, match.start("body")) + 1
+        for offset, line in enumerate(match.group("body").splitlines()):
+            lines.append((first + offset, line.strip()))
+    return lines
+
+
+def test_marker_lines(text: str) -> list[tuple[int, str]]:
+    """(número de línea, texto) de cada línea del fichero que parece una marca de test."""
+    return [
+        (number, stripped)
+        for number, line in enumerate(text.splitlines(), start=1)
+        if (stripped := line.strip()) and TEST_MARKER_LIKE_RE.match(stripped)
+    ]
+
+
+def test_marker_problems(text: str) -> list[tuple[int | None, str]]:
+    """(línea o `None`, problema) de un fichero de tests que no ejecuta casos o los marca mal.
+
+    «Cero fallos» y «cero casos» son estados distintos (ADR 007 §17): se exige el atributo exacto
+    `#[test]` dentro de un bloque ```` ```catala ```` y se rechaza cada variante con su línea. Un
+    `#[test]` fuera de los bloques `catala` se reporta aparte, porque es el que Catala no ve.
+
+    Un esqueleto sin código Catala y sin marcas —el «Pendiente.» con el que el backlog va por
+    delante del código— no da problemas, igual que en la puerta de cierres de la Oleada 2.
+    """
+    blocks = catala_code_blocks(text)
+    markers = test_marker_lines(text)
+    if not blocks and not markers:
+        return []
+
+    inside = {number for number, _line in catala_code_lines(text)}
+    problems: list[tuple[int | None, str]] = []
+    executed = 0
+    for number, line in markers:
+        if line == TEST_ATTRIBUTE and number in inside:
+            executed += 1
+        elif line == TEST_ATTRIBUTE:
+            problems.append(
+                (
+                    number,
+                    "el marcador `#[test]` está fuera de un bloque `catala`, así que Catala no "
+                    "ejecuta ese caso",
+                )
+            )
+        else:
+            problems.append(
+                (
+                    number,
+                    f"marcador de test con una variante (`{line}`): el único marcador que Catala "
+                    f"reconoce es `{TEST_ATTRIBUTE}` dentro de un bloque `catala`",
+                )
+            )
+    if not executed:
+        problems.append(
+            (
+                None,
+                "no tiene ningún `#[test]` dentro de un bloque `catala`: un fichero de tests que "
+                "no ejecuta ningún caso no acredita nada, y `clerk test` informa de cero fallos "
+                "sobre cero casos (ADR 007 §17)",
+            )
+        )
+    return problems
+
+
+def check_test_markers(root: Path, errors: list[str]) -> None:
+    """Todo `src/**/tests/test_*.catala_en.md` ejecuta un `#[test]` y no usa variantes.
+
+    El Oracle de W2-CB-05 marcó sus 35 casos con `##[test]`, que Catala no reconoce, y `clerk
+    test` informó de cero fallos: el fichero no ejecutaba nada (ADR 007 §17). Esta puerta recorre
+    todos los ficheros de tests del repo —no solo los de los tickets del backlog, porque un test
+    suelto del mismo módulo acredita tanto como el del ticket— y falla con fichero y línea.
+    """
+    for path in sorted((root / "src").rglob(TEST_FILES_PATTERN)):
+        if path.parent.name != TESTS_DIR_NAME:
+            continue
+        rel = path.relative_to(root).as_posix()
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            errors.append(f"{rel}: no se pudo leer para comprobar sus marcadores de test: {exc}")
+            continue
+        for line, problem in test_marker_problems(text):
+            errors.append(f"{rel}: {problem}" if line is None else f"{rel}:{line}: {problem}")
+
+
 def closure_problem(path: Path, ticket_id: str, role: str) -> str | None:
     """Motivo por el que un cierre no vale, o `None` si vale.
 
@@ -737,6 +842,7 @@ def main(argv: list[str] | None = None) -> int:
     check_required_files(errors)
     check_sources_manifest(errors)
     check_catala_modules_and_duplicates(errors)
+    check_test_markers(ROOT, errors)
     check_backlogs(ROOT, errors, warnings)
     check_wave2_fragments(ROOT, errors, warnings)
     if not args.skip_wave2_closures:
@@ -761,6 +867,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(
         "check_repo.py OK: estructura, módulos y declaraciones sin duplicados ni huérfanos; "
+        "marcadores de test; "
         f"backlogs, fragmentos del Planner, {closures}índice de símbolos y "
         f"cierres de ticket en regla; texto legal y fronteras en regla ({len(warnings)} avisos)."
     )

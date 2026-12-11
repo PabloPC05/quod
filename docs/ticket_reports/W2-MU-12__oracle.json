@@ -1,0 +1,128 @@
+{
+  "ticket_id": "W2-MU-12",
+  "role": "oracle",
+  "module": "Murcia_household_care_deductions",
+  "thresholds_verified": [
+    "$34,000.00",
+    "$33,999.99",
+    "$34,000.01",
+    "$400.00",
+    "$399.99",
+    "$400.01",
+    "$800.00",
+    "$799.99",
+    "$800.01",
+    "$0",
+    "$0.01",
+    "20 %",
+    "12 años",
+    "65 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "1.Once.1 y 1.Once.3",
+      "summary": "La deducción de cada uno de los dos apartados es min(redondeo(0,20 × cuotas), 400,00) con suelo en $0. El 20 por 100 se aplica en decimal y se convierte a money una sola vez (ADR 003 §3.d.1): 1.234,58 × 0,20 = 246,916 → 246,92 (truncar daría 246,91) y 2.000,05 × 0,20 = 400,010 → 400,01, acotado a 400,00. Con cuotas de dos decimales el producto nunca cae en un céntimo exacto a medias, así que el redondeo no depende del empate.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Once.2.b) y 1.Once.3.b)",
+      "summary": "«no debe superar la cantidad de 34.000 euros» es <= $34,000.00 (ADR 003 §1.1, fila «no supere / no exceda»): el importe exacto cumple y 34.000,01 no. La magnitud limitada es la suma de las bases y no cada base: 20.000,00 + 14.000,00 = 34.000,00 cumple y 20.000,00 + 14.000,01 = 34.000,01 no. En el apartado 2 la suma es de la unidad familiar (family_unit_tax_bases_sum) y en el 3 del contribuyente (general_tax_base + savings_tax_base), como fija el fragmento congelado.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Once.4",
+      "summary": "La deducción conjunta es min(max(suma de las dos deducciones, 0), 800,00): el apartado 4 fija una sola operación, la suma con tope de 800,00, y no acota cada sumando, porque en el dominio del texto cada deducción es 20 % × cuotas con tope de 400,00 y nunca es negativa. El suelo en $0 de ADR 003 §4.1 es del importe de la deducción (la salida), no de sus entradas. Fronteras: 399,99 + 400,00 = 799,99 se devuelve íntegra; 400,00 + 400,00 = 800,00 cumple; 400,01 + 400,00 = 800,01 se acota a 800,00.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Once.4",
+      "summary": "El tope de 800 euros no puede desplazar a la baja ninguna combinación legal: cada scope acota ya a 400,00, de modo que la suma máxima que producen las dos deducciones es 800,00. El tope solo muerde con un llamador fuera de contrato (400,01) o si cambia la cuantía de un apartado; se prueba igualmente en sus tres fronteras porque es umbral del backlog.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Once.4",
+      "summary": "has_contracted_distinct_persons = false no rebaja el importe: el comentario congelado del scope recoge la precisión del Manual 2025 («por la contratación de una única persona que preste los servicios de cuidado de forma sucesiva, no simultánea»), y el llamador ya acredita el supuesto del apartado 4 (ADR 003 §4.2). El caso con 400,00 + 400,00 con false da 800,00 con cualquiera de las dos lecturas, así que fija el máximo sin depender de la duda 1.",
+      "adr": null
+    },
+    {
+      "article": "1.Once.1 y 1.Once.3",
+      "summary": "Los umbrales de 12 y 65 años entran por requirements_met, que agrupa las letras a) a d) del apartado 2 y los requisitos del apartado 3. La lectura que fija el booleano es la de las tablas del ADR 003 §1.1: «menor de 12 años» → completed_age < 12 (11 años cumple, 12 no) y «mayores de sesenta y cinco años» → completed_age >= 65 (65 cumple, 64 no). Los dos bordes no son asertables en esta interfaz.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Once.2.a) a d)",
+      "summary": "Los requisitos de las letras a) a d) son copulativos: con requirements_met = false la deducción es 0,00 aunque las bases y las cuotas estén holgadamente dentro de los límites (caso con 5.000,00 de cuotas, 40.000,00 de bases y false → 0,00).",
+      "adr": null
+    },
+    {
+      "article": "1.Once.1 y 1.Once.3",
+      "summary": "Suelo en $0 en el importe de cada deducción (ADR 003 §4.1): una cotización de -1.000,00 daría -200,00 y devuelve 0,00, en los dos apartados. En la suma del apartado 4 el signo de un sumando fuera de dominio se conserva: -100,00 + 250,00 = 150,00 (y -100,00 + -150,00 = -250,00 se acota a 0,00). Es la evidencia de la clase negative_money del ticket.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Once.4",
+      "summary": "Corrección de la entrega anterior: el caso de -100,00 + 250,00 esperaba 250,00 por un «suelo por sumando» que no está en el texto ni en ADR 003 §4.1, que acota la salida de la deducción y no sus entradas. La cifra que sale de la ley es 150,00 y el caso se ha corregido a ella, no a lo que devuelva el módulo. En el dominio del apartado 4 el problema no existe: cada deducción es 20 % × cuotas con tope de 400,00 y nunca es negativa, así que el suelo por sumando y el suelo de la suma coinciden.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1.Once.4",
+      "summary": "has_contracted_distinct_persons no puede distinguir «sucesiva» de «simultánea»: el BOE exige personas distintas para la aplicación simultánea y el Manual 2025, citado en el comentario congelado del scope, admite la doble aplicación cuando una única persona presta los dos cuidados de forma sucesiva. La spec no contradice el BOE (sigue el Manual), pero el booleano solo dice si hay personas distintas y con false caben los dos supuestos. Los tests esperan 350,00 con false (caso Combined_One_Person_Successive), que es la única lectura que no perjudica al contribuyente que cumple el supuesto del Manual; un módulo que devolviera 0,00 con false se apartaría del comentario de la spec. Se baja a severidad media solo porque la spec no contradice el BOE; si el módulo devuelve 0,00 con false, el caso Combined_One_Person_Successive falla y el hallazgo es legal, no de lectura interna. Conviene aclarar en el módulo si el booleano es condición de aplicación o dato informativo del contrato del llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Once.1, párrafo segundo",
+      "summary": "La deducción del apartado 1 «resultará aplicable por las cotizaciones efectuadas en los meses del periodo impositivo en los que» concurra un hijo menor de 12 años, y el Manual precisa para el apartado 3 que solo cuentan «las cotizaciones pagadas a partir del momento en que el ascendiente cumple los 65 años». La interfaz congelada no trae meses ni edad: recibe las cuotas ya depuradas y un requirements_met único, así que ni el borde de 12/65 años ni el prorrateo por meses son asertables y el reparto queda entero en el contrato del llamador. Conviene que el contrato se escriba en el módulo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Once.4",
+      "summary": "El tope de 800 euros es aritméticamente redundante con los dos topes de 400 (la suma nunca supera 800,00), de modo que el umbral del backlog solo se puede probar alimentando el scope con un sumando fuera de contrato (400,01). Si una futura revisión de los apartados 1 o 3 elevara las cuantías, el tope pasaría a morder y estos casos seguirían siendo válidos; se deja constancia para que la auditoría no lo lea como una entrada imposible.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-12 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c|ocaml|python del fichero del Oracle (dentro de cross_check_wave2.py, tras la corrección): 38/38 en los tres backends",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-MU-12 --coder-branch wave2/W2-MU-12/coder --oracle-branch wave2/W2-MU-12/oracle-r2 --json (cierre: ok=true, typecheck en verde, fronteras por rol completas, 38/38 en c, ocaml y python)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (por rol: fronteras y clases del fichero del Oracle completas)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
