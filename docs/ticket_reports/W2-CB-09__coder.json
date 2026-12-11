@@ -52,52 +52,47 @@
   "open_doubts": [
     {
       "article": "2.3",
-      "summary": "El cruce ciego sigue en rojo por el fichero del Oracle y no por este módulo. Sus 51 casos van etiquetados `##[test]`, y `clerk` solo ejecuta los bloques `#[test]`: `clerk test` responde «NO TESTS WERE RUN» (cero filas, de ahí el «0 fallidos de 0 (—)» de los tres backends) y su pasada por el backend ocaml deja `_build/libcatala/ocaml` con las interfaces de `Dates_calc` inconsistentes, lo que tumba después las seis combinaciones del cruce, también las del fichero del Coder. Comprobado: en un worktree desechable, con la etiqueta corregida a `#[test]` —sin tocar el fichero del repositorio—, los 51 casos del Oracle pasan 51/51 contra este módulo en ocaml y el fichero del Coder sigue en 25/25. Lo que falta es que el Oracle reetiquete su propio fichero: el Coder no puede escribirlo (AGENTS.md §5.8) y el módulo no requiere ningún cambio.",
-      "severity": "alta",
+      "summary": "El párrafo cuarto dice «500 euros por cada contribuyente con dicha discapacidad» en tributación conjunta, y el Manual práctico de Renta 2025 precisa que se toman en consideración todos los miembros de la unidad familiar con el grado exigido aunque no tengan rentas ni hayan satisfecho cantidades. Se ha modelado con el criterio del Manual (contador de declarantes acreditados, sin exigir rentas ni pagos), que es el que recoge el fragmento del Planner; si el Integrador prefiere ceñirse a la letra del BOE, el contador habría de contar solo declarantes con rentas y con cantidades satisfechas.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "2.3",
-      "summary": "El párrafo cuarto dice «500 euros por cada contribuyente con dicha discapacidad» en tributación conjunta, y el Manual práctico de Renta 2025 precisa que se toman en consideración todos los miembros de la unidad familiar con el grado exigido aunque no tengan rentas ni hayan satisfecho cantidades. Se ha modelado con el criterio del Manual (contador de declarantes acreditados, sin exigir rentas ni pagos), que es el que recoge el fragmento del Planner; si el Integrador prefiere ceñirse a la letra del BOE, el contador habría de contar solo declarantes con rentas y con cantidades satisfechas.",
+      "summary": "El fichero del Oracle llegó al primer cruce con sus casos etiquetados `##[test]`, una marca que `clerk` no ejecuta: el cruce devolvía «0 fallidos de 0 (—)» en los seis backends, también en los del Coder, porque la pasada sin tests dejaba `_build` inconsistente. No es materia del Coder (AGENTS.md §5.8) y no exige ningún cambio en el módulo: la rama `wave2/W2-CB-09/oracle-r2-r1` (commit `d4ef50f`) ya reetiqueta su fichero a `#[test]` y con ella el cruce ciego queda verde (Oracle 51/51 y Coder 25/25 en ocaml, python y c). Solo queda anotado por si alguna rama del Oracle volviera a esa marca.",
       "severity": "baja",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "rm -rf _build && LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_cantabria_home_improvement_deduction.catala_en.md && clerk test --backend ocaml src/ccaa/tests/test_cantabria_home_improvement_deduction.catala_en.md && clerk test --backend python src/ccaa/tests/test_cantabria_home_improvement_deduction.catala_en.md && clerk test --backend c src/ccaa/tests/test_cantabria_home_improvement_deduction.catala_en.md' (árbol frío: 25/25 en interpret, ocaml, python y c; typecheck global en verde)",
+      "command": "python3 scripts/cross_check_wave2.py W2-CB-09 --coder-branch wave2/W2-CB-09/coder-r2-r1 --oracle-branch wave2/W2-CB-09/oracle-r2-r1 --base main --json",
       "status": "ok",
-      "duration_seconds": 341.0
+      "duration_seconds": null
+    },
+    {
+      "command": "sonda de diagnóstico del rojo: mismo cruce con la rama antigua del Oracle (`--oracle-branch wave2/W2-CB-09/oracle`, 51 casos con `##[test]`) -> 0 fallidos de 0 (—) en los seis backends; repetido con `--oracle-branch wave2/W2-CB-09/oracle-r2` (`#[test]`) -> Coder 25/25 y Oracle 51/51 en ocaml, python y c, typecheck OK y fronteras OK",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cantabria/cantabria_home_improvement_deduction.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.25
+      "duration_seconds": 0.12
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 0.88
+      "duration_seconds": 1.0
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.18
+      "duration_seconds": 0.2
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-09 --role coder --base origin/feat/wave2b-luffy",
       "status": "ok",
       "duration_seconds": 0.13
-    },
-    {
-      "command": "python3 scripts/cross_check_wave2.py W2-CB-09 --coder-branch wave2/W2-CB-09/coder-r2 --oracle-branch wave2/W2-CB-09/oracle-r2 (typecheck OK; los seis backends del cruce en rojo con 0 fallidos de 0 (—) por el fichero del Oracle: `##[test]` no lo ejecuta `clerk` y su pasada por ocaml deja `_build` con Dates_calc inconsistente)",
-      "status": "fail",
-      "duration_seconds": null
-    },
-    {
-      "command": "sonda de diagnóstico: en un worktree desechable de mktemp -d, con el fichero del Oracle reetiquetado a `#[test]` y sin tocar el del repositorio, LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_cantabria_home_improvement_deduction_oracle.catala_en.md -> 51/51 pasados, y el fichero del Coder sigue en 25/25",
-      "status": "ok",
-      "duration_seconds": null
     }
   ]
 }
