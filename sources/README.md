@@ -452,3 +452,16 @@ enganchar `sources/ccaa/` y `sources/aux/` en `check_contracts.py` y decidir si 
 Datos reutilizados del BOE conforme a la Resolución de 27 de junio de 2024. Texto consolidado
 de carácter meramente informativo. Atribución: Agencia Estatal Boletín Oficial del Estado
 (https://www.boe.es).
+
+## Regímenes forales de la Oleada 2C (`sources/ccaa/2026/<territorio>/`)
+
+Los territorios forales tienen ley propia del IRPF (no un tramo autonómico de la LIRPF). Se fijan
+con el mismo `scripts/fetch_norm.sh --add` y solo desde `legalize-es` (fuente autorizada 1).
+
+| Territorio | Norma | Identificador | Commit | Consolidación | Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Navarra | Decreto Foral Legislativo 4/2008, de 2 de junio, Texto Refundido de la Ley Foral del IRPF | `BON-n-2008-90013` (`es-nc/4c/`) | `5e54720246ed` | BOE consolidado, última reforma 2026-04-20 | Fijada (2026-12-12) |
+| Bizkaia | Norma Foral 13/2013, de 5 de diciembre, del IRPF | — | — | **No está en `legalize-es`**: las Normas Forales de las Juntas Generales se publican en el BOB, no en el BOE, y `es-pv/` solo trae leyes del Parlamento Vasco (BOE/BOPV) | Bloqueada: falta decidir fuente autorizada (ADR) |
+
+La vigencia 2026 de cada precepto de Navarra (reformas con efectos posteriores al 31-12-2026) la
+comprueba el Planner al congelar, como en la 2B (§ «Vigencia»).

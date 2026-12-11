@@ -388,6 +388,20 @@
         "Libro sexto CDCAT art. 684-2"
       ],
       "reason": "Redacción vigente durante 2026 del libro sexto del Código tributario de Catalunya en el precepto reformado con efectos 2027. El fichero fijado en sources/ccaa/2026/cataluna/BOE-A-2024-6951.md (af00db0c3136bc6b6758ca2cd20807994b70f6c2) aplica en el cuerpo la derogación del art. 684-2 con efectos 1 de febrero de 2027 (disposición derogatoria 2.t de la Ley 11/2026, de 9 de julio), de modo que ese artículo aparece como «(Derogado)» aunque durante 2026 sigue vigente con sus dos apartados. Es el commit padre inmediato de af00db0c3136 y el diff completo entre ambos ficheros solo cambia ese artículo y el campo last_updated (2027-02-01 frente a 2026-07-14): el IRPF catalán (arts. 611-1 y 612-1 a 612-15) es idéntico en las dos versiones, así que la instantánea no pierde ninguna reforma ya vigente en 2026."
+    },
+    {
+      "id": "CCAA_NAVARRA",
+      "boe_id": "BON-n-2008-90013",
+      "ccaa": "navarra",
+      "title": "Decreto Foral Legislativo 4/2008, de 2 de junio, por el que se aprueba el Texto Refundido de la Ley Foral del Impuesto sobre la Renta de las Personas Fisicas",
+      "tax_year": 2026,
+      "legalize_path": "es-nc/4c/BON-n-2008-90013.md",
+      "local_path": "sources/ccaa/2026/navarra/BON-n-2008-90013.md",
+      "commit": "5e54720246ed751d514d34ea7335c2b88a78725c",
+      "sha256": "685bf13d7c3d6440cc61313cc1405c2b1c0010336b037384717bd4978bee4222",
+      "bytes": 628535,
+      "source_updated_at": "2026-05-21T07:44:45Z",
+      "source_effective_date": "2026-04-20"
     }
   ],
   "pinned_commit_note": "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."
