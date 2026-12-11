@@ -30,10 +30,14 @@ ad). Spec congelada en `docs/wave2_backlog/comunitat_valenciana.json`, huella
   con coeficiente menor que 1 eligen gastos tan altos que **todos los topes están agotados**, de
   modo que el resultado es el mismo con cualquier orden de operaciones (`suma de topes × coef`):
   así el caso aísla el coeficiente sin depender de la lectura fina del orden.
-- **Prorrateo entre declarantes** (letra ac y letra ad): «la base de la deducción se prorrateará
-  entre ellos por partes iguales». Se aplica después del tope y de la minoración, tal como escribe
-  la nota de redondeo de la letra ad («… antes de la minoración del art. 4.Cinco y del
-  prorrateo»). La división se blinda con `Integer.max(n, 1)` (ADR 003 §3.e.4).
+- **Prorrateo entre declarantes** (letras ac y ad): «la base de la deducción se prorrateará entre
+  ellos por partes iguales» se lee al pie de la letra: se reparte **la base**, no el importe ya
+  calculado, y cada declarante aplica después su porcentaje y su propio límite («El límite de
+  deducción se establecerá por contribuyente»), minorado por el coeficiente del art. 4.Cinco
+  (ADR 005 §12). Casos 18, 19 y 46 a 48. La división se blinda con `Integer.max(n, 1)` (ADR 003
+  §3.e.4). La nota de redondeo de la spec congelada invierte este orden («el porcentaje y el tope
+  de 150 euros se aplican antes de la minoración del art. 4.Cinco y del prorrateo»); este fichero
+  sigue el texto legal y la divergencia queda abierta en el cierre JSON con `needs_adr`.
 - **Edad** (ADR 002): «mayor de sesenta y cinco años» y «mayor de setenta y cinco años» se leen
   como `taxpayer_age >= 65` y `>= 75`.
 - **Discapacidad** (ADR 002 y enum `Fiscal_types.DisabilityLevel`): «igual o superior al 33 %» es
@@ -451,8 +455,12 @@ scope Test_Valencia_Sanidad_Coeficiente_Medio:
 
 ### 18. Prorrateo entre dos declarantes
 
-Mismos importes que el caso 15 (410,00) con `taxpayers_sharing_deduction = 2`: 410,00 ÷ 2 =
-`$205.00`.
+Mismos importes que el caso 15 con `taxpayers_sharing_deduction = 2`: se reparte la base de cada
+concepto y cada declarante aplica su porcentaje y su tope sobre su mitad — crónica 100,00 ÷ 2 =
+50,00 (tope de 100,00 sin agotar); daño cerebral 50,00; bucodental 0,30 × 100,00 = 30,00; salud
+mental 30,00; lentes 0,30 × 150,00 = 45,00. Suma en `decimal`: 50 + 50 + 30 + 30 + 45 = `$205.00`.
+Coincide con 410,00 ÷ 2 porque ningún tope se agota tras el reparto, pero lo que se reparte es la
+base: sin prorrateo el caso daría 410,00 y repartiendo el importe ya topado, los mismos 205,00.
 
 ```catala
 #[test]
@@ -1050,9 +1058,12 @@ scope Test_Valencia_Deporte_Coeficiente_Medio_Cien:
   assertion result.sport_deduction = $75.00
 ```
 
-### 46. Prorrateo entre dos declarantes
+### 46. Prorrateo: se reparte la base, no el tope
 
-Gasto `$1,000.00`, 40 años, coeficiente 1: tope 150,00; 150,00 ÷ 2 = `$75.00`.
+Gasto `$1,000.00`, 40 años, coeficiente 1, dos declarantes: la base se reparte (1.000,00 ÷ 2 =
+500,00) y cada declarante aplica el 30 % a su parte (0,30 × 500,00 = 150,00), que cabe justo en el
+tope de 150,00 → `$150.00`. Repartir el importe ya topado (min(300,00; 150,00) ÷ 2 = 75,00) daría
+la mitad del límite a cada uno, contra «el límite de deducción se establecerá por contribuyente».
 
 ```catala
 #[test]
@@ -1066,12 +1077,13 @@ scope Test_Valencia_Deporte_Prorrateo_Dos:
   definition result.high_income_limit_met equals true
   definition result.high_income_deduction_coefficient equals 1.0
   definition result.taxpayers_sharing_deduction equals 2
-  assertion result.sport_deduction = $75.00
+  assertion result.sport_deduction = $150.00
 ```
 
 ### 47. Prorrateo con coeficiente 0,5
 
-Gasto `$1,000.00`, 40 años, coeficiente 0,5, dos declarantes: 150,00 × 0,5 ÷ 2 = `$37.50`.
+Gasto `$1,000.00`, 40 años, coeficiente 0,5, dos declarantes: base 1.000,00 ÷ 2 = 500,00;
+0,30 × 500,00 = 150,00; tope minorado 150,00 × 0,5 = 75,00 → `$75.00`.
 
 ```catala
 #[test]
@@ -1085,10 +1097,33 @@ scope Test_Valencia_Deporte_Prorrateo_Coeficiente:
   definition result.high_income_limit_met equals true
   definition result.high_income_deduction_coefficient equals 0.5
   definition result.taxpayers_sharing_deduction equals 2
-  assertion result.sport_deduction = $37.50
+  assertion result.sport_deduction = $75.00
 ```
 
-### 48. Divisor cero se blinda a uno
+### 48. Prorrateo con el tope sin agotar
+
+Gasto `$800.00`, 40 años, coeficiente 1, dos declarantes: base 800,00 ÷ 2 = 400,00; 0,30 × 400,00 =
+120,00, por debajo del tope de 150,00 → `$120.00`. Es el único caso que separa las tres lecturas
+posibles del prorrateo: repartir la base da 120,00; repartir el importe ya topado da
+min(0,30 × 800,00; 150,00) ÷ 2 = 75,00; y no prorratear da 150,00. Los casos 46 y 47 no bastan,
+porque en ellos el tope se agota antes y después del reparto a la vez.
+
+```catala
+#[test]
+declaration scope Test_Valencia_Deporte_Prorrateo_Tope_Sin_Agotar:
+  output result scope Valencia_health_and_sport_deductions.ValenciaSportDeduction
+
+scope Test_Valencia_Deporte_Prorrateo_Tope_Sin_Agotar:
+  definition result.sport_expenses_amount equals $800.00
+  definition result.taxpayer_age equals 40
+  definition result.disability_level equals None
+  definition result.high_income_limit_met equals true
+  definition result.high_income_deduction_coefficient equals 1.0
+  definition result.taxpayers_sharing_deduction equals 2
+  assertion result.sport_deduction = $120.00
+```
+
+### 49. Divisor cero se blinda a uno
 
 Gasto `$1,000.00`, 40 años, coeficiente 1, `taxpayers_sharing_deduction = 0`: reparto como con
 un declarante → `$150.00`.
@@ -1108,7 +1143,7 @@ scope Test_Valencia_Deporte_Divisor_Cero:
   assertion result.sport_deduction = $150.00
 ```
 
-### 49. Importe negativo
+### 50. Importe negativo
 
 Gasto `-$500.00`, 40 años: el porcentaje da negativo y la deducción se acota en `$0.00`.
 
@@ -1127,7 +1162,7 @@ scope Test_Valencia_Deporte_Importe_Negativo:
   assertion result.sport_deduction = $0.00
 ```
 
-### 50. Límite de renta no cumplido
+### 51. Límite de renta no cumplido
 
 `high_income_limit_met = false`: `$0.00` aunque el gasto sea alto.
 
@@ -1148,7 +1183,7 @@ scope Test_Valencia_Deporte_Limite_Renta_No_Cumplido:
 
 ## 11. Letra ad) — fronteras de la minoración por renta
 
-### 51. Coeficiente 1 en el suelo de 54.000,00
+### 52. Coeficiente 1 en el suelo de 54.000,00
 
 Gasto `$200.00`, 40 años, coeficiente 1: 0,30 × 200,00 = `$60.00`.
 
@@ -1167,7 +1202,7 @@ scope Test_Valencia_Deporte_Coeficiente_Uno_Cincuenta_y_Cuatro_Mil:
   assertion result.sport_deduction = $60.00
 ```
 
-### 52. Coeficiente 0 en el techo de 60.000,00 (límite aún cumplido)
+### 53. Coeficiente 0 en el techo de 60.000,00 (límite aún cumplido)
 
 Gasto `$1,000.00`, 40 años, coeficiente 0: `$0.00`.
 
@@ -1186,7 +1221,7 @@ scope Test_Valencia_Deporte_Coeficiente_Cero_Sesenta_Mil:
   assertion result.sport_deduction = $0.00
 ```
 
-### 53. Coeficiente 1 en el suelo de 72.000,00 en conjunta
+### 54. Coeficiente 1 en el suelo de 72.000,00 en conjunta
 
 Gasto `$200.00`, 40 años, coeficiente 1: `$60.00`.
 
@@ -1205,7 +1240,7 @@ scope Test_Valencia_Deporte_Coeficiente_Uno_Setenta_y_Dos_Mil:
   assertion result.sport_deduction = $60.00
 ```
 
-### 54. Coeficiente 0 en el techo de 78.000,00 en conjunta (límite aún cumplido)
+### 55. Coeficiente 0 en el techo de 78.000,00 en conjunta (límite aún cumplido)
 
 Gasto `$1,000.00`, 40 años, coeficiente 0: `$0.00`.
 
@@ -1232,10 +1267,10 @@ scope Test_Valencia_Deporte_Coeficiente_Cero_Setenta_y_Ocho_Mil:
 | `$150.00` (tope familia crónica/daño cerebral) | 06 / 07 / 08, 10 | `149,99` · `150,00` · `150,01 → 150,00` |
 | `$150.00` (tope porcentajes ac y ad) | 12, 13, 37, 38 | 30 % y 50 % topados en 150,00 |
 | `$100.00` (tope lentes) | 14 | 30 % topado en 100,00 |
-| `$54,000.00` | 22, 51 | coeficiente 1 → deducción íntegra |
-| `$60,000.00` | 23, 52 | límite cumplido, coeficiente 0 → `$0.00` |
-| `$72,000.00` (conjunta) | 24, 53 | coeficiente 1 → deducción íntegra |
-| `$78,000.00` (conjunta) | 25, 54 | límite cumplido, coeficiente 0 → `$0.00` |
+| `$54,000.00` | 22, 52 | coeficiente 1 → deducción íntegra |
+| `$60,000.00` | 23, 53 | límite cumplido, coeficiente 0 → `$0.00` |
+| `$72,000.00` (conjunta) | 24, 54 | coeficiente 1 → deducción íntegra |
+| `$78,000.00` (conjunta) | 25, 55 | límite cumplido, coeficiente 0 → `$0.00` |
 | `65 años` | 28 / 29 / 30 | 64 → 30 %, 65 → 50 %, 66 → 50 % |
 | `75 años` | 31 / 32 / 33 | 74 → 50 %, 75 → 100 %, 76 → 100 % |
 | `33 %` (discapacidad) | 39 / 40 | `Between33And65` → 50 %, `None` → 30 % |
@@ -1245,5 +1280,5 @@ scope Test_Valencia_Deporte_Coeficiente_Cero_Setenta_y_Ocho_Mil:
 | `100 %` | 32, 34 / 35 / 36, 41 | 1,00 × gasto |
 
 Clases de entrada declaradas (`negative_money`, `zero_divisor`): casos 19, 20 y 21 (sanidad) y
-48, 49 (deporte), con importes negativos literales (`-$100.00`, `-$500.00`) y un divisor
+49, 50 (deporte), con importes negativos literales (`-$100.00`, `-$500.00`) y un divisor
 `taxpayers_sharing_deduction = 0`.
