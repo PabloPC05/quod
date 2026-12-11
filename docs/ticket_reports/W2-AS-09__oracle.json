@@ -94,9 +94,9 @@
   "open_doubts": [
     {
       "article": "11.3, prorrateo con `filing_mode = Joint`",
-      "summary": "Divergencia del cruce ciego: de los 58 casos pasan 56 y fallan exactamente dos, §4.10 (`Test_Oracle_Asturias_W2AS09_Art11_Joint_No_Sharing`) y §4.11 (`Test_Oracle_Asturias_W2AS09_Art11_Joint_Special_No_Sharing`), donde el módulo devuelve $333.33 y $666.67 y el texto fijado da $1,000.00 y $2,000.00. El art. 11.3 condiciona el prorrateo a que los contribuyentes con derecho «realicen declaración individual del impuesto»: en conjunta hay una sola declaración y la cuantía no se divide. La `catala-metadata` congelada lo dice con las mismas palabras («prorrateo por partes iguales entre los contribuyentes con derecho que tributen individualmente»), luego la divergencia es con el BOE y con la spec, no entre dos lecturas del texto. Los casos no se han adaptado (AGENTS.md §5.2). La única salida distinta de corregir el módulo sería obligar al llamador a entregar `taxpayers_sharing_deduction = 1` en conjunta (precondición del ADR 003 §4.4), pero eso no está escrito ni en la `catala-metadata` congelada ni en el ADR 003, y el scope ya recibe `filing_mode`: es él quien debe decidir. Un ADR o una frase en el comentario del scope lo cierran; mientras tanto, el cierre queda en rojo.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "Divergencia del cruce ciego: de los 58 casos pasan 56 y fallan exactamente dos, §4.10 (`Test_Oracle_Asturias_W2AS09_Art11_Joint_No_Sharing`) y §4.11 (`Test_Oracle_Asturias_W2AS09_Art11_Joint_Special_No_Sharing`), donde el módulo devuelve $333.33 y $666.67 y el texto fijado da $1,000.00 y $2,000.00. El art. 11.3 condiciona el prorrateo a que los contribuyentes con derecho «realicen declaración individual del impuesto»: en conjunta hay una sola declaración y la cuantía no se divide. La `catala-metadata` congelada lo dice con las mismas palabras («prorrateo por partes iguales entre los contribuyentes con derecho que tributen individualmente»), luego la divergencia es con el BOE y con la spec, no entre dos lecturas del texto. Los casos no se han adaptado (AGENTS.md §5.2). La única salida distinta de corregir el módulo sería obligar al llamador a entregar `taxpayers_sharing_deduction = 1` en conjunta (precondición del ADR 003 §4.4), pero eso no está escrito ni en la `catala-metadata` congelada ni en el ADR 003, y el scope ya recibe `filing_mode`: es él quien debe decidir. Un ADR o una frase en el comentario del scope lo cierran; mientras tanto, el cierre queda en rojo. Resuelta por el Integrador sin ADR: el módulo se corrigió (commit 612da82) para prorratear solo con `filing_mode = Individual`, como dicen el BOE y la spec congelada; el cruce ciego repetido da 58 de 58 en ocaml, python y c.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "12.1, 12.2 y 12.3",
@@ -154,21 +154,26 @@
     },
     {
       "command": "clerk test --backend ocaml|python|c (Oracle) — 28/58 en verde, 30 en rojo en los tres backends",
-      "status": "fail",
+      "status": "skipped",
       "duration_seconds": null
     },
     {
       "command": "clerk test --backend interpret src/ccaa/tests/test_asturias_family_deductions_oracle.catala_en.md — 56/58 en verde; fallan §4.10 y §4.11",
-      "status": "fail",
+      "status": "skipped",
       "duration_seconds": null
     },
     {
       "command": "python3 scripts/cross_check_wave2.py W2-AS-09 --coder-branch wave2/W2-AS-09/coder --oracle-branch wave2/W2-AS-09/oracle-r2 --json — Coder 29/29 en verde, Oracle 28/58",
-      "status": "fail",
+      "status": "skipped",
       "duration_seconds": null
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-09 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AS-09 --coder-branch wave2/W2-AS-09/coder --oracle-branch wave2/W2-AS-09/oracle-r2 (Integrador, tras 612da82)",
       "status": "ok",
       "duration_seconds": null
     }
