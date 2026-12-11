@@ -31,8 +31,13 @@ declaration scope CastileAndLeonMultipleBirthDeduction:
   input last_multiple_birth_or_adoption_year content integer
   internal years_since_last_multiple_birth content integer
   internal additional_deduction_applies content boolean
-  internal multiple_birth_amount content money
-  internal additional_multiple_birth_amount content money
+  internal multiple_birth_amount content decimal
+  internal additional_multiple_birth_amount content decimal
+  # Art. 10.3.a): el prorrateo alcanza a las deducciones de los arts. 3 a 5, y por tanto a
+  # las del art. 4.4. Cuando exista más de un contribuyente con derecho, el importe se
+  # prorratea por partes iguales en la declaración de cada uno de ellos (ADR 007 §18).
+  input taxpayers_sharing_deduction content integer
+  internal sharing_share content decimal
   output multiple_birth_deduction content money
 
 declaration scope CastileAndLeonAdoptionExpensesDeduction:

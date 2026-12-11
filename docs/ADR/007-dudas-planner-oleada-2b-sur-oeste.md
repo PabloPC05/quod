@@ -347,7 +347,7 @@ Cruce de W2-CM-09 (cola de Luffy). Dos puntos:
 
 #### 17. Un fichero de tests que no ejecuta ningún caso no acredita nada (W2-CB-09)
 
-Cruce de W2-CB-09. El ticket es correcto, pero la duda del Oracle destapó un hueco del proceso: el Oracle de W2-CB-05 (`src/ccaa/tests/test_cantabria_foster_and_single_parent_deductions_oracle.catala_en.md`, ya fusionado en `feat/wave2b-luffy`) marca sus 35 casos con `##[test]`, que Catala no reconoce, y `clerk test` informa «0 fallos» sobre 0 casos ejecutados. **Decisión:**
+Cruce de W2-CB-09. El ticket es correcto, pero la duda del Oracle destapó un hueco del proceso: el Oracle de W2-CB-05 (`src/ccaa/tests/test_cantabria_foster_and_single_parent_deductions_oracle.catala_en.md`, ya fusionado en `feat/wave2b-luffy`) marca 35 de sus 36 casos con `##[test]`, que Catala no reconoce, y `clerk test` informa «0 fallos» sobre 1 caso ejecutado (los otros 35 no corren). **Decisión:**
 
 1. «Cero fallos» y «cero casos» son estados distintos: un fichero de tests solo acredita verificación si ejecuta al menos un caso en cada backend.
 2. El único marcador de test es `#[test]` dentro de un bloque catala. Cualquier variante (`##[test]`, `#[Test]`) en `src/**/tests/` es un error de formato.
@@ -355,6 +355,25 @@ Cruce de W2-CB-09. El ticket es correcto, pero la duda del Oracle destapó un hu
 4. W2-CB-05 se reabre: se corrige el marcador y sus casos se cruzan con el Coder antes de integrar Cantabria en `main`.
 
 La duda de W2-CB-09 se cierra con esta cita (`needs_adr: false`): la regla es de proceso y no cambia el modelo.
+
+#### 18. Castilla y León, W2-CL-05: el prorrateo del art. 10.3.a) alcanza a los partos y adopciones múltiples del art. 4.4 (recongelado)
+
+Cruce de W2-CL-05. El art. 10.3.a) del Decreto Legislativo 1/2013 (`sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md`, línea 500) dice: «Cuando exista más de un contribuyente con derecho a practicar las deducciones establecidas en los artículos 3 a 5, ambos incluidos, el importe de las mismas se prorrateará en la declaración de cada uno de ellos». El art. 4.4 está dentro del art. 4, pero la `catala-metadata` congelada (huella `506d95bf…`) solo daba el divisor al `scope` del art. 4.5. Ningún otro `scope` lo suple: la entrada del art. 4.4 es `birth_or_adoption_deduction_per_child` de W2-CL-04, definida «antes del prorrateo del art. 10.3.a)», y `CastileAndLeonTaxLiability` (W2-CL-15) suma `regional_deductions` sin dividir. Con dos progenitores con derecho, cada declaración publicaba el importe entero.
+
+**Decisión:** manda el texto literal. Se recongela W2-CL-05 (nueva huella `f6023176…`):
+
+- `CastileAndLeonMultipleBirthDeduction` gana `input taxpayers_sharing_deduction content integer` e `internal sharing_share content decimal`, con la misma semántica que en W2-CL-04 y en el art. 4.5: partes iguales, y un cero es un dato fuera de la precondición «entero ≥ 1» (ADR 003 §4.4).
+- `multiple_birth_amount` y `additional_multiple_birth_amount` pasan a `decimal`. El resultado es `(porcentaje × suma de los importes + 901 si procede) × sharing_share`, convertido a `money` una sola vez (ADR 003 §3.d). Es el mismo tratamiento que ADR 004 §7 y §10.
+- El 901 euros de la letra c) también se prorratea, porque es una deducción del art. 4.
+
+**Casos de control** para el Coder y el Oracle. Primer y segundo hijo de un parto doble en el período: importes 1.010 y 1.475, así que la letra c) no se devenga.
+
+| Caso | Resultado |
+| :--- | :--- |
+| Un contribuyente con derecho | 1.242,50 |
+| Dos contribuyentes con derecho | 621,25 |
+| Lista vacía, parto múltiple en el año anterior y dos contribuyentes | 450,50 |
+| Lista vacía, parto múltiple en el año anterior y tres contribuyentes | 300,33 (901 / 3 = 300,333…) |
 
 ## Consecuencias
 

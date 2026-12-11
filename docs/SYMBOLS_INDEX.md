@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5393 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5395 |
 
 ## 1. Resumen por módulo
 
@@ -2581,8 +2581,8 @@ Dependencias: `Fiscal_types`
 
 **`CastileAndLeonMultipleBirthDeduction`**
 
-- entradas: `birth_or_adoption_deduction_amounts` (list of money), `last_multiple_birth_or_adoption_year` (integer), `tax_year` (integer)
-- internos: `additional_deduction_applies` (boolean), `additional_multiple_birth_amount` (money), `children_count` (integer), `multiple_birth_amount` (money), `multiple_birth_percentage` (decimal), `years_since_last_multiple_birth` (integer)
+- entradas: `birth_or_adoption_deduction_amounts` (list of money), `last_multiple_birth_or_adoption_year` (integer), `tax_year` (integer), `taxpayers_sharing_deduction` (integer)
+- internos: `additional_deduction_applies` (boolean), `additional_multiple_birth_amount` (decimal), `children_count` (integer), `multiple_birth_amount` (decimal), `multiple_birth_percentage` (decimal), `sharing_share` (decimal), `years_since_last_multiple_birth` (integer)
 - sub-scopes: —
 - salidas: `multiple_birth_deduction` (money)
 
