@@ -20,7 +20,7 @@
   "decisions": [
     {
       "article": "15 ter.1",
-      "summary": "La deducción de cada inmueble es 0,10 × gastos con el tope de 150,00 del apartado 3 y el prorrateo del apartado 3 párrafo 2.º; el total es la suma de las deducciones por inmueble. Se fija con 1.000,00 → 100,00 frente al 75 % del art. 15 quater, que daría 750,00.",
+      "summary": "La deducción de cada inmueble es 0,10 × gastos con el tope de 150,00 del apartado 3 y el prorrateo del apartado 3 párrafo 2.º; el total es la suma de las deducciones por inmueble, arrastrada en decimal y convertida a money una sola vez. Se fija con 1.000,00 → 100,00 frente al 75 % del art. 15 quater, que daría 750,00.",
       "adr": null
     },
     {
@@ -35,7 +35,7 @@
     },
     {
       "article": "15 ter.3",
-      "summary": "El redondeo es uno por inmueble y luego se suman importes de money, porque el importe acotado de cada finca es él mismo un importe legal (ADR 003 §3.c.1 y §3.c.2): 333,33 × 3 da 33,33 + 33,33 + 33,33 = 99,99 y 1.234,56 × 2 da 246,92, frente a 100,00 y 246,91 de una conversión única sobre la suma.",
+      "summary": "El redondeo es uno solo sobre el total del scope, no uno por inmueble: las deducciones de las fincas se arrastran en decimal y se convierten a money en el último paso (ADR 003 §3.c.1 y §3.d.1, obligatorio por AGENTS.md §5.4). El §3.c.2 no ampara el redondeo por finca porque el importe que el precepto expresa en euros es el tope de 150,00 por inmueble (una comparación en decimal), no el importe deducible de cada finca, que la ley no publica como cifra cerrada. Así, 333,33 × 3 da 99,999 → 100,00 y 1.234,56 × 2 da 246,912 → 246,91, frente a 99,99 y 246,92 de redondear finca a finca. Lo confirma el `internal property_deductions content list of decimal` de la spec congelada.",
       "adr": "003"
     },
     {
@@ -72,8 +72,8 @@
   "open_doubts": [
     {
       "article": "15 ter.3",
-      "summary": "Unidad del redondeo cuando la lista tiene varios inmuebles. La spec congelada declara `internal property_deductions content list of decimal`, que invita a acumular en decimal y convertir una sola vez, mientras que el `rounding_notes` de `docs/wave2_backlog/canarias.json` dice «un solo redondeo por inmueble» y el tope del art. 15 ter.3 es por inmueble. Los tests esperan el redondeo por inmueble (333,33 × 3 → $99.99; 1.234,56 × 2 → $246.92). Si la implementación suma en decimal y convierte al final, las dos aserciones fallan con un céntimo de diferencia (100,00 y 246,91) y no es un error de la implementación sino una regla que la spec no fija: hace falta que el Planner escriba la unidad de redondeo en la `catala-metadata` o en una nota vinculante.",
-      "severity": "media",
+      "summary": "La redacción de `rounding_notes` del backlog de Canarias se lee mal en las listas de varios inmuebles: su punto 3 dice «`min(10 % × gastos, 150,00) × cuota`, con un solo redondeo por inmueble» y su punto 1 dice que la conversión a `money` es una sola vez «en el último paso», y para una lista los dos no coinciden (99,999 → 100,00 de una vez frente a 33,33 × 3 = 99,99). El Oracle aplica el punto 1, que es ADR 003 §3.d.1 y es obligatorio; convendría reescribir el punto 3 como «un solo redondeo por resultado, sin redondear el prorrateo antes del tope» para que el Planner, el Coder y el Oracle no vuelvan a leerlo de dos maneras. No cambia ningún importe ya probado.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
@@ -90,7 +90,7 @@
     },
     {
       "article": "15 quater",
-      "summary": "El contrato solo recibe la letra e) (importe mensual) de los cinco requisitos del art. 15 quater: la duración del contrato de un año o más, la fianza depositada a favor de la Comunidad Autónoma de Canarias, la declaración como rendimientos del capital inmobiliario y la identificación del arrendatario y de la referencia catastral no tienen campo, así que un llamador que no las compruebe obtiene una deducción que la ley no concede. Los 40 casos de este fichero suponen cumplidas las letras a) a d); conviene que la spec lo diga en el comentario del scope y que el llamador lo acredite.",
+      "summary": "El contrato solo recibe la letra e) (importe mensual) de los cinco requisitos del art. 15 quater: la duración del contrato de un año o más, la fianza depositada a favor de la Comunidad Autónoma de Canarias, la declaración como rendimientos del capital inmobiliario y la identificación del arrendatario y de la referencia catastral no tienen campo, así que un llamador que no las compruebe obtiene una deducción que la ley no concede. Los 42 casos de este fichero suponen cumplidas las letras a) a d); conviene que la spec lo diga en el comentario del scope y que el llamador lo acredite.",
       "severity": "media",
       "needs_adr": false
     },
@@ -127,7 +127,7 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "command": "python3 scripts/cross_check_wave2.py W2-CA-09 --coder-branch wave2/W2-CA-09/coder --oracle-branch wave2/W2-CA-09/oracle-r2 (verificación ciega solicitada por la revisión: antes de corregir dio 20 fallidos de 42 en ocaml, python y c, pero con una sola aserción fallida, la de tres inmuebles, porque el programa de test generado aborta en el primer fallo y los otros 19 se cuentan como fallidos sin ejecutarse; corregida la unidad de redondeo, clerk typecheck OK y 42 de 42 en los tres backends, con el fichero del Coder en 36 de 36)",
       "status": "ok",
       "duration_seconds": null
     },
@@ -137,12 +137,12 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/ccaa/tests/test_canarias_landlord_expense_deductions_oracle.catala_en.md (no aplicable: el script no revisa el texto legal de los ficheros de tests/)",
-      "status": "skipped",
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "clerk test --module Canarias_landlord_expense_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/tests/test_canarias_landlord_expense_deductions_oracle.catala_en.md (no aplicable: el script no revisa el texto legal de los ficheros de tests/)",
       "status": "skipped",
       "duration_seconds": null
     }
