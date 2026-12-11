@@ -38,6 +38,11 @@ Invariantes que se comprueban en todas las salidas monetarias:
    los ajustes con signo explícito (`*_adjustment`, p. ej. `regional_allowance_adjustment`),
    que existen para minorar o incrementar el mínimo y pueden ser negativos por diseño.
 
+Solo se generan los *scope* **implementados**: un módulo que únicamente tiene la
+`catala-metadata` congelada (el esqueleto que crea `scripts/wire_wave2.py`) no se fuzzea,
+porque su backend solo lanza `NoValue` —no hay ley que comprobar— y se informa como omitido.
+`--include-skeletons` los incluye igualmente.
+
 Uso:
 
     python3 scripts/generate_ccaa_fuzzing.py --ccaa galicia --out /tmp/test_galicia.py
@@ -72,6 +77,13 @@ ROOT = Path(__file__).resolve().parents[1]
 CCAA_DIR = "src/ccaa/2026/"
 BACKLOG_DIR = Path("docs") / "wave2_backlog"
 BACKLOG_SCHEMA = "schema.json"
+
+# Bloques de implementación (nunca `catala-metadata`) y secciones de cada *scope* dentro
+# de ellos: un *scope* sin `definition`, `rule`, `exception` ni `label` es un esqueleto que
+# solo publica la `catala-metadata` congelada y cuyo backend lanza `NoValue`.
+IMPLEMENTATION_BLOCK_RE = re.compile(r"^```catala[ \t]*\n(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL)
+SCOPE_SECTION_RE = re.compile(r"^scope\s+([A-Za-z0-9_.]+)\s*:\s*$", re.MULTILINE)
+IMPLEMENTATION_LINE_RE = re.compile(r"^\s*(?:definition|rule|exception|label)\b", re.MULTILINE)
 
 # Salidas monetarias que nunca pueden ser negativas y los ajustes que sí llevan signo.
 NON_NEGATIVE_SUFFIXES = ("_deduction", "_gross_tax", "_net_tax_liability", "_allowance")
@@ -337,13 +349,23 @@ def _valid_date(value: tuple[int, int, int]) -> bool:
 class Generator:
     """Emite un módulo de pytest/Hypothesis para los *scope* de un conjunto de módulos."""
 
-    def __init__(self, registry: Registry, boundaries: dict[str, Boundaries], *, accrual_year: int = 2026):
+    def __init__(
+        self,
+        registry: Registry,
+        boundaries: dict[str, Boundaries],
+        *,
+        accrual_year: int = 2026,
+        include_skeletons: bool = False,
+    ):
         self.registry = registry
         self.boundaries = boundaries
         self.accrual_year = accrual_year
+        self.include_skeletons = include_skeletons
         self.helpers: dict[str, str] = {}
         self.imported: set[str] = set()
         self.skipped: list[str] = []
+        # Scopes con implementación real por módulo (`catala-metadata` no cuenta).
+        self.implemented: dict[str, set[str]] = {}
         self.generated: list[str] = []
         self._building: set[str] = set()
 
@@ -460,8 +482,9 @@ class Generator:
         )
         return function
 
-    def render_module(self, module) -> list[str]:
+    def render_module(self, module, implemented: set[str] | None = None) -> list[str]:
         """Bloque de constantes y tests de un módulo de `ccaa_2026`."""
+        self.implemented[module.name] = set() if implemented is None else implemented
         boundaries = self.boundaries.get(module.name, Boundaries())
         upper = snake(module.name).upper()
         lines = [
@@ -477,7 +500,13 @@ class Generator:
         lines.append("")
 
         tests: list[str] = []
+        implemented = None if self.include_skeletons else self.implemented.get(module.name, set())
         for scope in module.scopes:
+            if implemented is not None and scope.name not in implemented:
+                self.skipped.append(
+                    f"{module.name}.{scope.name}: esqueleto sin implementar (solo `catala-metadata`)"
+                )
+                continue
             try:
                 function = self.scope_inputs(module, scope)
             except Unsupported as error:
@@ -532,8 +561,11 @@ class Generator:
 
     # -- fichero ----------------------------------------------------------- #
 
-    def render(self, modules: list) -> str:
-        blocks = [self.render_module(module) for module in modules]
+    def render(self, modules: list, implemented: dict[str, set[str]] | None = None) -> str:
+        implemented = implemented or {}
+        blocks = [
+            self.render_module(module, implemented.get(module.name, set())) for module in modules
+        ]
         imports = "\n".join(
             f"{name} = _bridge.ccaa_module({name!r})" for name in sorted(self.imported)
         )
@@ -742,7 +774,7 @@ def enum_of(cls, payloads=None):
 
 
 def ccaa_modules(root: Path, registry: Registry) -> list:
-    """Módulos implementados de `src/ccaa/2026/<ccaa>/`, en orden determinista."""
+    """Módulos de `src/ccaa/2026/<ccaa>/`, en orden determinista."""
     return [
         module
         for module in registry.modules.values()
@@ -750,26 +782,62 @@ def ccaa_modules(root: Path, registry: Registry) -> list:
     ]
 
 
-def generate(root: Path = ROOT, *, ccaa: list[str] | None = None, modules: list[str] | None = None):
-    """Devuelve (fuente del fichero de tests, resumen) para las comunidades pedidas."""
+def implemented_scopes(root: Path, module) -> set[str]:
+    """*Scope* que tienen implementación en un bloque ```catala (no solo la declaración).
+
+    `scripts/wire_wave2.py` crea el esqueleto de cada ticket con la `catala-metadata`
+    congelada, y `clerk build` genera para esos *scope* una función que solo lanza `NoValue`.
+    Fuzzear un esqueleto no mide la ley: mide que no está implementado. Un *scope* cuenta
+    como implementado cuando un bloque ```catala (nunca `catala-metadata`) declara
+    `scope X:` con al menos un `definition`, `rule`, `exception` o `label` dentro.
+    """
+    text = (root / module.path).read_text(encoding="utf-8")
+    implemented: set[str] = set()
+    for block in IMPLEMENTATION_BLOCK_RE.finditer(text):
+        parts = SCOPE_SECTION_RE.split(block.group(1))
+        for name, section in zip(parts[1::2], parts[2::2]):
+            if IMPLEMENTATION_LINE_RE.search(section):
+                implemented.add(name.strip())
+    return implemented
+
+
+def generate(
+    root: Path = ROOT,
+    *,
+    ccaa: list[str] | None = None,
+    modules: list[str] | None = None,
+    include_skeletons: bool = False,
+):
+    """Devuelve (fuente del fichero de tests, resumen) para las comunidades pedidas.
+
+    Los módulos que solo tienen la `catala-metadata` congelada (esqueleto de
+    `wire_wave2.py`) se omiten salvo que `include_skeletons` sea cierto: fuzzearlos solo
+    reporta `NoValue` porque no hay implementación que comprobar.
+    """
     registry = Registry.build(root)
     boundaries = load_backlog(root)
     selected = []
+    skeletons: list[str] = []
     for module in sorted(ccaa_modules(root, registry), key=lambda item: item.path):
         community = module.path[len(CCAA_DIR) :].split("/")[0]
         if ccaa and community not in ccaa:
             continue
         if modules and module.name not in modules:
             continue
+        if not include_skeletons and not implemented_scopes(root, module):
+            skeletons.append(module.name)
+            continue
         selected.append(module)
-    generator = Generator(registry, boundaries)
-    source = generator.render(selected)
+    generator = Generator(registry, boundaries, include_skeletons=include_skeletons)
+    implemented = {module.name: implemented_scopes(root, module) for module in selected}
+    source = generator.render(selected, implemented)
     summary = {
         "modulos": [module.name for module in selected],
         "modulos_total": len(selected),
         "scopes": generator.generated,
         "tests": len(generator.generated),
         "omitidos": list(generator.skipped),
+        "esqueletos": skeletons,
         "fuentes_normativas": sorted(generator.imported),
     }
     return source, summary
@@ -807,6 +875,14 @@ def main(argv: list[str] | None = None) -> int:
         metavar="MODULO",
         help="módulo a generar (repetible; por defecto, todos los de la comunidad)",
     )
+    parser.add_argument(
+        "--include-skeletons",
+        action="store_true",
+        help=(
+            "incluye los módulos que solo tienen la `catala-metadata` congelada (su backend "
+            "solo lanza NoValue: no hay implementación que fuzzear)"
+        ),
+    )
     parser.add_argument("--out", type=Path, default=None, help="fichero de salida (por defecto, stdout)")
     parser.add_argument("--list", action="store_true", help="lista los *scope* implementados y no genera")
     args = parser.parse_args(argv)
@@ -816,7 +892,12 @@ def main(argv: list[str] | None = None) -> int:
             print(line)
         return 0
 
-    source, summary = generate(args.root, ccaa=args.ccaa, modules=args.module)
+    source, summary = generate(
+        args.root,
+        ccaa=args.ccaa,
+        modules=args.module,
+        include_skeletons=args.include_skeletons,
+    )
     if not summary["modulos_total"]:
         print("ERROR - no hay módulos que generar con el filtro pedido", file=sys.stderr)
         return 1
@@ -833,6 +914,12 @@ def main(argv: list[str] | None = None) -> int:
         args.out.write_text(source, encoding="utf-8", newline="\n")
     for skip in summary["omitidos"]:
         print(f"WARNING - *scope* omitido: {skip}", file=sys.stderr)
+    if summary["esqueletos"]:
+        print(
+            f"INFO - {len(summary['esqueletos'])} módulos sin implementar omitidos "
+            f"(solo `catala-metadata`): {', '.join(summary['esqueletos'])}",
+            file=sys.stderr,
+        )
     print(
         f"generate_ccaa_fuzzing.py OK: {summary['tests']} tests de {summary['tests']} scopes "
         f"en {summary['modulos_total']} módulos "

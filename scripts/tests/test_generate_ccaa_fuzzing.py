@@ -64,9 +64,38 @@ declaration scope LocalDeduction:
 
 declaration scope UnknownDeduction:
   input weird content SomethingUnknown
+  output unknown_result content money
+```
+
+## Implementación
+
+```catala
+scope LocalDeduction:
+  definition local_deduction equals
+    amount
+  definition regional_gross_tax equals
+    $0
+  definition regional_allowance_adjustment equals
+    $0
+  definition local_average_tax_rate equals
+    0.0
+
+scope UnknownDeduction:
+  definition unknown_result equals
+    $0
 ```
 
 Texto de prosa del módulo, sin texto legal copiado.
+"""
+
+# Esqueleto de `wire_wave2.py`: solo la `catala-metadata` congelada, sin implementación.
+GALICIA_SKELETON = """> Module Galicia_skeleton
+
+```catala-metadata
+declaration scope SkeletonDeduction:
+  input amount content money
+  output skeleton_deduction content money
+```
 """
 
 BACKLOG = {
@@ -91,6 +120,8 @@ def build_repo(root: Path) -> None:
     module = root / "src" / "ccaa" / "2026" / "galicia" / "galicia_test.catala_en.md"
     module.parent.mkdir(parents=True, exist_ok=True)
     module.write_text(GALICIA_TEST, encoding="utf-8")
+    skeleton = root / "src" / "ccaa" / "2026" / "galicia" / "galicia_skeleton.catala_en.md"
+    skeleton.write_text(GALICIA_SKELETON, encoding="utf-8")
     backlog = root / "docs" / "wave2_backlog"
     backlog.mkdir(parents=True, exist_ok=True)
     (backlog / "galicia.json").write_text(json.dumps(BACKLOG), encoding="utf-8")
@@ -176,6 +207,27 @@ class GenerationTest(unittest.TestCase):
 
     def test_compila(self) -> None:
         compile(self.source, "<generado>", "exec")
+
+    def test_omite_los_modulos_sin_implementacion(self) -> None:
+        self.assertEqual(self.summary["esqueletos"], ["Galicia_skeleton"])
+        self.assertNotIn("test_galicia_skeleton", self.source)
+
+    def test_include_skeletons_genera_tambien_los_esqueletos(self) -> None:
+        source, summary = generate_ccaa_fuzzing.generate(
+            self.root, ccaa=["galicia"], include_skeletons=True
+        )
+        self.assertEqual(summary["esqueletos"], [])
+        self.assertIn("def test_galicia_skeleton_skeleton_deduction(inputs):", source)
+
+    def test_detecta_los_scopes_implementados_frente_a_los_declarados(self) -> None:
+        registry = generate_ccaa_fuzzing.Registry.build(self.root)
+        module = registry.module("Galicia_test")
+        self.assertEqual(
+            generate_ccaa_fuzzing.implemented_scopes(self.root, module),
+            {"LocalDeduction", "UnknownDeduction"},
+        )
+        skeleton = registry.module("Galicia_skeleton")
+        self.assertEqual(generate_ccaa_fuzzing.implemented_scopes(self.root, skeleton), set())
 
     def test_las_entradas_llevan_el_sufijo_in_que_anade_clerk(self) -> None:
         self.assertIn("birth_date_in=boundary_date()", self.source)
@@ -280,12 +332,17 @@ class CliTest(unittest.TestCase):
 class RepositorioActualTest(unittest.TestCase):
     """El generador tiene que cubrir toda la capa autonómica implementada del repo."""
 
-    def test_genera_la_capa_autonomica_completa_sin_omitir_scopes(self) -> None:
+    def test_genera_la_capa_autonomica_implementada_sin_omitir_scopes(self) -> None:
         source, summary = generate_ccaa_fuzzing.generate(REPO_ROOT)
         self.assertEqual(summary["omitidos"], [], "ningún tipo de la capa autonómica sin resolver")
         self.assertGreaterEqual(summary["tests"], 40, "un test por scope implementado")
         self.assertEqual(summary["tests"], len(summary["scopes"]))
         compile(source, "<generado>", "exec")
+
+    def test_los_esqueletos_de_la_oleada_2b_no_se_fuzzean(self) -> None:
+        _source, summary = generate_ccaa_fuzzing.generate(REPO_ROOT)
+        self.assertIn("Valencia_scale", summary["esqueletos"])
+        self.assertNotIn("Valencia_scale", summary["modulos"])
 
     def test_cubre_galicia_y_madrid(self) -> None:
         modulos = set(generate_ccaa_fuzzing.generate(REPO_ROOT)[1]["modulos"])
