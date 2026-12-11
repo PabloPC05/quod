@@ -1,0 +1,135 @@
+{
+  "ticket_id": "W2-IB-02",
+  "role": "oracle",
+  "module": "BalearicIslands_minimum",
+  "thresholds_verified": [
+    "65 años",
+    "75 años",
+    "3 años",
+    "33 %",
+    "65 %",
+    "$2,400.00",
+    "$2,700.00",
+    "$2,970.00",
+    "$4,000.00",
+    "$4,400.00",
+    "$4,500.00",
+    "$4,950.00",
+    "$2,800.00",
+    "$5,550.00",
+    "$1,150.00",
+    "$1,400.00",
+    "$1,265.00",
+    "$1,540.00",
+    "$3,000.00",
+    "$3,300.00",
+    "$9,000.00",
+    "$9,900.00"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "zero_divisor",
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "2.a)",
+      "summary": "El 10 % no alcanza al mínimo general del contribuyente: la enumeración del art. 2 es cerrada («siguientes:») y su letra a) nombra solo al mayor de 65 y de 75 años. El mínimo general se queda en $5,550.00 y el contribuyente de 65 a 74 años da 5.550,00 + 1.265,00 = $6,815.00; el de 75 o más, 5.550,00 + 1.265,00 + 1.540,00 = $8,355.00. El escenario de 64 años ($5,550.00) es el que discrimina esta lectura frente a los 6.105,00 del Manual de la AEAT.",
+      "adr": "007"
+    },
+    {
+      "article": "57.2",
+      "summary": "«Si la edad es superior a 75 años, el mínimo se aumentará adicionalmente en 1.400 euros»: el aumento de 75 acumula sobre el de 65 y el art. 2.a) incrementa los dos (1.265,00 y 1.540,00). Se prueba en 74 años ($6,815.00), 75 ($8,355.00), 76 y 100 ($8,355.00), y con el día exacto del aniversario frente al día anterior.",
+      "adr": "002"
+    },
+    {
+      "article": "2.b)",
+      "summary": "Segundo, tercero y cuarto y siguientes descendientes al 10 %: 2.970,00 / 4.400,00 / 4.950,00. El primero (2.400,00) y el aumento por menor de tres años (2.800,00) conservan la cuantía estatal, porque el art. 2.b) nombra las cuantías del art. 58.1 por tramos y no el apartado 2. Los escenarios de dos, tres, cuatro y cinco descendientes esperan 5.370,00 / 9.770,00 / 14.720,00 / 19.670,00, y el del segundo descendiente de dos años 8.170,00 (2.400,00 + 2.970,00 + 2.800,00).",
+      "adr": null
+    },
+    {
+      "article": "58.1",
+      "summary": "El orden de la lista fija la posición de cada descendiente (el art. 58 no da criterio; lo fija el llamador, Minimo_personal nota 2). Por eso las cuantías por tramo se comprueban con listas de elementos de edades conocidas y distinta posición, y el quinto descendiente repite la cuantía del cuarto (4.950,00).",
+      "adr": null
+    },
+    {
+      "article": "58.2",
+      "summary": "«Menor de tres años» es `completed_age < 3` (ADR 003 §1.3): 2 años suma 2.800,00 y 3 años no. Se prueba en 0, 2, 3 y 4 años, en el día exacto del tercer cumpleaños frente al anterior, y con un nacido el 29-02 (2024-02-29, devengo 2026-02-28) para el recorte del aniversario (ADR 003 §2.2).",
+      "adr": "003"
+    },
+    {
+      "article": "2.c)",
+      "summary": "Ascendientes: 1.150,00 × 1,1 = 1.265,00 por ascendiente y 1.400,00 × 1,1 = 1.540,00 si es mayor de 75 años, aplicados sobre las cuantías de los arts. 59.1 y 59.2. Umbral 75 probado en 74 ($1,265.00), 75 y 76 ($2,805.00), con el aniversario el 31-12 y un 29-02.",
+      "adr": null
+    },
+    {
+      "article": "2.d)",
+      "summary": "Discapacidad al 10 % sobre las cuantías del art. 60: 3.300,00 (33 %–64 %), 9.900,00 (≥ 65 %) y 3.300,00 por gastos de asistencia. El umbral del 33 % se prueba en `None` frente a `Between33And65` (art. 60.3: «igual o superior al 33 por ciento») y el del 65 % en `Between33And65` frente a `AtLeast65`: el enumerado es la única representación que admite la metadata congelada.",
+      "adr": null
+    },
+    {
+      "article": "60.1, párrafo segundo",
+      "summary": "El aumento por gastos de asistencia se devenga también por el propio grado igual o superior al 65 % («o un grado de discapacidad igual o superior al 65 por ciento»), de modo que el contribuyente del 65 % da 9.900,00 + 3.300,00 = $13,200.00 con y sin la marca de asistencia: es un solo aumento, porque la condición es disyuntiva y la definición es la misma (ADR 003 §4.3). El mismo criterio se aplica al art. 60.2 por cada descendiente o ascendiente ($13,200.00).",
+      "adr": null
+    },
+    {
+      "article": "61.1.ª",
+      "summary": "El prorrateo es por persona (`taxpayers_sharing_minimum` de cada descendiente o ascendiente) y se lleva en `decimal` con una sola conversión a `money` al final (ADR 003 §3.c.1 y §3.d). Los casos 1/2, 1/3 y 1/4 son exactos; los tres casos de redondeo único son discriminantes al céntimo: descendientes 2.400/7 + 2.970/7 = $767.14 (no 767,15), ascendientes 1.265/7 + 1.265/7 = $361.43 (no 361,42) y discapacidad 13.200/7 + 13.200/7 = $3,771.43 (no 3,771,42). El mínimo del contribuyente no se prorratea.",
+      "adr": "003"
+    },
+    {
+      "article": "61.4.ª",
+      "summary": "Cadena de excepciones: por el descendiente fallecido la cuantía es 2.400,00 euros y por el ascendiente fallecido 1.150,00 euros, y esos importes no están en la enumeración del art. 2, así que no se incrementan (no 2.640,00 ni 1.265,00). Prevalece sobre la cuantía del tramo (2.970,00) y sobre el aumento del art. 58.2 (2.800,00), y se prorratea después: el descendiente segundo fallecido da $4,800.00 con el primero vivo, el ascendiente fallecido compartido por dos da $575.00.",
+      "adr": null
+    },
+    {
+      "article": "2",
+      "summary": "Los umbrales del ticket son edades (65, 75 y 3 años), no importes: ninguna cuantía del art. 2 ni del art. 57–60 condiciona un resultado, así que no hay `u-0.01`/`u`/`u+0.01` que probar sobre ellas. Se recorren en cambio en los meses de vida y en los años cumplidos, y la identificación de cada cuantía se hace por el importe esperado (5.550,00 frente a 6.815,00 frente a 8.355,00). El módulo no tiene escala autonómica ni columna «cuota íntegra» que contrastar.",
+      "adr": null
+    },
+    {
+      "article": "2.a), 2.b), 2.c), 2.d)",
+      "summary": "Clases de entrada: `empty_and_singleton_list` con lista vacía y lista de un elemento en descendientes, ascendientes y las dos listas del mínimo por discapacidad; `zero_divisor` en `taxpayers_sharing_minimum` a 0 y a -3, acotado con `Integer.max of (n, 1)` (computa la cuantía íntegra y no invierte el signo); `negative_money` con -$1,234.56 y -$1.00 en las rentas de las personas, que no alteran la cuantía porque el filtro es de Minimo_personal; y `boundary_dates` con 31-12, 28-02 y 29-02.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "60.1 y 60.2, párrafo segundo",
+      "summary": "La metadata congelada enumera los importes del art. 2.d) sin la tercera rama del aumento por gastos de asistencia: el BOE dice «cuando acredite necesitar ayuda de terceras personas o movilidad reducida, o un grado de discapacidad igual o superior al 65 por ciento», y el comentario de la spec solo recoge las dos primeras. Este fichero asevera la lectura del BOE (13.200,00 para el grado igual o superior al 65 %, con y sin la marca de asistencia). Si el módulo devolviera 9.900,00, el cruce debe resolverlo a favor del art. 60 y no del resumen de la spec. No se marca `needs_adr` porque la spec no contradice el BOE: enumera las cuantías, no agota los presupuestos del aumento.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "61.4.ª",
+      "summary": "La spec congelada no dice si este módulo modela el fallecimiento del descendiente o del ascendiente: los scopes de descendientes y ascendientes reciben `accrual_date` y la estructura de `Minimo_personal` trae `death_date`, pero ningún comentario menciona el art. 61.4.ª. Los escenarios de este fichero aplican el art. 61.4.ª como `Minimo_personal` aguas arriba (label/exception con la cuantía estatal 2.400,00 / 1.150,00, sin el 10 % y prorrateada después). Si el módulo ignorara el fallecimiento, el descendiente segundo fallecido daría 5.370,00 en vez de 4.800,00 y el ascendiente fallecido 2.805,00 en vez de 1.150,00: el cruce dirá qué se implementó, y el resultado que manda es el del BOE.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "58.2",
+      "summary": "La spec solo menciona el aumento de 2.800,00 por descendiente menor de tres años para decir que no se incrementa, y no declara explícitamente que el output lo incluya. Este fichero asevera que sí forma parte del mínimo autonómico (un descendiente de dos años da 5.200,00 y un segundo descendiente de dos años 8.170,00): el módulo sustituye cuantías del mínimo, no lo recorta por debajo del estatal. No se marca severidad alta porque la lectura contraria dejaría el mínimo autonómico inferior al estatal, que el art. 56.3 no permite.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "60.2 y 61.4.ª",
+      "summary": "El scope del mínimo por discapacidad no recibe `accrual_date`, así que no puede aplicar el art. 61.4.ª ni computar edades. Este fichero asevera que la cuantía del art. 60 no depende de ninguna de las dos cosas («cualquiera que sea su edad»), de modo que un descendiente fallecido con grado del 33 % sigue aportando 3.300,00. Si el Planner quisiera que el fallecimiento también redujera el mínimo por discapacidad, haría falta una entrada de fecha en ese scope y un ADR que lo diga.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-02 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
