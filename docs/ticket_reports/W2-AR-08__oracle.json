@@ -80,13 +80,13 @@
     },
     {
       "article": "110-11 y art. 160-2.6",
-      "summary": "El incremento del 20 por 100 se aplica al tope del tramo y no al importe ya calculado: el gasto no se multiplica, solo sube el límite (120, 60, 45, 180, 60, 45, 30 y 90). Caso que lo aísla: gasto 40,00 en el tramo de 50,00 diferenciado → 40,00 y no 48,00.",
-      "adr": "006"
+      "summary": "El incremento del 20 por 100 se aplica al tope del tramo y no al importe ya calculado: el gasto no se multiplica, solo sube el límite (120, 60, 45, 180, 60, 45, 30 y 90). La lectura se deduce del texto: el art. 110-11.1 solo permite deducir «las cantidades destinadas a la adquisición», así que multiplicar la deducción llevaría a deducir más de lo gastado (40,00 → 48,00), que el precepto no autoriza. Caso que lo aísla: gasto 40,00 en el tramo de 50,00 diferenciado → 40,00.",
+      "adr": null
     },
     {
       "article": "art. 160-2.6 y 110-11.5",
-      "summary": "El art. 160-2.6 solo incrementa los topes por descendiente, no los límites de acceso: 12.500,01 en individual y 25.000,01 en conjunta siguen sin derecho con fiscalidad diferenciada.",
-      "adr": "006"
+      "summary": "El art. 160-2.6 solo incrementa los topes por descendiente de los puntos 2.1 y 2.2, no los límites de acceso del art. 110-11.5, que el precepto no menciona: 12.500,01 en individual y 25.000,01 en conjunta siguen sin derecho con fiscalidad diferenciada.",
+      "adr": null
     },
     {
       "article": "110-11",
@@ -112,8 +112,8 @@
   "open_doubts": [
     {
       "article": "art. 160-2.6.1 y 6.2 (concordante con el art. 110-11.2)",
-      "summary": "El BOE dice que «la deducción prevista en el punto 2.1 del artículo 110-11 … se incrementará un 20 por 100», y la spec congelada lee que lo que se incrementa es el límite por descendiente. Las dos lecturas solo discrepan cuando el gasto no llega al tope: con gasto 40,00 y tramo de 50,00 diferenciado, la lectura del límite da 40,00 (lo que asertan estos tests) y multiplicar la deducción daría 48,00. El Manual práctico publica las cuantías 120, 60, 45, 180, 60, 45, 30 y 90 como límites, lo que respalda la spec, pero no publica ningún supuesto con gasto por debajo del límite. Si se confirma la lectura literal del incremento de la deducción, hay que recongelar la spec y cambiar el caso Diff_Ind_Expense_Below_Cap_40_00; el caso queda escrito con la lectura de la spec y lo expondrá el cruce con la implementación.",
-      "severity": "media",
+      "summary": "El BOE dice que «la deducción prevista en el punto 2.1 del artículo 110-11 … se incrementará un 20 por 100». La lectura literal del conjunto (el incremento recae sobre las cuantías de 2.1, que son límites, porque el art. 110-11.1 solo permite deducir lo gastado) descarta multiplicar la deducción: daría 48,00 con un gasto de 40,00. El Manual práctico publica las cuantías 120, 60, 45, 180, 60, 45, 30 y 90 como límites, lo que confirma la lectura, y el caso Diff_Ind_Expense_Below_Cap_40_00 la aísla. Queda como duda documental: el ADR 006 no decide este artículo (solo los arts. 110-5 y 110-13.2), así que la lectura se sostiene sobre el texto y no sobre un ADR; si un Planner quiere respaldo formal, basta un ADR que lo recoja sin recongelar la spec.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
@@ -126,6 +126,12 @@
       "article": "110-11 (backend del ticket)",
       "summary": "El ticket declara la clase de entrada zero_divisor con zero_divisor_fields vacío, pero el scope no recibe ningún divisor: no hay reparto que blindar. La clase se evidencia en este fichero con bases a $0.00 en campos cuyo nombre contiene «base» (general_tax_base y savings_tax_base), que es la evidencia que admite check_boundaries.py, no con un divisor real. Si la intención era cubrir el prorrateo del art. 110-11.6, falta el campo en la spec.",
       "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "verificación ciega del fichero (scripts/cross_check_wave2.py)",
+      "summary": "El cruce ciego informó «0 fallidos de 0 (—)» en los tres backends. Reproducido: `clerk test` sobre un fichero que se ejecuta pero no declara ningún test imprime «NO TESTS WERE RUN» sin cuadro de cifras, y sobre una ruta inexistente imprime «Source file … not found» con código 123; en los dos casos cross_check_wave2.py cae en su fila por defecto (0 pasados, 0 fallidos, 0 tests, ratio «—») y lo reporta como cifra en vez de como error, de modo que un 0 de 0 es indistinguible de un fichero que no llegó al árbol probado. Con el fichero presente y el módulo del Coder fusionado, los tres backends dan 83 de 83 en verde (ver checks_run). La duda que queda es de herramienta, no de derecho: cross_check_wave2.py debería marcar «sin tests» como problema, no como 0 fallidos.",
+      "severity": "media",
       "needs_adr": false
     }
   ],
@@ -154,6 +160,26 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-08 --role oracle",
       "status": "ok",
       "duration_seconds": 1
+    },
+    {
+      "command": "segunda pasada de esta ronda: recálculo independiente de los 83 casos desde el texto del art. 110-11 y del art. 160-2.6 (tramos, acceso, tope por descendiente, beca posterior al tope, 20 por 100 sobre el tope, suelo en $0): 0 discrepancias con las aserciones del fichero",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "worktree temporal con main + wave2/W2-AR-08/coder-r2 + wave2/W2-AR-08/oracle-r2: clerk test --backend ocaml|python|c del fichero del Oracle → 83 pasados, 0 fallidos en los tres backends",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck (en el mismo worktree fusionado)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "diagnóstico del 0 de 0: clerk test sobre un fichero sin tests («NO TESTS WERE RUN») y sobre una ruta inexistente (código 123) no emiten cuadro de cifras y cross_check_wave2.py los resume como 0 fallidos de 0 con ratio «—»",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

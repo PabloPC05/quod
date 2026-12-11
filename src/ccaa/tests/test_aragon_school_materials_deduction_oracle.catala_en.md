@@ -68,7 +68,7 @@ b) En el supuesto de contribuyentes que tengan la condición legal de "familia n
 
 6.2 La deducción prevista en el punto 2.2 del artículo 110-11 de este texto refundido se incrementará un 20 por 100 cuando resulte aplicable el régimen de fiscalidad diferenciada.
 
-## 1. Reglas de traducción aplicadas (ADR 003, ADR 004 y ADR 006)
+## 1. Reglas de traducción aplicadas (ADR 003 y ADR 004)
 
 | Fórmula del BOE | Regla que se prueba | Fuente |
 | :--- | :--- | :--- |
@@ -81,7 +81,7 @@ b) En el supuesto de contribuyentes que tengan la condición legal de "familia n
 | «deberá minorarse, por cada descendiente, en la cantidad correspondiente a las becas» (art. 110-11.3) | primero el tope y después la beca: `max(0, min(gasto_i, tope) − beca_i)`, sumando a sumando | lectura literal («la deducción resultante … deberá minorarse») |
 | «los límites máximos … se aplican individualmente para cada uno de ellos» (Manual AEAT, recogido en la spec) | el tope no es del agregado: `Σ_i min(gasto_i, tope)` | ADR 004 §8 |
 | toda deducción en cuota | el importe nunca es negativo: cada sumando se acota en `$0` y el total también | ADR 003 §4.1 |
-| «se incrementará un 20 por 100» (art. 160-2.6) | se incrementa el **tope** del tramo, compuesto en `decimal` y convertido a `money` una sola vez: 100→120, 50→60, 37,50→45, 150→180, 25→30, 75→90 | spec congelada (`rounding_notes`) y cuantías del Manual recogidas en el backlog |
+| «se incrementará un 20 por 100» (art. 160-2.6) | se incrementa el **tope** del tramo, compuesto en `decimal` y convertido a `money` una sola vez: 100→120, 50→60, 37,50→45, 150→180, 25→30, 75→90 | lectura literal del art. 160-2.6 con el art. 110-11.1 (no puede deducirse más que lo gastado) y cuantías del Manual recogidas en la spec congelada |
 | la suma de las dos bases (arts. 110-11.2 y 110-11.5) | `s = general_tax_base + savings_tax_base`, con el signo que traigan (una base negativa no quita derecho) | ADR 003 §4.1 |
 
 Dos precisiones de la spec congelada que **no** se prueban aquí porque no llegan al scope (ADR 003
