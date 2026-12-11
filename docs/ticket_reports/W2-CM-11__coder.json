@@ -1,0 +1,114 @@
+{
+  "ticket_id": "W2-CM-11",
+  "role": "coder",
+  "module": "CastileLaMancha_relocation_deduction",
+  "thresholds_verified": [
+    "$22,946.00",
+    "$31,485.00",
+    "$500.00",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "12 quater.1",
+      "summary": "El traslado «por motivos laborales» y la inclusión del municipio de destino en las zonas del art. 12 de la Ley 2/2021 entran agregados en `relocating_taxpayers`, que cuenta solo los contribuyentes que trasladan su residencia en esos términos; con `0` no hay supuesto de hecho y la deducción es 0,00, sin `exception` ni condición negativa artificial (AGENTS.md §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "12 quater.1.a)",
+      "summary": "La base liquidable que se compara es la del período en que comenzaron a aplicarse las deducciones, no la del ejercicio corriente: el llamador entrega ya localizada esa base en `general_taxable_base` y `savings_taxable_base`, y el `scope` no recibe la fecha del traslado.",
+      "adr": null
+    },
+    {
+      "article": "12 quater.1.a)",
+      "summary": "`combined_taxable_base` suma la base general y la del ahorro en `money`, que es exacta (ADR 003 §3.b), y conserva su signo: el art. 48.a) LIRPF admite una base general negativa y el suelo en `$0` es de la deducción, no de la magnitud comparada con el umbral.",
+      "adr": "003"
+    },
+    {
+      "article": "12 quater.1.a)",
+      "summary": "«Inferior a» es `<` en los dos umbrales: 22.946 euros en tributación individual y 31.485 en conjunta, de modo que el valor exacto queda fuera del derecho; la modalidad elige el límite con `filing_mode`.",
+      "adr": "003"
+    },
+    {
+      "article": "12 quater.1.b) y 1.c)",
+      "summary": "La cuantía se acumula por contribuyente (500 euros por cada uno) y el tope de la parte autonómica de la cuota íntegra del trabajo y de las actividades económicas se aplica una sola vez sobre el total con `Money.min`, que es la lectura del Manual de Renta 2025 para la declaración conjunta (límite único).",
+      "adr": "003"
+    },
+    {
+      "article": "12 quater.1.b)",
+      "summary": "El tope se acota por abajo en `$0` y el contador de contribuyentes con `Integer.max of (…, 0)`: una cuota íntegra o un contador negativos son datos fuera de dominio que dejan la deducción en 0,00 y nunca la convierten en un importe a ingresar ni restan cuantía a los contribuyentes que sí trasladan su residencia.",
+      "adr": "003"
+    },
+    {
+      "article": "12 quater.1",
+      "summary": "Los 500 euros por contribuyente se acumulan en `money` sin redondeo intermedio: el importe legal tiene dos decimales y el producto por un entero es exacto, así que el único cierre de la cadena es el tope de la cuota y no hay magnitud que arrastrar en `decimal`.",
+      "adr": "003"
+    },
+    {
+      "article": "12 quater.1.d) y 12 quater.2",
+      "summary": "La permanencia de cuatro años y la devolución de lo deducido con intereses de demora no reducen la cuantía del ejercicio del devengo: operan en una liquidación posterior, fuera de este `scope`, y el tipo del art. 26.6 de la Ley 58/2003 no está fijado en `sources/`, así que no se modelan ni condicionan el importe.",
+      "adr": null
+    },
+    {
+      "article": "12 quater.1",
+      "summary": "El ejercicio de la deducción («en el periodo impositivo en el que se produzca el cambio de residencia, así como en el siguiente») lo resuelve el llamador entregando el contador en los dos devengos: el `scope` no recibe la fecha del traslado.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "12 quater.1.c)",
+      "summary": "La letra limita la deducción a «la parte autonómica de la cuota íntegra [...] que corresponda a los contribuyentes que generen derecho», mientras que la spec congelada entrega un único importe de cuota y el Manual de Renta 2025 lo describe como límite único de la declaración. El módulo aplica el tope una sola vez sobre el total acumulado; en una conjunta en la que solo uno de los cónyuges traslada su residencia y la cuota imputable a él sea menor que la de la declaración, la lectura literal daría un importe más bajo. El contrato de la entrada pide al llamador la parte imputable a los contribuyentes con derecho, pero ningún tipo de la Oleada 1 publica ese reparto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 quater.1.d) y 12 quater.2",
+      "summary": "La permanencia de cuatro años en la nueva residencia y la regularización del apartado 2 (devolución de lo deducido más intereses de demora) no tienen entrada en la spec congelada, de modo que el módulo entrega la deducción sin condicionarla y la liquidación del ejercicio del devengo es correcta por sí sola. Si la Oleada 2 quiere modelar esa regularización en un `scope` propio, hace falta el tipo de interés del art. 26.6 de la Ley 58/2003, que no está fijado en `sources/`.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 quater.1",
+      "summary": "El precepto remite a «las zonas a que se refiere el artículo 12 de la Ley 2/2021», que según el ADR 007 §9 son las de intensa y extrema despoblación (las de riesgo de despoblación son el art. 13), mientras que el título del ticket habla de «municipios en riesgo de despoblación». La Ley 2/2021 no está fijada en `sources/MANIFEST.json`, así que el módulo no clasifica municipios y deja el juicio al llamador; si se fija esa ley, procede revisar el título y abrir una entrada de escenario para el catálogo de zonas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 quater.1.a)",
+      "summary": "La base liquidable del apartado 1.a) es la del «periodo impositivo en el que se hubieran comenzado a aplicar las deducciones», no la del ejercicio en que se liquida: el llamador debe guardar y reenviar la base del período de referencia en el segundo devengo. La spec congelada no distingue las dos entradas y el contrato lo documenta solo en el comentario del `input`; si el Planner quiere impedir el error, hace falta una spec con la base del período de referencia separada de la corriente.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castilelamancha_relocation_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 71
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castilelamancha_relocation_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 76
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/castilelamancha_relocation_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.2
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-11 --role coder --base a8f27c2",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
