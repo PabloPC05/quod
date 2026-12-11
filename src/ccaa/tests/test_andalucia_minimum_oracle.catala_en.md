@@ -214,10 +214,12 @@ declaration scope Test_W2AN02_Oracle_Uno_Leap_Birth_Age_73:
   output result scope Andalucia_minimum.AndaluciaTaxpayerAllowance
 scope Test_W2AN02_Oracle_Uno_Leap_Birth_Age_73:
   # boundary_dates: el día anterior al aniversario recortado al 28 de febrero:
-  # tiene 73 años y el mínimo es el general. 5.790.
+  # tiene 73 años, más de 65, así que lleva el aumento del art. 23 bis.Uno pero
+  # no el de los 75. 5.790 + 1.200 = 6.990. [Corregido por el Integrador en el
+  # cruce: el caso esperaba 5.790, como si 73 años no superaran los 65.]
   definition result.taxpayer_birth_date equals |1952-02-29|
   definition result.accrual_date equals |2026-02-27|
-  assertion result.regional_taxpayer_personal_allowance = $5,790
+  assertion result.regional_taxpayer_personal_allowance = $6,990
 ```
 ```catala
 #[test]
