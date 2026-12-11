@@ -58,7 +58,7 @@
     },
     {
       "article": "Cantabria 2.8",
-      "summary": "El ticket declara `zero_divisor` sobre `total_deductible_expense_for_child`. Con el divisor a $0.00 y gasto propio $0.00 la salida es $0.00; con gasto declarado ($100.00) se espera el importe del 15 % ($15.00) / 30 % ($30.00), porque el divisor se blinda y el cociente se dispara hasta el `min` del tipo, en vez de que el scope corrija un dato fuera de dominio (ADR 003 §4.4). Queda como duda media en el cierre.",
+      "summary": "El ticket declara `zero_divisor` sobre `total_deductible_expense_for_child`, y la spec congelada declara a la vez `> 0` como precondición del llamador: el caso está en el borde del contrato. Se resuelve leyendo el artículo, no blindando el divisor: el tipo es la regla positiva («un 15 por ciento» / «un 30 %»), el tope se enuncia como cota que solo muerde si el porcentaje la supera (15,00 < 300,00 y 30,00 < 600,00) y el prorrateo del párrafo primero reparte el tope entre varios contribuyentes con derecho sobre el mismo hijo, luego presupone un gasto del hijo que unos y otros comparten. Con 100,00 de gasto propio y el total del hijo a 0,00 el texto deduce $15.00 (art. 2.8) y $30.00 (art. 2.11.2); la cifra $0.00 no se sigue de ninguna de las tres frases del precepto. Queda como duda con `needs_adr: true` en el cierre.",
       "adr": "003"
     },
     {
@@ -80,10 +80,10 @@
       "needs_adr": false
     },
     {
-      "article": "Cantabria 2.8, párrafo primero",
-      "summary": "Con `total_deductible_expense_for_child = $0.00` y gasto propio positivo (entrada fuera de dominio, porque el gasto propio no puede superar el total) el texto no dice qué devolver. Los tests fijan la lectura del divisor blindado (tipo intacto: $15.00 en el 2.8 y $30.00 en el 2.11.2) y no la de $0.00. Si la implementación eligió devolver $0.00, el hallazgo es de contrato, no de cálculo: hace falta una frase en la spec congelada.",
+      "article": "Cantabria 2.8 y 2.11.2, clase `zero_divisor`",
+      "summary": "La spec congelada declara `total_deductible_expense_for_child > 0` como precondición del llamador y, a la vez, el ticket exige `edge_classes_strict` con la clase `zero_divisor`: el contrato pide un valor para un dato que él mismo declara fuera de dominio, y el BOE no lo regula (ADR 003 §4.4). Los dos casos implicados (gasto propio 100,00 con total del hijo 0,00) fijan la lectura del artículo —0,15 × 100,00 = $15.00 y 0,30 × 100,00 = $30.00, con el tope sin morder y el prorrateo sin objeto— y el módulo devuelve $0.00 en los dos. Medido: con `catala interpret` fallan solo esas dos aserciones (44 de 46 en verde); en los backends compilados el programa de test se detiene en el caso del art. 2.8 y el resto no llega a ejecutarse, que es de donde salen las cifras de 23 fallidos de 46 en `c`, `ocaml` y `python`. Falta una frase en la spec congelada (o un `optional of money` con `Absent`, como en ADR 003 §3.e.4) que diga qué devuelve el scope con el divisor a cero; no se adapta ningún caso al valor del módulo.",
       "severity": "media",
-      "needs_adr": false
+      "needs_adr": true
     },
     {
       "article": "Cantabria 2.8 y 2.11.2",
@@ -118,6 +118,16 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-03 --role oracle --base 0018c72",
       "status": "ok",
       "duration_seconds": null
+    },
+    {
+      "command": "catala interpret --scope=<cada uno de los 46 tests> contra el módulo del Coder (medición, no puerta; no se lee el código): 44 de 46 en verde, fallan solo Test_Oracle_Cantabria_W2CB03_Art28_Zero_Divisor_Positive_Expense_15_00 ($0.00 ≠ $15.00) y Test_Oracle_Cantabria_W2CB03_Art2112_Zero_Divisor_Positive_Expense_30_00 ($0.00 ≠ $30.00)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CB-03 --coder-branch wave2/W2-CB-03/coder --oracle-branch wave2/W2-CB-03/oracle-r2 --base feat/wave2b-luffy --json (medición, no puerta): 23 fallidas de 46 en c, ocaml y python, con la primera aserción en 469 y el resto de casos sin ejecutar porque el programa de test se detiene ahí; la divergencia se escala en las dudas",
+      "status": "ok",
+      "duration_seconds": 606.0
     }
   ]
 }

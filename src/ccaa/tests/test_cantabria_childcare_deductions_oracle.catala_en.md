@@ -437,13 +437,29 @@ scope Test_Oracle_Cantabria_W2CB03_Art28_Two_Children_One_Negative_150_00:
 
 ## 9. Art. 2.8 — clase `zero_divisor` (`total_deductible_expense_for_child`)
 
-El `total` es el divisor del reparto. La spec congelada declara `> 0` como precondición del llamador:
-un total a `$0.00` está fuera de dominio y el *scope* solo tiene que no dividir por cero. La regla
-dura del proyecto blinda el divisor (`Integer.max of (n, 1)` en las convenciones de la oleada; aquí
-en euros), y con el divisor blindado el cociente se dispara y el `min` devuelve el 15 %: el importe
-es el 15 % del gasto declarado. La alternativa —devolver `$0.00`— exigiría una rama que corrige un
-dato fuera de dominio, cosa que ADR 003 §4.4 prohíbe al *scope*. Se prueba la lectura del blindaje y
-queda anotada en el cierre JSON.
+El `total` es el divisor del reparto y la spec congelada lo declara `> 0` como precondición del
+llamador: un total a `$0.00` es un dato fuera de dominio, un error de quien llama y no un supuesto
+regulado (ADR 003 §4.4). El artículo, aun así, sigue teniendo algo que decir sobre el gasto que sí
+está declarado, y es lo único que estos casos fijan:
+
+- El tipo es la regla positiva del precepto: «se podrá deducir un 15 por ciento en los gastos de
+  guardería». Con 100,00 de gasto justificado, el 15 % son 15,00 (el 30 % del art. 2.11.2, 30,00).
+- El tope se enuncia como cota —«con un límite de 300 euros anuales por hijo»— y solo muerde cuando
+  el porcentaje la supera. Aquí no la supera: 15,00 < 300,00, y 30,00 < 600,00 en el 2.11.2.
+- El prorrateo del párrafo primero —«se prorrateará la deducción según los gastos justificados por
+  cada contribuyente, sin que pueda superar conjuntamente la cantidad máxima de deducción»— reparte
+  el tope entre varios contribuyentes con derecho sobre el mismo hijo, así que presupone un gasto
+  del hijo que unos y otros comparten. No es una tercera regla que anule la deducción.
+
+Con el total del hijo a `$0.00` y el gasto propio a 100,00 los dos campos del `structure` se
+contradicen (el total del hijo no puede ser menor que lo que el contribuyente pagó por él), de modo
+que el caso está justo en el borde del contrato. El texto deduce 15,00 / 30,00 y en ninguna de sus
+tres frases dice que un contribuyente con gasto justificado pase a deducir cero: la cifra cero no
+sale del BOE. Se deja, por tanto, la lectura del artículo —tipo entero, tope que no muerde y
+prorrateo sin objeto— y la divergencia con el módulo se escala con `needs_adr: true` en
+`docs/ticket_reports/W2-CB-03__oracle.json`: falta que la spec congelada diga qué devuelve el
+*scope* con el divisor a cero, porque hoy declara `> 0` como precondición del llamador y a la vez
+exige la clase `zero_divisor`.
 
 ```catala
 #[test]
@@ -461,9 +477,12 @@ scope Test_Oracle_Cantabria_W2CB03_Art28_Zero_Divisor_Zero_Expense_0_00:
 declaration scope Test_Oracle_Cantabria_W2CB03_Art28_Zero_Divisor_Positive_Expense_15_00:
   output result scope Cantabria_childcare_deductions.CantabriaChildcareDeduction
 scope Test_Oracle_Cantabria_W2CB03_Art28_Zero_Divisor_Positive_Expense_15_00:
-  # Clase zero_divisor con gasto declarado: total del hijo $0.00 y gasto
-  # propio 100,00. Con el divisor blindado el tipo se queda en el 15 % y el
-  # importe es 0,15 × 100,00 = 15,00 (no hay división por cero).
+  # Clase zero_divisor con gasto declarado: total del hijo $0.00 y gasto propio
+  # 100,00. El 15 % del gasto justificado es 0,15 × 100,00 = 15,00 y el límite
+  # de 300,00 no muerde, así que la regla del artículo se aplica entera; lo que
+  # no tiene objeto es el prorrateo del tope (no hay gasto del hijo que
+  # repartir entre contribuyentes). El precepto no dice en ninguna parte que la
+  # deducción pase a ser cero: la duda de contrato va al cierre (needs_adr).
   definition result.children equals
       [Cantabria_childcare_deductions.CantabriaChildcareExpense { -- deductible_expense: $100.00 -- total_deductible_expense_for_child: $0.00 }]
   assertion result.childcare_deduction = $15.00
@@ -744,7 +763,10 @@ declaration scope Test_Oracle_Cantabria_W2CB03_Art2112_Zero_Divisor_Positive_Exp
   output result scope Cantabria_childcare_deductions.CantabriaDepopulationChildcareDeduction
 scope Test_Oracle_Cantabria_W2CB03_Art2112_Zero_Divisor_Positive_Expense_30_00:
   # Clase zero_divisor con gasto declarado: total $0.00 y gasto propio 100,00.
-  # Con el divisor blindado el tipo se queda en el 30 % → 0,30 × 100,00 = 30,00.
+  # El 30 % del gasto justificado es 0,30 × 100,00 = 30,00 y el límite de
+  # 600,00 no muerde, así que la regla del precepto se aplica entera. No hay
+  # gasto del hijo que repartir y el texto no convierte el importe en cero.
+  # Misma duda de contrato que en §9 (needs_adr en el cierre).
   definition result.children equals
       [Cantabria_childcare_deductions.CantabriaChildcareExpense { -- deductible_expense: $100.00 -- total_deductible_expense_for_child: $0.00 }]
   definition result.residence_in_depopulation_municipality equals true
@@ -798,7 +820,7 @@ scope Test_Oracle_Cantabria_W2CB03_Both_Scopes_Same_Child_150_And_300:
 | Prorrateo del tope por gastos justificados | §2 (`$75.00`), §4 (`$150.00`, `$225.00`), §11 (`$300.00`, `$450.00`) |
 | Incompatibilidad art. 2.11.2 / 2.8 | §12 (`residence… = false` → `$0.00`), §13 (dos *scope* independientes) |
 | `negative_money` | §8 (`−$100.00`, `−$200.00`), §13 |
-| `zero_divisor` (`total_deductible_expense_for_child`) | §9 (`$0.00`, `−$1,000.00`), §13 |
+| `zero_divisor` (`total_deductible_expense_for_child`) | §9 (`$0.00`, `$15.00`, `−$1,000.00`), §13 (`$0.00`, `$30.00`) |
 | `empty_and_singleton_list` | §6 (`[]` y un elemento), §13 |
 | Suelo `$0` de la deducción | §6, §7 (`$0.00` con `$0.00` y `$0.01`), §8 |
 | Redondeo al céntimo, mitad al alza | §7 (`$0.01` y `$0.02`), §13 |
