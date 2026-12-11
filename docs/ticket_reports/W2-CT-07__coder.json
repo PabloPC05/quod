@@ -1,0 +1,94 @@
+{
+  "ticket_id": "W2-CT-07",
+  "role": "coder",
+  "module": "Catalonia_master_loan_and_multipayer_deductions",
+  "thresholds_verified": [
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "612-5.1",
+      "summary": "La deducción es el importe íntegro de los intereses pagados: el precepto no fija porcentaje, límite ni base máxima, así que la salida no se multiplica ni se recorta (12.000,00 euros de intereses devengan 12.000,00 euros).",
+      "adr": null
+    },
+    {
+      "article": "612-5.1",
+      "summary": "La deducción se acota en $0 con Money.max: un interés negativo es un error de quien llama y la salida no hereda el signo.",
+      "adr": "003"
+    },
+    {
+      "article": "612-5.2",
+      "summary": "La procedencia del préstamo de la Agencia de Gestión de Ayudas Universitarias e Investigación y la justificación documental son hechos del llamador; el scope recibe el importe ya acreditado y no revisa la convocatoria.",
+      "adr": "003"
+    },
+    {
+      "article": "612-10.1",
+      "summary": "La diferencia de cuotas es una resta exacta en money de dos cuotas ya redondeadas al céntimo por sus módulos (art. 73 LIRPF y arts. 62 a 66 LIRPF), sin cadena en decimal ni redondeo posterior.",
+      "adr": "003"
+    },
+    {
+      "article": "612-10.1",
+      "summary": "«Siempre que la diferencia sea positiva» se modela con > estricto sobre $0: una diferencia de 0,00 euros no devenga deducción y una de 0,01 sí; la negativa tampoco y no se compensa.",
+      "adr": "003"
+    },
+    {
+      "article": "612-10.2",
+      "summary": "La exclusión de quien se haya acogido o pueda acogerse al procedimiento especial de retenciones del art. 89.A) RIRPF se modela con label/exception encadenada sobre la regla del apartado 1, no con una condición negativa que silencie el conflicto.",
+      "adr": null
+    },
+    {
+      "article": "612-10.1",
+      "summary": "La obligación de presentar la declaración del art. 96 LIRPF es un hecho del llamador, ya resuelto por Filing_obligation_and_modelo100 (W1-20); el módulo no la recalcula.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "612-10.1",
+      "summary": "La remisión al art. 96 LIRPF queda como precondición del llamador: la spec congelada no lleva entrada para la obligación de declarar por más de un pagador, así que el scope presupone que el contribuyente ya está en ese supuesto. Si el integrador necesita trazabilidad de la casilla, habría que añadir una entrada en el backlog.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "612-10.2",
+      "summary": "«Se puedan acoger» al procedimiento especial de retenciones del art. 89.A) RIRPF es una posibilidad, no un hecho consumado: el booleano del llamador la recoge ya calificada y el módulo no puede deducirla de ningún dato de sources/.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_catalonia_master_loan_and_multipayer_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 4.24
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_catalonia_master_loan_and_multipayer_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 62
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/catalonia_master_loan_and_multipayer_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.44
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.22
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.26
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CT-07 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.14
+    }
+  ]
+}

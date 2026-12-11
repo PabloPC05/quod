@@ -1,0 +1,119 @@
+{
+  "ticket_id": "W2-CA-12",
+  "role": "coder",
+  "module": "Canarias_personal_circumstances_deductions",
+  "thresholds_verified": [
+    "$400.00",
+    "$160.00",
+    "$133.00",
+    "$46,455.00",
+    "$61,770.00",
+    "8.000 euros",
+    "33 %",
+    "65 años",
+    "183 días"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "11.1.a)",
+      "summary": "El grado «igual o superior al 33%» llega como Fiscal_types.DisabilityLevel y basta con que no sea None: el precepto no distingue entre el tramo del 33 % y el del 65 %, de modo que Between33And65 y AtLeast65 devengan los mismos 400 euros y el reconocimiento del grado es un hecho del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "11.1.b)",
+      "summary": "«Mayor de 65 años» se modela como completed_age >= 65 con la edad cumplida a la fecha de devengo, que aporta el llamador ya calculada: 65 años exactos devengan los 160 euros y 64 no.",
+      "adr": "002"
+    },
+    {
+      "article": "11.1",
+      "summary": "Las dos cuantías son «compatibles entre sí» y «por cada contribuyente»: circumstance_amounts lleva la suma de las letras a) y b) de cada contribuyente de la lista y la deducción es la suma de la lista, sin tope conjunto (un contribuyente de 70 años con discapacidad del 33 % acumula 560 euros).",
+      "adr": null
+    },
+    {
+      "article": "11.2",
+      "summary": "«No hayan obtenido rentas […] por importe superior a 46.455 euros» es <=: 46.455,00 en individual y 61.770,00 en conjunta dan derecho, y 46.455,01 y 61.770,01 no. La renta es la suma con su signo de la base imponible general y de la del ahorro, y el umbral se lee de filing_mode.",
+      "adr": "003"
+    },
+    {
+      "article": "11 ter.3",
+      "summary": "El límite de renta de la familia monoparental es el mismo par de umbrales que el del art. 11.2 y se decide en su propio scope, porque el texto lo enuncia en un artículo distinto; la lectura literal es la misma (<= y suma de las dos bases imponibles con su signo).",
+      "adr": "003"
+    },
+    {
+      "article": "11 ter.1",
+      "summary": "El requisito de renta de los descendientes —«no tengan rentas anuales, excluidas las exentas, superiores a 8.000 euros», con el apartado 2— lo aplica el llamador: la spec congelada no tiene ninguna entrada con esa renta y el módulo recibe dependent_descendants_count ya filtrado. La frontera queda documentada en el contrato del llamador y en el fichero de tests.",
+      "adr": "003"
+    },
+    {
+      "article": "11 ter.1 y 11 ter.4",
+      "summary": "El requisito de convivencia reúne las dos caras del precepto: «siempre que no conviva con cualquier otra persona distinta a los citados descendientes» —con la salvedad de los ascendientes del mínimo por ascendientes ya resuelta por el llamador— y «durante al menos 183 días al año», que es >= 183. La negación se queda en la definición del hecho y no en la condición de la excepción que concede la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "11 ter.1",
+      "summary": "La cuantía es «la cantidad única de 133 euros», no una cuantía por descendiente: el recuento solo decide si la deducción nace (al menos uno a cargo) y no multiplica el importe.",
+      "adr": null
+    },
+    {
+      "article": "11 y 11 ter",
+      "summary": "Suelo $0 en cada cuantía y en las dos salidas: una deducción en cuota es una minoración y nunca es negativa, de modo que un importe fuera de dominio deja la deducción en $0 en lugar de publicar un importe negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "11 y 11 ter",
+      "summary": "No hay porcentajes ni prorrateos que encadenar: las tres cuantías son importes fijos en euros y las dos deducciones se aplican sin tope de cuota propio, porque el único tope del capítulo es el del art. 18.1 y vive en Canarias_deduction_limits. Por eso la cadena en decimal del ADR 003 §3.d no interviene y los dos scope publican money directamente.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11 ter.1.a) y b) y 11 ter.2",
+      "summary": "El umbral de 8.000 euros de renta del descendiente no se puede comparar dentro del módulo: la catala-metadata congelada no declara ninguna entrada con esa renta y el scope recibe el recuento ya filtrado. La frontera queda probada solo como contrato del llamador (7.999,99 / 8.000,00 / 8.000,01 en el fichero de tests). Si el Planner quiere que el módulo la compare, hace falta una entrada nueva en la spec y no una decisión del Coder.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11 ter.4",
+      "summary": "El precepto mide la convivencia en 183 días «cuando a lo largo del periodo impositivo se lleve a cabo una alteración de la situación familiar». Sin alteración, el módulo exige igualmente >= 183 días, que se cumple si el llamador entrega los días de todo el período; se documenta así en el contrato y no se añade una rama que el texto no prevé.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_canarias_personal_circumstances_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 59.77
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_canarias_personal_circumstances_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 58.24
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/canarias_personal_circumstances_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.25
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.45
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.25
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-12 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}

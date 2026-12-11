@@ -239,6 +239,174 @@ class FenceDetectionTest(unittest.TestCase):
         self.assertTrue(check_repo.has_oracle_test("> Using Madrid_module\n\n#[test]\n"))
 
 
+# Ficheros de tests de la puerta de marcadores (ADR 007 §17): el bueno ejecuta un caso y los otros
+# tres son los que `clerk test` deja en «cero fallos sobre cero casos».
+TESTS_DIR = "src/ccaa/tests"
+TEST_FILE_WITH_CASES = """\
+> Using Madrid_module
+
+# Tests (Coder) — W2-M-99
+
+```catala
+#[test]
+declaration scope Test_Madrid_Base_0_00:
+  output result scope Madrid_module.Deduction
+```
+"""
+
+# Test escrito y sin marca: el bloque `catala` existe, pero no declara ningún caso de prueba.
+TEST_FILE_WITHOUT_MARKER = """\
+> Using Madrid_module
+
+# Tests (Coder) — W2-M-99
+
+```catala
+declaration scope Test_Madrid_Base_0_00:
+  output result scope Madrid_module.Deduction
+```
+"""
+
+# La marca con variante: es el caso de W2-CB-05, cuyos 35 casos se marcaron con `##[test]`.
+TEST_FILE_WITH_VARIANT = """\
+> Using Madrid_module
+
+# Tests (Oracle) — W2-M-99
+
+```catala
+##[test]
+declaration scope Test_Madrid_Base_0_00:
+  output result scope Madrid_module.Deduction
+```
+"""
+
+# El atributo existe, pero fuera del bloque `catala`: Catala no lo ve.
+TEST_FILE_WITH_MARKER_IN_PROSE = """\
+> Using Madrid_module
+
+# Tests (Oracle) — W2-M-99
+
+Falta envolver el caso de debajo en un bloque `catala`.
+
+#[test]
+declaration scope Test_Madrid_Base_0_00:
+  output result scope Madrid_module.Deduction
+"""
+
+# El atributo comentado tampoco ejecuta nada, y no es una variante del marcador.
+TEST_FILE_WITH_COMMENTED_MARKER = """\
+> Using Madrid_module
+
+# Tests (Oracle) — W2-M-99
+
+```catala
+# #[test]
+declaration scope Test_Madrid_Base_0_00:
+  output result scope Madrid_module.Deduction
+```
+"""
+
+TEST_FILE_PENDING = """\
+> Using Madrid_module
+
+# Tests (Coder) — W2-M-99
+
+Pendiente.
+"""
+
+
+class TestMarkerGateTest(unittest.TestCase):
+    """Puerta de marcadores (ADR 007 §17): un fichero de tests ejecuta casos o es un error.
+
+    «Cero fallos» y «cero casos» son estados distintos: el fichero tiene que llevar `#[test]`
+    dentro de un bloque ```` ```catala ````, sin variantes (`##[test]`, `#[Test]`, `# [test]`) y
+    sin el atributo fuera del bloque. Un esqueleto «Pendiente.» no se toca.
+    """
+
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def check(self) -> list[str]:
+        errors: list[str] = []
+        check_repo.check_test_markers(self.root, errors)
+        return errors
+
+    def coder_test(self) -> str:
+        return f"{TESTS_DIR}/test_madrid_module.catala_en.md"
+
+    def oracle_test(self) -> str:
+        return f"{TESTS_DIR}/test_madrid_module_oracle.catala_en.md"
+
+    def test_un_fichero_con_su_test_en_el_bloque_catala_pasa(self) -> None:
+        write(self.root, self.coder_test(), TEST_FILE_WITH_CASES)
+        self.assertEqual(self.check(), [])
+
+    def test_un_fichero_sin_ningun_test_se_rechaza(self) -> None:
+        write(self.root, self.coder_test(), TEST_FILE_WITHOUT_MARKER)
+        errors = self.check()
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn(self.coder_test(), errors[0])
+        self.assertIn("no tiene ningún `#[test]` dentro de un bloque `catala`", errors[0])
+        self.assertIn("cero casos", errors[0])
+        self.assertIn("ADR 007 §17", errors[0])
+
+    def test_una_variante_del_marcador_se_rechaza_con_fichero_y_linea(self) -> None:
+        for variant in ("##[test]", "#[Test]", "# [test]", "#[ tests ]"):
+            with self.subTest(variant=variant):
+                write(
+                    self.root,
+                    self.oracle_test(),
+                    TEST_FILE_WITH_VARIANT.replace("##[test]", variant),
+                )
+                errors = self.check()
+                self.assertEqual(len(errors), 2, errors)
+                self.assertIn(
+                    f"{self.oracle_test()}:6: marcador de test con una variante (`{variant}`)",
+                    errors[0],
+                )
+                self.assertIn("no tiene ningún `#[test]` dentro de un bloque `catala`", errors[1])
+
+    def test_un_test_fuera_del_bloque_catala_no_cuenta(self) -> None:
+        write(self.root, self.oracle_test(), TEST_FILE_WITH_MARKER_IN_PROSE)
+        errors = self.check()
+        self.assertEqual(len(errors), 2, errors)
+        self.assertIn(
+            f"{self.oracle_test()}:7: el marcador `#[test]` está fuera de un bloque `catala`",
+            errors[0],
+        )
+        self.assertIn("no tiene ningún `#[test]` dentro de un bloque `catala`", errors[1])
+
+    def test_un_test_dentro_de_otra_cerca_no_es_codigo_catala(self) -> None:
+        write(
+            self.root,
+            self.coder_test(),
+            f"> Using Madrid_module\n\n# Tests\n\n```text\n#[test]\n```\n",
+        )
+        errors = self.check()
+        self.assertEqual(len(errors), 2, errors)
+        self.assertIn("está fuera de un bloque `catala`", errors[0])
+
+    def test_un_marcador_comentado_no_es_una_variante_ni_un_caso(self) -> None:
+        write(self.root, self.oracle_test(), TEST_FILE_WITH_COMMENTED_MARKER)
+        errors = self.check()
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("no tiene ningún `#[test]` dentro de un bloque `catala`", errors[0])
+
+    def test_el_esqueleto_pendiente_no_se_toca(self) -> None:
+        write(self.root, self.coder_test(), TEST_FILE_PENDING)
+        self.assertEqual(self.check(), [])
+
+    def test_solo_se_miran_los_test_de_los_directorios_tests(self) -> None:
+        write(self.root, "src/ccaa/2026/madrid/notas.catala_en.md", TEST_FILE_WITHOUT_MARKER)
+        write(self.root, "src/ccaa/2026/madrid/test_suelto.catala_en.md", TEST_FILE_WITHOUT_MARKER)
+        write(self.root, f"{TESTS_DIR}/helper.catala_en.md", TEST_FILE_WITHOUT_MARKER)
+        write(self.root, "tests/test_fuera_de_src.catala_en.md", TEST_FILE_WITHOUT_MARKER)
+        self.assertEqual(self.check(), [])
+
+
 class Wave2ClosureGateTest(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
@@ -744,6 +912,19 @@ class MainWiringTest(unittest.TestCase):
         self.build(reports=("coder", "oracle"))
         code, stderr = self.run_main("--skip-symbol-index", "--skip-reports")
         self.assertEqual((code, stderr), (0, ""))
+
+    def test_main_falla_por_un_marcador_de_test_con_variante(self) -> None:
+        """La puerta de marcadores está enganchada en `main()` y no tiene bandera de omisión."""
+        self.build(reports=("coder", "oracle"))
+        broken = f"{TESTS_DIR}/test_madrid_variante.catala_en.md"
+        write(
+            self.root,
+            broken,
+            "# Tests\n\n```catala\n##[test]\ndeclaration scope Test_X:\n  output x content money\n```\n",
+        )
+        code, stderr = self.run_main("--skip-symbol-index", "--skip-reports")
+        self.assertEqual(code, 1)
+        self.assertIn(f"{broken}:4: marcador de test con una variante", stderr)
 
 
 class IndependentFixtureSmokeTest(unittest.TestCase):

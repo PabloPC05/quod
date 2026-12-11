@@ -1,0 +1,177 @@
+{
+  "ticket_id": "W2-CV-20",
+  "role": "oracle",
+  "module": "Valencia_business_investment_deduction",
+  "thresholds_verified": [
+    "30 % (tipo del número 1: 0,30 × 10.000,00 = 3.000,00 en el caso base)",
+    "15 % (incremento del número 2: 0,15 × 1.000,00 = 150,00 y 0,15 × 100.000,00 = 15.000,00)",
+    "$6,600.00 (límite del número 1 sobre la cuota, alcanzado con 30 % × 22.000,00)",
+    "$6,599.99 (u − 0,01 del límite del número 1, con 0,30 × 21.999,97)",
+    "$6,600.01 (u + 0,01 del límite: importe inalcanzable, el tope lo impide; se ataca por la inversión, 22.000,01 y 22.000,03)",
+    "$15,000.00 (límite del número 2 sobre el incremento, alcanzado con 15 % × 100.000,00)",
+    "$14,999.99 (u − 0,01 del límite del incremento, con 0,15 × 99.999,93)",
+    "$15,000.01 (u + 0,01 del límite: importe inalcanzable, se ataca por la inversión, 100.000,07)",
+    "$22,000.00 (inversión que produce el tope de 6.600,00 exactos)",
+    "$22,000.01 y $22,000.03 (frontera superior del tope de 6.600,00 por el lado de la inversión)",
+    "$100,000.00 (inversión que produce el tope de 15.000,00 exactos)",
+    "$100,000.01 y $100,000.07 (frontera superior del tope de 15.000,00 por el lado de la inversión)",
+    "$21,600.00 (deducción máxima del precepto: 6.600,00 + 15.000,00, topes independientes)",
+    "$9,899.96 (redondeo único de 0,30 × 21.999,92 + 0,15 × 21.999,92 = 9.899,964)",
+    "$0.00 (inversión 0,00 y subvención 0,00)",
+    "$0.01 (0,30 × 0,01 = 0,003 → 0,00)",
+    "$0.02 (0,30 × 0,02 = 0,006 → 0,01)",
+    "-$5,000.00 y -$1,000.00 (clase negative_money: inversión negativa literal, deducción 0,00)",
+    "-$500.00 (subvención negativa literal: base 1.500,00 y deducción 450,00)",
+    "10 % (declarado en boundary_thresholds del backlog: no aparece en el art. 4.Uno.z), es el tipo de la letra y)"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.z).1",
+      "summary": "El límite de 6.600 euros es un tope sobre la cuota («podrán deducir en la cuota íntegra autonómica, y con límite de 6.600 euros, el 30 % de las cantidades invertidas») y se aplica después del producto: se alcanza con una inversión de 22.000,00 y no recorta la base. 21.999,97 dan 6.599,99 y 22.000,03 dan 6.600,00 aunque el producto redondeado fuera 6.600,01.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.z).2",
+      "summary": "El límite de 15.000 euros topa el incremento del 15 %, no la suma: son dos topes independientes sobre la misma base y la deducción máxima del precepto es 21.600,00 (6.600,00 + 15.000,00). La lectura contraria (tope de 15.000 sobre el total) haría indistinguible el caso de 100.000,00 del de 200.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.z).1 y .2",
+      "summary": "Los dos porcentajes se calculan en decimal sobre la misma base, cada uno se topa por separado y hay una sola conversión a money (rounding_notes del ticket y ADR 003 §3.d.1): 0,30 × 21.999,92 = 6.599,976 y 0,15 × 21.999,92 = 3.299,988 dan 9.899,96 sumando en decimal, mientras que redondear cada sumando daría 9.899,97.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.z).1",
+      "summary": "La inversión deducible es max(0; inversión − subvención) y el suelo se aplica a la diferencia: 10.000,00 invertidos con 12.000,00 de subvención dan base 0,00 y deducción 0,00, y una inversión negativa literal también da 0,00. El suelo de la deducción y de cada sumando es el de ADR 003 §4.1.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Cuatro y 4.Cinco",
+      "summary": "El contrato congelado no recibe base liquidable ni coeficiente porque el art. 4.Cuatro (línea 812) enumera las letras sujetas al límite de 30.000/47.000 euros y no incluye la z); por tanto no hay reducción por renta y el contraste del §12 de ADR 005 (coeficiente sobre el límite) no se aplica a esta deducción.",
+      "adr": null
+    },
+    {
+      "article": "4.Sexto",
+      "summary": "El «municipio en riesgo de despoblamiento» del segundo guion del número 2 se define en el art. 4.Sexto (beneficiario del Fondo de Cooperación Municipal); el contrato lo entrega ya resuelto en additional_increment_conditions_met junto con la pyme innovadora y la Empresa Emergente, y el Oracle no recalcula la condición.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.z).1.b), c) y d)",
+      "summary": "Los requisitos de la entidad (domicilio y actividad tres años, persona ocupada a jornada completa, antigüedad de cinco o siete años y plantilla media) y el mantenimiento de las participaciones tres años son hechos del llamador según la nota del ticket: no entran en el contrato y el fichero del Oracle no los reintroduce con datos inventados.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.z).3",
+      "summary": "El arrastre a los tres períodos siguientes del importe no deducido es del llamador; el scope devuelve la deducción del período y ningún caso simula el arrastre.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.z)",
+      "summary": "Este ticket no tiene escala autonómica ni columna «cuota íntegra» del cuadro del BOE que cerrar: el precepto no trae tramos y los dos importes de 6.600 y 15.000 euros son topes, no tramos de una escala. Esas fronteras pertenecen al ticket Valencia_scale.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.z).1",
+      "summary": "Con las condiciones del número 2 cumplidas pero con la base a cero (inversión 0,00 o inversión íntegramente subvencionada) la deducción es 0,00 y no se devenga ningún incremento: el incremento del número 2 opera sobre la deducción del número 1, que es cero.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.z).1",
+      "summary": "Solo se afirman los valores del output business_investment_deduction. Los tres campos internos (deductible_investment, base_deduction, additional_deduction) existen en la metadata congelada pero su descomposición exacta no está fijada por la spec, así que atarlos habría creado hallazgos de nomenclatura en vez de hallazgos legales.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Uno.z).1 y .2, con ADR 003 §3.c y §3.d",
+      "summary": "El cruce ciego deja un solo caso en rojo, Test_Oracle_Valencia_Business_Investment_Art4Z_Single_Rounding_Discriminator (§3 del fichero), y su valor no se toca porque sale de la aritmética del precepto más la regla de redondeo que fija ADR 003: con 21.999,92 de inversión y sin subvención, 0,30 × 21.999,92 = 6.599,976 y 0,15 × 21.999,92 = 3.299,988 —ninguno de los dos productos alcanza su tope— y la suma 9.899,964 se convierte una sola vez a money → 9.899,96. La implementación devuelve 9.899,97, que es 6.599,98 + 3.299,99, el resultado de redondear cada porcentaje antes de sumar. La causa no es la aritmética ni una frontera mal leída, sino una contradicción dentro de la spec congelada: rounding_notes del ticket exige «sumando los dos resultados antes del único redondeo a money (ADR 003 §3.d.1)», pero catala_metadata declara «internal base_deduction content money» y «internal additional_deduction content money», y un interno en money convierte cada porcentaje a céntimos antes de la suma; ADR 003 §3.c.2 solo admite un money intermedio cuando ese importe es él mismo un importe legal, y la letra z) no nombra ni 6.599,98 ni 3.299,99 —nombra la deducción y sus dos topes—. Hace falta un ADR que decida cuál de las dos piezas congeladas cede: o los dos internos pasan a decimal y la deducción se convierte una sola vez (9.899,96, con el fichero y el módulo como están en intención), o ADR 003 se enmienda para admitir el redondeo por sumando en las deducciones autonómicas con dos porcentajes sobre la misma base (9.899,97, y el caso de este fichero se actualiza en la misma enmienda). Resuelta por ADR 004 §10: los dos internos pasan a decimal y la deducción se convierte una sola vez (9.899,96); el Coder corregido (review/W2-CV-20-coder-dev) lo cumple.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.z) frente a 4.Uno.y), párrafo segundo (línea 634)",
+      "summary": "La metadata congelada justifica el input public_subsidy_amount con la frase «del que se excluirá la parte de la adquisición financiada con subvenciones o ayudas públicas», pero esa frase no está en la letra z): es el párrafo segundo de la letra y) (vehículos), donde se refiere a la base máxima subvencionable del vehículo. El art. 4.Uno.z) no excluye la inversión subvencionada en ningún párrafo (las otras exclusiones por subvención de la ley están en 4.Uno.x). El Oracle prueba la interfaz congelada tal cual (casos 19 a 24 del fichero), pero si la exclusión no es exigible en la z) el módulo estaría restando una magnitud que el precepto no menciona: conviene que el Planner confirme la procedencia de la cita y, si la exclusión se mantiene, lo deje escrito en un ADR de la comunidad.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.z).1",
+      "summary": "«el 30 % de las cantidades invertidas» no dice nada de una subvención negativa. El fichero fija max(0; inversión − subvención), de modo que una subvención de −500,00 eleva la base a 1.500,00 y la deducción a 450,00. La otra lectura (acotar el recorte en 0 y dejar la base en 1.000,00) es defendible y el dato es imposible en la práctica; si el Coder acota la subvención en cero, el hallazgo es de convención documental, no de cuantía.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.z).1 y .2",
+      "summary": "Los puntos $6,600.01 y $15,000.01, que scripts/check_boundaries.py pide como u + 0,01 de los dos umbrales en dinero, son inalcanzables por construcción: el tope recorta cualquier producto que los supere. Se cubren por el lado de la inversión (22.000,01, 22.000,03, 100.000,01 y 100.000,07) y se documentan en el fichero; si el cruce automático exige una aserción literal de esos dos importes, no puede haberla sin contradecir el tope.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.z)",
+      "summary": "boundary_thresholds del backlog declara «10 %» para este ticket, pero el art. 4.Uno.z) solo contiene el 30 % y el 15 %; el 10 % es el tipo de la letra y) (vehículos). No se prueba aquí porque no existe en el precepto y el ticket de la letra y) es otro: la lista de umbrales del fragmento de la Comunitat Valenciana debería corregirse en el ADR o en el backlog, no en la spec congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.z).1",
+      "summary": "La metadata congelada declara tres internos (deductible_investment, base_deduction, additional_deduction) sin fijar su descomposición: base_deduction podría ser la base de la deducción o la deducción del 30 % ya topada. El fichero del Oracle solo afirma el output; si el Coder quiere atar los internos, hace falta una nota de contrato en la spec.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-20 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (del módulo)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/cross_check_wave2.py W2-CV-20 --coder-branch wave2/W2-CV-20/coder-r1 --oracle-branch wave2/W2-CV-20/oracle-r2 --backends ocaml",
+      "status": "skipped",
+      "duration_seconds": 240
+    },
+    {
+      "command": "clerk test src/ccaa/tests/test_valencia_business_investment_deduction_oracle.catala_en.md --backend ocaml (worktree desechable con coder-r1 + oracle-r2): 22 pasados, 10 fallidos",
+      "status": "skipped",
+      "duration_seconds": 190
+    },
+    {
+      "command": "clerk test src/ccaa/tests/test_valencia_business_investment_deduction_oracle.catala_en.md --backend python (mismo worktree): 22 pasados, 10 fallidos",
+      "status": "skipped",
+      "duration_seconds": 150
+    },
+    {
+      "command": "clerk test src/ccaa/tests/test_valencia_business_investment_deduction_oracle.catala_en.md --backend c (mismo worktree): 22 pasados, 10 fallidos",
+      "status": "skipped",
+      "duration_seconds": 180
+    },
+    {
+      "command": "clerk test de una copia desechable del mismo fichero sin el caso Single_Rounding_Discriminator (31 casos restantes, backend ocaml): 31 pasados, 0 fallidos",
+      "status": "ok",
+      "duration_seconds": 190
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CV-20 --coder-branch review/W2-CV-20-coder-dev --oracle-branch wave2/W2-CV-20/oracle-r2 --base main --json",
+      "duration_seconds": 240,
+      "status": "ok"
+    }
+  ]
+}

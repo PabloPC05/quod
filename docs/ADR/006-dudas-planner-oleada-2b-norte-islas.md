@@ -189,6 +189,20 @@ Y `:779` (art. 18.2): «Sobre un mismo bien, por parte de un mismo contribuyente
 
 **Caso de control.** Entradas: un menor de 2 años; gastos no subvencionados 2.500,00; residencia en un municipio del anexo I a fecha de devengo; base liquidable general 17.000,00 (≤ 18.030) y del ahorro 0,00; un solo progenitor con derecho (sin prorrateo). Cálculo a mano: art. 32.3 = 30 % × 2.500,00 = 750,00 → tope 600,00 por menor → 600,00; art. 32.6 = 20 % × 2.500,00 = 500,00 (≤ 600,00) → 500,00; **total 1.100,00** (con la lectura incompatible el contribuyente aplicaría 600,00).
 
+#### 14. Residencia habitual en la comunidad: precondición de toda la capa autonómica, no entrada de cada scope
+
+Cruce de W2-AR-06 (art. 110-10.1.a, «que el contribuyente tenga su residencia habitual en la Comunidad Autónoma de Aragón»), con el mismo requisito en otros tickets de Aragón y de las demás comunidades. **Decisión:** la residencia habitual en la comunidad es la que decide qué capa autonómica se aplica (art. 72 LIRPF) y la resuelve el llamador antes de invocar cualquier `scope` de esa comunidad: un contribuyente no residente en Aragón no llega a los módulos de Aragón. Los `scope` no declaran una entrada de residencia ni se recongelan; el comentario del contrato lo recuerda. Los requisitos de residencia **adicionales** al art. 72 (un municipio concreto, un núcleo rural, un tiempo mínimo) sí son entradas del `scope`.
+
+#### 15. Arts. 110-7.2 y 110-10.2: «la base máxima de la deducción y su límite máximo» es la base de 9.040 euros y acota la base
+
+Cruce de W2-AR-06. Los dos apartados remiten a la normativa estatal de 2012, cuyo art. 68.1.1.º solo fija la base máxima de 9.040 euros. **Decisión:** el «límite máximo» es esa misma base, el tope se aplica a la base y no al resultado, y el porcentaje se aplica después (9.040,00 × 3 % = 271,20; × 5 % = 452,00; × 7,5 % = 678,00), como en el precedente de Andalucía (ADR 004 §4). Sin recongelado: es la lectura que ya implementan el Coder y el Oracle (51/51 en el cruce).
+
+#### 16. Art. 32.4 de La Rioja: el 50 % de la declaración individual es el reparto entre los contribuyentes con derecho, no una reducción añadida (sin recongelado de la `catala-metadata`, W2-LR-07)
+
+Cruce de W2-LR-07. El párrafo segundo del art. 32.4 (`sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md`) concede «300 euros por cada uno de dichos menores» y añade: «Si se optase por declaraciones individuales, cada uno de los contribuyentes con derecho a la deducción se aplicará el 50 % de la misma». El Oracle aplicaba × 0,5 en la individual y además dividía por `taxpayers_sharing_deduction`; el Coder aplica una sola fracción. **Decisión:** el 50 % es el reparto por partes iguales entre los contribuyentes con derecho, y no se acumula a otro divisor. La fracción es `1 / taxpayers_sharing_deduction` en la declaración individual (con dos progenitores, exactamente el 50 % del precepto) y 1 en la conjunta, donde no hay reparto. Con un único contribuyente con derecho la deducción es íntegra: «cada uno de los contribuyentes con derecho» presupone que hay más de uno. Es el mismo convenio que el ticket hermano W2-LR-04 («2 en las declaraciones individuales de los dos progenitores y 1 en la conjunta»). La fracción se arrastra en `decimal` y se convierte a `money` una sola vez. Las `rounding_notes` del ticket se corrigen para decir que la fracción es única. El Oracle recalcula los casos que aplicaban las dos reducciones.
+
+**Casos de control** (un menor, 200 días de convivencia, 300,00): dos progenitores en declaraciones individuales: **150,00** cada uno; conjunta: **300,00**; un solo contribuyente con derecho: **300,00**; 120 días y dos progenitores en individual: **75,00** cada uno.
+
 ## Consecuencias
 
 - **Dudas cerradas.** Las trece dudas pasan a `needs_adr: false` con su `adr` y su `resolution` en el fragmento de su comunidad. Los cinco fragmentos afectados son `docs/wave2_backlog/aragon.json`, `canarias.json`, `murcia.json`, `castilla_y_leon.json` y `la_rioja.json`; no se toca ningún otro.

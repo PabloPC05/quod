@@ -1,0 +1,120 @@
+{
+  "ticket_id": "W2-CA-03",
+  "role": "coder",
+  "module": "Canarias_deduction_limits",
+  "thresholds_verified": [
+    "$46,455.00",
+    "$61,770.00",
+    "$15,315.00",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "17",
+      "summary": "«Renta» se lee como la suma de la base imponible general y la del ahorro (remisión a la Ley 35/2006) y así se compone `contributor_tax_base`; la suma se hace en `money`, que es exacta al céntimo, y las bases llegan de W1-13 con su signo sin recortar: una base negativa cumple el límite porque el art. 17 no manda acotarla.",
+      "adr": "003"
+    },
+    {
+      "article": "10.2 y 15.1.a)",
+      "summary": "Un umbral por modalidad: 46.455,00 euros en individual y 61.770,00 en conjunta, este último compuesto en el código como 46.455,00 + 15.315,00 —el incremento que el art. 15.1.a) escribe— para que las dos cifras del BOE estén a la vista y se comprueben. «No hayan obtenido rentas por importe superior a» es `<=` para el derecho: el importe exacto entra y el céntimo siguiente queda fuera (ADR 003 §1.1).",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "En tributación conjunta la base que se compara con el umbral es la de la declaración conjunta y el umbral es el de la unidad familiar (61.770,00), no dos veces el individual: el apartado remite los límites a la cuota íntegra autonómica conjunta y el art. 10.2 fija una sola cifra para la unidad familiar. El prorrateo de la deducción entre los contribuyentes queda en cada módulo de deducción, que es donde el texto lo manda.",
+      "adr": null
+    },
+    {
+      "article": "18.3",
+      "summary": "La minoración se aplica a la base de la deducción y se acota en `$0` con `Money.max of $0, (…)`: si la ayuda supera el gasto, la base es cero y nunca un importe negativo (regla de las deducciones del ADR 003 §4.1). La condición de que la ayuda sea renta exenta (párrafo segundo) no se recalcula: entra en el contrato de `exempt_public_aid_covering_expenses`, que el llamador entrega ya filtrada (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "18.1",
+      "summary": "La suma se arrastra en `decimal` como pide la spec congelada y se convierte a `money` una sola vez, sin redondeo porque todos los sumandos son céntimos exactos (ADR 003 §3.c.1 y §3.d); cada sumando se acota en `$0` por separado antes de sumar, y el tope —la cuota íntegra autonómica— también, para que una cuota negativa no convierta la deducción en un aumento de cuota (ADR 003 §4.1). La salida es `Money.min of deductions_limit, (…)`: el precepto limita la suma, no reparte el exceso entre deducciones.",
+      "adr": "003"
+    },
+    {
+      "article": "18.1 y 18.2",
+      "summary": "El módulo no modela incompatibilidades ni reparte el exceso: recibe la lista de deducciones con las incompatibilidades ya resueltas por el llamador (ADR 004 §2) y, conforme al ADR 006 §3, las dos deducciones del 20 % sobre las mismas cuotas de la Seguridad Social del empleado del hogar son compatibles y cada una conserva su propio tope de 500 euros; su suma es la que se compara con la cuota íntegra autonómica. Hay un test con el caso de control de ese ADR (500,00 + 500,00 sobre una cuota de 5.000,00).",
+      "adr": "006"
+    },
+    {
+      "article": "2.1, 2.4 y 18.3, párrafo segundo",
+      "summary": "La residencia habitual, la situación a la fecha del devengo de las circunstancias personales y familiares, la mayor base liquidable del miembro residente en Canarias en una unidad familiar con residentes en otras comunidades y la consideración de renta exenta de la ayuda son hechos y calificaciones del llamador: no producen ningún importe y el módulo no los reconstruye ni los convierte en entradas inventadas (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "18.1, 18.3 y 17",
+      "summary": "El módulo no lleva `label` ni `exception`: no hay dos supuestos legales que puedan concurrir sobre una misma definición, la modalidad de tributación es un dato del contribuyente y no una excepción, y por tanto no hay cadena de prelación que declarar ni condición negativa que justificar (AGENTS.md §1.2 y ADR 003 §4.3).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "18.1",
+      "summary": "El precepto dice que la suma «en ningún caso podrá superar el importe» de la cuota íntegra autonómica, pero no ordena cómo se reparte el exceso entre las deducciones que lo provocan. El módulo publica el total aplicable —la cuota— y cada deducción conserva su importe, como pide la nota del backlog; falta el contraste con Renta WEB para confirmar que la AEAT no prorratea el exceso entre deducciones en la casilla de cada una.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "10.2 y 15.1.a)",
+      "summary": "El umbral de la conjunta vale 61.770,00 euros por dos caminos del mismo texto —la cifra del art. 10.2 y los 46.455,00 + 15.315,00 del art. 15.1.a)— y el módulo publica uno solo para todas las deducciones del capítulo. Si alguna deducción cuyo artículo no está en los bloques fijados de este ticket no incrementara su umbral en conjunta, el *scope* necesitaría una segunda entrada para esa deducción; nada en el texto fijado lo sugiere.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18.3",
+      "summary": "El precepto manda minorar «las bases de las deducciones» en el importe de la ayuda, pero no dice qué ocurre cuando la ayuda cubre solo parte del gasto y la deducción tiene además un porcentaje propio: el módulo reduce la base antes de aplicar el porcentaje, que es la lectura literal de «se minorarán las bases», y ninguna página del Manual de Renta 2025 con ejemplo publicado lo discrimina.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "17",
+      "summary": "El art. 17 define «renta» por remisión a la base imponible general y del ahorro, y con esa magnitud se compara el umbral de las deducciones del capítulo. Una deducción cuyo artículo midiera «rentas» con otra magnitud —por ejemplo solo rendimientos del trabajo— necesitaría su propia entrada; los cinco bloques fijados en el ticket no contienen ninguna.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_canarias_deduction_limits.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 46.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_canarias_deduction_limits.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 78.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/canarias_deduction_limits.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.44
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.28
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-03 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.12
+    }
+  ]
+}

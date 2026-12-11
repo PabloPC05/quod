@@ -117,6 +117,18 @@ Es una limitación del reparto entre capas, no del cálculo de cada una, y la in
 Madrid con `money`; mientras tanto, la divergencia queda fijada por los casos de medio céntimo de los
 dos Oracles y por la invariante del fuzzing.
 
+### 10. Comunitat Valenciana, art. 4.Uno.z): los dos porcentajes topados son sumandos de una sola deducción (recongela W2-CV-20)
+
+Cruce de W2-CV-20. La spec congelada pedía a la vez el redondeo único (sus `rounding_notes`: el 30 % y el 15 % en `decimal`, topados por separado y sumados antes de convertir) y dos internos en `money`, `base_deduction` y `additional_deduction`, que obligan a redondear cada porcentaje. Las dos piezas no se pueden cumplir a la vez: con 21.999,92 euros de inversión y las condiciones del número 2, la cadena exacta da 6.599,976 + 3.299,988 = 9.899,964 → **9.899,96**, y los sumandos redondeados dan 6.599,98 + 3.299,99 = **9.899,97**. Los dos sumandos son productos porcentuales topados, no importes que el precepto nombre por sí mismos (ADR 003 §3.c.2). **Decisión:** el mismo criterio que §7: se recongela `ValenciaBusinessInvestmentDeduction` con `base_deduction` y `additional_deduction` en `decimal` (huella `a7be7415…`). Cada sumando se topa en `decimal` (6.600 y 15.000 euros) y la suma se convierte a `money` una sola vez. Vale para cualquier deducción que sume dos porcentajes topados sobre la misma base.
+
+**Caso de control:** inversión de 21.999,92 euros, sin subvención y con las condiciones del número 2: **9.899,96**.
+
+### 11. Comunitat Valenciana, art. 4.Uno.ac), ad) y ae): se prorratea la base y el límite es por contribuyente (W2-CV-22 y W2-CV-18)
+
+Cruces de W2-CV-22 y W2-CV-18. Las letras ac) y ad) dicen «la base de la deducción se prorrateará entre ellos por partes iguales» y «El límite de deducción se establecerá por contribuyente» (`sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md`, líneas 694, 720 y 722), y la letra ae).3.º tiene la misma estructura. La segunda `rounding_notes` de W2-CV-22 decía lo contrario: el porcentaje y el tope de 150 euros antes del prorrateo. **Decisión:** se sigue el texto. La deducción de cada declarante es `min(porcentaje × (base ÷ n); límite × coeficiente del art. 4.Cinco)`, con `n` acotado a 1 y toda la cadena en `decimal` con una sola conversión a `money`. No es el caso del ADR 007 §6 (Asturias), donde la ley prorratea «la deducción» ya topada. Se corrige la `rounding_notes` de W2-CV-22; la `catala-metadata` no cambia, y el Coder y el Oracle de los dos tickets ya implementan esta lectura.
+
+**Casos de control** (letra ad), base de 1.000,00, 15 %): un declarante: **150,00**; dos declarantes: **75,00** cada uno (15 % de 500,00, por debajo de su límite de 150,00).
+
 ## Consecuencias y pruebas asociadas (`tests/golden_aeat/`)
 
 - Los Coders y los Oracles de `W2-GA-04`, `W2-GA-02`, `W2-M-02`, `W2-M-03`, `W2-M-14`, `W2-GA-14`,

@@ -1,0 +1,124 @@
+{
+  "ticket_id": "W2-CT-08",
+  "role": "coder",
+  "module": "Catalonia_language_and_research_donations_deductions",
+  "thresholds_verified": [
+    "15 %",
+    "30 %",
+    "10 %",
+    "100 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "612-6.1 y 612-7.1",
+      "summary": "Los dos porcentajes del texto (15 % y 30 %) son un producto único sobre el importe donado ya calificado por el llamador, y la cadena completa se compone en `decimal` con los campos internos que declara la spec congelada, con una sola conversión a `money` al final (`$1.00 * …`). No hay ningún `money` intermedio: los porcentajes llevados a importe en dos pasos se apartarían de la cifra de la AEAT.",
+      "adr": "003"
+    },
+    {
+      "article": "612-6.1 y 612-7.1",
+      "summary": "«Con el límite máximo del 10 % de la cuota íntegra autonómica» acota la deducción y no la base de la deducción: el 10 % se aplica a la cuota íntegra autonómica completa del art. 73 LIRPF (la salida `regional_gross_tax` de W2-CT-01) y se compara con el 15 % o el 30 % del donativo. Con una cuota de 1.000,00 euros y 10.000,00 donados la deducción del art. 612-6 es 100,00 euros, no 7.500,00.",
+      "adr": null
+    },
+    {
+      "article": "612-7.1, segunda frase",
+      "summary": "El «porcentaje de deducción del 100 %» se lee sobre la misma base donada: lo disponible para la deducción autonómica es la base donada menos la deducción estatal por esos mismos donativos (`combined_rate_limit`), con suelo en 0, y el máximo de la deducción es el mínimo de ese valor y del 10 % de la cuota íntegra autonómica. El caso de control del ADR (250,00 donados y 200,00 de deducción estatal) da 50,00 euros.",
+      "adr": "005"
+    },
+    {
+      "article": "612-6.1",
+      "summary": "El límite conjunto del 100 % no alcanza al art. 612-6: su párrafo primero suma la deducción autonómica a «la reducción porcentual que corresponda sobre el importe total de las deducciones de la cuota establecidas por la Ley del Estado» y el artículo no lleva ninguna segunda frase con tope, así que el scope de la lengua no recibe la deducción estatal y se queda con el 15 % y con el 10 % de la cuota.",
+      "adr": "005"
+    },
+    {
+      "article": "612-6.1 y 612-7.1",
+      "summary": "Suelo en `$0` en cada magnitud calculada por separado —el producto del porcentaje, el tope del 10 %, el límite del 100 % y la salida—: una deducción en cuota es una minoración y nunca es negativa, y una deducción estatal mayor que el importe donado deja el límite del 100 % en cero en lugar de devolver un importe con signo.",
+      "adr": "003"
+    },
+    {
+      "article": "612-6 y 612-7",
+      "summary": "Los dos artículos tienen una sola regla de cálculo y ninguna hipótesis alternativa sobre la misma salida, así que no llevan `label` ni `exception` y no hay ninguna condición negativa en el módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "612-6.1 y 612-7.1",
+      "summary": "Ninguno de los dos artículos prorratea la deducción entre cotitulares, por meses ni por miembros de una familia, así que el módulo no divide y no necesita la guarda `Integer.max of (…, 1)`: los ceros que anulan las deducciones son la base donada, la cuota íntegra y el límite del 100 %, y los tres se prueban.",
+      "adr": "003"
+    },
+    {
+      "article": "612-6.1, 612-7.1 y 612-7.2",
+      "summary": "La inclusión en el censo de entidades del departamento de política lingüística, la condición de universidad o centro de investigación catalán con ese objeto, la justificación documental y el envío anual de la lista de donantes a la Agencia Tributaria de Cataluña son requisitos del expediente y no importes: entran como hecho acreditado de quien llama y el módulo no los recalcula.",
+      "adr": "003"
+    },
+    {
+      "article": "612-7.1",
+      "summary": "La deducción estatal por los mismos donativos entra como `input` con el nombre del glosario (`state_donations_deduction_for_same_donations`, salida de W1-16): el módulo no la calcula ni comprueba que corresponda a esos donativos, porque el art. 68.3 LIRPF es de otro ticket.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "612-7.1, segunda frase",
+      "summary": "La lectura del límite del 100 % del ADR 005 §8 (base donada menos la deducción estatal por esos donativos) sigue marcada en el ADR como «pendiente de contraste» con Renta WEB. El módulo la implementa tal cual y el caso de control de 250,00 euros donados con 200,00 de deducción estatal da 50,00 euros; si el contraste con Renta WEB muestra otra regla (por ejemplo, un tope sobre la suma de porcentajes sin restar el importe estatal), hay que enmendar el ADR y recongelar `combined_rate_limit`.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "612-7.1, segunda frase",
+      "summary": "El texto acota la suma de «esta deducción» con «la deducción por donativos a favor de entidades sin finalidad de lucro establecida por la normativa del Estado», mientras que la entrada del contrato es la deducción estatal del art. 68.3 LIRPF sobre los mismos donativos. Si el llamador entrega la deducción estatal por donativos a otro tipo de entidad, el límite del 100 % se aplicaría a una magnitud distinta de la que nombra el precepto; el módulo no puede comprobarlo y se documenta como contrato de quien llama.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "backlog W2-CT-08",
+      "summary": "Los umbrales del ticket son porcentajes (15 %, 30 %, 10 % y 100 %), no importes, así que `scripts/check_boundaries.py` no les exige tres puntos de frontera en dinero: se prueban por el importe que producen y por las fronteras del tope del 10 % (cuota de 15,04, 15,05 y 15,06 euros) y del límite del 100 % (deducción estatal de 175,00, 174,99 y 175,01 euros con 250,00 donados). La única clase de entrada del ticket, `negative_money`, está cubierta con importes negativos literales y se comprobó 1/1 con `check_boundaries.py --root <directorio temporal propio>` sobre un backlog de una sola entrada, porque la fusión `docs/WAVE2_BACKLOG.json` todavía no incluye este ticket.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_catalonia_language_and_research_donations_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 12.48
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_catalonia_language_and_research_donations_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 60.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cataluna/catalonia_language_and_research_donations_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.46
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.39
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.34
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.31
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py --root <directorio temporal propio con un backlog de una sola entrada>",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CT-08 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.21
+    }
+  ]
+}
