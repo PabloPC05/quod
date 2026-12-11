@@ -137,9 +137,9 @@
   "open_doubts": [
     {
       "article": "scripts/cross_check_wave2.py",
-      "summary": "La primera verificación ciega devolvió «0 fallidos de 0 (—)» en los tres backends y se leyó como que mi fichero no cuadraba. El «—» es el ratio de la fila por defecto de backend_result: solo aparece cuando `clerk test` no imprime ninguna tabla de resumen, de modo que significa «no se ejecutó nada», no «no pasó nada». Relanzado el mismo cruce sobre las dos ramas (`python3 scripts/cross_check_wave2.py W2-AR-01 --coder-branch wave2/W2-AR-01/coder --oracle-branch wave2/W2-AR-01/oracle --json`) da typecheck ok, contrato OK, 0 fallidos de 90 en c, ocaml y python para el fichero del Oracle y 0 fallidos de 82 para el del Coder. No hay divergencia de valores ni de lectura legal que escalar. Conviene que el cruce distinga «backend sin tabla» de «backend en verde» (hoy el primero también deja el cruce en rojo, pero el resumen lo pinta como 0 de 0) para que la cola no lo atribuya al Oracle.",
+      "summary": "La verificación ciega de la cola llega dos veces con «0 fallidos de 0 (—)» en los tres backends, y ese «—» no es un recuento: es el ratio de la fila por defecto de `backend_result`, que solo se usa cuando `clerk test` no imprime ninguna tabla de RESUMEN. Significa «no se ejecutó ningún test», no «no falló ninguno». El mismo `scripts/cross_check_wave2.py` sobre las mismas ramas y la misma base, lanzado desde el worktree del ticket, devuelve en verde y dos veces (14:00 y 14:20 UTC): base `main` 8c1726f, coder 1316e2a, oracle 7037064, typecheck ok, contrato OK, 90/90 en c, ocaml y python para `test_aragon_scale_oracle.catala_en.md` y 82/82 para el fichero del Coder. No hay ninguna divergencia de valores ni de lectura legal que escalar: recalculados los 90 casos desde el texto fijado con aritmética exacta independiente, 118 magnitudes y las dos tablas de tramos coinciden con el BOE. Lo que falta es una regla: la Oleada 2 no dice qué hace el cierre cuando el cruce no produce tabla de un backend, y hoy la cola lo presenta como un fallo del Oracle. Hace falta que un ADR fije el criterio (tratar «backend sin tabla» como error del arnés y relanzar, nunca como 0 de 0 del rol) y que `backend_result`/`judge` lo distingan de un backend en verde.",
       "severity": "media",
-      "needs_adr": false
+      "needs_adr": true
     },
     {
       "article": "74.1.2.º",
@@ -208,7 +208,7 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/cross_check_wave2.py W2-AR-01 --coder-branch wave2/W2-AR-01/coder --oracle-branch wave2/W2-AR-01/oracle --json",
+      "command": "python3 scripts/cross_check_wave2.py W2-AR-01 --coder-branch wave2/W2-AR-01/coder --oracle-branch wave2/W2-AR-01/oracle --json (dos veces, sobre main 8c1726f, coder 1316e2a y oracle 7037064: typecheck ok, contrato OK, 0 fallidos de 90 en c, ocaml y python para el fichero del Oracle y 0 fallidos de 82 para el del Coder)",
       "status": "ok",
       "duration_seconds": null
     },
