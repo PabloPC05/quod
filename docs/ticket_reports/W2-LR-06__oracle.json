@@ -1,0 +1,110 @@
+{
+  "ticket_id": "W2-LR-06",
+  "role": "oracle",
+  "module": "LaRioja_childcare_deductions",
+  "thresholds_verified": [
+    "$600.00",
+    "$100.00",
+    "30%",
+    "20%",
+    "tres años",
+    "2.000,00 € de base para alcanzar el tope del 30 %",
+    "3.000,00 € de base para alcanzar el tope del 20 %",
+    "12 meses por hijo y ejercicio"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "32.3",
+      "summary": "El tope de 600 euros es por menor y se aplica al producto antes de prorratear: la deducción es la suma sobre la lista de menores de min(30 % × gasto, 600,00), y el caso A_Resultado_600_01_Tope_Por_Menor (600,00 + 0,01 = 600,01) distingue esta lectura de un tope único por declaración.",
+      "adr": null
+    },
+    {
+      "article": "32.3",
+      "summary": "El prorrateo entre progenitores divide el importe y el tope a la vez («el importe de las cantidades abonadas y el límite máximo a deducir se prorratearán por partes iguales»), de modo que el resultado es min(30 % × gasto, 600,00) / n: A_Prorrateo_Dos_Progenitores_Sobre_El_Tope da 300,00 y no los 375,00 de prorratear solo la base.",
+      "adr": null
+    },
+    {
+      "article": "32.5",
+      "summary": "La deducción mensual no tiene tope ni límite de base liquidable: el scope multiplica 100,00 por los meses que el llamador ha depurado (art. 32.5: residencia y derecho al mínimo por descendientes el último día de cada mes) y prorratea entre progenitores; dos hijos con doce meses dan 2.400,00 y el apartado 5 no consume income_limit_met.",
+      "adr": null
+    },
+    {
+      "article": "32.5",
+      "summary": "El umbral «de 0 a 3 años» se ejerce al contar qualifying_months con la edad cumplida < 3 (ADR 003 §1.3): un menor nacido el 2023-12-31 aporta 11 meses (el 31-12-2026 ya tiene 3 años) y uno nacido el 2024-01-01 aporta 12, que son el valor exacto del umbral y su lado que concede.",
+      "adr": "003"
+    },
+    {
+      "article": "32.6",
+      "summary": "Misma estructura que el art. 32.3 al 20 % y con el mismo tope por menor: el tope se alcanza con 3.000,00 de base (C_Tope_600_Base_Exacta) y dos hijos pueden sumar 1.200,00.",
+      "adr": null
+    },
+    {
+      "article": "32.3 y 32.6",
+      "summary": "Las dos deducciones son compatibles y se suman sobre los mismos gastos de escolarización; se reproduce el caso de control de ADR 006 §13 con las dos salidas aseveradas en un solo test (600,00 y 500,00, total 1.100,00).",
+      "adr": "006"
+    },
+    {
+      "article": "32.3 y 32.6",
+      "summary": "Redondeo único: la cadena (porcentaje × base, tope, división entre progenitores) se arrastra en decimal y se convierte a money una sola vez al céntimo más próximo y mitad al alza; A_Redondeo_Una_Sola_Vez_Sobre_La_Suma espera 0,03 (y no 0,04) para dos menores de 0,05.",
+      "adr": "003"
+    },
+    {
+      "article": "32.3 y 32.6",
+      "summary": "Suelo en $0 por sumando: un gasto negativo no resta a otro menor positivo y la deducción nunca es negativa (A_Importe_Negativo_No_Resta_Al_Positivo espera 300,00 y no 150,00 ni 0,00).",
+      "adr": "003"
+    },
+    {
+      "article": "32.3, 32.5 y 32.6",
+      "summary": "Divisores blindados: taxpayers_sharing_deduction a 0 se comporta como 1 (Integer.max of (n, 1)), que es la precondición «>= 1» del contrato congelado vista desde fuera de dominio; los casos con 3 y 6 progenitores existen solo para ver la dirección del redondeo y son entradas legales de la precondición declarada.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "32.3 y 32.6",
+      "summary": "La estructura LaRiojaChildcareExpense es única para los dos apartados y su único campo (deductible_childcare_expenses) está documentado con el párrafo de la base del gasto de escolarización (art. 32.6 y último párrafo del 32.3), pero la base del art. 32.3 incluye además «personal contratado para el cuidado de hijos de 0 a 3 años», que el art. 32.6 no admite. El módulo no puede distinguir las dos bases: si el llamador reutiliza la misma lista cuando hay cuidadora contratada, el 32.6 deduciría gastos que su texto no cubre. Se resuelve con dos listas distintas por parte del llamador (ADR 006 §13 habla de «los mismos gastos» solo para gastos de escolarización) y queda pendiente de contraste con Renta WEB.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.5",
+      "summary": "La permanencia de tres años en el municipio del anexo I no tiene entrada en el contrato congelado y no es un recorte del importe del ejercicio, sino una obligación de devolver lo practicado con intereses de demora en el año del incumplimiento: el scope devuelve la deducción sin ninguna señal para que el llamador la registre para la regularización futura. Falta decidir si el contrato debe exponer esa marca o si queda fuera del alcance de la capa de cálculo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "32.3 y 32.6",
+      "summary": "El prorrateo se activa con taxpayers_sharing_deduction >= 1 y el Manual de la AEAT precisa que solo procede cuando ambos progenitores pueden aplicar el mínimo por descendientes («si solo uno tiene derecho, este aplicará la deducción por la totalidad de las cantidades satisfechas con el límite máximo de 600 euros»). El número de declarantes lo aporta el llamador y la precondición admite hasta el infinito, también los valores 3 y 6 que este fichero usa para probar el redondeo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-06 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (tests de este fichero)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
