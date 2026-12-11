@@ -970,8 +970,24 @@ anualidades satisfechas no hay especialidad (no hay nada que «satisfagan» ni q
 separado); con hijos que tienen derecho al mínimo del art. 58, tampoco; y con anualidades iguales o
 superiores a la base general, tampoco. En los tres casos rige el art. 74.1, con base `$40,000.00`,
 mínimo `$5,550.00`: escala(40.000,00) = 4.200,11 + 4.076,00 × 18,50 % (754,06) = 4.954,17, menos
-499,50 = **4.454,67**. Cuando la especialidad procede, la cuota es
-`escala(anualidades) + escala(resto) - escala(mínimo + 1.980,00)`.
+499,50 = **4.454,67**.
+
+Cuando la especialidad procede, la cuantía es `escala(anualidades) + escala(resto) - escala(parte de
+la base correspondiente al mínimo incrementado en 1.980,00)`. El incremento del precepto se suma al
+**mínimo personal y familiar**, no a la parte que de él ya está en la base general, y la parte que se
+toma es la de ese mínimo incrementado que cabe en la base general, porque una parte no puede exceder
+su todo (art. 56.2). Así lo aplica el Manual práctico de Renta 2025 de la AEAT, «Ejemplo: Anualidades
+por alimentos en favor de los hijos», paso 4: «Dado que el importe de la base liquidable general
+(63.000) es superior al del mínimo personal y familiar incrementado en 1.980 euros (5.550 + 1.980 =
+7.530), este forma parte en su integridad de la base liquidable general».
+
+En el dominio del contrato —la parte del mínimo es la que reparte el art. 56.2— las dos lecturas
+posibles del incremento coinciden al céntimo: cuando la base general es mayor o igual que el mínimo,
+la cuota es la misma; cuando es menor que el mínimo incrementado, el primer tramo del art. 18 bis
+(13.748,00 de amplitud) es más ancho que 7.530,00, de modo que toda la base se grava al 9 % plano y
+`escala(anualidades) + escala(resto) = escala(base)`, con lo que la cuota es `$0.00` por los dos
+caminos. Por eso este fichero no tiene un caso que separe las dos lecturas y sí los tiene de cada
+una de las tres condiciones de la cadena.
 
 ```catala
 #[test]
@@ -1070,7 +1086,7 @@ declaration scope Test_Canarias_Scale_Food_Annuities_Quota_Never_Negative:
   output result scope Canarias_scale.CanariasGeneralScale
 
 scope Test_Canarias_Scale_Food_Annuities_Quota_Never_Negative:
-  # «Sin que pueda resultar negativa como consecuencia de tal minoración»: escala(500,00) + escala(500,00) = 45,00 + 45,00 = 90,00 y la minoración escala(2.980,00) = 268,20, luego la cuota es $0.00 y no -178,20.
+  # Base 1.000,00 y mínimo 1.000,00: el mínimo incrementado (1.000,00 + 1.980,00 = 2.980,00) excede la base, la parte que cabe en ella es la base entera y escala(1.000,00) = 90,00; cuota 45,00 + 45,00 - 90,00 = $0.00, «sin que pueda resultar negativa como consecuencia de tal minoración».
   definition result.general_taxable_base equals $1,000.00
   definition result.regional_personal_and_family_allowance equals $1,000.00
   definition result.regional_minimum_in_general_base equals $1,000.00
@@ -1131,17 +1147,19 @@ scope Test_Canarias_Scale_Food_Annuities_Subtraction_Base_One_Cent_Above_First_T
   assertion result.regional_general_gross_tax = $3,033.43
 
 #[test]
-declaration scope Test_Canarias_Scale_Food_Annuities_Subtraction_Uses_Part_Of_Minimum_Not_Allowance:
+declaration scope Test_Canarias_Scale_Food_Annuities_Subtraction_Base_Capped_At_General_Base:
   output result scope Canarias_scale.CanariasGeneralScale
 
-scope Test_Canarias_Scale_Food_Annuities_Subtraction_Uses_Part_Of_Minimum_Not_Allowance:
-  # El incremento de 1.980,00 se suma a la *parte* del mínimo en la base general: con 2.000,00 la base de la minoración es 3.980,00, escala = 358,20 y la cuota 4.270,75 - 358,20.
-  definition result.general_taxable_base equals $40,000.00
+scope Test_Canarias_Scale_Food_Annuities_Subtraction_Base_Capped_At_General_Base:
+  # El mínimo incrementado (5.550,00 + 1.980,00 = 7.530,00) excede la base general de 6.500,00, de
+  # modo que la parte de la base que le corresponde es la base entera: escala(6.500,00) = 585,00.
+  # Cuota: escala(6.000,00) = 540,00 + escala(500,00) = 45,00 → 585,00 - 585,00 = $0.00.
+  definition result.general_taxable_base equals $6,500.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
-  definition result.regional_minimum_in_general_base equals $2,000.00
-  definition result.food_annuities_to_children equals $10,000.00
+  definition result.regional_minimum_in_general_base equals $5,550.00
+  definition result.food_annuities_to_children equals $6,000.00
   definition result.children_entitled_to_descendants_allowance equals false
-  assertion result.regional_general_gross_tax = $3,912.55
+  assertion result.regional_general_gross_tax = $0.00
 ```
 
 ## 7. `CanariasSavingsScale` — art. 76 LIRPF: la escala del ahorro y su mínimo
