@@ -249,7 +249,13 @@ class AllowedFilesTest(unittest.TestCase):
         self.assertEqual(ow.allowed_files(self.ticket, self.backlog, "planner"), ["docs/wave2_backlog/galicia.json"])
 
     def test_rol_desconocido_no_tiene_contrato(self) -> None:
-        self.assertEqual(ow.allowed_files(self.ticket, self.backlog, "auditor"), [])
+        self.assertEqual(ow.allowed_files(self.ticket, self.backlog, "integrador"), [])
+
+    def test_el_auditor_solo_su_cierre(self) -> None:
+        self.assertEqual(
+            ow.allowed_files(self.ticket, self.backlog, "auditor"),
+            ["docs/ticket_reports/W2-GA-01__auditor.json"],
+        )
 
     def test_el_oracle_no_puede_tocar_el_modulo_del_coder(self) -> None:
         allowed = ow.allowed_files(self.ticket, self.backlog, "oracle")
@@ -506,7 +512,9 @@ class PromptsTest(TemporaryRepoTest):
 
     def test_planner_de_una_ccaa_desconocida_o_sin_norma_falla(self) -> None:
         build_repo(self.root, backlog=backlog_payload())
+        # `bizkaia` ya es un territorio conocido (2C), pero sin norma foral fijada no arranca.
         self.assertEqual(ow.main(["--root", str(self.root), "prompt-planner", "bizkaia"]), 1)
+        self.assertEqual(ow.main(["--root", str(self.root), "prompt-planner", "euskadi"]), 1)
         self.assertEqual(ow.main(["--root", str(self.root), "prompt-planner", "madrid"]), 1)
         self.assertEqual(ow.main(["--root", str(self.root), "prompt-planner", "galicia"]), 0)
 
@@ -1009,17 +1017,21 @@ class VerifyScopeTest(TemporaryRepoTest):
             ow.main(["--root", str(self.root), "verify-scope", "W2-XX-00", "--role", "coder", "--base", "HEAD"]), 1
         )
         with self.assertRaises(SystemExit):
-            ow.main(["--root", str(self.root), "verify-scope", "W2-GA-01", "--role", "auditor"])
+            ow.main(["--root", str(self.root), "verify-scope", "W2-GA-01", "--role", "integrador"])
 
 
 class ContratoDelTicketTest(unittest.TestCase):
-    def test_las_quince_ccaa_de_regimen_comun_del_glosario(self) -> None:
+    def test_las_quince_ccaa_de_regimen_comun_y_los_cuatro_forales(self) -> None:
         self.assertEqual(len(ow.COMMON_REGIME_CCAA), 15)
         for slug in ("galicia", "madrid", "cataluna", "comunitat_valenciana", "castilla_la_mancha"):
             self.assertIn(slug, ow.COMMON_REGIME_CCAA)
+        # Los forales no son de régimen común (ADR 001), pero sí territorios de la Oleada 2 (2C).
         for foral in ("navarra", "bizkaia", "gipuzkoa", "alava"):
             self.assertNotIn(foral, ow.COMMON_REGIME_CCAA)
-        self.assertEqual(ow.ROLES, ("planner", "coder", "oracle"))
+            self.assertIn(foral, ow.FORAL_TERRITORIES)
+            self.assertIn(foral, ow.WAVE2_TERRITORIES)
+        self.assertEqual(len(ow.WAVE2_TERRITORIES), 19)
+        self.assertEqual(ow.ROLES, ("planner", "coder", "oracle", "auditor"))
         self.assertEqual(ow.MAX_ARTICLES_PER_TICKET, 3)
 
     def test_los_fragmentos_reales_de_la_oleada_2_estan_congelados(self) -> None:

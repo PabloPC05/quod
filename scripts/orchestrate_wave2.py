@@ -22,6 +22,17 @@ paralelo dos agentes que no se ven entre sí:
    congelada, el texto fijado y la ruta de su propio fichero de tests; escribe
    `test_<mod>_oracle.catala_en.md` (fronteras `0`, `u-0.01`, `u`, `u+0.01` y las clases de
    entrada declaradas) y cierra con `<ticket_id>__oracle.json`.
+4. **Blind Auditor** (`prompt-auditor <ticket_id> [--base]`). Sin historial del Coder: recibe el
+   diff de los tres ficheros del ticket contra la base (o su contenido completo si el ticket ya
+   está en ella, para auditar a posteriori), el texto fijado y la spec congelada; revisa
+   literalidad, hacks anti-conflicto, redondeos y devengo, y cierra con `<ticket_id>__auditor.json`,
+   su único fichero.
+
+La Oleada 2C añade los cuatro territorios forales (`FORAL_TERRITORIES`: Navarra, Bizkaia, Gipuzkoa
+y Álava). Tienen ley propia del IRPF, así que su Planner es otro (`build_foral_planner_prompt`):
+la ley foral completa, sin heredar nada de `src/lirpf/2026/`, y las dudas a su ADR de territorio.
+Los prompts del Planner y del Auditor llevan la red de seguridad de la 2B entera
+(`SAFETY_NET_RULES`, `docs/WAVE2C_SAFETY_NET.md`); los del Coder y el Oracle, solo sus reglas.
 
 El orquestador **exige la `catala-metadata` congelada antes de lanzar** al Coder y al Oracle:
 sin ella los dos escribirían contra dos lecturas distintas de la norma. `verify-scope` cierra
@@ -36,10 +47,12 @@ La lista completa de ADR sigue en el prompt como consulta si surge una duda.
 
 Uso:
     python3 scripts/orchestrate_wave2.py list [--ccaa galicia]
-    python3 scripts/orchestrate_wave2.py prompt-planner <ccaa>
+    python3 scripts/orchestrate_wave2.py prompt-planner <ccaa>       # común o foral (navarra, bizkaia…)
     python3 scripts/orchestrate_wave2.py prompt-coder <ticket_id>
     python3 scripts/orchestrate_wave2.py prompt-oracle <ticket_id>
-    python3 scripts/orchestrate_wave2.py verify-scope <ticket_id|ccaa> --role planner|coder|oracle
+    python3 scripts/orchestrate_wave2.py prompt-auditor <ticket_id> [--base main]
+    python3 scripts/orchestrate_wave2.py safety-net                   # docs/WAVE2C_SAFETY_NET.md
+    python3 scripts/orchestrate_wave2.py verify-scope <ticket_id|ccaa> --role planner|coder|oracle|auditor
 
 Código de salida: 1 si el ticket no existe, si falta la congelación o si el worktree tocó
 archivos fuera del contrato del rol.
@@ -84,7 +97,104 @@ COMMON_REGIME_CCAA = {
     "comunitat_valenciana": "ValencianCommunity",
 }
 
-ROLES = ("planner", "coder", "oracle")
+# Siglas de ticket de régimen común (`W2-<sigla>-NN`), tal como las usan los fragmentos ya
+# congelados. Las forales van en `FORAL_TERRITORIES`; entre las dos tablas no se repite ninguna.
+COMMON_REGIME_TICKET_PREFIXES = {
+    "andalucia": "AN",
+    "aragon": "AR",
+    "asturias": "AS",
+    "illes_balears": "IB",
+    "canarias": "CA",
+    "cantabria": "CB",
+    "castilla_y_leon": "CL",
+    "castilla_la_mancha": "CM",
+    "cataluna": "CT",
+    "extremadura": "EX",
+    "galicia": "GA",
+    "la_rioja": "LR",
+    "madrid": "M",
+    "murcia": "MU",
+    "comunitat_valenciana": "CV",
+}
+
+# Los cuatro territorios forales de la Oleada 2C (ADR 001, § Territorio). Navarra tiene convenio
+# económico y es el constructor `Navarre` de `ForalTerritory`; los tres territorios históricos del
+# concierto vasco son constructores de `BasqueHistoricalTerritory` y llegan a `ForalTerritory` como
+# `Basque content …`. Cada uno tiene **ley propia del IRPF** (escala, mínimos, reducciones y
+# deducciones propios): no es un tramo autonómico de la LIRPF, así que su Planner es otro
+# (`build_foral_planner_prompt`). `expected_norm` es la norma matriz prevista; la que manda es la
+# que el orquestador fije en `sources/MANIFEST.json` con `ccaa: <slug>`.
+FORAL_TERRITORIES: dict[str, dict[str, str]] = {
+    "navarra": {
+        "name": "Comunidad Foral de Navarra",
+        "regime": "convenio económico",
+        "enumeration": "ForalTerritory",
+        "constructor": "Navarre",
+        "foral_territory": "Navarre",
+        "ticket_prefix": "NA",
+        "expected_norm": (
+            "Decreto Foral Legislativo 4/2008, Texto Refundido de la Ley Foral del Impuesto sobre la"
+            " Renta de las Personas Físicas (`BON-n-2008-90013`)"
+        ),
+        "adr": "docs/ADR/ADR_2C_navarra_bizkaia.md",
+    },
+    "bizkaia": {
+        "name": "Territorio Histórico de Bizkaia",
+        "regime": "concierto económico",
+        "enumeration": "BasqueHistoricalTerritory",
+        "constructor": "Bizkaia",
+        "foral_territory": "Basque content Bizkaia",
+        "ticket_prefix": "BI",
+        "expected_norm": "Norma Foral 13/2013, del Impuesto sobre la Renta de las Personas Físicas",
+        "adr": "docs/ADR/ADR_2C_navarra_bizkaia.md",
+    },
+    "gipuzkoa": {
+        "name": "Territorio Histórico de Gipuzkoa",
+        "regime": "concierto económico",
+        "enumeration": "BasqueHistoricalTerritory",
+        "constructor": "Gipuzkoa",
+        "foral_territory": "Basque content Gipuzkoa",
+        "ticket_prefix": "SS",
+        "expected_norm": "Norma Foral 3/2014, del Impuesto sobre la Renta de las Personas Físicas",
+        "adr": "docs/ADR/ADR_2C_gipuzkoa_alava.md",
+    },
+    "alava": {
+        "name": "Territorio Histórico de Álava",
+        "regime": "concierto económico",
+        "enumeration": "BasqueHistoricalTerritory",
+        "constructor": "Alava",
+        "foral_territory": "Basque content Alava",
+        "ticket_prefix": "VI",
+        "expected_norm": "Norma Foral 33/2013, del Impuesto sobre la Renta de las Personas Físicas",
+        "adr": "docs/ADR/ADR_2C_gipuzkoa_alava.md",
+    },
+}
+
+# Todos los territorios de la Oleada 2 (slug -> constructor de `Fiscal_types`): los 15 de régimen
+# común de la 2A/2B y los 4 forales de la 2C. Es lo que admiten `prompt-planner` y `verify-scope
+# --role planner`.
+WAVE2_TERRITORIES: dict[str, str] = {
+    **COMMON_REGIME_CCAA,
+    **{slug: data["constructor"] for slug, data in FORAL_TERRITORIES.items()},
+}
+
+TICKET_PREFIXES: dict[str, str] = {
+    **COMMON_REGIME_TICKET_PREFIXES,
+    **{slug: data["ticket_prefix"] for slug, data in FORAL_TERRITORIES.items()},
+}
+
+
+def is_foral(ccaa: str) -> bool:
+    """Si el slug es uno de los cuatro territorios forales de la Oleada 2C."""
+    return ccaa in FORAL_TERRITORIES
+
+
+def ticket_prefix(ccaa: str) -> str:
+    """Sigla de ticket del territorio (`GA`, `NA`, …) o `""` si el slug no es de la Oleada 2."""
+    return TICKET_PREFIXES.get(ccaa, "")
+
+
+ROLES = ("planner", "coder", "oracle", "auditor")
 
 # Máximo de artículos por ticket (`docs/PLAN.md` §3.B: 1 a 3 artículos relacionados).
 MAX_ARTICLES_PER_TICKET = 3
@@ -308,6 +418,10 @@ def allowed_files(ticket: dict, backlog: dict, role: str) -> list[str]:
         # cierre). Si el prefijo del módulo aparece aquí, el Oracle podría ver la implementación.
         allowed = [str(ticket.get("oracle_test_file") or "")]
         return [path for path in allowed if path] + [report_path(str(ticket["id"]), "oracle")]
+    if role == "auditor":
+        # El Blind Auditor no corrige: lee el diff y deja su veredicto. Su único fichero es el
+        # cierre; un hallazgo vuelve a la rama del Coder o del Oracle, no lo arregla él.
+        return [report_path(str(ticket["id"]), "auditor")]
     return []
 
 
@@ -347,15 +461,22 @@ def norm_references(root: Path, ccaa: str) -> tuple[str, str]:
 
 def adr_paths(root: Path) -> list[str]:
     """Todos los ADR de `docs/ADR/` salvo la plantilla, en orden: los prompts los listan enteros
-    para que un ADR nuevo llegue a Planners, Coders y Oracles sin tocar este script."""
+    para que un ADR nuevo llegue a Planners, Coders y Oracles sin tocar este script.
+
+    Van primero los numerados (`NNN-titulo.md`) y después los de territorio de la Oleada 2C
+    (`ADR_2C_<territorios>.md`, uno por máquina y nunca compartido): sus apartados también se
+    filtran por ticket y por territorio como los de la 2A/2B.
+    """
     directory = root / "docs" / "ADR"
     if not directory.is_dir():
         return []
-    return [
+    numbered = [
         f"docs/ADR/{path.name}"
         for path in sorted(directory.glob("[0-9][0-9][0-9]-*.md"))
         if not path.name.startswith("000-")
     ]
+    territorial = [f"docs/ADR/{path.name}" for path in sorted(directory.glob("ADR_2C_*.md"))]
+    return numbered + territorial
 
 
 def adr_reading_list(root: Path) -> str:
@@ -396,6 +517,209 @@ CHEATSHEET = (
     "- Los ADR mandan: el de abajo resuelve tus artículos y tu módulo lo cumple; si la spec congelada\n"
     "  contradice el BOE, ábrelo como duda, no lo cambies.\n"
 )
+
+
+# --------------------------------------------------------------------------------------------
+# Red de seguridad de la 2B (HANDOFF_2C.md §4)
+# --------------------------------------------------------------------------------------------
+
+# Los diez errores que se repitieron en la Oleada 2B, redactados como checklist accionable. Es el
+# **único sitio** donde viven: `docs/WAVE2C_SAFETY_NET.md` se genera de aquí
+# (`python3 scripts/orchestrate_wave2.py safety-net`, y un test comprueba que no se desfasa), y los
+# prompts los toman de aquí. `roles` dice a quién se le inyecta cada regla: el Planner (común y
+# foral) y el Auditor reciben las diez; el Coder y el Oracle, solo las que les tocan (redondeo
+# único, tests que corren y fronteras). Ninguna lleva nada del módulo del Coder: son reglas
+# genéricas con su precedente, así que inyectarlas al Oracle no rompe su ceguera.
+SAFETY_NET_RULES: tuple[dict, ...] = (
+    {
+        "id": 1,
+        "title": "Redondeo único",
+        "check": (
+            "Todo intermedio que no sea un importe legal va en `decimal`; se convierte a `money` una"
+            " sola vez, en el último paso. Un `internal … content money` entre dos operaciones"
+            " redondea dos veces: el Planner lo congela ya en `decimal` y el Auditor lo rechaza."
+        ),
+        "precedents": "W2-CV-20, W2-CM-09, W2-CL-05",
+        "adr": "ADR 003 §3.d; ADR 004 §10; ADR 007 §16 y §18",
+        "roles": ("planner", "coder", "oracle", "auditor"),
+    },
+    {
+        "id": 2,
+        "title": "Primero acotar, después prorratear",
+        "check": (
+            "Cuando el texto reparte «la deducción» entre contribuyentes, el tope se aplica antes del"
+            " reparto. Solo cuando lo que se reparte es «el límite máximo» se prorratea el límite"
+            " antes de compararlo."
+        ),
+        "precedents": "W2-AS-17, W2-IB-11",
+        "adr": "ADR 007 §6; ADR 006 §18",
+        "roles": ("planner", "auditor"),
+    },
+    {
+        "id": 3,
+        "title": "Alcance literal de topes y prorrateos",
+        "check": (
+            "Un tope o un prorrateo alcanza exactamente a los preceptos que el artículo enumera, ni"
+            " uno más ni uno menos: art. 4.Dos de la Comunitat Valenciana, solo q).2, q).3, r) y s);"
+            " art. 10.3.a) de Castilla y León, arts. 3 a 5 incluido el 4.4. Anota en el ticket la"
+            " lista enumerada y compruébala contra el texto."
+        ),
+        "precedents": "W2-CV-13, W2-CL-05",
+        "adr": "ADR 005 §21; ADR 007 §18",
+        "roles": ("planner", "auditor"),
+    },
+    {
+        "id": 4,
+        "title": "Discapacidad «intelectual o mental permanente ≥ 33 %»",
+        "check": (
+            "`DisabilityLevel` no distingue el tipo de discapacidad: cuando el texto exige"
+            " discapacidad intelectual o mental permanente igual o superior al 33 %, el scope"
+            " declara un `boolean` propio para esa circunstancia, además del grado."
+        ),
+        "precedents": "W2-CV-07, W2-CV-11",
+        "adr": "ADR 005 §19 y §20",
+        "roles": ("planner", "auditor"),
+    },
+    {
+        "id": 5,
+        "title": "Fragmento completo al congelar",
+        "check": (
+            "Cada `produces[].scope` tiene que estar declarado en la `catala-metadata` del ticket y"
+            " cada `zero_divisor_fields` tiene que ser un campo de su interfaz (`input`/`context`"
+            " de un scope o `data` de una estructura de esa metadata). Lo comprueban"
+            " `scripts/check_repo.py` y `scripts/wire_wave2.py` (también con `--check`)."
+        ),
+        "precedents": "W2-IB-11 (`produces` sin scope), W2-LR-14 (`zero_divisor_fields` sin campo)",
+        "adr": "HANDOFF_2C.md §4.5",
+        "roles": ("planner", "auditor"),
+    },
+    {
+        "id": 6,
+        "title": "Tests que corren",
+        "check": (
+            "Cada caso lleva el atributo exacto `#[test]` dentro de un bloque ```catala```:"
+            " `##[test]`, `#[Test]` o `# [test]` no ejecutan nada y `clerk test` informa de «0"
+            " fallos» sobre cero casos. Lo bloquean `check_repo.py` y `cross_check_wave2.py`."
+        ),
+        "precedents": "W2-CB-05, W2-CB-09",
+        "adr": "ADR 007 §17",
+        "roles": ("planner", "coder", "oracle", "auditor"),
+    },
+    {
+        "id": 7,
+        "title": "Fronteras con sus tres literales",
+        "check": (
+            "Cada umbral `u` de `boundary_thresholds` lleva tests con los literales `$u-0.01`, `$u`"
+            " y `$u+0.01` (y `$0` en `$0` y `$0.01`); `scripts/check_boundaries.py` tiene que"
+            " quedar en verde."
+        ),
+        "precedents": "13 tickets de la línea Luffy entraron sin ellos",
+        "adr": "AGENTS.md §2 (Test & Oracle) y §3",
+        "roles": ("planner", "coder", "oracle", "auditor"),
+    },
+    {
+        "id": 8,
+        "title": "Contratos de sub-scope sin `from_name`",
+        "check": (
+            "Un `consumes` con `via: subscope` enlaza el sub-scope entero: va sin `from_name` (o"
+            " con `from_name: null`), y el sub-scope tiene que estar declarado en la"
+            " `catala-metadata` del ticket."
+        ),
+        "precedents": "W2-CL-15, W2-AN-12, W2-CA-18",
+        "adr": "HANDOFF_2C.md §4.8",
+        "roles": ("planner", "auditor"),
+    },
+    {
+        "id": 9,
+        "title": "`verify-scope` con `--base`",
+        "check": (
+            "En una rama que no nace de `main` (integración, rama de otra máquina, rama del Coder"
+            " en la auditoría *streaming*), `verify-scope` se corre con `--base <commit del que"
+            " arrancaste>`: con la base por defecto da falsos positivos."
+        ),
+        "precedents": "ramas de Luffy contra `main`",
+        "adr": "HANDOFF_2C.md §4.9",
+        "roles": ("planner", "auditor"),
+    },
+    {
+        "id": 10,
+        "title": "Integrar tras fusionar",
+        "check": (
+            "Después de un `--auto-merge` siempre se integra: el ticket entra en"
+            " `docs/WAVE2_BACKLOG.json`, su fila de `docs/COVERAGE.md` se actualiza y se corre"
+            " `python3 scripts/generate_symbol_index.py` (el `integrate.py` que cita el handoff aún"
+            " no existe en el repo: es el paso manual del Integrador). Un ticket fusionado sin"
+            " integrar deja los tres ficheros atrás."
+        ),
+        "precedents": "cola de la 2B (f7375d9)",
+        "adr": "HANDOFF_2C.md §4.10",
+        "roles": ("planner", "auditor"),
+    },
+)
+
+SAFETY_NET_DOC = "docs/WAVE2C_SAFETY_NET.md"
+
+
+def safety_net_rules(role: str) -> list[dict]:
+    """Las reglas de la red de seguridad que se le inyectan a un rol, en orden."""
+    return [rule for rule in SAFETY_NET_RULES if role in rule["roles"]]
+
+
+def render_safety_net(role: str) -> str:
+    """Sección de prompt con la checklist de la red de seguridad de un rol."""
+    rules = safety_net_rules(role)
+    if not rules:
+        return ""
+    scope = (
+        "las diez reglas"
+        if len(rules) == len(SAFETY_NET_RULES)
+        else "solo las reglas que tocan a tu rol"
+    )
+    lines = [
+        "## Red de seguridad de la Oleada 2B (checklist obligatoria)",
+        "",
+        f"Errores que se repitieron en la 2B (`HANDOFF_2C.md` §4; texto completo en `{SAFETY_NET_DOC}`):",
+        f"{scope}. Marca cada casilla antes de entregar.",
+        "",
+    ]
+    for rule in rules:
+        lines.append(f"- [ ] **{rule['id']}. {rule['title']}.** {rule['check']}")
+        lines.append(f"  Precedente: {rule['precedents']}. Respaldo: {rule['adr']}.")
+    return "\n".join(lines) + "\n"
+
+
+def render_safety_net_doc() -> str:
+    """`docs/WAVE2C_SAFETY_NET.md`, generado desde `SAFETY_NET_RULES` (no se edita a mano)."""
+    role_names = {"planner": "Planner", "coder": "Coder", "oracle": "Oracle", "auditor": "Auditor"}
+    lines = [
+        "# Red de seguridad de la Oleada 2C (lecciones de la 2B)",
+        "",
+        "<!-- Generado por `python3 scripts/orchestrate_wave2.py safety-net > docs/WAVE2C_SAFETY_NET.md`"
+        " desde `SAFETY_NET_RULES`; no se edita a mano. -->",
+        "",
+        "Los diez errores recurrentes de la Oleada 2B (`HANDOFF_2C.md` §4), como checklist. Se",
+        "inyectan en los prompts de `scripts/orchestrate_wave2.py`: el Planner (común y foral) y el",
+        "Auditor reciben las diez; el Coder y el Oracle, solo las que les tocan.",
+        "",
+        "| # | Regla | Roles | Respaldo |",
+        "| :--- | :--- | :--- | :--- |",
+    ]
+    for rule in SAFETY_NET_RULES:
+        roles = ", ".join(role_names[role] for role in rule["roles"])
+        lines.append(f"| {rule['id']} | {rule['title']} | {roles} | {rule['adr']} |")
+    lines.append("")
+    for rule in SAFETY_NET_RULES:
+        lines.extend(
+            [
+                f"## {rule['id']}. {rule['title']}",
+                "",
+                f"- [ ] {rule['check']}",
+                f"- Precedente: {rule['precedents']}.",
+                f"- Respaldo: {rule['adr']}.",
+                "",
+            ]
+        )
+    return "\n".join(lines)
 
 
 # --------------------------------------------------------------------------------------------
@@ -758,6 +1082,9 @@ def render_adr_excerpts(relevant: dict, root: Path = ROOT) -> str:
 
 
 def build_planner_prompt(root: Path, ccaa: str) -> str:
+    """Prompt del Planner de un territorio. Los forales tienen su variante (ley propia)."""
+    if is_foral(ccaa):
+        return build_foral_planner_prompt(root, ccaa)
     norm_line, norm_id = norm_references(root, ccaa)
     identifier = COMMON_REGIME_CCAA.get(ccaa, "?")
     traps = PLANNER_TRAPS.get(ccaa) or ()
@@ -922,7 +1249,147 @@ Trampas de `{ccaa}` documentadas en `sources/README.md` (se emiten solo las de e
   `general_taxable_base`) deja el repo en rojo al congelar, sin esperar a integrar el ticket.
 - Informe final: tickets y artículos de cada uno, umbrales extraídos, clases de entrada, notas
   2027 excluidas, `incompatibilities` y `global_caps` declaradas y dudas abiertas (con `needs_adr`
-  cuando la duda pida un ADR)."""
+  cuando la duda pida un ADR).
+
+{render_safety_net("planner")}"""
+
+
+def build_foral_planner_prompt(root: Path, ccaa: str) -> str:
+    """Prompt del Planner de un territorio foral (Oleada 2C): la ley foral completa, no un tramo.
+
+    Comparte con el de régimen común el contrato del fragmento (`docs/wave2_backlog/schema.json`,
+    `verify-scope`, cableable por `wire_wave2.py`) y la red de seguridad de la 2B, pero cambia lo
+    que el Planner recorre y lo que puede consumir: la norma foral entera (escala, mínimos,
+    reducciones y deducciones propios), partida en tickets de 1 a 3 artículos homogéneos, sin
+    heredar nada de `src/lirpf/2026/`, y con las dudas dirigidas al ADR de su territorio.
+    """
+    territory = FORAL_TERRITORIES[ccaa]
+    norm_line, norm_id = norm_references(root, ccaa)
+    prefix = territory["ticket_prefix"]
+    constructor = territory["constructor"]
+    adr = territory["adr"]
+    siblings = ", ".join(f"`{slug}`" for slug in FORAL_TERRITORIES if slug != ccaa)
+    closing_report = (
+        f"- Escribe también `{planner_report_path(ccaa)}` con el esquema de\n"
+        "  `docs/ticket_reports/schema.json`."
+        if planner_report_admitted(ccaa)
+        else f"- No escribas `{planner_report_path(ccaa)}`: `verify-scope --role planner`\n"
+        "  solo admite el fragmento."
+    )
+    return f"""Proyecto Quod: Oleada 2C (regímenes forales del IRPF), rol **Legal Planner**.
+Territorio foral: `{ccaa}` — {territory['name']} ({territory['regime']}).
+Identificador de `Fiscal_types` (ADR 001): `{territory['enumeration']}` `{constructor}`; como
+`ForalTerritory`, `{territory['foral_territory']}`. Sigla de ticket: `W2-{prefix}-NN`.
+
+**Este territorio tiene ley propia del IRPF**: no es un tramo autonómico de la LIRPF. El art. 4.2
+LIRPF deja fuera de la ley estatal «los regímenes tributarios forales de concierto y convenio
+económico en vigor, respectivamente, en los Territorios Históricos del País Vasco y en la
+Comunidad Foral de Navarra»: la escala, los mínimos, las reducciones y las deducciones son los de
+la norma foral, y nada se hereda de `src/lirpf/2026/` ni de otro territorio ({siblings}).
+
+Lee ANTES de escribir nada, enteros: `AGENTS.md` (§2 y §5), `docs/PLAN.md` (§3.B y §3.E),
+`docs/GLOSSARY.md` (§ Territorios forales), `docs/CATALA_1X_SPEC.md`,
+`docs/wave2_backlog/schema.json`, `sources/README.md`, `{SAFETY_NET_DOC}` y todos los ADR:
+{adr_reading_list(root)}.
+
+Texto legal fijado de este territorio (el único admisible):
+- `{norm_line}`
+- Entrada del MANIFEST: `{norm_id}` (no inventes rutas ni cifras de otra norma).
+- Norma matriz prevista: {territory['expected_norm']}. Si la fijada en el MANIFEST es otra, manda
+  la del MANIFEST y la discrepancia va a `open_doubts` con `needs_adr: true`.
+
+Tu entrega es UN fichero: `docs/wave2_backlog/{ccaa}.json`. No escribes Catala ni tocas `src/`, y
+no escribes el ADR del territorio (lo redacta el Opus de esta máquina con tus dudas).
+
+## Qué cambia frente al Planner de régimen común
+
+1. **La ley completa, no un tramo.** Recorre la norma fijada entera con efectos en la
+   liquidación de 2026: hecho imponible y exenciones, contribuyente, período impositivo y
+   devengo, rendimientos (trabajo, capital inmobiliario y mobiliario, actividades), ganancias y
+   pérdidas, imputaciones de renta, integración y compensación de bases, reducciones de la base,
+   mínimos o reducciones personales y familiares (o su forma foral de deducción), escala o
+   escalas, cuota íntegra, deducciones, cuota líquida y cuota diferencial. Deja
+   `article_coverage` con cada artículo: el ticket que lo cubre o, en `out_of_scope`, el motivo
+   por el que no se modela (gestión, obligaciones formales, infracciones, procedimiento).
+2. **Sin herencia de la Oleada 1.** Ningún `consumes` sale de un ticket `W1-*` ni de un módulo de
+   `src/lirpf/2026/`, y ningún módulo hace `> Using` de ellos: solo `Fiscal_types` y
+   `Fiscal_math` (tipos compartidos y `ProgressiveScale`, `AGENTS.md` §1.3). Si el precepto foral
+   reproduce el estatal, se modela el foral con su propio texto; si **remite** expresamente a la
+   LIRPF o a otra norma, la remisión va a `open_doubts` con `needs_adr: true` en lugar de
+   enlazarla con un módulo de la Oleada 1.
+3. **Partición en tickets de 1 a 3 artículos homogéneos** (`AGENTS.md` §5.3): un bloque de
+   rendimientos, una escala, un bloque de mínimos o de deducciones con la misma estructura.
+   Prohibido meter artículos heterogéneos en un ticket. Los `produces`/`consumes` enlazan tickets
+   del propio territorio (`from: "W2-{prefix}-NN"`), y `batch_order` respeta esas dependencias:
+   primero los rendimientos y las bases, después la escala, los mínimos y las deducciones, y el
+   cierre de la cuota al final.
+4. **Rutas y nombres.** `target_file` en `src/ccaa/2026/{ccaa}/<modulo>.catala_en.md`, con
+   `module_name` `{constructor}_<bloque>` (p. ej. `{constructor}_scale`); `test_file` y
+   `oracle_test_file` en `src/ccaa/tests/test_<modulo>.catala_en.md` y
+   `src/ccaa/tests/test_<modulo>_oracle.catala_en.md`. Los nombres de los scopes llevan el
+   prefijo `{constructor}` y no chocan con los de las 15 comunidades ni con los de los otros
+   territorios forales.
+5. **El territorio en los scopes.** El módulo ya es del territorio: el territorio no es una
+   entrada de cada scope. Si un scope necesita la residencia (el cierre, una regla de
+   residencia), toma `Fiscal_types.{territory['enumeration']}` o `Fiscal_types.ForalTerritory`,
+   **nunca** `CommonRegimeAutonomousCommunity`.
+6. **Las dudas, a su ADR de territorio.** Toda ambigüedad que no resuelva el texto fijado va a
+   `open_doubts` del fragmento con `needs_adr: true` y cita `{adr}`, el ADR de este territorio
+   (uno por máquina y nunca compartido). El Manual Práctico de Renta de la AEAT no cubre este
+   territorio: un tope ambiguo no se «contrasta» con él; se deja como duda.
+7. **Redacciones de 2027.** Se transcribe solo la redacción vigente en 2026. Lo que solo aparece
+   en una nota con efectos 1 de enero de 2027 se excluye y se anota en `excluded_2027_notes`; si
+   la reforma está en el cuerpo, se pide la instantánea `pre2027` al orquestador como duda.
+
+## Qué tiene que llevar el fragmento (`docs/wave2_backlog/schema.json`)
+
+1. `ccaa: "{ccaa}"`, `wave: 2`, `source_norm: "{norm_id}"`, `identifier: "{constructor}"` y
+   `regime: "foral"`.
+2. `planner_freeze` con la **`catala-metadata` congelada** de todos los módulos del territorio y
+   su `catala_metadata_sha256` (SHA-256 del texto, sin normalizar). Sin ella `prompt-coder` y
+   `prompt-oracle` se niegan a arrancar.
+3. `tickets`, cada uno con `id` (`W2-{prefix}-NN`, único en todos los fragmentos), `module_name`,
+   `ccaa`, `articles` (1 a 3), `target_file`, `test_file`, `oracle_test_file`, `scopes`,
+   `boundary_thresholds` (solo los límites con los que se compara una entrada; las cuantías fijas
+   van en `fixed_amounts`), `edge_classes` (las de `scripts/check_boundaries.py`) con
+   `zero_divisor_fields` cuando el módulo divida por una entrada, `edge_classes_strict: true`,
+   `produces`, `consumes`, `catala_metadata` y `catala_metadata_sha256`.
+4. `incompatibilities` y `global_caps`: **obligatorias, aunque sean `[]`**, con la forma del
+   esquema (deducciones como `<scope>.<salida>`, `chooser` «contribuyente» o «modelo», `scope`
+   de la lista cerrada que nombra la unidad que agota el tope).
+5. `open_doubts` (con `needs_adr` y la cita de `{adr}`), `article_coverage`, `out_of_scope` y
+   `excluded_2027_notes`.
+
+## Reglas de modelado que no cambian
+
+- **Texto literal.** Todo párrafo legal que se copie a un módulo existe byte a byte en
+  `{norm_id}`; `scripts/check_legal_text.py` lo compara contra `sources/`.
+- **Redondeo único (ADR 003 §3.d)**: magnitudes compuestas en `decimal` y una sola conversión a
+  `money`; la escala foral con `Fiscal_math.ProgressiveScale`, sin reimplementar la aritmética.
+- **Acotaciones (ADR 003 §4.1 y §3.e.2)**: deducciones en cuota con suelo `$0`; cuotas de
+  titularidad, porcentajes y fracciones que prorratean, en `[0, 1]`.
+- **Excepciones con `label`/`exception`** (`AGENTS.md` §1.2): las incompatibilidades que la ley
+  resuelve las resuelve el scope; las que deja elegir, el llamador.
+- **El nombre de fichero casa con su `> Module`**, y `mktemp -d`, nunca un `/tmp` fijo.
+
+## Cierre
+
+- Escribe `docs/wave2_backlog/{ccaa}.json` y nada más (lo comprueba
+  `python3 scripts/orchestrate_wave2.py verify-scope {ccaa} --role planner`, con `--base` si tu
+  rama no nace de `main`).
+- Antes de terminar: `python3 scripts/check_boundaries.py` y `python3 scripts/check_repo.py` en
+  verde, y `python3 scripts/orchestrate_wave2.py list --ccaa {ccaa}` listando tus tickets con su
+  congelación.
+- **No ejecutes `python3 scripts/wire_wave2.py {ccaa}`**: el cableado es del Integrador. Garantiza
+  que el fragmento sea **cableable**: nombres únicos frente a los demás territorios, fichero igual
+  a su `> Module`, ids con la sigla `{prefix}`.
+{closing_report}
+- Cada `consumes[].name` es un `input`/`context` del `scope` de tu `catala-metadata` y cada
+  `produces[].name` un `output`; lo comprueba `check_repo.py`.
+- Informe final: tickets y artículos de cada uno, artículos fuera de alcance y por qué, umbrales,
+  clases de entrada, `incompatibilities`, `global_caps` y dudas abiertas para `{adr}`.
+
+{render_safety_net("planner")}"""
 
 
 def build_coder_prompt(root: Path, ticket: dict, backlog: dict) -> str:
@@ -939,6 +1406,7 @@ def build_coder_prompt(root: Path, ticket: dict, backlog: dict) -> str:
 Ticket `{ticket_id}` — comunidad `{ccaa}` — artículos: {articles}.
 
 {CHEATSHEET}
+{render_safety_net("coder")}
 {render_boe_excerpts(extract_boe_excerpts(root, ticket), norm_line)}
 ## Spec congelada por el Planner (no la cambies)
 
@@ -1028,6 +1496,7 @@ deduzcan del texto legal y de la spec, no de la implementación: si un caso fall
 que el módulo o la spec están mal, y se escala con el cierre JSON.
 
 {CHEATSHEET}
+{render_safety_net("oracle")}
 {render_boe_excerpts(extract_boe_excerpts(root, ticket), norm_line)}
 ## Spec congelada por el Planner (material de trabajo, no la edites)
 
@@ -1085,6 +1554,229 @@ cruce con la implementación."""
 
 
 # --------------------------------------------------------------------------------------------
+# Blind Auditor (rol 3 de `AGENTS.md` §2)
+# --------------------------------------------------------------------------------------------
+
+# Techo del diff que se incrusta en el prompt del Auditor. Un módulo de la Oleada 2 con su texto
+# literal ronda las 300-900 líneas; por encima del techo el prompt corta y da el comando exacto
+# para leer el resto, en vez de inflar el prompt o cortar en silencio.
+AUDITOR_DIFF_LINE_CEILING = 3000
+
+
+def ticket_files(ticket: dict) -> list[str]:
+    """Los tres ficheros que audita el Blind Auditor: módulo, tests del Coder y del Oracle."""
+    files = [str(ticket.get(key) or "").strip() for key in ("target_file", "test_file", "oracle_test_file")]
+    return list(dict.fromkeys(path for path in files if path))
+
+
+def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=root, text=True, capture_output=True, check=False)
+
+
+def ticket_diff(root: Path, ticket: dict, base: str = "main") -> dict:
+    """Diff de los ficheros del ticket contra `base`, listo para el prompt del Auditor.
+
+    Se compara el árbol de trabajo con el punto de partida de la rama (`git merge-base base
+    HEAD`), así que entra lo commiteado y lo que el agente aún no ha commiteado (la auditoría
+    *streaming* lee la rama mientras el agente sigue vivo); un fichero nuevo sin rastrear entra
+    entero como alta. Si el diff sale vacío y los ficheros existen, el ticket ya está en la base
+    (el *backfill* de los tickets de IB, LR y AS que entraron sin auditor): se audita el
+    contenido completo de los ficheros (`mode: "full"`). Devuelve `{base, merge_base, mode,
+    files, text, lines, truncated, omitted_lines}`; `mode` es `diff`, `full` o `empty`.
+
+    Lanza `ValueError` si `base` no es un commit de este repo.
+    """
+    if _git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}").returncode != 0:
+        raise ValueError(f"la base '{base}' no es un commit de este repo")
+    merge = _git(root, "merge-base", base, "HEAD")
+    merge_base = merge.stdout.strip() if merge.returncode == 0 and merge.stdout.strip() else base
+    files = ticket_files(ticket)
+
+    chunks: list[str] = []
+    if files:
+        tracked = _git(root, "diff", "--no-color", "--no-ext-diff", merge_base, "--", *files)
+        if tracked.stdout.strip():
+            chunks.append(tracked.stdout.rstrip("\n"))
+        untracked = _git(root, "ls-files", "--others", "--exclude-standard", "--", *files)
+        for rel in (line.strip() for line in untracked.stdout.splitlines() if line.strip()):
+            body = (root / rel).read_text(encoding="utf-8").splitlines()
+            chunks.append(
+                "\n".join(
+                    [f"diff --git a/{rel} b/{rel}", "new file (sin rastrear)", "--- /dev/null", f"+++ b/{rel}"]
+                    + [f"+{line}" for line in body]
+                )
+            )
+
+    mode = "diff"
+    present = [rel for rel in files if (root / rel).is_file()]
+    if not chunks:
+        if present:
+            mode = "full"
+            for rel in present:
+                chunks.append(f"=== {rel} (completo) ===\n" + (root / rel).read_text(encoding="utf-8").rstrip("\n"))
+        else:
+            mode = "empty"
+
+    lines = "\n".join(chunks).splitlines()
+    truncated = len(lines) > AUDITOR_DIFF_LINE_CEILING
+    kept = lines[:AUDITOR_DIFF_LINE_CEILING]
+    return {
+        "base": base,
+        "merge_base": merge_base,
+        "mode": mode,
+        "files": files,
+        "present": present,
+        "text": "\n".join(kept),
+        "lines": len(kept),
+        "truncated": truncated,
+        "omitted_lines": len(lines) - len(kept),
+    }
+
+
+def render_ticket_diff(diff: dict) -> str:
+    """Sección del prompt del Auditor con el diff (o el contenido completo) del ticket."""
+    files = ", ".join(f"`{path}`" for path in diff["files"]) or "(el ticket no declara ficheros)"
+    if diff["mode"] == "empty":
+        return (
+            f"## Diff del ticket contra `{diff['base']}`\n\n"
+            f"Ninguno de los ficheros del ticket ({files}) existe ni cambia: no hay nada que auditar.\n"
+        )
+    if diff["mode"] == "full":
+        intro = (
+            f"## Ficheros del ticket (auditoría a posteriori)\n\n"
+            f"El diff contra `{diff['base']}` sale vacío: el ticket ya está en esa base. Se audita el\n"
+            f"contenido completo de {files}, tal como está en este checkout.\n"
+        )
+        language = "text"
+    else:
+        intro = (
+            f"## Diff del ticket contra `{diff['base']}` (desde `{diff['merge_base'][:12]}`)\n\n"
+            f"Solo los ficheros del ticket: {files}. Incluye lo no commiteado del árbol de trabajo.\n"
+        )
+        language = "diff"
+    fence = _fence_for(diff["text"])
+    tail = ""
+    if diff["truncated"]:
+        tail = (
+            f"\nCortado en {AUDITOR_DIFF_LINE_CEILING} líneas: faltan {diff['omitted_lines']}. Léelas con\n"
+            f"`git diff {diff['merge_base'][:12]} -- {' '.join(diff['files'])}` (o el fichero completo si\n"
+            "es una auditoría a posteriori) antes de dar el veredicto.\n"
+        )
+    return f"{intro}\n{fence}{language}\n{diff['text']}\n{fence}\n{tail}"
+
+
+def build_auditor_prompt(root: Path, ticket_raw: dict, backlog: dict, base: str = "main") -> str:
+    """Prompt del Blind Auditor de un ticket (rol 3 de `AGENTS.md` §2).
+
+    Recibe el diff de `target_file`, `test_file` y `oracle_test_file` contra `base`, el texto
+    literal de `sources/` de sus artículos y la `catala-metadata` congelada, **sin historial del
+    Coder** (ni su hilo, ni sus commits, ni su cierre JSON). Revisa literalidad, hacks
+    anti-conflicto, redondeos y devengo, con la red de seguridad de la 2B completa, y cierra con
+    `docs/ticket_reports/<ticket>__auditor.json`. Sirve igual para la auditoría *streaming* de una
+    rama viva que para auditar a posteriori un ticket que ya está en `main`.
+    """
+    ticket = ticket_raw
+    ticket_id = str(ticket["id"])
+    ccaa = str(ticket.get("ccaa") or backlog.get("ccaa") or "")
+    norm_line, _norm_id = norm_references(root, ccaa)
+    metadata = catala_metadata_of(ticket, backlog).strip()
+    sha = ticket.get("catala_metadata_sha256") or backlog.get("freeze", {}).get("catala_metadata_sha256")
+    articles = ", ".join(str(a) for a in ticket.get("articles") or [])
+    thresholds = ", ".join(str(t) for t in ticket.get("boundary_thresholds") or []) or "(no aplica)"
+    edges = ", ".join(str(e) for e in ticket.get("edge_classes") or []) or "(no declaradas)"
+    target_file = str(ticket.get("target_file") or "")
+    report = report_path(ticket_id, "auditor")
+    module = str(ticket.get("module_name") or "")
+    if is_foral(ccaa):
+        adr_target = f"`{FORAL_TERRITORIES[ccaa]['adr']}` (el ADR de este territorio, nunca el del otro)"
+        accrual = (
+            "el artículo de devengo y período impositivo de la **norma foral** fijada (no los arts. 12\n"
+            "  y 13 LIRPF, que no rigen aquí)"
+        )
+    else:
+        adr_target = "un ADR nuevo o una enmienda en `docs/ADR/` (lo redacta el Integrador)"
+        accrual = "los arts. 12 y 13 LIRPF (31 de diciembre o fecha de fallecimiento) y el art. 61.3.ª"
+    diff = ticket_diff(root, ticket, base)
+    return f"""Proyecto Quod: Oleada 2, rol **Blind Auditor** (rol 3 de `AGENTS.md` §2).
+Ticket `{ticket_id}` — territorio `{ccaa}` — artículos: {articles} — módulo `{module}`.
+
+Eres el auditor ciego de este ticket. Tu material es **solo** lo que va abajo: el diff de los
+ficheros del ticket contra `{base}`, el texto literal fijado de sus artículos y la spec congelada.
+**Sin historial del Coder**: no leas su hilo ni sus mensajes de commit, ni su cierre
+(`{report_path(ticket_id, 'coder')}`) ni el del Oracle (`{report_path(ticket_id, 'oracle')}`), y no
+le pidas su razonamiento. Si algo no se entiende desde el código y el BOE, eso ya es un hallazgo.
+No corriges nada: rechazas ante cualquier divergencia o atajo prohibido y devuelves hallazgos.
+
+## Qué revisas
+
+1. **Literalidad frente a `sources/`.** Cada párrafo legal del módulo existe byte a byte en el
+   extracto de abajo o en la norma fijada: ni resumen, ni paráfrasis, ni la redacción de 2027
+   (`AGENTS.md` §1.1 y §5.10). `python3 scripts/check_legal_text.py --file {target_file}`.
+2. **Hacks anti-conflicto.** Una condición negativa (`under condition … not (…)`) que silencia un
+   `Conflict` en vez de modelar la excepción con `label`/`exception` está prohibida
+   (`AGENTS.md` §1.2); también las excepciones hermanas donde el texto encadena una sobre otra.
+   `check_legal_text.py` avisa de cada `not`: decide tú si es literal del BOE y cita la frase.
+3. **Redondeos.** Ningún producto ni división encadenados sobre `money`, ningún `internal …
+   content money` entre dos operaciones (ADR 003 §3.d); truncamientos a céntimos como manda
+   ADR 003 §3.e; suelo `$0` en cada sumando de una deducción (ADR 003 §4.1); fracciones que
+   prorratean acotadas en `[0, 1]` (ADR 003 §3.e.2).
+4. **Devengo.** Las circunstancias personales y familiares se miden a la fecha de devengo:
+   {accrual}; la edad, con `CompletedAge` y `reference_date = TaxPeriod.accrual_date`
+   (ADR 001). Una fecha de corte del texto lleva su test de frontera (`boundary_dates`).
+5. **Spec congelada intacta.** Las declaraciones del módulo son las de la `catala-metadata` de
+   abajo (huella `{sha}`): un `input`, `output` o sub-scope cambiado sin pasar por el Planner es un
+   rechazo, aunque compile.
+6. **Tests.** Umbrales del ticket: {thresholds}. Clases de entrada: {edges}. Los tests del Coder y
+   del Oracle cubren cada frontera y cada clase, con `#[test]` real; los esperados del Oracle se
+   deducen del BOE, no de la salida del módulo.
+
+{render_safety_net("auditor")}
+{render_ticket_diff(diff)}
+{render_boe_excerpts(extract_boe_excerpts(root, ticket), norm_line)}
+## Spec congelada por el Planner (no se edita)
+
+```catala-metadata
+{metadata}
+```
+
+{render_adr_excerpts(relevant_adr_excerpts(root, ticket, backlog), root)}
+## Comprobaciones (en este orden)
+
+**Toda** llamada a `clerk` va dentro de `scripts/clerk_slot.sh`.
+
+0. `git rev-parse HEAD` al arrancar: ese commit es tu `--base` de `verify-scope` (regla 9 de la red).
+1. `python3 scripts/check_legal_text.py --file {target_file}` (sin `--file` si este checkout aún no
+   lo admite).
+2. `python3 scripts/check_boundaries.py`.
+3. `python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures`.
+4. Opcional, para confirmar que los tests corren:
+   `LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret {' '.join(path for path in ticket_files(ticket) if path != target_file)}'`.
+5. `python3 scripts/orchestrate_wave2.py verify-scope {ticket_id} --role auditor --base <commit del paso 0>`:
+   solo puedes haber escrito `{report}`.
+
+## Cierre JSON obligatorio
+
+Escribe `{report}` con el esquema de `docs/ticket_reports/schema.json`:
+
+- `ticket_id: "{ticket_id}"`, `role: "auditor"`, `module: "{module}"`.
+- `thresholds_verified`: los umbrales cuyas tres fronteras viste en los tests;
+  `edge_classes_verified`: las clases con evidencia (solo las cuatro de la lista cerrada).
+- `decisions`: lo que comprobaste conforme, con su `article` y el `adr` que lo respalda.
+- `open_doubts`: **un hallazgo por entrada**, con fichero, línea y la frase del BOE en `summary`.
+  Severidad `alta` para todo lo que cambia un resultado o incumple las reglas (literalidad,
+  redondeo, hack anti-conflicto, devengo, spec alterada, tests que no corren); `needs_adr: true`
+  si la corrección pide criterio jurídico, para {adr_target}.
+- `checks_run`: cada comando con `status` (`ok`, `fail` o `skipped`) y `duration_seconds` medido.
+
+El veredicto es el propio cierre: **apruebas** solo sin dudas `alta`, sin `needs_adr` y sin
+`checks_run` en `fail`, porque `python3 scripts/collect_reports.py --strict` es la puerta de la
+tanda. Un hallazgo de redondeo o de texto literal vuelve al Coder en el acto (`AGENTS.md` §5.7).
+
+Commits en español en tu worktree, solo con el cierre JSON; sin push ni PR. En el informe final,
+el veredicto (aprobado o rechazado) y la lista de hallazgos."""
+
+
+# --------------------------------------------------------------------------------------------
 # Comandos
 # --------------------------------------------------------------------------------------------
 
@@ -1121,17 +1813,20 @@ def cmd_list(args: argparse.Namespace) -> int:
 
 def cmd_prompt_planner(args: argparse.Namespace) -> int:
     ccaa = args.ccaa
-    if ccaa not in COMMON_REGIME_CCAA:
+    if ccaa not in WAVE2_TERRITORIES:
         print(
-            f"Comunidad desconocida: '{ccaa}'. Las 15 de régimen común son: "
-            + ", ".join(sorted(COMMON_REGIME_CCAA)),
+            f"Territorio desconocido: '{ccaa}'. Las 15 comunidades de régimen común son: "
+            + ", ".join(sorted(COMMON_REGIME_CCAA))
+            + "; los 4 territorios forales: "
+            + ", ".join(sorted(FORAL_TERRITORIES)),
             file=sys.stderr,
         )
         return 1
     if norm_for_ccaa(args.root, ccaa) is None:
+        kind = "la ley foral" if is_foral(ccaa) else "la ley autonómica"
         print(
-            f"No hay norma fijada para '{ccaa}' en sources/MANIFEST.json: "
-            "fija la ley autonómica antes de lanzar al Planner",
+            f"No hay norma fijada para '{ccaa}' en sources/MANIFEST.json (entrada con "
+            f"`ccaa: \"{ccaa}\"`): fija {kind} antes de lanzar al Planner",
             file=sys.stderr,
         )
         return 1
@@ -1180,13 +1875,40 @@ def cmd_prompt_oracle(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_prompt_auditor(args: argparse.Namespace) -> int:
+    resolved = _resolve(args, role="auditor")
+    if resolved is None:
+        return 1
+    ticket, backlog = resolved
+    try:
+        diff = ticket_diff(args.root, ticket, args.base)
+    except ValueError as error:
+        print(f"ERROR [{args.ticket_id}]: {error}", file=sys.stderr)
+        return 1
+    if diff["mode"] == "empty":
+        print(
+            f"ERROR [{args.ticket_id}]: nada que auditar: ninguno de sus ficheros "
+            f"({', '.join(diff['files']) or 'sin declarar'}) existe ni cambia contra '{args.base}'",
+            file=sys.stderr,
+        )
+        return 1
+    print(build_auditor_prompt(args.root, ticket, backlog, base=args.base))
+    return 0
+
+
+def cmd_safety_net(args: argparse.Namespace) -> int:
+    del args
+    print(render_safety_net_doc(), end="")
+    return 0
+
+
 def cmd_verify_scope(args: argparse.Namespace) -> int:
     role = args.role
     if role not in ROLES:
         print(f"Rol desconocido: '{role}'. Roles: {', '.join(ROLES)}", file=sys.stderr)
         return 1
 
-    if role == "planner" and args.ticket_id in COMMON_REGIME_CCAA:
+    if role == "planner" and args.ticket_id in WAVE2_TERRITORIES:
         ccaa = args.ticket_id
         # El Planner escribe el fragmento de su comunidad; el backlog agregado puede
         # regenerarse al fusionarlos, así que también cuenta como suyo.
@@ -1243,7 +1965,9 @@ def main(argv: list[str] | None = None) -> int:
     p_planner = sub.add_parser(
         "prompt-planner", help="Prompt del Planner: lee la norma fijada y escribe el fragmento con la spec congelada"
     )
-    p_planner.add_argument("ccaa", help="Slug de la comunidad (p. ej. galicia)")
+    p_planner.add_argument(
+        "ccaa", help="Slug del territorio: una comunidad de régimen común (galicia) o foral (navarra)"
+    )
     p_planner.set_defaults(func=cmd_prompt_planner)
 
     p_coder = sub.add_parser("prompt-coder", help="Prompt del Coder de un ticket con la spec congelada")
@@ -1254,8 +1978,23 @@ def main(argv: list[str] | None = None) -> int:
     p_oracle.add_argument("ticket_id", help="Ticket del fragmento (p. ej. W2-GA-01)")
     p_oracle.set_defaults(func=cmd_prompt_oracle)
 
+    p_auditor = sub.add_parser(
+        "prompt-auditor",
+        help="Prompt del Blind Auditor: diff del ticket contra la base, texto fijado y spec congelada",
+    )
+    p_auditor.add_argument("ticket_id", help="Ticket del fragmento (p. ej. W2-IB-03)")
+    p_auditor.add_argument(
+        "--base", default="main", help="Rama o commit contra el que se audita el diff (por defecto main)"
+    )
+    p_auditor.set_defaults(func=cmd_prompt_auditor)
+
+    p_safety = sub.add_parser(
+        "safety-net", help=f"Imprime {SAFETY_NET_DOC}, generado desde SAFETY_NET_RULES"
+    )
+    p_safety.set_defaults(func=cmd_safety_net)
+
     p_verify = sub.add_parser("verify-scope", help="Verifica que el rol solo tocó sus archivos")
-    p_verify.add_argument("ticket_id", help="Ticket del fragmento, o el slug de la CCAA para el Planner")
+    p_verify.add_argument("ticket_id", help="Ticket del fragmento, o el slug del territorio para el Planner")
     p_verify.add_argument("--role", required=True, choices=ROLES, help="Rol que se verifica")
     p_verify.add_argument("--base", default="main", help="Rama o commit base del worktree (por defecto main)")
     p_verify.set_defaults(func=cmd_verify_scope)
