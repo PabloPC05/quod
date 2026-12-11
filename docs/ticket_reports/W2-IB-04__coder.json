@@ -1,0 +1,178 @@
+{
+  "ticket_id": "W2-IB-04",
+  "role": "coder",
+  "module": "BalearicIslands_rent_deductions",
+  "thresholds_verified": [
+    "$530.00",
+    "$650.00",
+    "$440.00",
+    "$33,000.00",
+    "$39,600.00",
+    "$42,900.00",
+    "$52,800.00",
+    "$63,360.00",
+    "$68,640.00",
+    "15 %",
+    "20 %",
+    "36 años",
+    "30 años",
+    "65 años",
+    "un año",
+    "70 quilómetros",
+    "183 días"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "3 bis.1 y 3 bis.3",
+      "summary": "Los dos tramos son alternativos y no acumulables, como congela D-IB-02 en el backlog a partir del Manual de la AEAT: `enhanced_tier_circumstances_met` elige entre el 15 % con tope de 530 euros y el 20 % con tope de 650 euros, y nada se suma por cumplir las dos cosas. Con 2.000 euros satisfechos y las dos condiciones a la vez la deducción es 400,00 y no 300,00 + 400,00.",
+      "adr": null
+    },
+    {
+      "article": "3 bis.1 a 3 bis.3",
+      "summary": "El derecho se modela con una regla general de `$0` y una sola `exception` encadenada de condición positiva, y el tramo se elige dentro de la consecuencia. Dos `exception` hermanas —una por tramo— podrían concurrir a la vez y producir un `Conflict`; declararlas hermanas y silenciarlo con `not` sería el atajo que prohíbe AGENTS.md §1.2. El único `not` de la condición es el literal «que no ejerzan ninguna actividad laboral o profesional» del chapeau, no una negación artificial.",
+      "adr": "003"
+    },
+    {
+      "article": "3 bis.3",
+      "summary": "El tramo del 20 % no repite el requisito de edad del chapeau del apartado 1: el apartado 3 enumera sus propias circunstancias y remite a «los requisitos establecidos en el apartado 1», que son las letras a) a c) y no la edad. Por eso un contribuyente de 40 años con un grado de discapacidad del 33 % deduce el 20 %, que es la lectura del Manual; exigirle además tener menos de 36 o más de 65 lo dejaría sin deducción.",
+      "adr": null
+    },
+    {
+      "article": "3 bis.2",
+      "summary": "«La base imponible total del contribuyente» es la suma de la base imponible general y la del ahorro (arts. 48 y 49 LIRPF), que llegan en `general_tax_base` y `savings_tax_base`, y «no supere» es `<=`: el importe exacto de 33.000 y 52.800 euros sigue dando derecho (33.000,00 da 150,00 y 33.000,01 da 0,00). La comparación va en `decimal` para que el redondeo a céntimos de `money` no la desplace.",
+      "adr": "003"
+    },
+    {
+      "article": "3 bis.3, párrafo segundo",
+      "summary": "El incremento del 20 % y el del 30 % alcanzan a los dos límites del apartado 2, no solo al de la conjunta: 33.000 × 1,2 = 39.600; 52.800 × 1,2 = 63.360; 33.000 × 1,3 = 42.900 y 52.800 × 1,3 = 68.640, las cuatro cifras del Manual. La categoría especial lleva el 30 % y no el 50 %: «en el caso particular ..., en un 30 %» sustituye al incremento general, y un caso de control lo fija (70.000 euros en conjunta con categoría especial quedan fuera, cuando un 50 % acumulado los admitiría).",
+      "adr": null
+    },
+    {
+      "article": "3 bis y 4 quinquies",
+      "summary": "Una sola conversión a `money` por deducción: el tipo se compone en `decimal` (`standard_tier_deduction`, `enhanced_tier_deduction`, `deduction_amount`) y se convierte una única vez al aplicar el tope, que es un importe legal y se acota con `Money.min` sobre `money` (ADR 003 §3.b y §3.d.1). El resultado se ciñe a `$0` con `Money.max`.",
+      "adr": "003"
+    },
+    {
+      "article": "3 bis y 4 quinquies",
+      "summary": "El suelo en `$0` se aplica al resultado y no a los sumandos porque los dos artículos publican un único importe: con una cantidad satisfecha negativa —dato fuera de dominio del llamador— la deducción es `$0.00` en los dos tramos del art. 3 bis y en el art. 4 quinquies (ADR 003 §4.1), y los tests lo fijan por esa vía.",
+      "adr": "003"
+    },
+    {
+      "article": "3 bis.1 a) a c) y 4 quinquies.1 a) a f)",
+      "summary": "Los requisitos entran depurados por el llamador en `requirements_met`: la duración del contrato de un año o más, la ausencia de otra vivienda a menos de 70 quilómetros durante al menos la mitad del periodo con sus excepciones, la ausencia de la deducción por inversión en vivienda habitual, la fianza en el Institut Balear de l'Habitatge, la identificación del arrendador, la justificación documental y el traslado de tres años como máximo no se reconstruyen en el módulo (ADR 003 §4.2). Los tests cubren su valor verdadero y su valor falso.",
+      "adr": "003"
+    },
+    {
+      "article": "3 bis.1",
+      "summary": "La edad llega ya calculada con `Fiscal_types.CompletedAge` a la fecha de devengo (ADR 002 y ADR 003 §1.3) y el `scope` la lee con la desigualdad literal del texto: «menores de treinta y seis años» es `< 36` (35 da derecho, 36 no) y «mayores de sesenta y cinco años» es `>= 65` (65 y 66 dan derecho, 64 no), con el requisito añadido de no ejercer actividad laboral o profesional, que a los 65 años sí se exige. Los tests de `boundary_dates` calculan la edad con ese `scope` desde nacimientos el 31 de diciembre y el 29 de febrero.",
+      "adr": "002"
+    },
+    {
+      "article": "3 bis.3",
+      "summary": "Las seis circunstancias del apartado 3 —menos de 30 años, grado de discapacidad del 33 % o más, derecho al mínimo por discapacidad, familia numerosa o monoparental del art. 7.7 de la Ley 8/2018 y alta en el RETA 183 días o más— entran depuradas en `enhanced_tier_circumstances_met`, como congela la spec. El módulo no las reconstruye del `taxpayer_age`, que solo sirve al chapeau del apartado 1: con 29 años y la marca puesta deduce el 20 % y con 30 años sin la marca sigue en el 15 %, y los tests fijan esa responsabilidad del llamador.",
+      "adr": null
+    },
+    {
+      "article": "4 quinquies.2",
+      "summary": "No hay prorrateo: «la deducción será aplicable a cada uno de los contribuyentes que trasladen su residencia», de modo que el tope de 440 euros es por contribuyente y sobre sus propias rentas satisfechas, igual que en el art. 3 bis.2. El `scope` recibe el importe del declarante y no el de la unidad familiar, y el límite de renta tampoco se dobla en tributación conjunta: son los 52.800 euros del art. 4 quinquies.1.c).",
+      "adr": null
+    },
+    {
+      "article": "3 bis y 4 quinquies",
+      "summary": "Las dos deducciones son compatibles entre sí y ningún `scope` condiciona al otro: el art. 3 bis grava el supuesto del arrendatario de su vivienda habitual en las islas y el art. 4 quinquies el del traslado temporal a otra isla en el ámbito de una misma relación laboral por cuenta ajena, y ningún precepto los declara incompatibles.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "3 bis.3",
+      "summary": "El apartado 3 abre el tramo del 20 % sin repetir el requisito de edad del chapeau del apartado 1: se ha leído que basta con una de las seis circunstancias más «los requisitos establecidos en el apartado 1» (letras a) a c), y así lo describe el Manual, pero si el criterio de la AEAT exigiera también la edad del chapeau, los contribuyentes de 36 a 64 años con discapacidad, familia numerosa o alta como autónomos perderían la deducción entera. Necesita el contraste con Renta WEB 2026 antes de la auditoría.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "3 bis.3, párrafo segundo",
+      "summary": "El módulo aplica el límite de renta incrementado siempre que el llamador declara la categoría de familia numerosa o monoparental, sin mirar `enhanced_tier_circumstances_met`: es lo que dice el texto —el incremento se anuda al «supuesto de familias numerosas o monoparentales»— y la propia categoría es una de las circunstancias del apartado 3, de modo que ese contribuyente va al tramo del 20 %. Si el llamador declara la categoría y a la vez niega las circunstancias del apartado 3, el módulo devuelve el tramo del 15 % con el límite incrementado, combinación que la ley no plantea pero que el contrato no impide.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3 bis.3 y 4 quinquies.1",
+      "summary": "Los dos módulos están probados en todas las fronteras de sus umbrales, pero falta la coincidencia al céntimo contra un caso real del Manual Práctico de Renta 2025 o de Renta WEB: el Manual publica las cuatro cifras incrementadas del límite de renta y no un caso numérico del tramo del 20 % con ellas, y tampoco publica un caso del art. 4 quinquies con tope. La comprobación queda para el cierre de la comunidad y la Wave Gate.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3 bis y 4 quinquies",
+      "summary": "`python3 scripts/check_repo.py` completo sigue en rojo en esta rama porque la mitad del Oracle del ticket no vive aquí: `docs/ticket_reports/W2-IB-04__oracle.json` no existe y `test_balearicislands_rent_deductions_oracle.catala_en.md` sigue siendo el esqueleto «Pendiente» de la rama base. El Coder no puede aportar esos dos ficheros (AGENTS.md §5.8 le prohíbe tocarlos); el cierre de la puerta es del Integrador al fusionar `wave2/W2-IB-04/oracle-r2`, donde el cruce ciego ya da verde.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 31.9
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_balearicislands_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 63.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_rent_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.24
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.03
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_balearicislands_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_balearicislands_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_balearicislands_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-04 --role coder --base 1ddd4af",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-IB-04 --coder-branch wave2/W2-IB-04/coder-r2 --oracle-branch wave2/W2-IB-04/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
