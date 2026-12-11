@@ -56,9 +56,9 @@ Una sola pasada por los 22 módulos de `LeyEspanola/Territorial/` más
 | Tamaño del JSON | 785 KB | `indent=2`, `sort_keys=True` |
 
 Las **18 parametrizaciones del IRPF sobre 15 comunidades** son el dato que perseguía el encargo:
-cinco en `IRPFAutonomico.lean`, seis en `IRPFAutonomicoNorte.lean` (Asturias aparece dos veces:
-la normal y la que usa los mínimos estatales), cuatro en `IRPFAutonomicoSurEspanaInsular.lean` y
-dos variantes de 2025 en `MinimosIRPFGalicia.lean` y `MinimosIRPFMadrid.lean`.
+cinco en `IRPFAutonomico.lean`, seis en `IRPFAutonomicoNorte.lean` (Asturias aparece dos veces: la
+normal y la que usa los mínimos estatales), cinco en `IRPFAutonomicoSurEspanaInsular.lean` y dos
+variantes de 2025 en `MinimosIRPFGalicia.lean` y `MinimosIRPFMadrid.lean`.
 
 ### 1.a Las dos formas de parametrización, y por qué hacía falta una rama nueva
 
