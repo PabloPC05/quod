@@ -80,28 +80,44 @@
       "summary": "Las condiciones del art. 61 del Real Decreto 111/1986, de 10 de enero, y los registros e inventarios de la Ley 12/2002 y de la Ley 16/1985 que cita la letra a) no están fijados en `sources/`: son hechos acreditados del llamador y el módulo no puede comprobarlos. Si un ticket futuro los necesita como cálculo, hay que incorporar esas normas con `scripts/fetch_norm.sh`.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "cruce ciego",
+      "summary": "El cruce `python3 scripts/cross_check_wave2.py W2-CL-12 --coder-branch wave2/W2-CL-12/coder-r2 --oracle-branch wave2/W2-CL-12/oracle` sale en rojo por el fichero del Oracle, no por el módulo: `test_castileandleon_heritage_deductions_oracle.catala_en.md` solo importa `> Using CastileAndLeon_heritage_deductions` y escribe `Individual` y `Joint` sin cualificar, así que el `clerk typecheck` global revienta con 55 errores «The name of this constructor has not been defined before» en ese fichero. Con la línea `> Using Fiscal_types` añadida **solo en una copia desechable** del worktree de cruce, el typecheck global pasa y los 55 casos del Oracle pasan contra el módulo (55/55 en OCaml), de modo que no hay divergencia de modelo: falta únicamente el import en el fichero del Oracle, que este rol no puede tocar (AGENTS.md §5.2 y §5.8).",
+      "severity": "media",
+      "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castileandleon_heritage_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
       "status": "ok",
-      "duration_seconds": 35.19
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castileandleon_heritage_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml src/ccaa/tests/test_castileandleon_heritage_deductions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 38.0
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python src/ccaa/tests/test_castileandleon_heritage_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend c src/ccaa/tests/test_castileandleon_heritage_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_y_leon/castileandleon_heritage_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.28
+      "duration_seconds": 0.3
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 0.82
+      "duration_seconds": 0.8
     },
     {
       "command": "python3 scripts/check_contracts.py",
@@ -111,7 +127,7 @@
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-12 --role coder --base feat/wave2b-luffy",
       "status": "ok",
-      "duration_seconds": 0.17
+      "duration_seconds": 0.2
     }
   ]
 }
