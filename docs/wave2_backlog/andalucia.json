@@ -1,0 +1,1823 @@
+{
+  "ccaa": "andalucia",
+  "wave": 2,
+  "source_norm": "CCAA_ANDALUCIA",
+  "identifier": "Andalusia",
+  "norm_ids": [
+    "CCAA_ANDALUCIA",
+    "LIRPF_35_2006",
+    "LIRPF_35_2006_PRE2013"
+  ],
+  "source": {
+    "local_path": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+    "boe_id": "BOE-A-2021-17915",
+    "commit": "feeb17585f1e3df312b83aae43ad8f81ce6f41f2",
+    "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de",
+    "tax_year": 2026,
+    "title": "Ley 5/2021, de 20 de octubre, de Tributos Cedidos de la Comunidad Autónoma de Andalucía"
+  },
+  "planner_freeze": {
+    "catala_metadata": "declaration scope AndaluciaMinimumAllocation:\n  # Art. 56.2 LIRPF: el mínimo personal y familiar forma parte primero de la base\n  # liquidable general y, por el resto, de la del ahorro.\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 23 bis de la Ley 5/2021: mínimo personal y familiar autonómico.\n  input regional_personal_and_family_allowance content money\n  internal minimum_not_in_general_base content money\n  output regional_minimum_in_general_base content money\n  output regional_minimum_in_savings_base content money\n\ndeclaration scope AndaluciaGeneralScale:\n  # Art. 23 de la Ley 5/2021: escala autonómica de la base liquidable general.\n  # Art. 74.1.1.º LIRPF: se aplican los tipos aprobados por la Comunidad.\n  input general_taxable_base content money\n  # Art. 23 bis de la Ley 5/2021: mínimo autonómico total.\n  input regional_personal_and_family_allowance content money\n  # Art. 74.1.2.º LIRPF: parte de la base liquidable general correspondiente al mínimo.\n  input regional_minimum_in_general_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k) y derecho\n  # de los hijos al mínimo por descendientes del art. 58.\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  internal food_annuities_allowance_increase content money\n  internal art_75_minimum_subtraction_base content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  food_annuities_scale scope Fiscal_math.ProgressiveScale\n  remaining_general_base_scale scope Fiscal_math.ProgressiveScale\n  art_75_minimum_scale scope Fiscal_math.ProgressiveScale\n  # La cuota es la resta de dos importes de escala ya redondeados al céntimo por\n  # `Fiscal_math.ProgressiveScale`, sin cadena en `decimal` (ADR 003 §3.c.2).\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output regional_general_gross_tax content money\n  # Art. 74.2 LIRPF: tipo medio general autonómico «expresado con dos decimales», como\n  # fracción en [0, 1] (ADR 003 §3.e.2) y `Absent` si la base liquidable general es cero\n  # (ADR 003 §3.e.4).\n  output regional_general_average_tax_rate content optional of decimal\n\ndeclaration scope AndaluciaSavingsScale:\n  # Art. 76 LIRPF: la escala del ahorro no es competencia autonómica; se aplica la del\n  # texto estatal fijado, modulada por el mínimo del art. 56.3.\n  input savings_taxable_base content money\n  # Art. 56.2 y 76.2.º LIRPF: parte de la base liquidable del ahorro correspondiente al\n  # mínimo autonómico.\n  input regional_minimum_in_savings_base content money\n  internal regional_savings_scale_tax content money\n  internal regional_savings_minimum_tax content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  output regional_savings_scale content list of Fiscal_math.ScaleBracket\n  output regional_savings_gross_tax content money\n\ndeclaration scope AndaluciaGrossTax:\n  # Art. 73 LIRPF: «La cuota íntegra autonómica del Impuesto será la suma de las cuantías\n  # resultantes de aplicar los tipos de gravamen, a los que se refieren los artículos 74 y\n  # 76 de esta Ley, a la base liquidable general y del ahorro, respectivamente».\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 23 bis de la Ley 5/2021: mínimo autonómico.\n  input regional_personal_and_family_allowance content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  minimum_allocation_scope scope AndaluciaMinimumAllocation\n  general_scale_scope scope AndaluciaGeneralScale\n  savings_scale_scope scope AndaluciaSavingsScale\n  # Parte de cada base que corresponde al mínimo autonómico (art. 56.2), tal como la\n  # reparte `AndaluciaMinimumAllocation`, para alimentar las dos escalas.\n  internal regional_minimum_in_general_base content money\n  internal regional_minimum_in_savings_base content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money\n\ndeclaration scope AndaluciaTaxpayerAllowance:\n  # Arts. 57 y 61.3.ª LIRPF: la edad se determina a la fecha de devengo.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  internal taxpayer_age content integer\n  output regional_taxpayer_personal_allowance content money\n\ndeclaration scope AndaluciaDescendantsAllowance:\n  # Arts. 58 y 61 LIRPF: la lista llega ya depurada por Minimo_personal\n  # (AllowanceGeneratingDescendants, W1-11) con los requisitos de derecho al mínimo,\n  # así que este módulo solo sustituye las cuantías del art. 23 bis.Dos.\n  input accrual_date content date\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  # Aumento del art. 23 bis.Dos.b): 2.920 euros cuando el descendiente es menor de tres\n  # años o cuando se está en la ventana de adopción o acogimiento del art. 58.2, párrafo\n  # segundo, de la LIRPF (el art. 23 bis sustituye cuantías, no supuestos).\n  internal regional_descendant_amounts content list of money\n  # Prorrateo del art. 61.1.ª en `decimal`, con un único redondeo final (ADR 003 §3.c.1).\n  internal regional_descendants_prorated_amounts content list of decimal\n  output regional_descendants_allowance content money\n\ndeclaration scope AndaluciaAscendantsAllowance:\n  # Arts. 59 y 61 LIRPF: la lista llega depurada por Minimo_personal\n  # (AllowanceGeneratingAscendants, W1-11); las cuantías son las del art. 23 bis.Tres.\n  input accrual_date content date\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal regional_ascendant_amounts content list of money\n  internal regional_ascendants_prorated_amounts content list of decimal\n  output regional_ascendants_allowance content money\n\ndeclaration scope AndaluciaDisabilityAllowance:\n  # Art. 23 bis.Cuatro de la Ley 5/2021 y art. 60 LIRPF.\n  input contributor_disability_level content Fiscal_types.DisabilityLevel\n  input contributor_requires_assistance_or_reduced_mobility content boolean\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal contributor_disability_minimum content money\n  internal contributor_assistance_expenses content money\n  internal disability_descendants content list of Minimo_personal.Descendant\n  internal disability_ascendants content list of Minimo_personal.Ascendant\n  internal descendants_prorated_disability_amounts content list of decimal\n  internal ascendants_prorated_disability_amounts content list of decimal\n  output regional_contributor_disability_allowance content money\n  output regional_descendants_disability_allowance content money\n  output regional_ascendants_disability_allowance content money\n  output regional_disability_allowance content money\n\ndeclaration scope AndaluciaPersonalAndFamilyAllowance:\n  input regional_taxpayer_personal_allowance content money\n  input regional_descendants_allowance content money\n  input regional_ascendants_allowance content money\n  input regional_disability_allowance content money\n  output regional_personal_and_family_allowance content money\n\ndeclaration scope AndaluciaPrimaryResidenceInvestmentDeduction:\n  # Art. 9.1: deducción del 6 % de las cantidades satisfechas en el período impositivo\n  # por la adquisición o rehabilitación de la vivienda habitual.\n  input housing_investment_amounts content money\n  # Art. 9.1.a): la vivienda tiene la calificación de protegida conforme a la normativa\n  # de la Comunidad Autónoma de Andalucía.\n  input protected_housing content boolean\n  # Art. 9.1.b) y art. 61.3.ª LIRPF: «menor de 35 años» a la fecha de devengo. En\n  # tributación conjunta basta uno de los cónyuges y en las familias monoparentales el\n  # padre o la madre (art. 9.1.b), párrafo segundo): el llamador pasa la fecha de\n  # nacimiento de quien cumple el requisito.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Art. 9.2: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal taxpayer_age content integer\n  internal age_requirement_met content boolean\n  internal income_limit_met content boolean\n  # Art. 9.3: base máxima de 9.040 euros anuales, que es también el límite máximo de la\n  # deducción en la redacción estatal vigente a 31 de diciembre de 2012 (art. 68.1\n  # LIRPF, instantánea LIRPF_35_2006_PRE2013).\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  output primary_residence_investment_deduction content money\n\ndeclaration scope AndaluciaPrimaryResidenceRentDeduction:\n  # Art. 10.1: deducción del 15 % de las cantidades satisfechas en el período por el\n  # alquiler de la vivienda habitual, con un límite máximo de 1.200 euros anuales.\n  input rent_deduction_base content money\n  # Art. 10.1 y art. 61.3.ª LIRPF: menor de 35 años o mayor de 65 años a la fecha de\n  # devengo; en tributación conjunta basta uno de los cónyuges o el padre o la madre de\n  # la familia monoparental (art. 10.3): el llamador pasa la fecha de nacimiento de quien\n  # cumple el requisito.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Art. 10.1: víctima de violencia doméstica (art. 6) o víctima del terrorismo y\n  # personas afectadas (art. 7).\n  input victim_of_domestic_violence content boolean\n  input victim_of_terrorism_or_affected_person content boolean\n  # Art. 10.1.b): el contribuyente identifica al arrendador con su NIF en la\n  # autoliquidación (hecho acreditado del llamador, ADR 003 §4.2).\n  input landlord_tax_identification_number_provided content boolean\n  # Art. 10.2: persona con discapacidad; el límite de la deducción pasa a 1.500 euros\n  # anuales.\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  # Art. 10.1.a): suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal taxpayer_age content integer\n  internal subjective_requirement_met content boolean\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output primary_residence_rent_deduction content money\n\ndeclaration scope AndaluciaBirthAdoptionOrFosterDeduction:\n  # Art. 11.1: 200 euros por cada hijo nacido o adoptado y por cada menor en régimen de\n  # acogimiento familiar simple, permanente o preadoptivo, administrativo o judicial. El\n  # llamador excluye los supuestos que no dan derecho: ayudas de la Administración\n  # vinculadas al acogimiento, convivencia inferior a 90 días y acogimiento preadoptivo\n  # con adopción en el período (art. 11.6).\n  input qualifying_births_adoptions_or_foster_placements content integer\n  # Art. 11.2 y art. 8: 400 euros si el contribuyente reside en un municipio con\n  # problemas de despoblación (cifra de población inferior a 3.000 habitantes).\n  input municipality_population content integer\n  # Art. 11.3: partos, adopciones o acogimientos múltiples; la cuantía correspondiente se\n  # incrementa en 200 euros por cada hijo o menor.\n  input multiple_birth_adoption_or_foster_placement content boolean\n  # Art. 11.4: cuando sean dos los contribuyentes con derecho, partes iguales.\n  input taxpayers_sharing_deduction content integer\n  internal amount_per_child content money\n  internal sharing_share content decimal\n  output birth_adoption_or_foster_deduction content money\n\ndeclaration scope AndaluciaInternationalAdoptionDeduction:\n  # Art. 12.1: 600 euros por cada hijo adoptado en el ámbito internacional, en el período\n  # en que se inscribe la adopción en el Registro Civil.\n  input internationally_adopted_children_count content integer\n  # Art. 12.2: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 12.4: cuando sean dos los contribuyentes con derecho, partes iguales.\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal sharing_share content decimal\n  output international_adoption_deduction content money\n\ndeclaration scope AndaluciaSingleParentFamilyDeduction:\n  # Arts. 4 y 13.1: 100 euros para las madres o padres de familia monoparental a la\n  # fecha de devengo.\n  input single_parent_family content boolean\n  # Art. 13.1, párrafo segundo: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 13.2: la deducción se incrementa adicionalmente en 100 euros por cada\n  # ascendiente que conviva con la familia monoparental y genere el derecho al mínimo por\n  # ascendientes mayores de 75 años (arts. 59 y 61 LIRPF).\n  input cohabiting_ascendants_over_75_count content integer\n  # Art. 13.3: reglas de prorrateo, convivencia y límites de la normativa estatal\n  # (arts. 61 y 82 LIRPF): número de contribuyentes con derecho.\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal base_amount content money\n  internal ascendants_increment content money\n  internal sharing_share content decimal\n  output single_parent_family_deduction content money\n\ndeclaration scope AndaluciaLargeFamilyDeduction:\n  # Arts. 5.2 y 14.1: título de familia numerosa vigente a la fecha de devengo y\n  # categoría; 200 euros si es general y 400 euros si es especial.\n  input large_family_title content boolean\n  input large_family_special_category content boolean\n  # Art. 14.2: hermanos huérfanos en los supuestos de los párrafos d) y e) del art. 2.2\n  # de la Ley 40/2003, de 18 de noviembre.\n  input orphan_siblings_in_large_family content boolean\n  # Art. 14.3: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 14.4: cuando sean varios los contribuyentes con derecho, partes iguales.\n  input taxpayers_sharing_deduction content integer\n  internal entitlement_met content boolean\n  internal income_limit_met content boolean\n  internal base_amount content money\n  internal sharing_share content decimal\n  output large_family_deduction content money\n\ndeclaration scope AndaluciaEducationExpensesDeduction:\n  # Art. 15.1: 15 % de las cantidades satisfechas en el período por gastos de enseñanza\n  # escolar o extraescolar de idiomas, de informática o de ambas, con un máximo de 150\n  # euros anuales por cada descendiente. Un elemento por descendiente con derecho al\n  # mínimo por descendientes (art. 15.3) y por el gasto que este declarante ha satisfecho\n  # (art. 15.5), porque el tope es por descendiente (ADR 004 §8).\n  input descendant_education_expenses content list of money\n  # Art. 15.4: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal coefficient content decimal\n  internal maximum_deduction_per_descendant content money\n  # Cada sumando se acota en $0 y en su tope antes de sumar (ADR 003 §4.1 y §3.d.1).\n  internal deduction_per_descendant content list of money\n  output education_expenses_deduction content money\n\ndeclaration scope AndaluciaTaxpayerDisabilityDeduction:\n  # Arts. 3 y 16.1: 150 euros para los contribuyentes que tengan la consideración de\n  # personas con discapacidad (grado igual o superior al 33 por ciento).\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  # Art. 16.2: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  output taxpayer_disability_deduction content money\n\ndeclaration scope AndaluciaSpouseDisabilityDeduction:\n  # Art. 17.1: 100 euros cuando el cónyuge o la pareja inscrita en el Registro de Parejas\n  # de Hecho de Andalucía o en registro análogo no sea declarante por tributación\n  # individual y tenga un grado de discapacidad igual o superior al 65 por ciento.\n  input spouse_or_partner_disability_level content Fiscal_types.DisabilityLevel\n  input spouse_or_partner_files_individual_return content boolean\n  # Art. 17.2: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal spouse_requirement_met content boolean\n  internal income_limit_met content boolean\n  output spouse_disability_deduction content money\n\ndeclaration scope AndaluciaDisabledPersonAssistanceDeduction:\n  # Arts. 60 y 61 LIRPF y art. 18.1: 100 euros por persona con discapacidad que genere\n  # derecho al mínimo por discapacidad de descendientes o ascendientes. Las listas llegan\n  # depuradas por Minimo_personal (W1-11).\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  # Art. 18.1, párrafo segundo: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 18.2: reglas de prorrateo, convivencia y demás límites de los arts. 61 y 82\n  # LIRPF: número de contribuyentes con derecho.\n  input taxpayers_sharing_deduction content integer\n  internal disabled_persons_generating_allowance content integer\n  internal income_limit_met content boolean\n  internal amount_per_disabled_person content money\n  internal sharing_share content decimal\n  output disabled_person_assistance_deduction content money\n\ndeclaration scope AndaluciaDependentCareContributionsDeduction:\n  # Art. 18.3: 20 % del importe satisfecho a la Seguridad Social en concepto de cuota fija\n  # por cuenta del empleador o empleadora, con el límite de 500 euros anuales por\n  # contribuyente.\n  input social_security_household_employee_contributions content money\n  # Art. 18.3: personas con discapacidad que necesitan ayuda de terceras personas y\n  # generan derecho al mínimo por gastos de asistencia (art. 60.1, párrafo segundo,\n  # LIRPF).\n  input disabled_person_requires_third_party_assistance content boolean\n  # Art. 18.3, último párrafo: titular del hogar familiar con afiliación en Andalucía al\n  # Sistema Especial de Empleados del Hogar (hecho acreditado del llamador).\n  input household_family_title_holder_registered_in_andalusia content boolean\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output dependent_care_contributions_deduction content money\n\ndeclaration scope AndaluciaHouseholdEmploymentDeduction:\n  # Art. 19.1: 20 % del importe satisfecho a la Seguridad Social por la cotización de un\n  # empleado o empleada del hogar, con un límite máximo de 500 euros anuales.\n  input social_security_household_employee_contributions content money\n  # Art. 19.1.a): hijos que den derecho al mínimo por descendientes y rendimientos del\n  # trabajo o de actividades económicas del titular y, en su caso, de su cónyuge o pareja\n  # (ambos deben percibirlos).\n  input children_entitled_to_descendants_allowance content boolean\n  input title_holder_work_or_business_income content boolean\n  input spouse_or_partner_work_or_business_income content boolean\n  # Art. 19.1.b) y art. 61.3.ª LIRPF: edad igual o superior a 75 años del titular o de su\n  # cónyuge o pareja a la fecha de devengo.\n  input title_holder_birth_date content date\n  input spouse_or_partner_birth_date content optional of date\n  input accrual_date content date\n  # Art. 19.1: titular del hogar familiar con afiliación en Andalucía al Sistema Especial\n  # de Empleados del Hogar, y que la vivienda constituya su vivienda habitual.\n  input household_family_title_holder_registered_in_andalusia content boolean\n  internal title_holder_age content integer\n  internal spouse_or_partner_age content optional of integer\n  internal work_income_requirement_met content boolean\n  internal age_requirement_met content boolean\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output household_employment_deduction content money\n\ndeclaration scope AndaluciaCompanyInvestmentDeduction:\n  # Art. 20.1: 20 % de las cantidades invertidas en el período en la adquisición de\n  # acciones o participaciones sociales como consecuencia de acuerdos de constitución de\n  # sociedades o de ampliación de capital.\n  input investment_deduction_base content money\n  # Art. 20.3 a) a e): participación no superior al 40 por ciento del capital o de los\n  # derechos de voto, mantenimiento de tres años, ausencia de funciones ejecutivas o de\n  # dirección, escritura pública y domicilio y actividad económica en Andalucía con la\n  # plantilla exigida: hechos acreditados del llamador (ADR 003 §4.2).\n  input requirements_met content boolean\n  # Art. 20.4: sociedades creadas o participadas por universidades o centros de\n  # investigación; el 50 % con un límite de 12.000 euros.\n  input university_or_research_center_entity content boolean\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output company_investment_deduction content money\n\ndeclaration scope AndaluciaLegalDefenceExpensesDeduction:\n  # Art. 21.1: importe satisfecho en concepto de gastos de defensa jurídica derivados de\n  # la relación laboral en procedimientos judiciales de despido, extinción de contrato y\n  # reclamación de cantidades, con el límite de 200 euros.\n  input legal_defence_expenses content money\n  internal maximum_deduction content money\n  output legal_defence_expenses_deduction content money\n\ndeclaration scope AndaluciaEcologicalDonationsDeduction:\n  # Art. 22.1: 10 % de las cantidades donadas en el período a las entidades públicas\n  # dependientes de la Comunidad Autónoma de Andalucía o de corporaciones locales\n  # andaluzas y a las entidades sin fines lucrativos y beneficiarias del mecenazgo cuya\n  # finalidad exclusiva sea la defensa del medio ambiente.\n  input ecological_donations_amount content money\n  # Art. 22.2: el límite de deducción aplicable será de 150 euros.\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output ecological_donations_deduction content money\n\ndeclaration scope AndaluciaSportAndPhysicalActivityDeduction:\n  # Art. 22 bis.1: 15 % de las cantidades satisfechas en el período en concepto de cuotas\n  # de pertenencia o adhesión a gimnasios, centros deportivos, clubes deportivos,\n  # federaciones deportivas y secciones deportivas o de recreación deportiva.\n  input sport_activity_fees content money\n  # Art. 22 bis.2 y 22 bis.3: el importe máximo de la deducción es de 100 euros anuales\n  # por contribuyente, que la aplica en función de las cantidades que ha abonado.\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output sport_and_physical_activity_deduction content money\n\ndeclaration scope AndaluciaVeterinaryExpensesDeduction:\n  # Art. 22 ter.1 y 22 ter.2: 30 % de los gastos veterinarios derivados de la adquisición\n  # de animales de compañía o de la tenencia de perros de asistencia, con un importe\n  # máximo de 100 euros anuales por contribuyente.\n  input veterinary_expenses content money\n  # Art. 22 ter.2: los gastos solo son deducibles durante el año siguiente a la fecha de\n  # adquisición del animal, durante los tres años siguientes si se adquirió por adopción\n  # y durante todo el período de tenencia si es un perro de asistencia.\n  input animal_acquisition_or_adoption_date content date\n  input animal_adopted content boolean\n  input assistance_dog content boolean\n  input accrual_date content date\n  # Art. 22 ter.5.c): suma de la base imponible general y de la del ahorro del\n  # contribuyente.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 22 ter.6: la deducción solo es aplicable a las adquisiciones formalizadas a\n  # partir del 1 de enero de 2025, salvo los perros de asistencia.\n  internal qualifying_expense_period_met content boolean\n  internal income_limit_met content boolean\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output veterinary_expenses_deduction content money\n\ndeclaration scope AndaluciaCeliacDiseaseFamilyDeduction:\n  # Art. 22 quater.1: 100 euros por cada persona integrante del núcleo familiar que tenga\n  # enfermedad celíaca diagnosticada. Art. 22 quater.2: el núcleo familiar son el\n  # contribuyente, su cónyuge o pareja y las personas que le den derecho al mínimo por\n  # ascendientes o descendientes.\n  input celiac_family_members_count content integer\n  # Art. 22 quater.3: cuando dos o más contribuyentes tengan derecho por razón de una\n  # misma persona, el importe se distribuye por partes iguales.\n  input taxpayers_sharing_deduction content integer\n  internal amount_per_member content money\n  internal sharing_share content decimal\n  output celiac_disease_family_deduction content money\n\ndeclaration scope AndaluciaTaxLiability:\n  # Art. 56.3 LIRPF y art. 23 bis de la Ley 5/2021: el mínimo autonómico y el mínimo\n  # estatal antes de la modulación; su diferencia es el ajuste del art. 56.3.\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Arts. 50 y 56.2 LIRPF: bases liquidables general y del ahorro (W1-14).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas\n  # en los apartados 2, 3, 4 y 5 del artículo 68 de esta Ley». El otro 50 % ya lo resta\n  # el art. 67.1.b) a la cuota íntegra estatal (State_deductions, W1-16).\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas del capítulo I del título I de la Ley\n  # 5/2021 que el contribuyente aplica, cada una ya con sus límites y con las\n  # incompatibilidades resueltas por quien llama.\n  input regional_deductions content list of money\n  internal regional_half_of_article_68_deductions content money\n  internal regional_deductions_total content money\n  internal regional_net_tax_liability_before_floor content money\n  gross_tax_scope scope Andalucia_scale.AndaluciaGrossTax\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_net_tax_liability content money",
+    "catala_metadata_sha256": "b1086bb54ca2d926583af5138702c7bd906f7ded855c1ea6b6c6920af2f4fb87",
+    "module_order": [
+      "Andalucia_scale",
+      "Andalucia_minimum",
+      "Andalucia_housing_deductions",
+      "Andalucia_birth_and_adoption_deductions",
+      "Andalucia_family_deductions",
+      "Andalucia_education_deduction",
+      "Andalucia_disability_deductions",
+      "Andalucia_care_deductions",
+      "Andalucia_company_investment_deduction",
+      "Andalucia_legal_defence_and_donations_deductions",
+      "Andalucia_sport_veterinary_and_celiac_deductions",
+      "Andalucia_tax_liability"
+    ],
+    "frozen_at": "2026-12-10",
+    "rule": "El Planner congela el texto de los bloques `catala-metadata` de los doce módulos, en el orden de `module_order`, unidos por una línea en blanco y sin normalizar. La huella es el SHA-256 de esa cadena en UTF-8. Si un ticket declara su propia `catala_metadata`, la del ticket es la que se pega en el módulo y su huella la que acompaña al prompt."
+  },
+  "closing_interface": {
+    "ticket": "W2-AN-12",
+    "module_name": "Andalucia_tax_liability",
+    "scope": "AndaluciaTaxLiability",
+    "outputs": [
+      {
+        "name": "regional_general_gross_tax",
+        "type": "money"
+      },
+      {
+        "name": "regional_savings_gross_tax",
+        "type": "money"
+      },
+      {
+        "name": "regional_net_tax_liability",
+        "type": "money"
+      },
+      {
+        "name": "regional_allowance_adjustment",
+        "type": "money"
+      }
+    ],
+    "consumers": [
+      "Filing_obligation_and_modelo100.Modelo100StateReturn (W1-20): regional_general_gross_tax, regional_savings_gross_tax y regional_net_tax_liability",
+      "Minimo_personal.TotalPersonalAndFamilyAllowance (W1-11): regional_allowance_adjustment"
+    ]
+  },
+  "batch_order": {
+    "W2-A": "paralela: W2-AN-01 a W2-AN-11, archivos disjuntos",
+    "W2-B": "serial y posterior al merge de W2-A en main: W2-AN-12 (cierre de la comunidad)"
+  },
+  "conventions": [
+    "**Interfaz de salida común.** El scope de cierre de la comunidad es `Andalucia_tax_liability.AndaluciaTaxLiability` y expone exactamente cuatro salidas de tipo `money`: `regional_general_gross_tax` (cuota íntegra autonómica de la base liquidable general, arts. 73 y 74 LIRPF), `regional_savings_gross_tax` (la de la base del ahorro, arts. 73 y 76 LIRPF), `regional_net_tax_liability` (cuota líquida autonómica, art. 77 LIRPF) y `regional_allowance_adjustment` (ajuste del mínimo personal y familiar del art. 56.3 LIRPF). Son los `input` homónimos de `Filing_obligation_and_modelo100.Modelo100StateReturn` y de `Minimo_personal.TotalPersonalAndFamilyAllowance`.",
+    "**Escala autonómica con `Fiscal_math.ProgressiveScale`.** La tabla del art. 23 se transcribe con sus cuatro columnas, se declara como `list of Fiscal_math.ScaleBracket` y se aplica con el scope genérico. La cuota íntegra autonómica de cada base es escala aplicada a la base menos escala aplicada a la parte de la base que corresponde al mínimo autonómico (art. 74.1.1.º y 2.º para la general, art. 76.2.º para la del ahorro), el mismo esquema que el art. 63.1 estatal ya auditado en `State_gross_tax` (W1-15).",
+    "**Umbrales con su artículo.** Cada umbral de `boundary_thresholds` va como literal del BOE (importes con `$` en forma canónica, edades, porcentajes y conteos tal como los escribe la norma) y su artículo en `threshold_articles`. Solo son umbrales los límites con los que se compara una entrada (base imponible, renta, cantidades satisfechas) y los tipos de tramo de una escala; una cuantía fija que el scope devuelve (200, 400, 600, 150, 100 euros) va en `fixed_amounts` y no en `boundary_thresholds`.",
+    "**Clases de entrada estrictas.** Todos los tickets declaran `edge_classes_strict: true` y las clases de `scripts/check_boundaries.py` que su código puede necesitar; las que no aplican no se declaran. `zero_divisor_fields` va vacío porque los divisores del fragmento (`taxpayers_sharing_deduction`, `sharing_share`, `member`) están cubiertos por la lista por defecto de `scripts/check_boundaries.py`.",
+    "**Desigualdades, edades y prorrateos (ADR 003 y ADR 004).** «no sea superior a» y «no supere» son `<=`; «menor de 35 años» es `completed_age < 35` y «mayores de 65» y «igual o superior a 75 años» son `completed_age >= 65` y `>= 75`, con `Fiscal_types.CompletedAge` a la fecha de devengo (art. 61.3.ª LIRPF); los prorrateos «por partes iguales» se hacen en `decimal` y se convierten una sola vez.",
+    "**Redondeo único (ADR 003 §3.d y AGENTS.md §5.4).** Toda deducción con porcentajes, incrementos o prorrateos compone el coeficiente en `decimal` y convierte a `money` una sola vez, en el último producto; los topes, los suelos en `$0` y las sumas se aplican después, en `money`. Cada ticket lleva su cadena en `rounding_notes`.",
+    "**Toda deducción en cuota se acota en `$0`** (ADR 003 §4.1): una minoración nunca es negativa, aunque la entrada venga fuera de dominio.",
+    "**Precondiciones del llamador.** La calificación de vivienda protegida, el concepto de vivienda habitual (art. 2), la consideración de persona con discapacidad (art. 3), de familia monoparental (art. 4), de familia numerosa y su título (art. 5), de víctima de violencia doméstica (art. 6) o de víctima del terrorismo (art. 7), la cifra de población del municipio (art. 8), la justificación documental del art. 60 y los requisitos formales de los arts. 9.4 a 9.6 y 20.3 son hechos acreditados que el módulo recibe, no comprueba (ADR 003 §4.2).",
+    "**Límites de renta compartidos.** Los arts. 9.2, 10.1.a), 14.3, 16.2 y 17.2 comparten el límite de 25.000 euros (individual) y 30.000 (conjunta); los arts. 12.2, 13.1, 15.4, 18.1 y 22 ter.5.c) comparten el de 80.000 y 100.000. Cada scope recibe las bases y compara por su cuenta, porque los tickets de una misma tanda no pueden depender unos de otros (`docs/CATALA_1X_SPEC.md` §7); los dos límites se declaran además en `global_caps` para que el Integrador vea que condicionan varias deducciones.",
+    "**Dos tandas.** La tanda `W2-A` (W2-AN-01 a W2-AN-11) es paralela y de archivos disjuntos. La tanda `W2-B` (W2-AN-12) se ejecuta después de fusionar `W2-A` en `main`, porque el cierre usa `> Using Andalucia_scale`.",
+    "**Sin texto de 2027.** La norma fijada de Andalucía no contiene redacción con efectos 1 de enero de 2027 (cero coincidencias de «2027» en el fichero y `sources/README.md` no anota riesgo para esta comunidad): `excluded_2027_notes` va vacío."
+  ],
+  "incompatibilities": [
+    {
+      "article": "Andalucía 11.5",
+      "deductions": [
+        "AndaluciaBirthAdoptionOrFosterDeduction.birth_adoption_or_foster_deduction",
+        "AndaluciaInternationalAdoptionDeduction.international_adoption_deduction",
+        "AndaluciaLargeFamilyDeduction.large_family_deduction"
+      ],
+      "chooser": "contribuyente",
+      "basis": "por el mismo hijo nacido, adoptado o acogido en el período impositivo",
+      "rule": "Esta deducción es incompatible con la aplicación de la deducción autonómica por adopción de hijos en el ámbito internacional regulada en el artículo 12 y con la aplicación de la deducción para familia numerosa del artículo 14.",
+      "resolution": "Los tres scopes calculan y publican su deducción y ninguno elige: el llamador entrega $0 en las que no aplique y el cierre del art. 77.1.b) LIRPF resta solo la que llega (ADR 004 §2). La nota del BOE dice que la Ley 8/2025 renumeró este apartado como 4 (duda D-1).",
+      "tickets": [
+        "W2-AN-04",
+        "W2-AN-05"
+      ]
+    },
+    {
+      "article": "Andalucía 17.3",
+      "deductions": [
+        "AndaluciaTaxpayerDisabilityDeduction.taxpayer_disability_deduction",
+        "AndaluciaSpouseDisabilityDeduction.spouse_disability_deduction"
+      ],
+      "chooser": "contribuyente",
+      "basis": "cuando el contribuyente se aplica la deducción por su propia discapacidad",
+      "rule": "No tendrán derecho a aplicar esta deducción los contribuyentes con cónyuges o parejas de hecho con discapacidad que hayan aplicado la deducción prevista en el artículo anterior.",
+      "resolution": "El precepto no deja aplicar las dos: los dos scopes publican su deducción y el llamador entrega $0 en la del art. 17 cuando aplica la del art. 16, sin condición negativa dentro de ningún scope (AGENTS.md §1.2).",
+      "tickets": [
+        "W2-AN-07"
+      ]
+    },
+    {
+      "article": "Andalucía 19.3",
+      "deductions": [
+        "AndaluciaHouseholdEmploymentDeduction.household_employment_deduction",
+        "AndaluciaDependentCareContributionsDeduction.dependent_care_contributions_deduction"
+      ],
+      "chooser": "contribuyente",
+      "basis": "para la misma persona empleada del hogar",
+      "rule": "Esta deducción será incompatible con la deducción autonómica regulada en el apartado 3 del artículo 18, cuando se trate de la misma persona empleada la que dé derecho a la aplicación de ambas deducciones.",
+      "resolution": "Es la misma cotización la que da derecho a las dos deducciones: los dos scopes calculan y el llamador entrega $0 en una de ellas cuando la persona empleada es la misma (ADR 004 §2).",
+      "tickets": [
+        "W2-AN-08"
+      ]
+    }
+  ],
+  "global_caps": [
+    {
+      "article": "Andalucía 9.2 (texto citado), 10.1.a), 14.3, 16.2 y 17.2",
+      "scope": "declaracion",
+      "deductions": [
+        "AndaluciaPrimaryResidenceInvestmentDeduction.primary_residence_investment_deduction",
+        "AndaluciaPrimaryResidenceRentDeduction.primary_residence_rent_deduction",
+        "AndaluciaLargeFamilyDeduction.large_family_deduction",
+        "AndaluciaTaxpayerDisabilityDeduction.taxpayer_disability_deduction",
+        "AndaluciaSpouseDisabilityDeduction.spouse_disability_deduction"
+      ],
+      "rule": "Para la aplicación de la deducción es requisito que la suma de las bases imponibles general y del ahorro no sea superior a 25.000 euros, en tributación individual, o a 30.000 euros, en caso de tributación conjunta.",
+      "resolution": "Es un límite de renta que condiciona cinco deducciones de tres tickets distintos: cada scope recibe `general_tax_base` y `savings_tax_base` y compara la suma con `<=` (ADR 003 §1.1), porque los tickets de la tanda no pueden depender unos de otros (`docs/CATALA_1X_SPEC.md` §7). Condiciona W2-AN-03, W2-AN-05 y W2-AN-07.",
+      "tickets": [
+        "W2-AN-03",
+        "W2-AN-05",
+        "W2-AN-07"
+      ]
+    },
+    {
+      "article": "Andalucía 12.2 (texto citado), 13.1, 15.4, 18.1 y 22 ter.5.c)",
+      "scope": "declaracion",
+      "deductions": [
+        "AndaluciaInternationalAdoptionDeduction.international_adoption_deduction",
+        "AndaluciaSingleParentFamilyDeduction.single_parent_family_deduction",
+        "AndaluciaEducationExpensesDeduction.education_expenses_deduction",
+        "AndaluciaDisabledPersonAssistanceDeduction.disabled_person_assistance_deduction",
+        "AndaluciaVeterinaryExpensesDeduction.veterinary_expenses_deduction"
+      ],
+      "rule": "Tendrán derecho a aplicar esta deducción aquellos contribuyentes cuando la suma de las bases imponibles general y del ahorro no sea superior a 80.000 euros en caso de tributación individual o a 100.000 euros en caso de tributación conjunta.",
+      "resolution": "Segundo límite de renta compartido: condiciona cinco deducciones de cinco tickets distintos (W2-AN-04, W2-AN-05, W2-AN-06, W2-AN-08 y W2-AN-11). Cada scope recibe las bases y compara por su cuenta con `<=`; el ticket que lo necesite no puede depender del módulo de otro ticket de la misma tanda.",
+      "tickets": [
+        "W2-AN-04",
+        "W2-AN-05",
+        "W2-AN-06",
+        "W2-AN-08",
+        "W2-AN-11"
+      ]
+    },
+    {
+      "article": "Andalucía 15.1",
+      "scope": "descendiente",
+      "amount": "$150.00",
+      "deductions": [
+        "AndaluciaEducationExpensesDeduction.education_expenses_deduction"
+      ],
+      "rule": "Los contribuyentes tendrán derecho a aplicar en la cuota íntegra autonómica del impuesto sobre la renta de las personas físicas una deducción del 15% de las cantidades satisfechas en el periodo impositivo por los gastos de enseñanza escolar o extraescolar de idiomas, de informática o de ambas, con un máximo de 150 euros anuales por cada descendiente.",
+      "resolution": "El tope se agota por descendiente: la suma es `Σ min(15 % × gasto, 150,00)` de cada descendiente con derecho al mínimo por descendientes, con un solo redondeo por sumando (ADR 004 §8). El llamador entrega el gasto que cada declarante ha satisfecho (art. 15.5), de modo que el reparto no se hace dentro del scope.",
+      "tickets": [
+        "W2-AN-06"
+      ]
+    },
+    {
+      "article": "Andalucía 18.2 y 22 quater.3",
+      "scope": "unidad_familiar",
+      "deductions": [
+        "AndaluciaDisabledPersonAssistanceDeduction.disabled_person_assistance_deduction",
+        "AndaluciaCeliacDiseaseFamilyDeduction.celiac_disease_family_deduction"
+      ],
+      "rule": "Cuando dos o más contribuyentes tengan derecho a la aplicación de la deducción por razón de una misma persona, su importe se distribuirá por partes iguales. Cuando varios contribuyentes tengan derecho a la aplicación de la deducción prevista en el apartado 1 de este artículo, se estará a las reglas del prorrateo, convivencia y demás límites previstos en la normativa estatal del impuesto sobre la renta de las personas físicas.",
+      "resolution": "Las dos deducciones son por persona del núcleo familiar y se agotan una sola vez por persona: el número de contribuyentes con derecho a la misma persona llega como dato del llamador y el reparto se hace en `decimal` con un único redondeo final (ADR 003 §3.c.1).",
+      "tickets": [
+        "W2-AN-08",
+        "W2-AN-11"
+      ]
+    }
+  ],
+  "tickets": [
+    {
+      "id": "W2-AN-01",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_scale",
+      "title": "Escala autonómica del IRPF: cuota íntegra de la base general y del ahorro",
+      "articles": [
+        "Andalucía 23",
+        "LIRPF 74",
+        "LIRPF 76"
+      ],
+      "additional_articles": [
+        "LIRPF 56.2",
+        "LIRPF 73",
+        "LIRPF 75"
+      ],
+      "module_header": "> Module Andalucia_scale\n> Using Fiscal_types\n> Using Fiscal_math",
+      "source_lines": {
+        "escala_autonomica": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:523-538",
+        "escala_ahorro_art_76": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2668-2703",
+        "escala_autonomica_art_74": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2634-2655",
+        "anualidades_art_75": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2656-2667",
+        "minimo_art_56_2": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2100-2115"
+      },
+      "scopes": [
+        "AndaluciaMinimumAllocation",
+        "AndaluciaGeneralScale",
+        "AndaluciaSavingsScale",
+        "AndaluciaGrossTax"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$13,000.00",
+        "$21,100.00",
+        "$35,200.00",
+        "$60,000.00",
+        "$6,000.00",
+        "$50,000.00",
+        "$200,000.00",
+        "$300,000.00",
+        "9,5 %",
+        "12 %",
+        "15 %",
+        "18,5 %",
+        "22,5 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 23, primer tramo «Base liquidable – Hasta euros» y art. 76.1.º LIRPF",
+        "$13,000.00": "art. 23, tramo 1 «Resto base liquidable – Hasta euros»",
+        "$21,100.00": "art. 23, tramo 2 «Base liquidable – Hasta euros» y «Resto» del tramo 1",
+        "$35,200.00": "art. 23, tramo 3 «Base liquidable – Hasta euros»",
+        "$60,000.00": "art. 23, tramo 4 «Base liquidable – Hasta euros» y «Resto» del tramo 3",
+        "$6,000.00": "art. 76.1.º LIRPF, tramo 1 «Resto base liquidable del ahorro – Hasta euros»",
+        "$50,000.00": "art. 76.1.º LIRPF, tramo 2 «Base liquidable del ahorro – Hasta euros»",
+        "$200,000.00": "art. 76.1.º LIRPF, tramo 3 «Base liquidable del ahorro – Hasta euros»",
+        "$300,000.00": "art. 76.1.º LIRPF, tramo 4 «Base liquidable del ahorro – Hasta euros»",
+        "9,5 %": "art. 23, tramo 1 «Tipo aplicable – Porcentaje»",
+        "12 %": "art. 23, tramo 2 «Tipo aplicable – Porcentaje»",
+        "15 %": "art. 23, tramo 3 «Tipo aplicable – Porcentaje» y art. 76.1.º LIRPF, tramo 5",
+        "18,5 %": "art. 23, tramo 4 «Tipo aplicable – Porcentaje»",
+        "22,5 %": "art. 23, tramo 5 «En adelante», «Tipo aplicable – Porcentaje»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaMinimumAllocation",
+          "name": "regional_minimum_in_general_base",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaMinimumAllocation",
+          "name": "regional_minimum_in_savings_base",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "regional_general_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "AndaluciaSavingsScale",
+          "name": "regional_savings_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "AndaluciaSavingsScale",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaGrossTax",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaGrossTax",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaGrossTax",
+          "name": "regional_gross_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaMinimumAllocation",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaMinimumAllocation",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AndaluciaSavingsScale",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaSavingsScale",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-AN-02",
+          "from_scope": "AndaluciaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "AndaluciaGeneralScale",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        }
+      ],
+      "rounding_notes": [
+        "La cuota es una resta de dos importes de escala: ambos son importes legales (`scale_gross_tax` de `Fiscal_math.ProgressiveScale`, que ya redondea al céntimo) y la resta es exacta; no hay cadena en `decimal` que arrastrar (ADR 003 §3.c.2).",
+        "`regional_general_average_tax_rate` se calcula en `decimal` y se redondea una sola vez a cuatro decimales de fracción (`Decimal.round_to_decimal`, ADR 003 §3.e.2); es un tipo, no un importe.",
+        "`AndaluciaMinimumAllocation` no multiplica ni divide: solo resta importes en `money` y acota con `Money.max`/`Money.min` (art. 56.2 LIRPF)."
+      ],
+      "notes": [
+        "Copia literal de la tabla del art. 23 con sus cuatro columnas, incluida la de «Cuota íntegra – Euros». Cada límite pertenece al tramo inferior: la columna cierra al céntimo (13.000 × 9,5 % = 1.235,00; 8.100 × 12 % = 972,00 y 1.235,00 + 972,00 = 2.207,00; 14.100 × 15 % = 2.115,00 y 2.207,00 + 2.115,00 = 4.322,00; 24.800 × 18,5 % = 4.588,00 y 4.322,00 + 4.588,00 = 8.910,00), que es la prueba aritmética de ADR 003 §1.2.",
+        "La tabla se declara como `list of Fiscal_math.ScaleBracket` y se aplica con `Fiscal_math.ProgressiveScale`: ningún módulo declara un tipo de escala propio (docs/GLOSSARY.md § Aritmética fiscal).",
+        "La cuota íntegra autonómica de la base general es `escala(base) − escala(parte de la base correspondiente al mínimo autonómico)` (art. 74.1.1.º y 2.º LIRPF), el mismo esquema que el art. 63.1 estatal ya modelado en `State_gross_tax.StateGeneralScale` (W1-15).",
+        "El art. 75 LIRPF (anualidades por alimentos) es la versión autonómica del art. 64 estatal: escala aplicada por separado a las anualidades y al resto, mínimo incrementado en 1.980 euros y suelo en $0 «sin que pueda resultar negativa como consecuencia de tal minoración». Se calca la estructura ya auditada de `StateGeneralScale`, cambiando el mínimo estatal por el autonómico.",
+        "La escala del ahorro (art. 76 LIRPF) no es competencia de la Comunidad Autónoma: se transcribe la del texto estatal fijado (6.000, 50.000, 200.000 y 300.000 euros; 9,5 %, 10,5 %, 11,5 %, 13,5 % y 15 %), modulada por la parte del mínimo autonómico que corresponde a la base del ahorro (art. 56.2 LIRPF).",
+        "El art. 78 LIRPF, que regulaba el tramo autonómico de la deducción por inversión en vivienda habitual, está suprimido con efectos 1 de enero de 2013: en 2026 no hay tramo estatal que sumar a la deducción del art. 9 de la Ley 5/2021.",
+        "`AndaluciaGrossTax` publica la cuota íntegra autonómica del art. 73 LIRPF, que es la magnitud que necesita el cierre del art. 77 (W2-AN-12).",
+        "El tipo medio del art. 74.2 se devuelve como fracción en [0, 1] y `Absent` con base cero (ADR 003 §3.e.2 y §3.e.4, divergencias D-4 y D-5).",
+        "Precondición del llamador: `general_taxable_base` puede ser negativa (arts. 48.a y 50.3 LIRPF) y la escala se aplica a la parte positiva; el contrato de `AndaluciaMinimumAllocation` documenta ese caso, igual que `StateGrossTax.minimum_in_general_base`."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_scale_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaMinimumAllocation:\n  # Art. 56.2 LIRPF: el mínimo personal y familiar forma parte primero de la base\n  # liquidable general y, por el resto, de la del ahorro.\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 23 bis de la Ley 5/2021: mínimo personal y familiar autonómico.\n  input regional_personal_and_family_allowance content money\n  internal minimum_not_in_general_base content money\n  output regional_minimum_in_general_base content money\n  output regional_minimum_in_savings_base content money\n\ndeclaration scope AndaluciaGeneralScale:\n  # Art. 23 de la Ley 5/2021: escala autonómica de la base liquidable general.\n  # Art. 74.1.1.º LIRPF: se aplican los tipos aprobados por la Comunidad.\n  input general_taxable_base content money\n  # Art. 23 bis de la Ley 5/2021: mínimo autonómico total.\n  input regional_personal_and_family_allowance content money\n  # Art. 74.1.2.º LIRPF: parte de la base liquidable general correspondiente al mínimo.\n  input regional_minimum_in_general_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k) y derecho\n  # de los hijos al mínimo por descendientes del art. 58.\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  internal food_annuities_allowance_increase content money\n  internal art_75_minimum_subtraction_base content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  food_annuities_scale scope Fiscal_math.ProgressiveScale\n  remaining_general_base_scale scope Fiscal_math.ProgressiveScale\n  art_75_minimum_scale scope Fiscal_math.ProgressiveScale\n  # La cuota es la resta de dos importes de escala ya redondeados al céntimo por\n  # `Fiscal_math.ProgressiveScale`, sin cadena en `decimal` (ADR 003 §3.c.2).\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output regional_general_gross_tax content money\n  # Art. 74.2 LIRPF: tipo medio general autonómico «expresado con dos decimales», como\n  # fracción en [0, 1] (ADR 003 §3.e.2) y `Absent` si la base liquidable general es cero\n  # (ADR 003 §3.e.4).\n  output regional_general_average_tax_rate content optional of decimal\n\ndeclaration scope AndaluciaSavingsScale:\n  # Art. 76 LIRPF: la escala del ahorro no es competencia autonómica; se aplica la del\n  # texto estatal fijado, modulada por el mínimo del art. 56.3.\n  input savings_taxable_base content money\n  # Art. 56.2 y 76.2.º LIRPF: parte de la base liquidable del ahorro correspondiente al\n  # mínimo autonómico.\n  input regional_minimum_in_savings_base content money\n  internal regional_savings_scale_tax content money\n  internal regional_savings_minimum_tax content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  output regional_savings_scale content list of Fiscal_math.ScaleBracket\n  output regional_savings_gross_tax content money\n\ndeclaration scope AndaluciaGrossTax:\n  # Art. 73 LIRPF: «La cuota íntegra autonómica del Impuesto será la suma de las cuantías\n  # resultantes de aplicar los tipos de gravamen, a los que se refieren los artículos 74 y\n  # 76 de esta Ley, a la base liquidable general y del ahorro, respectivamente».\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 23 bis de la Ley 5/2021: mínimo autonómico.\n  input regional_personal_and_family_allowance content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  minimum_allocation_scope scope AndaluciaMinimumAllocation\n  general_scale_scope scope AndaluciaGeneralScale\n  savings_scale_scope scope AndaluciaSavingsScale\n  # Parte de cada base que corresponde al mínimo autonómico (art. 56.2), tal como la\n  # reparte `AndaluciaMinimumAllocation`, para alimentar las dos escalas.\n  internal regional_minimum_in_general_base content money\n  internal regional_minimum_in_savings_base content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money",
+      "catala_metadata_sha256": "f710ab1949f0d126d50be1a6dffead08423e4ebf69db49a524c30f57692f32b9",
+      "scope_count": 4
+    },
+    {
+      "id": "W2-AN-02",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_minimum",
+      "title": "Mínimo personal y familiar autonómico: contribuyente, descendientes, ascendientes y discapacidad",
+      "articles": [
+        "Andalucía 23 bis"
+      ],
+      "additional_articles": [
+        "LIRPF 57",
+        "LIRPF 58",
+        "LIRPF 59",
+        "LIRPF 60",
+        "LIRPF 61"
+      ],
+      "module_header": "> Module Andalucia_minimum\n> Using Fiscal_types\n> Using Minimo_personal",
+      "source_lines": {
+        "minimo_autonomico": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:539-590",
+        "minimos_estatales": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2116-2131",
+        "prorrateo_art_61_1": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2204-2229"
+      },
+      "scopes": [
+        "AndaluciaTaxpayerAllowance",
+        "AndaluciaDescendantsAllowance",
+        "AndaluciaAscendantsAllowance",
+        "AndaluciaDisabilityAllowance",
+        "AndaluciaPersonalAndFamilyAllowance"
+      ],
+      "boundary_thresholds": [
+        "65 años",
+        "75 años",
+        "tres años",
+        "33 %",
+        "65 %"
+      ],
+      "threshold_articles": {
+        "65 años": "art. 23 bis.Uno.b) «edad superior a 65 años» y art. 23 bis.Cuatro (grado igual o superior al 65 por ciento)",
+        "75 años": "art. 23 bis.Uno.b) «si la edad es superior a 75 años» y art. 23 bis.Tres.b)",
+        "tres años": "art. 23 bis.Dos.b) «cuando el descendiente sea menor de tres años»",
+        "33 %": "art. 3 y art. 60.3 LIRPF (grado igual o superior al 33 por ciento)",
+        "65 %": "art. 23 bis.Cuatro.a).1.º y 2.º y b).1.º y 2.º (grado igual o superior al 65 por ciento)"
+      },
+      "fixed_amounts": [
+        "$5,790.00",
+        "$1,200.00",
+        "$1,460.00",
+        "$2,510.00",
+        "$2,820.00",
+        "$4,170.00",
+        "$4,700.00",
+        "$2,920.00",
+        "$3,130.00",
+        "$9,390.00"
+      ],
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaTaxpayerAllowance",
+          "name": "regional_taxpayer_personal_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaDescendantsAllowance",
+          "name": "regional_descendants_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaAscendantsAllowance",
+          "name": "regional_ascendants_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaDisabilityAllowance",
+          "name": "regional_contributor_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaDisabilityAllowance",
+          "name": "regional_descendants_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaDisabilityAllowance",
+          "name": "regional_ascendants_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaDisabilityAllowance",
+          "name": "regional_disability_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaPersonalAndFamilyAllowance",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaDescendantsAllowance",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants",
+          "status": "mismatch",
+          "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`: el Integrador debe añadirla para que el contrato quede declarado por las dos partes."
+        },
+        {
+          "scope": "AndaluciaAscendantsAllowance",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingAscendants",
+          "from_name": "allowance_generating_ascendants",
+          "status": "mismatch",
+          "note": "Mismo hueco que `allowance_generating_descendants`: existe en el módulo de W1-11 y no figura en su `produces`."
+        },
+        {
+          "scope": "AndaluciaDisabilityAllowance",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants",
+          "status": "mismatch",
+          "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`."
+        },
+        {
+          "scope": "AndaluciaDisabilityAllowance",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingAscendants",
+          "from_name": "allowance_generating_ascendants",
+          "status": "mismatch",
+          "note": "Mismo hueco que `allowance_generating_descendants`."
+        }
+      ],
+      "rounding_notes": [
+        "Los importes por descendiente, ascendiente y discapacidad son cuantías legales en `money`: se suman tal cual.",
+        "El prorrateo del art. 61.1.ª, 2.ª y 3.ª LIRPF se compone en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.c.1 y §3.d.1).",
+        "`contributor_assistance_expenses` (3.130 euros del art. 23 bis.Cuatro.a).2.º) se suma en `money`: es una cuantía legal, no un producto."
+      ],
+      "notes": [
+        "El art. 23 bis sustituye las cuantías de los arts. 57 a 60 LIRPF, no sus supuestos: las listas de descendientes y ascendientes llegan ya depuradas por `Minimo_personal` (W1-11) con los requisitos de derecho al mínimo.",
+        "Cuantías del mínimo del contribuyente: 5.790 euros y, si la edad es superior a 65 años, 1.200 euros más; si es superior a 75, otros 1.460 euros.",
+        "Cuantías por descendiente: 2.510, 2.820, 4.170 y 4.700 euros por el cuarto y siguientes, con 2.920 euros más si el descendiente es menor de tres años (art. 23 bis.Dos.b).",
+        "Cuantías por ascendiente: 1.200 euros, con 1.460 euros más si es mayor de 75 años (art. 23 bis.Tres).",
+        "Cuantías por discapacidad: 3.130 euros y 9.390 euros con grado igual o superior al 65 por ciento, por el contribuyente y por cada ascendiente o descendiente, con 3.130 euros más en el supuesto del párrafo segundo de los apartados 1 y 2 del art. 60 LIRPF (gastos de asistencia), que entra como `contributor_requires_assistance_or_reduced_mobility`.",
+        "ADR 004 §4: el art. 61.4.ª LIRPF sustituye la cuantía del mínimo por descendientes o ascendientes fallecido en el período (2.400 euros, o 1.150 euros para ascendientes); el art. 23 bis no fija cuantía propia para ese supuesto, así que el módulo la aplica desde la lista depurada de W1-11 y no toca el mínimo por discapacidad de esa persona.",
+        "ADR 004 §5: el aumento de 2.920 euros del art. 23 bis.Dos.b) se aplica también en la ventana de adopción o acogimiento del art. 58.2, párrafo segundo, LIRPF, porque el art. 23 bis sustituye cuantías y no supuestos.",
+        "`AndaluciaPersonalAndFamilyAllowance` publica el mínimo total, que es el input homónimo de `Andalucia_scale` (W2-AN-01) y del cierre (W2-AN-12).",
+        "Precondición del llamador: la lista de descendientes y ascendientes llega ordenada por el ordinal que el art. 58 y el art. 59 LIRPF asignan y sin miembros duplicados."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_minimum_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaTaxpayerAllowance:\n  # Arts. 57 y 61.3.ª LIRPF: la edad se determina a la fecha de devengo.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  internal taxpayer_age content integer\n  output regional_taxpayer_personal_allowance content money\n\ndeclaration scope AndaluciaDescendantsAllowance:\n  # Arts. 58 y 61 LIRPF: la lista llega ya depurada por Minimo_personal\n  # (AllowanceGeneratingDescendants, W1-11) con los requisitos de derecho al mínimo,\n  # así que este módulo solo sustituye las cuantías del art. 23 bis.Dos.\n  input accrual_date content date\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  # Aumento del art. 23 bis.Dos.b): 2.920 euros cuando el descendiente es menor de tres\n  # años o cuando se está en la ventana de adopción o acogimiento del art. 58.2, párrafo\n  # segundo, de la LIRPF (el art. 23 bis sustituye cuantías, no supuestos).\n  internal regional_descendant_amounts content list of money\n  # Prorrateo del art. 61.1.ª en `decimal`, con un único redondeo final (ADR 003 §3.c.1).\n  internal regional_descendants_prorated_amounts content list of decimal\n  output regional_descendants_allowance content money\n\ndeclaration scope AndaluciaAscendantsAllowance:\n  # Arts. 59 y 61 LIRPF: la lista llega depurada por Minimo_personal\n  # (AllowanceGeneratingAscendants, W1-11); las cuantías son las del art. 23 bis.Tres.\n  input accrual_date content date\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal regional_ascendant_amounts content list of money\n  internal regional_ascendants_prorated_amounts content list of decimal\n  output regional_ascendants_allowance content money\n\ndeclaration scope AndaluciaDisabilityAllowance:\n  # Art. 23 bis.Cuatro de la Ley 5/2021 y art. 60 LIRPF.\n  input contributor_disability_level content Fiscal_types.DisabilityLevel\n  input contributor_requires_assistance_or_reduced_mobility content boolean\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  internal contributor_disability_minimum content money\n  internal contributor_assistance_expenses content money\n  internal disability_descendants content list of Minimo_personal.Descendant\n  internal disability_ascendants content list of Minimo_personal.Ascendant\n  internal descendants_prorated_disability_amounts content list of decimal\n  internal ascendants_prorated_disability_amounts content list of decimal\n  output regional_contributor_disability_allowance content money\n  output regional_descendants_disability_allowance content money\n  output regional_ascendants_disability_allowance content money\n  output regional_disability_allowance content money\n\ndeclaration scope AndaluciaPersonalAndFamilyAllowance:\n  input regional_taxpayer_personal_allowance content money\n  input regional_descendants_allowance content money\n  input regional_ascendants_allowance content money\n  input regional_disability_allowance content money\n  output regional_personal_and_family_allowance content money",
+      "catala_metadata_sha256": "e554c2383375960bb2fdd6c1148164108cabe0e11c8e7e2e973896d0cab8cfe4",
+      "scope_count": 5
+    },
+    {
+      "id": "W2-AN-03",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_housing_deductions",
+      "title": "Deducciones por vivienda habitual: inversión (protegida y jóvenes) y alquiler",
+      "articles": [
+        "Andalucía 9",
+        "Andalucía 10"
+      ],
+      "additional_articles": [
+        "Andalucía 2",
+        "LIRPF 68.1 (redacción de 2012)",
+        "LIRPF 61.3"
+      ],
+      "module_header": "> Module Andalucia_housing_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "inversion_vivienda_habitual": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:243-266",
+        "alquiler_vivienda_habitual": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:267-288",
+        "concepto_vivienda_habitual": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:179-200",
+        "inversion_estatal_2012": "sources/aux/2012/BOE-A-2006-20764.pre2013-898f5be7b355.md (art. 68.1)"
+      },
+      "scopes": [
+        "AndaluciaPrimaryResidenceInvestmentDeduction",
+        "AndaluciaPrimaryResidenceRentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$25,000.00",
+        "$30,000.00",
+        "$9,040.00",
+        "$1,200.00",
+        "$1,500.00",
+        "35 años",
+        "65 años"
+      ],
+      "threshold_articles": {
+        "$25,000.00": "art. 9.2 y art. 10.1.a), «no sea superior a 25.000 euros, en tributación individual»",
+        "$30,000.00": "art. 9.2 y art. 10.1.a), «o a 30.000 euros, en caso de tributación conjunta»",
+        "$9,040.00": "art. 9.3, «La base máxima de esta deducción será de 9.040 euros anuales»",
+        "$1,200.00": "art. 10.1, «con un límite máximo de 1.200 euros anuales»",
+        "$1,500.00": "art. 10.2, «con el límite de 1.500 euros anuales»",
+        "35 años": "art. 9.1.b) «Que el adquirente sea menor de 35 años» y art. 10.1 «menores de 35 años»",
+        "65 años": "art. 10.1 «o mayores de 65 años»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaPrimaryResidenceInvestmentDeduction",
+          "name": "primary_residence_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaPrimaryResidenceRentDeduction",
+          "name": "primary_residence_rent_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaPrimaryResidenceInvestmentDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaPrimaryResidenceInvestmentDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AndaluciaPrimaryResidenceRentDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaPrimaryResidenceRentDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "La deducción es un solo producto: `$1.00 * (decimal of base * coeficiente)` con la base ya acotada en su máximo legal; el resultado se acota en `$0` y en nada más (ADR 003 §3.c.1, §3.d.1 y §4.1).",
+        "`maximum_deduction_base` y `maximum_deduction` son importes legales en `money` y se aplican con `Money.min` sobre la base, no sobre el producto."
+      ],
+      "notes": [
+        "Art. 9.1: la deducción es del 6 por ciento de las cantidades satisfechas por la adquisición o rehabilitación de la vivienda habitual, y exige que la vivienda sea protegida o que el adquirente sea menor de 35 años a la fecha de devengo.",
+        "Art. 9.3: la base máxima es de 9.040 euros anuales y el resto de requisitos se leen de la redacción estatal del art. 68.1 LIRPF vigente a 31 de diciembre de 2012, que está fijada en `sources/aux/2012/` (entrada `LIRPF_35_2006_PRE2013`). En esa redacción la deducción solo fija una base máxima de 9.040 euros, sin límite en euros distinto de ella: el módulo congela base máxima = límite máximo (duda D-4).",
+        "Art. 9.4 a 9.6: los supuestos de nulidad matrimonial, divorcio o separación judicial, la compra habiendo disfrutado de la deducción por viviendas anteriores, la reinversión y el concepto de rehabilitación son hechos y circunstancias que el llamador aporta ya resueltos (ADR 003 §4.2); el módulo recibe las cantidades que dan derecho a la deducción.",
+        "Art. 10.1: 15 por ciento de las cantidades satisfechas por el alquiler de la vivienda habitual, con un límite de 1.200 euros anuales, para menores de 35 años, mayores de 65 años, víctimas de violencia doméstica y víctimas del terrorismo o personas afectadas. Art. 10.2: para las personas con discapacidad el límite es de 1.500 euros.",
+        "Art. 10.4: cuando haya más de un contribuyente con derecho, cada declarante aplica la deducción «sobre la base de las cantidades que cada declarante hubiera satisfecho, con los límites máximos de deducción previstos en los apartados 1 y 2, para cada caso»: la base y el tope son por declarante, así que el módulo no prorratea (duda D-3).",
+        "Art. 10.1.b) (identificación del arrendador con su NIF) y la acreditación de la condición de víctima (arts. 6 y 7) son hechos acreditados del llamador: el módulo recibe booleanos y no los comprueba.",
+        "Los umbrales de edad se miden con `Fiscal_types.CompletedAge` a la fecha de devengo (art. 61.3.ª LIRPF y ADR 003 §1.3); «menor de 35 años» es `completed_age < 35` y «mayores de 65 años» es `completed_age >= 65`."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_housing_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaPrimaryResidenceInvestmentDeduction:\n  # Art. 9.1: deducción del 6 % de las cantidades satisfechas en el período impositivo\n  # por la adquisición o rehabilitación de la vivienda habitual.\n  input housing_investment_amounts content money\n  # Art. 9.1.a): la vivienda tiene la calificación de protegida conforme a la normativa\n  # de la Comunidad Autónoma de Andalucía.\n  input protected_housing content boolean\n  # Art. 9.1.b) y art. 61.3.ª LIRPF: «menor de 35 años» a la fecha de devengo. En\n  # tributación conjunta basta uno de los cónyuges y en las familias monoparentales el\n  # padre o la madre (art. 9.1.b), párrafo segundo): el llamador pasa la fecha de\n  # nacimiento de quien cumple el requisito.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Art. 9.2: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal taxpayer_age content integer\n  internal age_requirement_met content boolean\n  internal income_limit_met content boolean\n  # Art. 9.3: base máxima de 9.040 euros anuales, que es también el límite máximo de la\n  # deducción en la redacción estatal vigente a 31 de diciembre de 2012 (art. 68.1\n  # LIRPF, instantánea LIRPF_35_2006_PRE2013).\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  output primary_residence_investment_deduction content money\n\ndeclaration scope AndaluciaPrimaryResidenceRentDeduction:\n  # Art. 10.1: deducción del 15 % de las cantidades satisfechas en el período por el\n  # alquiler de la vivienda habitual, con un límite máximo de 1.200 euros anuales.\n  input rent_deduction_base content money\n  # Art. 10.1 y art. 61.3.ª LIRPF: menor de 35 años o mayor de 65 años a la fecha de\n  # devengo; en tributación conjunta basta uno de los cónyuges o el padre o la madre de\n  # la familia monoparental (art. 10.3): el llamador pasa la fecha de nacimiento de quien\n  # cumple el requisito.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Art. 10.1: víctima de violencia doméstica (art. 6) o víctima del terrorismo y\n  # personas afectadas (art. 7).\n  input victim_of_domestic_violence content boolean\n  input victim_of_terrorism_or_affected_person content boolean\n  # Art. 10.1.b): el contribuyente identifica al arrendador con su NIF en la\n  # autoliquidación (hecho acreditado del llamador, ADR 003 §4.2).\n  input landlord_tax_identification_number_provided content boolean\n  # Art. 10.2: persona con discapacidad; el límite de la deducción pasa a 1.500 euros\n  # anuales.\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  # Art. 10.1.a): suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal taxpayer_age content integer\n  internal subjective_requirement_met content boolean\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output primary_residence_rent_deduction content money",
+      "catala_metadata_sha256": "9a42a0f14067f8b3914c6cc4b78860a68becdd825a5220539b06dc8f013eb32f",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-AN-04",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_birth_and_adoption_deductions",
+      "title": "Deducciones por nacimiento, adopción, acogimiento familiar y adopción internacional",
+      "articles": [
+        "Andalucía 11",
+        "Andalucía 12"
+      ],
+      "additional_articles": [
+        "Andalucía 5",
+        "Andalucía 8",
+        "LIRPF 58"
+      ],
+      "module_header": "> Module Andalucia_birth_and_adoption_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "nacimiento_adopcion_acogimiento": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:289-308",
+        "adopcion_internacional": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:309-318",
+        "municipios_despoblacion": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:233-242"
+      },
+      "scopes": [
+        "AndaluciaBirthAdoptionOrFosterDeduction",
+        "AndaluciaInternationalAdoptionDeduction"
+      ],
+      "boundary_thresholds": [
+        "$80,000.00",
+        "$100,000.00",
+        "3.000 habitantes",
+        "90 días"
+      ],
+      "threshold_articles": {
+        "$80,000.00": "art. 12.2, «no sea superior a 80.000 euros, en caso de tributación individual»",
+        "$100,000.00": "art. 12.2, «o a 100.000 euros, en caso de tributación conjunta»",
+        "3.000 habitantes": "art. 8.1, «aquellos cuya cifra de población sea de menos de 3.000 habitantes», y art. 11.2",
+        "90 días": "art. 11.6, «será necesario que el menor conviva con el contribuyente al menos 90 días durante el período impositivo»"
+      },
+      "fixed_amounts": [
+        "$200.00",
+        "$400.00",
+        "$600.00"
+      ],
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaBirthAdoptionOrFosterDeduction",
+          "name": "birth_adoption_or_foster_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaInternationalAdoptionDeduction",
+          "name": "international_adoption_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaInternationalAdoptionDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaInternationalAdoptionDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "La cuantía por hijo y el reparto por partes iguales se componen en `decimal` y se convierten a `money` una sola vez (ADR 003 §3.c.1 y §3.d.1); el resultado se acota en `$0` (ADR 003 §4.1).",
+        "Los importes de 200, 400 y 600 euros y el incremento de 200 euros son cuantías legales en `money`."
+      ],
+      "notes": [
+        "Art. 11.1: 200 euros por cada hijo nacido o adoptado y por cada menor en régimen de acogimiento familiar simple, permanente o preadoptivo, administrativo o judicial. Art. 11.2: 400 euros si el contribuyente reside en un municipio con problemas de despoblación (art. 8: menos de 3.000 habitantes).",
+        "Art. 11.3: en los partos, adopciones o acogimientos múltiples «la cuantía correspondiente de la deducción se incrementará en 200 euros por cada hijo o, en su caso, por cada menor»: el incremento es por hijo, de modo que con dos gemelos son 400 euros por cada uno.",
+        "Art. 11.4: cuando sean dos los contribuyentes con derecho, el importe se distribuye por partes iguales (duda D-1, por la nota de renumeración de la Ley 8/2025).",
+        "Art. 11.5: la deducción es incompatible con la del art. 12 y con la del art. 14; se declara en `incompatibilities` del fragmento y el llamador entrega $0 en las que no aplique (ADR 004 §2).",
+        "Art. 11.6: el acogimiento exige que el contribuyente no haya recibido ayudas de la Administración de la Comunidad Autónoma vinculadas al acogimiento y que el menor conviva al menos 90 días en el período; el acogimiento preadoptivo no da derecho cuando se produce la adopción en el período. El contador de hijos con derecho llega ya depurado por el llamador.",
+        "Art. 12.1: 600 euros por cada hijo adoptado en el ámbito internacional, en el período en que se inscribe la adopción en el Registro Civil; art. 12.2: límite de bases imponibles de 80.000 euros en individual y 100.000 en conjunta; art. 12.4: partes iguales entre dos contribuyentes con derecho."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_birth_and_adoption_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_birth_and_adoption_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaBirthAdoptionOrFosterDeduction:\n  # Art. 11.1: 200 euros por cada hijo nacido o adoptado y por cada menor en régimen de\n  # acogimiento familiar simple, permanente o preadoptivo, administrativo o judicial. El\n  # llamador excluye los supuestos que no dan derecho: ayudas de la Administración\n  # vinculadas al acogimiento, convivencia inferior a 90 días y acogimiento preadoptivo\n  # con adopción en el período (art. 11.6).\n  input qualifying_births_adoptions_or_foster_placements content integer\n  # Art. 11.2 y art. 8: 400 euros si el contribuyente reside en un municipio con\n  # problemas de despoblación (cifra de población inferior a 3.000 habitantes).\n  input municipality_population content integer\n  # Art. 11.3: partos, adopciones o acogimientos múltiples; la cuantía correspondiente se\n  # incrementa en 200 euros por cada hijo o menor.\n  input multiple_birth_adoption_or_foster_placement content boolean\n  # Art. 11.4: cuando sean dos los contribuyentes con derecho, partes iguales.\n  input taxpayers_sharing_deduction content integer\n  internal amount_per_child content money\n  internal sharing_share content decimal\n  output birth_adoption_or_foster_deduction content money\n\ndeclaration scope AndaluciaInternationalAdoptionDeduction:\n  # Art. 12.1: 600 euros por cada hijo adoptado en el ámbito internacional, en el período\n  # en que se inscribe la adopción en el Registro Civil.\n  input internationally_adopted_children_count content integer\n  # Art. 12.2: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 12.4: cuando sean dos los contribuyentes con derecho, partes iguales.\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal sharing_share content decimal\n  output international_adoption_deduction content money",
+      "catala_metadata_sha256": "493d02e34ed46a7edd3a9321aebdccb85df08bb6cfb2256f0eaa707fe6f0e409",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-AN-05",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_family_deductions",
+      "title": "Deducciones por familia monoparental (con ascendientes mayores de 75 años) y por familia numerosa",
+      "articles": [
+        "Andalucía 13",
+        "Andalucía 14"
+      ],
+      "additional_articles": [
+        "Andalucía 4",
+        "Andalucía 5",
+        "LIRPF 59",
+        "LIRPF 61"
+      ],
+      "module_header": "> Module Andalucia_family_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "familia_monoparental": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:319-328",
+        "familia_numerosa": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:329-338",
+        "concepto_familia_monoparental": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:209-216",
+        "concepto_familia_numerosa": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:217-222"
+      },
+      "scopes": [
+        "AndaluciaSingleParentFamilyDeduction",
+        "AndaluciaLargeFamilyDeduction"
+      ],
+      "boundary_thresholds": [
+        "$80,000.00",
+        "$100,000.00",
+        "$25,000.00",
+        "$30,000.00",
+        "75 años"
+      ],
+      "threshold_articles": {
+        "$80,000.00": "art. 13.1, párrafo segundo, «no sea superior a 80.000 euros en tributación individual»",
+        "$100,000.00": "art. 13.1, párrafo segundo, «o a 100.000 euros en caso de tributación conjunta»",
+        "$25,000.00": "art. 14.3, «no sea superior a 25.000 euros en tributación individual»",
+        "$30,000.00": "art. 14.3, «o a 30.000 euros en caso de tributación conjunta»",
+        "75 años": "art. 13.2, «mínimo por ascendientes mayores de 75 años»"
+      },
+      "fixed_amounts": [
+        "$100.00",
+        "$200.00",
+        "$400.00"
+      ],
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaSingleParentFamilyDeduction",
+          "name": "single_parent_family_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaLargeFamilyDeduction",
+          "name": "large_family_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaSingleParentFamilyDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaSingleParentFamilyDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AndaluciaLargeFamilyDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaLargeFamilyDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Las cuantías son importes legales en `money` que se suman tal cual; solo el reparto por partes iguales se compone en `decimal` con un único redondeo final (ADR 003 §3.c.1), y el resultado se acota en `$0` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Art. 13.1: 100 euros para las madres o padres de familia monoparental (art. 4), con el límite de bases imponibles de 80.000 euros en individual y 100.000 en conjunta.",
+        "Art. 13.2: «La deducción prevista en el apartado anterior se incrementará adicionalmente en 100 euros por cada ascendiente que conviva con la familia monoparental», siempre que genere el derecho al mínimo por ascendientes mayores de 75 años: el incremento se suma a los 100 euros del apartado 1 y es por ascendiente (duda D-5).",
+        "Art. 13.3: cuando varios contribuyentes tengan derecho, se aplican las reglas de prorrateo, convivencia y demás límites de la normativa estatal (arts. 61 y 82 LIRPF): el número de contribuyentes con derecho entra como dato del llamador.",
+        "Art. 14.1 y 14.2: 200 euros para las familias numerosas de categoría general y 400 euros para las de categoría especial; también pueden aplicarla los hermanos huérfanos de los párrafos d) y e) del art. 2.2 de la Ley 40/2003.",
+        "Art. 14.3 y 14.4: límite de bases imponibles de 25.000 euros en individual y 30.000 en conjunta, y reparto por partes iguales cuando sean varios los contribuyentes con derecho.",
+        "El título de familia numerosa vigente a la fecha de devengo y su categoría son hechos acreditados del llamador (art. 5.2); el módulo no los comprueba.",
+        "Los importes de la deducción por familia numerosa (200 o 400 euros) no se prorratean por hijo: son una cuantía única por familia que se reparte, en su caso, entre los contribuyentes con derecho (ADR 004 §1 y §(d))."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_family_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaSingleParentFamilyDeduction:\n  # Arts. 4 y 13.1: 100 euros para las madres o padres de familia monoparental a la\n  # fecha de devengo.\n  input single_parent_family content boolean\n  # Art. 13.1, párrafo segundo: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 13.2: la deducción se incrementa adicionalmente en 100 euros por cada\n  # ascendiente que conviva con la familia monoparental y genere el derecho al mínimo por\n  # ascendientes mayores de 75 años (arts. 59 y 61 LIRPF).\n  input cohabiting_ascendants_over_75_count content integer\n  # Art. 13.3: reglas de prorrateo, convivencia y límites de la normativa estatal\n  # (arts. 61 y 82 LIRPF): número de contribuyentes con derecho.\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal base_amount content money\n  internal ascendants_increment content money\n  internal sharing_share content decimal\n  output single_parent_family_deduction content money\n\ndeclaration scope AndaluciaLargeFamilyDeduction:\n  # Arts. 5.2 y 14.1: título de familia numerosa vigente a la fecha de devengo y\n  # categoría; 200 euros si es general y 400 euros si es especial.\n  input large_family_title content boolean\n  input large_family_special_category content boolean\n  # Art. 14.2: hermanos huérfanos en los supuestos de los párrafos d) y e) del art. 2.2\n  # de la Ley 40/2003, de 18 de noviembre.\n  input orphan_siblings_in_large_family content boolean\n  # Art. 14.3: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 14.4: cuando sean varios los contribuyentes con derecho, partes iguales.\n  input taxpayers_sharing_deduction content integer\n  internal entitlement_met content boolean\n  internal income_limit_met content boolean\n  internal base_amount content money\n  internal sharing_share content decimal\n  output large_family_deduction content money",
+      "catala_metadata_sha256": "38478afa06552a0200d1e252a109f03996bd5e3f0b24fbb3ded53ae2bd3b2175",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-AN-06",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_education_deduction",
+      "title": "Deducción por gastos educativos de idiomas e informática",
+      "articles": [
+        "Andalucía 15"
+      ],
+      "additional_articles": [
+        "LIRPF 58",
+        "Andalucía 60"
+      ],
+      "module_header": "> Module Andalucia_education_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "gastos_educativos": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:339-356",
+        "obligaciones_formales": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:1231-1236"
+      },
+      "scopes": [
+        "AndaluciaEducationExpensesDeduction"
+      ],
+      "boundary_thresholds": [
+        "$150.00",
+        "$80,000.00",
+        "$100,000.00"
+      ],
+      "threshold_articles": {
+        "$150.00": "art. 15.1, «con un máximo de 150 euros anuales por cada descendiente»",
+        "$80,000.00": "art. 15.4, «no sea superior a 80.000 euros en caso de tributación individual»",
+        "$100,000.00": "art. 15.4, «o a 100.000 euros en caso de tributación conjunta»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaEducationExpensesDeduction",
+          "name": "education_expenses_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaEducationExpensesDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaEducationExpensesDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Cada sumando se compone en `decimal`, se convierte a `money` una sola vez y se acota en `$0` y en su tope con `Money.max`/`Money.min` antes de sumar (ADR 003 §3.d.1, §4.1 y ADR 004 §8)."
+      ],
+      "notes": [
+        "Art. 15.1: 15 por ciento de las cantidades satisfechas por gastos de enseñanza escolar o extraescolar de idiomas, de informática o de ambas, con un máximo de 150 euros anuales por cada descendiente.",
+        "Art. 15.2 y 15.2 bis: los conceptos de enseñanza escolar (proporción por horas lectivas) y extraescolar (academias, escuelas oficiales de idiomas y clases particulares de personas dadas de alta en el IAE) son calificaciones del gasto que aporta el llamador: el módulo recibe el importe que da derecho a la deducción.",
+        "Art. 15.3: solo se aplica respecto de los descendientes por los que se tenga derecho al mínimo por descendientes (art. 58 LIRPF), y la lista llega depurada por el llamador.",
+        "Art. 15.5: la deducción la aplica quien satisface de forma efectiva los gastos, «con el límite máximo de deducción previsto en el apartado 1»: el tope de 150 euros es por descendiente y por declarante, así que cada elemento de la lista es el gasto de este declarante (duda D-3).",
+        "Art. 15.6: el derecho a la deducción se justifica de acuerdo con el art. 60 (obligaciones formales); la documentación es un hecho acreditado del llamador.",
+        "El tope de 150 euros por descendiente matriculado se declara además en `global_caps` del fragmento, con `scope: \"descendiente\"`, porque agota una unidad que el ticket no puede ver cuando la lista trae varios descendientes."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_education_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_education_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_education_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaEducationExpensesDeduction:\n  # Art. 15.1: 15 % de las cantidades satisfechas en el período por gastos de enseñanza\n  # escolar o extraescolar de idiomas, de informática o de ambas, con un máximo de 150\n  # euros anuales por cada descendiente. Un elemento por descendiente con derecho al\n  # mínimo por descendientes (art. 15.3) y por el gasto que este declarante ha satisfecho\n  # (art. 15.5), porque el tope es por descendiente (ADR 004 §8).\n  input descendant_education_expenses content list of money\n  # Art. 15.4: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal coefficient content decimal\n  internal maximum_deduction_per_descendant content money\n  # Cada sumando se acota en $0 y en su tope antes de sumar (ADR 003 §4.1 y §3.d.1).\n  internal deduction_per_descendant content list of money\n  output education_expenses_deduction content money",
+      "catala_metadata_sha256": "69dd1ecaa044a308ad124a38416851cd69d0eef14802f31c8416f0701b124587",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-AN-07",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_disability_deductions",
+      "title": "Deducciones por discapacidad del contribuyente y de su cónyuge o pareja de hecho",
+      "articles": [
+        "Andalucía 16",
+        "Andalucía 17"
+      ],
+      "additional_articles": [
+        "Andalucía 3",
+        "LIRPF 60"
+      ],
+      "module_header": "> Module Andalucia_disability_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "discapacidad_contribuyente": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:357-362",
+        "discapacidad_conyuge": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:363-370",
+        "concepto_discapacidad": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:201-208"
+      },
+      "scopes": [
+        "AndaluciaTaxpayerDisabilityDeduction",
+        "AndaluciaSpouseDisabilityDeduction"
+      ],
+      "boundary_thresholds": [
+        "$25,000.00",
+        "$30,000.00",
+        "65 %"
+      ],
+      "threshold_articles": {
+        "$25,000.00": "art. 16.2 y art. 17.2, «no sea superior a 25.000 euros, en caso de tributación individual»",
+        "$30,000.00": "art. 16.2 y art. 17.2, «o a 30.000 euros en caso de tributación conjunta»",
+        "65 %": "art. 17.1, «con un grado de discapacidad igual o superior al 65%»"
+      },
+      "fixed_amounts": [
+        "$150.00",
+        "$100.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaTaxpayerDisabilityDeduction",
+          "name": "taxpayer_disability_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaSpouseDisabilityDeduction",
+          "name": "spouse_disability_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaTaxpayerDisabilityDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaTaxpayerDisabilityDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AndaluciaSpouseDisabilityDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaSpouseDisabilityDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Las dos deducciones son cuantías legales en `money` que no se multiplican ni se dividen; solo se acotan en `$0` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Art. 16.1: 150 euros para los contribuyentes que tengan la consideración de personas con discapacidad (art. 3: grado igual o superior al 33 por ciento), con el límite de bases imponibles de 25.000 euros en individual y 30.000 en conjunta (art. 16.2).",
+        "Art. 17.1: 100 euros cuando el cónyuge o la pareja inscrita en el Registro de Parejas de Hecho de Andalucía o en registro análogo no sea declarante por tributación individual y tenga un grado de discapacidad igual o superior al 65 por ciento; mismo límite de bases imponibles (art. 17.2).",
+        "Art. 17.3: «No tendrán derecho a aplicar esta deducción los contribuyentes con cónyuges o parejas de hecho con discapacidad que hayan aplicado la deducción prevista en el artículo anterior». Se declara en `incompatibilities` con `chooser: \"contribuyente\"`: los dos scopes publican su deducción y el llamador entrega $0 en la que no aplique (ADR 004 §2).",
+        "Art. 17.1 exige que el cónyuge o pareja no sea declarante por tributación individual: el booleano `spouse_or_partner_files_individual_return` documenta ese hecho, que el módulo no puede deducir de sus entradas."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_disability_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_disability_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_disability_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaTaxpayerDisabilityDeduction:\n  # Arts. 3 y 16.1: 150 euros para los contribuyentes que tengan la consideración de\n  # personas con discapacidad (grado igual o superior al 33 por ciento).\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  # Art. 16.2: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  output taxpayer_disability_deduction content money\n\ndeclaration scope AndaluciaSpouseDisabilityDeduction:\n  # Art. 17.1: 100 euros cuando el cónyuge o la pareja inscrita en el Registro de Parejas\n  # de Hecho de Andalucía o en registro análogo no sea declarante por tributación\n  # individual y tenga un grado de discapacidad igual o superior al 65 por ciento.\n  input spouse_or_partner_disability_level content Fiscal_types.DisabilityLevel\n  input spouse_or_partner_files_individual_return content boolean\n  # Art. 17.2: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal spouse_requirement_met content boolean\n  internal income_limit_met content boolean\n  output spouse_disability_deduction content money",
+      "catala_metadata_sha256": "9f7f846b5b7a59ae8bb581b27a7c7488de5bbad1c8aaf12624431f883915b268",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-AN-08",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_care_deductions",
+      "title": "Deducciones por asistencia a personas con discapacidad y por ayuda doméstica",
+      "articles": [
+        "Andalucía 18",
+        "Andalucía 19"
+      ],
+      "additional_articles": [
+        "LIRPF 60",
+        "LIRPF 61"
+      ],
+      "module_header": "> Module Andalucia_care_deductions\n> Using Fiscal_types\n> Using Minimo_personal",
+      "source_lines": {
+        "asistencia_discapacidad": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:371-382",
+        "ayuda_domestica": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:383-400"
+      },
+      "scopes": [
+        "AndaluciaDisabledPersonAssistanceDeduction",
+        "AndaluciaDependentCareContributionsDeduction",
+        "AndaluciaHouseholdEmploymentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$80,000.00",
+        "$100,000.00",
+        "$500.00",
+        "75 años"
+      ],
+      "threshold_articles": {
+        "$80,000.00": "art. 18.1, párrafo segundo, «no sea superior a 80.000 euros, en tributación individual»",
+        "$100,000.00": "art. 18.1, párrafo segundo, «o a 100.000 euros en caso de tributación conjunta»",
+        "$500.00": "art. 18.3, «con el límite de 500 euros anuales por contribuyente», y art. 19.1, «con un límite máximo de 500 euros anuales»",
+        "75 años": "art. 19.1.b), «sea de edad igual o superior a 75 años»"
+      },
+      "fixed_amounts": [
+        "$100.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaDisabledPersonAssistanceDeduction",
+          "name": "disabled_person_assistance_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaDependentCareContributionsDeduction",
+          "name": "dependent_care_contributions_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaHouseholdEmploymentDeduction",
+          "name": "household_employment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaDisabledPersonAssistanceDeduction",
+          "name": "allowance_generating_descendants",
+          "type": "list of Minimo_personal.Descendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingDescendants",
+          "from_name": "allowance_generating_descendants",
+          "status": "mismatch",
+          "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`."
+        },
+        {
+          "scope": "AndaluciaDisabledPersonAssistanceDeduction",
+          "name": "allowance_generating_ascendants",
+          "type": "list of Minimo_personal.Ascendant",
+          "from": "W1-11",
+          "from_scope": "AllowanceGeneratingAscendants",
+          "from_name": "allowance_generating_ascendants",
+          "status": "mismatch",
+          "note": "Mismo hueco que `allowance_generating_descendants`."
+        },
+        {
+          "scope": "AndaluciaDisabledPersonAssistanceDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaDisabledPersonAssistanceDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Art. 18.1: la cuantía de 100 euros por persona con discapacidad se compone con el prorrateo del art. 18.2 en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.c.1); el total se acota en `$0`.",
+        "Art. 18.3 y art. 19.1: el porcentaje (20 %) se compone en `decimal` sobre el importe satisfecho y se aplica con un único redondeo antes de acotar en el límite de 500 euros con `Money.min` (ADR 003 §3.d.1 y §3.b)."
+      ],
+      "notes": [
+        "Art. 18.1: 100 euros por persona con discapacidad que genere derecho al mínimo por discapacidad de descendientes o ascendientes (arts. 60 y 61 LIRPF), con el límite de bases imponibles de 80.000 euros en individual y 100.000 en conjunta. Art. 18.2: cuando varios contribuyentes tengan derecho, se aplican las reglas de prorrateo, convivencia y demás límites de la normativa estatal.",
+        "Art. 18.3: 20 por ciento del importe satisfecho a la Seguridad Social en concepto de cuota fija por cuenta del empleador o empleadora del Sistema Especial de Empleados del Hogar, con el límite de 500 euros anuales por contribuyente, cuando se acredite que la persona con discapacidad necesita ayuda de terceras personas y genera derecho al mínimo por gastos de asistencia; solo la aplica el titular del hogar familiar con afiliación en Andalucía.",
+        "Art. 19.1: 20 por ciento del importe satisfecho por la cotización de un empleado o empleada del hogar, con un límite de 500 euros anuales, cuando el titular (o su cónyuge o pareja) sea madre o padre de hijos con derecho al mínimo por descendientes y perciba rendimientos del trabajo o de actividades económicas —ambos cónyuges si son dos— o tenga 75 años o más.",
+        "Art. 19.3: la deducción por ayuda doméstica es incompatible con la del art. 18.3 «cuando se trate de la misma persona empleada la que dé derecho a la aplicación de ambas deducciones»; se declara en `incompatibilities` con `chooser: \"contribuyente\"`.",
+        "Art. 19.4: en el supuesto de cónyuges o miembros de la pareja de hecho, la deducción puede aplicarla indistintamente el titular del hogar familiar o su cónyuge o pareja: el llamador decide quién la aplica y el módulo recibe las cotizaciones de ese titular.",
+        "La afiliación en Andalucía al Sistema Especial de Empleados del Hogar y el título del hogar familiar son hechos acreditados del llamador (ADR 003 §4.2)."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_care_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaDisabledPersonAssistanceDeduction:\n  # Arts. 60 y 61 LIRPF y art. 18.1: 100 euros por persona con discapacidad que genere\n  # derecho al mínimo por discapacidad de descendientes o ascendientes. Las listas llegan\n  # depuradas por Minimo_personal (W1-11).\n  input allowance_generating_descendants content list of Minimo_personal.Descendant\n  input allowance_generating_ascendants content list of Minimo_personal.Ascendant\n  # Art. 18.1, párrafo segundo: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 18.2: reglas de prorrateo, convivencia y demás límites de los arts. 61 y 82\n  # LIRPF: número de contribuyentes con derecho.\n  input taxpayers_sharing_deduction content integer\n  internal disabled_persons_generating_allowance content integer\n  internal income_limit_met content boolean\n  internal amount_per_disabled_person content money\n  internal sharing_share content decimal\n  output disabled_person_assistance_deduction content money\n\ndeclaration scope AndaluciaDependentCareContributionsDeduction:\n  # Art. 18.3: 20 % del importe satisfecho a la Seguridad Social en concepto de cuota fija\n  # por cuenta del empleador o empleadora, con el límite de 500 euros anuales por\n  # contribuyente.\n  input social_security_household_employee_contributions content money\n  # Art. 18.3: personas con discapacidad que necesitan ayuda de terceras personas y\n  # generan derecho al mínimo por gastos de asistencia (art. 60.1, párrafo segundo,\n  # LIRPF).\n  input disabled_person_requires_third_party_assistance content boolean\n  # Art. 18.3, último párrafo: titular del hogar familiar con afiliación en Andalucía al\n  # Sistema Especial de Empleados del Hogar (hecho acreditado del llamador).\n  input household_family_title_holder_registered_in_andalusia content boolean\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output dependent_care_contributions_deduction content money\n\ndeclaration scope AndaluciaHouseholdEmploymentDeduction:\n  # Art. 19.1: 20 % del importe satisfecho a la Seguridad Social por la cotización de un\n  # empleado o empleada del hogar, con un límite máximo de 500 euros anuales.\n  input social_security_household_employee_contributions content money\n  # Art. 19.1.a): hijos que den derecho al mínimo por descendientes y rendimientos del\n  # trabajo o de actividades económicas del titular y, en su caso, de su cónyuge o pareja\n  # (ambos deben percibirlos).\n  input children_entitled_to_descendants_allowance content boolean\n  input title_holder_work_or_business_income content boolean\n  input spouse_or_partner_work_or_business_income content boolean\n  # Art. 19.1.b) y art. 61.3.ª LIRPF: edad igual o superior a 75 años del titular o de su\n  # cónyuge o pareja a la fecha de devengo.\n  input title_holder_birth_date content date\n  input spouse_or_partner_birth_date content optional of date\n  input accrual_date content date\n  # Art. 19.1: titular del hogar familiar con afiliación en Andalucía al Sistema Especial\n  # de Empleados del Hogar, y que la vivienda constituya su vivienda habitual.\n  input household_family_title_holder_registered_in_andalusia content boolean\n  internal title_holder_age content integer\n  internal spouse_or_partner_age content optional of integer\n  internal work_income_requirement_met content boolean\n  internal age_requirement_met content boolean\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output household_employment_deduction content money",
+      "catala_metadata_sha256": "bcb1ac3f51650fcf0192cb86c54dd363715ca64951ccb7e085bc5518f57c215a",
+      "scope_count": 3
+    },
+    {
+      "id": "W2-AN-09",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_company_investment_deduction",
+      "title": "Deducción por inversión en acciones y participaciones sociales de constitución o ampliación de capital",
+      "articles": [
+        "Andalucía 20"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Andalucia_company_investment_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "inversion_acciones": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:401-430"
+      },
+      "scopes": [
+        "AndaluciaCompanyInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$4,000.00",
+        "$12,000.00",
+        "40 %",
+        "tres años"
+      ],
+      "threshold_articles": {
+        "$4,000.00": "art. 20.2, «el límite de deducción aplicable será de 4.000 euros anuales»",
+        "$12,000.00": "art. 20.4, «será del 50%, con un límite de 12.000 euros»",
+        "40 %": "art. 20.3.a), «no se llegue a poseer durante ningún día del año natural más del 40% del total del capital social»",
+        "tres años": "art. 20.3.b), «Que dicha participación se mantenga un mínimo de tres años»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaCompanyInvestmentDeduction",
+          "name": "company_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "La deducción es un solo producto: `$1.00 * (decimal of base * coeficiente)` con un único redondeo, acotado después en el límite legal con `Money.min` y en `$0` (ADR 003 §3.d.1 y §4.1)."
+      ],
+      "notes": [
+        "Art. 20.1: 20 por ciento de las cantidades invertidas en el ejercicio en la adquisición de acciones o participaciones sociales por acuerdos de constitución de sociedades o de ampliación de capital, en sociedades anónimas, anónimas laborales, de responsabilidad limitada, limitadas laborales o cooperativas.",
+        "Art. 20.2: el límite de la deducción es de 4.000 euros anuales. Art. 20.4: para las sociedades creadas o participadas por universidades o centros de investigación, la deducción «será del 50%, con un límite de 12.000 euros».",
+        "Art. 20.3 a) a e): participación no superior al 40 por ciento del capital o de los derechos de voto, mantenimiento de tres años, ausencia de funciones ejecutivas o de dirección y de relación laboral, escritura pública, domicilio social y fiscal en Andalucía, actividad económica y plantilla mínima de una persona con contrato a jornada completa durante veinticuatro meses: hechos acreditados del llamador.",
+        "Duda D-2: el fragmento congela la lectura literal del art. 20.4 —tipo del 50 por ciento con un límite de 12.000 euros— y deja abierto si ese límite es independiente del 4.000 euros del apartado 2, que es el mismo patrón que ADR 004 §6 resolvió en Galicia. Se deja en `open_doubts` con `needs_adr: true` y no se suma ningún tope."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_company_investment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_company_investment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_company_investment_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaCompanyInvestmentDeduction:\n  # Art. 20.1: 20 % de las cantidades invertidas en el período en la adquisición de\n  # acciones o participaciones sociales como consecuencia de acuerdos de constitución de\n  # sociedades o de ampliación de capital.\n  input investment_deduction_base content money\n  # Art. 20.3 a) a e): participación no superior al 40 por ciento del capital o de los\n  # derechos de voto, mantenimiento de tres años, ausencia de funciones ejecutivas o de\n  # dirección, escritura pública y domicilio y actividad económica en Andalucía con la\n  # plantilla exigida: hechos acreditados del llamador (ADR 003 §4.2).\n  input requirements_met content boolean\n  # Art. 20.4: sociedades creadas o participadas por universidades o centros de\n  # investigación; el 50 % con un límite de 12.000 euros.\n  input university_or_research_center_entity content boolean\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output company_investment_deduction content money",
+      "catala_metadata_sha256": "f1772b8ed7662326e5ed1c086ee875e551c4dd231a847103af57818161d7f04d",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-AN-10",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_legal_defence_and_donations_deductions",
+      "title": "Deducciones por gastos de defensa jurídica de la relación laboral y por donativos con finalidad ecológica",
+      "articles": [
+        "Andalucía 21",
+        "Andalucía 22"
+      ],
+      "additional_articles": [
+        "Andalucía 60"
+      ],
+      "module_header": "> Module Andalucia_legal_defence_and_donations_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "defensa_juridica": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:431-436",
+        "donativos_ecologicos": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:437-448",
+        "obligaciones_formales": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:1231-1236"
+      },
+      "scopes": [
+        "AndaluciaLegalDefenceExpensesDeduction",
+        "AndaluciaEcologicalDonationsDeduction"
+      ],
+      "boundary_thresholds": [
+        "$200.00",
+        "$150.00"
+      ],
+      "threshold_articles": {
+        "$200.00": "art. 21.1, «con el límite de 200 euros»",
+        "$150.00": "art. 22.2, «El límite de deducción aplicable será de 150 euros»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaLegalDefenceExpensesDeduction",
+          "name": "legal_defence_expenses_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaEcologicalDonationsDeduction",
+          "name": "ecological_donations_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Art. 21: la deducción es el importe satisfecho, acotado en el límite legal con `Money.min` y en `$0` (ADR 003 §3.b y §4.1); no hay producto que redondear.",
+        "Art. 22: el 10 por ciento se compone en `decimal` sobre la donación y se convierte a `money` una sola vez antes de acotar en 150 euros (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "Art. 21.1: se deduce el importe satisfecho en concepto de gastos de defensa jurídica derivados de la relación laboral en procedimientos judiciales de despido, extinción de contrato y reclamación de cantidades, con el límite de 200 euros; art. 21.2: el derecho se justifica conforme al art. 60.",
+        "Art. 22.1: 10 por ciento de las cantidades donadas a las entidades públicas dependientes de la Comunidad Autónoma de Andalucía o de corporaciones locales andaluzas cuya finalidad sea la defensa y conservación del medio ambiente, y a las entidades sin fines lucrativos y beneficiarias del mecenazgo (arts. 2 y 16 de la Ley 49/2002) con fin exclusivo de defensa del medio ambiente inscritas en los registros andaluces; art. 22.2: límite de 150 euros.",
+        "La efectividad de la donación (art. 22.3, por remisión al art. 24 de la Ley 49/2002) y la justificación del gasto de defensa jurídica son hechos acreditados del llamador.",
+        "Los dos artículos se agrupan en un ticket porque comparten estructura —un importe satisfecho con un tope fijo en euros— y no dependen de ninguna condición personal ni familiar ni de los límites de renta de los arts. 12 a 18."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaLegalDefenceExpensesDeduction:\n  # Art. 21.1: importe satisfecho en concepto de gastos de defensa jurídica derivados de\n  # la relación laboral en procedimientos judiciales de despido, extinción de contrato y\n  # reclamación de cantidades, con el límite de 200 euros.\n  input legal_defence_expenses content money\n  internal maximum_deduction content money\n  output legal_defence_expenses_deduction content money\n\ndeclaration scope AndaluciaEcologicalDonationsDeduction:\n  # Art. 22.1: 10 % de las cantidades donadas en el período a las entidades públicas\n  # dependientes de la Comunidad Autónoma de Andalucía o de corporaciones locales\n  # andaluzas y a las entidades sin fines lucrativos y beneficiarias del mecenazgo cuya\n  # finalidad exclusiva sea la defensa del medio ambiente.\n  input ecological_donations_amount content money\n  # Art. 22.2: el límite de deducción aplicable será de 150 euros.\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output ecological_donations_deduction content money",
+      "catala_metadata_sha256": "27cf1848d071a7836269292e9c3912278962162e3e0faa408473adaf7cb226f8",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-AN-11",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_sport_veterinary_and_celiac_deductions",
+      "title": "Deducciones por ejercicio físico, gastos veterinarios y enfermedad celíaca",
+      "articles": [
+        "Andalucía 22 bis",
+        "Andalucía 22 ter",
+        "Andalucía 22 quater"
+      ],
+      "additional_articles": [
+        "Andalucía 60"
+      ],
+      "module_header": "> Module Andalucia_sport_veterinary_and_celiac_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "ejercicio_fisico": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:449-464",
+        "gastos_veterinarios": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:465-504",
+        "enfermedad_celiaca": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:505-522",
+        "obligaciones_formales": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:1231-1236"
+      },
+      "scopes": [
+        "AndaluciaSportAndPhysicalActivityDeduction",
+        "AndaluciaVeterinaryExpensesDeduction",
+        "AndaluciaCeliacDiseaseFamilyDeduction"
+      ],
+      "boundary_thresholds": [
+        "$100.00",
+        "$80,000.00",
+        "$100,000.00",
+        "1 de enero de 2025",
+        "tres años"
+      ],
+      "threshold_articles": {
+        "$100.00": "art. 22 bis.2, «importe máximo de la deducción aplicable será de 100 euros anuales por contribuyente», y art. 22 ter.2, «El importe máximo de la deducción será de 100 euros anuales por contribuyente»",
+        "$80,000.00": "art. 22 ter.5.c), «no supere los 80.000 euros en tributación individual»",
+        "$100,000.00": "art. 22 ter.5.c), «ni los 100.000 euros en tributación conjunta»",
+        "1 de enero de 2025": "art. 22 ter.2 y 22 ter.6, «adquisiciones formalizadas a partir del 1 de enero de 2025»",
+        "tres años": "art. 22 ter.2.b), «durante los tres años siguientes a la fecha de la adopción»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "boundary_dates",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaSportAndPhysicalActivityDeduction",
+          "name": "sport_and_physical_activity_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaVeterinaryExpensesDeduction",
+          "name": "veterinary_expenses_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaCeliacDiseaseFamilyDeduction",
+          "name": "celiac_disease_family_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaVeterinaryExpensesDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AndaluciaVeterinaryExpensesDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Art. 22 bis y art. 22 ter: el porcentaje (15 % y 30 %) se compone en `decimal` sobre el importe satisfecho y se convierte a `money` una sola vez antes de acotar en 100 euros y en `$0` (ADR 003 §3.d.1 y §4.1).",
+        "Art. 22 quater: el importe de 100 euros por persona se distribuye por partes iguales en `decimal`, con un único redondeo final (ADR 003 §3.c.1)."
+      ],
+      "notes": [
+        "Art. 22 bis: 15 por ciento de las cuotas de pertenencia o adhesión a gimnasios, centros y clubes deportivos, federaciones y secciones deportivas, con un máximo de 100 euros anuales por contribuyente; la aplica quien satisface el gasto y se reparte según lo abonado por cada uno (art. 22 bis.3).",
+        "Art. 22 ter: 30 por ciento de los gastos veterinarios derivados de la adquisición de animales de compañía o de la tenencia de perros de asistencia, con un máximo de 100 euros anuales por contribuyente, durante el año siguiente a la adquisición, los tres años siguientes si fue adopción o todo el período de tenencia si es perro de asistencia; exige bases imponibles de hasta 80.000 euros en individual y 100.000 en conjunta (art. 22 ter.5.c) y limita las adquisiciones a las formalizadas desde el 1 de enero de 2025, salvo los perros de asistencia (art. 22 ter.6).",
+        "Art. 22 quater: 100 euros por cada persona integrante del núcleo familiar con enfermedad celíaca diagnosticada, por partes iguales cuando varios contribuyentes tengan derecho por la misma persona (art. 22 quater.3); el diagnóstico se acredita con informe médico oficial (art. 22 quater.4).",
+        "Los tres artículos se agrupan en un ticket porque son las deducciones creadas por la Ley 8/2025 con la misma estructura de cuantía acotada por contribuyente (100 euros) y sin límite de renta en el art. 22 bis ni en el art. 22 quater."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaSportAndPhysicalActivityDeduction:\n  # Art. 22 bis.1: 15 % de las cantidades satisfechas en el período en concepto de cuotas\n  # de pertenencia o adhesión a gimnasios, centros deportivos, clubes deportivos,\n  # federaciones deportivas y secciones deportivas o de recreación deportiva.\n  input sport_activity_fees content money\n  # Art. 22 bis.2 y 22 bis.3: el importe máximo de la deducción es de 100 euros anuales\n  # por contribuyente, que la aplica en función de las cantidades que ha abonado.\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output sport_and_physical_activity_deduction content money\n\ndeclaration scope AndaluciaVeterinaryExpensesDeduction:\n  # Art. 22 ter.1 y 22 ter.2: 30 % de los gastos veterinarios derivados de la adquisición\n  # de animales de compañía o de la tenencia de perros de asistencia, con un importe\n  # máximo de 100 euros anuales por contribuyente.\n  input veterinary_expenses content money\n  # Art. 22 ter.2: los gastos solo son deducibles durante el año siguiente a la fecha de\n  # adquisición del animal, durante los tres años siguientes si se adquirió por adopción\n  # y durante todo el período de tenencia si es un perro de asistencia.\n  input animal_acquisition_or_adoption_date content date\n  input animal_adopted content boolean\n  input assistance_dog content boolean\n  input accrual_date content date\n  # Art. 22 ter.5.c): suma de la base imponible general y de la del ahorro del\n  # contribuyente.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 22 ter.6: la deducción solo es aplicable a las adquisiciones formalizadas a\n  # partir del 1 de enero de 2025, salvo los perros de asistencia.\n  internal qualifying_expense_period_met content boolean\n  internal income_limit_met content boolean\n  internal coefficient content decimal\n  internal maximum_deduction content money\n  output veterinary_expenses_deduction content money\n\ndeclaration scope AndaluciaCeliacDiseaseFamilyDeduction:\n  # Art. 22 quater.1: 100 euros por cada persona integrante del núcleo familiar que tenga\n  # enfermedad celíaca diagnosticada. Art. 22 quater.2: el núcleo familiar son el\n  # contribuyente, su cónyuge o pareja y las personas que le den derecho al mínimo por\n  # ascendientes o descendientes.\n  input celiac_family_members_count content integer\n  # Art. 22 quater.3: cuando dos o más contribuyentes tengan derecho por razón de una\n  # misma persona, el importe se distribuye por partes iguales.\n  input taxpayers_sharing_deduction content integer\n  internal amount_per_member content money\n  internal sharing_share content decimal\n  output celiac_disease_family_deduction content money",
+      "catala_metadata_sha256": "37e27e37f3745be38f3d0164ed30b7d58e7359ffe11ee0ee3b27ef8ca943e4e5",
+      "scope_count": 3
+    },
+    {
+      "id": "W2-AN-12",
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-AN-01",
+        "W2-AN-02",
+        "W2-AN-03",
+        "W2-AN-04",
+        "W2-AN-05",
+        "W2-AN-06",
+        "W2-AN-07",
+        "W2-AN-08",
+        "W2-AN-09",
+        "W2-AN-10",
+        "W2-AN-11"
+      ],
+      "module_name": "Andalucia_tax_liability",
+      "title": "Cierre de la comunidad: cuota líquida autonómica y modulación del mínimo personal y familiar",
+      "articles": [
+        "LIRPF 56.3",
+        "LIRPF 73",
+        "LIRPF 77"
+      ],
+      "additional_articles": [
+        "Andalucía 23 bis"
+      ],
+      "module_header": "> Module Andalucia_tax_liability\n> Using Fiscal_types\n> Using Andalucia_scale",
+      "source_lines": {
+        "cuota_liquida_autonomica": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2704-2723",
+        "cuota_integra_autonomica": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2630-2633",
+        "minimo_art_56_3": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2100-2115",
+        "minimo_autonomico": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:539-590"
+      },
+      "scopes": [
+        "AndaluciaTaxLiability"
+      ],
+      "boundary_thresholds": [
+        "$0"
+      ],
+      "threshold_articles": {
+        "$0": "art. 77.2 LIRPF, «El resultado de las operaciones a que se refiere el apartado anterior no podrá ser negativo»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "regional_allowance_adjustment",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "regional_net_tax_liability",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "general_base_regional_gross_tax",
+          "type": "money",
+          "from": "W2-AN-01",
+          "from_scope": "AndaluciaGrossTax",
+          "from_name": "regional_general_gross_tax"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "savings_base_regional_gross_tax",
+          "type": "money",
+          "from": "W2-AN-01",
+          "from_scope": "AndaluciaGrossTax",
+          "from_name": "regional_savings_gross_tax"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-AN-02",
+          "from_scope": "AndaluciaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "state_personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance"
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "article_68_2_to_68_5_deductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Art. 77.1.a) LIRPF: el 50 % de las deducciones de los apartados 2 a 5 del art. 68. Ningún ticket de la Oleada 1 publica esa magnitud (es el hueco ya registrado en docs/WAVE1_BACKLOG.json, W1-20): entra del llamador."
+        },
+        {
+          "scope": "AndaluciaTaxLiability",
+          "name": "regional_deductions",
+          "type": "list of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Suma de las deducciones autonómicas de la tanda (art. 77.1.b LIRPF). La compone el Integrador al fusionar los módulos de deducciones de esta oleada; ningún ticket de la tanda puede publicarla porque se implementan en paralelo."
+        }
+      ],
+      "rounding_notes": [
+        "El 50 por ciento de las deducciones de los arts. 68.2 a 68.5 se compone en `decimal` y se aplica una sola vez (ADR 003 §3.d.1); con un agregado impar la mitad se redondea al céntimo alejándose de cero y cada capa redondea la suya (ADR 004 §9).",
+        "La cuota líquida es una suma y una resta de importes legales en `money`, acotada finalmente en `$0` (art. 77.2 LIRPF, ADR 003 §4.1).",
+        "`regional_allowance_adjustment` es una resta de importes legales en `money`; no se redondea ni se acota (art. 56.3 LIRPF)."
+      ],
+      "notes": [
+        "Este es el scope de cierre de la comunidad y la única puerta de la capa autonómica: publica exactamente `regional_general_gross_tax`, `regional_savings_gross_tax`, `regional_net_tax_liability` y `regional_allowance_adjustment`, los cuatro de tipo `money`, que son los inputs homónimos de `Filing_obligation_and_modelo100.Modelo100StateReturn` y de `Minimo_personal.TotalPersonalAndFamilyAllowance`.",
+        "Art. 73 LIRPF: la cuota íntegra autonómica es la suma de las cuantías de los arts. 74 y 76; `regional_general_gross_tax` y `regional_savings_gross_tax` los calcula W2-AN-01 y este scope los recibe y publica sin recalcular.",
+        "Art. 77.1 LIRPF: la cuota líquida autonómica es la cuota íntegra menos el 50 por ciento de las deducciones de los apartados 2 a 5 del art. 68 y menos el importe de las deducciones autonómicas; art. 77.2: el resultado no puede ser negativo y se acota con `Money.max of $0, …`.",
+        "Art. 56.3 LIRPF: `regional_allowance_adjustment` es la diferencia entre el mínimo personal y familiar autonómico (art. 23 bis) y el mínimo estatal antes de la modulación, que es exactamente el ajuste que `Minimo_personal.TotalPersonalAndFamilyAllowance` suma a `state_personal_and_family_allowance`.",
+        "`regional_deductions` llega como input con `status: pending`: lo suma el Integrador cuando estén fusionados los módulos de deducciones de la tanda, igual que `Filing_obligation_and_modelo100` encadena los módulos de la Oleada 1. Las incompatibilidades de los arts. 11.5, 17.3 y 19.3 las resuelve el llamador entregando $0 en las deducciones que no aplican (ADR 004 §2).",
+        "Este ticket es de la tanda W2-B y depende de todos los anteriores: usa `> Using Andalucia_scale`, prohibido entre módulos de la misma tanda (docs/CATALA_1X_SPEC.md §7)."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_tax_liability_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaTaxLiability:\n  # Art. 56.3 LIRPF y art. 23 bis de la Ley 5/2021: el mínimo autonómico y el mínimo\n  # estatal antes de la modulación; su diferencia es el ajuste del art. 56.3.\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Arts. 50 y 56.2 LIRPF: bases liquidables general y del ahorro (W1-14).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas\n  # en los apartados 2, 3, 4 y 5 del artículo 68 de esta Ley». El otro 50 % ya lo resta\n  # el art. 67.1.b) a la cuota íntegra estatal (State_deductions, W1-16).\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas del capítulo I del título I de la Ley\n  # 5/2021 que el contribuyente aplica, cada una ya con sus límites y con las\n  # incompatibilidades resueltas por quien llama.\n  input regional_deductions content list of money\n  internal regional_half_of_article_68_deductions content money\n  internal regional_deductions_total content money\n  internal regional_net_tax_liability_before_floor content money\n  gross_tax_scope scope Andalucia_scale.AndaluciaGrossTax\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_net_tax_liability content money",
+      "catala_metadata_sha256": "6e93dd1f720287e30d13f043c595c93c578a5cc2db7dda959a1e07fe04ce8eb5",
+      "scope_count": 1
+    }
+  ],
+  "excluded_2027_notes": [],
+  "excluded_2027_notes_note": "La norma fijada de Andalucía no contiene redacción con efectos 1 de enero de 2027: el fichero de `CCAA_ANDALUCIA` (commit feeb17585f1e3df312b83aae43ad8f81ce6f41f2) no tiene ninguna coincidencia de «2027» y `sources/README.md` lo confirma («Andalucía. Nada que reseñar»). Las notas «Téngase en cuenta» del fichero son de efectos 1 de enero de 2022 (art. 23 y art. 23 bis, Decreto-ley 7/2022) y de 1 de enero de 2025 (arts. 10, 11 y 22 bis a 22 quater, Ley 8/2025), ya vigentes en el ejercicio.",
+  "out_of_scope": [
+    "Arts. 1 a 8: definiciones y conceptos generales (objeto, vivienda habitual, persona con discapacidad, familia monoparental, familia numerosa, víctimas de violencia doméstica y de terrorismo y municipios con problemas de despoblación). No generan cuota: se aplican como hechos acreditados del llamador y sus umbrales se citan en `threshold_articles` cuando una deducción los usa.",
+    "Arts. 24, 25 y 25 bis: impuesto sobre el patrimonio (mínimo exento de los contribuyentes con discapacidad, escala de gravamen y bonificación general).",
+    "Arts. 26 a 40: impuesto sobre sucesiones y donaciones (equiparaciones, reducciones de la base imponible, tarifa, cuota y bonificaciones).",
+    "Arts. 41 a 57 bis: impuestos indirectos (transmisiones patrimoniales y actos jurídicos documentados, tributos sobre el juego, impuesto especial sobre determinados medios de transporte e impuesto sobre el depósito de residuos).",
+    "Arts. 58 a 78: normas de aplicación de los tributos cedidos, gestión, comprobación y obligaciones formales. El art. 60 (justificación de las deducciones) se aplica como hecho acreditado del llamador y se cita en las notas de los tickets que lo requieren.",
+    "Disposiciones adicionales, transitorias, derogatoria y finales: no regulan el tramo autonómico del IRPF del ejercicio 2026."
+  ],
+  "open_doubts": [
+    {
+      "id": "D-1",
+      "article": "Andalucía 11.4 y 11.5",
+      "summary": "La nota del BOE al art. 11 dice que la disposición final 9.2 de la Ley 8/2025, de 22 de diciembre, «suprime el apartado 4 y renumera los apartados 5 a 7 como 4 a 6», con efectos desde el 1 de enero de 2025, pero el cuerpo consolidado sigue numerando 4 («su importe se distribuirá por partes iguales»), 5 (incompatibilidad con los arts. 12 y 14) y 6 (acogimiento). No se puede saber desde el texto fijado si en 2026 subsiste el reparto por partes iguales entre dos contribuyentes con derecho y en qué apartado vive la incompatibilidad: afecta al importe (mitad por declarante o importe íntegro para cada uno) y a la cita del precepto.",
+      "severity": "alta",
+      "needs_adr": true,
+      "decision_taken": "El fragmento congela la lectura del cuerpo consolidado: reparto por partes iguales (`taxpayers_sharing_deduction`) e incompatibilidad citada como Andalucía 11.5.",
+      "resolution": "Pendiente de ADR: si la nota se impone, el reparto desaparece y la incompatibilidad pasa a citarse como Andalucía 11.4."
+    },
+    {
+      "id": "D-2",
+      "article": "Andalucía 20.2 y 20.4",
+      "summary": "El art. 20.2 fija «en todo caso» un límite de 4.000 euros anuales y el art. 20.4 dice que, para las sociedades creadas o participadas por universidades o centros de investigación, la deducción «será del 50%, con un límite de 12.000 euros». El texto no aclara si el límite de 12.000 euros sustituye al de 4.000 o se acumula a él (12.000 + 4.000 = 16.000), que es el mismo patrón que ADR 004 §6 tuvo que contrastar en Galicia con el Manual de la AEAT y que en `sources/` no tiene fuente propia para Andalucía.",
+      "severity": "alta",
+      "needs_adr": true,
+      "decision_taken": "El fragmento congela la lectura literal: tipo del 50 % con un límite único de 12.000 euros, sin sumar los 4.000 del apartado 2.",
+      "resolution": "Pendiente de ADR, con contraste en el Manual Práctico de Renta de la AEAT: si el tope se acumula, cambia `internal maximum_deduction` del scope y el importe de `fixed_amounts`."
+    },
+    {
+      "id": "D-3",
+      "article": "Andalucía 10.4 y 15.5",
+      "summary": "Los dos preceptos reparten la deducción «sobre la base de las cantidades que cada declarante hubiera satisfecho, con los límites máximos de deducción previstos en los apartados 1 y 2, para cada caso» (art. 10.4) y «con el límite máximo de deducción previsto en el apartado 1» (art. 15.5). Leído al pie de la letra, cada declarante aplica el tope entero sobre su propio gasto —dos declarantes podrían deducir 1.200 + 1.200 euros, o 150 por descendiente cada uno—; la lectura alternativa es que el tope es único por vivienda o por descendiente y se prorratea. El texto no lo decide y el importe cambia en todas las declaraciones con dos titulares.",
+      "severity": "media",
+      "needs_adr": true,
+      "decision_taken": "El fragmento congela el tope por declarante: cada scope recibe el gasto de este declarante y aplica el límite completo (art. 10.1, 10.2 y 15.1), sin prorrateo interno.",
+      "resolution": "Pendiente de ADR: si el tope es único por vivienda o descendiente, el scope necesita un divisor de cotitulares y el `global_caps` de 150 euros por descendiente pasa a repartirse entre declarantes."
+    },
+    {
+      "id": "D-4",
+      "article": "Andalucía 9.3",
+      "summary": "El art. 9.3 remite la base y el «límite máximo» de la deducción a la normativa estatal del IRPF vigente a 31 de diciembre de 2012 y añade que la base máxima será de 9.040 euros anuales. En la redacción de 2012 (instantánea `LIRPF_35_2006_PRE2013`) la deducción del art. 68.1 solo fija una base máxima de 9.040 euros, sin límite en euros distinto de ella, de modo que la remisión al «límite máximo» no tiene un importe propio que copiar.",
+      "severity": "media",
+      "needs_adr": false,
+      "decision_taken": "El fragmento congela tipo del 6 % y base máxima y límite máximo iguales a 9.040 euros, con un máximo de 542,40 euros de deducción.",
+      "resolution": "Documentada como decisión: el límite máximo del art. 9.3 es la base máxima del art. 68.1 en su redacción de 2012. Si el ADR de la Oleada 2 fija otra lectura, cambia `maximum_deduction_base` del scope."
+    },
+    {
+      "id": "D-5",
+      "article": "Andalucía 13.2",
+      "summary": "El art. 13.2 dice que la deducción del apartado 1 «se incrementará adicionalmente en 100 euros por cada ascendiente que conviva con la familia monoparental». «Adicionalmente» admite dos lecturas: sumar 100 euros por ascendiente a los 100 euros del apartado 1 (100 + 100 × n) o sustituir la cuantía por 100 euros por ascendiente (100 × n). Es el mismo tipo de ambigüedad que ADR 004 §1 resolvió en Galicia con el Manual de la AEAT.",
+      "severity": "media",
+      "needs_adr": false,
+      "decision_taken": "El fragmento congela la suma: 100 euros del apartado 1 más 100 euros por cada ascendiente que cumpla el requisito.",
+      "resolution": "Documentada como decisión; el contraste con el Manual de la AEAT puede mover el importe en 100 euros por declaración con un ascendiente."
+    },
+    {
+      "id": "D-6",
+      "article": "Andalucía 22 ter.2 y 22 ter.6",
+      "summary": "El art. 22 ter admite tres ventanas temporales de gasto (año siguiente a la adquisición, tres años si fue adopción y todo el período de tenencia si es perro de asistencia) y limita la deducción a las adquisiciones formalizadas desde el 1 de enero de 2025, salvo los perros de asistencia. El texto no dice si el tope de 100 euros anuales por contribuyente es único para toda la deducción cuando conviven un animal de compañía y un perro de asistencia, o si se aplica a cada uno.",
+      "severity": "baja",
+      "needs_adr": false,
+      "decision_taken": "El fragmento congela un tope único de 100 euros anuales por contribuyente para toda la deducción, sobre la suma de los gastos que cumplen alguna de las ventanas.",
+      "resolution": "Documentada como decisión: el precepto habla de «el importe máximo de la deducción» en singular y por contribuyente."
+    }
+  ],
+  "decisions": [
+    {
+      "article": "Andalucía 23",
+      "summary": "La tabla del art. 23 se transcribe con sus cuatro columnas y se modela como `list of Fiscal_math.ScaleBracket` aplicada con `Fiscal_math.ProgressiveScale`; el límite de cada tramo pertenece al tramo inferior y la columna «Cuota íntegra» cierra al céntimo (prueba aritmética de ADR 003 §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 74",
+      "summary": "La cuota íntegra autonómica de la base general se obtiene restando la escala aplicada al mínimo autonómico, no recalculando la base: es el mandato del art. 74.1.2.º y el mismo esquema del art. 63.1 estatal.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 76",
+      "summary": "La escala del ahorro no es competencia autonómica: se transcribe la del texto estatal fijado y se modula con la parte del mínimo autonómico que corresponde a la base del ahorro (art. 56.2 LIRPF).",
+      "adr": null
+    },
+    {
+      "article": "Andalucía 23 bis",
+      "summary": "El módulo del mínimo autonómico sustituye cuantías y no supuestos: recibe las listas depuradas de `Minimo_personal` (W1-11) y aplica los importes del art. 23 bis, con el aumento de 2.920 euros del menor de tres años y la ventana de adopción o acogimiento del art. 58.2 LIRPF (ADR 004 §5).",
+      "adr": "004"
+    },
+    {
+      "article": "Andalucía 11, 17 y 19",
+      "summary": "Las tres incompatibilidades que declara el texto (arts. 11.5, 17.3 y 19.3) se publican en `incompatibilities` con `chooser: \"contribuyente\"`: los scopes calculan y el llamador entrega $0 en las que no aplica, sin condiciones negativas dentro del modelo (ADR 004 §2).",
+      "adr": "004"
+    },
+    {
+      "article": "Andalucía 9 a 22 quater",
+      "summary": "Toda deducción en cuota se acota en $0 y toda magnitud compuesta por más de una operación se arrastra en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.d y §4.1; AGENTS.md §5.4).",
+      "adr": "003"
+    },
+    {
+      "article": "Andalucía 15",
+      "summary": "El tope de 150 euros por descendiente se modela por descendiente con una lista de gastos, como el tope de 105 euros de Galicia (ADR 004 §8): un booleano o una base agregada anularían la deducción de los demás descendientes.",
+      "adr": "004"
+    },
+    {
+      "article": "Andalucía 18 y 19",
+      "summary": "Las dos deducciones del 20 por ciento de la cotización a la Seguridad Social se modelan en scopes distintos porque el texto las declara incompatibles para la misma persona empleada (art. 19.3) y porque sus supuestos de hecho son distintos (asistencia a persona con discapacidad frente a ayuda doméstica).",
+      "adr": null
+    },
+    {
+      "article": "Andalucía 20.3",
+      "summary": "Los requisitos del art. 20.3 a) a e) (40 por ciento de participación, tres años de mantenimiento, escritura pública, domicilio y plantilla) entran como un booleano acreditado del llamador: no son calculables con los datos del modelo (ADR 003 §4.2).",
+      "adr": "003"
+    }
+  ],
+  "pending_integration": [
+    "Registrar en `clerk.toml` los doce módulos nuevos y añadir `src/ccaa/tests` a los directorios de tests del target `ccaa_2026`: es trabajo del Integrador (`python3 scripts/wire_wave2.py andalucia`), no del Planner ni del Coder.",
+    "Actualizar `docs/COVERAGE.md` con los arts. 9 a 23 bis del capítulo I del título I de la Ley 5/2021 y regenerar `docs/SYMBOLS_INDEX.md` con `scripts/generate_symbol_index.py`.",
+    "Componer `regional_deductions` (art. 77.1.b LIRPF) al fusionar los módulos de deducciones de la tanda y pasarlo a `AndaluciaTaxLiability`; ningún ticket puede publicarlo porque se implementan en paralelo.",
+    "Añadir `allowance_generating_descendants` y `allowance_generating_ascendants` a la lista `produces` de W1-11 en `docs/WAVE1_BACKLOG.json`: los outputs existen en `Minimo_personal`, pero el contrato de la Oleada 1 no los declara y los `consumes` de W2-AN-02 y W2-AN-08 quedan en `mismatch` hasta que se añadan.",
+    "Publicar `article_68_2_to_68_5_deductions` (art. 68.2 a 68.5 LIRPF) en algún ticket de la Oleada 1 o recibirlo del llamador: es el hueco que el art. 77.1.a) necesita.",
+    "Resolver las dudas D-1, D-2 y D-3 con ADR antes de cerrar la tanda: afectan a los importes y a la cita previa del fragmento, y las tres son patrones que se repiten en las demás comunidades de la Oleada 2B."
+  ],
+  "article_coverage": {
+    "Andalucía 10": [
+      "W2-AN-03"
+    ],
+    "Andalucía 11": [
+      "W2-AN-04"
+    ],
+    "Andalucía 12": [
+      "W2-AN-04"
+    ],
+    "Andalucía 13": [
+      "W2-AN-05"
+    ],
+    "Andalucía 14": [
+      "W2-AN-05"
+    ],
+    "Andalucía 15": [
+      "W2-AN-06"
+    ],
+    "Andalucía 16": [
+      "W2-AN-07"
+    ],
+    "Andalucía 17": [
+      "W2-AN-07"
+    ],
+    "Andalucía 18": [
+      "W2-AN-08"
+    ],
+    "Andalucía 19": [
+      "W2-AN-08"
+    ],
+    "Andalucía 20": [
+      "W2-AN-09"
+    ],
+    "Andalucía 21": [
+      "W2-AN-10"
+    ],
+    "Andalucía 22": [
+      "W2-AN-10"
+    ],
+    "Andalucía 22 bis": [
+      "W2-AN-11"
+    ],
+    "Andalucía 22 quater": [
+      "W2-AN-11"
+    ],
+    "Andalucía 22 ter": [
+      "W2-AN-11"
+    ],
+    "Andalucía 23": [
+      "W2-AN-01"
+    ],
+    "Andalucía 23 bis": [
+      "W2-AN-02"
+    ],
+    "Andalucía 9": [
+      "W2-AN-03"
+    ],
+    "LIRPF 56.3": [
+      "W2-AN-12"
+    ],
+    "LIRPF 73": [
+      "W2-AN-12"
+    ],
+    "LIRPF 74": [
+      "W2-AN-01"
+    ],
+    "LIRPF 76": [
+      "W2-AN-01"
+    ],
+    "LIRPF 77": [
+      "W2-AN-12"
+    ]
+  }
+}
