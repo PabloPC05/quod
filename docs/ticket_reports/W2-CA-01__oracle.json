@@ -42,7 +42,7 @@
     },
     {
       "article": "74.1.2.º",
-      "summary": "La minoración es la escala aplicada a la *parte* de la base liquidable general correspondiente al mínimo (`regional_minimum_in_general_base`), no al mínimo total; se fija con un caso en el que los dos importes difieren (5.550,00 de mínimo y 2.000,00 en la base general: 4.954,17 - 180,00 = 4.774,17).",
+      "summary": "La minoración de la regla general es la escala aplicada a la *parte* de la base liquidable general correspondiente al mínimo (`regional_minimum_in_general_base`), que es el `input` del contrato y no el mínimo total.",
       "adr": null
     },
     {
@@ -52,7 +52,12 @@
     },
     {
       "article": "75",
-      "summary": "La especialidad se modela como excepción de la regla general del art. 74.1 y se prueba en sus tres escalones: anualidades satisfechas positivas, hijos sin derecho al mínimo del art. 58, y anualidades inferiores a la base general (`<`, ADR 003 §1.1), con igualdad y con exceso fuera. La minoración es escala(parte del mínimo + 1.980,00) y la cuota no puede resultar negativa (caso con cuota -178,20 acotado a $0.00).",
+      "summary": "El incremento de 1.980,00 euros del art. 75 se suma al mínimo personal y familiar, no a la parte que de él ya está en la base general, y la base de la minoración es la parte de ese mínimo incrementado que cabe en la base general (una parte no puede exceder su todo, art. 56.2). Método del Manual práctico de Renta 2025 de la AEAT, ejemplo de anualidades por alimentos, paso 4. Corregido en la segunda pasada de este ticket: el primer envío sumaba el incremento a la parte del mínimo y además sobre un triple de entradas que el art. 56.2 no puede producir.",
+      "adr": null
+    },
+    {
+      "article": "75",
+      "summary": "La especialidad se modela como excepción de la regla general del art. 74.1 y se prueba en sus tres condiciones: anualidades satisfechas positivas, hijos sin derecho al mínimo del art. 58, y anualidades inferiores a la base general (`<`, ADR 003 §1.1), con igualdad y con exceso fuera de la especialidad.",
       "adr": "003"
     },
     {
@@ -95,6 +100,12 @@
       "needs_adr": false
     },
     {
+      "article": "75",
+      "summary": "El Manual de la AEAT fija el método del incremento (sobre el mínimo, acotado por la base) y en el dominio del contrato las dos lecturas posibles coinciden al céntimo, pero la regla no está escrita en ningún ADR: conviene añadirla a ADR 003 para que los trece tickets del art. 75 autonómico y los del art. 64 estatal no vuelvan a deducirla cada uno por su cuenta. No cambia ningún importe del fichero.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
       "article": "76",
       "summary": "El art. 76 no dice «sin que pueda resultar negativa» (a diferencia del art. 75) y la escala del ahorro no acota por sí sola una minoración mayor que la base. La no negatividad depende de que `regional_minimum_in_savings_base` no exceda la base del ahorro, es decir, del reparto del art. 56.2 del apartado anterior. El fichero solo prueba entradas en las que el mínimo cabe en su base.",
       "severity": "media",
@@ -132,18 +143,18 @@
       "duration_seconds": null
     },
     {
-      "command": "recálculo independiente desde el texto fijado de los 103 escenarios del fichero (aritmética exacta en fracciones, redondeo al céntimo por operación): 129 magnitudes y las dos tablas de tramos, 0 discrepancias",
+      "command": "python3 scripts/cross_check_wave2.py W2-CA-01 --coder-branch wave2/W2-CA-01/coder --oracle-branch wave2/W2-CA-01/oracle --json (primer cruce: 37 fallidos de 103 en los tres backends, todos por el caso del art. 75 corregido en cdf613c, que detenía el programa de tests y arrastraba los 36 siguientes; cruce tras la corrección: c: 103/103 (100 %), ocaml: 103/103 (100 %), python: 103/103 (100 %); contrato del fichero del Oracle OK)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "recálculo independiente desde el texto fijado de los 103 escenarios del fichero (aritmética exacta en fracciones, redondeo al céntimo por operación, art. 74.1 con el método del art. 75 del Manual de la AEAT): 129 magnitudes y las dos tablas de tramos, 0 discrepancias; 0 casos sensibles a la lectura alternativa del incremento de 1.980,00 en el dominio del contrato",
       "status": "ok",
       "duration_seconds": null
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-01 --role oracle",
       "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "clerk test (no se ejecuta como criterio de entrega: el módulo es el esqueleto sin lógica y las aserciones fallarían por construcción; AGENTS.md §5.5 y el prompt del ticket)",
-      "status": "skipped",
       "duration_seconds": null
     }
   ]
