@@ -1,0 +1,100 @@
+{
+  "ticket_id": "W2-MU-16",
+  "role": "coder",
+  "module": "Murcia_education_and_health_expense_deductions",
+  "thresholds_verified": [
+    "$25,000.00",
+    "$40,000.00",
+    "$300.00",
+    "$100.00",
+    "15 %",
+    "30 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "1.Diecisiete.1",
+      "summary": "Un elemento por hijo en la deducción de idiomas: el límite de 300 euros es «por hijo», así que el tope se aplica dentro del recorrido de la lista y nunca sobre un importe agregado (2.000,00 y 100,00 euros de gasto dan 300,00 + 15,00 = 315,00). Es la misma cuestión que el ADR 004 §8 resolvió para el art. 5.Veinticinco de Galicia.",
+      "adr": "004"
+    },
+    {
+      "article": "1.Diecisiete.1",
+      "summary": "El límite de renta es estricto en las dos modalidades —«sea inferior a 25.000 euros en declaraciones individuales y 40.000 euros en conjuntas»— y se mide sobre la suma de la base imponible general y la del ahorro, que conserva su signo si la general es negativa: 24.999,99 y 39.999,99 dan derecho, 25.000,00 y 40.000,00 no.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Diecisiete.2",
+      "summary": "El prorrateo «por partes iguales» lo cuantifica el llamador en taxpayers_sharing_deduction (en tributación conjunta entrega 1, porque el apartado 2 solo prorratea en la individual) y el divisor se blinda con Integer.max of (…, 1) para que un dato fuera de contrato no llegue al denominador.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Diecisiete.1",
+      "summary": "La cadena de cada hijo —15 %, tope de 300 euros y reparto entre declarantes— se compone en decimal, que es el tipo que la spec congelada da a amount_per_child, y se convierte a money una sola vez al cerrar la suma: la deducción del contribuyente es una única magnitud legal. El test de dos hijos de 0,10 euros fija el criterio en 0,03 frente a los 0,04 de un redondeo por sumando.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Suelo en $0 en cada sumando y en el total de las tres deducciones: una deducción en cuota nunca es una minoración negativa, de modo que un importe de entrada negativo —clase negative_money del ticket— aporta $0 y no resta de los demás hijos ni de la cuota.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Veintiuno",
+      "summary": "El importe de optical_aid_expenses entra ya depurado por el llamador (menores de doce años por los que se aplique el mínimo por descendientes) y la edad se mide al satisfacer las cantidades según el Manual 2025: la catala-metadata congelada no recibe ni la edad ni la lista de hijos, así que la comprobación es una precondición documentada y no se recalcula en el módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Veintitrés",
+      "summary": "El precepto no fija porcentaje: se deduce el 100 por 100 de las cantidades satisfechas con el límite de 300 euros por declaración, que es la lectura del Manual 2025 recogida en la nota del ticket, y por eso la entrada es un único importe agregado y no una lista por persona afectada.",
+      "adr": null
+    },
+    {
+      "article": "1.Veintitrés",
+      "summary": "La acreditación documental (justificantes del art. 1.Diecisiete.3 y factura del art. 1.Veintitrés) no se modela como entrada: ningún precepto fijado convierte su tenencia en un requisito cuyo incumplimiento reduzca el importe, así que es un hecho acreditado del llamador.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1.Veintiuno",
+      "summary": "La frontera de los 12 años del art. 1.Veintiuno no se puede probar en este módulo: la catala-metadata congelada recibe optical_aid_expenses ya depurado y no la edad, de modo que el umbral se aplica en el llamador y queda sin test. Si el Planner quiere una frontera de edad aquí, hay que recongelar la spec con esa entrada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_murcia_education_and_health_expense_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 62.55
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/murcia/murcia_education_and_health_expense_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.47
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.65
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.48
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.33
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-16 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
