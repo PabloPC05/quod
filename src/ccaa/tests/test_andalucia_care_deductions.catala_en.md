@@ -24,6 +24,12 @@ Umbrales del ticket, cada uno en `u - 0,01`, `u` y `u + 0,01`:
   no. La edad se calcula con `Fiscal_types.CompletedAge` dentro del módulo, así que estas fronteras sí
   son casos ejecutables, a diferencia de los contadores ya depurados de otros tickets.
 
+El art. 18.1 concede 100 euros «por persona con discapacidad» y las listas que publica
+`Minimo_personal` no filtran por discapacidad, porque los arts. 58.1 y 59 LIRPF solo miran el derecho
+al mínimo por descendientes y por ascendientes: los casos de la sección de recuento incluyen un
+descendiente y un ascendiente con `disability_level: None` que no suman, porque el grado igual o
+superior al 33 por ciento del art. 60.3 LIRPF es el que da derecho al mínimo por discapacidad.
+
 El `$0` aparece en cada umbral de dinero en `$0.00` y `$0.01` donde la magnitud es una cotización
 (arts. 18.3 y 19.1) y en `$0.00` para las bases imponibles del art. 18.1.
 
@@ -111,6 +117,43 @@ scope Test_W2AN08_Art18_Descendientes_Y_Ascendientes:
   definition result.filing_mode equals Individual
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.disabled_person_assistance_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2AN08_Art18_Descendiente_Sin_Discapacidad_No_Cuenta:
+  output result scope Andalucia_care_deductions.AndaluciaDisabledPersonAssistanceDeduction
+scope Test_W2AN08_Art18_Descendiente_Sin_Discapacidad_No_Cuenta:
+  # Art. 18.1 y art. 60.3 LIRPF: la cuantía es «por persona con discapacidad», y la lista de
+  # `Minimo_personal` no filtra por discapacidad (arts. 58.1 y 59). Con un descendiente con
+  # discapacidad y otro con `disability_level: None`, solo suma el primero: 100,00 y no 200,00.
+  definition result.allowance_generating_descendants equals [
+    Minimo_personal.Descendant { -- descendant_birth_date: |2014-06-01| -- disability_level: AtLeast65 -- requires_assistance_or_reduced_mobility: true -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: false -- death_date: Absent -- taxpayers_sharing_minimum: 1 };
+    Minimo_personal.Descendant { -- descendant_birth_date: |2016-06-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- lives_with_taxpayer: true -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- adoption_or_foster_care_increase_period: false -- death_date: Absent -- taxpayers_sharing_minimum: 1 }]
+  definition result.allowance_generating_ascendants equals []
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.disabled_person_assistance_deduction = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2AN08_Art18_Ascendiente_Sin_Discapacidad_No_Cuenta:
+  output result scope Andalucia_care_deductions.AndaluciaDisabledPersonAssistanceDeduction
+scope Test_W2AN08_Art18_Ascendiente_Sin_Discapacidad_No_Cuenta:
+  # El mismo filtro del art. 60.3 LIRPF sobre la lista de ascendientes: un ascendiente que convive y
+  # genera el mínimo del art. 59 sin discapacidad no da derecho a los 100 euros del art. 18.1, así
+  # que la regla base de importe cero se aplica sin condición negativa.
+  definition result.allowance_generating_descendants equals []
+  definition result.allowance_generating_ascendants equals [
+    Minimo_personal.Ascendant { -- ascendant_birth_date: |1945-06-01| -- disability_level: None -- requires_assistance_or_reduced_mobility: false -- non_exempt_annual_income: $0 -- files_declaration: false -- declaration_income: $0 -- cohabitation_period: Period { -- begin: |2026-01-01| -- end: |2026-12-31| } -- death_date: Absent -- taxpayers_sharing_minimum: 1 }]
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.disabled_person_assistance_deduction = $0.00
 ```
 
 ```catala

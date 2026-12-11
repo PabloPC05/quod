@@ -8,12 +8,14 @@
     "$500.00",
     "75 años",
     "$100.00",
-    "$0"
+    "$0",
+    "20 %"
   ],
   "edge_classes_verified": [
     "negative_money",
     "empty_and_singleton_list",
-    "zero_divisor"
+    "zero_divisor",
+    "boundary_dates"
   ],
   "decisions": [
     {
@@ -27,8 +29,8 @@
       "adr": "003"
     },
     {
-      "article": "18.1",
-      "summary": "La cuantía es de 100 euros «por persona con discapacidad» que genere el mínimo de los arts. 60 y 61 LIRPF, así que `disabled_persons_generating_allowance` cuenta los elementos de las dos listas (`number of`): un descendiente y un ascendiente son estructuras distintas y ninguna persona se cuenta dos veces. Las listas llegan ya depuradas por `Minimo_personal` (W1-11) y el módulo no recalifica la discapacidad.",
+      "article": "18.1 y art. 60.3 LIRPF",
+      "summary": "La cuantía es de 100 euros «por persona con discapacidad», no por persona a cargo: las listas de `Minimo_personal` (W1-11) filtran por los arts. 58.1 y 59 —derecho al mínimo por descendientes y por ascendientes— pero no por discapacidad, así que `disabled_persons_generating_allowance` cuenta solo los elementos con `disability_level` distinto de `None`, que es el grado igual o superior al 33 por ciento del art. 60.3 LIRPF (`number of (list of … such that …)` sobre cada lista). La cuenta suma las dos estructuras, porque un descendiente y un ascendiente son tipos distintos y ninguna persona se cuenta dos veces. Corregido en la ronda 2 del Coder: la ronda 1 contaba los elementos de la lista tal cual y el cruce ciego lo detectó.",
       "adr": null
     },
     {
@@ -117,39 +119,54 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_andalucia_care_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
       "status": "ok",
-      "duration_seconds": 3.46
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_andalucia_care_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml --color=never src/ccaa/tests/test_andalucia_care_deductions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 283.97
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py --root <directorio temporal propio con docs/WAVE2_BACKLOG.json de una sola entrada>",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python --color=never src/ccaa/tests/test_andalucia_care_deductions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 0.06
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend c --color=never src/ccaa/tests/test_andalucia_care_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_andalucia_care_deductions.catala_en.md (worktree con las dos ramas del ticket fusionadas sobre main: 48/48 del Coder y 66/66 del Oracle)",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.55
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 1.37
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.35
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AN-08 --role coder",
       "status": "ok",
-      "duration_seconds": 0.13
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AN-08 --coder-branch wave2/W2-AN-08/coder-r2 --oracle-branch wave2/W2-AN-08/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }

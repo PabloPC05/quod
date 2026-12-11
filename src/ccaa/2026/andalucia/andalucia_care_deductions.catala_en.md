@@ -99,12 +99,16 @@ Decisiones de modelado que la letra de los dos artículos no cierra y que se apl
    se hace con el signo que traigan las bases (arts. 48.a y 50.3 LIRPF, ADR 003 §4.1): una base general
    negativa no se recorta para comparar.
 
-2. **La persona con discapacidad se cuenta, no se recalifica.** El art. 18.1 concede 100 euros «por
-   persona con discapacidad» que genere el mínimo por discapacidad de descendientes o ascendientes de
-   los arts. 60 y 61 LIRPF. Las dos listas de entrada llegan ya depuradas por `Minimo_personal`
-   (W1-11), que es quien aplica esos artículos, y el módulo solo cuenta sus elementos
-   (`disabled_persons_generating_allowance`), porque un descendiente y un ascendiente son estructuras
-   distintas y ninguna persona puede contarse dos veces.
+2. **La persona con discapacidad se cuenta, no se recalifica, y se exige que la tenga.** El art. 18.1
+   concede 100 euros «por persona con discapacidad» que genere el mínimo por discapacidad de
+   descendientes o ascendientes de los arts. 60 y 61 LIRPF. Las listas de entrada son las de
+   `Minimo_personal` (W1-11), que filtra por los arts. 58.1 y 59 —derecho al mínimo por descendientes
+   y por ascendientes— **pero no por discapacidad**: un descendiente sin discapacidad que conviva y
+   esté por debajo del umbral de renta entra en `allowance_generating_descendants`. Por eso el módulo
+   no cuenta los elementos de la lista tal cual, sino las personas con `disability_level` distinto de
+   `None`, que es el grado igual o superior al 33 por ciento del art. 60.3 LIRPF
+   (`disabled_persons_generating_allowance`). La cuenta es la suma de las dos estructuras, porque un
+   descendiente y un ascendiente son tipos distintos y ninguna persona puede contarse dos veces.
 
 3. **El prorrateo del art. 18.2 se compone en `decimal` y el divisor se blinda.** El apartado 2 remite
    a «las reglas del prorrateo, convivencia y demás límites previstos en la normativa estatal», y el
@@ -187,11 +191,18 @@ hogar familiar, con el tope de 500 euros anuales.
 
 ```catala
 scope AndaluciaDisabledPersonAssistanceDeduction:
-  # Arts. 60 y 61 LIRPF y art. 18.1: las dos listas llegan depuradas por `Minimo_personal` (W1-11)
-  # y se cuentan sus elementos, porque un descendiente y un ascendiente son estructuras distintas y
+  # Arts. 60 y 61 LIRPF y art. 18.1: las listas llegan de `Minimo_personal` (W1-11) filtradas por los
+  # arts. 58.1 y 59, que no miran la discapacidad, así que se cuentan solo las personas con
+  # `disability_level` distinto de `None` (art. 60.3: grado igual o superior al 33 por ciento). La
+  # cuenta suma las dos estructuras, porque un descendiente y un ascendiente son tipos distintos y
   # ninguna persona puede contarse dos veces (nota 2).
   definition disabled_persons_generating_allowance equals
-    (number of allowance_generating_descendants) + (number of allowance_generating_ascendants)
+    (number of
+      (list of d among allowance_generating_descendants such that
+         d.disability_level != None))
+    + (number of
+        (list of a among allowance_generating_ascendants such that
+           a.disability_level != None))
 
   # Art. 18.1, párrafo segundo: «cuando la suma de las bases imponibles general y del ahorro no sea
   # superior a 80.000 euros, en tributación individual, o a 100.000 euros en caso de tributación
