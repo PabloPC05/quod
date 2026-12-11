@@ -369,6 +369,25 @@
       "bytes": 409869,
       "source_updated_at": "2026-09-18T10:53:11Z",
       "source_effective_date": "2026-08-11"
+    },
+    {
+      "id": "CCAA_CATALUNA_PRE2027_A",
+      "boe_id": "BOE-A-2024-6951",
+      "ccaa": "cataluna",
+      "title": "Decreto Legislativo 1/2024, de 12 de marzo, por el que se aprueba el libro sexto del Código tributario de Catalunya, que integra el texto refundido de los preceptos legales vigentes en Catalunya en materia de tributos cedidos",
+      "tax_year": 2026,
+      "legalize_path": "es-ct/4a/BOE-A-2024-6951.md",
+      "local_path": "sources/ccaa/2026/cataluna/pre2027/BOE-A-2024-6951.pre2027-0d3f84b70944.md",
+      "commit": "0d3f84b709448974634633c784ea17641536c6e6",
+      "sha256": "0110822e127c2ac4f01aed5896177e3fd5fac10799cc2d791ad42aa38c78debf",
+      "bytes": 286488,
+      "source_updated_at": "2026-11-19T14:34:04Z",
+      "source_effective_date": "2026-07-14",
+      "snapshot_of": "CCAA_CATALUNA",
+      "use_for": [
+        "Libro sexto CDCAT art. 684-2"
+      ],
+      "reason": "Redacción vigente durante 2026 del libro sexto del Código tributario de Catalunya en el precepto reformado con efectos 2027. El fichero fijado en sources/ccaa/2026/cataluna/BOE-A-2024-6951.md (af00db0c3136bc6b6758ca2cd20807994b70f6c2) aplica en el cuerpo la derogación del art. 684-2 con efectos 1 de febrero de 2027 (disposición derogatoria 2.t de la Ley 11/2026, de 9 de julio), de modo que ese artículo aparece como «(Derogado)» aunque durante 2026 sigue vigente con sus dos apartados. Es el commit padre inmediato de af00db0c3136 y el diff completo entre ambos ficheros solo cambia ese artículo y el campo last_updated (2027-02-01 frente a 2026-07-14): el IRPF catalán (arts. 611-1 y 612-1 a 612-15) es idéntico en las dos versiones, así que la instantánea no pierde ninguna reforma ya vigente en 2026."
     }
   ],
   "pinned_commit_note": "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."
