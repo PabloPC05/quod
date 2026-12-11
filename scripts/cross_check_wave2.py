@@ -18,17 +18,24 @@ Qué hace, en este orden:
    (`--oracle-branch`).
 4. Comprueba que el fichero del Oracle empieza por el `> Using` del módulo del ticket y que todos
    sus `declaration scope` llevan el prefijo propio de la comunidad (`Test_<Comunidad>_`).
-5. Ejecuta `clerk typecheck` (global) y `clerk test --backend ocaml|python|c` sobre el fichero del
-   Oracle **y** sobre el del Coder.
-6. Imprime un resumen —pasados y fallidos por backend y las aserciones fallidas— y **siempre**
+5. Comprueba las **fronteras de los umbrales y las clases de borde** del ticket con la lógica de
+   `scripts/check_boundaries.py`, pero solo contra los ficheros de tests que declara ese ticket en
+   el worktree fusionado. Si falta cualquiera de `u-0.01`, `u` o `u+0.01`, o la evidencia de una
+   clase de borde (`-$…`, divisor 0, lista vacía/unitaria, fecha bisiesta), el cruce **no puede ser
+   verde**: los huecos salen en el informe y la cola los devuelve al Coder o al Oracle en el
+   reintento automático, en vez de que los descubra el Integrador a mano.
+6. Ejecuta `clerk typecheck` (global) y `clerk test --backend ocaml|python|c` sobre el fichero del
+   Oracle **y** sobre el del Coder. Un backend cuyo resumen trae `total == 0` es un error y deja el
+   cruce en rojo: «cero fallos» sobre cero casos no acredita nada (ADR 007 §17).
+7. Imprime un resumen —pasados y fallidos por backend y las aserciones fallidas— y **siempre**
    elimina el worktree y el directorio temporal, también cuando algo falla.
 
 Uso:
     python3 scripts/cross_check_wave2.py <ticket_id> --coder-branch B1 --oracle-branch B2 [--json]
 
 Código de salida: 1 si el ticket no existe, si el worktree o las fusiones fallan, si el fichero del
-Oracle no cumple su contrato, si algún backend deja tests en rojo o si la limpieza no se puede
-completar.
+Oracle no cumple su contrato, si faltan fronteras o clases de borde del ticket, si algún backend
+deja tests en rojo o no ejecuta ninguno, o si la limpieza no se puede completar.
 """
 
 from __future__ import annotations
@@ -46,6 +53,7 @@ from typing import Callable, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import check_boundaries  # noqa: E402  (hermano del script, no un paquete)
 import orchestrate_wave2  # noqa: E402  (hermano del script, no un paquete)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -152,6 +160,65 @@ def oracle_contract_problems(text: str, ticket_id: str, module_name: str) -> lis
 
 
 # --------------------------------------------------------------------------------------------
+# Fronteras de los umbrales y clases de borde del ticket (`check_boundaries.py`)
+# --------------------------------------------------------------------------------------------
+
+
+def _boundary_problems(root: Path, ticket_id: str, ticket: dict) -> list[str]:
+    """Huecos de fronteras y de clases de borde de los ficheros que declara el ticket.
+
+    Reutiliza `scripts/check_boundaries.py` en vez de reimplementar las reglas: los tres puntos de
+    cada umbral (`u-0.01`, `u`, `u+0.01`, con los importes normalizados a céntimos) y la evidencia
+    de cada clase de borde (`negative_money`, `zero_divisor`, `empty_and_singleton_list`,
+    `boundary_dates`). Aquí **los avisos también bloquean**: el cruce es la última puerta antes de
+    que el ticket llegue al Integrador, y una frontera que falta es exactamente lo que obligaba a
+    parar la integración a mano.
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+    if check_boundaries.money_thresholds(ticket):
+        check_boundaries.check_money_boundaries(ticket, ticket_id, root, warnings)
+    if ticket.get("edge_classes") or ticket.get("edge_classes_strict"):
+        check_boundaries.check_edge_classes(ticket, ticket_id, root, errors, warnings)
+    return warnings + errors
+
+
+def boundary_gaps(root: Path, ticket_id: str, ticket: dict) -> dict:
+    """Fronteras y clases de borde del ticket en el worktree fusionado.
+
+    Devuelve ``{"problems": [...], "per_role": {"coder": [...], "oracle": [...]}}``:
+
+    - `problems`: los huecos del conjunto de ficheros declarados, que es lo que compara
+      `check_boundaries.py` a nivel de repo. Es lo que decide si el cruce puede ser verde.
+    - `per_role`: los mismos huecos atribuidos al fichero de cada rol, para que la cola devuelva a
+      cada agente **su** hueco en el reintento automático sin mezclar material del otro.
+
+    Solo se miran los ficheros de este ticket: el resto del repo puede estar incompleto (otros
+    tickets sin integrar) sin que eso ensucie el veredicto. En el conjunto entra el fichero del
+    Oracle aunque el backlog solo declare `test_file`, porque en el cruce las dos entregas cuentan.
+    """
+    oracle_rel = str(ticket.get("oracle_test_file") or "").strip()
+    union = dict(ticket)
+    union["test_files"] = [
+        name
+        for name in dict.fromkeys([*check_boundaries.ticket_test_files(ticket), oracle_rel])
+        if name
+    ]
+
+    per_role: dict[str, list[str]] = {}
+    for role, key in (("coder", "test_file"), ("oracle", "oracle_test_file")):
+        rel = str(ticket.get(key) or "").strip()
+        if not rel:
+            per_role[role] = []
+            continue
+        scoped = dict(ticket)
+        scoped["test_file"] = rel
+        scoped["test_files"] = [rel]
+        per_role[role] = _boundary_problems(root, ticket_id, scoped)
+    return {"problems": _boundary_problems(root, ticket_id, union), "per_role": per_role}
+
+
+# --------------------------------------------------------------------------------------------
 # Parseo de `clerk`
 # --------------------------------------------------------------------------------------------
 
@@ -189,7 +256,12 @@ def parse_test_output(output: str) -> dict:
 
 
 def backend_result(output: str, backend: str) -> dict:
-    """Cifras del backend pedido en una salida de `clerk test`, con sus aserciones fallidas."""
+    """Cifras del backend pedido en una salida de `clerk test`, con sus aserciones fallidas.
+
+    Un resumen con `total == 0` no es un backend en verde: «cero fallos» sobre cero casos
+    ejecutados no acredita nada (ADR 007 §17), así que se marca como `error` y el cruce no puede
+    quedar verde.
+    """
     parsed = parse_test_output(output)
     row = dict(
         parsed["backends"].get(
@@ -197,7 +269,7 @@ def backend_result(output: str, backend: str) -> dict:
             {"passed": 0, "failed": 0, "total": 0, "ratio": "—", "status": "error"},
         )
     )
-    if parsed["status"] == "error":
+    if parsed["status"] == "error" or not row["total"]:
         row["status"] = "error"
     row["failed_assertions"] = parsed["failed_assertions"]
     return row
@@ -322,6 +394,7 @@ def cross_check(
         "coder_file": coder_file,
         "typecheck": None,
         "contract_problems": [],
+        "boundaries": {"problems": [], "per_role": {}},
         "problems": [],
         "worktree": {"created": False, "removed": False},
         "ok": False,
@@ -359,6 +432,9 @@ def cross_check(
         report["contract_problems"] = oracle_contract_problems(
             oracle_path.read_text(encoding="utf-8"), ticket_id, module
         )
+        # Puerta de fronteras: un umbral sin sus tres puntos o una clase de borde sin evidencia
+        # deja el cruce en rojo con los huecos exactos, que es lo que la cola devuelve al rol.
+        report["boundaries"] = boundary_gaps(worktree.path, ticket_id, ticket)
 
         report["typecheck"] = typecheck_status(
             run(["nix", "develop", "--command", CLERK_SLOT, "clerk", "typecheck"], worktree.path)
@@ -385,6 +461,15 @@ def cross_check(
                     worktree.path,
                 )
                 report["files"][role][backend] = backend_result(result.output, backend)
+                if not report["files"][role][backend]["total"]:
+                    # Un backend sin casos es un error, no un backend en verde: es el fallo de
+                    # W2-CB-05, cuyos 35 casos marcados con `##[test]` no ejecutaban ninguno.
+                    report["problems"].append(
+                        f"{role} · {backend}: `clerk test` informa de 0 tests sobre {rel}, así que "
+                        "ese backend no ejecuta ningún caso y no acredita nada (ADR 007 §17: el "
+                        "fichero tiene que marcar sus casos con `#[test]` dentro de un bloque "
+                        "`catala`)"
+                    )
     finally:
         cleanup_worktree(root, worktree, run)
         report["worktree"]["removed"] = worktree.removed
@@ -393,6 +478,7 @@ def cross_check(
     report["ok"] = (
         not report["problems"]
         and not report["contract_problems"]
+        and not (report["boundaries"] or {}).get("problems")
         and (report["typecheck"] or {}).get("status") == "ok"
         and all(
             data.get("status") == "ok"
@@ -423,6 +509,13 @@ def render_report(report: dict) -> str:
         lines.extend(f"  - {problem}" for problem in report["contract_problems"])
     else:
         lines.append("Contrato del fichero del Oracle: OK")
+
+    boundaries = report.get("boundaries") or {}
+    if boundaries.get("problems"):
+        lines.append(f"Fronteras y clases de borde: {len(boundaries['problems'])} hueco(s)")
+        lines.extend(f"  - {problem}" for problem in boundaries["problems"])
+    else:
+        lines.append("Fronteras y clases de borde: OK")
 
     typecheck = report["typecheck"] or {}
     lines.append(f"clerk typecheck: {typecheck.get('status', 'no ejecutado').upper()}")

@@ -108,9 +108,36 @@ Cruce de W2-CV-09. El requisito dice «En el caso de que la vivienda hubiese est
 
 Cruce de W2-CV-07. La letra h) admite a los ascendientes «mayores de 65 años que tengan un grado de discapacidad igual o superior al 65 %, o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %». `Fiscal_types.DisabilityLevel` no distingue la naturaleza del grado, y el Coder daba derecho a cualquier `Between33And65`, que concede la deducción a un 40 % físico que el texto excluye. **Decisión:** se recongela `ValenciaAscendantWithDeduction` con `permanent_intellectual_or_mental_disability content boolean`. De 65 a 74 años cumplidos, el ascendiente da derecho con `AtLeast65`, o con `Between33And65` y el booleano a true; con `Between33And65` y false, no. Con 75 años o más el grado no importa. La letra g) (contribuyente) no cambia: exige «un grado de discapacidad igual o superior al 33 %» sin calificarlo. En las dos letras el importe se acota en 0 (ADR 003 §4.1), también con un coeficiente fuera de dominio. **Casos de control:** ascendiente de 66 años, `Between33And65`, intelectual permanente, coeficiente 1, sin reparto: **197,00**; el mismo con el booleano a false: **0,00**.
 
+#### 20. Art. 4.Uno.n): la misma regla del §19 para la circunstancia de discapacidad del arrendatario (recongela W2-CV-11)
+
+Cruce de W2-CV-11. La letra n) sube al 25 % (límite 950) o al 30 % (límite 1.100) según cuántas condiciones reúna el arrendatario. Una de ellas es tener «un grado de discapacidad igual o superior al 65 %, o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %», con la misma literalidad que la letra h). La `catala-metadata` congelada solo recibía `disability_level`, de modo que un 40 % físico contaba como condición y cobraba el 25 % donde el texto da el 20 %. **Decisión:** se recongela `ValenciaPrimaryResidenceLeaseDeduction` con `input permanent_intellectual_or_mental_disability content boolean` (nueva huella `a1139890…`). La discapacidad cuenta como condición con `AtLeast65`, o con `Between33And65` y el booleano a true; con `Between33And65` y false no cuenta. El resto del ticket no cambia: el conteo de condiciones, el coeficiente del art. 4.Cinco sobre el límite (§12), el prorrateo por días y el reparto por partes iguales. **Casos de control:** alquiler 1.000,00, 40 años, sin violencia de género, período completo, un declarante, coeficiente 1. Con `Between33And65` e intelectual permanente: **250,00**. El mismo con el booleano a false: **200,00**.
+
+#### 21. Art. 4.Dos: el tope del 30 % alcanza solo a los números 2 y 3 de la letra q), a la r) y a la s) (recongela W2-CV-13)
+
+Cruce de W2-CV-13. El art. 4.Dos (`sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md`, línea 772) dice: «la base de las deducciones a las que se refieren los números 2 y 3 de la letra q, la letra r y la letra s del citado apartado uno no podrá superar el 30 por cien de la base liquidable del contribuyente». La `catala-metadata` congelada tenía dos fallos:
+
+- daba `donations_base_limit` a la letra p), que la norma no cita;
+- con una sola entrada `donation_value` y un solo tope en la letra q), juntaba el número 1 (bienes donados, sin tope) con el número 2 (cantidades dinerarias, con tope).
+
+**Decisión:** manda el texto literal. Se recongela W2-CV-13 (nueva huella `dfe1cc0a…`):
+
+- `ValenciaEcologicalDonationsDeduction` (letra p) pierde la entrada `donations_base_limit`.
+- `ValenciaHeritageDonationsDeduction` (letra q, números 1 y 2) cambia `donation_value` por `in_kind_donation_value` (número 1, sin tope) y `cash_donation_value` (número 2). Solo `cash_donation_value` se acota con `donations_base_limit`.
+- La escala del 20 % para los primeros 250 euros y del 25 % para el resto se aplica una vez, sobre la suma `in_kind_donation_value + min(cash_donation_value, donations_base_limit)`, en `decimal` y con una sola conversión a `money` (ADR 003 §3.d).
+- `ValenciaHeritageConservationDeduction` (número 3) no cambia: conserva su tope.
+- La cita `base_y_limite_art_4_dos` del fragmento pasa a la línea 772.
+
+**Casos de control:**
+
+| Caso | Cálculo | Resultado |
+| :--- | :--- | :--- |
+| Letra p): 1.000,00 donados, cualquier base | 50,00 + 187,50 | 237,50 |
+| Letra q): número 1 = 1.000,00, número 2 = 1.000,00, tope 500,00 | base 1.500,00: 50,00 + 312,50 | 362,50 |
+| Letra q): número 1 = 0,00, número 2 = 1.000,00, tope 0,00 | | 0,00 |
+
 ## Consecuencias
 
-- Se recongelan: W2-CV-07 (§19); W2-AN-09; W2-CT-04, W2-CT-05, W2-CT-08, W2-CT-12 (y W2-CT-06 si no separa las bases del §7); W2-CV-06, W2-CV-08, W2-CV-11, W2-CV-15, W2-CV-21, W2-CV-24. Cada recongelado actualiza la huella del ticket y la de `planner_freeze`.
+- Se recongelan: W2-CV-07 (§19); W2-CV-11 (§20); W2-CV-13 (§21); W2-AN-09; W2-CT-04, W2-CT-05, W2-CT-08, W2-CT-12 (y W2-CT-06 si no separa las bases del §7); W2-CV-06, W2-CV-08, W2-CV-11, W2-CV-15, W2-CV-21, W2-CV-24. Cada recongelado actualiza la huella del ticket y la de `planner_freeze`.
 - Las `open_doubts` resueltas aquí pasan a `needs_adr: false` con `resolution` que cita el apartado de este ADR.
 - Los casos de control de los §4, §8, §12 y §13 entran como casos obligatorios del Oracle del ticket.
 - Quedan pendientes de contraste con Renta WEB: §6 (612-11), §8, §9, §10 y §17.

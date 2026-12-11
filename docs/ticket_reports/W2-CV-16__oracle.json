@@ -1,0 +1,111 @@
+{
+  "ticket_id": "W2-CV-16",
+  "role": "oracle",
+  "module": "Valencia_school_materials_deduction",
+  "thresholds_verified": [
+    "$110.00",
+    "27.000 euros",
+    "30.000 euros",
+    "365 días",
+    "366 días"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "Valencia 4.Uno.v",
+      "summary": "La cuantía es fija y por hijo (110 euros), no un porcentaje del gasto: el importe base es 110 x eligible_children_count, sin tope de hijos ni de cuantía total. Los casos de 0, 1, 2, 3 y 5 hijos lo fijan.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Cinco",
+      "summary": "El coeficiente del art. 4.Cinco minora el importe de la deducción, no el resultado ya prorrateado (ADR 005 §12, que enumera la letra v) entre las deducciones de cuantía fija). Es una fracción en [0, 1] que llega resuelta de W2-CV-03.",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.v, requisito 2",
+      "summary": "El requisito 2 es puerta y prorrateo a la vez: sin unemployed_and_registered no hay deducción con ningún número de días, y el importe se multiplica después por days_meeting_unemployment_requirement / period_days.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.v, párrafo final",
+      "summary": "El factor de días se acota en el período impositivo tal como manda el texto («con el límite del periodo impositivo»): 366 días sobre un período de 365 y la suma de 400 días de los dos progenitores valen 1,0, no 1,0027 ni 1,0958.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.v, párrafo penúltimo",
+      "summary": "El reparto entre declarantes divide el importe ya calculado («su importe se prorrateará entre ellos por partes iguales»), no la base ni el coeficiente: no es el supuesto del ADR 004 §11.",
+      "adr": "004"
+    },
+    {
+      "article": "Valencia 4.Uno.v",
+      "summary": "Cadena completa en decimal y una sola conversión a money al final (ADR 003 §3.d.1). Los dos casos de §7 están elegidos para que la cadena con el prorrateo de días redondeado en money dé otro céntimo (99,05 frente a 99,06; 0,60 frente a 0,61).",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.v",
+      "summary": "La salida se acota en $0 (ADR 003 §4.1): con un coeficiente negativo literal (-0.5) la deducción es $0.00 y además se asevera > -$0.01, que es «no es negativo» en money de dos decimales.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.v",
+      "summary": "Divisores nulos (period_days y taxpayers_sharing_deduction) con la convención de la tanda: un divisor nulo no reparte, no anula; el caso de período cero se escribe con cero días de cumplimiento para que el resultado 0,00 no dependa de la lectura del cociente 0/0.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.v, requisito 1",
+      "summary": "El derecho al mínimo por descendientes y la escolarización en primaria, ESO o unidades de educación especial en centro público o privado concertado son hechos del llamador que el recuento ya incorpora (nota del backlog) y no se re-prueban.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Valencia 4.Uno.v, párrafo final",
+      "summary": "El texto prorratea por dos magnitudes distintas: los días en que se cumple el requisito 2 y, «en el caso de acogimiento o delegación de guarda, el número de días efectivos que se haya mantenido dicha situación». La spec congelada recibe un único entero, así que el llamador tiene que entregar el mínimo de los dos períodos. Para el acogimiento no se pudo verificar así el prorrateo: falta que el Planner confirme, en el contrato de la entrada, que ese mínimo es lo que se entrega. No cambia ningún valor de este fichero.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Cinco",
+      "summary": "Con un coeficiente fuera de dominio por arriba (1,5), la casa tiene dos lecturas vivas: ADR 003 §3.e.2 acota las fracciones que prorratean en [0, 1], mientras que el Oracle de W2-CV-18 (Valencia_electric_vehicle_deduction) aplica el 1,5 sin acotar, apoyándose en ADR 003 §4.4. Por eso este fichero no asevera ese caso y solo prueba el coeficiente negativo, donde las dos lecturas dan $0. Hace falta un criterio único antes de que un coeficiente fuera de dominio llegue a un caso real.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.v, requisito 2",
+      "summary": "unemployed_and_registered y days_meeting_unemployment_requirement se solapan: un llamador coherente entrega cero días cuando el booleano es falso. Este fichero asume que manda el booleano (caso Not_Unemployed con 365 días, esperado $0.00) y prueba también el par coherente. Conviene que el contrato diga que los días son posteriores al requisito y no su sustituto.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.v",
+      "summary": "La precondición congelada de days_meeting_unemployment_requirement es «> 0», pero el fichero prueba 0 días con el booleano a true (legítimo como dato del llamador fuera de dominio, resultado $0.00 en cualquier lectura). Si el Planner quiere el dominio cerrado, el caso debe pasar a documentarse como fuera de contrato.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 55.4
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-16 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.23
+    },
+    {
+      "command": "clerk test (del módulo)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

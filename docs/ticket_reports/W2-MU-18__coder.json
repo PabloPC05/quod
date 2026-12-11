@@ -1,0 +1,117 @@
+{
+  "ticket_id": "W2-MU-18",
+  "role": "coder",
+  "module": "Murcia_tax_liability",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "50%"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "LIRPF 56.3 y Murcia 1",
+      "summary": "El mínimo personal y familiar a efectos del gravamen autonómico es el estatal: el capítulo I del título I del Decreto Legislativo 1/2010 solo tiene el art. 1 (deducciones) y el art. 2 (escala), así que la Comunidad no ha aprobado ningún incremento ni disminución. `regional_personal_and_family_allowance` devuelve `state_personal_and_family_allowance` sin modular y `regional_allowance_adjustment` es `$0.00`; el módulo no modela una ausencia como un importe inventado.",
+      "adr": "004"
+    },
+    {
+      "article": "LIRPF 77.1.a)",
+      "summary": "El 50 por ciento de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 se arrastra en `decimal` —la spec congelada declara así los tres internos de la suma— y se convierte a `money` una sola vez al final, junto con la resta de la cuota íntegra. Es la forma del cierre de Madrid (W2-M-18): el medio céntimo de la mitad no se redondea al calcularlo y entra en el único redondeo de la cadena.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.1.a) y 77.1.b)",
+      "summary": "Cada sumando se acota en `$0.00` antes de restar: el agregado del art. 68.2 a 68.5, para que una mitad negativa no aumente la cuota, y cada elemento de `regional_deductions`, para que una deducción negativa no reste de las demás. El acotado es por sumando y no sobre el total porque una deducción negativa no existe y el único recorte que la ley ordena sobre la cuota es el suelo del apartado 2.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 77.2",
+      "summary": "El suelo se modela con `label regional_net_tax_liability_rule_art_77_1` y `label non_negative_rule_art_77_2` más la `exception` correspondiente, no con una condición negativa de la regla base ni con un `Money.max` sin excepción: «El resultado de las operaciones a que se refiere el apartado anterior no podrá ser negativo» es un supuesto de hecho propio con su consecuencia propia.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 77.1.b) y Murcia 1",
+      "summary": "`regional_deductions` llega del llamador con las incompatibilidades resueltas y con `$0.00` en las deducciones que no aplica (vivienda habitual de jóvenes frente a familias numerosas, las tres de inversión en entidades «para las mismas inversiones» y el arrendamiento frente a la inversión en vivienda). El cierre solo suma el importe del art. 77.1.b): no puede elegir entre incompatibles porque no conoce las circunstancias que las excluyen.",
+      "adr": "004"
+    },
+    {
+      "article": "LIRPF 73",
+      "summary": "La cuota íntegra no se recalcula: la publica `Murcia_scale.MurciaGrossTax` (W2-MU-01), que este scope invoca como sub-scope con las dos bases liquidables, el mínimo estatal y los dos datos del art. 75. Las dos cuotas se publican por separado además de sumadas porque el art. 80.2 LIRPF las necesita para diferenciar el tipo de cada tipo de renta.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 56.2, 74 y 76",
+      "summary": "El reparto del mínimo entre las dos bases y la aplicación de las dos escalas se quedan en `Murcia_scale`, invocada como sub-scope: este cierre no duplica ninguna de las dos tablas ni la regla del art. 56.2, y la magnitud que resta el art. 77.1 es `gross_tax_scope.regional_gross_tax`, la suma entera del art. 73 y no cuota a cuota.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 75",
+      "summary": "Las anualidades por alimentos y el derecho de los hijos al mínimo por descendientes se pasan tal cual al sub-scope de la escala, donde se dispara la especialidad del art. 75: el cierre no comprueba esas condiciones por su cuenta ni recalcula su cuota.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 73, 74 y 77",
+      "summary": "El texto literal se copia de `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md` en las líneas fijadas por el ticket (2630-2633, 2634-2655 y 2704-2723) sin resumir ni parafrasear; las diez notas de consolidación de los arts. 74 y 77 se transcriben sin el `>` inicial del extracto para que Catala no las lea como directiva de módulo. Los arts. 73, 74 y 77 no figuran entre los preceptos con redacción de efectos 1 de enero de 2027 de `sources/README.md`.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 77.1",
+      "summary": "El medio céntimo del art. 77.1.a) queda fijado con dos casos: un céntimo de deducción no mueve la cuota (2.028,345 → 2.028,35) y tres céntimos sí (2.028,335 → 2.028,34), que es lo que distingue la cadena decimal del redondeo de la mitad en `money`.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LIRPF 77.1.a)",
+      "summary": "La mitad del agregado del art. 68.2 a 68.5 se arrastra en `decimal` y redondea una sola vez al final, como fija la spec congelada y como hace el cierre de Madrid. Si el Manual de la AEAT mostrara que la mitad se lleva a céntimos antes de restar, el céntimo cambiaría en los supuestos con una deducción de 1 ó 3 céntimos (2.028,345 → 2.028,35 frente a 2.028,34, y 2.028,335 → 2.028,34 frente a 2.028,35). Cerrarlo exige un caso golden con deducciones de céntimos, que no existe hoy en `tests/golden_aeat/`.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 77.1.a), 69 y 70",
+      "summary": "El art. 77.1.a) incorpora por referencia «los límites y requisitos de situación patrimonial previstos en sus artículos 69 y 70» LIRPF, y la `catala-metadata` congelada del ticket no declara entradas para la base de la deducción por inversión en vivienda habitual ni para el patrimonio del contribuyente: el llamador entrega el agregado ya limitado. Modelarlos aquí exigiría entradas nuevas en la spec congelada, que no corresponden al Coder; un llamador que entregue el agregado sin limitar produciría una minoración mayor que la que el precepto permite.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_murcia_tax_liability.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_murcia_tax_liability.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 378
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/murcia/murcia_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.5
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 2.2
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.5
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-18 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
