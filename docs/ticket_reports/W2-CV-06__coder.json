@@ -1,0 +1,137 @@
+{
+  "ticket_id": "W2-CV-06",
+  "role": "coder",
+  "module": "Valencia_childcare_and_reconciliation_deductions",
+  "thresholds_verified": [
+    "3 años: la frontera separa la letra e) —«menores de 3 años», `completed_age < 3`— de la letra f) —«mayor de tres años», `completed_age >= 3`—; se prueba con un menor nacido el 31-12-2023 y edad cumplida 2 y 3 a la fecha de devengo, y en días con 0 y 3 días bajo tres años",
+    "5 años: el límite superior de la letra f) —«menor de cinco años», `completed_age < 5`— se prueba con edad cumplida 4 y 5, con el día anterior al quinto aniversario y con un nacido el 29 de febrero de 2024 cuyo aniversario de 2027 se recorta al 28",
+    "15 %: el porcentaje de la letra e) se prueba en el punto en que iguala al límite de 297 euros —15 por 100 de $1,980.00— y en el céntimo de gasto anterior ($1,979.99, 296,9985) y posterior ($1,980.01, 297,0015)",
+    "$297.00, con su frontera en $296.99, $297.00 y $297.01",
+    "$460.00, con su frontera en $459.99, $460.00 y $460.01",
+    "$0 y $0.01: el 15 por 100 de un céntimo de gasto no llega a un céntimo de deducción y las dos salidas se acotan en $0",
+    "caso de control del ADR 005 §12: 1.000 euros de guardería con coeficiente 0,5 dan $148.50 y no $75.00",
+    "redondeo único: 297 × 0,99999 por dos menores da $593.99 frente a los $594.00 de la cadena con dos redondeos; 460 × 0,99999 × 2 da $919.99 frente a $920.00",
+    "el tope de las cotizaciones de la letra f) no se minora por el coeficiente: coeficiente 0,5 y $240.00 devengados dan $230.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "Valencia 4.Uno.e), párrafos tercero y cuarto",
+      "summary": "El texto ajusta el límite, no el resultado: «El límite de esta deducción se prorrateará por el número de días» y «su límite se prorrateará entre ellos por partes iguales». El límite efectivo de cada menor es 297 × coeficiente × días / días del período / declarantes y la deducción de ese menor es el mínimo entre ese límite y el 15 por 100 de lo satisfecho, de modo que prorratear el resultado del mínimo no reduce el porcentaje cuando es él quien topa.",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.e), párrafo primero",
+      "summary": "«Con un límite de 297 euros por cada una de ellas»: el tope se repite por menor, así que la entrada es una lista de gastos —`ValenciaChildcareExpense`— y cada menor trae sus propios días bajo tres años y su propio número de declarantes con derecho, porque el precepto prorratea «por el mismo menor».",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.e) y f), umbrales de edad",
+      "summary": "«Menor de 3 años» es `completed_age < 3` y «mayor de tres años y menor de cinco años» es `completed_age >= 3 and completed_age < 5`, de modo que la letra e) alcanza las edades 0, 1 y 2 y la f) las edades 3 y 4, sin solape. La edad se ancla en la fecha de devengo y los tests la fijan encadenando `Fiscal_types.CompletedAge` con fechas de fin de mes y con el 29 de febrero bisiesto.",
+      "adr": "002"
+    },
+    {
+      "article": "Valencia 4.Uno.e), párrafo tercero, y f), párrafo cuarto",
+      "summary": "Los días del período en que el menor es menor de tres años y los meses en que se cumplen los requisitos son datos del llamador: contarlos exige una fecha de nacimiento, el calendario del período y las reglas a. y b. del párrafo cuarto de la letra f) (situación el último día de cada mes y alta en cualquier día del mes). Entran ya resueltos como `days_under_three` y `qualifying_months` (ADR 003 §2.3) y el módulo no los vuelve a contar.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Cuatro, párrafo primero, y 4.Cinco.1",
+      "summary": "La letra e) está en la enumeración cerrada del perímetro de renta por su punto 2 y la f) por su punto 3, y el coeficiente del apartado Cinco multiplica «los importes y límites de deducción»: en la e) minora el límite de 297 euros y en la f) el importe de 460 euros, nunca el tope de las cotizaciones, que se computan «por sus importes íntegros». Las dos entradas llegan resueltas del ticket W2-CV-03 y el módulo no lee bases liquidables.",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.f), párrafos quinto y séptimo",
+      "summary": "El importe minorado y prorrateado por meses se divide entre los declarantes con derecho por partes iguales y se topa después en las cotizaciones devengadas en la ventana de tres a cinco años, que es el orden que fija la spec congelada. El test de 300,00 euros de cotizaciones con dos declarantes lo fija: el importe repartido es 230,00 y no los 150,00 de aplicar el tope antes del reparto.",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.e) y f)",
+      "summary": "Redondeo único (ADR 003 §3.d.1): la cadena de la letra e) —15 por 100, coeficiente, prorrateo por días, reparto y mínimo— y la de la f) —460, coeficiente, menores y meses, reparto y tope— se arrastran en `decimal` y se convierten a `money` una sola vez con `$1.00 * (…)`. Los tests lo fijan con el coeficiente 0,99999: 593,99406 da $593.99 frente a los $594.00 de dos redondeos, y 919,9908 da $919.99 frente a $920.00.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.e) y f), datos fuera de dominio",
+      "summary": "`period_days` (precondición > 0) y los dos campos de reparto entre declarantes (precondición >= 1) se acotan a 1 antes de dividir, y los menores y los meses se acotan a cero (ADR 003 §4.4). Un gasto, unos días, unas cotizaciones o un coeficiente negativos están fuera de dominio y la salida se queda en cero, porque una deducción en cuota es una minoración y su importe no es negativo (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.e).1 y f), requisitos personales",
+      "summary": "El ejercicio de actividades por cuenta propia o ajena de la letra e), el título de la madre o acogedora y su alta en la Seguridad Social, los «demás requisitos» del mínimo por descendientes y las salvedades del fallecimiento de la madre, de la guarda exclusiva del padre y del acogimiento sin acogedora son hechos del llamador: entrega solo los menores y los meses que cumplen los requisitos y decide quién es el titular. El único requisito que el `scope` evalúa es el de renta, que llega como booleano.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.i), párrafo de incompatibilidad",
+      "summary": "La incompatibilidad que la letra i) declara con las letras e), f) y h) se resuelve en `incompatibilities` del fragmento (ticket W2-CV-08): este módulo publica su importe sin condicionarlo a las demás y la elección es del contribuyente.",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Valencia 4.Uno.f), párrafo séptimo",
+      "summary": "El orden del reparto entre declarantes y del tope por cotizaciones no lo fija el texto: la spec congelada manda repartir y topar después, y así se implementa, pero con esa lectura cada uno de los dos declarantes puede topar individualmente en las cotizaciones íntegras (dos declarantes con 300,00 euros devengados y un importe de 460,00 dan 230,00 cada uno, 460,00 en total, cuando el tope legal de la deducción son 300,00). La lectura alternativa —topar el importe y repartir después— daría 150,00 a cada uno. Queda pendiente de contraste con el Manual de Renta o con un caso de Renta WEB.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.e), párrafo tercero",
+      "summary": "El prorrateo del límite por días exige decidir qué día deja el menor de ser «menor de 3 años»: el módulo recibe el número de días ya contado y no fija si el día del tercer aniversario cuenta como día bajo tres años. Los tests fijan los dos extremos —0 días y 3 días— y el llamador decide el criterio del día del aniversario con `Fiscal_types.CompletedAge`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.f), párrafo tercero",
+      "summary": "«En los supuestos de adopción o guarda la deducción se podrá practicar, con independencia de la edad de la persona menor de edad, durante el cuarto y quinto años siguientes a la fecha de la inscripción en el Registro Civil»: la ventana especial de edad no se modela porque la spec congelada solo recibe el número de menores elegibles y los meses. El llamador debe contar como elegible al menor adoptado o en guarda que esté en esa ventana aunque tenga cinco años o más; el módulo no puede distinguirlo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA (cobertura mecánica del ticket)",
+      "summary": "`docs/WAVE2_BACKLOG.json` —la fusión que leen `check_repo.py` y `check_boundaries.py`— todavía no incluye W2-CV-06, así que las comprobaciones mecánicas de fronteras y de clases de entrada no cubren este ticket hasta que el Integrador regenere la fusión con `docs/wave2_backlog/comunitat_valenciana.json`. La cobertura se acreditó ejecutando las funciones de `scripts/check_boundaries.py` contra el ticket de su fragmento, con los dos importes fijos añadidos a `boundary_thresholds`: las cuatro clases de entrada aparecen en los bloques ```catala del fichero de tests y los tres puntos de frontera de $297.00 y de $460.00 y los de $0 están como literales de dinero. El ticket del fragmento no declara umbrales en dinero en `boundary_thresholds` —sus tres umbrales son 3 años, 5 años y 15 %— y los dos importes legales viven en `fixed_amounts`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 67.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_valencia_childcare_and_reconciliation_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_valencia_childcare_and_reconciliation_deductions.catala_en.md && clerk test --backend c src/ccaa/tests/test_valencia_childcare_and_reconciliation_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 5.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 20.8
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-06 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}
