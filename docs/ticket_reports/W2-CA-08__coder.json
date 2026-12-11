@@ -1,0 +1,139 @@
+{
+  "ticket_id": "W2-CA-08",
+  "role": "coder",
+  "module": "Canarias_primary_residence_rent_deductions",
+  "thresholds_verified": [
+    "$740.00",
+    "$760.00",
+    "$1,200.00",
+    "$46,455.00",
+    "$61,770.00",
+    "$15,315.00",
+    "10 %",
+    "24 %",
+    "25 %",
+    "40 años",
+    "75 años",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "15.1.a)",
+      "summary": "«no hayan obtenido rentas superiores a 46.455 euros» es `<=` (ADR 003 §1.1): 46.455,00 euros exactos dan derecho y el céntimo siguiente lo quita. El párrafo segundo incrementa el umbral en 15.315,00 euros en tributación conjunta, de modo que la frontera conjunta son 61.770,00 euros, que es la suma de los dos importes del texto y no un tope de la unidad familiar.",
+      "adr": "003"
+    },
+    {
+      "article": "17",
+      "summary": "«Renta» es la suma de la base imponible general y de la del ahorro, con el signo que traigan (arts. 48.a y 50.3 LIRPF): una base general negativa se conserva para comparar y cumple el límite igual, sin recortarla en cero.",
+      "adr": "003"
+    },
+    {
+      "article": "15.1.b)",
+      "summary": "El 10 % se mide sobre la renta del art. 17 menos las subvenciones percibidas por el arrendatario, y «excedan del» es `>` estricto (ADR 003 §1.1): con 1.000,00 euros de renta neta, un alquiler de 1.000,00 no da derecho y 1.000,01 sí. La comparación se hace en `decimal` (ADR 003 §3.a) porque `money * decimal` redondearía a céntimos antes de comparar y desplazaría el umbral.",
+      "adr": "003"
+    },
+    {
+      "article": "15.1, párrafo cuarto",
+      "summary": "«una edad inferior a 40 años o una edad igual o superior a 75 años» se lee `completed_age < 40 or completed_age >= 75` (ADR 002 y ADR 003 §1.1), probado en 39, 40, 41 y 74, 75, 76 años. La edad solo cambia el tope: el párrafo cuarto exige además «cumple los anteriores requisitos», así que un contribuyente de 39 años sin renta bastante obtiene `$0` y no 760 euros.",
+      "adr": "002"
+    },
+    {
+      "article": "15.1 y 15 bis",
+      "summary": "Los topes de 740,00, 760,00 y 1.200,00 euros son anuales y por contribuyente y no se doblan en tributación conjunta: el Manual de Renta 2025 precisa para el art. 15 bis que «cada contribuyente aplicará su límite individual y se sumarán las deducciones», y `filing_mode` solo mueve el umbral de renta. Cada `scope` recibe las cantidades de un contribuyente y aplica el tope una vez.",
+      "adr": null
+    },
+    {
+      "article": "15.1 y 15 bis",
+      "summary": "Un solo redondeo por importe legal: el porcentaje (24 % o 25 %) se compone en `decimal` sobre `rent_paid` en `deduction_before_limit` y la conversión a céntimos es única con `$1.00 * …` (ADR 003 §3.c.1 y §3.d.1, AGENTS.md §5.4). El tope se aplica después con `Money.min` y el importe se acota con `Money.max of $0, (…)` porque una deducción en cuota nunca es negativa (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "15.1 y 15 bis",
+      "summary": "Sin requisitos, importe cero: la regla base de cada `scope` es `$0` y la concesión es una `exception` bajo una condición positiva (`income_limit_met and rent_exceeds_ten_percent_of_income` y `income_limit_met`), sin ningún `not` en `under condition` (AGENTS.md §1.2 y docs/CATALA_1X_SPEC.md §3.3). Los dos requisitos del art. 15.1 concurren sobre la misma definición sin consecuencias distintas, así que no hay incompatibilidad que declarar con `exception` encadenadas.",
+      "adr": null
+    },
+    {
+      "article": "15.1.b)",
+      "summary": "La renta neta de subvenciones no se acota en cero: el texto descuenta la subvención del importe de las rentas sin suelo, y con renta neta negativa cualquier alquiler supera el 10 %. Se modela literal, se prueba en `Test_W2CA08_Art15_Diez_Sobre_Renta_Neta_Negativa` y queda anotado como duda.",
+      "adr": null
+    },
+    {
+      "article": "15 bis",
+      "summary": "El supuesto de hecho —arrendamiento vinculado a una operación de dación en pago del art. 35 bis— es una calificación del llamador (ADR 003 §4.2): el módulo recibe las cantidades satisfechas solo cuando el contrato está vinculado. La deducción del art. 15 bis no exige el exceso del 10 % del art. 15.1.b), que no aparece en su texto.",
+      "adr": "003"
+    },
+    {
+      "article": "15.1, apartado 2",
+      "summary": "La condición de declarar el NIF del arrendador, la identificación catastral de la vivienda y el canon arrendaticio anual no se modela: son datos de la declaración y la spec congelada no publica ninguna entrada para ellos (ADR 003 §4.2). Los dos `scope` se limitan a los importes y a los requisitos que llegan como entradas.",
+      "adr": "003"
+    },
+    {
+      "article": "scripts/check_boundaries.py",
+      "summary": "La fusión `docs/WAVE2_BACKLOG.json` de este checkout aún no incluye W2-CA-08 (68 tickets, ninguno es `W2-CA-*`), así que su comprobación mecánica no cubre el ticket. Se verificó con `scripts/check_boundaries.py` sobre un directorio temporal propio con el fragmento de `docs/wave2_backlog/canarias.json`: las fronteras de los umbrales en dinero quedan cubiertas; `boundary_dates` no tiene evidencia porque el módulo no tiene ninguna entrada de fecha (ver dudas).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "scripts/check_boundaries.py y edge_classes del ticket",
+      "summary": "El ticket declara la clase `boundary_dates`, pero la spec congelada solo publica la edad ya cumplida (`taxpayer_completed_age`) y ninguna fecha de devengo, de residencia o de plazo: no hay ninguna fecha literal que probar, y el plazo de un año de la vivienda habitual del art. 15.1 es un hecho acreditado del llamador que no llega al contrato. Ejecutado `check_boundaries.py --root` sobre un directorio propio con el ticket extraído de `docs/wave2_backlog/canarias.json`, las fronteras de los umbrales en dinero quedan cubiertas (solo avisa de $15,314.99 y $15,315.01, que no son magnitudes comparables del texto) y las clases `negative_money` y `zero_divisor` también, pero `boundary_dates` no tiene evidencia y el ticket la declara con `edge_classes_strict: true`, así que al fusionarse el fragmento en `docs/WAVE2_BACKLOG.json` el `check_repo.py` de la tanda lo marcará como error. El Integrador debería podar esa clase del ticket, como ya está podada en otros con el mismo problema (W2-AN-07, W2-GA-03, W2-GA-14), o el Planner recongelar la spec con una entrada de fecha.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15.1, apartado 2",
+      "summary": "El apartado 2 condiciona la deducción a que el contribuyente declare el NIF del arrendador, la identificación catastral de la vivienda habitual y el canon arrendaticio anual, y la spec congelada no publica un booleano para acreditarlo: el módulo no puede devolver `$0` cuando no se declaran. Cerrarlo exige recongelar el `scope` con una entrada de acreditación.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15 bis",
+      "summary": "El tope de 1.200,00 euros y el de 740,00/760,00 son por contribuyente y la spec no publica el número de contribuyentes de la unidad familiar: cada `scope` devuelve el importe de un contribuyente y la suma de los dos en tributación conjunta queda para el llamador. Si el llamador entregara el alquiler total de la declaración conjunta, el tope se aplicaría una sola vez y la deducción sería menor que la legal.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15.1.b)",
+      "summary": "Con subvenciones superiores a las rentas, la renta neta es negativa y cualquier alquiler supera el 10 %: el requisito se vuelve vacuo. El módulo lo modela literal (nota 4 y `Test_W2CA08_Art15_Diez_Sobre_Renta_Neta_Negativa`) porque el precepto no pone suelo; ninguna fuente del repo aclara si la AEAT acota esa renta neta en cero.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "15.1, párrafo cuarto",
+      "summary": "El primer céntimo que rebasa el tope de 740,00 euros no es 3.083,38 sino 3.083,33 de alquiler: 3.083,33 por el 24 % son 739,9992 y el redondeo al céntimo los devuelve como 740,00. El módulo redondea una sola vez antes de aplicar `Money.min` (ADR 003 §3.d.1) y los tests fijan 3.083,29, 3.083,33 y 3.083,38 con sus tres importes de deducción.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_canarias_primary_residence_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 109.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/canarias_primary_residence_rent_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-08 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
