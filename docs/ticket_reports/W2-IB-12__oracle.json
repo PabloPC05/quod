@@ -1,0 +1,143 @@
+{
+  "ticket_id": "W2-IB-12",
+  "role": "oracle",
+  "module": "BalearicIslands_birth_and_adoption_deductions",
+  "thresholds_verified": [
+    "$33,000.00",
+    "$39,600.00",
+    "$52,800.00",
+    "$63,360.00",
+    "$84,480.00",
+    "$101,376.00",
+    "50 %",
+    "900 euros (primer hijo o hija)",
+    "1.200 euros (segundo hijo o hija)",
+    "1.500 euros (tercer hijo o hija)",
+    "1.800 euros (cuarto hijo o hija y siguientes)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "6 ter.1 y 6 quater.1",
+      "summary": "Cuantías fijas de 900,00 / 1.200,00 / 1.500,00 / 1.800,00 euros por el primer, segundo, tercero y cuarto y siguientes hijos, en la redacción de la disposición final 67.11 y 67.12 de la Ley 4/2026 que fija el texto. Se prueban los órdenes 0, 1, 2, 3, 4, 5, 6 y 10: «y siguientes» repite 1.800,00 y no acumula.",
+      "adr": null
+    },
+    {
+      "article": "6 ter.2 y 6 quater.2",
+      "summary": "El número de orden llega calculado por el llamador (convivencia y mínimo por descendientes en la fecha de devengo, contando naturales y adoptivos): el scope recibe newborn_child_order / adopted_child_order ya depurado, y la cuantía depende del orden del hijo nacido o adoptado, no del número total de hijos.",
+      "adr": null
+    },
+    {
+      "article": "6 ter.3.b)",
+      "summary": "«No supere» es una desigualdad no estricta: 52.800,00 (individual) y 84.480,00 (conjunta) cumplen y un céntimo más no. Se prueban u-0,01, u y u+0,01 en las cuatro combinaciones de modalidad y categoría familiar.",
+      "adr": "003"
+    },
+    {
+      "article": "6 ter.3.b), párrafo segundo, y 6 quater.5, párrafo segundo",
+      "summary": "El 20 % de familias numerosas y monoparentales del art. 7.7 de la Ley 8/2018 se aplica al límite y no a la cuantía: 52.800 x 1,2 = 63.360,00 y 84.480 x 1,2 = 101.376,00 en el nacimiento; 33.000 x 1,2 = 39.600,00 y 52.800 x 1,2 = 63.360,00 en la adopción. Se prueba con 60.000,00 y con 36.000,00, importes que incumplen el límite ordinario y cumplen el incrementado.",
+      "adr": null
+    },
+    {
+      "article": "6 ter.3.b), párrafo tercero",
+      "summary": "Superar el límite de renta no anula la deducción: la reduce al 50 % de la cuantía del orden (900,00 → 450,00; 1.200,00 → 600,00; 1.500,00 → 750,00; 1.800,00 → 900,00).",
+      "adr": null
+    },
+    {
+      "article": "6 quater.5",
+      "summary": "El art. 6 quater.5 no contiene la cláusula del 50 % del art. 6 ter.3.b): por encima del límite la deducción por adopción es $0.00. Con la misma base de 33.000,01 en individual, el contraste con el nacimiento (450,00) es el caso principal del fichero.",
+      "adr": null
+    },
+    {
+      "article": "6 ter.3.b) y 6 quater.5",
+      "summary": "La base que se compara es la base imponible total, es decir la suma de la base general y la del ahorro, no cada una por separado: con 33.000,01 (o 52.800,01) de base general y -0,02 de base del ahorro el límite se cumple, y con todo en la base del ahorro también. Es la evidencia de negative_money.",
+      "adr": null
+    },
+    {
+      "article": "6 ter.4",
+      "summary": "La mitad por progenitor es una fracción legal fija del 50 %, no un prorrateo por número de declarantes: 900,00 → 450,00, 1.200,00 → 600,00, 1.500,00 → 750,00 y 1.800,00 → 900,00 con both_parents_entitled_and_separate_filing = true.",
+      "adr": null
+    },
+    {
+      "article": "6 ter.3.b), párrafo tercero, y 6 ter.4",
+      "summary": "Las dos mitades se componen multiplicativamente (900,00 x 1/2 x 1/2 = 225,00; 1.800,00 x 1/2 x 1/2 = 450,00) porque el apartado 4 reparte «la deducción que corresponda», ya reducida por el exceso de renta. La lectura alternativa (máximo de las dos mitades) queda en open_doubts.",
+      "adr": "003"
+    },
+    {
+      "article": "6 quater.3",
+      "summary": "El prorrateo «a partes iguales» se hace sobre el importe íntegro con un solo redondeo al céntimo más próximo: 1.200,00 / 7 = 171,43, 1.500,00 / 7 = 214,29 y 1.800,00 / 7 = 257,14 (truncar daría 171,42, 214,28 y 257,13). Se prueba n = 1, 2, 3 y 7.",
+      "adr": "003"
+    },
+    {
+      "article": "6 quater.3 (divisor)",
+      "summary": "taxpayers_sharing_deduction = 0 está fuera de dominio (el precepto habla de dos contribuyentes): el divisor se protege con Integer.max of 1 y el importe es el íntegro (900,00 y 1.800,00). Es la evidencia de zero_divisor.",
+      "adr": "003"
+    },
+    {
+      "article": "6 ter.8 y 6 quater.8",
+      "summary": "La incompatibilidad con las ayudas y prestaciones públicas autonómicas por causa de nacimiento llega como el booleano regional_birth_public_aid_received y prevalece sobre todo lo anterior: con true la deducción es $0.00 aunque la renta cumpla y el orden dé 1.800,00, y también con el divisor a 0.",
+      "adr": null
+    },
+    {
+      "article": "6 ter.5, párrafo segundo, y 6 quater.4, párrafo segundo",
+      "summary": "Guardan silencio los scopes: la declaración conjunta que suma lo que correspondería a cada progenitor con órdenes distintos no es expresable con la catala-metadata congelada (un solo orden y un booleano). Queda en open_doubts.",
+      "adr": null
+    },
+    {
+      "article": "6 ter.6 y 7, 6 quater.6",
+      "summary": "El abono anticipado, la insuficiencia de cuota y el orden de prelación frente a otras deducciones autonómicas se resuelven fuera de estos scopes (BalearicIslands_tax_liability, W2-IB-15); aquí solo se prueba la deducción íntegra que se entrega.",
+      "adr": null
+    },
+    {
+      "article": "6 ter y 6 quater",
+      "summary": "No hay tramos de escala ni columna «Cuota íntegra» que contrastar: son deducciones de cuota con importe fijo, y la escala autonómica es de W2-IB-01. ADR 003 §1.2 no se ejercita en este fichero.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "6 ter.3.b), párrafo tercero, y 6 ter.4",
+      "summary": "¿Se componen multiplicativamente las dos reducciones del 50 % (900,00 x 1/2 x 1/2 = 225,00) o prevalece una sola (450,00)? El texto llama «la deducción correspondiente» a la del progenitor, ya reducida por el exceso de renta, de modo que este fichero espera 225,00 y 450,00 en las dos filas de composición; la lectura alternativa (máximo de las dos mitades) no está cerrada por ningún ADR y hay que decidirla antes de fusionar.",
+      "severity": "media",
+      "needs_adr": true
+    },
+    {
+      "article": "6 ter.5, párrafo segundo, y 6 quater.4, párrafo segundo",
+      "summary": "La declaración conjunta en la que cada progenitor tiene un número de hijos preexistente distinto suma las dos deducciones individuales, pero la catala-metadata congelada solo admite un newborn_child_order / adopted_child_order y un booleano (o un entero de contribuyentes). No hay forma de expresar ese supuesto: o se amplía el contrato o se documenta que el llamador entrega el orden ya agregado.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "6 ter.1 y 6 quater.1",
+      "summary": "Con newborn_child_order = 0 (y adopted_child_order = 0) el texto no da cuantía alguna; este fichero espera $0.00 por el suelo de ADR 003 §4.1, que es además el extremo inferior obligatorio de la escala de órdenes. Si el módulo devolviera 900,00 u 1.800,00 con orden 0, el hallazgo es del módulo; si devuelve un error de rama no cubierta, hace falta decidir si el 0 se excluye en el contrato.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6 ter.2 y 6 quater.2",
+      "summary": "El orden del hijo (convivencia y derecho al mínimo por descendientes en la fecha de devengo, contando naturales y adoptivos) y los hechos del art. 6 quater.7 y 8 (inscripción registral en el periodo, exclusión del hijo del cónyuge o de la pareja de hecho) no son entradas del contrato salvo el booleano de ayudas: se confía en que el llamador los depure. No hay caso que los ejercite en este scope.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6 ter.1 y 6 quater.1",
+      "summary": "El Manual práctico de Renta 2025 publica 800 / 1.000 / 1.200 / 1.400 euros (redacción anterior a la Ley 4/2026, en vigor el 14-6-2026), mientras que el texto fijado manda 900 / 1.200 / 1.500 / 1.800. Este fichero sigue el texto fijado; la divergencia con el Manual queda como D-IB-01 para el cierre del Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-12 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
