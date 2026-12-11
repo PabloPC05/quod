@@ -402,6 +402,29 @@
       "bytes": 628535,
       "source_updated_at": "2026-05-21T07:44:45Z",
       "source_effective_date": "2026-04-20"
+    },
+    {
+      "id": "CCAA_BIZKAIA",
+      "ccaa": "bizkaia",
+      "tax_year": 2026,
+      "title": "Norma Foral 13/2013, de 5 de diciembre, del Impuesto sobre la Renta de las Personas Físicas (BOB 13 Diciembre)",
+      "source_kind": "foral_official_pdf",
+      "publisher": "Diputación Foral de Bizkaia",
+      "official_journal": "Boletín Oficial de Bizkaia (BOB)",
+      "source_url": "https://www.bizkaia.eus/documents/880307/27501802/ca_13_2013.pdf/ce52e403-4fca-9ef7-bf85-2505ba29f921?t=1794383056635",
+      "source_index_url": "https://www.bizkaia.eus/es/normativa-tributaria/normativa-vigente/irpf",
+      "source_last_modified": "2026-11-11T07:44:16Z",
+      "consolidated_as_of": "2026-01-01",
+      "retrieved_at": "2026-12-12",
+      "original_path": "sources/ccaa/2026/bizkaia/NF-13-2013_consolidada_2026-01-01.pdf",
+      "original_sha256": "2b7cc6bf54731ccd133664d83471622c8722aaaea50227505632dbfe4585c930",
+      "original_bytes": 1548697,
+      "local_path": "sources/ccaa/2026/bizkaia/NF-13-2013.md",
+      "sha256": "0079e9ef0f2d882a8f90ec22b3b33e12fd23d22e8d893f80d5e4c1b3a9badabe",
+      "bytes": 579747,
+      "extraction": "pdftotext 26.06.0 (poppler) -layout -enc UTF-8 + scripts/normalize_foral_pdf.py (solo espacios; invariante de palabras)",
+      "commit": null,
+      "adr": "docs/ADR/008-fuentes-forales-oficiales.md"
     }
   ],
   "pinned_commit_note": "Cada norma se fija a un commit concreto de legalize-es —el último que tocó su fichero o, en las instantáneas históricas, el commit cuya redacción se conserva—, y esos commits difieren, por lo que no hay un commit único: el commit de origen de cada norma está en su campo 'commit'."

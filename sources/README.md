@@ -455,13 +455,14 @@ de carácter meramente informativo. Atribución: Agencia Estatal Boletín Oficia
 
 ## Regímenes forales de la Oleada 2C (`sources/ccaa/2026/<territorio>/`)
 
-Los territorios forales tienen ley propia del IRPF (no un tramo autonómico de la LIRPF). Se fijan
-con el mismo `scripts/fetch_norm.sh --add` y solo desde `legalize-es` (fuente autorizada 1).
+Los territorios forales tienen ley propia del IRPF (no un tramo autonómico de la LIRPF). Navarra se fija
+con `scripts/fetch_norm.sh --add` desde `legalize-es` (fuente autorizada 1); los Territorios Históricos
+vascos, desde el PDF consolidado oficial de su Diputación (fuente 4, ADR 008).
 
 | Territorio | Norma | Identificador | Commit | Consolidación | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Navarra | Decreto Foral Legislativo 4/2008, de 2 de junio, Texto Refundido de la Ley Foral del IRPF | `BON-n-2008-90013` (`es-nc/4c/`) | `5e54720246ed` | BOE consolidado, última reforma 2026-04-20 | Fijada (2026-12-12) |
-| Bizkaia | Norma Foral 13/2013, de 5 de diciembre, del IRPF | — | — | **No está en `legalize-es`**: las Normas Forales de las Juntas Generales se publican en el BOB, no en el BOE, y `es-pv/` solo trae leyes del Parlamento Vasco (BOE/BOPV) | Bloqueada: falta decidir fuente autorizada (ADR) |
+| Bizkaia | Norma Foral 13/2013, de 5 de diciembre, del IRPF (BOB 13-12-2013) | PDF consolidado de la Diputación Foral (`source_kind: foral_official_pdf`, ADR 008) | — (SHA-256 del PDF `2b7cc6bf5473…`) | Diputación Foral, «Actualizado a fecha de: 01/01/2026» (PDF del 2026-11-09) | Fijada (2026-12-12); `.md` derivado con `scripts/normalize_foral_pdf.py` |
 
 La vigencia 2026 de cada precepto de Navarra (reformas con efectos posteriores al 31-12-2026) la
 comprueba el Planner al congelar, como en la 2B (§ «Vigencia»).

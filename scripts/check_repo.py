@@ -159,7 +159,16 @@ def check_sources_manifest(errors: list[str]) -> None:
 
     for norm in norms:
         label = norm.get("id") or norm.get("local_path") or "<sin id>"
-        if not COMMIT_RE.fullmatch(str(norm.get("commit") or "")):
+        if norm.get("source_kind") == "foral_official_pdf":
+            # ADR 008: norma foral fijada desde el PDF consolidado oficial (sin legalize-es).
+            original = norm.get("original_path")
+            if not SHA256_RE.fullmatch(str(norm.get("original_sha256") or "")):
+                errors.append(f"{label}: 'original_sha256' debe ser el SHA-256 del PDF oficial")
+            if not original or not (ROOT / original).is_file():
+                errors.append(f"{label}: falta el PDF oficial fijado {original}")
+            if not norm.get("retrieved_at") or not norm.get("source_url"):
+                errors.append(f"{label}: una fuente foral necesita 'retrieved_at' y 'source_url'")
+        elif not COMMIT_RE.fullmatch(str(norm.get("commit") or "")):
             errors.append(f"{label}: 'commit' debe ser el SHA de 40 hex del commit fijado, no una rama")
         if not SHA256_RE.fullmatch(str(norm.get("sha256") or "")):
             errors.append(f"{label}: 'sha256' debe ser un SHA-256 de 64 hex")

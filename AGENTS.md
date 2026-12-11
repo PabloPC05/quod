@@ -33,6 +33,7 @@ Este archivo rige el trabajo de todos los agentes en `quod` (`CLAUDE.md` es un e
 1. BOE consolidado (`legalize-es`, fijado en `sources/MANIFEST.json`).
 2. Manual Práctico de Renta de la AEAT.
 3. Consultas Vinculantes de la DGT (documentar en `docs/ADR/NNN-titulo.md`).
+4. Territorios forales sin BOE consolidado (Bizkaia, Gipuzkoa, Álava): texto consolidado oficial de la Diputación Foral o de su boletín (BOB, BOG, BOTHA), con el original y su SHA-256 fijados en `sources/` (`source_kind: foral_official_pdf`, ADR 008).
 
 ## 5. Oleada 2 — reglas del protocolo territorial
 

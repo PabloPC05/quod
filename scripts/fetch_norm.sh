@@ -317,7 +317,22 @@ for norma in datos.get("norms", []):
     if not esperado:
         fallos.append(f"{etiqueta}: entrada sin sha256 fijado")
         continue
-    if not commit or len(str(commit)) != 40:
+    if norma.get("source_kind") == "foral_official_pdf":
+        # ADR 008: PDF consolidado oficial de la Diputación Foral, sin commit de legalize-es. Se
+        # comprueban el PDF y la fecha de la instantánea en lugar del commit.
+        original = norma.get("original_path")
+        if not original or not norma.get("original_sha256") or not norma.get("retrieved_at"):
+            fallos.append(f"{etiqueta}: fuente foral sin original_path, original_sha256 o retrieved_at")
+            continue
+        ruta_pdf = root / original
+        if not ruta_pdf.is_file():
+            fallos.append(f"{etiqueta}: falta el PDF {original}")
+            continue
+        if hashlib.sha256(ruta_pdf.read_bytes()).hexdigest() != norma["original_sha256"]:
+            fallos.append(f"{etiqueta}: SHA-256 del PDF no coincide en {original}")
+            continue
+        commit = f"pdf@{norma['retrieved_at']}".ljust(40)
+    elif not commit or len(str(commit)) != 40:
         fallos.append(f"{etiqueta}: commit de origen inválido o ausente ({commit!r})")
         continue
     ruta = root / local
@@ -335,7 +350,7 @@ if fallos:
     for f in fallos:
         print(f"  - {f}", file=sys.stderr)
     sys.exit(1)
-print(f"verify OK: {len(datos.get('norms', []))} normas con SHA-256 y commit fijados.")
+print(f"verify OK: {len(datos.get('norms', []))} normas con SHA-256 y commit (o PDF foral) fijados.")
 PY
 }
 
