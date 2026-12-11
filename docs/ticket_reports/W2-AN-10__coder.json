@@ -56,27 +56,54 @@
       "adr": null
     }
   ],
-  "open_doubts": [],
+  "open_doubts": [
+    {
+      "article": "scripts/check_repo.py",
+      "summary": "`check_repo.py` sin exclusiones está en rojo en la rama aislada del Coder por dos condiciones que no son de este rol: el cierre del Oracle (`docs/ticket_reports/W2-AN-10__oracle.json`) y los `#[test]` reales de `test_andalucia_legal_defence_and_donations_deductions_oracle.catala_en.md` viven en la rama del Oracle, y en `main` los dos ficheros son esqueletos «Pendiente». Sobre el árbol fusionado de las dos ramas —el estado que describe la Definition of Done— `check_repo.py` pasa en verde sin exclusiones (RC=0, 18 avisos heredados), igual que `collect_reports.py --strict`. Si el Integrador vuelve a correr la comprobación sobre la rama del Coder a solas, esos dos errores reaparecen y no son una regresión del ticket.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
   "checks_run": [
     {
-      "command": "clerk test --backend interpret src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md",
+      "command": "python3 scripts/cross_check_wave2.py W2-AN-10 --coder-branch wave2/W2-AN-10/coder-r2 --oracle-branch wave2/W2-AN-10/oracle-r2 --json",
       "status": "ok",
-      "duration_seconds": 42.0
+      "duration_seconds": null
     },
     {
-      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md",
+      "command": "clerk typecheck (árbol del cruce: main + rama del Coder + rama del Oracle)",
       "status": "ok",
-      "duration_seconds": 92.0
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md",
+      "command": "clerk test --backend ocaml --color=never src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md (15 pasados, 0 fallidos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python --color=never src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md (15 pasados, 0 fallidos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c --color=never src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md (15 pasados, 0 fallidos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py (árbol del cruce, sin exclusiones)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
       "status": "ok",
       "duration_seconds": 0.4
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.0
+      "duration_seconds": 0.6
     },
     {
       "command": "python3 scripts/check_contracts.py",
