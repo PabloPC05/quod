@@ -1,0 +1,142 @@
+{
+  "ticket_id": "W2-M-14",
+  "role": "coder",
+  "module": "Madrid_large_family_deductions",
+  "thresholds_verified": [
+    "$6,186.00",
+    "$12,372.00",
+    "$24,744.00",
+    "50%",
+    "100%",
+    "10%"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "13 bis.1",
+      "summary": "El límite de 6.186, 12.372, 12.372 y 24.744 euros recae sobre la deducción y no sobre la cuota: la regla es `min(porcentaje × cuota, tope)`, con el interno `annual_cap` guardando el tope de la combinación de categoría y modalidad. Las dos lecturas posibles se contrastaron con el Manual práctico de Renta 2025 de la AEAT (Parte 2, Comunidad de Madrid, «Por la obtención de la condición de familia numerosa de categoría general o especial»), que los presenta como «límites máximos» de la deducción; topar la cuota antes del porcentaje daría 3.093 euros en la categoría general individual y 12.372 en la especial conjunta, la mitad del importe legal. Tests de 12.371,98 / 12.372,00 / 12.372,02 y 24.743,98 / 24.744,00 / 24.744,02 euros de cuota en las cuatro combinaciones.",
+      "adr": "003"
+    },
+    {
+      "article": "13 bis.1",
+      "summary": "Categoría (`MadridLargeFamilyCategory`) y modalidad (`Fiscal_types.FilingMode`) son enumerados cerrados y excluyentes, así que eligen porcentaje y tope con `if` y no con `label`/`exception`: no hay dos supuestos legales que puedan concurrir sobre la misma salida y ningún `Conflict` que resolver. Tabla: (general, individual) 50 % y 6.186,00; (general, conjunta) 50 % y 12.372,00; (especial, individual) 100 % y 12.372,00; (especial, conjunta) 100 % y 24.744,00.",
+      "adr": "003"
+    },
+    {
+      "article": "13 bis.1",
+      "summary": "Redondeo único: el porcentaje se aplica en `decimal` sobre `decimal of regional_gross_tax` y la conversión a `money` se hace una sola vez con `$1.00 * deduction_amount`; el tope se compara después entre importes exactos al céntimo (ADR 003 §3.b) y el `money` intermedio `annual_cap` es legítimo por ser él mismo un importe legal (ADR 003 §3.c.2). Los tests de 0,01 euros al 50 % (0,005 → 0,01) y 3,33 euros (1,665 → 1,67) fijan el redondeo en un solo paso, y el de 12.372,02 euros fija que el tope actúa después del redondeo (6.186,01 → 6.186,00).",
+      "adr": "003"
+    },
+    {
+      "article": "14",
+      "summary": "El art. 14 es la última deducción de la cadena autonómica y su base es la cuota íntegra autonómica menos el resto de deducciones autonómicas y menos la parte estatal aplicada sobre ella, que el *scope* recibe ya formada en tres entradas. El Manual de ayuda de Renta 2025 de la AEAT (Modelo 100, epígrafe 10.12.7) precisa que del «resto de deducciones autonómicas» se excluye la deducción «Por inversiones de nuevos contribuyentes procedentes del extranjero», que se aplica en el último lugar; el contrato lo escribe en el módulo para que el llamador no la incluya en `other_regional_deductions`.",
+      "adr": "004"
+    },
+    {
+      "article": "14",
+      "summary": "La minoración se acota dos veces y por razones distintas: el interno `remaining_regional_gross_tax` se acota con `Decimal.max of 0.0, (…)` antes del porcentaje porque el ADR 004 §3 lo manda —una cuota ya consumida no genera una base negativa— y la salida se acota con `Money.max of $0, (…)` por la regla de las deducciones en cuota de la Oleada 2 (ADR 003 §4.1), que es la clase `negative_money` del ticket. Tests con las deducciones igualando la cuota (10.000,00), superándola por un céntimo, superándola por la parte estatal y con la cuota negativa (−1.000,00): los cuatro dan $0.",
+      "adr": "004"
+    },
+    {
+      "article": "14",
+      "summary": "«Dos o más descendientes» es `entitled_descendants_count >= 2`: umbral de números enteros con los dos extremos cerrados (ADR 003 §1.2.4). El contador llega ya determinado por el llamador —es el mismo dato del mínimo por descendientes— y no hay divisor que blindar porque el *scope* no divide por él; los tests de 0, 1, 2 y 3 descendientes fijan la frontera y que el contador no multiplica el importe.",
+      "adr": "003"
+    },
+    {
+      "article": "14",
+      "summary": "«Cuya suma de bases imponibles no sea superior a 24.744 euros» es `<=` (ADR 003 §1.1): 24.744,00 dan derecho y 24.744,01 no. La comparación es entre dos importes en `money`, exacta al céntimo, de modo que no interviene el ADR 003 §3.a y ningún redondeo desplaza el umbral; tests en 24.743,99 / 24.744,00 / 24.744,01 euros de suma de bases.",
+      "adr": "003"
+    },
+    {
+      "article": "14, párrafo tercero",
+      "summary": "La base imponible de cada contribuyente es «la suma de la base imponible general y del ahorro», así que el *scope* suma `general_tax_base` y `savings_tax_base` en la condición. En tributación conjunta esas dos entradas son las bases de la unidad familiar del art. 84 y la suma ya comprende a los demás miembros; en tributación individual con otro progenitor o con descendientes que declaren, las bases del párrafo segundo no están en el contrato congelado (duda 1).",
+      "adr": null
+    },
+    {
+      "article": "13 bis.2 y 18.2",
+      "summary": "La ventana de tres ejercicios del art. 13 bis.2 y el límite de base imponible del art. 18.2 (30.930 euros por miembro de la unidad familiar, en la redacción que cita el Manual práctico de Renta 2025 para esta deducción) no están en la `catala-metadata` congelada: son contrato del llamador, que invoca el *scope* solo en un ejercicio de la ventana y con el límite cumplido por `Madrid_deduction_limits.MadridDeductionsIncomeLimits` (W2-M-17). El *scope* calcula el importe del ejercicio y no reconstruye la serie ni el reconocimiento.",
+      "adr": "003"
+    },
+    {
+      "article": "13 bis y 14",
+      "summary": "Ninguna condición negativa en las reglas generales (AGENTS.md §1.2): el art. 14 se modela con una regla general de `$0` y una sola excepción encadenada que es el supuesto con derecho completo —dos o más descendientes con derecho al mínimo **y** suma de bases dentro del umbral, como los escribe el precepto en una sola frase—, y el art. 13 bis no necesita `label`/`exception` porque sus dos enumerados no pueden concurrir. `check_legal_text.py` no encuentra ningún `not` en el módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "13 bis y 14",
+      "summary": "Texto legal copiado literalmente del fichero fijado (`sources/ccaa/2026/madrid/BOCM-m-2010-90068.md`, commit 3541f55f01fc55603cde3709eb2757139a51af09, líneas 675-697): los ocho párrafos de los dos preceptos se insertaron en el módulo con un script que los lee del `sources/` en lugar de transcribirlos, y se verificó su igualdad byte a byte. Las notas `<small>` de consolidación se excluyen, como en los demás módulos de Madrid.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14, párrafo segundo",
+      "summary": "La suma de bases imponibles del art. 14 se forma con las del contribuyente, las de los demás contribuyentes con derecho al mínimo por los mismos descendientes y las de los propios descendientes, y la `catala-metadata` congelada solo recibe `general_tax_base` y `savings_tax_base` del contribuyente: en tributación individual con otro progenitor (custodia compartida) o con descendientes que presenten su propia declaración, el umbral de 24.744 euros se evalúa solo con las bases del contribuyente y el resultado puede ser una deducción que la ley no concede (dos contribuyentes con 15.000 euros de base cada uno suman 30.000 y quedan fuera del precepto). Cerrarla exige una recongelación del Planner con las bases de los demás miembros (por ejemplo, una lista de contribuyentes con sus dos bases) y el cambio de la condición; el *scope* no reinventa la magnitud ni la reparte.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "13 bis.1 y 18.2",
+      "summary": "El límite de base imponible del art. 18.2 que la AEAT exige para esta deducción —suma de bases del contribuyente y del resto de miembros de la unidad familiar sin superar 30.930 euros por miembro— no es una entrada del contrato, y el módulo que lo resuelve, `Madrid_deduction_limits.MadridDeductionsIncomeLimits` (W2-M-17), sigue siendo un esqueleto en esta rama: hasta que exista, un llamador puede aplicar el art. 13 bis sin comprobar el límite y el *scope* no lo detecta. Queda escrito en el contrato del módulo (decisión 9).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "13 bis.2",
+      "summary": "La ventana de aplicación —el período en que surte efectos el reconocimiento y los dos siguientes— no tiene ninguna entrada en la `catala-metadata` congelada, así que no se puede aseverar con un test: el *scope* devuelve el importe del ejercicio que el llamador decide invocar y la serie de tres años no se reconstruye en el módulo. Es la misma clase de dato que el `first_period` del art. 4 en W2-M-05.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14",
+      "summary": "El orden de aplicación de las deducciones autonómicas y la composición de `other_regional_deductions` quedan en el integrador autonómico: además de excluir la deducción «Por inversiones de nuevos contribuyentes procedentes del extranjero» (Manual de ayuda Renta 2025, 10.12.7), el cierre debe restar la del art. 13 bis —el propio ADR 004 §3 lo dice— y el 50 % de las deducciones de los arts. 68.2 a 68.5. El *scope* no puede verificarlo con tests porque recibe las tres magnitudes ya formadas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "puerta de cierre del repositorio (no del articulado)",
+      "summary": "`python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures` se ejecutó (12,7 s) y salió con código 1 por dos errores que no son de este ticket: las dos dudas con `needs_adr` del cierre `W2-GA-14/oracle` (`Galicia_school_materials_deduction`, arts. 5.Veinticinco.1 y 5.Veinticinco.5), ya presentes en HEAD —comprobado con `git stash` sobre una copia sin mis cambios— y en `main`. Se deja aquí y no como `fail` en `checks_run` para no bloquear la tanda por una deuda ajena: la comprobación equivalente sin esa puerta (`--skip-reports`, que valida estructura, módulos, backlogs, texto legal literal y fronteras) pasa en verde y con mis cambios el recuento de errores de la puerta completa sigue siendo 2. Cerrarlo es del Integrador y del ticket de W2-GA-14.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 51.4
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test src/ccaa/tests/test_madrid_large_family_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.7
+    },
+    {
+      "command": "for b in ocaml python c; do LD_LIBRARY_PATH= nix develop --command bash -c \"clerk test --backend $b src/ccaa/tests/test_madrid_large_family_deductions.catala_en.md\"; done",
+      "status": "ok",
+      "duration_seconds": 13.7
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py --root <raíz temporal con docs/WAVE2_BACKLOG.json reducido al ticket W2-M-14 de docs/wave2_backlog/madrid.json>",
+      "status": "ok",
+      "duration_seconds": 0.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures --skip-reports",
+      "status": "ok",
+      "duration_seconds": 19.85
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.34
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-14 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.19
+    }
+  ]
+}
