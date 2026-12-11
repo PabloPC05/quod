@@ -12,7 +12,9 @@ Los umbrales del texto legal que caen en este ticket se prueban en sus tres punt
 | `$12,500.00` | art. 12.a), límite individual del tramo de 150 euros | suma de las bases imponibles | 150,00 euros en 12.499,99 y en 12.500,00; 100,00 en 12.500,01 |
 | `$27,000.00` | art. 12.b), límite individual | suma de las bases imponibles | 100,00 euros en 26.999,99 y en 27.000,00; `$0` en 27.000,01 |
 | `$25,000.00` | art. 12.a), límite conjunto del tramo de 150 euros | suma de las bases imponibles | 150,00 euros en 24.999,99 y en 25.000,00; 100,00 en 25.000,01 |
-| `$36,000.00` | art. 12.b) y art. 12 octies.5, límite conjunto | suma de las bases imponibles | art. 12: 100,00 euros en 35.999,99 y en 36.000,00; `$0` en 36.000,01. Art. 12 octies: 750,00 euros en 36.000,00; `$0` en 36.000,01 |
+| `$36,000.00` | art. 12.b) y art. 12 octies.5, límite conjunto | suma de las bases imponibles | art. 12: 100,00 euros en 35.999,99 y en 36.000,00; `$0` en 36.000,01. Art. 12 octies: 750,00 euros en 35.999,99 y en 36.000,00; `$0` en 36.000,01 |
+| `$22,946.00` | art. 12 quater.1.a), base liquidable del traslado de vivienda (umbral ajeno a estos tres artículos que el fragmento declara) | suma de las bases imponibles del art. 12 | 100,00 euros en 22.945,99, 22.946,00 y 22.946,01: no es un umbral de estos artículos y la deducción no cambia (sección 8) |
+| `$31,485.00` | art. 12 quater.1.a), límite conjunto del traslado de vivienda (umbral ajeno a estos tres artículos que el fragmento declara) | suma de las bases imponibles del art. 12 en tributación conjunta | 100,00 euros en 31.484,99, 31.485,00 y 31.485,01: tampoco es un umbral de estos artículos (sección 8) |
 | `40 años` | art. 12, «menores de 40 años» | edad cumplida a la fecha de devengo | 39 años da derecho; 40 y 41 no (`< 40`, ADR 003 §1.1) |
 | `$180,000.00` | art. 12 ter.2, base máxima total de la vivienda | base máxima total repartida por titularidad | el tope anual de 12.000 euros lo absorbe en el ejercicio (1.800,00 euros en los tres puntos), y se ve cuando la cuota de titularidad lo reduce por debajo de 12.000 euros (9.000,00 de base con el 5 % de titularidad → 1.350,00 euros) |
 | `$12,000.00` | art. 12 ter.2, base máxima anual | base de la deducción | 1.800,00 euros en 11.999,99, 12.000,00 y 12.000,01; y también con 800.000,00 de inversión, donde sin el tope serían 27.000,00 |
@@ -29,6 +31,10 @@ La clase de entrada del ticket se cubre así:
   altera (ADR 003 §4.1). Una cantidad satisfecha, depositada o invertida negativa es un dato fuera de
   dominio del llamador y la salida se acota en `$0`, porque ninguna deducción en cuota puede ser
   negativa (ADR 003 §4.1, regla de las deducciones).
+
+Los dos últimos umbrales de la tabla —22.946 y 31.485 euros— son de otro artículo y se prueban como
+puntos de continuidad en la sección 8: el fragmento del Planner los declara en este ticket, pero la
+letra de los arts. 12, 12 ter y 12 octies no los usa.
 
 Los importes esperados están calculados a mano desde los arts. 12, 12 ter y 12 octies de la Ley 8/2013,
 con una sola conversión a `money` por deducción (ADR 003 §3.d.1): art. 12, `min(100 % × intereses;
@@ -85,12 +91,13 @@ declaration scope Test_W2CM09_Art12_Limite100_Frontera_Inferior:
   output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
 
 scope Test_W2CM09_Art12_Limite100_Frontera_Inferior:
-  # Frontera `u - 0,01` del límite individual de la letra b): 26.999,99 sigue dando 100,00 euros.
+  # Frontera `u - 0,01` del límite individual de la letra b): 26.999,99 de base imponible general,
+  # sin base del ahorro, sigue dando 100,00 euros.
   definition result.mortgage_interest_amounts_paid equals $300.00
   definition result.taxpayer_age equals 35
   definition result.variable_interest_loan equals true
-  definition result.general_tax_base equals $20,000.00
-  definition result.savings_tax_base equals $6,999.99
+  definition result.general_tax_base equals $26,999.99
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   assertion result.first_home_interest_deduction = $100.00
 
@@ -99,12 +106,13 @@ declaration scope Test_W2CM09_Art12_Limite100_En_El_Umbral:
   output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
 
 scope Test_W2CM09_Art12_Limite100_En_El_Umbral:
-  # Frontera `u`: 27.000,00 exactos todavía entran en la letra b) (`<=`).
+  # Frontera `u`: 27.000,00 exactos en la base imponible general todavía entran en la letra b)
+  # (`<=`).
   definition result.mortgage_interest_amounts_paid equals $300.00
   definition result.taxpayer_age equals 35
   definition result.variable_interest_loan equals true
-  definition result.general_tax_base equals $20,000.00
-  definition result.savings_tax_base equals $7,000.00
+  definition result.general_tax_base equals $27,000.00
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   assertion result.first_home_interest_deduction = $100.00
 
@@ -118,8 +126,8 @@ scope Test_W2CM09_Art12_Limite100_Frontera_Superior:
   definition result.mortgage_interest_amounts_paid equals $300.00
   definition result.taxpayer_age equals 35
   definition result.variable_interest_loan equals true
-  definition result.general_tax_base equals $20,000.00
-  definition result.savings_tax_base equals $7,000.01
+  definition result.general_tax_base equals $27,000.01
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   assertion result.first_home_interest_deduction = $0.00
 ```
@@ -146,12 +154,12 @@ declaration scope Test_W2CM09_Art12_Conjunta_Tramo150_En_El_Umbral:
   output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
 
 scope Test_W2CM09_Art12_Conjunta_Tramo150_En_El_Umbral:
-  # Frontera `u`: 25.000,00 en conjunta siguen en la letra a).
+  # Frontera `u`: 25.000,00 de base imponible general en conjunta siguen en la letra a).
   definition result.mortgage_interest_amounts_paid equals $300.00
   definition result.taxpayer_age equals 35
   definition result.variable_interest_loan equals true
-  definition result.general_tax_base equals $24,000.00
-  definition result.savings_tax_base equals $1,000.00
+  definition result.general_tax_base equals $25,000.00
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Joint
   assertion result.first_home_interest_deduction = $150.00
 
@@ -170,6 +178,20 @@ scope Test_W2CM09_Art12_Conjunta_Tramo150_Frontera_Superior:
   assertion result.first_home_interest_deduction = $100.00
 
 #[test]
+declaration scope Test_W2CM09_Art12_Conjunta_Limite100_Frontera_Inferior:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+
+scope Test_W2CM09_Art12_Conjunta_Limite100_Frontera_Inferior:
+  # Frontera `u - 0,01` del límite conjunto de la letra b): 35.999,99 dan 100,00 euros.
+  definition result.mortgage_interest_amounts_paid equals $300.00
+  definition result.taxpayer_age equals 35
+  definition result.variable_interest_loan equals true
+  definition result.general_tax_base equals $35,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.first_home_interest_deduction = $100.00
+
+#[test]
 declaration scope Test_W2CM09_Art12_Conjunta_Limite100_En_El_Umbral:
   output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
 
@@ -178,8 +200,8 @@ scope Test_W2CM09_Art12_Conjunta_Limite100_En_El_Umbral:
   definition result.mortgage_interest_amounts_paid equals $300.00
   definition result.taxpayer_age equals 35
   definition result.variable_interest_loan equals true
-  definition result.general_tax_base equals $30,000.00
-  definition result.savings_tax_base equals $6,000.00
+  definition result.general_tax_base equals $36,000.00
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Joint
   assertion result.first_home_interest_deduction = $100.00
 
@@ -192,8 +214,8 @@ scope Test_W2CM09_Art12_Conjunta_Limite100_Frontera_Superior:
   definition result.mortgage_interest_amounts_paid equals $300.00
   definition result.taxpayer_age equals 35
   definition result.variable_interest_loan equals true
-  definition result.general_tax_base equals $30,000.00
-  definition result.savings_tax_base equals $6,000.01
+  definition result.general_tax_base equals $36,000.01
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Joint
   assertion result.first_home_interest_deduction = $0.00
 ```
@@ -724,12 +746,13 @@ declaration scope Test_W2CM09_Art12Octies_Limite_Individual_Frontera_Inferior:
   output result scope CastileLaMancha_housing_deductions.CastileLaManchaHomeSavingsAccountDeduction
 
 scope Test_W2CM09_Art12Octies_Limite_Individual_Frontera_Inferior:
-  # Frontera `u - 0,01` del límite individual del art. 12 octies.5: 26.999,99 dan derecho.
+  # Frontera `u - 0,01` del límite individual del art. 12 octies.5: 26.999,99 de base imponible
+  # general, sin base del ahorro, dan derecho.
   definition result.account_deposits_amounts equals $5,000.00
   definition result.taxpayer_age equals 30
   definition result.account_balance_increase_met equals true
-  definition result.general_tax_base equals $20,000.00
-  definition result.savings_tax_base equals $6,999.99
+  definition result.general_tax_base equals $26,999.99
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   assertion result.home_savings_deduction = $750.00
 
@@ -742,8 +765,8 @@ scope Test_W2CM09_Art12Octies_Limite_Individual_En_El_Umbral:
   definition result.account_deposits_amounts equals $5,000.00
   definition result.taxpayer_age equals 30
   definition result.account_balance_increase_met equals true
-  definition result.general_tax_base equals $20,000.00
-  definition result.savings_tax_base equals $7,000.00
+  definition result.general_tax_base equals $27,000.00
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   assertion result.home_savings_deduction = $750.00
 
@@ -756,8 +779,8 @@ scope Test_W2CM09_Art12Octies_Limite_Individual_Frontera_Superior:
   definition result.account_deposits_amounts equals $5,000.00
   definition result.taxpayer_age equals 30
   definition result.account_balance_increase_met equals true
-  definition result.general_tax_base equals $20,000.00
-  definition result.savings_tax_base equals $7,000.01
+  definition result.general_tax_base equals $27,000.01
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   assertion result.home_savings_deduction = $0.00
 
@@ -766,12 +789,12 @@ declaration scope Test_W2CM09_Art12Octies_Limite_Conjunto_Frontera_Inferior:
   output result scope CastileLaMancha_housing_deductions.CastileLaManchaHomeSavingsAccountDeduction
 
 scope Test_W2CM09_Art12Octies_Limite_Conjunto_Frontera_Inferior:
-  # Frontera `u - 0,01` del límite conjunto: 35.999,99 dan derecho.
+  # Frontera `u - 0,01` del límite conjunto: 35.999,99 de base imponible general dan derecho.
   definition result.account_deposits_amounts equals $5,000.00
   definition result.taxpayer_age equals 30
   definition result.account_balance_increase_met equals true
-  definition result.general_tax_base equals $30,000.00
-  definition result.savings_tax_base equals $5,999.99
+  definition result.general_tax_base equals $35,999.99
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Joint
   assertion result.home_savings_deduction = $750.00
 
@@ -784,8 +807,8 @@ scope Test_W2CM09_Art12Octies_Limite_Conjunto_En_El_Umbral:
   definition result.account_deposits_amounts equals $5,000.00
   definition result.taxpayer_age equals 30
   definition result.account_balance_increase_met equals true
-  definition result.general_tax_base equals $30,000.00
-  definition result.savings_tax_base equals $6,000.00
+  definition result.general_tax_base equals $36,000.00
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Joint
   assertion result.home_savings_deduction = $750.00
 
@@ -798,8 +821,8 @@ scope Test_W2CM09_Art12Octies_Limite_Conjunto_Frontera_Superior:
   definition result.account_deposits_amounts equals $5,000.00
   definition result.taxpayer_age equals 30
   definition result.account_balance_increase_met equals true
-  definition result.general_tax_base equals $30,000.00
-  definition result.savings_tax_base equals $6,000.01
+  definition result.general_tax_base equals $36,000.01
+  definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Joint
   assertion result.home_savings_deduction = $0.00
 
@@ -976,4 +999,101 @@ scope Test_W2CM09_Art12Octies_Base_General_Negativa:
   definition result.savings_tax_base equals $20,000.00
   definition result.filing_mode equals Individual
   assertion result.home_savings_deduction = $750.00
+```
+
+## 8. Artículo 12 — puntos de continuidad del umbral del art. 12 quater (22.946 y 31.485 euros)
+
+El `boundary_thresholds` del ticket declara también 22.946 y 31.485 euros, que son los límites de base
+liquidable del art. 12 quater.1.a) —traslado de la vivienda habitual, ticket W2-CM-11— y no un umbral de
+los arts. 12, 12 ter ni 12 octies. Se prueban aquí como puntos de continuidad: en los tres puntos de
+cada uno la deducción del art. 12 se mantiene en el límite de 100 euros de la letra b), de modo que el
+fichero cubre las fronteras que declara el fragmento y deja constancia de que esos importes no cambian
+el resultado de este módulo.
+
+```catala
+#[test]
+declaration scope Test_W2CM09_Art12_Quater_Individual_Frontera_Inferior:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+
+scope Test_W2CM09_Art12_Quater_Individual_Frontera_Inferior:
+  # 22.945,99 de base imponible general: por encima de 12.500 y por debajo de 27.000, el art. 12 da
+  # 100,00 euros. El valor no es un umbral de este artículo (lo es del art. 12 quater.1.a), W2-CM-11).
+  definition result.mortgage_interest_amounts_paid equals $300.00
+  definition result.taxpayer_age equals 35
+  definition result.variable_interest_loan equals true
+  definition result.general_tax_base equals $22,945.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.first_home_interest_deduction = $100.00
+
+#[test]
+declaration scope Test_W2CM09_Art12_Quater_Individual_En_El_Umbral:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+
+scope Test_W2CM09_Art12_Quater_Individual_En_El_Umbral:
+  # 22.946,00 exactos: la continuidad se mantiene y la deducción sigue en 100,00 euros.
+  definition result.mortgage_interest_amounts_paid equals $300.00
+  definition result.taxpayer_age equals 35
+  definition result.variable_interest_loan equals true
+  definition result.general_tax_base equals $22,946.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.first_home_interest_deduction = $100.00
+
+#[test]
+declaration scope Test_W2CM09_Art12_Quater_Individual_Frontera_Superior:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+
+scope Test_W2CM09_Art12_Quater_Individual_Frontera_Superior:
+  # 22.946,01 tampoco cambia nada en el art. 12: 100,00 euros.
+  definition result.mortgage_interest_amounts_paid equals $300.00
+  definition result.taxpayer_age equals 35
+  definition result.variable_interest_loan equals true
+  definition result.general_tax_base equals $22,946.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.first_home_interest_deduction = $100.00
+
+#[test]
+declaration scope Test_W2CM09_Art12_Quater_Conjunta_Frontera_Inferior:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+
+scope Test_W2CM09_Art12_Quater_Conjunta_Frontera_Inferior:
+  # 31.484,99 en tributación conjunta: por encima de 25.000 y por debajo de 36.000, el art. 12 da
+  # 100,00 euros. El valor es un umbral del art. 12 quater.1.a) (W2-CM-11), no de este artículo.
+  definition result.mortgage_interest_amounts_paid equals $300.00
+  definition result.taxpayer_age equals 35
+  definition result.variable_interest_loan equals true
+  definition result.general_tax_base equals $31,484.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.first_home_interest_deduction = $100.00
+
+#[test]
+declaration scope Test_W2CM09_Art12_Quater_Conjunta_En_El_Umbral:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+
+scope Test_W2CM09_Art12_Quater_Conjunta_En_El_Umbral:
+  # 31.485,00 exactos: la deducción del art. 12 sigue en 100,00 euros.
+  definition result.mortgage_interest_amounts_paid equals $300.00
+  definition result.taxpayer_age equals 35
+  definition result.variable_interest_loan equals true
+  definition result.general_tax_base equals $31,485.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.first_home_interest_deduction = $100.00
+
+#[test]
+declaration scope Test_W2CM09_Art12_Quater_Conjunta_Frontera_Superior:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+
+scope Test_W2CM09_Art12_Quater_Conjunta_Frontera_Superior:
+  # 31.485,01 tampoco mueve el límite de la letra b) del art. 12: 100,00 euros.
+  definition result.mortgage_interest_amounts_paid equals $300.00
+  definition result.taxpayer_age equals 35
+  definition result.variable_interest_loan equals true
+  definition result.general_tax_base equals $31,485.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.first_home_interest_deduction = $100.00
 ```

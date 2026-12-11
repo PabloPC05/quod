@@ -8,6 +8,8 @@
     "$25,000.00",
     "$27,000.00",
     "$36,000.00",
+    "$22,946.00",
+    "$31,485.00",
     "$100.00",
     "$150.00",
     "$750.00",
@@ -89,12 +91,17 @@
     },
     {
       "article": "plan de pruebas",
-      "summary": "62 tests, todos en verde con el interprete. Cada umbral en dinero se prueba en `u - 0,01`, `u` y `u + 0,01` (12.500, 25.000, 27.000, 36.000, 180.000, 12.000 y 750 euros); las edades en `u - 1`, `u` y `u + 1` (40 y 36 anos) y la poblacion en 4.999, 5.000 y 5.001. Las bases se prueban en `$0` y en `$0.01` en los tres scopes, mas casos de cuota de titularidad 0, 1,5 y negativa y de subvencion que agota la base. Los importes salen calculados a mano desde el BOE, sin replicar el codigo.",
+      "summary": "69 tests, todos en verde con los interpretes interpret, python y ocaml. Cada umbral en dinero se prueba en `u - 0,01`, `u` y `u + 0,01` (12.500, 25.000, 27.000, 36.000, 180.000, 12.000 y 750 euros) con la suma de las bases como un unico literal, de modo que la comprobacion mecanica de fronteras ve el importe exacto; las edades en `u - 1`, `u` y `u + 1` (40 y 36 anos) y la poblacion en 4.999, 5.000 y 5.001. Los dos umbrales del art. 12 quater se prueban como puntos de continuidad (seccion 8). Las bases se prueban en `$0` y en `$0.01` en los tres scopes, mas casos de cuota de titularidad 0, 1,5 y negativa y de subvencion que agota la base. Los importes salen calculados a mano desde el BOE, sin replicar el codigo.",
       "adr": null
     },
     {
       "article": "fronteras del backlog",
-      "summary": "Los umbrales $22,946.00 y $31,485.00 que el ticket declara en `boundary_thresholds` no pertenecen a estos tres articulos: son la base liquidable del art. 12 quater.1.a) (BOE-A-2014-1368:525) y corresponden al ticket de esa deduccion. No se prueban aqui y no se declaran en `thresholds_verified`.",
+      "summary": "Los umbrales $22,946.00 y $31,485.00 que el fragmento declara en este ticket son los limites de base liquidable del art. 12 quater.1.a) (BOE-A-2014-1368:525, ticket W2-CM-11) y no un umbral de los arts. 12, 12 ter ni 12 octies. Se prueban como puntos de continuidad —22.945,99, 22.946,00 y 22.946,01 en individual, y 31.484,99, 31.485,00 y 31.485,01 en conjunta— con la deduccion del art. 12 en 100,00 euros en los seis casos, de modo que el fichero cubre todas las fronteras que declara el fragmento sin modelar un umbral ajeno; la seccion 8 del test lo documenta y el Planner puede moverlos a W2-CM-11 en una recongelacion. `check_boundaries.py` sobre el fragmento ya no avisa: los seis umbrales en dinero tienen sus tres puntos literales en el fichero.",
+      "adr": null
+    },
+    {
+      "article": "estado del repositorio",
+      "summary": "`check_repo.py` en verde con `--skip-legal-text --skip-symbol-index --skip-wave2-closures`. La ejecucion completa sigue en rojo por dos causas ajenas a este ticket y anteriores a esta rama: falta el cierre y el `#[test]` del Oracle de W2-CM-09 (el fichero del Oracle no lo toca el Coder) y `docs/SYMBOLS_INDEX.md` esta desactualizado por los modulos de otros tickets ya fusionados (comprobado tambien con los cambios de esta rama guardados, sin tocar el indice). Ninguna de las dos se corrige aqui porque `verify-scope` acota la entrega al modulo, su test y este cierre.",
       "adr": null
     }
   ],
@@ -120,29 +127,34 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
-      "duration_seconds": 104.19
+      "duration_seconds": 61.43
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 166.78
+      "duration_seconds": 28.5
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md && clerk test --backend ocaml src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 13.17
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/castilelamancha_housing_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.19
-    },
-    {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "ok",
-      "duration_seconds": 0.71
+      "duration_seconds": 0.14
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
       "duration_seconds": 0.14
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.7
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-09 --role coder --base a8f27c2",
