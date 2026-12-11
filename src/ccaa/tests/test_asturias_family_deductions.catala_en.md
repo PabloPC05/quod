@@ -253,6 +253,22 @@ scope Test_W2AS09_Art11_Sharing_Between_Three_Taxpayers_Single_Rounding:
 
 ```catala
 #[test]
+declaration scope Test_W2AS09_Art11_Joint_Does_Not_Share:
+  output result scope Asturias_family_deductions.AsturiasLargeFamilyDeduction
+scope Test_W2AS09_Art11_Joint_Does_Not_Share:
+  # Art. 11.3: el prorrateo solo opera si los contribuyentes con derecho «realicen declaración
+  # individual del impuesto»; en conjunta la deducción entera va a la única declaración.
+  definition result.large_family_category equals General
+  definition result.two_children_household_without_title equals false
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 3
+  assertion result.large_family_deduction = $1,000.00
+```
+
+```catala
+#[test]
 declaration scope Test_W2AS09_Art11_Sharing_Divisor_Zero:
   output result scope Asturias_family_deductions.AsturiasLargeFamilyDeduction
 scope Test_W2AS09_Art11_Sharing_Divisor_Zero:

@@ -209,9 +209,13 @@ scope AsturiasLargeFamilyDeduction:
   # La parte se compone en `decimal` para no redondear dos veces (ADR 003 §3.c.1); el divisor es el
   # número de contribuyentes con derecho, sin mirar si alcanzan el límite (Manual práctico de Renta
   # 2025), y se acota con `Integer.max` para que un valor fuera de contrato no divida por cero
-  # (ADR 003 §4.4). Con el divisor en 1 o más, la parte queda en (0, 1].
+  # (ADR 003 §4.4). Con el divisor en 1 o más, la parte queda en (0, 1]. El prorrateo solo opera
+  # cuando los contribuyentes con derecho «realicen declaración individual del impuesto»: en
+  # tributación conjunta la declaración es una sola y la deducción no se divide.
   definition sharing_share equals
-    1.0 / (decimal of (Integer.max of (taxpayers_sharing_deduction, 1)))
+    if filing_mode = Individual
+    then 1.0 / (decimal of (Integer.max of (taxpayers_sharing_deduction, 1)))
+    else 1.0
 
   # Arts. 11.1 y 11.3: sin título de familia numerosa, sin el supuesto de equiparación o con la base
   # imponible por encima del límite del párrafo segundo, no hay derecho a la deducción.
