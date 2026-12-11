@@ -62,14 +62,19 @@
       "article": "110-4.2",
       "summary": "La compatibilidad con los arts. 110-2, 110-3 y 110-16 y la incompatibilidad del art. 110-16.3 no viven en ningún scope (ADR 004 §2): los casos prueban que cada salida publica su importe íntegro y que el llamador es quien entrega $0 en la deducción que no aplique.",
       "adr": "004"
+    },
+    {
+      "article": "110-4.3",
+      "summary": "El prorrateo por partes iguales se redondea una sola vez, sobre el total: 600,00 ÷ 7 + 600,00 ÷ 7 = 1.200,00 ÷ 7 = 171,428571… → 171,43 (AGENTS.md §5.4 y ADR 003 §3.c.1). Redondear cada cociente a 85,71 y sumar en `money` daría 171,42, que es doble redondeo y encadena dos divisiones sobre `money`. El caso Test_Oracle_Aragon_W2AR03_Intl_Two_Shared_Seven_171_43 es el único del fichero que separa las dos lecturas y se deja en 171,43; el módulo lo cumple desde el arreglo de `wave2/W2-AR-03/coder-r2` (7d6c73d, «redondeo único al final en los prorrateos»).",
+      "adr": "003"
     }
   ],
   "open_doubts": [
     {
-      "article": "110-4.3",
-      "summary": "Divergencia de redondeo, medida y no conjeturada, en el único caso que separa las dos lecturas: Test_Oracle_Aragon_W2AR03_Intl_Two_Shared_Seven_171_43 (dos hijos adoptados, cada uno conviviendo con 7 contribuyentes). Art. 110-4.3: «el importe de la deducción se prorrateará por partes iguales»; la magnitud que declara el contribuyente es un solo total, 600,00 ÷ 7 + 600,00 ÷ 7 = 1.200,00 ÷ 7 = 171,428571…, y con un solo redondeo (AGENTS.md §5.4, ADR 003 §3.c.1 y §3.d.1) da 171,43. El módulo devuelve 171,42: redondea cada hijo a 85,71 y suma en `money`, lo que encadena dos divisiones sobre `money` — justo lo que AGENTS.md §5.4 prohíbe — pero coincide con la lectura literal de la nota de redondeo del fragmento congelado («el prorrateo se aplica después, también en `decimal`, y la suma se hace en `money`»). Cruce ciego con las ramas `wave2/W2-AR-03/coder` y `wave2/W2-AR-03/oracle-r2`: 51 casos, 13 pasan y la ejecución aborta en esa aserción; con la aserción puesta a 171,42 pasan los 51, así que no hay ninguna otra divergencia en el fichero. El caso se deja en 171,43 y no se adapta a la implementación (AGENTS.md §5.2 y §5.4), pero la nota del Planner contradice a §5.4 para los sumandos con divisor no exacto: hace falta un ADR (o que el Planner corrija la nota del fragmento) que decida si el cociente por hijo es un `money` legal que se suma redondeado (ADR 003 §3.c.2) o si el total es la única magnitud que se redondea.",
-      "severity": "media",
-      "needs_adr": true
+      "article": "110-4.3 y 110-16.1.b)",
+      "summary": "La nota de redondeo del fragmento congelado dice «la cuantía por hijo se compone en `decimal` y se convierte a `money` una sola vez; el prorrateo por partes iguales se aplica después, también en `decimal`, y la suma se hace en `money`», y esa última frase contradice a AGENTS.md §5.4 y al ADR 003 §3.c.1 para los sumandos con divisor no exacto: leerla al pie de la letra obliga a redondear cada cociente y suma 85,71 + 85,71 = 171,42, que es doble redondeo. El texto legal no obliga a ello («el importe de la deducción se prorrateará por partes iguales»: el importe que se declara es un solo total, 1.200,00 ÷ 7 = 171,43), así que los casos se dejan en la lectura de §5.4; es lo que el módulo aplica desde 7d6c73d. No hace falta ADR —§5.4 ya fija la regla— pero conviene que el Planner corrija la nota del fragmento para que ningún otro ticket vuelva a sumar en `money`: con la nota anterior el módulo devolvía 171,42 y el cruce ciego abortaba en ese caso (13 de 51), y con el arreglo pasan los 51 en los tres backends.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "110-16.1.a)",
@@ -98,6 +103,11 @@
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-03 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AR-03 --coder-branch wave2/W2-AR-03/coder-r2 --oracle-branch wave2/W2-AR-03/oracle-r2 --json",
       "status": "ok",
       "duration_seconds": null
     }
