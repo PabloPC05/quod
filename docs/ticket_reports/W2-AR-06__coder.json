@@ -1,0 +1,103 @@
+{
+  "ticket_id": "W2-AR-06",
+  "role": "coder",
+  "module": "Aragon_rural_housing_deductions",
+  "thresholds_verified": [
+    "$9,040.00",
+    "$21,000.00",
+    "$35,000.00",
+    "36 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "110-7.2",
+      "summary": "La base máxima de 9.040 euros del art. 68.1 LIRPF de 2012 es una cota de la base y no del importe deducible: la salida es 3 % x min(cantidades satisfechas; 9.040) y su máximo son 271,20 euros.",
+      "adr": "004"
+    },
+    {
+      "article": "110-10.2",
+      "summary": "Misma lectura para la deducción por núcleos rurales: la remisión de 2012 solo fija una base máxima de 9.040 euros, así que la salida es el porcentaje del art. 110-10 x min(cantidades; 9.040), 452,00 o 678,00 euros como máximo.",
+      "adr": "004"
+    },
+    {
+      "article": "110-10.1.a)",
+      "summary": "«Menos de 36 años» se modela como completed_age < 36, con la edad cumplida a la fecha de devengo calculada por Fiscal_types.CompletedAge (36 años exactos quedan fuera).",
+      "adr": "003"
+    },
+    {
+      "article": "110-10.1.d)",
+      "summary": "El límite de 35.000 euros en conjunta y 21.000 en individual es `<=` y se compara con la suma de las bases imponibles general y del ahorro menos el mínimo por contribuyente y el mínimo por descendientes; una base general negativa se conserva con su signo y el límite se cumple igual.",
+      "adr": "003"
+    },
+    {
+      "article": "160-2.5",
+      "summary": "El régimen de fiscalidad diferenciada eleva el porcentaje al 7,5 por 100 solo en el art. 110-10, que es la deducción que nombra el punto 5; el art. 110-7 se queda en el tres por ciento de su apartado 1.",
+      "adr": null
+    },
+    {
+      "article": "110-7.1",
+      "summary": "Los tres requisitos del art. 110-7 (condición de víctima del terrorismo o de derechohabiente, protección pública de la vivienda nueva y destino a primera residencia habitual) son acumulativos y entran como una sola condición positiva con su `exception`, sin condiciones negativas.",
+      "adr": null
+    },
+    {
+      "article": "110-10.1",
+      "summary": "Las cuatro letras del art. 110-10 son acumulativas y se modelan como una única condición positiva con su `exception`; no hay supuestos alternativos que puedan concurrir sobre la misma salida, así que no hace falta ninguna condición negativa.",
+      "adr": null
+    },
+    {
+      "article": "110-7.2",
+      "summary": "Un solo redondeo por deducción: el porcentaje se compone en `decimal` sobre la base ya acotada y la conversión a `money` se hace una vez; el importe se acota después en $0 porque ninguna deducción en cuota puede ser negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "110-7.3",
+      "summary": "La comprobación de la situación patrimonial que los apartados 3 de los dos artículos remiten al régimen de 2012 entra como hecho acreditado del llamador y no genera importe; la spec congelada no le da entrada.",
+      "adr": "003"
+    },
+    {
+      "article": "110-10.1.c)",
+      "summary": "La calificación de vivienda protegida, la condición de víctima o derechohabiente, la residencia habitual en Aragón, la primera vivienda, la ubicación en municipio de menos de 3.000 habitantes, entidad local menor o entidad singular de población y la fecha de la adquisición a partir de 1 de enero de 2012 son hechos que aporta el llamador: la relación de municipios y entidades no está en `sources/`.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "110-10.1.a)",
+      "summary": "El precepto exige «tenga menos de 36 años» sin regla de atribución para la declaración conjunta, y el art. 110-10 no repite la cláusula del art. 110-7.1 sobre el orden de prelación entre cónyuge, pareja e hijos. Se ha modelado con una única fecha de nacimiento, la de quien cumple el requisito (ADR 003 §4.4), pero el texto no lo dice expresamente.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110-7.3 y 110-10.3",
+      "summary": "La remisión a la comprobación de la situación patrimonial del régimen de 2012 se ha dejado como hecho acreditado del llamador, sin entrada propia en el scope, porque la spec congelada no la incluye. Si el Planner quiere declararla, hace falta una entrada booleana nueva.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_aragon_rural_housing_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 106.8
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_aragon_rural_housing_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 70.4
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_rural_housing_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/orchestrate_wave2.py verify-scope W2-AR-06 --role coder",
+      "status": "ok",
+      "duration_seconds": 1.5
+    }
+  ]
+}
