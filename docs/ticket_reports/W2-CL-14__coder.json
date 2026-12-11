@@ -5,7 +5,6 @@
   "thresholds_verified": [
     "$40,000.00",
     "cuatro años",
-    "40 kilómetros",
     "15 %",
     "$4,000.00",
     "$0.00"
@@ -73,7 +72,7 @@
   "open_doubts": [
     {
       "article": "9.g) de Castilla y León y 10.2.j)",
-      "summary": "El umbral de los 40 kilómetros de autonomía en modo eléctrico figura en los `boundary_thresholds` del ticket pero no tiene entrada en la `catala-metadata` congelada, así que no se puede probar en `u-0.01`, `u` y `u+0.01`: la calificación del vehículo como híbrido enchufable con más de 40 kilómetros de autonomía (según el procedimiento WLTP del art. 10.2.j)) entra resuelta por el llamador. Si se quiere modelar el umbral hay que añadir una entrada de autonomía al contrato, lo que exige reabrir la spec con el Planner.",
+      "summary": "El umbral de los 40 kilómetros de autonomía en modo eléctrico figura en los `boundary_thresholds` del ticket pero no tiene entrada en la `catala-metadata` congelada, así que no se puede probar en `u-0.01`, `u` y `u+0.01`: la calificación del vehículo como híbrido enchufable con más de 40 kilómetros de autonomía (según el procedimiento WLTP del art. 10.2.j)) entra resuelta por el llamador. Si se quiere modelar el umbral hay que añadir una entrada de autonomía al contrato, lo que exige reabrir la spec con el Planner. Resuelta por ADR 007 §11, segundo punto («Tipo de interés variable (art. 3 quater.1)»): una característica cualitativa que delimita el supuesto de la deducción es precondición del llamador, que solo invoca el `scope` cuando concurre, y el contrato lo documenta sin cambiar la `catala-metadata` congelada. La consideración del vehículo del primer párrafo del art. 9.g) es de esa clase —un hecho del llamador, no una condición cuantificada del importe— y su medición (la autonomía en modo eléctrico) la resuelve el procedimiento WLTP del art. 10.2.j), dato de otro impuesto que entra ya resuelto (ADR 003 §4.2 y §4.4); el `scope` lo documenta en su nota 4 y no recibe ninguna magnitud de autonomía. Queda como defecto documental del fragmento congelado, y no del Coder ni del Oracle, que `boundary_thresholds` declare «40 kilómetros»: el contrato no puede hacer morder ese umbral y `check_boundaries.py` solo exige las fronteras en dinero, así que el cruce no da ningún aviso. El umbral sale de `thresholds_verified` porque el Coder no lo prueba.",
       "severity": "baja",
       "needs_adr": false
     },
