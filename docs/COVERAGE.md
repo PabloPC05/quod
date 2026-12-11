@@ -144,7 +144,7 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-CV-10 | `Valencia_home_acquisition_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md` | `pendiente` |
 | W2-CV-11 | `Valencia_home_lease_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_lease_deductions.catala_en.md` | `auditado` |
 | W2-CV-12 | `Valencia_energy_installation_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_energy_installation_deduction.catala_en.md` | `auditado` |
-| W2-CV-13 | `Valencia_ecological_and_heritage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_ecological_and_heritage_donations.catala_en.md` | `pendiente` |
+| W2-CV-13 | `Valencia_ecological_and_heritage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_ecological_and_heritage_donations.catala_en.md` | `auditado` |
 | W2-CV-14 | `Valencia_cultural_patronage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_cultural_patronage_donations.catala_en.md` | `auditado` |
 | W2-CV-15 | `Valencia_housing_loan_cost_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_housing_loan_cost_deduction.catala_en.md` | `auditado` |
 | W2-CV-16 | `Valencia_school_materials_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_school_materials_deduction.catala_en.md` | `pendiente` |

@@ -22776,6 +22776,97 @@
         "period_days",
         "taxpayers_sharing"
       ]
+    },
+    {
+      "id": "W2-CV-13",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_ecological_and_heritage_donations",
+      "title": "Donaciones con finalidad ecológica y al patrimonio cultural valenciano (art. 4.Uno.p, q)",
+      "articles": [
+        "Valencia 4.Uno.p",
+        "Valencia 4.Uno.q"
+      ],
+      "additional_articles": [
+        "Valencia 4.Dos",
+        "Valencia 4.Tres"
+      ],
+      "module_header": "> Module Valencia_ecological_and_heritage_donations\n> Using Fiscal_types",
+      "source_lines": {
+        "donaciones_ecologicas": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:508-514",
+        "donaciones_patrimonio_cultural": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:516-524",
+        "base_y_limite_art_4_dos": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:772"
+      },
+      "scopes": [
+        "ValenciaEcologicalDonationsDeduction",
+        "ValenciaHeritageDonationsDeduction",
+        "ValenciaHeritageConservationDeduction"
+      ],
+      "boundary_thresholds": [
+        "20 %",
+        "25 %",
+        "$250.00"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_ecological_and_heritage_donations.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_ecological_and_heritage_donations.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_ecological_and_heritage_donations_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaEcologicalDonationsDeduction",
+          "name": "ecological_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaHeritageDonationsDeduction",
+          "name": "heritage_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaHeritageConservationDeduction",
+          "name": "heritage_conservation_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaHeritageDonationsDeduction",
+          "name": "donations_base_limit",
+          "type": "money",
+          "from": "W2-CV-14",
+          "from_scope": "ValenciaDonationsBaseLimit",
+          "from_name": "donations_base_limit",
+          "status": "pending",
+          "note": "Art. 4.Dos: tope del 30 % de la base liquidable, que publica el ticket W2-CV-14; mientras no esté fusionado, lo aporta el llamador."
+        },
+        {
+          "scope": "ValenciaHeritageConservationDeduction",
+          "name": "donations_base_limit",
+          "type": "money",
+          "from": "W2-CV-14",
+          "from_scope": "ValenciaDonationsBaseLimit",
+          "from_name": "donations_base_limit",
+          "status": "pending",
+          "note": "Art. 4.Dos: tope del 30 % de la base liquidable, que publica el ticket W2-CV-14; mientras no esté fusionado, lo aporta el llamador."
+        }
+      ],
+      "rounding_notes": [
+        "Las dos cuantías de cada donación (20 % de los primeros 250 euros y 25 % del resto) se suman en `decimal` y se convierten a `money` una sola vez: redondear cada tramo por separado daría hasta un céntimo de diferencia (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "Las tres deducciones comparten la estructura del precepto —un tipo del 20 % para los primeros 250 euros y otro del 25 % para el resto— y el mismo tope del art. 4.Dos; la letra q) se desdobla en dos scopes porque sus números 1 y 2 se calculan sobre el valor de lo donado a entidades y el número 3 sobre las cantidades que el propio titular destina a conservar sus bienes.",
+        "El art. 4.Dos solo topa al 30 % de la base liquidable «los números 2 y 3 de la letra q, la letra r y la letra s»: la letra p) y el número 1 de la letra q no llevan ese tope, y así se declara (la entrada del tope llega del llamador y el scope la usa solo cuando el precepto la impone).",
+        "El apartado Tres exige certificación de la entidad donataria con los ocho extremos que enumera: es un requisito de acreditación del llamador y no se modela.",
+        "Los bienes donados deben estar inscritos en el inventario general del patrimonio cultural valenciano y las entidades donatarias ser beneficiarias del mecenazgo cultural del art. 3 de la Ley 20/2018: hechos del llamador."
+      ],
+      "catala_metadata": "declaration scope ValenciaEcologicalDonationsDeduction:\n  # Art. 4.Uno.p): «El 20 por ciento para los primeros 250 euros y el 25 por ciento para el resto\n  # del importe de las donaciones efectuadas durante el período impositivo» a favor de las\n  # entidades con finalidad ecológica que el precepto enumera.\n  input donation_amount content money\n  # Art. 4.Dos limita al 30 por cien de la base liquidable solo «los números 2 y 3 de la letra q,\n  # la letra r y la letra s»: la letra p) no tiene ese tope (ADR 005 §21).\n  internal deductible_donation content money\n  internal first_bracket_amount content decimal\n  internal remaining_bracket_amount content decimal\n  output ecological_donations_deduction content money\n\ndeclaration scope ValenciaHeritageDonationsDeduction:\n  # Art. 4.Uno.q), números 1 y 2: «el 20 por ciento para los primeros 250 euros y el 25 por ciento\n  # para el resto del valor» de las donaciones de bienes del patrimonio cultural valenciano y de\n  # las cantidades dinerarias donadas para su conservación, reparación y restauración.\n  # Número 1: valor de los bienes del patrimonio cultural valenciano donados. Art. 4.Dos no lo\n  # topa (ADR 005 §21).\n  input in_kind_donation_value content money\n  # Número 2: cantidades dinerarias donadas para la conservación, reparación y restauración.\n  # Art. 4.Dos: su base no puede superar el 30 por cien de la base liquidable.\n  input cash_donation_value content money\n  input donations_base_limit content money\n  internal deductible_donation_value content money\n  internal first_bracket_amount content decimal\n  internal remaining_bracket_amount content decimal\n  output heritage_donations_deduction content money\n\ndeclaration scope ValenciaHeritageConservationDeduction:\n  # Art. 4.Uno.q).3: «Las cantidades dinerarias destinadas por las personas titulares de bienes\n  # pertenecientes al patrimonio cultural valenciano ... a la conservación, reparación y\n  # restauración de los citados bienes», con el mismo 20 % para los primeros 250 euros y el 25 %\n  # para el resto.\n  input conservation_amount content money\n  input donations_base_limit content money\n  internal deductible_conservation_amount content money\n  internal first_bracket_amount content decimal\n  internal remaining_bracket_amount content decimal\n  output heritage_conservation_deduction content money\n",
+      "catala_metadata_sha256": "dfe1cc0adda0d4119def0ef392e487a8d59cd155cff4dfc501f41b5b136796b3"
     }
   ]
 }
