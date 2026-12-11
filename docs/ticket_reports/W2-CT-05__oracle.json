@@ -1,0 +1,155 @@
+{
+  "ticket_id": "W2-CT-05",
+  "role": "oracle",
+  "module": "Catalonia_rent_deductions",
+  "thresholds_verified": [
+    "10 %",
+    "20 %",
+    "25 %",
+    "35 años",
+    "183 días",
+    "65 %",
+    "65 años",
+    "$30,000.00",
+    "$45,000.00",
+    "tres ejercicios",
+    "$500.00",
+    "$1,000.00",
+    "$1,200.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "612-3.5",
+      "summary": "Se reproduce el orden de las tres operaciones que fija ADR 005 §4: dividendo min(10 % x gasto total de la vivienda; 1.000) en decimal, reparto por taxpayers_with_right_for_same_dwelling en decimal y, después, el tope individual del apartado 1 (500) o del 2 (1.000) en money. El caso de control obligatorio está en Test_Oracle_Catalonia_Art612_3_5_Control_Case_Two_Taxpayers: dos declarantes del apartado 1 con 6.000,00 de gasto total dan 300,00 cada uno (600,00 / 2) y no 250,00, que es lo que saldría de topar antes de repartir.",
+      "adr": "005"
+    },
+    {
+      "article": "612-3.5 y 003 §3.d.1",
+      "summary": "Toda la cadena del reparto se arrastra en decimal y se convierte a money una sola vez. El caso que discrimina una cadena con dos redondeos es Test_Oracle_Catalonia_Art612_3_5_Single_Rounding: 10 % x 1.000,05 = 100,005; 100,005 / 2 = 50,0025, que da 50,00 con un solo redondeo y 50,01 si se redondea el dividendo antes de dividir.",
+      "adr": "003"
+    },
+    {
+      "article": "612-3.1.b)",
+      "summary": "«no sea superior a 30.000 euros anuales» es <= (ADR 003 §1.1): 30.000,00 cumple, 30.000,01 no y 29.999,99 cumple. En tributación individual el límite se mide sobre taxpayer_income_minus_allowance y el dato de la unidad familiar no interviene; el umbral de 45.000 del apartado 3 no rescata una declaración individual (Test_Oracle_Catalonia_Art612_3_1b_Joint_Limit_Not_Individual).",
+      "adr": "003"
+    },
+    {
+      "article": "612-3.2",
+      "summary": "El apartado 2 exige pertenecer a la familia numerosa o monoparental a la fecha de devengo y cumplir la letra b) del apartado 1, pero no exige ninguna circunstancia de la letra a): con 41 años y sin paro, discapacidad ni viudedad la deducción existe (Test_Oracle_Catalonia_Art612_3_2_Without_Letter_A). Su tope de 1.000 euros prevalece sobre el de 500 del apartado 1: 10 % x 5.010,00 = 501,00 se aplica entero.",
+      "adr": null
+    },
+    {
+      "article": "612-3.3",
+      "summary": "En tributación conjunta el tope de 1.000 euros es de toda la declaración (un solo tope, ADR 005 §5) y el límite de renta se mide sobre la suma de la unidad familiar con 45.000 euros, que sustituye al de 30.000: 40.000,00 en conjunta da derecho y la misma cifra en individual no (Test_Oracle_Catalonia_Art612_3_3_Joint_Ignores_Individual_Limit frente a Test_Oracle_Catalonia_Art612_3_1b_Joint_Limit_Not_Individual). 45.000,00 cumple y 45.000,01 no. Los casos de conjunta fijan taxpayers_with_right_for_same_dwelling a 1 porque una declaración conjunta es una sola declaración.",
+      "adr": "005"
+    },
+    {
+      "article": "612-3.1.a)",
+      "summary": "«Tener 35 años o menos en la fecha de devengo» es completed_age <= 35 con la edad cumplida en accrual_date y el aniversario del 29 de febrero recortado al último día del mes: 34 y 35 años cumplen (también quien los cumple el mismo día del devengo), 36 no. «Haber estado en paro 183 días o más» es >= 183: 183 cumple y 182 no. «grado de discapacidad igual o superior al 65 %» cruza entre Between33And65 (no) y AtLeast65 (sí).",
+      "adr": "003"
+    },
+    {
+      "article": "612-3.1.a), cuarto guion, y 612-11.1, párrafo segundo",
+      "summary": "Los dos umbrales de 65 años y de 65 % que el scope recibe resueltos se prueban por sus dos constructores: widow_or_widower_aged_65_or_over (true/false) y DisabilityLevel.AtLeast65 frente a Between33And65. La frontera del cálculo de la viudedad —con devengo el 31-12-2026 cumple quien nació el 31-12-1961 o antes— queda documentada aquí porque un boolean no la expone.",
+      "adr": "001"
+    },
+    {
+      "article": "612-3.4",
+      "summary": "Con las cuatro circunstancias de la letra a) concurrentes la deducción es una sola: 10 % x 5.000,00 = 500,00 y no 4 x 500,00 (Test_Oracle_Catalonia_Art612_3_4_Applied_Once_Only). Las cuatro son alternativas, no acumulativas.",
+      "adr": null
+    },
+    {
+      "article": "612-11.1, párrafo segundo",
+      "summary": "La elevación al 25 % y 1.200 euros se aplica si hay discapacidad igual o superior al 65 % o algún hijo menor de edad a cargo, y prevalece sobre el 20 % y 1.000 del párrafo primero: 25 % x 5.000,00 = 1.250,00 queda en 1.200,00 donde el párrafo primero daría 1.000,00. Las dos circunstancias a la vez no acumulan la elevación y un grado del 33 % al 64 % no la activa.",
+      "adr": null
+    },
+    {
+      "article": "612-11.1",
+      "summary": "«siempre que su base imponible total, menos el mínimo personal y familiar no sea superior a 30.000 euros anuales» es <= y frena también la cuantía elevada: 30.000,01 deja la deducción en 0,00 tanto en el tramo del 20 % como en el del 25 %.",
+      "adr": "003"
+    },
+    {
+      "article": "612-11.1, párrafo tercero",
+      "summary": "«como máximo durante tres ejercicios consecutivos» se modela con years_applying_deduction <= 3. Los casos fijan la lectura del campo: cuenta el ejercicio que se está declarando, así que 1, 2 y 3 dan derecho y el 4 no, también cuando la cuantía está elevada.",
+      "adr": null
+    },
+    {
+      "article": "612-3 y 003 §4.1",
+      "summary": "El importe de una deducción en cuota nunca es negativo: un gasto total o unas cantidades satisfechas negativas dejan la deducción en $0.00 (-1.000,00 → -100,00 acotado; -500,00 → -100,00 acotado; -0,01 → 0,00). Es la evidencia de la clase negative_money.",
+      "adr": "003"
+    },
+    {
+      "article": "612-3.5, precondición",
+      "summary": "taxpayers_with_right_for_same_dwelling es el divisor del reparto y la catala-metadata declara la precondición >= 1: el divisor a 0 se fija con el scope de evidencia Catalonia_Divisor_De_Reparto_Cero y no con un #[test], porque con cero declarantes con derecho no hay reparto que practicar y el texto no regula el caso (ADR 003 §4.4). Es la evidencia de la clase zero_divisor.",
+      "adr": "003"
+    },
+    {
+      "article": "612-3 y 612-11, interfaz",
+      "summary": "Ningún scope de este ticket recibe listas ni hay escala autonómica en los dos artículos: la clase empty_and_singleton_list no la declara el ticket y no procede, y los tramos de la escala y su columna «cuota íntegra» son del ticket W2-CT-01 (test_catalonia_scale_oracle.catala_en.md).",
+      "adr": null
+    },
+    {
+      "article": "612-3 y 612-11, cierre",
+      "summary": "El rol no ejecuta clerk test como criterio de entrega: el ticket corre en paralelo al Coder sobre un esqueleto sin lógica y las aserciones fallarían por construcción. La puerta es clerk typecheck contra la catala-metadata congelada (huella bdf7530b0ddcf6d2dc3ea578047258bd99437c55f48a2ffab67608e217b1310b) y el cruce de los 90 escenarios contra la implementación lo hace la auditoría streaming.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "612-3.1.a), segundo guion, y 612-3.8",
+      "summary": "El texto fijado se contradice a sí mismo sobre los días de paro: la letra a) del apartado 1 concede la deducción con «183 días o más» y el apartado 8 describe la información que debe suministrar la Seguridad Social como la de «las personas que han estado en paro más de 183 días». Los casos esperados de este fichero aplican la letra a) (183 cumple), que es la que concede el derecho; el apartado 8 es una obligación de suministro de información, no un requisito. Queda como duda documental: si el criterio de la AEAT fuera el del apartado 8, la frontera se movería a 184 días y habría que recongelar el ticket.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "612-11.1, párrafo tercero",
+      "summary": "La catala-metadata recibe years_applying_deduction sin decir si cuenta el ejercicio que se declara o los ya disfrutados antes. Los casos de este fichero adoptan la primera lectura (1 es el primer ejercicio en que se aplica, de modo que 1, 2 y 3 dan derecho y el 4 no) porque el campo se llama «years applying» y el contribuyente no puede declarar un año que aún no ha disfrutado. Si el módulo lo interpretara como ejercicios ya disfrutados, la frontera se desplazaría a 3 y el caso Test_Oracle_Catalonia_Art612_11_Third_Year_At_Limit fallaría: conviene que el módulo documente el contrato del campo en la cabecera del scope para que el llamador no tenga que adivinarlo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "612-3.3 y 612-3.5",
+      "summary": "La catala-metadata no dice qué valor toma taxpayers_with_right_for_same_dwelling en tributación conjunta. Los casos de conjunta de este fichero lo fijan a 1, porque la declaración conjunta es una sola declaración y el apartado 3 habla de «el número de declarantes con derecho» de cada declaración; con 1 el reparto no altera nada y los valores esperados valen con cualquiera de las dos lecturas posibles del reparto. Cerrarlo exige que la cabecera del scope documente la precondición para el caso de la conjunta.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "612-11",
+      "summary": "Se mantiene la deuda que ya documenta ADR 005 §6: el Manual práctico de Renta 2025 añade al art. 612-11 un tope por vivienda con reparto entre las personas con derecho que el texto fijado no contiene (sus apartados 1 y 2 solo fijan el 20 %/25 %, los topes de 1.000/1.200 euros, el límite de 30.000 euros y los tres ejercicios). Este rol no lo prueba porque el modelo sigue el texto legal (AGENTS.md §1.1); si el contraste con Renta WEB lo confirma, entra con una recongelación de la catala-metadata y su entrada de global_caps, no con un caso nuevo en este fichero.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/orchestrate_wave2.py prompt-oracle W2-CT-05",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.32
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CT-05 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test'",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
