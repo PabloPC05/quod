@@ -544,6 +544,128 @@ scope Test_W2CM09_Oracle_Art12_Sum_Cent_In_General_Base:
   assertion result.first_home_interest_deduction = $100.00
 ```
 
+### 3.1 Fronteras con la suma en una sola base
+
+Los casos anteriores reparten la suma limitada entre la base general y la del ahorro. Estos otros
+fijan el mismo punto de frontera con la suma íntegra en la base general y la del ahorro a `$0.00`,
+de modo que el importe del umbral `u - 0,01` / `u + 0,01` aparece literal y no solo como resultado
+de la suma. La ley limita «la suma de la base imponible general y de la base imponible del ahorro»
+(art. 12, letras a y b; art. 12 octies.5), así que las dos formas de presentar la misma suma dan el
+mismo valor esperado; no son dos lecturas distintas del precepto.
+
+```catala
+#[test]
+declaration scope Test_W2CM09_Oracle_Art12_Individual_A_Under_General_Only:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+scope Test_W2CM09_Oracle_Art12_Individual_A_Under_General_Only:
+  # u - 0,01 de la letra a) individual con la frontera literal en una sola base:
+  # 12.499,99 + 0,00 = 12.499,99 <= 12.500,00. Tope 150,00 e intereses de 200,00:
+  # min(200,00; 150,00) = 150,00.
+  definition result.general_tax_base equals $12,499.99
+  definition result.savings_tax_base equals $0.00
+  definition result.mortgage_interest_amounts_paid equals $200.00
+  definition result.taxpayer_age equals 30
+  definition result.variable_interest_loan equals true
+  definition result.filing_mode equals Individual
+  assertion result.first_home_interest_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM09_Oracle_Art12_Individual_B_Under_General_Only:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+scope Test_W2CM09_Oracle_Art12_Individual_B_Under_General_Only:
+  # u - 0,01 de la letra b) individual con la frontera literal en una sola base:
+  # 26.999,99 + 0,00 = 26.999,99 <= 27.000,00. Tope 100,00.
+  definition result.general_tax_base equals $26,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.mortgage_interest_amounts_paid equals $200.00
+  definition result.taxpayer_age equals 30
+  definition result.variable_interest_loan equals true
+  definition result.filing_mode equals Individual
+  assertion result.first_home_interest_deduction = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM09_Oracle_Art12_Individual_B_Over_General_Only:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+scope Test_W2CM09_Oracle_Art12_Individual_B_Over_General_Only:
+  # u + 0,01 de la letra b) individual con la frontera literal en una sola base:
+  # 27.000,01 + 0,00 = 27.000,01 > 27.000,00. Ninguna letra lo cubre: 0,00.
+  definition result.general_tax_base equals $27,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.mortgage_interest_amounts_paid equals $200.00
+  definition result.taxpayer_age equals 30
+  definition result.variable_interest_loan equals true
+  definition result.filing_mode equals Individual
+  assertion result.first_home_interest_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM09_Oracle_Art12_Joint_A_Under_General_Only:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+scope Test_W2CM09_Oracle_Art12_Joint_A_Under_General_Only:
+  # u - 0,01 de la letra a) conjunta con la frontera literal en una sola base:
+  # 24.999,99 + 0,00 = 24.999,99 <= 25.000,00. Tope 150,00.
+  definition result.general_tax_base equals $24,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.mortgage_interest_amounts_paid equals $200.00
+  definition result.taxpayer_age equals 30
+  definition result.variable_interest_loan equals true
+  definition result.filing_mode equals Joint
+  assertion result.first_home_interest_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM09_Oracle_Art12_Joint_A_Over_General_Only:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+scope Test_W2CM09_Oracle_Art12_Joint_A_Over_General_Only:
+  # u + 0,01 de la letra a) conjunta con la frontera literal en una sola base:
+  # 25.000,01 + 0,00 = 25.000,01 > 25.000,00, pero <= 36.000,00: entra en b), tope 100,00.
+  definition result.general_tax_base equals $25,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.mortgage_interest_amounts_paid equals $200.00
+  definition result.taxpayer_age equals 30
+  definition result.variable_interest_loan equals true
+  definition result.filing_mode equals Joint
+  assertion result.first_home_interest_deduction = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM09_Oracle_Art12_Joint_B_Under_General_Only:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+scope Test_W2CM09_Oracle_Art12_Joint_B_Under_General_Only:
+  # u - 0,01 de la letra b) conjunta con la frontera literal en una sola base:
+  # 35.999,99 + 0,00 = 35.999,99 <= 36.000,00. Tope 100,00.
+  definition result.general_tax_base equals $35,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.mortgage_interest_amounts_paid equals $200.00
+  definition result.taxpayer_age equals 30
+  definition result.variable_interest_loan equals true
+  definition result.filing_mode equals Joint
+  assertion result.first_home_interest_deduction = $100.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CM09_Oracle_Art12_Joint_B_Over_General_Only:
+  output result scope CastileLaMancha_housing_deductions.CastileLaManchaFirstHomeInterestDeduction
+scope Test_W2CM09_Oracle_Art12_Joint_B_Over_General_Only:
+  # u + 0,01 de la letra b) conjunta con la frontera literal en una sola base:
+  # 36.000,01 + 0,00 = 36.000,01 > 36.000,00. Deducción: 0,00.
+  definition result.general_tax_base equals $36,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.mortgage_interest_amounts_paid equals $200.00
+  definition result.taxpayer_age equals 30
+  definition result.variable_interest_loan equals true
+  definition result.filing_mode equals Joint
+  assertion result.first_home_interest_deduction = $0.00
+```
+
 ## 4. Art. 12 ter — población `< 5.000`, 15 %, base anual de `$12.000,00`, base total de `$180.000,00` y minoraciones
 
 ```catala
@@ -1317,14 +1439,19 @@ reciben fechas y el único reparto (`ownership_share`) se blinda con `Art12ter_O
 
 | Umbral | Dónde se prueba |
 | :--- | :--- |
-| `$12,500.00` | `Art12_Individual_A_Under` / `_At` / `_Over`, `Art12_Savings_Base_At_Threshold`, `Art12_Sum_Cent_In_General_Base` |
-| `$25,000.00` | `Art12_Joint_A_Under` / `_At` / `_Over` |
-| `$27,000.00` | `Art12_Individual_B_Under` / `_At` / `_Over`; `Art12octies_Individual_Under` / `_At` / `_Over` |
-| `$36,000.00` | `Art12_Joint_B_Under` / `_At` / `_Over`; `Art12octies_Joint_Under` / `_At` / `_Over` |
+| `$12,500.00` | `Art12_Individual_A_Under` / `_At` / `_Over`, `Art12_Individual_A_Under_General_Only`, `Art12_Savings_Base_At_Threshold`, `Art12_Sum_Cent_In_General_Base` |
+| `$25,000.00` | `Art12_Joint_A_Under` / `_At` / `_Over`, `Art12_Joint_A_Under_General_Only` / `_Over_General_Only` |
+| `$27,000.00` | `Art12_Individual_B_Under` / `_At` / `_Over`, `Art12_Individual_B_Under_General_Only` / `_Over_General_Only`; `Art12octies_Individual_Under` / `_At` / `_Over` |
+| `$36,000.00` | `Art12_Joint_B_Under` / `_At` / `_Over`, `Art12_Joint_B_Under_General_Only` / `_Over_General_Only`; `Art12octies_Joint_Under` / `_At` / `_Over` |
 | `40 años` | `Art12_Age_Thirty_Nine` / `Art12_Age_Forty` / `Art12_Age_Forty_One` |
 | `36 años` | `Art12octies_Age_Thirty_Five` / `_Age_Thirty_Six` / `_Age_Thirty_Seven` |
 | `5.000 habitantes` | `Art12ter_Population_Under` / `_At_Five_Thousand` / `_Population_Over` |
 | `15 %` | `Art12ter_Population_Under` (`0,15 × 10.000,00 = 1.500,00`) y `Art12octies_Individual_Under` (`0,15 × 1.000,00 = 150,00`) |
+
+Cada frontera de las cuatro primeras filas se prueba además con la suma íntegra en la base general
+y la del ahorro a `$0.00` (casos `*_General_Only`): el importe literal del punto (`$12,499.99`,
+`$25,000.01`, …) queda así en el fichero sin depender de cómo se reparte la suma entre las dos
+bases.
 
 `$22,946.00` y `$31,485.00`, que el backlog de Castilla-La Mancha declara también en este ticket,
 **no se prueban aquí**: son la base liquidable del art. 12 quater.1.a) (ticket `W2-CM-11`, línea 525

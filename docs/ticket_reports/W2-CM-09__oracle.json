@@ -17,7 +17,9 @@
     "5.000 habitantes",
     "15 %"
   ],
-  "edge_classes_verified": ["negative_money"],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
   "decisions": [
     {
       "article": "12",
@@ -28,6 +30,11 @@
       "article": "12.a) y 12.b)",
       "summary": "«no sea superior a» se traduce a <= (ADR 003 §1.1): el umbral exacto ($12,500.00 / $25,000.00 / $27,000.00 / $36,000.00) cumple y u+0,01 no. La magnitud limitada es la suma algebraica de la base general y la del ahorro, no cada base por separado.",
       "adr": "003"
+    },
+    {
+      "article": "12.a), 12.b) y 12 octies.5",
+      "summary": "Las fronteras u - 0,01 y u + 0,01 de los cuatro umbrales de renta se prueban con el mismo valor esperado de dos formas: con la suma repartida entre las dos bases (casos Art12_*_Under/Over y Art12octies_*_Under/Over) y con la suma íntegra en la base general y la del ahorro a $0.00 (casos Art12_*_General_Only). La ley limita «la suma de la base imponible general y de la base imponible del ahorro», no cada base por separado, así que ambas presentaciones son el mismo caso legal; la segunda deja el importe literal de la frontera en el fichero sin cambiar ningún valor esperado.",
+      "adr": null
     },
     {
       "article": "12",
@@ -95,9 +102,9 @@
     },
     {
       "article": "12 quater.1.a)",
-      "summary": "El backlog de Castilla-La Mancha declara $22,946.00 y $31,485.00 en los boundary_thresholds de W2-CM-09, pero esos importes son la base liquidable del art. 12 quater.1.a) (ticket W2-CM-11, línea 525 de la norma fijada) y ninguno de los tres scopes del art. 12, 12 ter y 12 octies los usa: su límite de renta es la base imponible (general más ahorro), no la base liquidable. Quedan sin cubrir a propósito y el backlog del ticket debería corregirse.",
-      "severity": "baja",
-      "needs_adr": false
+      "summary": "El backlog de Castilla-La Mancha declara $22,946.00 y $31,485.00 en los boundary_thresholds de W2-CM-09 y la verificación ciega de fronteras exige sus puntos u - 0,01 y u + 0,01, pero esos importes son la base liquidable del art. 12 quater.1.a) (ticket W2-CM-11, línea 525 de la norma fijada) y ninguno de los tres scopes del art. 12, 12 ter y 12 octies los usa: su límite de renta es la base imponible (general más ahorro), no la base liquidable. No se pueden cubrir en este fichero sin inventar un caso fuera de los scopes del ticket. Para cerrarla hay que quitar los dos umbrales de W2-CM-09 (o trasladarlos a W2-CM-11) en el fragmento y en docs/WAVE2_BACKLOG.json; se marca needs_adr: true para que la puerta de cierre no los dé por cubiertos mientras siga la divergencia.",
+      "severity": "media",
+      "needs_adr": true
     }
   ],
   "checks_run": [
@@ -114,6 +121,21 @@
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-09 --role oracle --base feat/wave2b-luffy",
       "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c 'import sys;sys.path.insert(0,\"scripts\");import check_boundaries as cb;from pathlib import Path;am=cb.test_file_amounts(Path(\"src/ccaa/tests/test_castilelamancha_housing_deductions_oracle.catala_en.md\"));print({t:[cb.format_money(p) for p in cb.boundary_points(t) if p not in am] for t in [\"$12,500.00\",\"$27,000.00\",\"$25,000.00\",\"$36,000.00\"]})' (los cuatro umbrales de renta del ticket quedan completos: listas vacías)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (fronteras de $22,946.00 y $31,485.00: no verificables en este fichero; son la base liquidable del art. 12 quater.1.a), ticket W2-CM-11, y ningún scope de W2-CM-09 recibe esa magnitud)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c src/ccaa/tests/test_castilelamancha_housing_deductions_oracle.catala_en.md (no concluyente en la rama del Oracle: el módulo de esta rama es el esqueleto de wire_wave2; el cruce ciego lo ejecuta contra la rama del Coder)",
+      "status": "skipped",
       "duration_seconds": null
     }
   ]
