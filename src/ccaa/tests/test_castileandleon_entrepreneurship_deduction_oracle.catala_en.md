@@ -964,8 +964,11 @@ scope Test_Oracle_CastileAndLeon_Entrepreneurship_Deduction_Holding_Company_Requ
   # La especificación congelada no trae entrada que distinga a la sociedad de aportación de la
   # sociedad operativa, así que este booleano es la única vía por la que el llamador acredita el
   # apartado 4, y con él a `false` la deducción es $0.00 aunque la inversión sea de 5.000,00. La
-  # sobreinclusión que eso produce sobre las sociedades del apartado 1 queda abierta como duda del
-  # cierre, no como cambio de este caso.
+  # duda sobre las sociedades del apartado 1 está cerrada por ADR 007 §11 (el precedente de
+  # `landlord_requirements_met`): el booleano significa «se cumplen las condiciones del 8.4, o no
+  # son exigibles porque la sociedad no es de aportación de capital», el llamador entrega `true`
+  # cuando el apartado 4 no se aplica y `false` solo cuando se aplica y se incumple; el caso, por
+  # tanto, se queda como está.
   definition result.investment_amount equals $5,000.00
   definition result.acquired_capital_percentage equals 0.10
   definition result.holding_period_years equals 3

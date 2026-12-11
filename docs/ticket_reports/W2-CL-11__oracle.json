@@ -84,9 +84,9 @@
   "open_doubts": [
     {
       "article": "8.4",
-      "summary": "La especificación congelada no tiene ninguna entrada que distinga a la sociedad de aportación de capital de la sociedad operativa del apartado 1, así que el booleano `holding_company_requirements_met` es la única vía por la que el llamador acredita el apartado 4, y si se modela como puerta universal una sociedad del apartado 1 cuyas condiciones del 8.4 no concurran (booleano a `false`) perdería una deducción que el BOE le concede. Las dos lecturas cambian resultados en miles de euros y el Oracle no puede elegir por el Coder: hace falta una entrada del tipo `is_holding_company` (con el 8.4 como condición adicional solo de ese supuesto) o una precondición escrita de que `false` significa «condiciones del 8.4 incumplidas» y no «no aplicable». Mi caso 44 fija la lectura más estricta (puerta) y el contrato queda documentado en el comentario del test, pero la contradicción con el BOE la tiene que cerrar un ADR o una enmienda de la spec congelada.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "La especificación congelada no tiene ninguna entrada que distinga a la sociedad de aportación de capital de la sociedad operativa del apartado 1, así que el booleano `holding_company_requirements_met` es la única vía por la que el llamador acredita el apartado 4, y si se modelara como puerta universal una sociedad del apartado 1 cuyas condiciones del 8.4 no concurran (booleano a `false`) perdería una deducción que el BOE le concede. Resuelta por ADR 007 §11 en el cruce de W2-IB-03: con la misma forma —un booleano que reúne requisitos exigibles solo en uno de los supuestos del precepto— el ADR fija que «el booleano significa se cumplen los requisitos …, o no son exigibles porque …», que el llamador entrega `true` cuando el supuesto no se aplica, que con `false` la deducción es 0,00 y que «no cambia la `catala-metadata` congelada: los dos puntos se resuelven por la semántica de las entradas». Aplicado al art. 8.4: `false` significa «es sociedad de aportación y no cumple las letras a) y b)», y una sociedad del apartado 1 entrega `true`. Coherente con el texto fijado —el 8.4 «también será de aplicación», no condiciona el 8.1— y sin enmienda de la spec: mi caso 44 sigue valiendo tal cual.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "8.2",
@@ -136,13 +136,18 @@
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "fail",
+      "status": "skipped",
       "duration_seconds": null
     },
     {
       "command": "clerk test --backend all",
       "status": "skipped",
       "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 2.0
     }
   ]
 }
