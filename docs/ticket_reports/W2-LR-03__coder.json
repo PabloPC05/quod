@@ -1,0 +1,92 @@
+{
+  "ticket_id": "W2-LR-03",
+  "role": "coder",
+  "module": "LaRioja_deduction_limits",
+  "thresholds_verified": [
+    "$18,030.00",
+    "$30,050.00",
+    "$1,800.00",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "32.3, párrafo cuarto; 32.6, párrafo quinto, y 32.12.5",
+      "summary": "«No exceda de» y «no supere» se traducen en `<=` (ADR 003 §1.1): 18.030,00 euros exactos de base liquidable general en tributación individual, 30.050,00 en conjunta y 1.800,00 de base liquidable del ahorro conservan el derecho, y el céntimo siguiente lo retira. Los tres puntos se prueban en `u - 0,01`, `u` y `u + 0,01`, y las dos bases en `$0` y `$0.01`.",
+      "adr": "003"
+    },
+    {
+      "article": "32.3, párrafo cuarto; 32.6, párrafo quinto, y 32.12.5",
+      "summary": "Las dos condiciones se exigen conjuntamente, porque el texto dice «siempre que», y se modelan como una única salida `income_limit_met` que conjunta las dos comparaciones. Los tests cruzan las condiciones: 18.030,00 con 1.800,01 de base del ahorro no da derecho, y una base general negativa no rescata una base del ahorro por encima de 1.800,00.",
+      "adr": null
+    },
+    {
+      "article": "32.3, párrafo cuarto; 32.6, párrafo quinto, y 32.12.5",
+      "summary": "El mismo párrafo cierra seis deducciones del art. 32 —los apartados 3, 6, 9, 10, 11.4 y 12.5—, así que el límite se modela en un solo scope y ninguna deducción lo recalcula: dos lecturas del mismo límite darían dos deducciones distintas de la misma base liquidable (mismo criterio que W2-CV-03). Cada deducción recibe el booleano como `input`.",
+      "adr": null
+    },
+    {
+      "article": "32.3, párrafo cuarto; 32.6, párrafo quinto, y 32.12.5",
+      "summary": "No se aplica el suelo `$0` a las bases liquidables: ADR 003 §4.1 lo fija para las deducciones y sus sumandos, y los arts. 48.a y 50.3 LIRPF conservan el signo de una base. Una base negativa se compara con su signo y cumple esa condición, que es la clase `negative_money` del ticket; el módulo no la recorta con `Money.max`.",
+      "adr": "003"
+    },
+    {
+      "article": "32.3, párrafo cuarto; 32.6, párrafo quinto, y 32.12.5",
+      "summary": "El umbral de la base liquidable general se publica en el interno congelado `general_base_limit` como constante legal elegida por `filing_mode` (18.030,00 euros en individual, 30.050,00 en conjunta), igual en las seis deducciones que comparten el párrafo. `filing_mode` es un dato del llamador: la modalidad es una opción del contribuyente (arts. 83 y 84 LIRPF) y `JointFilingReduction` (W1-12) la recibe como `input` y no la publica.",
+      "adr": null
+    },
+    {
+      "article": "32.3, párrafo cuarto; 32.6, párrafo quinto, y 32.12.5",
+      "summary": "El precepto no concede ni retira una deducción con una excepción: publica solo el derecho a aplicarla, de modo que el módulo no lleva ningún `label`/`exception` ni ningún `not` en `under condition` (AGENTS.md §1.2). Tampoco hay producto ni división que redondear: las tres comparaciones son `money` contra `money` y el único importe compuesto es una constante legal, así que la regla de redondeo único (ADR 003 §3.d) no tiene nada que aplicar.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "32.12.5",
+      "summary": "El apartado 32.12.5 redacta el límite sobre «la base liquidable general sometida a tributación del contribuyente», mientras que en tributación conjunta las bases de los arts. 50 y 51 son las de la unidad familiar. El scope recibe las dos bases ya calculadas y no puede comprobar que sean las agregadas de la conjunta; se documenta como contrato del llamador (Oleada 1, `TaxableBases` de W1-14).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/orchestrate_wave2.py",
+      "summary": "La puerta `verify-scope` toma `main` como base por defecto y esta rama nace sobre `feat/wave2b-luffy` (`fd97b57`), de modo que con la base por defecto el diff arrastra los ficheros de los demás tickets de la oleada y la comprobación rechaza el cierre por cambios ajenos. Se ha corrido con `--base fd97b57`, el punto de partida real de mi rama, y con esa base pasa: los únicos cambios son el módulo, el test, este cierre y el fichero de glosario opcional. La pasada con la base por defecto queda anotada como limitación del entorno, no del ticket.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_larioja_deduction_limits.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 137.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_deduction_limits.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.95
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.15
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.11
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-03 --role coder --base fd97b57",
+      "status": "ok",
+      "duration_seconds": 0.12
+    }
+  ]
+}
