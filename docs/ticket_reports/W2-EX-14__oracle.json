@@ -1,0 +1,139 @@
+{
+  "ticket_id": "W2-EX-14",
+  "role": "oracle",
+  "module": "Extremadura_veterinary_expenses_deduction",
+  "thresholds_verified": [
+    "30 %",
+    "$0.00",
+    "$0.01",
+    "$100.00",
+    "$200.00",
+    "$333.31",
+    "$333.33",
+    "$666.65",
+    "$29,999.99",
+    "$30,000.00",
+    "$30,000.01",
+    "$54,999.99",
+    "$55,000.00",
+    "$55,000.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "11 nonies.1",
+      "summary": "El tipo es el 30 por 100 de las cantidades satisfechas. El caso de 100,00 euros de gasto espera 30,00 y fija el porcentaje frente al 15 % y al 20 % de otras comunidades. La cadena se compone en decimal y se convierte a money una sola vez, de modo que 0,30 x 1,15 = 0,345 se espera como 0,35 (medio céntimo alejándose de cero) y 0,30 x 0,05 = 0,015 como 0,02; no se trunca, porque el truncamiento de ADR 003 §3.e.1 es exclusivo del art. 80.2 LIRPF.",
+      "adr": "003"
+    },
+    {
+      "article": "11 nonies.1",
+      "summary": "Un único tope sobre la suma de los dos tipos de gasto: 200 euros cuando hay gastos vinculados a la tenencia de perros de asistencia y 100 euros en el resto de los casos, aplicado después del producto y ya en money. Los casos de §5 estan elegidos para que la lectura de dos topes sumables (100 + 200 = 300) devuelva otro importe: 600,00 + 200,00 = 800,00 da 240,00 de producto y 200,00 de resultado, y 1.000,00 + 1.000,00 da 600,00 de producto y 200,00 de resultado, no 300,00.",
+      "adr": "007"
+    },
+    {
+      "article": "11 nonies.1",
+      "summary": "El incremento del tope a 200 euros se activa con cualquier gasto positivo del segundo bloque, sin importe mínimo: con 400,00 de animal de compañía y 0,01 de perro de asistencia el producto es 0,30 x 400,01 = 120,003, que se redondea a 120,00 y queda por debajo del tope incrementado, mientras que con el tope de 100 el resultado sería 100,00. El caso distingue las dos condiciones posibles del incremento.",
+      "adr": "007"
+    },
+    {
+      "article": "11 nonies.3, último guión",
+      "summary": "El límite se modela como una comparación «no sea superior a» sobre la SUMA de la base imponible general y del ahorro: <= 30.000,00 en tributación individual y <= 55.000,00 en conjunta. En el umbral exacto la deducción se aplica (30.000,00 y 55.000,00 dan 100,00 y 200,00) y un céntimo más la anula por completo (30.000,01 y 55.000,01 dan 0,00), sin prorrateo. 20.000,00 + 10.000,01 = 30.000,01 y 30.000,00 + 25.000,01 = 55.000,01 prueban que se suma y no se compara base a base, y 31.000,00 en conjunta (100,00) prueba que el umbral se elige con filing_mode.",
+      "adr": "003"
+    },
+    {
+      "article": "11 nonies.3 y 11 nonies.4",
+      "summary": "La titularidad del animal de compañía, la pertenencia a la unidad de vinculación del perro de asistencia y la factura expedida a favor del contribuyente no tienen entrada en la catala-metadata congelada: son hechos acreditados del llamador y todos los casos los presuponen cumplidos. Es la única lectura compatible con la interfaz y se declara en la convención §1.6 del fichero de tests.",
+      "adr": null
+    },
+    {
+      "article": "11 nonies.1 y .4",
+      "summary": "Suelo de $0 en cada sumando y en el resultado (ADR 003 §4.1): los gastos negativos se computan como $0 y no restan base al otro bloque (-$100.00 de animal de compañía con $400.00 de perro de asistencia da 0,30 x 400,00 = 120,00 y no 0,30 x 300,00 = 90,00). Es la evidencia de la única clase declarada por el ticket, negative_money, y se prueba en las cuatro entradas de dinero, incluidas las dos bases imponibles.",
+      "adr": "003"
+    },
+    {
+      "article": "11 nonies.3",
+      "summary": "Las bases imponibles negativas entran en la suma con su signo y el módulo no las acota a cero (ADR 003 §4.4): -2.000,00 + 0,00 = -2.000,00 no es superior a 30.000,00, de modo que el requisito se cumple y la deducción es 100,00; 31.000,00 + -1.000,01 = 29.999,99 también cumple y da el mismo resultado que 20.000,00 + 9.999,99.",
+      "adr": "003"
+    },
+    {
+      "article": "11 nonies.2.c)",
+      "summary": "Los gastos de carácter meramente estético, recreativo o accesorio quedan excluidos por el texto, pero son una depuración del llamador: la entrada es un importe único sin desglose por concepto y el scope no puede rechazarlos. El fichero lo declara en §9.5 y no finge cubrirlo.",
+      "adr": null
+    },
+    {
+      "article": "11 nonies",
+      "summary": "No hay casos de escala autonómica ni de la columna «cuota íntegra» del BOE: el art. 11 nonies es una deducción de cuota que no se calcula a partir de la escala de Extremadura y el scope no recibe la cuota íntegra autonómica. Los tramos se prueban en test_extremadura_scale_oracle.catala_en.md (ADR 003 §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "11 nonies",
+      "summary": "El artículo no contiene excepciones que prevalezcan unas sobre otras: los tres guiones del apartado 3 son requisitos acumulativos y el apartado 1 tiene una sola deducción con un tope que se incrementa, así que el fichero no lleva label/exception. Tampoco lleva zero_divisor (el 30 % es un producto y el tope un Money.min), empty_and_singleton_list (no hay listas) ni boundary_dates (no hay fechas de entrada): el ticket solo declara negative_money.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11 nonies.1",
+      "summary": "El Manual práctico de Renta 2025 de la AEAT no tiene página de gastos veterinarios en Extremadura porque el precepto se añadió por la disposición final 2.14 de la Ley 2/2026 con efectos 1 de enero de 2026: no hay cifra oficial contra la que contrastar el caso de control. Los valores esperados de este fichero salen de la aritmética del texto y de la decisión del ADR 007 §2, no de una fuente AEAT; si el Planificador localiza una publicación de 2026, conviene contrastar los cinco casos de §5 antes de dar el ticket por validado_aeat.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11 nonies.3 y 11 nonies.4",
+      "summary": "Los requisitos de acreditación del apartado 3 (titularidad del animal de compañía, unidad de vinculación o representación legal en los perros de asistencia) y la factura expedida a favor del contribuyente del apartado 4 no tienen entrada en la catala-metadata congelada, así que el modelo concede la deducción a quien no los cumpla mientras el llamador no los filtre. Es el mismo contrato que el Planner fijó para los requisitos análogos de otros tickets de la oleada, pero consta aquí: si la Oleada 3 los quiere dentro del modelo, hay que recongelar la metadata con los booleanos correspondientes.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11 nonies.1",
+      "summary": "«cuando los gastos estén vinculados a la tenencia de perros de asistencia» se modela como «hay gasto positivo en assistance_dog_veterinary_expenses». Un contribuyente con perro de asistencia que clasifique todos sus gastos veterinarios en el bloque de animales de compañía recibiría el tope de 100 y no el de 200: el resultado depende de cómo reparta el llamador la base entre los dos campos, y el scope no puede detectarlo. No hay caso de test que fije ese reparto porque la interfaz no lo permite.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11 nonies.2.a) y .2.b)",
+      "summary": "Las definiciones de animal de compañía y de perro de asistencia remiten a la Ley 7/2023 y al Real Decreto 409/2025, que no están fijados en sources/: el modelo no puede comprobar si el animal del contribuyente cae en la definición, solo toma los dos importes. No es una discrepancia con el BOE, pero conviene que conste que la calificación previa es del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-14 --role oracle (base por defecto 'main': no es una comprobación válida en este worktree —la rama de la tanda arrastra los ficheros de los tickets ya fusionados y la lista de cambios ajenos no es de este rol—, así que se repite con el punto de rama real)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-14 --role oracle --base origin/feat/wave2b-luffy: cambios acotados a src/ccaa/tests/test_extremadura_veterinary_expenses_deduction_oracle.catala_en.md y docs/ticket_reports/W2-EX-14__oracle.json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py: 68/68 tickets con las tres fronteras cubiertas y 67/67 con sus clases de entrada cubiertas",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c 'import cross_check_wave2; cross_check_wave2.oracle_contract_problems(texto, \"W2-EX-14\", \"Extremadura_veterinary_expenses_deduction\")' → [] (el fichero empieza por `> Using Extremadura_veterinary_expenses_deduction` y sus 41 scopes llevan el prefijo Test_W2EX14_)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "grep -n '^>' src/ccaa/tests/test_extremadura_veterinary_expenses_deduction_oracle.catala_en.md: solo las dos directivas `> Using`; las notas del BOE se copian sin el `>` inicial",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo puede ser todavía un esqueleto, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
