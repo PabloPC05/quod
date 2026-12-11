@@ -1,0 +1,125 @@
+{
+  "ticket_id": "W2-IB-10",
+  "role": "oracle",
+  "module": "BalearicIslands_disability_and_ela_deductions",
+  "thresholds_verified": [
+    "$33,000.00",
+    "$52,800.00",
+    "$84,480.00",
+    "$3,500.00",
+    "33%",
+    "65%",
+    "$88.00",
+    "$165.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "6.1",
+      "summary": "Tabla de cuantías deducida a mano: `PhysicalOrSensory` + `Between33And65` = 88,00 (letra a); `PhysicalOrSensory` + `AtLeast65` = 165,00 (letra b); `Intellectual` con cualquiera de los dos grados = 165,00 (letra c, «igual o superior al 33 %», que el 65 % también cumple); cualquier naturaleza con `DisabilityLevel.None` = 0,00, porque sin grado no hay «consideración legal de persona con discapacidad». Una lista de dos miembros 88,00 + 165,00 = 253,00 y de tres 88,00 + 165,00 + 165,00 = 418,00.",
+      "adr": null
+    },
+    {
+      "article": "6.1.a) y 6.1.b)",
+      "summary": "El 65 % exacto pertenece a la letra b) y vale 165,00, porque a) exige «e inferior al 65 %» y b) dice «igual o superior al 65 %»: la frontera se prueba con el constructor `AtLeast65` frente a `Between33And65` (88,00), no con un céntimo de importe. El 33 % exacto es la frontera inferior de `Between33And65`, porque ambas letras dicen «igual o superior al 33 %». `Fiscal_types.DisabilityLevel` no lleva el grado numérico, así que no existe un «32,99 %» ni un «65,01 %» que probar: el céntimo de al lado es el otro constructor.",
+      "adr": "003"
+    },
+    {
+      "article": "6.3",
+      "summary": "«no supere el importe de 33.000 euros en caso de tributación individual y de 52.800 euros en caso de tributación conjunta» es `suma <= umbral` (ADR 003 §1.1, fila «no supere»): 32.999,99 y 33.000,00 cumplen con 88,00 y 33.000,01 no cumple; 52.799,99 y 52.800,00 cumplen con 165,00 y 253,00 y 52.800,01 no cumple. El umbral lo elige `filing_mode` y no el importe de la suma: 33.000,01 cumple en conjunta y 52.800,00 no cumple en individual.",
+      "adr": "003"
+    },
+    {
+      "article": "6.3",
+      "summary": "La magnitud limitada es «la cuantía resultante de la suma de su base imponible total»: `general_tax_base + savings_tax_base`, no cada base por separado. 20.000,00 + 13.000,00 = 33.000,00 cumple aunque ninguna base llegue sola al umbral, y la suma es algebraica: 40.000,00 + -10.000,00 = 30.000,00 cumple. Las bases negativas entran con su signo (fuera de dominio, ADR 003 §4.4) y lo que se acota en `$0` es la deducción, nunca la base (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "6.2",
+      "summary": "«Cada uno tiene derecho a aplicarse íntegramente la deducción»: el scope no recibe ningún número de contribuyentes ni divisor, así que un miembro con 165,00 vale 165,00 en individual (no 82,50) y los mismos datos en `Joint` publican el mismo importe. Llamaradas con listas de un elemento dan la cuantía íntegra; la lista vacía da 0,00 por la regla base, sin ninguna condición negativa artificial.",
+      "adr": null
+    },
+    {
+      "article": "6 sexties.1",
+      "summary": "«el cien por cien de los gastos … con un límite máximo de 3.500 euros» es `Money.min of ela_expenses, $3,500.00` con suelo `$0` (ADR 003 §3.b y §4.1): 3.499,99 → 3.499,99; 3.500,00 → 3.500,00; 3.500,01 → 3.500,00; 10.000,00 → 3.500,00; 0,01 → 0,01; -100,00 → 0,00. El 100 % no es una operación intermedia que redondear: los céntimos del gasto pasan intactos (1.234,56 → 1.234,56), lo que descarta un producto por 1,00 sobre `money` (ADR 003 §3.c.2).",
+      "adr": "003"
+    },
+    {
+      "article": "6 sexties.2",
+      "summary": "«la base imponible total no supere el importe de 84.480 euros en el caso de tributación conjunta y de 52.800 euros en el caso de tributación individual»: `suma <= umbral` por modalidad, con los tres puntos de cada umbral probados (52.799,99 / 52.800,00 / 52.800,01 y 84.479,99 / 84.480,00 / 84.480,01). La suma 52.800,01 cumple en conjunta y 84.480,00 no cumple en individual: los dos umbrales del ticket son distintos y no se arrastran entre scopes.",
+      "adr": "003"
+    },
+    {
+      "article": "6 y 6 sexties",
+      "summary": "Ninguno de los dos preceptos tiene escala: las dos deducciones se restan de la cuota íntegra autonómica (art. 77.1.b LIRPF) y el ticket no trae ningún cuadro de tramos, así que este fichero no prueba límites de tramo ni la columna «cuota íntegra» del BOE (§«la escala autonómica» del encargo no es aplicable). Tampoco hay cadena de excepciones que probar: las letras a), b) y c) del art. 6.1 no solapan (la naturaleza y el grado discriminan cada supuesto) y el art. 6 sexties.4 declara la compatibilidad, no una incompatibilidad.",
+      "adr": "003"
+    },
+    {
+      "article": "6 y 6 sexties",
+      "summary": "Los dos scopes son compatibles y no se recortan: con bases 15.000,00 + 5.000,00 publican a la vez 88,00 (art. 6) y 2.000,00 (art. 6 sexties), y con bases 40.000,00 en individual la puerta del art. 6.3 (33.000,00) deja la de discapacidad en 0,00 mientras la del art. 6 sexties.2 (52.800,00) deja pasar 3.500,00. La prelación entre deducciones autonómicas la resuelve el llamador (ADR 004 §2), no el módulo.",
+      "adr": "004"
+    },
+    {
+      "article": null,
+      "summary": "`orchestrate_wave2.py verify-scope` compara por defecto contra `main`, pero este worktree nace en la punta de `feat/wave2b-luffy` (1ddd4af), que ya trae los commits fusionados de otros tickets (Cantabria, Luffy, flake.nix, scripts): con la base por defecto la puerta lista esos ficheros ajenos como si los hubiera tocado este rol. Se ejecuta con `--base 1ddd4af` y entonces el cambio queda acotado a los dos ficheros del contrato.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "6.1",
+      "summary": "La spec congelada no dice qué aporta un miembro de la lista con `disability_level = None`. Se prueba 0,00 (sin grado no hay «consideración legal de persona con discapacidad», que arranca en el 33 %), y esa es la única lectura compatible con el art. 6.1, pero conviene que la spec lo escriba: si el módulo lo tratara como error en vez de como sumando cero, el caso de un contribuyente que se declara sin grado (o el cónyuge sin grado) rompería en vez de dar 0,00.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "6.1.a), 6.1.b) y 6.1.c)",
+      "summary": "Los umbrales del 33 % y del 65 % no se pueden probar en `u-0,01` / `u` / `u+0,01` de porcentaje, porque `Fiscal_types.DisabilityLevel` solo tiene tres constructores y no lleva el grado numérico: la frontera se ejercita cambiando de constructor (88,00 frente a 165,00). La conversión del grado real (33, 64, 65, 72 %) a constructor queda entera en el llamador y el módulo no puede verificarla; el test solo prueba la consecuencia jurídica del tramo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6.1",
+      "summary": "El precepto limita la deducción a los miembros «residente[s] en las Illes Balears», pero la estructura congelada `BalearicIslandsDisabledFamilyMember` solo lleva `disability_type` y `disability_level`: el scope no puede comprobar la residencia. El contrato debe decir que el llamador solo entrega miembros residentes en las Illes Balears, igual que ya hace con los gastos depurados del art. 6 sexties.4.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6 sexties.1 y 6 sexties.4",
+      "summary": "El tope de 3.500,00 es, según el Manual de la AEAT, un límite conjunto para todos los contribuyentes con derecho al mínimo respecto del mismo sujeto, y el art. 6 sexties.4 excluye las primas de seguros de salud y los gastos sin causa de ELA. Nada de eso lo puede verificar el scope: `ela_expenses` llega ya depurado y ya repartido. Los casos de este fichero prueban solo el 100 % y el tope sobre la parte entregada; la acreditación (facturas del art. 6 sexties.3, reparto entre contribuyentes) queda documentalmente en el llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6.1.c)",
+      "summary": "El texto da 165,00 a la minusvalía psíquica desde el 33 %, más que los 88,00 de la física o sensorial del mismo grado, y sin tramo por encima del 65 %. Se prueba literalmente, pero conviene dejarlo escrito en la spec y en el glosario: un llamador que espere una escala monótona por grado puede leer el 88,00 como un error del módulo cuando es la letra a) del BOE.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-10 --role oracle --base 1ddd4af",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 9.73
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
