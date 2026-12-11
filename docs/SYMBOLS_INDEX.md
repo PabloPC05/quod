@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5372 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5373 |
 
 ## 1. Resumen por módulo
 
@@ -1054,7 +1054,7 @@ Dependencias: `Fiscal_types`
 
 **`AsturiasCollectiveHousingDeduction`**
 
-- entradas: `amounts_paid` (money), `enhanced_percentage_condition_met` (boolean), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `home_value` (money), `residence_in_depopulation_risk_council` (boolean), `savings_tax_base` (money), `taxpayers_sharing_deduction` (integer)
+- entradas: `amounts_paid` (money), `filing_mode` (Fiscal_types.FilingMode), `general_tax_base` (money), `home_value` (money), `large_or_single_parent_family_member` (boolean), `residence_in_depopulation_risk_council` (boolean), `savings_tax_base` (money), `taxpayer_up_to_35_years` (boolean), `taxpayers_sharing_deduction` (integer)
 - internos: `deduction_base` (decimal), `deduction_percentage` (decimal), `income_limit_met` (boolean), `maximum_deduction_base` (decimal), `sharing_share` (decimal)
 - sub-scopes: —
 - salidas: `collective_housing_deduction` (money)

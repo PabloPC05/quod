@@ -301,6 +301,19 @@ El supuesto queda fuera del fragmento (`out_of_scope`, entrada ya existente) y n
 
 **Caso de control numérico** (`W2-CM-10`). Entradas: `regional_gross_tax = $2,207.00`, `municipality_population = 1500`, `intense_depopulation_zone = true` (los otros dos booleanos en `false`) → `20 % × 2.207,00 =` **`rural_residence_deduction = $441.40`**. Y el caso que fija la exclusión: municipio de 1.500 habitantes de una zona rural intermedia con predominio de la actividad agrícola, con los tres booleanos en `false` → **`$0.00`**; el 15 % que el Manual publica para ese supuesto serían `0,15 × 2.207,00 = 331,05`, importe que el modelo no produce y no debe producir.
 
+#### 10. Art. 14 decies: la edad y la familia numerosa o monoparental son dos entradas distintas (recongela W2-AS-14)
+
+Cruce de W2-AS-14. La spec congelada reunía en un único booleano, `enhanced_percentage_condition_met`, dos hechos que el precepto separa: ser «contribuyente de hasta 35 años» y ser «miembro de familia numerosa o monoparental». Dentro de los concejos en riesgo de despoblamiento o en crisis demográfica (apartado 1) cualquiera de los dos eleva el porcentaje del 5 al 10 %; fuera de ellos (apartado 2) **solo** la edad da derecho, al 5 % y con el límite de 250.000 euros de valor. Con un único booleano, un contribuyente de 40 años de familia numerosa que compra fuera de un concejo obtendría el 5 % que el apartado 2 no le concede. **Decisión:** se recongela `AsturiasCollectiveHousingDeduction` con `taxpayer_up_to_35_years` y `large_or_single_parent_family_member` en lugar de `enhanced_percentage_condition_met`. La edad incluye el año en que se cumplen 36 (Manual práctico de Renta 2025) y la resuelve el llamador. **Casos de control** (base de 10.000,00, sin reparto, renta dentro del límite): 40 años, familia numerosa, fuera de concejo: **0,00**; el mismo dentro de concejo: **1.000,00**; 30 años, fuera de concejo, valor 250.000,00: **500,00**.
+
+#### 11. Art. 3 y 3 quater de Illes Balears: requisitos del arrendador y tipo de interés variable (sin recongelado, W2-IB-03)
+
+Cruce de W2-IB-03 (cola de Luffy). Dos dudas del Oracle:
+
+- **`landlord_requirements_met` (art. 3.4, párrafo segundo):** los requisitos a) a d) se exigen «cuando […] el contribuyente sea el arrendador de la vivienda». **Decisión:** el booleano significa «se cumplen los requisitos del arrendador, o no son exigibles porque el contribuyente invierte en su propia vivienda habitual». El llamador entrega `true` cuando no es arrendador. Con `false` la deducción es 0,00, como ya prueban los dos ficheros.
+- **Tipo de interés variable (art. 3 quater.1):** que el préstamo sea «con tipo de interés variable» delimita el supuesto de la deducción, igual que la condición 1.ª (vivienda habitual), que ya acredita el llamador. **Decisión:** es precondición del llamador, que solo invoca `BalearicIslandsVariableMortgageInterestDeduction` para préstamos a tipo variable; el contrato del `scope` lo documenta.
+
+No cambia la `catala-metadata` congelada: los dos puntos se resuelven por la semántica de las entradas, y los casos del Oracle siguen valiendo.
+
 ## Consecuencias
 
 - **`open_doubts` cerradas.** D-10, D-11, D-12, D-IB-10, D-AS-07, D-AS-08, D-AS-12, D-AS-13 y D-CM-02 pasan a `needs_adr: false` con su `resolution` y su `adr`, y `planner_reading` queda marcada como lectura previa a este ADR.
