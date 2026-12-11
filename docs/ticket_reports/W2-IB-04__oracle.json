@@ -35,7 +35,7 @@
     },
     {
       "article": "3 bis.3",
-      "summary": "El tramo reforzado es el 20 % con tope de 650,00 anuales, y es alternativo con el del 15 %: con enhanced = false el mismo alquiler de 2.000,00 da 300,00 y no 700,00 (D-IB-02). Frontera del tope, que aquí cae en céntimos porque 650 ÷ 0,20 = 3.250,00: 3.249,95 → 649,99; 3.250,00 → 650,00; 3.250,05 → 650,01 → 650,00; 3.500,00 → 700,00 → 650,00.",
+      "summary": "El tramo reforzado es el 20 % con tope de 650,00 anuales, y es alternativo con el del 15 %: con enhanced = false el mismo alquiler de 2.000,00 da 300,00 y no 700,00 (D-IB-02). El caso del 15 % se plantea con 35 años y no con 25, porque el art. 3 bis.3 hace «menor de treinta años» al contribuyente de 25 y ese supuesto obliga al 20 %: con 35 años sigue entrando por el art. 3 bis.1 («menores de treinta y seis») y puede no tener ninguna de las circunstancias del apartado 3, que es el único estado en el que el texto permite el 15 %. Frontera del tope, que aquí cae en céntimos porque 650 ÷ 0,20 = 3.250,00: 3.249,95 → 649,99; 3.250,00 → 650,00; 3.250,05 → 650,01 → 650,00; 3.500,00 → 700,00 → 650,00.",
       "adr": null
     },
     {
@@ -55,7 +55,7 @@
     },
     {
       "article": "3 bis.1",
-      "summary": "La condición de edad es disyuntiva: menor de 36 años (35 entra, 36 no) o mayor de 65 que no ejerza actividad laboral o profesional (64 no entra, 65 sin actividad sí, 65 y 70 con actividad no). La edad entra como entero ya cumplido, así que también se prueba el 0 como límite inferior del dominio y el 66 que resulta de un nacimiento el 29 de febrero en año no bisiesto.",
+      "summary": "La condición de edad es disyuntiva: menor de 36 años (35 entra, 36 no) o mayor de 65 que no ejerza actividad laboral o profesional (64 no entra, 65 sin actividad sí, 65 y 70 con actividad no). La edad entra como entero ya cumplido y la frontera inferior del dominio se prueba con 0 años, que cae en el tramo del 20 % porque a esa edad concurre la primera circunstancia del art. 3 bis.3 («menor de treinta años»); el 66 que resulta de un nacimiento el 29 de febrero en año no bisiesto se prueba en el tramo del 15 %.",
       "adr": "002"
     },
     {
@@ -87,7 +87,7 @@
   "open_doubts": [
     {
       "article": "3 bis.3",
-      "summary": "La spec congelada deja el tramo del 20 % sin condición de edad: enhanced_tier_circumstances_met es un booleano del llamador y el scope no comprueba taxpayer_age < 36 cuando ese booleano es cierto. El texto dice «siempre que se cumplan los requisitos establecidos en el apartado 1 de este artículo», y el requisito de edad está en el chapeau del apartado 1, no en las letras a) a c). Las dos lecturas solo discrepan con un contribuyente de 36 años o más que tenga una circunstancia del apartado 3 (discapacidad del 33 %, familia numerosa, autónomo): con la lectura literal no deduciría y con la spec sí. Este fichero evita la zona ambigua (el tramo reforzado se prueba siempre con edad < 36 o con edad >= 65 sin actividad, donde las dos lecturas coinciden) y deja la decisión al ADR.",
+      "summary": "La spec congelada deja el tramo del 20 % sin condición de edad: enhanced_tier_circumstances_met es un booleano del llamador y el scope no comprueba taxpayer_age < 36 cuando ese booleano es cierto. El texto dice «siempre que se cumplan los requisitos establecidos en el apartado 1 de este artículo», y el requisito de edad está en el chapeau del apartado 1, no en las letras a) a c). Las dos lecturas solo discrepan con un contribuyente de 36 años o más que tenga una circunstancia del apartado 3 (discapacidad del 33 %, familia numerosa, autónomo): con la lectura literal no deduciría y con la spec sí. Este fichero evita la zona ambigua (el tramo reforzado se prueba siempre con edad < 36 o con edad >= 65 sin actividad, donde las dos lecturas coinciden) y deja la decisión al ADR. El mismo hueco existe en el sentido contrario: el booleano a falso con un contribuyente de menos de 30 años contradice la primera circunstancia del apartado 3 («menor de treinta años»), así que este fichero no plantea ningún caso del 15 % por debajo de los 30 años: el caso del límite inferior del dominio usa 0 años con el booleano a cierto ($200.00) y el de alternatividad usa 35 años ($300.00).",
       "severity": "alta",
       "needs_adr": true
     },
@@ -111,9 +111,9 @@
     },
     {
       "article": "3 bis.1",
-      "summary": "El chapeau del apartado 1 llama arrendatarios a los contribuyentes «menores de treinta y seis años» y a los «mayores de sesenta y cinco años que no ejerzan ninguna actividad laboral o profesional», y el backlog fija la frontera en taxpayer_age >= 65 para «mayores de sesenta y cinco». La lectura es la de ADR 002 y este fichero la aplica (65 entra, 64 no), pero el texto dice «mayores de» y no «de sesenta y cinco o más»: se deja constancia para que el ADR lo confirme y no se cambie la frontera en un solo lado.",
-      "severity": "baja",
-      "needs_adr": false
+      "summary": "El chapeau del apartado 1 llama arrendatarios a los contribuyentes «menores de treinta y seis años» y también a los «mayores de sesenta y cinco años que no ejerzan ninguna actividad laboral o profesional». «Menores de» es age < 36 sin discusión; «mayores de sesenta y cinco» es literalmente age > 65 y el backlog congela taxpayer_age >= 65. La divergencia es de un año y cambia el signo del caso: con la lectura literal, quien cumple 65 años dentro del período impositivo no deduciría ($0.00), y con la frontera congelada deduce $300.00. ADR 002 resuelve «mayores de N» como >= N, pero su evidencia es el Manual de la AEAT sobre el art. 57.2 LIRPF, otro precepto, y ADR 003 §3.e advierte que un criterio no se traslada de un precepto a otro sin fuente propia: no se ha localizado ninguna publicación de la AEAT sobre este art. 3 bis del Decreto Legislativo 1/2014. Este fichero mantiene >= 65 (Edad_64_Sin_Actividad → $0.00 y Edad_65_Sin_Actividad → $300.00) porque la frontera está congelada en la spec y en el backlog, y pide al ADR que la confirme o la cambie en los dos lados a la vez.",
+      "severity": "media",
+      "needs_adr": true
     },
     {
       "article": "3 bis.2 y 3 bis.3",
@@ -123,6 +123,11 @@
     }
   ],
   "checks_run": [
+    {
+      "command": "recálculo ciego de los 91 casos (93 aserciones) desde el texto fijado del BOE, con aritmética decimal y mitad al alza, sin leer el módulo",
+      "status": "ok",
+      "duration_seconds": null
+    },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",

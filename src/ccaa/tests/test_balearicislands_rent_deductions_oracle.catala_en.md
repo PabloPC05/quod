@@ -541,11 +541,15 @@ scope Test_Oracle_BalearicIslands_IB04_Art3bis_Reforzado_Tope_3_500_00:
 declaration scope Test_Oracle_BalearicIslands_IB04_Art3bis_Tramos_Alternativos:
   output result scope BalearicIslands_rent_deductions.BalearicIslandsPrimaryResidenceRentDeduction
 scope Test_Oracle_BalearicIslands_IB04_Art3bis_Tramos_Alternativos:
-  # Mismo contribuyente de 25 años y mismo alquiler de 2.000,00 que en el tramo
-  # reforzado, pero con enhanced = false: la deducción es el 15 %, $300.00, y no la
-  # suma 300,00 + 400,00 = 700,00 ni el 20 %.
+  # Mismo alquiler de 2.000,00 que en el tramo reforzado pero con enhanced = false:
+  # la deducción es el 15 %, $300.00, y no la suma 300,00 + 400,00 = 700,00 ni el
+  # 20 %. La edad es 35 y no 25 porque el art. 3 bis.3 hace menor de treinta años al
+  # contribuyente de 25 y ese supuesto obliga al 20 %: con 35 años sigue entrando por
+  # el art. 3 bis.1 («menores de treinta y seis») y puede no tener ninguna de las
+  # circunstancias del apartado 3 (sin discapacidad, sin familia numerosa, sin alta
+  # en el RETA), que es el único estado en el que el texto permite el 15 %.
   definition result.rent_paid equals $2,000.00
-  definition result.taxpayer_age equals 25
+  definition result.taxpayer_age equals 35
   definition result.taxpayer_carries_out_labour_or_professional_activity equals false
   definition result.enhanced_tier_circumstances_met equals false
   definition result.large_family_general_or_single_parent_category equals false
@@ -579,10 +583,13 @@ scope Test_Oracle_BalearicIslands_IB04_Art3bis_Reforzado_No_Suma:
 
 ## 5. Art. 3 bis.1 — condición de edad: 36 años y 65 años
 
-«Menores de treinta y seis años» es `< 36` y «mayores de sesenta y cinco años que no ejerzan ninguna
-actividad laboral o profesional» es `>= 65` **y** `not` actividad. En todos los casos
-`requirements_met = true`, base 20.000,00 individual, alquiler 2.000,00 (15 % = 300,00) y
-`enhanced_tier_circumstances_met = false`.
+«Menores de treinta y seis años» es `< 36`. «Mayores de sesenta y cinco años que no ejerzan ninguna
+actividad laboral o profesional» se lee aquí como `>= 65` **y** `not` actividad, que es la frontera
+que fija ADR 002 para «mayores de» con el Manual de la AEAT como evidencia; el texto literal dice
+«mayores de» y no «de sesenta y cinco o más», así que la frontera queda como duda con `needs_adr` en
+el cierre del ticket. Salvo los dos casos que prueban el tramo del apartado 3
+(`Edad_30_Reforzado` y `Edad_0`), en todos `requirements_met = true`, base 20.000,00 individual,
+alquiler 2.000,00 (15 % = 300,00) y `enhanced_tier_circumstances_met = false`.
 
 ```catala
 #[test]
@@ -708,10 +715,12 @@ scope Test_Oracle_BalearicIslands_IB04_Edad_70_Con_Actividad:
 declaration scope Test_Oracle_BalearicIslands_IB04_Edad_30_Reforzado:
   output result scope BalearicIslands_rent_deductions.BalearicIslandsPrimaryResidenceRentDeduction
 scope Test_Oracle_BalearicIslands_IB04_Edad_30_Reforzado:
-  # u del umbral de 30 años del apartado 3: el «menor de treinta años» lo decide el
-  # llamador en enhanced_tier_circumstances_met. Con 30 años exactos y el booleano a
-  # cierto, la condición de edad del apartado 1 sigue cumpliéndose (30 < 36) y la
-  # deducción es el 20 % de 2.000,00 = $400.00.
+  # u del umbral de 30 años del apartado 3: con 30 años exactos el contribuyente ya no
+  # es «menor de treinta años», así que el tramo del 20 % solo puede venir de otra de
+  # las circunstancias del apartado 3 (aquí, por ejemplo, una discapacidad del 33 %),
+  # que es lo que declara el llamador en enhanced_tier_circumstances_met. La condición
+  # de edad del apartado 1 se sigue cumpliendo (30 < 36) y la deducción es el 20 % de
+  # 2.000,00 = $400.00.
   definition result.rent_paid equals $2,000.00
   definition result.taxpayer_age equals 30
   definition result.taxpayer_carries_out_labour_or_professional_activity equals false
@@ -731,20 +740,21 @@ declaration scope Test_Oracle_BalearicIslands_IB04_Edad_0:
   output result scope BalearicIslands_rent_deductions.BalearicIslandsPrimaryResidenceRentDeduction
 scope Test_Oracle_BalearicIslands_IB04_Edad_0:
   # Límite inferior del dominio entero de la edad: 0 años cumplidos es «menor de
-  # treinta y seis» → 15 % × 1.000,00 = $150.00. El scope no tiene que proteger la
-  # edad (la entrega calculada el llamador), pero no puede dar un importe negativo
-  # ni rechazar el 0.
+  # treinta y seis» (art. 3 bis.1) y también «menor de treinta años» (art. 3 bis.3,
+  # primera circunstancia), así que el tramo es el del 20 % y no el del 15 %:
+  # 20 % × 1.000,00 = $200.00. El scope no tiene que proteger la edad (la entrega
+  # calculada el llamador), pero no puede dar un importe negativo ni rechazar el 0.
   definition result.rent_paid equals $1,000.00
   definition result.taxpayer_age equals 0
   definition result.taxpayer_carries_out_labour_or_professional_activity equals false
-  definition result.enhanced_tier_circumstances_met equals false
+  definition result.enhanced_tier_circumstances_met equals true
   definition result.large_family_general_or_single_parent_category equals false
   definition result.large_family_special_category equals false
   definition result.general_tax_base equals $20,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   definition result.requirements_met equals true
-  assertion result.primary_residence_rent_deduction = $150.00
+  assertion result.primary_residence_rent_deduction = $200.00
 ```
 
 ## 6. Art. 3 bis.2 — límite de 33.000 euros en tributación individual
