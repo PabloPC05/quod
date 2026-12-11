@@ -12,7 +12,7 @@ retocado rompe la trazabilidad que exige `AGENTS.md` (§1.1).
 | `sources/lirpf_35_2006/2026/` y `…/2026/pre2027/` | LIRPF y RIRPF de la Oleada 1 y sus instantáneas de 2026 (ver más abajo) |
 | `sources/aux/2026/` | normas auxiliares: Código Civil, mecenazgo, planes y fondos de pensiones, dietas y locomoción, vehículo particular e IPREM |
 | `sources/aux/2012/` | instantánea de la LIRPF a 31-12-2012 (art. 68.1 antes de la Ley 16/2012) |
-| `sources/ccaa/2026/<ccaa>/` | una ley de tributos cedidos por comunidad autónoma de régimen común (15) |
+| `sources/ccaa/2026/<ccaa>/` | una ley de tributos cedidos por comunidad autónoma de régimen común (15); `cataluna/pre2027/` lleva la instantánea de la Oleada 2B |
 
 ## Fijación
 
@@ -157,6 +157,11 @@ Cómo se comprobó, precepto por precepto (2026-12-10):
 Ambas comprobaciones son reproducibles con `diff` entre la instantánea y el fichero de `2026/`,
 porque las dos versiones están fijadas con su commit y su SHA-256.
 
+La Oleada 2B añade una instantánea más, con la misma mecánica: `CCAA_CATALUNA_PRE2027_A`
+(`sources/ccaa/2026/cataluna/pre2027/BOE-A-2024-6951.pre2027-0d3f84b70944.md`), que conserva la
+redacción vigente en 2026 del art. 684-2 del libro sexto del Código tributario de Catalunya. Se
+explica en la sección de leyes autonómicas.
+
 ## Normas auxiliares (`sources/aux/2026/`)
 
 Seis normas que el modelo necesita fuera de la LIRPF y del RIRPF. Todas dadas de alta con
@@ -248,23 +253,107 @@ Una norma por comunidad autónoma de régimen común: la que regula el tramo aut
 (escala, mínimo personal y familiar y deducciones), con el resto de tributos cedidos. Se descarga el
 fichero completo, sin recortar. El slug del directorio es el de la columna `ccaa` del MANIFEST.
 
-| CCAA | Norma | BOE id | Commit | `source_updated_at` | `source_effective_date` | Vigencia 2026 / redacción 2027 |
+Las 15 normas quedan verificadas contra el BOE consolidado y su commit de origen; la tabla de
+abajo cubre las **13 de la Oleada 2B** (todas menos Galicia y Madrid, que son la Oleada 2A).
+Galicia (`BOE-A-2011-18161`, commit `0cf377100bb1`) y Madrid (`BOCM-m-2010-90068`, commit
+`3541f55f01fc`) conservan lo ya documentado y su vigencia 2026 no cambia.
+
+| CCAA | Norma(s) del tramo autonómico | BOE id | Commit | Vigente 2026 | Redacción 2027 aislada | Normas que faltan |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Andalucía | Ley 5/2021, de 20 de octubre, de Tributos Cedidos de la Comunidad Autónoma de Andalucía | `BOE-A-2021-17915` | `feeb17585f1e` | 2026-01-16 | 2026-01-01 | 2026 sí; sin texto posterior en el cuerpo |
-| Aragón | Decreto Legislativo 1/2005, de 26 de septiembre, texto refundido de tributos cedidos | `BOA-d-2005-90006` | `b1bac943f0e5` | 2025-07-17 | 2025-07-08 | 2026 sí; sin texto posterior en el cuerpo |
-| Asturias | Decreto Legislativo 2/2014, de 22 de octubre, texto refundido de tributos cedidos por el Estado | `BOE-A-2015-945` | `f5bc52e42410` | 2026-02-09 | 2026-01-01 | 2026 sí; sin texto posterior en el cuerpo |
-| Illes Balears | Decreto Legislativo 1/2014, de 6 de junio, texto refundido de tributos cedidos por el Estado | `BOE-A-2014-6925` | `7662a9e5c3e3` | 2026-07-24 | 2026-06-14 | 2026 sí; sin texto posterior en el cuerpo |
-| Canarias | Decreto-Legislativo 1/2009, de 21 de abril, texto refundido de tributos cedidos | `BOC-j-2009-90008` | `7951aeec6dd1` | 2026-08-14 | 2026-01-01 | 2026 sí; sin texto posterior en el cuerpo |
-| Cantabria | Decreto Legislativo 62/2008, de 19 de junio, texto refundido de la Ley de Medidas Fiscales en materia de Tributos cedidos | `BOCT-c-2008-90028` | `b0a707d5bcda` | 2026-05-14 | 2026-05-01 | 2026 sí; sin texto posterior en el cuerpo |
-| Castilla-La Mancha | Ley 8/2013, de 21 de noviembre, de Medidas Tributarias (art. 13 bis: escala autonómica del IRPF) | `BOE-A-2014-1368` | `48d5294f2561` | 2026-11-10 | 2026-03-31 | 2026 sí; sin texto posterior en el cuerpo |
-| Castilla y León | Decreto Legislativo 1/2013, de 12 de septiembre, texto refundido de tributos propios y cedidos | `BOCL-h-2013-90254` | `fc8b325b6bc2` | 2024-07-17 | 2024-05-15 | 2026 sí; sin texto posterior en el cuerpo |
-| Cataluña | Decreto Legislativo 1/2024, de 12 de marzo, libro sexto del Código tributario de Catalunya | `BOE-A-2024-6951` | `af00db0c3136` | 2026-11-19 | 2027-02-01 | **incluye redacción de 2027**: derogación del art. 684-2 con efectos 1-2-2027 (Ley 11/2026); el IRPF de 2026 no cambia |
-| Extremadura | Decreto Legislativo 1/2018, de 10 de abril, texto refundido de tributos cedidos por el Estado | `BOE-A-2018-8159` | `63d32a0bcea7` | 2026-11-12 | 2026-08-05 | 2026 sí; sin texto posterior en el cuerpo |
-| Galicia | Decreto Legislativo 1/2011, de 28 de julio, texto refundido de tributos cedidos por el Estado | `BOE-A-2011-18161` | `0cf377100bb1` | 2026-05-04 | 2026-03-27 | 2026 sí; sin texto posterior en el cuerpo |
-| Madrid | Decreto Legislativo 1/2010, de 21 de octubre, texto refundido de tributos cedidos por el Estado | `BOCM-m-2010-90068` | `3541f55f01fc` | 2026-08-31 | 2026-07-11 | 2026 sí; sin texto posterior en el cuerpo |
-| Murcia | Decreto Legislativo 1/2010, de 5 de noviembre, texto refundido de tributos cedidos | `BOE-A-2011-10542` | `902fb303105f` | 2026-03-17 | 2025-07-25 | 2026 sí; sin texto posterior en el cuerpo |
-| La Rioja | Ley 10/2017, de 27 de octubre, por la que se consolidan las disposiciones legales en materia de impuestos propios y tributos cedidos | `BOE-A-2017-13750` | `6342b51e829d` | 2026-10-29 | 2026-10-29 | 2026 sí; sin texto posterior en el cuerpo |
-| Comunitat Valenciana | Ley 13/1997, de 23 de diciembre, por la que se regula el tramo autonómico del IRPF y restantes tributos cedidos | `BOE-A-1998-8202` | `fe91e63d3118` | 2026-09-18 | 2026-08-11 | **el cuerpo es la redacción de 2026 y lleva la de 2027 como nota citada** (ver abajo) |
+| Andalucía | Ley 5/2021, de 20 de octubre, de Tributos Cedidos (art. 23 escala; arts. 22 bis a 22 quater, nuevos) | `BOE-A-2021-17915` | `feeb17585f1e` | Sí: consolidada a 2026-01-01 (Ley 8/2025, de 22 de diciembre) | No aplica: 0 coincidencias de «2027» en el fichero | Ninguna |
+| Aragón | Decreto Legislativo 1/2005, texto refundido de tributos cedidos (art. 110-1 escala; arts. 110-2 a 110-22 deducciones) | `BOA-d-2005-90006` | `b1bac943f0e5` | Sí: consolidada a 2025-07-08; no hay reformas con efectos 2026 | No aplica | Ninguna: las leyes de medidas modifican el propio texto refundido |
+| Asturias | Decreto Legislativo 2/2014, texto refundido de tributos cedidos (art. 2 escala) | `BOE-A-2015-945` | `f5bc52e42410` | Sí: consolidada a 2026-01-01 (Ley 5/2025, de 31 de diciembre) | No aplica | Ninguna |
+| Illes Balears | Decreto Legislativo 1/2014, texto refundido de tributos cedidos (art. 1 escala) | `BOE-A-2014-6925` | `7662a9e5c3e3` | Sí: consolidada a 2026-06-14 (Ley 4/2026, de 11 de junio; Decreto-ley 1/2026) | No aplica: sus «2027» son parte del id `BOE-A-2022-20278` | Ninguna |
+| Canarias | Decreto-Legislativo 1/2009, texto refundido de tributos cedidos (art. 18 bis escala) | `BOC-j-2009-90008` | `7951aeec6dd1` | Sí en el IRPF: consolidada a 2026-01-01 (Ley 9/2025); el art. 37 (ITP) no incorpora el Decreto-ley 5/2026 | No aplica | Ninguna del tramo; ver el riesgo del art. 37 |
+| Cantabria | Decreto Legislativo 62/2008, texto refundido de la Ley de Medidas Fiscales (art. 1 escala) | `BOCT-c-2008-90028` | `b0a707d5bcda` | Sí: consolidada a 2026-05-01 (Ley 5/2026, de 28 de abril) | No aplica | Ninguna |
+| Castilla-La Mancha | Ley 8/2013, de Medidas Tributarias (arts. 1 a 12 nonies deducciones; art. 13 bis escala) | `BOE-A-2014-1368` | `48d5294f2561` | Sí: consolidada a 2026-03-31 (Ley 1/2026, de 26 de marzo) | No aplica | Ninguna: la Ley 9/2008 está derogada por la propia Ley 8/2013 |
+| Castilla y León | Decreto Legislativo 1/2013, texto refundido de tributos propios y cedidos (art. 1 escala; art. 1 bis mínimo; arts. 2 a 10 deducciones) | `BOCL-h-2013-90254` | `fc8b325b6bc2` | Sí: consolidada a 2024-05-15; no hay reformas con efectos 2025 ni 2026 | No aplica | Ninguna |
+| Cataluña | Decreto Legislativo 1/2024, libro sexto del Código tributario de Catalunya (art. 611-1 escala; arts. 612-1 a 612-15 deducciones) | `BOE-A-2024-6951` | `af00db0c3136` | Sí en el IRPF; **no** en el art. 684-2, que el cuerpo da por derogado con efectos 1-2-2027 | **Sí**: `pre2027/BOE-A-2024-6951.pre2027-0d3f84b70944.md` (`CCAA_CATALUNA_PRE2027_A`, commit `0d3f84b70944`) | Ninguna |
+| Extremadura | Decreto Legislativo 1/2018, texto refundido de tributos cedidos (art. 1 escala) | `BOE-A-2018-8159` | `63d32a0bcea7` | Sí: consolidada a 2026-08-05 (Ley 2/2026, de 3 de agosto) | No aplica | Ninguna |
+| Murcia | Decreto Legislativo 1/2010, texto refundido de tributos cedidos (art. 2 escala) | `BOE-A-2011-10542` | `902fb303105f` | Sí: consolidada a 2025-07-25; no hay reformas con efectos 2026 | No aplica | Ninguna |
+| La Rioja | Ley 10/2017, que consolida impuestos propios y tributos cedidos (art. 31 escala; art. 32 deducciones) | `BOE-A-2017-13750` | `6342b51e829d` | Sí: consolidada a 2026-10-29, con el art. 32.8 anulado (STC 63/2026) | No aplica | Ninguna |
+| Comunitat Valenciana | Ley 13/1997, del tramo autonómico del IRPF y restantes tributos cedidos (art. 2 escala) | `BOE-A-1998-8202` | `fe91e63d3118` | Sí: el cuerpo es la redacción de 2026 (art. 18 de la Ley 5/2026) | **No se puede aislar**: la escala de 2027 va en una nota «Téngase en cuenta» del mismo commit | Ninguna |
+
+### Cómo se comprobó la vigencia 2026 (2026-12-11)
+
+1. **El commit fijado es el último que tocó el fichero.** En las 13 normas coincide al día con la
+   «Última actualización publicada» del BOE consolidado (`boe.es/buscar/act.php?id=…`): Andalucía
+   31/12/2025, Aragón 07/07/2025, Asturias 31/12/2025, Illes Balears 13/06/2026, Canarias
+   29/12/2025, Cantabria 30/04/2026, Castilla-La Mancha 30/03/2026, Castilla y León 14/05/2024,
+   Cataluña 13/07/2026, Extremadura 04/08/2026, Murcia 24/07/2025, La Rioja 29/10/2026 y Comunitat
+   Valenciana 10/08/2026. No queda ninguna consolidación posterior sin fijar.
+2. **Qué metió la última consolidación.** Se descargó el fichero del commit **padre** de cada norma
+   y se diffeó contra el fijado, para ver qué reforma entró en la última consolidación y con qué
+   efectos. Lo que da el texto de 2026 es: Andalucía, Ley 8/2025, de 22 de diciembre (consolidación
+   de 1-1-2026); Asturias, Ley 3/2025, de 19 de noviembre y Ley 5/2025, de 31 de diciembre
+   (consolidación de 1-1-2026); Illes Balears, Ley 4/2026, de 11 de junio (consolidación de
+   14-6-2026); Canarias, Ley 9/2025, de 23 de diciembre (efectos 1-1-2025, retroactiva); Cantabria,
+   Ley 5/2026, de 28 de abril (consolidación de 1-5-2026); Castilla-La Mancha, Ley 1/2026, de 26 de
+   marzo (consolidación de 31-3-2026); Cataluña, Ley 11/2026, de 9 de julio, y Ley 5/2026, de 20 de
+   mayo; Extremadura, Ley 2/2026, de 3 de agosto (efectos 1-1-2026); La Rioja, Ley 9/2025, de 29 de
+   diciembre, y STC 63/2026, de 22 de septiembre (consolidación de 29-10-2026); Comunitat
+   Valenciana, Ley 5/2026, de 31 de julio (efectos 1-1-2026). Aragón, Castilla y León y Murcia no
+   tienen reformas con efectos 2025-2026: su texto de 2026 es el consolidado a 2025-07-08,
+   2024-05-15 y 2025-07-25, respectivamente.
+3. **Texto de 2027 en el cuerpo.** `grep` de `2027` sobre las 13: cero coincidencias en 11 de
+   ellas. En Illes Balears las tres que hay son parte del identificador `BOE-A-2022-20278`, no
+   fechas de efectos. Cataluña y la Comunitat Valenciana sí llevan texto de 2027 y se tratan abajo:
+   en Cataluña se ha aislado con una instantánea `pre2027`; en la Comunitat Valenciana no es
+   posible.
+
+### Riesgos por comunidad para el Planner
+
+- **Andalucía.** Nada que reseñar. La Ley 8/2025, de 22 de diciembre, añade los arts. 22 bis a 22
+  quater, que ya están en el cuerpo; la escala del art. 23 no cambia desde el Decreto-ley 7/2022.
+- **Aragón.** El tramo autonómico está **entero** en el Decreto Legislativo 1/2005: la escala es el
+  art. 110-1 (sin cambios desde 1-1-2023, Ley 17/2023) y las deducciones son los arts. 110-2 a
+  110-22. Las leyes de medidas aragonesas no son normas aparte: modifican este mismo texto
+  refundido y sus reformas ya están consolidadas en él. Ojo al leer el commit: lo que tocó la Ley
+  3/2025, de 27 de junio, es **ajeno al IRPF** — el art. 122-11 (nuevo, AJD), los arts. 131-3,
+  131-4, 131-6, 132-1, 132-3, 133-3 y 133-4 y la derogación del 131-13 (Sucesiones y Donaciones) —,
+  así que ningún ticket de IRPF puede apoyarse en esa reforma.
+- **Asturias.** La Ley 3/2025, de 19 de noviembre, da la escala (art. 2) y el mínimo personal y
+  familiar (art. 2 bis, nuevo); la Ley 5/2025, de 31 de diciembre, **deroga** el art. 31 (tipo de
+  gravamen de la segunda transmisión de viviendas para arrendamiento): si el backlog lo cita, el
+  ticket está mal escrito.
+- **Illes Balears.** Sin texto de 2027. La última reforma (Ley 4/2026, de 11 de junio) toca los arts.
+  3 bis, 3 quinquies, 4 quater, 6 ter, 6 quater, 10, 14 septies, 17 y 19 ter y la disposición
+  adicional quinta; la escala del art. 1 sigue siendo la de la Ley 12/2023.
+- **Canarias.** Vigencia 2026 correcta en el IRPF (art. 18 bis, escala de la Ley 9/2025). **Riesgo
+  documentado:** el Decreto-ley 5/2026, de 27 de julio (BOC-j-2026-90221, en vigor desde el
+  15-8-2026) modifica el art. 37 del mismo texto refundido y ni el cuerpo ni el BOE consolidado lo
+  recogen todavía —la última actualización del BOE sigue siendo la de 2025-12-29—. Afecta a la
+  vivienda habitual en el ITP y no al tramo autonómico; si algún ticket de la Oleada 2B toca el art.
+  37, hay que esperar a que el BOE consolide esa reforma.
+- **Cantabria.** La Ley 5/2026, de 28 de abril, modifica los arts. 2, 5, 9, 13 y 16. La escala (art.
+  1) no cambia desde la Ley 3/2023.
+- **Castilla-La Mancha.** El tramo está completo en la Ley 8/2013: arts. 1 a 12 nonies
+  (deducciones), art. 13 (normas comunes) y art. 13 bis (escala). La escala del art. 13 bis sigue
+  siendo la de la Ley 9/2014, de 4 de diciembre, y la última reforma (Ley 1/2026, de 26 de marzo)
+  toca los arts. 9 a 9 quinquies, 12 nonies, 13, 19, 21 y 40. **La Ley 9/2008 no falta**: está
+  derogada por la disposición derogatoria de la propia Ley 8/2013 (ver la sección de deudas).
+- **Castilla y León.** El tramo está **entero** en el Decreto Legislativo 1/2013: art. 1 (escala),
+  art. 1 bis (mínimo personal y familiar) y arts. 2 a 10 (deducciones). No hay ninguna reforma con
+  efectos 2025 ni 2026 —el BOE no ha vuelto a consolidarlo desde el 14-5-2024—, así que si el
+  backlog espera una ley de medidas posterior, no existe. La escala es la de la Ley 2/2022.
+- **Cataluña.** El IRPF es idéntico en las dos versiones y no cambia para 2026. **Riesgo:** el
+  cuerpo del fichero fijado da el art. 684-2 por derogado, con efectos 1-2-2027 (Ley 11/2026). Para
+  citar ese precepto en su redacción de 2026 hay que usar la instantánea
+  `pre2027/BOE-A-2024-6951.pre2027-0d3f84b70944.md`.
+- **Extremadura.** La escala de 2026 es la de la Ley 2/2026, de 3 de agosto (disposición final 2.1),
+  con **efectos desde el 1 de enero de 2026** según su disposición final 7. Es la única de las 13
+  cuya redacción de 2026 se publicó con el ejercicio ya empezado: la escala anterior, la del art.
+  único.3 de la Ley 1/2025, de 3 de abril, dejó de ser la aplicable al ejercicio. Quien cite el art.
+  1 tiene que usar la tabla del cuerpo (7,75 % a 25 %) y no una copia anterior a agosto.
+- **Murcia.** Sin reformas con efectos 2026. La escala vigente es el art. 2 (Ley 14/2018), **no** la
+  disposición adicional quinta: esa fija escalas solo para 2019, 2020, 2021 y 2022.
+- **La Rioja.** La Ley 9/2025, de 29 de diciembre, da el texto de 2026, pero la **STC 63/2026, de 22
+  de septiembre**, anula el art. 32.8 (deducción para fomentar la fijación de población ocupada en
+  el medio rural) y el cuerpo lo marca «(Anulado)». Esa deducción no se puede modelar.
+- **Comunitat Valenciana.** El cuerpo del art. 2 es la escala de 2026 (del 8,8 % al 29,35 %). La de
+  2027 (del 8,7 % al 29,25 %) está en el mismo fichero, dentro de una nota «Téngase en cuenta», y no
+  se cita. **No hay instantánea `pre2027` posible**: la redacción de 2026 y la nota de 2027 entraron
+  en el mismo commit.
 
 ### Desviaciones respecto de los identificadores del backlog
 
@@ -298,28 +387,40 @@ Solo dos llevan texto de 2027 en el fichero, ninguna en la escala del IRPF de 20
 
 | Norma | Texto con efectos 2027 en el fichero | ¿Instantánea `pre2027`? |
 | :--- | :--- | :--- |
-| Cataluña (`BOE-A-2024-6951`) | Derogación del art. 684-2 y añadidos de la Ley 11/2026 con efectos 1-2-2027; las deducciones del IRPF catalán añadidas por esa ley (arts. 612-13 a 612-15) sí están en el cuerpo y rigen desde 2026-07-14 | No: la única diferencia del commit de 2027 es el art. 684-2 (no IRPF) y el commit padre ya no aislaría nada que interese |
+| Cataluña (`BOE-A-2024-6951`) | Derogación del art. 684-2 con efectos 1-2-2027 (Ley 11/2026); las deducciones del IRPF catalán añadidas por esa ley (arts. 612-13 a 612-15) están en el cuerpo y rigen desde 2026-07-14 | Sí: `pre2027/BOE-A-2024-6951.pre2027-0d3f84b70944.md` (commit `0d3f84b70944`), que devuelve al art. 684-2 su redacción vigente en 2026 |
 | Comunitat Valenciana (`BOE-A-1998-8202`) | Escala del IRPF de 2027 y otras redacciones de 1-6-2027, como notas citadas | No: misma ley y mismo commit que la redacción de 2026 (Ley 5/2026) |
 
 En las 13 restantes el `Effective-Date` más reciente es de 2026 o anterior y no hay ninguna nota con
 efectos 2027 (las coincidencias de `2027` en `BOE-A-2014-6925` son parte del identificador
 `BOE-A-2022-20278`, no fechas de efectos).
 
-Deuda para `F3-05`: en Cataluña y en la Comunitat Valenciana la redacción de 2027 no se puede
-detectar con `check_legal_text.py`, porque en el primer caso el commit de 2027 solo cambia un
-precepto ajeno al IRPF y en el segundo las dos redacciones comparten commit. El texto de 2027 de la
-Comunitat Valenciana va en una nota «Téngase en cuenta» con la redacción citada completa, así que
-conviene que la comprobación marque como sospechosa cualquier línea que aparezca **dentro** de una
-nota de ese tipo, además de las que solo existan en el fichero vigente.
+Deuda para `F3-05`: en la Comunitat Valenciana la redacción de 2027 no se puede detectar con
+`check_legal_text.py`, porque las dos redacciones comparten commit y no hay instantánea `pre2027`
+que las separe. El texto de 2027 va en una nota «Téngase en cuenta» con la redacción citada
+completa, así que conviene que la comprobación marque como sospechosa cualquier línea que aparezca
+**dentro** de una nota de ese tipo, además de las que solo existan en el fichero vigente. Cataluña
+ya no es deuda: la instantánea `CCAA_CATALUNA_PRE2027_A` cubre el art. 684-2.
 
 ## Lo que legalize-es no tiene (y por tanto no se fija)
 
-- **Ley 9/2008, de 4 de diciembre, de medidas en materia de tributos cedidos de Castilla-La Mancha**:
-  no está en el repositorio. La cita su propia Ley 2/2012 (`BOE-A-2012-10757`) y la Ley 18/2010 la
-  nombra con el id `BOE-A-2009-8667`, pero ni ese fichero ni ningún otro de `es-cm/` de 2009
-  corresponde a ella. Consecuencia: las **deducciones autonómicas** de Castilla-La Mancha no se
-  pueden citar todavía; la escala, el mínimo por descendientes y los demás preceptos del art. 13 bis
-  sí, porque viven en la Ley 8/2013.
+- **Ninguna norma del tramo autonómico falta (comprobado el 2026-12-11).** El aviso anterior sobre
+  la **Ley 9/2008, de 4 de diciembre, de medidas en materia de tributos cedidos de Castilla-La
+  Mancha** era un falso positivo: esa ley **está derogada por la disposición derogatoria de la
+  propia Ley 8/2013** («A la entrada en vigor de esta ley quedará derogada la Ley 9/2008, de 4 de
+  diciembre, de Medidas en Materia de Tributos Cedidos») y el BOE la sirve como «[Disposición
+  derogada]». Sus deducciones se recastaron en los **arts. 1 a 12 nonies de la Ley 8/2013**, que es
+  justo el fichero fijado en `sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md`: no hay
+  precepto del IRPF de Castilla-La Mancha que se quede sin cita. `legalize-es` no tiene
+  `es-cm/33/BOE-A-2009-8667.md` y no lo necesita. **Pendiente:** `AGENTS.md` §5.10 (y la nota de
+  §5 sobre las deducciones de Castilla-La Mancha) siguen diciendo lo contrario; corregirlos queda
+  fuera del alcance de este ticket, que solo puede tocar `sources/`.
+- **Reforma que el BOE aún no ha consolidado.** El **Decreto-ley 5/2026, de 27 de julio**, de
+  Canarias (`BOC-j-2026-90221`, en vigor desde el 15-8-2026) modifica el art. 37 del Decreto
+  Legislativo 1/2009 —vivienda habitual en el ITP, no el tramo autonómico—. Ni el texto consolidado
+  del BOE (última actualización 29-12-2025) ni, por tanto, la copia fijada lo incorporan. Tampoco
+  está como fichero suelto en `legalize-es` (`es-cn/3c/BOC-j-2026-90221.md` devuelve 404). No afecta
+  a la vigencia 2026 del IRPF canario; se anota para que nadie modele el art. 37 como si fuera el
+  texto de 2026 sin comprobarlo.
 - **Los cuatro regímenes forales** (Navarra, Bizkaia, Gipuzkoa y Álava) están en legalize-es
   (`es-nc/`, `es-pv/`), pero quedan **fuera del Alcance A** por decisión cerrada: ticket dedicado
   justo antes de la Oleada 2C.
@@ -336,6 +437,9 @@ Oleada 1:
 | :--- | :--- | :--- | :--- |
 | Antes de la Fase III (LIRPF, RIRPF y sus dos `pre2027`) | 4 | 4,3 s | 61 MB |
 | Después (más 6 auxiliares, 15 autonómicas y la instantánea de 2012) | 26 | 4,5-4,8 s (7,0 s la primera pasada, con la caché fría) | 172 MB |
+
+Con la instantánea de Cataluña de la Oleada 2B `sources/` pasa a 27 ficheros; la medición de la
+tabla es de 26 y no se ha repetido.
 
 El tiempo apenas se mueve —el índice invertido por palabra descarta candidatos antes de comparar y
 solo se recorre lo que el módulo cita— pero el pico de memoria se multiplica por casi tres, porque
