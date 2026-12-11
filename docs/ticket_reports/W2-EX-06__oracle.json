@@ -1,0 +1,131 @@
+{
+  "ticket_id": "W2-EX-06",
+  "role": "oracle",
+  "module": "Extremadura_vacant_housing_and_rehabilitation_deductions",
+  "thresholds_verified": [
+    "$1,200.00",
+    "$1,199.99",
+    "$1,200.01",
+    "$9,040.00",
+    "$9,039.99",
+    "$9,040.01",
+    "$180,000.00",
+    "$179,999.99",
+    "$180,000.01",
+    "$0.00",
+    "$0.01",
+    "$0.10",
+    "100 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "9 bis.1",
+      "summary": "La deducción es el 100 % del rendimiento neto reducido acotado por el máximo de 1.200 euros por contribuyente: `Money.min` sobre `money`, sin producto que redondear porque el coeficiente vale 1. «Con un máximo de 1200 euros» es un límite cerrado, de modo que 1.200,00 exactos se deducen íntegros y 1.200,01 se recortan en un céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "9 bis.1 y 9 bis.2",
+      "summary": "`requirements_met` es un hecho del llamador que reúne los requisitos de las letras a) a e) y la salvedad del apartado 2, párrafo segundo; con `false` la deducción es `$0.00` sea cual sea el rendimiento, porque el precepto concede la deducción «siempre que concurran». El apartado 4 (regularización tras verificación, comprobación limitada o inspección) entra por la misma puerta, ya que la spec congelada no le da entrada propia.",
+      "adr": null
+    },
+    {
+      "article": "9 ter.1",
+      "summary": "El coeficiente es 0,15 sobre las cantidades invertidas en el período. La cadena base × 0,15 × fracción de días se arrastra en `decimal` y se convierte a `money` una sola vez, al céntimo más próximo y mitad al alza: 0,15 × 0,10 = 0,015 → 0,02 (truncar daría 0,01) y 900,00 × 182/365 = 448,7671232… → 448,77 (truncar daría 448,76).",
+      "adr": "003"
+    },
+    {
+      "article": "9 ter.2",
+      "summary": "La base es el mínimo de tres importes: las cantidades invertidas, la base máxima anual de 9.040 euros «aplicable en cada ejercicio, por declaración» y la base máxima total de 180.000 euros «por contribuyente y vivienda rehabilitada» (o el importe de la rehabilitación si fuera menor). Con un único dato de inversión y un solo ejercicio manda el tope anual, y por eso los tres puntos de la frontera de 180.000 euros ($179,999.99, $180,000.00 y $180,000.01) dan la misma deducción que la base topada: $1,356.00.",
+      "adr": "003"
+    },
+    {
+      "article": "9 ter.1.e",
+      "summary": "`day_share` es el cociente exacto `qualifying_days / period_days` en `decimal`, con el divisor blindado por `Integer.max of (period_days, 1)`: el contrato de `period_days` dice que el llamador garantiza un valor positivo, pero la clase `zero_divisor` del ticket exige que un cero no reviente el cociente. Con `0/1` la fracción es 0 y la deducción queda en $0.00.",
+      "adr": null
+    },
+    {
+      "article": "9 ter.2",
+      "summary": "La base de la deducción excluye las subvenciones o ayudas públicas y se prorratea entre cotitulares según el porcentaje de titularidad (art. 9 ter.4); las dos cosas las resuelve el llamador antes de entregar `rehabilitation_investment_amounts` y el scope no las reconstruye.",
+      "adr": null
+    },
+    {
+      "article": "9 bis.1 y 9 ter.1",
+      "summary": "Suelo en $0.00 de las dos deducciones (ADR 003 §4.1, regla de las deducciones de la Oleada 2): con rendimiento −$1.000,00 y −$0,01 y con inversión −$1.000,00 y −$0,01 la salida es $0.00, porque una minoración de la cuota íntegra autonómica no puede ser negativa y ningún precepto de los dos artículos regula una devolución.",
+      "adr": "003"
+    },
+    {
+      "article": "9 bis y 9 ter",
+      "summary": "Ningún `label` ni `exception`: la spec congelada no declara ninguno y los requisitos de los dos artículos son acumulativos («siempre que concurran los siguientes requisitos»), no supuestos de prelación. Tampoco hay escala autonómica que probar: el 100 % y el 15 % son porcentajes únicos con tope en euros, así que la comprobación de la columna «cuota íntegra» del cuadro del BOE (ADR 003 §1.2) es de Extremadura_scale (W2-EX-01), no de este ticket.",
+      "adr": null
+    },
+    {
+      "article": "9 quater",
+      "summary": "El censo de núcleos de población diferenciados no computa: la pertenencia al censo es un hecho acreditado del llamador y el artículo no fija ninguna cuantía, de modo que este fichero no lo ejerce y basta con citarlo como precepto no computacional.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "9 ter.2",
+      "summary": "La spec congelada publica un único `maximum_deduction_base` para dos topes legales distintos en naturaleza: 9.040 euros aplicables «en cada ejercicio, por declaración» y 180.000 euros «por contribuyente y vivienda rehabilitada» sobre toda la vida de la vivienda. El módulo solo recibe la inversión de un período, así que la lectura aplicada —mínimo de los tres importes— hace que el tope de 180.000 euros nunca muerda en un ejercicio suelto. Si el Planner quería `maximum_deduction_base` como el tope total y dejar el anual al llamador, el importe del ejercicio cambiaría; para cerrarlo hace falta que la spec diga cuál de los dos es la base del período.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "9 ter.1.e",
+      "summary": "El texto condiciona el cálculo proporcional por días a que, «durante los cinco años previstos», haya períodos sin arrendamiento efectivo por causas no imputables al arrendador y con la vivienda ofertada; la spec congelada aplica la fracción de días en todos los casos. Es equivalente cuando el período cumple íntegramente (fracción = 1) y solo divergiría con la vivienda no ofertada, supuesto que el llamador resuelve en `qualifying_days`. Queda documentado, no bloquea.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "9 bis",
+      "summary": "El texto fijado de `sources/` conserva las notas de consolidación que dejan sin efecto la redacción anterior del Decreto-ley 2/2024 por la Resolución de 22 de noviembre de 2024; la redacción aplicada es la añadida por la Ley 1/2025 y el Decreto-ley 1/2025 con efectos 1 de enero de 2025. Los casos de este fichero se calculan sobre esa redacción vigente en 2026. Duda documental, sin efecto en ningún importe.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "9 ter.1.b)",
+      "summary": "La letra b) fija el umbral de 3.000 habitantes de población de derecho a 31 de diciembre y remite al censo del art. 9 quater. Ni el umbral ni la pertenencia al censo tienen entrada en la spec congelada ni cuantía propia, así que este fichero no puede probarlos y quedan como hecho del llamador. Si el Integrador quiere cobertura del umbral de población, hace falta una entrada nueva en la spec.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/check_boundaries.py",
+      "summary": "`docs/WAVE2_BACKLOG.json`, la fusión que leen `check_repo.py` y `check_boundaries.py`, todavía no incluye los tickets de Extremadura (68 tickets, ninguno con el prefijo W2-EX), así que la comprobación mecánica de las fronteras de $9.040,00 y $180.000,00 y de las clases `negative_money` y `zero_divisor` no verifica este ticket todavía. La cobertura queda acreditada por los 38 escenarios de test_extremadura_vacant_housing_and_rehabilitation_deductions_oracle.catala_en.md y por la ejecución directa de las funciones de `scripts/check_boundaries.py` contra el fichero, hasta que el Integrador regenere la fusión desde `docs/wave2_backlog/extremadura.json`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-06 --role oracle --base a8f27c26a6a250213c71e8056b2ba579a990657b",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c 'import sys; sys.path.insert(0,\"scripts\"); import check_boundaries as cb; ...' (fronteras y clases del fichero del Oracle evaluadas con las funciones del script, porque la fusión aún no incluye W2-EX-06)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend all",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
