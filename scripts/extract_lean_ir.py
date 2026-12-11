@@ -844,41 +844,64 @@ def extraer_escalas(lineas: list[str], fichero: str) -> list[dict]:
 def _tramos_de(valor: object) -> list[dict]:
     """Tramos de una tabla ya normalizada.
 
-    Acepta las dos formas del repositorio: la tupla `⟨hasta, cuota, tipo⟩` de la escala
-    autonómica del IRPF y el registro `{ hasta, cuotaAcumulada, tipoRestoPB }` del ISD y el IP.
+    Acepta las tres formas del repositorio: la tupla `⟨hasta, cuota, tipo⟩` de la escala
+    autonómica del IRPF, el registro `{ hasta, cuotaAcumulada, tipoRestoPB }` del ISD y el IP, y
+    el registro `{ hasta, porcentajePB, incluyeElUmbral }` de las escalas de deducción por base
+    imponible (Murcia), donde el umbral y el porcentaje son opcionales: `none` en el umbral es el
+    tramo abierto por arriba y `none` en el porcentaje, el tramo en que la norma no da derecho a
+    deducir.
     """
     if not isinstance(valor, list):
         return []
     tramos: list[dict] = []
     for elemento in valor:
-        if isinstance(elemento, list) and len(elemento) == 3:
-            hasta, cuota, tipo = elemento
-            tramo = {
-                "hasta_centimos": _centimos_de_campo(hasta),
-                "cuota_previa_centimos": _centimos_de_campo(cuota),
-                "tipo_pb": tipo if isinstance(tipo, int) else None,
-            }
-        elif isinstance(elemento, dict):
-            tramo = {
-                "hasta_centimos": _centimos_de_campo(elemento.get("hasta")),
-                "cuota_previa_centimos": _centimos_de_campo(
-                    elemento.get("cuotaAcumulada", elemento.get("cuota"))
-                ),
-                "tipo_pb": _entero(elemento.get("tipoRestoPB", elemento.get("tipoPB"))),
-            }
-        else:
+        tramo = _tramo_de(elemento)
+        if tramo is None:
             continue
-        if tramo["hasta_centimos"] is None or tramo["tipo_pb"] is None:
-            continue
-        tramos.append(
-            {
-                "hasta_centimos": tramo["hasta_centimos"],
-                "cuota_previa_centimos": tramo["cuota_previa_centimos"],
-                "tipo_pb": tramo["tipo_pb"],
-                "tipo": f"{tramo['tipo_pb'] / 100:.2f}",
-            }
-        )
+        publicada = {
+            "hasta_centimos": tramo["hasta_centimos"],
+            "cuota_previa_centimos": tramo["cuota_previa_centimos"],
+            "tipo_pb": tramo["tipo_pb"],
+            "tipo": None if tramo["tipo_pb"] is None else f"{tramo['tipo_pb'] / 100:.2f}",
+        }
+        if tramo["incluye_el_umbral"] is not None:
+            publicada["incluye_el_umbral"] = tramo["incluye_el_umbral"]
+        tramos.append(publicada)
     return tramos
+
+
+def _tramo_de(elemento: object) -> dict | None:
+    """Un tramo de la tabla, con los valores opcionales sin definir en `None`."""
+    if isinstance(elemento, list) and len(elemento) == 3:
+        hasta, cuota, tipo = elemento
+        return {
+            "hasta_centimos": _centimos_de_campo(hasta),
+            "cuota_previa_centimos": _centimos_de_campo(cuota),
+            "tipo_pb": tipo if isinstance(tipo, int) else None,
+            "incluye_el_umbral": None,
+        }
+    if not isinstance(elemento, dict):
+        return None
+    incluye = elemento.get("incluyeElUmbral")
+    return {
+        "hasta_centimos": _centimos_de_campo(_opcional_desenvuelto(elemento.get("hasta"))),
+        "cuota_previa_centimos": _centimos_de_campo(
+            _opcional_desenvuelto(elemento.get("cuotaAcumulada", elemento.get("cuota")))
+        ),
+        "tipo_pb": _entero(
+            _opcional_desenvuelto(
+                elemento.get("tipoRestoPB", elemento.get("tipoPB", elemento.get("porcentajePB")))
+            )
+        ),
+        "incluye_el_umbral": incluye if isinstance(incluye, bool) else None,
+    }
+
+
+def _opcional_desenvuelto(valor: object) -> object:
+    """`{"definido": true, "valor": x}` -> `x`; `{"definido": false}` -> `None`."""
+    if isinstance(valor, dict) and "definido" in valor:
+        return valor.get("valor") if valor["definido"] else None
+    return valor
 
 
 def _entero(valor: object) -> int | None:
@@ -914,13 +937,18 @@ def _desviacion_maxima(tramos: list[dict]) -> int | None:
     la aritmética sobre puntos básicos trunca, de modo que la diferencia se acumula tramo a tramo
     y no pasa de unos pocos céntimos (2 en las escalas autonómicas del IRPF, 4 en la del IP).
     Una desviación mayor señalaría un error de transcripción en la tabla.
+
+    Es `None` cuando la tabla no publica cuotas —las escalas de deducción por base imponible solo
+    dan el porcentaje de cada tramo— o cuando algún tramo es abierto.
     """
+    if any(tramo["hasta_centimos"] is None for tramo in tramos):
+        return None
     desviaciones = [
         abs(tramo["cuota_previa_centimos"] - cuota_acumulada(tramos, tramo["hasta_centimos"]))
         for tramo in tramos[1:]
         if tramo["cuota_previa_centimos"] is not None
     ]
-    return max(desviaciones) if desviaciones else 0
+    return max(desviaciones) if desviaciones else None
 
 
 def extraer_parametros(lineas: list[str], fichero: str) -> list[dict]:

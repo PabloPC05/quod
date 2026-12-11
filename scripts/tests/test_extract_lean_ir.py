@@ -52,6 +52,15 @@ def escalaAutonomicaMadrid : List TramoEscala :=
   , ⟨euros 19004, euros 1739, 1280⟩
   ]
 
+/-- [Murcia 1.Cinco.5.a)] Escala de la deducción por renovables por base imponible: el umbral es
+exclusivo salvo donde el texto dice «no supera».
+Caso: con 34.999 € de base se aplica el 50 por 100 y con 35.000 € el 37,50 por 100.
+Fuente: [Murcia 1.Cinco.5.a).1.º]. -/
+def escalaDeduccionMurcia : List TramoPorBaseImponible :=
+  [{ hasta := some (euros 35000), porcentajePB := some 5000 },
+   { hasta := some (euros 45000), incluyeElUmbral := true, porcentajePB := some 3750 },
+   { hasta := none, porcentajePB := none }]
+
 /-- Bifurcaciones interpretativas de este módulo que el texto no resuelve. -/
 structure Criterios where
   /-- [Galicia 5.Dos.1], párrafo final: ¿el incremento del 20 % por residir en un municipio de
@@ -252,6 +261,23 @@ class RepositorioDePrueba(unittest.TestCase):
         # 16.712.945 céntimos al 0,25 % son 41.782,36 céntimos: la tabla publica 41.782.
         self.assertEqual(escala["desviacion_maxima_centimos"], 0)
 
+    def test_escala_por_base_imponible_con_tramos_opcionales(self) -> None:
+        """Murcia escalona la deducción por base imponible con umbral y porcentaje opcionales."""
+        escala = self._escala("escalaDeduccionMurcia")
+        self.assertEqual(escala["tipo"], "List TramoPorBaseImponible")
+        self.assertEqual(
+            [t["hasta_centimos"] for t in escala["tramos"]], [3500000, 4500000, None]
+        )
+        self.assertEqual([t["tipo_pb"] for t in escala["tramos"]], [5000, 3750, None])
+        self.assertEqual(escala["tramos"][0]["tipo"], "50.00")
+        self.assertIsNone(escala["tramos"][2]["tipo"])
+        # El umbral inclusivo del segundo tramo es «no supera los 35.000 euros».
+        self.assertTrue(escala["tramos"][1]["incluye_el_umbral"])
+        self.assertNotIn("incluye_el_umbral", escala["tramos"][0])
+        # La tabla no publica cuotas: no hay desviación que medir.
+        self.assertIsNone(escala["desviacion_maxima_centimos"])
+        self.assertIn("[Murcia 1.Cinco.5.a)]", escala["cita"])
+
     def test_desviacion_detecta_la_cuota_truncada(self) -> None:
         tramos = [
             {"hasta_centimos": 0, "cuota_previa_centimos": 0, "tipo_pb": 900},
@@ -398,7 +424,7 @@ class RepositorioDePrueba(unittest.TestCase):
 
     def test_resumen_cuenta_por_impuesto(self) -> None:
         resumen = self.ir["resumen"]
-        self.assertEqual(resumen["escalas"], 2)
+        self.assertEqual(resumen["escalas"], 3)
         self.assertEqual(resumen["parametrizaciones"], 5)
         self.assertEqual(resumen["parametrizaciones_por_impuesto"]["irpf"], 3)
         self.assertEqual(resumen["parametrizaciones_por_impuesto"]["itpajd"], 2)
@@ -531,7 +557,7 @@ class InterfazDeLineaDeOrdenes(unittest.TestCase):
             codigo = extract_lean_ir.main(["--lean-repo", str(self.repo)])
         self.assertEqual(codigo, 0)
         ir = json.loads(salida.getvalue())
-        self.assertEqual(ir["resumen"]["escalas"], 2)
+        self.assertEqual(ir["resumen"]["escalas"], 3)
 
     def test_planner_hints_por_comunidad(self) -> None:
         salida = io.StringIO()
