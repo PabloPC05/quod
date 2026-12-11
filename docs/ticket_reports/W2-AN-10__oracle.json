@@ -65,6 +65,11 @@
       "article": "21 y 22",
       "summary": "Única clase de entrada declarada, `negative_money`, cubierta con importes negativos literales en las dos entradas (-$0.01, -$150.00, -$1,000.00 y -$100,000.00). La interfaz congelada no tiene divisores (`zero_divisor_fields` vacío), ni listas, ni fechas: son dos entradas `money` y dos salidas `money`, así que `zero_divisor`, `empty_and_singleton_list` y `boundary_dates` no tienen objeto.",
       "adr": null
+    },
+    {
+      "article": "21 y 22",
+      "summary": "Re-verificación a mano de los 34 casos desde `sources/ccaa/2026/andalucia/BOE-A-2021-17915.md` (arts. 21, 22 y 60): ningún valor esperado cambia y el fichero no se toca. Art. 21: deducción = importe satisfecho con techo de 200 euros (0,00→0,00; 0,01→0,01; 50,00→50,00; 150,00→150,00; 199,99→199,99; 200,00→200,00; 200,01→200,00; 330,00→200,00; 1.250,00→200,00; −0,01, −150,00 y −1.000,00→0,00). Art. 22: 10 % compuesto en `decimal`, una sola conversión a `money` y techo de 150 euros (0,01→0,001→0,00; 0,05→0,005→0,01; 999,99→99,999→100,00; 1.000,00→100,00; 1.000,01→100,001→100,00; 1.000,05→100,005→100,01; 1.200,00→120,00; 1.234,53→123,453→123,45; 1.234,57→123,457→123,46; 1.440,00→144,00; 1.499,90→149,990→149,99; 1.499,99→149,999→150,00; 1.500,00→150,00; 1.500,06→150,006→150,00; 1.500,10→150,010→150,00; 2.000,00→200,000→150,00; 10.000,00→1.000,00→150,00; −0,01, −1.000,00 y −100.000,00→0,00). Ninguna frontera `u±0,01` ni ningún redondeo del fichero salen del texto fijado.",
+      "adr": "003"
     }
   ],
   "open_doubts": [
@@ -103,11 +108,22 @@
       "summary": "`docs/WAVE2_BACKLOG.json`, la fusión que leen `check_repo.py` y `check_boundaries.py`, todavía no incluye W2-AN-10 (55 tickets, ninguno es este), así que la comprobación mecánica de los umbrales $200.00 y $150.00 y de la clase `negative_money` no cubre esta entrega: la cobertura queda acreditada por los 34 escenarios de `test_andalucia_legal_defence_and_donations_deductions_oracle.catala_en.md` hasta que el Integrador regenere la fusión con `docs/wave2_backlog/andalucia.json`.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "21 y 22",
+      "summary": "El cruce ciego de esta ronda devolvió «backend c: 0 fallidos de 0 (—)», «backend ocaml: 0 fallidos de 0 (—)» y «backend python: 0 fallidos de 0 (—)», y la divergencia no está en ningún caso: se midió sobre un estado anterior de la rama. En el commit `fe563ad`, `src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions_oracle.catala_en.md` era todavía el esqueleto «Pendiente.»; `clerk test` imprime entonces «NO TESTS WERE RUN» sin cuadro de resumen, y `parse_test_output` de `scripts/cross_check_wave2.py` traduce esa salida a `total: 0`, `ratio: \"—\"` y `status: \"error\"`. Los 34 casos se han recalculado a mano desde el texto fijado y se han vuelto a correr en un cruce contra `wave2/W2-AN-10/coder-r2`: 34/34 en `ocaml`, `python` y `c`, con `clerk typecheck` del proyecto en verde. (En el worktree del propio Oracle `clerk test` falla con «no applicable rule», que es lo esperado: allí el módulo es el esqueleto del Planner y el criterio de entrega del rol es `clerk typecheck`.) Lo que necesita decisión, y por eso esta duda pide ADR, es el verificador: una salida «NO TESTS WERE RUN» debe ser un fallo explícito del cruce —o al menos no debe leerse como «0 fallidos de 0», que parece un fichero sin problemas— porque cualquier esqueleto «Pendiente» o cualquier carrera con un commit anterior produce ese mismo veredicto en todos los backends y consume una ronda del ticket. Mientras siga abierta, `collect_reports.py --strict` y `check_repo.py` quedan en rojo por esta única duda (`check_repo.py --skip-reports` pasa en verde), así que su resolución no es opcional para cerrar el ticket.",
+      "severity": "media",
+      "needs_adr": true
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "command": "python3 scripts/cross_check_wave2.py W2-AN-10 --coder-branch wave2/W2-AN-10/coder-r2 --oracle-branch wave2/W2-AN-10/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_andalucia_care_deductions_oracle.catala_en.md",
       "status": "ok",
       "duration_seconds": null
     },
@@ -122,18 +138,13 @@
       "duration_seconds": null
     },
     {
+      "command": "python3 scripts/check_repo.py --skip-reports",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
       "command": "python3 scripts/collect_reports.py --strict",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "python3 scripts/check_repo.py",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "clerk test --backend all",
-      "status": "skipped",
+      "status": "fail",
       "duration_seconds": null
     }
   ]
