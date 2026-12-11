@@ -1,0 +1,129 @@
+{
+  "ticket_id": "W2-CM-13",
+  "role": "coder",
+  "module": "CastileLaMancha_assistance_dog_deduction",
+  "thresholds_verified": [
+    "$27,000.00",
+    "$36,000.00",
+    "30 %",
+    "$100.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "12 nonies.5.d) con 13.2",
+      "summary": "El apartado 5.d) condiciona la deducción a «los importes previstos en el artículo 13.2 relativos a la base imponible» aunque el apartado 2 del art. 13 limite su lista a los arts. 1, 2, 2 bis, 3 bis, 4, 5 y 6. Se sigue la remisión expresa del precepto propio, tal como fija la nota del ticket en `docs/wave2_backlog/castilla_la_mancha.json`: la deducción exige que la suma de la base imponible general y la del ahorro no supere 27.000,00 euros en individual ni 36.000,00 en conjunta.",
+      "adr": null
+    },
+    {
+      "article": "12 nonies.5.d) y 13.2",
+      "summary": "«No se superen» se traduce en `<=` (ADR 003 §1.1): el importe exacto del umbral da derecho a la deducción y el céntimo siguiente la deja en cero. La magnitud comparada es la suma de las dos bases, en `money` y sin conversión.",
+      "adr": "003"
+    },
+    {
+      "article": "12 nonies.1",
+      "summary": "El 30 por 100 es una fracción de `[0, 1]` en `decimal` y se escribe con el literal de porcentaje `30%` (= 0.3); se aplica una sola vez sobre los gastos, que es el único producto de la cadena, de modo que hay un solo redondeo al céntimo y nunca dos productos o divisiones encadenados sobre `money` (ADR 003 §3.d.1 y §3.e.2).",
+      "adr": "003"
+    },
+    {
+      "article": "12 nonies.2",
+      "summary": "El tope de 100 euros acota el resultado del apartado 1, así que el orden del texto es primero el porcentaje y luego el límite, y ese límite es un importe legal que se aplica con `Money.min` sobre `money` y no con un `if` (ADR 003 §3.b).",
+      "adr": "003"
+    },
+    {
+      "article": "12 nonies.2",
+      "summary": "El tope es «100 euros anuales por contribuyente» y no por declaración: el módulo modela la deducción de un contribuyente, y el reparto entre los miembros de la unidad familiar en tributación conjunta es del llamador (`global_caps`, `scope: \"contribuyente\"`, nota del ticket).",
+      "adr": null
+    },
+    {
+      "article": "12 nonies.1 y 12 nonies.2",
+      "summary": "Suelo en `$0` en la salida (ADR 003 §4.1): unos gastos de 0,00 o de 0,01 euros —cuyo 30 por 100 es 0,003 y redondea a cero— dan cero, y unos gastos negativos, que son un dato fuera de contrato del llamador (ADR 003 §4.4), dan cero y no un importe negativo. Una base imponible negativa se conserva con su signo al sumarse y sigue cumpliendo el límite.",
+      "adr": "003"
+    },
+    {
+      "article": "12 nonies.4",
+      "summary": "Solo son deducibles los gastos de vacunaciones, desparasitación, esterilización y demás tratamientos obligatorios efectivamente satisfechos: la entrada `veterinary_expenses_paid` es esa suma ya depurada por el llamador y no el gasto veterinario total del animal.",
+      "adr": null
+    },
+    {
+      "article": "12 nonies.5.a), b) y c)",
+      "summary": "El reconocimiento de la unidad de vinculación por la Consejería competente, la factura del veterinario autorizado y la ausencia de subvención pública o privada son hechos acreditados del llamador (ADR 003 §4.2 y nota del ticket): la spec congelada no los recibe como entrada y el módulo no los reconstruye.",
+      "adr": "003"
+    },
+    {
+      "article": "12 nonies.3",
+      "summary": "El concepto de «perro de asistencia» se remite a la letra cc) del art. 3 de la Ley 7/2023 y a los arts. 2.h) y 4 de la Ley 5/2018, normas que no están fijadas en `sources/MANIFEST.json`: no se modela la definición de un tipo que la ley fijada no contiene y que el animal sea un perro de asistencia en ese sentido queda como hecho del llamador (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "12 nonies.2 y 12 nonies.5.d)",
+      "summary": "Los 100 euros del apartado 2 son un tope que el texto fija, no una frontera que se pueda cruzar: se prueba por su valor exacto y por el céntimo que lo rebasaría si no existiera. Los dos umbrales con céntimos son 27.000,00 y 36.000,00 euros (tres puntos cada uno) y el tercero del ticket es el tipo del 30 por 100, que se prueba por la frontera en la que el porcentaje alcanza el tope: 333,31 euros dan 99,99, 333,32 dan 100,00 y 333,37 daría 100,01 sin el límite del apartado 2.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "12 nonies.5.d) con 13.2",
+      "summary": "El art. 12 nonies.5.d) remite a los importes del art. 13.2, pero el apartado 2 del art. 13 no enumera el art. 12 nonies entre los preceptos sujetos al límite de base imponible. Se ha seguido la remisión expresa del precepto propio, que es también lo que fija la nota del ticket, y el resultado es que la deducción queda condicionada a 27.000/36.000 euros. Si el Planner quisiera leer lo contrario, el módulo cambiaría de resultado, así que conviene que la lectura quede cerrada en la spec antes de la auditoría. No se ha cambiado la spec congelada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 nonies.2",
+      "summary": "El tope de 100 euros es «por contribuyente»: cuando la unidad familiar tributa conjuntamente y los gastos del mismo perro los satisface uno solo de los cónyuges, el reparto del tope entre ellos es del llamador (`global_caps`) y el módulo no puede comprobarlo. Se documenta como contrato del scope.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/orchestrate_wave2.py verify-scope",
+      "summary": "El comando del prompt usa la base por defecto `main`, que en este worktree está por detrás de la rama de integración (`feat/wave2b-luffy`), así que el diff `main...HEAD` incluye cientos de ficheros de otros tickets y la puerta falla por ellos. Ejecutado con `--base feat/wave2b-luffy`, que es el punto de partida real de la rama, el único diff son los dos ficheros del módulo y del test y la puerta pasa.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/check_boundaries.py",
+      "summary": "La fusión `docs/WAVE2_BACKLOG.json` de este checkout todavía no incluye W2-CM-13 —la rama parte de un commit anterior al Integrador—, así que la ejecución del script sobre el repo no verifica mecánicamente este ticket. La cobertura se comprobó con `python3 scripts/check_boundaries.py --root <directorio temporal propio>` sobre un backlog de una sola entrada construido desde `docs/wave2_backlog/castilla_la_mancha.json`: 1/1 tickets con las tres fronteras y 1/1 con su clase de entrada, sin avisos.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castilelamancha_assistance_dog_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 10.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castilelamancha_assistance_dog_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 77.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/castilelamancha_assistance_dog_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.16
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py --root <directorio temporal propio con el fragmento de Castilla-La Mancha>",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.9
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-13 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}
