@@ -86,18 +86,49 @@
       "summary": "La frontera entre «Hasta 12.000 euros» y «Entre 12.000,01 y 20.000,00 euros» la cierra el propio texto al céntimo, pero el Manual práctico no publica ningún ejemplo de esta deducción que permita confirmar el orden entre el límite del apartado 2 y la minoración por becas del apartado 3. El módulo aplica el orden literal del apartado 3 («la deducción resultante de la aplicación de los apartados anteriores»), que es el único compatible con la letra del precepto, y queda a la espera de un caso publicado.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "Infraestructura de la cola 2B (no es un precepto)",
+      "summary": "El «0 fallidos de 0 (—)» de los tres backends que devuelve el cruce ciego de la cola no se reproduce: el mismo fichero da 55/55 en ocaml, python y c con el devShell real y el cruce de coder-r2 contra oracle-r2 sale EN VERDE (83/83 del Oracle y 55/55 del Coder en los tres backends). La causa es de infraestructura y está reproducida: con el entorno cacheado de la cola, `clerk test` aborta con «Required OCaml library not found at …/ocaml-5.5.2/lib/ocaml/zarith» antes de imprimir el cuadro de resultados, sea cual sea el backend, porque clerk compila su runtime OCaml (`_build/libcatala/ocaml/catala_runtime.ml`, que usa Zarith) para los tres. El origen es `NixEnvironment.prepare` de `scripts/run_wave2_queue.py`: `nix print-dev-env --json` devuelve el PATH anterior al `shellHook` del flake y pierde `/nix/store/…-ocamlc/bin`, el envoltorio que hace que `ocamlc -where` apunte a `catala-ocaml-libdir` (el único sitio con zarith). Arreglo verificado: sobrescribir esa entrada con el PATH de `nix develop --command printenv PATH`, que sí lo incluye (con ese PATH `ocamlc -where` apunta al libdir con zarith y `clerk` resuelve 1.3.2). No surte efecto hasta reiniciar el demonio —el actual arrancó a las 14:33 sobre 3a0c66c y sigue sirviendo `_target/nix-bin/nix`—, así que afecta a todos los tickets de la tanda (siete escalados y cinco en vuelo con la misma firma de seis líneas en los dos roles). Fuera del contrato de ficheros del Coder (AGENTS.md §5.8): se escala al Integrador.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_aragon_school_materials_deduction.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
-      "duration_seconds": 50.8
+      "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_aragon_school_materials_deduction.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml --color=never src/ccaa/tests/test_aragon_school_materials_deduction.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 99.5
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python --color=never src/ccaa/tests/test_aragon_school_materials_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend c --color=never src/ccaa/tests/test_aragon_school_materials_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-AR-08 --coder-branch wave2/W2-AR-08/coder-r2 --oracle-branch wave2/W2-AR-08/oracle-r2 --backends ocaml",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-AR-08 --coder-branch wave2/W2-AR-08/coder-r2 --oracle-branch wave2/W2-AR-08/oracle-r2",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "recálculo independiente en Decimal de los 55 casos del test propio contra el art. 110-11 y el art. 160-2.6 (0 discrepancias)",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_school_materials_deduction.catala_en.md",
@@ -105,14 +136,19 @@
       "duration_seconds": 0.45
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 1.56
+      "duration_seconds": 0.13
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
       "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/check_repo.py (árbol fusionado coder-r2 + oracle-r2; en la rama del Coder marca solo la falta del cierre y del test del Oracle, que viven en la suya)",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-08 --role coder",
