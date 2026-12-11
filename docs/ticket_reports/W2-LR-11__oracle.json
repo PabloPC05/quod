@@ -1,0 +1,148 @@
+{
+  "ticket_id": "W2-LR-11",
+  "role": "oracle",
+  "module": "LaRioja_patronage_and_heritage_deductions",
+  "thresholds_verified": [
+    "$500.00 — límite conjunto de las letras a) y b) (art. 32.14.c), probado en la suma de las dos deducciones en 499,99 / 500,00 / 500,01",
+    "$500.00 — tope por contribuyente del art. 32.14.d, probado en la base en 2.499,95 / 2.500,00 / 2.500,05",
+    "$500.00 — tope por contribuyente del art. 32.14.e, probado en la base en 2.499,95 / 2.500,00 / 2.500,05",
+    "$500.00 — tope por contribuyente del art. 32.15, probado en la base en 3.333,27 / 3.333,33 / 3.333,34",
+    "$300,000.00 — «fondos propios inferiores a 300.000 euros» del art. 32.14.d, probado en 299.999,99 / 300.000,00 / 300.000,01",
+    "30 % — límite del art. 32.14.g sobre la cuota íntegra autonómica, probado en 2.999,99 / 3.000,00 / 3.000,01 con cuota de 10.000,00",
+    "15 % — tipos del art. 32.14.a y 32.14.b y del art. 32.15",
+    "20 % — tipos del art. 32.14.d y 32.14.e",
+    "50 % — art. 77.1.a) LIRPF (la mitad del art. 68.2 a 68.5), con caso de medio céntimo",
+    "$0.00 — suelo del art. 32.16 y de toda deducción (ADR 003 §4.1), probado en $0.00 y $0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "32.14.a",
+      "summary": "La deducción es 0,15 × promotion_donations con un solo producto redondeado al céntimo; el llamador entrega el importe que ya cumple la Ley 3/2021 y la Estrategia Regional de Mecenazgo (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "32.14.b",
+      "summary": "0,15 × heritage_donations con el mismo tipo y el mismo redondeo único; las dos letras no se contaminan (casos Prom_Only_100 y Heritage_Only_100).",
+      "adr": "003"
+    },
+    {
+      "article": "32.14.c",
+      "summary": "El límite de 500 euros es conjunto y se aplica a la suma de las dos deducciones, no a cada una: con a) = 0,00 la letra b) puede consumir los 500,00 enteros (Prom_Cap_On_Heritage_Only). Cuando la suma excede, la letra b) absorbe el exceso en el orden del texto, según la nota de redondeo de la spec congelada.",
+      "adr": null
+    },
+    {
+      "article": "32.14.d",
+      "summary": "20 % con tope de 500,00 por contribuyente; la condición de fondos propios inferiores a 300.000 euros es del receptor y no viaja en el contrato, por lo que el *scope* se prueba ajeno a esa cifra (Own_Funds_*).",
+      "adr": "003"
+    },
+    {
+      "article": "32.14.e",
+      "summary": "20 % de la valoración con tope de 500,00; mismo redondeo único que el resto de las deducciones del artículo.",
+      "adr": "003"
+    },
+    {
+      "article": "32.15",
+      "summary": "15 % de las cantidades destinadas con tope de 500,00; las cantidades que son inversión empresarial y la inscripción registral son precondiciones del llamador (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "32.14.g",
+      "summary": "El tope del 30 % se mide sobre la cuota íntegra autonómica (no sobre la líquida) y se compara en `decimal` antes de publicarse en `money`, de modo que con cuota de $0,01 no deja aplicar nada.",
+      "adr": "003"
+    },
+    {
+      "article": "32.16",
+      "summary": "El suelo de la cuota líquida se modela como tope efectivo: cuota íntegra menos la mitad del art. 68.2 a 68.5 y menos las demás deducciones autonómicas, acotado en $0; con resto de $0,01 solo se aplica $0,01.",
+      "adr": null
+    },
+    {
+      "article": "77.1.a) LIRPF",
+      "summary": "La mitad se lleva en `decimal` (la spec la declara `decimal`) y el medio céntimo entra en el único redondeo del total: 50 % × 20.001,01 = 10.000,505 deja 3.999,50 y no 3.999,49.",
+      "adr": "004"
+    },
+    {
+      "article": "32.14.f",
+      "summary": "La incompatibilidad entre a)/b) y d)/e) no se silencia ni se modela con condiciones negativas: cada scope calcula su importe y la elección la hace el contribuyente con $0 en la que no aplica (ADR 004 §2).",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "32.14.c",
+      "summary": "El BOE fija el límite conjunto de 500 euros pero no cómo se reparte entre a) y b) cuando la suma excede. Este fichero prueba el orden de las letras (a) conserva su importe y b) absorbe el exceso), que es lo que dice la nota de redondeo de la spec congelada; si el módulo reparte en proporción, Prom_Joint_Above_500_01 dará 299,99 / 200,00 y el cruce debe resolver la discrepancia, no el caso.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.14.d",
+      "summary": "El umbral de «fondos propios inferiores a 300.000 euros» y el «domicilio fiscal en La Rioja» del receptor no están en la interfaz congelada: solo se pueden probar de forma indirecta (Own_Funds_*), y la calificación queda del llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.14.f",
+      "summary": "La incompatibilidad entre las letras a)/b) y d)/e) no se puede comprobar dentro de ningún scope: el contrato no recibe el hecho de haber aplicado la otra deducción. Se aplica el criterio general del ADR 004 §2 (el llamador entrega $0 en la que no aplica) y no se añade ninguna condición negativa artificial.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.16",
+      "summary": "El crédito fiscal de la Ley de Mecenazgo (art. 32.16, párrafo segundo) y la obligación de información del art. 32.14.h) no son magnitudes del contrato: no hay input que los reciba ni salida que los publique.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "32.14.g y 32.16",
+      "summary": "La spec declara el tope del 30 % como internal (`thirty_percent_limit`) y publica además `patronage_deductions_limit`, sin decir si ese output es el 30 % o el tope efectivo (el menor entre el 30 % y la cuota líquida disponible). Los casos del fichero aseveran el tope publicado solo cuando liga el 30 % y, en los casos en que liga el art. 32.16, aseveran únicamente el total, de modo que las dos lecturas pasan.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.14.g y 32.16",
+      "summary": "Signo de un importe negativo dentro de la lista `patronage_and_heritage_deductions`. Las deducciones de los apartados 14 y 15 son porcentajes de cantidades donadas o destinadas, que no pueden ser negativas, y su importe nunca es negativo (ADR 003 §4.1): un −500,00 dentro de la lista es un dato fuera de dominio del llamador, que el scope no corrige (ADR 003 §4.4). Resuelta por ADR 003 §4.1 —el suelo se aplica a la salida, «la salida se acota en $0», y no a cada sumando—, por el art. 32.16 —«La cuota líquida autonómica no podrá arrojar un resultado negativo como consecuencia del resultado de las operaciones derivadas de la aplicación de las deducciones recogidas en los apartados 14 y 15», que acota el resultado y no cada importe— y por el art. 77.2 LIRPF —«El resultado de las operaciones a que se refiere el apartado anterior no podrá ser negativo» (sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2712)—, y por la spec congelada, que declara un único acumulador `total_before_limit` como suma en `decimal` sin regla de signo por sumando. `Limit_Negative_Element_Floored` asevera por eso $0,00: −500,00 + 400,00 = −100,00; techo efectivo min(3.000,00; 10.000,00) = 3.000,00; total min(−100,00; 3.000,00) = −100,00, acotado en $0,00.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 720
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck src/ccaa/tests/test_larioja_patronage_and_heritage_deductions_oracle.catala_en.md' (sonda: verde con el fichero tal cual y rojo con una aserción sobre un campo inexistente, para probar que los tests se compilan)",
+      "status": "ok",
+      "duration_seconds": 400
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-11 --role oracle --base feat/wave2b-luffy (con el `main` por defecto el diff arrastra los commits de toda la oleada ya fusionados en la rama de integración, y denuncia en falso los ficheros de otros tickets)",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python src/ccaa/tests/test_larioja_patronage_and_heritage_deductions_oracle.catala_en.md' sobre un worktree aparte con el módulo del Coder (a6c590d): 46 de 50 scopes pasan y la sonda se detiene en Limit_Negative_Element_Floored, que devuelve $0.00 frente a los $400.00 deducidos del BOE (duda D-6)",
+      "status": "skipped",
+      "duration_seconds": 240
+    },
+    {
+      "command": "python3 del programa de test generado, un scope por ejecución, contra el mismo módulo: los otros 49 scopes pasan uno a uno, así que los 4 «fallidos» de la sonda son una aserción y tres scopes que no llegan a ejecutarse",
+      "status": "ok",
+      "duration_seconds": 60
+    },
+    {
+      "command": "QUOD_CLERK_SLOTS=3 python3 scripts/cross_check_wave2.py W2-LR-11 --coder-branch refs/remotes/luffy/wave2/W2-LR-11/coder-r1 --oracle-branch review/luffy-W2-LR-11-oracle --base refs/remotes/luffy/feat-wave2b-luffy --json (rerun de la sonda anterior tras corregir el valor esperado de Limit_Negative_Element_Floored a $0.00 al cerrar D-6): cruce verde, `ok: true`, 50 de 50 scopes en ocaml, python y c y 43 de 43 en el test del Coder, `clerk typecheck` en verde y sin problemas de fronteras ni de contrato",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
