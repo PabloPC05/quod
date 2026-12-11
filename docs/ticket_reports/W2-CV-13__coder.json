@@ -1,0 +1,112 @@
+{
+  "ticket_id": "W2-CV-13",
+  "role": "coder",
+  "module": "Valencia_ecological_and_heritage_donations",
+  "thresholds_verified": [
+    "$250.00",
+    "20%",
+    "25%"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.p y 4.Uno.q",
+      "summary": "Los dos tramos de cada donación («el 20 por ciento para los primeros 250 euros y el 25 por ciento para el resto») se componen en `decimal` y se suman antes de la única conversión a `money`, de modo que el semisuma de céntimo del segundo tramo no se pierde: 250,02 euros dan 50,01 euros y no 50,00.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Dos, segundo inciso",
+      "summary": "El 30 por cien acota la base de la deducción y no la deducción ya calculada: con 10.000,00 euros donados y un tope de 400,00 euros la deducción es 50,00 + 0,25 × 150,00 = 87,50 euros y no 400,00. El tope llega ya calculado por `ValenciaDonationsBaseLimit` (W2-CV-14) y el módulo solo lo compara con la donación.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Dos, segundo inciso",
+      "summary": "El tope no alcanza a la letra p): el inciso enumera «los números 2 y 3 de la letra q, la letra r y la letra s» y la letra p) queda fuera. `donations_base_limit` permanece en el contrato porque lo congela la especificación, pero el scope de la letra p) no lo aplica y el intérprete avisa de que no contribuye a la salida.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.q, números 1 y 2",
+      "summary": "`donation_value` agrega el valor de las donaciones de bienes del número 1 y las cantidades dinerarias del número 2, y el tope del apartado Dos solo alcanza al número 2; como la interfaz congelada no separa los dos números, el tope se aplica al agregado, lectura que nunca reconoce más base de la que la ley permite. La limitación queda como duda de cierre.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.p y 4.Uno.q",
+      "summary": "Suelo en `$0` en la base de cada scope y en la salida, y suelo en `$0` en el resto del segundo tramo para que una donación menor que 250 euros no reste: una deducción en cuota es una minoración y una entrada negativa está fuera de dominio del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.p y 4.Uno.q",
+      "summary": "El límite de 250 euros pertenece al tramo inferior: los 250,00 euros enteros se deducen al 20 por ciento y solo el céntimo 250,01 devenga el 25 por ciento. Se fija con los tres puntos de frontera 249,99, 250,00 y 250,01 en los tres scopes.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.p y 4.Uno.q",
+      "summary": "Ninguna de las tres deducciones lleva `label` ni `exception`: cada scope tiene una sola regla de cálculo y ninguna hipótesis alternativa que pueda concurrir sobre la misma salida, así que no hay excepciones que encadenar ni condición negativa que silencie un conflicto.",
+      "adr": null
+    },
+    {
+      "article": "4.Tres y 4.Uno.p, 4.Uno.q.1 y .3",
+      "summary": "El fin exclusivo de defensa del medio ambiente y la inscripción en los registros de la Comunitat Valenciana, la inscripción del bien en el Inventario General del Patrimonio Cultural Valenciano, la condición de beneficiaria del mecenazgo cultural del art. 3 de la Ley 20/2018, el destino de la donación y la certificación del apartado Tres con sus ocho extremos son hechos y valoraciones del expediente: el llamador entrega las cantidades ya calificadas y valoradas.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.p y 4.Uno.q",
+      "summary": "El módulo no divide por ningún dato —no prorratea entre cotitulares, ni por meses, ni por miembros de la unidad familiar—, de modo que no necesita la guarda `Integer.max of (n, 1)` y no se declara `zero_divisor`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Uno.q, números 1 y 2",
+      "summary": "La especificación congelada da un único `donation_value` para los números 1 (donación de bienes, sin tope) y 2 (cantidades dinerarias, con el tope del 30 por cien del apartado Dos), así que el módulo no puede acotar solo la parte del número 2 y aplica el tope al agregado. Separar los dos supuestos exige una segunda entrada y una nueva congelación del Planner; la lectura actual nunca reconoce más base de la que la ley permite.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Dos, segundo inciso",
+      "summary": "El bloque `base_y_limite_art_4_dos` de los `source_lines` del ticket apunta a las líneas 764 a 766 del fichero fijado, que reproducen la fórmula del límite de la letra ae) y no el tope de estas deducciones; el tope aplicado se toma del segundo inciso del apartado Dos (línea 772), que se transcribe en el módulo. Conviene corregir la referencia del backlog.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.p",
+      "summary": "El comentario de la `catala-metadata` congelada describe el tope del 30 por cien como aplicable a la letra p), mientras que el segundo inciso del apartado Dos no la enumera. El módulo sigue el texto legal (letra p) sin tope) y por eso la entrada `donations_base_limit` queda sin uso en ese scope. Si el Oracle construye sus casos con un tope que muerda en la letra p), el cruce ciego lo pondrá de manifiesto.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_valencia_ecological_and_heritage_donations.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 207.77
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_ecological_and_heritage_donations.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.41
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.73
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.39
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.28
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-13 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.14
+    }
+  ]
+}
