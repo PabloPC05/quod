@@ -1,0 +1,87 @@
+{
+  "ticket_id": "W2-AR-10",
+  "role": "coder",
+  "module": "Aragon_senior_and_transport_deductions",
+  "thresholds_verified": [
+    "$23,000.00",
+    "$35,000.00",
+    "$50.00",
+    "70 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "110-14",
+      "summary": "Los requisitos de las letras a) y b) son derecho a la deducción y no tramos de su importe: regla general de $0 con label propio y una única excepción con la conjunción de los requisitos, sin condiciones negativas en la regla general.",
+      "adr": "003"
+    },
+    {
+      "article": "110-14.1.a)",
+      "summary": "«70 o más años de edad» se modela como taxpayer_age >= 70 con la edad cumplida de Fiscal_types.CompletedAge a la fecha de devengo que entrega accrual_date (art. 61.3.ª LIRPF, transcrito en el módulo). El aniversario se recorta al último día del mes, así que un nacido el 29 de febrero cumple el día 28 en años no bisiestos.",
+      "adr": "002"
+    },
+    {
+      "article": "110-14.1.b)",
+      "summary": "«No sea superior a 35.000 euros en declaración conjunta y 23.000 euros en declaración individual» se cierra por arriba con <= sobre la suma de las dos bases imponibles, con el límite elegido por filing_mode; el importe exacto conserva el derecho. Las bases entran con su signo: el artículo no manda recortarlas a $0 y el suelo de $0 solo alcanza a la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "110-14",
+      "summary": "El importe concedido es la cantidad fija de 75 euros del apartado 1: el scope no multiplica ni divide, de modo que no hay cadena que redondear.",
+      "adr": "003"
+    },
+    {
+      "article": "110-20",
+      "summary": "La deducción es el importe del gasto con el límite de 50 euros: un único Money.min sobre money (sin porcentajes ni prorrateos) y suelo en $0 con Money.max para un gasto negativo fuera de dominio, porque el importe de una deducción en cuota nunca es negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "110-20",
+      "summary": "El párrafo segundo condiciona la aplicación de la deducción a la entrada en vigor del reglamento que fije las condiciones de su acceso, control y comprobación; se modela con la entrada deduction_in_force y una regla general etiquetada que devuelve $0 mientras no esté en vigor, para no confundir la deducción inexistente con la deducción nula por falta de gasto.",
+      "adr": null
+    },
+    {
+      "article": "110-14 / 110-20",
+      "summary": "La catala-metadata congelada por el Planner se reproduce completa y sin cambios en el bloque `catala-metadata` (huella 70dc0e540abc40c214e540c02b64d8fddaa72870633ac2ac05a30591f9f8cb33, verificada tras escribir el módulo).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Aragón 110-20",
+      "summary": "El Manual de Renta 2025 no incluye esta deducción entre las autonómicas de Aragón (no consta el reglamento en vigor), así que su importe no se ha podido contrastar contra ninguna fuente AEAT; queda pendiente de contraste con Renta WEB cuando el reglamento se publique. El módulo la deja condicionada a deduction_in_force y el resultado es reproducible en cuanto el llamador aporte el dato.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_aragon_senior_and_transport_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_aragon_senior_and_transport_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 143.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_senior_and_transport_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.38
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.42
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-10 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
