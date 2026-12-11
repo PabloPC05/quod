@@ -54,7 +54,11 @@ Decisiones de modelado que la letra no cierra y que se aplican aquí:
    la sociedad destinataria no reduzca plantilla en Castilla y León; son hechos que el módulo no puede
    observar y que la certificación del art. 8.5 recoge. El llamador entrega `true` cuando la sociedad
    adquirente no es una sociedad de aportación del art. 8.4 —el apartado no se aplica— o cuando lo es y
-   cumple sus dos letras, y `false` cuando lo es y no las cumple.
+   cumple sus dos letras, y `false` cuando lo es y no las cumple. Esa es la semántica que ADR 007 §11
+   fija para un booleano que reúne requisitos exigibles solo en uno de los supuestos del precepto
+   («se cumplen los requisitos …, o no son exigibles porque …», con `true` cuando el supuesto no se
+   aplica, `false` → 0,00 y sin cambio de la `catala-metadata` congelada), y la que hace que el art.
+   8.1 no quede condicionado por el 8.4, que «también será de aplicación» y no restringe.
 8. **La certificación del art. 8.5 condiciona la práctica de la deducción.** «Para la práctica de la
    deducción regulada en este artículo será necesario obtener una certificación expedida por la entidad
    cuyas acciones o participaciones se hayan adquirido»: sin ella la salida es 0,00, con independencia
@@ -177,7 +181,7 @@ ninguna de ellas.
 | `payroll_increment_person_years` | Incremento de la plantilla global en personas/año respecto del año anterior, computado en el año de la inversión o en el siguiente | Art. 8.3, primer guion |
 | `dependent_self_employed_contracts` | Número de contratos suscritos con trabajadores autónomos económicamente dependientes de la sociedad | Art. 8.3, segundo guion |
 | `family_collaborator_registrations` | Número de altas de trabajadores por cuenta propia con el carácter de familiares colaboradores de los titulares, conforme al art. 35 de la Ley 20/2007 | Art. 8.3, tercer guion |
-| `holding_company_requirements_met` | `true` si la sociedad cuyas participaciones se adquieren no es una sociedad de aportación del art. 8.4 o, siéndolo, cumple sus letras a) y b); `false` si lo es y no las cumple | Art. 8.4, letras a) y b) |
+| `holding_company_requirements_met` | `true` si la sociedad cuyas participaciones se adquieren no es una sociedad de aportación del art. 8.4 o, siéndolo, cumple sus letras a) y b); `false` si lo es y no las cumple | Art. 8.4, letras a) y b), con ADR 007 §11 |
 | `entity_certificate_provided` | Existencia de la certificación de la entidad con el cumplimiento de los requisitos del periodo impositivo de la adquisición | Art. 8.5, con el art. 10.4 |
 
 ## Implementación

@@ -79,7 +79,7 @@
   "open_doubts": [
     {
       "article": "8.4",
-      "summary": "El módulo no puede observar el plazo de seis meses de la letra a), el cómputo del porcentaje sobre el conjunto de la aportación ni la no reducción de plantilla de la letra b): entran como un único booleano que acredita el llamador. Falta una consulta o el desglose de esos hechos en el backlog si el Integrador quiere verificarlos por separado.",
+      "summary": "El módulo no puede observar el plazo de seis meses de la letra a), el cómputo del porcentaje sobre el conjunto de la aportación ni la no reducción de plantilla de la letra b): entran como un único booleano que acredita el llamador. Falta una consulta o el desglose de esos hechos en el backlog si el Integrador quiere verificarlos por separado. El significado del booleano para las sociedades que no son de aportación queda cerrado por ADR 007 §11: el llamador entrega `true` cuando el apartado 4 no se aplica, y `false` solo cuando se aplica y se incumple.",
       "severity": "baja",
       "needs_adr": false
     },
