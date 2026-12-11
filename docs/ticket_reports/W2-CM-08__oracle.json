@@ -118,9 +118,9 @@
   "open_doubts": [
     {
       "article": "11 bis.4",
-      "summary": "El suelo en $0 se aplica a la deducción o a cada sumando de la base. El art. 11 bis.4 topa «la suma de las bases» y el ADR 003 §4.1 acota «el importe» de la deducción cuando una entrada fuera de dominio diera un resultado negativo, de modo que este fichero suma algebraicamente y acota la salida: caso 52, con −1.000,00 + 500,00 + 500,00, espera $0.00, mientras que la lectura de suelo por sumando daría 1.000,00 de base y $150.00. Es el único caso del fichero que discrimina las dos lecturas y no se ajusta: si el módulo acota cada sumando, el hallazgo se escala al Coder. Cerrarla no requiere ADR nuevo (la regla vigente es la del §4.1), pero conviene que el Planner lo diga en la spec congelada.",
+      "summary": "Divergencia verificada en la repetición ciega. El art. 11 bis.4 topa «la suma de las bases de las deducciones establecidas en los apartados 1, 2 y 3»: en el caso 52 la suma es −1.000,00 + 500,00 + 500,00 = 0,00 y la deducción, 15 % × 0,00 = $0.00 (el tope, 10 % × 10.000,00 = 1.000,00, no actúa). El ADR 003 §4.1 acota en $0 «la salida» de la deducción, no cada sumando, así que el caso no se ajusta. La implementación acota cada base antes de sumar (0 + 500,00 + 500,00) y devuelve $150.00; la divergencia no se puede cerrar sin fijar en un ADR o en la spec congelada si el suelo por sumando forma parte del contrato. El caso 52 se deja como está.",
       "severity": "media",
-      "needs_adr": false
+      "needs_adr": true
     },
     {
       "article": "11 bis.5",
@@ -153,8 +153,13 @@
       "duration_seconds": null
     },
     {
+      "command": "python3 scripts/cross_check_wave2.py W2-CM-08 --coder-branch wave2/W2-CM-08/coder --oracle-branch wave2/W2-CM-08/oracle-r2-r1 --json",
+      "status": "fail",
+      "duration_seconds": null
+    },
+    {
       "command": "python3 scripts/collect_reports.py --strict",
-      "status": "ok",
+      "status": "fail",
       "duration_seconds": null
     }
   ]
