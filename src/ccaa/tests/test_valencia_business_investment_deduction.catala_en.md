@@ -4,7 +4,7 @@
 
 Los umbrales en dinero del ticket —6.600 y 15.000 euros— se prueban en `u-0.01`, `u` y `u+0.01`, y
 la base de la deducción en `$0` y `$0.01`. Los dos topes cortan el resultado por arriba con
-`Money.min` en `decimal` y se aplican antes del único redondeo del total (ADR 003 §3.d.1 y
+`Decimal.min` y se aplican antes del único redondeo del total (ADR 004 §10 y ADR 003 §3.d.1 y
 `rounding_notes` del backlog), de modo que su `u+0.01` no es alcanzable como importe final: se prueba
 con una inversión cuyo producto sin tope sería el céntimo superior y el tope lo devuelve al importe
 legal. El tope de 6.600 euros se prueba sin el incremento del 15 %; el de 15.000 euros, con
@@ -27,6 +27,11 @@ llamador y no puede producir una deducción negativa (ADR 003 §4.1).
 
 Los importes esperados están calculados a mano desde el texto del art. 4.Uno.z), sin ejecutar el
 módulo.
+
+El caso de control del ADR 004 §10 fija la diferencia entre los dos redondeos posibles: con 21.999,92
+euros de inversión, sin subvención y con las condiciones del número 2, la cadena exacta es
+6.599,976 + 3.299,988 = 9.899,964, que redondea a **9.899,96**; redondear cada sumando por separado
+daría 6.599,98 + 3.299,99 = 9.899,97 y es lo que este caso impide.
 
 ## Artículo 4.Uno.z).1 y .2 — 30 % con tope de 6.600 y 15 % adicional con tope de 15.000
 
@@ -70,6 +75,21 @@ scope Test_W2CV20_Coder_Porcentajes_Sobre_Misma_Base:
   definition result.public_subsidy_amount equals $0.00
   definition result.additional_increment_conditions_met equals true
   assertion result.business_investment_deduction = $450.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV20_Coder_Control_ADR_004_10:
+  output result scope Valencia_business_investment_deduction.ValenciaBusinessInvestmentDeduction
+
+scope Test_W2CV20_Coder_Control_ADR_004_10:
+  # Caso de control del ADR 004 §10: el 30 % de 21.999,92 son 6.599,976 y el 15 % adicional sobre la
+  # misma base son 3.299,988; ninguna llega a su tope y la suma 9.899,964 se redondea una sola vez a
+  # 9.899,96. Con un redondeo por sumando el resultado sería 9.899,97.
+  definition result.investment_amount equals $21,999.92
+  definition result.public_subsidy_amount equals $0.00
+  definition result.additional_increment_conditions_met equals true
+  assertion result.business_investment_deduction = $9,899.96
 ```
 
 ```catala

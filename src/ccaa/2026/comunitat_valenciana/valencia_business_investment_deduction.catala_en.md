@@ -52,23 +52,24 @@ d) Las participaciones adquiridas tienen que mantenerse en el patrimonio del con
 
 ## Decisiones de modelado
 
-1. **El 30 % del número 1 y el 15 % adicional del número 2 son dos importes legales con su propio
-   tope.** «El 30 % de las cantidades invertidas [...] con límite de 6.600 euros» y «podrá
-   incrementarse en un 15 % adicional, con límite de 15.000 euros» no comparten límite: el tope de
-   15.000 euros es independiente del de 6.600 y cada porcentaje se acota por separado. La deducción
-   es la suma de los dos importes ya acotados.
-2. **Dos importes legales, cada uno con su tope y un solo redondeo (ADR 003 §3.c.2).** El número 1 y
-   el número 2 describen dos importes legales distintos —el 30 % acotado a 6.600 y el 15 % acotado a
-   15.000—, y cada uno se obtiene con un único producto sobre la misma base y su tope con
-   `Money.min`. Por eso cada porcentaje redondea una sola vez y el total es la suma de los dos
-   importes ya acotados: no se encadena ningún producto ni división sobre `money` (ADR 003 §3.d.1).
-   Esta es la lectura que impone la `catala-metadata` congelada, que declara `base_deduction` y
-   `additional_deduction` como `internal` de tipo `money`: son los dos importes legales que el
-   contrato publica por separado y el `output` los suma.
+1. **El 30 % del número 1 y el 15 % adicional del número 2 tienen su propio tope.** «El 30 % de las
+   cantidades invertidas [...] con límite de 6.600 euros» y «podrá incrementarse en un 15 % adicional,
+   con límite de 15.000 euros» no comparten límite: el tope de 15.000 euros es independiente del de
+   6.600 y cada porcentaje se acota por separado. La deducción es la suma de los dos sumandos ya
+   acotados.
+2. **Dos sumandos porcentuales topados en `decimal` y una sola conversión a `money` (ADR 004 §10 y
+   ADR 003 §3.d.1).** El número 1 y el número 2 describen dos productos porcentuales topados sobre la
+   misma base —el 30 % acotado a 6.600 y el 15 % acotado a 15.000—, no dos importes que el precepto
+   nombre por sí mismos (ADR 003 §3.c.2). Por eso cada sumando se compone en `decimal` (con el tope
+   aplicado con `Decimal.min`), se suman los dos y la suma se convierte a `money` una única vez:
+   redondear cada sumando se aparta de la cifra legal (con 21.999,92 euros la cadena exacta da
+   9.899,964 → 9.899,96, y los sumandos redondeados darían 9.899,97). Así lo recongeló el Planner en
+   la `catala-metadata` de este ticket, que declara `base_deduction` y `additional_deduction` como
+   `internal` de tipo `decimal`. No hay ningún producto ni división encadenado sobre `money`.
 3. **El suelo en cero es de toda deducción en cuota y también de la base (ADR 003 §4.1).** Una
    inversión o una subvención negativa es un dato fuera de dominio del llamador y no puede producir
-   una deducción negativa: `deductible_investment` se acota con `Money.max of ($0, …)` y el total se
-   acota con `Decimal.max of (0.0, …)`.
+   una deducción negativa: `deductible_investment` se acota con `Money.max of ($0, …)` y cada sumando
+   con `Decimal.max of (0.0, …)`.
 4. **La inversión computable se reduce en la subvención pública (contrato congelado).** El comentario
    de la `catala-metadata` recoge «del que se excluirá la parte de la adquisición financiada con
    subvenciones o ayudas públicas» y declara la entrada `public_subsidy_amount`; el módulo la resta
@@ -96,8 +97,8 @@ d) Las participaciones adquiridas tienen que mantenerse en el patrimonio del con
 ## El `scope` del ticket
 
 La `catala-metadata` congelada por el Planner para `docs/wave2_backlog/comunitat_valenciana.json`
-(ticket `W2-CV-20`, huella `bbbf0a1a9de08ce97b38c3e31a489ed24edc7b0a88a72f84c26ecc57ab65ae5d`) se
-reproduce completa y sin cambios:
+(ticket `W2-CV-20`, huella `a7be7415e61429c57679df0a36cbeede64624d5ce19ff57166920392c0d62761`, la del
+recongelado del ADR 004 §10) se reproduce completa y sin cambios:
 
 ```catala-metadata
 declaration scope ValenciaBusinessInvestmentDeduction:
@@ -128,23 +129,30 @@ scope ValenciaBusinessInvestmentDeduction:
   definition deductible_investment equals
     Money.max of ($0, (investment_amount - public_subsidy_amount))
 
-  # Art. 4.Uno.z).1: «el 30 % de las cantidades invertidas [...] con límite de 6.600 euros». Un solo
-  # producto sobre la base y el tope con `Money.min`; el suelo en `$0` cubre un dato negativo fuera
-  # de dominio (ADR 003 §4.1).
+  # Art. 4.Uno.z).1: «el 30 % de las cantidades invertidas [...] con límite de 6.600 euros». Sumando
+  # del ADR 004 §10: el producto y el tope se componen en `decimal` (el tope con `Decimal.min`) para
+  # que no haya redondeo intermedio; el suelo en `0.0` cubre un dato negativo fuera de dominio
+  # (ADR 003 §4.1).
   definition base_deduction equals
-    Money.max of ($0, Money.min of ($6,600, (deductible_investment * 30%)))
+    Decimal.max of (0.0,
+      (Decimal.min of
+        ((decimal of $6,600.00), ((decimal of deductible_investment) * 30%))))
 
   # Art. 4.Uno.z).2: «podrá incrementarse en un 15 % adicional, con límite de 15.000 euros» cuando
-  # concurre una de las condiciones de sus guiones; sin ellas vale `$0` (decisión 6). El tope de
-  # 15.000 euros es independiente del de 6.600 del número 1 (decisión 1).
+  # concurre una de las condiciones de sus guiones; sin ellas vale `0.0` (decisión 6). El tope de
+  # 15.000 euros es independiente del de 6.600 del número 1 (decisión 1) y también se aplica sobre el
+  # producto en `decimal` (ADR 004 §10).
   definition additional_deduction equals
     if additional_increment_conditions_met then
-      Money.max of ($0, Money.min of ($15,000, (deductible_investment * 15%)))
-    else $0
+      Decimal.max of (0.0,
+        (Decimal.min of
+          ((decimal of $15,000.00), ((decimal of deductible_investment) * 15%))))
+    else 0.0
 
-  # Art. 4.Uno.z).1 y 2 y ADR 003 §3.c.2: los dos importes legales ya acotados, cada uno con su
-  # único redondeo, se suman en `money`. No hay ningún producto ni división encadenado sobre `money`
-  # (decisión 2) y la suma de dos importes no negativos nunca es negativa.
+  # Art. 4.Uno.z).1 y 2 y ADR 004 §10: los dos sumandos topados se suman en `decimal` y la suma se
+  # convierte a `money` una sola vez, que es el único redondeo de la magnitud (ADR 003 §3.d.1). No hay
+  # ningún producto ni división encadenado sobre `money`, y la suma de dos sumandos no negativos
+  # nunca es negativa.
   definition business_investment_deduction equals
-    base_deduction + additional_deduction
+    $1.00 * (base_deduction + additional_deduction)
 ```
