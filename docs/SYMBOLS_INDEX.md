@@ -2926,7 +2926,7 @@ Dependencias: `Fiscal_types`
 **`ValenciaBusinessInvestmentDeduction`**
 
 - entradas: `additional_increment_conditions_met` (boolean), `investment_amount` (money), `public_subsidy_amount` (money)
-- internos: `additional_deduction` (money), `base_deduction` (money), `deductible_investment` (money)
+- internos: `additional_deduction` (decimal), `base_deduction` (decimal), `deductible_investment` (money)
 - sub-scopes: —
 - salidas: `business_investment_deduction` (money)
 

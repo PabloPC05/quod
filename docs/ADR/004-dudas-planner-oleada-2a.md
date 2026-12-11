@@ -117,6 +117,12 @@ Es una limitación del reparto entre capas, no del cálculo de cada una, y la in
 Madrid con `money`; mientras tanto, la divergencia queda fijada por los casos de medio céntimo de los
 dos Oracles y por la invariante del fuzzing.
 
+### 10. Comunitat Valenciana, art. 4.Uno.z): los dos porcentajes topados son sumandos de una sola deducción (recongela W2-CV-20)
+
+Cruce de W2-CV-20. La spec congelada pedía a la vez el redondeo único (sus `rounding_notes`: el 30 % y el 15 % en `decimal`, topados por separado y sumados antes de convertir) y dos internos en `money`, `base_deduction` y `additional_deduction`, que obligan a redondear cada porcentaje. Las dos piezas no se pueden cumplir a la vez: con 21.999,92 euros de inversión y las condiciones del número 2, la cadena exacta da 6.599,976 + 3.299,988 = 9.899,964 → **9.899,96**, y los sumandos redondeados dan 6.599,98 + 3.299,99 = **9.899,97**. Los dos sumandos son productos porcentuales topados, no importes que el precepto nombre por sí mismos (ADR 003 §3.c.2). **Decisión:** el mismo criterio que §7: se recongela `ValenciaBusinessInvestmentDeduction` con `base_deduction` y `additional_deduction` en `decimal` (huella `a7be7415…`). Cada sumando se topa en `decimal` (6.600 y 15.000 euros) y la suma se convierte a `money` una sola vez. Vale para cualquier deducción que sume dos porcentajes topados sobre la misma base.
+
+**Caso de control:** inversión de 21.999,92 euros, sin subvención y con las condiciones del número 2: **9.899,96**.
+
 ## Consecuencias y pruebas asociadas (`tests/golden_aeat/`)
 
 - Los Coders y los Oracles de `W2-GA-04`, `W2-GA-02`, `W2-M-02`, `W2-M-03`, `W2-M-14`, `W2-GA-14`,
