@@ -1,0 +1,96 @@
+{
+  "ticket_id": "W2-LR-08",
+  "role": "oracle",
+  "module": "LaRioja_vehicle_deductions",
+  "thresholds_verified": [
+    "$50,000.00",
+    "$300.00",
+    "$225.00",
+    "$50.00",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "32.7.1",
+      "summary": "El 15 % se aplica sobre el importe de adquisición con una sola conversión a `money` al final (ADR 003 §3.d.1): los casos `Tope_300_Redondeo_Mitad_Al_Alza` (150,015 -> 150,02), `Redondeo_Una_Sola_Vez_Sobre_La_Suma` (dos vehículos de 0,10 -> 0,03 y no 0,04) y `Limite_50_Mitad_Al_Alza` (49,995 -> 50,00) están elegidos para que truncar o redondear dos veces dé otro importe.",
+      "adr": "003"
+    },
+    {
+      "article": "32.7.2.d)",
+      "summary": "«Vehículos cuyo importe de adquisición no supere los 50.000 euros» es requisito del vehículo, no límite de deducción, así que su frontera se ve como 300,00 frente a 0,00 (`Umbral_50000_Justo_Debajo`, `Umbral_50000_Exacto`, `Umbral_50000_Justo_Encima`, y las dos versiones en la categoría i) con tope de 225,00). El valor exacto de 50.000,00 concede el derecho porque «no supere» admite la igualdad (ADR 003 §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "32.7, párrafo final del apartado 2",
+      "summary": "El tope es uno por declaración y se aplica a la suma de los importes de los vehículos, no vehículo a vehículo: 300,00 si la declaración computa algún vehículo de las letras a) a h) y 225,00 si todos son del apartado i). Se reproducen los dos casos de control del ADR 006 §11 (dos bicicletas: 675,00 -> 225,00; mixto turismo y bicicleta: 3.300,00 -> 300,00).",
+      "adr": "006"
+    },
+    {
+      "article": "Disposición adicional tercera",
+      "summary": "La incompatibilidad con la deducción estatal de la DA 58.ª LIRPF excluye vehículos, no la declaración: las letras b) N1, c) L1e, d) L2e e i) bicicleta asistida siguen deduciéndose con la deducción estatal vigente y las letras a), e), f), g) y h) aportan 0,00 (`DA3_Exclusion_Por_Vehiculo_Y_No_Por_Declaracion`).",
+      "adr": null
+    },
+    {
+      "article": "Disposición adicional tercera",
+      "summary": "El tope por declaración se elige por la categoría de los vehículos que la declaración computa (ADR 006 §11): en `DA3_Tope_Sobre_Los_Vehiculos_Que_Computan` el turismo M1 está excluido por la DA 3.ª y solo computa la bicicleta asistida, así que el tope es 225,00 y no 300,00.",
+      "adr": "006"
+    },
+    {
+      "article": "32.13",
+      "summary": "El «límite máximo de 50 euros por vehículo» se aplica vehículo a vehículo antes de sumar (`Dos_Vehiculos_Tope_Por_Vehiculo`: dos bicicletas de 2.000,00 y 2.500,00 -> 50,00 + 50,00 = 100,00). El tope de «2 vehículos por unidad familiar» es precondición del llamador y no se prueba con un tercer elemento (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "32.13",
+      "summary": "El prorrateo del Manual de Renta 2025 divide entre los titulares de la factura el importe y el límite de 50,00 por vehículo, y el art. 32.13 divide además por partes iguales entre los cónyuges en gananciales con declaración individual: el importe por vehículo es min(15 % x importe, 50,00) / (titulares x contribuyentes). `Prorrateo_Alcanza_Al_Limite` distingue la lectura correcta (25,00) de prorratear solo el importe (30,00).",
+      "adr": null
+    },
+    {
+      "article": "32.7 y 32.13",
+      "summary": "Suelo de 0,00 en cada sumando por separado (ADR 003 §4.1): `Importe_Negativo_No_Resta_Al_Positivo` espera 150,00 y no 75,00 (sumar antes de acotar) ni 0,00 (acotar el total). Los divisores `invoice_holders` y `taxpayers_sharing_deduction` se blinda con Integer.max of (n, 1) y a 0 se comportan como 1.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "32.7.2.a), b) y c), y el «Además» del apartado 2",
+      "summary": "La interfaz congelada solo puede observar el requisito de la letra d) (importe de adquisición). Los requisitos de «Vehículos no afectos a actividades profesionales o empresariales», del tipo de propulsión (GLP/GNC/GNL/bifuel, BEV, REEV, exclusivamente eléctrico en la categoría L) y del plus de baterías de litio de 3 kW/h con 70 km de autonomía (y la Norma UNE-EN 15194:2009 en las bicicletas) viajan como precondición del llamador, sin ningún campo que los declare ni ningún test que los pueda ejercer: si el Integrador quiere trazabilidad de esos requisitos, la spec necesita un campo booleano o una estructura de requisitos.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.7, párrafo final del apartado 2",
+      "summary": "El comentario de `maximum_deduction` en la spec dice «300 euros si hay algún vehículo de las letras a) a h)», que leído sobre la lista de entrada permitiría contar un vehículo excluido por la DA 3.ª. El ADR 006 §11 lo resuelve («la categoría de los vehículos que la declaración computa») y el test `DA3_Tope_Sobre_Los_Vehiculos_Que_Computan` fija 225,00, pero conviene que la spec diga «computa» y no «hay» para que el módulo y el Oracle no se separen por una palabra.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.7 y 32.13",
+      "summary": "Ninguno de los dos preceptos admite expresamente una lista de varias adquisiciones en una declaración individual: el art. 32.7 limita la deducción a «un vehículo por periodo impositivo» por contribuyente y el art. 32.13 a «2 vehículos por unidad familiar». Los casos con dos elementos del fichero se leen como declaración conjunta de dos contribuyentes (o como la unidad familiar del art. 32.13) y así se documentan, pero la lista no distingue titularidad: una sola persona con dos vehículos en la lista obtendría el mismo resultado. Se acepta por ADR 003 §4.4 (precondición del llamador).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-08 --role oracle --base fd97b57",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
