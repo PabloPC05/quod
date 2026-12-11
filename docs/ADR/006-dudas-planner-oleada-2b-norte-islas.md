@@ -203,6 +203,29 @@ Cruce de W2-LR-07. El párrafo segundo del art. 32.4 (`sources/ccaa/2026/la_rioj
 
 **Casos de control** (un menor, 200 días de convivencia, 300,00): dos progenitores en declaraciones individuales: **150,00** cada uno; conjunta: **300,00**; un solo contribuyente con derecho: **300,00**; 120 días y dos progenitores en individual: **75,00** cada uno.
 
+#### 17. Art. 74.2 LIRPF en Illes Balears: con base liquidable general negativa el tipo medio también es `Absent` (sin recongelado, W2-IB-01)
+
+Cruce de W2-IB-01. El comentario congelado de `regional_general_average_tax_rate` dice «`Absent` si la base liquidable general es cero». El Oracle preguntó qué pasa con una base negativa. **Decisión:** ADR 003 §3.e.4 devuelve `Absent` cuando no hay base liquidable general sobre la que calcular el cociente, y ADR 003 §4.1 asimila la base negativa a esa inexistencia. Por tanto, el tipo medio es `Absent` siempre que la base liquidable general sea `<= $0`; es lo que ya implementa el módulo. El numerador es la cuota íntegra efectivamente liquidada de esa base, con la especialidad del art. 75 (ADR 005 §9, ADR 007 §1). No se recongela: el comentario describe el caso frontera y este apartado lo completa. **Caso de control:** base liquidable general −1.234,56 y mínimo 5.550,00: cuota 0,00 y tipo medio `Absent`.
+
+#### 18. Arts. 6 bis y 6 quinquies de Illes Balears: se acota y después se prorratea, y el art. 6 bis entra en la `catala-metadata` (recongela W2-IB-11)
+
+Cruce de W2-IB-11. Hay dos defectos del fragmento:
+
+- **Falta el `scope` del art. 6 bis.** La `catala-metadata` congelada solo declaraba `BalearicIslandsElderlyOrDisabledCareDeduction`, aunque el ticket incluye el art. 6 bis y su `produces` publica `BalearicIslandsChildcareDeduction.childcare_deduction`. El Coder escribió la declaración; el Oracle, sin ella, no podía escribir ningún caso de ese artículo. **Decisión:** se congela la declaración del Coder, revisada contra el texto del art. 6 bis (apartados 1 a 6). Nueva huella del ticket: `83fc2a86…`.
+- **Orden del prorrateo.** El art. 6 quinquies.5 dice «se prorrateará entre los contribuyentes por partes iguales», y el art. 6 bis.4 dice «se tiene que prorratear entre ellos por partes iguales». En los dos casos se reparte la deducción, no el límite. La única excepción es el apartado 5 del art. 6 bis, que sí prorratea «el límite máximo» por días. **Decisión,** como en ADR 007 §6:
+  - en el art. 6 quinquies, cada persona da `min(40 % × gasto; 660) / contribuyentes`;
+  - en el art. 6 bis, la deducción es `min(porcentaje × gasto; límite × días / días del año) / contribuyentes`.
+  
+  Las `rounding_notes` del ticket se reescriben en ese sentido.
+
+**Casos de control:**
+
+| Artículo | Caso | Cálculo | Resultado |
+| :--- | :--- | :--- | :--- |
+| Art. 6 quinquies | Una persona, gasto 1.000,00, dos contribuyentes | min(400,00; 660,00) / 2 | 200,00 (no 330,00) |
+| Art. 6 quinquies | Gasto 2.000,00, dos contribuyentes | 660,00 / 2 | 330,00 |
+| Art. 6 bis | Contribuyente de 40 años, gasto 1.000,00, 365 días de 365, dos contribuyentes | min(400,00; 660,00) / 2 | 200,00 |
+
 ## Consecuencias
 
 - **Dudas cerradas.** Las trece dudas pasan a `needs_adr: false` con su `adr` y su `resolution` en el fragmento de su comunidad. Los cinco fragmentos afectados son `docs/wave2_backlog/aragon.json`, `canarias.json`, `murcia.json`, `castilla_y_leon.json` y `la_rioja.json`; no se toca ningún otro.
