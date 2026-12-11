@@ -89,8 +89,15 @@ Dos consecuencias del contrato, que se ven en los casos:
 ```text
 importe_i = 0                                        si a
 importe_i = 330,00 × (min(días, 365) ÷ 365) ÷ max(t, 1)   si no a
-deducción = Σ importe_i   (en decimal; una sola conversión a céntimos, ADR 003 §3.c.1 y §3.d)
+importe_i = money(importe_i)                          (una sola conversión por menor)
+deducción = Σ importe_i   (suma exacta de importes en `money`)
 ```
+
+El redondeo a céntimos es **uno por menor**, no uno por el total: el art. 11 bis.1 define la
+«cuantía de la deducción» **por cada menor** y la prorratea menor a menor, de modo que el importe de
+cada menor es él mismo un importe legal y no un paso intermedio de una cadena más larga (ADR 003
+§3.c.2; `rounding_notes` congeladas del Planner: «se convierten a `money` una sola vez por menor»).
+La suma de importes en `money` es exacta y no vuelve a redondear.
 
 La fracción `días ÷ 365` se acota en `[0, 1]` (una convivencia no puede exceder el período) y el
 divisor se protege con `max(t, 1)`; el suelo `$0` se aplica a cada sumando (ADR 003 §4.1).
@@ -100,9 +107,14 @@ divisor se protege con `max(t, 1)`; el suelo `$0` se aplica a cada sumando (ADR 
 
 ```text
 importe_i = min(0,18 × max(g, 0) , 530,00) × (min(max(m, 0), 12) ÷ 12) ÷ max(t, 1)
-deducción = Σ importe_i    si income_limit_met
+importe_i = money(importe_i)   (una sola conversión por descendiente)
+deducción = Σ importe_i    si income_limit_met   (suma exacta de importes en `money`)
 deducción = 0,00           si no income_limit_met
 ```
+
+Con el mismo criterio del art. 11 bis: el tope de 530,00 € es «**por cada descendiente**» y el 18 %
+grava las cantidades satisfechas por cada menor, así que el importe de cada descendiente es un importe
+legal con su propio redondeo al céntimo (ADR 003 §3.c.2 y `rounding_notes` congeladas del Planner).
 
 `income_limit_met` es `base_general + base_ahorro ≤ 46.455,00` en individual y
 `≤ 61.770,00` en conjunta: el art. 12.2 excluye a quien haya obtenido rentas «**superior a** 46.455
@@ -197,7 +209,7 @@ Queda como duda del cierre JSON.
 Las dos listas del contrato son `fostered_minors` y `childcare_expenses`. Se prueban los dos extremos:
 `[]` —la suma de la lista vacía es `$0.00` en los dos *scopes*— y las listas de un solo elemento, que
 son la mayoría de §5, más las de dos y tres elementos que discriminan el tope por descendiente, el
-orden de los prorrateos y el redondeo único del total.
+orden de los prorrateos y el redondeo por elemento.
 
 ### 4.4 Fechas de frontera
 
@@ -338,9 +350,8 @@ scope Test_Oracle_Canarias_W2CA13_Foster_Sharing_Zero:
 declaration scope Test_Oracle_Canarias_W2CA13_Foster_Days_180_Sharing_Three:
   output result scope Canarias_foster_care_and_childcare_deductions.CanariasFosterCareDeduction
 scope Test_Oracle_Canarias_W2CA13_Foster_Days_180_Sharing_Three:
-  # Los dos prorrateos a la vez, compuestos en decimal:
-  # 330,00 × (180 ÷ 365) ÷ 3 = 54,2465753… → 54,25 (y no 330 × 180 ÷ 365 = 162,74 → 54,25 por dos
-  # redondeos, que aquí coincide pero no tiene por qué).
+  # Los dos prorrateos a la vez, compuestos en decimal y convertidos una sola vez:
+  # 330,00 × (180 ÷ 365) ÷ 3 = 54,2465753… → 54,25.
   definition result.fostered_minors equals
       [Canarias_foster_care_and_childcare_deductions.CanariasFosteredMinor { -- foster_care_days_in_period: 180 -- adopted_within_period: false -- taxpayers_sharing_deduction: 3 }]
   assertion result.foster_care_deduction = $54.25
@@ -430,7 +441,7 @@ scope Test_Oracle_Canarias_W2CA13_Foster_Two_Minors_Both_Adopted:
   assertion result.foster_care_deduction = $0.00
 ```
 
-### 5.D Acogimiento: lista vacía, varios menores y redondeo del total
+### 5.D Acogimiento: lista vacía, varios menores y redondeo por menor
 
 ```catala
 #[test]
@@ -474,14 +485,16 @@ scope Test_Oracle_Canarias_W2CA13_Foster_Three_Minors_Mixed_Sharing:
 declaration scope Test_Oracle_Canarias_W2CA13_Foster_Two_Minors_150_Days_Single_Rounding:
   output result scope Canarias_foster_care_and_childcare_deductions.CanariasFosterCareDeduction
 scope Test_Oracle_Canarias_W2CA13_Foster_Two_Minors_150_Days_Single_Rounding:
-  # Redondeo único del resultado legal (ADR 003 §3.c.1 y §3.d): la deducción es la suma de los
-  # importes en decimal, 2 × (330,00 × 150 ÷ 365) = 2 × 135,6164383… = 271,2328767… → 271,23.
-  # Redondear menor a menor daría 135,62 + 135,62 = 271,24: un céntimo de diferencia que este
-  # caso discrimina a propósito.
+  # Redondeo único por menor (ADR 003 §3.c.2 y `rounding_notes` congeladas: «una sola vez por
+  # menor»): el art. 11 bis.1 prorratea «la cuantía de la deducción» de cada menor, así que cada
+  # importe se convierte a céntimos una vez — 330,00 × 150 ÷ 365 = 135,6164383… → 135,62 — y la
+  # suma de importes en `money` es exacta: 135,62 + 135,62 = 271,24.
+  # Un solo redondeo sobre la suma exacta 271,2328767… daría 271,23: el céntimo que este caso
+  # discrimina a propósito, y el que descarta arrastrar el total en `decimal`.
   definition result.fostered_minors equals
       [Canarias_foster_care_and_childcare_deductions.CanariasFosteredMinor { -- foster_care_days_in_period: 150 -- adopted_within_period: false -- taxpayers_sharing_deduction: 1 };
        Canarias_foster_care_and_childcare_deductions.CanariasFosteredMinor { -- foster_care_days_in_period: 150 -- adopted_within_period: false -- taxpayers_sharing_deduction: 1 }]
-  assertion result.foster_care_deduction = $271.23
+  assertion result.foster_care_deduction = $271.24
 ```
 
 ### 5.E Guarderías: el 18 % y el tope de `$530.00` por descendiente (art. 12.1)
@@ -1110,7 +1123,7 @@ scope Test_Oracle_Canarias_W2CA13_Negative_Bases:
   assertion result.childcare_deduction = $180.00
 ```
 
-### 5.J Guarderías: lista vacía, varios descendientes y redondeo del total
+### 5.J Guarderías: lista vacía, varios descendientes y redondeo por descendiente
 
 ```catala
 #[test]
@@ -1207,17 +1220,18 @@ scope Test_Oracle_Canarias_W2CA13_Two_Children_Mixed_Sharing:
 declaration scope Test_Oracle_Canarias_W2CA13_Two_Children_Single_Rounding:
   output result scope Canarias_foster_care_and_childcare_deductions.CanariasChildcareDeduction
 scope Test_Oracle_Canarias_W2CA13_Two_Children_Single_Rounding:
-  # Redondeo único del resultado legal (ADR 003 §3.c.1 y §3.d): cada descendiente da
-  # 18 % × 1.234,57 = 222,2226, y la deducción es la suma en decimal 444,4452 → 444,45.
-  # Redondear descendiente a descendiente daría 222,22 + 222,22 = 444,44: el céntimo que este caso
-  # discrimina a propósito.
+  # Redondeo único por descendiente (ADR 003 §3.c.2 y `rounding_notes` congeladas): el tope del
+  # art. 12.1 es «por cada descendiente», así que cada importe se convierte a céntimos una vez —
+  # 18 % × 1.234,57 = 222,2226 → 222,22 — y la suma en `money` es exacta: 222,22 + 222,22 = 444,44.
+  # Un solo redondeo sobre la suma exacta 444,4452 daría 444,45: el céntimo que este caso
+  # discrimina a propósito, y el que descarta arrastrar el total en `decimal`.
   definition result.childcare_expenses equals
       [Canarias_foster_care_and_childcare_deductions.CanariasChildcareExpense { -- deductible_expenses: $1,234.57 -- months_meeting_requirements: 12 -- taxpayers_sharing_deduction: 1 };
        Canarias_foster_care_and_childcare_deductions.CanariasChildcareExpense { -- deductible_expenses: $1,234.57 -- months_meeting_requirements: 12 -- taxpayers_sharing_deduction: 1 }]
   definition result.general_tax_base equals $0.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
-  assertion result.childcare_deduction = $444.45
+  assertion result.childcare_deduction = $444.44
 ```
 
 ### 5.K Guarderías: las fechas que deciden los meses (29 de febrero y 1 de enero)
@@ -1306,7 +1320,7 @@ scope Test_Oracle_Canarias_W2CA13_Child_Turns_Three_On_January_1:
 | `Foster_Empty_List` | — | — | — | suma vacía | $0.00 |
 | `Foster_Three_Minors_Full_Period` | 365 ×3 | no | 1 | 330,00 × 3 | $990.00 |
 | `Foster_Three_Minors_Mixed_Sharing` | 365/365/100 | no | 1/2/2 | 330,00 + 165,00 + 45,2054… | $540.21 |
-| `Foster_Two_Minors_150_Days_Single_Rounding` | 150/150 | no | 1/1 | 2 × 135,6164… = 271,2328… | $271.23 |
+| `Foster_Two_Minors_150_Days_Single_Rounding` | 150/150 | no | 1/1 | 135,6164… → 135,62 cada uno = 271,24 | $271.24 |
 
 ### Guarderías (art. 12)
 
@@ -1360,7 +1374,7 @@ scope Test_Oracle_Canarias_W2CA13_Child_Turns_Three_On_January_1:
 | `Two_Children_Both_Above_Cap` | 3.000,00 y 4.000,00 | 12 | 1 | 0 / ind. | 530,00 + 530,00 | $1,060.00 |
 | `Two_Children_Mixed_Months` | 1.000,00 ×2 | 12 y 6 | 1 | 0 / ind. | 180,00 + 90,00 | $270.00 |
 | `Two_Children_Mixed_Sharing` | 1.000,00 y 3.000,00 | 12 | 1 y 2 | 0 / ind. | 180,00 + 265,00 | $445.00 |
-| `Two_Children_Single_Rounding` | 1.234,57 ×2 | 12 | 1 | 0 / ind. | 2 × 222,2226 = 444,4452 | $444.45 |
+| `Two_Children_Single_Rounding` | 1.234,57 ×2 | 12 | 1 | 0 / ind. | 222,2226 → 222,22 cada uno = 444,44 | $444.44 |
 | `Child_Born_29_February` | 1.000,00 | 12 | 1 | 0 / ind. | 180,00 × 12 ÷ 12 | $180.00 |
 | `Child_Turns_Three_On_January_1` | 1.000,00 | 0 | 1 | 0 / ind. | 180,00 × 0 ÷ 12 | $0.00 |
 
@@ -1368,12 +1382,15 @@ scope Test_Oracle_Canarias_W2CA13_Child_Turns_Three_On_January_1:
 
 Se detallan en `docs/ticket_reports/W2-CA-13__oracle.json` (`open_doubts`). En resumen:
 
-1. **Redondeo por menor o por resultado legal.** Las `rounding_notes` del fragmento del Planner dicen
-   que el importe «se convierte a `money` una sola vez **por menor**», mientras que ADR 003 §3.c.1 y
-   §3.d piden una sola conversión por resultado legal. Los dos casos con dos elementos
-   (`Foster_Two_Minors_150_Days_Single_Rounding` → 271,23 frente a 271,24 y
-   `Two_Children_Single_Rounding` → 444,45 frente a 444,44) siguen el ADR y quedan como guarda del
-   céntimo.
+1. **Redondeo por menor o por resultado legal: resuelto por menor.** Las `rounding_notes` del
+   fragmento del Planner dicen que el importe «se convierte a `money` una sola vez **por menor**», y
+   ADR 003 §3.c.2 admite un `money` intermedio cuando el importe intermedio es él mismo un importe
+   legal — que es el caso: el art. 11 bis.1 define «la cuantía de la deducción» **por cada menor** y
+   el art. 12.1 pone el tope de 530,00 «**por cada descendiente**». La regla de §3.c.1 y §3.d es para
+   una sola magnitud compuesta, no para la suma de varios derechos independientes. Los dos casos con
+   dos elementos fijan esa lectura (`Foster_Two_Minors_150_Days_Single_Rounding` = 135,62 + 135,62 =
+   **271,24** y `Two_Children_Single_Rounding` = 222,22 + 222,22 = **444,44**), que es la que separa
+   el redondeo por elemento del arrastre del total en `decimal` (271,23 y 444,45).
 2. **`taxpayers_sharing_deduction = 0`.** La spec congelada no le impone la precondición «entero >= 1»
    que sí lleva el art. 11 bis.3 («dos o más contribuyentes»). Se prueba `Integer.max of (n, 1)`, que
    no reparte ni anula, y no un resultado legal aseverable distinto.

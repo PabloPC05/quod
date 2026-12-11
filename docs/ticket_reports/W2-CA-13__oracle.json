@@ -73,8 +73,8 @@
       "adr": "003"
     },
     {
-      "article": "12",
-      "summary": "Cadena de cálculo en decimal con un solo redondeo por resultado legal (ADR 003 §3.c.1 y §3.d): 2 × (330,00 × 150 ÷ 365) = 271,23 (Foster_Two_Minors_150_Days_Single_Rounding) y 2 × 222,2226 = 444,45 (Two_Children_Single_Rounding). Redondear elemento a elemento daría 271,24 y 444,44; estos dos casos son la guarda del céntimo.",
+      "article": "11 bis.1 y 12.1",
+      "summary": "Redondeo a céntimos una sola vez por elemento (ADR 003 §3.c.2 y `rounding_notes` congeladas del Planner: «se convierten a `money` una sola vez por menor»). Cada importe es él mismo un importe legal —el art. 11 bis.1 define «la cuantía de la deducción» por cada menor y el art. 12.1 pone el tope de 530 euros «por cada descendiente»—, y la suma de importes en `money` es exacta: 135,62 + 135,62 = 271,24 (Foster_Two_Minors_150_Days_Single_Rounding) y 222,22 + 222,22 = 444,44 (Two_Children_Single_Rounding). Arrastrar el total en `decimal` y redondear una sola vez daría 271,23 y 444,45; esos dos casos discriminan el céntimo a propósito. Corregido en la verificación ciega de la ronda 2: los valores anteriores aplicaban §3.c.1/§3.d, que rigen una sola magnitud compuesta y no la suma de derechos independientes.",
       "adr": "003"
     },
     {
@@ -96,8 +96,8 @@
   "open_doubts": [
     {
       "article": "11 bis.1 y 12.1",
-      "summary": "Redondeo por elemento o por resultado legal: las rounding_notes del fragmento del Planner dicen que el importe «se convierte a money una sola vez por menor», mientras ADR 003 §3.c.1 y §3.d piden una sola conversión por resultado legal. Los casos Foster_Two_Minors_150_Days_Single_Rounding (271,23 frente a 271,24) y Two_Children_Single_Rounding (444,45 frente a 444,44) siguen el ADR; si el Coder redondea por menor, la diferencia es un céntimo y hay que decidir cuál de las dos reglas manda antes de fusionar.",
-      "severity": "media",
+      "summary": "Redondeo por elemento: resuelto, sin ADR nuevo. Las `rounding_notes` del fragmento del Planner mandan convertir a `money` «una sola vez por menor» y ADR 003 §3.c.2 admite el `money` intermedio cuando el importe intermedio es él mismo un importe legal, que es el caso (art. 11 bis.1 por menor y art. 12.1 «por cada descendiente»). Queda como duda documental la redacción de AGENTS.md §5.4 y ADR 003 §3.c.1/§3.d, que se leen como «una sola conversión por resultado» y en esta suma de derechos independientes se aplican por elemento; si el Integrador quiere fijarlo por escrito, basta una frase en ADR 003 §3.c.2.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
@@ -130,6 +130,21 @@
       "command": "python3 (recomputa a mano los 73 valores esperados del fichero desde las fórmulas del BOE y los compara con las aserciones escritas)",
       "status": "ok",
       "duration_seconds": 1
+    },
+    {
+      "command": "git worktree de mktemp + rama wave2/W2-CA-13/coder, sin abrir su módulo: clerk test --backend python src/ccaa/tests/test_canarias_foster_care_and_childcare_deductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 180
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_canarias_foster_care_and_childcare_deductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 240
+    },
+    {
+      "command": "clerk test --backend c src/ccaa/tests/test_canarias_foster_care_and_childcare_deductions_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 250
     },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
