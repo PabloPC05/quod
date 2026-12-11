@@ -164,7 +164,7 @@ rompe.
 ### 3.1 El tipo del 15 % y el redondeo al céntimo (individual, sin discapacidad)
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Fifteen_Percent_Of_Zero_Is_Zero:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Fifteen_Percent_Of_Zero_Is_Zero:
@@ -177,7 +177,7 @@ scope Test_Oracle_Cantabria_CB09_Fifteen_Percent_Of_Zero_Is_Zero:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_One_Cent_Of_Works_Rounds_To_Zero:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_One_Cent_Of_Works_Rounds_To_Zero:
@@ -190,7 +190,7 @@ scope Test_Oracle_Cantabria_CB09_One_Cent_Of_Works_Rounds_To_Zero:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Thirty_Cents_Half_Cent_Rounds_Up:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Thirty_Cents_Half_Cent_Rounds_Up:
@@ -203,7 +203,7 @@ scope Test_Oracle_Cantabria_CB09_Thirty_Cents_Half_Cent_Rounds_Up:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Fifteen_Percent_Of_One_00:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Fifteen_Percent_Of_One_00:
@@ -215,7 +215,7 @@ scope Test_Oracle_Cantabria_CB09_Fifteen_Percent_Of_One_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_One_Ten_Half_Cent_Rounds_Up:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_One_Ten_Half_Cent_Rounds_Up:
@@ -228,7 +228,7 @@ scope Test_Oracle_Cantabria_CB09_One_Ten_Half_Cent_Rounds_Up:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Thirty_Three_33_Half_Cent_Rounds_Up:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Thirty_Three_33_Half_Cent_Rounds_Up:
@@ -240,7 +240,7 @@ scope Test_Oracle_Cantabria_CB09_Thirty_Three_33_Half_Cent_Rounds_Up:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_One_Hundred_15_00:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_One_Hundred_15_00:
@@ -252,7 +252,7 @@ scope Test_Oracle_Cantabria_CB09_One_Hundred_15_00:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_One_Hundred_Ten_Half_Cent_Rounds_Up:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_One_Hundred_Ten_Half_Cent_Rounds_Up:
@@ -264,7 +264,7 @@ scope Test_Oracle_Cantabria_CB09_One_Hundred_Ten_Half_Cent_Rounds_Up:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_One_Twenty_Three_45_Three_Quarters:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_One_Twenty_Three_45_Three_Quarters:
@@ -276,7 +276,7 @@ scope Test_Oracle_Cantabria_CB09_One_Twenty_Three_45_Three_Quarters:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_One_Thousand_150_00:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_One_Thousand_150_00:
@@ -291,7 +291,7 @@ scope Test_Oracle_Cantabria_CB09_One_Thousand_150_00:
 ### 3.2 Frontera del tope de 1.000,00 (individual, sin discapacidad)
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Cap_1000_One_Cent_Below_999_99:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Cap_1000_One_Cent_Below_999_99:
@@ -304,7 +304,7 @@ scope Test_Oracle_Cantabria_CB09_Cap_1000_One_Cent_Below_999_99:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Cap_1000_Exact_6666_66:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Cap_1000_Exact_6666_66:
@@ -317,7 +317,7 @@ scope Test_Oracle_Cantabria_CB09_Cap_1000_Exact_6666_66:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Cap_1000_At_6666_67:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Cap_1000_At_6666_67:
@@ -330,7 +330,7 @@ scope Test_Oracle_Cantabria_CB09_Cap_1000_At_6666_67:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Cap_1000_First_Cent_Cut:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Cap_1000_First_Cent_Cut:
@@ -343,7 +343,7 @@ scope Test_Oracle_Cantabria_CB09_Cap_1000_First_Cent_Cut:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Cap_1000_Far_Above_66666_66:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Cap_1000_Far_Above_66666_66:
@@ -359,7 +359,7 @@ scope Test_Oracle_Cantabria_CB09_Cap_1000_Far_Above_66666_66:
 ### 3.3 El incremento de 500 en tributación individual (umbral del 65 %)
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Individual_No_Disability_Cap_1000:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Individual_No_Disability_Cap_1000:
@@ -372,7 +372,7 @@ scope Test_Oracle_Cantabria_CB09_Individual_No_Disability_Cap_1000:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Individual_One_Disabled_Cap_1500:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Individual_One_Disabled_Cap_1500:
@@ -385,7 +385,7 @@ scope Test_Oracle_Cantabria_CB09_Individual_One_Disabled_Cap_1500:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Individual_Two_Disabled_Cap_Still_1500:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Individual_Two_Disabled_Cap_Still_1500:
@@ -400,7 +400,7 @@ scope Test_Oracle_Cantabria_CB09_Individual_Two_Disabled_Cap_Still_1500:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Individual_Three_Disabled_Cap_Still_1500:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Individual_Three_Disabled_Cap_Still_1500:
@@ -413,7 +413,7 @@ scope Test_Oracle_Cantabria_CB09_Individual_Three_Disabled_Cap_Still_1500:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Individual_Negative_Count_Cap_1000:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Individual_Negative_Count_Cap_1000:
@@ -426,7 +426,7 @@ scope Test_Oracle_Cantabria_CB09_Individual_Negative_Count_Cap_1000:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_One_Cent_Below:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_One_Cent_Below:
@@ -439,7 +439,7 @@ scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_One_Cent_Below:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_Half_Cent_Below:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_Half_Cent_Below:
@@ -451,7 +451,7 @@ scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_Half_Cent_Below:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_Exact:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_Exact:
@@ -463,7 +463,7 @@ scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_Exact:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_One_Cent_Above:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_One_Cent_Above:
@@ -476,7 +476,7 @@ scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_One_Cent_Above:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_Quarter_Cent_Above:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_Quarter_Cent_Above:
@@ -488,7 +488,7 @@ scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_Quarter_Cent_Above:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_Far_Above:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_Far_Above:
@@ -502,7 +502,7 @@ scope Test_Oracle_Cantabria_CB09_Individual_Cap_1500_Far_Above:
 ### 3.4 Tope y frontera de la tributación conjunta (1.500,00)
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_One_Cent_Below:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_One_Cent_Below:
@@ -515,7 +515,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_One_Cent_Below:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_Exact:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_Exact:
@@ -527,7 +527,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_Exact:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_Round_To_Cap:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_Round_To_Cap:
@@ -539,7 +539,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_Round_To_Cap:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_One_Cent_Above:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_One_Cent_Above:
@@ -551,7 +551,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_One_Cent_Above:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_Far_Above:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_Far_Above:
@@ -565,7 +565,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Cap_1500_Far_Above:
 ### 3.5 Incremento acumulativo de 500 por declarante en tributación conjunta
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_Below:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_Below:
@@ -578,7 +578,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_Below:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_Exact:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_Exact:
@@ -590,7 +590,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_Exact:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_Above:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_Above:
@@ -603,7 +603,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_Above:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_First_Cent_Cut:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_First_Cent_Cut:
@@ -616,7 +616,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_First_Cent_Cut:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_Far_Above:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_Far_Above:
@@ -628,7 +628,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_One_Disabled_Cap_2000_Far_Above:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Two_Disabled_Cap_2500_Below:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Two_Disabled_Cap_2500_Below:
@@ -641,7 +641,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Two_Disabled_Cap_2500_Below:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Two_Disabled_Cap_2500_Exact:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Two_Disabled_Cap_2500_Exact:
@@ -653,7 +653,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Two_Disabled_Cap_2500_Exact:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Two_Disabled_Cap_2500_First_Cent_Cut:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Two_Disabled_Cap_2500_First_Cent_Cut:
@@ -665,7 +665,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Two_Disabled_Cap_2500_First_Cent_Cut:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Two_Disabled_Cap_2500_Far_Above:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Two_Disabled_Cap_2500_Far_Above:
@@ -677,7 +677,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Two_Disabled_Cap_2500_Far_Above:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Three_Disabled_Cap_3000_Below:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Three_Disabled_Cap_3000_Below:
@@ -690,7 +690,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Three_Disabled_Cap_3000_Below:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Three_Disabled_Cap_3000_Exact:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Three_Disabled_Cap_3000_Exact:
@@ -702,7 +702,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Three_Disabled_Cap_3000_Exact:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Three_Disabled_Cap_3000_One_Cent_Above:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Three_Disabled_Cap_3000_One_Cent_Above:
@@ -714,7 +714,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Three_Disabled_Cap_3000_One_Cent_Above:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Five_Disabled_Cap_4000_Exact:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Five_Disabled_Cap_4000_Exact:
@@ -727,7 +727,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Five_Disabled_Cap_4000_Exact:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Five_Disabled_Cap_4000_Far_Above:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Five_Disabled_Cap_4000_Far_Above:
@@ -739,7 +739,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Five_Disabled_Cap_4000_Far_Above:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Joint_Negative_Count_Cap_1500:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Joint_Negative_Count_Cap_1500:
@@ -754,7 +754,7 @@ scope Test_Oracle_Cantabria_CB09_Joint_Negative_Count_Cap_1500:
 ### 3.6 Clase de entrada `negative_money`: el suelo de `$0`
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Negative_One_Cent_Floor_Zero:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Negative_One_Cent_Floor_Zero:
@@ -767,7 +767,7 @@ scope Test_Oracle_Cantabria_CB09_Negative_One_Cent_Floor_Zero:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Negative_One_Thousand_Floor_Zero:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Negative_One_Thousand_Floor_Zero:
@@ -779,7 +779,7 @@ scope Test_Oracle_Cantabria_CB09_Negative_One_Thousand_Floor_Zero:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Negative_Base_With_Disability_Floor_Zero:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Negative_Base_With_Disability_Floor_Zero:
@@ -792,7 +792,7 @@ scope Test_Oracle_Cantabria_CB09_Negative_Base_With_Disability_Floor_Zero:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Negative_Base_Joint_Floor_Zero:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Negative_Base_Joint_Floor_Zero:
@@ -804,7 +804,7 @@ scope Test_Oracle_Cantabria_CB09_Negative_Base_Joint_Floor_Zero:
 ```
 
 ```catala
-##[test]
+#[test]
 declaration scope Test_Oracle_Cantabria_CB09_Negative_Base_Joint_With_Disability_Floor_Zero:
   output result scope Cantabria_home_improvement_deduction.CantabriaHomeImprovementDeduction
 scope Test_Oracle_Cantabria_CB09_Negative_Base_Joint_With_Disability_Floor_Zero:
