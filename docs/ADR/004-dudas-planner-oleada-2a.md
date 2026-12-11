@@ -123,6 +123,12 @@ Cruce de W2-CV-20. La spec congelada pedía a la vez el redondeo único (sus `ro
 
 **Caso de control:** inversión de 21.999,92 euros, sin subvención y con las condiciones del número 2: **9.899,96**.
 
+### 11. Comunitat Valenciana, art. 4.Uno.ac), ad) y ae): se prorratea la base y el límite es por contribuyente (W2-CV-22 y W2-CV-18)
+
+Cruces de W2-CV-22 y W2-CV-18. Las letras ac) y ad) dicen «la base de la deducción se prorrateará entre ellos por partes iguales» y «El límite de deducción se establecerá por contribuyente» (`sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md`, líneas 694, 720 y 722), y la letra ae).3.º tiene la misma estructura. La segunda `rounding_notes` de W2-CV-22 decía lo contrario: el porcentaje y el tope de 150 euros antes del prorrateo. **Decisión:** se sigue el texto. La deducción de cada declarante es `min(porcentaje × (base ÷ n); límite × coeficiente del art. 4.Cinco)`, con `n` acotado a 1 y toda la cadena en `decimal` con una sola conversión a `money`. No es el caso del ADR 007 §6 (Asturias), donde la ley prorratea «la deducción» ya topada. Se corrige la `rounding_notes` de W2-CV-22; la `catala-metadata` no cambia, y el Coder y el Oracle de los dos tickets ya implementan esta lectura.
+
+**Casos de control** (letra ad), base de 1.000,00, 15 %): un declarante: **150,00**; dos declarantes: **75,00** cada uno (15 % de 500,00, por debajo de su límite de 150,00).
+
 ## Consecuencias y pruebas asociadas (`tests/golden_aeat/`)
 
 - Los Coders y los Oracles de `W2-GA-04`, `W2-GA-02`, `W2-M-02`, `W2-M-03`, `W2-M-14`, `W2-GA-14`,

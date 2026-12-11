@@ -338,6 +338,24 @@ Cruce de W2-CL-11 (cola de Luffy). El art. 8.4 de la ley de Castilla y León ext
 
 **Caso de control** (W2-CL-11, inversión de 5.000,00, 10 % del capital, 3 años): sociedad de aportación que no cumple el 8.4 (`false`): **0,00**.
 
+#### 16. Castilla-La Mancha, W2-CM-09: los umbrales de la base liquidable son del art. 12 quater, y el tope prorrateado del art. 12 ter.2 va en `decimal` (sin recongelado de la `catala-metadata`)
+
+Cruce de W2-CM-09 (cola de Luffy). Dos puntos:
+
+- **Umbrales inalcanzables:** los `boundary_thresholds` de W2-CM-09 incluían 22.946 y 31.485 euros, que son la base **liquidable** del art. 12 quater.1.a) (`sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md`, línea 525). Ningún `scope` de W2-CM-09 recibe esa magnitud: sus arts. 12, 12 ter y 12 octies limitan la base **imponible** (12.500 / 25.000 y 27.000 / 36.000 euros). **Decisión:** los dos importes salen de los `boundary_thresholds` de W2-CM-09 y quedan solo en W2-CM-11, que es el ticket del art. 12 quater. Regla general: un umbral en dinero de un ticket tiene que poder alcanzarse con una entrada de su propia `catala-metadata` congelada.
+- **Tope del art. 12 ter.2:** las `rounding_notes` del ticket ya dicen que el art. 12 ter «compone en `decimal` el coeficiente del 15 %, la base acotada por el tope de la vivienda repartido por titularidad y la minoración por reinversión». **Decisión:** el tope de 180.000 euros repartido por titularidad no se redondea a `money`; se arrastra en `decimal` hasta la única conversión final (ADR 003 §3.d y ADR 004 §7). Un tope prorrateado es un importe calculado, no uno que la ley nombre.
+
+#### 17. Un fichero de tests que no ejecuta ningún caso no acredita nada (W2-CB-09)
+
+Cruce de W2-CB-09. El ticket es correcto, pero la duda del Oracle destapó un hueco del proceso: el Oracle de W2-CB-05 (`src/ccaa/tests/test_cantabria_foster_and_single_parent_deductions_oracle.catala_en.md`, ya fusionado en `feat/wave2b-luffy`) marca sus 35 casos con `##[test]`, que Catala no reconoce, y `clerk test` informa «0 fallos» sobre 0 casos ejecutados. **Decisión:**
+
+1. «Cero fallos» y «cero casos» son estados distintos: un fichero de tests solo acredita verificación si ejecuta al menos un caso en cada backend.
+2. El único marcador de test es `#[test]` dentro de un bloque catala. Cualquier variante (`##[test]`, `#[Test]`) en `src/**/tests/` es un error de formato.
+3. Puertas: `scripts/check_repo.py` falla si un `test_*.catala_en.md` de `src/` no tiene ningún `#[test]` dentro de un bloque catala o tiene una variante; `cross_check_wave2.py` marca como error un backend cuyo resumen trae `total == 0`.
+4. W2-CB-05 se reabre: se corrige el marcador y sus casos se cruzan con el Coder antes de integrar Cantabria en `main`.
+
+La duda de W2-CB-09 se cierra con esta cita (`needs_adr: false`): la regla es de proceso y no cambia el modelo.
+
 ## Consecuencias
 
 - **`open_doubts` cerradas.** D-10, D-11, D-12, D-IB-10, D-AS-07, D-AS-08, D-AS-12, D-AS-13 y D-CM-02 pasan a `needs_adr: false` con su `resolution` y su `adr`, y `planner_reading` queda marcada como lectura previa a este ADR.

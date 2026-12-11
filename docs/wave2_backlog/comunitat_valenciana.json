@@ -2599,7 +2599,7 @@
       ],
       "rounding_notes": [
         "Los cinco conceptos de la letra ac) se calculan por separado en `decimal` (porcentaje o cuantía con su propio máximo), se suman en `decimal` y se convierten a `money` una sola vez: redondear cada concepto daría hasta cinco céntimos de diferencia (ADR 003 §3.d.1).",
-        "En la letra ad) el porcentaje y el tope de 150 euros se aplican antes de la minoración del art. 4.Cinco y del prorrateo, todo en `decimal`."
+        "En las letras ac) y ad) se prorratea la base entre los declarantes con derecho y cada uno aplica después su porcentaje y su propio límite («El límite de deducción se establecerá por contribuyente»), con el coeficiente del art. 4.Cinco sobre el límite; toda la cadena en `decimal` y una sola conversión a `money` (ADR 004 §11 y ADR 003 §3.d.1)."
       ],
       "notes": [
         "Las dos letras comparten el mismo escalón de renta (60.000/78.000 euros, límite intacto por debajo de 54.000/72.000 y fórmula / 6.000), el límite por contribuyente y el prorrateo entre declarantes; por eso van en un ticket.",
