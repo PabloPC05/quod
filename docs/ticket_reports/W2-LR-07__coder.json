@@ -1,0 +1,90 @@
+{
+  "ticket_id": "W2-LR-07",
+  "role": "coder",
+  "module": "LaRioja_foster_care_deduction",
+  "thresholds_verified": [
+    "90 días",
+    "183 días",
+    "$0",
+    "$150.00",
+    "$300.00",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "32.4",
+      "summary": "«183 o más días» se modela como >= 183 y el tramo de 150 euros como > 90 días: el día exacto de cada umbral pertenece al tramo inferior y la frontera de los 183 devenga los 300 euros. Probado en 182, 183 y 184 días de una estancia y en 181, 182 y 183 días de la suma del grupo.",
+      "adr": "003"
+    },
+    {
+      "article": "32.4",
+      "summary": "El párrafo cuarto no concede una cuantía por menor a los acogimientos de 90 días o menos: agrupa sus períodos y aplica «la deducción correspondiente» a la suma como un solo importe, con los tramos del párrafo tercero (150 euros si la suma supera 90 sin llegar a 183 y 300 si alcanza 183). Lo fijan los tres ejemplos del Manual de Renta 2025: 40+40+40 = 120 dan 150 euros; 70+70+70 = 210 dan 300; 200 + 60 + 60 dan 300 + 150 = 450. Una suma de exactamente 90 días no devenga porque «sí supere» es > (ADR 003 §1.1).",
+      "adr": "003"
+    },
+    {
+      "article": "32.4",
+      "summary": "La adopción del menor por la misma familia dentro del período (párrafo quinto) se aplica menor a menor: el adoptado no devenga ni computa en la suma de estancias cortas, pero no anula la deducción de los demás. Se modela con la condición positiva del propio hecho dentro del cálculo de la cuantía de cada menor y no con una condición negativa que silencie un Conflict.",
+      "adr": null
+    },
+    {
+      "article": "32.4",
+      "summary": "Todo el cálculo se arrastra en decimal —cuantía por menor, cuantía del grupo y fracción del reparto— y se convierte a money una sola vez al cerrar el scope, con el suelo en $0 de toda deducción en cuota y cada sumando de días acotado con Integer.max para que un dato negativo fuera de dominio no reste.",
+      "adr": "003"
+    },
+    {
+      "article": "32.4",
+      "summary": "«Si se optase por declaraciones individuales, cada uno de los contribuyentes con derecho a la deducción se aplicará el 50 % de la misma»: la fracción es el reparto por partes iguales entre los contribuyentes con derecho, que en el caso ordinario de dos declarantes coincide exactamente con el 50 % del precepto —y por eso el Planner declara las dos entradas—, no existe en la declaración conjunta, se acota en [0, 1] y blinda el divisor con Integer.max. Probado con 1, 2 y 3 declarantes, en conjunta y con el divisor a cero.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "32.4",
+      "summary": "El precepto fija el 50 % para las declaraciones individuales, que es el reparto de dos contribuyentes con derecho, y la spec congelada pide además el número de contribuyentes como entrada. Se modela el reparto por partes iguales entre los que tienen derecho (1 / max(n, 1)), que reproduce el 50 % legal con dos declarantes; con tres o más el texto no dice si cada uno aplica su 50 % —lo que sumaría un 150 % de la deducción— o su parte alícuota. Falta contraste con Renta WEB o con una consulta de la Comunidad para el caso de más de dos contribuyentes con derecho sobre el mismo menor.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.4",
+      "summary": "El párrafo cuarto exige que la suma de los períodos de los distintos acogimientos «sí supere, al menos, dicho plazo» de 90 días; se lee como > por la regla del ADR 003 §1.1, de modo que una suma de exactamente 90 días no devenga nada. El Manual de Renta no publica ningún ejemplo con suma exacta de 90 días, así que la frontera queda fijada por lectura literal y pendiente de contraste.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_larioja_foster_care_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 270.85
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_foster_care_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.33
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.01
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.24
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.15
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-07 --role coder --base fd97b57",
+      "status": "ok",
+      "duration_seconds": 0.22
+    }
+  ]
+}
