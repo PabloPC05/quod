@@ -1,0 +1,127 @@
+{
+  "ticket_id": "W2-AS-14",
+  "role": "coder",
+  "module": "Asturias_housing_and_vehicle_deductions",
+  "thresholds_verified": [
+    "$250,000.00",
+    "$10,000.00",
+    "$50,000.00",
+    "$35,000.00",
+    "$45,000.00",
+    "5 %",
+    "10 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "14 decies.1 y .2",
+      "summary": "El derecho del art. 14 decies es disyuntivo: o la vivienda esta en un concejo en riesgo de despoblamiento o en crisis demografica, o concurre el supuesto del apartado 2 -colectivo de hasta 35 anos y valor del inmueble sin exceder de 250.000 euros-. El apartado 1 no mira el valor del inmueble, de modo que el tope de 250.000 euros solo condiciona el supuesto de fuera de los concejos; se prueba con una vivienda de 500.000 euros en concejo, que sigue dando derecho.",
+      "adr": "003"
+    },
+    {
+      "article": "14 decies.1",
+      "summary": "El 5 por ciento es el tipo base y el 10 por ciento una excepcion positiva del mismo cuando concurre el colectivo del porcentaje reforzado dentro de un concejo; fuera de los concejos el tipo sigue siendo el 5 por ciento y lo que cambia es la condicion del derecho. No hay condicion negativa en ninguna de las dos reglas.",
+      "adr": null
+    },
+    {
+      "article": "14 decies.4",
+      "summary": "La base maxima de 10.000 euros es una cota de la base -las cantidades invertidas en el ejercicio, con la amortizacion de prestamos hipotecarios incluida-, no un limite del importe deducible: la deduccion es el porcentaje sobre la base ya acotada.",
+      "adr": "003"
+    },
+    {
+      "article": "14 decies.5",
+      "summary": "El prorrateo se aplica a la base maxima, como dice el texto -la base maxima de la deduccion se prorratea por partes iguales-, de modo que la base de cada contribuyente es el minimo entre sus cantidades y su parte de los 10.000 euros. Es la misma regla de acotar antes y repartir despues del ADR 007 6 para el art. 14 de la certificacion forestal, y hace que la suma de las bases de todos los cotitulares no supere los 10.000 euros del apartado 4. Se prueba con dos y tres contribuyentes y con cantidades por debajo de la parte de la base maxima.",
+      "adr": "007"
+    },
+    {
+      "article": "14 decies.5",
+      "summary": "El limite de base imponible -35.000 euros en individual y 45.000 en conjunta- es la fila no supere U del ADR 003 1.1, es decir <=: las dos fronteras exactas dan derecho. Se mide sobre la suma de las bases imponibles general (art. 48 LIRPF) y del ahorro (art. 49 LIRPF), que entran como dos money separados, y una base general negativa se conserva con su signo.",
+      "adr": "003"
+    },
+    {
+      "article": "14 undecies.3",
+      "summary": "El orden del precepto es reducir y despues acotar: la base es min(50.000; max(0; cantidades - ayudas publicas)), no max(0; min(50.000; cantidades) - ayudas). Se prueba con una ayuda igual a las cantidades y con otra superior, que dejan la base y la deduccion en cero.",
+      "adr": "003"
+    },
+    {
+      "article": "14 decies y 14 undecies",
+      "summary": "Redondeo unico por deduccion: la base acotada, el porcentaje y el reparto se componen en decimal y la conversion a money se hace una sola vez con $1.00 * (...); las dos salidas se acotan despues en $0 porque ninguna deduccion en cuota puede ser negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "14 decies.5",
+      "summary": "El numero de contribuyentes que comparten la deduccion es una precondicion entero >= 1 y el divisor se blinda con Integer.max of (..., 1): con el divisor acotado la parte queda en (0, 1] y un cero fuera de contrato no divide por cero (clase zero_divisor).",
+      "adr": "003"
+    },
+    {
+      "article": "14 decies.3 y .6 a .8",
+      "summary": "El mantenimiento del domicilio fiscal tres anos, la acreditacion documental por factura y las condiciones de familia numerosa y monoparental -esta por remision al art. 12- son hechos y acreditaciones del llamador; el scope recibe el hecho en enhanced_percentage_condition_met y las cantidades que dan derecho.",
+      "adr": "003"
+    },
+    {
+      "article": "14 undecies.2, .4 y .5",
+      "summary": "El reparto potestativo por mitades entre conyuges en gananciales, las categorias del anexo I del Real Decreto 266/2021 y la exclusion de los vehiculos afectos a actividades economicas no se modelan: la spec congelada no declara entradas para ellos y el llamador entrega la mitad de las cantidades y el hecho del periodo en acquisition_within_deduction_period.",
+      "adr": "003"
+    },
+    {
+      "article": "14 undecies.1",
+      "summary": "El periodo del precepto es 2022 a 2026 segun la redaccion del art. 39.21 de la Ley 5/2025, de 31 de diciembre, del texto fijado; el Manual practico de Renta 2025 solo alcanza a 2024 y 2025 porque describe la redaccion anterior, y manda el texto fijado. El hecho entra como booleano y su frontera se prueba con una adquisicion fuera del periodo, que deja la deduccion en cero.",
+      "adr": null
+    },
+    {
+      "article": "14 decies y 14 undecies",
+      "summary": "Texto literal copiado de sources/ccaa/2026/asturias/BOE-A-2015-945.md:663-693 y :695-713 con check_legal_text.py --file en verde (19 parrafos revisados, 13 identicos byte a byte). Las diez notas <small> de consolidacion se transcriben sin el prefijo de cita del BOE porque > es la marca de codigo de Catala, igual que en src/lirpf/2026/state_deductions.catala_en.md.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 decies.1 y .2",
+      "summary": "La spec congelada entrega un solo booleano -enhanced_percentage_condition_met- para dos hechos que el texto separa: el colectivo del 10 por ciento del apartado 1 -hasta 35 anos, familia numerosa o monoparental- y la condicion del apartado 2, que solo alcanza a los contribuyentes de hasta 35 anos. El modelo aplica el booleano a los dos supuestos, asi que un miembro de familia numerosa fuera de los concejos daria derecho por el apartado 2 si el llamador pusiera el booleano a cierto. Para no inventar una entrada se documenta que el llamador debe pasar false cuando la vivienda este fuera de los concejos y el contribuyente no sea de hasta 35 anos; discriminar los dos hechos exigiria un re-congelado del Planner, no un cambio del Coder.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "14 decies.5",
+      "summary": "El Manual practico de Renta 2025, en la ficha de la deduccion, dice que en declaracion conjunta la base maxima no puede exceder de 10.000 euros, mientras que el apartado 5 manda prorratear la base maxima entre los contribuyentes con derecho por los mismos bienes. El modelo sigue la letra del precepto -prorrateo por numero de contribuyentes con derecho- y no topa la declaracion conjunta en 10.000 euros por si sola; si la unidad familiar tuviera dos contribuyentes con derecho, cada uno toma su mitad. No hay cita que desempate las dos lecturas y la spec congelada solo aporta taxpayers_sharing_deduction.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_housing_and_vehicle_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 9.86
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_housing_and_vehicle_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 65.99
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_housing_and_vehicle_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.43
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.55
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.38
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-14 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.17
+    }
+  ]
+}
