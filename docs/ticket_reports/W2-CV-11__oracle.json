@@ -1,0 +1,165 @@
+{
+  "ticket_id": "W2-CV-11",
+  "role": "oracle",
+  "module": "Valencia_home_lease_deductions",
+  "thresholds_verified": [
+    "35 años",
+    "65 %",
+    "33 %",
+    "20 %",
+    "25 %",
+    "30 %",
+    "10 %",
+    "50 kilómetros",
+    "$800.00",
+    "$950.00",
+    "$1,100.00",
+    "$224.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.n), párrafos 2.º y 3.º",
+      "summary": "Las tres «circunstancias personales» son un CONTEO, no tres deducciones: cero → 20 % y $800.00; una → 25 % y $950.00; «dos o más» → 30 % y $1,100.00, y no hay cuarto escalón (el caso de las tres condiciones a la vez da el mismo importe que el de dos). Se prueban las cuatro combinaciones: ninguna, sólo edad, sólo discapacidad, sólo violencia de género, dos y tres.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.n), párrafo 3.º, primer guion",
+      "summary": "«Tener una edad igual o inferior a 35 años» se modela como `taxpayer_age <= 35` (ADR 002 y ADR 003 §1.1, fila «igual o inferior»): 35 años cumple y 36 no. Se prueban 34, 35 y 36 con el mismo alquiler de $1,000.00 para que el escalón (25 % frente a 20 %) sea lo único que cambia.",
+      "adr": "002"
+    },
+    {
+      "article": "4.Uno.n), párrafo 3.º, segundo guion",
+      "summary": "La discapacidad es UNA condición aunque el precepto la enuncie con dos umbrales: `Between33And65` (la rama «intelectual o mental permanente igual o superior al 33 %») y `AtLeast65` (la rama «igual o superior al 65 %») dan las dos el escalón de una condición, no el de dos. La duda de que la enumeración `DisabilityLevel` no distinga la naturaleza del grado queda abierta en `open_doubts`.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.n), párrafos 2.º y 3.º, y 4.Cinco",
+      "summary": "Frontera de los tres límites en euros por el lado del tope, con el alquiler que lo alcanza: 800 ÷ 20 % = $4,000.00, 950 ÷ 25 % = $3,800.00 y 1,100 ÷ 30 % = $3,666.666…, de modo que se prueban $799.99 / $800.00 / $800.01 (20 % de $4,000.05), $949.99 / $950.00 / $950.01 (25 % de $3,800.05) y $1,099.99 / $1,100.00 / $1,100.01 (30 % de $3,666.70). En el escalón del 30 % el punto `u` no tiene alquiler exacto y se fija con el que redondea a él ($3,666.66 × 30 % = $1,099.9980).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.n), párrafo 6.º",
+      "summary": "«El límite de esta deducción se prorrateará por el número de días en que permanezca vigente el arrendamiento…»: el prorrateo es un único cociente sobre el LÍMITE y se arrastra en `decimal`. Casos: 183/365 → $401.10; 1/365 → $2.19; 0 días → $0.00; 366/366 → $800.00; 183/366 → $400.00; 365/366 → $797.81. El par 183/365 frente a 183/366 ($401.10 frente a $400.00) impide que el módulo fije el año en 365 días.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.n), párrafo 6.º, segunda frase",
+      "summary": "«el límite se prorrateará entre ellos por partes iguales» reparte el LÍMITE, no la deducción ya topada: 30 %, dos declarantes y $3,000.00 de alquiler dan `min($900.00; $1,100.00 ÷ 2) = $550.00`, mientras que repartir el resultado daría $450.00. También se prueban 3 declarantes ($366.67, un solo redondeo) y 4 ($200.00).",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.n) y 4.Uno.ñ) con 4.Cinco",
+      "summary": "El coeficiente minora el LÍMITE antes del prorrateo por días y del reparto entre declarantes, y no el resultado (ADR 005 §12): 20 % con coeficiente 0,5 y $3,000.00 da $400.00 (la lectura contraria daría $300.00) y en la ñ) el 10 % de $1,500.00 con 0,5 da $112.00 (la contraria, $75.00). La cadena completa —1.100,00 × 0,5 × 183 ÷ 366 ÷ 3 = $91.67 en la n) y 224,00 × 0,5 × 183 ÷ 365 ÷ 2 = $28.08 en la ñ)— se compone entera en `decimal` y se convierte a `money` una sola vez.",
+      "adr": "005"
+    },
+    {
+      "article": "4.Uno.n), requisitos 3.º y 4.º",
+      "summary": "`entitled_to_home_investment_deduction = true` (requisito 3.º) y `general_income_limit_met = false` (requisito 4.º) anulan la deducción por separado; se prueban cada uno en solitario, con lo demás cumplido y un alquiler cuyo 20 % ($200.00) no toca ningún tope, para que la anulación no se pueda confundir con un límite. El caso con los dos a la vez también da $0.00.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.ñ), párrafo 1.º y requisito 1.º",
+      "summary": "«el 10 % de las cantidades satisfechas …, con el límite de 224 euros» y «diste más de 50 kilómetros» estricto: 51 km cumple, 50 km no y 49 km tampoco. Frontera del tope con $223.99 / $224.00 / $224.01 (10 % de $2,240.10) y tope que muerde con $10,000.00. El reparto entre declarantes da $112.00 (2) y $74.67 (3) y el prorrateo por días $112.31 (183/365), $112.00 (183/366) y $0.61 (1/365).",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.ñ), requisito 2.º",
+      "summary": "`rent_reimbursed_by_employer = true` anula la deducción («no sean retribuidas por el empleador»), probado en solitario con la distancia y el límite de renta cumplidos.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.n) y 4.Uno.ñ), divisores",
+      "summary": "`taxpayers_sharing_deduction = 0` está fuera de dominio («Precondición: >= 1») y se blinda con `Integer.max of (n, 1)`: un divisor nulo no reparte, no anula, así que el límite queda íntegro ($800.00 en la n) y $224.00 en la ñ), la convención que ya usan W2-CV-04, W2-CV-08 y W2-M-17. `period_days = 0` NO se prueba —un período impositivo de cero días no existe y el cociente no está definido por el texto (ADR 003 §4.4)—; se prueba el mínimo del dominio (`period_days = 1`) y `lease_days_within_period = 0`, que sí es un supuesto real y da $0.00 sin cociente indefinido.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.n) y 4.Uno.ñ), suelo de la deducción",
+      "summary": "Suelo `$0` en las dos salidas (ADR 003 §4.1): un alquiler de -$1,000.00, otro de -$0.01, un coeficiente de -0,5 y un alquiler de $0.00 dan $0.00, y $0,01 de alquiler da $0.00 al céntimo (20 % de 0,01 = 0,002).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.n) y 4.Uno.ñ), redondeo",
+      "summary": "Un solo redondeo al céntimo y mitad al alza (ADR 003 §3.d.1, `Fiscal_types` §4): 25 % de $1,234.51 = 308,6275 → $308.63 y 30 % de $1,234.56 = 370,368 → $370.37; los casos de reparto y de prorrateo están elegidos para que redondear algún factor antes cambie el céntimo ($366.67 frente a $366.66, $74.67 frente a $74.66).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.n) y 4.Uno.ñ), escala y excepciones",
+      "summary": "Ninguna de las dos letras contiene tipos de gravamen ni tramos, así que no hay escala autonómica que comprobar en este ticket: el «apartado cuatro» sólo aporta el umbral de renta, que llega resuelto en `general_income_limit_met`. Sus requisitos son copulativos y ninguna frase hace prevalecer un supuesto sobre otro, así que no hay `label`/`exception` que probar; cada requisito se prueba fallando en solitario.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.n) y 4.Uno.ñ), hechos del llamador",
+      "summary": "No se prueban, porque la interfaz congelada no los recibe: la fecha del contrato posterior al 23 de abril de 1998 y su duración mínima de un año, la titularidad de otra vivienda a menos de 50 km durante la mitad del período (con la excepción de la Entidad Valenciana de Vivienda y Suelo y la regla de la mujer víctima de violencia de género) y que la vivienda radique en la Comunitat Valenciana. Quien invoca los dos `scope` afirma que concurren (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "cierre del ticket (medida del Oracle)",
+      "summary": "Los 71 casos del fichero se recalcularon a mano desde el texto fijado sin ejecutar el módulo, y el fichero pasa `clerk typecheck` sin una sola advertencia propia (el log del typecheck del proyecto no menciona el fichero de tests en ninguna línea). No se ha leído el módulo del Coder ni su test: el cruce contra la implementación es el de la auditoría *streaming*.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Uno.n), párrafo 3.º, segundo guion",
+      "summary": "La spec congelada recibe `disability_level content Fiscal_types.DisabilityLevel`, cuya banda `Between33And65` significa «grado de discapacidad entre el 33 % y el 65 %», pero el texto de la letra n) NO concede el escalón del 25 % por cualquier grado del 33 %: exige «un grado de discapacidad igual o superior al 65 %, o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %». Con la interfaz congelada, un contribuyente con un 40 % físico —que el texto excluye— entra como `Between33And65` y cobra el escalón de una condición ($250.00 en el caso de $1,000.00 del fichero) donde la ley da $200.00. Es el mismo defecto que el ADR 005 §19 ya detectó y corrigió para la letra h) de esta misma ley y con la misma literalidad, recongelando `ValenciaAscendantWithDeduction` con `permanent_intellectual_or_mental_disability content boolean`; la letra n) se congeló sin ese booleano. La duda no se puede cerrar ni con un test (no hay campo donde hacerla fallar) ni con el ADR 003: hace falta enmendar la spec congelada de W2-CV-11 siguiendo el ADR 005 §19. Mientras no se enmiende, el caso `Disability_Between33And65_One_Condition` de este fichero fija la única lectura que la interfaz admite —`Between33And65` se entrega sólo cuando concurre la rama intelectual o mental— y un cambio de la interfaz obligará a reescribirlo.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "4.Uno.n), párrafo 6.º, primera frase",
+      "summary": "El prorrateo por días cuenta los días «en que permanezca vigente el arrendamiento … y en que se cumplan las circunstancias personales requeridas para la aplicación de los distintos porcentajes», es decir la intersección de las dos cosas, y la spec la recibe en un único entero `lease_days_within_period` con un único `applicable_percentage`. Si dentro del período cambian las circunstancias (el arrendatario cumple 36 años, se reconoce la discapacidad o cesa la situación de violencia de género) la ley aplica porcentajes distintos a tramos distintos de días y el modelo sólo puede expresar uno: el llamador tiene que segmentar el año y sumar los dos importes por su cuenta, cosa que ni la spec ni el ADR dicen. Afecta a los casos límite del año en que se cruza la frontera de los 35 años, que es el ejercicio en que más se usa la deducción.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.ñ), requisito 1.º",
+      "summary": "«diste más de 50 kilómetros» se recibe como `distance_from_previous_residence_km content integer`, pero la distancia real entre dos municipios casi nunca es entera: quien llama tiene que redondear o truncar y la spec no dice cuál, y la frontera es justo la del requisito (50,4 km truncado a 50 deniega la deducción). Ningún ADR trata las magnitudes en kilómetros. Se prueba la frontera con 49, 50 y 51 km, que es lo único que el tipo admite, y la duda queda para el ADR que fije el redondeo de la distancia.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.n) y 4.Uno.ñ), divisores",
+      "summary": "El backlog declara `zero_divisor_fields: [\"period_days\", \"taxpayers_sharing\"]` y `edge_classes_strict: true`, pero la spec congelada pone a `period_days` la precondición «> 0»: la clase `zero_divisor` no se puede evidenciar sobre ese campo sin salirse del dominio declarado. Se evidencia con `taxpayers_sharing_deduction = 0` (que sí es un valor con lectura acordada: un divisor nulo no reparte) y se prueba el mínimo `period_days = 1`, siguiendo a W2-CV-04, que ya dejó anotada la misma tensión. Si el Planner quiere la evidencia literal de `period_days = 0`, tiene que quitar la precondición y decidir qué devuelve el cociente.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.n) y 4.Uno.ñ), compatibilidad",
+      "summary": "Las dos letras se declaran expresamente compatibles, pero la compatibilidad se resuelve en el módulo que suma la cuota íntegra autonómica y no en estos dos `scope`: aquí sólo se pueden fijar los dos importes por separado. Queda anotado para que el ticket que agregue la cuota pruebe la suma de las dos con un mismo contribuyente, que es el único sitio donde la compatibilidad puede fallar.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 188
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 76
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-11 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/tests/test_valencia_home_lease_deductions_oracle.catala_en.md",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
