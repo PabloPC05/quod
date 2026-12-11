@@ -70,11 +70,14 @@ Decisiones de modelado que la letra de los artículos no cierra y que se aplican
 8. **Sin el límite de renta no hay deducción, y eso se dice con `label`/`exception`.** La regla base
    del importe es `$0` con su etiqueta y la concede una excepción con la condición positiva de la
    letra b); no se silencia ningún conflicto con una condición negativa (AGENTS.md §1.2).
-9. **Redondeo único por sumando (ADR 003 §3.d.1 y §4.1).** El 15 por 100 del gasto, el tope por hijo
-   y la parte del prorrateo se componen en `decimal` y la conversión a `money` es una sola por hijo;
-   los sumandos ya en céntimos se agregan con `Money.sum`, que no vuelve a redondear. Cada sumando se
-   acota en `$0` con `Decimal.max of 0.0` antes de dividir y con `Money.max of $0` después, y el
-   total también: una deducción en cuota no es una minoración negativa.
+9. **Redondeo único al final (ADR 003 §3.d.1 y §4.1).** El 15 por 100 del gasto, el tope por hijo y
+   la parte del prorrateo se componen en `decimal`, los sumandos se agregan en `decimal` con
+   `Decimal.sum` y la conversión a `money` es una sola, al cerrar la suma: es el único redondeo del
+   resultado legal, que es la deducción del declarante y no cada parte. Con cuotas no exactas la
+   diferencia es un céntimo —dos hijos con 250,00 ÷ 3 cada uno suman 166,666… y dan 166,67, no
+   los 166,66 de redondear cada sumando—. Cada sumando se acota en `0.0` con `Decimal.max of 0.0`
+   antes de dividir y el total en `$0` después: una deducción en cuota no es una minoración
+   negativa.
 10. **Divisor acotado a 1.** `taxpayers_sharing_deduction` es el número de contribuyentes con derecho
     a la deducción de ese hijo y su dominio es 1 o más; un 0 es un error del llamador (ADR 003 §4.4)
     que el módulo blinda con `Integer.max` para no dividir por cero.
@@ -233,29 +236,30 @@ scope AragonChildcareDeduction:
   # el límite que le corresponde —250 euros, 125 si cumple los 3 años en el período— y prorrateado
   # por partes iguales entre los contribuyentes con quienes convive (notas 1, 5 y 6).
   #
-  # El 15 por 100, el tope de cada hijo y la parte del prorrateo se componen en `decimal` y la
-  # conversión a `money` es una sola por hijo, de modo que el tope no redondea dos veces y la suma
-  # se hace sobre céntimos exactos (nota 9 y ADR 003 §3.d.1). Un gasto negativo del llamador se
-  # acota en `0.0` antes de dividir y el sumando en `$0` después, y el total también: una deducción
-  # en cuota nunca resta (ADR 003 §4.1). El divisor se acota a 1 porque la precondición «>= 1» es
-  # del llamador (nota 10 y ADR 003 §4.4).
+  # El 15 por 100, el tope legal de cada hijo y la parte del prorrateo se componen en `decimal`, los
+  # sumandos se agregan también en `decimal` y la conversión a `money` es una sola, al cerrar la
+  # suma: el resultado legal es la deducción del declarante y su único redondeo (nota 9 y ADR 003
+  # §3.d.1). Dos hijos con el tope de 250 euros compartido entre tres aportan 250 / 3 + 250 / 3 =
+  # 166,666… y dan 166,67 euros, no los 166,66 de redondear cada sumando. Un gasto negativo del
+  # llamador se acota en `0.0` antes de dividir y el total en `$0`: una deducción en cuota nunca
+  # resta (ADR 003 §4.1). El divisor se acota a 1 porque la precondición «>= 1» es del llamador
+  # (nota 10 y ADR 003 §4.4).
   label childcare_deduction_art_110_17
   exception no_income_limit_art_110_17_1_b
   definition childcare_deduction
   under condition income_limit_met
   consequence equals
     Money.max of $0,
-      (Money.sum of (map each child among descendants to
+      ($1.00 * (Decimal.sum of (map each child among descendants to
          let child_limit equals
                if child.child_turns_three_in_period
                then deduction_per_child
                else maximum_deduction_per_child
          in let child_deduction equals
-                Decimal.max of 0.0,
-                  (Decimal.min of ((decimal of child_limit),
-                     (15% * (decimal of child.custody_expense))))
-            in Money.max of $0,
-                 ($1.00 * (child_deduction
-                           / (decimal of (Integer.max of
-                                            (child.taxpayers_sharing_deduction, 1)))))))
+                Decimal.min of ((decimal of child_limit),
+                   (15% * (decimal of child.custody_expense)))
+            in Decimal.max of 0.0,
+                 (child_deduction
+                  / (decimal of (Integer.max of
+                                   (child.taxpayers_sharing_deduction, 1)))))))
 ```

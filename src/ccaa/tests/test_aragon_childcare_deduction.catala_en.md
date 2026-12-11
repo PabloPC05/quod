@@ -41,11 +41,13 @@ general negativa, que se conserva con su signo y no retira el derecho (arts. 48.
 («entero >= 1»), que el `Integer.max` acota a 1 antes de dividir (ADR 003 §4.4); y `boundary_dates`
 en el apartado 17 de este fichero.
 
-Redondeo único por hijo (ADR 003 §3.d.1 y §4.1): el 15 por 100 del gasto, el tope del hijo y la
-parte del prorrateo se componen en `decimal` y se convierten a `money` una sola vez por sumando, de
-modo que dos hijos de 0,10 euros aportan 0,02 + 0,02 = 0,04 euros (una sola conversión al cerrar la
-suma daría 0,03). Todas las cuotas están calculadas a mano desde el art. 110-17 y el redondeo de
-`money` de `src/core/fiscal_types.catala_en.md` §4, sin ejecutar el módulo.
+Redondeo único al final (ADR 003 §3.d.1 y §4.1): el 15 por 100 del gasto, el tope del hijo y la
+parte del prorrateo se componen en `decimal`, los sumandos se agregan en `decimal` y la conversión a
+`money` es una sola, la del total, que es el único resultado legal. Dos hijos de 0,10 euros aportan
+0,015 + 0,015 = 0,03 euros (redondear cada sumando daría 0,02 + 0,02 = 0,04), y dos hijos con el tope
+de 250 euros compartido entre tres aportan 83,333… + 83,333… = 166,666… = 166,67 euros (redondear
+cada parte daría 166,66). Todas las cuotas están calculadas a mano desde el art. 110-17 y el
+redondeo de `money` de `src/core/fiscal_types.catala_en.md` §4, sin ejecutar el módulo.
 
 ## 1. Art. 110-17.1.a) y lista de hijos — los dos extremos del recorrido
 
@@ -68,7 +70,7 @@ scope Test_W2AR11_Lista_Vacia:
   definition result.filing_mode equals Individual
   # -- differentiated_taxation_regime: false
   definition result.differentiated_taxation_regime equals false
-  # Sin hijos no hay sumandos: `Money.sum` de una lista vacía es cero y la deducción es $0.00.
+  # Sin hijos no hay sumandos: `Decimal.sum` de una lista vacía es cero y la deducción es $0.00.
   assertion result.childcare_deduction = $0.00
 ```
 
@@ -470,15 +472,15 @@ scope Test_W2AR11_Divisor_Cero:
   assertion result.childcare_deduction = $250.00
 ```
 
-## 6. Redondeo único por sumando
+## 6. Redondeo único al final
 
 ```catala
 #[test]
-declaration scope Test_W2AR11_Redondeo_Por_Sumando:
+declaration scope Test_W2AR11_Redondeo_Unico_Al_Final:
   output result scope Aragon_childcare_deduction.AragonChildcareDeduction
 
-scope Test_W2AR11_Redondeo_Por_Sumando:
-  # -- custody_expense: $0.10 y $0.10 → 15 por 100 = 0,015 cada uno, que redondeado es 0,02
+scope Test_W2AR11_Redondeo_Unico_Al_Final:
+  # -- custody_expense: $0.10 y $0.10 → 15 por 100 = 0,015 cada uno, que sumados son 0,03
   definition result.descendants equals
     [Aragon_childcare_deduction.AragonChildcareExpense {
        -- custody_expense: $0.10
@@ -495,9 +497,37 @@ scope Test_W2AR11_Redondeo_Por_Sumando:
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   definition result.differentiated_taxation_regime equals false
-  # Cada sumando se redondea una sola vez: 0,02 + 0,02 = 0,04. Una única conversión al cerrar la
-  # suma daría 0,03 (ADR 003 §3.d.1).
-  assertion result.childcare_deduction = $0.04
+  # Los dos sumandos se arrastran en `decimal` y se redondean una sola vez al cerrar la suma:
+  # 0,015 + 0,015 = 0,03. Redondear cada sumando daría 0,02 + 0,02 = 0,04 (ADR 003 §3.d.1).
+  assertion result.childcare_deduction = $0.03
+```
+
+```catala
+#[test]
+declaration scope Test_W2AR11_Redondeo_Unico_Tercios:
+  output result scope Aragon_childcare_deduction.AragonChildcareDeduction
+
+scope Test_W2AR11_Redondeo_Unico_Tercios:
+  # -- custody_expense: $2,000.00 y $2,000.00, cada uno con el tope de 250,00 compartido entre 3
+  definition result.descendants equals
+    [Aragon_childcare_deduction.AragonChildcareExpense {
+       -- custody_expense: $2,000.00
+       -- child_turns_three_in_period: false
+       -- taxpayers_sharing_deduction: 3
+     };
+     Aragon_childcare_deduction.AragonChildcareExpense {
+       -- custody_expense: $2,000.00
+       -- child_turns_three_in_period: false
+       -- taxpayers_sharing_deduction: 3
+     }]
+  definition result.general_taxable_base equals $10,000.00
+  definition result.savings_taxable_base equals $0.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.differentiated_taxation_regime equals false
+  # Dos sumandos no exactos: 250,00 ÷ 3 = 83,333… dos veces suman 166,666…, que redondeado al
+  # céntimo es 166,67 y no los 166,66 de redondear cada parte (ADR 003 §3.d.1).
+  assertion result.childcare_deduction = $166.67
 ```
 
 ```catala
