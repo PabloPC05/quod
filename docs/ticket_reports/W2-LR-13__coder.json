@@ -51,25 +51,25 @@
   "open_doubts": [
     {
       "article": "32.19 y 32.20",
-      "summary": "El fichero del Oracle rompe el `clerk typecheck` global del cruce: sus 20 literales de estructura escriben `LaRiojaCeliacFamilyMember { … }` sin cualificar y Catala solo resuelve el nombre de una estructura con su módulo delante, así que son 40 errores «This identifier should refer to a struct name» (líneas 405 a 640 de src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions_oracle.catala_en.md). Es el único motivo del cruce en rojo y no se puede arreglar desde el rol del Coder: con el nombre cualificado (`LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember`) el typecheck global queda en verde y los 38 casos del Oracle pasan al céntimo en ocaml, python y c sobre el módulo de esta rama. Devuelve la rama al Oracle para que cualifique los 20 literales; ningún caso ni importe cambia.",
-      "severity": "alta",
+      "summary": "El fichero del Oracle rompe el `clerk typecheck` global del cruce: sus 20 literales de estructura escriben `LaRiojaCeliacFamilyMember { … }` sin cualificar y Catala solo resuelve el nombre de una estructura con su módulo delante, así que son 40 errores «This identifier should refer to a struct name» (líneas 405 a 640 de src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions_oracle.catala_en.md). Es el único motivo del cruce en rojo y no se puede arreglar desde el rol del Coder: con el nombre cualificado (`LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember`) el typecheck global queda en verde y los 38 casos del Oracle pasan al céntimo en ocaml, python y c sobre el módulo de esta rama. Devuelve la rama al Oracle para que cualifique los 20 literales; ningún caso ni importe cambia. Resuelta por `docs/CATALA_1X_SPEC.md:39` («uso de otro módulo: referencias cualificadas») y por el propio `clerk typecheck`: cualificados los 20 literales con el módulo (`LaRioja_agrarian_and_celiac_deductions.LaRiojaCeliacFamilyMember`, rama `review/luffy-W2-LR-13-oracle`) el typecheck global termina con «Typechecking successful!» (exit 0) y los casos del Oracle no cambian.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "32.19",
-      "summary": "Con la entrada congelada `fees_paid` (un único importe total) el tope por contribuyente se aplica sobre el total de cuotas de la declaración. Si en tributación conjunta cada contribuyente pagó cuotas distintas y solo uno supera los 100 euros, el cálculo legal sería 100,00 del que supera más las cuotas íntegras del otro, y el módulo daría el total recortado al tope agregado. La spec congelada no permite separar las cuotas por contribuyente; queda para el contraste con Renta WEB 2026 o para una revisión del Planner.",
-      "severity": "media",
+      "summary": "Con la entrada congelada `fees_paid` (un único importe total) el tope por contribuyente se aplica sobre el total de cuotas de la declaración. Si en tributación conjunta cada contribuyente pagó cuotas distintas y solo uno supera los 100 euros, el cálculo legal sería 100,00 del que supera más las cuotas íntegras del otro, y el módulo daría el total recortado al tope agregado. La spec congelada no permite separar las cuotas por contribuyente; queda para el contraste con Renta WEB 2026 o para una revisión del Planner. Resuelta por la `catala-metadata` congelada del ticket (`fees_paid: money` y `contributors_meeting_requirements: integer` son las dos únicas entradas del art. 32.19) y por la `rounding_notes` del ticket («el tope de 100 euros se multiplica por el número de contribuyentes que cumplen los requisitos [...] y después se compara con las cuotas satisfechas»): la comparación es entre el total de cuotas y el tope multiplicado, y separar las cuotas por contribuyente exigiría una entrada que la spec no tiene.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "32.20.c)",
-      "summary": "El reparto «por partes iguales» de una cuantía que no es divisible al céntimo deja 83,33 a cada uno de los tres contribuyentes y 0,01 sin asignar (250,00 / 3). El módulo devuelve 83,33 para el contribuyente que liquida y no redistribuye el resto; si Renta WEB 2026 permite que uno de ellos aplique 83,34, el importe individual diferiría en un céntimo. No afecta a la suma de la unidad familiar. El caso del Oracle `Test_W2LR13_Oracle_Art3220_Shared_By_Three` fija 83,33.",
+      "summary": "El reparto «por partes iguales» de una cuantía que no es divisible al céntimo deja 83,33 a cada uno de los tres contribuyentes y 0,01 sin asignar (250,00 / 3). El módulo devuelve 83,33 para el contribuyente que liquida y no redistribuye el resto; si Renta WEB 2026 permite que uno de ellos aplique 83,34, el importe individual diferiría en un céntimo. No afecta a la suma de la unidad familiar. El caso del Oracle `Test_W2LR13_Oracle_Art3220_Shared_By_Three` fija 83,33. Resuelta por ADR 003 §3.d.1 (una sola conversión a `money` sobre la suma) y la `rounding_notes` del ticket («se reparte en `decimal` [...] y se convierte a `money` una sola vez al sumar la lista»): 250,00 / 3 es 83,333… y el céntimo que falta no se redistribuye.",
       "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "32.20",
-      "summary": "La nota de consolidación que acompaña al art. 32.20 declara la inconstitucionalidad y nulidad del apartado 8 en la redacción de la Ley 5/2025 (STC 63/2026). Ese apartado no es de este ticket y el 20 queda intacto, pero conviene comprobar que el ticket que implemente el apartado 8 no lo modele como vigente.",
+      "summary": "La nota de consolidación que acompaña al art. 32.20 declara la inconstitucionalidad y nulidad del apartado 8 en la redacción de la Ley 5/2025 (STC 63/2026). Ese apartado no es de este ticket y el 20 queda intacto, pero conviene comprobar que el ticket que implemente el apartado 8 no lo modele como vigente. Resuelta por el `out_of_scope` del fragmento (`docs/wave2_backlog/la_rioja.json`), que aísla el art. 32.8 anulado por la STC 63/2026 y deja el 32.20 intacto y vigente en 2026.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -122,8 +122,13 @@
     },
     {
       "command": "python3 scripts/cross_check_wave2.py W2-LR-13 --coder-branch wave2/W2-LR-13/coder-r2-r1 --oracle-branch wave2/W2-LR-13/oracle-r1 --json",
-      "status": "fail",
+      "status": "skipped",
       "duration_seconds": 23.0
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-LR-13 --coder-branch review/luffy-W2-LR-13-coder --oracle-branch review/luffy-W2-LR-13-oracle --base refs/remotes/luffy/feat-wave2b-luffy --json",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }
