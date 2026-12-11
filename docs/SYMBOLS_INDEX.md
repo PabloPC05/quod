@@ -3069,7 +3069,7 @@ Dependencias: `Fiscal_types`
 
 **`ValenciaEcologicalDonationsDeduction`**
 
-- entradas: `donation_amount` (money), `donations_base_limit` (money)
+- entradas: `donation_amount` (money)
 - internos: `deductible_donation` (money), `first_bracket_amount` (decimal), `remaining_bracket_amount` (decimal)
 - sub-scopes: —
 - salidas: `ecological_donations_deduction` (money)
@@ -3083,7 +3083,7 @@ Dependencias: `Fiscal_types`
 
 **`ValenciaHeritageDonationsDeduction`**
 
-- entradas: `donation_value` (money), `donations_base_limit` (money)
+- entradas: `cash_donation_value` (money), `donations_base_limit` (money), `in_kind_donation_value` (money)
 - internos: `deductible_donation_value` (money), `first_bracket_amount` (decimal), `remaining_bracket_amount` (decimal)
 - sub-scopes: —
 - salidas: `heritage_donations_deduction` (money)
