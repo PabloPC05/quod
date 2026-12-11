@@ -68,9 +68,9 @@
   "open_doubts": [
     {
       "article": "Valencia 4.Uno.u) párrafo 2.º",
-      "summary": "La spec congelada dice «el tope, el de los intereses satisfechos en el año de la concesión», pero el BOE acota el resultado del prorrateo a «los efectivamente satisfechos en este ejercicio» —el período impositivo, que es el interés que se prorratea— y ADR 005 §16 lo confirma («el tope en los intereses efectivamente satisfechos en el ejercicio»). Las dos lecturas dan resultados distintos: con 365 días, 100,00 de interés del período y 50,00 del año de la concesión, el tope en el período da $25.00 (caso Prorate_Cap_Binds_Below_Limit) y el tope en el año de la concesión da $0.00. Este fichero asevera la lectura del BOE; si la implementación sigue el comentario de la spec, el caso falla y hay que corregir la spec, no el caso.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "El comentario de la `catala-metadata` congelada dice «el tope, el de los intereses satisfechos en el año de la concesión», pero el texto fijado acota el resultado del prorrateo a «los efectivamente satisfechos en este ejercicio» —el período impositivo, que es el interés que se prorratea—, la nota del propio ticket tampoco admite otra lectura («el resultado no puede superar los intereses efectivamente satisfechos en el ejercicio») y ADR 005 §16 la confirma. Con 365 días, 100,00 de interés del período y 50,00 del año de la concesión el tope en el período da $25.00 (caso Prorate_Cap_Binds_Below_Limit), que es lo que asevera este fichero. Resuelta por ADR 005 §16 y el art. 4.Uno.u) párrafo 2.º del texto fijado; solo queda que el Planner enmiende el comentario en el próximo recongelado.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "Valencia 4.Cinco sobre 4.Uno.u)",
