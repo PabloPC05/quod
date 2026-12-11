@@ -1,0 +1,123 @@
+{
+  "ticket_id": "W2-MU-16",
+  "role": "oracle",
+  "module": "Murcia_education_and_health_expense_deductions",
+  "thresholds_verified": [
+    "$25,000.00",
+    "$40,000.00",
+    "$300.00",
+    "$100.00",
+    "15 %",
+    "30 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "1.Diecisiete.1",
+      "summary": "«Sea inferior a 25.000 euros en declaraciones individuales y 40.000 euros en conjuntas» es una desigualdad estricta, a diferencia del «no supere» de otros artículos de la misma norma: el límite exacto no accede. Se prueban u − 0,01, u y u + 0,01 de los dos umbrales sobre la suma de las bases general y del ahorro, y los dos casos cruzados (25.000,00 exactos en conjunta acceden; 39.999,99 en individual no) aíslan que el límite lo elige filing_mode y no el importe de la base.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Diecisiete.1",
+      "summary": "El tope de 300,00 recae sobre la deducción de cada hijo, así que el punto donde empieza a morder es un gasto de 300,00 ÷ 0,15 = 2.000,00: se prueba 1.999,99 (0,15 × gasto = 299,9985 → 300,00 por redondeo), 2.000,00 (300,00 exacto) y 2.000,01 (300,0015 → tope). El tope es «por hijo» y no del agregado: dos hijos con 2.000,00 dan 600,00 y no 300,00. El umbral de 300,00 sobre el propio gasto se prueba en 299,99 / 300,00 / 300,01 → 45,00 en los tres, que fija la linealidad del 15 %.",
+      "adr": null
+    },
+    {
+      "article": "1.Diecisiete.2",
+      "summary": "El prorrateo se compone en decimal y se convierte a money una sola vez (ADR 003 §3.d.1), con el divisor blindado a 1. Los casos de reparto usan cociente exacto al céntimo —(150,00 + 300,00) ÷ 2 = 225,00 y (225,00 + 300,00 + 150,00) ÷ 3 = 225,00— para que el orden de las operaciones no pueda cambiar el resultado, y el tope de 300,00 se aplica por hijo antes de repartir.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Diecisiete.2",
+      "summary": "taxpayers_sharing_deduction = 0 está fuera de dominio del artículo (el reparto es entre uno o dos padres): el divisor se blinda a 1 y la deducción sale íntegra, 150,00, sin división por cero. Es la evidencia de la clase zero_divisor, junto con general_tax_base = $0.00 y savings_tax_base = $0.00, que accede al 15 %.",
+      "adr": null
+    },
+    {
+      "article": "1.Diecisiete.1",
+      "summary": "La deducción de cada hijo se acota en $0,00 antes de sumar (ADR 003 §4.1): un gasto de −500,00 da 0,00 y la lista (−750,00, 1.000,00) da 150,00 y no 37,50. El total también se acota, de modo que ninguna de las tres deducciones del ticket puede ser negativa. Una base imponible negativa (−5.000,00 + −1.000,00 = −6.000,00) sí accede: la base admite signo y el artículo solo compara con el umbral.",
+      "adr": "003"
+    },
+    {
+      "article": "1.Veintiuno",
+      "summary": "«Una deducción del 30 % de las cantidades satisfechas […] El importe máximo de la deducción será de 100 euros»: min(0,30 × gasto, 100,00), con el tope sobre la deducción y no sobre el gasto. El corte está en 100,00 ÷ 0,30 = 333,333…, y los tres céntimos que lo rodean son 333,30 → 99,99 exacto, 333,33 → 99,999 → 100,00 por redondeo, y 333,34 → 100,002 → tope. El umbral de 100,00 sobre el gasto se prueba en 99,99 / 100,00 / 100,01 → 30,00.",
+      "adr": null
+    },
+    {
+      "article": "1.Veintitrés",
+      "summary": "«Podrán deducir las cantidades satisfechas […] con un límite de 300 euros» se prueba como el 100 % del gasto con tope de 300,00 (lectura congelada por el Planner desde el Manual 2025), y no como el 15 % ni el 30 % de los otros dos artículos: el caso de 250,00 da 250,00 y el de 0,01 da 0,01. El tope se prueba en 299,99 / 300,00 / 300,01 → 299,99 / 300,00 / 300,00, y es por declaración, sobre la suma del gasto de todos los beneficiarios.",
+      "adr": null
+    },
+    {
+      "article": "1.Diecisiete, 1.Veintiuno y 1.Veintitrés",
+      "summary": "La cadena en decimal con una sola conversión a money (ADR 003 §3.d) se fija con dos casos discriminantes: 0,15 × 333,33 = 49,9995 → 50,00 (truncar daría 49,99) y 0,15 × 0,10 = 0,015 → 0,02, con 0,30 × 0,35 = 0,105 → 0,11 en el segundo scope. El redondeo es mitad alejándose de cero (src/core/fiscal_types.catala_en.md §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "1.Diecisiete, 1.Veintiuno y 1.Veintitrés",
+      "summary": "Ninguno de los tres artículos contiene dos reglas que puedan concurrir sobre el mismo hecho, así que no hay label que hacer prevalecer ni cadena de excepciones que probar. El apartado 2 del art. 1.Diecisiete no compite con el 1: reparte la misma deducción y se prueba como cociente. Los tres scopes son deducciones independientes y no hay regla puente entre ellos.",
+      "adr": null
+    },
+    {
+      "article": "escala autonómica",
+      "summary": "El ticket no contiene escala de gravamen ni cuadro de cuota íntegra del que comprobar la coherencia del BOE: las tres deducciones se restan de una cuota que calcula Murcia_tax_liability y los únicos tramos del precepto son los escalones de base imponible del art. 1.Diecisiete.1, probados en sus dos modalidades y en sus tres puntos de frontera.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1.Veintiuno",
+      "summary": "El ticket declara «12 años» como umbral de frontera, pero la catala-metadata congelada no expone ni la edad del menor ni la fecha: MurciaOpticalAidDeduction solo recibe optical_aid_expenses. Los 12 años (y la precisión del Manual 2025 de que la edad se mide al satisfacer las cantidades) son una precondición del llamador, igual que el mínimo por descendientes del hijo, así que la frontera 11 años y 364 días / 12 años / 12 años y un día no es ejercitable por la interfaz. Si el Planner quería esa frontera probada en el módulo hace falta un input de fecha de nacimiento; si la delegación en el llamador es la lectura querida, «12 años» debería salir de boundary_thresholds del ticket para que check_boundaries no exija una evidencia que nadie puede escribir.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Veintitrés",
+      "summary": "El texto fijado no fija porcentaje para la deducción: dice «podrán deducir las cantidades satisfechas en el periodo impositivo con destino al tratamiento y cuidado de las personas afectadas». El 100 % que se prueba aquí viene de la spec congelada y del Manual 2025, no del BOE. Si el contraste con Renta WEB diera un porcentaje distinto, los tres casos del art. 1.Veintitrés cambian de resultado y el apartado pasa a «Reemplazado».",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Veintitrés",
+      "summary": "El artículo dice «con un límite de 300 euros» sin precisar si el tope es por declaración o por persona afectada. Se prueba el tope por declaración, que es la lectura de la spec congelada y del Manual 2025 («300 euros por declaración»); el caso de 300,01 lo fija. La lectura alternativa (300 euros por cada persona afectada) multiplicaría el importe en las declaraciones con varios beneficiarios y el texto no desempata.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "1.Diecisiete.1",
+      "summary": "El apartado 1 exige que el hijo «curs[e] los estudios correspondientes al segundo ciclo de educación infantil, educación primaria, educación secundaria obligatoria, bachillerato y ciclos formativos de formación profesional específica» y que «dé derecho a la deducción del mínimo por descendientes», y el apartado 2 exige que «los hijos convivan con ambos padres». Ninguno de los tres hechos está en la interfaz: el scope recibe la lista ya depurada y el divisor taxpayers_sharing_deduction ya resuelto, así que el Oracle solo puede fijar el contrato (k = 1 en tributación conjunta, k = 2 en individual con ambos padres) y no la calificación. Conviene que el comentario de los dos campos lo diga en el módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-MU-16 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Murcia_education_and_health_expense_deductions (no ejecutado: AGENTS.md §5.5 y el brief del Oracle; el módulo es un esqueleto sin lógica mientras el Coder trabaja en paralelo y las aserciones fallarían por construcción)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
