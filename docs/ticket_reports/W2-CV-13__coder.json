@@ -60,19 +60,19 @@
   "open_doubts": [
     {
       "article": "4.Uno.q, números 1 y 2",
-      "summary": "La especificación congelada da un único `donation_value` para los números 1 (donación de bienes, sin tope) y 2 (cantidades dinerarias, con el tope del 30 por cien del apartado Dos), así que el módulo no puede acotar solo la parte del número 2 y aplica el tope al agregado. Separar los dos supuestos exige una segunda entrada y una nueva congelación del Planner; la lectura actual nunca reconoce más base de la que la ley permite.",
-      "severity": "media",
-      "needs_adr": false
+      "summary": "La especificación congelada da un único `donation_value` para los números 1 (donación de bienes, sin tope) y 2 (cantidades dinerarias, con el tope del 30 por cien del apartado Dos), así que el módulo no puede acotar solo la parte del número 2 y hoy aplica el tope al agregado: con una donación de bienes de 5.000,00 euros y un tope de 1.000,00 la deducción sale 237,50 cuando la letra q).1 da 1.237,50. Ninguna lectura del texto cabe con una sola entrada —no aplicar el tope deja sin tope el número 2— y separar los dos supuestos exige una segunda entrada y una nueva congelación del Planner (precedente: ADR 005 §19, recongelado de W2-CV-07). Es una duda que exige ADR y que deja la lectura actual como provisional.",
+      "severity": "alta",
+      "needs_adr": true
     },
     {
       "article": "4.Dos, segundo inciso",
-      "summary": "El bloque `base_y_limite_art_4_dos` de los `source_lines` del ticket apunta a las líneas 764 a 766 del fichero fijado, que reproducen la fórmula del límite de la letra ae) y no el tope de estas deducciones; el tope aplicado se toma del segundo inciso del apartado Dos (línea 772), que se transcribe en el módulo. Conviene corregir la referencia del backlog.",
+      "summary": "El bloque `base_y_limite_art_4_dos` de los `source_lines` del ticket apunta a las líneas 764 a 766 del fichero fijado, que reproducen la fórmula del límite de la letra ae) y no el tope de estas deducciones; el tope aplicado se toma del segundo inciso del apartado Dos (línea 772), que se transcribe en el módulo. Resuelta por el texto fijado: el tope de la letra q) está en la línea 772 y la cita del backlog es un desliz de referencias que el Planner debe corregir sin tocar la `catala-metadata`.",
       "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "4.Uno.p",
-      "summary": "El comentario de la `catala-metadata` congelada describe el tope del 30 por cien como aplicable a la letra p), mientras que el segundo inciso del apartado Dos no la enumera. El módulo sigue el texto legal (letra p) sin tope) y por eso la entrada `donations_base_limit` queda sin uso en ese scope. Si el Oracle construye sus casos con un tope que muerda en la letra p), el cruce ciego lo pondrá de manifiesto.",
+      "summary": "El comentario de la `catala-metadata` congelada describe el tope del 30 por cien como aplicable a la letra p), mientras que el segundo inciso del apartado Dos no la enumera. El módulo sigue el texto legal (letra p) sin tope) y por eso la entrada `donations_base_limit` queda sin uso en ese scope. Resuelta por el art. 4.Dos, segundo inciso, y la nota 2 de la ficha del ticket («la letra p) y el número 1 de la letra q no llevan ese tope, y así se declara»): el comentario es una paráfrasis del Planner y el aviso «Unused variable» es el efecto esperado de una entrada que la especificación congela en el contrato.",
       "severity": "baja",
       "needs_adr": false
     }
