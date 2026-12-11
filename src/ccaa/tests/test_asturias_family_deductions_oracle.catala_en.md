@@ -470,7 +470,7 @@ scope Test_Oracle_Asturias_W2AS09_Art11_Two_Children_Joint_35000_01:
 ## 4. Art. 11.3 — prorrateo por partes iguales
 
 Solo en declaración **individual** y con más de un contribuyente con derecho. En conjunta hay una
-sola declaración: no se prorratea (§4.9, §4.10).
+sola declaración: no se prorratea (§4.10 y §4.11).
 
 ### 4.1 General, dos contribuyentes con derecho (divisor 2)
 
