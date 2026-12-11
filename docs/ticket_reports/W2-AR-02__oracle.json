@@ -1,0 +1,99 @@
+{
+  "ticket_id": "W2-AR-02",
+  "role": "oracle",
+  "module": "Aragon_birth_and_disability_deductions",
+  "thresholds_verified": [
+    "$21,000.00",
+    "$35,000.00",
+    "$0.00",
+    "$0.01",
+    "33 %",
+    "65 %",
+    "$500.00",
+    "$600.00",
+    "$720.00",
+    "$200.00",
+    "$240.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "110-2.a)",
+      "summary": "La cuantía es por hijo: 500 euros por cada nacimiento o adopción del tercero o sucesivos, un elemento de `children_from_third_onward` por hijo, de modo que un parto múltiple de dos hijos tercero y cuarto cobra 2 × 500 o 2 × 600 sin bandera de parto múltiple. Suma en `money` de cuantías ya compuestas: dos hijos → 1.200,00 y tres → 1.500,00.",
+      "adr": null
+    },
+    {
+      "article": "110-2.b)",
+      "summary": "El límite de renta es un techo, no un tramo: «no sea superior a» incluye el valor exacto, así que net = 21.000,00 (individual) y 35.000,00 (conjunta) cobran 600 euros y el céntimo siguiente cae en los 500 del apartado a). Cada modalidad tiene su umbral y solo el suyo: en individual el techo de 35.000 no existe y en conjunta no se baja a 500 hasta pasar de 35.000.",
+      "adr": "003"
+    },
+    {
+      "article": "110-2.b)",
+      "summary": "Composición de la resta del precepto: net = base imponible general + base imponible del ahorro − mínimo del contribuyente (art. 57.1 LIRPF, 5.550,00) − mínimo por descendientes (art. 58.1 LIRPF). Se prueban por separado los cuatro sumandos; el mínimo por descendientes y la base del ahorro discriminan (30.550,00 − 5.550,00 − 4.000,00 = 21.000,00 da 600 y sin restar el mínimo daría 500). Una renta negativa cumple el techo y cobra 600: la letra b) no tiene suelo.",
+      "adr": null
+    },
+    {
+      "article": "110-2.c)",
+      "summary": "El prorrateo es por hijo y cada hijo lleva su propio divisor: 600 ÷ 1 + 600 ÷ 4 = 750,00. Con divisores no exactos el único redondeo con pérdida es el de `money` (500 ÷ 3 = 166,67 y 600 ÷ 7 = 85,71) y la suma se hace sobre las cuantías ya prorrateadas, de donde 2 × 166,67 = 333,34. `taxpayers_sharing_deduction = 0` se blinda a 1 (ADR 003 §3.e.2).",
+      "adr": "003"
+    },
+    {
+      "article": "110-3",
+      "summary": "200 euros por cada hijo con grado igual o superior al 33 por 100: `Between33And65` y `AtLeast65` cobran lo mismo y el 65 por 100 no añade escalón (no hay duplicación como en el art. 5.Dos gallego). El art. 110-2 no se duplica por la discapacidad del hijo, porque el art. 110-3 es una deducción distinta y «compatible»: 600,00 en un *scope* y 200,00 en el otro.",
+      "adr": null
+    },
+    {
+      "article": "160-2.1 y 160-2.2",
+      "summary": "El incremento del 20 por 100 se aplica sobre la cuantía que ya seleccionó el art. 110-2.b) (600 → 720 y 500 → 600) y sobre los 200 del art. 110-3 (240), antes del prorrateo: 720 ÷ 4 = 180,00 y 240 ÷ 2 = 120,00. Coincide con las `fixed_amounts` congeladas ($500,00 / $600,00 / $720,00 / $200,00 / $240,00) y con el cuadro del Manual de Renta 2025 para Aragón.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Los `internal` de la spec no son asertables desde un test: `clerk typecheck` rechaza «result.income_limit_met is not a declared output of scope». El límite de renta se comprueba, por tanto, por el importe (600 frente a 500 en los tres puntos de cada umbral) y `deduction_per_child` no se aserta, porque la spec congela el nombre pero no si ya incluye el 20 por 100 o el prorrateo.",
+      "adr": null
+    },
+    {
+      "article": "110-2 y 110-3",
+      "summary": "Las listas de hijos se prueban en sus dos extremos: lista vacía → $0,00 aunque el límite de renta se cumpla, y lista de un solo elemento → 600,00 / 500,00 / 200,00. El suelo $0 de ADR 003 §4.1 no tiene caso propio en este ticket porque ninguna cuantía legal es negativa; el importe negativo entra por la base imponible general (−$1.234,56), que cumple el techo del apartado b).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "110-3",
+      "summary": "La spec congela `children_with_disability` sobre `AragonBornOrAdoptedChild`, que lleva `disability_level`, pero no dice si el módulo vuelve a filtrar los hijos con grado inferior al 33 por 100 o si confía en el llamador (como hace `children_from_third_onward` con el ordinal). El caso `Disabled_None_Level_In_List` aserta la lectura del llamador, que es la de ADR 003 §4.4 («las precondiciones son del llamador y se documentan, no se enmascaran»): 400,00 por un hijo con grado y otro sin él. Si el módulo filtra, dará 200,00 y el hallazgo es de la auditoría streaming; una frase en el comentario del `input` cerraría la duda sin ADR nuevo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110-2.c)",
+      "summary": "El `rounding_notes` del fragmento congela el redondeo por hijo antes de sumar, así que dos hijos de 500 euros compartidos por tres contribuyentes dan 2 × 166,67 = 333,34, un céntimo más que 1.000 ÷ 3 = 333,33. La convención es coherente con el redondeo único por cuantía de ADR 003 §3.d.1, pero permite que el total exceda el importe legal prorrateado; conviene decir expresamente si la suma va en `money` (como hoy) o en `decimal` con un único redondeo final.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "160-1.2 y 160-2.1",
+      "summary": "El régimen de fiscalidad diferenciada entra como hecho del llamador (`differentiated_taxation_regime`) y el fragmento no modela su alcance temporal: el art. 160-1.3 exige residencia en asentamientos de rango VIII a X con índice inferior a 100 durante el año del devengo y los cuatro siguientes. Ese compromiso de residencia futura no lo comprueba ningún *scope* de la oleada y quedó documentado solo como nota en el `consumes`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-02 --role oracle",
+      "status": "ok"
+    }
+  ]
+}
