@@ -315,51 +315,35 @@
       "consumes": [
         {
           "scope": "AndaluciaMinimumAllocation",
-          "name": "general_tax_base",
+          "name": "general_taxable_base",
           "type": "money",
-          "from": "W1-13",
-          "from_scope": "GeneralTaxBase",
-          "from_name": "general_tax_base"
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
         },
         {
           "scope": "AndaluciaMinimumAllocation",
-          "name": "savings_tax_base",
+          "name": "savings_taxable_base",
           "type": "money",
-          "from": "W1-13",
-          "from_scope": "SavingsTaxBase",
-          "from_name": "savings_tax_base"
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
         },
         {
           "scope": "AndaluciaGeneralScale",
-          "name": "general_tax_base",
+          "name": "general_taxable_base",
           "type": "money",
-          "from": "W1-13",
-          "from_scope": "GeneralTaxBase",
-          "from_name": "general_tax_base"
-        },
-        {
-          "scope": "AndaluciaGeneralScale",
-          "name": "savings_tax_base",
-          "type": "money",
-          "from": "W1-13",
-          "from_scope": "SavingsTaxBase",
-          "from_name": "savings_tax_base"
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
         },
         {
           "scope": "AndaluciaSavingsScale",
-          "name": "general_tax_base",
+          "name": "savings_taxable_base",
           "type": "money",
-          "from": "W1-13",
-          "from_scope": "GeneralTaxBase",
-          "from_name": "general_tax_base"
-        },
-        {
-          "scope": "AndaluciaSavingsScale",
-          "name": "savings_tax_base",
-          "type": "money",
-          "from": "W1-13",
-          "from_scope": "SavingsTaxBase",
-          "from_name": "savings_tax_base"
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
         },
         {
           "scope": "AndaluciaGeneralScale",
