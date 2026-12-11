@@ -1,0 +1,112 @@
+{
+  "ticket_id": "W2-AR-05",
+  "role": "oracle",
+  "module": "Aragon_ecological_and_research_donations_deduction",
+  "thresholds_verified": [
+    "10 %",
+    "$1,000.00",
+    "$999.99",
+    "$1,000.01",
+    "$565.00",
+    "$564.99",
+    "$123.46",
+    "$123.45",
+    "$537.71",
+    "$2.00",
+    "$1.00",
+    "$0.60",
+    "$0.01",
+    "$0.00",
+    "$500.00",
+    "$100,000.00",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "110-6",
+      "summary": "La deducción es el 20 por 100 del importe de la donación, compuesto en `decimal` y convertido a `money` una sola vez (ADR 003 §3.c.1 y §3.d.1). Con la donación en `money` de dos decimales el producto nunca cae en medio céntimo, de modo que los casos 21 a 24 fijan el valor sin depender del criterio de redondeo: 0,20 × 123,45 = 24,69; 0,20 × 1.234,56 = 246,912 → 246,91; 0,20 × 1.234,59 = 246,918 → 246,92; 0,20 × 7.777,77 = 1.555,554 → 1.555,55.",
+      "adr": "003"
+    },
+    {
+      "article": "110-6",
+      "summary": "El tope es el 10 por 100 de la cuota íntegra autonómica y se aplica con `Money.min` sobre importes ya redondeados (ADR 003 §3.b y §3.c.2), porque el límite es él mismo un importe legal. Con cuota 10.000,00 el límite vale 1.000,00 y la frontera se prueba en la deducción: donación 4.999,95 → 999,99 (caso 06), 5.000,00 → 1.000,00 (caso 07) y 5.000,05 → 1.000,00 (caso 08), es decir D = C/2 ∓ 0,05.",
+      "adr": "003"
+    },
+    {
+      "article": "110-6",
+      "summary": "«Hasta el límite» es inclusivo: una deducción exactamente igual al 10 por 100 de la cuota se aplica íntegra (casos 07, 20, 31) y el exceso se pierde sin arrastre, porque el art. 110-6 no prevé deducir lo no aplicado en ejercicios siguientes (caso 09, donde 100,00 euros de deducción en exceso desaparecen).",
+      "adr": "003"
+    },
+    {
+      "article": "110-6",
+      "summary": "El límite se redondea mitad al alza y no se trunca (ADR 003 §3.d y §3.e.1). Los casos 11 a 13 discriminan el criterio: 10 % × 5.649,95 = 564,995 → 565,00 (truncar daría 564,99); 10 % × 1.234,55 = 123,455 → 123,46 (truncar daría 123,45); 10 % × 1.234,54 = 123,454 → 123,45. El caso 14 usa 10 % × 5.377,13 = 537,713 → 537,71, la cuota íntegra autonómica de la base general del caso de control del ADR 006 §2.",
+      "adr": "003"
+    },
+    {
+      "article": "73",
+      "summary": "La cuota que se recibe en `regional_gross_tax` es la suma de las cuantías de las bases liquidable general y del ahorro, y el 10 por 100 se aplica sobre ese total y no sobre una de sus partes: con cuota 15.000,00 (12.000,00 + 3.000,00) el límite es 1.500,00 (caso 29). La escala de Aragón y la coherencia de su columna «cuota íntegra» pertenecen a Aragon_scale/Aragon_tax_liability (W2-AR-01); el art. 110-6 no transcribe ningún cuadro de tramos, así que este fichero no prueba tramos de escala.",
+      "adr": null
+    },
+    {
+      "article": "110-6",
+      "summary": "Suelo en $0 de la deducción (ADR 003 §4.1, regla de las deducciones de la Oleada 2): con donación −1.000,00 (caso 25), con cuota −1.000,00 (caso 26), con las dos negativas (caso 27) y con donación −0,01 (caso 28) la salida es $0.00. El suelo cubre también el caso en que el mínimo lo impone el límite y no la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "110-6",
+      "summary": "Las letras a) y b) no son alternativas excluyentes: son dos clases de entidad que otorgan el mismo derecho y llegan ya calificadas por el llamador en `donations_to_eligible_entities`. La spec congelada no declara ningún `label` ni `exception` y el precepto no contiene prelación alguna, de modo que no hay cadena de excepciones que probar (AGENTS.md §1.2 y ADR 003 §4.3).",
+      "adr": null
+    },
+    {
+      "article": "110-6",
+      "summary": "La clase `zero_divisor` se cubre con la única magnitud de la que podría colgar un cociente: la cuota a $0.00 con donación positiva (caso 18, límite nulo) y con las dos entradas a cero (caso 19). Las clases `empty_and_singleton_list` y `boundary_dates` no pertenecen a este ticket: la interfaz congelada no recibe listas ni fechas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "backlog W2-AR-05 (edge_classes)",
+      "summary": "`docs/wave2_backlog/aragon.json` declara `edge_classes_strict: true` con la clase `zero_divisor` pero deja `zero_divisor_fields` vacío, y ninguno de los dos campos del módulo contiene una palabra de la lista por defecto de `scripts/check_boundaries.py` (`base`, `divisor`, `denominator`, `cotitular`, `sharing`, `month`, `day`, `period`, `member`, `share`): `donations_to_eligible_entities` y `regional_gross_tax` no la llevan. La evidencia existe en este fichero —`definition result.donations_to_eligible_entities equals $0.00` y `definition result.regional_gross_tax equals $0.00` en los casos 18 y 19—, pero la comprobación mecánica no la verá y, cuando el Integrador fusione el fragmento en `docs/WAVE2_BACKLOG.json`, `check_boundaries.py` marcará ERROR en W2-AR-05 por `edge_classes_strict`. Comprobado con las funciones del propio script sobre este fichero: `has_zero_divisor` con los divisores de por defecto da `False`, y con el campo `donation` añadido da `True`. Remedio, que no es de este rol: que el Planner añada `\"zero_divisor_fields\": [\"donation\"]` al ticket, porque `donation` es subcadena de `donations_to_eligible_entities` y la evidencia ya está escrita en los casos 18 y 19. No cambia ningún importe de la deducción —la evidencia está escrita y el módulo no divide—, así que se deja en severidad media y no en alta: la tanda no debe cerrarse en rojo por un metadato de backlog.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110-6",
+      "summary": "La spec congela `maximum_deduction` como `internal money`, es decir el límite del 10 por 100 redondeado a céntimos antes de compararlo con la deducción; la lectura alternativa —comparar en `decimal` el 10 por 100 exacto contra el 20 por 100 exacto— solo cambia el resultado cuando la deducción y el límite difieren en menos de medio céntimo, y con `money` de dos decimales ese hueco no existe salvo que el límite caiga en medio céntimo. Los casos 11 a 13 fijan la lectura de la spec (redondeo mitad al alza del límite). Si el Coder hubiera comparado en `decimal`, el caso 12 daría 123,455 frente a una deducción de 200,00 y seguiría dando 123,46: los casos no discriminan ese punto, y conviene dejarlo escrito para que la auditoría streaming sepa que el valor esperado presupone el redondeo intermedio del límite.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "110-6",
+      "summary": "La identificación del límite con la cuota íntegra autonómica **total** (casilla [0546] del Manual) no se puede verificar en `sources/`: el BOE dice «dicha cuota» remitiendo a «la cuota íntegra autonómica del impuesto» y el art. 73 la define como suma de las dos bases, lo que basta para la lectura de la spec, pero ninguna fuente de `sources/` publica el número de casilla ni un caso con la cuota repartida. Los casos 14 y 29 fijan la lectura del total; si el Manual que cite el Coder dijera otra cosa, es la spec la que hay que abrir, no el caso.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-05 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
