@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import sys
 import tempfile
@@ -296,6 +298,221 @@ class RepositorioActualTest(unittest.TestCase):
     def test_el_repositorio_actual_no_tiene_errores(self) -> None:
         errors, _warnings = check_legal_text.run(REPO_ROOT)
         self.assertEqual(errors, [])
+
+
+GALICIA_LEGAL = (
+    "El contribuyente podrá deducir de la cuota íntegra autonómica el 5 por ciento de las "
+    "cantidades satisfechas en el período por la instalación de climatización renovable en la "
+    "vivienda habitual, con un límite de 280 euros por sujeto pasivo."
+)
+MADRID_LEGAL = (
+    "El contribuyente podrá deducir de la cuota íntegra autonómica el 10 por ciento de las "
+    "cantidades satisfechas en el período por la adquisición de vivienda habitual en los "
+    "municipios con riesgo de despoblación, con un límite de 1.000 euros."
+)
+LIRPF_LEGAL = (
+    "Cuando la base liquidable general sea inferior al importe del mínimo personal y familiar, "
+    "éste formará parte de la base liquidable general por el importe de esta última y de la base "
+    "liquidable del ahorro por el resto."
+)
+LIRPF_2027 = (
+    "La cuantía de la deducción por descendientes se incrementará en 600 euros cuando el "
+    "contribuyente tenga dos o más descendientes que generen el mínimo por descendientes."
+)
+
+
+def build_ccaa_repo(root: Path) -> None:
+    """Repo mínimo con dos comunidades, la LIRPF fijada y su instantánea pre2027."""
+    (root / "sources" / "ccaa" / "2026" / "galicia").mkdir(parents=True, exist_ok=True)
+    (root / "sources" / "ccaa" / "2026" / "madrid").mkdir(parents=True, exist_ok=True)
+    (root / "sources" / "lirpf.md").write_text(
+        f"# LIRPF\n\n{LIRPF_LEGAL}\n\n{LIRPF_2027}\n", encoding="utf-8"
+    )
+    (root / "sources" / "lirpf.pre2027.md").write_text(f"# LIRPF\n\n{LIRPF_LEGAL}\n", encoding="utf-8")
+    (root / "sources" / "ccaa" / "2026" / "galicia" / "ley.md").write_text(
+        f"# Ley de Galicia\n\n{GALICIA_LEGAL}\n", encoding="utf-8"
+    )
+    (root / "sources" / "ccaa" / "2026" / "madrid" / "ley.md").write_text(
+        f"# Ley de Madrid\n\n{MADRID_LEGAL}\n", encoding="utf-8"
+    )
+    build_repo_with(
+        root,
+        norms=[
+            {"id": "LIRPF_35_2006", "local_path": "sources/lirpf.md", "tax_year": 2026},
+            {
+                "id": "LIRPF_35_2006_PRE2027_A",
+                "local_path": "sources/lirpf.pre2027.md",
+                "tax_year": 2026,
+                "snapshot_of": "LIRPF_35_2006",
+                "use_for": ["LIRPF art. 56.2"],
+            },
+            {
+                "id": "CCAA_GALICIA",
+                "local_path": "sources/ccaa/2026/galicia/ley.md",
+                "tax_year": 2026,
+                "ccaa": "galicia",
+            },
+            {
+                "id": "CCAA_MADRID",
+                "local_path": "sources/ccaa/2026/madrid/ley.md",
+                "tax_year": 2026,
+                "ccaa": "madrid",
+            },
+        ],
+        files={},
+    )
+
+
+def write_ccaa_module(root: Path, ccaa: str, name: str, body: str) -> Path:
+    path = root / "src" / "ccaa" / "2026" / ccaa / f"{name}.catala_en.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body, encoding="utf-8")
+    return path
+
+
+class FileModeTest(unittest.TestCase):
+    """`--file`: solo los módulos indicados y solo las fuentes que pueden citarlos."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        build_ccaa_repo(self.root)
+        self.galicia = write_ccaa_module(
+            self.root,
+            "galicia",
+            "galicia_scale",
+            f"> Module Galicia_scale\n\nTexto de `sources/ccaa/2026/galicia/ley.md`.\n\n{GALICIA_LEGAL}\n",
+        )
+        # Texto alterado de la ley de Madrid: en modo completo es un error.
+        self.madrid = write_ccaa_module(
+            self.root,
+            "madrid",
+            "madrid_scale",
+            f"> Module Madrid_scale\n\n{MADRID_LEGAL.replace('10 por ciento', '15 por ciento')}\n",
+        )
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_sin_file_sigue_revisando_todos_los_modulos(self) -> None:
+        errors, _warnings = check_legal_text.run(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("madrid_scale.catala_en.md", errors[0])
+
+    def test_file_solo_revisa_el_modulo_indicado(self) -> None:
+        errors, _warnings = check_legal_text.run(self.root, files=[self.galicia])
+        self.assertEqual(errors, [], "el texto alterado de Madrid no es del módulo indicado")
+
+    def test_file_detecta_el_texto_alterado_del_modulo_indicado(self) -> None:
+        altered = GALICIA_LEGAL.replace("280 euros", "350 euros")
+        write_ccaa_module(self.root, "galicia", "galicia_scale", f"> Module Galicia_scale\n\n{altered}\n")
+        errors, _warnings = check_legal_text.run(self.root, files=[self.galicia])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("Texto legal alterado", errors[0])
+        self.assertIn("galicia_scale.catala_en.md", errors[0])
+
+    def test_file_con_varios_modulos_los_revisa_todos(self) -> None:
+        errors, _warnings = check_legal_text.run(self.root, files=[self.galicia, self.madrid])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("madrid_scale.catala_en.md", errors[0])
+
+    def test_file_no_toca_los_avisos_de_los_demas_modulos(self) -> None:
+        write_module(
+            self.root,
+            "> Module X\n\n```catala\nscope S:\n  definition d\n  under condition\n    not some_requirement_met\n  consequence equals $0\n```\n",
+            name="other.catala_en.md",
+        )
+        _errors, warnings = check_legal_text.run(self.root, files=[self.galicia])
+        self.assertEqual(warnings, [])
+
+    def test_file_sigue_detectando_la_redaccion_2027_en_su_modulo(self) -> None:
+        write_ccaa_module(
+            self.root, "galicia", "galicia_scale", f"> Module Galicia_scale\n\n{LIRPF_2027}\n"
+        )
+        errors, _warnings = check_legal_text.run(self.root, files=[self.galicia])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("Redacción con efectos 2027", errors[0])
+
+    def test_reachable_norm_ids_cubre_la_ccaa_la_lirpf_y_sus_instantaneas(self) -> None:
+        norms = check_legal_text.load_manifest(self.root)
+        modules = check_legal_text.resolve_module_files(self.root, [self.galicia])
+        self.assertEqual(
+            check_legal_text.reachable_norm_ids(self.root, modules, norms),
+            {"CCAA_GALICIA", "LIRPF_35_2006", "LIRPF_35_2006_PRE2027_A"},
+        )
+
+    def test_reachable_norm_ids_anade_la_norma_citada_por_ruta(self) -> None:
+        write_ccaa_module(
+            self.root,
+            "galicia",
+            "galicia_scale",
+            "> Module Galicia_scale\n\nTexto fijado en `sources/ccaa/2026/madrid/ley.md`.\n",
+        )
+        norms = check_legal_text.load_manifest(self.root)
+        modules = check_legal_text.resolve_module_files(self.root, [self.galicia])
+        selected = check_legal_text.reachable_norm_ids(self.root, modules, norms)
+        self.assertIn("CCAA_MADRID", selected)
+
+    def test_modulo_fuera_de_la_capa_autonomica_indexa_todo(self) -> None:
+        module = write_module(self.root, f"> Module X\n\n{LIRPF_LEGAL}\n")
+        norms = check_legal_text.load_manifest(self.root)
+        modules = check_legal_text.resolve_module_files(self.root, [module])
+        self.assertIsNone(check_legal_text.reachable_norm_ids(self.root, modules, norms))
+
+    def test_ccaa_sin_norma_en_el_manifest_indexa_todo(self) -> None:
+        module = write_ccaa_module(self.root, "galicia", "otro", f"> Module Otro\n\n{GALICIA_LEGAL}\n")
+        norms = check_legal_text.load_manifest(self.root)
+        bob = {key: value for key, value in norms.items() if key != "CCAA_GALICIA"}
+        modules = check_legal_text.resolve_module_files(self.root, [module])
+        self.assertIsNone(check_legal_text.reachable_norm_ids(self.root, modules, bob))
+
+    def test_resolve_module_files_rechaza_lo_que_no_es_un_modulo(self) -> None:
+        plain = self.root / "src" / "notas.md"
+        plain.parent.mkdir(parents=True, exist_ok=True)
+        plain.write_text("# notas\n", encoding="utf-8")
+        for path, motivo in (
+            (self.root / "no_existe.catala_en.md", "no existe"),
+            (plain, "no es un módulo Catala"),
+            (self.root / "sources" / "lirpf.md", "no es un módulo Catala"),
+        ):
+            with self.assertRaises(ValueError) as captured:
+                check_legal_text.resolve_module_files(self.root, [path])
+            self.assertIn(motivo, str(captured.exception))
+
+    def test_resolve_module_files_rechaza_los_tests(self) -> None:
+        path = self.root / "src" / "ccaa" / "tests" / "test_x.catala_en.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("> Using X\n", encoding="utf-8")
+        with self.assertRaises(ValueError) as captured:
+            check_legal_text.resolve_module_files(self.root, [path])
+        self.assertIn("tests/", str(captured.exception))
+
+    def test_file_reporta_las_fuentes_indexadas(self) -> None:
+        stats: dict = {}
+        check_legal_text.run(self.root, files=[self.galicia], stats=stats)
+        self.assertEqual(stats["fuentes_indexadas"], 3)
+        self.assertEqual(stats["modulos_comprobados"], 1)
+
+    def test_el_modo_file_coincide_con_el_completo_en_su_modulo(self) -> None:
+        altered = GALICIA_LEGAL.replace("280 euros", "350 euros")
+        write_ccaa_module(self.root, "galicia", "galicia_scale", f"> Module Galicia_scale\n\n{altered}\n")
+        completa, _warnings = check_legal_text.run(self.root)
+        parcial, _warnings = check_legal_text.run(self.root, files=[self.galicia])
+        self.assertEqual(
+            [error for error in completa if "galicia_scale" in error], parcial
+        )
+
+    def test_main_acepta_file_repetible(self) -> None:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            code = check_legal_text.main(
+                ["--root", str(self.root), "--file", str(self.galicia), "--file", str(self.madrid)]
+            )
+        self.assertEqual(code, 1)
+
+    def test_main_sin_file_sigue_funcionando(self) -> None:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            code = check_legal_text.main(["--root", str(self.root)])
+        self.assertEqual(code, 1)
 
 
 if __name__ == "__main__":

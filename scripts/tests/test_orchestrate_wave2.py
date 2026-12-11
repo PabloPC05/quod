@@ -69,14 +69,21 @@ def build_repo(
     backlog: dict | None = None,
     fragments: dict[str, dict] | None = None,
     extra_norms: dict[str, str] | None = None,
+    source_files: dict[str, str] | None = None,
 ) -> None:
     """Repo sintético: norma fijada en el MANIFEST y fragmentos de la Oleada 2.
 
     `extra_norms` añade normas de otras comunidades al MANIFEST (slug -> nombre del fichero) para
     poder pedir el prompt del Planner de cada una sin depender de las rutas del repo real.
+    `source_files` escribe ficheros de `sources/` con contenido propio (ruta -> texto), que es lo que
+    necesitan los tests del extracto del BOE.
     """
     (root / "sources" / "ccaa" / "2026" / "galicia").mkdir(parents=True, exist_ok=True)
     (root / NORM_PATH).write_text("# Ley\n", encoding="utf-8")
+    for path, content in (source_files or {}).items():
+        target = root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
     norms = [
         {
             "id": "CCAA_GALICIA",
@@ -433,6 +440,17 @@ class PromptsTest(TemporaryRepoTest):
                 self.assertIn(f"docs/ADR/{name}", prompt)
             self.assertNotIn("000-template.md", prompt)
 
+    def test_coder_y_oracle_compilan_solo_dentro_de_clerk_slot(self) -> None:
+        build_repo(self.root, backlog=backlog_payload())
+        ticket, backlog = ow.find_ticket(self.root, "W2-GA-01")
+        for prompt in (
+            ow.build_coder_prompt(self.root, ticket, backlog),
+            ow.build_oracle_prompt(self.root, ticket, backlog),
+        ):
+            self.assertIn("scripts/clerk_slot.sh", prompt)
+            self.assertNotIn("nix develop --command bash", prompt)
+            self.assertNotIn("nix develop --command clerk", prompt)
+
     def test_prompt_del_coder_lleva_la_spec_congelada_y_no_ve_al_oracle(self) -> None:
         build_repo(self.root, backlog=backlog_payload())
         ticket, backlog = ow.find_ticket(self.root, "W2-GA-01")
@@ -468,7 +486,10 @@ class PromptsTest(TemporaryRepoTest):
         prompt = ow.build_coder_prompt(self.root, ticket, backlog)
         self.assertIn("docs/glossary_proposals/W2-GA-01.md", prompt)
         self.assertIn("docs/glossary_proposals/W2-GA-01.md", ow.allowed_files(ticket, backlog, "coder"))
-        self.assertIn("check_repo.py --skip-symbol-index", prompt)
+        # La verificación rápida añade `--skip-legal-text` (el texto legal lo comprueba el paso
+        # anterior, ya por fichero) delante de los dos `--skip` que ya estaban: el wording completo
+        # se comprueba en `VerificacionRapidaTest`.
+        self.assertIn("check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures", prompt)
 
     def test_prompt_coder_y_oracle_exigen_la_congelacion(self) -> None:
         backlog = backlog_payload()
@@ -499,6 +520,354 @@ class PromptsTest(TemporaryRepoTest):
         self.assertEqual(ow.main(["--root", str(self.root), "list"]), 0)
         self.assertEqual(ow.main(["--root", str(self.root), "list", "--ccaa", "galicia"]), 0)
         self.assertEqual(ow.main(["--root", str(self.root), "list", "--ccaa", "aragon"]), 1)
+
+
+class ExtractoBoeTest(TemporaryRepoTest):
+    """El texto legal del ticket viaja en el prompt, exacto y sin las redacciones de 2027."""
+
+    NORMA = "sources/ccaa/2026/galicia/ley.md"
+    LINEAS = [f"linea {numero}" for numero in range(1, 11)]
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.texto = "\n".join(self.LINEAS) + "\n"
+
+    def build(self, source_lines: dict[str, str], source_files: dict[str, str] | None = None):
+        build_repo(
+            self.root,
+            backlog=backlog_payload(tickets=[ticket_payload(source_lines=source_lines)]),
+            source_files={self.NORMA: self.texto, **(source_files or {})},
+        )
+        return ow.find_ticket(self.root, "W2-GA-01")
+
+    def test_extrae_el_rango_exacto_con_las_lineas_inclusivas(self) -> None:
+        ticket, backlog = self.build({"escala_autonomica": f"{self.NORMA}:3-5"})
+        excerpts = ow.extract_boe_excerpts(self.root, ticket)
+        self.assertEqual([bloque["text"] for bloque in excerpts["blocks"]], ["linea 3\nlinea 4\nlinea 5"])
+        self.assertEqual(excerpts["total_lines"], 3)
+        self.assertEqual(excerpts["ceiling"], 450)
+        prompt = ow.build_coder_prompt(self.root, ticket, backlog)
+        self.assertIn("linea 3\nlinea 4\nlinea 5", prompt)
+        self.assertIn(f"`{self.NORMA}` líneas 3–5", prompt)
+        self.assertIn("Texto literal fijado del BOE (listo para copiar byte a byte)", prompt)
+        self.assertIn("linea 3\nlinea 4\nlinea 5", ow.build_oracle_prompt(self.root, ticket, backlog))
+
+    def test_el_texto_incrustado_no_se_normaliza(self) -> None:
+        crudo = "  con sangría  \n\tcon tabulador\ncon «comillas» y — guiones\n"
+        ticket, _ = self.build({"raro": "sources/raro.md:1-3"}, source_files={"sources/raro.md": crudo})
+        excerpts = ow.extract_boe_excerpts(self.root, ticket)
+        self.assertEqual(excerpts["blocks"][0]["text"], crudo.rstrip("\n"))
+
+    def test_una_referencia_sin_rango_es_lectura_opcional(self) -> None:
+        ref = "sources/aux/2012/BOE-A-2006-20764.pre2013-898f5be7b355.md (art. 68.1)"
+        ticket, backlog = self.build({"inversion_estatal_2012": ref})
+        excerpts = ow.extract_boe_excerpts(self.root, ticket)
+        self.assertEqual(excerpts["blocks"], [])
+        self.assertEqual([item["ref"] for item in excerpts["optional"]], [ref])
+        prompt = ow.build_coder_prompt(self.root, ticket, backlog)
+        self.assertIn("Lectura opcional", prompt)
+        self.assertIn(ref, prompt)
+
+    def test_una_ruta_que_no_existe_no_rompe_el_prompt(self) -> None:
+        ticket, backlog = self.build({"fantasma": "sources/no/existe.md:1-4"})
+        excerpts = ow.extract_boe_excerpts(self.root, ticket)
+        self.assertEqual(excerpts["blocks"], [])
+        self.assertEqual([item["label"] for item in excerpts["optional"]], ["fantasma"])
+        self.assertIn("Lectura opcional", ow.build_coder_prompt(self.root, ticket, backlog))
+
+    def test_la_nota_de_2027_se_avisa_pero_nunca_se_pega(self) -> None:
+        ticket, backlog = self.build(
+            {
+                "escala_autonomica": f"{self.NORMA}:1-2",
+                "nota_2027_excluida": f"{self.NORMA}:6-8",
+            }
+        )
+        excerpts = ow.extract_boe_excerpts(self.root, ticket)
+        self.assertEqual([bloque["label"] for bloque in excerpts["blocks"]], ["escala_autonomica"])
+        self.assertEqual([item["label"] for item in excerpts["excluded"]], ["nota_2027_excluida"])
+        self.assertEqual(excerpts["total_lines"], 2)
+        for prompt in (
+            ow.build_coder_prompt(self.root, ticket, backlog),
+            ow.build_oracle_prompt(self.root, ticket, backlog),
+        ):
+            self.assertIn(f"EXCLUIDO (redacción 2027, NO copiar): {self.NORMA}:6-8", prompt)
+            for linea in self.LINEAS[5:8]:
+                self.assertNotIn(linea, prompt)
+
+    def test_el_techo_de_lineas_deja_fuera_lo_que_no_cabe(self) -> None:
+        grande = "\n".join(f"L{numero}" for numero in range(1, 601)) + "\n"
+        build_repo(
+            self.root,
+            backlog=backlog_payload(
+                tickets=[
+                    ticket_payload(
+                        source_lines={
+                            "primero": "sources/grande.md:1-300",
+                            "segundo": "sources/grande.md:301-600",
+                        }
+                    )
+                ]
+            ),
+            source_files={"sources/grande.md": grande},
+        )
+        ticket, backlog = ow.find_ticket(self.root, "W2-GA-01")
+        excerpts = ow.extract_boe_excerpts(self.root, ticket)
+        self.assertEqual(ow.BOE_EXCERPT_LINE_CEILING, 450)
+        self.assertEqual([bloque["label"] for bloque in excerpts["blocks"]], ["primero"])
+        self.assertEqual(excerpts["total_lines"], 300)
+        self.assertEqual([item["label"] for item in excerpts["omitted"]], ["segundo"])
+        prompt = ow.build_coder_prompt(self.root, ticket, backlog)
+        self.assertIn("Fuera del techo de 450 líneas", prompt)
+        self.assertIn("`segundo`: `sources/grande.md:301-600` (300 líneas)", prompt)
+        self.assertNotIn("L301", prompt)
+
+
+class AdrFiltradoTest(TemporaryRepoTest):
+    """Solo entran los apartados de ADR que hablan del ticket, no los siete ADR enteros."""
+
+    def write_adr(self, name: str, texto: str) -> None:
+        directory = self.root / "docs" / "ADR"
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / name).write_text(texto, encoding="utf-8")
+
+    def test_el_apartado_que_nombra_el_ticket_entra(self) -> None:
+        self.write_adr(
+            "005-dudas.md",
+            "# ADR-005\n\n## Decisión adoptada\n\n### Comunitat Valenciana\n\n"
+            "#### 12. Art. 4.Cuatro: recongela W2-CV-06\n\nLa minoración se aplica al límite.\n\n"
+            "#### 13. Otra cosa\n\nTexto ajeno a este ticket.\n\n## Consecuencias\n\nNada.\n",
+        )
+        ticket = ticket_payload(id="W2-CV-06", ccaa="comunitat_valenciana", articles=["Valencia 4.Uno.e"])
+        relevant = ow.relevant_adr_excerpts(self.root, ticket, {"ccaa": "comunitat_valenciana"})
+        self.assertEqual(relevant["basis"], "ticket")
+        self.assertEqual([section["number"] for section in relevant["sections"]], ["12"])
+        self.assertIn("minoración se aplica al límite", relevant["sections"][0]["body"])
+        self.assertEqual(relevant["sections"][0]["parent"], "Comunitat Valenciana")
+
+    def test_un_apartado_de_otra_comunidad_con_el_mismo_articulo_no_entra(self) -> None:
+        self.write_adr(
+            "007-dudas.md",
+            "# ADR-007\n\n## Decisión adoptada\n\n### Extremadura\n\n"
+            "#### 2. Art. 5.Cuatro de Extremadura\n\nNo es el art. 5.Cuatro de Galicia.\n",
+        )
+        ticket = ticket_payload(articles=["Galicia 5.Tres", "Galicia 5.Cuatro"])
+        relevant = ow.relevant_adr_excerpts(self.root, ticket, {"ccaa": "galicia"})
+        self.assertEqual(relevant["sections"], [])
+        self.assertEqual(relevant["basis"], "")
+
+    def test_sin_apartado_del_ticket_se_cae_a_los_de_su_comunidad(self) -> None:
+        self.write_adr(
+            "004-dudas.md",
+            "# ADR-004\n\n## Decisión adoptada\n\n### 2. Galicia, art. 5: incompatibilidades\n\n"
+            "La elección es del contribuyente.\n",
+        )
+        ticket = ticket_payload(articles=["Galicia 5.Veinticinco"])
+        relevant = ow.relevant_adr_excerpts(self.root, ticket, {"ccaa": "galicia"})
+        self.assertEqual(relevant["basis"], "comunidad")
+        self.assertEqual(len(relevant["sections"]), 1)
+        prompt = ow.build_coder_prompt(
+            self.root, ticket, {"path": "docs/wave2_backlog/galicia.json", "ccaa": "galicia"}
+        )
+        self.assertIn("elegidos porque nombran esta comunidad", prompt)
+
+    def test_si_ningun_adr_menciona_el_ticket_queda_la_lista_completa(self) -> None:
+        self.write_adr("003-convenciones.md", "# ADR-003\n\n## Contexto\n\nSin apartados.\n")
+        self.write_adr("009-otro.md", "# ADR-009\n\n## Decisión adoptada\n\n### Murcia\n\n#### 1. Otra\n\nAjeno.\n")
+        ticket = ticket_payload(articles=["Galicia 5.Tres"])
+        relevant = ow.relevant_adr_excerpts(self.root, ticket, {"ccaa": "galicia"})
+        self.assertEqual(relevant["basis"], "")
+        self.assertEqual(relevant["sections"], [])
+        prompt = ow.build_oracle_prompt(
+            self.root, ticket, {"path": "docs/wave2_backlog/galicia.json", "ccaa": "galicia"}
+        )
+        self.assertIn("Ningún apartado de los ADR menciona este ticket", prompt)
+        self.assertIn("`docs/ADR/009-otro.md`", prompt)
+
+
+class FiltradoDelRepoRealTest(unittest.TestCase):
+    """Los apartados concretos que pide la Oleada 2B, sobre el backlog y los ADR reales."""
+
+    def relevant(self, ticket_id: str) -> dict:
+        found = ow.find_ticket(ow.ROOT, ticket_id)
+        assert found is not None, ticket_id
+        ticket, backlog = found
+        return ow.relevant_adr_excerpts(ow.ROOT, ticket, backlog)
+
+    def test_el_ticket_de_la_comunitat_valenciana_recibe_el_apartado_12_del_adr_005(self) -> None:
+        sections = [
+            section
+            for section in self.relevant("W2-CV-06")["sections"]
+            if section["adr"].endswith("005-dudas-planner-oleada-2b-canario.md")
+        ]
+        self.assertIn("12", [section["number"] for section in sections])
+        # El título del apartado es el que dice de qué va; el cuerpo, la decisión.
+        self.assertIn("la minoración por renta se aplica al límite", "\n".join(s["title"] for s in sections))
+
+    def test_el_ticket_gallego_recibe_el_apartado_1_del_adr_004(self) -> None:
+        sections = self.relevant("W2-GA-04")["sections"]
+        propias = [section for section in sections if section["adr"].endswith("004-dudas-planner-oleada-2a.md")]
+        self.assertIn("1", [section["number"] for section in propias])
+        self.assertIn("250 euros adicionales", "\n".join(section["body"] for section in propias))
+        # Y no arrastra apartados de las demás comunidades: el filtro no es un volcado de ADR.
+        self.assertEqual(
+            [section["adr"] for section in sections if not section["adr"].endswith("004-dudas-planner-oleada-2a.md")],
+            [],
+        )
+
+    def test_el_prompt_del_coder_solo_trae_los_apartados_del_ticket(self) -> None:
+        found = ow.find_ticket(ow.ROOT, "W2-CV-06")
+        assert found is not None
+        ticket, backlog = found
+        prompt = ow.build_coder_prompt(ow.ROOT, ticket, backlog)
+        self.assertIn("§12 (Comunitat Valenciana)", prompt)
+        self.assertNotIn("§13 (Comunitat Valenciana)", prompt)
+        self.assertNotIn("## Consecuencias", prompt)
+        # La lista completa de ADR sigue ahí como consulta.
+        self.assertIn("Lista completa de ADR", prompt)
+        for path in ow.adr_paths(ow.ROOT):
+            self.assertIn(path, prompt)
+
+
+class ExtractoDelRepoRealTest(unittest.TestCase):
+    """El extracto incrustado es el de `sources/`, y la nota de 2027 de la CV no entra nunca."""
+
+    TICKETS = ("W2-AN-03", "W2-CT-03", "W2-CV-01")
+
+    def excerpts(self, ticket_id: str) -> dict:
+        found = ow.find_ticket(ow.ROOT, ticket_id)
+        assert found is not None, ticket_id
+        return ow.extract_boe_excerpts(ow.ROOT, found[0])
+
+    def test_el_texto_incrustado_coincide_byte_a_byte_con_sources(self) -> None:
+        for ticket_id in self.TICKETS:
+            found = ow.find_ticket(ow.ROOT, ticket_id)
+            assert found is not None
+            ticket, backlog = found
+            coder = ow.build_coder_prompt(ow.ROOT, ticket, backlog)
+            oracle = ow.build_oracle_prompt(ow.ROOT, ticket, backlog)
+            excerpts = self.excerpts(ticket_id)
+            self.assertTrue(excerpts["blocks"], ticket_id)
+            for block in excerpts["blocks"]:
+                source = (ow.ROOT / block["path"]).read_text(encoding="utf-8").splitlines()
+                esperado = "\n".join(source[block["start"] - 1 : block["end"]])
+                self.assertEqual(block["text"], esperado, f"{ticket_id}/{block['label']}")
+                self.assertIn(block["text"], coder, f"{ticket_id}/{block['label']} (coder)")
+                self.assertIn(block["text"], oracle, f"{ticket_id}/{block['label']} (oracle)")
+
+    def test_cada_rango_declarado_se_resuelve_o_se_avisa(self) -> None:
+        import re as _re
+
+        for ticket_id in ("W2-AN-01", "W2-AN-03", "W2-CT-03", "W2-CV-01"):
+            found = ow.find_ticket(ow.ROOT, ticket_id)
+            assert found is not None
+            ticket, _backlog = found
+            excerpts = self.excerpts(ticket_id)
+            # Un rango se resuelve, se deja fuera por el techo o se excluye por ser de 2027.
+            resueltos = {block["label"] for block in excerpts["blocks"]}
+            resueltos |= {item["label"] for item in excerpts["omitted"]}
+            resueltos |= {item["label"] for item in excerpts["excluded"]}
+            for label, ref in ow.source_line_refs(ticket):
+                if _re.search(r":\d+-\d+$", ref.strip()):
+                    self.assertIn(label, resueltos, f"{ticket_id}/{label}")
+                else:
+                    self.assertIn(
+                        label,
+                        {item["label"] for item in excerpts["optional"]},
+                        f"{ticket_id}/{label} sin rango",
+                    )
+
+    def test_w2_an_03_deja_la_cita_sin_rango_como_lectura_opcional(self) -> None:
+        excerpts = self.excerpts("W2-AN-03")
+        self.assertEqual(len(excerpts["blocks"]), 3)
+        self.assertEqual(
+            [item["ref"] for item in excerpts["optional"]],
+            ["sources/aux/2012/BOE-A-2006-20764.pre2013-898f5be7b355.md (art. 68.1)"],
+        )
+
+    def test_w2_an_01_incrusta_sus_cinco_rangos(self) -> None:
+        excerpts = self.excerpts("W2-AN-01")
+        self.assertEqual(
+            [block["label"] for block in excerpts["blocks"]],
+            ["escala_autonomica", "escala_ahorro_art_76", "escala_autonomica_art_74", "anualidades_art_75", "minimo_art_56_2"],
+        )
+        self.assertEqual(excerpts["omitted"], [])
+        self.assertEqual(excerpts["excluded"], [])
+
+    def test_w2_cv_01_no_pega_la_nota_de_2027_ni_su_escala(self) -> None:
+        found = ow.find_ticket(ow.ROOT, "W2-CV-01")
+        assert found is not None
+        ticket, backlog = found
+        excerpts = ow.extract_boe_excerpts(ow.ROOT, ticket)
+        self.assertEqual([item["label"] for item in excerpts["excluded"]], ["nota_2027_excluida"])
+        for prompt in (
+            ow.build_coder_prompt(ow.ROOT, ticket, backlog),
+            ow.build_oracle_prompt(ow.ROOT, ticket, backlog),
+        ):
+            self.assertIn(
+                "EXCLUIDO (redacción 2027, NO copiar): sources/ccaa/2026/comunitat_valenciana/"
+                "BOE-A-1998-8202.md:150-168",
+                prompt,
+            )
+            # El 29,25 % es el tipo máximo de la nota de 2027; el vigente en 2026 es 29,35 %.
+            self.assertNotIn("29,25", prompt)
+            self.assertIn("29,35", prompt)
+
+    def test_los_prompts_caben_en_el_presupuesto_medido(self) -> None:
+        limites = {"W2-AN-03": 40000, "W2-CT-03": 40000, "W2-CV-01": 40000}
+        for ticket_id, limite in limites.items():
+            found = ow.find_ticket(ow.ROOT, ticket_id)
+            assert found is not None
+            ticket, backlog = found
+            self.assertLessEqual(
+                len(ow.build_coder_prompt(ow.ROOT, ticket, backlog)), limite, ticket_id
+            )
+            self.assertLessEqual(
+                len(ow.build_oracle_prompt(ow.ROOT, ticket, backlog)), limite, ticket_id
+            )
+
+
+class VerificacionRapidaTest(TemporaryRepoTest):
+    """La puerta del Coder: una sola sesión de `nix develop` y el texto legal por fichero."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        build_repo(self.root, backlog=backlog_payload())
+        found = ow.find_ticket(self.root, "W2-GA-01")
+        assert found is not None
+        self.prompt = ow.build_coder_prompt(self.root, found[0], found[1])
+
+    def test_la_puerta_de_cierre_invoca_nix_develop_una_sola_vez(self) -> None:
+        cierre = self.prompt.split("Puerta de cierre")[1]
+        self.assertEqual(cierre.count("nix develop --command"), 1)
+        self.assertIn("clerk typecheck && clerk test --backend interpret", cierre)
+        self.assertNotIn("clerk build", cierre)
+
+    def test_la_iteracion_usa_solo_el_interprete(self) -> None:
+        self.assertIn("clerk test --backend interpret", self.prompt)
+        for backend in ("ocaml", "python", "c"):
+            self.assertNotIn(f"clerk test --backend {backend}", self.prompt)
+        # Los tres backends compilados son del cruce (`cross_check_wave2.py`), no del Coder.
+        self.assertIn("cross_check_wave2.py", self.prompt)
+
+    def test_el_texto_legal_se_comprueba_por_fichero_con_su_fallback(self) -> None:
+        self.assertIn(f"python3 scripts/check_legal_text.py --file {TARGET_FILE}", self.prompt)
+        self.assertIn("párrafo a párrafo", self.prompt)
+        self.assertIn("corre `python3 scripts/check_legal_text.py` sin", self.prompt)
+
+    def test_las_comprobaciones_del_repo_y_el_contrato_siguen_en_la_puerta(self) -> None:
+        self.assertIn(
+            "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+            self.prompt,
+        )
+        self.assertIn("python3 scripts/check_contracts.py", self.prompt)
+        self.assertIn("python3 scripts/orchestrate_wave2.py verify-scope W2-GA-01 --role coder", self.prompt)
+
+    def test_el_oracle_sigue_cerrando_solo_con_typecheck(self) -> None:
+        found = ow.find_ticket(self.root, "W2-GA-01")
+        assert found is not None
+        prompt = ow.build_oracle_prompt(self.root, found[0], found[1])
+        self.assertEqual(prompt.count("nix develop --command"), 1)
+        self.assertIn("Tu puerta es `clerk typecheck` en verde", prompt)
 
 
 class VerifyScopeTest(TemporaryRepoTest):

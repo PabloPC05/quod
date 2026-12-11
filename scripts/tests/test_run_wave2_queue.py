@@ -1,0 +1,1231 @@
+"""Tests de `scripts/run_wave2_queue.py` (cola continua de la Oleada 2B).
+
+No se lanza ningún agente ni se toca `src/`: el repo de cada test es un directorio temporal con
+fragmentos sintéticos del Planner, y el runner, el cruce, la puerta de cierres y los worktrees se
+inyectan. Lo que sí se prueba de verdad es lo que puede romper el flujo: el DAG de `depends_on`, el
+semáforo, el *backoff* ante 429, el aislamiento Coder/Oracle en los reintentos, el escalado y la
+reanudación del estado tras un corte.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import run_wave2_queue as rq  # noqa: E402
+
+CCAA = "galicia"
+CODER_SENTINEL = "# CODIGO_DEL_CODER_QUE_EL_ORACLE_NO_PUEDE_VER"
+
+
+def frozen_metadata(module: str) -> str:
+    """`catala-metadata` congelada mínima, con la forma que exige `freeze_problems`."""
+    return (
+        f"declaration scope {module}:\n"
+        "  input general_taxable_base content money\n"
+        "  output regional_gross_tax content money\n"
+    )
+
+
+def ticket_payload(
+    ticket_id: str,
+    module: str,
+    ccaa: str = CCAA,
+    *,
+    depends_on: list[str] | None = None,
+    needs_adr: bool = False,
+) -> dict:
+    """Ticket del Planner con los campos que la cola lee y la congelación obligatoria."""
+    metadata = frozen_metadata(module)
+    stem = module.lower()
+    payload = {
+        "id": ticket_id,
+        "ccaa": ccaa,
+        "batch": "W2-A",
+        "module_name": module,
+        "articles": [f"{ccaa} art. 1"],
+        "target_file": f"src/ccaa/2026/{ccaa}/{stem}.catala_en.md",
+        "test_file": f"src/ccaa/tests/test_{stem}.catala_en.md",
+        "oracle_test_file": f"src/ccaa/tests/test_{stem}_oracle.catala_en.md",
+        "scopes": [module],
+        "boundary_thresholds": ["$0", "$12,450.00"],
+        "edge_classes": [
+            "negative_money",
+            "zero_divisor",
+            "empty_and_singleton_list",
+            "boundary_dates",
+        ],
+        "edge_classes_strict": True,
+        "depends_on": depends_on or [],
+        "catala_metadata": metadata,
+        "catala_metadata_sha256": _digest(metadata),
+    }
+    if needs_adr:
+        payload["needs_adr"] = True
+    return payload
+
+
+def _digest(text: str) -> str:
+    import hashlib
+
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def fragment_payload(ccaa: str, tickets: list[dict], *, closing: str = "") -> dict:
+    """Fragmento del Planner con su `closing_interface` apuntando al cierre de la comunidad."""
+    payload = {
+        "wave": 2,
+        "ccaa": ccaa,
+        "source_norm": f"CCAA_{ccaa.upper()}",
+        "planner_freeze": {},
+        "incompatibilities": [],
+        "global_caps": [],
+        "tickets": tickets,
+    }
+    if closing:
+        payload["closing_interface"] = {"ticket": closing}
+    return payload
+
+
+def build_repo(
+    root: Path,
+    fragments: dict[str, dict],
+    *,
+    integrated: set[str] | None = None,
+    skeletons: set[str] | None = None,
+) -> None:
+    """Repo sintético: MANIFEST, fragmentos, fusión y módulos (integrados o esqueletos)."""
+    (root / "sources" / "ccaa" / "2026").mkdir(parents=True, exist_ok=True)
+    norms = []
+    for ccaa in fragments:
+        norm_path = f"sources/ccaa/2026/{ccaa}/BOE-A-2026-0001.md"
+        (root / norm_path).parent.mkdir(parents=True, exist_ok=True)
+        (root / norm_path).write_text("# Ley autonómica\n", encoding="utf-8")
+        norms.append(
+            {
+                "id": f"CCAA_{ccaa.upper()}",
+                "ccaa": ccaa,
+                "boe_id": "BOE-A-2026-0001",
+                "commit": "0" * 40,
+                "local_path": norm_path,
+            }
+        )
+    (root / "sources" / "MANIFEST.json").write_text(
+        json.dumps({"norms": norms}, ensure_ascii=False), encoding="utf-8"
+    )
+    (root / rq.BACKLOG_FRAGMENT_DIR).mkdir(parents=True, exist_ok=True)
+    aggregated: list[dict] = []
+    for ccaa, fragment in fragments.items():
+        (root / rq.BACKLOG_FRAGMENT_DIR / f"{ccaa}.json").write_text(
+            json.dumps(fragment, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        aggregated.extend(
+            ticket
+            for ticket in fragment["tickets"]
+            if ticket["id"] in (integrated or set())
+        )
+    (root / rq.AGGREGATED_BACKLOG).write_text(
+        json.dumps({"wave": 2, "tickets": aggregated}, ensure_ascii=False), encoding="utf-8"
+    )
+    for fragment in fragments.values():
+        for ticket in fragment["tickets"]:
+            _write_module(root, ticket, implemented=ticket["id"] in (integrated or set()))
+            _write_test(root, ticket)
+
+
+def _write_module(root: Path, ticket: dict, *, implemented: bool) -> None:
+    """Módulo del ticket: código efectivo si está integrado, esqueleto con la spec si no."""
+    path = root / ticket["target_file"]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not implemented:
+        body = f"# {ticket['module_name']}\n\n```catala-metadata\n{frozen_metadata(ticket['module_name'])}\n```\n"
+    else:
+        body = f"# {ticket['module_name']}\n{CODER_SENTINEL}\n\n```catala\ndeclaration scope Item:\n  output x content money\n```\n"
+    path.write_text(body, encoding="utf-8")
+    (root / ticket["test_file"]).parent.mkdir(parents=True, exist_ok=True)
+    (root / ticket["test_file"]).write_text(f"# tests de {ticket['id']}\n", encoding="utf-8")
+    (root / ticket["oracle_test_file"]).write_text(f"# oracle de {ticket['id']}\n", encoding="utf-8")
+
+
+def _write_test(root: Path, ticket: dict) -> None:
+    (root / ticket["test_file"]).parent.mkdir(parents=True, exist_ok=True)
+    if not (root / ticket["test_file"]).exists():
+        (root / ticket["test_file"]).write_text(f"# tests de {ticket['id']}\n", encoding="utf-8")
+    if not (root / ticket["oracle_test_file"]).exists():
+        (root / ticket["oracle_test_file"]).write_text(f"# oracle de {ticket['id']}\n", encoding="utf-8")
+
+
+class FakeWorktrees:
+    """Fábrica de worktrees de verdad en temporal (`mkdtemp`), sin tocar `git`."""
+
+    def __init__(self):
+        self.created: list[str] = []
+        self.removed: list[str] = []
+        self.temps: list[Path] = []
+
+    def create(self, branch: str, base: str | None = None) -> rq.Workspace:
+        temporary = Path(tempfile.mkdtemp())
+        self.temps.append(temporary)
+        path = temporary / "worktree"
+        path.mkdir()
+        self.created.append(branch)
+        return rq.Workspace(temp_dir=temporary, path=path, created=True)
+
+    def remove(self, workspace: rq.Workspace) -> None:
+        if workspace.path is not None:
+            self.removed.append(str(workspace.path))
+        if workspace.temp_dir is not None:
+            shutil.rmtree(workspace.temp_dir, ignore_errors=True)
+        workspace.removed = True
+
+    def cleanup(self) -> None:
+        for temporary in self.temps:
+            shutil.rmtree(temporary, ignore_errors=True)
+
+
+def cross_report(
+    ticket: dict,
+    *,
+    ok: bool = True,
+    coder_assertions: list[str] | None = None,
+    oracle_assertions: list[str] | None = None,
+    typecheck: str = "ok",
+    typecheck_tail: list[str] | None = None,
+    contract_problems: list[str] | None = None,
+) -> dict:
+    """Informe del cruce con la forma que imprime `cross_check_wave2.py --json`."""
+
+    def rows(own_file: str, assertions: list[str]) -> dict:
+        failed = len(assertions)
+        return {
+            "ocaml": {
+                "passed": 71 - failed,
+                "failed": failed,
+                "total": 71,
+                "ratio": "100 %" if not failed else "95 %",
+                "status": "ok" if not failed else "fail",
+                "failed_assertions": [
+                    {"location": f"{own_file}:{100 + index}.3", "message": message}
+                    for index, message in enumerate(assertions)
+                ],
+            }
+        }
+
+    return {
+        "ticket": ticket["id"],
+        "module": ticket["module_name"],
+        "files": {
+            "oracle": rows(ticket["oracle_test_file"], oracle_assertions or []),
+            "coder": rows(ticket["test_file"], coder_assertions or []),
+        },
+        "typecheck": {"status": typecheck, "tail": typecheck_tail or []},
+        "contract_problems": contract_problems or [],
+        "problems": [],
+        "oracle_file": ticket["oracle_test_file"],
+        "coder_file": ticket["test_file"],
+        "worktree": {"created": True, "removed": True},
+        "ok": ok,
+    }
+
+
+class QueueTestCase(unittest.TestCase):
+    """Base con repo temporal, runner de mentira y las tres puertas inyectadas."""
+
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        self.worktrees = FakeWorktrees()
+        self.addCleanup(self.worktrees.cleanup)
+        self.sleeps: list[float] = []
+        self.logs: list[str] = []
+        self.run_calls: list[list[str]] = []
+        self.cross_calls: list[tuple] = []
+        self.verify_calls: list[tuple] = []
+        self.cross_envs: list[dict | None] = []
+        self.verify_envs: list[dict | None] = []
+        self.escalate_reasons: list[str] = []
+        self.cross_reports: list[dict | None] = []
+        self.verify_failures: dict[str, str] = {}
+        self.verify_sequence: dict[str, list[str]] = {}
+        self.runner: rq.MockRunner | None = None
+
+    # -- utilidades ---------------------------------------------------------------------------
+
+    def repo(self, fragments: dict[str, dict], **kwargs) -> None:
+        build_repo(self.root, fragments, **kwargs)
+
+    def make_queue(self, runner: rq.MockRunner | None = None, **kwargs) -> rq.Wave2Queue:
+        self.runner = runner or rq.MockRunner()
+        defaults = dict(
+            root=self.root,
+            runner=self.runner,
+            state=rq.QueueState.load(self.root / rq.STATE_FILE),
+            worktrees=self.worktrees,
+            verify=self.fake_verify,
+            cross=self.fake_cross,
+            escalate=lambda worktree, ticket: list(self.escalate_reasons),
+            sleep=self.sleeps.append,
+            log=self.logs.append,
+            nix=rq.NixEnvironment(self.root, enabled=False),
+            backoff_base=1.0,
+            max_backoff=8.0,
+            backoff_retries=3,
+        )
+        defaults.update(kwargs)
+        return rq.Wave2Queue(**defaults)
+
+    def fake_verify(
+        self,
+        worktree: Path,
+        ticket: rq.Ticket,
+        role: str,
+        *,
+        base: str = "main",
+        env: dict | None = None,
+    ):
+        self.verify_calls.append((ticket.id, role, str(worktree)))
+        self.verify_envs.append(env)
+        pending = self.verify_sequence.get(role) or []
+        failure = pending.pop(0) if pending else self.verify_failures.get(role, "")
+        return (not failure, failure)
+
+    def fake_cross(
+        self, root: Path, ticket, coder_branch, oracle_branch, *, base="main", env=None
+    ):
+        self.cross_calls.append((ticket.id, coder_branch, oracle_branch))
+        self.cross_envs.append(env)
+        if self.cross_reports:
+            return self.cross_reports.pop(0)
+        return cross_report(ticket.raw)
+
+    def ticket_of(self, ticket_id: str) -> rq.Ticket:
+        return rq.discover(self.root).tickets[ticket_id]
+
+    def state(self, queue: rq.Wave2Queue) -> dict:
+        """Estado tal y como quedó en disco."""
+        path = self.root / rq.STATE_FILE
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def single_ticket_repo(self, module: str = "Galicia_scale", **kwargs) -> None:
+        ticket = ticket_payload("W2-GA-01", module, **kwargs)
+        self.repo({CCAA: fragment_payload(CCAA, [ticket])})
+
+
+class DagTest(QueueTestCase):
+    """DAG de `depends_on` y cierre al final de cada comunidad."""
+
+    def test_dependencias_antes_del_cierre(self) -> None:
+        tickets = [
+            ticket_payload("W2-GA-01", "Galicia_scale"),
+            ticket_payload("W2-GA-02", "Galicia_minimum"),
+            ticket_payload(
+                "W2-GA-03", "Galicia_tax_liability", depends_on=["W2-GA-01", "W2-GA-02"]
+            ),
+        ]
+        self.repo({CCAA: fragment_payload(CCAA, tickets, closing="W2-GA-03")})
+        discovery = rq.discover(self.root)
+        order = [ticket.id for ticket in rq.resolve_order(discovery)]
+        self.assertEqual(order[-1], "W2-GA-03")
+        self.assertEqual(set(order[:2]), {"W2-GA-01", "W2-GA-02"})
+
+        plan = rq.plan_of(discovery)
+        statuses = {row.ticket.id: row.status for row in plan.rows}
+        self.assertEqual(statuses["W2-GA-01"], "READY")
+        self.assertEqual(statuses["W2-GA-03"], "PENDING")
+        self.assertIn("W2-GA-01", plan.rows[-1].reasons[0])
+
+    def test_el_cierre_espera_a_toda_su_comunidad_aunque_no_declare_depends_on(self) -> None:
+        """Extremadura y Baleares dejan el `depends_on` del cierre vacío: manda el cierre."""
+        tickets = [
+            ticket_payload("W2-EX-01", "Extremadura_scale", ccaa="extremadura"),
+            ticket_payload("W2-EX-02", "ExtremaduraMinimum", ccaa="extremadura"),
+        ]
+        self.repo(
+            {"extremadura": fragment_payload("extremadura", tickets, closing="W2-EX-02")}
+        )
+        plan = rq.plan_of(rq.discover(self.root))
+        statuses = {row.ticket.id: row.status for row in plan.rows}
+        self.assertEqual(statuses["W2-EX-01"], "READY")
+        self.assertEqual(statuses["W2-EX-02"], "PENDING")
+
+    def test_ciclo_en_depends_on_es_un_error_del_planner(self) -> None:
+        tickets = [
+            ticket_payload("W2-GA-01", "Galicia_scale", depends_on=["W2-GA-02"]),
+            ticket_payload("W2-GA-02", "Galicia_minimum", depends_on=["W2-GA-01"]),
+        ]
+        self.repo({CCAA: fragment_payload(CCAA, tickets)})
+        with self.assertRaises(ValueError):
+            rq.resolve_order(rq.discover(self.root))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = rq.main(["--root", str(self.root), "--dry-run"])
+        self.assertEqual(code, 1)
+        self.assertIn("ciclo", err.getvalue())
+
+    def test_esqueleto_no_es_entrega_y_el_integrado_no_vuelve_a_la_cola(self) -> None:
+        tickets = [
+            ticket_payload("W2-GA-01", "Galicia_scale"),
+            ticket_payload("W2-GA-02", "Galicia_minimum"),
+        ]
+        self.repo(
+            {CCAA: fragment_payload(CCAA, tickets)},
+            integrated={"W2-GA-01"},
+            skeletons={"W2-GA-02"},
+        )
+        plan = rq.plan_of(rq.discover(self.root))
+        statuses = {row.ticket.id: row.status for row in plan.rows}
+        self.assertEqual(statuses["W2-GA-01"], "INTEGRATED")
+        self.assertEqual(statuses["W2-GA-02"], "READY")
+        self.assertEqual([ticket.id for ticket in plan.ready], ["W2-GA-02"])
+
+
+class ConcurrencyTest(QueueTestCase):
+    """Semáforo de agentes con `--max-workers`."""
+
+    def test_el_semaforo_llena_los_permisos_pedidos(self) -> None:
+        tickets = [
+            ticket_payload("W2-GA-01", "Galicia_scale"),
+            ticket_payload("W2-GA-02", "Galicia_minimum"),
+        ]
+        self.repo({CCAA: fragment_payload(CCAA, tickets)})
+        barrier = threading.Barrier(4, timeout=20)
+        lock = threading.Lock()
+        peak = [0]
+        current = [0]
+
+        def hook(kind: str, ticket_id: str, role: str) -> None:
+            with lock:
+                current[0] += 1
+                peak[0] = max(peak[0], current[0])
+            try:
+                barrier.wait()
+            finally:
+                with lock:
+                    current[0] -= 1
+            return None
+
+        queue = self.make_queue(rq.MockRunner(hook=hook), slots=4)
+        outcomes = queue.run_queue()
+
+        self.assertEqual(sorted(outcome.status for outcome in outcomes), ["READY_TO_MERGE"] * 2)
+        self.assertEqual(peak[0], 4)
+        self.assertFalse(barrier.broken)
+        self.assertEqual(len(self.runner.launched("coder")), 2)
+        self.assertEqual(len(self.runner.launched("oracle")), 2)
+
+    def test_un_agente_por_ticket_con_un_solo_permiso(self) -> None:
+        tickets = [
+            ticket_payload("W2-GA-01", "Galicia_scale"),
+            ticket_payload("W2-GA-02", "Galicia_minimum"),
+        ]
+        self.repo({CCAA: fragment_payload(CCAA, tickets)})
+        lock = threading.Lock()
+        peak = [0]
+        current = [0]
+
+        def hook(kind: str, ticket_id: str, role: str) -> None:
+            with lock:
+                current[0] += 1
+                peak[0] = max(peak[0], current[0])
+            import time
+
+            time.sleep(0.02)
+            with lock:
+                current[0] -= 1
+            return None
+
+        queue = self.make_queue(rq.MockRunner(hook=hook), slots=1)
+        self.assertEqual(queue.agents_per_ticket, 1)
+        queue.run_queue()
+        self.assertEqual(peak[0], 1)
+
+    def test_max_workers_fuera_de_rango(self) -> None:
+        self.repo({CCAA: fragment_payload(CCAA, [ticket_payload("W2-GA-01", "Galicia_scale")])})
+        with self.assertRaises(ValueError):
+            self.make_queue(slots=0)
+        with self.assertRaises(ValueError):
+            self.make_queue(slots=rq.MAX_WORKERS_LIMIT + 1)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = rq.main(["--root", str(self.root), "--dry-run", "--max-workers", "21"])
+        self.assertEqual(code, 2)
+        self.assertIn("fuera de rango", err.getvalue())
+
+
+class BackoffTest(QueueTestCase):
+    """*Backoff* exponencial ante 429 / rate-limit / timeout."""
+
+    def test_reintenta_con_backoff_exponencial_ante_429(self) -> None:
+        self.single_ticket_repo()
+        attempts = {"n": 0}
+
+        def hook(kind: str, ticket_id: str, role: str) -> rq.AgentRun | None:
+            if kind == "launch" and role == "coder":
+                attempts["n"] += 1
+                if attempts["n"] <= 2:
+                    return rq.AgentRun(ok=False, exit_code=1, output="HTTP 429 rate limit exceeded")
+            return None
+
+        queue = self.make_queue(rq.MockRunner(hook=hook), backoff_base=1.0)
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        self.assertEqual(self.sleeps, [1.0, 2.0])
+        self.assertEqual(len(self.runner.launched("coder")), 3)
+        history = self.state(queue)["tickets"]["W2-GA-01"]["history"]
+        self.assertTrue(any("backoff 1s" in line for line in history))
+
+    def test_un_timeout_tambien_se_reintenta_y_un_fallo_normal_no(self) -> None:
+        self.single_ticket_repo()
+        calls = {"n": 0}
+
+        def hook(kind: str, ticket_id: str, role: str) -> rq.AgentRun | None:
+            if kind == "launch" and role == "oracle":
+                calls["n"] += 1
+                if calls["n"] == 1:
+                    return rq.AgentRun(ok=False, exit_code=1, output="request timed out")
+                if calls["n"] == 2:
+                    return rq.AgentRun(ok=False, exit_code=1, output="el agente murió")
+            return None
+
+        queue = self.make_queue(rq.MockRunner(hook=hook))
+        queue.run_queue()
+
+        self.assertEqual(self.sleeps, [1.0])  # solo el timeout reintenta
+        self.assertEqual(len(self.runner.launched("oracle")), 2)
+
+    def test_el_backoff_tiene_tope(self) -> None:
+        self.single_ticket_repo()
+        queue = self.make_queue(backoff_base=10.0, max_backoff=25.0)
+        self.assertEqual(
+            [queue.backoff_delay(attempt) for attempt in range(1, 5)], [10.0, 20.0, 25.0, 25.0]
+        )
+
+
+class IsolationTest(QueueTestCase):
+    """El Oracle no ve nunca el código, la rama ni las aserciones del Coder."""
+
+    def test_los_prompts_del_planner_separan_a_los_dos_roles(self) -> None:
+        self.repo(
+            {CCAA: fragment_payload(CCAA, [ticket_payload("W2-GA-01", "Galicia_scale")])}
+        )
+        queue = self.make_queue()
+        queue.run_queue()
+
+        coder_prompt = self.runner.launched("coder")[0]["prompt"]
+        oracle_prompt = self.runner.launched("oracle")[0]["prompt"]
+        self.assertIn("Galicia_scale", coder_prompt)
+        self.assertIn("Galicia_scale", oracle_prompt)
+        # El código del Coder vive en su módulo y en su worktree, no en el prompt del Oracle.
+        self.assertNotIn(CODER_SENTINEL, oracle_prompt)
+        self.assertNotIn("src/ccaa/2026/galicia/galicia_scale.catala_en.md", oracle_prompt)
+        # Los worktrees se sueltan al cruzar: se comprueba la ruta con la que se verificó cada rol.
+        rutas = {role: worktree for _ticket, role, worktree in self.verify_calls}
+        self.assertEqual(set(rutas), {"coder", "oracle"})
+        self.assertNotEqual(rutas["coder"], rutas["oracle"])
+        self.assertNotEqual(
+            self.runner.launched("coder")[0]["branch"],
+            self.runner.launched("oracle")[0]["branch"],
+        )
+
+    def test_el_feedback_al_oracle_no_lleva_nada_del_coder(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        coder_failure = f"{ticket.test_file}:1041.3-1041.58: this assertion doesn't hold"
+        oracle_failure = f"{ticket.oracle_test_file}:200.3-200.30: this assertion doesn't hold"
+
+        self.cross_reports = [
+            cross_report(
+                ticket.raw,
+                ok=False,
+                coder_assertions=["this assertion doesn't hold"],
+                oracle_assertions=["this assertion doesn't hold"],
+            ),
+            cross_report(ticket.raw, ok=True),
+        ]
+        queue = self.make_queue()
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        sends = self.runner.sent()
+        self.assertEqual(len(sends), 2)
+        coder_message = next(
+            send["message"] for send in sends if send["thread"] == "mock-W2-GA-01-coder"
+        )
+        oracle_message = next(
+            send["message"] for send in sends if send["thread"] == "mock-W2-GA-01-oracle"
+        )
+
+        self.assertIn(ticket.test_file, coder_message)
+        self.assertNotIn(ticket.oracle_test_file, coder_message)
+        self.assertIn(ticket.oracle_test_file, oracle_message)
+        self.assertNotIn(ticket.target_file, oracle_message)
+        self.assertNotIn(ticket.test_file, oracle_message)
+        self.assertNotIn(CODER_SENTINEL, oracle_message)
+        self.assertNotIn("galicia_scale.catala_en.md", oracle_message)
+        self.assertNotIn("wave2/W2-GA-01/coder", oracle_message)
+        self.assertIn("BOE", oracle_message)
+        self.assertIn("needs_adr", oracle_message)
+        self.assertEqual(rq.oracle_isolation_problems(oracle_message, ticket), [])
+        self.assertIn(coder_failure.split(":")[0], coder_message)
+        self.assertIn(oracle_failure.split(":")[0], oracle_message)
+
+    def test_un_mensaje_del_coder_al_oracle_se_aborta(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        dirty = f"mira {ticket.target_file} y aplica lo mismo\n{ticket.test_file}:1: ok\n"
+        with self.assertRaises(rq.IsolationError):
+            rq.assert_oracle_isolation(dirty, ticket)
+        self.assertTrue(rq.oracle_isolation_problems(dirty, ticket))
+
+    def test_el_feedback_del_oracle_se_sanea_si_nombra_ficheros_ajenos(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        verdict = rq.Verdict(
+            oracle=[f"`verify-scope --role oracle`: tocó {ticket.target_file} y {ticket.test_file}"]
+        )
+        message = rq.oracle_feedback(ticket, verdict)
+        self.assertNotIn(ticket.target_file, message)
+        self.assertNotIn(ticket.test_file, message)
+        self.assertIn("<fichero que no es el tuyo>", message)
+        self.assertEqual(rq.oracle_isolation_problems(message, ticket), [])
+
+    def test_el_typecheck_global_solo_acusa_al_rol_que_aparece(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        verdict = rq.judge(
+            ticket,
+            cross_report(
+                ticket.raw,
+                ok=False,
+                typecheck="fail",
+                typecheck_tail=[f"{ticket.test_file}:12.1-12.4: unknown scope"],
+            ),
+        )
+        self.assertTrue(any("typecheck" in reason for reason in verdict.coder))
+        self.assertFalse(any("typecheck" in reason for reason in verdict.oracle))
+
+    def test_un_fallo_de_verify_scope_del_coder_no_llega_al_oracle(self) -> None:
+        self.single_ticket_repo()
+        self.verify_sequence["coder"] = [
+            "`verify-scope --role coder`: el agente tocó archivos fuera de su contrato"
+        ]
+        self.cross_reports = [cross_report(self.ticket_of("W2-GA-01").raw, ok=True)]
+        queue = self.make_queue()
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        sends = self.runner.sent()
+        self.assertEqual([send["thread"] for send in sends], ["mock-W2-GA-01-coder"])
+        self.assertIn("verify-scope", sends[0]["message"])
+        self.assertNotIn(self.ticket_of("W2-GA-01").oracle_test_file, sends[0]["message"])
+
+
+class EscalationTest(QueueTestCase):
+    """Escalado a Opus: discrepancia persistente o `needs_adr`."""
+
+    def test_escala_tras_agotar_los_reintentos(self) -> None:
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        self.cross_reports = [
+            cross_report(ticket.raw, ok=False, oracle_assertions=["this assertion doesn't hold"])
+            for _ in range(3)
+        ]
+        queue = self.make_queue(max_retries=2)
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "ESCALATE_OPUS")
+        self.assertEqual(self.state(queue)["tickets"]["W2-GA-01"]["status"], "ESCALATE_OPUS")
+        # Un lanzamiento por rol y dos reenvíos de feedback (los dos reintentos).
+        self.assertEqual(len(self.runner.launched("coder")), 1)
+        self.assertEqual(len(self.runner.launched("oracle")), 1)
+        self.assertEqual(
+            [send["thread"] for send in self.runner.sent()],
+            ["mock-W2-GA-01-oracle", "mock-W2-GA-01-oracle"],
+        )
+        self.assertTrue(any("discrepancia persistente" in reason for reason in outcome.reasons))
+        report = self.root / rq.ESCALATION_DIR / "W2-GA-01.md"
+        self.assertTrue(report.is_file())
+        text = report.read_text(encoding="utf-8")
+        self.assertIn("Escalado a Opus", text)
+        self.assertIn("wave2/W2-GA-01/coder", text)
+        self.assertNotIn(CODER_SENTINEL, text)
+
+    def test_escala_cuando_el_cierre_pide_adr(self) -> None:
+        self.single_ticket_repo()
+        self.escalate_reasons = ["duda con `needs_adr` (oracle): el artículo admite dos lecturas"]
+        queue = self.make_queue()
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "ESCALATE_OPUS")
+        self.assertIn("needs_adr", " ".join(outcome.reasons))
+        self.assertEqual(self.runner.sent(), [])
+
+    def test_un_ticket_con_needs_adr_no_consume_cuota(self) -> None:
+        self.repo(
+            {
+                CCAA: fragment_payload(
+                    CCAA, [ticket_payload("W2-GA-01", "Galicia_scale", needs_adr=True)]
+                )
+            }
+        )
+        plan = rq.plan_of(rq.discover(self.root))
+        self.assertEqual([row.status for row in plan.rows], ["ESCALATE_OPUS"])
+        self.assertEqual(plan.ready, [])
+
+        queue = self.make_queue()
+        self.assertEqual(queue.run_queue(), [])
+        self.assertEqual(self.runner.calls, [])
+
+    def test_el_cierre_verde_sin_adr_pasa_a_ready_to_merge(self) -> None:
+        self.single_ticket_repo()
+        queue = self.make_queue()
+        outcome = queue.run_queue()[0]
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        self.assertEqual(self.state(queue)["tickets"]["W2-GA-01"]["status"], "READY_TO_MERGE")
+        self.assertEqual(self.runner.sent(), [])
+        self.assertEqual(len(self.worktrees.removed), 2)
+
+    def test_auto_merge_integra_bajo_flock(self) -> None:
+        self.single_ticket_repo()
+        commands: list[list[str]] = []
+
+        def fake_run(argv, cwd, stdin=None, env=None):
+            commands.append(list(argv))
+            return rq.CommandResult(0, "", "")
+
+        queue = self.make_queue(auto_merge=True, run=fake_run)
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "MERGED")
+        merges = [command for command in commands if command[:2] == ["git", "merge"]]
+        self.assertEqual(
+            merges,
+            [
+                ["git", "merge", "--no-ff", "--no-edit", "wave2/W2-GA-01/coder"],
+                ["git", "merge", "--no-ff", "--no-edit", "wave2/W2-GA-01/oracle"],
+            ],
+        )
+        self.assertTrue((self.root / rq.LOCK_FILE).is_file())
+
+
+
+class ThinkingTest(QueueTestCase):
+    """Política de `thinking` adaptativa: low en deducción, high en cálculo fino y en reintentos."""
+
+    def test_la_deduccion_estandar_arranca_en_low(self) -> None:
+        self.repo(
+            {
+                CCAA: fragment_payload(
+                    CCAA, [ticket_payload("W2-GA-03", "Galicia_birth_deduction")]
+                )
+            }
+        )
+        queue = self.make_queue()
+        self.assertEqual(queue.run_queue()[0].status, "READY_TO_MERGE")
+
+        lanzamientos = self.runner.launched()
+        self.assertEqual({call["thinking"] for call in lanzamientos}, {"low"})
+        self.assertEqual({call["role"] for call in lanzamientos}, {"coder", "oracle"})
+        self.assertEqual(self.state(queue)["tickets"]["W2-GA-03"]["thinking"], "low")
+
+    def test_escala_minimo_y_cierre_arrancan_en_high(self) -> None:
+        self.repo(
+            {
+                CCAA: fragment_payload(
+                    CCAA,
+                    [
+                        ticket_payload("W2-GA-01", "Galicia_scale"),
+                        ticket_payload("W2-GA-02", "Galicia_minimum"),
+                        ticket_payload(
+                            "W2-GA-15",
+                            "Galicia_tax_liability",
+                            depends_on=["W2-GA-01", "W2-GA-02"],
+                        ),
+                    ],
+                    closing="W2-GA-15",
+                )
+            }
+        )
+        queue = self.make_queue()
+        outcomes = queue.run_queue()
+
+        self.assertEqual(len(outcomes), 3)
+        self.assertEqual({call["thinking"] for call in self.runner.launched()}, {"high"})
+
+    def test_el_reintento_sube_a_high_y_relanza(self) -> None:
+        self.single_ticket_repo("Galicia_birth_deduction")
+        ticket = self.ticket_of("W2-GA-01")
+        self.cross_reports = [
+            cross_report(ticket.raw, ok=False, oracle_assertions=["this assertion doesn't hold"]),
+            cross_report(ticket.raw, ok=True),
+        ]
+        queue = self.make_queue(max_retries=2)
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        lanzamientos = self.runner.launched("oracle")
+        self.assertEqual([call["thinking"] for call in lanzamientos], ["low", "high"])
+        # La rama del reintento se deriva de la anterior y se apoya en ella.
+        self.assertEqual(lanzamientos[1]["branch"], "wave2/W2-GA-01/oracle-r2")
+        self.assertEqual(lanzamientos[1]["base"], "wave2/W2-GA-01/oracle")
+        # `thread send` no acepta `--option`: subir de nivel es un lanzamiento, no un mensaje.
+        self.assertEqual(self.runner.sent(), [])
+        # El Coder no tenía nada que corregir: no se relanza ni gasta cuota.
+        self.assertEqual([call["thinking"] for call in self.runner.launched("coder")], ["low"])
+        # El cruce del intento 2 usa la rama nueva.
+        self.assertEqual(self.cross_calls[1][2], "wave2/W2-GA-01/oracle-r2")
+        # El prompt del relanzamiento es el feedback del Oracle: sigue sin ver al Coder.
+        self.assertIn("verificación ciega", lanzamientos[1]["prompt"])
+        self.assertNotIn(CODER_SENTINEL, lanzamientos[1]["prompt"])
+        estado = self.state(queue)["tickets"]["W2-GA-01"]
+        self.assertEqual(estado["thinking"], "high")
+        self.assertEqual(estado["oracle_branch"], "wave2/W2-GA-01/oracle-r2")
+        self.assertEqual(estado["coder_branch"], "wave2/W2-GA-01/coder")
+
+    def test_con_politica_high_el_reintento_reencauza_sin_relanzar(self) -> None:
+        self.single_ticket_repo("Galicia_birth_deduction")
+        ticket = self.ticket_of("W2-GA-01")
+        self.cross_reports = [
+            cross_report(ticket.raw, ok=False, oracle_assertions=["this assertion doesn't hold"]),
+            cross_report(ticket.raw, ok=True),
+        ]
+        queue = self.make_queue(max_retries=2, thinking_policy="high")
+        self.assertEqual(queue.run_queue()[0].status, "READY_TO_MERGE")
+
+        self.assertEqual([call["thinking"] for call in self.runner.launched()], ["high", "high"])
+        self.assertEqual(len(self.runner.sent()), 1)
+        self.assertEqual(self.state(queue)["tickets"]["W2-GA-01"]["thinking"], "high")
+
+    def test_con_politica_low_el_reintento_no_sube(self) -> None:
+        self.single_ticket_repo("Galicia_birth_deduction")
+        ticket = self.ticket_of("W2-GA-01")
+        self.cross_reports = [
+            cross_report(ticket.raw, ok=False, oracle_assertions=["this assertion doesn't hold"]),
+            cross_report(ticket.raw, ok=True),
+        ]
+        queue = self.make_queue(max_retries=2, thinking_policy="low")
+        queue.run_queue()
+        self.assertEqual([call["thinking"] for call in self.runner.launched()], ["low", "low"])
+        self.assertEqual(len(self.runner.sent()), 1)
+
+    def test_politica_desconocida(self) -> None:
+        self.single_ticket_repo()
+        with self.assertRaises(ValueError):
+            self.make_queue(thinking_policy="medium")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as raised:
+            rq.main(["--root", str(self.root), "--dry-run", "--thinking-policy", "medium"])
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("invalid choice", err.getvalue())
+
+    def test_el_dry_run_cuenta_low_y_high(self) -> None:
+        self.repo(
+            {
+                CCAA: fragment_payload(
+                    CCAA,
+                    [
+                        ticket_payload("W2-GA-01", "Galicia_scale"),
+                        ticket_payload("W2-GA-03", "Galicia_birth_deduction"),
+                    ],
+                )
+            }
+        )
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(rq.main(["--root", str(self.root), "--dry-run"]), 0)
+        printed = out.getvalue()
+        self.assertIn("thinking (adaptive): 1 en `low` · 1 en `high`", printed)
+        self.assertIn("devShell: se precalienta", printed)
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rq.main(["--root", str(self.root), "--dry-run", "--thinking-policy", "high"])
+        self.assertIn("thinking (high): 0 en `low` · 2 en `high`", out.getvalue())
+
+
+class NixCacheTest(QueueTestCase):
+    """DevShell pre-calentado: un solo `print-dev-env`, shim de `nix` y fallback limpio."""
+
+    NIX_JSON = {
+        "bashFunctions": {"_activatePkgs": "…"},
+        "variables": {
+            "PATH": {"type": "exported", "value": ["/nix/store/aaa-catala/bin", "/usr/bin"]},
+            "OCAMLPATH": {"type": "exported", "value": "/nix/store/bbb/lib"},
+            "NIX_CC": {"type": "exported", "value": "/nix/store/ccc-gcc/bin/cc"},
+            "HOME": {"type": "exported", "value": "/home/queda-fuera"},
+        },
+    }
+
+    def fake_run(self, log: list[list[str]], *, payload: dict | None = None, code: int = 0):
+        def fake(argv, cwd, stdin=None, env=None):
+            log.append(list(argv))
+            salida = json.dumps(payload if payload is not None else self.NIX_JSON)
+            return rq.CommandResult(code, salida, "")
+
+        return fake
+
+    def test_prepara_el_devshell_y_deja_el_nix_de_guardia(self) -> None:
+        log: list[list[str]] = []
+        entorno = rq.NixEnvironment(self.root)
+        self.assertTrue(entorno.prepare(self.fake_run(log), which=lambda name: "/usr/bin/nix"))
+
+        self.assertEqual(log[0][1:], ["print-dev-env", "--json"])
+        env = entorno.environ() or {}
+        self.assertTrue(env["PATH"].startswith(str(self.root / rq.NIX_BIN_DIR)))
+        self.assertIn("/nix/store/aaa-catala/bin", env["PATH"])
+        self.assertEqual(env["OCAMLPATH"], "/nix/store/bbb/lib")
+        self.assertIn("NIX_CC", env)  # cualquier NIX_* entra
+        self.assertNotIn("HOME", env)  # el resto del devShell no se propaga
+
+        shim = self.root / rq.NIX_BIN_DIR / "nix"
+        self.assertTrue(shim.is_file())
+        self.assertTrue(shim.stat().st_mode & 0o111)
+        texto = shim.read_text(encoding="utf-8")
+        self.assertIn("develop", texto)
+        self.assertIn("/usr/bin/nix", texto)
+        self.assertIn("devShell cacheado", entorno.describe())
+
+    def test_admite_el_json_plano_de_otras_versiones(self) -> None:
+        log: list[list[str]] = []
+        entorno = rq.NixEnvironment(self.root)
+        plano = {"PATH": "/nix/store/zzz/bin:/usr/bin", "NIX_CC": "/nix/store/ccc"}
+        self.assertTrue(
+            entorno.prepare(self.fake_run(log, payload=plano), which=lambda name: "/usr/bin/nix")
+        )
+        self.assertEqual(entorno.variables["PATH"], "/nix/store/zzz/bin:/usr/bin")
+
+    def test_si_print_dev_env_falla_cae_al_nix_develop(self) -> None:
+        log: list[list[str]] = []
+        entorno = rq.NixEnvironment(self.root)
+        self.assertFalse(
+            entorno.prepare(
+                self.fake_run(log, payload={}, code=1), which=lambda name: "/usr/bin/nix"
+            )
+        )
+        self.assertIsNone(entorno.environ())
+        self.assertIn("print-dev-env", entorno.describe())
+        self.assertFalse((self.root / rq.NIX_BIN_DIR / "nix").exists())
+
+    def test_sin_json_valido_no_cachea(self) -> None:
+        entorno = rq.NixEnvironment(self.root)
+
+        def fake(argv, cwd, stdin=None, env=None):
+            return rq.CommandResult(0, "no es json", "")
+
+        self.assertFalse(entorno.prepare(fake, which=lambda name: "/usr/bin/nix"))
+        self.assertIsNone(entorno.environ())
+
+    def test_sin_nix_en_el_path_no_hay_cache(self) -> None:
+        log: list[list[str]] = []
+        entorno = rq.NixEnvironment(self.root)
+        self.assertFalse(entorno.prepare(self.fake_run(log), which=lambda name: None))
+        self.assertEqual(log, [])
+        self.assertIn("nix", entorno.describe())
+
+    def test_desactivado_no_ejecuta_nada(self) -> None:
+        log: list[list[str]] = []
+        entorno = rq.NixEnvironment(self.root, enabled=False)
+        self.assertFalse(entorno.prepare(self.fake_run(log), which=lambda name: "/usr/bin/nix"))
+        self.assertEqual(log, [])
+        self.assertIn("desactivado", entorno.describe())
+
+    def test_la_cola_pasa_el_entorno_a_las_verificaciones(self) -> None:
+        self.single_ticket_repo()
+        log: list[list[str]] = []
+        queue = self.make_queue(
+            run=self.fake_run(log),
+            nix=rq.NixEnvironment(self.root),
+        )
+        queue.run_queue()
+
+        self.assertEqual(log[0][1:], ["print-dev-env", "--json"])
+        self.assertTrue(self.cross_envs and self.cross_envs[0] is not None)
+        self.assertIn(str(self.root / rq.NIX_BIN_DIR), self.cross_envs[0]["PATH"])
+        self.assertEqual(self.verify_envs, [self.cross_envs[0], self.cross_envs[0]])
+
+    def test_la_cola_sin_cache_deja_el_entorno_vacio(self) -> None:
+        self.single_ticket_repo()
+        queue = self.make_queue()  # el fixture desactiva el caché
+        queue.run_queue()
+        self.assertEqual(set(self.cross_envs), {None})
+        self.assertEqual(set(self.verify_envs), {None})
+
+
+class StateTest(QueueTestCase):
+    """Persistencia y reanudación tras un corte."""
+
+    def test_el_estado_se_guarda_y_se_reanuda(self) -> None:
+        self.repo(
+            {
+                CCAA: fragment_payload(
+                    CCAA,
+                    [
+                        ticket_payload("W2-GA-01", "Galicia_scale"),
+                        ticket_payload("W2-GA-02", "Galicia_minimum"),
+                    ],
+                )
+            }
+        )
+        path = self.root / rq.STATE_FILE
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "tickets": {
+                        "W2-GA-01": {
+                            "status": "READY_TO_MERGE",
+                            "attempts": 1,
+                            "coder_branch": "wave2/W2-GA-01/coder",
+                            "oracle_branch": "wave2/W2-GA-01/oracle",
+                        },
+                        "W2-GA-02": {
+                            "status": "RUNNING",
+                            "attempts": 1,
+                            "coder_branch": "wave2/W2-GA-02/coder",
+                            "oracle_branch": "wave2/W2-GA-02/oracle",
+                            "coder_thread": "hebra-02",
+                        },
+                    },
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+
+        queue = self.make_queue()
+        self.assertEqual(queue.resume(), ["W2-GA-02"])
+        outcomes = queue.run_queue()
+
+        # El que ya había cruzado no se relanza; el interrumpido sí.
+        self.assertEqual([outcome.ticket.id for outcome in outcomes], ["W2-GA-02"])
+        self.assertEqual([call["ticket"] for call in self.runner.launched()], ["W2-GA-02"] * 2)
+        state = self.state(queue)
+        self.assertEqual(state["tickets"]["W2-GA-01"]["status"], "READY_TO_MERGE")
+        self.assertEqual(state["tickets"]["W2-GA-02"]["status"], "READY_TO_MERGE")
+
+    def test_un_estado_corrupto_no_tumba_la_cola(self) -> None:
+        self.single_ticket_repo()
+        path = self.root / rq.STATE_FILE
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{no es json", encoding="utf-8")
+        state = rq.QueueState.load(path)
+        self.assertEqual(state.tickets, {})
+        self.assertEqual(rq.plan_of(rq.discover(self.root), state).count("READY"), 1)
+
+    def test_status_y_dry_run_no_lanzan_nada(self) -> None:
+        self.single_ticket_repo()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(rq.main(["--root", str(self.root), "--dry-run"]), 0)
+        printed = out.getvalue()
+        self.assertIn("listos (Ready): 1", printed)
+        self.assertIn("No se ha lanzado ningún agente", printed)
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(rq.main(["--root", str(self.root), "status"]), 0)
+        self.assertIn("vacío", out.getvalue())
+
+    def test_run_sin_confirm_no_lanza(self) -> None:
+        self.single_ticket_repo()
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = rq.main(["--root", str(self.root), "run"])
+        self.assertEqual(code, 2)
+        self.assertIn("--confirm", err.getvalue())
+        self.assertFalse((self.root / rq.STATE_FILE).exists())
+
+
+class RunnerTest(QueueTestCase):
+    """Runner de T3 y runner de mentira."""
+
+    def test_t3_runner_construye_el_comando_del_hilo(self) -> None:
+        commands: list[list[str]] = []
+        stdin: list[str | None] = []
+
+        def fake_run(argv, cwd, stdin_text=None, env=None):
+            commands.append(list(argv))
+            stdin.append(stdin_text)
+            if argv[:3] == ["t3", "thread", "start"]:
+                return rq.CommandResult(
+                    0,
+                    json.dumps(
+                        {
+                            "threadId": "hilo-1",
+                            "thread": {"worktreePath": "/tmp/wt/w2-ga-01-coder"},
+                        }
+                    ),
+                    "",
+                )
+            return rq.CommandResult(0, "{}", "")
+
+        runner = rq.T3Runner(self.root, run=fake_run)
+        run = runner.launch(
+            self.ticket_only(),
+            "coder",
+            "PROMPT",
+            base="main",
+            branch="wave2/W2-GA-01/coder",
+            thinking="low",
+        )
+
+        self.assertTrue(run.ok)
+        self.assertEqual(run.thread_id, "hilo-1")
+        self.assertEqual(run.worktree, "/tmp/wt/w2-ga-01-coder")
+        self.assertEqual(run.thinking, "low")
+        argv = commands[0]
+        self.assertEqual(argv[:3], ["t3", "thread", "start"])
+        # El proyecto es la raíz de la cola y el worktree lo crea el servidor con --worktree/--branch.
+        self.assertEqual(argv[3], str(self.root))
+        self.assertEqual(argv[argv.index("--worktree") + 1], "main")
+        self.assertEqual(argv[argv.index("--branch") + 1], "wave2/W2-GA-01/coder")
+        self.assertEqual(argv[argv.index("--option") + 1], "thinking=low")
+        self.assertEqual(argv[argv.index("--provider") + 1], rq.T3_PROVIDER)
+        self.assertEqual(argv[argv.index("--model") + 1], rq.T3_MODEL)
+        self.assertIn("--wait", argv)
+        self.assertIn("--json", argv)
+        self.assertEqual(stdin[0], "PROMPT")
+        self.assertIn("W2-GA-01", argv[argv.index("--title") + 1])
+
+    def test_t3_runner_resuelve_el_worktree_con_show(self) -> None:
+        """Si `start` no trae la ruta, se pregunta al hilo: `thread show --json` la declara."""
+        commands: list[list[str]] = []
+
+        def fake_run(argv, cwd, stdin_text=None, env=None):
+            commands.append(list(argv))
+            if argv[:3] == ["t3", "thread", "start"]:
+                return rq.CommandResult(0, json.dumps({"threadId": "hilo-2"}), "")
+            return rq.CommandResult(
+                0, json.dumps({"thread": {"worktreePath": "/tmp/wt/x", "branch": "b"}}), ""
+            )
+
+        runner = rq.T3Runner(self.root, run=fake_run)
+        run = runner.launch(
+            self.ticket_only(), "oracle", "P", base="main", branch="rama", thinking="high"
+        )
+        self.assertEqual(run.worktree, "/tmp/wt/x")
+        self.assertEqual(commands[1][:3], ["t3", "thread", "show"])
+        self.assertIn("--json", commands[1])
+
+    def test_t3_runner_send_no_lleva_option(self) -> None:
+        """`thread send` no acepta `--option`: por eso un reintento que sube de nivel relanza."""
+        commands: list[list[str]] = []
+
+        def fake_run(argv, cwd, stdin_text=None, env=None):
+            commands.append(list(argv))
+            return rq.CommandResult(0, "{}", "")
+
+        runner = rq.T3Runner(self.root, run=fake_run)
+        runner.send("hilo-3", "feedback")
+        argv = commands[0]
+        self.assertEqual(argv[:3], ["t3", "thread", "send"])
+        self.assertNotIn("--option", argv)
+
+    def test_politica_de_thinking_del_ticket(self) -> None:
+        ticket = self.ticket_only(module="Andalucia_housing_deductions")
+        escama = self.ticket_only(ticket_id="W2-GA-01", module="Galicia_scale")
+        minimo = self.ticket_only(ticket_id="W2-GA-02", module="Galicia_minimum")
+        cierre = self.ticket_only(
+            ticket_id="W2-GA-15", module="Galicia_tax_liability", closing=True
+        )
+        for fino in (escama, minimo, cierre):
+            self.assertTrue(rq.requires_careful_thinking(fino))
+            self.assertEqual(rq.thinking_for(fino, 1), "high")
+        self.assertFalse(rq.requires_careful_thinking(ticket))
+        self.assertEqual(rq.thinking_for(ticket, 1), "low")
+        self.assertEqual(rq.thinking_for(ticket, 2), "high")  # cualquier reintento sube
+        self.assertEqual(rq.thinking_for(ticket, 1, "low"), "low")
+        self.assertEqual(rq.thinking_for(ticket, 3, "low"), "low")
+        self.assertEqual(rq.thinking_for(escama, 1, "high"), "high")
+
+    def ticket_only(self, ticket_id: str = "W2-GA-01", module: str = "Galicia_scale",
+                    closing: bool = False) -> rq.Ticket:
+        """Ticket suelto para probar piezas que no necesitan el repo."""
+        return rq.Ticket(
+            id=ticket_id,
+            ccaa=CCAA,
+            batch="W2-A",
+            module_name=module,
+            target_file=f"src/ccaa/2026/galicia/{module.lower()}.catala_en.md",
+            test_file=f"src/ccaa/tests/test_{module.lower()}.catala_en.md",
+            oracle_test_file=f"src/ccaa/tests/test_{module.lower()}_oracle.catala_en.md",
+            depends_on=(),
+            articles=(),
+            needs_adr=False,
+            is_closing=closing,
+            fragment="docs/wave2_backlog/galicia.json",
+        )
+
+    def test_worktree_factory_usa_mktemp_y_su_propia_rama(self) -> None:
+        commands: list[list[str]] = []
+        temporary = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, temporary, ignore_errors=True)
+
+        def fake_run(argv, cwd, stdin=None, env=None):
+            commands.append(list(argv))
+            if argv[:2] == ["mktemp", "-d"]:
+                return rq.CommandResult(0, f"{temporary}\n", "")
+            return rq.CommandResult(0, "", "")
+
+        factory = rq.WorktreeFactory(self.root, run=fake_run, base="main")
+        workspace = factory.create("wave2/W2-GA-01/coder")
+
+        self.assertTrue(workspace.created)
+        self.assertEqual(
+            commands[1],
+            [
+                "git",
+                "worktree",
+                "add",
+                "-b",
+                "wave2/W2-GA-01/coder",
+                str(temporary / "worktree"),
+                "main",
+            ],
+        )
+        factory.remove(workspace)
+        self.assertEqual(commands[-1][:3], ["git", "worktree", "remove"])
+        self.assertTrue(workspace.removed)
+
+    def test_worktree_factory_reutiliza_una_rama_que_ya_existe(self) -> None:
+        commands: list[list[str]] = []
+        temporary = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, temporary, ignore_errors=True)
+
+        def fake_run(argv, cwd, stdin=None, env=None):
+            commands.append(list(argv))
+            if argv[:2] == ["mktemp", "-d"]:
+                return rq.CommandResult(0, f"{temporary}\n", "")
+            if argv[:3] == ["git", "worktree", "add"] and "-b" in argv:
+                return rq.CommandResult(
+                    128, "", "fatal: a branch named 'wave2/W2-GA-01/coder' already exists"
+                )
+            return rq.CommandResult(0, "", "")
+
+        workspace = rq.WorktreeFactory(self.root, run=fake_run).create("wave2/W2-GA-01/coder")
+        self.assertTrue(workspace.created)
+        self.assertEqual(commands[-1][:3], ["git", "worktree", "add"])
+        self.assertNotIn("-b", commands[-1])
+
+    def test_clasificacion_de_fallos(self) -> None:
+        self.assertEqual(rq.failure_kind("", 0), "ok")
+        self.assertEqual(rq.failure_kind("Error 429: Too Many Requests", 1), "rate_limit")
+        self.assertEqual(rq.failure_kind("rate-limit reached", 1), "rate_limit")
+        self.assertEqual(rq.failure_kind("the request timed out", 1), "timeout")
+        self.assertEqual(rq.failure_kind("compilation failed", 1), "failure")
+        self.assertTrue(rq.AgentRun(ok=False, exit_code=1, output="429").rate_limited)
+
+
+if __name__ == "__main__":
+    unittest.main()

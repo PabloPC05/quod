@@ -117,6 +117,8 @@ class FakeExecutor:
             return cc.CommandResult(0)
 
         if head == "nix":
+            # `clerk` va siempre dentro de la plaza de compilación compartida (`clerk_slot.sh`).
+            argv = [a for a in argv if a != cc.CLERK_SLOT]
             command = argv[4]
             if command == "typecheck":
                 if "typecheck" in self.fail:
@@ -194,8 +196,8 @@ class CruceEnVerdeTest(TemporaryRepoTest):
                 self.assertEqual(data["status"], "ok")
                 self.assertEqual((data["passed"], data["failed"], data["total"]), (71, 0, 71))
                 self.assertIn(
-                    ["nix", "develop", "--command", "clerk", "test", "--backend", backend,
-                     "--color=never", rel],
+                    ["nix", "develop", "--command", cc.CLERK_SLOT, "clerk", "test", "--backend",
+                     backend, "--color=never", rel],
                     executor.argv_list,
                 )
 
@@ -314,7 +316,7 @@ class LimpiezaTest(TemporaryRepoTest):
         report = self.run_cross_check(executor)
         self.assertFalse(report["ok"])
         self.assertEqual(report["typecheck"]["status"], "fail")
-        self.assertEqual(executor.commands("nix", "develop", "--command", "clerk", "test"), [])
+        self.assertEqual(executor.commands("nix", "develop", "--command", cc.CLERK_SLOT, "clerk", "test"), [])
         self.assert_cleaned(executor)
 
     def test_un_worktree_que_no_se_puede_crear_no_deja_el_temporal(self) -> None:
