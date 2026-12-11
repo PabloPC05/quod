@@ -1,0 +1,136 @@
+{
+  "ticket_id": "W2-EX-15",
+  "role": "coder",
+  "module": "Extremadura_deduction_limits",
+  "thresholds_verified": [
+    "$30,000.00",
+    "$55,000.00",
+    "3.000 habitantes",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "3.1, 3 bis.2, 5.1.b), 6.1.f), 7.1, 8.1.d), 9.1.f), 10, 11 ter.2, 11 quater.1.d) y 11 nonies.3",
+      "summary": "Los dos límites de renta son los del texto fijado de 2026 —30.000 euros en tributación individual y 55.000 en conjunta— y no llevan tramo intermedio por tamaño del municipio: los once apartados que los fijan se modificaron por las disposiciones finales 2.2 y 2.4 a 2.11 de la Ley 2/2026, con efectos desde el 1 de enero de 2026, y las cifras del Manual 2025 (19.000/24.000 generales y 28.000/45.000 para municipios de menos de 3.000 habitantes) describen la redacción anterior. El art. 12 bis no añade un tercer importe: suprime el límite entero.",
+      "adr": null
+    },
+    {
+      "article": "3.1 y concordantes",
+      "summary": "«No podrá ser superior a» se traduce en `<=` (ADR 003 §1.1): el importe exacto del umbral cumple el límite y el céntimo siguiente lo incumple. La comparación es `money` con `money` y por tanto exacta (ADR 003 §3.b). Se prueba en 29.999,99 / 30.000,00 / 30.000,01 y en 54.999,99 / 55.000,00 / 55.000,01.",
+      "adr": "003"
+    },
+    {
+      "article": "3.1 y concordantes",
+      "summary": "La magnitud comparada es la suma de la base imponible general y la del ahorro: se suma en `money` sobre céntimos ya exactos y no hay producto ni división, de modo que la cadena no necesita redondeo (ADR 003 §3.d y `rounding_notes` del ticket). Cada frontera se prueba además repartida entre las dos bases, que es el caso que separa comparar la suma de comparar una sola.",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis",
+      "summary": "La exclusión exige dos requisitos copulativos: población «inferior a 3.000 habitantes» —`< 3000`, con 2.999 / 3.000 / 3.001 probados, porque el valor exacto queda fuera (ADR 003 §1.1)— y además una de las dos letras del precepto, alternativas entre sí: familia con consideración legal de numerosa (letra a) o ascendiente separado legalmente, o sin vínculo matrimonial, con dos hijos sin derecho a anualidades por alimentos y con la totalidad del mínimo por descendientes del art. 58 LIRPF (letra b). Los hechos entran ya resueltos por el llamador (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis",
+      "summary": "La exclusión deja el límite sin efecto, no lo sustituye por otro importe: `income_limit_met` es verdadero con independencia de la suma de las bases y `applicable_income_limit` sigue publicando el importe legal inaplicado. Como la lista del art. 12 bis nombra los arts. 3, 5, 6, 7, 8, 9, 10, 11 ter y 11 quater y no el art. 3 bis ni el art. 11 nonies (duda D-14 del fragmento), el scope publica `article_12_bis_applies` por separado para que la deducción no enumerada compare su límite sin la exclusión.",
+      "adr": null
+    },
+    {
+      "article": "12",
+      "summary": "El signo de las bases se conserva (ADR 003 §4.1): el scope no recorta ninguna base a cero, así que una base imponible negativa —arts. 48.a y 50.3 LIRPF— entra en la suma con su signo y cumple el límite. `applicable_income_limit` es siempre positivo porque lo fija la ley. Una población negativa es un dato fuera de contrato del llamador (ADR 003 §4.4) y el módulo no lo corrige, de igual modo que no reconstruye el padrón.",
+      "adr": "003"
+    },
+    {
+      "article": "12.1 y 12.2",
+      "summary": "Ninguno de los dos apartados se modela en este scope. La incompatibilidad del art. 12.1 —arts. 8 y 11 quater frente al art. 11 bis— la declara el fragmento del Planner en `incompatibilities` con `chooser: \"contribuyente\"`, de modo que los dos scopes calculan, el llamador entrega `$0` en la que no aplique y no hay condiciones negativas que silencien un conflicto (AGENTS.md §1.2, ADR 004 §2). El suelo de la parte autonómica de la cuota líquida del art. 12.2 lo aplica el scope de cierre W2-EX-16 y es la razón por la que cada deducción se acota en `$0` (ADR 003 §4.1).",
+      "adr": "004"
+    },
+    {
+      "article": "13",
+      "summary": "El art. 13 no crea magnitudes: define hechos del llamador —familia numerosa (Ley 40/2003), grado de discapacidad o incapacitación reconocidos por el órgano competente, mínimo por descendiente, vivienda habitual, vivienda de nueva construcción, primera vivienda, vivienda protegida (Ley 11/2019) y valor de la vivienda— que entran ya acreditados (ADR 003 §4.2); la justificación documental del art. 13.2 es un requisito de procedimiento y no una magnitud modelable.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "12 bis y apartados del límite de renta",
+      "summary": "El Manual práctico de Renta 2025 publica 19.000 y 24.000 euros con carácter general y 28.000 y 45.000 para los residentes en municipios de menos de 3.000 habitantes, mientras que el texto fijado de 2026 dice 30.000 y 55.000 sin tramo por municipio. El módulo sigue el texto fijado, que es la redacción de la Ley 2/2026 con efectos 1 de enero de 2026, y considera las cifras del Manual el tramo histórico que la reforma sustituyó (duda D-1 del fragmento, ya resuelta por el Planner). Si el Integrador quiere una nota de contraste en `docs/COVERAGE.md`, este es el punto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis",
+      "summary": "La lista del art. 12 bis no nombra el art. 3 bis ni el art. 11 nonies, que se añadieron por la misma Ley 2/2026: se congela la lista literal (duda D-14 del fragmento) y el módulo publica `article_12_bis_applies` por separado para que esos dos scopes comparen su límite sin la exclusión. Queda pendiente de confirmación interpretativa de la DGT que la omisión sea deliberada y no una falta de actualización de la lista; hoy no cambia ningún importe del modelo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis",
+      "summary": "`income_limit_met` ya incorpora la exclusión del art. 12 bis, de modo que sirve tal cual a las deducciones enumeradas por el precepto; el módulo del art. 3 bis y el del art. 11 nonies deben comparar la suma de las bases con `applicable_income_limit` por su cuenta. Es un contrato del llamador, escrito en el módulo; si el Planner prefiere dos salidas separadas —límite puro y límite con exclusión— habría que recongelar la spec y no se ha hecho.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis",
+      "summary": "La población del municipio entra como `municipality_population` sin que el módulo fije el año de referencia del padrón: ni el art. 12 bis ni ninguna fuente de `sources/` determinan la fecha de la cifra, así que es un dato del llamador, igual que en el resto de los tickets de Extremadura que comparten la entrada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/orchestrate_wave2.py verify-scope",
+      "summary": "El comando del prompt usa la base por defecto `main`, que en este worktree está muy por detrás de la rama de integración (`feat/wave2b-luffy`): el diff `main...HEAD` incluye cientos de ficheros de otros tickets ya fusionados y la puerta falla por ellos. Ejecutado con `--base feat/wave2b-luffy`, que es el punto de partida real de la rama, el único diff son los ficheros del contrato del Coder y la puerta pasa.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/check_boundaries.py",
+      "summary": "La fusión `docs/WAVE2_BACKLOG.json` de este checkout todavía no incluye W2-EX-15 —la rama parte de la rama de integración, antes de que el Integrador regenere la fusión—, así que la ejecución del script sobre el repo no verifica mecánicamente este ticket. La cobertura se comprobó con `python3 scripts/check_boundaries.py --root <directorio temporal propio>` sobre un backlog de una sola entrada construido desde `docs/wave2_backlog/extremadura.json`: 1/1 tickets con las tres fronteras en dinero y 1/1 con su clase de entrada, sin avisos.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_extremadura_deduction_limits.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 31.5
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_extremadura_deduction_limits.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 179.3
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/extremadura/extremadura_deduction_limits.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.25
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.8
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.13
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py --root <directorio temporal propio con el fragmento de Extremadura y el ticket W2-EX-15>",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-15 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.14
+    }
+  ]
+}
