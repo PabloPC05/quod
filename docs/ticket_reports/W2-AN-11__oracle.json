@@ -129,6 +129,12 @@
       "summary": "La catala-metadata congelada no tiene ninguna entrada para los requisitos de acreditación: que la adquisición se haya hecho conforme a los arts. 55 a 58 de la Ley 7/2023 (22 ter.5.a), la factura del veterinario autorizado (22 ter.5.b), la justificación del art. 60 a la que remite el 22 bis.4 y el informe médico oficial del 22 quater.4. Como el módulo no los puede verificar y tampoco los declara, un contribuyente sin factura o sin informe obtiene la misma deducción que uno que los tiene. No se puede falsar desde los tests del Oracle porque no hay campo que entregar; se cierra recongelando la spec con los booleanos de acreditación que el llamador ya conoce (ADR 003 §4.2).",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "Verificación ciega r2 de los arts. 22 bis, 22 ter y 22 quater",
+      "summary": "El recálculo completo de los 69 casos desde el texto fijado (BOE-A-2021-17915) no cambia ninguna cifra: 0 discrepancias, y ningún caso se ha adaptado a la implementación (AGENTS.md §5.2). El «0 fallidos de 0 (—)» de la verificación ciega no se reproduce con las dos ramas del ticket: `python3 scripts/cross_check_wave2.py W2-AN-11 --coder-branch wave2/W2-AN-11/coder-r2 --oracle-branch wave2/W2-AN-11/oracle-r2` da typecheck global OK y 69/69 pasados en ocaml, python y c. Un árbol donde el módulo solo tiene el esqueleto devuelve 69 fallidos y 0 pasados, nunca 0 tests, así que las cifras del verificador vienen de una ejecución en la que `clerk test` no llegó a imprimir el cuadro de resultados (fusión, typecheck o codegen abortado) y el resumen rellenó los ceros por defecto con el ratio «—». Antes de dar el ticket por divergente hay que repetir el cruce con el comando de arriba, que hoy deja el fichero del Oracle en verde en los tres backends.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
@@ -158,8 +164,13 @@
       "duration_seconds": null
     },
     {
-      "command": "clerk test --module Andalucia_sport_veterinary_and_celiac_deductions (no ejecutado: la puerta del Oracle es el typecheck y el módulo se escribe en paralelo, AGENTS.md §5.5)",
-      "status": "skipped",
+      "command": "python3 (recálculo independiente de los 69 valores esperados desde el texto fijado de los arts. 22 bis, 22 ter y 22 quater, con aritmética decimal exacta y un solo redondeo a céntimos, sin ejecutar el módulo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AN-11 --coder-branch wave2/W2-AN-11/coder-r2 --oracle-branch wave2/W2-AN-11/oracle-r2 (typecheck global OK; Oracle 69/69 en ocaml, python y c; Coder 52/52)",
+      "status": "ok",
       "duration_seconds": null
     }
   ]
