@@ -66,10 +66,10 @@
   ],
   "open_doubts": [
     {
-      "article": "110-4.3 y 110-16.1.b)",
-      "summary": "Redondeo del total cuando varios hijos llevan divisores fraccionarios. El caso de dos hijos con divisor 7 da 171,428571…: la lectura de ADR 003 §3.d.1 (arrastrar todo en `decimal` y convertir a `money` una sola vez) da 171,43, y la nota del fragmento («el prorrateo se aplica después, también en `decimal`, y la suma se hace en `money`») admite 85,71 + 85,71 = 171,42. El test sigue el ADR (171,43); si el módulo suma en `money`, el hallazgo es de redondeo, no de importe. Falta que un ADR fije la lectura para los sumandos con divisor no exacto.",
+      "article": "110-4.3",
+      "summary": "Divergencia de redondeo, medida y no conjeturada, en el único caso que separa las dos lecturas: Test_Oracle_Aragon_W2AR03_Intl_Two_Shared_Seven_171_43 (dos hijos adoptados, cada uno conviviendo con 7 contribuyentes). Art. 110-4.3: «el importe de la deducción se prorrateará por partes iguales»; la magnitud que declara el contribuyente es un solo total, 600,00 ÷ 7 + 600,00 ÷ 7 = 1.200,00 ÷ 7 = 171,428571…, y con un solo redondeo (AGENTS.md §5.4, ADR 003 §3.c.1 y §3.d.1) da 171,43. El módulo devuelve 171,42: redondea cada hijo a 85,71 y suma en `money`, lo que encadena dos divisiones sobre `money` — justo lo que AGENTS.md §5.4 prohíbe — pero coincide con la lectura literal de la nota de redondeo del fragmento congelado («el prorrateo se aplica después, también en `decimal`, y la suma se hace en `money`»). Cruce ciego con las ramas `wave2/W2-AR-03/coder` y `wave2/W2-AR-03/oracle-r2`: 51 casos, 13 pasan y la ejecución aborta en esa aserción; con la aserción puesta a 171,42 pasan los 51, así que no hay ninguna otra divergencia en el fichero. El caso se deja en 171,43 y no se adapta a la implementación (AGENTS.md §5.2 y §5.4), pero la nota del Planner contradice a §5.4 para los sumandos con divisor no exacto: hace falta un ADR (o que el Planner corrija la nota del fragmento) que decida si el cociente por hijo es un `money` legal que se suma redondeado (ADR 003 §3.c.2) o si el total es la única magnitud que se redondea.",
       "severity": "media",
-      "needs_adr": false
+      "needs_adr": true
     },
     {
       "article": "110-16.1.a)",
