@@ -206,6 +206,18 @@ def parse_spanish_number(text: str) -> Decimal:
         raise GenerationError(f"importe ilegible: «{text}»") from error
 
 
+def parse_catala_money(text: str) -> Decimal:
+    """Importe escrito como literal `money` de Catala (`$5,790.00`): coma de millares, punto decimal."""
+    cleaned = SPACES_RE.sub("", str(text).strip()).lstrip("$").replace("€", "")
+    if not cleaned:
+        raise GenerationError("importe vacío")
+    cleaned = cleaned.replace(",", "")
+    try:
+        return Decimal(cleaned)
+    except InvalidOperation as error:  # pragma: no cover - depende de un backlog mal formado
+        raise GenerationError(f"importe `money` ilegible: «{text}»") from error
+
+
 def format_money(value: Decimal) -> str:
     """Literal `money` de Catala: `$12,985.35`, sin decimales cuando son cero (`$0`)."""
     quantized = value.quantize(CENT, rounding=ROUND_HALF_UP)
@@ -655,6 +667,19 @@ def resolve_scale(scopes: list[Scope]) -> tuple[ScaleRoles | None, list[str]]:
     if general_rate.type != "optional of decimal":
         reasons.append(f"`{general_rate.name}` no es `optional of decimal`")
 
+    _require_names(
+        general,
+        "output",
+        [general_scale.name, general_gross.name, general_rate.name],
+        reasons,
+    )
+    _require_names(savings, "output", [savings_scale.name, savings_gross.name], reasons)
+    _require_names(
+        gross,
+        "output",
+        [gross_general.name, gross_savings.name, gross_total.name],
+        reasons,
+    )
     _require_subscopes(general, PROGRESSIVE, GENERAL_SUBSCOPES, reasons)
     _require_subscopes(savings, PROGRESSIVE, SAVINGS_SUBSCOPES, reasons)
     _require_subscopes(
@@ -1204,7 +1229,7 @@ def check_declared_amounts(
                 f"`fixed_amounts` mezcla importes y otras magnitudes ({text!r}); no se puede "
                 "contrastar la tabla del mínimo"
             ]
-        parsed.append(parse_spanish_number(text.lstrip("$")))
+        parsed.append(parse_catala_money(text))
     computed = amounts.all_amounts()
     if len(parsed) != len(computed):
         return [
@@ -1405,7 +1430,8 @@ def _classify_deduction(ticket: Ticket, scopes: list[Scope], verdict: Verdict) -
     if kind not in (TEMPLATE_PERCENT_WITH_CAP, TEMPLATE_FIXED_PER_UNIT):
         verdict.reasons.append(f"`deduction_pattern.kind` desconocido: «{kind}»")
         return verdict
-    reasons = _validate_deduction_pattern(scopes, declared, kind)
+    thresholds = [str(item) for item in ticket.data.get("boundary_thresholds") or []]
+    reasons = _validate_deduction_pattern(scopes, declared, kind, thresholds)
     if reasons:
         verdict.reasons.extend(reasons)
         return verdict
@@ -1413,7 +1439,9 @@ def _classify_deduction(ticket: Ticket, scopes: list[Scope], verdict: Verdict) -
     return verdict
 
 
-def _validate_deduction_pattern(scopes: list[Scope], declared: dict, kind: str) -> list[str]:
+def _validate_deduction_pattern(
+    scopes: list[Scope], declared: dict, kind: str, thresholds: list[str]
+) -> list[str]:
     """El patrón declarado tiene que encajar exactamente con la interfaz congelada del ticket."""
     reasons: list[str] = []
     if len(scopes) != 1:
@@ -1443,7 +1471,6 @@ def _validate_deduction_pattern(scopes: list[Scope], declared: dict, kind: str) 
         reasons.append(f"`{scope.name}` publica {len(scope.outputs)} salidas y el patrón exige una")
     elif scope.outputs[0].type != "money":
         reasons.append(f"`{output}` no es `money`")
-    thresholds = [str(item) for item in ticket.data.get("boundary_thresholds") or []]
     if kind == TEMPLATE_PERCENT_WITH_CAP:
         rate = str(declared.get("rate") or "")
         if not rate:
@@ -1511,7 +1538,7 @@ def _neutralize(line: str) -> str:
     """
     stripped = line.lstrip()
     if stripped.startswith(">"):
-        return "- " + stripped
+        return "- " + stripped[1:].lstrip()
     return line
 
 
@@ -2213,7 +2240,8 @@ def emit_deduction_module(ticket: Ticket, root: Path) -> str:
     if not isinstance(declared, dict):
         raise GenerationError("el ticket no declara `deduction_pattern`")
     kind = str(declared.get("kind") or "")
-    reasons = _validate_deduction_pattern(scopes, declared, kind)
+    thresholds = [str(item) for item in ticket.data.get("boundary_thresholds") or []]
+    reasons = _validate_deduction_pattern(scopes, declared, kind, thresholds)
     if reasons:
         raise GenerationError("; ".join(reasons))
     scope = scopes[0]
