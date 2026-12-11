@@ -320,6 +320,18 @@ Cruce de W2-IB-08 (cola de Luffy). El texto fija «el límite de la deducción a
 
 **Casos de control** (`A = 30.000,00`, 182 días): **329,10** (y no 660,00). Proyecto propio con `A = 4.800,00` y 182 días: rama del 15 % **329,10**, rama del 25 % **598,36**.
 
+#### 13. Arts. 6 ter y 6 quater de Illes Balears: las dos reducciones del 50 % se componen (sin recongelado, W2-IB-12)
+
+Cruce de W2-IB-12 (cola de Luffy). El apartado 3 da a quien supera los límites de renta «el 50 % de la deducción correspondiente» y el apartado 4, cuando concurren dos progenitores que no optan por la conjunta, fija para cada uno «el 50% de este importe». El Oracle preguntaba si las dos mitades se componen o prevalece una sola. **Decisión:** se componen en el orden del texto. Primero se determina la deducción que corresponde al contribuyente, ya reducida a la mitad por el exceso de renta (apartado 3), y después el apartado 4 reparte ese importe entre los progenitores. Ninguno de los dos apartados excluye al otro, y «este importe» remite a la deducción que corresponda, no a la cuantía bruta del apartado 1. Las dos fracciones se aplican en `decimal` y el resultado se convierte a `money` una sola vez (ADR 003 §3.d). Vale igual para el art. 6 quater, que reproduce la misma estructura.
+
+**Casos de control** (primer hijo, 900,00): renta por encima del límite y dos progenitores en declaraciones separadas: **225,00** (900 × ½ × ½); solo el exceso de renta: **450,00**; solo los dos progenitores: **450,00**; ninguna de las dos: **900,00**.
+
+#### 14. Art. 7 ter.5 de Illes Balears: el ajuste por isla es solo para el apartado 2 y lo señala `destination_island` (sin recongelado, W2-IB-14)
+
+Cruce de W2-IB-14 (cola de Luffy). El apartado 5 reduce un 30 % los límites del apartado 3 en Mallorca y los incrementa un 30 % en Formentera solo para «los contribuyentes mencionados en el apartado 2» (Policía Nacional y Guardia Civil con destino efectivo en las islas). La `catala-metadata` congelada no tiene una entrada que distinga a esos contribuyentes de los perceptores del complemento de difícil cobertura del apartado 1: `destination_island` es la única señal. **Decisión:** `destination_island` significa «isla a efectos del ajuste del apartado 5». El llamador entrega `Mallorca` o `Formentera` solo para los contribuyentes del apartado 2 destinados en esas islas, y `OtherIsland` para todos los perceptores del complemento del apartado 1, estén en la isla que estén, y para los del apartado 2 destinados en Menorca, Ibiza o Cabrera. Con `OtherIsland` los límites de 2.000 y 1.000 euros se aplican sin ajuste. El prorrateo por días de destino en varias islas (apartado 5, párrafo segundo) sigue siendo del llamador, igual que la condición de destino durante más de la mitad del periodo.
+
+**Casos de control** (base imponible individual de 30.000,00, gastos de 10.000,00): perceptor del complemento del apartado 1 en Mallorca (`OtherIsland`): **2.000,00**; guardia civil destinado en Mallorca: **1.400,00**; destinado en Formentera: **2.600,00**.
+
 ## Consecuencias
 
 - **`open_doubts` cerradas.** D-10, D-11, D-12, D-IB-10, D-AS-07, D-AS-08, D-AS-12, D-AS-13 y D-CM-02 pasan a `needs_adr: false` con su `resolution` y su `adr`, y `planner_reading` queda marcada como lectura previa a este ADR.
