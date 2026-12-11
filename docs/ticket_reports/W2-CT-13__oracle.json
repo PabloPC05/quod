@@ -1,0 +1,133 @@
+{
+  "ticket_id": "W2-CT-13",
+  "role": "oracle",
+  "module": "Catalonia_tax_liability",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "50%",
+    "$5,550.00",
+    "$7,950.00",
+    "$2,400.00",
+    "$1,980.00",
+    "$12,500.00",
+    "$22,000.00",
+    "$33,000.00",
+    "$53,000.00",
+    "$90,000.00",
+    "$120,000.00",
+    "$175,000.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "56.3",
+      "adr": "003",
+      "summary": "`regional_allowance_adjustment` es la diferencia entre el mínimo autonómico y el mínimo estatal antes de la modulación, con el signo conservado: el precepto dice «incrementados o disminuidos … en los importes … aprobados por la Comunidad Autónoma» y ADR 003 §4.1 recorta a `$0` solo las deducciones en cuota, entre las que no está este dato. Como el art. 611-2 publica 5.550,00 y el art. 57.1 LIRPF la misma cuantía, el ajuste es cero con las cifras de Cataluña (A1: 5.550,00 - 5.550,00; A2: 7.950,00 - 7.950,00, con los 2.400,00 del primer descendiente del art. 58.1); los tres puntos del umbral `$0` se prueban con `$0.01` (A3), `$0.00` (A1 y A2) y `-$0.01` (A4, el supuesto «disminuidos» que la comunidad no produce pero que el texto contempla)."
+    },
+    {
+      "article": "73",
+      "adr": "003",
+      "summary": "La cuota íntegra autonómica es la suma de las cuantías de los arts. 74 y 76 que calcula `gross_tax_scope` (`Catalonia_scale.CataloniaGrossTax`): este scope no recalcula ninguna de las dos. Los casos ponen la base general en cada límite con el mínimo legal de 5.550,00, de modo que la cuota es la columna «Cuota íntegra» del art. 611-1 menos la escala del mínimo (art. 74.1.2.º), 527,25: 12.500,00 → 1.187,50 - 527,25 = $660.25 (B2a); 22.000,00 → 2.375,00 - 527,25 = $1,847.75 (B2d); 33.000,00 → 4.135,00 - 527,25 = $3,607.75 (B2e); 53.000,00 → 7.935,00 - 527,25 = $7,407.75 (B2f); 90.000,00 → 15.890,00 - 527,25 = $15,362.75 (B2g); 120.000,00 → 22.940,00 - 527,25 = $22,412.75 (B2h); 175.000,00 → 36.415,00 - 527,25 = $35,887.75 (B2i); y el tramo «en adelante» del 25,50 % en 200.000,00 → 42.790,00 - 527,25 = $42,262.75 (B2k). La columna del cuadro se comprueba a mano tramo a tramo y cuadra al céntimo porque todas las amplitudes son euros enteros y todos los tipos dan céntimos exactos."
+    },
+    {
+      "article": "611-1",
+      "adr": "003",
+      "summary": "El límite pertenece al tramo inferior (ADR 003 §1.2.2): el tramo siguiente arranca en el límite con exceso cero. Por eso el punto u - 0,01 de 12.500,00 da el mismo importe (12.499,99 x 9,50 % = 1.187,49905 → $1,187.50; B2b) y el punto u + 0,01 del primer y del último límite tampoco mueve la cuota, porque el céntimo de exceso aporta 0,01 x 12,50 % = $0.00125 → $0.00 (B2c) y 0,01 x 25,50 % = $0.00255 → $0.00 (B2j)."
+    },
+    {
+      "article": "76",
+      "adr": null,
+      "summary": "La escala del ahorro no es competencia autonómica: se transcribe del art. 76 LIRPF y la única intervención de la comunidad es la parte del mínimo del art. 56.3 que entra en la base del ahorro, que con base general 0,00 es el mínimo entero (art. 56.2, párrafo tercero). Todos los casos de la sección llevan 5.550,00 x 9,5 % = 527,25 de minoración: 6.000,00 → 570,00 - 527,25 = $42.75 (C1, C2 y C3, donde el céntimo de exceso a 10,5 % da $0.00105 → $0.00); 50.000,00 → 5.190,00 - 527,25 = $4,662.75 (C4); 200.000,00 → 22.440,00 - 527,25 = $21,912.75 (C5); 300.000,00 → 35.940,00 - 527,25 = $35,412.75 (C6); 350.000,00 con el tramo del 15 % → 43.440,00 - 527,25 = $42,912.75 (C7)."
+    },
+    {
+      "article": "56.2",
+      "adr": null,
+      "summary": "El reparto del mínimo entre las dos bases lo hace el subscope y se prueba en su frontera (C8): con base general 3.000,00 menor que el mínimo 7.950,00, el mínimo entra en la general por 3.000,00 (cuota $0.00, porque la escala se aplica a la base y se minora por la escala de la misma base) y en el ahorro «por el resto», 4.950,00: 2.040,00 - 470,25 = $1,569.75. El caso H1 fija la otra rama, con la base general absorbiendo el mínimo entero y la base del ahorro sin parte del mínimo (990,00 sin minoración)."
+    },
+    {
+      "article": "75",
+      "adr": null,
+      "summary": "Las anualidades por alimentos entran como dato y este scope no reimplementa la especialidad: entrega `food_annuities_to_children` y `children_entitled_to_descendants_allowance` al subscope. D1 fija las tres condiciones (6.000,00 de anualidades, hijos sin derecho al mínimo del art. 58 y 6.000,00 < 30.000,00): escala(6.000,00) 570,00 + escala(24.000,00) 2.695,00 = 3.265,00 menos escala(7.530,00) = 5.550,00 + 1.980,00 incrementado, 715,35 → $2,549.65. D2 (hijos con derecho), D3 (anualidades iguales a la base: el texto dice «inferior», no «inferior o igual») y D4 (anualidades de 0,00) fijan las tres ramas en que no se aplica y manda el art. 74.1."
+    },
+    {
+      "article": "77.1.a)",
+      "adr": "003",
+      "summary": "El 50 % se lleva en `money` —la spec congelada lo declara `internal regional_half_of_article_68_deductions content money`—, así que redondea una sola vez a céntimos alejándose de cero y el medio céntimo sube: 0,01 x 50 % = 0,005 → $0.01 (E2, cuota $1,597.74 frente a los $1,597.75 que daría arrastrar el medio céntimo en `decimal`) y 0,03 x 50 % = 0,015 → $0.02 (E3, $1,597.73). El importe total no se duplica: el otro 50 % lo resta el art. 67.1.b) a la cuota íntegra estatal, y por eso E1 con 1.000,00 baja la cuota de $1,597.75 a $1,097.75 y no a $597.75. E5 fija el punto en que la mitad anula la cuota exactamente (3.195,50 → $0.00, regla general del 77.1) y E6 el punto u - 0,01 del suelo alcanzado por el apartado a) (3.195,52 → $0.00)."
+    },
+    {
+      "article": "77.1.a)",
+      "adr": "003",
+      "summary": "Un importe del art. 68 fuera de dominio se acota en `$0` antes de restar: -1.000,00 daría un 50 % de -500,00 y subiría la cuota líquida a $2,097.75, que la regla de las deducciones de la Oleada 2 (ADR 003 §4.1) prohíbe. E4 fija que la cuota se queda en $1,597.75."
+    },
+    {
+      "article": "77.1.b)",
+      "adr": "003",
+      "summary": "La lista `regional_deductions` se suma y se acota **por sumando**: cada elemento es «el importe de las deducciones establecidas por la Comunidad Autónoma» una a una, de modo que un elemento negativo aporta $0.00 y no puede aumentar la cuota ni anular la deducción de otro concepto. F4 ([-$250.00]) deja la cuota en $1,597.75 y F5 ([-$250.00; $100.00]) en $1,497.75; acotar el total daría $1,597.75 en este último. Los extremos del recorrido están en F1 (lista vacía, suma $0.00, cuota $1,597.75) y F2 (un solo elemento de 1.000,00, cuota $597.75), y la suma exacta de tres deducciones con el 50 % del art. 68 en la misma cuota en F3 (250,00 + 300,00 + 105,00 = 655,00; 1.597,75 - 500,00 - 655,00 = $442.75)."
+    },
+    {
+      "article": "77.2",
+      "adr": null,
+      "summary": "«no podrá ser negativo» es una regla con su propio supuesto de hecho, no una condición negativa de la regla general: se modela con `label` y `exception` (AGENTS.md §1.2) y recae sobre el resultado de las dos restas del apartado 1, no sobre cada una. La frontera del umbral `$0` del backlog se prueba en los tres puntos sobre la cuota antes del suelo: -0,01 → $0.00 (G1), 0,00 → $0.00 (G2) y 0,01 → $0.01 (G3), alcanzados con una lista de un solo elemento de 42,76, 42,75 y 42,74 sobre una cuota de partida de $42.75; G4 fija las dos deducciones excediendo la cuota con holgura (42,75 - 500,00 - 500,00 = -957,25 → $0.00) y G5 el suelo con cuantías corrientes (972,75 - 500,00 - 600,00 = -127,25 → $0.00)."
+    },
+    {
+      "article": "77.1.a)",
+      "adr": "003",
+      "summary": "Los arts. 69 y 70 no se aplican en este scope: el art. 77.1.a) remite a las deducciones del art. 68 «con los límites y requisitos de situación patrimonial previstos en sus artículos 69 y 70», y esa remisión llega ya resuelta en `article_68_2_to_68_5_deductions`, igual que en `State_deductions.StateNetTaxLiability` (W1-16). Ningún caso la recalcula porque su efecto se prueba en el módulo estatal; aquí solo se resta la mitad."
+    },
+    {
+      "article": "56.3, 73 y 77",
+      "adr": null,
+      "summary": "La spec congelada no contradice el texto fijado y no se abre ninguna duda de severidad `alta`: el ajuste del mínimo es una diferencia de dos importes legales, la cuota íntegra es la suma de las cuotas de los arts. 74 y 76, y la cuota líquida es la íntegra menos el 50 % del art. 68.2 a 68.5 y menos las deducciones autonómicas, con el suelo del art. 77.2. Las cuatro salidas son exactamente las que el art. 73 y el art. 77 producen, y las tres `internal` son las magnitudes que los dos apartados del art. 77 nombran."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "77.1.b)",
+      "summary": "El acotado en `$0` de los datos fuera de dominio admite dos recortes en una lista mixta y el caso F5 fija uno de ellos: acotar cada sumando ([-$250.00; $100.00] resta 100,00 y la cuota es $1,497.75) o acotar el total (100,00 - 250,00 = -150,00 → 0,00 y la cuota sería $1,597.75). Ninguna de las dos sube la cuota líquida, que es lo único que el cierre de la oleada exige. La lectura por sumando es la que corresponde a «el importe de las deducciones» una a una y a ADR 003 §4.1 («toda deducción en cuota … su importe nunca es negativo»), pero la spec congelada no la enuncia: se cierra decidiendo si el módulo acota cada elemento de `regional_deductions` o su suma. Solo afecta a listas con signos mezclados, que además son datos fuera de dominio.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "56.2",
+      "summary": "El reparto del art. 56.2 no acota expresamente la parte del mínimo que entra en la base del ahorro cuando el mínimo excede la suma de las dos bases liquidables: con base general 0,00, base del ahorro 5.000,00 y mínimo 7.950,00, la escala del ahorro aplicada al mínimo (755,25) supera la aplicada a la base (475,00) y la cuota del art. 76 saldría negativa antes del suelo del art. 77.2. Ningún módulo de la comunidad produce ese dato (el mínimo del art. 611-2 más los mínimos estatales no supera la base liquidable de un contribuyente con rentas positivas) y la spec no dice si el llamador o el subscope lo acota, así que los casos de este fichero no lo prueban: se documenta como precondición del llamador y se contrasta con Renta WEB antes de que la Wave Gate compare comunidades.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "77.1.a)",
+      "summary": "Las dos specs congeladas de la Oleada 2 llevan el 50 % del art. 77.1.a) en tipos distintos: `CataloniaTaxLiability` y `GaliciaTaxLiability` lo declaran `money` y `MadridRegionalSettlement` (W2-M-18) lo declara `decimal` con el nombre `half_of_article_68_2_to_68_5_deductions`. El mismo contribuyente con 0,01 de deducciones del art. 68 y 1.597,75 de cuota íntegra autonómica obtiene $1,597.74 en Cataluña (0,005 → 0,01) y $1,597.75 en Madrid (0,005 exacto), y la diferencia se traslada a la cuota líquida total del art. 79 y al modelo 100. Este fichero respeta la spec de su ticket y no propone cambiarla, pero el criterio del art. 77.1.a) es estatal y común a las quince comunidades: un ADR de la oleada debería fijar si el 50 % se redondea al céntimo o se arrastra exacto hasta la cuota.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CT-13 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.25
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

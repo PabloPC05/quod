@@ -1,0 +1,113 @@
+{
+  "ticket_id": "W2-AS-16",
+  "role": "oracle",
+  "module": "Asturias_subsidy_and_celiac_deductions",
+  "thresholds_verified": [
+    "$35,000.00",
+    "$45,000.00",
+    "$100.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "14 quaterdecies",
+      "summary": "La deducción es un solo producto con un solo redondeo: redondeo_al_céntimo(subvención_integrada × tipo medio). No hay porcentaje propio, ni tope, ni prorrateo, así que no hay cadena que arrastrar en decimal; el tipo llega ya redondeado a cuatro decimales de fracción desde Asturias_scale y el módulo lo aplica tal cual (ADR 003 §3.c.1, §3.c.3 y §3.d.1; ADR 005 §9). El redondeo es al céntimo más próximo con la mitad alejándose de cero y no truncamiento: 50,00 × 0,0459 = 2,295000 → $2.30 (truncar daría $2.29) y 18.450,00 × 0,1703 = 3.142,035000 → $3.142,04.",
+      "adr": "003"
+    },
+    {
+      "article": "14 quaterdecies",
+      "summary": "El tipo medio que corresponde es el general autonómico del art. 74.2 LIRPF que publica W2-AS-01, como fracción en [0, 1] con cuatro decimales (0,1360 = 13,60 %). El plural «los tipos medios de gravamen» se lee como genérico: la ayuda se integra en la base imponible general y la deducción se practica en la cuota íntegra autonómica, así que no interviene el tipo del ahorro ni el estatal (misma lectura que ADR 005 §9 fijó para el art. 612-13 de Cataluña).",
+      "adr": "005"
+    },
+    {
+      "article": "14 quaterdecies (clase zero_divisor y ADR 003 §3.e.4)",
+      "summary": "El «divisor» del tipo medio tiene dos ceros y los dos dan $0.00: el tipo Present 0.0000, que es lo que devuelve Asturias_scale cuando la base liquidable general es enteramente mínimo autonómico (6.105,00 → cuota 0,00 → cociente 0,0000), y el tipo Absent, que devuelve cuando la base liquidable general es $0.00. Es la única rama compatible con el suelo en $0 y con el `applicable_rate` decimal interno de la spec congelada. La clase negative_money se cubre con una subvención de -$1.000,00 (-1.000,00 × 0,1360 = -136,00 → $0.00) y con -$0,01.",
+      "adr": "003"
+    },
+    {
+      "article": "14 quaterdecies",
+      "summary": "El artículo no fija importe máximo, ni porcentaje, ni edad, y el boundary_thresholds del ticket no tiene ningún importe de este precepto: los casos de $60.000,00 × 0,1547 = $9.282,00 y $75.000,00 × 0,2090 = $15.675,00 quedarían destrozados por cualquier tope de los que el artículo 14 usa en otros apartados. Suelo en $0 en toda deducción en cuota (ADR 003 §4.1), probado con el negativo literal.",
+      "adr": "003"
+    },
+    {
+      "article": "14 novodecies.1",
+      "summary": "Cien euros por cada miembro de la unidad familiar diagnosticado, sin tope por declaración: el importe es por persona. Los casos de 0 a 8 miembros fijan 100,00 × miembros, y los de 5 y 8 miembros fallarían contra cualquier máximo inventado. La composición de la unidad familiar del apartado 2 (el contribuyente, el cónyuge solo en la conjunta y quien genere derecho al mínimo por ascendientes o descendientes) y el informe médico oficial del apartado 4 son hechos del llamador que llegan ya resueltos en `celiac_family_members` y `filing_mode` (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "14 novodecies.5",
+      "summary": "La base imponible del umbral es la suma de las dos bases que recibe el scope, `general_tax_base + savings_tax_base` (arts. 48 y 49 LIRPF; el Manual práctico de Renta 2025 lo dice así para la deducción vecina de gastos vitales, ADR 007 §7). Los casos «solo ahorro» parten toda la base en la columna del ahorro a propósito: un módulo que solo mirase la base general daría $100.00 donde el texto da $0.00.",
+      "adr": "007"
+    },
+    {
+      "article": "14 novodecies.5",
+      "summary": "«No resulte superior a» es una desigualdad no estricta y hay dos umbrales según el modo de tributación: 35.000,00 en individual y 45.000,00 en conjunta, con los tres puntos u − 0,01 / u / u + 0,01 de cada uno (34.999,99 / 35.000,00 / 35.000,01 y 44.999,99 / 45.000,00 / 45.000,01). El umbral entra: 35.000,00 y 45.000,00 dan derecho. Una base de 40.000,00 deduce en conjunta y no en individual, que es el caso que fija cuál de los dos umbrales se aplica.",
+      "adr": null
+    },
+    {
+      "article": "14 novodecies.3",
+      "summary": "El prorrateo se hace sobre el importe y con una sola conversión a money: 100 × miembros ÷ max(contribuyentes, 1) se arrastra en decimal y se redondea una vez (ADR 003 §3.d.1). Los casos 200 ÷ 3 → $66.67 y 300 ÷ 7 → $42.86 discriminan contra el atajo de redondear antes la cuota unitaria o la fracción de reparto a cuatro decimales, que darían $66.66 y $42.87 y permitirían que la suma de las partes superase el importe máximo del apartado 1. El divisor cero se blinda con Integer.max of (n, 1) (ADR 003 §3.e.2): con 0 o -3 contribuyentes la deducción es la íntegra.",
+      "adr": "003"
+    },
+    {
+      "article": "14 novodecies",
+      "summary": "No hay cadena de excepciones que probar: la catala-metadata congelada no tiene ningún label/exception y ni el art. 14 quaterdecies ni el 14 novodecies hacen prevalecer un supuesto sobre otro. La única precedencia del artículo es interna y se prueba en §7 del fichero: el apartado 5 dice quién tiene derecho y los apartados 1 y 3 dicen cuánto, así que superar el umbral anula la deducción aunque haya ocho miembros y un solo contribuyente, y estar justo en el umbral la mantiene con el reparto aplicado.",
+      "adr": null
+    },
+    {
+      "article": "Asturias 2 (escala del art. 2, ADR 007 §5)",
+      "summary": "Los siete tipos que usa el fichero no son cifras inventadas: son los que produce la escala del art. 2 con el mínimo del contribuyente del art. 2 bis (6.105,00, cuya cuota es 549,45) en cada límite publicado, calculados por tramos redondeados uno a uno (ADR 007 §5) y no con la columna acumulada del BOE: 12.450,00 → 0,0459; 17.707,20 → 0,0679; 33.007,20 → 0,1013; 53.407,20 → 0,1360; 70.000,00 → 0,1547 (cuota 11.377,61 frente a los 11.377,62 del BOE); 90.000,00 → 0,1703; 175.000,00 → 0,2090. La divergencia de un céntimo aparece también en bases intermedias (20.000,00 → 2.072,35 frente a 2.072,36) y es un artefacto de redondeo de Fiscal_math.ProgressiveScale, no un error del Coder ni del Oracle.",
+      "adr": "007"
+    },
+    {
+      "article": "Puerta de entrega",
+      "summary": "clerk typecheck en verde (salida 0 y «Typechecking successful!», ningún [ERROR] de este fichero) y no clerk test, porque el ticket corre en paralelo al Coder sobre un esqueleto sin lógica y las aserciones fallarían por construcción. Se comprobó con control negativo que el fichero se typechequea de verdad: un campo inventado en el primer caso dio [ERROR] «unknown identifier for a variable of scope Asturias_subsidy_and_celiac_deductions.AsturiasAlsSubsidyDeduction» y salida 123; el fichero se restauró idéntico byte a byte (mismo SHA-256 antes y después del sondeo).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 quaterdecies",
+      "summary": "El supuesto del tipo Absent se resuelve en $0.00 porque no hay cuota que devolver, y es la única rama compatible con el `applicable_rate` decimal interno de la spec y con el suelo de ADR 003 §4.1, pero el BOE no regula ese caso: es una convención de la spec. Los casos §3.6 la fijan; si la auditoría prefiere otra rama (por ejemplo, que el llamador no pueda invocar el scope sin tipo porque la subvención no se habría integrado en ninguna base), la spec necesita decirlo antes de re-congelarse.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 quaterdecies",
+      "summary": "«Los tipos medios de gravamen» va en plural y el art. 14 quaterdecies no lo concreta. La spec congelada aplica solo el medio general autonómico del art. 74.2 LIRPF del ejercicio (el art. 2 no aprueba escala del ahorro), con el respaldo de ADR 005 §9, y es la única lectura compatible con que la deducción se practique en la cuota íntegra autonómica: sumar el tipo estatal del art. 63.2 superaría esa misma cuota con importes coherentes (la ayuda no puede exceder la base liquidable general). El Manual práctico de Renta 2025 reproduce la fórmula sin ejemplo numérico, así que la duda no se cierra con AEAT: haría falta un caso de Renta WEB o un ADR que la fije para todo el proyecto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "14 novodecies.5",
+      "summary": "La spec congelada no fija el dominio de las bases ni dice con qué se compara el umbral; el texto legal solo dice «base imponible» y su composición (general + ahorro) viene de los arts. 48 y 49 LIRPF y del Manual, no de la `catala-metadata`. Un caso de base negativa (-1.000,00) queda documentado con la lectura literal del apartado 5 (no es superior a 35.000,00, luego hay derecho a los 100,00 euros) y con la advertencia de que el módulo podría acotar el dominio en vez de aceptarlo. Si la auditoría prefiere una segunda condición de no negatividad, no está en el BOE y necesitaría constar en la spec.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "control negativo: campo inventado en el primer caso de §3.1 y clerk typecheck (ERROR esperado, salida 123)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (evidencias de $35,000.00, $45,000.00, negative_money y zero_divisor comprobadas con las expresiones del propio script, porque W2-AS-16 aún no está en docs/WAVE2_BACKLOG.json fusionado)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-16 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

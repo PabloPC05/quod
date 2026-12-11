@@ -1,0 +1,115 @@
+{
+  "ticket_id": "W2-CV-16",
+  "role": "coder",
+  "module": "Valencia_school_materials_deduction",
+  "thresholds_verified": [
+    "110 euros por hijo o hija o persona acogida (cuantía fija de la letra v)",
+    "una persona escolarizada: $110.00, con la frontera de la cuantía fija en $109.99 y $110.01",
+    "dos personas escolarizadas: $220.00",
+    "tres personas escolarizadas: $330.00, con la frontera en $329.99 y $330.01",
+    "cinco personas escolarizadas: $550.00",
+    "coeficiente medio del art. 4.Cinco sobre cuantía fija: 2 x 110 x 0,5 = $110.00",
+    "coeficiente nulo del art. 4.Cinco: $0",
+    "prorrateo por días: 110 x 182 / 365 = $54.85",
+    "frontera inferior no nula del prorrateo por días: 110 / 365 = $0.30",
+    "$0",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "Valencia 4.Uno.v), párrafo primero",
+      "summary": "La cuantía es fija por persona escolarizada —110 euros— y no un porcentaje del gasto: el precepto no pide factura ni recibo del material escolar y el recuento llega depurado del llamador. No hay tramos ni techo propio, de modo que cinco personas escolarizadas devengan 550 euros.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.v) y 4.Cinco",
+      "summary": "La letra v) es una deducción de cuantía fija, así que el coeficiente del art. 4.Cinco que entrega `Valencia_deduction_limits` (W2-CV-03) multiplica el importe de 110 euros por persona y no un límite. El módulo no recalcula ni los límites de base liquidable del art. 4.Cuatro ni el porcentaje de minoración: los recibe en `general_income_limit_met` y `deduction_amount_coefficient`.",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.v), requisito 1",
+      "summary": "El derecho al mínimo por descendientes y la escolarización en primaria, secundaria obligatoria o unidades de educación especial en centro público o privado concertado son hechos del llamador: `eligible_children_count` cuenta solo a las personas que cumplen los dos. El módulo no reclasifica a nadie ni comprueba convivencia ni rentas.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.v), requisito 2",
+      "summary": "«Cuando los padres, acogedores o guardadores vivan juntos esta circunstancia podrá cumplirse por su pareja»: el desempleo con inscripción como demandante de empleo entra en un único booleano que el llamador afirma cuando lo cumple el contribuyente o su pareja conviviente. El precepto no gradúa el supuesto, así que no se reciben parentesco ni convivencia por separado.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.v), requisito 3",
+      "summary": "El límite de la suma de la base liquidable general y de la del ahorro del párrafo primero del apartado cuatro entra como booleano ya resuelto por el ticket de límites (W2-CV-03), sin que el módulo reciba las bases.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.v), último párrafo",
+      "summary": "El prorrateo por días es la fracción de días del período en que se cumple el requisito del apartado 2, acotada en `[0, 1]`: más días de desempleo que días del período devuelven la cuantía entera y no una deducción mayor. El divisor se acota con `Integer.max` para que un período de cero días no llegue al denominador.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.v), párrafo penúltimo",
+      "summary": "El reparto entre declarantes es 1 entre el número de contribuyentes con derecho, «por partes iguales», con el divisor acotado a 1: es un reparto del importe ya formado y no de la cuantía por persona.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.v), párrafos primero y último",
+      "summary": "Redondeo único: el producto del recuento por los 110 euros, el coeficiente y los dos prorrateos se arrastran en `decimal` y se convierten a `money` una sola vez con `$1.00 * (...)`. El caso de 2 personas con 200 de 365 días y 3 declarantes fija el céntimo (40,1826… → $40.18) y el de 330 entre 3 fija el tercio exacto en $110.00.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.v), párrafo primero",
+      "summary": "Suelo en cero: un recuento de personas o un coeficiente negativos, ambos fuera de dominio, devuelven `$0` y nunca una deducción negativa que aumentaría la cuota.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Valencia 4.Uno.v), último párrafo",
+      "summary": "El párrafo prorratea el importe por los días en que se cumple el requisito 2 «y, en el caso de acogimiento o delegación de guarda, el número de días efectivos que se haya mantenido dicha situación». La spec congelada recibe un solo entero (`days_meeting_unemployment_requirement`), de modo que los dos cómputos —días de desempleo y días de acogimiento— llegan ya fundidos en un único número por el llamador, que además aplica el tope del período a la suma de los días de los dos acogedores que conviven. Queda pendiente de contraste con Renta WEB si esa fusión debe hacerse en el módulo con dos entradas separadas.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.v), párrafo primero",
+      "summary": "La letra no dice si el recuento de personas incluye a las que dan derecho al mínimo por descendientes pero no están escolarizadas en las enseñanzas del precepto: el módulo lo delega en el llamador, que solo cuenta a las que cumplen los dos hechos. Si el Planner quisiera que el módulo recibiera el recuento total de descendientes y la escolarización por separado, haría falta cambiar la `catala-metadata` congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_valencia_school_materials_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 519.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_school_materials_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.46
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.69
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.43
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.37
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-16 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.17
+    }
+  ]
+}

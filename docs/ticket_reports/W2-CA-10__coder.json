@@ -1,0 +1,146 @@
+{
+  "ticket_id": "W2-CA-10",
+  "role": "coder",
+  "module": "Canarias_rental_market_placement_deduction",
+  "thresholds_verified": [
+    "$1,000.00",
+    "cinco inmuebles"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "16.1 y 16.2",
+      "summary": "Los 1.000 euros por inmueble entran como importe legal y el producto por el porcentaje de participacion se arrastra en `decimal` (`decimal of $1,000.00` * cuota); la conversion a `money` es unica al final con `$1.00 * ...`. Dos inmuebles al 50 % dan 1.000,00 exactos y dos al 12,3455 % dan 246,91 y no 246,92, que es lo que daria redondear cada sumando desde un `money` intermedio.",
+      "adr": "003"
+    },
+    {
+      "article": "16.2",
+      "summary": "La cuota de participacion en la propiedad o usufructo se acota en [0, 1] con `Decimal.min of 1.0, (Decimal.max of ownership_share, 0.0)` antes de multiplicar: una cuota superior al 100 % no puede superar los 1.000 euros por inmueble y una cuota negativa no puede producir un importe negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "16",
+      "summary": "Suelo en $0 en cada sumando (dentro de `prorated_deductions`) y en el total: la deduccion es una minoracion de la cuota y su importe nunca es negativo. Con la acotacion de la cuota el suelo no se activa en ningun caso del dominio.",
+      "adr": "003"
+    },
+    {
+      "article": "16.2 y 16.3.c)",
+      "summary": "La lista `placed_properties` es un conjunto de inmuebles distintos —un elemento por inmueble, no uno por cotitular— porque la deduccion es unica por inmueble y cada uno computa como una unidad con independencia del porcentaje de titularidad. La unicidad es precondicion del llamador y el modulo no la deduce del porcentaje.",
+      "adr": "003"
+    },
+    {
+      "article": "16.3.c)",
+      "summary": "El tope de cinco inmuebles es precondicion del llamador: la ley no fija cuales se eligen cuando hay mas y la eleccion es del contribuyente, de modo que la lista no lleva mas de cinco. El scope no trunca la lista; el test de seis inmuebles fija que el recorte es de quien llama (6.000,00) en lugar de enmascararlo.",
+      "adr": "003"
+    },
+    {
+      "article": "16.1 y 16.3.a) y 16.3.b)",
+      "summary": "La imputacion de renta inmobiliaria del ejercicio anterior (art. 85 LIRPF), el plazo de seis meses desde la adquisicion, la duracion efectiva de tres anos del contrato, el parentesco del arrendatario hasta el tercer grado y la exclusion de la actividad economica son derecho a la deduccion que el llamador acredita al construir la lista: el contrato congelado no los recibe y el modulo no inventa una regla de importe $0 para un supuesto que no ve.",
+      "adr": "003"
+    },
+    {
+      "article": "16.3.c)",
+      "summary": "Los garajes y trasteros quedan fuera por construccion: el contrato congelado no distingue tipos de inmueble y la lista solo lleva inmuebles destinados al arrendamiento de vivienda del art. 2 de la Ley 29/1994.",
+      "adr": "003"
+    },
+    {
+      "article": "16.4",
+      "summary": "No se modela: la integracion en la base del ejercicio del incumplimiento y los intereses de demora de la Ley 58/2003 dependen de un hecho posterior que el contrato no recibe y no son una magnitud de la deduccion.",
+      "adr": null
+    },
+    {
+      "article": "16.3.c)",
+      "summary": "El tope de cinco inmuebles se prueba en cuatro, cinco y seis inmuebles (u-1, u y u+1): es un recuento y su paso es de una unidad, no de un centimo. El umbral de 1.000 euros se prueba en 999,99 (cuota 0,99999), 1.000,00 (cuota 1) y en su u+0.01 sobre la suma de dos inmuebles (cuotas 0,5 y 0,50001), que es donde el techo deja de acotar porque es un maximo por inmueble y no por contribuyente: 1.000,01. La cuota superior al 100 por ciento se prueba aparte (1,00001) y el modulo la acota en 1, asi que la deduccion se queda en 1.000,00.",
+      "adr": null
+    },
+    {
+      "article": "16",
+      "summary": "Las dos notas de consolidacion del BOE («Se modifica ...») se citan como viñeta (`- <small> ...`), no con el prefijo de cita de Markdown (`> <small> ...`): en el Markdown de Catala una linea que empieza por `>` es una directiva (`> Module`, `> Using`) y las notas copiadas tal cual del fichero de `sources/` rompian el parser con «Parsing error after token \\\" \\\"» y dejaban el modulo sin nombre de modulo. El texto de las notas queda identico caracter a caracter; solo cambia el adorno, y `check_legal_text.py` sigue descartandolas como notas del BOE, no como texto legal.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "16.2",
+      "summary": "El apartado 2 dice que la deduccion «sera unica por cada inmueble» y se prorratea por la participacion, pero no aclara si el usufructuario y el nudo propietario del mismo inmueble pueden aplicarla los dos sobre sus cuotas. El contrato congelado recibe una cuota por inmueble y el modulo no puede detectar esa concurrencia: si el llamador entrega dos elementos del mismo inmueble, la deduccion se practica dos veces hasta el 100 % de la cuota. Falta contraste con Renta WEB o una nota del Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16.2 y 16.3.c)",
+      "summary": "El tope de cinco inmuebles y el caracter unico por inmueble son precondiciones del llamador (ADR 003 §4.4), de modo que el modulo no puede verificarlas. El cierre depende de que la integracion autonomica (W2-CA-14, Canarias_tax_liability) construya la lista con esa depuracion; si el Planner quiere que el modulo acote el recuento, hace falta una entrada nueva en la spec congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_canarias_rental_market_placement_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 234.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_canarias_rental_market_placement_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 83.15
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/canarias_rental_market_placement_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.52
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.23
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.28
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-10 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": 232.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend ocaml src/ccaa/tests/test_canarias_rental_market_placement_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 96.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk test --backend python src/ccaa/tests/test_canarias_rental_market_placement_deduction.catala_en.md && clerk test --backend c src/ccaa/tests/test_canarias_rental_market_placement_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 105.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/canarias/canarias_rental_market_placement_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.26
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 40.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-CA-10 --coder-branch wave2/W2-CA-10/coder-r2 --oracle-branch wave2/W2-CA-10/oracle",
+      "status": "ok",
+      "duration_seconds": 210.0
+    },
+    {
+      "command": "python3 -c 'check_boundaries.check_money_boundaries + check_edge_classes contra docs/wave2_backlog/canarias.json (W2-CA-10)'",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
