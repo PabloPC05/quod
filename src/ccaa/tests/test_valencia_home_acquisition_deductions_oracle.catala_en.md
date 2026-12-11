@@ -101,7 +101,7 @@ Dos. La aplicación de las deducciones recogidas en las letras j, k, l, m y o de
 | Letra | Fórmula deducida del texto | Requisitos que la spec entrega resueltos |
 | :--- | :--- | :--- |
 | 4.Uno.k) | `suelo0(5 % × cantidades_sin_intereses × coef)` si `edad <= 35` | `general_income_limit_met` (4.Cuatro), `wealth_increase_covers_investment` (4.Dos) |
-| 4.Uno.l) | `suelo0(5 % × cantidades_sin_intereses × coef)` si el grado llega al 65 % | `general_income_limit_met` (4.Cuatro), `wealth_increase_covers_investment` (4.Dos) |
+| 4.Uno.l) | `suelo0(5 % × cantidades_sin_intereses × coef)` si el grado es `>= 65 %`, o si consta un «grado de discapacidad intelectual o mental reconocido de manera permanente» `>= 33 %` (duda §7.1: la interfaz solo recibe el tramo) | `general_income_limit_met` (4.Cuatro), `wealth_increase_covers_investment` (4.Dos) |
 | 4.Uno.m) | `suelo0(112 / ejercicios)` fuera del ámbito urbano; `suelo0(tipo × ayuda / ejercicios)` dentro | ninguno: el 4.Uno.m) no está en la lista de límites del apartado cuatro, y el 4.Dos no tiene entrada en la spec (duda del cierre) |
 
 Comprobaciones aritméticas de referencia, todas a mano:
