@@ -31,9 +31,12 @@ Clases de entrada del ticket: `negative_money`, con alquileres y bases imponible
 se conservan con su signo (ADR 003 §4.1) y la deducción se acota en `$0`-; `zero_divisor`, con la base
 imponible general y la del ahorro a `$0,00`, que es el caso en que la renta del art. 17 y el umbral del
 10 % se anulan (el módulo no divide por ninguna entrada, así que no hay otro divisor que blindar);
-`boundary_dates` no tiene lugar en este módulo: la spec congelada publica la edad ya cumplida
-(`taxpayer_completed_age`) y ninguna fecha de devengo ni de residencia, y el plazo de un año de la
-vivienda habitual del art. 15.1 es un hecho acreditado del llamador que no llega al contrato.
+`boundary_dates`, con las dos fronteras de la edad del párrafo cuarto ancladas a la fecha de devengo
+por `Fiscal_types.CompletedAge` (art. 61.3.ª LIRPF, ADR 001): el nacimiento del |1986-03-01| da 39 años
+y el del |1986-02-28| da 40 con el devengo en el |2026-02-28|, último día de un febrero no bisiesto. El
+módulo no recibe ninguna fecha —la spec congelada publica la edad ya cumplida (`taxpayer_completed_age`)—
+y el plazo de un año de la vivienda habitual del art. 15.1 es un hecho acreditado del llamador que no
+llega al contrato.
 
 Los importes esperados están calculados a mano desde los arts. 15, 15 bis y 17, con la aritmética de
 `money` documentada en `src/core/fiscal_types.catala_en.md` §4 (dos decimales, redondeo alejándose de
@@ -95,11 +98,12 @@ declaration scope Test_W2CA08_Art15_Renta_Conjunta_61769_99:
   output result scope Canarias_primary_residence_rent_deductions.CanariasPrimaryResidenceRentDeduction
 scope Test_W2CA08_Art15_Renta_Conjunta_61769_99:
   # Art. 15.1.a), párrafo segundo: en tributación conjunta el umbral es $46,455.00 + $15,315.00 =
-  # $61,770.00. Con una renta de $61,769.99 ($50,000.00 + $11,769.99) da derecho; el alquiler de
-  # $7,000.00 supera el 10 % ($6,176.999) y el 24 % son $1,680.00, que el tope deja en $740.00.
+  # $61,770.00. Frontera `u - 0,01` del incremento del párrafo segundo: $46,455.00 + $15,314.99 =
+  # $61,769.99 da derecho; el alquiler de $7,000.00 supera el 10 % ($6,176.999) y el 24 % son
+  # $1,680.00, que el tope deja en $740.00.
   definition result.rent_paid equals $7,000.00
-  definition result.general_tax_base equals $50,000.00
-  definition result.savings_tax_base equals $11,769.99
+  definition result.general_tax_base equals $46,455.00
+  definition result.savings_tax_base equals $15,314.99
   definition result.filing_mode equals Joint
   definition result.housing_subsidies_received equals $0.00
   definition result.taxpayer_completed_age equals 50
@@ -113,8 +117,8 @@ scope Test_W2CA08_Art15_Renta_Conjunta_61770_00:
   # Art. 15.1.a), párrafo segundo: una renta de $61,770.00 exactos en conjunta da derecho (`<=`,
   # ADR 003 §1.1); son $46,455.00 + $15,315.00.
   definition result.rent_paid equals $7,000.00
-  definition result.general_tax_base equals $50,000.00
-  definition result.savings_tax_base equals $11,770.00
+  definition result.general_tax_base equals $46,455.00
+  definition result.savings_tax_base equals $15,315.00
   definition result.filing_mode equals Joint
   definition result.housing_subsidies_received equals $0.00
   definition result.taxpayer_completed_age equals 50
@@ -125,11 +129,11 @@ scope Test_W2CA08_Art15_Renta_Conjunta_61770_00:
 declaration scope Test_W2CA08_Art15_Renta_Conjunta_61770_01:
   output result scope Canarias_primary_residence_rent_deductions.CanariasPrimaryResidenceRentDeduction
 scope Test_W2CA08_Art15_Renta_Conjunta_61770_01:
-  # Art. 15.1.a), párrafo segundo, frontera superior: una renta de $61,770.01 en conjunta supera el
-  # umbral incrementado y la deducción es cero.
+  # Art. 15.1.a), párrafo segundo, frontera superior: $46,455.00 + $15,315.01 = $61,770.01 supera el
+  # umbral incrementado en un céntimo y la deducción es cero.
   definition result.rent_paid equals $7,000.00
-  definition result.general_tax_base equals $50,000.00
-  definition result.savings_tax_base equals $11,770.01
+  definition result.general_tax_base equals $46,455.00
+  definition result.savings_tax_base equals $15,315.01
   definition result.filing_mode equals Joint
   definition result.housing_subsidies_received equals $0.00
   definition result.taxpayer_completed_age equals 50
@@ -343,13 +347,20 @@ declaration scope Test_W2CA08_Art15_Edad_39:
   output result scope Canarias_primary_residence_rent_deductions.CanariasPrimaryResidenceRentDeduction
 scope Test_W2CA08_Art15_Edad_39:
   # Art. 15.1, párrafo cuarto: 39 años cumplidos, «una edad inferior a 40 años» (`< 40`, ADR 003 §1.1).
-  # Con un alquiler de 4.000,00 el 24 % son 960,00 y el tope es el único que discrimina.
+  # Con un alquiler de 4.000,00 el 24 % son 960,00 y el tope es el único que discrimina. La edad se
+  # obtiene de la fecha de nacimiento con `Fiscal_types.CompletedAge` (art. 61.3.ª LIRPF, ADR 001):
+  # nacido el |1986-03-01| y devengo el |2026-02-28| —fin de febrero, año no bisiesto—, el aniversario
+  # no ha llegado y los años completos son 2026 − 1986 − 1 = 39.
   definition result.rent_paid equals $4,000.00
   definition result.general_tax_base equals $10,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   definition result.housing_subsidies_received equals $0.00
-  definition result.taxpayer_completed_age equals 39
+  definition result.taxpayer_completed_age equals
+    (output of Fiscal_types.CompletedAge with {
+      -- birth_date: |1986-03-01|
+      -- reference_date: |2026-02-28|
+    }).completed_age
   assertion result.primary_residence_rent_deduction = $760.00
 ```
 ```catala
@@ -358,13 +369,19 @@ declaration scope Test_W2CA08_Art15_Edad_40:
   output result scope Canarias_primary_residence_rent_deductions.CanariasPrimaryResidenceRentDeduction
 scope Test_W2CA08_Art15_Edad_40:
   # Art. 15.1, párrafo cuarto, frontera: 40 años cumplidos ya no dan el máximo de 760,00.
-  # Con un alquiler de 4.000,00 el 24 % son 960,00 y el tope es el único que discrimina.
+  # Con un alquiler de 4.000,00 el 24 % son 960,00 y el tope es el único que discrimina. Mismo devengo
+  # que el caso anterior y un día de nacimiento anterior: nacido el |1986-02-28| el aniversario cae en
+  # el propio |2026-02-28| y los años completos son 2026 − 1986 = 40.
   definition result.rent_paid equals $4,000.00
   definition result.general_tax_base equals $10,000.00
   definition result.savings_tax_base equals $0.00
   definition result.filing_mode equals Individual
   definition result.housing_subsidies_received equals $0.00
-  definition result.taxpayer_completed_age equals 40
+  definition result.taxpayer_completed_age equals
+    (output of Fiscal_types.CompletedAge with {
+      -- birth_date: |1986-02-28|
+      -- reference_date: |2026-02-28|
+    }).completed_age
   assertion result.primary_residence_rent_deduction = $740.00
 ```
 ```catala
