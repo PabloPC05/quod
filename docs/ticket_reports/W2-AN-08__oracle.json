@@ -1,0 +1,142 @@
+{
+  "ticket_id": "W2-AN-08",
+  "role": "oracle",
+  "module": "Andalucia_care_deductions",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$80,000.00",
+    "$100,000.00",
+    "$500.00",
+    "$100.00",
+    "75 años",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "18.1, párrafo segundo",
+      "summary": "«la suma de las bases imponibles general y del ahorro no sea superior a 80.000 euros, en tributación individual, o a 100.000 euros en caso de tributación conjunta» se modela como general_tax_base + savings_tax_base <= $80,000.00 (Individual) o <= $100,000.00 (Joint). «no sea superior a» es <= (ADR 003 §1.1): u cumple y u + 0,01 no. La magnitud limitada es la suma y no cada base: 40.000,00 + 40.000,00 = 80.000,00 deduce los 100,00 aunque ninguna base llegue sola al umbral, 80.000,00 + 0,01 no, y 99.999,99 en Individual tampoco (se prueba el cruce de los dos umbrales en las dos direcciones: 90.000,00 en conjunta sí deduce).",
+      "adr": "003"
+    },
+    {
+      "article": "18.1",
+      "summary": "«100 euros por persona con discapacidad» es una cuantía fija por persona, no graduada por el grado ni por ser ascendiente o descendiente: Between33And65 (desde el 33 %) y AtLeast65 dan los mismos 100,00 y solo cuentan las personas con DisabilityLevel distinto de None (art. 60.3 LIRPF). Las listas de entrada son las de AllowanceGeneratingDescendants/AllowanceGeneratingAscendants, que filtran por los arts. 58 y 59 pero NO por discapacidad (minimo_personal.catala_en.md:166-208), así que el caso de §4 fija que un descendiente con disability_level None dentro de la lista no suma: 2 elementos con 1 persona con discapacidad dan 100,00 y no 200,00.",
+      "adr": null
+    },
+    {
+      "article": "18.2",
+      "summary": "«se estará a las reglas del prorrateo» remite al art. 61.1.ª LIRPF (partes iguales): la deducción es n × 100 € ÷ taxpayers_sharing_deduction. La cadena se compone en decimal y se convierte a money una sola vez (ADR 003 §3.d.1 y rounding_notes del ticket), así que 2 × 100 ÷ 3 = 66,666… da 66,67 y no 33,33 × 2 = 66,66 (§5). Se prueban 2, 3, 7 contribuyentes y cocientes exactos (150,00).",
+      "adr": "003"
+    },
+    {
+      "article": "18.2",
+      "summary": "Divisor a salvo de cero: taxpayers_sharing_deduction a 0 (clase zero_divisor) y a −2 se acotan con Integer.max of (n, 1) y la deducción es la íntegra (100,00), nunca 0,00 ni una división indefinida (ADR 003 §3.e.2).",
+      "adr": "003"
+    },
+    {
+      "article": "18.1",
+      "summary": "Bases negativas (clase negative_money): el signo entra en la suma tal cual (−10.000,00 + 90.000,00 = 80.000,00 deduce y su céntimo de más no; −3.000,00 + −2.000,00 sigue cumpliendo el límite y da los 100,00). Se acota la deducción, nunca la base (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "18.3",
+      "summary": "«20% del importe satisfecho … con el límite de 500 euros anuales por contribuyente» → min(single-round(0,20 × cotizaciones), $500.00). Se prueba la base del límite en 2.499,95 (499,99), 2.500,00 (500,00) y 2.500,05 (500,00, no 500,01), el redondeo al céntimo en 1.234,58 (246,916 → 246,92) y en 1.234,52 (246,904 → 246,90), 100.000,00 y el suelo en $0 y $0,01. Los dos requisitos del apartado (ayuda de terceras personas y afiliación en Andalucía) son copulativos y cada uno por separado deja la deducción en 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "19.1.a)",
+      "summary": "La letra a) exige hijos con derecho al mínimo por descendientes y rendimientos del trabajo o de actividades económicas, y su segundo párrafo («En el supuesto de cónyuges …, ambos deberán percibir») obliga a los dos perceptores cuando hay cónyuge. Sin cónyuge (spouse_or_partner_birth_date Absent) basta el rendimiento del titular; con cónyuge presente, si cualquiera de los dos no percibe rentas la letra a) falla (§8).",
+      "adr": null
+    },
+    {
+      "article": "19.1.b) y 61.3.ª LIRPF",
+      "summary": "«edad igual o superior a 75 años» es completed_age >= 75 a la fecha de devengo (ADR 002), calculada con Fiscal_types.CompletedAge y con el aniversario del 29 de febrero recortado al 28 en años no bisiestos: 75 exactos (31-12-1951 con devengo 31-12-2026) deduce, 74 (01-01-1952) no, 30-06-1951 con devengo 30-06-2026 sí (el aniversario cuenta el día), y el nacido el 29-02-1952 tiene 75 el 28-02-2027 y 74 el 28-02-2026. La letra b) no pide rentas y vale también por el cónyuge.",
+      "adr": "002"
+    },
+    {
+      "article": "19.1",
+      "summary": "El 20 % y el límite de 500,00 de la ayuda doméstica son los mismos del art. 18.3 y se prueban con la misma base de frontera (2.499,95 / 2.500,00 / 2.500,05), el redondeo al céntimo y el suelo en $0 con cotizaciones negativas (−500,00 → −100,00 acotado a 0,00). La afiliación en Andalucía es condición previa: sin ella la deducción es 0,00 aunque concurra la letra a) o la b).",
+      "adr": "003"
+    },
+    {
+      "article": "19.3",
+      "summary": "La incompatibilidad entre la deducción por ayuda doméstica y la del art. 18.3 no vive en ninguno de los tres scopes: cada uno solo conoce sus entradas. El caso de §11 fija que los dos devuelven su importe legal completo a la vez (500,00 cada uno) sin Conflict y que la prelación la resuelve el llamador.",
+      "adr": null
+    },
+    {
+      "article": "18 y 19",
+      "summary": "No hay escala autonómica ni columna «Cuota íntegra» en este ticket: las tres deducciones se restan de la cuota íntegra autonómica y el cuadro de la escala de Andalucía es del ticket W2-AN-01. Tampoco hay fases de prelación con label/exception en el texto: las tres deducciones son importes condicionales y el fallo de cualquier requisito deja 0,00, sin reglas que se sustituyan entre sí.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "18.2",
+      "summary": "El art. 18.2 remite al prorrateo del art. 61.1.ª LIRPF, que reparte «respecto de los mismos ascendientes o descendientes» y por tanto es un número por persona (Minimo_personal lleva taxpayers_sharing_minimum dentro de cada Descendant/Ascendant, nota 3), pero la spec congelada solo declara un entero por declaración (taxpayers_sharing_deduction). Una declaración con un hijo compartido por dos y un ascendiente compartido por tres no se puede representar: el módulo repartiría los 100 euros de cada persona entre el mismo número. Los tests del Oracle usan un único número en todos los casos y no pueden falsar el hueco; si se quiere cerrar, la entrada tendría que ser por persona o el llamador tendría que aportar ya prorrateado el importe.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "19.1.a)",
+      "summary": "La interfaz congelada no tiene un booleano «hay cónyuge o pareja»: la única señal es que spouse_or_partner_birth_date sea Present, y spouse_or_partner_work_or_business_income es un booleano suelto que no distingue «no hay cónyuge» de «hay cónyuge sin rentas». Los tests del Oracle leen la presencia del cónyuge en la fecha opcional (§8). Si el módulo exigiera el booleano de rentas del cónyuge en todo caso, anularía la deducción del titular soltero del art. 19.1.a) y el caso Test_W2AN08_Oracle_Art19_1a_Single_Title_Holder fallaría; conviene que la lectura quede escrita en el contrato del scope.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "18.1",
+      "summary": "El comentario de la spec dice que las listas «llegan depuradas por Minimo_personal (W1-11)», y en efecto lo están por los arts. 58 y 59, pero esos scopes NO filtran por discapacidad (minimo_personal.catala_en.md:198-208 y :481-490): un descendiente sin grado acreditado sigue generando el mínimo por descendientes. El art. 18.1 da «100 euros por persona con discapacidad», así que la depuración por discapacidad (DisabilityLevel distinto de None) tiene que hacerla este módulo; el caso Test_W2AN08_Oracle_Art18_Non_Disabled_In_List_Not_Counted lo fija en 100,00 y no 200,00. Si el Planner leyó «depuradas» como «ya solo con personas con discapacidad», el contrato debería decirlo y el llamador tendría que filtrar.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "19.1",
+      "summary": "El comentario de la spec mete en el mismo booleano household_family_title_holder_registered_in_andalusia dos hechos distintos del texto: la afiliación en Andalucía al Sistema Especial de Empleados del Hogar (art. 19.1, párrafo primero, y art. 18.3, último párrafo) y «siempre que constituya su vivienda habitual» (art. 19.1). Con un solo booleano el módulo no puede distinguir una vivienda que no es habitual de una falta de afiliación, y el llamador que quiera aplicar el texto tendría que conjuntar los dos hechos. Los tests del Oracle tratan el booleano como la conjunción de ambos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18.3",
+      "summary": "«con el límite de 500 euros anuales por contribuyente» (art. 18.3) y «con un límite máximo de 500 euros anuales» (art. 19.1) son límites por contribuyente y por deducción, no por empleado: la spec recibe un único importe de cotizaciones y un único contribuyente por scope, así que un hogar con dos personas empleadas tendría que invocar el scope dos veces o sumar las cotizaciones antes de llamar. Los tests fijan el límite sobre el importe agregado que reciben.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "19.1.b)",
+      "summary": "El ticket declara las clases de entrada negative_money, empty_and_singleton_list y zero_divisor, pero no boundary_dates, aunque el art. 19.1.b) obliga a computar la edad a la fecha de devengo y este fichero incluye casos de 29 de febrero, de fin de año y de fin de mes. La clase se cubre igualmente; si el Planner quiere que cuente como clase declarada, hay que añadirla al backlog.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AN-08 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c con cross_check_wave2.oracle_contract_problems('W2-AN-08', 'Andalucia_care_deductions') (fichero empieza por `> Using Andalucia_care_deductions` y los 62 scopes llevan la marca W2AN08; sin problemas)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (comprobación propia: los dos bloques ```text del fichero del Oracle son byte a byte las líneas 371-382 y 383-400 de sources/ccaa/2026/andalucia/BOE-A-2021-17915.md)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Andalucia_care_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo se escribe en paralelo, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
