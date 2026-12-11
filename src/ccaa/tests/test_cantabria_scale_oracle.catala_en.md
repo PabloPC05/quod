@@ -1359,3 +1359,269 @@ scope Test_Oracle_Cantabria_Scale_ProgressiveScale_Single_Absent_Bracket_Min_Rat
   definition scale.base_amount equals $13,000.00
   assertion scale.scale_gross_tax = $1,105.00
 ```
+
+## 10. Fronteras de las amplitudes de las dos tablas del backlog
+
+El fragmento del backlog declara en `boundary_thresholds`, junto a los límites de base liquidable, las
+amplitudes de las dos tablas: `$8,000.00`, `$14,200.00`, `$24,800.00` y `$30,000.00` son la columna
+«Resto base liquidable – Euros» del art. 1, y `$44,000.00`, `$150,000.00` y `$100,000.00` la del
+art. 76. No son límites de la base: la cuota no cambia en su entorno, y así se prueba aquí. Los casos
+usan el mínimo de `$5,550.00` de los §§4 y 7, cuya parte en cada base es el propio mínimo, de modo que
+las minoraciones son las ya fijadas allí: `escala($5,550.00) = $471.75` en la base general y
+`escala_ahorro($5,550.00) = $527.25` en la del ahorro. La frontera de `AGENTS.md` §3 se
+pide para cada umbral que declare el backlog y la cuota de la escala está definida en todo su dominio,
+de modo que los tres puntos se afirman aunque el número sea una amplitud y no un límite.
+
+### Art. 1 — amplitudes 8.000,00 / 14.200,00 / 24.800,00 / 30.000,00
+
+```catala
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_8000_00_minus_001:
+  output result scope Cantabria_scale.CantabriaGeneralScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_8000_00_minus_001:
+  # 7.999,99 × 8,50 % = 679,99915 → escala 680,00; cuota = 680,00 − 471,75.
+  definition result.general_taxable_base equals $7,999.99
+  definition result.regional_personal_and_family_allowance equals $5,550.00
+  definition result.regional_minimum_in_general_base equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $208.25
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_8000_00:
+  output result scope Cantabria_scale.CantabriaGeneralScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_8000_00:
+  # 8.000,00 × 8,50 % = 680,00 exactos; cuota = 680,00 − 471,75.
+  definition result.general_taxable_base equals $8,000.00
+  definition result.regional_personal_and_family_allowance equals $5,550.00
+  definition result.regional_minimum_in_general_base equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $208.25
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_8000_00_plus_001:
+  output result scope Cantabria_scale.CantabriaGeneralScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_8000_00_plus_001:
+  # 8.000,01 × 8,50 % = 680,00085 → $680.00: la cuota no se mueve.
+  definition result.general_taxable_base equals $8,000.01
+  definition result.regional_personal_and_family_allowance equals $5,550.00
+  definition result.regional_minimum_in_general_base equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $208.25
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_14200_00_minus_001:
+  output result scope Cantabria_scale.CantabriaGeneralScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_14200_00_minus_001:
+  # 1.105,00 + 1.199,99 × 11,00 % (131,99890 → 132,00) = 1.237,00; cuota = 1.237,00 − 471,75.
+  definition result.general_taxable_base equals $14,199.99
+  definition result.regional_personal_and_family_allowance equals $5,550.00
+  definition result.regional_minimum_in_general_base equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $765.25
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_14200_00:
+  output result scope Cantabria_scale.CantabriaGeneralScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_14200_00:
+  # 1.105,00 + 1.200,00 × 11,00 % (132,00) = 1.237,00; cuota = 1.237,00 − 471,75.
+  definition result.general_taxable_base equals $14,200.00
+  definition result.regional_personal_and_family_allowance equals $5,550.00
+  definition result.regional_minimum_in_general_base equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $765.25
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_14200_00_plus_001:
+  output result scope Cantabria_scale.CantabriaGeneralScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_14200_00_plus_001:
+  # 1.105,00 + 1.200,01 × 11,00 % (132,0011 → 132,00) = 1.237,00; cuota 1.237,00 − 471,75.
+  definition result.general_taxable_base equals $14,200.01
+  definition result.regional_personal_and_family_allowance equals $5,550.00
+  definition result.regional_minimum_in_general_base equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $765.25
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_24800_00_minus_001:
+  output result scope Cantabria_scale.CantabriaGeneralScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_24800_00_minus_001:
+  # 1.105,00 + 880,00 + 3.799,99 × 14,50 % (550,99855 → 551,00) = 2.536,00; cuota 2.536,00 − 471,75.
+  definition result.general_taxable_base equals $24,799.99
+  definition result.regional_personal_and_family_allowance equals $5,550.00
+  definition result.regional_minimum_in_general_base equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $2,064.25
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_24800_00:
+  output result scope Cantabria_scale.CantabriaGeneralScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_24800_00:
+  # 1.105,00 + 880,00 + 3.800,00 × 14,50 % (551,00) = 2.536,00; cuota 2.536,00 − 471,75.
+  definition result.general_taxable_base equals $24,800.00
+  definition result.regional_personal_and_family_allowance equals $5,550.00
+  definition result.regional_minimum_in_general_base equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $2,064.25
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_24800_00_plus_001:
+  output result scope Cantabria_scale.CantabriaGeneralScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_24800_00_plus_001:
+  # 1.105,00 + 880,00 + 3.800,01 × 14,50 % (551,00145 → 551,00) = 2.536,00; cuota 2.064,25.
+  definition result.general_taxable_base equals $24,800.01
+  definition result.regional_personal_and_family_allowance equals $5,550.00
+  definition result.regional_minimum_in_general_base equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $2,064.25
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_30000_00_minus_001:
+  output result scope Cantabria_scale.CantabriaGeneralScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_30000_00_minus_001:
+  # 1.985,00 + 8.999,99 × 14,50 % (1.304,99855 → 1.305,00) = 3.290,00; cuota 3.290,00 − 471,75.
+  definition result.general_taxable_base equals $29,999.99
+  definition result.regional_personal_and_family_allowance equals $5,550.00
+  definition result.regional_minimum_in_general_base equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $2,818.25
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_30000_00:
+  output result scope Cantabria_scale.CantabriaGeneralScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_30000_00:
+  # 1.985,00 + 9.000,00 × 14,50 % (1.305,00) = 3.290,00; cuota 3.290,00 − 471,75.
+  definition result.general_taxable_base equals $30,000.00
+  definition result.regional_personal_and_family_allowance equals $5,550.00
+  definition result.regional_minimum_in_general_base equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $2,818.25
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_30000_00_plus_001:
+  output result scope Cantabria_scale.CantabriaGeneralScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_30000_00_plus_001:
+  # 1.985,00 + 9.000,01 × 14,50 % (1.305,00145 → 1.305,00) = 3.290,00; cuota 2.818,25.
+  definition result.general_taxable_base equals $30,000.01
+  definition result.regional_personal_and_family_allowance equals $5,550.00
+  definition result.regional_minimum_in_general_base equals $5,550.00
+  definition result.food_annuities_to_children equals $0.00
+  definition result.children_entitled_to_descendants_allowance equals false
+  assertion result.regional_general_gross_tax = $2,818.25
+```
+
+### Art. 76 — amplitudes 44.000,00 / 150.000,00 / 100.000,00
+
+```catala
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_44000_00_minus_001:
+  output result scope Cantabria_scale.CantabriaSavingsScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_44000_00_minus_001:
+  # 570,00 + 37.999,99 × 10,5 % (3.989,99895 → 3.990,00) = 4.560,00; cuota 4.560,00 − 527,25.
+  definition result.savings_taxable_base equals $43,999.99
+  definition result.regional_minimum_in_savings_base equals $5,550.00
+  assertion result.regional_savings_gross_tax = $4,032.75
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_44000_00:
+  output result scope Cantabria_scale.CantabriaSavingsScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_44000_00:
+  # 570,00 + 38.000,00 × 10,5 % (3.990,00) = 4.560,00; cuota 4.560,00 − 527,25.
+  definition result.savings_taxable_base equals $44,000.00
+  definition result.regional_minimum_in_savings_base equals $5,550.00
+  assertion result.regional_savings_gross_tax = $4,032.75
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_44000_00_plus_001:
+  output result scope Cantabria_scale.CantabriaSavingsScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_44000_00_plus_001:
+  # 570,00 + 38.000,01 × 10,5 % (3.990,00105 → 3.990,00) = 4.560,00; cuota 4.032,75.
+  definition result.savings_taxable_base equals $44,000.01
+  definition result.regional_minimum_in_savings_base equals $5,550.00
+  assertion result.regional_savings_gross_tax = $4,032.75
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_150000_00_minus_001:
+  output result scope Cantabria_scale.CantabriaSavingsScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_150000_00_minus_001:
+  # 5.190,00 + 99.999,99 × 11,5 % (11.499,99885 → 11.500,00) = 16.690,00; cuota − 527,25.
+  definition result.savings_taxable_base equals $149,999.99
+  definition result.regional_minimum_in_savings_base equals $5,550.00
+  assertion result.regional_savings_gross_tax = $16,162.75
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_150000_00:
+  output result scope Cantabria_scale.CantabriaSavingsScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_150000_00:
+  # 5.190,00 + 100.000,00 × 11,5 % (11.500,00) = 16.690,00; cuota 16.690,00 − 527,25.
+  definition result.savings_taxable_base equals $150,000.00
+  definition result.regional_minimum_in_savings_base equals $5,550.00
+  assertion result.regional_savings_gross_tax = $16,162.75
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_150000_00_plus_001:
+  output result scope Cantabria_scale.CantabriaSavingsScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_150000_00_plus_001:
+  # 5.190,00 + 100.000,01 × 11,5 % (11.500,00115 → 11.500,00) = 16.690,00; cuota 16.162,75.
+  definition result.savings_taxable_base equals $150,000.01
+  definition result.regional_minimum_in_savings_base equals $5,550.00
+  assertion result.regional_savings_gross_tax = $16,162.75
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_100000_00_minus_001:
+  output result scope Cantabria_scale.CantabriaSavingsScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_100000_00_minus_001:
+  # 5.190,00 + 49.999,99 × 11,5 % (5.749,99885 → 5.750,00) = 10.940,00; cuota − 527,25.
+  definition result.savings_taxable_base equals $99,999.99
+  definition result.regional_minimum_in_savings_base equals $5,550.00
+  assertion result.regional_savings_gross_tax = $10,412.75
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_100000_00:
+  output result scope Cantabria_scale.CantabriaSavingsScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_100000_00:
+  # 5.190,00 + 50.000,00 × 11,5 % (5.750,00) = 10.940,00; cuota 10.940,00 − 527,25.
+  definition result.savings_taxable_base equals $100,000.00
+  definition result.regional_minimum_in_savings_base equals $5,550.00
+  assertion result.regional_savings_gross_tax = $10,412.75
+
+#[test]
+declaration scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_100000_00_plus_001:
+  output result scope Cantabria_scale.CantabriaSavingsScale
+
+scope Test_Oracle_Cantabria_Scale_Amplitud_Savings_100000_00_plus_001:
+  # 5.190,00 + 50.000,01 × 11,5 % (5.750,00115 → 5.750,00) = 10.940,00; cuota 10.412,75.
+  definition result.savings_taxable_base equals $100,000.01
+  definition result.regional_minimum_in_savings_base equals $5,550.00
+  assertion result.regional_savings_gross_tax = $10,412.75
+```

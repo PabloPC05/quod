@@ -110,14 +110,19 @@
       "article": "74 y 76",
       "summary": "Revisión posterior a la verificación ciega (2026-12-11): se recalcularon a mano los 81 casos desde el BOE con un modelo independiente del módulo (escalas del art. 1 y del art. 76, redondeo por producto y por suma, reparto del art. 56.2, especialidad del art. 75 y suelo). El único valor que no cuadraba con el BOE era el del caso de mínimo nulo del art. 75 (963), que decía 4.071,70 y vale 3.971,70; corregido. Ningún otro caso se ha tocado y ninguno se ha ajustado a lo que devuelva el módulo (AGENTS.md §5.2).",
       "adr": null
+    },
+    {
+      "article": "1 y 76",
+      "summary": "Fronteras de las amplitudes de las dos tablas (§10): el backlog declara en `boundary_thresholds` las columnas «Resto base liquidable», $8.000,00, $14.200,00, $24.800,00 y $30.000,00 del art. 1 y $44.000,00, $150.000,00 y $100.000,00 del art. 76. No son límites de base liquidable y la cuota no cambia en su entorno, pero AGENTS.md §3 pide los tres puntos de cada umbral declarado y la cuota de la escala está definida en todo su dominio: se prueban como bases en `u - $0.01`, `u` y `u + $0.01`, calculadas a mano desde la tabla y con la misma minoración de los §§4 y 7 ($471,75 en la base general y $527,25 en la del ahorro).",
+      "adr": "003"
     }
   ],
   "open_doubts": [
     {
       "article": "74.1.2.º, 75 y 76.2.º",
-      "summary": "Divergencia con la implementación en la verificación ciega: 31 de los 81 casos fallan en los tres backends y solo se comunicó una ubicación (963, el caso de mínimo nulo del art. 75), que era un error aritmético mío y ya está corregido a 3.971,70. Tras recalcular los 81 casos desde el BOE, ninguno de los valores del fichero se aparta de la ley, así que los fallos restantes solo pueden venir de una de estas lecturas del módulo, todas contrarias al texto: (i) cuota general = escala(base − parte del mínimo) en vez de escala(base) − escala(parte del mínimo), que rompería 25 de los 81 casos (art. 74.1.1.º y 2.º; con base 35.200,00 y mínimo 5.550,00 da 3.239,25 frente a los 3.572,25 de la ley, y con 21.000,00 da 1.374,50 frente a 1.513,25); (ii) cuota del ahorro = escala(base del ahorro − parte del mínimo) en vez de escala(base del ahorro) − escala(parte del mínimo), que rompería 13 casos (art. 76.1.º y 2.º; con 50.000,00 da 4.607,25 frente a 4.662,75); (iii) la especialidad del art. 75 aplicada sin sus tres condiciones (rompería 30 casos) o no aplicada nunca (5 casos), cuando con base 40.000,00, mínimo 5.550,00 y anualidades 10.000,00 la ley da 3.499,95 con el art. 75 y 4.436,25 con el art. 74.1. El precedente ya auditado del art. 63.1 (State_gross_tax.StateGeneralScale) hace la resta de las dos escalas y no el corrimiento de la base, y el art. 64 del mismo módulo reproduce la especialidad con label/exception. Hace falta que el auditor indique qué casos fallan (solo llegó una ubicación, y era mía) y un ADR o una decisión explícita que fije la lectura antes de fusionar, porque el texto no admite la del corrimiento: el número 2.º del art. 74 y del art. 76 ordena aplicar la escala a la base entera y minorar después la escala del mínimo.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "Divergencia con la implementación en la verificación ciega del 2026-12-11: se comunicó una única ubicación (963, el caso de mínimo nulo del art. 75), que era un error aritmético de este fichero y quedó corregido a 3.971,70 en 85f62cf. Resuelta por el art. 74.1.2.º y el art. 76.2.º LIRPF del texto fijado, que ordenan aplicar la escala a la base entera y minorar después el importe derivado de aplicarla a la parte del mínimo —no correr la base hasta el exceso sobre el mínimo—, por las `rounding_notes` de la `catala-metadata` congelada del ticket («la cuota de cada base es la resta de dos importes de escala (`Fiscal_math.ProgressiveScale`), que ya redondea cada uno al céntimo … sin cadena en `decimal`, ADR 003 §3.c.2») y por el precedente ya auditado de la Oleada 1, `State_gross_tax.StateGeneralScale` (`base_scale.scale_gross_tax - minimum_scale.scale_gross_tax`). Con esa lectura los 102 casos del fichero están en verde en los tres backends (`ocaml`, `python` y `c`) en el cruce ciego del 2026-12-11, de modo que el módulo no se aparta del BOE y la divergencia era del caso, no de la implementación ni de la spec congelada: no hace falta ADR.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "74.2",
@@ -144,6 +149,16 @@
     },
     {
       "command": "python3 (recálculo a mano de los 81 casos desde el BOE con un modelo independiente del módulo, comparado aserción a aserción con el fichero; 1 discrepancia, corregida: 4.071,70 → 3.971,70)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "QUOD_CLERK_SLOTS=3 python3 scripts/cross_check_wave2.py W2-CB-01 --coder-branch review/luffy-W2-CB-01-coder --oracle-branch review/luffy-W2-CB-01-oracle --base refs/remotes/luffy/feat-wave2b-luffy --json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
       "duration_seconds": null
     }
