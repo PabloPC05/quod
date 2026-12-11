@@ -97,7 +97,7 @@
   "open_doubts": [
     {
       "article": "4.Uno.l), grado del 33 %",
-      "summary": "El texto solo admite, entre el 33 % y el 65 %, «un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %», y la interfaz congelada recibe `Fiscal_types.DisabilityLevel`, que no distingue la naturaleza del grado: el scope no puede conceder la deducción al contribuyente con discapacidad intelectual permanente del 33 % sin concedérsela también a un grado físico del 33 % que el texto excluye. ADR 005 §19 ya cerró el mismo defecto en la letra h) recongelando su scope con `permanent_intellectual_or_mental_disability`; aquí no se recongeló. Este fichero fija la lectura literal (Between33And65 → $0.00, test L_Between33And65_Bucket_Only) y el lado contrario queda sin poder probarse hasta que el Planner añada el booleano. Divergencia medida en el cruce ciego: el módulo devuelve $500.00 (interpret 49 de 50; en los backends compilados el autotest aborta en esa aserción y sus recuentos —30 de 50— son el arrastre del aborto, no casos distintos).",
+      "summary": "El texto solo admite, entre el 33 % y el 65 %, «un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %», y la interfaz congelada recibe `Fiscal_types.DisabilityLevel`, que no distingue la naturaleza del grado: el scope no puede conceder la deducción al contribuyente con discapacidad intelectual permanente del 33 % sin concedérsela también a un grado físico del 33 % que el texto excluye. ADR 005 §19 ya cerró el mismo defecto en la letra h) recongelando `ValenciaAscendantWithDeduction` con `permanent_intellectual_or_mental_disability`, y su lista de recongelados nombra a W2-CV-07 y no a W2-CV-10, aunque la alternativa de la letra l) está redactada igual: falta el mismo recongelado aquí. Este fichero mantiene la lectura literal (`Between33And65` sin más -> $0.00, test L_Between33And65_Bucket_Only) y el lado contrario no puede probarse hasta que el Planner añada el booleano. Divergencia reproducida en el cruce ciego con la rama del Coder fusionada: el scope devuelve $500.00 ($10.000,00 x 5 % x 1,0) y es el único rojo del backend interpret, 49 de 50. En ocaml, python y c el generador descarta los autotests de ese scope («Failed to interpret scope ...: not adding autotests», líneas 457.19-75 del fichero) y aborta en su aserción de la línea 474, de modo que los casos 21 a 50 se cuentan como fallidos y el resumen sale 30 de 50: son 30 casos sin ejecutar, no 30 divergencias.",
       "severity": "alta",
       "needs_adr": true
     },
@@ -128,22 +128,37 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command clerk typecheck (worktree desechable con las ramas del Coder y del Oracle fusionadas)",
+      "command": "LD_LIBRARY_PATH= nix develop --command clerk typecheck (worktree desechable /tmp/w2cv10-merge, esta rama con wave2/W2-CV-10/coder fusionada)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command clerk test --backend interpret src/ccaa/tests/test_valencia_home_acquisition_deductions_oracle.catala_en.md (cruce ciego: 49 de 50; el único rojo es Test_Oracle_Valencia_W2CV10_L_Between33And65_Bucket_Only, $500.00 ≠ $0.00, que se escala como duda de severidad alta y no se ajusta al módulo)",
+      "command": "LD_LIBRARY_PATH= nix develop --command clerk test --backend interpret src/ccaa/tests/test_valencia_home_acquisition_deductions_oracle.catala_en.md (mismo worktree fusionado: 49 de 50; único rojo Test_Oracle_Valencia_W2CV10_L_Between33And65_Bucket_Only, $500.00 ≠ $0.00 en la línea 474.4-64)",
       "status": "fail",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command clerk test --backend ocaml|python|c src/ccaa/tests/test_valencia_home_acquisition_deductions_oracle.catala_en.md (los tres backends abortan en la aserción de L_Between33And65_Bucket_Only, que es el caso 21 de 50, y cuentan como fallidos todos los casos desde ahí: resumen 30 de 50. El único caso realmente evaluado en rojo es ese; el resto es el arrastre del aborto)",
+      "command": "LD_LIBRARY_PATH= nix develop --command clerk test --backend ocaml src/ccaa/tests/test_valencia_home_acquisition_deductions_oracle.catala_en.md (mismo worktree fusionado: 20 ok y 30 fallidos; el generador no crea los autotests del caso 21 y aborta en su aserción, así que los casos 21 a 50 no se ejecutan)",
       "status": "fail",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "LD_LIBRARY_PATH= nix develop --command clerk test --backend python src/ccaa/tests/test_valencia_home_acquisition_deductions_oracle.catala_en.md (mismo worktree fusionado: 20 ok y 30 fallidos, idéntico arrastre del aborto del caso 21)",
+      "status": "fail",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command clerk test --backend c src/ccaa/tests/test_valencia_home_acquisition_deductions_oracle.catala_en.md (mismo worktree fusionado: 20 ok y 30 fallidos, «Assertion failure» en 474.3-474.63)",
+      "status": "fail",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command clerk test --backend interpret src/ccaa/tests/test_valencia_home_acquisition_deductions_oracle.catala_en.md (en esta rama sola, sin la del Coder: los 50 casos fallan con «no applicable rule to define this variable» porque el módulo de esta rama solo trae el bloque catala-metadata, 52 líneas, y ninguna regla; no mide divergencia de valores y por eso no se usa como resultado del cruce)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (90/90 tickets con las tres fronteras y 94/94 con sus clases de entrada)",
       "status": "ok",
       "duration_seconds": null
     },
@@ -153,7 +168,7 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_repo.py (en rojo por las tres dudas que exigen ADR de este mismo cierre —el estado esperado de un ticket escalado— y por las dos comprobaciones del cruce ciego declaradas arriba en rojo)",
+      "command": "python3 scripts/check_repo.py (en rojo por las tres dudas que exigen ADR de este cierre y por las cuatro comprobaciones del cruce ciego declaradas arriba en rojo: es el estado esperado de un ticket escalado, no un error de esquema del informe)",
       "status": "fail",
       "duration_seconds": null
     }

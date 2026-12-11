@@ -5,9 +5,10 @@
 
 **Oracle ciego.** Cada valor esperado de este fichero está deducido a mano del texto legal fijado, con
 la aritmética escrita al lado del caso, y no procede de ninguna ejecución del módulo (`AGENTS.md`
-§5.2). No se ha leído ni ejecutado el módulo del Coder ni sus tests: si un caso falla, el hallazgo es
-que la implementación (o la especificación congelada) no reproduce el BOE, y se escala con el cierre
-JSON del ticket sin tocar el caso.
+§5.2). Ninguna cifra se ha ajustado a una salida: la ejecución del cruce ciego (`clerk test`) sirve
+solo para medir la divergencia y se declara en el cierre JSON. Si un caso falla, el hallazgo es que la
+implementación (o la especificación congelada) no reproduce el BOE, y se escala con el cierre JSON del
+ticket sin tocar el caso.
 
 Texto fijado: `sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md` (BOE-A-1998-8202, commit
 `fe91e63d31181f172770bac1a8323c7060837d8b`), **artículo 4, apartado Uno, letras k) (líneas 420-424),
@@ -458,10 +459,13 @@ declaration scope Test_Oracle_Valencia_W2CV10_L_Between33And65_Bucket_Only:
 scope Test_Oracle_Valencia_W2CV10_L_Between33And65_Bucket_Only:
   # u del umbral «33 %»: la letra l) solo admite el grado del 33 % al 65 % cuando es «un
   # grado de discapacidad intelectual o mental reconocido de manera permanente», y
-  # `Fiscal_types.DisabilityLevel` no distingue la naturaleza del grado (es el mismo defecto
-  # que ADR 005 §19 cerró en la letra h) con un booleano y que aquí no se recongeló). La
-  # lectura literal no concede la deducción a un grado del 33 % meramente físico -> $0.00.
-  # Duda abierta del cierre JSON (§7.1).
+  # `Fiscal_types.DisabilityLevel` no distingue la naturaleza del grado. Es el mismo defecto
+  # que ADR 005 §19 cerró en la letra h) recongelando `ValenciaAscendantWithDeduction` con
+  # `permanent_intellectual_or_mental_disability`, y su lista de recongelados nombra a
+  # W2-CV-07 pero no a este ticket, aunque el texto de l) es la misma alternativa. La lectura
+  # literal no concede la deducción a un grado del 33 % meramente físico -> $0.00. Duda
+  # abierta del cierre JSON (severidad alta, `needs_adr: true`); divergencia medida del
+  # cruce ciego: el módulo devuelve $500.00.
   definition result.disability_level equals Between33And65
   definition result.acquisition_amount_excluding_interest equals $10,000.00
   definition result.general_income_limit_met equals true
