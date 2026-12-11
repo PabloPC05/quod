@@ -148,6 +148,11 @@
       "command": "clerk test (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el esqueleto del Coder no tiene lógica todavía, AGENTS.md §5.5)",
       "status": "skipped",
       "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c src/ccaa/tests/test_extremadura_scale_oracle.catala_en.md (rerun vía python3 scripts/cross_check_wave2.py W2-EX-01 --coder-branch refs/remotes/luffy/wave2/W2-EX-01/coder-r3 --oracle-branch refs/remotes/luffy/wave2/W2-EX-01/oracle-r3 --base refs/remotes/luffy/feat-wave2b-luffy --json: los 84 escenarios de este fichero pasan en los tres backends cuando el módulo tiene ya lógica)",
+      "status": "ok",
+      "duration_seconds": 1140.0
     }
   ]
 }
