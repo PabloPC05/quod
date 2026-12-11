@@ -1,0 +1,149 @@
+{
+  "ticket_id": "W2-LR-10",
+  "role": "coder",
+  "module": "LaRioja_young_home_deductions",
+  "thresholds_verified": [
+    "$9,000.00",
+    "36 años",
+    "$300.00",
+    "$400.00",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "La Rioja 32.11.1",
+      "summary": "La base máxima de 9.000 euros acota la base y no la deducción: «estará constituida por las cantidades satisfechas para la adquisición o rehabilitación de la vivienda», así que el 15 % se aplica sobre la base ya acotada con `Money.min` y el artículo no fija ningún tope del resultado. Se prueba en 8.999,99, 9.000,00 y 9.000,01 euros, y un cuarto caso con 12.345,67 euros deja ver que el tope muerde (sin él serían 1.851,85).",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.11.1 y 32.12.1.º",
+      "summary": "«Menores de 36 años» es `completed_age < 36` con la edad cumplida a la fecha de devengo, que es la que el propio texto nombra («a fecha de devengo del impuesto») y la que resuelve `Fiscal_types.CompletedAge` (art. 61.3.ª LIRPF). Quien cumple los 36 el día del devengo ya no deduce; quien los cumple el día siguiente sí.",
+      "adr": "002"
+    },
+    {
+      "article": "La Rioja 32.11.4 y 32.12.5.º",
+      "summary": "El límite de base liquidable general y del ahorro (18.030 / 30.050 / 1.800 euros) entra como hecho del llamador con el booleano `income_limit_met` de la letra común de la comunidad (`LaRiojaDeductionsIncomeLimits`, W2-LR-03) y no se vuelve a calcular aquí: duplicarlo daría dos lecturas del mismo precepto.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.11.3 y 32.12.4.º",
+      "summary": "Las dos incompatibilidades —la deducción transitoria de la disposición transitoria 1.ª a) y b) y la deducción por inversión en vivienda habitual del mismo período— se modelan como excepción encadenada del derecho, en el orden de prelación del texto: regla general sin derecho, `exception` del derecho con los requisitos positivos del apartado 1 y, sobre esa regla, la incompatibilidad como segunda `exception` que devuelve `$0`. Ninguna condición se escribe con `not`, no hay dos excepciones hermanas que puedan concurrir y no se silencia ningún `Conflict`.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.12, primer párrafo",
+      "summary": "El 10 % con 300 euros por contrato y el 20 % con 400 euros por contrato son dos escalones alternativos del mismo porcentaje, elegidos por el municipio de la vivienda de cada contrato («con carácter general o, en su caso»): el tipo y el tope viajan juntos con el booleano `housing_in_small_municipality` de la estructura congelada y no hay dos deducciones entre las que elegir.",
+      "adr": null
+    },
+    {
+      "article": "La Rioja 32.12 y Manual de Renta 2025",
+      "summary": "El tope es doble: el de cada contrato —300 o 400 euros— y el de la suma, «la deducción total aplicada no podrá exceder de 400 euros, tanto en tributación individual como en la conjunta», que es la lectura que el Manual publica y que la spec congelada congela. Se aplica siempre sobre la suma de los importes ya acotados por contrato y antes del reparto del párrafo final; con un solo contrato es inerte.",
+      "adr": null
+    },
+    {
+      "article": "La Rioja 32.12, párrafo final",
+      "summary": "El prorrateo «por partes iguales» recae sobre el importe total ya formado y no sobre cada contrato: la fracción `1 ÷ taxpayers_sharing_deduction` multiplica el total acotado en 400 euros y se lleva en `decimal` hasta la conversión única a `money`. En gananciales con declaración individual la misma regla reparte la deducción por partes iguales aunque el contrato conste solo a nombre de un cónyuge (art. 32.12.3.º).",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.11 y 32.12",
+      "summary": "Un solo redondeo por deducción: en el art. 32.11 el 15 % de la base acotada y en el art. 32.12 el porcentaje, el tope por contrato, la suma, el tope total y el prorrateo se arrastran en `decimal` y la conversión a `money` es única, al final de la cadena. No hay dos productos ni dos divisiones encadenados sobre `money` en ningún punto del módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.11 y 32.12",
+      "summary": "Suelo en cero en cada sumando y en la salida: una cantidad satisfecha o una renta negativa es un dato fuera de contrato del llamador, el importe de cada contrato se acota en `0,00` antes de sumarse —de modo que no resta del importe de otro contrato— y las dos salidas se acotan en `$0`, porque una deducción en cuota nunca es negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.12, párrafo final",
+      "summary": "La fracción del reparto se acota en `[0, 1]` y su divisor se acota con `Integer.max of (n, 1)` antes de dividir: `taxpayers_sharing_deduction` es una precondición «>= 1» del llamador y un cero o un negativo no pueden llegar al denominador. Los tests cubren 0 y −2 y el tope de 400 euros recae entero sobre el contribuyente.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 58 bis, 32.11.2 y 32.12.2.º a 3.º",
+      "summary": "Los conceptos y los hechos que el texto exige acreditar entran como datos del llamador y no se modelan: el concepto de adquisición del art. 58 bis al que remite el art. 32.11.1, la rehabilitación y la vivienda habitual del art. 32.11.2 con su plazo continuado de tres años, la residencia en La Rioja, la localización en un municipio del anexo I, la titularidad del contrato con el modelo del ITPAJD, la ocupación efectiva, la justificación documental, el aumento del patrimonio comprobado del art. 32.11.5, las minoraciones de la base por viviendas anteriores y por ganancia exenta por reinversión y el requisito de edad de «al menos uno de los cónyuges» en tributación conjunta.",
+      "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.2",
+      "summary": "El módulo no declara ninguna incompatibilidad con la deducción del art. 32.2 (adquisición de vivienda habitual en pequeños municipios): el texto no la prevé y las deducciones se suman, cada una sobre sus propias cantidades y con su propio límite. Se deja escrito para que nadie añada una exclusión que el precepto no declara.",
+      "adr": "006"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "La Rioja 32.12.3.º",
+      "summary": "En gananciales con declaraciones individuales el texto reparte la deducción «por partes iguales, aunque el contrato de arrendamiento conste sólo a nombre de uno de ellos», y la spec congelada recibe el reparto en `taxpayers_sharing_deduction`. Queda en manos del llamador entregar 2 en ese supuesto; si entregara 1 por constar el contrato a un solo nombre, el resultado sería el importe íntegro y no la mitad. Conviene que el integrador de la cuota líquida fije el criterio de esa entrada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "La Rioja 32.11.1",
+      "summary": "La base máxima de 9.000 euros «anuales» se aplica una sola vez sobre la cantidad que entrega el llamador; en tributación conjunta con dos contribuyentes menores de 36 años con derecho el texto no dice si la base máxima es una por declaración o una por contribuyente. El *scope* no lo decide porque recibe una única cantidad ya atribuida, pero la duda afecta a cómo la reparte el llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "La Rioja 32.11 y 32.12",
+      "summary": "El ADR 006 §12 cierra la compatibilidad con el art. 32.2 y la deja «pendiente de contraste con Renta WEB». Este módulo no condiciona sus importes al art. 32.2, de modo que si Renta WEB resolviera lo contrario, el ajuste sería del integrador de la cuota líquida y no de estos dos *scope*.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "W2-LR-10 (proceso)",
+      "summary": "`verify-scope --role coder` con su base por defecto (`main`) señala 266 archivos ajenos al ticket: este worktree nace de `feat/wave2b-luffy`, que está por delante de `main` en toda la Oleada 2 fusionada. El contrato de archivos se comprobó con `--base feat/wave2b-luffy` y pasa. Lo anoto para que el Integrador no lea ese rojo como un cambio fuera de contrato.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "W2-LR-10 (proceso)",
+      "summary": "El ticket todavía no está en la fusión docs/WAVE2_BACKLOG.json (68 tickets, ninguno es este) y check_boundaries.py solo lee los ficheros docs/WAVE*_BACKLOG.json, no los fragmentos de docs/wave2_backlog/. Sus 68/68 no incluyen, por tanto, el umbral de 9.000 euros ni las cuatro clases de entrada de este ticket: la cobertura queda acreditada por los 39 escenarios de test_larioja_young_home_deductions.catala_en.md hasta que el Integrador regenere la fusión con docs/wave2_backlog/la_rioja.json.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_larioja_young_home_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 101.23
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_larioja_young_home_deductions.catala_en.md' (reejecución sobre el estado final del módulo, con la caché caliente)",
+      "status": "ok",
+      "duration_seconds": 36.02
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.37
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.2
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.23
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.17
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-10 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
