@@ -332,6 +332,12 @@ Cruce de W2-IB-14 (cola de Luffy). El apartado 5 reduce un 30 % los límites del
 
 **Casos de control** (base imponible individual de 30.000,00, gastos de 10.000,00): perceptor del complemento del apartado 1 en Mallorca (`OtherIsland`): **2.000,00**; guardia civil destinado en Mallorca: **1.400,00**; destinado en Formentera: **2.600,00**.
 
+#### 15. Regla general: un booleano de requisitos exigibles solo en uno de los supuestos significa «se cumplen o no son exigibles» (sin recongelado, W2-CL-11)
+
+Cruce de W2-CL-11 (cola de Luffy). El art. 8.4 de la ley de Castilla y León extiende la deducción por fomento del emprendimiento a la aportación de capital a sociedades que cumplan sus letras a) y b) («también será de aplicación»), y la spec congelada reúne esas condiciones en `holding_company_requirements_met` sin una entrada que distinga a la sociedad de aportación de la sociedad operativa del apartado 1. Es la misma forma que §11 resolvió para `landlord_requirements_met`. **Decisión:** se generaliza §11. Cuando la `catala-metadata` congelada reúne en un booleano requisitos que el texto exige solo en uno de los supuestos del precepto, el booleano significa «se cumplen esos requisitos, o no son exigibles porque el contribuyente no está en ese supuesto»: el llamador entrega `true` fuera del supuesto, y `false` solo cuando está en él y no los cumple, con resultado 0,00. No se recongela la spec, y los casos del Oracle construidos con `false` siguen valiendo. En W2-CL-11, una sociedad del apartado 1 entra con `holding_company_requirements_met = true`.
+
+**Caso de control** (W2-CL-11, inversión de 5.000,00, 10 % del capital, 3 años): sociedad de aportación que no cumple el 8.4 (`false`): **0,00**.
+
 ## Consecuencias
 
 - **`open_doubts` cerradas.** D-10, D-11, D-12, D-IB-10, D-AS-07, D-AS-08, D-AS-12, D-AS-13 y D-CM-02 pasan a `needs_adr: false` con su `resolution` y su `adr`, y `planner_reading` queda marcada como lectura previa a este ADR.
