@@ -63,25 +63,44 @@ def backlog_payload(**overrides: object) -> dict:
     return backlog
 
 
-def build_repo(root: Path, *, backlog: dict | None = None, fragments: dict[str, dict] | None = None) -> None:
-    """Repo sintético: norma fijada en el MANIFEST y fragmentos de la Oleada 2."""
+def build_repo(
+    root: Path,
+    *,
+    backlog: dict | None = None,
+    fragments: dict[str, dict] | None = None,
+    extra_norms: dict[str, str] | None = None,
+) -> None:
+    """Repo sintético: norma fijada en el MANIFEST y fragmentos de la Oleada 2.
+
+    `extra_norms` añade normas de otras comunidades al MANIFEST (slug -> nombre del fichero) para
+    poder pedir el prompt del Planner de cada una sin depender de las rutas del repo real.
+    """
     (root / "sources" / "ccaa" / "2026" / "galicia").mkdir(parents=True, exist_ok=True)
     (root / NORM_PATH).write_text("# Ley\n", encoding="utf-8")
-    (root / "sources" / "MANIFEST.json").write_text(
-        json.dumps(
+    norms = [
+        {
+            "id": "CCAA_GALICIA",
+            "ccaa": "galicia",
+            "boe_id": "BOE-A-2011-18161",
+            "commit": "0" * 40,
+            "local_path": NORM_PATH,
+        }
+    ]
+    for ccaa, file_name in (extra_norms or {}).items():
+        directory = root / "sources" / "ccaa" / "2026" / ccaa
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / file_name).write_text("# Ley\n", encoding="utf-8")
+        norms.append(
             {
-                "norms": [
-                    {
-                        "id": "CCAA_GALICIA",
-                        "ccaa": "galicia",
-                        "boe_id": "BOE-A-2011-18161",
-                        "commit": "0" * 40,
-                        "local_path": NORM_PATH,
-                    }
-                ]
+                "id": f"CCAA_{ccaa.upper()}",
+                "ccaa": ccaa,
+                "boe_id": file_name.removesuffix(".md"),
+                "commit": "0" * 40,
+                "local_path": (directory / file_name).relative_to(root).as_posix(),
             }
-        ),
-        encoding="utf-8",
+        )
+    (root / "sources" / "MANIFEST.json").write_text(
+        json.dumps({"norms": norms}), encoding="utf-8"
     )
     (root / "docs").mkdir(parents=True, exist_ok=True)
     if backlog is not None:
@@ -243,20 +262,148 @@ class AllowedFilesTest(unittest.TestCase):
 
 
 class PromptsTest(TemporaryRepoTest):
-    def test_prompt_del_planner_nombra_la_norma_fijada_y_las_trampas(self) -> None:
+    def test_prompt_del_planner_nombra_la_norma_fijada_y_el_contrato(self) -> None:
         build_repo(self.root, backlog=backlog_payload())
         prompt = ow.build_planner_prompt(self.root, "galicia")
         self.assertIn(NORM_PATH, prompt)
         self.assertIn("CCAA_GALICIA", prompt)
-        self.assertIn("Téngase en cuenta", prompt)
-        self.assertIn("Castilla-La Mancha", prompt)
-        self.assertIn("Ley 9/2008", prompt)
         self.assertIn("edge_classes_strict", prompt)
         self.assertIn("oracle_test_file", prompt)
         self.assertIn("docs/wave2_backlog/galicia.json", prompt)
         self.assertIn("1 a 3 artículos", prompt)
         self.assertIn("verify-scope galicia --role planner", prompt)
         self.assertIn("ADR 003 §3.d", prompt)
+        self.assertIn("docs/wave2_backlog/schema.json", prompt)
+
+    def test_prompt_del_planner_exige_incompatibilities_y_global_caps(self) -> None:
+        build_repo(self.root, backlog=backlog_payload())
+        prompt = ow.build_planner_prompt(self.root, "galicia")
+        self.assertIn("`incompatibilities`: **obligatoria, aunque sea `[]`**", prompt)
+        self.assertIn("`global_caps`: **obligatoria, aunque sea `[]`**", prompt)
+        # El formato de las dos claves se explica con el esquema del fragmento.
+        self.assertIn("properties.incompatibilities.items", prompt)
+        self.assertIn("chooser: \"contribuyente\"", prompt)
+        self.assertIn("chooser: \"modelo\"", prompt)
+        self.assertIn("igual que en `tickets[].produces`", prompt)
+        self.assertIn("lista **cerrada**", prompt)
+        self.assertIn("unidad que agota el tope", prompt)
+        self.assertIn("fixed_amounts", prompt)
+        # Y el fragmento tiene que validar contra el esquema que lee `check_repo.py`.
+        self.assertIn("validar contra `docs/wave2_backlog/schema.json`", prompt)
+        self.assertIn("scripts/check_repo.py", prompt)
+
+    def test_prompt_del_planner_recoge_las_lecciones_de_la_oleada_2a(self) -> None:
+        build_repo(self.root, backlog=backlog_payload())
+        prompt = ow.build_planner_prompt(self.root, "galicia")
+        self.assertIn("Lecciones de la Oleada 2A", prompt)
+        # (a) contraste con el Manual y ADR 004 §6, (b) quién elige la incompatibilidad.
+        self.assertIn("Manual Práctico de Renta", prompt)
+        self.assertIn("needs_adr: true", prompt)
+        self.assertIn("ADR 004 §6", prompt)
+        self.assertIn("ADR 004 §2", prompt)
+        # (c) acotaciones, (d) topes explícitos, (e) fichero = módulo, (f) mktemp.
+        self.assertIn("ADR 003 §4.1", prompt)
+        self.assertIn("`[0, 1]`", prompt)
+        self.assertIn("a partir del tercero", prompt)
+        self.assertIn("`> Module`", prompt)
+        self.assertIn("mktemp -d", prompt)
+        self.assertIn("nunca un `/tmp` fijo", prompt)
+
+    def test_el_prompt_del_planner_no_pide_ejecutar_el_cableado(self) -> None:
+        build_repo(self.root, backlog=backlog_payload())
+        prompt = ow.build_planner_prompt(self.root, "galicia")
+        self.assertIn("No ejecutes `python3 scripts/wire_wave2.py galicia --check`", prompt)
+        self.assertIn("cableable", prompt)
+        self.assertIn("nombres únicos", prompt)
+        self.assertIn("igual a su `> Module`", prompt)
+
+    def test_el_cierre_del_planner_no_se_pide_mientras_verify_scope_no_lo_admita(self) -> None:
+        build_repo(self.root, backlog=backlog_payload())
+        self.assertFalse(ow.planner_report_admitted("galicia"))
+        self.assertEqual(ow.planner_report_path("galicia"), "docs/ticket_reports/galicia__planner.json")
+        prompt = ow.build_planner_prompt(self.root, "galicia")
+        self.assertIn("No escribas `docs/ticket_reports/galicia__planner.json`", prompt)
+        self.assertIn("`verify-scope --role planner`", prompt)
+        self.assertIn("solo admite el fragmento", prompt)
+
+    def test_el_prompt_de_castilla_la_mancha_no_denuncia_una_ley_que_no_falta(self) -> None:
+        build_repo(
+            self.root,
+            backlog=backlog_payload(),
+            extra_norms={"castilla_la_mancha": "BOE-A-2014-1368.md"},
+        )
+        prompt = ow.build_planner_prompt(self.root, "castilla_la_mancha")
+        self.assertIn("CCAA_CASTILLA_LA_MANCHA", prompt)
+        # La Ley 9/2008 está derogada por la Ley 8/2013: el tramo está completo en el fichero fijado.
+        self.assertIn("Ley 8/2013", prompt)
+        self.assertIn("**derogada**", prompt)
+        self.assertNotIn("no está** en legalize-es", prompt)
+        self.assertNotIn("no está en legalize-es", prompt)
+        self.assertNotIn("deuda (`open_doubts`)", prompt)
+
+    def test_el_prompt_de_cataluna_trae_su_trampa_y_solo_la_suya(self) -> None:
+        build_repo(
+            self.root,
+            backlog=backlog_payload(),
+            extra_norms={"cataluna": "BOE-A-2024-6951.md"},
+        )
+        prompt = ow.build_planner_prompt(self.root, "cataluna")
+        self.assertIn("sources/ccaa/2026/cataluna/BOE-A-2024-6951.md", prompt)
+        self.assertIn("art. 684-2", prompt)
+        self.assertIn("CCAA_CATALUNA_PRE2027_A", prompt)
+        self.assertIn("pre2027/BOE-A-2024-6951.pre2027-0d3f84b70944.md", prompt)
+        self.assertIn("art. 611-1", prompt)
+        # Nada de las trampas de las demás comunidades.
+        for ajena in ("STC 63/2026", "Decreto-ley 5/2026", "art. 32.8", "DA 5.ª", "29,35 %"):
+            self.assertNotIn(ajena, prompt)
+
+    def test_el_prompt_de_la_comunitat_valenciana_usa_la_escala_del_cuerpo(self) -> None:
+        build_repo(
+            self.root,
+            backlog=backlog_payload(),
+            extra_norms={"comunitat_valenciana": "BOE-A-1998-8202.md"},
+        )
+        prompt = ow.build_planner_prompt(self.root, "comunitat_valenciana")
+        self.assertIn("cuerpo del art. 2", prompt)
+        self.assertIn("29,35 %", prompt)
+        self.assertIn("Téngase en cuenta", prompt)
+        self.assertIn("no hay instantánea `pre2027` posible", prompt)
+        for ajena in ("STC 63/2026", "Decreto-ley 5/2026", "CCAA_CATALUNA_PRE2027_A", "art. 684-2"):
+            self.assertNotIn(ajena, prompt)
+
+    def test_el_prompt_de_una_comunidad_sin_trampa_no_hereda_las_ajenas(self) -> None:
+        build_repo(
+            self.root,
+            backlog=backlog_payload(),
+            extra_norms={"andalucia": "BOE-A-2021-17915.md"},
+        )
+        prompt = ow.build_planner_prompt(self.root, "andalucia")
+        self.assertIn("Ninguna documentada para `andalucia`", prompt)
+        for ajena in (
+            "STC 63/2026",
+            "Decreto-ley 5/2026",
+            "CCAA_CATALUNA_PRE2027_A",
+            "art. 32.8",
+            "DA 5.ª",
+            "7,75 % a 25 %",
+            "Ley 8/2013",
+            "29,35 %",
+        ):
+            self.assertNotIn(ajena, prompt)
+
+    def test_cada_trampa_del_diccionario_es_de_una_comunidad_del_glosario(self) -> None:
+        for ccaa in ow.PLANNER_TRAPS:
+            self.assertIn(ccaa, ow.COMMON_REGIME_CCAA)
+        for ccaa in ("cataluna", "comunitat_valenciana", "la_rioja", "murcia", "extremadura", "canarias"):
+            self.assertIn(ccaa, ow.PLANNER_TRAPS)
+
+    def test_la_trampa_de_cataluna_cita_la_instantanea_fijada(self) -> None:
+        """La instantánea que nombra la trampa existe en el MANIFEST del repo, con su commit."""
+        snapshot = ow.load_manifest().get("CCAA_CATALUNA_PRE2027_A")
+        assert snapshot is not None
+        cataluna = " ".join(ow.PLANNER_TRAPS["cataluna"])
+        self.assertIn(snapshot["local_path"], cataluna)
+        self.assertIn(snapshot["commit"][:12], cataluna)
 
     def test_prompt_del_coder_lleva_la_spec_congelada_y_no_ve_al_oracle(self) -> None:
         build_repo(self.root, backlog=backlog_payload())

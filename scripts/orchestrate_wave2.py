@@ -11,7 +11,9 @@ paralelo dos agentes que no se ven entre sí:
    fragmento `docs/wave2_backlog/<ccaa>.json` con: los `scopes` y la **`catala-metadata`
    congelada** (el texto exacto de las declaraciones, con su SHA-256), los umbrales de
    frontera, las `edge_classes` con `edge_classes_strict: true`, los `test_files` del Coder y
-   del Oracle y la partición en tickets de **≤3 artículos** sobre un bloque homogéneo. No
+   del Oracle y la partición en tickets de **≤3 artículos** sobre un bloque homogéneo, y las
+   relaciones entre deducciones que ningún ticket ve por separado (`incompatibilities` y
+   `global_caps`, obligatorias aunque estén vacías: `docs/wave2_backlog/schema.json`). No
    escribe Catala.
 2. **Coder** (`prompt-coder <ticket_id>`). Recibe la spec congelada y el texto fijado; escribe
    su `.catala_en.md` y su `test_file`. Corre `clerk typecheck` global y **solo los tests de su
@@ -43,6 +45,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,6 +79,61 @@ ROLES = ("planner", "coder", "oracle")
 
 # Máximo de artículos por ticket (`docs/PLAN.md` §3.B: 1 a 3 artículos relacionados).
 MAX_ARTICLES_PER_TICKET = 3
+
+# Trampas de lectura por comunidad, copiadas de `sources/README.md` (§ «Riesgos por comunidad para
+# el Planner» y «Desviaciones respecto de los identificadores del backlog»). El prompt del Planner
+# emite **solo** las de su comunidad: una trampa de otra comunidad no es información, es ruido que
+# el Planner acaba aplicando donde no toca.
+PLANNER_TRAPS: dict[str, tuple[str, ...]] = {
+    "cataluna": (
+        "El IRPF de esta comunidad es idéntico en las dos versiones y no cambia para 2026: la"
+        " escala del art. 611-1 y las deducciones de los arts. 612-1 a 612-15 se leen del fichero"
+        " fijado `sources/ccaa/2026/cataluna/BOE-A-2024-6951.md`.",
+        "El **art. 684-2** sí cambia: el cuerpo del fichero fijado lo da por derogado con efectos"
+        " 1-2-2027 (Ley 11/2026). Para citarlo en su redacción de 2026 usa **solo** la instantánea"
+        " `CCAA_CATALUNA_PRE2027_A`"
+        " (`sources/ccaa/2026/cataluna/pre2027/BOE-A-2024-6951.pre2027-0d3f84b70944.md`, commit"
+        " `0d3f84b70944`). No mezcles fuentes en el mismo ticket: el art. 684-2 sale de la"
+        " instantánea y el resto (611-1, 612-x) del fichero fijado.",
+    ),
+    "comunitat_valenciana": (
+        "La escala de 2026 es la del **cuerpo del art. 2** de la Ley 13/1997 (del 8,8 % al 29,35 %,"
+        " según el art. 18 de la Ley 5/2026). La de 2027 (del 8,7 % al 29,25 %, disposición"
+        " transitoria 3.ª de la misma ley) está en el mismo fichero dentro de una nota «Téngase en"
+        " cuenta»: transcribe la del cuerpo y **nunca** la de la nota.",
+        "Aquí **no hay instantánea `pre2027` posible**: las dos redacciones entraron en el mismo"
+        " commit (`fe91e63d3118`), así que el commit anterior es la redacción de 2025, no la de"
+        " 2026. No la busques ni la pidas.",
+    ),
+    "la_rioja": (
+        "El **art. 32.8** (deducción para fomentar la fijación de población ocupada en el medio"
+        " rural) está **anulado** por la STC 63/2026, de 22 de septiembre, y el cuerpo lo marca"
+        " «(Anulado)»: esa deducción no se modela ni se le da ticket.",
+    ),
+    "murcia": (
+        "La escala vigente es la del **art. 2** (Ley 14/2018), **no** la de la disposición"
+        " adicional quinta: la DA 5.ª fija escalas solo para 2019, 2020, 2021 y 2022.",
+    ),
+    "extremadura": (
+        "La escala de 2026 es la de la **Ley 2/2026, de 3 de agosto** (disposición final 2.1),"
+        " con **efectos desde el 1 de enero de 2026** por su disposición final 7: es la tabla del"
+        " cuerpo fijado (7,75 % a 25 %). La anterior (art. único.3 de la Ley 1/2025) ya no es la"
+        " aplicable al ejercicio, así que no cites una copia anterior a agosto.",
+    ),
+    "canarias": (
+        "El **Decreto-ley 5/2026, de 27 de julio** (`BOC-j-2026-90221`, en vigor desde el"
+        " 15-8-2026) **no está consolidado** ni en el BOE ni en la copia fijada, y solo modifica el"
+        " art. 37 (vivienda habitual en el ITP), ajeno al tramo autonómico del IRPF: el IRPF"
+        " canario de 2026 es el del art. 18 bis. Nadie modela el art. 37 como si fuera el texto de"
+        " 2026.",
+    ),
+    "castilla_la_mancha": (
+        "El tramo está **completo** en la Ley 8/2013: arts. 1 a 12 nonies (deducciones), art. 13"
+        " (normas comunes) y art. 13 bis (escala), que es el fichero fijado. La Ley 9/2008 que"
+        " citaban los backlogs antiguos está **derogada** por la disposición derogatoria de la"
+        " propia Ley 8/2013: no falta ninguna norma y no hay deuda que anotar por ella.",
+    ),
+}
 
 
 # --------------------------------------------------------------------------------------------
@@ -208,6 +266,23 @@ def report_path(ticket_id: str, role: str) -> str:
     return f"docs/ticket_reports/{ticket_id}__{role}.json"
 
 
+def planner_report_path(ccaa: str) -> str:
+    """Cierre JSON de la comunidad para el Planner (`docs/ticket_reports/README.md`)."""
+    return f"docs/ticket_reports/{ccaa}__planner.json"
+
+
+def planner_report_admitted(ccaa: str) -> bool:
+    """Si `verify-scope --role planner` admite el cierre JSON de la comunidad.
+
+    Ese rol se verifica contra su fragmento y `allowed_files` no le da ningún otro archivo, así que
+    hoy el cierre del Planner no se puede depositar sin romper la puerta. El prompt no lo pide
+    mientras no se admita y no se cambia el contrato de `verify-scope` (`AGENTS.md` §5.8): el día
+    que la puerta lo admita, el prompt lo pedirá solo.
+    """
+    planner_backlog = {"path": f"docs/wave2_backlog/{ccaa}.json"}
+    return planner_report_path(ccaa) in allowed_files({}, planner_backlog, "planner")
+
+
 def allowed_files(ticket: dict, backlog: dict, role: str) -> list[str]:
     """Archivos que el rol puede crear o editar. Cualquier otro cambio lo rechaza la puerta."""
     if role == "planner":
@@ -264,12 +339,32 @@ def norm_references(root: Path, ccaa: str) -> tuple[str, str]:
 def build_planner_prompt(root: Path, ccaa: str) -> str:
     norm_line, norm_id = norm_references(root, ccaa)
     identifier = COMMON_REGIME_CCAA.get(ccaa, "?")
+    traps = PLANNER_TRAPS.get(ccaa) or ()
+    traps_section = (
+        "\n".join(
+            textwrap.fill(trap, width=98, initial_indent="- ", subsequent_indent="  ")
+            for trap in traps
+        )
+        if traps
+        else f"- Ninguna documentada para `{ccaa}`: `sources/README.md` no anota riesgo propio de "
+        "esta comunidad, así que aplican solo las reglas generales de arriba."
+    )
+    closing_report = (
+        f"- Escribe también `{planner_report_path(ccaa)}` con el esquema de\n"
+        "  `docs/ticket_reports/schema.json`, que es lo que exige\n"
+        "  `python3 scripts/collect_reports.py --strict`."
+        if planner_report_admitted(ccaa)
+        else f"- No escribas `{planner_report_path(ccaa)}`: `verify-scope --role planner`\n"
+        "  solo admite el fragmento, así que el cierre del Planner no se pide (y el contrato de\n"
+        "  `verify-scope` no se cambia aquí)."
+    )
     return f"""Proyecto Quod: Oleada 2 (capa territorial del IRPF), rol **Legal Planner**.
 Comunidad autónoma: `{ccaa}` (valor de `CommonRegimeAutonomousCommunity`: `{identifier}`).
 
 Lee ANTES de escribir nada, enteros: `AGENTS.md` (§2 y §5 de Oleada 2), `docs/PLAN.md` (§3.B y
-§3.E), `docs/ADR/003-convenciones-de-modelado.md`, `docs/GLOSSARY.md`, `docs/CATALA_1X_SPEC.md`
-y `sources/README.md`.
+§3.E), `docs/ADR/003-convenciones-de-modelado.md`, `docs/ADR/004-dudas-planner-oleada-2a.md`,
+`docs/GLOSSARY.md`, `docs/CATALA_1X_SPEC.md`, `docs/wave2_backlog/schema.json` y
+`sources/README.md`.
 
 Texto legal fijado de esta comunidad (el único admisible):
 - `{norm_line}`
@@ -307,21 +402,86 @@ Tu entrega es UN fichero: `docs/wave2_backlog/{ccaa}.json`. No escribes Catala n
    - `produces` / `consumes` con el mismo formato que `docs/WAVE1_BACKLOG.json`: la cuota
      autonómica que consume la base liquidable general y la del ahorro de la Oleada 1
      (`Tax_bases_integration`, `Tax_base_reductions`) y lo que publica el módulo nuevo.
+4. `incompatibilities`: **obligatoria, aunque sea `[]`**. Una entrada por grupo de deducciones que
+   el texto declara incompatibles, con `article`, `deductions` y `chooser` obligatorios y, cuando
+   ayude al Integrador, `basis`, `rule`, `resolution` y `tickets`; la forma exacta está en
+   `docs/wave2_backlog/schema.json` (`properties.incompatibilities.items`) y
+   `docs/wave2_backlog/galicia.json` trae ejemplos completos. Vive en el fragmento y no en un
+   ticket porque el conflicto es entre deducciones de tickets distintos y el cierre del art.
+   77.1.b) LIRPF las suma todas: un fragmento que no la declara deja al Integrador sumando dos
+   incompatibles.
+   - Cada deducción se nombra `<scope>.<salida>`, **igual que en `tickets[].produces`**
+     (`GaliciaSchoolMaterialsDeduction.school_materials_deduction`), no con el nombre legal de la
+     deducción ni con su título periodístico.
+   - `chooser: "contribuyente"` cuando la ley deja la elección al contribuyente: las dos
+     deducciones se publican y es el llamador quien entrega `$0` en la que no aplica (ADR 004 §2).
+   - `chooser: "modelo"` cuando el precepto no deja elegir: el scope lo resuelve con
+     `label`/`exception`, nunca con una condición negativa en el llamador (AGENTS.md §1.2).
+5. `global_caps`: **obligatoria, aunque sea `[]`**. Los topes que abarcan varias deducciones o
+   varios miembros de la unidad familiar: límite conjunto de un bloque de inversiones, tope por
+   descendiente o por persona, límite de base imponible que condiciona varias deducciones,
+   prorrateo por declaración.
+   - `scope` es una lista **cerrada** del esquema: `contribuyente`, `declaracion`,
+     `unidad_familiar`, `descendiente`, `ascendiente`, `menor_acogido`, `vivienda`, `inversion`,
+     `entidad` o `ejercicio`. Nombra **la unidad que agota el tope, no la que lo consume**: un
+     límite de 105 € «por descendiente matriculado» va con `scope: "descendiente"`, no con
+     `"declaracion"`.
+   - `amount` lleva la cuantía o el porcentaje en el formato del backlog (`"$105.00"`,
+     `"10 %"`). Si el tope es una fórmula que depende del número de miembros, el importe va en
+     `rule` y `amount` se omite.
+   - Las deducciones que el tope abarca se nombran `<scope>.<salida>`, como en `produces`.
+   - El tope de **una sola** deducción que no depende de nada más va en `tickets[].fixed_amounts`,
+     no aquí.
+
+El fragmento tiene que **validar contra `docs/wave2_backlog/schema.json`**: lo comprueba
+`python3 scripts/check_repo.py` con el validador de `scripts/collect_reports.py` (el repo no
+depende de `jsonschema`). Una clave obligatoria que falte, un `chooser` que no sea «contribuyente»
+o «modelo», un `scope` fuera de la lista cerrada o una deducción que no tenga la forma
+`<scope>.<salida>` dejan el repo en rojo.
 
 ## Trampas de esta oleada (léelas antes de fijar umbrales)
 
-- **Notas «Téngase en cuenta» con redacción 2027.** Cataluña y la Comunitat Valenciana traen en
-  las notas de consolidación la redacción con efectos posteriores a 2026. Transcribe **solo** la
-  redacción vigente del ejercicio 2026: lo que solo aparece en una nota «Téngase en cuenta» con
-  efectos 1 de enero de 2027 se excluye y se anota en el fragmento (`excluded_2027_notes`).
-- **Castilla-La Mancha**: la Ley 9/2008 de deducciones autonómicas **no está** en legalize-es y
-  no está fijada en `sources/`. No la cites: el ticket de esa comunidad solo puede cubrir lo que
-  exista en la norma fijada, y la deducción que falte se documenta como deuda (`open_doubts`).
+Reglas generales, para cualquier comunidad:
+
+- **Notas «Téngase en cuenta» con redacción 2027.** Transcribe **solo** la redacción vigente del
+  ejercicio 2026: lo que solo aparece en una nota «Téngase en cuenta» con efectos 1 de enero de
+  2027 se excluye y se anota en el fragmento (`excluded_2027_notes`). Si la reforma de 2027 está en
+  el **cuerpo** del fichero fijado (el precepto queda derogado o sustituido con esos efectos), no
+  lo leas del cuerpo: usa su redacción de 2026 desde la instantánea `pre2027` del `MANIFEST`, que
+  es una entrada más con su propio `commit`.
 - **Texto literal.** Todo párrafo legal que se copie a un módulo tiene que existir byte a byte en
   `{norm_id}`; `scripts/check_legal_text.py` lo comprueba contra `sources/`.
 - **Redondeo (ADR 003 §3.d).** Ninguna magnitud compuesta de varias operaciones se redondea dos
   veces: se arrastra en `decimal` y se convierte a `money` una sola vez. La escala autonómica se
   modela con `Fiscal_math.ProgressiveScale`, sin reimplementar la aritmética.
+
+Trampas de `{ccaa}` documentadas en `sources/README.md` (se emiten solo las de esta comunidad):
+
+{traps_section}
+
+## Lecciones de la Oleada 2A (ADR 004)
+
+- **(a) Los límites «adicionales» o conjuntos se contrastan, no se deducen.** Todo tope
+  «adicional» o límite conjunto se comprueba contra el Manual Práctico de Renta de la AEAT antes de
+  congelarlo, y si la ley sigue ambigua la duda se deja en `open_doubts` con `needs_adr: true` en
+  lugar de congelar una lectura propia. Precedente (ADR 004 §6): el Coder y el Oracle de W2-GA-07
+  sumaron los dos topes del art. 5.Nueve y el cruce ciego dio 100 % de acuerdo; coincidir no es
+  acertar cuando los dos leyeron la misma ley mal.
+- **(b) Las incompatibilidades entre deducciones las resuelve el llamador salvo que la ley las
+  resuelva** (ADR 004 §2): se declaran en `incompatibilities` con `chooser` y el scope no elige por
+  su cuenta.
+- **(c) Acotaciones obligatorias** (ADR 003 §4.1 y §3.e.2): toda deducción en cuota se acota en
+  `$0` —una minoración nunca es negativa— y toda cuota de titularidad, porcentaje o fracción que
+  prorratea se acota en `[0, 1]`.
+- **(d) Los topes por persona y los importes «a partir del tercero» van explícitos.** Un tope por
+  descendiente o por persona y un importe por hijo «a partir del tercero» no se doblan ni se
+  reagrupan en una fórmula agregada: van en `global_caps` si abarcan varias deducciones o varios
+  miembros, y en `tickets[].fixed_amounts` si son una cuantía fija de una deducción.
+- **(e) El nombre de fichero casa con su `> Module`.** Catala resuelve los módulos por nombre de
+  fichero: `<modulo>.catala_en.md` y su `> Module <Modulo>` tienen que coincidir, y el `target_file`
+  del ticket es la ruta de ese fichero.
+- **(f) `mktemp -d`, nunca un `/tmp` fijo.** Un directorio compartido se pisa con los demás agentes
+  que trabajan en paralelo.
 
 ## Cierre
 
@@ -330,8 +490,15 @@ Tu entrega es UN fichero: `docs/wave2_backlog/{ccaa}.json`. No escribes Catala n
 - Antes de terminar: `python3 scripts/check_boundaries.py` y `python3 scripts/check_repo.py` en
   verde, y `python3 scripts/orchestrate_wave2.py list --ccaa {ccaa}` listando tus tickets con su
   congelación.
+- **No ejecutes `python3 scripts/wire_wave2.py {ccaa} --check`**: el cableado y su comprobación son
+  del Integrador, después de la auditoría. Lo que sí tienes que garantizar es que el fragmento sea
+  **cableable**: `target_file`, `test_file` y `oracle_test_file` con nombres únicos frente a las
+  demás comunidades (`wire_wave2.py` falla si un test choca con el de otra comunidad) y el nombre
+  de fichero del módulo igual a su `> Module`.
+{closing_report}
 - Informe final: tickets y artículos de cada uno, umbrales extraídos, clases de entrada, notas
-  2027 excluidas y dudas abiertas (con `needs_adr` cuando la duda pida un ADR)."""
+  2027 excluidas, `incompatibilities` y `global_caps` declaradas y dudas abiertas (con `needs_adr`
+  cuando la duda pida un ADR)."""
 
 
 def build_coder_prompt(root: Path, ticket: dict, backlog: dict) -> str:
