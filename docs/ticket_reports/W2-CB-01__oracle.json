@@ -1,0 +1,135 @@
+{
+  "ticket_id": "W2-CB-01",
+  "role": "oracle",
+  "module": "Cantabria_scale",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$1,980.00",
+    "$5,550.00",
+    "$6,000.00",
+    "$8,000.00",
+    "$11,020.00",
+    "$13,000.00",
+    "$14,200.00",
+    "$21,000.00",
+    "$24,800.00",
+    "$30,000.00",
+    "$35,200.00",
+    "$44,000.00",
+    "$50,000.00",
+    "$60,000.00",
+    "$90,000.00",
+    "$100,000.00",
+    "$150,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "$1,105.00",
+    "$1,985.00",
+    "$4,044.00",
+    "$8,508.00",
+    "$15,258.00",
+    "$570.00",
+    "$5,190.00",
+    "$22,440.00",
+    "$35,940.00",
+    "8,50 %",
+    "11,00 %",
+    "14,50 %",
+    "18,00 %",
+    "22,50 %",
+    "24,50 %",
+    "9,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "1",
+      "summary": "La tabla del art. 1 se transcribe como lista de Fiscal_math.ScaleBracket con límites 0 / 13.000,00 / 21.000,00 / 35.200,00 / 60.000,00 / 90.000,00, amplitudes 13.000,00 / 8.000,00 / 14.200,00 / 24.800,00 / 30.000,00 y «En adelante», y tipos 8,50 % / 11,00 % / 14,50 % / 18,00 % / 22,50 % / 24,50 %. La columna «Cuota íntegra – Euros» cierra al céntimo desde las amplitudes y los tipos (1.105,00; + 880,00 = 1.985,00; + 2.059,00 = 4.044,00; + 4.464,00 = 8.508,00; + 6.750,00 = 15.258,00) y se comprueba límite a límite con la escala que publica el scope.",
+      "adr": "003"
+    },
+    {
+      "article": "1",
+      "summary": "El límite de cada tramo pertenece al tramo inferior (ADR 003 §1.2), de modo que en u la cuota de escala es exactamente la columna del BOE y no hay salto. Como todas las amplitudes son euros enteros y todos los tipos dan céntimos exactos en esas amplitudes, un exceso de $0.01 aporta 0,00085 a 0,00245 euros y redondea a $0.00: la cuota no se mueve en u-0.01, u ni u+0.01. Los importes que el backlog llama umbrales y son amplitudes de la tabla (8.000,00; 14.200,00; 24.800,00; 30.000,00; 44.000,00; 150.000,00; 100.000,00) se verifican como dato de la tabla en el caso de transcripción, no como bases: no son límites de base liquidable y la cuota no cambia en ellos.",
+      "adr": "003"
+    },
+    {
+      "article": "56.2 y 57.1",
+      "summary": "Cantabria no aprueba importes propios de mínimo, así que el mínimo de referencia de todos los casos es el estatal del art. 56.3 LIRPF, cuyo mínimo del contribuyente con carácter general es el del art. 57.1 («5.550 euros anuales»). Entra como input y su reparto entre las dos bases es el del art. 56.2: con base general superior al mínimo va íntegro a la general; con base inferior, la general se lleva su importe y el ahorro el resto; sin base general, íntegro al ahorro; y el resto nunca excede la base del ahorro porque una parte no puede exceder su todo. escala_general(5.550,00) = 471,75 y escala_ahorro(5.550,00) = 527,25, que son las dos minoraciones del fichero.",
+      "adr": null
+    },
+    {
+      "article": "74.1.1.º y 74.1.2.º",
+      "summary": "La cuota de la base general es escala(base general) − escala(parte de la base general correspondiente al mínimo), la lectura literal de los dos números del apartado 1: 633,25 en 13.000,00; 1.513,25 en 21.000,00; 3.572,25 en 35.200,00; 8.036,25 en 60.000,00; 14.786,25 en 90.000,00; 41.736,25 en 200.000,00. La minoración se aplica a la parte del mínimo en esa base (regional_minimum_in_general_base) y no al mínimo total: con base 2.000 y mínimo 5.550 la cuota es 170,00 − 170,00 = 0,00, mientras que restar el mínimo total daría una cuota negativa que el art. 74 no contempla.",
+      "adr": null
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio general autonómico se devuelve como fracción en [0, 1] redondeada una sola vez a cuatro decimales de fracción (ADR 003 §3.e.2: dos decimales del porcentaje) y es Absent cuando la base liquidable general es cero, porque el cociente no existe (ADR 003 §3.e.4). Valores comprobados: 0,0064 en 6.000,00; 0,0487 en 13.000,00; 0,0721 en 21.000,00; 0,1015 en 35.200,00; 0,1339 en 60.000,00; 0,1643 en 90.000,00; 0,2087 en 200.000,00; 0,0 con base igual o inferior al mínimo y en 0,01; Absent en 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "La especialidad exige las tres condiciones del precepto a la vez: anualidades del art. 7.k) inferiores a la base liquidable general y que los hijos no tengan derecho al mínimo por descendientes del art. 58. La cuota es escala(anualidades) + escala(resto de la base) − escala(parte del mínimo en la base general + 1.980,00), con suelo en cero: con base 40.000,00, mínimo 5.550,00 y anualidades 10.000,00 da 850,00 + 3.290,00 − 640,05 = 3.499,95, frente a 4.436,25 de la regla general del art. 74.1. Cada condición se niega por separado (hijos con derecho al mínimo, anualidades iguales a la base, superiores y nulas) y en todos esos casos prevalece el art. 74.1.",
+      "adr": null
+    },
+    {
+      "article": "75",
+      "summary": "El incremento de 1.980 euros anuales se suma a la parte del mínimo antes de aplicarle la escala y no se compara con nada: con mínimo nulo la minoración es escala(1.980,00) = 168,30 (cuota 4.071,70) y con mínimo 11.020,00 la base de la minoración es exactamente 13.000,00, el primer límite de la tabla (minoración 1.105,00, cuota 3.035,00). Cuando la base de la minoración excede la base liquidable general el suelo en cero absorbe la diferencia, de modo que las dos lecturas posibles (escala del mínimo incrementado sin tope o acotada a la base) coinciden y el caso de suelo no discrimina entre ellas.",
+      "adr": null
+    },
+    {
+      "article": "76",
+      "summary": "La escala del ahorro no es competencia autonómica: se transcribe del texto estatal fijado con límites 0 / 6.000,00 / 50.000,00 / 200.000,00 / 300.000,00, amplitudes 6.000 / 44.000 / 150.000 / 100.000 y «En adelante», y tipos 9,5 % / 10,5 % / 11,5 % / 13,5 % / 15 %. La columna «Cuota íntegra» del art. 76 cierra en 570 / 5.190 / 22.440 / 35.940 y la cuota se minora en la escala aplicada a la parte del mínimo en la base del ahorro (527,25): 42,75 en 6.000,00; 4.662,75 en 50.000,00; 21.912,75 en 200.000,00; 35.412,75 en 300.000,00; 50.412,75 en 400.000,00. El art. 76 escribe tipos y cuotas sin decimales en unas celdas («9,5», «570», «15»); la lectura es 9,5 % y 570,00 euros, como confirma la aritmética de la propia tabla.",
+      "adr": null
+    },
+    {
+      "article": "73",
+      "summary": "La cuota íntegra autonómica es la suma de las dos cuotas de escala, sin redondeo añadido: ambas son importes de money ya redondeados al céntimo por Fiscal_math.ProgressiveScale. Casos: general 40.000,00 y ahorro 10.000,00 con mínimo 5.550,00 → 4.436,25 + 990,00 = 5.426,25; general 2.000,00 y ahorro 10.000,00 → 0,00 + 652,75; sin base general y ahorro 10.000,00 → 462,75; general 30.000,00 con anualidades de 5.000,00 y ahorro 20.000,00 → 2.349,95 + 2.040,00 = 4.389,95.",
+      "adr": null
+    },
+    {
+      "article": "48.a y 50.3",
+      "summary": "Clase de entrada negative_money: una base liquidable negativa no aporta cuota en ningún tramo y la parte del mínimo que cabe en ella es cero, de modo que la cuota de esa base es 0,00 y el mínimo se va íntegro a la otra base. Se prueba en CantabriaMinimumAllocation (general -5.000,00 y ambas negativas), en CantabriaGeneralScale, en CantabriaSavingsScale y en CantabriaGrossTax (general -5.000,00 con ahorro 10.000,00 → 462,75; ahorro -1.000,00 con general 30.000,00 y mínimo 4.000,00 → 2.950,00). El tipo medio no se afirma con base negativa: el texto legal no lo regula y este fichero no inventa el valor.",
+      "adr": null
+    },
+    {
+      "article": "74.2 y 56.3",
+      "summary": "El ticket declaró solo la clase negative_money, pero el scope publica un optional of decimal con cociente; se añade zero_divisor (tipo medio Absent con base general cero) y empty_and_singleton_list sobre Fiscal_math.ProgressiveScale (lista vacía → $0.00; un tramo con amplitud Absent al 24,50 % → 3.185,00 y al 8,50 % → 1.105,00), que es la aritmética a la que delegan las dos escalas. boundary_dates no aplica: ningún scope del ticket recibe fechas.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "74.2",
+      "summary": "El texto del art. 74.2 divide la cuota por la base liquidable general y no prevé base negativa, y el ADR 003 §3.e.4 solo cubre el denominador nulo. La spec congelada tampoco dice qué devolver con base general negativa: este fichero no afirma regional_general_average_tax_rate en ese caso, así que el módulo queda libre de fijarlo. Si se quiere pinzar, hace falta que el ADR 003 extienda el criterio de Absent a la base negativa (o que el Planner lo declare en la metadata).",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 (diff de los seis bloques ```text del fichero contra sources/, línea a línea)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 480
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-01 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 1
+    }
+  ]
+}
