@@ -23,7 +23,12 @@
   "decisions": [
     {
       "article": "110-17.1",
-      "summary": "La deducción es por hijo y no por declaración: «un máximo de 250 euros por cada hijo inscrito» y el prorrateo del apartado 2 solo tiene sentido sumando persona a persona, como en el art. 110-5 (ADR 006 §1). El 15 por 100 del gasto, el tope del hijo y la parte del prorrateo se componen en `decimal` y se convierten a `money` una sola vez por sumando; los sumandos ya en céntimos se agregan con `Money.sum`. El tope se aplica antes del prorrateo porque se agota por hijo y entre los dos progenitores (ADR 003 §3.d.1).",
+      "summary": "La deducción es por hijo y no por declaración: «un máximo de 250 euros por cada hijo inscrito» y el prorrateo del apartado 2 solo tiene sentido sumando persona a persona, como en el art. 110-5 (ADR 006 §1). El tope se aplica a cada sumando antes del prorrateo porque se agota por hijo y entre los dos progenitores.",
+      "adr": "003"
+    },
+    {
+      "article": "110-17.1, 110-17.2 y 110-17.3",
+      "summary": "Redondeo único al final (ADR 003 §3.d.1): el 15 por 100 del gasto, el tope legal del hijo y la parte del prorrateo se componen en `decimal`, los sumandos se agregan con `Decimal.sum` y la conversión a `money` es una sola, la del total, que es el único resultado legal. Con cuotas exactas da lo mismo que redondear por sumando; con cuotas no exactas se separa en un céntimo: dos hijos con 250,00 ÷ 3 cada uno suman 166,666… y dan 166,67, no 166,66. El criterio anterior —una conversión por hijo y `Money.sum`— se retiró al confirmarlo el cruce ciego con el Oracle.",
       "adr": "003"
     },
     {
@@ -33,7 +38,7 @@
     },
     {
       "article": "160-2.7",
-      "summary": "El incremento del 20 por 100 se aplica solo a los dos límites del art. 110-17 —250 × 1,2 = 300 y 125 × 1,2 = 150 euros— y no al 15 por 100 del gasto, que es lo que dice el precepto («Los límites establecidos en el artículo 110-17 […] se incrementarán un 20 por 100») y lo que publica el Manual de Renta 2025.",
+      "summary": "El incremento del 20 por 100 se aplica solo a los dos límites del art. 110-17 —250 × 1,2 = 300 y 125 × 1,2 = 150 euros— y no al 15 por 100 del gasto, que es lo que dice el precepto («Los límites establecidos en el artículo 110-17 […] se incrementarán un 20 por 100») y lo que publica el Manual de Renta 2025. Cada límite se compone en `decimal` con un único producto y una única conversión.",
       "adr": "003"
     },
     {
@@ -58,7 +63,7 @@
     },
     {
       "article": "110-17.1 y 110-17.3",
-      "summary": "Un gasto negativo del llamador se acota en `0.0` antes de dividir y el sumando en `$0` después, y el total también: una deducción en cuota nunca es negativa ni resta de los demás sumandos (ADR 003 §4.1). Una base liquidable general negativa se conserva con su signo y no retira el derecho (arts. 48.a y 50.3 LIRPF).",
+      "summary": "Un gasto negativo del llamador se acota en `0.0` por sumando antes de dividir y el total en `$0` después: una deducción en cuota nunca es negativa ni resta de los demás sumandos (ADR 003 §4.1). Una base liquidable general negativa se conserva con su signo y no retira el derecho (arts. 48.a y 50.3 LIRPF).",
       "adr": "003"
     },
     {
@@ -81,37 +86,42 @@
       "needs_adr": false
     },
     {
-      "article": "110-17.1 y 110-17.3",
-      "summary": "El `rounding_notes` del ticket describe el 15 por 100 acotado en el límite, convertido a `money` y después prorrateado en `decimal`, lo que produciría dos redondeos por hijo (250,00 ÷ 7 = 35,71 frente a redondear una sola vez el producto ya dividido). Se ha aplicado el redondeo único por sumando del ADR 003 §3.d.1, que es lo que pide AGENTS.md §5.4; con los importes reales del precepto los dos criterios no se separan en ningún caso salvo el de los 250,00 euros divididos entre siete.",
+      "article": "110-17.1 y 110-17.2",
+      "summary": "El `rounding_notes` del ticket describe el 15 por 100 acotado en el límite, convertido a `money` y después prorrateado en `decimal`, una lectura que admite dos conversiones por hijo; el módulo aplica el redondeo único al final que manda ADR 003 §3.d.1 y que confirma el cruce ciego con el Oracle (dos hijos con 250,00 ÷ 3 cada uno dan 166,67 y no 166,66). Con los importes reales del precepto las dos lecturas solo se separan en cuotas no exactas con varios hijos. Si el Planner quiere la otra, el `rounding_notes` tendría que recongelarse.",
       "severity": "baja",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_aragon_childcare_deduction.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && clerk test --backend ocaml|python|c --color=never src/ccaa/tests/test_aragon_childcare_deduction.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 101.0
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AR-11 --coder-branch wave2/W2-AR-11/coder-r2 --oracle-branch wave2/W2-AR-11/oracle-r2 --json",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_childcare_deduction.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.38
+      "duration_seconds": 0.3
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "command": "python3 scripts/check_repo.py --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 1.11
+      "duration_seconds": 1.2
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.22
+      "duration_seconds": 0.3
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-11 --role coder",
       "status": "ok",
-      "duration_seconds": 0.11
+      "duration_seconds": 0.1
     }
   ]
 }
