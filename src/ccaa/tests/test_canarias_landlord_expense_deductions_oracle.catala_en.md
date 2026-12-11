@@ -109,22 +109,25 @@ Prorrateo, con el tope ya aplicado (`s` = `ownership_share`):
 | `$3,000.00` | −0,5 | 150,000 | acotado a 0 | $0.00 |
 | `$3,000.00` | 1,5 | 150,000 | acotado a 1 → 150,0000 | $150.00 |
 
-Agregados y redondeo por inmueble:
+Agregados y redondeo del total:
 
 | Lista | Cuentas | `money` |
 | :--- | :--- | ---: |
 | dos inmuebles 3.000,00 al 100 % | 150,00 + 150,00 | $300.00 |
 | dos inmuebles 1.000,00 y 500,00 | 100,00 + 50,00 | $150.00 |
 | 1.000,00 y −500,00 | 100,00 + 0,00 (suelo del sumando) | $100.00 |
-| tres inmuebles 333,33 | 33,333 → 33,33 por inmueble, × 3 | $99.99 |
-| dos inmuebles 1.234,56 | 123,456 → 123,46 por inmueble, × 2 | $246.92 |
+| tres inmuebles 333,33 | 3 × 33,333 = 99,999 | $100.00 |
+| dos inmuebles 1.234,56 | 2 × 123,456 = 246,912 | $246.91 |
 
-Los dos últimos fijan la unidad de redondeo: **por inmueble**, porque el importe acotado de cada
-finca es él mismo un importe legal (el art. 15 ter.3 pone el tope «por inmueble arrendado», y el
-ADR 003 §3.c.2 admite el `money` intermedio cuando lo es). Sumar primero en `decimal` daría
-99,999 → `$100.00` y 246,912 → `$246.91`, un céntimo por encima y por debajo. Queda como duda en el
-cierre, porque el `internal property_deductions content list of decimal` de la spec congelada
-sugiere lo contrario: la lista en `decimal` invita a sumar y convertir una vez.
+Las dos últimas filas fijan la unidad de redondeo: **el resultado legal del *scope* es el total**, así
+que las deducciones de las fincas se arrastran en `decimal` y se convierten a `money` una sola vez,
+en el último paso (ADR 003 §3.c.1 y §3.d.1, que `AGENTS.md` §5.4 hace obligatorio). El §3.c.2 no
+ampara redondear finca a finca: el importe que el art. 15 ter.3 nombra con dos decimales es el
+**tope** de 150,00 por inmueble, que es una comparación en `decimal`, no el importe deducible de cada
+finca, que la ley no publica como cifra cerrada. Redondear por inmueble daría 33,33 × 3 = `$99.99` y
+123,46 × 2 = `$246.92`, un céntimo por debajo y por encima del total exacto. Es también lo que indica
+el `internal property_deductions content list of decimal` de la spec congelada: la lista se conserva
+exacta para sumarla antes de convertir.
 
 ### 1.3 Art. 15 quater — 75 % con 150,00 anuales bajo el umbral de 800,00 mensuales
 
@@ -474,31 +477,32 @@ scope Test_Oracle_Canarias_W2CA09_Prep_Mixed_Positive_And_Negative:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Canarias_W2CA09_Prep_Three_Properties_Rounding_Per_Property:
+declaration scope Test_Oracle_Canarias_W2CA09_Prep_Three_Properties_Single_Rounding:
   output result scope Canarias_landlord_expense_deductions.CanariasRentalPropertyPreparationDeduction
-scope Test_Oracle_Canarias_W2CA09_Prep_Three_Properties_Rounding_Per_Property:
-  # Tres inmuebles con 333,33 cada uno: 0,10 × 333,33 = 33,333, que redondea a 33,33
-  # por inmueble; 33,33 × 3 = 99,99. Sumar en decimal y convertir una vez daría
-  # 99,999 → $100.00 (duda abierta en el cierre, §1.2).
+scope Test_Oracle_Canarias_W2CA09_Prep_Three_Properties_Single_Rounding:
+  # Tres inmuebles con 333,33 cada uno: 0,10 × 333,33 = 33,333 por inmueble y el total
+  # exacto es 3 × 33,333 = 99,999, que se convierte a `money` una sola vez y da
+  # $100.00 (ADR 003 §3.c.1 y §3.d.1). Redondear cada finca antes de sumar daría
+  # 33,33 × 3 = $99.99, un céntimo por debajo del total exacto.
   definition result.rented_properties equals
       [Canarias_landlord_expense_deductions.CanariasRentedPropertyExpense { -- deductible_expenses: $333.33 -- ownership_share: 1.0 };
        Canarias_landlord_expense_deductions.CanariasRentedPropertyExpense { -- deductible_expenses: $333.33 -- ownership_share: 1.0 };
        Canarias_landlord_expense_deductions.CanariasRentedPropertyExpense { -- deductible_expenses: $333.33 -- ownership_share: 1.0 }]
-  assertion result.rental_property_preparation_deduction = $99.99
+  assertion result.rental_property_preparation_deduction = $100.00
 ```
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Canarias_W2CA09_Prep_Two_Properties_Rounding_Per_Property:
+declaration scope Test_Oracle_Canarias_W2CA09_Prep_Two_Properties_Single_Rounding:
   output result scope Canarias_landlord_expense_deductions.CanariasRentalPropertyPreparationDeduction
-scope Test_Oracle_Canarias_W2CA09_Prep_Two_Properties_Rounding_Per_Property:
-  # Dos inmuebles con 1.234,56 cada uno: 0,10 × 1.234,56 = 123,456 → 123,46 por
-  # inmueble; 123,46 × 2 = 246,92. La conversión única sobre la suma daría 246,912 →
-  # $246.91, un céntimo menos.
+scope Test_Oracle_Canarias_W2CA09_Prep_Two_Properties_Single_Rounding:
+  # Dos inmuebles con 1.234,56 cada uno: 0,10 × 1.234,56 = 123,456 y el total exacto
+  # es 2 × 123,456 = 246,912, que se convierte una sola vez y da $246.91. Redondear
+  # cada finca antes de sumar daría 123,46 × 2 = $246.92, un céntimo por encima.
   definition result.rented_properties equals
       [Canarias_landlord_expense_deductions.CanariasRentedPropertyExpense { -- deductible_expenses: $1,234.56 -- ownership_share: 1.0 };
        Canarias_landlord_expense_deductions.CanariasRentedPropertyExpense { -- deductible_expenses: $1,234.56 -- ownership_share: 1.0 }]
-  assertion result.rental_property_preparation_deduction = $246.92
+  assertion result.rental_property_preparation_deduction = $246.91
 ```
 
 ## 3. Casos — Art. 15 quater (`CanariasRentDefaultInsuranceDeduction`)
@@ -748,7 +752,7 @@ scope Test_Oracle_Canarias_W2CA09_Both_Scopes_Same_Amounts:
 
 | Clase de entrada | Casos |
 | :--- | :--- |
-| `empty_and_singleton_list` | `Prep_Empty_List`, `Prep_Singleton_Zero_Expenses`, `Prep_Two_Properties_Both_Capped`, `Prep_Three_Properties_Rounding_Per_Property` |
+| `empty_and_singleton_list` | `Prep_Empty_List`, `Prep_Singleton_Zero_Expenses`, `Prep_Two_Properties_Both_Capped`, `Prep_Three_Properties_Single_Rounding` |
 | `negative_money` | `Prep_Negative_Expenses`, `Prep_Mixed_Positive_And_Negative`, `Ins_Negative_Premiums` |
 | `zero_divisor` | `Prep_Prorate_Zero_Share`, `Ins_Zero_Premiums_And_Zero_Rent`, `Ins_Monthly_Rent_Zero` |
 
