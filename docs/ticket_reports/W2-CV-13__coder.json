@@ -18,18 +18,18 @@
     },
     {
       "article": "4.Dos, segundo inciso",
-      "summary": "El 30 por cien acota la base de la deducción y no la deducción ya calculada: con 10.000,00 euros donados y un tope de 400,00 euros la deducción es 50,00 + 0,25 × 150,00 = 87,50 euros y no 400,00. El tope llega ya calculado por `ValenciaDonationsBaseLimit` (W2-CV-14) y el módulo solo lo compara con la donación.",
+      "summary": "El 30 por cien acota la base de la deducción y no la deducción ya calculada: con 10.000,00 euros donados y un tope de 400,00 euros la deducción es 50,00 + 0,25 × 150,00 = 87,50 euros y no 400,00. El tope llega ya calculado por `ValenciaDonationsBaseLimit` (W2-CV-14) y el módulo solo lo compara con la base de la deducción.",
       "adr": "003"
     },
     {
       "article": "4.Dos, segundo inciso",
-      "summary": "El tope no alcanza a la letra p): el inciso enumera «los números 2 y 3 de la letra q, la letra r y la letra s» y la letra p) queda fuera. `donations_base_limit` permanece en el contrato porque lo congela la especificación, pero el scope de la letra p) no lo aplica y el intérprete avisa de que no contribuye a la salida.",
-      "adr": null
+      "summary": "El tope no alcanza a la letra p): el inciso enumera «los números 2 y 3 de la letra q, la letra r y la letra s» y la letra p) queda fuera. El recongelado del ADR 005 §21 retira `donations_base_limit` del contrato de ese scope, que calcula 20 % × 250,00 + 25 % × 750,00 = 237,50 euros sobre 1.000,00 donados.",
+      "adr": "005"
     },
     {
       "article": "4.Uno.q, números 1 y 2",
-      "summary": "`donation_value` agrega el valor de las donaciones de bienes del número 1 y las cantidades dinerarias del número 2, y el tope del apartado Dos solo alcanza al número 2; como la interfaz congelada no separa los dos números, el tope se aplica al agregado, lectura que nunca reconoce más base de la que la ley permite. La limitación queda como duda de cierre.",
-      "adr": null
+      "summary": "La base del scope es `in_kind_donation_value + min(cash_donation_value, donations_base_limit)`, con cada sumando acotado en `$0`, y la escala del 20 % / 25 % se aplica una sola vez sobre la suma en `decimal` con una única conversión a `money` (ADR 005 §21 y ADR 003 §3.c.1): 1.000,00 de bienes y 1.000,00 de dinero con un tope de 500,00 dan 362,50 euros sobre una base de 1.500,00.",
+      "adr": "005"
     },
     {
       "article": "4.Uno.p y 4.Uno.q",
@@ -60,53 +60,48 @@
   "open_doubts": [
     {
       "article": "4.Uno.q, números 1 y 2",
-      "summary": "La especificación congelada da un único `donation_value` para los números 1 (donación de bienes, sin tope) y 2 (cantidades dinerarias, con el tope del 30 por cien del apartado Dos), así que el módulo no puede acotar solo la parte del número 2 y hoy aplica el tope al agregado: con una donación de bienes de 5.000,00 euros y un tope de 1.000,00 la deducción sale 237,50 cuando la letra q).1 da 1.237,50. Ninguna lectura del texto cabe con una sola entrada —no aplicar el tope deja sin tope el número 2— y separar los dos supuestos exige una segunda entrada y una nueva congelación del Planner (precedente: ADR 005 §19, recongelado de W2-CV-07). Es una duda que exige ADR y que deja la lectura actual como provisional.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "Resuelta por ADR 005 §21 (recongelado): la `catala-metadata` separa el número 1 (`in_kind_donation_value`, sin el tope del apartado Dos) del número 2 (`cash_donation_value`, acotado por `donations_base_limit`) y el módulo aplica la escala una sola vez sobre la suma. El tope ya no alcanza al valor de los bienes donados.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "4.Dos, segundo inciso",
-      "summary": "El bloque `base_y_limite_art_4_dos` de los `source_lines` del ticket apunta a las líneas 764 a 766 del fichero fijado, que reproducen la fórmula del límite de la letra ae) y no el tope de estas deducciones; el tope aplicado se toma del segundo inciso del apartado Dos (línea 772), que se transcribe en el módulo. Resuelta por el texto fijado: el tope de la letra q) está en la línea 772 y la cita del backlog es un desliz de referencias que el Planner debe corregir sin tocar la `catala-metadata`.",
+      "summary": "Resuelta por ADR 005 §21 (recongelado): el bloque `base_y_limite_art_4_dos` de los `source_lines` del ticket apunta ahora a la línea 772 del fichero fijado, que es el segundo inciso del apartado Dos y el precepto que acota la base de los números 2 y 3 de la letra q).",
       "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "4.Uno.p",
-      "summary": "El comentario de la `catala-metadata` congelada describe el tope del 30 por cien como aplicable a la letra p), mientras que el segundo inciso del apartado Dos no la enumera. El módulo sigue el texto legal (letra p) sin tope) y por eso la entrada `donations_base_limit` queda sin uso en ese scope. Resuelta por el art. 4.Dos, segundo inciso, y la nota 2 de la ficha del ticket («la letra p) y el número 1 de la letra q no llevan ese tope, y así se declara»): el comentario es una paráfrasis del Planner y el aviso «Unused variable» es el efecto esperado de una entrada que la especificación congela en el contrato.",
+      "summary": "Resuelta por ADR 005 §21 (recongelado): el segundo inciso del apartado Dos no enumera la letra p), de modo que `ValenciaEcologicalDonationsDeduction` pierde la entrada `donations_base_limit` y su base no se acota al 30 por cien de la base liquidable; el comentario de la `catala-metadata` y la nota del backlog dicen ya lo mismo.",
       "severity": "baja",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_valencia_ecological_and_heritage_donations.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
       "status": "ok",
-      "duration_seconds": 207.77
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_ecological_and_heritage_donations.catala_en.md",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_valencia_ecological_and_heritage_donations.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.41
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_valencia_ecological_and_heritage_donations.catala_en.md",
       "status": "ok",
-      "duration_seconds": 1.73
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_contracts.py",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_valencia_ecological_and_heritage_donations.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.39
+      "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "python3 scripts/check_repo.py --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 0.28
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-13 --role coder",
-      "status": "ok",
-      "duration_seconds": 0.14
+      "duration_seconds": null
     }
   ]
 }

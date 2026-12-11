@@ -19,7 +19,7 @@ del apartado Dos.
 
 El *scope* del módulo es la `catala-metadata` congelada por el Planner
 (`docs/wave2_backlog/comunitat_valenciana.json`, ticket `W2-CV-13`, huella
-`f952cc57a78aa221ee5443b70d4ea8ac09486652ddd48a7cb15e44732916744b`) y se reproduce aquí completa y
+`dfe1cc0adda0d4119def0ef392e487a8d59cd155cff4dfc501f41b5b136796b3`) y se reproduce aquí completa y
 sin cambios:
 
 ```catala-metadata
@@ -82,20 +82,18 @@ Decisiones de modelado que la letra del artículo no cierra y que se aplican aqu
 3. **El tope no alcanza ni a la letra p) ni al número 1 de la letra q).** El segundo inciso del
    apartado Dos enumera «los números 2 y 3 de la letra q, la letra r y la letra s»: la letra p) y el
    número 1 de la letra q) quedan fuera de la enumeración y su base no se acota al 30 por cien. El
-   módulo lo declara así: `donations_base_limit` entra en el contrato de las tres deducciones porque
-   lo congela la especificación y lo publica W2-CV-14, pero el *scope* de la letra p) no lo aplica
-   (test `Test_W2CV13_Coder_P_Sin_Tope_Del_Apartado_Dos`, que fuerza un tope de `$0.00` y obtiene la
-   misma deducción). El comentario de la `catala-metadata` que acompaña a esa entrada es una
-   paráfrasis del Planner y no altera el texto del precepto. De ahí el aviso del intérprete
-   «Unused variable: donations_base_limit» en el *scope* de la letra p): es el efecto esperado de una
-   entrada que la especificación congela en el contrato y que la ley no impone a esta letra.
-4. **Los números 1 y 2 de la letra q) comparten un único importe de base en la especificación
-   congelada.** `donation_value` agrega el valor de las donaciones de bienes del número 1 y el de las
-   cantidades dinerarias del número 2, y el tope del apartado Dos solo alcanza al número 2. Como la
-   interfaz congelada no separa los dos números, el módulo aplica el tope al agregado —la lectura que
-   nunca reconoce más base de la que la ley permite— y la limitación se abre como duda en el cierre
-   del ticket (severidad media, sin `needs_adr`). Separarla exigiría una segunda entrada y, por
-   tanto, una nueva congelación del Planner.
+   recongelado del ADR 005 §21 lo lleva al contrato: el *scope* de la letra p) ya no recibe
+   `donations_base_limit` y el número 1 entra entero en el *scope* de la letra q). Los dos casos se
+   fijan en los tests `Test_W2CV13_Coder_P_Sin_Tope_Del_Apartado_Dos` y
+   `Test_W2CV13_Coder_Q12_Tope_Cero_Sin_Bienes_Donados`.
+4. **El tope acota solo el número 2 y la escala se aplica una vez sobre la suma de los dos
+   números.** El número 1 entra por `in_kind_donation_value` sin tope y el número 2 por
+   `cash_donation_value` acotado por `donations_base_limit`, cada sumando con suelo en `$0`; la
+   escala del 20 por ciento para los primeros 250 euros y del 25 por ciento para el resto se aplica
+   una sola vez sobre `in_kind_donation_value + min(cash_donation_value, donations_base_limit)`, en
+   `decimal` y con una única conversión a `money` (ADR 005 §21 y ADR 003 §3.c.1). Caso de control:
+   1.000,00 euros de bienes donados y 1.000,00 de cantidades dinerarias con un tope de 500,00 dan
+   una base de 1.500,00 y 50,00 + 312,50 = **362,50** euros.
 5. **Suelo en `$0` en las entradas y en las salidas (ADR 003 §4.1).** Una donación, un valor o un
    tope negativos son datos fuera de dominio de quien llama (ADR 003 §4.4): una deducción en cuota
    es una minoración y no puede valer menos que cero. La base se acota con `Money.max of $0, (…)` y
@@ -118,14 +116,15 @@ Decisiones de modelado que la letra del artículo no cierra y que se aplican aqu
    20/2018 (letra q), el destino de la donación a programas de conservación, reparación y
    restauración, y la certificación del apartado Tres con los ocho extremos que enumera, incluido el
    número de identificación del bien donado, son condiciones y valoraciones del expediente, no
-   importes: el llamador entrega en `donation_amount`, `donation_value` y `conservation_amount` solo
-   las cantidades que las cumplen, ya valoradas. El requisito temporal —donaciones «efectuadas
-   durante el período impositivo»— viaja en el mismo hecho acreditado.
-10. **Ninguno de los apartados de ADR que nombran la Comunitat Valenciana resuelve estas letras.** El
-    ADR 005 §12 a §19 trata la custodia en guarderías, la contratación indefinida, los descendientes a
-    cargo, el riesgo de despoblamiento, la base del art. 77.1.a), la letra u), el cómputo de 183 días,
-    el arrendamiento anterior y los ascendientes con discapacidad; las letras p) y q) no tienen
-    ambigüedad propia y se modelan con la letra del BOE y las convenciones del ADR 003.
+   importes: el llamador entrega en `donation_amount`, `in_kind_donation_value`,
+   `cash_donation_value` y `conservation_amount` solo las cantidades que las cumplen, ya valoradas.
+   El requisito temporal —donaciones «efectuadas durante el período impositivo»— viaja en el mismo
+   hecho acreditado.
+10. **El ADR 005 §21 fija lo que las letras p) y q) no decían por sí mismas.** El recongelado del
+    apartado Dos alcanza solo a «los números 2 y 3 de la letra q, la letra r y la letra s»: de ahí
+    que la letra p) pierda el tope y que el número 1 de la letra q) entre sin acotar. El resto del
+    modelo sigue la letra del BOE y las convenciones del ADR 003; los demás apartados del ADR 005
+    que nombran la Comunitat Valenciana (§12 a §20) tratan otras letras del artículo.
 
 ## Artículo 4. Uno. Letra p).
 
@@ -156,10 +155,10 @@ El tope de la base de las deducciones de la letra q) se toma del segundo inciso 
 
 Dos. La aplicación de las deducciones recogidas en las letras j, k, l, m y o del apartado uno precedente requerirá que el importe comprobado del patrimonio del contribuyente al finalizar el periodo impositivo exceda del valor que arrojase su comprobación al comienzo del mismo en, al menos, la cuantía de las inversiones realizadas. A estos efectos, no se computarán los incrementos o disminuciones de valor experimentados durante el citado periodo impositivo por los bienes que al final del mismo sigan formando parte del patrimonio del contribuyente. Asimismo, la base de las deducciones a las que se refieren los números 2 y 3 de la letra q, la letra r y la letra s del citado apartado uno no podrá superar el 30 por cien de la base liquidable del contribuyente.
 
-El bloque `base_y_limite_art_4_dos` de `source_lines` del ticket apunta a las líneas 764 a 766 del
-fichero fijado, que reproducen la fórmula del límite de la letra ae) y no son precepto de este
-ticket; el tope que sí rige los números 2 y 3 de la letra q) es el segundo inciso del apartado Dos
-que se acaba de transcribir. La divergencia se anota en las dudas del cierre.
+El bloque `base_y_limite_art_4_dos` de `source_lines` del ticket apunta a la línea 772 del fichero
+fijado, que es este segundo inciso del apartado Dos: es el precepto que acota al 30 por cien la base
+de los números 2 y 3 de la letra q) y el que deja fuera de la enumeración la letra p) y el número 1
+(ADR 005 §21).
 
 Las tres deducciones aplican los dos porcentajes del precepto sobre la base acotada: el 20 por ciento
 de los primeros 250 euros y el 25 por ciento del resto, con la cadena compuesta en `decimal` y una
@@ -171,7 +170,7 @@ scope ValenciaEcologicalDonationsDeduction:
   # acotado en `$0` porque una deducción en cuota es una minoración y no puede nacer de un importe
   # negativo fuera de dominio (ADR 003 §4.1 y §4.4, nota 5). La letra p) no está enumerada en el
   # segundo inciso del apartado Dos, así que su base no se acota al 30 por cien de la base
-  # liquidable y `donations_base_limit` no interviene en el cálculo (nota 3).
+  # liquidable y su contrato no recibe `donations_base_limit` (nota 3).
   definition deductible_donation equals
     Money.max of $0, donation_amount
 
@@ -193,15 +192,17 @@ scope ValenciaEcologicalDonationsDeduction:
 
 ```catala
 scope ValenciaHeritageDonationsDeduction:
-  # Art. 4.Uno.q), números 1 y 2: la base es el valor de las donaciones ya calificadas y valoradas
-  # por el llamador (nota 9), acotada al 30 por cien de la base liquidable porque el segundo inciso
-  # del apartado Dos enumera el número 2 de la letra q) (notas 2, 3 y 4) y en `$0` por la clase de
-  # entrada `negative_money` (ADR 003 §4.1, nota 5).
+  # Art. 4.Uno.q), números 1 y 2: la base es el valor de los bienes donados del número 1 más las
+  # cantidades dinerarias del número 2, ya calificadas y valoradas por el llamador (nota 9). Solo el
+  # número 2 se acota al 30 por cien de la base liquidable, porque el segundo inciso del apartado Dos
+  # no enumera el número 1 (notas 2, 3 y 4), y cada sumando se acota en `$0` por la clase de entrada
+  # `negative_money` (ADR 003 §4.1, nota 5).
   definition deductible_donation_value equals
     Money.max of $0,
-      (Money.min of
-        (Money.max of $0, donation_value),
-        (Money.max of $0, donations_base_limit))
+      ((Money.max of $0, in_kind_donation_value)
+        + (Money.min of
+          (Money.max of $0, cash_donation_value),
+          (Money.max of $0, donations_base_limit)))
 
   # Art. 4.Uno.q): «el 20 por ciento para los primeros 250 euros», compuesto en `decimal` (nota 1).
   definition first_bracket_amount equals
