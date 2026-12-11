@@ -1,0 +1,134 @@
+{
+  "ticket_id": "W2-AN-09",
+  "role": "coder",
+  "module": "Andalucia_company_investment_deduction",
+  "thresholds_verified": [
+    "$4,000.00",
+    "$12,000.00",
+    "40 %",
+    "tres años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "20.1, 20.2 y 20.4",
+      "summary": "Dos bases separadas en la entrada y dos topes independientes: min(20 % x base general; 4.000) + min(50 % x base universitaria; 12.000). El Manual practico de Renta 2025 confirma que el limite de 12.000 euros es independiente del general de 4.000. Caso de control probado: 30.000 + 30.000 dan 16.000,00 euros y no 12.000,00.",
+      "adr": "005"
+    },
+    {
+      "article": "20.1, 20.2 y 20.4",
+      "summary": "Redondeo unico: cada sumando se compone en decimal con su tope y la suma se convierte a money una sola vez con `$1.00 * (...)`. Con bases de 1.000,03 y 30,01 el resultado es 215,01 y no 215,02, que es lo que darian dos conversiones.",
+      "adr": "003"
+    },
+    {
+      "article": "20.2 y 20.4",
+      "summary": "Los topes de 4.000 y 12.000 euros no se comparan con nada: entran como `Decimal.min` sobre la misma cadena en decimal (4000.0 y 12000.0), son importes legales sin fraccion de centimo y no hay redondeo previo del producto. Cortan el sumando, no el total: la deduccion puede superar los 4.000 euros.",
+      "adr": "003"
+    },
+    {
+      "article": "20",
+      "summary": "La deduccion se acota en `$0` despues de la suma, que es donde cierra la cadena. Con bases de -1.000,00 y 10.000,00 la deduccion es 4.800,00 y no 5.000,00; con las dos bases negativas es 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "20.3 a) a e) y 20.4",
+      "summary": "Los cinco requisitos del apartado 3 son un hecho acreditado del llamador (`requirements_met`): el contrato congelado no recibe el porcentaje de participacion poseido ni las fechas de suscripcion y mantenimiento, de modo que el 40 por ciento y los tres anos no se comparan en el modulo. El apartado 4 exige «los mismos requisitos de los apartados anteriores», asi que el hecho cubre tambien la base del 50 por ciento.",
+      "adr": "003"
+    },
+    {
+      "article": "20.3",
+      "summary": "Regla general de importe `$0` y una sola `exception` con la condicion positiva `requirements_met`: el texto no establece prelacion entre las letras del apartado 3 y ninguna condicion negativa silencia un Conflict.",
+      "adr": "003"
+    },
+    {
+      "article": "20.1",
+      "summary": "La forma social (anonima, anonima laboral, de responsabilidad limitada, limitada laboral o cooperativa) y el origen de la inversion (constitucion o ampliacion de capital) son precondiciones del llamador: el contrato congelado no las recibe como entradas y el modulo no inventa ninguna. Por la misma razon las bases llegan ya acotadas al ejercicio, sin fechas de suscripcion.",
+      "adr": "003"
+    },
+    {
+      "article": "20",
+      "summary": "El articulo no prorratea la deduccion entre declarantes ni la declara incompatible con otra: los dos topes son del contribuyente que invierte. La aplicacion a la cuota liquida autonomica y la suma con las demas deducciones son del ticket de cierre W2-AN-12 (Andalucia_tax_liability).",
+      "adr": null
+    },
+    {
+      "article": "20 y 60",
+      "summary": "El deber de justificacion documental del art. 60 no se modela: es una obligacion de acreditacion y no una magnitud de la deduccion, y el ticket solo fija el art. 20.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "20.4",
+      "summary": "El Manual 2025 (ADR 005 §1) habla del limite general de 4.000 euros «establecido para el resto de las inversiones», lo que sugiere que la inversion en una sociedad universitaria no computa tambien en la base general. El contrato congelado recibe las dos bases por separado y el modulo no puede verificar que sean disjuntas: si el llamador pone los mismos euros en las dos, la deduccion se practica dos veces. Falta contraste con un caso de Renta WEB o una nota del Planner que fije la exclusion.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "20.3.a)",
+      "summary": "El 40 por ciento se computa con la participacion del contribuyente sumada a la de su conyuge y parientes hasta el tercer grado «durante ningun dia del ano natural», y el modulo no recibe el porcentaje ni el parentesco: viaja dentro de `requirements_met`. Si la auditoria quiere trazar ese umbral, el contrato necesita la participacion computada y el numero de dias por encima del 40 por ciento.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "20.3.b) y 20.3.e).3.º y 4.º",
+      "summary": "El mantenimiento de la participacion tres anos y la plantilla media con los veinticuatro meses de contrato se acreditan antes de la deduccion, como el resto del apartado 3. El texto no regula aqui la perdida del beneficio si el requisito se incumple despues (a diferencia del art. 5.Once gallego, que lo dice expresamente): si el Planner quiere modelar esa devolucion, hace falta una entrada nueva.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "20",
+      "summary": "En tributacion conjunta con dos conyuges inversores el articulo no dice si el tope de 4.000 euros (o el de 12.000) es por contribuyente o por declaracion: el scope calcula una aportacion y el llamador compone las dos. Falta contraste con el Manual practico de Renta 2025 o con Renta WEB para fijar la lectura de la conjunta.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 55.77
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_andalucia_company_investment_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 12.76
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_andalucia_company_investment_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 16.93
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_andalucia_company_investment_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.1
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_andalucia_company_investment_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 13.33
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 45.15
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.27
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.85
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AN-09 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.13
+    }
+  ]
+}
