@@ -26,6 +26,12 @@ deducciones estándar y lo deja en `high` donde hay cálculo fino (escalas, mín
 o en cuanto un ticket reintenta; `--cache-nix-env` evalúa el devShell **una vez** con
 `nix print-dev-env` y reutiliza su entorno en cada `verify-scope` y cada `cross_check_wave2.py`.
 
+Reparto entre máquinas (`--ccaa` / `--exclude-ccaa`): la Oleada 2B se puede partir entre
+`dev-machine` (x86_64-linux) y Luffy (aarch64-darwin, macOS nativo). Cada comunidad la lleva
+exactamente una máquina; los comandos están en `docs/LUFFY.md`. Un slug que no esté en
+`docs/wave2_backlog/*.json` o un solape entre las dos listas es un error de argumentos (código 2).
+Las opciones van **después** del subcomando (`status --ccaa …`).
+
 Limpieza de worktrees (`--cleanup-worktrees` / `--no-cleanup-worktrees`): por defecto se activa con
 `--auto-merge`. Al integrar un ticket en la base se borran los worktrees de los dos roles con
 `git worktree remove --force` y sus ramas temporales con `git branch -d` (nunca `-D`: si la rama no
@@ -261,6 +267,14 @@ class NixEnvironment:
     deja un `nix` de guardia en `_target/nix-bin/` que reenvía `nix develop --command X` a `X` con
     ese entorno ya resuelto. Cualquier otro uso de `nix` se delega al binario real, y si
     `print-dev-env` falla se sigue con el `nix develop` de siempre (fallback limpio).
+
+    Detalle que costó siete tickets escalados en falso: `nix print-dev-env --json` devuelve el
+    entorno **antes** de ejecutar el `shellHook` de `flake.nix`. Su `PATH` no lleva
+    `${packages.catala-ocamlc}/bin`, o sea el `ocamlc` envuelto que expone `zarith`; sin él,
+    `clerk test` falla en los tres backends con «0 fallidos de 0 (—)» y el cruce ciego culpa al
+    agente. Por eso el `PATH` se toma de `nix develop --command printenv PATH`, que sí pasa por el
+    hook, y si esa consulta falla **no se cachea**: servir un `PATH` sin `catala-ocamlc` es peor que
+    ir despacio con `nix develop` en cada cruce.
     """
 
     root: Path = ROOT
@@ -390,7 +404,8 @@ class NixEnvironment:
         """Línea de log: qué se cacheó o por qué no se pudo."""
         if self.ready:
             return (
-                f"devShell cacheado con `nix print-dev-env`: {len(self.variables)} variable(s) y "
+                f"devShell cacheado con `nix print-dev-env`: {len(self.variables)} variable(s), "
+                f"`PATH` del `shellHook` (con el `ocamlc` de `catala-ocamlc`) y "
                 f"`nix develop --command` resuelto sin re-evaluar el flake ({self.shim_dir})"
             )
         return "devShell sin cachear: " + ("; ".join(self.problems) or "sin motivo declarado")
@@ -567,6 +582,74 @@ def discover(root: Path = ROOT) -> Discovery:
             if problems:
                 discovery.not_frozen[ticket_id] = problems
     return discovery
+
+
+# --------------------------------------------------------------------------------------------
+# Reparto por comunidad (dos máquinas, una mitad del backlog cada una)
+# --------------------------------------------------------------------------------------------
+
+
+def ccaa_selection_problems(
+    discovery: Discovery, include: Sequence[str] = (), exclude: Sequence[str] = ()
+) -> list[str]:
+    """Errores del reparto pedido con `--ccaa` / `--exclude-ccaa`.
+
+    Se validan las dos cosas que sí puede equivocar quien reparte el trabajo entre máquinas: un
+    slug que no existe (una errata dejaría una cola vacía sin avisar, o tickets sin lanzar para
+    siempre) y un solape entre las dos listas (el mismo ticket en las dos máquinas, que es justo la
+    colisión que el reparto tiene que evitar).
+    """
+    available = discovery.ccaa_order()
+    problems: list[str] = []
+    for option, slugs in (("--ccaa", include), ("--exclude-ccaa", exclude)):
+        unknown = sorted({slug for slug in slugs if slug and slug not in available})
+        if unknown:
+            problems.append(
+                f"{option} con comunidades que no están en docs/wave2_backlog/*.json: "
+                + ", ".join(unknown)
+                + (f". Disponibles: {', '.join(available)}" if available else ". No hay ninguna")
+            )
+    overlap = sorted({slug for slug in include if slug} & {slug for slug in exclude if slug})
+    if overlap:
+        problems.append(
+            "--ccaa y --exclude-ccaa se solapan en: "
+            + ", ".join(overlap)
+            + " (el mismo ticket no puede estar en las dos máquinas)"
+        )
+    return problems
+
+
+def filter_discovery(
+    discovery: Discovery, include: Sequence[str] = (), exclude: Sequence[str] = ()
+) -> Discovery:
+    """Descubrimiento reducido a las comunidades del reparto.
+
+    `integrated` se conserva entero a propósito: un ticket integrado en `main` está hecho aunque su
+    comunidad la lleve la otra máquina, y contarlo como pendiente bloquearía un `depends_on` que ya
+    no existe. Lo que se filtra son los tickets a lanzar y sus problemas de congelación.
+    """
+    included = {slug for slug in include if slug}
+    excluded = {slug for slug in exclude if slug}
+    filtered = Discovery(integrated=set(discovery.integrated), problems=list(discovery.problems))
+    for ticket_id, ticket in discovery.tickets.items():
+        if included and ticket.ccaa not in included:
+            continue
+        if ticket.ccaa in excluded:
+            continue
+        filtered.tickets[ticket_id] = ticket
+        if ticket_id in discovery.not_frozen:
+            filtered.not_frozen[ticket_id] = discovery.not_frozen[ticket_id]
+    return filtered
+
+
+def selection_label(include: Sequence[str] = (), exclude: Sequence[str] = ()) -> str:
+    """Texto del reparto para la cabecera del plan (`""` si no se reparte nada)."""
+    parts: list[str] = []
+    if any(include):
+        parts.append("solo " + ", ".join(slug for slug in include if slug))
+    if any(exclude):
+        parts.append("todas menos " + ", ".join(slug for slug in exclude if slug))
+    return " · ".join(parts)
 
 
 # --------------------------------------------------------------------------------------------
@@ -946,6 +1029,11 @@ class T3Runner:
        rama derivada de la anterior (el trabajo del worktree viaja porque la base es la rama).
     3. `--option` exige `--provider` y `--model`, y se repite por cada opción; aquí solo se toca
        `thinking` (`mode` se queda en el valor por defecto del modelo).
+    4. **No hay `thread archive`**: `t3 thread --help` en `dev-machine` (v0.1.15) solo lista `list`,
+       `start`, `send` y `show`, y `t3 --help` no ofrece ningún subcomando de archivado. Cerrar un
+       ticket no puede archivar sus hilos desde aquí, así que no se expone `--archive-threads` (sería
+       un flag que promete algo que el binario no hace): los hilos se archivan a mano en la interfaz
+       de T3 y lo que se libera desde la cola es el worktree (`--cleanup-worktrees`).
 
     `--wait` bloquea hasta que el agente termina, así que `wait()` no hace falta en el camino
     normal: se usa para resolver la ruta del worktree y para confirmar que el hilo quedó ocioso.
@@ -1578,6 +1666,8 @@ class Wave2Queue:
         worktrees: WorktreeFactory | None = None,
         thinking_policy: str = DEFAULT_THINKING_POLICY,
         nix: NixEnvironment | None = None,
+        ccaa: Sequence[str] = (),
+        exclude_ccaa: Sequence[str] = (),
         cleanup_worktrees: bool = True,
         log: Callable[[str], None] = print,
     ):
@@ -1613,6 +1703,8 @@ class Wave2Queue:
         self.worktrees = worktrees or WorktreeFactory(root, run=run, base=base)
         self.thinking_policy = thinking_policy
         self.nix = nix if nix is not None else NixEnvironment(root)
+        self.ccaa = tuple(slug for slug in ccaa if slug)
+        self.exclude_ccaa = tuple(slug for slug in exclude_ccaa if slug)
         # Sin `--cleanup-worktrees` los worktrees se quedan (el disco libre de `dev-machine` no
         # aguanta 15 checkouts vivos). Un ticket escalado los conserva siempre: hacen falta para
         # inspeccionarlo.
@@ -1628,9 +1720,15 @@ class Wave2Queue:
 
     # -- plan y reanudación -------------------------------------------------------------------
 
+    def discovery(self) -> Discovery:
+        """Backlog descubierto, reducido al reparto de `--ccaa`/`--exclude-ccaa`."""
+        return filter_discovery(
+            discover(self.root), include=self.ccaa, exclude=self.exclude_ccaa
+        )
+
     def plan(self) -> Plan:
-        """Plan de cola sobre el backlog real y el estado persistente."""
-        return plan_of(discover(self.root), self.state)
+        """Plan de cola sobre el backlog real, el reparto pedido y el estado persistente."""
+        return plan_of(self.discovery(), self.state)
 
     def resume(self) -> list[str]:
         """Devuelve a `READY` los tickets que quedaron en vuelo: un corte no los pierde."""
@@ -2212,6 +2310,7 @@ def format_plan(
     limit: int = 20,
     thinking_policy: str = DEFAULT_THINKING_POLICY,
     nix_line: str = "",
+    scope: str = "",
 ) -> list[str]:
     """Plan de cola en texto: totales, tabla por comunidad y la cola lista para lanzar."""
     total = len(plan.rows)
@@ -2223,7 +2322,8 @@ def format_plan(
     crossed = plan.count(*DONE_STATUSES)
     thinking = thinking_plan(plan, thinking_policy)
     lines = [
-        f"Cola de la Oleada 2 · {total} tickets en docs/wave2_backlog/*.json",
+        f"Cola de la Oleada 2 · {total} tickets en docs/wave2_backlog/*.json"
+        + (f" · reparto: {scope}" if scope else ""),
         f"  ya integrados: {integrated} · listos (Ready): {ready} · "
         f"bloqueados por depends_on: {blocked}",
         f"  sin congelar: {frozen} · escalados a Opus: {escalated} · "
@@ -2318,12 +2418,32 @@ def format_status(state: QueueState, plan: Plan | None = None) -> list[str]:
 # --------------------------------------------------------------------------------------------
 
 
-def cmd_dry_run(args: argparse.Namespace) -> int:
-    """Plan de cola real: no lanza agentes ni escribe estado."""
-    state = QueueState.load(state_path_of(args.root, args.state))
+def filtered_discovery(args: argparse.Namespace) -> tuple[Discovery | None, int]:
+    """Descubrimiento reducido al reparto pedido, con su código de salida.
+
+    Un slug desconocido o un solape entre `--ccaa` y `--exclude-ccaa` devuelve `(None, 2)`: una
+    errata en el reparto no puede convertirse en una cola vacía silenciosa (el ticket que nadie
+    lanza se queda sin implementar y nadie se entera hasta el cierre de la oleada).
+    """
     discovery = discover(args.root)
     for problem in discovery.problems:
         print(f"AVISO: {problem}", file=sys.stderr)
+    include = tuple(getattr(args, "ccaa", ()) or ())
+    exclude = tuple(getattr(args, "exclude_ccaa", ()) or ())
+    problems = ccaa_selection_problems(discovery, include, exclude)
+    if problems:
+        for problem in problems:
+            print(f"ERROR: {problem}", file=sys.stderr)
+        return None, 2
+    return filter_discovery(discovery, include=include, exclude=exclude), 0
+
+
+def cmd_dry_run(args: argparse.Namespace) -> int:
+    """Plan de cola real: no lanza agentes ni escribe estado."""
+    state = QueueState.load(state_path_of(args.root, args.state))
+    discovery, code = filtered_discovery(args)
+    if discovery is None:
+        return code
     try:
         plan = plan_of(discovery, state)
     except ValueError as error:
@@ -2341,27 +2461,49 @@ def cmd_dry_run(args: argparse.Namespace) -> int:
                 limit=args.limit,
                 thinking_policy=args.thinking_policy,
                 nix_line=nix_line,
+                scope=selection_label(
+                    tuple(getattr(args, "ccaa", ()) or ()),
+                    tuple(getattr(args, "exclude_ccaa", ()) or ()),
+                ),
             )
         )
     )
     print("")
     print("No se ha lanzado ningún agente. Para arrancar la flota:")
-    print(
+    fleet = (
         f"  python3 scripts/run_wave2_queue.py run --confirm --max-workers {args.max_workers} "
         f"--thinking-policy {args.thinking_policy}"
     )
+    for option, flag in (("ccaa", "--ccaa"), ("exclude_ccaa", "--exclude-ccaa")):
+        slugs = tuple(getattr(args, option, ()) or ())
+        if slugs:
+            fleet += f" {flag} {' '.join(slugs)}"
+    if getattr(args, "cleanup_worktrees", None) is not None:
+        fleet += " --cleanup-worktrees" if args.cleanup_worktrees else " --no-cleanup-worktrees"
+    print(fleet)
     return 0
 
 
 def cmd_status(args: argparse.Namespace) -> int:
-    """Estado persistente de la cola."""
+    """Estado persistente de la cola, reducido al reparto si se pidió uno."""
     state = QueueState.load(state_path_of(args.root, args.state))
+    discovery, code = filtered_discovery(args)
+    if discovery is None:
+        return code
     try:
-        plan = plan_of(discover(args.root), state)
+        plan = plan_of(discovery, state)
     except ValueError as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
-    print("\n".join(format_status(state, plan)))
+    view = QueueState(
+        path=state.path,
+        tickets={
+            ticket_id: ticket_state
+            for ticket_id, ticket_state in state.tickets.items()
+            if ticket_id in discovery.tickets
+        },
+    )
+    print("\n".join(format_status(view, plan)))
     return 0
 
 
@@ -2385,7 +2527,13 @@ def cmd_run(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 2
+    # El reparto se valida antes de lanzar nada: un slug mal escrito dejaría media oleada sin
+    # arrancar y la otra máquina creyendo que la cubre.
+    discovery, code = filtered_discovery(args)
+    if discovery is None:
+        return code
     state_path = state_path_of(args.root, args.state)
+    cleanup = cleanup_requested(args)
     queue = Wave2Queue(
         args.root,
         runner=T3Runner(args.root) if args.runner == "t3" else MockRunner(),
@@ -2398,6 +2546,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         auto_merge=args.auto_merge,
         thinking_policy=args.thinking_policy,
         nix=NixEnvironment(args.root, enabled=args.cache_nix_env),
+        ccaa=tuple(getattr(args, "ccaa", ()) or ()),
+        exclude_ccaa=tuple(getattr(args, "exclude_ccaa", ()) or ()),
         cleanup_worktrees=cleanup_requested(args),
     )
     resumed = queue.resume()
@@ -2416,6 +2566,38 @@ def cmd_run(args: argparse.Namespace) -> int:
         if outcome.status == "ESCALATE_OPUS":
             print(f"  ESCALATE_OPUS {outcome.ticket.id}: {'; '.join(outcome.reasons[:3])}")
     return 1 if counts.get("ESCALATE_OPUS") else 0
+
+
+def add_ccaa_arguments(parser: argparse.ArgumentParser, *, main: bool = False) -> None:
+    """Opciones del reparto por comunidad, válidas en `--dry-run`, `status` y `run`.
+
+    Se registran en el parser principal **y** en cada subcomando: en los subcomandos el valor por
+    defecto es `argparse.SUPPRESS`, así que no pisan lo que ya venía del principal y tanto
+    `--ccaa cantabria status` como `status --ccaa cantabria` hacen lo mismo.
+    """
+    default: object = () if main else argparse.SUPPRESS
+    parser.add_argument(
+        "--ccaa",
+        nargs="*",
+        default=default,
+        metavar="SLUG",
+        help=(
+            "lanza solo estas comunidades (reparto entre máquinas); p. ej. "
+            "`--ccaa cantabria castilla_la_mancha`. Un slug que no esté en "
+            "docs/wave2_backlog/*.json es un error"
+        ),
+    )
+    parser.add_argument(
+        "--exclude-ccaa",
+        nargs="*",
+        default=default,
+        metavar="SLUG",
+        dest="exclude_ccaa",
+        help=(
+            "lanza todas menos estas comunidades; es la otra mitad del reparto y no puede solaparse "
+            "con `--ccaa`"
+        ),
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -2468,12 +2650,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--limit", type=int, default=20, help="cuántos tickets de la cola lista se imprimen"
     )
+    add_ccaa_arguments(parser, main=True)
     sub = parser.add_subparsers(dest="cmd")
 
     p_status = sub.add_parser("status", help="estado persistente de la cola")
+    add_ccaa_arguments(p_status)
     p_status.set_defaults(func=cmd_status)
 
     p_run = sub.add_parser("run", help="lanza la flota (requiere --confirm)")
+    add_ccaa_arguments(p_run)
     p_run.add_argument("--confirm", action="store_true", help="confirma el lanzamiento")
     p_run.add_argument(
         "--runner",
