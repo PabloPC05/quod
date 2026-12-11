@@ -57,8 +57,44 @@ El Coder y el Oracle de W2-GA-08 modelaban `total_deduction` en `money`: el 15 %
 
 **Decisión:** toda la cadena —el 15 % y el prorrateo en cuatro— se arrastra en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.c.2, §3.c.3, §3.d.1 y AGENTS.md §5.4). Base de $0.90 → $0.03; $10,000.13 → $375.00 (no $375.01); $10,000.40 → $375.02 (medio céntimo exacto al alza). La `catala-metadata` de W2-GA-08 se recongela con `total_deduction` en `decimal` (huella `dcf22dac…4480ff`) y los casos del Oracle afectados se recalculan con el cálculo a la vista, anotados como recálculo de auditoría.
 
+### 8. Galicia, art. 5.Veinticinco: el tope de 105 euros y la beca son por descendiente
+
+El Oracle de W2-GA-14 escaló dos dudas con `needs_adr` sobre el contrato congelado, que recibía una
+sola base agregada y un solo contador:
+
+1. **Tope por descendiente.** El art. 5.Veinticinco.1 dice «La deducción tendrá como límite 105 euros
+   **por descendiente matriculado**», y el contrato solo permitía `min(15 % × base, 105 × n)`. Las dos
+   lecturas coinciden mientras ningún descendiente agote su tope y divergen cuando uno lo agota y otro
+   no: con dos descendientes y gastos de 1.000,00 y 100,00 euros, el agregado da 165,00 y el reparto
+   por descendiente `min(150,00; 105,00) + 15,00 = 120,00`.
+2. **Beca por descendiente.** El BOE dice «Esta deducción será incompatible con cualquier beca o ayuda
+   pública percibida en el periodo impositivo del que se trate que cubra [libros y material] y que se
+   refieran al mismo curso escolar», y remata que «las personas beneficiarias […] no podrán aplicar
+   esta deducción con respecto a los gastos correspondientes al mismo curso escolar». El Manual
+   práctico de Renta 2025 lo particulariza: «para cada descendiente consignará el importe satisfecho
+   con derecho a deducción y el número de personas con derecho a aplicarla» e «incompatible, para el
+   mismo descendiente». Con un único booleano, una beca de un hijo anulaba la deducción de los dos.
+
+**Decisión:** se modela el precepto por descendiente. La `catala-metadata` de W2-GA-14 se recongela con
+una estructura `GaliciaSchoolMaterialsExpense` (`deductible_expense`, `public_scholarship_for_same_school_year`)
+y una entrada `descendants content list of GaliciaSchoolMaterialsExpense`; el scope calcula
+`Σ desc. sin beca min(15 % × gasto, 105,00)` con suelo en `$0` (ADR 003 §4.1) y un solo redondeo por
+cada sumando (`Money.min` y `Money.max` sobre el producto ya compuesto, ADR 003 §3.d.1). Llegan solo los
+descendientes del apartado 2 (los que dan derecho al mínimo por descendientes), como ya exigía la spec.
+
+**Alcance del contrato:** los topes de gasto de la Orden de la Consellería de Hacienda de 26 de marzo
+de 2026 (300 euros por periodo impositivo y 150 euros en material escolar deportivo) y el prorrateo del
+apartado 3 son límites de la base y del llamador: la entrada es el gasto **ya acotado y atribuido**, y
+así se documenta en el comentario del campo.
+
+**Precisión de la renta per cápita:** `per_capita_family_income` pasa de `money` a `decimal` (ADR 003
+§3.c.2): el cociente se compara exacto con 30.000 euros y sin redondeo intermedio, de modo que
+90.000,01 / 3 = 30.000,003… no concede la deducción. Los casos del Oracle afectados por el reparto por
+descendiente se recalculan con el cálculo a la vista y se anotan como recálculo de auditoría. La huella
+nueva de la spec queda en `docs/wave2_backlog/galicia.json` (ticket `W2-GA-14` y `planner_freeze`).
+
 ## Consecuencias y pruebas asociadas (`tests/golden_aeat/`)
 
-- Los Coders y los Oracles de `W2-GA-04`, `W2-GA-02`, `W2-M-02`, `W2-M-03` y `W2-M-14` implementan y prueban estas reglas. Las notas de cada ticket remiten a este ADR.
+- Los Coders y los Oracles de `W2-GA-04`, `W2-GA-02`, `W2-M-02`, `W2-M-03`, `W2-M-14` y `W2-GA-14` implementan y prueban estas reglas. Las notas de cada ticket remiten a este ADR.
 - Los casos de frontera que piden estas decisiones son: 2 y 3 hijos (y 3 con categoría especial) en Galicia; base del art. 14 de Madrid con deducciones que superan la cuota (debe quedar en $0); y un descendiente fallecido en el mínimo autonómico.
 - Si un caso oficial contradice cualquiera de las decisiones 1, 3 o 4, este ADR pasa a «Reemplazado» y se corrige el módulo.
