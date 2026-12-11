@@ -21,7 +21,7 @@ Luffy (112 tickets), con la rama `feat/wave2b-luffy` **activa** en el checkout, 
 ```sh
 git switch feat/wave2b-luffy
 QUOD_CLERK_SLOTS=4 caffeinate -is python3 scripts/run_wave2_queue.py \
-  --max-workers 10 --base feat/wave2b-luffy run --confirm --auto-merge \
+  --max-workers 14 --base feat/wave2b-luffy run --confirm --auto-merge \
   --ccaa cantabria castilla_la_mancha castilla_y_leon extremadura illes_balears la_rioja murcia
 ```
 
