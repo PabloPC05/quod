@@ -196,6 +196,7 @@ _TESTS_BY_SHARD: dict[str, tuple[str, ...]] = {
         "test_state_gross_tax_is_monotone_in_the_general_base",
         "test_modelo100_core_identities",
         "test_modelo100_total_liability_is_state_plus_regional",
+        "test_modelo100_negative_additional_state_deductions_do_not_raise_the_liability",
         # ADR 004 §9: contrasta la mitad del art. 68 en las tres capas
         # (`State_deductions` de `lirpf_2026` y el cierre de Galicia y Madrid).
         "test_adr_004_9_article_68_halves_agree_across_layers",

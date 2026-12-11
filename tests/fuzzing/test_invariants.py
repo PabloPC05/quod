@@ -3423,11 +3423,9 @@ def test_adr_004_9_article_68_halves_agree_across_layers(aggregate, gross):
 
     El agregado entra sin signo porque es una suma de deducciones aplicadas y su dominio es
     el de los importes no negativos (ADR 003 §4.1), igual que en
-    `modelo100_state_return_inputs`. Con un agregado negativo —dato fuera de dominio—
-    `StateNetTaxLiability` no acota la mitad en `$0` y su cuota líquida supera la cuota
-    íntegra: 20.200,00 € de cuota y −20.000,00 € de agregado dan 30.200,00 €. `GaliciaTaxLiability`
-    sí la acota. Es una asimetría de la capa estatal fuera del dominio legal, no una
-    divergencia entre las dos mitades.
+    `modelo100_state_return_inputs`. Un agregado negativo —dato fuera de dominio— lo acotan
+    en `$0` tanto `StateNetTaxLiability` (desde `3a60190`) como `GaliciaTaxLiability`, de
+    modo que nunca sube la cuota líquida por encima de la íntegra.
     """
     legal_half = half_of(max(0, cents(aggregate)))
 

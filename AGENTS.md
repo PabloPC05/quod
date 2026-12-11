@@ -86,8 +86,11 @@ leyendo cada ley**, y cada ticket lo implementan en paralelo dos agentes que no 
    (10.000 ejemplos, 18 min) es solo del cierre de la Wave Gate; `ci` es el de GitHub Actions.
 10. **Redacción 2027 en las notas autonómicas.** Las leyes de Cataluña y de la Comunitat Valenciana
     traen la redacción con efectos 1 de enero de 2027 en notas «Téngase en cuenta»: se transcribe
-    solo la vigente en 2026 y la nota se excluye citándola. La Ley 9/2008 de deducciones de
-    Castilla-La Mancha no está en `legalize-es`: no se cita ni se inventa, se documenta como deuda.
+    solo la vigente en 2026 y la nota se excluye citándola; en la Comunitat Valenciana la escala de
+    2026 y la nota de 2027 entraron en el mismo commit, así que la escala se toma del cuerpo del
+    art. 2, nunca de la nota. Si la redacción 2027 entra en el cuerpo (Cataluña, art. 684-2), se usa
+    la instantánea `pre2027` del `MANIFEST`. La Ley 9/2008 de Castilla-La Mancha está derogada por la
+    Ley 8/2013, cuyos arts. 1 a 12 nonies recogen las deducciones (ver `sources/README.md`).
 11. **Glosario y símbolos.** Los nombres son los de `docs/GLOSSARY.md` (términos compartidos) y el
     inventario completo de símbolos está en `docs/SYMBOLS_INDEX.md`, autogenerado; un término nuevo
     se propone en `docs/glossary_proposals/<ticket>.md`.
