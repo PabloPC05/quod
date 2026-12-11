@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5396 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5436 |
 
 ## 1. Resumen por módulo
 
@@ -175,7 +175,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Extremadura_care_deductions` | `src/ccaa/2026/extremadura/extremadura_care_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
 | `Extremadura_deduction_limits` | `src/ccaa/2026/extremadura/extremadura_deduction_limits.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Extremadura_employment_and_widowhood_deductions` | `src/ccaa/2026/extremadura/extremadura_employment_and_widowhood_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
-| `Extremadura_patronage_donations_deduction` | `src/ccaa/2026/extremadura/extremadura_patronage_donations_deduction.catala_en.md` | 1 | 0 | 0 | — |
+| `Extremadura_patronage_donations_deduction` | `src/ccaa/2026/extremadura/extremadura_patronage_donations_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Extremadura_primary_housing_deductions` | `src/ccaa/2026/extremadura/extremadura_primary_housing_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Extremadura_relocation_deduction` | `src/ccaa/2026/extremadura/extremadura_relocation_deduction.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
 | `Extremadura_rural_housing_deductions` | `src/ccaa/2026/extremadura/extremadura_rural_housing_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
@@ -1950,14 +1950,14 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
 - internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
-- sub-scopes: —
+- sub-scopes: `art_75_minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `base_scale` (scope `Fiscal_math.ProgressiveScale`), `food_annuities_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `remaining_general_base_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
 
 **`CantabriaGrossTax`**
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
 - internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
-- sub-scopes: —
+- sub-scopes: `general_scale_scope` (scope `CantabriaGeneralScale`), `minimum_allocation_scope` (scope `CantabriaMinimumAllocation`), `savings_scale_scope` (scope `CantabriaSavingsScale`)
 - salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
 
 **`CantabriaMinimumAllocation`**
@@ -1971,7 +1971,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
 - internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
-- sub-scopes: —
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
 
 ### `Cantabria_sport_and_environment_deductions` — `src/ccaa/2026/cantabria/cantabria_sport_and_environment_deductions.catala_en.md`
@@ -2310,14 +2310,14 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
 - internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
-- sub-scopes: —
+- sub-scopes: `art_75_minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `base_scale` (scope `Fiscal_math.ProgressiveScale`), `food_annuities_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `remaining_general_base_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
 
 **`CastileLaManchaGrossTax`**
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
 - internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
-- sub-scopes: —
+- sub-scopes: `general_scale_scope` (scope `CastileLaManchaGeneralScale`), `minimum_allocation_scope` (scope `CastileLaManchaMinimumAllocation`), `savings_scale_scope` (scope `CastileLaManchaSavingsScale`)
 - salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
 
 **`CastileLaManchaMinimumAllocation`**
@@ -2331,7 +2331,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
 - internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
-- sub-scopes: —
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
 
 ### `CastileLaMancha_tax_liability` — `src/ccaa/2026/castilla_la_mancha/castilelamancha_tax_liability.catala_en.md`
@@ -2596,14 +2596,14 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
 - internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
-- sub-scopes: —
+- sub-scopes: `art_75_minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `base_scale` (scope `Fiscal_math.ProgressiveScale`), `food_annuities_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `remaining_general_base_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
 
 **`CastileAndLeonGrossTax`**
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
 - internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
-- sub-scopes: —
+- sub-scopes: `general_scale_scope` (scope `CastileAndLeonGeneralScale`), `minimum_allocation_scope` (scope `CastileAndLeonMinimumAllocation`), `savings_scale_scope` (scope `CastileAndLeonSavingsScale`)
 - salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
 
 **`CastileAndLeonMinimumAllocation`**
@@ -2617,7 +2617,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
 - internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
-- sub-scopes: —
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
 
 ### `CastileAndLeon_tax_liability` — `src/ccaa/2026/castilla_y_leon/castileandleon_tax_liability.catala_en.md`
@@ -3495,7 +3495,7 @@ Dependencias: `Fiscal_types`
 
 ### `Extremadura_patronage_donations_deduction` — `src/ccaa/2026/extremadura/extremadura_patronage_donations_deduction.catala_en.md`
 
-Dependencias: —
+Dependencias: `Fiscal_types`
 
 #### Scopes
 
@@ -3569,14 +3569,14 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
 - internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
-- sub-scopes: —
+- sub-scopes: `art_75_minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `base_scale` (scope `Fiscal_math.ProgressiveScale`), `food_annuities_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `remaining_general_base_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
 
 **`ExtremaduraGrossTax`**
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
 - internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
-- sub-scopes: —
+- sub-scopes: `general_scale_scope` (scope `ExtremaduraGeneralScale`), `minimum_allocation_scope` (scope `ExtremaduraMinimumAllocation`), `savings_scale_scope` (scope `ExtremaduraSavingsScale`)
 - salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
 
 **`ExtremaduraMinimumAllocation`**
@@ -3590,7 +3590,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
 - internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
-- sub-scopes: —
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
 
 ### `Extremadura_school_materials_deduction` — `src/ccaa/2026/extremadura/extremadura_school_materials_deduction.catala_en.md`
