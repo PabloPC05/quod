@@ -253,9 +253,9 @@ topes, los porcentajes, el reparto y las puertas se fijan por la **salida** de c
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_All_Zero:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_All_Zero:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_All_Zero:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_All_Zero:
   # Todo a cero: no hay base, ni tope, ni beca; el suelo en $0 (ADR 003 §4.1) cierra el caso.
   definition result.textbook_amounts_paid equals $0.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -271,9 +271,9 @@ scope Test_Oracle_CM03_Edu_All_Zero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Textbook_One_Cent:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Textbook_One_Cent:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Textbook_One_Cent:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Textbook_One_Cent:
   # Art. 3.1.a): el 100 % de un céntimo es un céntimo, y el tope de 200 no aplica.
   definition result.textbook_amounts_paid equals $0.01
   definition result.educational_activity_amounts_paid equals $0.00
@@ -289,9 +289,9 @@ scope Test_Oracle_CM03_Edu_Textbook_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Textbook_Hundred_Percent:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Textbook_Hundred_Percent:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Textbook_Hundred_Percent:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Textbook_Hundred_Percent:
   # Art. 3.1.a) (Manual de Renta 2025): 100 % de 1.000,00. Tope conjunto del tramo de 0 a 12.000: 200 por hijo x 10 hijos = 2.000, no aplica.
   definition result.textbook_amounts_paid equals $1,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -307,9 +307,9 @@ scope Test_Oracle_CM03_Edu_Textbook_Hundred_Percent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Activities_Fifteen_Percent:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Activities_Fifteen_Percent:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Activities_Fifteen_Percent:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Activities_Fifteen_Percent:
   # Art. 3.1.b): 15 % de 1.000,00 = 150,00. Tope 200 x 10 = 2.000, no aplica.
   definition result.textbook_amounts_paid equals $0.00
   definition result.educational_activity_amounts_paid equals $1,000.00
@@ -325,9 +325,9 @@ scope Test_Oracle_CM03_Edu_Activities_Fifteen_Percent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Both_Components:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Both_Components:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Both_Components:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Both_Components:
   # Art. 3.1.a) y b): 1.000,00 + 15 % x 1.000,00 = 1.000,00 + 150,00 = 1.150,00. Tope 200 x 10 = 2.000, no aplica.
   definition result.textbook_amounts_paid equals $1,000.00
   definition result.educational_activity_amounts_paid equals $1,000.00
@@ -343,9 +343,9 @@ scope Test_Oracle_CM03_Edu_Both_Components:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Activity_Cent_Subcent:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Activity_Cent_Subcent:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Activity_Cent_Subcent:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Activity_Cent_Subcent:
   # 15 % de 0,01 = 0,0015, por debajo del céntimo: $0.00.
   definition result.textbook_amounts_paid equals $0.00
   definition result.educational_activity_amounts_paid equals $0.01
@@ -361,9 +361,9 @@ scope Test_Oracle_CM03_Edu_Activity_Cent_Subcent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Activity_Cent_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Activity_Cent_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Activity_Cent_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Activity_Cent_Below:
   # Frontera del 15 %: 0,09 x 0,15 = 0,0135 -> $0.01.
   definition result.textbook_amounts_paid equals $0.00
   definition result.educational_activity_amounts_paid equals $0.09
@@ -379,9 +379,9 @@ scope Test_Oracle_CM03_Edu_Activity_Cent_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Activity_Cent_Half:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Activity_Cent_Half:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Activity_Cent_Half:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Activity_Cent_Half:
   # Frontera del 15 %: 0,10 x 0,15 = 0,0150, mitad exacta al alza -> $0.02.
   definition result.textbook_amounts_paid equals $0.00
   definition result.educational_activity_amounts_paid equals $0.10
@@ -397,9 +397,9 @@ scope Test_Oracle_CM03_Edu_Activity_Cent_Half:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Activity_Cent_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Activity_Cent_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Activity_Cent_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Activity_Cent_Above:
   # Frontera del 15 %: 0,11 x 0,15 = 0,0165 -> $0.02.
   definition result.textbook_amounts_paid equals $0.00
   definition result.educational_activity_amounts_paid equals $0.11
@@ -415,9 +415,9 @@ scope Test_Oracle_CM03_Edu_Activity_Cent_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_12000_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_12000_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_12000_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_12000_Below:
   # u-0,01 del umbral de 12.000,00 en conjunta sin familia numerosa: base 11.999,99, tramo 200 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -433,9 +433,9 @@ scope Test_Oracle_CM03_Edu_Joint_12000_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_12000_Exact:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_12000_Exact:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_12000_Exact:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_12000_Exact:
   # u del umbral de 12.000,00: el límite pertenece al tramo inferior (ADR 003 §1.2), 200 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -451,9 +451,9 @@ scope Test_Oracle_CM03_Edu_Joint_12000_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_12000_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_12000_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_12000_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_12000_Above:
   # u+0,01 del umbral de 12.000,00: base 12.000,01, tramo 100 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -469,9 +469,9 @@ scope Test_Oracle_CM03_Edu_Joint_12000_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_20000_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_20000_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_20000_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_20000_Below:
   # u-0,01 del umbral de 20.000,00: base 19.999,99, tramo 100 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -487,9 +487,9 @@ scope Test_Oracle_CM03_Edu_Joint_20000_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_20000_Exact:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_20000_Exact:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_20000_Exact:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_20000_Exact:
   # u del umbral de 20.000,00: base 20.000,00, tramo 100 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -505,9 +505,9 @@ scope Test_Oracle_CM03_Edu_Joint_20000_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_20000_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_20000_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_20000_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_20000_Above:
   # u+0,01 del umbral de 20.000,00: base 20.000,01, tramo 75 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -523,9 +523,9 @@ scope Test_Oracle_CM03_Edu_Joint_20000_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_25000_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_25000_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_25000_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_25000_Below:
   # u-0,01 del umbral de 25.000,00: base 24.999,99, tramo 75 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -541,9 +541,9 @@ scope Test_Oracle_CM03_Edu_Joint_25000_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_25000_Exact:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_25000_Exact:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_25000_Exact:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_25000_Exact:
   # u del umbral de 25.000,00: base 25.000,00, tramo 75 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -559,9 +559,9 @@ scope Test_Oracle_CM03_Edu_Joint_25000_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_25000_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_25000_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_25000_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_25000_Above:
   # u+0,01 del umbral de 25.000,00: el art. 3.2.a).1.º no tiene cuarto tramo, no hay deducción: $0.00.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -577,9 +577,9 @@ scope Test_Oracle_CM03_Edu_Joint_25000_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Income_Net_Of_Allowance:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Income_Net_Of_Allowance:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Income_Net_Of_Allowance:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Income_Net_Of_Allowance:
   # Art. 3.2: la base es la suma de las dos bases menos el mínimo por descendientes. 15.000,00 + 3.000,00 - 6.000,00 = 12.000,00, exactamente el límite del tramo de 200.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -595,9 +595,9 @@ scope Test_Oracle_CM03_Edu_Income_Net_Of_Allowance:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Income_Negative_After_Allowance:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Income_Negative_After_Allowance:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Income_Negative_After_Allowance:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Income_Negative_After_Allowance:
   # La resta deja la base en -4.000,00: sigue por debajo de 12.000,00, tramo de 200 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -613,9 +613,9 @@ scope Test_Oracle_CM03_Edu_Income_Negative_After_Allowance:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_Large_40000_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_Large_40000_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_Large_40000_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_Large_40000_Below:
   # u-0,01 del umbral de 40.000,00 en conjunta con familia numerosa: base 39.999,99, 300 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -631,9 +631,9 @@ scope Test_Oracle_CM03_Edu_Joint_Large_40000_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_Large_40000_Exact:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_Large_40000_Exact:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_Large_40000_Exact:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_Large_40000_Exact:
   # u del umbral de 40.000,00: base 40.000,00, 300 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -649,9 +649,9 @@ scope Test_Oracle_CM03_Edu_Joint_Large_40000_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_Large_40000_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_Large_40000_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_Large_40000_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_Large_40000_Above:
   # u+0,01 del umbral de 40.000,00: el art. 3.2.a).2.º tiene un solo tramo, no hay deducción: $0.00.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -667,9 +667,9 @@ scope Test_Oracle_CM03_Edu_Joint_Large_40000_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_Large_Overrides_Medium_Tier:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_Large_Overrides_Medium_Tier:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_Large_Overrides_Medium_Tier:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_Large_Overrides_Medium_Tier:
   # La familia numerosa sustituye la tabla de tres tramos, no se acumula: con base 12.000,00 la salida es 300 por hijo y no 200.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -685,9 +685,9 @@ scope Test_Oracle_CM03_Edu_Joint_Large_Overrides_Medium_Tier:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Joint_Large_No_Art_13_2_Limit:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_Large_No_Art_13_2_Limit:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Joint_Large_No_Art_13_2_Limit:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Joint_Large_No_Art_13_2_Limit:
   # El art. 13.2 (27.000 individual / 36.000 conjunta) no cita el art. 3, solo los arts. 1, 2, 2 bis, 3 bis, 4, 5 y 6: con base 38.000,00 la deducción del art. 3 sigue siendo 300 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -703,9 +703,9 @@ scope Test_Oracle_CM03_Edu_Joint_Large_No_Art_13_2_Limit:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Individual_6500_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_6500_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Individual_6500_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_6500_Below:
   # u-0,01 del umbral de 6.500,00 en individual sin familia numerosa: base 6.499,99, 100 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -721,9 +721,9 @@ scope Test_Oracle_CM03_Edu_Individual_6500_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Individual_6500_Exact:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_6500_Exact:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Individual_6500_Exact:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_6500_Exact:
   # u del umbral de 6.500,00: base 6.500,00, 100 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -739,9 +739,9 @@ scope Test_Oracle_CM03_Edu_Individual_6500_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Individual_6500_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_6500_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Individual_6500_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_6500_Above:
   # u+0,01 del umbral de 6.500,00: base 6.500,01, 75 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -757,9 +757,9 @@ scope Test_Oracle_CM03_Edu_Individual_6500_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Individual_10000_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_10000_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Individual_10000_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_10000_Below:
   # u-0,01 del umbral de 10.000,00: base 9.999,99, 75 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -775,9 +775,9 @@ scope Test_Oracle_CM03_Edu_Individual_10000_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Individual_10000_Exact:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_10000_Exact:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Individual_10000_Exact:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_10000_Exact:
   # u del umbral de 10.000,00: base 10.000,00, 75 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -793,9 +793,9 @@ scope Test_Oracle_CM03_Edu_Individual_10000_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Individual_10000_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_10000_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Individual_10000_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_10000_Above:
   # u+0,01 del umbral de 10.000,00: base 10.000,01, 50 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -811,9 +811,9 @@ scope Test_Oracle_CM03_Edu_Individual_10000_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Individual_12500_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_12500_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Individual_12500_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_12500_Below:
   # u-0,01 del umbral de 12.500,00: base 12.499,99, 50 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -829,9 +829,9 @@ scope Test_Oracle_CM03_Edu_Individual_12500_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Individual_12500_Exact:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_12500_Exact:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Individual_12500_Exact:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_12500_Exact:
   # u del umbral de 12.500,00: base 12.500,00, 50 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -847,9 +847,9 @@ scope Test_Oracle_CM03_Edu_Individual_12500_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Individual_12500_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_12500_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Individual_12500_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_12500_Above:
   # u+0,01 del umbral de 12.500,00: el art. 3.2.b).1.º no tiene cuarto tramo, no hay deducción: $0.00.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -865,9 +865,9 @@ scope Test_Oracle_CM03_Edu_Individual_12500_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Individual_Large_30000_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_Large_30000_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Individual_Large_30000_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_Large_30000_Below:
   # u-0,01 del umbral de 30.000,00 en individual con familia numerosa: base 29.999,99, 150 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -883,9 +883,9 @@ scope Test_Oracle_CM03_Edu_Individual_Large_30000_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Individual_Large_30000_Exact:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_Large_30000_Exact:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Individual_Large_30000_Exact:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_Large_30000_Exact:
   # u del umbral de 30.000,00: base 30.000,00, 150 por hijo.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -901,9 +901,9 @@ scope Test_Oracle_CM03_Edu_Individual_Large_30000_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Individual_Large_30000_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_Large_30000_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Individual_Large_30000_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Individual_Large_30000_Above:
   # u+0,01 del umbral de 30.000,00: el art. 3.2.b).2.º tiene un solo tramo, no hay deducción: $0.00.
   definition result.textbook_amounts_paid equals $10,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -919,9 +919,9 @@ scope Test_Oracle_CM03_Edu_Individual_Large_30000_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Cap_200_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_200_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Cap_200_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_200_Below:
   # Tope de 200 por hijo, u-0,01 por el lado del gasto: 199,99 < 200, se deduce el gasto íntegro.
   definition result.textbook_amounts_paid equals $199.99
   definition result.educational_activity_amounts_paid equals $0.00
@@ -937,9 +937,9 @@ scope Test_Oracle_CM03_Edu_Cap_200_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Cap_200_Exact:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_200_Exact:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Cap_200_Exact:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_200_Exact:
   # Tope de 200 por hijo, u exacto: 200,00 de libros de texto, la deducción llega justo al tope.
   definition result.textbook_amounts_paid equals $200.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -955,9 +955,9 @@ scope Test_Oracle_CM03_Edu_Cap_200_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Cap_200_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_200_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Cap_200_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_200_Above:
   # Tope de 200 por hijo, u+0,01: 200,01 de gasto recortado a 200,00.
   definition result.textbook_amounts_paid equals $200.01
   definition result.educational_activity_amounts_paid equals $0.00
@@ -973,9 +973,9 @@ scope Test_Oracle_CM03_Edu_Cap_200_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Cap_100:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_100:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Cap_100:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_100:
   # Tope de 100 por hijo en el tramo conjunto de 12.000,01 a 20.000,00: 100,01 recortado a 100,00.
   definition result.textbook_amounts_paid equals $100.01
   definition result.educational_activity_amounts_paid equals $0.00
@@ -991,9 +991,9 @@ scope Test_Oracle_CM03_Edu_Cap_100:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Cap_75:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_75:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Cap_75:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_75:
   # Tope de 75 por hijo en el tramo conjunto de 20.000,01 a 25.000,00: 75,01 recortado a 75,00.
   definition result.textbook_amounts_paid equals $75.01
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1009,9 +1009,9 @@ scope Test_Oracle_CM03_Edu_Cap_75:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Cap_300:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_300:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Cap_300:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_300:
   # Tope de 300 por hijo en el tramo conjunto de familia numerosa: 300,01 recortado a 300,00.
   definition result.textbook_amounts_paid equals $300.01
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1027,9 +1027,9 @@ scope Test_Oracle_CM03_Edu_Cap_300:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Cap_50:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_50:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Cap_50:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_50:
   # Tope de 50 por hijo en el tramo individual de 10.000,01 a 12.500,00: 50,01 recortado a 50,00.
   definition result.textbook_amounts_paid equals $50.01
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1045,9 +1045,9 @@ scope Test_Oracle_CM03_Edu_Cap_50:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Cap_150:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_150:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Cap_150:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_150:
   # Tope de 150 por hijo en el tramo individual de familia numerosa: 150,01 recortado a 150,00.
   definition result.textbook_amounts_paid equals $150.01
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1063,9 +1063,9 @@ scope Test_Oracle_CM03_Edu_Cap_150:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Cap_Two_Children:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_Two_Children:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Cap_Two_Children:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_Two_Children:
   # El tope del art. 3.2 es por hijo y se multiplica por el número de hijos con derecho: 200 x 2 = 400; 500,00 de gasto recortados a 400,00.
   definition result.textbook_amounts_paid equals $500.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1081,9 +1081,9 @@ scope Test_Oracle_CM03_Edu_Cap_Two_Children:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Cap_Three_Children_Individual:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_Three_Children_Individual:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Cap_Three_Children_Individual:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_Three_Children_Individual:
   # Tope individual de 100 por hijo x 3 hijos = 300; 500,00 recortados a 300,00.
   definition result.textbook_amounts_paid equals $500.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1099,9 +1099,9 @@ scope Test_Oracle_CM03_Edu_Cap_Three_Children_Individual:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Cap_Ten_Children_Middle_Tier:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_Ten_Children_Middle_Tier:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Cap_Ten_Children_Middle_Tier:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Cap_Ten_Children_Middle_Tier:
   # Tope de 75 por hijo en el tramo conjunto de 20.000,01 a 25.000,00 x 10 hijos = 750; 1.000,00 recortados a 750,00.
   definition result.textbook_amounts_paid equals $1,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1117,9 +1117,9 @@ scope Test_Oracle_CM03_Edu_Cap_Ten_Children_Middle_Tier:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_No_Children:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_No_Children:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_No_Children:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_No_Children:
   # Art. 3.4: sin hijos o descendientes con derecho al mínimo no hay deducción aunque haya gasto: tope 0.
   definition result.textbook_amounts_paid equals $1,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1135,9 +1135,9 @@ scope Test_Oracle_CM03_Edu_No_Children:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Negative_Children:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Negative_Children:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Negative_Children:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Negative_Children:
   # Un número de hijos negativo es un dato fuera de dominio: el tope resultante se acota en 0 y la deducción es $0.00.
   definition result.textbook_amounts_paid equals $1,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1153,9 +1153,9 @@ scope Test_Oracle_CM03_Edu_Negative_Children:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Scholarship_Partial:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Scholarship_Partial:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Scholarship_Partial:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Scholarship_Partial:
   # Art. 3.3: la beca minora la deducción. Tope 200 x 10 = 2.000 no aplica; 1.000,00 - 300,00 = 700,00.
   definition result.textbook_amounts_paid equals $1,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1171,9 +1171,9 @@ scope Test_Oracle_CM03_Edu_Scholarship_Partial:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Scholarship_Equal:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Scholarship_Equal:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Scholarship_Equal:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Scholarship_Equal:
   # Art. 3.3: la beca cubre todo el gasto, 1.000,00 - 1.000,00 = 0.
   definition result.textbook_amounts_paid equals $1,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1189,9 +1189,9 @@ scope Test_Oracle_CM03_Edu_Scholarship_Equal:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Scholarship_Exceeds:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Scholarship_Exceeds:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Scholarship_Exceeds:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Scholarship_Exceeds:
   # Art. 3.3: la beca supera el gasto; el suelo en $0 impide una deducción negativa que aumentaría la cuota.
   definition result.textbook_amounts_paid equals $1,000.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1207,9 +1207,9 @@ scope Test_Oracle_CM03_Edu_Scholarship_Exceeds:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Scholarship_No_Expenses:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Scholarship_No_Expenses:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Scholarship_No_Expenses:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Scholarship_No_Expenses:
   # Art. 3.3: hay beca pero no hay gasto; la deducción es $0.00 y nunca negativa.
   definition result.textbook_amounts_paid equals $0.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1225,9 +1225,9 @@ scope Test_Oracle_CM03_Edu_Scholarship_No_Expenses:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Negative_Textbook:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Negative_Textbook:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Negative_Textbook:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Negative_Textbook:
   # negative_money: una cantidad satisfecha negativa no genera deducción; el suelo en $0 la neutraliza.
   definition result.textbook_amounts_paid equals -$100.00
   definition result.educational_activity_amounts_paid equals $0.00
@@ -1243,9 +1243,9 @@ scope Test_Oracle_CM03_Edu_Negative_Textbook:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Negative_Activities:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Negative_Activities:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Negative_Activities:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Negative_Activities:
   # negative_money: 15 % de -100,00 = -15,00, acotado en $0.
   definition result.textbook_amounts_paid equals $0.00
   definition result.educational_activity_amounts_paid equals -$100.00
@@ -1261,9 +1261,9 @@ scope Test_Oracle_CM03_Edu_Negative_Activities:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Edu_Negative_Both_Components:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Negative_Both_Components:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaEducationExpensesDeduction
-scope Test_Oracle_CM03_Edu_Negative_Both_Components:
+scope Test_Oracle_CastileLaMancha_W2CM03_Edu_Negative_Both_Components:
   # negative_money: libros -100,00 y actividades -100,00 dan -100,00 + (-15,00) = -115,00, acotado en $0.
   definition result.textbook_amounts_paid equals -$100.00
   definition result.educational_activity_amounts_paid equals -$100.00
@@ -1281,9 +1281,9 @@ scope Test_Oracle_CM03_Edu_Negative_Both_Components:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_All_Zero:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_All_Zero:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_All_Zero:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_All_Zero:
   # Todo a cero: el suelo en $0 cierra el caso.
   definition result.childcare_expenses_paid equals $0.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1298,9 +1298,9 @@ scope Test_Oracle_CM03_Care_All_Zero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Thirty_Percent:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Thirty_Percent:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Thirty_Percent:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Thirty_Percent:
   # Art. 3 bis.1: 30 % de 1.000,00 = 300,00, por debajo del máximo de 500 por hijo.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1315,9 +1315,9 @@ scope Test_Oracle_CM03_Care_Thirty_Percent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cent_Subcent:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cent_Subcent:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cent_Subcent:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cent_Subcent:
   # 30 % de 0,01 = 0,003, por debajo del céntimo: $0.00.
   definition result.childcare_expenses_paid equals $0.01
   definition result.childcare_scholarships_received equals $0.00
@@ -1332,9 +1332,9 @@ scope Test_Oracle_CM03_Care_Cent_Subcent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cent_One:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cent_One:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cent_One:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cent_One:
   # Frontera del 30 %: 0,10 x 0,30 = 0,03 -> $0.03.
   definition result.childcare_expenses_paid equals $0.10
   definition result.childcare_scholarships_received equals $0.00
@@ -1349,9 +1349,9 @@ scope Test_Oracle_CM03_Care_Cent_One:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cent_Half:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cent_Half:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cent_Half:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cent_Half:
   # Frontera del 30 %: 0,05 x 0,30 = 0,0150, mitad exacta al alza -> $0.02.
   definition result.childcare_expenses_paid equals $0.05
   definition result.childcare_scholarships_received equals $0.00
@@ -1366,9 +1366,9 @@ scope Test_Oracle_CM03_Care_Cent_Half:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cent_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cent_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cent_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cent_Above:
   # Frontera del 30 %: 0,11 x 0,30 = 0,033 -> $0.03.
   definition result.childcare_expenses_paid equals $0.11
   definition result.childcare_scholarships_received equals $0.00
@@ -1383,9 +1383,9 @@ scope Test_Oracle_CM03_Care_Cent_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Income_27000_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Income_27000_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Income_27000_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Income_27000_Below:
   # Art. 13.2 en individual: u-0,01 del límite de 27.000,00 (26.999,99) deja aplicar la deducción.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1400,9 +1400,9 @@ scope Test_Oracle_CM03_Care_Income_27000_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Income_27000_Exact:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Income_27000_Exact:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Income_27000_Exact:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Income_27000_Exact:
   # Art. 13.2: «no sea superior a 27.000 euros»; 27.000,00 exactos siguen dentro.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1417,9 +1417,9 @@ scope Test_Oracle_CM03_Care_Income_27000_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Income_27000_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Income_27000_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Income_27000_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Income_27000_Above:
   # Art. 13.2 individual: 27.000,01 supera el límite y deja la deducción en $0.00.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1434,9 +1434,9 @@ scope Test_Oracle_CM03_Care_Income_27000_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Income_Is_Sum_Of_Bases:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Income_Is_Sum_Of_Bases:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Income_Is_Sum_Of_Bases:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Income_Is_Sum_Of_Bases:
   # Art. 13.2: la base es la suma de la general y la del ahorro, sin restar mínimos. 20.000,00 + 7.000,00 = 27.000,00, dentro del límite.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1451,9 +1451,9 @@ scope Test_Oracle_CM03_Care_Income_Is_Sum_Of_Bases:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Income_27000_Above_Joint_Allowed:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Income_27000_Above_Joint_Allowed:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Income_27000_Above_Joint_Allowed:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Income_27000_Above_Joint_Allowed:
   # Art. 13.2: en conjunta el límite es 36.000,00, así que 27.000,01 de base no cierra la deducción.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1468,9 +1468,9 @@ scope Test_Oracle_CM03_Care_Income_27000_Above_Joint_Allowed:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Joint_36000_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Joint_36000_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Joint_36000_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Joint_36000_Below:
   # Art. 13.2 en conjunta: u-0,01 del límite de 36.000,00 (35.999,99) deja aplicar la deducción.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1485,9 +1485,9 @@ scope Test_Oracle_CM03_Care_Joint_36000_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Joint_36000_Exact:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Joint_36000_Exact:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Joint_36000_Exact:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Joint_36000_Exact:
   # Art. 13.2: 36.000,00 exactos siguen dentro del límite conjunto.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1502,9 +1502,9 @@ scope Test_Oracle_CM03_Care_Joint_36000_Exact:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Joint_36000_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Joint_36000_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Joint_36000_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Joint_36000_Above:
   # Art. 13.2 conjunta: 36.000,01 supera el límite y deja la deducción en $0.00.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1519,9 +1519,9 @@ scope Test_Oracle_CM03_Care_Joint_36000_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cap_500_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_500_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cap_500_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_500_Below:
   # Máximo de 500 por hijo, por debajo: 1.600,00 x 30 % = 480,00.
   definition result.childcare_expenses_paid equals $1,600.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1536,9 +1536,9 @@ scope Test_Oracle_CM03_Care_Cap_500_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cap_500_Rounding_Reaches:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_500_Rounding_Reaches:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cap_500_Rounding_Reaches:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_500_Rounding_Reaches:
   # Máximo de 500 por hijo: 1.666,66 x 30 % = 499,998; exactamente por debajo de 500, pero al céntimo da $500.00.
   definition result.childcare_expenses_paid equals $1,666.66
   definition result.childcare_scholarships_received equals $0.00
@@ -1553,9 +1553,9 @@ scope Test_Oracle_CM03_Care_Cap_500_Rounding_Reaches:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cap_500_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_500_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cap_500_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_500_Above:
   # Máximo de 500 por hijo, u+0,01: 1.666,67 x 30 % = 500,001, recortado a 500,00.
   definition result.childcare_expenses_paid equals $1,666.67
   definition result.childcare_scholarships_received equals $0.00
@@ -1570,9 +1570,9 @@ scope Test_Oracle_CM03_Care_Cap_500_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cap_500_Wide:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_500_Wide:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cap_500_Wide:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_500_Wide:
   # Máximo de 500 por hijo muy superado: 2.000,00 x 30 % = 600,00 recortado a 500,00.
   definition result.childcare_expenses_paid equals $2,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1587,9 +1587,9 @@ scope Test_Oracle_CM03_Care_Cap_500_Wide:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cap_250_Below:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_250_Below:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cap_250_Below:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_250_Below:
   # Art. 3 bis.3: hijo que cumple 3 años, 800,00 x 30 % = 240,00, por debajo del límite de 250.
   definition result.childcare_expenses_paid equals $800.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1604,9 +1604,9 @@ scope Test_Oracle_CM03_Care_Cap_250_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cap_250_Near:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_250_Near:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cap_250_Near:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_250_Near:
   # Art. 3 bis.3 al céntimo: 833,33 x 30 % = 249,999, que al céntimo es el límite de 250,00.
   definition result.childcare_expenses_paid equals $833.33
   definition result.childcare_scholarships_received equals $0.00
@@ -1621,9 +1621,9 @@ scope Test_Oracle_CM03_Care_Cap_250_Near:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cap_250_Above:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_250_Above:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cap_250_Above:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_250_Above:
   # Art. 3 bis.3 u+0,01 por el lado del gasto: 833,34 x 30 % = 250,002, recortado a 250,00.
   definition result.childcare_expenses_paid equals $833.34
   definition result.childcare_scholarships_received equals $0.00
@@ -1638,9 +1638,9 @@ scope Test_Oracle_CM03_Care_Cap_250_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cap_250_Wide:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_250_Wide:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cap_250_Wide:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_250_Wide:
   # Art. 3 bis.3 muy superado: 2.000,00 x 30 % = 600,00 recortado a 250,00 (y no a 500,00).
   definition result.childcare_expenses_paid equals $2,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1655,9 +1655,9 @@ scope Test_Oracle_CM03_Care_Cap_250_Wide:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cap_Mixed_Two_Children:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_Mixed_Two_Children:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cap_Mixed_Two_Children:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_Mixed_Two_Children:
   # Art. 3 bis.1 y 3 bis.3: dos hijos, uno de ellos cumple 3 años; el máximo agregado es 500 + 250 = 750 y 3.000,00 x 30 % = 900,00 queda recortado a 750,00.
   definition result.childcare_expenses_paid equals $3,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1672,9 +1672,9 @@ scope Test_Oracle_CM03_Care_Cap_Mixed_Two_Children:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Cap_Mixed_All_Three_Years:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_Mixed_All_Three_Years:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Cap_Mixed_All_Three_Years:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Cap_Mixed_All_Three_Years:
   # Art. 3 bis.3: dos hijos que cumplen 3 años, máximo agregado 250 x 2 = 500; 2.000,00 x 30 % = 600,00 recortado a 500,00.
   definition result.childcare_expenses_paid equals $2,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1689,9 +1689,9 @@ scope Test_Oracle_CM03_Care_Cap_Mixed_All_Three_Years:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_No_Children:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_No_Children:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_No_Children:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_No_Children:
   # Sin hijos inscritos no hay deducción: el máximo agregado es 0 y el gasto no se computa.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1706,9 +1706,9 @@ scope Test_Oracle_CM03_Care_No_Children:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Negative_Children:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Negative_Children:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Negative_Children:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Negative_Children:
   # Un número de hijos negativo es un dato fuera de dominio: el máximo agregado se acota en 0 y la deducción es $0.00.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1723,9 +1723,9 @@ scope Test_Oracle_CM03_Care_Negative_Children:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Share_Two:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Share_Two:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Share_Two:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Share_Two:
   # Art. 3 bis.2: dos contribuyentes con derecho al mínimo, 300,00 / 2 = 150,00.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1740,9 +1740,9 @@ scope Test_Oracle_CM03_Care_Share_Two:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Share_Three:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Share_Three:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Share_Three:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Share_Three:
   # Art. 3 bis.2: tres contribuyentes, 300,00 / 3 = 100,00.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1757,9 +1757,9 @@ scope Test_Oracle_CM03_Care_Share_Three:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Share_Seven:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Share_Seven:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Share_Seven:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Share_Seven:
   # Art. 3 bis.2: siete contribuyentes, 300,00 / 7 = 42,857142..., un solo redondeo -> $42.86.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1774,9 +1774,9 @@ scope Test_Oracle_CM03_Care_Share_Seven:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Share_Zero_Divisor:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Share_Zero_Divisor:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Share_Zero_Divisor:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Share_Zero_Divisor:
   # zero_divisor: el divisor del art. 3 bis.2 se blinda con Integer.max of (n, 1); con 0 el importe es el íntegro del hijo, $300.00.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1791,9 +1791,9 @@ scope Test_Oracle_CM03_Care_Share_Zero_Divisor:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Share_Negative_Divisor:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Share_Negative_Divisor:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Share_Negative_Divisor:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Share_Negative_Divisor:
   # zero_divisor: un divisor negativo también se blinda a 1; el importe es el íntegro del hijo, $300.00.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1808,9 +1808,9 @@ scope Test_Oracle_CM03_Care_Share_Negative_Divisor:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Share_After_Cap:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Share_After_Cap:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Share_After_Cap:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Share_After_Cap:
   # El art. 3 bis.2 prorratea «el importe de la deducción», es decir el ya topado: máximo 500,00 y 500,00 / 2 = 250,00 (prorratear antes del tope daría 500,00).
   definition result.childcare_expenses_paid equals $10,000.00
   definition result.childcare_scholarships_received equals $0.00
@@ -1825,9 +1825,9 @@ scope Test_Oracle_CM03_Care_Share_After_Cap:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Scholarship_Partial:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Scholarship_Partial:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Scholarship_Partial:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Scholarship_Partial:
   # Art. 3 bis.1: las becas minoran las cantidades satisfechas. (1.000,00 - 200,00) x 30 % = 240,00.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $200.00
@@ -1842,9 +1842,9 @@ scope Test_Oracle_CM03_Care_Scholarship_Partial:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Scholarship_Equal:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Scholarship_Equal:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Scholarship_Equal:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Scholarship_Equal:
   # Art. 3 bis.1: la beca cubre todo el gasto; 0 x 30 % = 0.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $1,000.00
@@ -1859,9 +1859,9 @@ scope Test_Oracle_CM03_Care_Scholarship_Equal:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Scholarship_Exceeds:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Scholarship_Exceeds:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Scholarship_Exceeds:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Scholarship_Exceeds:
   # Art. 3 bis.1: la beca supera el gasto; el suelo en $0 impide una deducción negativa.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $1,500.00
@@ -1876,9 +1876,9 @@ scope Test_Oracle_CM03_Care_Scholarship_Exceeds:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Scholarship_With_Share:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Scholarship_With_Share:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Scholarship_With_Share:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Scholarship_With_Share:
   # Art. 3 bis.1 y 3 bis.2 en cadena: (1.000,00 - 200,00) x 30 % = 240,00, entre dos contribuyentes -> $120.00.
   definition result.childcare_expenses_paid equals $1,000.00
   definition result.childcare_scholarships_received equals $200.00
@@ -1893,9 +1893,9 @@ scope Test_Oracle_CM03_Care_Scholarship_With_Share:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_CM03_Care_Negative_Expenses:
+declaration scope Test_Oracle_CastileLaMancha_W2CM03_Care_Negative_Expenses:
   output result scope CastileLaMancha_education_deductions.CastileLaManchaChildcareDeduction
-scope Test_Oracle_CM03_Care_Negative_Expenses:
+scope Test_Oracle_CastileLaMancha_W2CM03_Care_Negative_Expenses:
   # negative_money: unas cantidades satisfechas negativas no generan deducción; el suelo en $0 las neutraliza.
   definition result.childcare_expenses_paid equals -$1,000.00
   definition result.childcare_scholarships_received equals $0.00

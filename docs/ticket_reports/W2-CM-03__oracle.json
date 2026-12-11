@@ -105,6 +105,11 @@
       "article": "3 y 3 bis",
       "summary": "Los `internal` de la spec no son aseverables desde un scope de test, así que topes, porcentajes, reparto y puertas se fijan por la salida de cada escenario. El fichero declara 94 escenarios: 57 del art. 3 y 37 del art. 3 bis.",
       "adr": null
+    },
+    {
+      "article": "3 y 3 bis",
+      "summary": "Segunda pasada ciega sobre el propio fichero: los 94 valores esperados se recalcularon desde el texto fijado con un modelo independiente escrito solo con los arts. 3, 3 bis y 13.2 (los seis tramos del 3.2 con el límite en el tramo inferior, el tope por hijo agregado, la beca después del tope, el 30 % sobre los gastos netos de becas, los topes de 500 y 250 y el prorrateo 1/max(contribuyentes, 1)), sin abrir el módulo: cero divergencias, ningún importe cambió. El único defecto era de nomenclatura —los scopes no llevaban marca del ticket y habrían chocado en el typecheck global—, y se corrigió renombrando los 94 a Test_Oracle_CastileLaMancha_W2CM03_…, que lleva las dos marcas que exige scripts/cross_check_wave2.py (`CastileLaMancha` y `W2CM03`).",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -149,6 +154,12 @@
       "summary": "La fusión docs/WAVE2_BACKLOG.json (la que leen check_repo.py y check_boundaries.py) todavía no incluye W2-CM-03 (68 tickets, ninguno es este), así que la comprobación mecánica de los umbrales del ticket y de las clases negative_money y zero_divisor no cubre esta entrega: la cobertura queda acreditada por los 94 escenarios de test_castilelamancha_education_deductions_oracle.catala_en.md hasta que el Integrador regenere la fusión con docs/wave2_backlog/castilla_la_mancha.json.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "docs/SYMBOLS_INDEX.md",
+      "summary": "`python3 scripts/check_repo.py` está en rojo en este worktree por el índice de símbolos desactualizado (primera diferencia en la línea 18, 6978 líneas esperadas frente a 6978): se comprobó con el cambio de este ticket en `git stash` y el error es idéntico antes y después, así que es heredado y no de esta entrega. El índice lo regenera el Integrador al fusionar y `--skip-symbol-index` existe justo para los worktrees de la Oleada 2; con ese flag la puerta pasa en verde, incluidos los cierres de la Oleada 2 y el texto legal.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
@@ -176,6 +187,16 @@
       "command": "clerk test --backend all",
       "status": "skipped",
       "duration_seconds": null
+    },
+    {
+      "command": "python3 -c 'import cross_check_wave2; cross_check_wave2.oracle_contract_problems(...)' (marca propia de los 94 scopes y `> Using` del fichero del Oracle)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index",
+      "status": "ok",
+      "duration_seconds": 12.2
     }
   ]
 }
