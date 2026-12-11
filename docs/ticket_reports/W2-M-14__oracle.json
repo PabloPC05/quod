@@ -162,8 +162,8 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-symbol-index -> exit 1: los dos ÚNICOS hallazgos son las dudas needs_adr de W2-GA-14/oracle (libros de texto y material escolar), ya fusionadas en main; comprobado que el mismo exit 1 se reproduce con los ficheros de este ticket revertidos, y collect_reports --strict no registra ningún hallazgo de W2-M-14 (11 decisiones, 7 dudas, 5 checks ok, 0 fallidos)",
-      "status": "fail",
+      "command": "python3 scripts/check_repo.py --skip-symbol-index (ejecutado durante el Oracle: exit 1, con los dos ÚNICOS hallazgos en las dudas needs_adr de W2-GA-14/oracle, ya fusionadas en main; se comprobó que el mismo exit 1 se reproducía con los ficheros de este ticket revertidos y collect_reports --strict no registraba ningún hallazgo de W2-M-14). Re-ejecutado en la auditoría de integración de la Tanda 3B tras el revert cd003e1 de W2-GA-14: verde, sin hallazgos imputables al ticket.",
+      "status": "ok",
       "duration_seconds": 17.0
     },
     {

@@ -1242,9 +1242,7 @@
           "type": "optional of decimal",
           "from": "W2-GA-01",
           "from_scope": "GaliciaGeneralScale",
-          "from_name": "regional_general_average_tax_rate",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "regional_general_average_tax_rate"
         },
         {
           "scope": "GaliciaAlsSubsidyDeduction",
@@ -1252,9 +1250,7 @@
           "type": "optional of decimal",
           "from": "W2-GA-01",
           "from_scope": "GaliciaGeneralScale",
-          "from_name": "regional_general_average_tax_rate",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "regional_general_average_tax_rate"
         },
         {
           "scope": "GaliciaThalidomideAidDeduction",
@@ -1262,9 +1258,7 @@
           "type": "optional of decimal",
           "from": "W2-GA-01",
           "from_scope": "GaliciaGeneralScale",
-          "from_name": "regional_general_average_tax_rate",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "regional_general_average_tax_rate"
         }
       ],
       "rounding_notes": [
@@ -1689,9 +1683,7 @@
           "type": "boolean",
           "from": "W2-M-17",
           "from_scope": "MadridDeductionsIncomeLimits",
-          "from_name": "article_4_income_limit_met",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "article_4_income_limit_met"
         },
         {
           "scope": "MadridBirthOrAdoptionDeduction",
@@ -1699,9 +1691,7 @@
           "type": "boolean",
           "from": "W2-M-17",
           "from_scope": "MadridDeductionsIncomeLimits",
-          "from_name": "family_unit_income_limit_met",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "family_unit_income_limit_met"
         }
       ],
       "boundary_thresholds": [
@@ -1765,9 +1755,7 @@
           "type": "boolean",
           "from": "W2-M-17",
           "from_scope": "MadridDeductionsIncomeLimits",
-          "from_name": "articles_6_7_8_income_limit_met",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "articles_6_7_8_income_limit_met"
         },
         {
           "scope": "MadridUnpaidElderlyFosterCareDeduction",
@@ -1775,9 +1763,7 @@
           "type": "boolean",
           "from": "W2-M-17",
           "from_scope": "MadridDeductionsIncomeLimits",
-          "from_name": "articles_6_7_8_income_limit_met",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "articles_6_7_8_income_limit_met"
         }
       ],
       "boundary_thresholds": [
@@ -1863,9 +1849,7 @@
           "type": "boolean",
           "from": "W2-M-17",
           "from_scope": "MadridDeductionsIncomeLimits",
-          "from_name": "articles_6_7_8_income_limit_met",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "articles_6_7_8_income_limit_met"
         },
         {
           "scope": "MadridPrimaryResidenceLeaseDeduction",
@@ -1873,9 +1857,7 @@
           "type": "boolean",
           "from": "W2-M-17",
           "from_scope": "MadridDeductionsIncomeLimits",
-          "from_name": "family_unit_income_limit_met",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "family_unit_income_limit_met"
         }
       ],
       "boundary_thresholds": [
@@ -1990,9 +1972,7 @@
           "type": "boolean",
           "from": "W2-M-17",
           "from_scope": "MadridDeductionsIncomeLimits",
-          "from_name": "articles_10_to_13_bis_income_limit_met",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "articles_10_to_13_bis_income_limit_met"
         }
       ],
       "boundary_thresholds": [
@@ -2053,9 +2033,7 @@
           "type": "boolean",
           "from": "W2-M-17",
           "from_scope": "MadridDeductionsIncomeLimits",
-          "from_name": "articles_10_to_13_bis_income_limit_met",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "articles_10_to_13_bis_income_limit_met"
         },
         {
           "scope": "MadridBirthOrAdoptionHousingDeduction",
@@ -2063,9 +2041,7 @@
           "type": "boolean",
           "from": "W2-M-17",
           "from_scope": "MadridDeductionsIncomeLimits",
-          "from_name": "articles_10_to_13_bis_income_limit_met",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "articles_10_to_13_bis_income_limit_met"
         }
       ],
       "boundary_thresholds": [
@@ -2126,9 +2102,7 @@
           "type": "boolean",
           "from": "W2-M-17",
           "from_scope": "MadridDeductionsIncomeLimits",
-          "from_name": "articles_10_to_13_bis_income_limit_met",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "articles_10_to_13_bis_income_limit_met"
         },
         {
           "scope": "MadridHouseholdEmployeeContributionsDeduction",
@@ -2136,9 +2110,7 @@
           "type": "boolean",
           "from": "W2-M-17",
           "from_scope": "MadridDeductionsIncomeLimits",
-          "from_name": "articles_10_to_13_bis_income_limit_met",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "articles_10_to_13_bis_income_limit_met"
         }
       ],
       "boundary_thresholds": [
@@ -2205,9 +2177,7 @@
           "type": "boolean",
           "from": "W2-M-17",
           "from_scope": "MadridDeductionsIncomeLimits",
-          "from_name": "articles_10_to_13_bis_income_limit_met",
-          "status": "pending",
-          "note": "Productor de la Oleada 2 aún no integrado en esta fusión."
+          "from_name": "articles_10_to_13_bis_income_limit_met"
         }
       ],
       "boundary_thresholds": [
@@ -2231,6 +2201,364 @@
       ],
       "catala_metadata": "declaration scope MadridMortgageCostIncreaseDeduction:\n  # Art. 10: 25 % del exceso de intereses sobre los que resultarían del euríbor\n  # de diciembre de 2022, con el límite de 300 euros anuales y precio de\n  # adquisición igual o inferior a 390.000,00 euros. El art. 10.4 la declara\n  # incompatible con la deducción del art. 12.\n  input interest_paid content money\n  input interest_at_december_2022_euribor content money\n  input acquisition_price content money\n  input articles_10_to_13_bis_income_limit_met content boolean\n  input article_12_deduction_applied content boolean\n  internal excess_interest content decimal\n  internal deduction_amount content decimal\n  output mortgage_cost_increase_deduction content money\n\ndeclaration scope MadridYoungMortgageInterestDeduction:\n  # Art. 12: 25 % de los intereses satisfechos, con el límite de 1.031 euros\n  # anuales, por los intereses devengados hasta el mes anterior a aquel en que\n  # el contribuyente cumpla los treinta años.\n  input taxpayer_age content integer\n  input interest_paid content money\n  internal deduction_amount content decimal\n  output young_mortgage_interest_deduction content money\n",
       "catala_metadata_sha256": "db63784b286be9dce5235afc9fb82beeddd14575e5e79a20a6f07c4b129e27cc"
+    },
+    {
+      "id": "W2-M-13",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Deducción por intereses de préstamos a estudios de Grado, Máster y Doctorado y por estudios cursados por jóvenes menores de 30 años (arts. 12 bis y 12 ter)",
+      "module_name": "Madrid_studies_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_studies_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_studies_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_studies_deductions_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 12 bis",
+        "CCAA_MADRID 12 ter"
+      ],
+      "scopes": [
+        "MadridStudiesLoanInterestDeduction",
+        "MadridYoungStudiesDeduction"
+      ],
+      "using_modules": [],
+      "produces": [
+        {
+          "scope": "MadridStudiesLoanInterestDeduction",
+          "name": "studies_loan_interest_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MadridYoungStudiesDeduction",
+          "name": "young_studies_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "boundary_thresholds": [
+        "$400.00",
+        "50%",
+        "30",
+        "300",
+        "5"
+      ],
+      "edge_classes": [
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 12 bis.1 y 12 bis.2: se deducen los intereses pagados en el período por préstamos para estudios universitarios de Grado, Máster y Doctorado, concedidos al contribuyente, a su cónyuge o a los descendientes con derecho al mínimo del art. 58 LIRPF. La deducción no tiene límite en el texto: no se inventa un tope.",
+        "Art. 12 bis.3: solo son deducibles los intereses de préstamos concedidos por entidades de crédito; el dato llega como `granted_by_credit_entity` y un préstamo que no cumpla no suma. La lista de préstamos es la que fija la clase `empty_and_singleton_list`.",
+        "Art. 12 ter.1: 50 por 100 de las cuantías abonadas de matrícula, con el límite de 400 euros, para contribuyentes menores de 30 años que hayan estado de alta 300 días en el período y cursen estudios oficiales de Grado o ciclos formativos de grado superior.",
+        "Art. 12 ter.2 y 12 ter.3: se exige matriculación en el curso completo, cinco meses de concurrencia con la actividad y que la actividad no se desarrolle mediante contrato de formación; los tres requisitos llegan como datos del llamador. `taxpayer_age < 30` y `social_security_registered_days >= 300` se declaran como umbrales.",
+        "La suma de los intereses se arrastra en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.d.1); el 50 por ciento con su tope se aplica con la misma regla.",
+        "El art. 18 no impone límite de base imponible a los arts. 12 bis y 12 ter: no reciben booleano alguno del ticket W2-M-17."
+      ],
+      "catala_metadata": "declaration structure MadridStudyLoan:\n  data interest_paid content money\n  data granted_by_credit_entity content boolean\n\ndeclaration scope MadridStudiesLoanInterestDeduction:\n  # Art. 12 bis: el importe de los intereses satisfechos, sin límite.\n  input study_loans content list of MadridStudyLoan\n  internal interest_total content decimal\n  output studies_loan_interest_deduction content money\n\ndeclaration scope MadridYoungStudiesDeduction:\n  # Art. 12 ter: 50 % de las cuantías abonadas de matrícula, con el límite de\n  # 400 euros, para menores de treinta años.\n  input taxpayer_age content integer\n  input registration_fees_paid content money\n  input social_security_registered_days content integer\n  input full_course_enrolled content boolean\n  internal deduction_amount content decimal\n  output young_studies_deduction content money\n",
+      "catala_metadata_sha256": "a7c829ef5d9345a77cf3d51033f0aba05532f5f86f9d066da573075c129e2285"
+    },
+    {
+      "id": "W2-M-14",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Deducción por la obtención de la condición de familia numerosa y para familias con dos o más descendientes e ingresos reducidos (arts. 13 bis y 14)",
+      "module_name": "Madrid_large_family_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_large_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_large_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_large_family_deductions_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 13 bis",
+        "CCAA_MADRID 14"
+      ],
+      "scopes": [
+        "MadridLargeFamilyDeduction",
+        "MadridLowIncomeLargeFamilyDeduction"
+      ],
+      "using_modules": [
+        "Fiscal_types"
+      ],
+      "produces": [
+        {
+          "scope": "MadridLargeFamilyDeduction",
+          "name": "large_family_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MadridLowIncomeLargeFamilyDeduction",
+          "name": "low_income_large_family_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MadridLowIncomeLargeFamilyDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MadridLowIncomeLargeFamilyDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "MadridLargeFamilyDeduction",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-M-01",
+          "from_scope": "MadridGrossTax",
+          "from_name": "regional_gross_tax"
+        },
+        {
+          "scope": "MadridLowIncomeLargeFamilyDeduction",
+          "name": "regional_gross_tax",
+          "type": "money",
+          "from": "W2-M-01",
+          "from_scope": "MadridGrossTax",
+          "from_name": "regional_gross_tax"
+        }
+      ],
+      "boundary_thresholds": [
+        "$6,186.00",
+        "$12,372.00",
+        "$24,744.00",
+        "50%",
+        "100%",
+        "10%"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 13 bis.1: 50 por ciento de la cuota íntegra autonómica para los titulares de familia numerosa de categoría general, con el límite de 6.186 euros en tributación individual y 12.372 euros en conjunta; 100 por ciento para la categoría especial, con el límite de 12.372 euros individuales y 24.744 conjuntos.",
+        "Categoría: se declara la enumeración propia del módulo `MadridLargeFamilyCategory` (`General` / `Special`) porque `Fiscal_types` no tiene un tipo de familia numerosa; no se duplica ningún tipo transversal (AGENTS.md §1.3). El límite aplicable se elige por categoría y por `Fiscal_types.FilingMode`.",
+        "Art. 14: 10 por 100 del importe resultante de minorar la cuota íntegra autonómica en el resto de deducciones autonómicas aplicables y en la parte de deducciones estatales que se apliquen sobre esa cuota íntegra, si la suma de bases imponibles no supera 24.744 euros. La minoración se acota a `$0` con `Money.max` (clase `negative_money`), de modo que una cuota íntegra ya consumida no genera una deducción negativa.",
+        "Art. 14, párrafo segundo: la suma de bases imponibles se forma con las del contribuyente y las de los demás miembros con derecho al mínimo, y por cada contribuyente es la suma de la base imponible general y la del ahorro. Las bases llegan de la Oleada 1 y la suma la hace el scope.",
+        "La cadena porcentaje × base se hace en `decimal` y se redondea una sola vez (ADR 003 §3.d.1); los topes se aplican con `Money.min`.",
+        "El orden de aplicación de las deducciones autonómicas sobre la cuota íntegra no está fijado por el texto y es la duda D-2 del fragmento (`needs_adr`): el art. 14 resta «el resto de deducciones», de modo que el resultado depende de qué se aplique antes.",
+        "ADR 004 §3: art. 13 bis sobre la cuota íntegra autonómica; art. 14 es la ÚLTIMA deducción, sobre cuota íntegra autonómica − resto de deducciones autonómicas (incluida 13 bis) − 50 % de art. 68.2–68.5 (art. 77.1.a), acotada en $0.",
+        "Integrador (2026-12-10): corregida la sintaxis de los constructores de enumeración (`| X` → `-- X`, Catala 1.3.2) y recalculada la huella; sin cambio de significado."
+      ],
+      "catala_metadata": "declaration enumeration MadridLargeFamilyCategory:\n  -- General\n  -- Special\n\ndeclaration scope MadridLargeFamilyDeduction:\n  # Art. 13 bis: 50 % de la cuota íntegra autonómica en la categoría general,\n  # con el límite de 6.186 euros individuales y 12.372 conjuntos, y 100 % en la\n  # especial, con el límite de 12.372 euros individuales y 24.744 conjuntos.\n  input regional_gross_tax content money\n  input large_family_category content MadridLargeFamilyCategory\n  input filing_mode content Fiscal_types.FilingMode\n  internal deduction_amount content decimal\n  internal annual_cap content money\n  output large_family_deduction content money\n\ndeclaration scope MadridLowIncomeLargeFamilyDeduction:\n  # Art. 14: 10 % de la cuota íntegra autonómica minorada en el resto de\n  # deducciones autonómicas y en la parte estatal aplicada sobre ella, si la\n  # suma de bases imponibles no supera 24.744 euros.\n  input regional_gross_tax content money\n  input other_regional_deductions content money\n  input state_deductions_against_regional_gross_tax content money\n  input general_tax_base content money\n  input savings_tax_base content money\n  input entitled_descendants_count content integer\n  internal remaining_regional_gross_tax content decimal\n  internal deduction_amount content decimal\n  output low_income_large_family_deduction content money\n",
+      "catala_metadata_sha256": "b6cf3042923bb9e89d930895a791b30df1ac17ef5a4c74f38e4523e62f6c7b1b"
+    },
+    {
+      "id": "W2-M-15",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Deducciones por inversión en nuevas entidades, en entidades del Mercado Alternativo Bursátil y por inversiones de nuevos contribuyentes procedentes del extranjero (arts. 15, 17 y 17 bis)",
+      "module_name": "Madrid_investment_deductions",
+      "target_file": "src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_investment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_investment_deductions_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 15",
+        "CCAA_MADRID 17",
+        "CCAA_MADRID 17 bis"
+      ],
+      "scopes": [
+        "MadridNewEntityInvestmentDeduction",
+        "MadridMabInvestmentDeduction",
+        "MadridNewResidentInvestmentDeduction"
+      ],
+      "using_modules": [],
+      "produces": [
+        {
+          "scope": "MadridNewEntityInvestmentDeduction",
+          "name": "new_entity_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MadridMabInvestmentDeduction",
+          "name": "mab_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MadridNewResidentInvestmentDeduction",
+          "name": "new_resident_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "boundary_thresholds": [
+        "$9,279.00",
+        "$12,372.00",
+        "$10,310.00",
+        "40%",
+        "50%",
+        "20%",
+        "10%"
+      ],
+      "edge_classes": [
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 15.1 y 15.2: 40 por ciento de las cantidades invertidas en la constitución o ampliación de capital de sociedades anónimas y limitadas, con el límite de 9.279 euros anuales. Art. 15.4 y 15.5: 50 por ciento con el límite de 12.372,00 euros cuando la sociedad la crean o participan universidades o centros de investigación y en sociedades laborales y cooperativas.",
+        "Art. 15.3: los requisitos (participación no superior al 40 por ciento del capital, mantenimiento de tres años, domicilio en la Comunidad de Madrid, actividad económica, plantilla) los acredita el llamador por inversión; el módulo no inventa el criterio de la plantilla media.",
+        "Art. 17.1: 20 por ciento de las cantidades invertidas en entidades del segmento de empresas en expansión del Mercado Alternativo Bursátil, con un máximo de 10.310 euros. Art. 17.2: mantenimiento de dos años y participación no superior al 10 por ciento.",
+        "Art. 17 bis.1: 20 por ciento del valor de adquisición de los valores y participaciones, incluidos gastos y tributos inherentes y excluidos los intereses, para personas físicas no residentes que pasen a ser contribuyentes en la Comunidad de Madrid. El precepto no fija máximo: no se añade un tope que el texto no tiene.",
+        "Art. 17.4 y 17 bis.5: las deducciones son incompatibles entre sí para las mismas inversiones. La elección llega como dato (`articles_15_and_17_deductions_applied`) y se modela con `exception`, no con una condición negativa.",
+        "Cada inversión de la lista se compone en `decimal` (porcentaje × importe) y se redondea una sola vez; el total es la suma de importes legales por inversión (ADR 003 §3.c.2 y §3.d.1)."
+      ],
+      "catala_metadata": "declaration structure MadridEntityInvestment:\n  data investment_amount content money\n  data university_or_research_entity content boolean\n  data requirements_met content boolean\n\ndeclaration scope MadridNewEntityInvestmentDeduction:\n  # Art. 15: 40 % de las cantidades invertidas (50 % cuando la sociedad la\n  # crean o participan universidades o centros de investigación), con los\n  # límites de 9.279 euros y 12.372,00 euros anuales.\n  input investments content list of MadridEntityInvestment\n  internal amount_per_investment content list of decimal\n  output new_entity_investment_deduction content money\n\ndeclaration scope MadridMabInvestmentDeduction:\n  # Art. 17: 20 % de las cantidades invertidas, con un máximo de 10.310 euros.\n  input investment_amount content money\n  input requirements_met content boolean\n  internal deduction_amount content decimal\n  output mab_investment_deduction content money\n\ndeclaration scope MadridNewResidentInvestmentDeduction:\n  # Art. 17 bis: 20 % del valor de adquisición de los elementos patrimoniales;\n  # el precepto no fija máximo y el art. 17 bis.5 la declara incompatible con\n  # las deducciones de los arts. 15 y 17 para las mismas inversiones.\n  input acquisition_value content money\n  input requirements_met content boolean\n  input articles_15_and_17_deductions_applied content boolean\n  internal deduction_amount content decimal\n  output new_resident_investment_deduction content money\n",
+      "catala_metadata_sha256": "79518c5ac9c455c9e40a5eb330f4a2eabb217762a3d412b8ff3635ae10e82615"
+    },
+    {
+      "id": "W2-M-16",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Deducción por donativos a fundaciones y clubes deportivos (art. 9)",
+      "module_name": "Madrid_donations_deduction",
+      "target_file": "src/ccaa/2026/madrid/madrid_donations_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_donations_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_donations_deduction_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 9"
+      ],
+      "scopes": [
+        "MadridDonationsDeduction"
+      ],
+      "using_modules": [],
+      "produces": [
+        {
+          "scope": "MadridDonationsDeduction",
+          "name": "donations_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MadridDonationsDeduction",
+          "name": "donations_base_limit",
+          "type": "money",
+          "from": "W2-M-17",
+          "from_scope": "MadridDeductionsIncomeLimits",
+          "from_name": "donations_base_limit"
+        }
+      ],
+      "boundary_thresholds": [
+        "15%",
+        "10%"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 9.1: 15 por 100 de las cantidades donadas a fundaciones inscritas en el Registro de Fundaciones de la Comunidad de Madrid con fines culturales, asistenciales, educativos o sanitarios. Art. 9.2: 15 por 100 de las donadas a clubes deportivos elementales y básicos.",
+        "Art. 18.3: la base de la deducción no puede exceder del 10 por cien de la base liquidable (suma de la general y la del ahorro). El tope llega calculado por el ticket W2-M-17 (`donations_base_limit`) para no reimplementar la misma regla en dos módulos de la tanda, y se aplica con `Money.min` (ADR 003 §3.b).",
+        "Una base liquidable negativa (arts. 48.a y 50.3) deja el tope en cero: la clase `negative_money` lo fija. La base de la deducción se acota a `$0` porque el art. 18.3 la define como un porcentaje de una base liquidable que no puede ser negativa.",
+        "Cadena en `decimal` (base × 15 %) y un solo redondeo a `money` (ADR 003 §3.d.1)."
+      ],
+      "catala_metadata": "declaration scope MadridDonationsDeduction:\n  # Art. 9.1 y 9.2: 15 % de las cantidades donadas a fundaciones y a clubes\n  # deportivos elementales y básicos, con el límite de base del art. 18.3\n  # (10 % de la base liquidable, general más ahorro).\n  input donations_to_foundations content money\n  input donations_to_sports_clubs content money\n  input donations_base_limit content money\n  internal donations_base content decimal\n  internal deduction_amount content decimal\n  output donations_deduction content money\n",
+      "catala_metadata_sha256": "8385e83a54807a334e3e41309ae21a95899898d75706a76ba20666def5c91bb1"
+    },
+    {
+      "id": "W2-M-17",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Límites y requisitos formales aplicables a determinadas deducciones (art. 18)",
+      "module_name": "Madrid_deduction_limits",
+      "target_file": "src/ccaa/2026/madrid/madrid_deduction_limits.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_deduction_limits.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_deduction_limits_oracle.catala_en.md",
+      "articles": [
+        "CCAA_MADRID 18"
+      ],
+      "scopes": [
+        "MadridDeductionsIncomeLimits"
+      ],
+      "using_modules": [
+        "Fiscal_types"
+      ],
+      "produces": [
+        {
+          "scope": "MadridDeductionsIncomeLimits",
+          "name": "articles_6_7_8_income_limit_met",
+          "type": "boolean"
+        },
+        {
+          "scope": "MadridDeductionsIncomeLimits",
+          "name": "article_4_income_limit_met",
+          "type": "boolean"
+        },
+        {
+          "scope": "MadridDeductionsIncomeLimits",
+          "name": "family_unit_income_limit_met",
+          "type": "boolean"
+        },
+        {
+          "scope": "MadridDeductionsIncomeLimits",
+          "name": "articles_10_to_13_bis_income_limit_met",
+          "type": "boolean"
+        },
+        {
+          "scope": "MadridDeductionsIncomeLimits",
+          "name": "donations_base_limit",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MadridDeductionsIncomeLimits",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MadridDeductionsIncomeLimits",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "MadridDeductionsIncomeLimits",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "MadridDeductionsIncomeLimits",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        }
+      ],
+      "boundary_thresholds": [
+        "$26,414.22",
+        "$37,322.20",
+        "$30,930.00",
+        "$61,860.00",
+        "10%"
+      ],
+      "edge_classes": [
+        "zero_divisor",
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 18.1, párrafo primero: solo hay derecho a las deducciones de los arts. 6, 7 y 8 si la base imponible (general más ahorro) no es superior a 26.414,22 euros en tributación individual o a 37.322,20 euros en conjunta. Párrafo segundo: la deducción del art. 4 exige no superar 30.930 euros en individual o 37.322,20 en conjunta. Párrafo tercero: las deducciones de los arts. 4 y 8 se pierden si la suma de bases imponibles de todos los miembros de la unidad familiar supera 61.860 euros.",
+        "Art. 18.2: solo hay derecho a las deducciones de los arts. 10, 10 bis, 10 ter, 11, 11 bis, 13 y 13 bis si la base imponible del contribuyente y del resto de miembros de su unidad familiar no supera 30.930 euros multiplicados por el número de miembros. El número de miembros es una precondición entera >= 1, protegida con `Integer.max of 1, …` (clase `zero_divisor`).",
+        "Art. 18.3: a efectos de la deducción del art. 9, la base no puede exceder del 10 por cien de la base liquidable (general más ahorro). Se publica como importe en `money` para que el módulo de donativos no reimplemente el tope.",
+        "«no sea superior a» y «no supere» son `<=` (ADR 003 §1.1); las comparaciones con importes se hacen en `money` y la de la base liquidable con el 10 por ciento en `decimal` (ADR 003 §3.a y §3.b).",
+        "Art. 18.4: los requisitos formales (certificados de acogimiento, ausencia de ayudas, fianza del arrendador, justificantes de gastos y de matrícula) no son calculables: cada ticket los documenta como atestación del llamador y este módulo no los modela.",
+        "Una base imponible o liquidable negativa (arts. 48.a y 50.3) hace que los límites se cumplan siempre y que el tope del art. 18.3 quede en cero: es la clase `negative_money`."
+      ],
+      "catala_metadata": "declaration scope MadridDeductionsIncomeLimits:\n  # Art. 18.1: base imponible del contribuyente (general más ahorro) y suma de\n  # las bases imponibles de todos los miembros de la unidad familiar.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input family_unit_tax_bases_sum content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 18.2: base imponible del contribuyente y del resto de miembros de su\n  # unidad familiar, frente a 30.930 euros por miembro.\n  input family_unit_members content integer\n  # Art. 18.3: base liquidable general más la del ahorro.\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  output articles_6_7_8_income_limit_met content boolean\n  output article_4_income_limit_met content boolean\n  output family_unit_income_limit_met content boolean\n  output articles_10_to_13_bis_income_limit_met content boolean\n  output donations_base_limit content money\n",
+      "catala_metadata_sha256": "4c9f83ff3f8acb5496190ddf75bceb9b376f99b080411256b3d92816914fe1d7"
     }
   ]
 }

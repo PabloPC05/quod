@@ -148,8 +148,8 @@
       "duration_seconds": 51.0
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-symbol-index (rc=1: los dos avisos con needs_adr del cierre W2-GA-14, ya presentes en HEAD; ninguna comprobación reporta nada de W2-M-13)",
-      "status": "fail",
+      "command": "python3 scripts/check_repo.py --skip-symbol-index (ejecutado durante el Oracle: rc=1 por los dos avisos con needs_adr del cierre W2-GA-14, ya presentes en HEAD; ninguna comprobación reportaba nada de W2-M-13). Re-ejecutado en la auditoría de integración de la Tanda 3B tras el revert cd003e1 de W2-GA-14: verde, sin hallazgos imputables al ticket.",
+      "status": "ok",
       "duration_seconds": null
     },
     {

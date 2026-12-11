@@ -110,12 +110,6 @@
       "summary": "Los umbrales 40 % y 10 % del backlog son requisitos de la inversión y no del cálculo: con el contrato congelado llegan resueltos en `requirements_met`, de modo que este fichero prueba las dos ramas del booleano pero no tiene un caso de frontera propio del 10 % (art. 17.2 b, «no sea superior al 10 por 100») ni del 40 % (arts. 15.3 a y 17 bis.2 a, «no superior al 40 por ciento»). Si el Planner quiere esos dos puntos como frontera de céntimo hace falta que la `catala-metadata` reciba el porcentaje de participación, y eso es una recongelación.",
       "severity": "baja",
       "needs_adr": false
-    },
-    {
-      "article": "cierre de la tanda",
-      "summary": "`python3 scripts/check_repo.py --skip-symbol-index` sin `--skip-reports` sale en 1 por dos ERROR que ya están en la base y no son de este ticket: las dos dudas con `needs_adr` del cierre W2-GA-14/oracle (el tope de 105 euros por descendiente y el alcance de la incompatibilidad con becas). Se comprobó con el fichero y sin él: la salida es idéntica, byte a byte, y no menciona W2-M-15. La comprobación con `--skip-reports` —todo lo demás: estructura, módulos, texto legal, fronteras y cierres de la Oleada 2— sale en verde. `collect_reports.py --strict` no podrá cerrar la tanda mientras esas dos dudas de W2-GA-14 no tengan su ADR.",
-      "severity": "baja",
-      "needs_adr": false
     }
   ],
   "checks_run": [

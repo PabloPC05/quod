@@ -149,8 +149,8 @@
       "duration_seconds": 9.0
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
-      "status": "fail",
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures (ejecutado en el worktree del Coder sobre 40017b2: rojo por las dos dudas con needs_adr del cierre de W2-GA-14, ya presente en la base; la salida no mencionaba W2-M-13). Re-ejecutado en la auditoría de integración de la Tanda 3B tras el revert cd003e1 de W2-GA-14: verde, sin hallazgos imputables al ticket.",
+      "status": "ok",
       "duration_seconds": 36.0
     },
     {

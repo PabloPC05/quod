@@ -614,3 +614,46 @@ scope Test_W2M15_Art17bis_Negative_Acquisition_Value:
   definition result.articles_15_and_17_deductions_applied equals false
   assertion result.new_resident_investment_deduction = $0.00
 ```
+
+```catala
+#[test]
+declaration scope Test_W2M15_Art17bis_Just_Above_First_Cap:
+  output result scope Madrid_investment_deductions.MadridNewResidentInvestmentDeduction
+
+scope Test_W2M15_Art17bis_Just_Above_First_Cap:
+  # Frontera de 9.279,00 euros vista desde el art. 17 bis, que no tiene tope: un valor de adquisición
+  # de 46.395,05 euros da 9.279,01 euros. El tope del art. 15.2 no alcanza a este precepto (decisión
+  # 14 del módulo), así que la salida supera el umbral del vecino en un céntimo.
+  definition result.acquisition_value equals $46,395.05
+  definition result.requirements_met equals true
+  definition result.articles_15_and_17_deductions_applied equals false
+  assertion result.new_resident_investment_deduction = $9,279.01
+```
+
+```catala
+#[test]
+declaration scope Test_W2M15_Art17bis_Just_Above_Second_Cap:
+  output result scope Madrid_investment_deductions.MadridNewResidentInvestmentDeduction
+
+scope Test_W2M15_Art17bis_Just_Above_Second_Cap:
+  # Misma frontera para el tope de 10.310,00 euros del art. 17.1: 51.550,05 euros al 20 por 100 dan
+  # 10.310,01 euros, que este precepto no recorta.
+  definition result.acquisition_value equals $51,550.05
+  definition result.requirements_met equals true
+  definition result.articles_15_and_17_deductions_applied equals false
+  assertion result.new_resident_investment_deduction = $10,310.01
+```
+
+```catala
+#[test]
+declaration scope Test_W2M15_Art17bis_Just_Above_Third_Cap:
+  output result scope Madrid_investment_deductions.MadridNewResidentInvestmentDeduction
+
+scope Test_W2M15_Art17bis_Just_Above_Third_Cap:
+  # Y para los 12.372,00 euros de los arts. 15.4 y 15.5: 61.860,05 euros al 20 por 100 dan 12.372,01
+  # euros sin tope.
+  definition result.acquisition_value equals $61,860.05
+  definition result.requirements_met equals true
+  definition result.articles_15_and_17_deductions_applied equals false
+  assertion result.new_resident_investment_deduction = $12,372.01
+```

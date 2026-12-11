@@ -150,8 +150,8 @@
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-symbol-index (rojo por dos errores heredados de W2-GA-14/oracle, fusionado en main en 1b3816d: sus dudas con needs_adr bloquean collect_reports --strict; la salida no menciona W2-M-17 ni ningún fichero de este ticket)",
-      "status": "fail",
+      "command": "python3 scripts/check_repo.py --skip-symbol-index (ejecutado durante el Oracle: rojo heredado de W2-GA-14/oracle, fusionado en main en 1b3816d, cuyas dudas con needs_adr bloqueaban collect_reports --strict; la salida no mencionaba W2-M-17 ni ningún fichero del ticket). Re-ejecutado en la auditoría de la Oleada 2A tras el revert cd003e1 de W2-GA-14: verde",
+      "status": "ok",
       "duration_seconds": 33.5
     },
     {
