@@ -1,0 +1,140 @@
+{
+  "ticket_id": "W2-CL-05",
+  "role": "coder",
+  "module": "CastileAndLeon_multiple_birth_and_adoption_expenses_deductions",
+  "thresholds_verified": [
+    "dos hijos",
+    "tres hijos",
+    "doce meses",
+    "dos años",
+    "50%",
+    "100%",
+    "$901",
+    "$784",
+    "$3,625"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "Castilla y León 4.4",
+      "summary": "El porcentaje de las letras a) y b) se aplica a la SUMA de las cuantías que el art. 4.1 a 4.3 concede por todos los hijos del parto o de la adopción múltiple, no a la de uno solo: «la cantidad que corresponda por aplicación de alguno de los apartados anteriores» es, para un parto de dos hijos, la de los dos, y cualquier lectura que tomara la de uno tendría que decir cuál, cosa que el precepto no hace. La entrada `birth_or_adoption_deduction_amounts` lleva un importe por hijo (salida `birth_or_adoption_deduction_per_child` de W2-CL-04) y el scope suma. Caso de control: 1.010,00 + 1.475,00 = 2.485,00 y el 50 % da 1.242,50.",
+      "adr": "006"
+    },
+    {
+      "article": "Castilla y León 4.4",
+      "summary": "El 50 % de la letra a) y el 100 % de la letra b) se modelan como cadena de excepciones sobre una regla general que deja el porcentaje en 0.0 —el caso de menos de dos hijos, que no es parto ni adopción múltiple—, en el orden de las letras del texto y con condiciones excluyentes (exactamente dos hijos frente a tres o más). No hay condición negativa ni `Conflict` que silenciar.",
+      "adr": "003"
+    },
+    {
+      "article": "Castilla y León 4.4",
+      "summary": "El número de hijos es el de la lista de cuantías (`number of birth_or_adoption_deduction_amounts`) y no un dato aparte que pudiera contradecirla; la ventana de doce meses del precepto es un hecho del llamador, que decide qué hijos entran en la lista, porque el módulo no recibe fechas de nacimiento ni de inscripción.",
+      "adr": null
+    },
+    {
+      "article": "Castilla y León 4.4.c)",
+      "summary": "Los 901 euros se devengan cuando la diferencia entre el ejercicio y el año del último parto o adopción múltiple está en [1, 2]: la letra c) dice «durante los dos años siguientes al nacimiento o adopción» y el Manual de Renta 2025 acota la deducción adicional del ejercicio a los partos de los dos años anteriores al de la declaración (duda D-5 del backlog, cerrada así en la spec congelada), de modo que en el propio año del parto no se aplica.",
+      "adr": null
+    },
+    {
+      "article": "Castilla y León 10.3.a)",
+      "summary": "El prorrateo del art. 10.3.a) alcanza a las deducciones de los arts. 3 a 5 y el art. 4.4 está dentro del art. 4, de modo que el `scope` de los partos y adopciones múltiples reparte también su importe: recibe `taxpayers_sharing_deduction` y calcula `sharing_share` como `1.0 / contribuyentes` en `decimal`, con el divisor blindado por `Integer.max of (…, 1)` —un cero está fuera de la precondición «entero ≥ 1» del contrato y no puede llegar al denominador— y la fracción acotada en [0, 1]. El reparto y la conversión a `money` se hacen una sola vez, al final.",
+      "adr": "007"
+    },
+    {
+      "article": "Castilla y León 4.4",
+      "summary": "Un solo redondeo (ADR 003 §3.c.1 y §3.d.1): `multiple_birth_amount` —el 50 % o el 100 % sobre la suma de las cuantías del art. 4.1 a 4.3— y `additional_multiple_birth_amount` —los 901 euros de la letra c)— se arrastran en `decimal`, el prorrateo del art. 10.3.a) multiplica también en `decimal` y la única conversión a `money` es la final, con `$1.00 * ((sumando + sumando) * sharing_share)`. Nunca se multiplica el porcentaje ni el reparto sobre un `money` intermedio, que redondearía dos veces.",
+      "adr": "003"
+    },
+    {
+      "article": "Castilla y León 4.4",
+      "summary": "Suelo en cero en cada sumando y en el total: una deducción en cuota es una minoración y su importe nunca es negativo, así que `multiple_birth_amount` y `additional_multiple_birth_amount` se acotan con `Decimal.max of 0.0, (…)` por separado, en `decimal` como el resto de la cadena, y la salida se acota con `Money.max of $0, (…)`.",
+      "adr": "003"
+    },
+    {
+      "article": "Castilla y León 4.5",
+      "summary": "Las dos cuantías del art. 4.5 se encadenan como excepciones sobre la regla general del `$0` (adopción no inscrita en el período): 784 euros «con carácter general» es la primera y los 3.625 euros de la letra b) la segunda, porque la letra b) modifica la a) para un supuesto que la presupone («la deducción de la letra anterior será de 3.625 euros»). Encadenar evita el `Conflict` entre dos condiciones que pueden cumplirse a la vez sin acudir a una condición negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "Castilla y León 4.5",
+      "summary": "La calificación de la adopción como internacional no se recalcula: el párrafo segundo remite a «las normas y convenios aplicables», que no están en `sources/`, así que entra como hecho acreditado del llamador (`international_adoption`), igual que la exigencia de que el hijo genere el derecho al mínimo por descendiente y la fecha de la inscripción registral.",
+      "adr": "003"
+    },
+    {
+      "article": "Castilla y León 4.6",
+      "summary": "Los dos scopes del módulo no se declaran incompatibles entre sí: el art. 4.6 declara compatibles todas las deducciones del art. 4, de modo que un mismo parto múltiple con adopción genera la deducción del art. 4.4 y la del art. 4.5 y la suma la hace el integrador autonómico.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Castilla y León 10.3.a)",
+      "summary": "El art. 10.3.a) prorratea «las deducciones establecidas en los artículos 3 a 5, ambos incluidos» y el art. 4.4 está dentro del art. 4, pero la `catala-metadata` congelada de `CastileAndLeonMultipleBirthDeduction` no recibía ningún divisor: con dos contribuyentes con derecho cada declaración publicaba el 100 % (1.242,50) en lugar del 50 % (621,25), y el reparto no lo podía reparar el integrador, porque `CastileAndLeonTaxLiability` (W2-CL-15) recibe `regional_deductions` como lista de importes ya acotados y solo los suma. Resuelta por ADR 007 §18 (recongelado): el ticket se recongela con `taxpayers_sharing_deduction` y `sharing_share`, `multiple_birth_amount` y `additional_multiple_birth_amount` pasan a `decimal` —los 901 euros de la letra c) también se prorratean, porque son una deducción del art. 4— y el resultado `(porcentaje × suma + 901) × sharing_share` se convierte a `money` una sola vez. Casos de control del ADR implementados: 1.242,50 con un contribuyente con derecho, 621,25 con dos, 450,50 con la letra c) entre dos y 300,33 entre tres.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Castilla y León 10.3.c)",
+      "summary": "El precepto declara las deducciones de los arts. 4 y 5 incompatibles con la percepción de ayudas y prestaciones públicas de análoga naturaleza de la Junta de Castilla y León (Bono Nacimiento), pero la `catala-metadata` congelada de este ticket no recibe ningún campo para ese hecho, así que el módulo no puede aplicar la elección y solo la documenta como precondición del llamador: se le entregan únicamente los hijos por los que no se percibió la ayuda. Resuelta por ADR 004 §2: la elección entre deducciones incompatibles la hace el contribuyente y entra como dato —el llamador aporta $0 en la que no aplica—, y el art. 4.6 ya declara compatibles entre sí todas las deducciones del art. 4; no hace falta añadir ningún campo a la spec congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Castilla y León 4.4",
+      "summary": "La ventana de doce meses del art. 4.4 («simultáneos o independientes producidos en un periodo de doce meses») no se puede comprobar dentro del módulo, que no recibe fechas: los tests prueban que una lista de dos nacimientos independientes con las mismas cuantías da el mismo resultado que la de un parto de dos hijos, y la comprobación de la ventana queda como precondición del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command clerk typecheck",
+      "status": "ok",
+      "duration_seconds": 50.12
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command clerk test --backend ocaml src/ccaa/tests/test_castileandleon_multiple_birth_and_adoption_expenses_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.31
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command clerk test --backend python src/ccaa/tests/test_castileandleon_multiple_birth_and_adoption_expenses_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.22
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command clerk test --backend c src/ccaa/tests/test_castileandleon_multiple_birth_and_adoption_expenses_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.15
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_y_leon/castileandleon_multiple_birth_and_adoption_expenses_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.27
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-05 --role coder --base HEAD",
+      "status": "ok",
+      "duration_seconds": 0.12
+    }
+  ]
+}

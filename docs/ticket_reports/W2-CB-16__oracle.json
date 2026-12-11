@@ -1,0 +1,141 @@
+{
+  "ticket_id": "W2-CB-16",
+  "role": "oracle",
+  "module": "Cantabria_new_residents_deductions",
+  "thresholds_verified": [
+    "20 % (art. 2.15.1)",
+    "10 % (art. 2.16.4.a)",
+    "25 % (art. 2.16.4.b)",
+    "40 % (art. 2.15.2.b, dentro de requirements_met)",
+    "cuatro años (art. 2.16.1.a, dentro de requirements_met)",
+    "tres años (art. 2.16.1.b, dentro de requirements_met)",
+    "seis años (art. 2.15.2.c, dentro de requirements_met)",
+    "cinco años (art. 2.15.2.d, dentro de requirements_met)",
+    "$1,000.00 (tope anual de la letra a del art. 2.16.4)",
+    "$1,500.00 (tope anual de la letra b del art. 2.16.4)",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "2.15.1",
+      "summary": "La deducción es el 20 % del valor de adquisición y el 20 % se aplica sobre una sola magnitud: el valor ya agregado con los gastos y tributos inherentes y sin intereses, que es lo que entrega el input acquired_assets_value. Cálculo a mano de los casos que fijan el tipo: 0,20 × 1.000,00 = 200,00 (un 10 % daría 100,00 y un 25 %, 250,00); 0,20 × 50.000,00 = 10.000,00; 0,20 × 1,00 = 0,20; 0,20 × 0,05 = 0,010 → 0,01, que fija que el céntimo de la base no se pierde al pasar por el porcentaje.",
+      "adr": null
+    },
+    {
+      "article": "2.15",
+      "summary": "El art. 2.15 no pone ningún tope de importe, a diferencia de las dos cuantías del art. 2.16: 0,20 × 1.000.000,00 = 200.000,00 y el caso Test_..._No_Cap_One_Million lo espera íntegro. Si el módulo aplicara el tope de 1.000 o el de 1.500 euros del art. 2.16.4 el caso falla.",
+      "adr": null
+    },
+    {
+      "article": "2.15 y 2.16",
+      "summary": "Cadena en decimal y una sola conversión a money al céntimo más próximo con mitad al alza (ADR 003 §3.c.1, §3.d.1 y §3.d.4). Cálculos a mano del art. 2.15: 0,20 × 123,42 = 24,684 → 24,68 y 0,20 × 123,43 = 24,686 → 24,69; 0,20 × 1.234,53 = 246,906 → 246,91; 0,20 × 1.234,56 = 246,912 → 246,91. Del art. 2.16: 0,10 × 1.234,54 = 123,454 → 123,45; 0,10 × 1.234,55 = 123,455 → 123,46 (empate al alza); 0,25 × 567,89 = 141,9725 → 141,97; 0,25 × 10,02 = 2,505 → 2,51 (empate al alza); 0,25 × 0,02 = 0,005 → 0,01.",
+      "adr": "003"
+    },
+    {
+      "article": "2.15.1",
+      "summary": "El 20 % de un importe con dos decimales no puede caer en medio céntimo: con la base en céntimos n el 20 % son n/500 céntimos, y un empate exigiría n = 5k + 2,5, que no es entero. Por eso el art. 2.15 se prueba con el tercer decimal por debajo (123,42 → 24,684) y por encima (123,43 → 24,686) y no con un empate, que sí se prueba en el art. 2.16 con el 10 % y con el 25 %.",
+      "adr": null
+    },
+    {
+      "article": "2.16.4.a",
+      "summary": "El tope general de 1.000 euros se modela como Money.min sobre la cuantía ya redondeada al céntimo (ADR 003 §3.b) y muerde cuando 10 % × gastos supera 1.000,00, es decir, cuando los gastos superan 10.000,00. Frontera calculada a mano: 0,10 × 9.999,90 = 999,990 → 999,99; 0,10 × 10.000,00 = 1.000,00 → 1.000,00 («con un máximo anual de 1000 euros» admite el valor exacto); 0,10 × 10.000,10 = 1.000,01 → recortado a 1.000,00. Con 20.000,00 de gastos la cuantía sería 2.000,00 y el tope la deja en 1.000,00, nunca en 1.500,00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.16.4.b",
+      "summary": "El tope de la letra b) es 1.500 euros y muerde cuando 25 % × gastos supera 1.500,00, es decir, cuando los gastos superan 6.000,00. Frontera calculada a mano: 0,25 × 5.999,96 = 1.499,99 exactos; 0,25 × 6.000,00 = 1.500,00; 0,25 × 6.000,10 = 1.500,025 → el tope lo deja en 1.500,00. Con 12.000,00 de gastos laborales (3.000,00 de cuantía) el resultado es 1.500,00 y no 1.000,00: el caso separa el tope de la letra b) del de la letra a).",
+      "adr": "003"
+    },
+    {
+      "article": "2.16.4",
+      "summary": "La letra b) sustituye a la letra a) cuando el traslado es por motivos laborales, no se acumula ni se elige por conveniencia: el booleano relocation_for_employment_reasons selecciona a la vez el porcentaje y el tope. Pares con los mismos gastos: 1.000,00 → 100,00 (general) frente a 250,00 (laboral) y 8.000,00 → 800,00 frente a 1.500,00. Como 25 % > 10 % y 1.500 > 1.000, la rama laboral nunca es inferior, así que no hay ningún supuesto que resolver con label ni con exception.",
+      "adr": null
+    },
+    {
+      "article": "2.15 y 2.16",
+      "summary": "Suelo $0 en las dos deducciones (ADR 003 §4.1, regla de las deducciones de la Oleada 2): 0,20 × (−1.000,00) = −200,00 → 0,00; 0,20 × (−0,01) = −0,002 → 0,00; 0,10 × (−1.000,00) = −100,00 → 0,00; 0,25 × (−1.000,00) = −250,00 → 0,00; 0,10 × (−0,01) = −0,001 → 0,00. El suelo va antes del tope o después, porque el tope nunca devuelve un importe mayor que un negativo. $0 se prueba en $0,00 y en $0,01 en los dos scopes y en las dos ramas del art. 2.16: 0,10 × 0,01 = 0,001 → 0,00 y 0,25 × 0,01 = 0,0025 → 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.15.2 y 2.15.4",
+      "summary": "Los requisitos del art. 2.15 —inmueble en Cantabria o entidad con domicilio y actividad económica, participación propia y de cónyuge y parientes hasta el segundo grado no superior al 40 % del capital ni de los derechos de voto, sin funciones ejecutivas ni relación laboral, inversión en el ejercicio de la residencia, el siguiente o el anterior para valores españoles, mantenimiento de la inversión seis años con reinversión total en el mes siguiente a una transmisión onerosa, cinco años sin residencia en España y contribuyente en Cantabria desde 1-1-2025 hasta el último ejercicio de mantenimiento— llegan resueltos en el booleano requirements_met, que es lo único que la metadata congelada declara. El par de casos con 100.000,00 de valor fija el efecto: false → 0,00; true → 0,20 × 100.000,00 = 20.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.16.1",
+      "summary": "Las condiciones del art. 2.16.1 —traslado desde otra Comunidad Autónoma, sin residencia habitual en Cantabria en los cuatro años anteriores al traslado y mantenimiento de la residencia al menos los tres años inmediatamente posteriores— llegan resueltas en requirements_met. El par con 12.000,00 de gastos fija el efecto en las dos ramas: false → 0,00; true en la general → 0,10 × 12.000,00 = 1.200,00, recortado a 1.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.15.5",
+      "summary": "La incompatibilidad del art. 2.15.5 es «para las mismas inversiones» con la deducción por acciones de nuevas entidades o de reciente creación del apartado 6 del mismo artículo —otro ticket, Cantabria_investment_deductions—, no con la del art. 2.16: las dos deducciones de este ticket son compatibles y el caso Test_..._Both_Scopes_Independent fija que se calculan por separado (4.000,00 por el art. 2.15 con 20.000,00 de inversión y 300,00 por el art. 2.16 con 3.000,00 de gastos). Ningún label ni exception dentro de estos dos scopes.",
+      "adr": null
+    },
+    {
+      "article": "2.16.2, 2.16.3 y 2.16.6",
+      "summary": "La aplicación en el ejercicio y en los tres posteriores con compensación del sobrante en los cuatro siguientes, la minoración «en primer lugar» de la cuota íntegra autonómica y la pérdida de la deducción al perder la residencia son efectos en la liquidación del llamador, no cuantías de estos scopes: la metadata congelada no recibe cuota íntegra, ni ejercicio, ni historial de residencia, y el scope no inventa esas magnitudes (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "2.15 y 2.16",
+      "summary": "Los internal de la metadata congelada (deduction_amount, applicable_percentage, applicable_cap, deduction_before_cap) no son outputs y un assertion sobre ellos no compila («is not a declared output of scope»): los 45 casos del fichero aseveran solo foreign_new_taxpayer_investment_deduction y new_resident_relocation_deduction y eligen las entradas para que el importe devuelto identifique la rama aplicada (el porcentaje por el importe y el tope por el recorte).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.15.2 y 2.16.1",
+      "summary": "La spec congelada resume todos los requisitos de los dos preceptos en un único booleano requirements_met por scope, de modo que el 40 % del capital social o de los derechos de voto (art. 2.15.2.b), los seis años de mantenimiento de la inversión (2.15.2.c), los cinco años sin residencia en España (2.15.2.d), los cuatro años sin residencia en Cantabria (2.16.1.a) y los tres años de mantenimiento de la residencia (2.16.1.b) no se pueden probar en u − 0,01 / u / u + 0,01 ni en el valor exacto del umbral: la única frontera que la interfaz expone es true / false, que es como se prueban. No es una discrepancia con el BOE —el llamador acredita el expediente, ADR 003 §4.4— pero deja el valor exacto de esos cinco umbrales sin verificación automática dentro del módulo; si se quiere vigilar, hace falta un input numérico para la participación (porcentaje en [0, 1]) y otro para los años, o aceptar formalmente que la frontera es del llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.16.1",
+      "summary": "El art. 2.16.1 dice «desde otra Comunidad Autónoma» y el comentario de la spec congelada amplía el supuesto a «—o desde Ceuta y Melilla, no desde el extranjero—», que es la lectura del Manual 2025 citada en el backlog y no la letra del precepto: las ciudades con Estatuto de Autonomía no son Comunidades Autónomas, así que la ampliación no está en el texto fijado y la exclusión de quien llega del extranjero tampoco. En la práctica lo decide el llamador con requirements_met y los tests no pueden distinguirlo; si la auditoría prefiere la letra, el llamador debe entregar false a quien traslada su residencia desde Ceuta y Melilla, al contrario de lo que dice la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.15.1",
+      "summary": "La base del art. 2.15.1 es «el valor de adquisición, incluyendo los gastos y tributos inherentes a la adquisición, excluidos los intereses», y la metadata congelada la recibe en un solo importe (acquired_assets_value): el scope no puede comprobar ni que los gastos y tributos inherentes estén dentro ni que los intereses estén fuera, de modo que un llamador que pase el precio más los intereses sobrestima la deducción en 20 % × intereses y el error es invisible desde el módulo. Hay que documentar el contrato del input en el módulo (AGENTS.md §1.2 y ADR 003 §4.2) y no dejar la cita solo en la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.16.4.b",
+      "summary": "El BOE escribe «el 25 por 100 % de los gastos», con el signo de porcentaje detrás de «por 100» (errata de la redacción del art. 2.Dos de la Ley 5/2026, que convive además con «10 por 100» sin signo en la letra a). Se lee 25 %, que es 0,25, y no 25 por 100 del 25 por 100: los casos del fichero (0,25 × 1.000,00 = 250,00) fijan esa lectura para que ninguna auditoría «arregle» el tipo. Se deja constancia documental, sin efecto en el cálculo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-16 --role oracle --base c204ca4 (el tip del worktree antes de mi commit: la comparación por defecto contra main incluye las ramas ya fusionadas en feat/wave2b-luffy)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Cantabria_new_residents_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

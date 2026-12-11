@@ -1,0 +1,104 @@
+{
+  "ticket_id": "W2-CM-12",
+  "role": "coder",
+  "module": "CastileLaMancha_investment_deductions",
+  "thresholds_verified": [
+    "20%",
+    "$4,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "12 sexies.1",
+      "summary": "El 20 por 100 se aplica en `decimal` sobre `decimal of` la cantidad invertida y la conversión a `money` ocurre una sola vez (un solo producto, sin cadenas sobre `money`).",
+      "adr": "003"
+    },
+    {
+      "article": "12 sexies.1",
+      "summary": "«El límite de deducción aplicable será de 4.000 euros anuales» recae sobre la deducción ya compuesta y se aplica con `Money.min` después del producto: 20.000,00 euros invertidos dan exactamente los 4.000,00 del tope y 19.999,95 dan 3.999,99.",
+      "adr": "003"
+    },
+    {
+      "article": "12 septies.1",
+      "summary": "«El importe máximo de esta deducción es de 4.000 euros» se aplica igual que en el art. 12 sexies: el tope acota la deducción y no la base de la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "12 sexies.1",
+      "summary": "Suelo `$0` con `Money.max of $0, (…)` antes del tope en las dos deducciones: una cantidad invertida negativa está fuera de dominio y una minoración en cuota nunca cambia de signo.",
+      "adr": "003"
+    },
+    {
+      "article": "12 sexies.2",
+      "summary": "El límite de participación del 40 por 100 (con el cónyuge y los parientes hasta el tercer grado), el mantenimiento de tres años sin funciones ejecutivas, el domicilio social y fiscal en Castilla-La Mancha, la actividad económica, la plantilla mínima y la escritura pública llegan acreditados en `investment_requirements_met`: la spec congelada no recibe participación, capital, plantilla ni plazos, así que el cómputo es del llamador y el scope no lo reconstruye.",
+      "adr": "003"
+    },
+    {
+      "article": "12 septies.2.1 a 2.5",
+      "summary": "Los requisitos de la economía social (participación no superior al 40 por 100, entidad de la Ley 5/2011 con domicilio en Castilla-La Mancha y una persona ocupada a jornada completa, escritura pública y mantenimiento de cinco años) llegan en el mismo booleano, por la misma razón que en el art. 12 sexies.",
+      "adr": "003"
+    },
+    {
+      "article": "12 sexies.2",
+      "summary": "Los requisitos del precepto se modelan como regla general (`$0`) y el supuesto con derecho como excepción encadenada con `label` y `exception`, sin ninguna condición negativa artificial.",
+      "adr": "003"
+    },
+    {
+      "article": "12 septies.4",
+      "summary": "La incompatibilidad «para las mismas inversiones» con la deducción del art. 12 sexies se declara en el grupo `incompatibilities` del backlog con `chooser: \"contribuyente\"`: cada scope publica su importe y el llamador entrega `$0` en la que no aplique. Ningún scope recibe un booleano de selección, así que no puede negar una deducción por un dato que no recibe.",
+      "adr": "004"
+    },
+    {
+      "article": "12 sexies.3",
+      "summary": "El incumplimiento de los requisitos (integración en la cuota íntegra autonómica con intereses de demora) no genera importe en el período impositivo en que la deducción se practica y no se modela dentro de los scopes; lo mismo para el art. 12 septies.3.",
+      "adr": null
+    },
+    {
+      "article": "12 sexies.1",
+      "summary": "El tope es de 4.000 euros anuales «por contribuyente» según el Manual de Renta 2025 y el backlog lo declara en `global_caps` con `scope: \"contribuyente\"`: en tributación conjunta cada cónyuge agota su propio tope y el reparto es del llamador.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "12 sexies.2.a) y 12 septies.2.1",
+      "summary": "El umbral del 40 por 100 es un límite de la participación del contribuyente —computada con la del cónyuge y la de los parientes hasta el tercer grado— en el capital social o en los derechos de voto, y la `catala-metadata` congelada no recibe ni la participación ni el capital: no se puede probar en `u-0,01`, `u` y `u+0,01` dentro del módulo. Llega resuelto en `investment_requirements_met` (decisión 4; ADR 003 §4.2) y los tests solo fijan su efecto (`false` → `$0.00`). Si el Planner quiere la frontera del 40 por 100 probada al céntimo, el contrato necesita los dos importes de participación y capital o un cociente ya calculado.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castilelamancha_investment_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 34.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castilelamancha_investment_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 56.7
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/castilelamancha_investment_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.69
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.15
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-12 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.12
+    }
+  ]
+}

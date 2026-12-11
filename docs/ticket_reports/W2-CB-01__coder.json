@@ -1,0 +1,158 @@
+{
+  "ticket_id": "W2-CB-01",
+  "role": "coder",
+  "module": "Cantabria_scale",
+  "thresholds_verified": [
+    "$0",
+    "$13,000.00",
+    "$21,000.00",
+    "$35,200.00",
+    "$60,000.00",
+    "$90,000.00",
+    "$8,000.00",
+    "$14,200.00",
+    "$24,800.00",
+    "$30,000.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "$44,000.00",
+    "$150,000.00",
+    "$100,000.00",
+    "$1,980.00",
+    "8,50 %",
+    "11,00 %",
+    "14,50 %",
+    "18,00 %",
+    "22,50 %",
+    "24,50 %",
+    "9,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "Cantabria 1",
+      "summary": "La tabla se transcribe con sus cuatro columnas y con el límite de cada tramo en el tramo inferior: su columna «Cuota íntegra» cierra al céntimo en los cinco límites (1.105,00; 1.985,00; 4.044,00; 8.508,00; 15.258,00), que es la prueba aritmética de la regla del límite inferior, y cada límite se prueba en `u − 0,01`, `u` y `u + 0,01`.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 74.1",
+      "summary": "La cuota de la base liquidable general es `escala(base) − escala(parte de la base correspondiente al mínimo)`, literalmente el número 1.º seguido del número 2.º del art. 74.1. No se simplifica a `escala(base − mínimo)`: el texto manda aplicar la escala dos veces y la diferencia se toma entre dos importes ya redondeados por tramo.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 75",
+      "summary": "El supuesto de hecho son tres condiciones literales y acumulativas: anualidades del art. 7.k por importe positivo, hijos sin derecho al mínimo por descendientes del art. 58 e importe de las anualidades inferior a la base liquidable general (`<`, no `<=`). La negación de la segunda es literal del precepto («sin derecho a la aplicación por estos últimos del mínimo por descendientes») y no un atajo para silenciar un `Conflict`: hay una sola regla general con `label` y una sola `exception` encadenada.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 75",
+      "summary": "«Incrementado en 1.980 euros anuales» se aplica sobre el mínimo autonómico y la base de la minoración se recorta a la base liquidable general con `Money.min`; la cláusula «sin que pueda resultar negativa como consecuencia de tal minoración» se modela con `Money.max of $0, …`, no con una condición negativa sobre la otra regla. Hay un caso en que el resultado sería −60,00 y sale $0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 74.2",
+      "summary": "El tipo medio general autonómico se devuelve como fracción en `[0, 1]` con cuatro decimales (`Decimal.round_to_decimal`), porque los dos decimales de porcentaje que pide el precepto son cuatro de la fracción («19,25 %» = `0.1925`) y la fracción es la única representación del tipo en el proyecto; con base cero o negativa la salida es `Absent`, porque el cociente no existe y la ley no fija entonces ningún tipo medio.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 56.2",
+      "summary": "Los tres párrafos se modelan como un único reparto continuo con `label` y una `exception` encadenada: el mínimo forma parte de la base general cuando esta es superior a su importe, de la base general por el importe de esta y del ahorro por el resto cuando es inferior, y del ahorro íntegro cuando no hay base general. Una base general negativa (arts. 48.a y 50.3) es ese tercer párrafo y el mínimo pasa íntegro al ahorro. La parte del mínimo en el ahorro se acota en `[0, base del ahorro]`.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 56.3",
+      "summary": "Cantabria no tiene precepto de mínimos: el Decreto Legislativo 62/2008 dedica al IRPF solo sus arts. 1 (escala) y 2 (deducciones). El mínimo autonómico es el del art. 56.3 LIRPF sin incremento ni disminución y entra como `input` ya calculado, con el mismo importe que el mínimo estatal de `Minimo_personal` (W1-11). No hay ticket de mínimo de la comunidad.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 73",
+      "summary": "La cuota íntegra autonómica es la suma de las dos cuotas. Además de la suma, el scope publica la cuota de la base general y la de la del ahorro, que son las que el art. 80.2 necesita para diferenciar el tipo de cada tipo de renta y las que consume `Cantabria_tax_liability` (W2-CB-18); `regional_gross_tax` es la magnitud de referencia de la deducción autonómica del art. 2.11.5 y del límite de la del art. 2.11.3.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 76",
+      "summary": "La escala del ahorro no es competencia autonómica: se transcribe la tabla del texto estatal fijado (6.000 / 50.000 / 200.000 / 300.000 y 9,5 / 10,5 / 11,5 / 13,5 / 15) y se aplica con el esquema del art. 74.1 (escala de la base menos escala de la parte del mínimo). Su columna «Cuota íntegra» también cierra al céntimo en los cuatro límites.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 74 y 76",
+      "summary": "Redondeo único: las cuotas se obtienen de `Fiscal_math.ProgressiveScale` y las únicas operaciones propias son una resta (cuota de la base menos cuota del mínimo) y una suma (art. 73), ambas exactas sobre importes ya redondeados al céntimo, sin cadena en `decimal`. El único redondeo propio del módulo es el del tipo medio, que es un tipo y no un importe.",
+      "adr": "003"
+    },
+    {
+      "article": "Cantabria 1 y LIRPF 76",
+      "summary": "Fronteras de las amplitudes de las dos tablas (§9 del fichero de tests): el backlog declara en `boundary_thresholds` las columnas «Resto base liquidable», $8.000,00, $14.200,00, $24.800,00 y $30.000,00 del art. 1 y $44.000,00, $150.000,00 y $100.000,00 del art. 76. No son límites de base liquidable y la cuota no cambia en su entorno, pero AGENTS.md §3 pide los tres puntos de cada umbral declarado y la cuota de la escala está definida en todo su dominio: se prueban como bases en `u - $0.01`, `u` y `u + $0.01`, con el mínimo a `$0` para que la cuota sea la de la escala sin minorar.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LIRPF 74.2",
+      "summary": "Con base liquidable general positiva pero cuota cero (por ejemplo base de 0,01 euros) el tipo medio sale 0,0000 y no `Absent`. El precepto no dice nada de ese caso y la spec congelada solo excluye el cociente con base cero; se devuelve el cociente real, pero conviene confirmarlo contra Renta WEB 2026 si algún caso de frontera lo alcanza.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 75",
+      "summary": "El art. 75 se aplica con el mínimo autonómico (el del art. 56.3 sin ajuste cántabro) incrementado en 1.980 euros. El Manual práctico de Renta no publica un ejemplo de anualidades por alimentos en la liquidación autonómica cántabra, así que falta el contraste con Renta WEB 2026 para confirmar que la AEAT usa ese mismo mínimo y no el mínimo del contribuyente sin los mínimos por descendientes.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Cantabria 1",
+      "summary": "El texto fijado de la norma cántabra (commit `b0a707d`) lleva la escala en la redacción del art. 3.1 de la Ley 3/2023 y no incluye ninguna nota de efectos 2027; si apareciera una modificación con efectos en el ejercicio 2026 o 2027, el `MANIFEST` debería reponer la instantánea y este módulo, volverse a congelar.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_cantabria_scale.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 48.9
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_cantabria_scale.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 52.9
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/cantabria/cantabria_scale.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.25
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.75
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.14
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-01 --role coder --base 1ddd4af",
+      "status": "ok",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "QUOD_CLERK_SLOTS=3 python3 scripts/cross_check_wave2.py W2-CB-01 --coder-branch review/luffy-W2-CB-01-coder --oracle-branch review/luffy-W2-CB-01-oracle --base refs/remotes/luffy/feat-wave2b-luffy --json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

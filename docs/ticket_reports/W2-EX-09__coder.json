@@ -1,0 +1,118 @@
+{
+  "ticket_id": "W2-EX-09",
+  "role": "coder",
+  "module": "Extremadura_rural_housing_deductions",
+  "thresholds_verified": [
+    "$180,000.00",
+    "$9,040.00",
+    "$1,000.00",
+    "$30,000.00",
+    "$55,000.00",
+    "36 años",
+    "3.000 habitantes",
+    "1 de enero de 2022",
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "11 bis.2",
+      "summary": "La base del ejercicio es el menor de las cantidades satisfechas, del tope anual de 9.040 euros y de la base máxima total de 180.000 euros o el importe de adquisición si fuera menor, ya minorada en las subvenciones de la Junta. El tope total solo puede recortar una base anual cuando la subvención deja el importe de la vivienda por debajo de 9.040 euros; el tope de 180.000 nunca recorta por sí solo una base anual de 9.040. La base se acota en `$0` (ADR 003 §3.b y §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "11 bis.1",
+      "summary": "Población inferior a 3.000 habitantes (`< 3000`), adquisición o rehabilitación a partir del 1 de enero de 2022 (`>= |2022-01-01|`, primer día incluido) y aumento patrimonial comprobado son requisitos simultáneos que condicionan el derecho, no modulan el importe. Se declaran con un label de importe nulo y una excepción encadenada, sin condiciones negadas.",
+      "adr": "003"
+    },
+    {
+      "article": "11 bis.1",
+      "summary": "El 10 por ciento se aplica sobre la base ya acotada con un único producto compuesto en decimal y una sola conversión a money (`$1.00 * …`); la deducción se acota además en `$0` para que nunca sea una minoración negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "11 quater.1.b)",
+      "summary": "La edad se calcula dentro del módulo con Fiscal_types.CompletedAge a la fecha de devengo (art. 61.3.ª LIRPF): «menos de 36 años» es `taxpayer_age < 36`, de modo que treinta y seis años exactos en el día del devengo ya no dan derecho. CompletedAge recorta el aniversario al último día del mes cuando el 29 de febrero no existe en el año de referencia.",
+      "adr": "002"
+    },
+    {
+      "article": "11 quater.1.d)",
+      "summary": "La suma de las bases imponibles general y del ahorro se hace una sola vez y se compara con 30.000 euros individuales y 55.000 conjuntos, con `<=` porque el texto dice «no supere». Las bases pueden ser negativas y no se acotan: una suma negativa queda por debajo de los dos umbrales.",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis",
+      "summary": "Para el art. 11 quater el límite de renta no existe cuando el contribuyente reside en un municipio de menos de 3.000 habitantes y además tiene título de familia numerosa o es ascendiente separado legalmente o sin vínculo matrimonial con dos hijos. El módulo lo resuelve como alternativa al límite del art. 11 quater.1.d) en `income_limit_met`; el art. 12 bis no crea una deducción distinta y los títulos llegan acreditados por el llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "11 quater.1",
+      "summary": "La base es el interés satisfecho acotado en el tope legal de 1.000 euros y en `$0`, y el 25 por ciento se compone en decimal con una única conversión a money. Residencia en Extremadura, primera vivienda, edad y límite de renta condicionan el derecho y se declaran con un label de importe nulo y una excepción encadenada.",
+      "adr": "003"
+    },
+    {
+      "article": "12.1",
+      "summary": "La incompatibilidad entre la deducción del art. 11 bis y las de los arts. 8 y 11 quater para un mismo contribuyente no suprime ni minora las deducciones: cada scope publica su importe y el llamador elige cuál aplica. No se modela un descuento ni un Conflict.",
+      "adr": "004"
+    },
+    {
+      "article": "11 bis.3 y 11 bis.4",
+      "summary": "Las minoraciones por viviendas anteriores o por ganancia exenta por reinversión y el supuesto de nulidad matrimonial, divorcio o separación judicial no se modelan porque la spec congelada no recibe el historial de deducciones ni la titularidad: el llamador entrega directamente el importe de adquisición o rehabilitación que da origen a la deducción.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11 bis.2",
+      "summary": "La spec congelada da una sola entrada de importe (`housing_acquisition_or_rehabilitation_amounts`), descrita como cantidades satisfechas en el período, mientras que el tope total del art. 11 bis.2 se calcula sobre «el importe de adquisición o rehabilitación de la vivienda» completo. El módulo usa ese único dato para las dos cosas: con subvenciones superiores a las cantidades del ejercicio y un precio de vivienda mucho mayor, la base máxima total resulta artificialmente baja o nula. Cerrarlo pide separar el importe total de adquisición de las cantidades satisfechas en el período (recongelado del Planner); los casos de frontera del tope total siguen siendo correctos cuando el llamador pasa el importe de la vivienda.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11 bis.1",
+      "summary": "La spec congelada declara `accrual_date` como entrada del art. 11 bis, pero ninguno de sus apartados usa la fecha de devengo: las condiciones son la población a 31 de diciembre, la fecha de adquisición y el aumento patrimonial. El módulo conserva la entrada por contrato y no la usa, lo que produce el aviso de variable no utilizada de `clerk`; no afecta a ningún importe.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_extremadura_rural_housing_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_extremadura_rural_housing_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 575.48
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/extremadura/extremadura_rural_housing_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.33
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.17
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.32
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.23
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-09 --role coder --base origin/feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.11
+    }
+  ]
+}

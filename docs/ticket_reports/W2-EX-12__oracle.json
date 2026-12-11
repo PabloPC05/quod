@@ -1,0 +1,99 @@
+{
+  "ticket_id": "W2-EX-12",
+  "role": "oracle",
+  "module": "Extremadura_relocation_deduction",
+  "thresholds_verified": [
+    "36 años",
+    "50 %",
+    "75 %",
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "11 sexies.1",
+      "summary": "El apartado 1 fija el 50 % de la cuota íntegra autonómica y el apartado 2 lo «eleva» al 75 %: la elevación sustituye el tipo, no añade un tramo. Los test fijan los dos importes (0,50 y 0,75 por la misma cuota) para que la sustitución sea observable.",
+      "adr": "003"
+    },
+    {
+      "article": "11 sexies.2",
+      "summary": "«Menos de 36 años» es un umbral estricto en la edad cumplida a la fecha de devengo (art. 61.3.ª LIRPF). Los casos de frontera fijan 35 años → 75 %, 36 años cumplidos el mismo día del devengo → 50 % y 37 años → 50 %, con devengos de fin de año y de fin de febrero.",
+      "adr": "003"
+    },
+    {
+      "article": "11 sexies.2",
+      "summary": "El requisito de edad es adicional, no alternativo: el apartado 2 empieza «con el cumplimiento de los requisitos previstos en el apartado anterior». Dos casos con 26 y 46 años y relocation_requirements_met = false esperan $0.00, no 75 % ni 50 %.",
+      "adr": null
+    },
+    {
+      "article": "11 sexies.1",
+      "summary": "El tipo se aplica en una sola operación sobre regional_gross_tax y el resultado se redondea al céntimo alejándose de cero (src/core/fiscal_types.catala_en.md §4.2). Los empates exactos de medio céntimo quedan fijados: 6.172,835 → $6,172.84, 499,995 → $500.00 y 0,025 → $0.03.",
+      "adr": "003"
+    },
+    {
+      "article": "11 sexies.1",
+      "summary": "La deducción se acota en $0 (ADR 003 §4.1): una cuota íntegra autonómica negativa (fuera del dominio del llamador) no puede fabricar una deducción negativa que aumente la cuota. Tres casos con -$1,234.56 y -$0.01 esperan $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "11 sexies.1 y 2",
+      "summary": "No hay prorrateo que probar: el apartado 1 solo elige qué miembro de la unidad familiar debe trasladarse y el apartado 2 exige que la edad la cumpla «el contribuyente que traslade la residencia», pero ninguno reparte el importe; el scope recibe una sola cuota íntegra autonómica y una sola fecha de nacimiento (duda D-8 del fragmento congelado, Manual práctico de Renta 2025).",
+      "adr": "007"
+    },
+    {
+      "article": "11 sexies",
+      "summary": "No se asertan taxpayer_age, age_requirement_met ni coefficient: son internal y Catala 1.3.2 rechaza su lectura en un test, así que el tipo aplicado se comprueba solo por el importe, con cuotas cuyo 50 % y cuyo 75 % son distintos.",
+      "adr": "003"
+    },
+    {
+      "article": "11 sexies",
+      "summary": "El artículo no trae escala ni columna «cuota íntegra» que contrastar: la cuota íntegra autonómica llega ya calculada por regional_gross_tax (ticket W2-EX-01), de modo que la comprobación de ADR 003 §1.2 no se aplica y en su lugar se prueban los dos tipos exactos, la frontera de edad y el suelo $0 con $0.01.",
+      "adr": "003"
+    },
+    {
+      "article": "11 sexies.2",
+      "summary": "El aniversario de un nacido el 29 de febrero se recorta al último día de febrero en los años no bisiestos (Fiscal_types.CompletedAge). Se documenta con un caso (nacido el 29-02-1988, devengo 28-02-2026 → 38 años → 50 %), pero el recorte no puede cambiar el tipo: un nacido el 29 de febrero solo alcanza los 36 años en un año bisiesto, donde el aniversario no se recorta.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11 sexies.2, párrafo 2",
+      "summary": "En tributación conjunta el BOE exige que el requisito de edad lo cumpla «el contribuyente que traslade la residencia a Extremadura», pero el scope tiene un único taxpayer_birth_date y no distingue a qué miembro pertenece. El contrato del llamador queda implícito: debe entregar la fecha de nacimiento del miembro que traslada (el de mayor base liquidable si las residencias previas eran de comunidades distintas), no la de cualquier titular. Hay que dejarlo escrito en la cabecera del módulo o en la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11 sexies.1",
+      "summary": "El ámbito temporal —«el periodo impositivo en el que se produzca el traslado y en los dos ejercicios siguientes»— y el mantenimiento de la residencia durante tres años viajan al llamador dentro de relocation_requirements_met, sin que el scope reciba el año del traslado. Un llamador que pida la deducción en un cuarto ejercicio la cobraría igual. Es una decisión del fragmento congelado, pero el módulo no puede detectar el error de su llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11 sexies.3",
+      "summary": "El precepto resuelve el incumplimiento sobrevenido con una regularización de las deducciones ya practicadas, y el modelo no tiene clawback: las tres anualidades se calculan por separado y una pérdida de la residencia en el cuarto año no revierte nada. El importe de cada ejercicio no cambia, pero el modelo no puede reproducir la liquidación de la regularización.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.09
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-12 --role oracle --base f597632",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

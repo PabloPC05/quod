@@ -1,0 +1,150 @@
+{
+  "ticket_id": "W2-CB-09",
+  "role": "oracle",
+  "module": "Cantabria_home_improvement_deduction",
+  "thresholds_verified": [
+    "15 %",
+    "65 %",
+    "$1,000.00",
+    "$1,500.00",
+    "$500.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "2.3",
+      "summary": "RECUENTO A MANO TRAS LA VERIFICACIÓN CIEGA (51 casos, 0 valores cambiados). Cada caso se ha vuelto a deducir solo del texto fijado en `sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md:146-165` y del ADR 003, y la aritmética se ha comprobado con fracciones exactas aplicando el redondeo al céntimo alejándose de cero: tope = 1.000,00 en individual sin discapacidad; 1.000,00 + 500,00 en individual con n >= 1 (una sola vez); 1.500,00 en conjunta sin discapacidad; 1.500,00 + 500 x n en conjunta con n >= 1; deducción = max(min(redondeo(0,15 x base), tope), 0,00). Los 51 valores del fichero coinciden con ese recálculo: no había ningún tramo mal leído, ningún redondeo torcido ni ninguna frontera u ± 0,01 desplazada.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "CAUSA DE LA DIVERGENCIA «0 fallidos de 0»: el fichero marcaba cada scope de prueba con `##[test]` en vez de `#[test]`, la forma que usan los demás ficheros de `src/ccaa/tests/`. Con `##[test]` clerk no descubre ningún test: la regla `@test` no se genera en `_build/clerk.ninja`, la ejecución termina en «NO TESTS WERE RUN» y el resumen cae a 0 pasados / 0 fallidos con ratio «—» en los tres backends. Corregida solo la marca y sin tocar ningún valor esperado, el cruce con la rama del Coder ejecuta los 51 casos y da 51/51 en verde en `ocaml`, `python` y `c`. Ningún caso se ha adaptado a la implementación (`AGENTS.md` §5.2).",
+      "adr": null
+    },
+    {
+      "article": "2.3",
+      "summary": "La deducción es un solo producto: 15 % × qualifying_works_expenses_paid, compuesto en decimal y convertido a money una sola vez (ADR 003 §3.d.1). El tipo se comprueba sin fracción (1,00 → 0,15; 100,00 → 15,00) y con los cuatro medios céntimos exactos del fichero: 0,30 → 0,045 → $0.05, 1,10 → 0,165 → $0.17, 33,33 → 4,9995 → $5.00 y 100,10 → 15,015 → $15.02, todos redondeados alejándose de cero (ADR 003 §3.e.1); truncar daría un céntimo menos en los cuatro.",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "El límite de 1.000 euros es un máximo no estricto sobre la deducción ya calculada: se prueba u − 0,01 = 999,99 (base 6.666,60), u = 1.000,00 (bases 6.666,66 y 6.666,67, que redondean al tope sin pasarse) y u + 0,01 = 1.000,01 (base 6.666,70, 0,15 × 6.666,70 = 1.000,005 → $1.000,01 → recortado a $1.000,00), más 66.666,66 → $10.000,00 recortado a $1.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "El límite de 1.500 euros se prueba por las dos vías que lo producen: en tributación conjunta sin discapacidad (bases 9.999,93 → $1.499,99; 9.999,99 y 10.000,00 → $1.500,00; 10.000,07 → $1.500,01 recortado; 30.000,00 → $4.500,00 recortado) y en tributación individual con un declarante con el 65 % (9.999,90 → 1.499,985 → $1.499,99; 9.999,93 → $1.499,99; 10.000,00 → $1.500,00; 10.000,07 → $1.500,01 recortado; 10.000,10 → $1.500,02 recortado; 20.000,00 → $3.000,00 recortado).",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "El incremento de 500 euros NO es acumulativo en tributación individual: el párrafo cuarto lo liga a que «el contribuyente sea una persona con discapacidad» y una declaración individual tiene un titular, así que con la misma base de 10.000,00 (15 % = 1.500,00) los casos n = 1, n = 2 y n = 3 dan los tres $1.500,00; además n = 2 con base 12.000,00 (15 % = 1.800,00) y n = 3 con base 20.000,00 (15 % = 3.000,00) siguen dando $1.500,00 y no 2.000,00 ni 2.500,00. En tributación conjunta el incremento sí acumula: n = 1 → tope 2.000,00, n = 2 → 2.500,00, n = 3 → 3.000,00 y n = 5 → 4.000,00, cada uno con su frontera u − 0,01 / u / u + 0,01 en el espacio de la deducción.",
+      "adr": null
+    },
+    {
+      "article": "2.3",
+      "summary": "El umbral del 65 % es no estricto («igual o superior») y la metadata lo recibe ya resuelto en declarants_with_disability_at_least_65, así que su frontera se prueba con el contador: 0 declarantes (sin incremento) frente a 1 (con incremento), y los contadores fuera de dominio se leen como cero (individual −1 → tope 1.000,00 con base 10.000,00; conjunta −2 → tope 1.500,00 con base 20.000,00), nunca como un tope negativo ni como un derecho inventado.",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "Suelo de $0 sobre la deducción (ADR 003 §4.1), cubierto como negative_money: −$0.01 (−0,0015 → $0.00), −$1.000,00 → −$150,00 → $0.00, −$1.000,00 con el tope incrementado → $0.00, −$5.000,00 en conjunta → $0.00 y −$20.000,00 con dos contadores → $0.00. El incremento del tope no rescata un importe negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "El arrastre a los dos ejercicios siguientes no se modela en el scope: este entrega la deducción del periodo y el llamador gestiona el exceso (nota del backlog y ADR 003 §4.4). El caso de 66.666,66 lo documenta: bruto $10.000,00, deducción $1.000,00 y el resto pendiente fuera del scope.",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "Son precondiciones del llamador y no se reconstruyen en el scope (ADR 003 §4.2 y §4.4): los fines de las letras a) a d), la exclusión de viviendas afectas a actividad económica, garajes, jardines, parques, piscinas e instalaciones deportivas, la exigencia de factura y de pago por tarjeta, transferencia, cheque nominativo o ingreso en cuenta (con la exclusión del efectivo) y la incompatibilidad con deducciones estatales y con subvenciones no sujetas o exentas.",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "El artículo no contiene escala de tipos, ni label, ni exception: el 15 % es un tipo único, los límites son importes fijos y las condiciones del supuesto no se ordenan por prevalencia. Por eso no se prueban tramos ni la columna «cuota íntegra» del cuadro del BOE (eso es W2-CB-01, Cantabria_scale) ni cadena de excepciones, y tampoco hay zero_divisor (el scope no divide), ni listas, ni fechas que declarar.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.3",
+      "summary": "DIVERGENCIA DE LA VERIFICACIÓN CIEGA, PENDIENTE DE REGLA ESCRITA (needs_adr, ya resuelta). La verificación informó «0 fallidos de 0 (—)» en los tres backends porque el fichero marcaba los scopes de prueba con `##[test]` y clerk solo reconoce `#[test]`: no se ejecutó ni un caso y el resumen no distingue «cero fallos» de «cero casos». Ya está corregido en esta rama: el cruce ciego da 51/51 en ocaml, python y c sin cambiar ningún valor. El hueco del harness sigue abierto: hoy un `test_*_oracle.catala_en.md` que no ejecuta nada pasa `clerk typecheck`, pasa `collect_reports.py --strict` y muestra «NO TESTS WERE RUN» sin romper ninguna puerta; hace falta una comprobación (en `check_repo.py` o `check_boundaries.py`) que falle si un fichero de oráculo no produce al menos un caso ejecutado en los tres backends. El mismo defecto de marca sigue en `src/ccaa/tests/test_cantabria_foster_and_single_parent_deductions_oracle.catala_en.md` (W2-CB-05): es de otro ticket y no lo toco por el contrato de ficheros de §5.8, pero el Integrador debería reabrirlo antes de la Wave Gate. PRECISIÓN DEL AUDITOR: el cruce ciego sí se pone en rojo con esa marca —`backend_result` no encuentra fila de resumen con porcentaje, cae a `status: error` y el informe sale con `ok: false`, con la fila «0 pasados, 0 fallidos (0 tests, —)»—, así que la puerta que hoy no lo ve es `collect_reports.py --strict` (no inspecciona tests) y el mensaje del cruce, que no distingue «cero casos» de «cero fallos». La duda sigue abierta como regla escrita que falta (ADR de protocolo o check en `scripts/`), fuera del contrato de ficheros de §5.8; el auditor no la decide. Resuelta por ADR 007 §17, que escribe la regla y sus dos puertas: «cero fallos» y «cero casos» son estados distintos; el único marcador de test es `#[test]` dentro de un bloque catala y cualquier variante (`##[test]`, `#[Test]`) en `src/**/tests/` es un error de formato; `check_repo.py` falla si un `test_*.catala_en.md` de `src/` no tiene ningún `#[test]` en un bloque catala o lleva una variante, y `cross_check_wave2.py` marca como error el backend cuyo resumen trae `total == 0`, que es el rojo que ya veía esta verificación. El ADR reabre además W2-CB-05 para corregir su marca antes de integrar Cantabria. La duda era de proceso y no cambia el modelo, así que la `catala-metadata` no se recongela.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.3",
+      "summary": "La metadata congelada declara declarants_with_disability_at_least_65 como integer sin acotar la modalidad, mientras el texto limita el incremento individual a 500 euros «cuando el contribuyente sea una persona con discapacidad» (una sola vez) y reserva el incremento acumulativo por persona a la tributación conjunta («por cada contribuyente con dicha discapacidad»). Mis casos Test_Oracle_Cantabria_CB09_Individual_Two_Disabled_Cap_Still_1500 y Test_Oracle_Cantabria_CB09_Individual_Three_Disabled_Cap_Still_1500 esperan $1.500,00 (incremento único) y así los ha confirmado el cruce, pero la lectura se sostiene en el BOE, no en el módulo: conviene que el Planner escriba la precondición del llamador (n <= 1 en tributación individual) en la metadata o en un ADR, porque hoy la interfaz admite un valor que la ley no contempla en esa modalidad. CERRADA POR EL AUDITOR: no hace falta ADR ni recongelar el fragmento. La precondición del llamador ya está escrita —nota «Precondiciones del llamador» del fragmento congelado (docs/wave2_backlog/cantabria.json, ticket W2-CB-09: «declarants_with_disability_at_least_65 <= número de miembros de la unidad familiar con el grado acreditado»)— y el ADR 003 §4.4 fija que un dato fuera de dominio es un error de quien llama, no un supuesto regulado, y que el scope no lo corrige ni inventa un resultado. La lectura del párrafo cuarto es literal: en tributación individual el incremento de 500 euros se liga a que «el contribuyente sea una persona con discapacidad» (una sola vez en la cuota de 1.000), y en conjunta a «500 euros por cada contribuyente con dicha discapacidad» (criterio de cuenta sobre 1.500). Un contador 2 o 3 en individual es, por tanto, un dato fuera de dominio del llamador y los topes de 1.500,00 que esperan Test_Oracle_Cantabria_CB09_Individual_Two_Disabled_Cap_Still_1500 y Test_Oracle_Cantabria_CB09_Individual_Three_Disabled_Cap_Still_1500 son el resultado correcto de la ley. Resuelta por ADR 003 §4.4 y por la nota de precondiciones del llamador del fragmento congelado; el texto del párrafo cuarto del art. 2.3 no admite otra lectura.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.3",
+      "summary": "El párrafo cuarto dice que las cantidades no deducidas por exceder el límite «podrán deducirse en los dos ejercicios siguientes», y el arrastre no cabe en la interfaz congelada (no hay entradas de ejercicios anteriores ni salida de pendiente). Mis casos esperan solo la deducción del periodo. Si el Planner quiere modelar el arrastre dentro del scope, faltan dos entradas (pendiente de ejercicios anteriores y su fecha) y una salida de remanente; hoy la única salida es la del ejercicio.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.3",
+      "summary": "El texto dice que la base son «las cantidades justificadas con factura y satisfechas mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas» y que el efectivo no da derecho, pero la interfaz solo recibe un importe: si el llamador entrega el total pagado sin depurar el efectivo, la deducción sale alta. Es una precondición del llamador (ADR 003 §4.2) que no se puede probar desde el scope; queda anotada para que la auditoría streaming compruebe que ninguna nota del módulo la dé por verificada dentro del scope.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 (fracciones exactas) sobre los 51 casos del fichero: 0,15 x base, redondeo al céntimo alejándose de cero, tope por modalidad y contador, suelo $0; 51/51 valores coinciden",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CB-09 --coder-branch wave2/W2-CB-09/coder-r2-r1 --oracle-branch wave2/W2-CB-09/oracle-r2-r1 --json (worktree temporal: typecheck global + clerk test --backend ocaml|python|c de los dos ficheros)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml del fichero del oráculo (51/51) dentro del cruce",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python del fichero del oráculo (51/51) dentro del cruce",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c del fichero del oráculo (51/51) dentro del cruce",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk typecheck (global) dentro del cruce",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.06
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-09 --role oracle --base wave2/W2-CB-09/oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CB-09 --coder-branch refs/remotes/luffy/wave2/W2-CB-09/coder-r2-r1 --oracle-branch review/luffy-W2-CB-09-oracle --base refs/remotes/luffy/feat-wave2b-luffy --json (rerun del auditor: typecheck global + clerk test --backend ocaml|python|c de los dos ficheros)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CB-09 --coder-branch refs/remotes/luffy/wave2/W2-CB-09/coder-r2-r1 --oracle-branch review/W2-CB-09-oracle-cierre --base refs/remotes/luffy/feat-wave2b-luffy --json (cierre tras ADR 007 §17: ok: true, sin problemas de contrato ni de fronteras, typecheck global ok, 51/51 en ocaml, python y c en el fichero del oráculo y 25/25 en el del Coder)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

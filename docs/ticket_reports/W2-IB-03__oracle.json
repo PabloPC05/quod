@@ -1,0 +1,118 @@
+{
+  "ticket_id": "W2-IB-03",
+  "role": "oracle",
+  "module": "BalearicIslands_home_sustainability_and_mortgage_deductions",
+  "thresholds_verified": [
+    "$10,000.00",
+    "$33,000.00",
+    "$52,800.00",
+    "$400.00",
+    "$0.00",
+    "50%"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "3.2",
+      "summary": "El tope de 10.000 euros del art. 3.2 muerde sobre la base de la deduccion (el importe realmente satisfecho) y no sobre el resultado: base = max(0, min(importe; 10.000,00)) y deduccion = 50 % de esa base. Con 25.000,00 de inversion la deduccion es 5.000,00, no 10.000,00. Lo fija el caso Test_Oracle_BalearicIslands_IB03_Art3_2_Cap_Applied_Before_Rate_25_000_00.",
+      "adr": "003"
+    },
+    {
+      "article": "3.1",
+      "summary": "El 50 % se compone en decimal sobre la base ya acotada y se convierte a money una sola vez al centimo mas proximo con la mitad al alza: 50 % x 9.999,99 = 4.999,995 -> $5,000.00 y 50 % x 0,01 = 0,005 -> $0.01. Dos fronteras de redondeo que un truncamiento rompe.",
+      "adr": "003"
+    },
+    {
+      "article": "3.4",
+      "summary": "«No podra superar» es <= : 33.000,00 y 52.800,00 exactos cumplen el limite y 33.000,01 y 52.800,01 lo incumplen. La base imponible total que el precepto compara es la suma de la base general y la del ahorro (arts. 48 y 49 LIRPF), de ahi las dos entradas general_tax_base y savings_tax_base.",
+      "adr": "003"
+    },
+    {
+      "article": "3 quater.1, condicion 2.a",
+      "summary": "La deduccion es max(0, min(intereses 2026 - intereses 2025; 400,00)): resta con el orden del texto (2026 menos 2025) y suelo $0 porque el precepto solo la concede cuando el coste se incrementa y una minoracion en cuota no puede ser negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "3.3",
+      "summary": "La mejora de al menos un nivel de la calificacion energetica y el registro previo y posterior de los certificados del RD 235/2013 entran como hecho acreditado del llamador (energy_rating_improved); si no se acredita, la deduccion es $0.00 por mucha inversion y renta holgada que haya.",
+      "adr": "003"
+    },
+    {
+      "article": "3.4, parrafo segundo",
+      "summary": "Los cuatro requisitos del arrendador (duracion igual o superior a un ano, fianza en el Instituto Balear de la Vivienda, rendimiento declarado como capital inmobiliario y coste no repercutido) se reciben como un unico booleano del llamador (landlord_requirements_met); si no se acredita, la deduccion es $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "3 quater.3",
+      "summary": "El certificado bancario que justifica el incremento del coste es requisito de aplicacion segun el apartado 3: se recibe como hecho acreditado del llamador (bank_certificate_available) y su ausencia da $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "3 quater.2",
+      "summary": "La incompatibilidad con la deduccion estatal por inversion en vivienda habitual de la DT 18.a LIRPF no se modela con label ni exception dentro del scope: la resuelve el llamador entregando $0 al scope que no aplica. Por eso no hay cadena de excepciones que probar en este fichero.",
+      "adr": "004"
+    },
+    {
+      "article": "3 y 3 quater",
+      "summary": "Ninguno de los dos scopes divide por un campo del llamador ni recibe listas ni fechas, de modo que las clases de entrada zero_divisor, empty_and_singleton_list y boundary_dates no proceden; la unica clase declarada por el ticket (negative_money) se cubre con cinco casos de importe negativo literal.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "3.4, parrafos primero y segundo",
+      "summary": "El booleano landlord_requirements_met mezcla dos situaciones legales distintas: «el contribuyente no es el arrendador» y «es arrendador pero incumple alguno de los requisitos de las letras a) a d)». Un contribuyente que invierte en su propia vivienda habitual (no es arrendador) no tiene requisitos que cumplir, y si el llamador rellena false para decir «no procede» la deduccion se apaga indebidamente. Los tests de este fichero asumen la lectura literal del nombre y del comentario de la metadata (false -> $0.00). Falta un ADR que fije la semantica del campo (por ejemplo, «los requisitos son exigibles y se han cumplido, o no es exigible ninguno»). Resuelta por el ADR 007 §11: `landlord_requirements_met` significa «requisitos del arrendador cumplidos, o no exigibles porque el contribuyente no es arrendador»; los casos con `false` siguen valiendo para el arrendador que incumple.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3 quater.1, parrafo primero",
+      "summary": "La condicion de que el prestamo sea «con tipo de interes variable» es un requisito de elegibilidad del precepto y no tiene campo en la metadata congelada: el scope concede la deduccion a cualquier llamador y solo la documentacion del contrato puede impedir que se aplique a un prestamo a tipo fijo. Falta un campo (o un ADR que lo declare precondicion del llamador de forma expresa). Resuelta por el ADR 007 §11: el tipo de interés variable del préstamo es una precondición del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3 quater.1, parrafo primero",
+      "summary": "«Para el ejercicio fiscal de 2026» no es una entrada del scope: la deduccion es temporal y el scope la concede con cualquier par de importes de intereses, sin comprobar el ejercicio. Si el llamador lo invoca en otro ejercicio el modelo no lo detecta. Se cierra declarandolo precondicion del llamador o anadiendo el ejercicio a la metadata.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "3.3",
+      "summary": "El precepto exige dos cosas distintas -mejorar al menos un nivel la calificacion energetica y registrar los certificados antes y despues conforme al RD 235/2013- y la metadata las colapsa en un unico booleano energy_rating_improved, sin poder distinguir «mejoro pero no registro» de «registro sin mejora». Se acepta como hecho acreditado del llamador, pero la trazabilidad de la acreditacion se pierde.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3 quater.4",
+      "summary": "El apartado 4 exige, ademas del certificado bancario, «la justificacion documental, mediante las facturas o los documentos equivalentes», y la metadata solo recibe bank_certificate_available: la segunda exigencia documental no tiene campo y el scope no puede reflejarla.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3.2",
+      "summary": "El texto fijado no contiene el prorrateo por porcentaje de titularidad que el Manual practico de Renta 2025 si publica («la base [...] no podra exceder del resultado de aplicar el porcentaje de su titularidad»). La metadata lo delega en el llamador (investment_amount ya atribuido), lo que es coherente con el texto pero deja fuera del modelo un limite que la AEAT aplica.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-03 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

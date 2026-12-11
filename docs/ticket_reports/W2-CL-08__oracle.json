@@ -1,0 +1,111 @@
+{
+  "ticket_id": "W2-CL-08",
+  "role": "oracle",
+  "module": "CastileAndLeon_disability_deduction",
+  "thresholds_verified": [
+    "$18,900.00 (art. 10.1, tributación individual): $300.00 en 18,899.99 y en 18,900.00, $0.00 en 18,900.01",
+    "$31,500.00 (art. 10.1, tributación conjunta): $656.00 en 31,499.99 y en 31,500.00, $0.00 en 31,500.01",
+    "65 años (art. 6.a y 6.b): 64 años -> $300.00 con grado >= 65 %, 65 años -> $300.00 con grado entre 33 % y 64 % y -> $656.00 con grado >= 65 %, 66 años -> $656.00",
+    "33 % (art. 6.a, segunda rama): grado Between33And65 -> $300.00 con 65 años o más y $0.00 con 64 años",
+    "65 % (art. 6.a y 6.b): grado AtLeast65 -> $656.00 con 65 años o más y $300.00 por debajo de 65 años",
+    "$300.00 (art. 6.a)",
+    "$656.00 (art. 6.b)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "10.1",
+      "summary": "El art. 6 esta sujeto al limite de renta del art. 10.1: la lista de excepciones del precepto (arts. 3, 4, 7.2 y 7.3, 8 y 9 [letras f) y g)]) no lo menciona. Los casos 31 y 32 fijan las dos ramas con el mismo contribuyente (76 anos, grado >= 65 %): 18,900.01 -> $0.00 y 18,900.00 -> $656.00.",
+      "adr": null
+    },
+    {
+      "article": "10.1",
+      "summary": "«supere la cuantia de U» se modela como > U (ADR 003 seccion 1.1): el valor exacto del umbral conserva la deduccion y es u + 0,01 el que la pierde, al reves que la formula «no sea superior a» de otras comunidades.",
+      "adr": "003"
+    },
+    {
+      "article": "10.1",
+      "summary": "La magnitud limitada es general_tax_base + savings_tax_base - state_personal_and_family_allowance. La base imponible total es la suma de la general y la del ahorro (arts. 44 a 49 LIRPF, W1-13) y state_personal_and_family_allowance de W1-11 es la suma de los cuatro minimos (art. 56.3 LIRPF, src/lirpf/2026/minimo_personal.catala_en.md lineas 82-87), es decir el minimo personal y familiar completo y no una mitad estatal. Los casos 22 y 23 lo prueban con la suma repartida entre las dos bases.",
+      "adr": null
+    },
+    {
+      "article": "6.b",
+      "summary": "La letra b) sustituye a la letra a) y no la incrementa: «La deduccion de la letra anterior sera de 656 euros» da 656,00 con 65 anos o mas y grado >= 65 %, nunca 300,00 + 656,00 = 956,00 ni 300,00 (casos 8 y 9).",
+      "adr": null
+    },
+    {
+      "article": "6.a",
+      "summary": "«menos de 65 anos de edad» es completed_age < 65 y «una edad igual o superior a 65 anos» es completed_age >= 65, con la edad cumplida a la fecha de devengo (art. 61.3.a LIRPF y Fiscal_types.CompletedAge). Con 64 anos y grado >= 65 % la deduccion es 300,00; con 65 anos y grado >= 65 % es 656,00 (casos 4, 8 y 10).",
+      "adr": "002"
+    },
+    {
+      "article": "6",
+      "summary": "Los porcentajes del art. 6 son fronteras de enumeracion de Fiscal_types.DisabilityLevel y no importes: el 33 % exacto es Between33And65, el 65 % exacto es AtLeast65 y None es la ausencia de grado acreditado (casos 15 a 18).",
+      "adr": null
+    },
+    {
+      "article": "6",
+      "summary": "Las cuantias son fijas (300,00 y 656,00) y no hay producto, division ni prorrateo en el art. 6, asi que no hay redondeo que probar y el suelo $0 del ADR 003 seccion 4.1 no llega a operar: con bases a cero o negativas la deduccion sigue siendo el importe legal integro.",
+      "adr": "003"
+    },
+    {
+      "article": "6",
+      "summary": "La edad se contrasta por la salida y no por el internal taxpayer_age: Catala solo admite assertion sobre las salidas declaradas del scope, y taxpayer_age, income_limit_met y requirements_met son internal en la catala-metadata congelada. Cada frontera de edad y de limite se lee por tanto en el importe de disability_deduction.",
+      "adr": null
+    },
+    {
+      "article": "10.2.c",
+      "summary": "La incapacidad declarada judicialmente acredita el grado igual o superior al 65 % aunque no se alcance, pero DisabilityLevel no expresa el origen del grado: el llamador debe entregar AtLeast65 en ese supuesto. Ningun caso del fichero puede distinguirlo de un grado baremado del 65 %.",
+      "adr": null
+    },
+    {
+      "article": "6",
+      "summary": "Este ticket no lleva escala autonómica ni cadena de excepciones entre labels: el art. 6 concede dos cuantias fijas (no hay tramos que probar en sus limites ni columna de cuota integra que cerrar) y el unico orden de prelacion del texto es el de las letras a) y b), que se resuelve con ramas mutuamente excluyentes. El requisito del art. 10.1 se modela con el booleano income_limit_met de la spec congelada, no con un Conflict entre definiciones.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "6",
+      "summary": "El chapeau excluye a quien «no sea usuario de residencias publicas o concertadas de la Comunidad» y la entrada congelada public_or_concerted_residence_user content boolean no lleva el calificativo territorial: si el llamador marca true por una residencia publica o concertada de otra comunidad autonoma, el modulo denegaria la deduccion indebidamente. Falta fijar en el contrato de la entrada que solo computan las residencias de Castilla y Leon; no se puede deducir de la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "10.2.c",
+      "summary": "La spec congelada no tiene ninguna entrada que registre la incapacidad declarada judicialmente, que el art. 10.2.c) equipara al grado igual o superior al 65 % «aunque no se alcance dicho grado». Mientras la entrada sea el enum DisabilityLevel, el supuesto solo se respeta si el llamador lo traduce a AtLeast65; conviene dejarlo escrito para que no se pierda al componer la cuota autonómica.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c \"import cross_check_wave2; cross_check_wave2.oracle_contract_problems(<fichero>, 'W2-CL-08', 'CastileAndLeon_disability_deduction')\"",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-08 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: el ticket se trabaja en paralelo al Coder sobre un esqueleto sin lógica; el cruce lo hace la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

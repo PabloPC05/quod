@@ -1,0 +1,126 @@
+{
+  "ticket_id": "W2-CM-03",
+  "role": "coder",
+  "module": "CastileLaMancha_education_deductions",
+  "thresholds_verified": [
+    "$12,000.00",
+    "$12,000.01",
+    "$20,000.00",
+    "$20,000.01",
+    "$25,000.00",
+    "$40,000.00",
+    "$6,500.00",
+    "$10,000.00",
+    "$12,500.00",
+    "$30,000.00",
+    "$27,000.00",
+    "$36,000.00",
+    "$500.00",
+    "$250.00",
+    "100 %",
+    "15 %",
+    "30 %",
+    "3 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "3.1.a)",
+      "summary": "El texto fijado no fija porcentaje para los libros de texto: se aplica el 100 por 100 de las cantidades satisfechas que concreta el Manual de Renta 2025, tal como recoge la congelación del Planner, y el importe entra en la suma sin producto.",
+      "adr": null
+    },
+    {
+      "article": "3.2",
+      "summary": "Los tramos se resuelven con `<=` y el límite pertenece al tramo inferior; «Entre 12.000,01 y 20.000,00 euros» es `<= $20,000.00` porque `money` tiene dos decimales exactos. Por encima del último tramo de cada rama la cuantía es `$0`, porque el apartado 2 no fija cuantía más allá. Los tramos son excluyentes por construcción, así que la escalera es una función determinista y no necesita `label`/`exception`.",
+      "adr": "003"
+    },
+    {
+      "article": "3.2",
+      "summary": "El tope es «por hijo»: el límite del tramo se multiplica por el número de hijos con derecho y el producto se aplica a la deducción de todos ellos, como concreta el Manual de Renta 2025.",
+      "adr": null
+    },
+    {
+      "article": "3.2 y 3.3",
+      "summary": "El tope del apartado 2 se aplica antes de la minoración del apartado 3, que minora «las deducciones resultantes de la aplicación de los apartados anteriores»; la minoración por becas y ayudas es global para todos los hijos una sola vez.",
+      "adr": null
+    },
+    {
+      "article": "3.1.a) y 3.1.b)",
+      "summary": "Los dos sumandos se componen en `decimal` y se convierten a `money` una sola vez en `gross_deduction`, para no encadenar dos productos sobre `money`; el único coeficiente del módulo es el 15 por 100 del art. 3.1.b).",
+      "adr": "003"
+    },
+    {
+      "article": "3.2",
+      "summary": "La base de comparación —suma de la base imponible general y de la del ahorro menos el mínimo por descendientes— conserva su signo: es una base, no una deducción, y el precepto no manda acotarla en `$0`.",
+      "adr": "003"
+    },
+    {
+      "article": "3.1 y 3.3",
+      "summary": "Suelo en `$0` en cada sumando por separado y en la deducción final, porque toda deducción en cuota es una minoración y nunca es negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "13.2",
+      "summary": "El art. 3 no está sometido al límite de base imponible del art. 13.2 —su lista de deducciones no lo incluye— y el art. 3 bis sí; de ahí que solo el *scope* de guardería reciba las bases y la condición de renta.",
+      "adr": null
+    },
+    {
+      "article": "13.2",
+      "summary": "El supuesto sin derecho se modela como regla base con `$0` y el supuesto con derecho como `exception` encadenada; prohibido `not cond` para silenciar el `Conflict`.",
+      "adr": null
+    },
+    {
+      "article": "3 bis.2",
+      "summary": "El prorrateo se aplica al importe ya acotado por el tope —no a los gastos—, con el divisor blindado con `Integer.max of (…, 1)` y la fracción acotada en `[0, 1]` por ser una fracción que prorratea.",
+      "adr": "003"
+    },
+    {
+      "article": "3 bis.3",
+      "summary": "Para el hijo que cumple 3 años en el período el límite de 250 euros sustituye a los 500 del apartado 1; el tope agregado es 500 × hijos que no cumplen 3 años más 250 × los que sí.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "3.3",
+      "summary": "El texto fijado no dice si la minoración por becas y ayudas del art. 3.3 es global para todos los hijos o individual por hijo; se aplica global —una sola vez sobre la cantidad ya acotada— siguiendo al Manual de Renta 2025 que recoge la spec congelada. Con reparto individual el importe solo cambiaría si un hijo tuviera beca y otro no y el tope agregado no se agotara.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castilelamancha_education_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 22.9
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castilelamancha_education_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 43.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/castilelamancha_education_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-03 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}

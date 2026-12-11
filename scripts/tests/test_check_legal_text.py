@@ -375,7 +375,8 @@ class FileModeTest(unittest.TestCase):
 
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self._tmp.name)
+        # En macOS el temporal cuelga de un enlace (`/tmp` → `/private/tmp`).
+        self.root = Path(self._tmp.name).resolve()
         build_ccaa_repo(self.root)
         self.galicia = write_ccaa_module(
             self.root,

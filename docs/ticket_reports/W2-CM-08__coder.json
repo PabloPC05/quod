@@ -1,0 +1,147 @@
+{
+  "ticket_id": "W2-CM-08",
+  "role": "coder",
+  "module": "CastileLaMancha_donations_deductions",
+  "thresholds_verified": [
+    "15 %",
+    "10 %",
+    "$0",
+    "$0.01",
+    "$99.96",
+    "$100.00",
+    "$100.04",
+    "$1,000.00",
+    "$9,999.99",
+    "$10,000.00",
+    "$10,000.01",
+    "$10,000.05",
+    "$20,000.00",
+    "$66,667.00",
+    "$99,999.90",
+    "$100,000.00",
+    "$100,000.10",
+    "$200,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "10.1, 11.1 y 11 bis.1 a 11 bis.3",
+      "summary": "El tipo del 15 por 100 es un producto unico sobre una base que la ley nombra: las donaciones del art. 10, las del art. 11 y cada una de las tres bases del art. 11 bis. El coeficiente se arrastra en decimal (deduction_coefficient) y la conversion a money es unica, de modo que no hay dos productos ni dos divisiones encadenados sobre money.",
+      "adr": "003"
+    },
+    {
+      "article": "10.4 y 11 bis.4",
+      "summary": "El tope del 10 por 100 recae sobre la base de la deduccion y no sobre el importe ya calculado: el art. 10.4 acota «la base de la deduccion» y el art. 11 bis.4 «la suma de las bases». La base acotada se multiplica una sola vez por el 15 por 100. El caso Diez_Tope_Muerde fija la diferencia: 20.000,00 donados con una base liquidable de 100.000,00 dan 1.500,00 y no los 3.000,00 del 15 por 100 de la donacion entera.",
+      "adr": "003"
+    },
+    {
+      "article": "10.4 y 11 bis.4",
+      "summary": "La comparacion «no podra exceder del 10 por ciento» se hace en decimal, como pide ADR 003 §3.a y la nota de redondeo del fragmento congelado, porque el producto base liquidable x 10 % redondearia antes de comparar y desplazaria el umbral un centimo. El importe que se aplica cuando el tope muerde es el 10 por 100 ya en money (maximum_base), que es una magnitud legal en euros.",
+      "adr": "003"
+    },
+    {
+      "article": "10.4 y 11 bis.4",
+      "summary": "«La base liquidable del contribuyente» es la suma de la base liquidable general y la del ahorro, segun el Manual de Renta 2025 y las dos entradas del fragmento congelado. La suma se hace en money sin redondeo intermedio y conserva el signo de una base negativa (arts. 48.a y 50.3 LIRPF); el tope se acota en $0 para que una base negativa no genere un tope negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "11.1",
+      "summary": "«Hasta el limite del 10 por ciento de dicha cuota» cierra el importe de la deduccion y no su base, asi que se aplica Money.min entre dos importes legales en money: el 15 por 100 de la donacion y el 10 por 100 de la cuota. «Dicha cuota» es la cuota integra autonoma completa del art. 73 LIRPF (regional_gross_tax de W2-CM-01), no una base liquidable ni una cuota liquida.",
+      "adr": "003"
+    },
+    {
+      "article": "11 bis.4",
+      "summary": "El tope se comprueba sobre la suma de las tres bases y no base a base, como dice el precepto con todas las letras. Como los tres apartados aplican el mismo 15 por 100, un solo producto sobre la suma acotada da el mismo importe que repartir el tope a prorrata y ahorra un segundo redondeo, de modo que el modulo no necesita factor de reparto.",
+      "adr": "003"
+    },
+    {
+      "article": "11 bis.5",
+      "summary": "La incompatibilidad con el credito fiscal de la Ley de Mecenazgo Cultural se modela como regla base (la deduccion) mas excepcion con condicion positiva (cultural_patronage_tax_credit_applied), sin ningun not delante del hecho del llamador. No puede expresarse como incompatibilities porque el credito no es una salida de alcance del IRPF, y la vigencia del credito la declara el llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "10.1 a 10.3, 11.1.b) y 11.2",
+      "summary": "La condicion de entidad sin fines lucrativos de los arts. 2 y 3 de la Ley 49/2002, la inscripcion en los registros de Castilla-La Mancha, el deposito de cuentas en el Registro de Fundaciones, los fines de investigacion o culturales, la certificacion de la efectividad de la aportacion y el periodo impositivo son hechos acreditados del llamador: las entradas de donaciones solo llevan cantidades que ya los cumplen y el modulo no reclasifica entidades.",
+      "adr": "003"
+    },
+    {
+      "article": "10, 11 y 11 bis",
+      "summary": "Suelo en $0 en la salida y no en la base (ADR 003 §4.1, que lo cierra con la frase «afecta a la deduccion, no a la base»). Una deduccion en cuota es una minoracion y no puede valer menos que cero, pero una base o una donacion negativa —dato fuera de dominio del llamador, ADR 003 §4.4— se suma con su signo y compensa a las demas, igual que una base liquidable negativa compensa a la positiva (arts. 48.a y 50.3 LIRPF): la acotacion se aplica una sola vez, al importe de la deduccion y al tope, y no a cada sumando del art. 11 bis.",
+      "adr": "003"
+    },
+    {
+      "article": "10, 11 y 11 bis",
+      "summary": "El modulo no divide ni prorratea entre cotitulares, meses o miembros de la unidad familiar, asi que no necesita la guarda Integer.max de divisor ni la acotacion de fracciones en [0, 1]; los ceros que colapsan los productos y los topes son las bases de la deduccion y la cuota del art. 11.1, y se prueban en $0 y $0.01.",
+      "adr": "003"
+    },
+    {
+      "article": "10, 11 y 11 bis",
+      "summary": "Los tres scopes se calculan por separado: los arts. 10, 11 y 11 bis no se declaran incompatibles entre si y el art. 13.3 de la Ley 8/2013 no los alcanza, de modo que la articulacion entre deducciones autonomicas es del ticket de cierre de la comunidad.",
+      "adr": "003"
+    },
+    {
+      "article": "10, 11 y 11 bis",
+      "summary": "Texto literal copiado byte a byte de los tres bloques que fija el ticket (BOE-A-2014-1368:405-413, 415-423 y 425-445), con las dos notas <small> de consolidacion del art. 11 bis excluidas citandolas como notas segun sources/README.md. check_legal_text.py --file revisa 22 parrafos, 16 identicos byte a byte al BOE y 0 avisos.",
+      "adr": null
+    },
+    {
+      "article": "plan de pruebas",
+      "summary": "46 tests, todos en verde con el interprete. Cada umbral se prueba en sus tres puntos: el 15 por 100 en las bases cuyo producto cae un centimo por debajo, exactamente en y un centimo por encima de 15,00 euros (99,96 / 100,00 / 100,04), y el 10 por 100 en la base liquidable cuyo tope deja un centimo por debajo, igual y un centimo por encima de la base donada (99.999,90 / 100.000,00 / 100.000,10), con un caso adicional por scope en que el tope muerde de verdad y con el art. 11.1, donde el tope recae sobre el importe y los tres puntos dan tres importes distintos (9.999,99 / 10.000,00 / 10.000,01). Las bases se prueban en $0 y $0.01 y la clase negative_money en donaciones, bases y base liquidable negativas. Los importes salen de los articulos del BOE, no del codigo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "10.4 y 11 bis.4",
+      "summary": "El tope del 10 por 100 se compara en decimal, como manda ADR 003 §3.a, pero el importe que se aplica cuando muerde se redondea al centimo porque es un importe legal en money. Si el 10 por 100 de la base liquidable tuviera fraccion de centimo, la base admitida podria diferir en un centimo de la que resultaria de arrastrar la fraccion exacta hasta el producto final; ningun caso del Manual de Renta 2025 localizado discrimina esa diferencia y el redondeo unico del ADR 003 §3.d.1 empuja a redondear. Queda pendiente de contraste con Renta WEB en un caso con base liquidable con fraccion de centimo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11 bis.5",
+      "summary": "El precepto declara la incompatibilidad «en tanto el referido credito fiscal permanezca vigente», pero no fija el importe ni la forma de la renuncia: el modelo aplica el credito y retira la deduccion entera cuando el llamador declara cultural_patronage_tax_credit_applied. Falta un caso oficial que aclare si la deduccion se pierde por completo o solo en la parte cubierta por el credito, y la Ley de Mecenazgo Cultural de Castilla-La Mancha no esta fijada en sources/MANIFEST.json.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11.1",
+      "summary": "El fragmento congelado identifica «dicha cuota» con la cuota integra autonoma del art. 73 LIRPF (casilla [0546] del Manual). El Manual de Renta 2025 es el unico respaldo localizado de esa lectura, porque el art. 11.1 no dice si la cuota del limite es la integra o la liquida; el modulo sigue la congelacion.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castilelamancha_donations_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 8.72
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castilelamancha_donations_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 32.34
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/castilelamancha_donations_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.62
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.52
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.17
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-08 --role coder --base a8f27c2",
+      "status": "ok",
+      "duration_seconds": 0.13
+    }
+  ]
+}

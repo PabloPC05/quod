@@ -1,0 +1,158 @@
+{
+  "ticket_id": "W2-EX-01",
+  "role": "oracle",
+  "module": "Extremadura_scale",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$12,450.00",
+    "$20,200.00",
+    "$24,200.00",
+    "$35,200.00",
+    "$60,000.00",
+    "$80,200.00",
+    "$99,200.00",
+    "$120,200.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "$1,980.00",
+    "$5,790.00",
+    "7,75 %",
+    "9,75 %",
+    "16 %",
+    "17,5 %",
+    "21 %",
+    "23,5 %",
+    "24 %",
+    "24,5 %",
+    "25 %",
+    "9,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "Extremadura 1",
+      "summary": "La tabla se transcribe como lista de Fiscal_math.ScaleBracket (0 / 12.450,00 / 20.200,00 / 24.200,00 / 35.200,00 / 60.000,00 / 80.200,00 / 99.200,00 / 120.200,00 con 7,75 %, 9,75 %, 16 %, 17,5 %, 21 %, 23,5 %, 24 %, 24,5 % y 25 %) y el límite de cada tramo pertenece al inferior. Se contrasta con un caso que compara la lista completa, de modo que una errata en un límite, una amplitud o un tipo rompe el test.",
+      "adr": "003"
+    },
+    {
+      "article": "Extremadura 1",
+      "summary": "La cuota es la suma de los productos ya redondeados de Fiscal_math.ProgressiveScale y no la columna «Cuota íntegra» del BOE (ADR 007 §5). Como 12.450,00 × 7,75 % = 964,875 → 964,88 y 7.750,00 × 9,75 % = 755,625 → 755,63, desde 20.200,00 la suma por tramos vale 1.720,51 frente a los 1.720,50 de la columna publicada; la divergencia de un céntimo está fijada en el §8 del fichero de tests y en el caso Test_Extremadura_General_Scale_Base_20200_00.",
+      "adr": "007"
+    },
+    {
+      "article": "56.2",
+      "summary": "El mínimo forma parte de la base general por su importe cuando esta es superior; cuando es inferior, por la base y el resto pasa a la del ahorro, acotado en la base del ahorro porque el precepto dice que el mínimo «formará parte de» esa base. Casos: general 1.000 y ahorro 2.000 con mínimo 5.790 → 1.000 / 2.000; general 5.789,99 → 5.789,99 / 0,01.",
+      "adr": "003"
+    },
+    {
+      "article": "56.2",
+      "summary": "Con base liquidable general negativa (arts. 48.a y 50.3 LIRPF) el mínimo va íntegro a la base del ahorro y la parte en la general es cero; es el párrafo tercero y la evidencia de la clase negative_money. Con las dos bases negativas el mínimo no cabe en ninguna y las dos partes quedan en 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "74.1.2.º",
+      "summary": "La minoración se aplica a la parte del mínimo que corresponde a la base liquidable general (regional_minimum_in_general_base), no al mínimo total: con base 2.000 y mínimo 5.790 la cuota es escala(2.000) − escala(2.000) = 155,00 − 155,00 = 0,00; restar el mínimo total daría una cuota negativa que el art. 74 no contempla.",
+      "adr": null
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio se devuelve como fracción en [0, 1] redondeada una sola vez a cuatro decimales (1.018,51 / 13.000,00 → 0,0783; 4.844,78 / 40.000,00 → 0,1211; 9.493,51 / 60.000,00 → 0,1582; 23.945,51 / 120.200,00 → 0,1992) y es Absent con base liquidable general cero, porque el cociente no existe (ADR 003 §3.e.2 y §3.e.4).",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "La especialidad exige las tres condiciones del precepto a la vez: anualidades del art. 7.k) positivas e inferiores a la base liquidable general y que los hijos no tengan derecho al mínimo por descendientes del art. 58; en cualquier otro caso prevalece el art. 74.1. La cuota es escala(anualidades) + escala(resto) − escala(parte del mínimo + 1.980), con suelo en cero. Con base 30.000, mínimo 5.790 y anualidades 5.000: 387,50 + 2.500,51 − 602,18 = 2.285,83.",
+      "adr": null
+    },
+    {
+      "article": "75",
+      "summary": "El incremento de 1.980 euros anuales se suma a la parte del mínimo antes de aplicarle la escala y nunca se compara con nada: con mínimo nulo la minoración es escala(1.980,00) = 153,45, el valor con el que se fija ese importe (base 40.000 y anualidades 10.000 → 3.997,06).",
+      "adr": null
+    },
+    {
+      "article": "76",
+      "summary": "La escala del ahorro se transcribe del texto estatal fijado (0 / 6.000 / 50.000 / 200.000 / 300.000 con 9,5 %, 10,5 %, 11,5 %, 13,5 % y 15 %; la columna «Cuota íntegra» cierra en 570, 5.190, 22.440 y 35.940) y la cuota se minora en la escala aplicada a la parte del mínimo en la base del ahorro: escala(5.790) = 550,05; escala(3.790) = 360,05; escala(10.000) = 990,00.",
+      "adr": "003"
+    },
+    {
+      "article": "73",
+      "summary": "La cuota íntegra autonómica es la suma de las dos cuotas de escala, ambas importes de money ya redondeados por Fiscal_math.ProgressiveScale, sin redondeo añadido. Caso base: general 40.000 y ahorro 10.000 con mínimo 5.790 → 4.844,78 + 990,00 = 5.834,78.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Extremadura 1",
+      "summary": "La nota del ticket afirma que «la cuota acumulada exacta se mantiene en 1.720,50 y siguientes», pero con el redondeo por producto de Fiscal_math.ProgressiveScale la cuota es 1.720,51 desde 20.200,00: 12.450,00 × 7,75 % = 964,875 → 964,88 y 7.750,00 × 9,75 % = 755,625 → 755,63, y 964,88 + 755,63 = 1.720,51 frente a los 1.720,50 de la columna del BOE. La divergencia de un céntimo se mantiene en todos los límites superiores (2.360,51 / 4.285,51 / 9.493,51 / 14.240,51 / 18.800,51 / 23.945,51) y es el artefacto que documenta src/core/fiscal_math.catala_en.md §4.3. El ADR 007 §5 lo resuelve a favor del cálculo por tramos, así que los tests esperan 1.720,51 y no la columna publicada; la nota del Planner debe corregirse cuando se regenere el fragmento.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "75",
+      "summary": "La spec no escribe que las anualidades deban ser positivas. Leído al pie de la letra, unas anualidades de $0 son «inferiores a la base liquidable general» y la minoración de 1.980 euros se aplicaría a todo contribuyente sin anualidades, alterando su cuota. Los tests esperan la regla general del art. 74.1 en anualidades nulas, iguales o superiores a la base (Test_Extremadura_Food_Annuities_Zero_Amount, ..._Not_Applicable_Equals_General_Base y ..._Not_Applicable_Above_General_Base); si el Coder aplica el literal, esos tres casos fallan y la lectura se cierra con un ADR.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "76.2.º",
+      "summary": "Ni el art. 76 ni la spec congelada fijan un suelo en cero para la cuota del ahorro, mientras que el art. 75 lo dice expresamente para la general. Con base del ahorro cero y una parte del mínimo positiva la resta daría un importe negativo; los casos de base cero solo son coherentes si ExtremaduraMinimumAllocation acota el mínimo en la base. Queda como precondición del llamador: el módulo no recibe combinaciones inconsistentes en GrossTax, pero un llamador que pase un mínimo mayor que la base a ExtremaduraSavingsScale obtendría una cuota negativa.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "74.2",
+      "summary": "El backlog declara zero_divisor_fields vacío, pero el tipo medio del art. 74.2 divide por la base liquidable general, que puede ser cero. La clase zero_divisor se cubre con base cero → Absent (ADR 003 §3.e.4); conviene que el backlog declare el campo para que check_boundaries lo vigile.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "75",
+      "summary": "El umbral $1,980.00 del backlog no es una frontera de una comparación: es un incremento que se suma a la parte del mínimo y nunca se compara con otra magnitud, así que no tiene u−0.01 / u / u+0.01. Se fija con la minoración escala(1.980,00) = 153,45 del caso de mínimo nulo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Extremadura 1",
+      "summary": "docs/WAVE2_BACKLOG.json todavía no contiene ningún ticket de Extremadura (68 tickets, ninguno W2-EX), así que python3 scripts/check_boundaries.py no comprueba esta entrega: la cobertura de los 13 umbrales en dinero y de las dos clases de borde se acreditó ejecutando las funciones de scripts/check_boundaries.py sobre docs/wave2_backlog/extremadura.json y este fichero (0 fronteras ausentes; negative_money y zero_divisor presentes). Queda para el Integrador al regenerar la fusión.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-01 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el esqueleto del Coder no tiene lógica todavía, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c src/ccaa/tests/test_extremadura_scale_oracle.catala_en.md (rerun vía python3 scripts/cross_check_wave2.py W2-EX-01 --coder-branch refs/remotes/luffy/wave2/W2-EX-01/coder-r3 --oracle-branch refs/remotes/luffy/wave2/W2-EX-01/oracle-r3 --base refs/remotes/luffy/feat-wave2b-luffy --json: los 84 escenarios de este fichero pasan en los tres backends cuando el módulo tiene ya lógica)",
+      "status": "ok",
+      "duration_seconds": 1140.0
+    }
+  ]
+}

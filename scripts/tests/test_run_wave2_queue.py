@@ -389,6 +389,19 @@ class QueueTestCase(unittest.TestCase):
         ticket = ticket_payload("W2-GA-01", module, **kwargs)
         self.repo({CCAA: fragment_payload(CCAA, [ticket])})
 
+    def two_ccaa_repo(self) -> None:
+        """Dos comunidades, una por máquina: la base del reparto con `--ccaa`/`--exclude-ccaa`."""
+        self.repo(
+            {
+                "galicia": fragment_payload(
+                    "galicia", [ticket_payload("W2-GA-01", "Galicia_scale", ccaa="galicia")]
+                ),
+                "cantabria": fragment_payload(
+                    "cantabria", [ticket_payload("W2-CB-01", "Cantabria_scale", ccaa="cantabria")]
+                ),
+            }
+        )
+
 
 class DagTest(QueueTestCase):
     """DAG de `depends_on` y cierre al final de cada comunidad."""
@@ -1097,7 +1110,20 @@ class NixCacheTest(QueueTestCase):
         },
     }
 
-    def fake_run(self, log: list[list[str]], *, payload: dict | None = None, code: int = 0):
+    # `PATH` que devuelve `nix develop --command printenv PATH`: el del `shellHook`, que es el único
+    # que lleva el `ocamlc` envuelto de `catala-ocamlc` (el que expone `zarith`).
+
+    def fake_run(
+        self,
+        log: list[list[str]],
+        *,
+        payload: dict | None = None,
+        code: int = 0,
+        hook_path: str | None = None,
+        hook_code: int = 0,
+    ):
+        """Emula los dos comandos de Nix: `print-dev-env --json` y el `printenv PATH` del hook."""
+
         def fake(argv, cwd, stdin=None, env=None):
             log.append(list(argv))
             if list(argv[-2:]) == ["printenv", "PATH"]:
@@ -1228,6 +1254,87 @@ class NixCacheTest(QueueTestCase):
         queue.run_queue()
         self.assertEqual(set(self.cross_envs), {None})
         self.assertEqual(set(self.verify_envs), {None})
+
+
+class RepartoTest(QueueTestCase):
+    """Reparto del backlog entre dos máquinas con `--ccaa` y `--exclude-ccaa`."""
+
+    def dry_run(self, *argv: str) -> tuple[int, str, str]:
+        """`--dry-run` (o el subcomando pedido) con la salida y el error capturados."""
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = rq.main(["--root", str(self.root), *argv])
+        return code, out.getvalue(), err.getvalue()
+
+    def test_ccaa_deja_en_la_cola_solo_su_mitad(self) -> None:
+        self.two_ccaa_repo()
+        code, out, _err = self.dry_run("--dry-run", "--ccaa", "galicia")
+
+        self.assertEqual(code, 0)
+        self.assertIn("reparto: solo galicia", out)
+        self.assertIn("W2-GA-01", out)
+        self.assertNotIn("W2-CB-01", out)
+        self.assertIn("listos (Ready): 1", out)
+
+    def test_exclude_ccaa_deja_la_otra_mitad(self) -> None:
+        self.two_ccaa_repo()
+        code, out, _err = self.dry_run("--dry-run", "--exclude-ccaa", "cantabria")
+
+        self.assertEqual(code, 0)
+        self.assertIn("reparto: todas menos cantabria", out)
+        self.assertIn("W2-GA-01", out)
+        self.assertNotIn("W2-CB-01", out)
+
+    def test_un_slug_desconocido_es_un_error_de_argumentos(self) -> None:
+        self.two_ccaa_repo()
+        code, _out, err = self.dry_run("--dry-run", "--ccaa", "galicia", "cantabira")
+
+        self.assertEqual(code, 2)
+        self.assertIn("cantabira", err)
+        self.assertIn("Disponibles:", err)
+        # La errata no puede degenerar en una cola vacía silenciosa.
+        self.assertNotIn("No se ha lanzado ningún agente", _out)
+
+    def test_el_solape_entre_ccaa_y_exclude_es_un_error(self) -> None:
+        self.two_ccaa_repo()
+        code, _out, err = self.dry_run(
+            "--dry-run", "--ccaa", "galicia", "cantabria", "--exclude-ccaa", "cantabria"
+        )
+
+        self.assertEqual(code, 2)
+        self.assertIn("se solapan en: cantabria", err)
+
+    def test_el_reparto_vale_tambien_en_status(self) -> None:
+        self.two_ccaa_repo()
+        # Con subcomando, las opciones van detrás: `--ccaa` es de longitud variable y se comería el
+        # nombre del subcomando si fuera delante.
+        code, out, _err = self.dry_run("status", "--ccaa", "cantabria")
+        self.assertEqual(code, 0)
+        self.assertIn("Estado:", out)
+
+        code, _out, err = self.dry_run("status", "--ccaa", "no_existe")
+        self.assertEqual(code, 2)
+        self.assertIn("no_existe", err)
+
+    def test_la_cola_filtra_los_tickets_que_lanza(self) -> None:
+        self.two_ccaa_repo()
+        queue = self.make_queue(ccaa=["galicia"])
+        outcomes = queue.run_queue()
+
+        self.assertEqual([outcome.ticket.id for outcome in outcomes], ["W2-GA-01"])
+        self.assertEqual({call["ticket"] for call in self.runner.launched()}, {"W2-GA-01"})
+
+        queue = self.make_queue(exclude_ccaa=["galicia"])
+        outcomes = queue.run_queue()
+        self.assertEqual([outcome.ticket.id for outcome in outcomes], ["W2-CB-01"])
+
+    def test_run_con_un_slug_desconocido_no_lanza_nada(self) -> None:
+        self.two_ccaa_repo()
+        code, _out, err = self.dry_run("run", "--confirm", "--runner", "mock", "--ccaa", "nada")
+
+        self.assertEqual(code, 2)
+        self.assertIn("nada", err)
+        self.assertFalse((self.root / rq.STATE_FILE).exists())
 
 
 class StateTest(QueueTestCase):

@@ -1,0 +1,118 @@
+{
+  "ticket_id": "W2-CL-06",
+  "role": "coder",
+  "module": "CastileAndLeon_childcare_deductions",
+  "thresholds_verified": [
+    "$18,900.00",
+    "$31,500.00",
+    "cuatro años",
+    "30 %",
+    "100 %",
+    "$322.00",
+    "$1,320.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "5.1",
+      "summary": "Cada letra del art. 5.1 tiene su scope porque no comparten concepto: la letra a) deduce sobre lo satisfecho a la persona empleada del hogar (30 %, tope de 322 euros) y la letra b) sobre los gastos de escuelas y guarderías inscritas (100 %, tope de 1.320 euros) con una minoración por el incremento estatal del art. 81.2 LIRPF que la letra a) no menciona. La opción por una u otra y la aplicación a la cuota líquida autonómica son del ticket de cierre de la comunidad.",
+      "adr": null
+    },
+    {
+      "article": "5.1",
+      "summary": "Los requisitos del párrafo cuarto —hijo menor de cuatro años a la fecha de devengo, alta de los progenitores en el régimen correspondiente de la Seguridad Social o Mutualidad con actividad por cuenta propia o ajena, alta de la persona empleada del hogar en el Sistema Especial de Empleados de Hogar e inscripción del centro en el registro de conciliación— entran como hechos acreditados del llamador en datos booleanos: son circunstancias personales ancladas al devengo (art. 61.3.ª LIRPF) que el texto fijado no convierte en datos calculables, y el contrato de cada entrada cita el requisito que resuelve.",
+      "adr": "003"
+    },
+    {
+      "article": "10.3.c)",
+      "summary": "La incompatibilidad con las ayudas de la Junta de Castilla y León de análoga naturaleza se modela como condición positiva del derecho dentro de requirements_met: apaga el derecho y no el importe, y no hay regla que niegue a otra ni Conflict que silenciar. El «Bono Concilia» y las ayudas por reducción de jornada y excedencia no son de análoga naturaleza (Manual de Renta 2025) y el llamador no las entrega como true.",
+      "adr": null
+    },
+    {
+      "article": "10.1",
+      "summary": "El límite de renta se calcula en el módulo con la fórmula del precepto: base imponible general más base imponible del ahorro (art. 10.2.h) menos el mínimo personal y familiar estatal (art. 10.2.i) contra 18.900 euros en individual y 31.500 en conjunta. «Supere» es > (ADR 003 §1.1), así que el importe exacto del techo conserva el derecho; las dos bases se conservan con su signo porque una base negativa no se acota en $0 (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "10.3.a)",
+      "summary": "El prorrateo se aplica a las cantidades satisfechas —como dice la spec congelada— y no al tope legal: prorated_expenses es el gasto de este declarante y el tope de 322 o de 1.320 euros se aplica después a su resultado. El divisor se blinda con Integer.max of (n, 1) para un cero o un negativo fuera de la precondición (ADR 003 §4.4) y la fracción de reparto está en (0, 1] por construcción (ADR 003 §3.e.2).",
+      "adr": "003"
+    },
+    {
+      "article": "5.1",
+      "summary": "El párrafo último del art. 5.1 se modela como tope del gasto efectivo de cada declaración: la deducción, el incremento estatal por maternidad, la deducción del otro progenitor y las ayudas públicas percibidas por este concepto no pueden superar el gasto que la declaración acredita, y el importe máximo se minora en lo necesario. Los sustraendos se acotan en $0 por ser datos fuera de dominio si llegan negativos (ADR 003 §4.4) y la deducción nunca es negativa (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "5.1, párrafo segundo",
+      "summary": "El incremento del art. 81.2 LIRPF minora el importe y reduce el tope de 1.320 euros en la misma cuantía: min(100 % del gasto, 1.320) − incremento es idéntico a min(100 % del gasto − incremento, 1.320 − incremento) en todo el dominio, de modo que las dos frases del párrafo se cumplen con una sola magnitud y no hay dos lecturas en conflicto.",
+      "adr": null
+    },
+    {
+      "article": "5.1",
+      "summary": "Un solo redondeo por magnitud legal (ADR 003 §3.d.1): el prorrateo, el 30 o el 100 por 100, la minoración del incremento estatal y el tope del gasto efectivo se componen en decimal y se convierten a money una única vez. Los topes de 322 y 1.320 euros y el incremento estatal son importes que la ley nombra y se restan en money, exacto al céntimo (ADR 003 §3.b).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "10.3.a)",
+      "summary": "El art. 10.3.a) dice que «el importe de las mismas se prorrateará en la declaración de cada uno de ellos» y la spec congelada precisa que se prorratean las cantidades satisfechas respetando el tope. Con gastos altos las dos lecturas difieren: 3.000 euros al 30 % son 900, que topados dan 322 para cada uno de dos declarantes, mientras que repartir el tope (322) daría 161 a cada uno. Se implementa la lectura de la spec congelada; el Manual de Renta 2025 no publica ejemplo numérico del art. 5.1 que la confirme.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.1, requisitos a)",
+      "summary": "El umbral «menos de 4 años de edad» no se puede ejercitar dentro del módulo porque entra como hecho acreditado booleano: los tests fijan la frontera en el contrato (child_under_four_at_accrual_date en true y en false, con el comentario del lado del umbral que representa) pero no prueban 3 años 11 meses frente a 4 años cumplidos. Para ejecutar esa frontera haría falta una spec con la fecha de nacimiento y la de devengo y un recongelado del Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.1, párrafo último",
+      "summary": "El último inciso del párrafo último habla del «gasto satisfecho por la guardería», que es propio de la letra b), pero el párrafo entero regula el tope del gasto efectivo sin distinguir letras y la spec congelada da a la letra a) una entrada public_subventions_received. Se aplica el tope al gasto satisfecho a la persona empleada del hogar; si el legislador solo lo quisiera para las guarderías, la letra a) no tendría tope de gasto efectivo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.1, párrafo segundo",
+      "summary": "El precepto nombra dos magnitudes distintas —«el incremento de la deducción estatal por maternidad a que se refiere el artículo 81.2» que minora el importe y «la cantidad a que el contribuyente tuviera derecho por la deducción estatal» que reduce el tope— y la spec congelada da una sola entrada, state_maternity_increment. Se aplica la misma cuantía a las dos frases, que es lo coherente cuando el incremento agota la deducción estatal; si la AEAT las separa, hace falta una segunda entrada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castileandleon_childcare_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 7.3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castileandleon_childcare_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 46.2
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_y_leon/castileandleon_childcare_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.28
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.66
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.17
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-06 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.11
+    }
+  ]
+}

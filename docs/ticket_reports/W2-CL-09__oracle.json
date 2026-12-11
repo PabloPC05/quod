@@ -1,0 +1,141 @@
+{
+  "ticket_id": "W2-CL-09",
+  "role": "oracle",
+  "module": "CastileAndLeon_housing_deductions",
+  "thresholds_verified": [
+    "15 %",
+    "$10,000.00",
+    "$20,000.00",
+    "$150,000.00",
+    "$300.00",
+    "$0.00",
+    "$0.01",
+    "3.000 habitantes",
+    "10.000 habitantes",
+    "30 kilómetros",
+    "36 años",
+    "1 de enero de 2023",
+    "18.900 euros",
+    "31.500 euros"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "7.2 y 7.3",
+      "summary": "El tope legal acota la base antes del tipo: la base es `Money.min` de las cantidades y de 20.000,00 euros en `money`, y el 15 % se compone después en `decimal` con una sola conversión a `money`. El texto topa la base («la base de esta deducción estará constituida por las cantidades ... con el límite máximo de 20.000 euros»), no la deducción, y los casos lo prueban donde muerde: 20.001,00 euros dan 3.000,00 y no 3.000,15.",
+      "adr": "003"
+    },
+    {
+      "article": "7.1",
+      "summary": "Misma estructura: base máxima de 10.000 euros anuales sobre la base, no sobre la deducción, y 15 % después. Con 10.001,00 euros la deducción es 1.500,00 y no 1.500,15.",
+      "adr": "003"
+    },
+    {
+      "article": "7.1.a)",
+      "summary": "«menos de 36 años» es `completed_age < 36` sobre la edad cumplida en `accrual_date`: 35 años cumple y 36 no, y el aniversario de un nacido el 29 de febrero se recorta al 28 de febrero en los años no bisiestos.",
+      "adr": "003"
+    },
+    {
+      "article": "7.1.c)",
+      "summary": "«menor de 150.000,00 euros» es `< $150,000`: el valor exacto de 150.000,00 euros queda fuera y 149.999,99 entra. «no exceda de 10.000 habitantes» y «no exceda de 3.000 habitantes» son `<=`, y «si dista menos de 30 kilómetros» es `< 30`, de modo que a 30 km exactos rige el umbral general.",
+      "adr": "003"
+    },
+    {
+      "article": "7.3.c)",
+      "summary": "«no supere los 300 euros» es `<= $300`: 300,00 euros de renta mensual cumple y 300,01 no.",
+      "adr": "003"
+    },
+    {
+      "article": "7.1.e)",
+      "summary": "«a partir del 1 de enero de 2023» es `>= |2023-01-01|` sobre el primer día incluido: el 31 de diciembre de 2022 queda fuera y el 1 de enero de 2023 entra.",
+      "adr": "003"
+    },
+    {
+      "article": "10.1",
+      "summary": "El límite de renta alcanza solo al apartado 1 del art. 7, porque el art. 10.1 exceptúa «artículo 7 (apartado 2 y 3)». Se mide como la base imponible total (general más ahorro, art. 10.2.h) menos el mínimo personal y familiar, y se cumple con `<=` sobre 18.900 euros en individual y 31.500 en conjunta: el valor exacto del límite sí da derecho a la deducción y un céntimo por encima la suprime.",
+      "adr": "003"
+    },
+    {
+      "article": "7.1.c) y 7.3",
+      "summary": "La letra c) del apartado 1 selecciona el umbral de población por la distancia: al municipio o entidad local menor que dista menos de 30 km de la capital de la provincia se le aplica el umbral de 3.000 habitantes, y al resto el de 10.000. Se fija así porque la lectura alternativa —10.000 siempre y 3.000 como alternativa acumulativa— dejaría la segunda mitad de la letra c) sin ningún efecto, y un precepto no se lee de modo que una de sus cláusulas quede vacía. El cruce ciego contra la rama del Coder discrepa justo en el punto donde se ve esta lectura (3.001 habitantes a 29 km), así que la decisión queda sometida al ADR que exige la duda abierta sobre el art. 7.1.c).",
+      "adr": null
+    },
+    {
+      "article": "7.3",
+      "summary": "La remisión del art. 7.3 a la letra c) del apartado 1 arrastra los tres requisitos —población, distancia y valor de la vivienda inferior a 150.000,00 euros—, no solo los dos primeros: los casos de §16 vuelven a probar los tres umbrales dentro del art. 7.3.",
+      "adr": null
+    },
+    {
+      "article": "7.1.b) y d), 7.2, 7.3.a), b) y d)",
+      "summary": "Los requisitos que el texto define por remisión a otro concepto —vivienda habitual (art. 10.2.e), vivienda de nueva construcción (art. 10.2.f), rehabilitación (art. 7.6) y primera vivienda (art. 10.2.g)— y los hechos que el llamador acredita —residencia en la Comunidad, subvención percibida, alquiler a no parientes durante cinco años, oferta en los períodos vacíos y fianza depositada— se prueban por su valor de verdad, tal como los declara la `catala-metadata` congelada. Cada uno en falso deja la deducción en `$0.00`.",
+      "adr": null
+    },
+    {
+      "article": "7.1, 7.2 y 7.3",
+      "summary": "Toda deducción se acota en `$0` (ADR 003 §4.1): una cantidad negativa, fuera del dominio del llamador, no produce una deducción negativa. Se prueba con -$1,000.00 y -$0.01 en los tres apartados (`negative_money`).",
+      "adr": "003"
+    },
+    {
+      "article": "7.1, 7.2 y 7.3",
+      "summary": "No hay cadena de excepciones ni escalas que probar: los tres apartados no traen ningún `label` ni `exception` que haga prevalecer un supuesto sobre otro y el ticket no modela ninguna escala autonómica. Lo único que se ordena es el tope de base antes del tipo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "7.1.c), y su remisión desde 7.3",
+      "summary": "El cruce ciego deja 21 tests en verde y 69 en rojo en ocaml, python y c, pero la divergencia real es de tres casos, no de 69: el programa de test generado aborta en la aserción 22.ª del fichero (`Test_Oracle_CastileAndLeon_W2CL09_71_Population_Close_Over`, src/ccaa/tests/test_castileandleon_housing_deductions_oracle.catala_en.md:679) y los 68 casos posteriores se cuentan como fallidos sin haberse ejecutado. Los tres casos son los tres escenarios del art. 7.1.c) y del art. 7.3 con un municipio de más de 3.000 habitantes a menos de 30 kilómetros de la capital, y la única cuestión que plantean es cuál de los dos umbrales de población de la letra c) rige: el módulo aplicaba el de 10.000 con independencia de la distancia y dejaba sin efecto la cláusula «o de 3.000 habitantes, si dista menos de 30 kilómetros de la capital de la provincia». **Resuelta por** el art. 7.1.c) del texto fijado (`sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md:314`), que pone el umbral de 3.000 como excepción que endurece el general —leerlo como disyunción haría inoperante la segunda mitad de la letra, porque `population <= 3000` ya implica `population <= 10000`—, y por el ADR 003 §1.2, reglas 3 y 5: el solape entre una regla general y una excepción más estrecha se resuelve a favor del tramo inferior y no puede quedar sin resolver. La misma cláusula del art. 7.5 ya se lee así en la rama base (`src/ccaa/2026/castilla_y_leon/castileandleon_young_tenant_deductions.catala_en.md`: `if distance < 30 then population <= 3000 else population <= 10000`). No hace falta ADR nuevo: los valores esperados del Oracle se mantienen tal como están, deducidos del texto, y la corrección corresponde al módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "7.1.a)",
+      "summary": "El art. 7.1.a) exige, además de tener menos de 36 años, que el contribuyente «tenga su residencia habitual en la Comunidad de Castilla y León», pero la `catala-metadata` congelada no declara ninguna entrada para ese hecho: el contrato lo presume cierto por el mero hecho de invocar el scope. No impide escribir los tests (los casos suponen la residencia cumplida), pero el módulo no puede rechazar a un no residente. Falta una entrada booleana o una nota expresa en el contrato de que es precondición del llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7.1, párrafo tercero",
+      "summary": "El art. 7.1 exige que «el importe comprobado del patrimonio del contribuyente al finalizar el período de la imposición exceda del valor que arrojase su comprobación al comienzo del mismo al menos en la cuantía de las inversiones realizadas». La `catala-metadata` congelada no declara entrada alguna para ese requisito; las notas del fragmento del Planner lo describen como hecho acreditado del llamador, pero el contrato no lo dice. Los tests no pueden probarlo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "10.1 y 10.2.h)",
+      "summary": "El art. 10.1 mide el límite sobre la «base imponible total» (general más ahorro, art. 10.2.h) menos el mínimo personal y familiar, y las entradas se llaman `general_tax_base` y `savings_tax_base`, que en W1-13 son bases imponibles y no liquidables. Si el integrador conectara ahí bases liquidables (ya reducidas), el límite de 18.900 / 31.500 euros se aplicaría sobre una magnitud menor y admitiría contribuyentes que la ley excluye. Conviene dejarlo escrito en el contrato de la Oleada 1.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7.3.c) en relación con 7.1.c)",
+      "summary": "El art. 7.3 no fija la población mínima ni el valor de la vivienda por sí mismo: remite a la letra c) del apartado 1, cuyo texto habla de «el momento de la adquisición o rehabilitación». La `catala-metadata` pide la población y la distancia «en el momento de la rehabilitación», lo que es coherente, pero el valor de la vivienda se pide «a efectos del impuesto que grave su adquisición», y en una rehabilitación ese impuesto puede ser anterior en años al de la actuación. Los casos suponen un valor único aportado por el llamador; queda como duda documental sobre qué ejercicio se toma si el valor cambió entre la adquisición y la rehabilitación.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 - (cruce mecánico de cada escenario contra la catala-metadata congelada: entradas definidas == entradas declaradas, aserciones == salidas declaradas, nombres de scope únicos)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-09 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 - (recomposición a mano de los 90 casos desde el texto fijado: umbrales de población, distancia, valor, edad a la fecha de devengo, tope de base, 15 % con un solo redondeo y suelo en `$0`, sin leer el módulo)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "ticket_id": "W2-CM-07",
+  "role": "coder",
+  "module": "CastileLaMancha_family_rent_deductions",
+  "thresholds_verified": [
+    "$12,500.00",
+    "$25,000.00",
+    "65 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "9 ter.4, 9 quáter.4 y 9 quinquies.4",
+      "summary": "El apartado 4 prorratea «el límite» de la deducción, no el porcentaje: `day_share` y `sharing_share` entran solo en `prorated_limit` y el 15 por 100 se aplica sobre las cantidades satisfechas sin prorratear, con el resultado topado por el límite ya prorrateado. Las dos lecturas solo coinciden cuando el tope muerde; prorratear también el porcentaje rebajaría la deducción por debajo de lo que el texto concede cuando no muerde.",
+      "adr": null
+    },
+    {
+      "article": "9 ter.2.a), 9 quáter.2.a) y 9 quinquies.2.a)",
+      "summary": "«No supere la cuantía de 12.500 euros en tributación individual y 25.000 euros en tributación conjunta» es `<=` (ADR 003 §1.1): el importe exacto del umbral da derecho a la deducción y el céntimo siguiente la retira. La magnitud comparada es la suma de la base imponible general y la del ahorro menos el mínimo por descendientes, compuesta en `money` sobre céntimos exactos.",
+      "adr": "003"
+    },
+    {
+      "article": "9 ter.2.a) con arts. 48.a y 50.3 LIRPF",
+      "summary": "Las dos bases imponibles se suman con su signo y el mínimo por descendientes se resta con el suyo, sin recortar nada a cero antes de comparar: una renta negativa está dentro del límite y un mínimo negativo lo eleva. Se prueba con bases negativas, con mínimo negativo y con la renta justo en el umbral tras la resta.",
+      "adr": "003"
+    },
+    {
+      "article": "13.2",
+      "summary": "El límite de base imponible del art. 13.2 (27.000 y 36.000 euros) no alcanza a estas tres deducciones: el precepto lo limita a las de los arts. 1, 2, 2 bis, 3 bis, 4, 5 y 6. El único límite de renta es el del apartado 2.a) de cada artículo y el módulo no lo duplica.",
+      "adr": null
+    },
+    {
+      "article": "9 ter.1, 9 quáter.1 y 9 quinquies.1 y .4",
+      "summary": "Un solo redondeo (ADR 003 §3.d.1): el 15 por 100 y la comparación con el límite se componen en `decimal` y la conversión a `money` es única, en el último paso. El límite de 500 euros se calcula aparte porque la ley lo nombra como importe en euros y se redondea al obtenerlo.",
+      "adr": "003"
+    },
+    {
+      "article": "9 ter, 9 quáter y 9 quinquies",
+      "summary": "Suelo en `$0` en la deducción y en el límite prorrateado (ADR 003 §4.1): una deducción en cuota no es una minoración negativa y una cantidad satisfecha negativa —dato fuera de dominio del llamador— no produce un importe negativo. Se prueba en `$0` con base negativa y en `$0,01` con una base de un céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "9 ter.4, 9 quáter.4 y 9 quinquies.4",
+      "summary": "Las dos fracciones de prorrateo se acotan en `[0, 1]` (ADR 003 §3.e.2) —por arriba con un `if` explícito y por abajo con `Decimal.max`, el único mínimo documentado en `docs/CATALA_1X_SPEC.md` §2— y los divisores se acreditan con `Integer.max of (n, 1)`: `period_days` y `taxpayers_sharing_deduction` a cero son datos fuera de contrato y no dividen por cero.",
+      "adr": "003"
+    },
+    {
+      "article": "9 quinquies.1",
+      "summary": "«Un grado de discapacidad acreditado igual o superior al 65 por ciento» es `Fiscal_types.DisabilityLevel` en su constructor `AtLeast65`, que es exactamente el umbral; el grado lo reconoce otra Administración y su baremo no está en `sources/`. El derecho al mínimo por discapacidad del contribuyente del art. 60 LIRPF es el hecho acreditado que acompaña al grado en la misma entrada, que la spec congelada no recibe como campo propio.",
+      "adr": "003"
+    },
+    {
+      "article": "9 ter.2.c), 9 quáter.5 con arts. 2 bis.2 y 2 bis.3",
+      "summary": "El título de familia numerosa reconocido conforme a la Ley 40/2003 y en posesión a la fecha de devengo, y la condición de familia monoparental del art. 2 bis.2 y 3 —hijos menores de edad o mayores con medidas de apoyo, convivencia, dependencia económica exclusiva con derecho a la totalidad del mínimo por descendientes, ausencia de anualidades por alimentos y exclusión de la persona viuda condenada por sentencia firme por homicidio doloso— son hechos acreditados del llamador: entran como booleanos ya resueltos y el módulo no reconstruye la unidad familiar ni juzga sentencias.",
+      "adr": "003"
+    },
+    {
+      "article": "9 ter.3, 9 quáter.3 y 9 quinquies.3",
+      "summary": "El concepto de vivienda habitual remite a la normativa estatal del IRPF vigente a la fecha de devengo y no entra como dato: el llamador decide qué cantidades son de vivienda habitual y entrega ya la suma en `rent_deduction_base`, que es también la vía por la que se aplica el tope de 500 euros por la suma de todos los contratos del período.",
+      "adr": "003"
+    },
+    {
+      "article": "13.3.a), b), c) y f)",
+      "summary": "Las tres deducciones se calculan por separado: el art. 13.3 declara incompatibles entre sí las de los arts. 9, 9 bis, 9 ter, 9 quáter y 9 quinquies, y además la del 2 con la del 9 ter, la del 2 bis con la del 9 quáter y la del 4 con la del 9 quinquies, pero no las tres de este ticket entre sí cuando concurren supuestos distintos. Cada scope publica la suya y la incompatibilidad se resuelve en el llamador.",
+      "adr": null
+    },
+    {
+      "article": "2 bis.2 y 13.3",
+      "summary": "Se transcriben del texto fijado el art. 2 bis.2 y 3 (líneas 153 a 162) y el art. 13.3 con sus letras a), b), c) y f) (líneas 675 a 687): el primero porque el art. 9 quáter.5 remite a él para el concepto de familia monoparental y el segundo porque declara las incompatibilidades de las tres deducciones. Se copian byte a byte, sin resumir, y se excluyen sus notas `<small>` de consolidación.",
+      "adr": null
+    },
+    {
+      "article": "9 ter.1, 9 quáter.1 y 9 quinquies.1",
+      "summary": "El 15 por 100 y el máximo de 500 euros son importes que el texto fija, no umbrales que se crucen: se contrastan por su valor exacto (150,00 euros sobre 1.000,00 de base, 500,00 en el tope, 499,9995 redondeado a 500,00 justo en el tope). Las fronteras con céntimos son los 12.500,00 y 25.000,00 euros del apartado 2.a).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "9 ter.4, 9 quáter.4 y 9 quinquies.4",
+      "summary": "Las `rounding_notes` del ticket describen un «coeficiente completo (15 % × días / período / declarantes)» que se multiplicaría por la base, mientras que el apartado 4 prorratea solo «el límite». El módulo sigue el texto literal: cuando el tope no muerde, la deducción es el 15 por 100 de las cantidades satisfechas sin prorratear, y la forma del coeficiente completo daría un importe menor. Si el Planner prefiere la otra forma, hay que recongelar la nota y el módulo antes de fusionar; el texto fijado no deja la duda abierta.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "9 quinquies.1",
+      "summary": "El precepto exige, además del grado igual o superior al 65 por ciento, tener «derecho a la aplicación el mínimo por discapacidad del contribuyente» del art. 60 LIRPF, y la spec congelada no recibe ese hecho como campo propio: el módulo lo da por acreditado junto con el grado en `taxpayer_disability_level`. Queda anotado por si una oleada posterior quiere separar los dos hechos con una entrada propia.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castilelamancha_family_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castilelamancha_family_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 35
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/castilelamancha_family_rent_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-07 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0
+    }
+  ]
+}

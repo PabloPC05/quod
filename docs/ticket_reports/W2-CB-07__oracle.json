@@ -1,0 +1,125 @@
+{
+  "ticket_id": "W2-CB-07",
+  "role": "oracle",
+  "module": "Cantabria_education_deduction",
+  "thresholds_verified": [
+    "100 %",
+    "15 %",
+    "$200.00",
+    "$199.99",
+    "$200.01",
+    "$0.00",
+    "$0.01",
+    "$7.50",
+    "$1.52",
+    "$0.45",
+    "$50.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "2.13 [Sic]",
+      "summary": "Sumando de libros = 100 % de `textbook_expenses_paid` y sumando de idiomas = 15 % de `extracurricular_language_expenses_paid`, cada uno sin tope propio: el único límite que el párrafo tercero fija es conjunto. Caso `Percent_100_Textbooks_Full` (100 % × 150,00 = 150,00 → $150.00) y `Percent_15_Language_Full` (15 % × 100,00 = 15,00 → $15.00); si el 15 % se aplicara también a los libros saldrían $22.50.",
+      "adr": null
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "El tope es de la suma y vale 200,00: `Cap_Joint_Not_Per_Deduction` (200,00 + 15 % × 100,00 = 215,00 → $200.00; un tope por deducción daría $215.00) y `Cap_Sum_Under_200_00` (120,00 + 30,00 = 150,00 → $150.00). Fronteras del tope: `Cap_Joint_Sum_At_200_00` (150,02 + 49,98 = 200,00 → $200.00), `Cap_Joint_Sum_Over_200_01` (150,03 + 49,98 = 200,01 → $200.00) y, con un solo sumando, 199,99 → $199.99, 200,00 → $200.00, 200,01 → $200.00 (100 %) y 1333,20 → $199.98, 1333,34 → $200.00 (15 %).",
+      "adr": "003"
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "«no podrá ser superior a 200 euros» se lee `<=` (ADR 003 §1.1, fila «no supere U»): el valor exacto de 200,00 entra, y el céntimo siguiente ya se recorta. Los tres casos del tope en dinero (u−0,01, u, u+0,01) están en §4 del fichero.",
+      "adr": "003"
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "«200 euros por unidad familiar, prorrateándose por mitad» se modela como tope de la unidad familiar y después reparto: min(suma; 200,00) × fracción. La otra lectura (100,00 por progenitor) da el mismo número para fracción 0,5 y para la conjunta, así que el modelo no la necesita; `Cap_Applied_Before_Proration` fija el orden (600,00 → tope 200,00 → × 0,5 = $100.00, no $300.00).",
+      "adr": "003"
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "La fracción que entrega el llamador se acota en [0, 1]: `Share_Above_One_Clamped` (1,50 → 1,0: 150,00 → $150.00, no $225.00), `Share_Above_One_Clamped_With_Cap` (1,20 → 1,0 sobre el tope: $200.00, no $240.00) y `Share_Negative_Clamped_To_Zero` (−0,50 → 0,0: $0.00). `Share_Zero` ($0.00) y `Share_Half_On_Cap` ($100.00) cierran las fronteras de la fracción.",
+      "adr": "003"
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "Cadena en `decimal` con una sola conversión a `money` (ADR 003 §3.c.1 y §3.d.1). `Share_Third_Single_Rounding`: 15 % × 10,10 = 1,515; × 0,3 = 0,4545 → $0.45 (redondear antes el 15 % daría $0.46). `Percent_15_Third_Decimal_Half_Up`: 1,515 → $1.52 (medio céntimo al alza). `Share_Half_Half_Cent_Away_From_Zero`: 100,01 × 0,5 = 50,005 → $50.01 (truncar daría $50.00).",
+      "adr": "003"
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "Suelo $0.00 en la salida y en cada sumando por separado (ADR 003 §4.1, regla de las deducciones de la Oleada 2): `Negative_Textbook_Only` ($0.00), `Negative_Language_Only` (100,00 + max(0; −3,00) = $100.00, restarlo daría $97.00), `Negative_Textbook_With_Positive_Language` (max(0; −50,00) + 7,50 = $7.50) y `Negative_Both_Amounts` ($0.00). El tercer caso es el único que distingue el suelo por sumando del suelo solo en la salida (esta última lectura daría $0.00); queda abierto en `open_doubts`.",
+      "adr": "003"
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "El apartado 13 de las líneas 338-341 (100 euros individual / 200 conjunta por la inflación de 2022) no entra en este scope: el propio precepto limita su aplicación al «período impositivo 2022» y este modelo es de 2026. `Inflation_2022_Not_Applied` fija que con base cero y fracción 0,5 la salida es $0.00 y no $50.00.",
+      "adr": null
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "La base de la deducción (párrafo cuarto: factura y pago por tarjeta, transferencia, cheque nominativo o ingreso, nunca efectivo) es precondición del llamador y no se reconstruye en el scope (ADR 003 §4.2). El fichero no la prueba y no inventa un dato de medio de pago.",
+      "adr": "003"
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "El artículo no contiene escala, mínimo personal ni cuadro de «cuota íntegra», así que no hay tramos que recorrer ni columna del BOE que contrastar: el fichero solo ejercita el 100 %, el 15 %, el tope conjunto de 200,00 y el reparto. Tampoco hay `label`/`exception` que encadenar: el precepto no regula supuestos concurrentes.",
+      "adr": null
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "El scope no necesita `> Using Fiscal_types`: solo maneja `money` y `decimal`, ambos nativos, así que el fichero de tests declara únicamente `> Using Cantabria_education_deduction`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.13 [Sic]",
+      "summary": "ADR 003 §4.1 escribe el suelo $0 sobre el importe de la deducción («si una entrada fuera de dominio … diera un resultado negativo, la salida se acota en $0»), pero la chuleta de reglas duras del protocolo lo extiende a «cada sumando por separado». La diferencia se ve con libros −50,00 e idiomas 50,00: suelo por sumando $7.50 (lo que afirma `Negative_Textbook_With_Positive_Language`), suelo solo en la salida $0.00. Falta una frase en ADR 003 §4.1; si el Coder eligió la otra lectura, el caso hay que escalarlo, no ajustarlo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "ADR 003 §3.e.2 fija la acotación en [0, 1] para los *tipos*, no para las fracciones de reparto, y ADR 003 §4.4 deja los datos fuera de dominio como precondición del llamador. La chuleta del protocolo ordena acotar `prorated_share` en [0, 1] y eso es lo que afirman `Share_Above_One_Clamped`, `Share_Above_One_Clamped_With_Cap` y `Share_Negative_Clamped_To_Zero`; conviene que el ADR lo diga para las fracciones de prorrateo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.13 [Sic]",
+      "summary": "La huella congelada describe `prorated_share` como decimal libre en [0, 1], mientras el texto solo nombra una fracción: «por mitad» en declaración individual y ninguna en la conjunta. No es contradicción del BOE (el llamador entrega 0,5 o 1,0 y el reparto por mitad procede también cuando el otro progenitor no tiene derecho), pero el contrato del llamador debería decirlo en la nota del scope.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-07 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

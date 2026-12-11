@@ -1,0 +1,131 @@
+{
+  "ticket_id": "W2-IB-12",
+  "role": "coder",
+  "module": "BalearicIslands_birth_and_adoption_deductions",
+  "thresholds_verified": [
+    "$33,000.00",
+    "$39,600.00",
+    "$52,800.00",
+    "$63,360.00",
+    "$84,480.00",
+    "$101,376.00",
+    "50 %",
+    "$900.00",
+    "$1,200.00",
+    "$1,500.00",
+    "$1,800.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "6 ter.3.b) y 6 quater.5",
+      "summary": "«La base imponible total no supere» se lee como `<=` sobre la suma de la base imponible general y la del ahorro, y la comparación se hace en `decimal` —las dos bases convertidas y sumadas sin ningún redondeo de `money` intermedio— contra un `income_limit` también `decimal`, que es el tipo que fija la spec congelada. Así el umbral no se desplaza un céntimo por un redondeo previo.",
+      "adr": "003"
+    },
+    {
+      "article": "6 ter.3.b), párrafo segundo, y 6 quater.5, párrafo segundo",
+      "summary": "El incremento del 20 % para familias numerosas o monoparentales del art. 7.7 de la Ley 8/2018 se compone en `decimal` sobre el límite de la modalidad de tributación y da las cuatro cifras que confirma el Manual: 52.800 × 1,2 = 63.360, 84.480 × 1,2 = 101.376, 33.000 × 1,2 = 39.600 y 52.800 × 1,2 = 63.360. No es una cifra añadida a mano: el producto es exacto en `decimal`.",
+      "adr": "003"
+    },
+    {
+      "article": "6 ter.3.b), párrafo tercero, y 6 quater.5",
+      "summary": "Superar el límite hace cosas distintas en los dos artículos y la asimetría se modela tal cual: en el nacimiento «tendrán derecho a aplicar el 50 % de la deducción correspondiente», de modo que la deducción se reduce a la mitad y no se anula; en la adopción el apartado 5 no tiene ese párrafo, de modo que quien supera el límite no tiene deducción. La regla del nacimiento no se traslada a la adopción.",
+      "adr": null
+    },
+    {
+      "article": "6 ter.4",
+      "summary": "El 50 % de los dos progenitores con derecho que no optan por la conjunta es una fracción legal fija («será del 50% de este importe»), no un prorrateo por número de declarantes, y se aplica sobre la deducción que ya ha pasado por el límite de renta, porque «la deducción correspondiente» a cada progenitor es su mitad: 1.200 euros del segundo hijo dan 600 en individual y 300 si además se supera el límite.",
+      "adr": null
+    },
+    {
+      "article": "6 quater.3",
+      "summary": "El prorrateo «a partes iguales» se compone como una fracción `1 / Integer.max of (n, 1)` sobre la cuantía del apartado 1: el divisor se blinda con `Integer.max` y la fracción queda en `(0, 1]`, de modo que un cero o un negativo del llamador no dividen por cero ni inventan un reparto.",
+      "adr": "003"
+    },
+    {
+      "article": "6 ter.8 y 6 quater.8",
+      "summary": "La incompatibilidad con las ayudas y prestaciones autonómicas por causa de nacimiento se declara como regla base de `$0` con `label` propio y una `exception` positiva que devuelve `$0` cuando el hecho consta: prevalece sobre la concesión con una condición positiva encadenada y sin ningún `not` que esconda el supuesto. El hecho llega resuelto del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "6 ter.1 y 6 quater.1",
+      "summary": "Las cuantías por orden del hijo —900, 1.200, 1.500 y 1.800 euros, en la redacción de las disposiciones finales 67.11 y 67.12 de la Ley 4/2026— se componen en `decimal` con una cadena `if … else if` que cierra en 1.800 para el cuarto y siguientes. Por debajo del primer hijo no hay cuantía legal: el 0,0 documenta la precondición del llamador y deja la deducción en `$0`.",
+      "adr": "003"
+    },
+    {
+      "article": "6 ter.1 y 6 quater.1",
+      "summary": "Redondeo único: toda la cadena se arrastra en `decimal` y se convierte a `money` una sola vez, con `$1.00 * …`, al final; el resultado se acota en `$0` porque una deducción en cuota nunca es negativa. No hay dos productos ni divisiones encadenados sobre `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "6 ter.3.b) y 6 quater.5",
+      "summary": "Una base imponible negativa se conserva con su signo (arts. 48.a y 50.3 LIRPF) y no se recorta: una base general o del ahorro negativa deja la suma holgadamente dentro del límite y la deducción se aplica entera. Es el ejemplo que fija la clase `negative_money` en los tests.",
+      "adr": "003"
+    },
+    {
+      "article": "6 ter.3.a)",
+      "summary": "La residencia fiscal en las Illes Balears el ejercicio anterior al del nacimiento es un hecho del llamador que la `catala-metadata` congelada documenta en el comentario pero no declara como `input`; el *scope* no lo reconstruye ni lo supone, y el llamador solo lo invoca cuando el requisito consta.",
+      "adr": null
+    },
+    {
+      "article": "6 ter.6, 6 ter.7, 6 ter.9, 6 quater.6, 6 quater.7 y 6 quater.8",
+      "summary": "El abono anticipado y el abono del importe no deducido por insuficiencia de cuota, la consideración de renta de esos importes (art. 7.h LIRPF), el orden de prelación frente a las demás deducciones autonómicas y los hechos de los arts. 6 quater.7 y 8 —inscripción en el Registro Civil en el periodo y exclusión del hijo del cónyuge o de la pareja de hecho— quedan fuera de los `scope`: son del llamador o del ticket de cierre W2-IB-15.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "6 ter.5, párrafo segundo, y 6 quater.4, párrafo segundo",
+      "summary": "Cuando el número de hijos de cada progenitor da importes distintos y la declaración es conjunta, la ley manda que la deducción «sea la suma de la que correspondería a cada progenitor si la declaración fuera individual». La spec congelada recibe un solo `newborn_child_order` / `adopted_child_order` y un `filing_mode`, así que esa suma de dos cuantías distintas no se puede expresar en el `scope`: la resuelve el llamador o el cierre W2-IB-15. Si Renta WEB 2026 la calcula con dos órdenes simultáneos, el modelo necesitará una entrada nueva y pasará por el Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "6 ter.1 y 6 quater.1",
+      "summary": "El Manual práctico de Renta 2025 publica 800, 1.000, 1.200 y 1.400 euros (páginas de nacimiento y adopción de Illes Balears), que es la redacción anterior a la Ley 4/2026 y sigue vigente en la página a 17 de marzo de 2026. Se modela el texto fijado (900, 1.200, 1.500 y 1.800) y queda pendiente el contraste con Renta WEB del ejercicio 2026, que es el único que puede confirmar la reforma en la práctica (D-IB-01 del backlog).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6 ter.3.a)",
+      "summary": "El requisito de haber sido residente fiscal en las Illes Balears el ejercicio anterior al del nacimiento no tiene `input` en la `catala-metadata` congelada, de modo que el *scope* no puede verificarlo ni devolver `$0` cuando no se cumple. Queda como contrato del llamador; si el Planner quiere que el módulo lo impida, hace falta una entrada nueva en una revisión de la spec.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_birth_and_adoption_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 41.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_balearicislands_birth_and_adoption_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 43.4
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_birth_and_adoption_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.19
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.89
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.13
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-12 --role coder --base 1ddd4af",
+      "status": "ok",
+      "duration_seconds": 0.12
+    }
+  ]
+}

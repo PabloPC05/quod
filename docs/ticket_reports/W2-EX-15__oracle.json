@@ -1,0 +1,92 @@
+{
+  "ticket_id": "W2-EX-15",
+  "role": "oracle",
+  "module": "Extremadura_deduction_limits",
+  "thresholds_verified": [
+    "$30,000.00",
+    "$55,000.00",
+    "3.000 habitantes"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "3 bis.2, 5.1.b), 6.1.f), 7.1, 8.1.d), 9.1.f), 10, 11 ter.2, 11 quater.1.d) y 11 nonies.3",
+      "summary": "Los once preceptos que la metadata cita dicen «no sea superior a 30.000 euros en caso de tributación individual y a 55.000 euros en caso de tributación conjunta», de modo que la comparación es <=: 30.000,00 y 55.000,00 cumplen y 30.000,01 y 55.000,01 no. Probado en u-0,01, u y u+0,01 de cada importe, y con dos casos cruzados (30.000,01 en conjunta cumple; 55.000,00 en individual no) que aíslan que el umbral es de la modalidad y no del importe.",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis y catala-metadata congelada",
+      "summary": "applicable_income_limit se publica como 30.000,00 en Individual y 55.000,00 en Joint siempre, también cuando concurre el art. 12 bis: el precepto no cambia el importe del límite, lo inaplica, y la exención viaja por article_12_bis_applies y por income_limit_met. Se prueba expresamente que con la excepción en juego el importe publicado no se anula ni se sustituye por un centinela (casos 12bis_2999_Large_Family, 12bis_2999_Single_Parent y 12bis_2999_Both).",
+      "adr": null
+    },
+    {
+      "article": "12 bis",
+      "summary": "El precepto exige conjunción: «población inferior a 3.000 habitantes Y ADEMÁS a) familia numerosa o b) ascendiente separado con dos hijos». Se prueba cada pierna por separado (2.999 habitantes sin circunstancia familiar no aplica; 1.500 habitantes con la vía b) sí aplica) y las dos juntas con bases de 100.000,00. «Inferior a 3.000» es < 3000 estricto: 2.999 aplica, 3.000 y 3.001 no.",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis",
+      "summary": "El caso Article12bis_Rescues_55000_01 y su pareja Article12bis_Not_Rescued_At_3000 usan exactamente las mismas bases (50.000,00 + 5.000,01 = 55.000,01) y solo cambian la población (2.999 frente a 3.000): el primero cumple el límite y el segundo no. Es el par que aísla el efecto de la excepción sobre el umbral conjunto, sin confundirlo con un cambio de base.",
+      "adr": null
+    },
+    {
+      "article": "3 bis.2 y 12 bis",
+      "summary": "La suma de las dos bases se hace en money y no hay producto ni división, así que ADR 003 §3.d no llega a intervenir; los casos con céntimos (4.999,99 y 5.000,01) están puestos para que cualquier redondeo intermedio, si lo hubiera, cambie el resultado.",
+      "adr": "003"
+    },
+    {
+      "article": "0 y negativos (negative_money)",
+      "summary": "Extremos inferiores probados en suma 0,00 y 0,01, y dos importes negativos literales: -1.500,00 + 1.000,00 = -500,00 (cumple, límite publicado intacto) y el discriminante 60.000,00 + (-5.000,01) = 54.999,99, donde la base del ahorro negativa resta de una general que por sí sola superaba el umbral conjunto. Un modelo que acotase la base negativa en cero daría «no cumple». Los dos casos con general_tax_base y savings_tax_base a 0,00 dan además la evidencia de importe cero que reconoce scripts/check_boundaries.py, aunque el módulo no divide por nada y el ticket no declara zero_divisor.",
+      "adr": null
+    },
+    {
+      "article": "12, 12 bis y 13",
+      "summary": "No se prueban tramos de escala ni la coherencia de la columna «cuota íntegra» del cuadro del BOE: esta interfaz no recibe escala ni publica cuota íntegra, y esa comprobación es del ticket de escala autonómica (W2-EX-01, ADR 003 §1.2). Tampoco se prueban listas, divisores ni fechas de devengo: el scope recibe tres importes/enteros y tres hechos, zero_divisor_fields está vacío y el ticket declara solo negative_money.",
+      "adr": null
+    },
+    {
+      "article": "12.1 y 12.2",
+      "summary": "La incompatibilidad del art. 12.1 (arts. 8 y 11 quater frente al art. 11 bis) y el suelo de la parte autonómica de la cuota líquida del art. 12.2 no tienen entrada en la catala-metadata congelada; el fragmento los sitúa en incompatibilities y en el scope de cierre W2-EX-16. No se inventan casos fuera de la metadata y no se silencia ningún conflicto con condiciones negativas (AGENTS.md §1.2). La única prevalencia en juego, la del art. 12 bis sobre el límite, se modela como el or de income_limit_met y se prueba en las dos direcciones, porque no enfrenta dos scopes sino que hace decaer un requisito.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "12 bis y catala-metadata congelada",
+      "summary": "article_12_bis_applies no recibe el artículo cuya deducción se está aplicando, mientras que el art. 12 bis solo alcanza a las deducciones de los artículos 3, 5, 6, 7, 8, 9, 10, 11.ter y 11.quater, y no al art. 3 bis (W2-EX-03) ni al art. 11 nonies (W2-EX-14), que tienen sus propios límites de 30.000/55.000 sin exención. Tal como está congelada, el booleano es cierto también para esas dos deducciones, de modo que un llamador que lo use como exención de renta las eximiría indebidamente. La duda D-14 del fragmento ya recoge que esos dos artículos no están en la lista, pero no la consecuencia sobre la interfaz: haría falta un selector de artículo o que cada caller decida por su cuenta (que es lo que el backlog ya prevé al no permitir dependencias entre tickets). No se ha inventado la entrada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis y applicable_income_limit",
+      "summary": "El art. 12 bis dice «no existirá ningún límite en las bases imponibles» y la metadata publica a la vez applicable_income_limit (un money con el importe legal) y article_12_bis_applies. Se ha probado la lectura de que el importe depende solo de la modalidad de tributación y que la exención viaja por el booleano y por income_limit_met, porque un money no puede expresar «sin límite» y porque el comentario de la metadata ata ese campo a 30.000/55.000. Queda constancia de que un llamador que compare únicamente contra applicable_income_limit negará la exención del art. 12 bis: el contrato exige leer los tres outputs juntos, y eso no está escrito en la metadata.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12 bis",
+      "summary": "«Población inferior a 3.000 habitantes» no dice si es población de derecho o de hecho, ni a qué fecha se mide (devengo, último padrón publicado), ni exige que el municipio esté en Extremadura más allá de la rúbrica del precepto: municipality_population llega como integer sin fecha y sin bandera de residencia. Los casos se han escrito con el dato como hecho acreditado del llamador (ADR 003 §4.2) y con 2.999/3.000/3.001 habitantes; si el Planner quiere fijar la fecha de referencia del padrón, hace falta una nota de contrato.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-15 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "ticket_id": "W2-CL-02",
+  "role": "oracle",
+  "module": "CastileAndLeon_minimum",
+  "thresholds_verified": [
+    "65 años",
+    "75 años",
+    "tres años",
+    "33 %",
+    "65 %",
+    "$5,550",
+    "$1,150",
+    "$1,400",
+    "$2,400",
+    "$2,700",
+    "$4,000",
+    "$4,500",
+    "$2,800",
+    "$3,000",
+    "$9,000",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "1 bis.Uno",
+      "summary": "El mínimo del contribuyente es 5.550 euros (letra a), más 1.150 si la edad es superior a 65 años y 1.400 adicionales si es superior a 75 (letra b). «Edad superior a» se aplica con 65 y 75 años cumplidos a la fecha de devengo, de modo que 64 años dan 5.550, 65 y 66 dan 6.700, y 75, 76 y 100 dan 8.100: el segundo aumento es adicional y no sustitutivo, y por encima de 75 no hay escalón nuevo. Los dos umbrales se prueban además con el 65.º y el 75.º aniversario el mismo día del devengo, con el día anterior, y con un nacido el 29 de febrero (74 años al 28-02-2026, 74 el 27-02-2027 y 75 al 28-02-2027).",
+      "adr": "002"
+    },
+    {
+      "article": "1 bis.Dos.a)",
+      "summary": "Los ordinales del mínimo por descendientes son 2.400, 2.700, 4.000 y 4.500 euros, y el quinto y siguientes repiten 4.500 («por el cuarto y siguientes»): edades 10 y 8 dan 5.100; 10, 8 y 6 dan 9.100; 10, 8, 6 y 4 dan 13.600; cinco descendientes dan 18.100. El ordinal lo aporta el orden de la lista, que el llamador entrega ya depurada (nota 2 de Minimo_personal), así que cada lista se escribe de mayor a menor edad.",
+      "adr": null
+    },
+    {
+      "article": "1 bis.Dos.b) y 58.2 LIRPF",
+      "summary": "El aumento de 2.800 euros se devenga con «menor de tres años», que es `completed_age < 3`: 2 años dan 5.200, los tres años exactos 2.400 y 4 años 2.400, y un nacido el 29 de febrero cumple el 28 de febrero de 2026 y conserva el aumento. Se devenga también en la ventana de adopción o acogimiento del art. 58.2, párrafo segundo, «con independencia de la edad del menor» (10 años con la ventana abierta: 5.200), y una sola vez aunque el menor tenga además menos de tres años (5.200, no 8.000), porque el art. 1 bis sustituye cuantías y no supuestos.",
+      "adr": "004"
+    },
+    {
+      "article": "1 bis.Tres",
+      "summary": "El mínimo por ascendientes es 1.150 euros por ascendiente (letra a) y 2.550 cuando es mayor de 75 años, porque la letra b) —línea 154 del texto fijado— añade 1.400 (art. 59.2 LIRPF). El escalón es único, no doble como el del contribuyente: 70 y 74 años dan 1.150, y 75, 76 y 78 dan 2.550, con el aniversario recortado al 28 de febrero para los nacidos el 29 (2.550 al 28-02-2027). La edad de 65 años del art. 59.1 no es umbral de este módulo: la lista llega ya depurada por Minimo_personal.",
+      "adr": "002"
+    },
+    {
+      "article": "1 bis.Cuatro y 60 LIRPF",
+      "summary": "Discapacidad del contribuyente: 3.000 euros con grado igual o superior al 33 % y 9.000 con grado igual o superior al 65 %; por cada descendiente o ascendiente con discapacidad, las mismas cuantías. Las fronteras se prueban en `None` frente a `Between33And65` (33 %) y en `Between33And65` frente a `AtLeast65` (65 %). El aumento de 3.000 euros «en concepto de gastos de asistencia» se devenga por necesitar ayuda de terceras personas o movilidad reducida O por acreditar el 65 % (9.000 + 3.000 = 12.000 sin el booleano), es único cuando concurren las dos condiciones (12.000, no 15.000) y presupone que haya mínimo por discapacidad: con `None` no se suma nada aunque el llamador marque la ayuda ($0, no 3.000).",
+      "adr": null
+    },
+    {
+      "article": "61.1.ª",
+      "summary": "El prorrateo es por persona (`taxpayers_sharing_minimum` de cada descendiente y ascendiente) y la cadena se lleva en `decimal` con una sola conversión a `money` al sumar: dos ascendientes de 1.150 euros compartidos por tres hermanos dan 2.300 / 3 = 766,67 y no 766,66. La frontera de céntimo se prueba en tres casos (9.100 / 3 = 3.033,33; los dos casos anteriores con fracciones periódicas dobles) y el divisor se lleva a 0 para comprobar el blindaje `Integer.max of (n, 1)`: el mínimo no se reparte.",
+      "adr": "003"
+    },
+    {
+      "article": "61.4.ª",
+      "summary": "El descendiente o ascendiente fallecido en el período computa por 2.400 euros o 1.150 euros, cuantías que sustituyen las del art. 1 bis y también sus aumentos: un fallecido de dos años da 2.400 y no 5.200, un ascendiente fallecido de 76 años da 1.150 y no 2.550, y el cuarto descendiente fallecido da 2.400 y no 4.500. Esa cuantía se sigue prorrateando por el art. 61.1.ª (2.400 / 2 = 1.200). El art. 61.4.ª no alcanza al mínimo por discapacidad de esa persona, que se computa íntegro con su grado (3.000).",
+      "adr": "004"
+    },
+    {
+      "article": "56.3 LIRPF",
+      "summary": "La suma del mínimo personal y familiar es la de los cuatro mínimos autonómicos: 6.700 + 5.100 + 1.150 + 3.000 = 15.950 en el caso típico y 8.100 + 18.100 + 3.700 + 12.000 = 41.900 con todos los escalones en su techo. Se prueba en $0 y en $0.01 para dejar fijado que ningún suelo absorbe un céntimo. La escala del art. 1 (tramos, límites y columna «cuota íntegra») no se toca aquí: es W2-CL-01.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "1 bis.Tres.b) y 59.2 LIRPF",
+      "summary": "El bloque de texto fijado del ticket para ascendientes (`source_lines.minimo_ascendientes`, líneas 148-153) termina en la letra a) y deja fuera la letra b), que está en la línea 154 del mismo fichero: «En el supuesto previsto en el apartado 2 del artículo 59 ... el mínimo a que se refiere el apartado a) anterior se aumentará en 1.400 euros anuales». La `catala-metadata` congelada remite a «las cuantías del art. 1 bis.Tres», que incluyen las dos letras, y mis casos calculan 1.150 + 1.400 = 2.550 para un ascendiente de 75 o más años; `threshold_articles` ata el umbral de 75 años solo al art. 1 bis.Uno.b), pero solo lo documenta y no lo excluye del apartado 3. Resuelta por la `catala-metadata` congelada del ticket (scope `CastileAndLeonAscendantsAllowance`: «las cuantías son las del art. 1 bis.Tres», que es el apartado 3 entero con sus letras a) y b); su `fixed_amounts` incluye «$1,400.00»), por el literal del BOE de `sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md:154` y por el art. 59.2 LIRPF, con la lectura de «mayor de 75 años» de ADR 002 y ADR 003 §1.3: no hace falta ADR y la cuantía del ascendiente de 75 o más años es 1.150 + 1.400 = 2.550. Queda como tarea del Planner, sin efecto sobre la cuantía ni sobre la huella de la `catala-metadata`, ampliar `source_lines.minimo_ascendientes` a la línea 154 y añadir el art. 1 bis.Tres.b) al `threshold_articles` del umbral de 75 años.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "61.1.ª y 1 bis.Dos / 1 bis.Tres",
+      "summary": "La nota de redondeo del ticket (`rounding_notes`) dice que el prorrateo «se convierte a `money` una sola vez por descendiente o ascendiente», mientras que ADR 003 §3.c.1, la cabecera de `Minimo_personal` («la conversión a `money` es única ... 766,67 y no los 766,66 de redondear cada parte por separado») y el oráculo ya fusionado de Galicia convierten una sola vez al sumar. La diferencia es de un céntimo y solo aparece cuando se acumulan fracciones periódicas: dos ascendientes de 1.150 euros compartidos por tres dan 766,67 con el ADR y 766,66 con la nota del ticket. Mis casos esperan 766,67 y 13.966,67 (y no 766,66 y 13.966,66), porque el ADR manda sobre la nota; la nota del fragmento debería corregirse para que el Coder no implemente la otra lectura.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "61.1.ª y 61.4.ª",
+      "summary": "El puesto del descendiente o ascendiente fallecido en la lista depurada no está fijado en ninguna parte: mis casos suponen que conserva su ordinal (el cuarto descendiente fallecido sigue siendo el cuarto y el superviviente no adelanta puesto, total 11.500) y que el descendiente vivo del primer puesto sigue siendo el primero. Si `Minimo_personal` excluyera al fallecido de la lista, el superviviente pasaría a ser el segundo ordinal y el total cambiaría de 11.500 a 11.900. Conviene que la nota 4 de `Minimo_personal` diga si la lista conserva el puesto del fallecido.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 47.17
+    },
+    {
+      "command": "control negativo de la puerta: con `definition result.campo_inventado_para_control_negativo equals $1` insertado en Test_W2CL02_Oracle_Uno_Age_64, clerk typecheck devuelve ERROR en la línea 170 de este fichero; restaurado el respaldo, cmp confirma que queda idéntico byte a byte al que pasó el typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 - (cotejo del texto legal): las 22 líneas del art. 1 bis copiadas en el fichero son idénticas a las líneas 130-172 de sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (recalculo independiente): script de contraste que reimplementa el art. 1 bis y los arts. 61.1.ª y 61.4.ª desde el texto legal, extrae las 74 entradas y las 97 aserciones del fichero y recalcula cada importe con la edad cumplida recortada a fin de mes; 97 aserciones recalculadas, 0 discrepancias. Detectó un error aritmético propio en el caso Test_W2CL02_Oracle_Dos_Single_Final_Rounding (las posiciones cuarta y quinta de dos años valen 4.500 + 2.800 = 7.300, no 6.800: el total es 13.966,67 y no 13.633,33), ya corregido",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-02 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado como criterio de entrega: el trabajo corre en paralelo al Coder sobre un esqueleto sin lógica y el cruce lo hace la auditoría streaming, AGENTS.md §5.2 y §5.13)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}

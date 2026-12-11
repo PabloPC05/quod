@@ -11,6 +11,7 @@
       systems = [
         "x86_64-linux"
         "aarch64-linux"
+        "aarch64-darwin"
       ];
       forAllSystems =
         f:
@@ -53,7 +54,9 @@
               pkgs.ninja
               pkgs.git
               pkgs.bashInteractive
-            ];
+            ]
+            # `scripts/clerk_slot.sh` usa el binario `flock`, que macOS no trae.
+            ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ pkgs.flock ];
 
             shellHook = ''
               # Prioridad al `ocamlc` que expone zarith donde clerk lo busca.

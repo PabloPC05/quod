@@ -1,0 +1,124 @@
+{
+  "ticket_id": "W2-CL-04",
+  "role": "coder",
+  "module": "CastileAndLeon_birth_and_adoption_deductions",
+  "thresholds_verified": [
+    "5.000 habitantes",
+    "33 %",
+    "65 %",
+    "1.010 euros",
+    "1.475 euros",
+    "2.351 euros",
+    "1.420 euros",
+    "2.070 euros",
+    "3.300 euros"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "4.1 y 4.2",
+      "summary": "El ordinal del hijo elige el tramo y la población elige la escala: 1.010, 1.475 y 2.351 euros con carácter general y 1.420, 2.070 y 3.300 en municipios o entidades locales menores de hasta 5.000 habitantes. Los dos datos entran del llamador (`birth_order` y `municipality_population`) porque contarlos exige depurar antes qué hijos generan el mínimo por descendientes y cuál es el padrón del municipio, hechos que el precepto no calcula.",
+      "adr": null
+    },
+    {
+      "article": "4.2",
+      "summary": "«Cuya población no exceda de 5.000 habitantes» se modela con `municipality_population <= 5000`: los 5.000 habitantes exactos pertenecen al medio rural y los 5.001 a la escala general. Los tres puntos de frontera —4.999, 5.000 y 5.001— son los del test, con la población como entero.",
+      "adr": "003"
+    },
+    {
+      "article": "4.3",
+      "summary": "La duplicación del grado igual o superior al 33 % se compone en `decimal` como un factor de 2 sobre la cuantía del ordinal y se convierte a `money` una sola vez junto con el resto de la cadena, de modo que la deducción nunca redondea dos veces la misma magnitud. En `Fiscal_types.DisabilityLevel` el umbral son los constructores `Between33And65` y `AtLeast65`; el grado inferior al umbral llega como `None` y no dobla.",
+      "adr": "003"
+    },
+    {
+      "article": "4.3, párrafo segundo",
+      "summary": "La ventana de cinco años del reconocimiento posterior al período del nacimiento se resuelve en el llamador: la estructura congelada `CastileAndLeonNewChild` no lleva fecha de nacimiento ni de reconocimiento, así que el módulo no puede deducir la edad del menor. El contrato documenta que el hijo de un período anterior cuyo grado se reconoce en este entra en la lista con su grado ya reconocido y su ordinal, y el módulo aplica la duplicación sobre la cuantía que el ordinal determine.",
+      "adr": null
+    },
+    {
+      "article": "10.2.b) y 10.3.c)",
+      "summary": "La incompatibilidad con las ayudas de la Junta se resuelve por cada hijo y no sobre la deducción entera: el hijo por quien se percibió el Bono Nacimiento devenga `$0` y los demás hijos del mismo contribuyente conservan su cuantía. Se modela dentro del cálculo por hijo, sin `label`/`exception`, porque no hay dos reglas que se contradigan sino un presupuesto de hecho que el artículo excluye para ese nacimiento; el ordinal del art. 10.2.b) llega igualmente resuelto en `birth_order`.",
+      "adr": "003"
+    },
+    {
+      "article": "10.3.a)",
+      "summary": "El prorrateo entre los contribuyentes con derecho es por partes iguales: la fracción es uno entre el número de declarantes, acotada en [0, 1] con `Decimal.min` y `Decimal.max` y con el divisor salvado por `Integer.max of (taxpayers_sharing_deduction, 1)`. La suma de las cuantías por hijo es exacta en `money` y el reparto se aplica en `decimal` con una única conversión final.",
+      "adr": "003"
+    },
+    {
+      "article": "4.1 a 4.3",
+      "summary": "Cada sumando lleva su propio suelo en cero (`Money.max of $0, …` sobre la cuantía de cada hijo) y la salida del `scope` también, de modo que ningún dato fuera de dominio del llamador puede producir una deducción negativa. Los siete importes legales se prueban al céntimo por los dos lados (`> importe - 0,01` y `< importe + 0,01`) y el `$0` en `$0` y `< $0.01`.",
+      "adr": "003"
+    },
+    {
+      "article": "4.4 (consumo desde W2-CL-05)",
+      "summary": "La salida `birth_or_adoption_deduction_per_child` publica un importe por cada hijo de la lista de entrada, en el mismo orden y antes del prorrateo del art. 10.3.a), para que el ticket de los partos múltiples aplique el 50 % o el 100 % del art. 4.4 sobre la suma de esos importes y no sobre uno solo. Los dos casos de control del ADR 006 §9 quedan fijados en los tests: gemelos en régimen general dan `[1.010,00; 1.475,00]` (2.485,00) y tres hijos en el medio rural dan `[1.420,00; 2.070,00; 3.300,00]` (6.790,00).",
+      "adr": "006"
+    },
+    {
+      "article": "4.2",
+      "summary": "Una cifra de población negativa es imposible en el padrón y el precepto no regula ese supuesto: en lugar de caer en la escala general como si el municipio excediera del umbral, la cuantía del hijo se queda en el suelo `$0`. El caso está cubierto por un test propio.",
+      "adr": "003"
+    },
+    {
+      "article": "10 (cierre del rol)",
+      "summary": "`verify-scope` se corre con `--base feat/wave2b-luffy`, que es el punto de partida de este worktree: con el `--base main` por defecto, el diff incluye los 26 commits de otros tickets (Cantabria, Illes Balears) que ya estaban en la base de la rama y que este rol no ha tocado. Con la base correcta el contrato de ficheros del Coder queda acotado al módulo, su test, el cierre y la propuesta de glosario.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.3, párrafo segundo",
+      "summary": "La estructura congelada no distingue al hijo nacido en un período anterior cuyo grado de discapacidad se reconoce en este: solo lleva `disability_level`, así que ese hijo recibe la duplicación del párrafo primero como cualquier otro hijo con grado igual o superior al 33 %. La letra del párrafo segundo («la deducción se practicará por los mismos importes establecidos en los apartados anteriores») admite la lectura contraria —la cuantía de los apartados 1 y 2 sin doblar, que sumada a la ya aplicada en el período del nacimiento iguala también el doble— y entonces el importe de ese ejercicio sería 1.010,00 y no 2.020,00 euros. Cerrarlo exige que el Planner confirme la lectura o añada a `CastileAndLeonNewChild` un dato que separe los dos supuestos.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.1 y 4.3",
+      "summary": "El hijo nacido en el período que fallece antes de la fecha de devengo se modela con los 1.010 euros que documenta el contrato del Planner (Manual de Renta 2025): no ocupa ordinal, no toma la escala rural y no se duplica por discapacidad, porque el importe que la regla fija es el del primer hijo con carácter general. No se ha localizado un caso publicado de la AEAT con un hijo fallecido en un municipio rural ni con grado reconocido, de modo que las dos variantes quedan sin contraste oficial.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.2",
+      "summary": "El precepto habla de «municipios o entidades locales menores cuya población no exceda de 5.000 habitantes» y no dice qué población se toma —padrón del ejercicio, del devengo o del año anterior— ni si la entidad local menor se mide con su propia cifra o con la del municipio matriz. El módulo recibe una sola cifra del llamador y no la recalcula.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castileandleon_birth_and_adoption_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 20.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castileandleon_birth_and_adoption_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 58.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_y_leon/castileandleon_birth_and_adoption_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.25
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.86
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.16
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-04 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.13
+    }
+  ]
+}

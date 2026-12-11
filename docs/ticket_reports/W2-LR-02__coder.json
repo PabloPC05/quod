@@ -1,0 +1,108 @@
+{
+  "ticket_id": "W2-LR-02",
+  "role": "coder",
+  "module": "LaRioja_minimum",
+  "thresholds_verified": [
+    "33 %",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "31 bis",
+      "summary": "Las cuantías se copian del BOE y no se derivan del 10 %: el art. 31 bis publica 3.300 y 9.900 euros anuales, así que el módulo no multiplica 3.000 ni 9.000 por 1,10 y no añade un redondeo que la ley no manda.",
+      "adr": "003"
+    },
+    {
+      "article": "60.2 y 60.3",
+      "summary": "Solo el descendiente que es persona con discapacidad —grado igual o superior al 33 por ciento, es decir DisabilityLevel distinto de None— aporta cuantía; el que tiene derecho al mínimo del art. 58 y no acredita grado aporta $0 y conserva su posición en la lista, para que el prorrateo del art. 61.1.ª cruce las dos listas por posición con List.sequence y List.nth_element.",
+      "adr": null
+    },
+    {
+      "article": "60.2, párrafo segundo, y 31 bis, párrafo tercero",
+      "summary": "El aumento de 3.000 euros «en concepto de gastos de asistencia» no se modifica: sigue siendo el estatal. El grado igual o superior al 65 por ciento lo concede por sí solo y las dos causas del aumento concurren sobre la misma cuantía, de modo que se modelan como una disyunción dentro del importe de cada descendiente y nunca como dos sumandos que dupliquen los 3.000 euros (12.900,00, no 15.900,00).",
+      "adr": "003"
+    },
+    {
+      "article": "61.1.ª",
+      "summary": "El prorrateo es por persona y con el número de contribuyentes con derecho a ese descendiente concreto (Descendant.taxpayers_sharing_minimum), acotado con Integer.max of (n, 1) para que un valor fuera de contrato no divida por cero; la fracción 1/n es la que prorratea y nunca sale del intervalo [0, 1].",
+      "adr": "003"
+    },
+    {
+      "article": "61.1.ª",
+      "summary": "Un solo redondeo: la cuantía de cada descendiente es una suma de importes legales exactos y su parte se arrastra en decimal; la suma de las partes se convierte a money una sola vez. El test Test_W2LR02_Prorrateo_Redondeo_Unico lo fija con dos descendientes del 65 % compartidos por siete contribuyentes: 3.685,71 con un redondeo y 3.685,72 con dos.",
+      "adr": "003"
+    },
+    {
+      "article": "61.3.ª",
+      "summary": "accrual_date entra como contrato del llamador, no como cálculo: el art. 61.3.ª determina las circunstancias personales y familiares en la fecha de devengo y el art. 31 bis remite a los requisitos de los arts. 60 y 61, así que la lista llega depurada con esa misma fecha. El módulo no vuelve a comparar edades ni fechas de fallecimiento.",
+      "adr": null
+    },
+    {
+      "article": "61.4.ª",
+      "summary": "La cuantía del descendiente fallecido (2.400 euros) grava el mínimo por descendientes del art. 58 y no el mínimo por discapacidad de los arts. 60.2 y 60.3; ningún precepto de La Rioja la sustituye, de modo que la aplica Minimo_personal y este módulo no la recibe ni la recalcula.",
+      "adr": "004"
+    },
+    {
+      "article": "56.3",
+      "summary": "El cierre autonómico resta el mínimo estatal por discapacidad de descendientes y suma el riojano en lugar de recalcular los cuatro mínimos: la Ley 10/2017 no aprueba cuantías propias para 2026 y reescribir el art. 60.1 duplicaría cuantías estatales. El suelo en $0 de ADR 003 §4.1 no se aplica porque no es una deducción en cuota, sino un mínimo cuyos sumandos son cuantías legales positivas.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "61.1.ª, párrafo segundo",
+      "summary": "El segundo párrafo del art. 61.1.ª (cuando los contribuyentes tienen distinto grado de parentesco, el mínimo corresponde a los de grado más cercano) exige un modelo de parentescos que no es de este ticket; el módulo se queda con el primer párrafo y lo documenta. Si la Oleada 2 modela los parentescos, este contrato tendrá que ampliarse.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "31 bis",
+      "summary": "La spec congelada declara accrual_date en LaRiojaDescendantsDisabilityAllowance y ninguna cuantía del art. 31 bis depende de la fecha: clerk typecheck emite «Unused variable: accrual_date». Se mantiene porque la congelación no se toca y el art. 61.3.ª justifica el dato como contrato del llamador; el aviso es el mismo que el typecheck ya da en otros módulos de la tanda.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "31 bis",
+      "summary": "Las cuantías de 3.300 y 9.900 euros anuales se han tomado del texto fijado y no se han contrastado con ningún caso del Manual Práctico de Renta 2025 ni con Renta WEB. Falta ese contraste al céntimo para pasar el módulo a validado_aeat.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_larioja_minimum.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 210.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_minimum.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.35
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.15
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.19
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.18
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-02 --role coder --base d8fd0121bfe2b29ee99581dbded5ecea6ff87c4a",
+      "status": "ok",
+      "duration_seconds": 0.23
+    }
+  ]
+}

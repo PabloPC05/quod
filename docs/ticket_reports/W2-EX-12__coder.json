@@ -1,0 +1,87 @@
+{
+  "ticket_id": "W2-EX-12",
+  "role": "coder",
+  "module": "Extremadura_relocation_deduction",
+  "thresholds_verified": [
+    "36 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "11 sexies.2",
+      "summary": "«Menos de 36 años a la fecha del devengo» se modela como completed_age < 36: el valor exacto del umbral queda fuera del incremento y aplica el 50 %. La edad se calcula con Fiscal_types.CompletedAge tomando accrual_date como fecha de referencia (art. 61.3.ª LIRPF) y se prueba en los tres enteros contiguos 35, 36 y 37.",
+      "adr": "003"
+    },
+    {
+      "article": "11 sexies.2",
+      "summary": "La edad se recalcula en cada ejercicio de la ventana de tres años, porque el Manual práctico de Renta 2025 exige cumplir el requisito «en cada uno de los ejercicios en que se practique la deducción»; el scope recibe las dos fechas y no una edad ya calculada.",
+      "adr": null
+    },
+    {
+      "article": "11 sexies.1",
+      "summary": "El traslado por causas familiares, personales o profesionales (o con gasto o inversión de naturaleza no empresarial), el cómputo del traslado del art. 72 LIRPF y la permanencia de tres años entran como un único hecho acreditado del llamador, relocation_requirements_met, sin reconstruirlos en el scope.",
+      "adr": "003"
+    },
+    {
+      "article": "11 sexies.1",
+      "summary": "En tributación conjunta el porcentaje se aplica sobre la totalidad de la cuota íntegra autonómica de la declaración y el scope no prorratea: el art. 11 sexies.1 solo elige qué miembro debe trasladar su residencia y el Manual práctico de Renta 2025 confirma que el 75 % se aplica sobre la totalidad de la cuota de la declaración conjunta. La spec congelada no recibe contador ni fracción de reparto.",
+      "adr": null
+    },
+    {
+      "article": "11 sexies.1",
+      "summary": "Un solo redondeo: el porcentaje es un coeficiente decimal de [0, 1] (50 % y 75 %) y el producto se hace una sola vez sobre money, con la deducción acotada en $0 porque es una minoración y nunca es negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "11 sexies.3",
+      "summary": "La regularización del apartado 3 opera sobre una liquidación ya cerrada y con intereses de demora que no están fijados en sources/; la norma no reduce la cuantía del ejercicio del devengo y el scope no la modela.",
+      "adr": null
+    },
+    {
+      "article": "11 sexies.1",
+      "summary": "La ventana temporal —el período impositivo del traslado y los dos siguientes— la controla el llamador: el scope no recibe la fecha del traslado, así que se invoca en los tres ejercicios y no después.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_extremadura_relocation_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 26.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_extremadura_relocation_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 90.7
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/extremadura/extremadura_relocation_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.17
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.57
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.11
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.08
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-12 --role coder --base HEAD",
+      "status": "ok",
+      "duration_seconds": 0.09
+    }
+  ]
+}
