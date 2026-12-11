@@ -3812,6 +3812,585 @@
       "catala_metadata": "declaration scope AndaluciaPrimaryResidenceInvestmentDeduction:\n  # Art. 9.1: deducción del 6 % de las cantidades satisfechas en el período impositivo\n  # por la adquisición o rehabilitación de la vivienda habitual.\n  input housing_investment_amounts content money\n  # Art. 9.1.a): la vivienda tiene la calificación de protegida conforme a la normativa\n  # de la Comunidad Autónoma de Andalucía.\n  input protected_housing content boolean\n  # Art. 9.1.b) y art. 61.3.ª LIRPF: «menor de 35 años» a la fecha de devengo. En\n  # tributación conjunta basta uno de los cónyuges y en las familias monoparentales el\n  # padre o la madre (art. 9.1.b), párrafo segundo): el llamador pasa la fecha de\n  # nacimiento de quien cumple el requisito.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Art. 9.2: suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal taxpayer_age content integer\n  internal age_requirement_met content boolean\n  internal income_limit_met content boolean\n  # Art. 9.3: base máxima de 9.040 euros anuales, que es también el límite máximo de la\n  # deducción en la redacción estatal vigente a 31 de diciembre de 2012 (art. 68.1\n  # LIRPF, instantánea LIRPF_35_2006_PRE2013).\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  output primary_residence_investment_deduction content money\n\ndeclaration scope AndaluciaPrimaryResidenceRentDeduction:\n  # Art. 10.1: deducción del 15 % de las cantidades satisfechas en el período por el\n  # alquiler de la vivienda habitual, con un límite máximo de 1.200 euros anuales.\n  input rent_deduction_base content money\n  # Art. 10.1 y art. 61.3.ª LIRPF: menor de 35 años o mayor de 65 años a la fecha de\n  # devengo; en tributación conjunta basta uno de los cónyuges o el padre o la madre de\n  # la familia monoparental (art. 10.3): el llamador pasa la fecha de nacimiento de quien\n  # cumple el requisito.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Art. 10.1: víctima de violencia doméstica (art. 6) o víctima del terrorismo y\n  # personas afectadas (art. 7).\n  input victim_of_domestic_violence content boolean\n  input victim_of_terrorism_or_affected_person content boolean\n  # Art. 10.1.b): el contribuyente identifica al arrendador con su NIF en la\n  # autoliquidación (hecho acreditado del llamador, ADR 003 §4.2).\n  input landlord_tax_identification_number_provided content boolean\n  # Art. 10.2: persona con discapacidad; el límite de la deducción pasa a 1.500 euros\n  # anuales.\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  # Art. 10.1.a): suma de las bases imponibles general y del ahorro.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal taxpayer_age content integer\n  internal subjective_requirement_met content boolean\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output primary_residence_rent_deduction content money",
       "catala_metadata_sha256": "9a42a0f14067f8b3914c6cc4b78860a68becdd825a5220539b06dc8f013eb32f",
       "scope_count": 2
+    },
+    {
+      "id": "W2-CT-01",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "cataluna",
+      "wave": 2,
+      "title": "Escala autonómica: cuota íntegra de la base general y del ahorro (arts. 611-1, 74 y 76)",
+      "module_name": "Catalonia_scale",
+      "articles": [
+        "Cataluña 611-1",
+        "LIRPF 74",
+        "LIRPF 76"
+      ],
+      "additional_articles": [
+        "LIRPF 56.2",
+        "LIRPF 56.3",
+        "LIRPF 73",
+        "LIRPF 75"
+      ],
+      "module_header": "> Module Catalonia_scale\n> Using Fiscal_types\n> Using Fiscal_math",
+      "source_lines": {
+        "escala_autonomica_art_611_1": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:229-244",
+        "minimo_del_contribuyente_art_611_2": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:246-248",
+        "escala_autonomica_art_74": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2634-2654",
+        "anualidades_art_75": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2656-2666",
+        "escala_ahorro_art_76": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2679-2697",
+        "minimo_art_56_2": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2104-2110"
+      },
+      "scopes": [
+        "CataloniaMinimumAllocation",
+        "CataloniaGeneralScale",
+        "CataloniaSavingsScale",
+        "CataloniaGrossTax"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$12,500.00",
+        "$22,000.00",
+        "$33,000.00",
+        "$53,000.00",
+        "$90,000.00",
+        "$120,000.00",
+        "$175,000.00",
+        "$9,500.00",
+        "$11,000.00",
+        "$20,000.00",
+        "$37,000.00",
+        "$30,000.00",
+        "$55,000.00",
+        "$6,000.00",
+        "$50,000.00",
+        "$200,000.00",
+        "$300,000.00",
+        "$44,000.00",
+        "$150,000.00",
+        "$100,000.00",
+        "9,50 %",
+        "12,50 %",
+        "16,00 %",
+        "19,00 %",
+        "21,50 %",
+        "23,50 %",
+        "24,50 %",
+        "25,50 %",
+        "9,5 %",
+        "10,5 %",
+        "11,5 %",
+        "13,5 %",
+        "15 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 611-1, primer tramo («Base liquidable Hasta» 0,00) y art. 76.1.º LIRPF",
+        "$12,500.00": "art. 611-1, tramo 1: «Base liquidable Hasta» y «Resto base liquidable Hasta»",
+        "$22,000.00": "art. 611-1, tramo 2",
+        "$33,000.00": "art. 611-1, tramo 3",
+        "$53,000.00": "art. 611-1, tramo 4",
+        "$90,000.00": "art. 611-1, tramo 5",
+        "$120,000.00": "art. 611-1, tramo 6",
+        "$175,000.00": "art. 611-1, tramo 7",
+        "$9,500.00": "art. 611-1, tramo 2: «Resto base liquidable Hasta»",
+        "$11,000.00": "art. 611-1, tramo 3: «Resto base liquidable Hasta»",
+        "$20,000.00": "art. 611-1, tramo 4: «Resto base liquidable Hasta»",
+        "$37,000.00": "art. 611-1, tramo 5: «Resto base liquidable Hasta»",
+        "$30,000.00": "art. 611-1, tramo 6: «Resto base liquidable Hasta»",
+        "$55,000.00": "art. 611-1, tramo 7: «Resto base liquidable Hasta»",
+        "$6,000.00": "art. 76.1.º LIRPF, tramo 1: «Resto base liquidable del ahorro»",
+        "$50,000.00": "art. 76.1.º LIRPF, tramo 2: «Base liquidable del ahorro – Hasta euros»",
+        "$200,000.00": "art. 76.1.º LIRPF, tramo 3",
+        "$300,000.00": "art. 76.1.º LIRPF, tramo 4",
+        "$44,000.00": "art. 76.1.º LIRPF, tramo 2: «Resto base liquidable del ahorro»",
+        "$150,000.00": "art. 76.1.º LIRPF, tramo 3: «Resto»",
+        "$100,000.00": "art. 76.1.º LIRPF, tramo 4: «Resto»",
+        "9,50 %": "art. 611-1, tramo 1: «Tipo aplicable porcentaje (%)»",
+        "12,50 %": "art. 611-1, tramo 2",
+        "16,00 %": "art. 611-1, tramo 3",
+        "19,00 %": "art. 611-1, tramo 4",
+        "21,50 %": "art. 611-1, tramo 5",
+        "23,50 %": "art. 611-1, tramo 6",
+        "24,50 %": "art. 611-1, tramo 7",
+        "25,50 %": "art. 611-1, tramo 8 («En adelante»)",
+        "9,5 %": "art. 76.1.º LIRPF, tramo 1",
+        "10,5 %": "art. 76.1.º LIRPF, tramo 2",
+        "11,5 %": "art. 76.1.º LIRPF, tramo 3",
+        "13,5 %": "art. 76.1.º LIRPF, tramo 4",
+        "15 %": "art. 76.1.º LIRPF, tramo 5 («En adelante»)"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "CataloniaMinimumAllocation",
+          "name": "regional_minimum_in_general_base",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaMinimumAllocation",
+          "name": "regional_minimum_in_savings_base",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaGeneralScale",
+          "name": "regional_general_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "CataloniaGeneralScale",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaGeneralScale",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "CataloniaSavingsScale",
+          "name": "regional_savings_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "CataloniaSavingsScale",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaGrossTax",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaGrossTax",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaGrossTax",
+          "name": "regional_gross_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CataloniaMinimumAllocation",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "CataloniaMinimumAllocation",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "CataloniaGeneralScale",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "CataloniaSavingsScale",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "CataloniaGeneralScale",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-CT-02",
+          "from_scope": "CataloniaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "CataloniaGeneralScale",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "CataloniaGeneralScale",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        }
+      ],
+      "rounding_notes": [
+        "La cuota es una resta de dos importes de escala: ambos son importes legales (`scale_gross_tax` de `Fiscal_math.ProgressiveScale`, que ya redondea al céntimo) y la resta es exacta, así que no hay cadena en `decimal` que arrastrar (ADR 003 §3.c.2).",
+        "`regional_general_average_tax_rate` se calcula en `decimal` y se redondea una sola vez a cuatro decimales de fracción (`Decimal.round_to_decimal`, ADR 003 §3.e.2); es un tipo, no un importe, y se devuelve como fracción en [0, 1] (ADR 003 §3.e.2, divergencia D-4).",
+        "`CataloniaMinimumAllocation` no multiplica ni divide: solo resta importes en `money` y acota con `Money.max`/`Money.min` (art. 56.2 LIRPF)."
+      ],
+      "notes": [
+        "Copia literal de la tabla del art. 611-1 con sus cuatro columnas (incluida «Cuota íntegra (Euros)»). El límite de cada tramo pertenece al tramo inferior y la columna cierra al céntimo: 12.500,00 × 9,50 % = 1.187,50; 9.500,00 × 12,50 % = 1.187,50 y 1.187,50 + 1.187,50 = 2.375,00; 11.000,00 × 16,00 % = 1.760,00 y 2.375,00 + 1.760,00 = 4.135,00; 20.000,00 × 19,00 % = 3.800,00 y 4.135,00 + 3.800,00 = 7.935,00; 37.000,00 × 21,50 % = 7.955,00 y 7.935,00 + 7.955,00 = 15.890,00; 30.000,00 × 23,50 % = 7.050,00 y 15.890,00 + 7.050,00 = 22.940,00; 55.000,00 × 24,50 % = 13.475,00 y 22.940,00 + 13.475,00 = 36.415,00. Es la prueba aritmética de ADR 003 §1.2.",
+        "La escala del ahorro no es competencia de la Comunidad Autónoma: se transcribe la del art. 76 LIRPF del texto estatal fijado (6.000 / 50.000 / 200.000 / 300.000 y 9,5 / 10,5 / 11,5 / 13,5 / 15), modulada por la parte del mínimo autonómico que corresponde a la base del ahorro (art. 56.2 LIRPF). Su columna también cierra: 6.000 × 9,5 % = 570,00; 44.000 × 10,5 % = 4.620,00 y 570 + 4.620 = 5.190,00; 150.000 × 11,5 % = 17.250,00 y 5.190 + 17.250 = 22.440,00; 100.000 × 13,5 % = 13.500,00 y 22.440 + 13.500 = 35.940,00.",
+        "Ningún tipo de escala propio: la tabla se declara como `list of Fiscal_math.ScaleBracket` y se aplica con `Fiscal_math.ProgressiveScale` (AGENTS.md §5 y `docs/GLOSSARY.md` § Aritmética fiscal).",
+        "La cuota íntegra autonómica de la base general es «escala(base) − escala(parte de la base correspondiente al mínimo autonómico)» (art. 74.1.1.º y 2.º LIRPF), el mismo esquema que el art. 63.1 estatal ya modelado en `State_gross_tax.StateGeneralScale` (W1-15).",
+        "El art. 75 LIRPF (anualidades por alimentos) es la versión autonómica del art. 64 estatal: escala aplicada por separado a las anualidades y al resto de la base, mínimo incrementado en 1.980 euros anuales y suelo en $0 «sin que pueda resultar negativa como consecuencia de tal minoración». Se calca la estructura ya auditada de `StateGeneralScale`, cambiando el mínimo estatal por el autonómico.",
+        "`CataloniaGrossTax` suma las dos cuotas íntegras en la cuota íntegra autonómica del art. 73 LIRPF, que es la magnitud de referencia de los topes del 10 % y del 5 % de la cuota íntegra autonómica de los arts. 612-6, 612-7, 612-8 y 612-14, y del art. 612-10.",
+        "El mínimo autonómico que entra aquí es el del ticket W2-CT-02 (`CataloniaPersonalAndFamilyAllowance.regional_personal_and_family_allowance`), que sustituye la cuantía del art. 611-2 (5.550 euros) y deja el resto de los mínimos en los importes estatales.",
+        "Precondición del llamador: `general_taxable_base` y `savings_taxable_base` pueden ser negativas (arts. 48.a y 50.3 LIRPF) y la escala se aplica a la parte positiva; el contrato de `CataloniaMinimumAllocation` documenta ese caso, igual que `StateGrossTax.minimum_in_general_base`."
+      ],
+      "catala_metadata": "declaration scope CataloniaMinimumAllocation:\n  # Art. 56.2 LIRPF, aplicado al mínimo personal y familiar autonómico modulado por el\n  # art. 56.3: el mínimo forma parte primero de la base liquidable general y, por el resto,\n  # de la del ahorro (el párrafo tercero es el caso de base general cero).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 611-2 del Decreto Legislativo 1/2024: mínimo personal y familiar autonómico.\n  input regional_personal_and_family_allowance content money\n  internal minimum_not_in_general_base content money\n  output regional_minimum_in_general_base content money\n  output regional_minimum_in_savings_base content money\n\ndeclaration scope CataloniaGeneralScale:\n  # Art. 611-1 del Decreto Legislativo 1/2024: escala autonómica de la base liquidable\n  # general. Art. 74.1.1.º LIRPF: se aplican los tipos aprobados por la Comunidad.\n  input general_taxable_base content money\n  # Art. 611-2 del Decreto Legislativo 1/2024: mínimo autonómico total.\n  input regional_personal_and_family_allowance content money\n  # Art. 74.1.2.º LIRPF: parte de la base liquidable general correspondiente al mínimo.\n  input regional_minimum_in_general_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k) y derecho de\n  # los hijos al mínimo por descendientes del art. 58.\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  # Art. 75 LIRPF: «incrementado en 1.980 euros anuales».\n  internal food_annuities_allowance_increase content money\n  internal art_75_minimum_subtraction_base content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  food_annuities_scale scope Fiscal_math.ProgressiveScale\n  remaining_general_base_scale scope Fiscal_math.ProgressiveScale\n  art_75_minimum_scale scope Fiscal_math.ProgressiveScale\n  # La cuota es la resta de dos importes de escala: dos importes legales ya redondeados al\n  # céntimo por `Fiscal_math.ProgressiveScale`, sin cadena en `decimal` (ADR 003 §3.c.2).\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output regional_general_gross_tax content money\n  # Art. 74.2 LIRPF: tipo medio de gravamen general autonómico, «se expresará con dos\n  # decimales»; se devuelve como fracción en [0, 1] (ADR 003 §3.e.2) y `Absent` si la base\n  # liquidable general es cero (ADR 003 §3.e.4).\n  output regional_general_average_tax_rate content optional of decimal\n\ndeclaration scope CataloniaSavingsScale:\n  # Art. 76 LIRPF: la escala del ahorro no es competencia autonómica; se aplica la del\n  # texto estatal fijado, modulada por el mínimo del art. 56.3.\n  input savings_taxable_base content money\n  # Art. 56.2 y 76.2.º LIRPF: parte de la base liquidable del ahorro correspondiente al\n  # mínimo autonómico.\n  input regional_minimum_in_savings_base content money\n  internal regional_savings_scale_tax content money\n  internal regional_savings_minimum_tax content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  output regional_savings_scale content list of Fiscal_math.ScaleBracket\n  output regional_savings_gross_tax content money\n\ndeclaration scope CataloniaGrossTax:\n  # Art. 73 LIRPF: «La cuota íntegra autonómica del Impuesto será la suma de las cuantías\n  # resultantes de aplicar los tipos de gravamen, a los que se refieren los artículos 74 y\n  # 76 de esta Ley, a la base liquidable general y del ahorro, respectivamente».\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 611-2 del Decreto Legislativo 1/2024: mínimo autonómico.\n  input regional_personal_and_family_allowance content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  minimum_allocation_scope scope CataloniaMinimumAllocation\n  general_scale_scope scope CataloniaGeneralScale\n  savings_scale_scope scope CataloniaSavingsScale\n  # Parte de cada base que corresponde al mínimo autonómico (art. 56.2), tal como la\n  # reparte `CataloniaMinimumAllocation`, para alimentar las dos escalas.\n  internal regional_minimum_in_general_base content money\n  internal regional_minimum_in_savings_base content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_scale_oracle.catala_en.md",
+      "edge_classes_strict": true,
+      "scope_count": 4,
+      "catala_metadata_sha256": "f27531386dee71dbc3bf6d611a5a7a9634dce17b0b147a6fdae6095ff5b1154e"
+    },
+    {
+      "id": "W2-CV-01",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_scale",
+      "title": "Escala autonómica del IRPF: cuota íntegra de la base general y del ahorro",
+      "articles": [
+        "Valencia 2",
+        "LIRPF 74",
+        "LIRPF 76"
+      ],
+      "additional_articles": [
+        "Valencia 6",
+        "LIRPF 56.2",
+        "LIRPF 73",
+        "LIRPF 75"
+      ],
+      "module_header": "> Module Valencia_scale\n> Using Fiscal_types\n> Using Fiscal_math",
+      "source_lines": {
+        "escala_autonomica": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:130-147",
+        "nota_2027_excluida": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:150-168",
+        "escala_conjunta_art_6": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:920-928",
+        "escala_ahorro_art_76": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2668-2702",
+        "escala_autonomica_art_74": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2634-2654",
+        "minimo_art_56_2": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2104-2112"
+      },
+      "scopes": [
+        "ValenciaMinimumAllocation",
+        "ValenciaGeneralScale",
+        "ValenciaSavingsScale",
+        "ValenciaGrossTax"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$12,000.00",
+        "$22,000.00",
+        "$32,000.00",
+        "$42,000.00",
+        "$52,000.00",
+        "$62,000.00",
+        "$72,000.00",
+        "$100,000.00",
+        "$150,000.00",
+        "$200,000.00",
+        "8,8 %",
+        "11,7 %",
+        "14,6 %",
+        "17 %",
+        "19,4 %",
+        "21,9 %",
+        "24,4 %",
+        "26,1 %",
+        "27,35 %",
+        "28,35 %",
+        "29,35 %",
+        "$6,000.00",
+        "$50,000.00",
+        "$300,000.00",
+        "9,5 %",
+        "10,5 %",
+        "11,5 %",
+        "13,5 %",
+        "15 %"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_scale_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaMinimumAllocation",
+          "name": "regional_minimum_in_general_base",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaMinimumAllocation",
+          "name": "regional_minimum_in_savings_base",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaGeneralScale",
+          "name": "regional_general_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "ValenciaGeneralScale",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaGeneralScale",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "ValenciaSavingsScale",
+          "name": "regional_savings_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "ValenciaSavingsScale",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaGrossTax",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaGrossTax",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaGrossTax",
+          "name": "regional_gross_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaMinimumAllocation",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "ValenciaMinimumAllocation",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "ValenciaMinimumAllocation",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-CV-02",
+          "from_scope": "ValenciaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "ValenciaGeneralScale",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "ValenciaGeneralScale",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-CV-02",
+          "from_scope": "ValenciaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "ValenciaGeneralScale",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "ValenciaGeneralScale",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (arts. 58, 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "ValenciaSavingsScale",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        }
+      ],
+      "rounding_notes": [
+        "La cuota íntegra general es la resta de dos importes de escala (`scale_gross_tax` de `Fiscal_math.ProgressiveScale`, que ya redondea al céntimo) y la resta es exacta: no hay cadena en `decimal` que arrastrar (ADR 003 §3.c.2).",
+        "`regional_general_average_tax_rate` se calcula en `decimal` y se redondea una sola vez a cuatro decimales de fracción (`Decimal.round_to_decimal`, ADR 003 §3.e.2): es un tipo, no un importe, y lo consume la deducción del art. 4.Uno.m).",
+        "`ValenciaMinimumAllocation` no multiplica ni divide: solo resta importes en `money` y acota con `Money.max`/`Money.min` (art. 56.2 LIRPF)."
+      ],
+      "notes": [
+        "Copia literal de la tabla del art. 2.1 del CUERPO del fichero fijado (8,8 % a 29,35 %, art. 18 de la Ley 5/2026). La tabla de la nota «Téngase en cuenta» (8,7 % a 29,25 %, disposición transitoria 3.ª de la Ley 5/2026, efectos 1-1-2027) NO se transcribe: va en `excluded_2027_notes`.",
+        "El límite de cada tramo pertenece al tramo inferior (ADR 003 §1.2): la columna «Cuota íntegra – Euros» cierra al céntimo con los tipos del tramo anterior y es la prueba aritmética de la tabla; 0 + 12.000 × 8,8 % = 1.056; 1.056 + 10.000 × 11,7 % = 2.226; 2.226 + 10.000 × 14,6 % = 3.686; 3.686 + 10.000 × 17 % = 5.386; 5.386 + 10.000 × 19,4 % = 7.326; 7.326 + 10.000 × 21,9 % = 9.516; 9.516 + 10.000 × 24,4 % = 11.956; 11.956 + 28.000 × 26,1 % = 19.264; 19.264 + 50.000 × 27,35 % = 32.939; 32.939 + 50.000 × 28,35 % = 47.114.",
+        "El art. 6 da a la tributación conjunta la MISMA escala del art. 2: no hay una segunda tabla que transcribir y por eso entra como artículo adicional.",
+        "La base liquidable del ahorro no tiene escala autonómica propia en la Ley 13/1997: se aplica la del art. 76.1.º LIRPF con la minoración del número 2.º, y así se declara en `ValenciaSavingsScale`.",
+        "Art. 75 LIRPF: las anualidades por alimentos a favor de los hijos se gravan con la escala general separadamente y el mínimo del contribuyente se aplica al resto; es el mismo esquema de `State_gross_tax` y no se reimplementa."
+      ],
+      "catala_metadata": "declaration scope ValenciaMinimumAllocation:\n  # Art. 2.2, segundo inciso: «la cuantía resultante se minorará en el importe derivado de\n  # aplicar la misma escala a la parte de la base liquidable general correspondiente al mínimo\n  # personal y familiar». Art. 56.2 LIRPF: el mínimo forma parte primero de la base liquidable\n  # general y, por el resto, de la del ahorro (el párrafo tercero es el caso de base general cero).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 2 bis: mínimo personal y familiar autonómico del ejercicio.\n  input regional_personal_and_family_allowance content money\n  internal minimum_not_in_general_base content money\n  output regional_minimum_in_general_base content money\n  output regional_minimum_in_savings_base content money\n\ndeclaration scope ValenciaGeneralScale:\n  # Art. 2.1: escala del CUERPO del artículo (del 8,8 % al 29,35 %, redacción del art. 18 de la\n  # Ley 5/2026). Art. 74.1.1.º LIRPF: se aplican los tipos aprobados por la Comunidad.\n  input general_taxable_base content money\n  # Art. 2 bis: mínimo personal y familiar total.\n  input regional_personal_and_family_allowance content money\n  # Art. 74.1.2.º LIRPF: parte de la base liquidable general correspondiente al mínimo.\n  input regional_minimum_in_general_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k) y derecho de los\n  # hijos a la aplicación del mínimo por descendientes del art. 58.\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  internal scale_base content money\n  internal full_scale_gross_tax content money\n  internal minimum_scale_gross_tax content money\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output regional_general_gross_tax content money\n  output regional_general_average_tax_rate content optional of decimal\n\ndeclaration scope ValenciaSavingsScale:\n  # Art. 76.1.º LIRPF: la Comunidad Valenciana no ha aprobado escala propia para la base\n  # liquidable del ahorro, así que la cuota íntegra autonómica del ahorro se obtiene con la\n  # escala estatal del art. 76.1.º (0 a 6.000, 9,5 %; hasta 50.000, 10,5 %; hasta 200.000,\n  # 11,5 %; hasta 300.000, 13,5 %; en adelante, 15 %), con la minoración del número 2.º.\n  input savings_taxable_base content money\n  input regional_minimum_in_savings_base content money\n  internal art_76_scale content list of Fiscal_math.ScaleBracket\n  internal full_scale_gross_tax content money\n  internal minimum_scale_gross_tax content money\n  output regional_savings_scale content list of Fiscal_math.ScaleBracket\n  output regional_savings_gross_tax content money\n\ndeclaration scope ValenciaGrossTax:\n  # Art. 73 LIRPF: la cuota íntegra autonómica es la suma de las cuotas de la base liquidable\n  # general y de la del ahorro.\n  input general_base_regional_gross_tax content money\n  input savings_base_regional_gross_tax content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money\n",
+      "catala_metadata_sha256": "38ab05e17613bf16f9a2cd59f55e7bbea60138c8c12605b81da2c27e8aeb9ffc"
+    },
+    {
+      "id": "W2-CV-03",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_deduction_limits",
+      "title": "Límites de base liquidable y minoración proporcional de las deducciones (art. 4.Cuatro, Cinco y art. 7)",
+      "articles": [
+        "Valencia 4.Cuatro",
+        "Valencia 4.Cinco",
+        "Valencia 7"
+      ],
+      "additional_articles": [
+        "LIRPF 56.3"
+      ],
+      "module_header": "> Module Valencia_deduction_limits\n> Using Fiscal_types",
+      "source_lines": {
+        "limites_cuatro": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:814-818",
+        "minoracion_cinco": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:819-831",
+        "tributacion_conjunta_siete": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:929-933"
+      },
+      "scopes": [
+        "ValenciaDeductionsIncomeLimits"
+      ],
+      "boundary_thresholds": [
+        "$27,000.00",
+        "$30,000.00",
+        "$44,000.00",
+        "$47,000.00",
+        "$31,000.00",
+        "$35,000.00",
+        "$54,000.00",
+        "$58,000.00",
+        "$60,000.00",
+        "$72,000.00",
+        "$78,000.00"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_deduction_limits.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_deduction_limits.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_deduction_limits_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaDeductionsIncomeLimits",
+          "name": "general_income_limit_met",
+          "type": "boolean"
+        },
+        {
+          "scope": "ValenciaDeductionsIncomeLimits",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal"
+        },
+        {
+          "scope": "ValenciaDeductionsIncomeLimits",
+          "name": "special_category_income_limit_met",
+          "type": "boolean"
+        },
+        {
+          "scope": "ValenciaDeductionsIncomeLimits",
+          "name": "special_category_deduction_coefficient",
+          "type": "decimal"
+        },
+        {
+          "scope": "ValenciaDeductionsIncomeLimits",
+          "name": "high_income_limit_met",
+          "type": "boolean"
+        },
+        {
+          "scope": "ValenciaDeductionsIncomeLimits",
+          "name": "high_income_deduction_coefficient",
+          "type": "decimal"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaDeductionsIncomeLimits",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "ValenciaDeductionsIncomeLimits",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "ValenciaDeductionsIncomeLimits",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."
+        }
+      ],
+      "rounding_notes": [
+        "El coeficiente de minoración del art. 4.Cinco se calcula íntegro en `decimal` (100 × (1 − diferencia / 3.000), / 4.000 o / 6.000) y se acota en [0, 1] antes de publicarse: un solo redondeo, el del producto final de cada deducción (ADR 003 §3.d.1 y §3.e.2).",
+        "La comparación con los umbrales se hace en `money` («no podrá ser superior a» es `<=`, ADR 003 §1.1) y el cociente de la minoración en `decimal`, para que la frontera de 27.000,00 y 44.000,00 euros no dependa de un céntimo redondeado."
+      ],
+      "notes": [
+        "El apartado cuatro fija DOS escalones: párrafo primero, 30.000 euros individuales y 47.000 conjuntos, para las deducciones que enumera; párrafo segundo, 35.000 y 58.000 para la familia numerosa o monoparental de categoría especial de la letra d). Por encima del umbral no hay deducción; entre el suelo del art. 4.Cinco y el umbral, el importe y el límite se multiplican por el porcentaje 100 × (1 − diferencia / 3.000), y en la categoría especial por 100 × (1 − diferencia / 4.000).",
+        "Las letras ac, ad y ae del apartado uno NO están en la lista del apartado cuatro: llevan su propio escalón (60.000 euros individuales y 78.000 conjuntos, con el límite intacto por debajo de 54.000 y 72.000 y la fórmula / 6.000). El módulo publica los tres coeficientes por separado para que cada deducción no los recalcule.",
+        "El párrafo primero del apartado cuatro y el art. 7 enumeran las deducciones afectadas con remisiones internas que no coinciden letra a letra: el apartado cuatro cita «el punto 2 del párrafo segundo de la letra e)» y «el punto 4.º del párrafo segundo de la letra n)», y el art. 7 cita «el punto 5 del párrafo segundo de la letra n», que no existe porque la letra n) solo tiene cuatro requisitos numerados. Las remisiones del art. 7 están desactualizadas y no sirven como fuente de umbrales ni de listas de deducciones: se toma la remisión del apartado cuatro y del art. 7 solo se usa su regla de no multiplicación, que el Manual de Renta 2025 confirma (ADR 005 §16). No altera ningún cálculo.",
+        "El art. 7 añade la regla que ninguna deducción puede multiplicar su importe por el número de miembros de la unidad familiar en tributación conjunta: «los importes y límites cuantitativos de las deducciones en la cuota autonómica establecidos a efectos de la tributación individual se aplicarán en idéntica cuantía en la tributación conjunta, sin que proceda su elevación o multiplicación en función del número de miembros de la unidad familiar». Es la única regla del art. 7 que se usa (ADR 005 §16): los importes de las deducciones se publican por declaración y nunca se duplican por este módulo.",
+        "Una base liquidable negativa hace que los límites se cumplan siempre: es la clase `negative_money`."
+      ],
+      "catala_metadata": "declaration scope ValenciaDeductionsIncomeLimits:\n  # Art. 4.Cuatro, párrafo primero: «la suma de la base liquidable general y de la base\n  # liquidable del ahorro no podrá ser superior a los 30.000 euros, en tributación individual, o\n  # a 47.000 euros, en tributación conjunta», para las deducciones que el párrafo enumera.\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 4.Cinco.1: «los importes y límites de deducción se aplicarán a los contribuyentes cuya\n  # suma de la base liquidable general y de la base liquidable del ahorro sea inferior a 27.000\n  # euros, en tributación individual, o inferior a 44.000 euros, en tributación conjunta», y la\n  # minoración proporcional entre esos importes y los del apartado cuatro.\n  internal combined_taxable_base content money\n  internal general_limit content money\n  internal general_phase_out_floor content money\n  internal general_phase_out_width content money\n  internal high_income_limit content money\n  internal high_income_floor content money\n  internal high_income_width content money\n  internal special_category_limit content money\n  internal special_category_floor content money\n  internal special_category_width content money\n  # Art. 4.Cuatro, párrafo primero y Cinco.1: deducciones que llevan el límite general.\n  output general_income_limit_met content boolean\n  output deduction_amount_coefficient content decimal\n  # Art. 4.Cuatro, párrafo segundo: «cuando el contribuyente pertenezca a una familia numerosa o\n  # monoparental de categoría especial, la suma ... no podrá ser superior a 35.000 euros, en\n  # tributación individual, o a 58.000 euros, en tributación conjunta»; Cinco.2 la minora entre\n  # 31.000 y 35.000 euros (individual) y entre 54.000 y 58.000 (conjunta).\n  output special_category_income_limit_met content boolean\n  output special_category_deduction_coefficient content decimal\n  # Letras ac, ad y ae del apartado uno: «no sea superior a 60.000 euros en tributación\n  # individual y a 78.000 euros en caso de tributación conjunta», con el límite de deducción\n  # aplicable por debajo de 54.000 y 72.000 euros y la fórmula 100 × (1 – diferencia / 6.000).\n  output high_income_limit_met content boolean\n  output high_income_deduction_coefficient content decimal\n",
+      "catala_metadata_sha256": "acb3883e2f9b2580a21ed07a638a02000186280cf798696b56849e8e25f0454c"
     }
   ]
 }

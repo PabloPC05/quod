@@ -683,3 +683,70 @@ scope Test_ValenciaDeductionLimits_Negative_General_Base_Compensated_By_The_Savi
   assertion result.high_income_limit_met = true
   assertion result.high_income_deduction_coefficient = 1.0
 ```
+
+## Fronteras `u - 0,01` literales de los techos (añadidas por el Integrador)
+
+```catala
+#[test]
+declaration scope Test_W2CV03_Integrador_Conjunta_General_Techo_Menos_Un_Centimo:
+  output result scope Valencia_deduction_limits.ValenciaDeductionsIncomeLimits
+
+scope Test_W2CV03_Integrador_Conjunta_General_Techo_Menos_Un_Centimo:
+  # art. 4.Cuatro: 46.999,99 no supera el techo conjunto de 47.000.
+  definition result.general_taxable_base equals $46,999.99
+  definition result.savings_taxable_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.general_income_limit_met = true
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV03_Integrador_Individual_Especial_Techo_Menos_Un_Centimo:
+  output result scope Valencia_deduction_limits.ValenciaDeductionsIncomeLimits
+
+scope Test_W2CV03_Integrador_Individual_Especial_Techo_Menos_Un_Centimo:
+  # art. 4.Cuatro, párrafo segundo: 34.999,99 no supera 35.000.
+  definition result.general_taxable_base equals $34,999.99
+  definition result.savings_taxable_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.special_category_income_limit_met = true
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV03_Integrador_Conjunta_Especial_Techo_Menos_Un_Centimo:
+  output result scope Valencia_deduction_limits.ValenciaDeductionsIncomeLimits
+
+scope Test_W2CV03_Integrador_Conjunta_Especial_Techo_Menos_Un_Centimo:
+  # art. 4.Cuatro, párrafo segundo: 57.999,99 no supera 58.000.
+  definition result.general_taxable_base equals $57,999.99
+  definition result.savings_taxable_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.special_category_income_limit_met = true
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV03_Integrador_Individual_Renta_Alta_Techo_Menos_Un_Centimo:
+  output result scope Valencia_deduction_limits.ValenciaDeductionsIncomeLimits
+
+scope Test_W2CV03_Integrador_Individual_Renta_Alta_Techo_Menos_Un_Centimo:
+  # letras ac) a ae): 59.999,99 no supera 60.000.
+  definition result.general_taxable_base equals $59,999.99
+  definition result.savings_taxable_base equals $0.00
+  definition result.filing_mode equals Individual
+  assertion result.high_income_limit_met = true
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV03_Integrador_Conjunta_Renta_Alta_Techo_Menos_Un_Centimo:
+  output result scope Valencia_deduction_limits.ValenciaDeductionsIncomeLimits
+
+scope Test_W2CV03_Integrador_Conjunta_Renta_Alta_Techo_Menos_Un_Centimo:
+  # letras ac) a ae): 77.999,99 no supera 78.000.
+  definition result.general_taxable_base equals $77,999.99
+  definition result.savings_taxable_base equals $0.00
+  definition result.filing_mode equals Joint
+  assertion result.high_income_limit_met = true
+```

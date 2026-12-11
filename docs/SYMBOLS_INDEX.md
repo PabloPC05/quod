@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5340 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5350 |
 
 ## 1. Resumen por módulo
 
@@ -2821,14 +2821,14 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_minimum_in_general_base` (money), `regional_personal_and_family_allowance` (money)
 - internos: `art_75_applies` (boolean), `art_75_minimum_subtraction_base` (money), `food_annuities_allowance_increase` (money)
-- sub-scopes: —
+- sub-scopes: `art_75_minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `base_scale` (scope `Fiscal_math.ProgressiveScale`), `food_annuities_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`), `remaining_general_base_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_general_average_tax_rate` (optional of decimal), `regional_general_gross_tax` (money), `regional_general_scale` (list of Fiscal_math.ScaleBracket)
 
 **`CataloniaGrossTax`**
 
 - entradas: `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money)
 - internos: `regional_minimum_in_general_base` (money), `regional_minimum_in_savings_base` (money)
-- sub-scopes: —
+- sub-scopes: `general_scale_scope` (scope `CataloniaGeneralScale`), `minimum_allocation_scope` (scope `CataloniaMinimumAllocation`), `savings_scale_scope` (scope `CataloniaSavingsScale`)
 - salidas: `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_savings_gross_tax` (money)
 
 **`CataloniaMinimumAllocation`**
@@ -2842,7 +2842,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 
 - entradas: `regional_minimum_in_savings_base` (money), `savings_taxable_base` (money)
 - internos: `regional_savings_minimum_tax` (money), `regional_savings_scale_tax` (money)
-- sub-scopes: —
+- sub-scopes: `base_scale` (scope `Fiscal_math.ProgressiveScale`), `minimum_scale` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `regional_savings_gross_tax` (money), `regional_savings_scale` (list of Fiscal_math.ScaleBracket)
 
 ### `Catalonia_tax_liability` — `src/ccaa/2026/cataluna/catalonia_tax_liability.catala_en.md`

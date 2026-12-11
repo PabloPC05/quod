@@ -1322,9 +1322,11 @@
           "scope": "CastileAndLeonHouseholdEmployeeChildcareDeduction",
           "name": "filing_mode",
           "type": "Fiscal_types.FilingMode",
-          "from": "W1-12",
-          "from_scope": "JointFilingReduction",
-          "from_name": "filing_mode"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."
         },
         {
           "scope": "CastileAndLeonNurseryChildcareDeduction",
@@ -1354,9 +1356,11 @@
           "scope": "CastileAndLeonNurseryChildcareDeduction",
           "name": "filing_mode",
           "type": "Fiscal_types.FilingMode",
-          "from": "W1-12",
-          "from_scope": "JointFilingReduction",
-          "from_name": "filing_mode"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."
         }
       ],
       "rounding_notes": [
@@ -1459,9 +1463,11 @@
           "scope": "CastileAndLeonHouseholdEmployeeContributionsDeduction",
           "name": "filing_mode",
           "type": "Fiscal_types.FilingMode",
-          "from": "W1-12",
-          "from_scope": "JointFilingReduction",
-          "from_name": "filing_mode"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."
         }
       ],
       "rounding_notes": [
@@ -1564,9 +1570,11 @@
           "scope": "CastileAndLeonDisabilityDeduction",
           "name": "filing_mode",
           "type": "Fiscal_types.FilingMode",
-          "from": "W1-12",
-          "from_scope": "JointFilingReduction",
-          "from_name": "filing_mode"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."
         }
       ],
       "rounding_notes": [
@@ -1695,9 +1703,11 @@
           "scope": "CastileAndLeonRuralYouthHousingAcquisitionDeduction",
           "name": "filing_mode",
           "type": "Fiscal_types.FilingMode",
-          "from": "W1-12",
-          "from_scope": "JointFilingReduction",
-          "from_name": "filing_mode"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."
         }
       ],
       "rounding_notes": [
@@ -1814,9 +1824,11 @@
           "scope": "CastileAndLeonYoungTenantDeduction",
           "name": "filing_mode",
           "type": "Fiscal_types.FilingMode",
-          "from": "W1-12",
-          "from_scope": "JointFilingReduction",
-          "from_name": "filing_mode"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."
         }
       ],
       "rounding_notes": [
@@ -1997,9 +2009,11 @@
           "scope": "CastileAndLeonHeritageInvestmentDeduction",
           "name": "filing_mode",
           "type": "Fiscal_types.FilingMode",
-          "from": "W1-12",
-          "from_scope": "JointFilingReduction",
-          "from_name": "filing_mode"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."
         },
         {
           "scope": "CastileAndLeonHeritageDonationDeduction",
@@ -2029,9 +2043,11 @@
           "scope": "CastileAndLeonHeritageDonationDeduction",
           "name": "filing_mode",
           "type": "Fiscal_types.FilingMode",
-          "from": "W1-12",
-          "from_scope": "JointFilingReduction",
-          "from_name": "filing_mode"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."
         }
       ],
       "rounding_notes": [
@@ -2144,9 +2160,11 @@
           "scope": "CastileAndLeonNaturalSpaceDonationDeduction",
           "name": "filing_mode",
           "type": "Fiscal_types.FilingMode",
-          "from": "W1-12",
-          "from_scope": "JointFilingReduction",
-          "from_name": "filing_mode"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."
         },
         {
           "scope": "CastileAndLeonFoundationDonationDeduction",
@@ -2176,9 +2194,11 @@
           "scope": "CastileAndLeonFoundationDonationDeduction",
           "name": "filing_mode",
           "type": "Fiscal_types.FilingMode",
-          "from": "W1-12",
-          "from_scope": "JointFilingReduction",
-          "from_name": "filing_mode"
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."
         }
       ],
       "rounding_notes": [
