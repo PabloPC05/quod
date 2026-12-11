@@ -89,7 +89,7 @@ prueban aquí y se anotan como duda (D-4).
 | «El límite de la deducción aplicable por contribuyente será de 500 euros anuales» (art. 32.14.d, 32.14.e y 32.15) | `Money.min of $500.00, (importe)` | ADR 003 §3.b |
 | «no podrá exceder, en ningún caso, el límite del 30 % de la cuota íntegra autonómica» (art. 32.14.g) | `0.30 × cuota íntegra autonómica`, comparado en `decimal` y publicado en `money` | ADR 003 §3.a y §3.d.1 |
 | «La cuota líquida autonómica no podrá arrojar un resultado negativo» (art. 32.16) | tope efectivo = `max($0, cuota íntegra − 50 % del art. 68.2 a 68.5 − demás deducciones autonómicas)`; la deducción aplicada nunca supera ese resto | literal |
-| toda deducción en cuota | el importe nunca es negativo: cada salida se acota en `$0` y cada sumando de una lista también | ADR 003 §4.1 |
+| «La suma de las deducciones de este apartado 14» (art. 32.14.g) | solo se suman deducciones: un importe negativo de la lista no es una deducción y no reduce a las demás; el total se acota en `$0` (duda D-6) | literal + ADR 003 §4.1 |
 | «El 50 por ciento del importe total de las deducciones previstas en los apartados 2, 3, 4 y 5 del artículo 68» (art. 77.1.a) LIRPF) | la mitad se lleva en `decimal` (la spec la declara `decimal`) y el medio céntimo entra en el único redondeo del total | ADR 004 §9 |
 
 Dos precisiones de la spec congelada que **no** llegan al *scope* (ADR 003 §4.4: son precondiciones
@@ -814,8 +814,12 @@ declaration scope Test_Oracle_LaRioja_W2LR11_Limit_Negative_Element_Floored:
   output result scope LaRioja_patronage_and_heritage_deductions.LaRiojaPatronageDeductionsLimit
 
 scope Test_Oracle_LaRioja_W2LR11_Limit_Negative_Element_Floored:
-  # Importe negativo literal dentro de la lista (ADR 003 §4.1, suelo por cada sumando):
-  # max($0, −500,00) + 400,00 = 400,00, que no se compensa con la deducción positiva.
+  # Importe negativo literal dentro de la lista. Las deducciones de los apartados 14 y 15 son
+  # porcentajes de cantidades donadas o destinadas, que no pueden ser negativas, y toda deducción
+  # en cuota se acota en $0 (ADR 003 §4.1): un −500,00 no es una deducción y no reduce a la que sí
+  # existe. «La suma de las deducciones» del art. 32.14.g) es 0,00 + 400,00 = 400,00, por debajo de
+  # los dos topes (3.000,00 del 30 % y 10.000,00 de cuota líquida disponible). Duda D-6: la spec no
+  # fija el signo; sumando −500,00 + 400,00 y acotando después el total saldría $0,00.
   definition result.regional_gross_tax equals $10,000.00
   definition result.article_68_2_to_68_5_deductions equals $0.00
   definition result.other_regional_deductions equals []
@@ -915,3 +919,17 @@ la deducción al tope— no se hace dividiendo: el tope se aplica con `Money.min
   ese mismo 30 % o el tope efectivo (el menor entre el 30 % y la cuota líquida disponible). Por eso
   el tope publicado se asevera solo en los casos en que el 30 % es el que liga (el resto disponible
   es mayor que él); en los casos de §3.5 en que liga el art. 32.16 se asevera únicamente el total.
+- **D-6 — signo de un importe negativo dentro de `patronage_and_heritage_deductions` (art. 32.14.g y
+  32.16).** La lista que recibe el *scope* son las deducciones que el contribuyente aplica, y las de
+  los apartados 14 y 15 son porcentajes de cantidades positivas: sus importes nunca son negativos
+  (ADR 003 §4.1). Un `−500,00` dentro de la lista está, por tanto, fuera de dominio, y ni el texto
+  ni la spec congelada dicen si se ignora —la suma de las deducciones que existen sería 400,00— o si
+  arrastra a las demás —la suma con el signo daría −100,00 y el total acotado en `$0`—. La segunda
+  lectura se apoya en que el art. 77.1.b) LIRPF resta «el importe de las deducciones establecidas
+  por la Comunidad Autónoma» y su apartado 2 acota el **resultado**, no cada importe
+  (`sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2706-2712`); la primera, en que el art. 32.14
+  define las deducciones como porcentajes de cantidades donadas o destinadas, que son positivas.
+  `Limit_Negative_Element_Floored` fija la primera lectura; `catala_metadata_sha256`
+  `43958b51…` declara `total_before_limit` como una suma en `decimal` sin regla de signo. Si el
+  módulo devuelve `$0.00`, la divergencia es de la spec y **exige ADR del Planner** antes de
+  fusionar; el caso no se ajusta al resultado del módulo (`AGENTS.md` §5.2).

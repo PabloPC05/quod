@@ -100,6 +100,12 @@
       "summary": "La spec declara el tope del 30 % como internal (`thirty_percent_limit`) y publica además `patronage_deductions_limit`, sin decir si ese output es el 30 % o el tope efectivo (el menor entre el 30 % y la cuota líquida disponible). Los casos del fichero aseveran el tope publicado solo cuando liga el 30 % y, en los casos en que liga el art. 32.16, aseveran únicamente el total, de modo que las dos lecturas pasan.",
       "severity": "media",
       "needs_adr": false
+    },
+    {
+      "article": "32.14.g y 32.16",
+      "summary": "Signo de un importe negativo dentro de la lista `patronage_and_heritage_deductions`. Las deducciones de los apartados 14 y 15 son porcentajes de cantidades donadas o destinadas, que no pueden ser negativas, y su importe nunca es negativo (ADR 003 §4.1): un −500,00 dentro de la lista está fuera de dominio. El texto y la spec congelada no dicen si ese importe se ignora —la suma de las deducciones que existen sería 400,00, que es lo que asevera `Limit_Negative_Element_Floored`— o si arrastra a las demás —−500,00 + 400,00 = −100,00 y el total acotado en $0,00, que es lo que devuelve el módulo—. La segunda lectura se apoya en que el art. 77.1.b) LIRPF resta «el importe de las deducciones establecidas por la Comunidad Autónoma» y su apartado 2 acota el resultado y no cada importe (sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2706-2712); la primera, en que el art. 32.14 define las deducciones como porcentajes de cantidades donadas o destinadas, que son positivas. `total_before_limit` está declarado como suma en `decimal` sin regla de signo, así que la spec no resuelve el caso: se mantiene el caso calculado desde el BOE y se escala para que el Planner congele la regla en un ADR antes de fusionar.",
+      "severity": "media",
+      "needs_adr": true
     }
   ],
   "checks_run": [
@@ -124,9 +130,14 @@
       "duration_seconds": 1
     },
     {
-      "command": "clerk test (no ejecutado: en paralelo al Coder sobre un esqueleto sin lógica, las aserciones fallarían por construcción; el cruce lo hace la auditoría streaming)",
-      "status": "skipped",
-      "duration_seconds": null
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python src/ccaa/tests/test_larioja_patronage_and_heritage_deductions_oracle.catala_en.md' sobre un worktree aparte con el módulo del Coder (a6c590d): 46 de 50 scopes pasan y la sonda se detiene en Limit_Negative_Element_Floored, que devuelve $0.00 frente a los $400.00 deducidos del BOE (duda D-6)",
+      "status": "fail",
+      "duration_seconds": 240
+    },
+    {
+      "command": "python3 del programa de test generado, un scope por ejecución, contra el mismo módulo: los otros 49 scopes pasan uno a uno, así que los 4 «fallidos» de la sonda son una aserción y tres scopes que no llegan a ejecutarse",
+      "status": "ok",
+      "duration_seconds": 60
     }
   ]
 }
