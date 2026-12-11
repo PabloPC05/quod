@@ -4,8 +4,8 @@
   "module": "Valencia_home_lease_deductions",
   "thresholds_verified": [
     "35 años: «una edad igual o inferior a 35 años» se modela como `taxpayer_age <= 35` (ADR 003 §1.1) y se prueba con la edad cumplida 34, 35 y 36, y en la clase `boundary_dates` con `Fiscal_types.CompletedAge`: nacido el 31-12-1991 cumplido a 31-12-2026 da 35 y deduce en el escalón del 25 %, nacido el 31-12-1990 da 36 y vuelve al 20 %",
-    "65 %: `Fiscal_types.DisabilityLevel.AtLeast65` cumple la condición del párrafo tercero por sí solo y lleva el escalón del 25 % con la edad fuera del umbral",
-    "33 %: `Fiscal_types.DisabilityLevel.Between33And65` es el grado reconocido del 33 % y cumple la condición; `None` no la cumple y deja el escalón del 20 %",
+    "65 %: `Fiscal_types.DisabilityLevel.AtLeast65` cumple la condición del párrafo tercero por sí solo, con el booleano `permanent_intellectual_or_mental_disability` en cualquiera de sus dos valores (ADR 005 §20), y lleva el escalón del 25 % con la edad fuera del umbral",
+    "33 %: `Fiscal_types.DisabilityLevel.Between33And65` solo cumple la condición del párrafo tercero con el dato propio `permanent_intellectual_or_mental_disability` a *true* (ADR 005 §20, como §19 para la letra h), porque el texto exige «un grado de discapacidad intelectual o mental reconocido de manera permanente»; con el booleano a *false* no cuenta y el escalón se queda en el 20 %. `None` tampoco la cumple. Casos de control del ADR 005 §20: alquiler $1,000.00, 40 años, sin violencia de género, período completo, un declarante y coeficiente 1, con `Between33And65` y el booleano a *true* dan $250.00, y el mismo supuesto con el booleano a *false* da $200.00",
     "20 %: el porcentaje del escalón sin circunstancias se prueba contra el límite de 800 euros en el cruce exacto —20 por 100 de $4,000.00—, con $3,999.95 por debajo y $5,000.00 por encima",
     "25 %: el porcentaje del escalón con una circunstancia se prueba en el cruce con el límite de 950 euros —25 por 100 de $3,800.00—, con $3,799.96 por debajo y $4,000.00 por encima",
     "30 %: el porcentaje del escalón con dos o más circunstancias se prueba por la rama del porcentaje con $3,666.63 (1.099,989) y por el tope con $4,000.00 (1.200,00 acotado a 1.100,00); no existe un alquiler con dos decimales cuyo 30 por 100 dé 1.100,00 exactos",
@@ -63,8 +63,8 @@
     },
     {
       "article": "Valencia 4.Uno.n), circunstancia de discapacidad",
-      "summary": "La condición del párrafo tercero se modela como `disability_level != Fiscal_types.DisabilityLevel.None`: `AtLeast65` es el grado igual o superior al 65 % y `Between33And65` el grado reconocido del 33 %. El reconocimiento permanente del grado intelectual o mental que el texto exige para el 33 % es un hecho que el llamador acredita antes de entregar ese nivel, porque la enumeración congelada solo lleva el grado.",
-      "adr": null
+      "summary": "La circunstancia del párrafo tercero —«un grado de discapacidad igual o superior al 65 %, o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %»— se modela con los dos datos de la `catala-metadata` recongelada: `disability_level = AtLeast65`, o `disability_level = Between33And65` con `permanent_intellectual_or_mental_disability` a *true*. Con `Between33And65` y *false* la circunstancia no se cumple y el escalón se queda en el 20 % de 800 euros, porque `Fiscal_types.DisabilityLevel` no distingue la naturaleza del grado y un 33 % físico no es el grado que el texto admite (ADR 005 §20, misma lectura que el §19 para la letra h).",
+      "adr": "005"
     },
     {
       "article": "Valencia 4.Uno.n), requisitos 1.º y 2.º, y 4.Uno.ñ), hecho del traslado",
@@ -84,12 +84,6 @@
   ],
   "open_doubts": [
     {
-      "article": "Valencia 4.Uno.n), párrafo tercero, segunda condición",
-      "summary": "El 33 % solo da derecho si el grado es de «discapacidad intelectual o mental reconocido de manera permanente», y la enumeración congelada `Fiscal_types.DisabilityLevel` no distingue esa circunstancia de un grado físico del 33 %: el módulo acepta `Between33And65` como condición cumplida y deja en el llamador la acreditación del reconocimiento permanente. Si el Planner quiere que el módulo lo distinga, hace falta un grado nuevo en `Fiscal_types` o un booleano más en la `catala-metadata`.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
       "article": "Valencia 4.Uno.n), párrafo último, y 4.Uno.ñ), párrafo cuarto",
       "summary": "El prorrateo por días que exige que «se cumplan las circunstancias personales requeridas para la aplicación de los distintos porcentajes» admite un período con dos tramos —por ejemplo, quien cumple los 36 años a mitad del arrendamiento—, y la spec congelada solo recibe un porcentaje y un número de días. La lectura adoptada es invocar el `scope` una vez por tramo y sumar; queda pendiente confirmar con el Manual de Renta o un caso de Renta WEB que la AEAT prorratea cada tramo con su propio porcentaje y límite.",
       "severity": "media",
@@ -100,18 +94,34 @@
       "summary": "`docs/WAVE2_BACKLOG.json` —la fusión que leen `check_repo.py` y `check_boundaries.py`— todavía no incluye W2-CV-11, así que las comprobaciones mecánicas de fronteras y de clases de entrada no cubren este ticket hasta que el Integrador regenere la fusión con `docs/wave2_backlog/comunitat_valenciana.json`. La cobertura se acreditó ejecutando las funciones públicas de `scripts/check_boundaries.py` contra el ticket de su fragmento: los tres puntos de frontera de $800.00, $950.00, $1,100.00 y $224.00 aparecen como literales de dinero en los bloques ```catala del fichero de tests, y las tres clases declaradas (negative_money, zero_divisor y boundary_dates) están presentes.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.n), párrafo tercero, segunda condición — recongelado del ADR 005 §20",
+      "summary": "El input recongelado `permanent_intellectual_or_mental_disability` está en la `catala-metadata` del fragmento (huella `a11398909aeb246353c70cdaf0a5ca671fb7c94e6b0060d05fcd781ee83052fa`), en el módulo y en los tests del Coder, pero el fichero del Oracle (`src/ccaa/tests/test_valencia_home_lease_deductions_oracle.catala_en.md`, rama `wave2/W2-CV-11/oracle`) todavía no lo define: el typecheck del worktree fusionado falla con «This subscope variable is a mandatory input but no definition was provided» en sus líneas 150 y siguientes, y por eso el cruce ciego `cross_check_wave2.py` sale en rojo. Se cierra cuando el Oracle recongele sus casos con el dato nuevo; no afecta al módulo ni a los tests del Coder, que compilan y pasan en los tres backends.",
+      "severity": "media",
+      "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_valencia_home_lease_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
-      "duration_seconds": 10.2
+      "duration_seconds": 63.4
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_valencia_home_lease_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_valencia_home_lease_deductions.catala_en.md' (61/61)",
       "status": "ok",
-      "duration_seconds": 103.5
+      "duration_seconds": 5.5
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_valencia_home_lease_deductions.catala_en.md' (61/61)",
+      "status": "ok",
+      "duration_seconds": 6.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_valencia_home_lease_deductions.catala_en.md' (61/61)",
+      "status": "ok",
+      "duration_seconds": 6.0
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_home_lease_deductions.catala_en.md",
@@ -119,14 +129,24 @@
       "duration_seconds": 0.4
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/orchestrate_wave2.py verify-scope W2-CV-11 --role coder",
+      "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 1.8
+      "duration_seconds": 1.0
     },
     {
-      "command": "python3 - (funciones de scripts/check_boundaries.py contra el ticket W2-CV-11 del fragmento autonómico)",
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-11 --role coder",
       "status": "ok",
       "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 3.8
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CV-11 --coder-branch review/W2-CV-11-coder --oracle-branch wave2/W2-CV-11/oracle --base main --json (cruce en rojo por el fichero del Oracle descrito en la duda abierta: el typecheck del worktree fusionado falla en test_valencia_home_lease_deductions_oracle.catala_en.md porque el Oracle aún no declara el input recongelado y no llega a correr los backends; el fichero del Coder se acota a mano con los comandos siguientes, que están en verde)",
+      "status": "skipped",
+      "duration_seconds": 103.6
     }
   ]
 }

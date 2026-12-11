@@ -26,9 +26,11 @@ el tope con un alquiler de `$4,000.00`, que daría 1.200,00 y se queda en 1.100,
 Los umbrales de edad y de grado de discapacidad son datos que el llamador entrega ya resueltos: la
 edad en años cumplidos a la fecha de devengo (ADR 002 y ADR 003 §1.3), que es lo que compara `<= 35`
 —«una edad igual o inferior a 35 años», ADR 003 §1.1—, y el grado en la enumeración
-`Fiscal_types.DisabilityLevel`. El 33 % se prueba con `Between33And65` y con `None`, el 65 % con
-`AtLeast65`, y la frontera de los 35 años con la edad cumplida 34, 35 y 36 y, en la clase
-`boundary_dates`, con `Fiscal_types.CompletedAge` y fechas de fin de mes y un 29 de febrero bisiesto.
+`Fiscal_types.DisabilityLevel` y el dato propio `permanent_intellectual_or_mental_disability`. El
+33 % se prueba con `Between33And65` y con `None`, y en los dos valores del booleano (ADR 005 §20); el
+65 % con `AtLeast65`, donde el booleano no importa; y la frontera de los 35 años con la edad cumplida
+34, 35 y 36 y, en la clase `boundary_dates`, con `Fiscal_types.CompletedAge` y fechas de fin de mes y
+un 29 de febrero bisiesto.
 
 Las clases de entrada del ticket se cubren al final de cada letra: `negative_money` con un alquiler y
 un coeficiente negativos, ambos fuera de dominio, más la cota `> -$0.01` sobre las dos salidas —el
@@ -51,6 +53,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Tramo_Sin_Circunstancias_20:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -75,6 +78,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Limite_800_Centimo_Inferior_799_99:
   definition result.rent_amount equals $3,999.95
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -97,6 +101,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Limite_800_En_El_Punto_Exacto:
   definition result.rent_amount equals $4,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -122,6 +127,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Limite_800_Nunca_Supera_800_01:
   definition result.rent_amount equals $5,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -147,6 +153,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Tramo_Una_Circunstancia_25:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -168,6 +175,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Limite_950_Centimo_Inferior_949_99:
   definition result.rent_amount equals $3,799.96
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -190,6 +198,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Limite_950_En_El_Punto_Exacto:
   definition result.rent_amount equals $3,800.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -213,6 +222,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Limite_950_Nunca_Supera_950_01:
   definition result.rent_amount equals $4,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -237,6 +247,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Tramo_Dos_Circunstancias_30:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -259,6 +270,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Limite_1100_Centimo_Inferior_1099_99:
   definition result.rent_amount equals $3,666.63
   definition result.taxpayer_age equals 35
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -283,6 +295,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Limite_1100_Alcanzado_Por_El_Tope:
   definition result.rent_amount equals $4,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -306,6 +319,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Limite_1100_Nunca_Supera_1100_01:
   definition result.rent_amount equals $9,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -330,6 +344,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Edad_34_Anios_Cumplidos:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 34
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -351,6 +366,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Edad_35_Anios_Cumplidos:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -372,6 +388,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Edad_36_Anios_Cumplidos_No_Cuenta:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 36
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -394,6 +411,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Discapacidad_33_Between33And65:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals Between33And65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -402,6 +420,59 @@ scope Test_W2CV11_Coder_Arrendamiento_Discapacidad_33_Between33And65:
   definition result.deduction_amount_coefficient equals 1.0
   definition result.entitled_to_home_investment_deduction equals false
   assertion result.primary_residence_lease_deduction = $250.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV11_Coder_Arrendamiento_Discapacidad_ADR005_20_Intelectual_Permanente_250:
+  output result scope Valencia_home_lease_deductions.ValenciaPrimaryResidenceLeaseDeduction
+
+scope Test_W2CV11_Coder_Arrendamiento_Discapacidad_ADR005_20_Intelectual_Permanente_250:
+  # Caso de control del ADR 005 §20, lado que sí cuenta: alquiler de 1.000,00 euros, 40 años, sin
+  # violencia de género, período completo, un declarante y coeficiente 1. Con el grado del 33 %
+  # (`Between33And65`) y el reconocimiento intelectual o mental permanente a *true* la circunstancia
+  # se cumple, el escalón es el del 25 por 100 con el límite de 950 euros y el 25 por 100 de
+  # 1.000,00 son 250,00, por debajo del tope.
+  definition result.rent_amount equals $1,000.00
+  definition result.taxpayer_age equals 40
+  definition result.disability_level equals Between33And65
+  definition result.permanent_intellectual_or_mental_disability equals true
+  definition result.gender_violence_victim equals false
+  definition result.lease_days_within_period equals 365
+  definition result.period_days equals 365
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  definition result.entitled_to_home_investment_deduction equals false
+  assertion result.primary_residence_lease_deduction = $250.00
+  assertion result.primary_residence_lease_deduction > $249.99
+  assertion result.primary_residence_lease_deduction < $250.01
+```
+
+```catala
+#[test]
+declaration scope Test_W2CV11_Coder_Arrendamiento_Discapacidad_ADR005_20_Grado_Fisico_200:
+  output result scope Valencia_home_lease_deductions.ValenciaPrimaryResidenceLeaseDeduction
+
+scope Test_W2CV11_Coder_Arrendamiento_Discapacidad_ADR005_20_Grado_Fisico_200:
+  # Caso de control del ADR 005 §20, lado que no cuenta: el mismo supuesto con el reconocimiento
+  # intelectual o mental permanente a *false*. Un grado del 33 % que no es intelectual ni mental
+  # permanente no es la circunstancia que pide el párrafo tercero, así que el escalón se queda en el
+  # 20 por 100 con el límite de 800 euros y el 20 por 100 de 1.000,00 son 200,00.
+  definition result.rent_amount equals $1,000.00
+  definition result.taxpayer_age equals 40
+  definition result.disability_level equals Between33And65
+  definition result.permanent_intellectual_or_mental_disability equals false
+  definition result.gender_violence_victim equals false
+  definition result.lease_days_within_period equals 365
+  definition result.period_days equals 365
+  definition result.taxpayers_sharing_deduction equals 1
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  definition result.entitled_to_home_investment_deduction equals false
+  assertion result.primary_residence_lease_deduction = $200.00
+  assertion result.primary_residence_lease_deduction > $199.99
+  assertion result.primary_residence_lease_deduction < $200.01
 ```
 
 ```catala
@@ -415,6 +486,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Discapacidad_65_AtLeast65:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -436,6 +508,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Discapacidad_None_No_Cuenta:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -457,6 +530,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Violencia_De_Genero_Cuenta:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -478,6 +552,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Dos_Circunstancias_Sin_Edad:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals Between33And65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.gender_violence_victim equals true
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -502,6 +577,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Coeficiente_Minora_El_Limite:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -523,6 +599,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Coeficiente_Minora_El_Tope:
   definition result.rent_amount equals $5,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -544,6 +621,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Coeficiente_Minora_El_Tope_Del_Escalon_Alt
   definition result.rent_amount equals $9,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -569,6 +647,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Prorrateo_Por_Dias:
   definition result.rent_amount equals $5,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 182
   definition result.period_days equals 365
@@ -593,6 +672,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Dos_Declarantes_Por_La_Misma_Vivienda:
   definition result.rent_amount equals $5,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -615,6 +695,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Redondeo_Unico_Dias_Coeficiente_Y_Reparto:
   definition result.rent_amount equals $5,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 182
   definition result.period_days equals 365
@@ -644,6 +725,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Edad_35_Con_Fechas_Fin_De_Mes:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals age.completed_age
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -669,6 +751,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Edad_36_Con_Fechas_Fin_De_Mes:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals age.completed_age
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -697,6 +780,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Edad_Con_29_De_Febrero_Bisiesto:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals age.completed_age
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 366
   definition result.period_days equals 366
@@ -722,6 +806,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Sin_Derecho_Por_Inversion_En_Vivienda_Habi
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 35
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -743,6 +828,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Limite_De_Renta_No_Cumplido:
   definition result.rent_amount equals $1,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -764,6 +850,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Alquiler_Cero:
   definition result.rent_amount equals $0
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -786,6 +873,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Alquiler_De_Un_Centimo:
   definition result.rent_amount equals $0.01
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -808,6 +896,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Alquiler_Negativo:
   definition result.rent_amount equals -$1,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -830,6 +919,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Coeficiente_Negativo:
   definition result.rent_amount equals $5,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365
@@ -853,6 +943,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Divisor_Dias_Del_Periodo_Cero:
   definition result.rent_amount equals $5,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 0
@@ -874,6 +965,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Sin_Dias_De_Vigencia:
   definition result.rent_amount equals $5,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 0
   definition result.period_days equals 365
@@ -896,6 +988,7 @@ scope Test_W2CV11_Coder_Arrendamiento_Declarantes_Cero_Acotado_A_Uno:
   definition result.rent_amount equals $5,000.00
   definition result.taxpayer_age equals 40
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.gender_violence_victim equals false
   definition result.lease_days_within_period equals 365
   definition result.period_days equals 365

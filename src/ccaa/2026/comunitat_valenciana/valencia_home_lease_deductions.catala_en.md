@@ -113,10 +113,12 @@ Esta deducción resultará compatible con la recogida en la letra *n* de este ap
 9. **Las tres circunstancias personales son datos del llamador.** La edad entra como años cumplidos a
    la fecha de devengo (ADR 002 y ADR 003 §1.3) y se compara con `<= 35`, que es «igual o inferior a
    35 años» (ADR 003 §1.1). El grado de discapacidad entra como `Fiscal_types.DisabilityLevel`: el
-   65 % o más es `AtLeast65` y el 33 % o más es `Between33And65`, de modo que `disability_level !=
-   None` es la condición literal del párrafo tercero —que exige, para el 33 %, que el grado
-   intelectual o mental esté «reconocido de manera permanente»— y el llamador solo entrega ese nivel
-   cuando el reconocimiento concurre. La condición de víctima de violencia de género entra como
+   65 % o más es `AtLeast65` y el 33 % o más es `Between33And65`, y la enumeración no distingue la
+   naturaleza del grado, así que el dato propio `permanent_intellectual_or_mental_disability` la
+   completa (ADR 005 §20, como §19 para la letra h): la condición del párrafo tercero se cumple con
+   `AtLeast65`, o con `Between33And65` y el booleano a *true* —el grado intelectual o mental
+   «reconocido de manera permanente»—, y no con `Between33And65` y el booleano a *false*, que es el
+   grado físico que el texto no admite. La condición de víctima de violencia de género entra como
    booleano, porque la Ley 7/2012 que la define no está en `sources/`.
 10. **Los requisitos que no se modelan entran como hechos del llamador.** El requisito 1.º de la letra
     n) —fecha del contrato posterior al 23 de abril de 1998, duración igual o superior a un año y
@@ -139,7 +141,7 @@ Esta deducción resultará compatible con la recogida en la letra *n* de este ap
 ## El `scope` del ticket
 
 La `catala-metadata` congelada por el Planner para `docs/wave2_backlog/comunitat_valenciana.json`
-(ticket `W2-CV-11`, huella `e8c162957ded30e9956f50cfe3314e72ceeeaa74007d03946365d133ba51fe36`) se
+(ticket `W2-CV-11`, huella `a11398909aeb246353c70cdaf0a5ca671fb7c94e6b0060d05fcd781ee83052fa`) se
 reproduce completa y sin cambios:
 
 ```catala-metadata
@@ -226,12 +228,18 @@ scope ValenciaPrimaryResidenceLeaseDeduction:
   # cumplida a la fecha de devengo (ADR 002).
   definition applicable_percentage equals
     (if ((if taxpayer_age <= 35 then 1 else 0)
-         + (if disability_level != None then 1 else 0)
+         + (if (disability_level = AtLeast65
+                or (disability_level = Between33And65
+                    and permanent_intellectual_or_mental_disability))
+            then 1 else 0)
          + (if gender_violence_victim then 1 else 0))
         >= 2
      then 30%
      else (if ((if taxpayer_age <= 35 then 1 else 0)
-               + (if disability_level != None then 1 else 0)
+               + (if (disability_level = AtLeast65
+                      or (disability_level = Between33And65
+                          and permanent_intellectual_or_mental_disability))
+                  then 1 else 0)
                + (if gender_violence_victim then 1 else 0))
               >= 1
            then 25%
