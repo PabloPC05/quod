@@ -405,6 +405,23 @@ class PromptsTest(TemporaryRepoTest):
         self.assertIn(snapshot["local_path"], cataluna)
         self.assertIn(snapshot["commit"][:12], cataluna)
 
+    def test_los_tres_prompts_listan_todos_los_adr_menos_la_plantilla(self) -> None:
+        build_repo(self.root, backlog=backlog_payload())
+        adr = self.root / "docs" / "ADR"
+        adr.mkdir(parents=True, exist_ok=True)
+        for name in ("000-template.md", "003-convenciones.md", "005-dudas-canario.md", "999-futuro.md"):
+            (adr / name).write_text("# ADR\n", encoding="utf-8")
+        ticket, backlog = ow.find_ticket(self.root, "W2-GA-01")
+        prompts = (
+            ow.build_planner_prompt(self.root, "galicia"),
+            ow.build_coder_prompt(self.root, ticket, backlog),
+            ow.build_oracle_prompt(self.root, ticket, backlog),
+        )
+        for prompt in prompts:
+            for name in ("003-convenciones.md", "005-dudas-canario.md", "999-futuro.md"):
+                self.assertIn(f"docs/ADR/{name}", prompt)
+            self.assertNotIn("000-template.md", prompt)
+
     def test_prompt_del_coder_lleva_la_spec_congelada_y_no_ve_al_oracle(self) -> None:
         build_repo(self.root, backlog=backlog_payload())
         ticket, backlog = ow.find_ticket(self.root, "W2-GA-01")

@@ -336,6 +336,24 @@ def norm_references(root: Path, ccaa: str) -> tuple[str, str]:
     return f"{norm['local_path']} ({norm['boe_id']}, commit {norm['commit']})", str(norm["id"])
 
 
+def adr_paths(root: Path) -> list[str]:
+    """Todos los ADR de `docs/ADR/` salvo la plantilla, en orden: los prompts los listan enteros
+    para que un ADR nuevo llegue a Planners, Coders y Oracles sin tocar este script."""
+    directory = root / "docs" / "ADR"
+    if not directory.is_dir():
+        return []
+    return [
+        f"docs/ADR/{path.name}"
+        for path in sorted(directory.glob("[0-9][0-9][0-9]-*.md"))
+        if not path.name.startswith("000-")
+    ]
+
+
+def adr_reading_list(root: Path) -> str:
+    """`docs/ADR/001-….md`, `docs/ADR/002-….md`, … para incrustar en un prompt."""
+    return ", ".join(f"`{path}`" for path in adr_paths(root)) or "(ninguno)"
+
+
 def build_planner_prompt(root: Path, ccaa: str) -> str:
     norm_line, norm_id = norm_references(root, ccaa)
     identifier = COMMON_REGIME_CCAA.get(ccaa, "?")
@@ -362,9 +380,8 @@ def build_planner_prompt(root: Path, ccaa: str) -> str:
 Comunidad autónoma: `{ccaa}` (valor de `CommonRegimeAutonomousCommunity`: `{identifier}`).
 
 Lee ANTES de escribir nada, enteros: `AGENTS.md` (§2 y §5 de Oleada 2), `docs/PLAN.md` (§3.B y
-§3.E), `docs/ADR/003-convenciones-de-modelado.md`, `docs/ADR/004-dudas-planner-oleada-2a.md`,
-`docs/GLOSSARY.md`, `docs/CATALA_1X_SPEC.md`, `docs/wave2_backlog/schema.json` y
-`sources/README.md`.
+§3.E), `docs/GLOSSARY.md`, `docs/CATALA_1X_SPEC.md`, `docs/wave2_backlog/schema.json`,
+`sources/README.md` y todos los ADR: {adr_reading_list(root)}.
 
 Texto legal fijado de esta comunidad (el único admisible):
 - `{norm_line}`
@@ -513,7 +530,9 @@ def build_coder_prompt(root: Path, ticket: dict, backlog: dict) -> str:
 Ticket `{ticket_id}` — comunidad `{ccaa}` — artículos: {articles}.
 
 Lee ANTES de escribir nada, enteros: `AGENTS.md` (§2, §3 y §5), `docs/CATALA_1X_SPEC.md`,
-`docs/GLOSSARY.md`, `docs/ADR/003-convenciones-de-modelado.md` y `sources/README.md`.
+`docs/GLOSSARY.md`, `sources/README.md` y todos los ADR: {adr_reading_list(root)}. Los ADR
+mandan sobre tu lectura: si uno resuelve una duda de tus artículos o fija un caso de control, tu
+módulo lo cumple y tus tests lo incluyen.
 
 Texto legal fijado: `{norm_line}`. Copia el texto del BOE **literalmente**; prohibido resumir o
 parafrasear (`scripts/check_legal_text.py` compara párrafo a párrafo contra `sources/`).
@@ -603,7 +622,9 @@ Material que sí tienes:
 {metadata}
 ```
 
-3. Tu fichero de tests: `{ticket.get('oracle_test_file')}`.
+3. Los ADR del proyecto, enteros: {adr_reading_list(root)}. Si un ADR resuelve una duda de
+   tus artículos o fija un caso de control, ese caso es obligatorio en tus tests.
+4. Tu fichero de tests: `{ticket.get('oracle_test_file')}`.
 
 ## Qué escribes
 
