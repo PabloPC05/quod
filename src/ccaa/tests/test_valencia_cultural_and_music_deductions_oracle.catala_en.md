@@ -101,10 +101,10 @@ renta            = base liquidable general + base liquidable del ahorro
 # ValenciaMusicalEducationDeduction (4.Uno.ae)
 
 límite           = 150,00 × coeficiente                       ← ADR 005 §12: el coeficiente minora el límite
-base_deducible   = mínimo( gasto_musical ; límite )
-reparto          = 1 ÷ declarantes                            ← en decimal, acotado en [0, 1]
+base_partida     = gasto_musical ÷ declarantes                ← «la base de la deducción se prorrateará» (3.º)
+base_deducible   = mínimo( base_partida ; límite )            ← el límite es «por contribuyente»: acota la parte de cada uno
 resultado        = 0 si no se cumple el límite de renta (high_income_limit_met = false)
-                   máximo( base_deducible × reparto ; 0 )     ← un solo redondeo a céntimos
+                   máximo( base_deducible ; 0 )               ← un solo redondeo a céntimos
 ```
 
 Las seis decisiones que este fichero discrimina y que no son obvias del texto:
@@ -121,20 +121,20 @@ Las seis decisiones que este fichero discrimina y que no son obvias del texto:
 3. **En ae) el coeficiente del 4.Cinco.2.º minora el límite de 150, no el resultado.** La fórmula del
    BOE es «multiplicar el límite de deducción por un porcentaje»; ADR 005 §12 lo confirma. Caso de
    control: coeficiente 0,5 y 200,00 de gasto dan un límite de 75,00 y deducen **75,00**, no 37,50.
-4. **Un solo redondeo por resultado legal** (ADR 003 §3.d.1). La cadena (producto, tope y reparto) se
-   arrastra en `decimal` y se convierte una sola vez. Con coeficiente 0,9999, gasto 200,00 y dos
-   declarantes: límite 149,985; 149,985 ÷ 2 = 74,9925 → **74,99**; redondear el límite antes daría
-   149,99 ÷ 2 = 74,995 → 75,00.
+4. **Un solo redondeo por resultado legal** (ADR 003 §3.d.1). La cadena (reparto, tope y comparación)
+   se arrastra en `decimal` y se convierte una sola vez: 200,00 ÷ 3 = 66,6667 → **66,67** (redondear
+   el reparto a 0,33 daría 66,00) y 149,99 ÷ 2 = 74,995 → **75,00** (mitad al alza); el límite también
+   se arrastra con sus milésimas (150,00 × 0,9999 = 149,985 → 149,99).
 5. **Ninguna deducción en cuota es negativa** (ADR 003 §4.1): si una cantidad negativa o un coeficiente
    negativo produjeran un importe negativo, la salida se acota en `$0.00`, que además es «> -$0.01».
-6. **En ae) el tope de 150, ya minorado por el coeficiente, se aplica ANTES del prorrateo.** El
-   número 3.º manda prorratear «la base de la deducción» y no una base por declarante, de modo que hay
-   una sola base acotada que se reparte: `min(gasto; 150 × coeficiente) ÷ declarantes`. Es la misma
-   lectura que el ADR 007 §6 fija para los arts. 14.3 y 14.4 de Asturias (D-AS-08, `W2-AS-17`): si
-   cada declarante calculara sobre su parte del gasto, el prorrateo no tendría nada que repartir y la
-   suma de lo deducido por todos superaría el importe máximo que fija el precepto. Caso
-   discriminante: coeficiente 0,5, gasto 200,00 y tres declarantes → límite 75,00 y 75,00 ÷ 3 =
-   **25,00**; repartir primero el gasto daría 200,00 ÷ 3 = 66,67.
+6. **En ae) el prorrateo alcanza a la BASE y se hace antes del tope de 150.** El número 3.º manda
+   prorratear «la base de la deducción» —las cantidades satisfechas— y establece el límite «por
+   contribuyente», de modo que cada declarante acota **su propia parte**:
+   `min(gasto ÷ declarantes; 150 × coeficiente)`. No es el caso del art. 14.4 de Asturias, donde el
+   ADR 007 §6 acota primero porque allí lo que se prorratea es «la deducción» ya topada; aquí lo que
+   se reparte es la base, que aún no ha pasado por el límite. Caso discriminante: coeficiente 0,5,
+   gasto 200,00 y tres declarantes → 200,00 ÷ 3 = 66,6667, por debajo del límite de 75,00, luego
+   **66,67**; acotar la base conjunta antes de repartir daría 25,00.
 
 ## 3. Fronteras de los umbrales del ticket
 
@@ -618,14 +618,15 @@ scope Test_Oracle_Valencia_W2CV18_Music_Sharing_Seven:
 declaration scope Test_Oracle_Valencia_W2CV18_Music_Coefficient_Half_Sharing_Three:
   output result scope Valencia_cultural_and_music_deductions.ValenciaMusicalEducationDeduction
 scope Test_Oracle_Valencia_W2CV18_Music_Coefficient_Half_Sharing_Three:
-  # Coeficiente 0,5 y tres declarantes: límite 150,00 × 0,5 = 75,00; base mínimo(200,00; 75,00) =
-  # 75,00 y se reparte: 75,00 ÷ 3 = 25,00. Todo en `decimal` hasta un único redondeo. Repartir el
-  # gasto antes del tope daría 200,00 ÷ 3 = 66,67, que es lo que este caso discrimina.
+  # Coeficiente 0,5 y tres declarantes: límite 150,00 × 0,5 = 75,00; la base se prorratea
+  # (200,00 ÷ 3 = 66,6667) y cada declarante acota su parte: mínimo(66,6667; 75,00) = 66,6667 → 66,67.
+  # El reparto se arrastra en `decimal`, no se redondea antes: con 0,33 daría 66,00. Acotar la base
+  # conjunta antes de repartir daría 75,00 ÷ 3 = 25,00, que es el error que este caso discrimina.
   definition result.musical_expenses_amount equals $200.00
   definition result.high_income_limit_met equals true
   definition result.high_income_deduction_coefficient equals 0.5
   definition result.taxpayers_sharing_deduction equals 3
-  assertion result.musical_education_deduction = $25.00
+  assertion result.musical_education_deduction = $66.67
 ```
 
 ### 6.5 Redondeo único (ADR 003 §3.d.1)
@@ -635,15 +636,15 @@ scope Test_Oracle_Valencia_W2CV18_Music_Coefficient_Half_Sharing_Three:
 declaration scope Test_Oracle_Valencia_W2CV18_Music_Single_Rounding_Nonfinite_Limit:
   output result scope Valencia_cultural_and_music_deductions.ValenciaMusicalEducationDeduction
 scope Test_Oracle_Valencia_W2CV18_Music_Single_Rounding_Nonfinite_Limit:
-  # Coeficiente 0,9999: límite 150,00 × 0,9999 = 149,985. Gasto 200,00 > límite, así que la base es
-  # 149,985. Cadena exacta: 149,985 ÷ 2 = 74,9925 → 74,99. Redondear el límite antes (149,99) daría
-  # 149,99 ÷ 2 = 74,995 → 75,00, y repartir el gasto antes del tope daría 100,00: el caso discrimina
-  # los tres métodos.
-  definition result.musical_expenses_amount equals $200.00
+  # Coeficiente 0,9999: el límite es 150,00 × 0,9999 = 149,985, con milésimas. La parte de cada
+  # declarante es 400,00 ÷ 2 = 200,00, mayor que el límite, así que manda el tope: 149,985 se
+  # arrastra en `decimal` y se redondea una sola vez → 149,99 (truncar daría 149,98 y redondear a
+  # euros, 150,00).
+  definition result.musical_expenses_amount equals $400.00
   definition result.high_income_limit_met equals true
   definition result.high_income_deduction_coefficient equals 0.9999
   definition result.taxpayers_sharing_deduction equals 2
-  assertion result.musical_education_deduction = $74.99
+  assertion result.musical_education_deduction = $149.99
 ```
 
 ```catala
@@ -651,13 +652,13 @@ scope Test_Oracle_Valencia_W2CV18_Music_Single_Rounding_Nonfinite_Limit:
 declaration scope Test_Oracle_Valencia_W2CV18_Music_Single_Rounding_Exact_Half:
   output result scope Valencia_cultural_and_music_deductions.ValenciaMusicalEducationDeduction
 scope Test_Oracle_Valencia_W2CV18_Music_Single_Rounding_Exact_Half:
-  # Coeficiente 0,998: límite 150,00 × 0,998 = 149,70; gasto 150,00 > límite, base 149,70;
-  # ÷ 2 = 74,85 exactos. Repartir el gasto antes del tope daría 75,00.
-  definition result.musical_expenses_amount equals $150.00
+  # La división cae justo en el medio céntimo: 149,99 ÷ 2 = 74,995 → 75,00 (mitad al alza,
+  # ADR 003 §3.d). Truncar daría 74,99.
+  definition result.musical_expenses_amount equals $149.99
   definition result.high_income_limit_met equals true
-  definition result.high_income_deduction_coefficient equals 0.998
+  definition result.high_income_deduction_coefficient equals 1.0
   definition result.taxpayers_sharing_deduction equals 2
-  assertion result.musical_education_deduction = $74.85
+  assertion result.musical_education_deduction = $75.00
 ```
 
 ### 6.6 `zero_divisor` y `negative_money` en ae)
