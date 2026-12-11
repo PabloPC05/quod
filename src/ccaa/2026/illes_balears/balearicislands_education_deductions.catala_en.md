@@ -277,15 +277,17 @@ scope BalearicIslandsTextbooksDeduction:
   label no_right_to_textbooks_deduction_art_4_3
   definition textbooks_deduction equals $0
 
-  # Art. 4.1, 4.2 y 4.4: suma de los importes por hijo ya acotados y prorrateados. La cadena se
-  # arrastra en `decimal` y la conversión a `money` es única y final (ADR 003 §3.c.1 y §3.d.1); el
-  # total se acota también en `$0` (decisión 10).
+  # Art. 4.1, 4.2 y 4.4: suma de los importes por hijo ya acotados y prorrateados. Cada sumando se
+  # compone en `decimal` y se convierte a `money` una sola vez, y la salida es la suma de los
+  # sumandos ya redondeados, porque el tope es por descendiente (ADR 004 §8 y `rounding_notes` del
+  # ticket: 220,00 ÷ 3 = 73,33 por hijo y 219,99 en total); el total se acota también en `$0`
+  # (decisión 10).
   label textbooks_deduction_art_4_1
   exception no_right_to_textbooks_deduction_art_4_3
   definition textbooks_deduction
   under condition income_limit_met
   consequence equals
-    Money.max of $0, ($1.00 * (Decimal.sum of deduction_per_child))
+    Money.max of $0, (Money.sum of (map each amount among deduction_per_child to ($1.00 * amount)))
 ```
 
 ## Artículo 4 bis. Deducción autonómica por gastos de aprendizaje extraescolar de idiomas extranjeros.

@@ -109,6 +109,24 @@ scope Test_W2IB07_1_Tope_220_Menos_Un_Centimo:
 
 ```catala
 #[test]
+declaration scope Test_W2IB07_1_Redondeo_Por_Sumando:
+  output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
+scope Test_W2IB07_1_Redondeo_Por_Sumando:
+  definition result.textbook_expenses equals [$220.00; $220.00; $220.00]
+  definition result.enhanced_cap_circumstances_met equals false
+  definition result.large_family_general_or_single_parent_category equals false
+  definition result.large_family_special_category equals false
+  definition result.general_tax_base equals $0
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 3
+  # Art. 4.2 y ADR 004 §8: cada hijo da 220,00 ÷ 3 = 73,33 ya redondeados y la salida es su suma,
+  # 219,99, no el redondeo del total (220,00).
+  assertion result.textbooks_deduction = $219.99
+```
+
+```catala
+#[test]
 declaration scope Test_W2IB07_1_Tope_220_Exacto:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
 scope Test_W2IB07_1_Tope_220_Exacto:
