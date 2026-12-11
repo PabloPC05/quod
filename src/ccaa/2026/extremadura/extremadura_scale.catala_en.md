@@ -75,8 +75,11 @@ el segundo límite: `964,88 + 755,63 = 1.720,51`, `+ 640,00 = 2.360,51`, `+ 1.92
 `+ 5.145,00 = 23.945,51`. El módulo no corrige esa desviación con una segunda regla de redondeo ni
 con una cuota base por tramo que el texto no declara —no existe en `Fiscal_math.ScaleBracket` y
 `AGENTS.md` §1.3 prohíbe duplicar tipos base—: aplica la escala con la aritmética que fija el ADR
-003 §3.c.2 y el desfase de un céntimo se deja abierto como duda en el cierre del ticket, para que la
-auditoría decida si el redondeo oficial es el de la columna impresa.
+003 §3.c.2 y el desfase de un céntimo se resuelve, como en el resto de la oleada, a favor del
+cálculo por tramos (ADR 007 §5, D-AS-07, y `src/core/fiscal_math.catala_en.md` §4.3). La columna
+«Cuota íntegra» del art. 1 no es, por tanto, un dato del modelo: el valor que publica este módulo
+desde `$20,200.00` es el de la suma de los productos ya redondeados, un céntimo por encima de la
+columna impresa.
 
 ## Artículo 56. Mínimo personal y familiar.
 
@@ -512,7 +515,8 @@ scope ExtremaduraGrossTax:
    no hay cadena en `decimal` que arrastrar (ADR 003 §3.c.2 y §3.d.1). El único redondeo propio del
    módulo es el del tipo medio (nota 4), que es un tipo y no un importe. La desviación de un céntimo
    que ese redondeo por tramo produce frente a la columna «Cuota íntegra» del art. 1 desde su segundo
-   límite está razonada en la sección del artículo 1 y se deja abierta como duda del ticket.
+   límite está razonada en la sección del artículo 1 y la resuelve el ADR 007 §5 a favor del cálculo
+   por tramos.
 6. **Art. 73 — la cuota de cada tipo de renta.** Además de la suma, `ExtremaduraGrossTax` publica la
    cuota de la base liquidable general y la de la del ahorro, que son las que el art. 80.2 necesita
    para diferenciar el tipo de gravamen de cada tipo de renta (ADR 003 §3.e.5) y las que consume

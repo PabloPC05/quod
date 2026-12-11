@@ -43,8 +43,8 @@
     },
     {
       "article": "1",
-      "summary": "El redondeo por tramo de Fiscal_math.ProgressiveScale (ADR 003 §3.c.2, ordenado por la catala-metadata congelada) da 964,88 + 755,63 = 1.720,51 en el segundo limite, un centimo por encima de la columna impresa (1.720,50), que es la suma exacta 964,875 + 755,625 redondeada una sola vez. La misma desviacion se repite en todos los limites hasta 23.945,51. Se documenta en la seccion del art. 1 y se abre como duda con needs_adr; no se corrige con una segunda regla de redondeo ni con una cuota base por tramo.",
-      "adr": "003"
+      "summary": "El redondeo por tramo de Fiscal_math.ProgressiveScale (ADR 003 §3.c.2, ordenado por la catala-metadata congelada) da 964,88 + 755,63 = 1.720,51 en el segundo limite, un centimo por encima de la columna impresa (1.720,50), que es la suma exacta 964,875 + 755,625 redondeada una sola vez. La misma desviacion se repite en todos los limites hasta 23.945,51. El ADR 007 §5 la resuelve a favor del calculo por tramos para toda la oleada, de modo que los tests afirman 1.720,51 y sucesivos; no se corrige con una segunda regla de redondeo ni con una cuota base por tramo, que exigiria un campo en Fiscal_math.ScaleBracket y que AGENTS.md §1.3 prohibe duplicar.",
+      "adr": "007"
     },
     {
       "article": "74.1.1.º y 74.1.2.º",
@@ -100,9 +100,9 @@
   "open_doubts": [
     {
       "article": "1",
-      "summary": "La columna «Cuota integra» del art. 1 no cierra al centimo con la aritmetica que ordena la catala-metadata congelada (Fiscal_math.ProgressiveScale redondea cada producto por tramo, sin cadena en decimal): el primer tramo vale 964,875 y se publica 964,88, y la cuota acumulada impresa (1.720,50, 2.360,50, 4.285,50, 9.493,50, 14.240,50, 18.800,50, 23.945,50) es la suma exacta redondeada una sola vez, no la suma de productos redondeados. El modulo devuelve 1.720,51, 2.360,51, 4.285,51, 9.493,51, 14.240,51, 18.800,51 y 23.945,51, un centimo por encima desde el segundo limite, y los tests afirman ese importe. Falta decidir si la AEAT calcula la escala con el redondeo por tramo (lectura de ADR 003 §3.c.2 y de money en Catala 1.3.2) o con la cuota base por tramo que publica la tabla: la segunda exigiria un campo de cuota de escala en Fiscal_math.ScaleBracket, que hoy no existe y que AGENTS.md §1.3 prohibe duplicar. Hace falta un ADR (o una enmienda del 003) antes de fusionar, porque la diferencia de un centimo afecta a toda cuota general con base superior a 20.200 euros y el Oracle ciego, que calcula desde el BOE, fijara 1.720,50.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "Resuelta por ADR 007 §5 (D-AS-07): la cuota de la escala es la suma de los productos ya redondeados de Fiscal_math.ProgressiveScale y la columna «Cuota integra» del BOE no es un dato del modelo. La columna del art. 1 no cierra al centimo con esa aritmetica —el primer tramo vale 964,875 y publica 964,88, y la cuota acumulada impresa (1.720,50, 2.360,50, 4.285,50, 9.493,50, 14.240,50, 18.800,50, 23.945,50) es la suma exacta redondeada una sola vez—, de modo que el modulo devuelve 1.720,51, 2.360,51, 4.285,51, 9.493,51, 14.240,51, 18.800,51 y 23.945,51 desde el segundo limite. La divergencia de un centimo es el artefacto de redondeo que documenta src/core/fiscal_math.catala_en.md §4.3 y que el ADR 007 §5 resuelve para toda la oleada a favor del calculo por tramos, incluido el caso de control de W2-AS-01; la nota del fragmento del Planner que afirma lo contrario queda obsoleta y hay que corregirla cuando se regenere.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "75",
@@ -153,6 +153,11 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-01 --role coder",
       "status": "ok",
       "duration_seconds": 0.15
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-EX-01 --coder-branch refs/remotes/luffy/wave2/W2-EX-01/coder-r3 --oracle-branch refs/remotes/luffy/wave2/W2-EX-01/oracle-r3 --base refs/remotes/luffy/feat-wave2b-luffy --json (cruce ciego de la revision, sobre las dos ramas originales: clerk typecheck verde y clerk test --backend ocaml|python|c del fichero del Coder 71/71 y del Oracle 84/84, sin huecos de fronteras ni de clases de borde)",
+      "status": "ok",
+      "duration_seconds": 1140.0
     }
   ]
 }
