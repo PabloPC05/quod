@@ -63,15 +63,15 @@
   "open_doubts": [
     {
       "article": "3.4, parrafos primero y segundo",
-      "summary": "El booleano landlord_requirements_met mezcla dos situaciones legales distintas: «el contribuyente no es el arrendador» y «es arrendador pero incumple alguno de los requisitos de las letras a) a d)». Un contribuyente que invierte en su propia vivienda habitual (no es arrendador) no tiene requisitos que cumplir, y si el llamador rellena false para decir «no procede» la deduccion se apaga indebidamente. Los tests de este fichero asumen la lectura literal del nombre y del comentario de la metadata (false -> $0.00). Falta un ADR que fije la semantica del campo (por ejemplo, «los requisitos son exigibles y se han cumplido, o no es exigible ninguno»).",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "El booleano landlord_requirements_met mezcla dos situaciones legales distintas: «el contribuyente no es el arrendador» y «es arrendador pero incumple alguno de los requisitos de las letras a) a d)». Un contribuyente que invierte en su propia vivienda habitual (no es arrendador) no tiene requisitos que cumplir, y si el llamador rellena false para decir «no procede» la deduccion se apaga indebidamente. Los tests de este fichero asumen la lectura literal del nombre y del comentario de la metadata (false -> $0.00). Falta un ADR que fije la semantica del campo (por ejemplo, «los requisitos son exigibles y se han cumplido, o no es exigible ninguno»). Resuelta por el ADR 007 §11: `landlord_requirements_met` significa «requisitos del arrendador cumplidos, o no exigibles porque el contribuyente no es arrendador»; los casos con `false` siguen valiendo para el arrendador que incumple.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "3 quater.1, parrafo primero",
-      "summary": "La condicion de que el prestamo sea «con tipo de interes variable» es un requisito de elegibilidad del precepto y no tiene campo en la metadata congelada: el scope concede la deduccion a cualquier llamador y solo la documentacion del contrato puede impedir que se aplique a un prestamo a tipo fijo. Falta un campo (o un ADR que lo declare precondicion del llamador de forma expresa).",
-      "severity": "media",
-      "needs_adr": true
+      "summary": "La condicion de que el prestamo sea «con tipo de interes variable» es un requisito de elegibilidad del precepto y no tiene campo en la metadata congelada: el scope concede la deduccion a cualquier llamador y solo la documentacion del contrato puede impedir que se aplique a un prestamo a tipo fijo. Falta un campo (o un ADR que lo declare precondicion del llamador de forma expresa). Resuelta por el ADR 007 §11: el tipo de interés variable del préstamo es una precondición del llamador.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "3 quater.1, parrafo primero",
