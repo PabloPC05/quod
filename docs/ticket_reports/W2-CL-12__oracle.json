@@ -56,19 +56,19 @@
   "open_doubts": [
     {
       "article": "Castilla y León 9.b)",
-      "summary": "El scope de inversión comparte `property_registered_or_declared` entre las letras a) y b), pero el 9.b) no pide inscripción en el Registro de Bienes de Interés Cultural: solo exige que las actuaciones «hayan sido autorizadas o informadas favorablemente por el órgano competente de la Comunidad». El llamador debe pasar `true` cuando el bien natural está en la Red Natura 2000 (que es el presupuesto del propio 9.b) y el comentario de la spec lo llama «catálogo equivalente»), y así lo hacen los casos de la sección 7 de mi fichero; si se quisiera una lectura estricta que distinga las dos letras haría falta una entrada propia y una recongelación de la `catala-metadata`. Queda documentado como D-12-1 en el test.",
-      "severity": "media",
+      "summary": "El scope de inversión comparte `property_registered_or_declared` entre las letras a) y b), y el 9.b) no pide inscripción en el Registro de Bienes de Interés Cultural: solo exige que el bien natural esté en la Red Natura 2000 y que las actuaciones «hayan sido autorizadas o informadas favorablemente por el órgano competente de la Comunidad». Resuelta por la `catala-metadata` congelada del ticket, cuyo comentario del campo dice «Art. 9.a) y b): inscripción en el Registro de Bienes de Interés Cultural o en el catálogo equivalente y autorización o informe favorable del órgano competente. Son hechos acreditados del llamador», y por ADR 003 §4.2: el booleano cubre a propósito las dos letras y el llamador afirma la condición que corresponda a la letra de que se trate. Los casos de la sección 7 pasan `true` cuando el bien natural está en la Red Natura 2000; no hace falta recongelar la interfaz.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "Castilla y León 9",
-      "summary": "El tipo del 15 % que grava las tres letras solo consta en el párrafo introductorio del artículo 9 (línea 428), que no está entre los cinco bloques de `source_lines` del ticket; el `threshold_articles` del backlog lo cita sin línea. Mis casos lo toman de `sources/` con su cita, pero conviene añadirlo a `source_lines` si se recongela el fragmento, para que la huella cubra el tipo y no solo las letras.",
+      "summary": "El tipo del 15 % que grava las tres letras consta en el párrafo introductorio del artículo 9 (línea 428), que no está entre los cinco bloques de `source_lines` del ticket. Resuelta por el `threshold_articles` del ticket, que sí fija el tipo en la spec congelada con su cita literal («15 %»: art. 9, «Los contribuyentes podrán deducirse el 15 % de las siguientes cantidades»), de modo que el tipo no se queda fuera del fragmento; mis casos lo toman además de `sources/` con su línea. No hace falta recongelar el fragmento.",
       "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "Castilla y León 10.3.b)",
-      "summary": "Ninguno de los dos scopes puede probar el límite conjunto del 10 por 100 de la base liquidable porque no reciben la base liquidable: la comprobación queda entera en la composición del fragmento (`global_caps`) y en el cruce con Renta WEB. Los importes de 1.500,00 de las secciones 8 y 10 quedan por encima de lo que ese tope permitiría con una base liquidable de 10.000,00 a propósito, como sonda de la composición.",
+      "summary": "Ninguno de los dos scopes puede probar el límite conjunto del 10 por 100 de la base liquidable porque no reciben la base liquidable: la comprobación queda entera en la composición del fragmento (`global_caps`) y en el cruce con Renta WEB. Resuelta por las `notes` del ticket, que asignan el tope a `global_caps` («el tope se declara en `global_caps`»), y por el art. 10.3.b), que lo aplica a la suma de las bases de las letras a) a f) de los dos tickets de la tanda. Los importes de 1.500,00 de las secciones 8 y 10 quedan por encima de lo que ese tope permitiría con una base liquidable de 10.000,00 a propósito, como sonda de la composición.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -92,6 +92,26 @@
     {
       "command": "clerk test --backend all (src/ccaa/tests/test_castileandleon_heritage_deductions_oracle.catala_en.md)",
       "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "rerun del auditor: LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck (rama del Coder fusionada con review/luffy-W2-CL-12-oracle, que añade `> Using Fiscal_types`)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "rerun del auditor: LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_castileandleon_heritage_deductions_oracle.catala_en.md (55/55)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "rerun del auditor: LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python src/ccaa/tests/test_castileandleon_heritage_deductions_oracle.catala_en.md (55/55)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "rerun del auditor: LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c src/ccaa/tests/test_castileandleon_heritage_deductions_oracle.catala_en.md (55/55)",
+      "status": "ok",
       "duration_seconds": null
     }
   ]
