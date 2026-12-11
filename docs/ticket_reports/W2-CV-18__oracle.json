@@ -36,6 +36,11 @@
     },
     {
       "article": "4.Uno.x",
+      "summary": "Corrección de esta entrega: el caso del tipo no puede usar 300,00 de abonos. Con la base topada en 165,00, 21 % × 300,00 = 63,00 es un valor que el texto no permite; lo que deduce 300,00 es 0,21 × 165,00 = 34,65. El caso `Voucher_Rate_Exact` se recalcula con 120,00 (21 % × 120,00 = 25,20), importe por debajo del tope, para que mida el tipo y no el tope.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.x",
       "summary": "«Rentas inferiores a 50.000 €» es un umbral estricto: 49.999,99 deduce y 50.000,00 no; una renta negativa también es inferior al umbral. La renta es la suma de la base liquidable general y de la del ahorro, y llega como combined_taxable_base.",
       "adr": "003"
     },
@@ -48,6 +53,11 @@
       "article": "4.Uno.ae",
       "summary": "Las cinco clases de gasto de las letras a) a e) se suman en una sola base con el límite único de 150 euros; el contrato congelado recibe la suma como musical_expenses_amount, de modo que el scope no distingue la naturaleza del gasto.",
       "adr": null
+    },
+    {
+      "article": "4.Uno.ae",
+      "summary": "Orden de la cadena: el tope de 150, ya minorado por el coeficiente, se aplica ANTES del prorrateo — min(gasto; 150 × coeficiente) ÷ declarantes. El número 3.º manda prorratear «la base de la deducción», una sola base acotada, y no una base por declarante; es la lectura que ADR 007 §6 fija para los arts. 14.3 y 14.4 de Asturias (D-AS-08, W2-AS-17) con los mismos dos ingredientes (tope por contribuyente y prorrateo de un importe único). Caso discriminante: coeficiente 0,5, gasto 200,00 y tres declarantes → 75,00 ÷ 3 = 25,00; repartir primero daría 66,67.",
+      "adr": "007"
     },
     {
       "article": "4.Uno.ae",
@@ -73,6 +83,12 @@
   "open_doubts": [
     {
       "article": "4.Uno.ae, número 3.º",
+      "summary": "Divergencia de orden entre tope y prorrateo, con cifras: el módulo reparte el gasto antes del tope (min(gasto ÷ n; 150 × coeficiente)) y este Oracle topa antes de repartir (min(gasto; 150 × coeficiente) ÷ n). Casos afectados y valores del BOE frente a los del módulo: coeficiente 0,5, gasto 200,00 y n = 3 → 25,00 frente a 66,67; coeficiente 0,9999, gasto 200,00 y n = 2 → 74,99 frente a 100,00; coeficiente 0,998, gasto 150,00 y n = 2 → 74,85 frente a 75,00. El texto manda prorratear «la base de la deducción» y fija el límite «por contribuyente», y las dos lecturas son defendibles aisladas; el ADR 007 §6 ya resolvió la misma duda para los arts. 14.3 y 14.4 de Asturias (D-AS-08) a favor de topar primero, con el argumento de que si cada uno calcula sobre su parte el prorrateo no reparte nada y la suma de todos supera el importe máximo del precepto. Falta que un ADR extienda esa regla a la letra ae) valenciana (o la enmiende): hasta entonces el caso `Music_Coefficient_Half_Sharing_Three`, `Music_Single_Rounding_Nonfinite_Limit` y `Music_Single_Rounding_Exact_Half` quedan en rojo contra el módulo y no se tocan.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "4.Uno.ae, número 3.º",
       "summary": "El texto no regula taxpayers_sharing_deduction = 0 y la precondición congelada es >= 1. Los tests aplican la convención de la casa (el divisor nulo no reparte: el importe queda íntegro). Si el Coder opta por anular la deducción, Test_Oracle_Valencia_W2CV18_Music_Sharing_Zero_No_Prorate falla; ADR 003 §4.4 lo deja como error del llamador y no fija resultado.",
       "severity": "baja",
       "needs_adr": false
@@ -86,6 +102,26 @@
   ],
   "checks_run": [
     {
+      "command": "git worktree add --detach <tmp> wave2/W2-CV-18/coder-r1 && git merge wave2/W2-CV-18/oracle-r2-r1",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_valencia_cultural_and_music_deductions_oracle.catala_en.md (en el worktree de cruce, entrega anterior)",
+      "status": "fail",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_valencia_cultural_and_music_deductions_oracle.catala_en.md (en el worktree de cruce, entrega anterior: 37/41, falla el caso del tipo de x) y los tres casos de prorrateo con coeficiente)",
+      "status": "fail",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_valencia_cultural_and_music_deductions_oracle.catala_en.md (en el worktree de cruce, tras corregir el caso del tipo: 38/41, solo quedan en rojo los tres casos de orden tope/prorrateo del ADR pendiente)",
+      "status": "fail",
+      "duration_seconds": null
+    },
+    {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
       "duration_seconds": null
@@ -98,16 +134,6 @@
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "python3 - (check_boundaries.check_money_boundaries y check_edge_classes sobre el ticket W2-CV-18 y sobre el fichero del Oracle aislado)",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "clerk test --module Valencia_cultural_and_music_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
-      "status": "skipped",
       "duration_seconds": null
     }
   ]
