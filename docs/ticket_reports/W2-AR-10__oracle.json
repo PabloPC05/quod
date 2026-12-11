@@ -73,6 +73,11 @@
       "article": "110-14 y 110-20",
       "summary": "Ninguno de los dos preceptos se aplica sobre la base liquidable ni sobre la cuota íntegra de la escala autonómica: restan una cuantía fija o el importe de un gasto. Por eso este fichero no prueba los tramos de la escala del art. 2 del Decreto Legislativo 1/2005 ni la coherencia de la columna «cuota íntegra» del cuadro del BOE (los cubre W2-AR-01, Aragon_scale), y no hay porcentajes, fracciones ni divisores en el contrato: zero_divisor y empty_and_singleton_list no son representables y el cierre lo documenta.",
       "adr": "003"
+    },
+    {
+      "article": "110-14 y 110-20",
+      "summary": "Repaso de verificación ciega: recalculados a mano los 36 casos del fichero desde el texto fijado en sources/ccaa/2026/aragon/BOA-d-2005-90006.md (art. 110-14.1.a) en las líneas 440-449 y art. 110-20 en las 532-539), ninguno cambia. Aritmética rehecha caso por caso: §3 y §4.1 a §4.8 (edades 69, 70, 71, el día antes, 29-02 recortado al 28-02 de 2026, 31-01-2026, 29-02-2024 y 30-06-2026), §5.1 y §5.2 (dos y tres requisitos fallando), §6.1 a §6.6 (22.999,99 / 23.000,00 / 23.000,01 en una y en dos bases / 0,00 / 22.500,00 + 500,01), §7.1 a §7.3 (−5.000,00 + 2.000,00 = −3.000,00; 30.000,00 − 7.000,00 = 23.000,00; 30.000,00 − 6.999,99 = 23.000,01), §8.1 a §8.6 (34.999,99 / 35.000,00 / 35.000,01 / 35.000,01 en una base / 35.000,00 en individual / 23.000,01 en conjunta) y §9.1 a §9.10 (0,00; 0,01; 49,99; 50,00; 50,01; 1.000,00; 30,00 y 1.000,00 sin reglamento; −10,00 y −0,01 acotados en 0,00). Las cuantías son un importe fijo de 75 euros y un techo de 50 euros: no hay producto, división ni redondeo que pueda explicar una diferencia de un céntimo. Lo único corregido en el fichero son tres referencias cruzadas de la prosa (§1.4 apuntaba a §8.4 y §8.5 cuando la exclusividad la fijan §8.5 y §8.6; §1.5 citaba §6.5 y §6.6 cuando el caso que separa «suma» de «cada base» es §6.6; §1.9 citaba §7.1 y §7.2 cuando los casos con dos y tres requisitos fallando son §5.1 y §5.2); ningún valor esperado ni ninguna entrada ha cambiado.",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -105,6 +110,12 @@
       "summary": "El precepto exige abonos «de carácter unipersonal y nominal, incluidas las cuotas para el uso de sistemas públicos de alquiler de bicicletas», pero el contrato solo recibe transport_pass_expenses: el llamador debe haber calificado ya el gasto como deducible y excluido los abonos no nominales o compartidos. §9.3 a §9.6 prueban el techo con gasto ya calificado. Se cierra documentando en la cabecera del scope esa precondición del llamador, para que no se pase el total de gastos de transporte sin filtrar.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "110-14 y 110-20",
+      "summary": "La verificación ciega devolvió «0 fallidos de 0 (—)» en los tres backends y ese veredicto no es un desacuerdo de valores: es que el fichero que se ejecutó no era este. `clerk test` sobre un `.catala_en.md` del directorio de tests sin ningún `#[test]` imprime «NO TESTS WERE RUN» sin cuadro de cifras, y el cruce (`scripts/cross_check_wave2.py` §`backend_result`) lo convierte en 0 pasados, 0 fallidos y ratio «—». El fichero del Oracle que viaja en las ramas del Coder —`wave2/W2-AR-10/coder` y `coder-r2`, que no lo tocan— sigue siendo el esqueleto de 5 líneas con «Pendiente.», así que cualquier ejecución que no fusione la rama del Oracle, o que pruebe el fichero en el worktree del Coder, mide el esqueleto. Con las dos ramas fusionadas sobre 3a0c66c (worktree temporal, coder-r2 + esta rama) el mismo fichero da 36 de 36 en verde en c, ocaml y python, y el módulo coincide con el Oracle en los 36 casos. Hace falta una decisión de protocolo, de ahí el `needs_adr`: (a) que un veredicto de «0 de 0» o de «NO TESTS WERE RUN» sea un error duro del cruce y no un aprobado silencioso, y (b) que el cruce fije el fichero que entrega la rama del Oracle (y falle si el que encuentra es el esqueleto) en vez de leer el del árbol base. Sin ese cambio, este mismo 0 de 0 se repetirá en cada ticket de la oleada y una entrega vacía pasaría por verde. No toca a ningún valor del fichero: los 36 se sostienen sobre el BOE y ningún caso se ha adaptado a la implementación.",
+      "severity": "media",
+      "needs_adr": true
     }
   ],
   "checks_run": [
@@ -129,8 +140,28 @@
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test'",
-      "status": "skipped",
+      "command": "git worktree add --detach /tmp/w2ar10-xcheck wave2/W2-AR-10/oracle-r2 && git merge --no-ff --no-edit wave2/W2-AR-10/coder-r2 (cruce de las dos ramas, sin abrir el módulo del Coder)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend python --color=never src/ccaa/tests/test_aragon_senior_and_transport_deductions_oracle.catala_en.md (en /tmp/w2ar10-xcheck)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml --color=never src/ccaa/tests/test_aragon_senior_and_transport_deductions_oracle.catala_en.md (en /tmp/w2ar10-xcheck)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend c --color=never src/ccaa/tests/test_aragon_senior_and_transport_deductions_oracle.catala_en.md (en /tmp/w2ar10-xcheck)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "reproducción del diagnóstico: clerk test --backend python sobre un fichero del directorio de tests sin `#[test]` responde «NO TESTS WERE RUN» sin cuadro de cifras, que es la salida que el cruce convierte en «0 fallidos de 0 (—)»",
+      "status": "ok",
       "duration_seconds": null
     }
   ]

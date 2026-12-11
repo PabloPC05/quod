@@ -61,10 +61,10 @@ familiares […] se realizará atendiendo a la situación existente en la fecha 
    bases imponibles **igual** al umbral da derecho a la deducción y el céntimo de exceso la retira.
 4. **Los dos umbrales son excluyentes por modalidad de declaración:** 23.000 euros en
    `Individual` y 35.000 euros en `Joint`. El de la conjunta no sirve en la individual ni al revés;
-   los casos §8.4 y §8.5 fijan esa exclusividad.
+   los casos §8.5 y §8.6 fijan esa exclusividad.
 5. **La suma es de las dos bases, no de cada base.** La letra b) manda comparar «la cantidad
    resultante de la suma de la base imponible general y la base imponible del ahorro», así que dos
-   bases cada una por debajo del umbral pueden retirar la deducción (§6.5 y §6.6).
+   bases cada una por debajo del umbral pueden retirar la deducción (§6.6).
 6. **Art. 110-20 es una deducción del importe del gasto con un techo:** `min(gastos, $50.00)`.
    «con el límite de 50 euros» deja el importe en `$50.00` exactos en el techo y solo recorta por
    encima; el importe gastado por debajo del techo se deduce íntegro, céntimo a céntimo.
@@ -78,7 +78,7 @@ familiares […] se realizará atendiendo a la situación existente en la fecha 
 9. **No hay `label` ni `exception` que encadenar en ninguno de los dos scopes.** Los requisitos de
    la letra a), de la letra b) y de la vigencia del reglamento son condiciones acumulativas del
    derecho, sin prelación entre ellas: el orden en que fallen no cambia el resultado, que es
-   `$0.00` en todos los casos (§7.1 y §7.2 lo prueban con dos y con tres condiciones fallando a la
+   `$0.00` en todos los casos (§5.1 y §5.2 lo prueban con dos y con tres condiciones fallando a la
    vez). Tampoco hay escala autonómica en juego: estos dos preceptos no se aplican sobre la base
    liquidable ni sobre la cuota íntegra de la escala del art. 2 del Decreto Legislativo 1/2005,
    sino que restan una cuantía fija o el importe de un gasto, de modo que los tramos de la escala y
