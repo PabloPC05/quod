@@ -133,7 +133,7 @@ scope Test_W2IB04_1_6_Tramo_Quince_Sobre_El_Tope:
   definition result.savings_tax_base equals $0
   definition result.filing_mode equals Individual
   definition result.requirements_met equals true
-  # El 15 % de 3.533,40 son 530,01 euros y el tope de 530 euros los recorta: `Money.min`.
+  # El 15 % de 3.533,40 son 530,01 euros y el tope de 530 euros los recorta: el punto `u + 0.01` del tope vale $530.01 y `Money.min` lo deja en el tope.
   assertion result.primary_residence_rent_deduction = $530.00
 ```
 ```catala
@@ -205,7 +205,7 @@ scope Test_W2IB04_1_10_Tramo_Veinte_Sobre_El_Tope:
   definition result.savings_tax_base equals $0
   definition result.filing_mode equals Individual
   definition result.requirements_met equals true
-  # El 20 % de 3.250,05 son 650,01 euros y el tope de 650 los recorta.
+  # El 20 % de 3.250,05 son 650,01 euros y el tope de 650 los recorta: el punto `u + 0.01` del tope vale $650.01 y la deducción se queda en el tope.
   assertion result.primary_residence_rent_deduction = $650.00
 ```
 ```catala
@@ -1051,7 +1051,7 @@ scope Test_W2IB04_2_6_Tope_Sobre_El_Tope:
   definition result.savings_tax_base equals $0
   definition result.filing_mode equals Individual
   definition result.requirements_met equals true
-  # El 15 % de 2.933,40 son 440,01 euros y el tope de 440 los recorta.
+  # El 15 % de 2.933,40 son 440,01 euros y el tope de 440 los recorta: el punto `u + 0.01` del tope vale $440.01 y la deducción se queda en el tope.
   assertion result.job_relocation_rent_deduction = $440.00
 ```
 ```catala
