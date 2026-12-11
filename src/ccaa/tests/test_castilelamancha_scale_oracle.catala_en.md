@@ -85,15 +85,15 @@ adelante» al 22,50 %, mientras que el art. 63.1 tiene un quinto tramo de 240.00
 300.000,00, con cuota íntegra 62.950,75) y un sexto «En adelante» al 24,50 %. No es una errata
 autonómica: es competencia de la Comunidad (art. 74.1.1.º LIRPF) y por eso los casos usan solo el art.
 13 bis. La diferencia se ve en una base por encima de 300.000,00 y el caso
-`Test_CastillaLaMancha_Oracle_General_Scale_Base_400000_00_Open_Bracket` la fija: con el art. 13 bis la
+`Test_CastileLaMancha_Oracle_General_Scale_Base_400000_00_Open_Bracket` la fija: con el art. 13 bis la
 cuota es 84.923,50 y con la escala estatal sería 86.923,50.
 
 ```catala
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Art_13_Bis_Table_Transcription:
+declaration scope Test_CastileLaMancha_Oracle_Art_13_Bis_Table_Transcription:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Art_13_Bis_Table_Transcription:
+scope Test_CastileLaMancha_Oracle_Art_13_Bis_Table_Transcription:
   definition result.general_taxable_base equals $0.00
   definition result.regional_personal_and_family_allowance equals $0.00
   definition result.regional_minimum_in_general_base equals $0.00
@@ -108,10 +108,10 @@ scope Test_CastillaLaMancha_Oracle_Art_13_Bis_Table_Transcription:
   ]
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Art_76_Table_Transcription:
+declaration scope Test_CastileLaMancha_Oracle_Art_76_Table_Transcription:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Art_76_Table_Transcription:
+scope Test_CastileLaMancha_Oracle_Art_76_Table_Transcription:
   definition result.savings_taxable_base equals $0.00
   definition result.regional_minimum_in_savings_base equals $0.00
   assertion result.regional_savings_scale = [
@@ -134,10 +134,10 @@ puede exceder su todo.
 
 ```catala
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Minimum_Split_General_Base_Above_Minimum:
+declaration scope Test_CastileLaMancha_Oracle_Minimum_Split_General_Base_Above_Minimum:
   output result scope CastileLaMancha_scale.CastileLaManchaMinimumAllocation
 
-scope Test_CastillaLaMancha_Oracle_Minimum_Split_General_Base_Above_Minimum:
+scope Test_CastileLaMancha_Oracle_Minimum_Split_General_Base_Above_Minimum:
   # 30.000 > 5.550: el mínimo entero es parte de la base general (párrafo primero).
   definition result.general_taxable_base equals $30,000.00
   definition result.savings_taxable_base equals $20,000.00
@@ -146,10 +146,10 @@ scope Test_CastillaLaMancha_Oracle_Minimum_Split_General_Base_Above_Minimum:
   assertion result.regional_minimum_in_savings_base = $0.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Minimum_Split_General_Base_Below_Minimum:
+declaration scope Test_CastileLaMancha_Oracle_Minimum_Split_General_Base_Below_Minimum:
   output result scope CastileLaMancha_scale.CastileLaManchaMinimumAllocation
 
-scope Test_CastillaLaMancha_Oracle_Minimum_Split_General_Base_Below_Minimum:
+scope Test_CastileLaMancha_Oracle_Minimum_Split_General_Base_Below_Minimum:
   # 2.000 < 5.550: 2.000 en la general y 5.550 - 2.000 = 3.550 en la del ahorro.
   definition result.general_taxable_base equals $2,000.00
   definition result.savings_taxable_base equals $10,000.00
@@ -158,10 +158,10 @@ scope Test_CastillaLaMancha_Oracle_Minimum_Split_General_Base_Below_Minimum:
   assertion result.regional_minimum_in_savings_base = $3,550.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Minimum_Split_Without_General_Base:
+declaration scope Test_CastileLaMancha_Oracle_Minimum_Split_Without_General_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaMinimumAllocation
 
-scope Test_CastillaLaMancha_Oracle_Minimum_Split_Without_General_Base:
+scope Test_CastileLaMancha_Oracle_Minimum_Split_Without_General_Base:
   # Sin base general, el mínimo va íntegro a la base del ahorro (párrafo tercero).
   definition result.general_taxable_base equals $0.00
   definition result.savings_taxable_base equals $10,000.00
@@ -170,10 +170,10 @@ scope Test_CastillaLaMancha_Oracle_Minimum_Split_Without_General_Base:
   assertion result.regional_minimum_in_savings_base = $5,550.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Minimum_Split_General_Base_Equals_Minimum:
+declaration scope Test_CastileLaMancha_Oracle_Minimum_Split_General_Base_Equals_Minimum:
   output result scope CastileLaMancha_scale.CastileLaManchaMinimumAllocation
 
-scope Test_CastillaLaMancha_Oracle_Minimum_Split_General_Base_Equals_Minimum:
+scope Test_CastileLaMancha_Oracle_Minimum_Split_General_Base_Equals_Minimum:
   # Base general igual al mínimo: los dos primeros párrafos dan el mismo reparto, 5.550 y 0.
   definition result.general_taxable_base equals $5,550.00
   definition result.savings_taxable_base equals $10,000.00
@@ -182,10 +182,10 @@ scope Test_CastillaLaMancha_Oracle_Minimum_Split_General_Base_Equals_Minimum:
   assertion result.regional_minimum_in_savings_base = $0.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Minimum_Split_General_Base_One_Cent_Below_Minimum:
+declaration scope Test_CastileLaMancha_Oracle_Minimum_Split_General_Base_One_Cent_Below_Minimum:
   output result scope CastileLaMancha_scale.CastileLaManchaMinimumAllocation
 
-scope Test_CastillaLaMancha_Oracle_Minimum_Split_General_Base_One_Cent_Below_Minimum:
+scope Test_CastileLaMancha_Oracle_Minimum_Split_General_Base_One_Cent_Below_Minimum:
   # Frontera del párrafo segundo en u = $5,550.00, un céntimo por debajo: el resto es 0,01.
   definition result.general_taxable_base equals $5,549.99
   definition result.savings_taxable_base equals $10,000.00
@@ -194,10 +194,10 @@ scope Test_CastillaLaMancha_Oracle_Minimum_Split_General_Base_One_Cent_Below_Min
   assertion result.regional_minimum_in_savings_base = $0.01
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Minimum_Split_Savings_Base_Below_Remainder:
+declaration scope Test_CastileLaMancha_Oracle_Minimum_Split_Savings_Base_Below_Remainder:
   output result scope CastileLaMancha_scale.CastileLaManchaMinimumAllocation
 
-scope Test_CastillaLaMancha_Oracle_Minimum_Split_Savings_Base_Below_Remainder:
+scope Test_CastileLaMancha_Oracle_Minimum_Split_Savings_Base_Below_Remainder:
   # 5.550 - 1.000 = 4.550 de resto, pero la base del ahorro solo tiene 2.000: el mínimo no
   # puede formar parte de una base por más de su importe.
   definition result.general_taxable_base equals $1,000.00
@@ -207,10 +207,10 @@ scope Test_CastillaLaMancha_Oracle_Minimum_Split_Savings_Base_Below_Remainder:
   assertion result.regional_minimum_in_savings_base = $2,000.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Minimum_Split_Savings_Base_Equals_Remainder:
+declaration scope Test_CastileLaMancha_Oracle_Minimum_Split_Savings_Base_Equals_Remainder:
   output result scope CastileLaMancha_scale.CastileLaManchaMinimumAllocation
 
-scope Test_CastillaLaMancha_Oracle_Minimum_Split_Savings_Base_Equals_Remainder:
+scope Test_CastileLaMancha_Oracle_Minimum_Split_Savings_Base_Equals_Remainder:
   # 5.550 - 1.000 = 4.550 y la base del ahorro es exactamente 4.550: el resto cabe entero.
   definition result.general_taxable_base equals $1,000.00
   definition result.savings_taxable_base equals $4,550.00
@@ -219,10 +219,10 @@ scope Test_CastillaLaMancha_Oracle_Minimum_Split_Savings_Base_Equals_Remainder:
   assertion result.regional_minimum_in_savings_base = $4,550.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Minimum_Split_Without_Any_Base:
+declaration scope Test_CastileLaMancha_Oracle_Minimum_Split_Without_Any_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaMinimumAllocation
 
-scope Test_CastillaLaMancha_Oracle_Minimum_Split_Without_Any_Base:
+scope Test_CastileLaMancha_Oracle_Minimum_Split_Without_Any_Base:
   definition result.general_taxable_base equals $0.00
   definition result.savings_taxable_base equals $0.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -230,10 +230,10 @@ scope Test_CastillaLaMancha_Oracle_Minimum_Split_Without_Any_Base:
   assertion result.regional_minimum_in_savings_base = $0.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Minimum_Split_Without_Minimum:
+declaration scope Test_CastileLaMancha_Oracle_Minimum_Split_Without_Minimum:
   output result scope CastileLaMancha_scale.CastileLaManchaMinimumAllocation
 
-scope Test_CastillaLaMancha_Oracle_Minimum_Split_Without_Minimum:
+scope Test_CastileLaMancha_Oracle_Minimum_Split_Without_Minimum:
   definition result.general_taxable_base equals $30,000.00
   definition result.savings_taxable_base equals $20,000.00
   definition result.regional_personal_and_family_allowance equals $0.00
@@ -246,10 +246,10 @@ LIRPF) y en el mínimo autonómico obra como base general nula, con el mínimo �
 
 ```catala
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Minimum_Split_Negative_General_Base:
+declaration scope Test_CastileLaMancha_Oracle_Minimum_Split_Negative_General_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaMinimumAllocation
 
-scope Test_CastillaLaMancha_Oracle_Minimum_Split_Negative_General_Base:
+scope Test_CastileLaMancha_Oracle_Minimum_Split_Negative_General_Base:
   definition result.general_taxable_base equals -$5,000.00
   definition result.savings_taxable_base equals $10,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -257,10 +257,10 @@ scope Test_CastillaLaMancha_Oracle_Minimum_Split_Negative_General_Base:
   assertion result.regional_minimum_in_savings_base = $5,550.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Minimum_Split_Negative_Savings_Base:
+declaration scope Test_CastileLaMancha_Oracle_Minimum_Split_Negative_Savings_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaMinimumAllocation
 
-scope Test_CastillaLaMancha_Oracle_Minimum_Split_Negative_Savings_Base:
+scope Test_CastileLaMancha_Oracle_Minimum_Split_Negative_Savings_Base:
   # Base general -1.500,00 (párrafo tercero del art. 56.2) y base del ahorro -800,00: el mínimo
   # de 4.000,00 pasa íntegro al ahorro y la parte que cabe en una base negativa es 0,00; con solo
   # el recorte superior el importe sería -800,00.
@@ -297,10 +297,10 @@ Umbrales `$0.00`, `$12,450.00`, `$20,200.00`, `$35,200.00` y `$60,000.00`; cada 
 
 ```catala
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_0_00:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_0_00:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_0_00:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_0_00:
   definition result.general_taxable_base equals $0.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $0.00
@@ -309,10 +309,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_0_00:
   assertion result.regional_general_gross_tax = $0.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_0_01:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_0_01:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_0_01:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_0_01:
   # 0,01 × 9,5 % = 0,00095 € → las dos escalas dan $0.00: no hay cuota por debajo del céntimo.
   definition result.general_taxable_base equals $0.01
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -322,10 +322,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_0_01:
   assertion result.regional_general_gross_tax = $0.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_12450_00_minus_001:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_12450_00_minus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_12450_00_minus_001:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_12450_00_minus_001:
   definition result.general_taxable_base equals $12,449.99
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -334,10 +334,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_12450_00_minus_001:
   assertion result.regional_general_gross_tax = $655.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_12450_00:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_12450_00:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_12450_00:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_12450_00:
   definition result.general_taxable_base equals $12,450.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -346,10 +346,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_12450_00:
   assertion result.regional_general_gross_tax = $655.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_12450_00_plus_001:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_12450_00_plus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_12450_00_plus_001:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_12450_00_plus_001:
   definition result.general_taxable_base equals $12,450.01
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -358,10 +358,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_12450_00_plus_001:
   assertion result.regional_general_gross_tax = $655.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_20200_00_minus_001:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_20200_00_minus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_20200_00_minus_001:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_20200_00_minus_001:
   definition result.general_taxable_base equals $20,199.99
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -370,10 +370,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_20200_00_minus_001:
   assertion result.regional_general_gross_tax = $1,585.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_20200_00:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_20200_00:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_20200_00:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_20200_00:
   definition result.general_taxable_base equals $20,200.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -382,10 +382,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_20200_00:
   assertion result.regional_general_gross_tax = $1,585.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_20200_00_plus_001:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_20200_00_plus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_20200_00_plus_001:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_20200_00_plus_001:
   definition result.general_taxable_base equals $20,200.01
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -394,10 +394,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_20200_00_plus_001:
   assertion result.regional_general_gross_tax = $1,585.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_35200_00_minus_001:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_35200_00_minus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_35200_00_minus_001:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_35200_00_minus_001:
   definition result.general_taxable_base equals $35,199.99
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -406,10 +406,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_35200_00_minus_001:
   assertion result.regional_general_gross_tax = $3,835.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_35200_00:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_35200_00:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_35200_00:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_35200_00:
   definition result.general_taxable_base equals $35,200.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -418,10 +418,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_35200_00:
   assertion result.regional_general_gross_tax = $3,835.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_35200_00_plus_001:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_35200_00_plus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_35200_00_plus_001:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_35200_00_plus_001:
   definition result.general_taxable_base equals $35,200.01
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -430,10 +430,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_35200_00_plus_001:
   assertion result.regional_general_gross_tax = $3,835.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_60000_00_minus_001:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_60000_00_minus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_60000_00_minus_001:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_60000_00_minus_001:
   definition result.general_taxable_base equals $59,999.99
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -442,10 +442,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_60000_00_minus_001:
   assertion result.regional_general_gross_tax = $8,423.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_60000_00:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_60000_00:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_60000_00:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_60000_00:
   definition result.general_taxable_base equals $60,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -454,10 +454,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_60000_00:
   assertion result.regional_general_gross_tax = $8,423.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_60000_00_plus_001:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_60000_00_plus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_60000_00_plus_001:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_60000_00_plus_001:
   definition result.general_taxable_base equals $60,000.01
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -466,10 +466,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_60000_00_plus_001:
   assertion result.regional_general_gross_tax = $8,423.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_100000_00_Open_Bracket:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_100000_00_Open_Bracket:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_100000_00_Open_Bracket:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_100000_00_Open_Bracket:
   # Tramo «En adelante» al 22,50 %: 8.950,75 + 40.000 × 22,50 % = 17.950,75; - 527,25 = 17.423,50.
   definition result.general_taxable_base equals $100,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -479,10 +479,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_Base_100000_00_Open_Bracket:
   assertion result.regional_general_gross_tax = $17,423.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_Base_400000_00_Open_Bracket:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_Base_400000_00_Open_Bracket:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_Base_400000_00_Open_Bracket:
+scope Test_CastileLaMancha_Oracle_General_Scale_Base_400000_00_Open_Bracket:
   # El quinto tramo del art. 13 bis es «En adelante» al 22,50 %: 8.950,75 + 340.000 × 22,50 % =
   # 8.950,75 + 76.500,00 = 85.450,75; - 527,25 = 84.923,50. Con la escala estatal del art. 63.1
   # (62.950,75 hasta 300.000,00 y 24,50 % por encima) la cuota sería 86.923,50: el caso distingue
@@ -504,10 +504,10 @@ cuota queda en cero; tomar el mínimo total daría una cuota negativa, que el ar
 
 ```catala
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_General_Base_Equals_Minimum:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_General_Base_Equals_Minimum:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_General_Base_Equals_Minimum:
+scope Test_CastileLaMancha_Oracle_General_Scale_General_Base_Equals_Minimum:
   # Escala(5.550) - escala(5.550) = 527,25 - 527,25 = 0,00; el tipo medio es 0,00 / 5.550.
   definition result.general_taxable_base equals $5,550.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -518,10 +518,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_General_Base_Equals_Minimum:
   assertion result.regional_general_average_tax_rate = Present content 0.0
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_General_Scale_General_Base_Below_Minimum:
+declaration scope Test_CastileLaMancha_Oracle_General_Scale_General_Base_Below_Minimum:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_General_Scale_General_Base_Below_Minimum:
+scope Test_CastileLaMancha_Oracle_General_Scale_General_Base_Below_Minimum:
   # Base 2.000 con mínimo de 5.550: la parte del mínimo en la base general es 2.000 (art. 56.2)
   # y escala(2.000) - escala(2.000) = 190,00 - 190,00 = 0,00.
   definition result.general_taxable_base equals $2,000.00
@@ -532,10 +532,10 @@ scope Test_CastillaLaMancha_Oracle_General_Scale_General_Base_Below_Minimum:
   assertion result.regional_general_gross_tax = $0.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_12450_00:
+declaration scope Test_CastileLaMancha_Oracle_Average_Rate_Base_12450_00:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_12450_00:
+scope Test_CastileLaMancha_Oracle_Average_Rate_Base_12450_00:
   # 655,50 / 12.450,00 = 0,0526506... → 0,0527 (cuatro decimales de fracción, ADR 003 §3.e.2).
   definition result.general_taxable_base equals $12,450.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -545,10 +545,10 @@ scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_12450_00:
   assertion result.regional_general_average_tax_rate = Present content 0.0527
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_20200_00:
+declaration scope Test_CastileLaMancha_Oracle_Average_Rate_Base_20200_00:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_20200_00:
+scope Test_CastileLaMancha_Oracle_Average_Rate_Base_20200_00:
   # 1.585,50 / 20.200,00 = 0,0784901... → 0,0785.
   definition result.general_taxable_base equals $20,200.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -558,10 +558,10 @@ scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_20200_00:
   assertion result.regional_general_average_tax_rate = Present content 0.0785
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_35200_00:
+declaration scope Test_CastileLaMancha_Oracle_Average_Rate_Base_35200_00:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_35200_00:
+scope Test_CastileLaMancha_Oracle_Average_Rate_Base_35200_00:
   # 3.835,50 / 35.200,00 = 0,1089630... → 0,109 (que es 0,1090 con los cuatro decimales).
   definition result.general_taxable_base equals $35,200.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -571,10 +571,10 @@ scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_35200_00:
   assertion result.regional_general_average_tax_rate = Present content 0.109
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_60000_00:
+declaration scope Test_CastileLaMancha_Oracle_Average_Rate_Base_60000_00:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_60000_00:
+scope Test_CastileLaMancha_Oracle_Average_Rate_Base_60000_00:
   # 8.423,50 / 60.000,00 = 0,1403916... → 0,1404.
   definition result.general_taxable_base equals $60,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -584,10 +584,10 @@ scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_60000_00:
   assertion result.regional_general_average_tax_rate = Present content 0.1404
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_100000_00:
+declaration scope Test_CastileLaMancha_Oracle_Average_Rate_Base_100000_00:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Average_Rate_Base_100000_00:
+scope Test_CastileLaMancha_Oracle_Average_Rate_Base_100000_00:
   # 17.423,50 / 100.000,00 = 0,174235 → 0,1742.
   definition result.general_taxable_base equals $100,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -603,10 +603,10 @@ inferior del umbral `$0` del ticket.
 
 ```catala
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Average_Rate_Without_General_Base:
+declaration scope Test_CastileLaMancha_Oracle_Average_Rate_Without_General_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Average_Rate_Without_General_Base:
+scope Test_CastileLaMancha_Oracle_Average_Rate_Without_General_Base:
   definition result.general_taxable_base equals $0.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $0.00
@@ -647,10 +647,10 @@ es `escala($1,980.00) = 1.980 × 9,5 % = $188.10`.
 
 ```catala
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Food_Annuities_Specialty_Applies:
+declaration scope Test_CastileLaMancha_Oracle_Food_Annuities_Specialty_Applies:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Food_Annuities_Specialty_Applies:
+scope Test_CastileLaMancha_Oracle_Food_Annuities_Specialty_Applies:
   definition result.general_taxable_base equals $40,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -659,10 +659,10 @@ scope Test_CastillaLaMancha_Oracle_Food_Annuities_Specialty_Applies:
   assertion result.regional_general_gross_tax = $3,817.40
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Food_Annuities_Not_Applicable_With_Descendants_Allowance:
+declaration scope Test_CastileLaMancha_Oracle_Food_Annuities_Not_Applicable_With_Descendants_Allowance:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Food_Annuities_Not_Applicable_With_Descendants_Allowance:
+scope Test_CastileLaMancha_Oracle_Food_Annuities_Not_Applicable_With_Descendants_Allowance:
   # Primer prevalente de la cadena: el art. 75 exige que los hijos no tengan derecho al mínimo del
   # art. 58; si lo tienen, la regla general del art. 74.1 prevalece y la especialidad no entra.
   definition result.general_taxable_base equals $40,000.00
@@ -673,10 +673,10 @@ scope Test_CastillaLaMancha_Oracle_Food_Annuities_Not_Applicable_With_Descendant
   assertion result.regional_general_gross_tax = $4,723.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Food_Annuities_Not_Applicable_Equals_General_Base:
+declaration scope Test_CastileLaMancha_Oracle_Food_Annuities_Not_Applicable_Equals_General_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Food_Annuities_Not_Applicable_Equals_General_Base:
+scope Test_CastileLaMancha_Oracle_Food_Annuities_Not_Applicable_Equals_General_Base:
   # Segundo prevalente: las anualidades deben ser «inferiores» a la base; con igualdad no aplica.
   definition result.general_taxable_base equals $40,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -686,10 +686,10 @@ scope Test_CastillaLaMancha_Oracle_Food_Annuities_Not_Applicable_Equals_General_
   assertion result.regional_general_gross_tax = $4,723.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Food_Annuities_Not_Applicable_Above_General_Base:
+declaration scope Test_CastileLaMancha_Oracle_Food_Annuities_Not_Applicable_Above_General_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Food_Annuities_Not_Applicable_Above_General_Base:
+scope Test_CastileLaMancha_Oracle_Food_Annuities_Not_Applicable_Above_General_Base:
   definition result.general_taxable_base equals $40,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -698,10 +698,10 @@ scope Test_CastillaLaMancha_Oracle_Food_Annuities_Not_Applicable_Above_General_B
   assertion result.regional_general_gross_tax = $4,723.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Food_Annuities_Applicable_One_Cent_Below_General_Base:
+declaration scope Test_CastileLaMancha_Oracle_Food_Annuities_Applicable_One_Cent_Below_General_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Food_Annuities_Applicable_One_Cent_Below_General_Base:
+scope Test_CastileLaMancha_Oracle_Food_Annuities_Applicable_One_Cent_Below_General_Base:
   definition result.general_taxable_base equals $40,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
   definition result.regional_minimum_in_general_base equals $5,550.00
@@ -710,10 +710,10 @@ scope Test_CastillaLaMancha_Oracle_Food_Annuities_Applicable_One_Cent_Below_Gene
   assertion result.regional_general_gross_tax = $4,535.40
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Food_Annuities_Zero_Amount:
+declaration scope Test_CastileLaMancha_Oracle_Food_Annuities_Zero_Amount:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Food_Annuities_Zero_Amount:
+scope Test_CastileLaMancha_Oracle_Food_Annuities_Zero_Amount:
   # Sin anualidades que gravar aparte no hay especialidad: la cuota es la del art. 74.1.
   definition result.general_taxable_base equals $40,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -723,10 +723,10 @@ scope Test_CastillaLaMancha_Oracle_Food_Annuities_Zero_Amount:
   assertion result.regional_general_gross_tax = $4,723.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Food_Annuities_Quota_Never_Negative:
+declaration scope Test_CastileLaMancha_Oracle_Food_Annuities_Quota_Never_Negative:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Food_Annuities_Quota_Never_Negative:
+scope Test_CastileLaMancha_Oracle_Food_Annuities_Quota_Never_Negative:
   definition result.general_taxable_base equals $1,000.00
   definition result.regional_personal_and_family_allowance equals $1,000.00
   definition result.regional_minimum_in_general_base equals $1,000.00
@@ -735,10 +735,10 @@ scope Test_CastillaLaMancha_Oracle_Food_Annuities_Quota_Never_Negative:
   assertion result.regional_general_gross_tax = $0.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Food_Annuities_Subtraction_Base_Includes_1980:
+declaration scope Test_CastileLaMancha_Oracle_Food_Annuities_Subtraction_Base_Includes_1980:
   output result scope CastileLaMancha_scale.CastileLaManchaGeneralScale
 
-scope Test_CastillaLaMancha_Oracle_Food_Annuities_Subtraction_Base_Includes_1980:
+scope Test_CastileLaMancha_Oracle_Food_Annuities_Subtraction_Base_Includes_1980:
   # Sin mínimo autonómico la minoración del art. 75 es escala(1.980,00) = 188,10, el valor
   # exacto del incremento que el precepto añade a la parte del mínimo en la base general.
   definition result.general_taxable_base equals $40,000.00
@@ -770,156 +770,156 @@ se mueve alrededor del límite.
 
 ```catala
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_0_00:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_0_00:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_0_00:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_0_00:
   definition result.savings_taxable_base equals $0.00
   definition result.regional_minimum_in_savings_base equals $0.00
   assertion result.regional_savings_gross_tax = $0.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_0_01:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_0_01:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_0_01:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_0_01:
   # 0,01 × 9,5 % = 0,00095 € → 0,00 en las dos escalas: la cuota no llega al céntimo.
   definition result.savings_taxable_base equals $0.01
   definition result.regional_minimum_in_savings_base equals $0.01
   assertion result.regional_savings_gross_tax = $0.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_6000_00_minus_001:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_6000_00_minus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_6000_00_minus_001:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_6000_00_minus_001:
   definition result.savings_taxable_base equals $5,999.99
   definition result.regional_minimum_in_savings_base equals $5,550.00
   assertion result.regional_savings_gross_tax = $42.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_6000_00:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_6000_00:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_6000_00:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_6000_00:
   definition result.savings_taxable_base equals $6,000.00
   definition result.regional_minimum_in_savings_base equals $5,550.00
   assertion result.regional_savings_gross_tax = $42.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_6000_00_plus_001:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_6000_00_plus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_6000_00_plus_001:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_6000_00_plus_001:
   definition result.savings_taxable_base equals $6,000.01
   definition result.regional_minimum_in_savings_base equals $5,550.00
   assertion result.regional_savings_gross_tax = $42.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_50000_00_minus_001:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_50000_00_minus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_50000_00_minus_001:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_50000_00_minus_001:
   definition result.savings_taxable_base equals $49,999.99
   definition result.regional_minimum_in_savings_base equals $5,550.00
   assertion result.regional_savings_gross_tax = $4,662.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_50000_00:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_50000_00:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_50000_00:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_50000_00:
   definition result.savings_taxable_base equals $50,000.00
   definition result.regional_minimum_in_savings_base equals $5,550.00
   assertion result.regional_savings_gross_tax = $4,662.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_50000_00_plus_001:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_50000_00_plus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_50000_00_plus_001:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_50000_00_plus_001:
   definition result.savings_taxable_base equals $50,000.01
   definition result.regional_minimum_in_savings_base equals $5,550.00
   assertion result.regional_savings_gross_tax = $4,662.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_200000_00_minus_001:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_200000_00_minus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_200000_00_minus_001:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_200000_00_minus_001:
   definition result.savings_taxable_base equals $199,999.99
   definition result.regional_minimum_in_savings_base equals $5,550.00
   assertion result.regional_savings_gross_tax = $21,912.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_200000_00:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_200000_00:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_200000_00:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_200000_00:
   definition result.savings_taxable_base equals $200,000.00
   definition result.regional_minimum_in_savings_base equals $5,550.00
   assertion result.regional_savings_gross_tax = $21,912.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_200000_00_plus_001:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_200000_00_plus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_200000_00_plus_001:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_200000_00_plus_001:
   definition result.savings_taxable_base equals $200,000.01
   definition result.regional_minimum_in_savings_base equals $5,550.00
   assertion result.regional_savings_gross_tax = $21,912.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_300000_00_minus_001:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_300000_00_minus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_300000_00_minus_001:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_300000_00_minus_001:
   definition result.savings_taxable_base equals $299,999.99
   definition result.regional_minimum_in_savings_base equals $5,550.00
   assertion result.regional_savings_gross_tax = $35,412.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_300000_00:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_300000_00:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_300000_00:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_300000_00:
   definition result.savings_taxable_base equals $300,000.00
   definition result.regional_minimum_in_savings_base equals $5,550.00
   assertion result.regional_savings_gross_tax = $35,412.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_300000_00_plus_001:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_300000_00_plus_001:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_300000_00_plus_001:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_300000_00_plus_001:
   definition result.savings_taxable_base equals $300,000.01
   definition result.regional_minimum_in_savings_base equals $5,550.00
   assertion result.regional_savings_gross_tax = $35,412.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_400000_00_Open_Bracket:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_400000_00_Open_Bracket:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Base_400000_00_Open_Bracket:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Base_400000_00_Open_Bracket:
   definition result.savings_taxable_base equals $400,000.00
   definition result.regional_minimum_in_savings_base equals $5,550.00
   assertion result.regional_savings_gross_tax = $50,412.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Without_Regional_Minimum:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Without_Regional_Minimum:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Without_Regional_Minimum:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Without_Regional_Minimum:
   # Mínimo autonómico nulo: la cuota es la escala del art. 76.1.º sin minoración (5.190,00).
   definition result.savings_taxable_base equals $50,000.00
   definition result.regional_minimum_in_savings_base equals $0.00
   assertion result.regional_savings_gross_tax = $5,190.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Minimum_Equals_Base:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Minimum_Equals_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Minimum_Equals_Base:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Minimum_Equals_Base:
   # La minoración se aplica a la parte del mínimo en esta base: escala(6.000) - escala(6.000) = 0.
   definition result.savings_taxable_base equals $6,000.00
   definition result.regional_minimum_in_savings_base equals $6,000.00
@@ -932,10 +932,10 @@ la parte del mínimo también en cero, la cuota del ahorro es `$0.00`.
 
 ```catala
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Savings_Scale_Negative_Base:
+declaration scope Test_CastileLaMancha_Oracle_Savings_Scale_Negative_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaSavingsScale
 
-scope Test_CastillaLaMancha_Oracle_Savings_Scale_Negative_Base:
+scope Test_CastileLaMancha_Oracle_Savings_Scale_Negative_Base:
   definition result.savings_taxable_base equals -$1,000.00
   definition result.regional_minimum_in_savings_base equals $0.00
   assertion result.regional_savings_gross_tax = $0.00
@@ -962,10 +962,10 @@ del ahorro, respectivamente».
 
 ```catala
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Gross_Tax_General_And_Savings_Base:
+declaration scope Test_CastileLaMancha_Oracle_Gross_Tax_General_And_Savings_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaGrossTax
 
-scope Test_CastillaLaMancha_Oracle_Gross_Tax_General_And_Savings_Base:
+scope Test_CastileLaMancha_Oracle_Gross_Tax_General_And_Savings_Base:
   definition result.general_taxable_base equals $40,000.00
   definition result.savings_taxable_base equals $10,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -976,10 +976,10 @@ scope Test_CastillaLaMancha_Oracle_Gross_Tax_General_And_Savings_Base:
   assertion result.regional_gross_tax = $5,713.50
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Gross_Tax_General_Base_Below_Minimum:
+declaration scope Test_CastileLaMancha_Oracle_Gross_Tax_General_Base_Below_Minimum:
   output result scope CastileLaMancha_scale.CastileLaManchaGrossTax
 
-scope Test_CastillaLaMancha_Oracle_Gross_Tax_General_Base_Below_Minimum:
+scope Test_CastileLaMancha_Oracle_Gross_Tax_General_Base_Below_Minimum:
   definition result.general_taxable_base equals $2,000.00
   definition result.savings_taxable_base equals $10,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -990,10 +990,10 @@ scope Test_CastillaLaMancha_Oracle_Gross_Tax_General_Base_Below_Minimum:
   assertion result.regional_gross_tax = $652.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Gross_Tax_Without_General_Base:
+declaration scope Test_CastileLaMancha_Oracle_Gross_Tax_Without_General_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaGrossTax
 
-scope Test_CastillaLaMancha_Oracle_Gross_Tax_Without_General_Base:
+scope Test_CastileLaMancha_Oracle_Gross_Tax_Without_General_Base:
   definition result.general_taxable_base equals $0.00
   definition result.savings_taxable_base equals $10,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -1004,10 +1004,10 @@ scope Test_CastillaLaMancha_Oracle_Gross_Tax_Without_General_Base:
   assertion result.regional_gross_tax = $462.75
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Gross_Tax_With_Food_Annuities:
+declaration scope Test_CastileLaMancha_Oracle_Gross_Tax_With_Food_Annuities:
   output result scope CastileLaMancha_scale.CastileLaManchaGrossTax
 
-scope Test_CastillaLaMancha_Oracle_Gross_Tax_With_Food_Annuities:
+scope Test_CastileLaMancha_Oracle_Gross_Tax_With_Food_Annuities:
   definition result.general_taxable_base equals $30,000.00
   definition result.savings_taxable_base equals $20,000.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -1018,10 +1018,10 @@ scope Test_CastillaLaMancha_Oracle_Gross_Tax_With_Food_Annuities:
   assertion result.regional_gross_tax = $4,632.40
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Gross_Tax_Without_Any_Base:
+declaration scope Test_CastileLaMancha_Oracle_Gross_Tax_Without_Any_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaGrossTax
 
-scope Test_CastillaLaMancha_Oracle_Gross_Tax_Without_Any_Base:
+scope Test_CastileLaMancha_Oracle_Gross_Tax_Without_Any_Base:
   definition result.general_taxable_base equals $0.00
   definition result.savings_taxable_base equals $0.00
   definition result.regional_personal_and_family_allowance equals $5,550.00
@@ -1032,10 +1032,10 @@ scope Test_CastillaLaMancha_Oracle_Gross_Tax_Without_Any_Base:
   assertion result.regional_gross_tax = $0.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Gross_Tax_Negative_General_Base:
+declaration scope Test_CastileLaMancha_Oracle_Gross_Tax_Negative_General_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaGrossTax
 
-scope Test_CastillaLaMancha_Oracle_Gross_Tax_Negative_General_Base:
+scope Test_CastileLaMancha_Oracle_Gross_Tax_Negative_General_Base:
   # Clase de entrada `negative_money`: base general negativa (arts. 48.a y 50.3 LIRPF), mínimo
   # íntegro en la base del ahorro y cuota general cero.
   definition result.general_taxable_base equals -$5,000.00
@@ -1054,10 +1054,10 @@ autonómica en la sola cuota general: 3.582,75 (escala de 30.000,00) − 380,00 
 
 ```catala
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_Gross_Tax_Negative_Savings_Base:
+declaration scope Test_CastileLaMancha_Oracle_Gross_Tax_Negative_Savings_Base:
   output result scope CastileLaMancha_scale.CastileLaManchaGrossTax
 
-scope Test_CastillaLaMancha_Oracle_Gross_Tax_Negative_Savings_Base:
+scope Test_CastileLaMancha_Oracle_Gross_Tax_Negative_Savings_Base:
   definition result.general_taxable_base equals $30,000.00
   definition result.savings_taxable_base equals -$1,000.00
   definition result.regional_personal_and_family_allowance equals $4,000.00
@@ -1078,19 +1078,19 @@ módulo son de cinco tramos, así que los dos extremos del recorrido se prueban 
 
 ```catala
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_ProgressiveScale_Empty_List:
+declaration scope Test_CastileLaMancha_Oracle_ProgressiveScale_Empty_List:
   output scale scope Fiscal_math.ProgressiveScale
 
-scope Test_CastillaLaMancha_Oracle_ProgressiveScale_Empty_List:
+scope Test_CastileLaMancha_Oracle_ProgressiveScale_Empty_List:
   definition scale.scale_brackets equals []
   definition scale.base_amount equals $35,200.00
   assertion scale.scale_gross_tax = $0.00
 
 #[test]
-declaration scope Test_CastillaLaMancha_Oracle_ProgressiveScale_Single_Absent_Bracket:
+declaration scope Test_CastileLaMancha_Oracle_ProgressiveScale_Single_Absent_Bracket:
   output scale scope Fiscal_math.ProgressiveScale
 
-scope Test_CastillaLaMancha_Oracle_ProgressiveScale_Single_Absent_Bracket:
+scope Test_CastileLaMancha_Oracle_ProgressiveScale_Single_Absent_Bracket:
   # Un solo tramo desde $0.00 sin techo: la cuota es 22,5 % de la base = 7.920,00.
   definition scale.scale_brackets equals [
     Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Absent -- applicable_rate: 22.5% }

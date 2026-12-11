@@ -105,6 +105,11 @@
       "article": "73",
       "summary": "Casos escritos de CastileLaManchaGrossTax (7): general 40.000 y ahorro 10.000 → 4.723,50 + 990,00 = 5.713,50; 2.000 y 10.000 con mínimo repartido 2.000 / 3.550 → 0,00 + 652,75 = 652,75; 0 y 10.000 → 0,00 + 462,75 = 462,75; 30.000 con anualidades 5.000 y ahorro 20.000 → 2.592,40 + 2.040,00 = 4.632,40; 0 y 0 → 0,00; -5.000 y 10.000 → 0,00 + 462,75; 30.000 y -1.000 con mínimo 4.000 → 3.202,75 + 0,00. Y dos casos sobre Fiscal_math.ProgressiveScale con lista vacía (0,00) y de un solo tramo al 22,5 % (7.920,00).",
       "adr": null
+    },
+    {
+      "article": "13 bis a 76",
+      "summary": "Los 72 scopes de test llevan la marca propia del ticket en el nombre (`Test_CastileLaMancha_Oracle_…`), que es el token de la comunidad tal como lo escribe el identificador del módulo (`CastileLaMancha`, `CastileLaMancha_scale` o `W2CM01`, según `own_markers` de scripts/cross_check_wave2.py). La primera entrega usaba la grafía española `CastillaLaMancha`, que no contiene ninguna de las tres marcas y por eso la verificación ciega la rechazó; el renombrado es solo de nombres: las 145 líneas tocadas son una por cada aparición del prefijo y ningún importe, tipo, límite ni aserción cambia de valor.",
+      "adr": null
     }
   ],
   "open_doubts": [
@@ -166,6 +171,11 @@
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-01 --role oracle (base por defecto 'main': no es una comprobación válida en este worktree —la rama de la tanda arrastra los ficheros de los tickets ya fusionados y la lista de cambios ajenos no es de este rol—, así que se repite con el punto de rama real)",
       "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c 'import cross_check_wave2; cross_check_wave2.oracle_contract_problems(texto, \"W2-CM-01\", \"CastileLaMancha_scale\")' → [] (fichero empieza por `> Using CastileLaMancha_scale` y los 72 scopes llevan marca propia)",
+      "status": "ok",
       "duration_seconds": null
     },
     {
