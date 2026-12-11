@@ -2972,6 +2972,247 @@
       "catala_metadata": "declaration scope AndaluciaCompanyInvestmentDeduction:\n  # Art. 20.1: «una deducción en la cuota íntegra autonómica del impuesto sobre la renta de las\n  # personas físicas del 20% de las cantidades invertidas durante el ejercicio en la adquisición\n  # de acciones o participaciones sociales como consecuencia de acuerdos de constitución de\n  # sociedades o de ampliación de capital», en sociedades anónimas, anónimas laborales, de\n  # responsabilidad limitada, limitadas laborales o cooperativas.\n  # Art. 20.2: «En todo caso, el límite de deducción aplicable será de 4.000 euros anuales».\n  input general_investment_base content money\n  # Art. 20.4: «La deducción prevista en este artículo, con los mismos requisitos de los\n  # apartados anteriores, será del 50%, con un límite de 12.000 euros, en el caso de sociedades\n  # creadas o participadas por universidades o centros de investigación». El límite de 12.000\n  # euros es independiente del de 4.000 euros del apartado 2 (ADR 005 §1).\n  input university_or_research_center_investment_base content money\n  # Art. 20.3 a) a e): participación no superior al 40 por ciento del capital o de los derechos\n  # de voto, mantenimiento de tres años, ausencia de funciones ejecutivas o de dirección,\n  # escritura pública y domicilio y actividad económica en Andalucía con la plantilla exigida:\n  # hechos acreditados del llamador (ADR 003 §4.2).\n  input requirements_met content boolean\n  # Los dos sumandos se arrastran en `decimal`, cada uno con su tope, y se convierten a `money`\n  # una sola vez en la salida (ADR 003 §3.d.1 y ADR 005 §1).\n  internal general_deduction content decimal\n  internal university_or_research_center_deduction content decimal\n  output company_investment_deduction content money",
       "catala_metadata_sha256": "221a885905d3daff382ff2c0a85934c4a0ddb15dc421e12b54803d702584f5a4",
       "scope_count": 1
+    },
+    {
+      "id": "W2-CT-05",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "cataluna",
+      "wave": 2,
+      "title": "Deducciones por alquiler de la vivienda habitual: regla general y víctimas de violencia machista (arts. 612-3 y 612-11)",
+      "module_name": "Catalonia_rent_deductions",
+      "articles": [
+        "Cataluña 612-3",
+        "Cataluña 612-11"
+      ],
+      "module_header": "> Module Catalonia_rent_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "alquiler_vivienda_habitual_art_612_3": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:274-306",
+        "alquiler_victimas_violencia_machista_art_612_11": "sources/ccaa/2026/cataluna/BOE-A-2024-6951.md:386-394"
+      },
+      "scopes": [
+        "CataloniaPrimaryResidenceRentDeduction",
+        "CataloniaGenderViolenceRentDeduction"
+      ],
+      "boundary_thresholds": [
+        "10 %",
+        "20 %",
+        "25 %",
+        "35 años",
+        "183 días",
+        "65 %",
+        "65 años",
+        "$30,000.00",
+        "$45,000.00",
+        "tres ejercicios"
+      ],
+      "threshold_articles": {
+        "10 %": "art. 612-3.1 y 2: «pueden deducir el 10 %»",
+        "20 %": "art. 612-11.1: «puede deducir el 20 %»",
+        "25 %": "art. 612-11.1, párrafo segundo: «se elevan hasta el 25 % y los 1.200 euros»",
+        "35 años": "art. 612-3.1.a), primer guion: «Tener 35 años o menos en la fecha de devengo del impuesto»",
+        "183 días": "art. 612-3.1.a), segundo guion: «Haber estado en paro 183 días o más durante el ejercicio»",
+        "65 %": "art. 612-3.1.a), tercer guion, y art. 612-11.1, párrafo segundo: «grado de discapacidad igual o superior al 65 %»",
+        "65 años": "art. 612-3.1.a), cuarto guion: «Ser viudo o viuda y tener 65 años o más»",
+        "$30,000.00": "art. 612-3.1.b) y art. 612-11.1: «no sea superior a 30.000 euros anuales»",
+        "$45,000.00": "art. 612-3.3: «el de la suma de la base imponible general y del ahorro, menos el mínimo personal y familiar, de la unidad familiar es de 45.000 euros»",
+        "tres ejercicios": "art. 612-11.1, párrafo tercero: «Esta deducción se puede disfrutar como máximo durante tres ejercicios consecutivos»"
+      },
+      "fixed_amounts": [
+        "$500.00",
+        "$1,000.00",
+        "$1,200.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "zero_divisor_fields": [
+        "taxpayers_with_right_for_same_dwelling"
+      ],
+      "produces": [
+        {
+          "scope": "CataloniaPrimaryResidenceRentDeduction",
+          "name": "primary_residence_rent_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CataloniaGenderViolenceRentDeduction",
+          "name": "gender_violence_rent_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "El 10 % y el 20 % (o 25 %) se componen en `decimal` sobre las cantidades satisfechas y se convierten a `money` una sola vez (ADR 003 §3.d.1); el tope y el suelo se aplican después, en `money`, con `Money.min`/`Money.max` (ADR 003 §3.b).",
+        "Art. 612-3, cadena del apartado 5 (ADR 005 §4): el dividendo `min(10 % × gasto total de la vivienda; 1.000 euros)` se calcula en `decimal` —también el tope de 1.000 euros, para no redondear dos veces—, se divide por `taxpayers_with_right_for_same_dwelling` en `decimal` y se convierte a `money` una sola vez; el tope individual de 500 o 1.000 euros se aplica después, en `money`. Caso de control: 6.000 euros de gasto total y dos declarantes del apartado 1 dan 600 / 2 = 300,00 euros cada uno (ADR 005 §4)."
+      ],
+      "notes": [
+        "Copia literal de los arts. 612-3 y 612-11 completos: los nueve apartados del art. 612-3 (incluidos los requisitos de acreditación de los apartados 7, 8 y 9) y los dos del art. 612-11.",
+        "Art. 612-3: la regla general es el 10 % hasta 500 euros anuales con los requisitos de la letra a) (35 años o menos a la fecha de devengo, 183 días o más en paro, discapacidad igual o superior al 65 %, o viudedad con 65 años o más) y el límite de renta de la letra b) (base imponible general más ahorro, menos el mínimo personal y familiar, no superior a 30.000 euros); el apartado 2 sustituye el tope por 1.000 euros cuando a la fecha de devengo se pertenece a una familia numerosa o monoparental y se cumple la letra b). La estructura es una cadena de `label`/`exception`: regla general (letra a + letra b), excepción del apartado 2 (familia numerosa o monoparental) y excepción del apartado 3 (tributación conjunta), en ese orden de prelación.",
+        "Art. 612-3.3: en tributación conjunta, si **alguno** de los declarantes está en las circunstancias de la letra a) o del apartado 2, el importe máximo es de 1.000 euros y el límite de renta se mide sobre la unidad familiar con 45.000 euros. Son un tope y un límite de renta de la unidad familiar, no del contribuyente, y van en `global_caps` con `scope: \"unidad_familiar\"`. ADR 005 §5 confirma un único tope por declaración conjunta: la entrada de 1.000 euros no se repite por declarante, y el caso de dos viviendas en una misma unidad familiar queda fuera del dominio del scope (precondición documentada).",
+        "Art. 612-3.4: la deducción «solo puede aplicarse una vez, con independencia de que en un mismo sujeto pasivo puedan concurrir más de una circunstancia de las establecidas por la letra a) del apartado 1»: las cuatro circunstancias de la letra a) son alternativas y no se acumulan; el modelo lo garantiza con una sola condición disyuntiva y lo fija con tests.",
+        "Art. 612-3.5: «Una misma vivienda no puede dar lugar a la aplicación de un importe de deducción superior a 1.000 euros. De acuerdo con esto, si en relación con una misma vivienda resulta que más de un contribuyente tiene derecho a la deducción conforme a este precepto, cada uno de ellos podrá aplicar en su declaración una deducción por este concepto por el importe que se obtenga de dividir la cantidad resultante de la aplicación del 10 % del gasto total o el límite máximo de 1.000 euros, si procede, por el número de declarantes con derecho a la deducción». ADR 005 §4 fija el orden de las tres operaciones: dividendo `min(10 % × gasto total de la vivienda; 1.000 euros)`, reparto por el número de declarantes con derecho y, **después**, el tope individual del apartado 1 (500 euros) o del apartado 2 (1.000 euros) sobre la parte de cada uno. La entrada del alquiler es el gasto total de la vivienda, no lo que paga cada declarante. Caso de control obligatorio del Oracle: dos declarantes del apartado 1 con 6.000 euros de gasto total dan 300,00 euros cada uno, no 250,00. Toda la cadena se compone en `decimal` y se redondea una sola vez (ADR 003 §3.d.1).",
+        "Art. 612-11: 20 % hasta 1.000 euros para la víctima de violencia machista acreditada, elevado al 25 % y 1.200 euros si además tiene discapacidad igual o superior al 65 % o algún hijo o hija menor de edad a cargo; límite de renta de 30.000 euros (base imponible total menos el mínimo personal y familiar) y máximo tres ejercicios consecutivos. La elevación se modela con `label`/`exception` sobre el porcentaje y el tope, no duplicando salidas.",
+        "Las dos deducciones son por alquiler de la vivienda habitual y el texto **no** las declara incompatibles: no se inventa una incompatibilidad que el BOE no escribe (AGENTS.md §1.2 y ADR 004 §2), y ADR 005 §6 confirma la lectura congelada, sin entrada en `incompatibilities`. El llamador puede sumar las dos si el contribuyente cumple los dos supuestos.",
+        "Precondiciones del llamador: `taxpayers_with_right_for_same_dwelling` >= 1 (es el divisor del reparto) y los importes satisfechos no negativos; un importe negativo deja la deducción en `$0` (ADR 003 §4.1) y la clase `negative_money` lo fija. Una unidad familiar tiene una sola vivienda habitual: el caso de dos viviendas en la misma declaración conjunta queda fuera del dominio del scope (ADR 005 §5).",
+        "Deuda documentada del ticket (ADR 005 §6): el Manual práctico de Renta 2025 añade al art. 612-11 un tope por vivienda con reparto entre las personas con derecho que el texto fijado no contiene —sus apartados 1 y 2 solo fijan el 20 % (25 % con discapacidad del 65 % o hijo menor a cargo), el máximo de 1.000 (1.200) euros, el límite de renta de 30.000 euros y los tres ejercicios consecutivos—, así que no se modela (AGENTS.md §1.1: el modelo sigue el texto legal). Si el contraste con Renta WEB lo confirma, entra con la recongelación de la `catala-metadata` de este ticket y su entrada de `global_caps`."
+      ],
+      "catala_metadata": "declaration scope CataloniaPrimaryResidenceRentDeduction:\n  # Art. 612-3.1: 10 %, hasta un máximo de 500 euros anuales, de las cantidades satisfechas\n  # por el alquiler de la vivienda habitual, con las circunstancias de la letra a) y el\n  # límite de renta de la letra b). Art. 612-3.2: 10 %, hasta 1.000 euros, para familias\n  # numerosas o monoparentales a la fecha de devengo. Art. 612-3.3: en tributación conjunta\n  # el importe máximo de la deducción es de 1.000 euros y el de la suma de la base imponible\n  # general y del ahorro, menos el mínimo personal y familiar, de la unidad familiar es de\n  # 45.000 euros. Art. 612-3.4: la deducción se aplica una sola vez.\n  # Art. 612-3.5: «el importe que se obtenga de dividir la cantidad resultante de la\n  # aplicación del 10 % del gasto total o el límite máximo de 1.000 euros, si procede, por el\n  # número de declarantes con derecho a la deducción». El dividendo es\n  # min(10 % × gasto total de la vivienda; 1.000 euros) y se reparte entre los declarantes\n  # con derecho; el tope individual del apartado 1 (500 euros) o del apartado 2 (1.000 euros)\n  # se aplica después, sobre la parte de cada uno (ADR 005 §4). Caso de control: dos\n  # declarantes del apartado 1 con 6.000 euros de gasto total dan 300,00 euros cada uno.\n  # La entrada del alquiler es el gasto total de la vivienda, no lo que satisface cada\n  # declarante; con un único declarante los dos importes coinciden (ADR 005 §4).\n  # Precondición: los declarantes con derecho comparten una única vivienda habitual; el caso\n  # de dos viviendas en una misma declaración queda fuera del dominio del scope (ADR 005 §5).\n  input total_dwelling_rent_expenditure content money\n  input filing_mode content Fiscal_types.FilingMode\n  input taxpayer_birth_date content date\n  # Art. 612-3.1.a): «en la fecha de devengo del impuesto».\n  input accrual_date content date\n  # Art. 612-3.1.a): «Haber estado en paro 183 días o más durante el ejercicio».\n  input days_registered_as_unemployed content integer\n  input disability_level content Fiscal_types.DisabilityLevel\n  # Art. 612-3.1.a): «Ser viudo o viuda y tener 65 años o más».\n  input widow_or_widower_aged_65_or_over content boolean\n  # Art. 612-3.1.b) y 3: suma de la base imponible general y del ahorro menos el mínimo\n  # personal y familiar, del contribuyente y de la unidad familiar en tributación conjunta.\n  input taxpayer_income_minus_allowance content money\n  input family_unit_income_minus_allowance content money\n  # Art. 612-3.2 y 6: familia numerosa (Ley 40/2003) o monoparental a la fecha de devengo.\n  input large_or_single_parent_family content boolean\n  # Art. 612-3.5: número de declarantes con derecho a la deducción por la misma vivienda.\n  # Precondición del llamador: >= 1, porque es el divisor del reparto.\n  input taxpayers_with_right_for_same_dwelling content integer\n  internal taxpayer_age content integer\n  internal circumstances_of_letter_a_met content boolean\n  internal income_limit_met content boolean\n  # Art. 612-3.5: min(10 % × gasto total de la vivienda; 1.000 euros), el dividendo que se\n  # reparte entre los declarantes con derecho (ADR 005 §4).\n  internal dwelling_dividend content decimal\n  # Art. 612-3.5: dividendo / número de declarantes con derecho, en `decimal` y con un único\n  # redondeo al céntimo al pasar a `money` (ADR 003 §3.c.1 y §3.d.1).\n  internal prorated_deduction content decimal\n  # Art. 612-3.1 (500 euros), 612-3.2 (1.000 euros) y 612-3.3 (1.000 euros en tributación\n  # conjunta, un solo tope para toda la declaración: ADR 005 §5).\n  internal applicable_cap content money\n  output primary_residence_rent_deduction content money\n\ndeclaration scope CataloniaGenderViolenceRentDeduction:\n  # Art. 612-11.1: 20 %, hasta un máximo de 1.000 euros anuales, de las cantidades\n  # satisfechas por el alquiler de la vivienda habitual de la víctima de violencia\n  # machista; el porcentaje y el tope se elevan al 25 % y 1.200 euros si además tiene una\n  # discapacidad igual o superior al 65 % o algún hijo o hija menor de edad a cargo.\n  input rent_amounts_paid content money\n  # Art. 612-11.1 y 2: condición acreditada por los medios de la Ley 5/2008.\n  input gender_violence_victim_accredited content boolean\n  input disability_level content Fiscal_types.DisabilityLevel\n  input has_dependent_minor_child content boolean\n  # Art. 612-11.1: «siempre que su base imponible total, menos el mínimo personal y\n  # familiar no sea superior a 30.000 euros anuales».\n  input taxpayer_income_minus_allowance content money\n  # Art. 612-11.1, párrafo tercero: máximo tres ejercicios consecutivos.\n  input years_applying_deduction content integer\n  internal enhanced_percentage_and_cap content boolean\n  internal applicable_percentage content decimal\n  internal applicable_cap content money\n  internal deduction_after_income_limit content decimal\n  output gender_violence_rent_deduction content money",
+      "target_file": "src/ccaa/2026/cataluna/catalonia_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_catalonia_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_catalonia_rent_deductions_oracle.catala_en.md",
+      "edge_classes_strict": true,
+      "scope_count": 2,
+      "catala_metadata_sha256": "bdf7530b0ddcf6d2dc3ea578047258bd99437c55f48a2ffab67608e217b1310b"
+    },
+    {
+      "id": "W2-CV-08",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_household_employee_deduction",
+      "title": "Deducción por contratar personal del Sistema Especial de Empleados del Hogar (art. 4.Uno.i)",
+      "articles": [
+        "Valencia 4.Uno.i"
+      ],
+      "additional_articles": [
+        "Valencia 4.Cuatro",
+        "Valencia 4.Cinco"
+      ],
+      "module_header": "> Module Valencia_household_employee_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "empleados_hogar": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:388-406"
+      },
+      "scopes": [
+        "ValenciaHouseholdEmployeeDeduction"
+      ],
+      "boundary_thresholds": [
+        "5 años",
+        "65 años",
+        "75 años",
+        "50 %",
+        "$660.00",
+        "$1,100.00",
+        "$330.00",
+        "$550.00"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_household_employee_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_household_employee_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_household_employee_deduction_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaHouseholdEmployeeDeduction",
+          "name": "household_employee_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaHouseholdEmployeeDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaHouseholdEmployeeDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        }
+      ],
+      "rounding_notes": [
+        "El límite se compone en `decimal` (tramo de descendientes + tramo de ascendientes, por el coeficiente del art. 4.Cinco y dividido entre los contribuyentes con derecho) y el 50 % de las cuotas se topa con él en un único redondeo final (ADR 003 §3.d.1 y ADR 005 §13).",
+        "El coeficiente del art. 4.Cinco minora el límite y no el 50 % de las cuotas: los dos tramos se suman primero y el producto se divide entre los declarantes antes de compararlo con las cotizaciones (ADR 005 §12 y §13)."
+      ],
+      "notes": [
+        "El límite depende de a quién se tiene a cargo: 660 euros con un menor de cinco años, 1.100 con dos o más menores o familia monoparental, 330 con un ascendiente y 550 con dos o más. Los dos tramos —descendientes y ascendientes— se SUMAN cuando el contribuyente tiene a su cargo los dos colectivos: el Manual de Renta 2025 da «Límite máximo: 1.430 euros (1.100 por los dos hijos + 330 por ascendiente)» (ADR 005 §13, caso de control obligatorio del Oracle: dos hijos y un ascendiente con 2.541,42 euros de cuotas dan 1.270,71 euros, por debajo del límite de 1.430).",
+        "El prorrateo del límite entre contribuyentes solo procede cuando dos o más han contratado durante el año; con un solo empleador el número de contribuyentes con derecho vale 1 y el límite no se divide (ADR 005 §13).",
+        "La incompatibilidad con las letras e), f) y h) se declara en `incompatibilities` del fragmento: el precepto no ordena cuál se pierde, así que el llamador entrega $0 en la que no aplique (ADR 004 §2).",
+        "El contrato indefinido y la afiliación al Sistema Especial de Empleados del Hogar son requisitos de hecho del llamador; el importe de las cuotas llega ya calculado."
+      ],
+      "catala_metadata": "declaration scope ValenciaHouseholdEmployeeDeduction:\n  # Art. 4.Uno.i): «el 50 % de las cuotas satisfechas por las cotizaciones efectuadas durante el\n  # periodo impositivo por los meses en cuyo último día se cumplan los siguientes requisitos», con\n  # contrato indefinido en el Sistema Especial de Empleados del Hogar.\n  input household_employee_contributions content money\n  # «El límite de la deducción será de 660 euros en caso de que el contribuyente tenga a su cargo\n  # un menor, y de 1.100 euros en el supuesto de que sean dos menores o más o se trate de\n  # familias monoparentales»; «Cuando el contribuyente tenga a su cargo un ascendiente el límite\n  # será de 330 euros, aumentando a 550 euros en el supuesto de que sean dos o más».\n  input dependent_minors_under_five content integer\n  input dependent_ascendants content integer\n  input single_parent_family content boolean\n  # Art. 4.Uno.i).b: los contribuyentes desarrollan actividades por cuenta propia o ajena.\n  input taxpayer_works_for_third_parties content boolean\n  input general_income_limit_met content boolean\n  # Art. 4.Cinco sobre el art. 4.Uno.i): el coeficiente minora el LÍMITE de la deducción, no el\n  # resultado (ADR 005 §12).\n  input deduction_amount_coefficient content decimal\n  # «Cuando dos contribuyentes tengan derecho a la aplicación de esta deducción, su límite se\n  # prorrateará entre ellos por partes iguales». Precondición: >= 1. El prorrateo solo procede\n  # cuando dos contribuyentes han contratado durante el año: con un solo empleador vale 1\n  # (ADR 005 §13).\n  input taxpayers_sharing_deduction content integer\n  # Tramo de descendientes (0, 660 o 1.100 euros) y tramo de ascendientes (0, 330 o 550 euros), en\n  # `decimal`: el límite es la SUMA de los dos tramos, no el mayor de ellos (ADR 005 §13, con el\n  # ejemplo del Manual de Renta 2025: «Límite máximo: 1.430 euros (1.100 por los dos hijos + 330\n  # por ascendiente…)»).\n  internal descendants_limit content decimal\n  internal ascendants_limit content decimal\n  # (tramos × coeficiente) / contribuyentes con derecho, en `decimal`; el resultado se topa con\n  # el 50 % de las cotizaciones satisfechas y se redondea una sola vez.\n  internal deduction_limit content decimal\n  output household_employee_deduction content money\n",
+      "catala_metadata_sha256": "c5c1efae1fd9a47b286c375778999905d1d9e77bff0c54cb272251adcb4f68c3",
+      "zero_divisor_fields": [
+        "taxpayers_sharing"
+      ]
+    },
+    {
+      "id": "W2-CV-21",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_depopulation_residence_deduction",
+      "title": "Deducción por residir en municipio en riesgo de despoblamiento (art. 4.Uno.aa y 4.Sexto)",
+      "articles": [
+        "Valencia 4.Uno.aa",
+        "Valencia 4.Sexto"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Valencia_depopulation_residence_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "residencia_despoblamiento": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:670-674",
+        "concepto_municipio": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:834-836"
+      },
+      "scopes": [
+        "ValenciaDepopulationResidenceDeduction"
+      ],
+      "boundary_thresholds": [],
+      "fixed_amounts": [
+        "$330.00",
+        "$132.00",
+        "$198.00",
+        "$264.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_depopulation_residence_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_depopulation_residence_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_depopulation_residence_deduction_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaDepopulationResidenceDeduction",
+          "name": "depopulation_residence_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaDepopulationResidenceDeduction",
+          "name": "depopulation_descendant_increment",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "La cuantía fija y los tres tramos del incremento son importes legales; el único cociente es el reparto del escalón de cada descendiente entre los contribuyentes con derecho a su mínimo, que se arrastra en `decimal` y se redondea una sola vez (ADR 003 §3.d.1 y ADR 005 §14).",
+        "El reparto es por descendiente y no del total: el escalón marginal de cada uno (132, 66 o 0 euros) se divide entre los contribuyentes con derecho a su mínimo antes de sumarlos, así que no se puede repartir el incremento entero por el número de declarantes."
+      ],
+      "notes": [
+        "La deducción se publica en dos salidas —la cuantía base de 330 euros y el incremento por descendientes— porque la incompatibilidad del párrafo segundo alcanza solo al incremento: «La aplicación de estos importes adicionales será incompatible, para el mismo descendiente o asimilado, con las deducciones establecidas en las letras a), b) y c) del presente apartado».",
+        "El incremento es único por tramo —132, 198 o 264 euros según haya una, dos o tres o más personas con derecho al mínimo por descendientes— y NO se acumula por descendiente; lo que se reparte «por partes iguales» es el escalón que aporta cada descendiente entre los contribuyentes con derecho a su mínimo (ADR 005 §14).",
+        "Los escalones marginales son 132 euros el primer descendiente, 66 el segundo y 66 el tercero, y 0 del cuarto en adelante, porque el tramo de tres o más personas vale 264 euros: el caso de control del Oracle es 330 + 132 + [(198 − 132) ÷ 2] = 495 euros (ADR 005 §14).",
+        "El art. 4.Sexto define el municipio en riesgo de despoblamiento por remisión al Fondo de Cooperación Municipal del ejercicio del devengo «o en el anterior»; el hecho llega del llamador y el scope no cruza padrones."
+      ],
+      "catala_metadata": "declaration structure ValenciaDepopulationDescendant:\n  # Art. 4.Uno.aa), párrafo segundo: «Cuando dos o más contribuyentes tengan derecho a la\n  # aplicación del mínimo por descendientes por una misma persona estos importes adicionales se\n  # prorratearán entre ellos por partes iguales». Precondición: >= 1.\n  data taxpayers_sharing_increment content integer\n\ndeclaration scope ValenciaDepopulationResidenceDeduction:\n  # Art. 4.Uno.aa): «Por residir habitualmente en un municipio en riesgo de despoblamiento: 330\n  # euros» y «El importe anterior se incrementará en 132, 198 o 264 euros en el caso de que el\n  # contribuyente tenga derecho a la aplicación del mínimo por descendientes ... por una, dos o\n  # tres o más personas, respectivamente».\n  input resident_in_depopulation_risk_municipality content boolean\n  # Los descendientes que dan derecho al mínimo, cada uno con el número de contribuyentes con\n  # derecho a ese mínimo. El incremento es ÚNICO por tramo (132, 198 o 264 euros, que no se\n  # acumulan entre sí) y lo que se reparte es el escalón que aporta cada descendiente: 132 euros el\n  # primero, 66 el segundo y 66 el tercero, y 0 del cuarto en adelante porque el tramo de tres o\n  # más personas ya vale 264 euros. La lista llega ordenada de MENOR a MAYOR número de\n  # contribuyentes con derecho, para que el escalón mayor recaiga en el descendiente menos\n  # compartido: es el reparto del ejemplo del Manual de Renta 2025, «330 + 132 + [(198 − 132) ÷ 2]\n  # = 495» (ADR 005 §14).\n  input descendants content list of ValenciaDepopulationDescendant\n  # Art. 4.Sexto: «para que un municipio sea considerado en riesgo de despoblamiento deberá ser\n  # beneficiario del Fondo de Cooperación Municipal para la lucha contra el despoblamiento ... en\n  # el ejercicio presupuestario en el que se produzca el devengo del impuesto, o en el anterior».\n  input municipality_beneficiary_of_depopulation_fund content boolean\n  # Suma de los escalones ya repartidos, en `decimal`, con un único redondeo al final.\n  internal descendant_increment content decimal\n  # La cuantía fija y su incremento se publican por separado porque la incompatibilidad con las\n  # letras a), b) y c) alcanza solo al incremento (art. 4.Uno.aa, párrafo segundo).\n  output depopulation_residence_deduction content money\n  output depopulation_descendant_increment content money\n",
+      "catala_metadata_sha256": "e53c76dbd73a0259647641baffd07e9388d20be0f749524a67f08057e0dd0417",
+      "zero_divisor_fields": [
+        "taxpayers_sharing"
+      ]
     }
   ]
 }

@@ -212,8 +212,26 @@ def _origin(entry: dict) -> str:
     return f"{from_ticket} {scope}.{name}"
 
 
+def planner_fragment_ticket_ids(root: Path) -> frozenset[str]:
+    """Ids de los tickets de los fragmentos del Planner (`docs/wave2_backlog/*.json`)."""
+    ids: set[str] = set()
+    fragments = root / "docs" / "wave2_backlog"
+    if fragments.is_dir():
+        for path in sorted(fragments.glob("*.json")):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            for ticket in data.get("tickets", []) if isinstance(data, dict) else []:
+                if isinstance(ticket, dict) and ticket.get("id"):
+                    ids.add(str(ticket["id"]))
+    return frozenset(ids)
+
+
 class Report:
     """Acumula errores y entradas registradas (mismatch/pending)."""
+
+    root: Path = ROOT
 
     def __init__(self) -> None:
         self.errors: list[dict] = []
@@ -354,7 +372,12 @@ def _resolve_producer(
     if producer_ticket is None:
         problem = f"`from` cita el ticket inexistente `{from_ticket}`"
         status = entry.get("status")
-        if status in MARKED_STATUSES:
+        if from_ticket in planner_fragment_ticket_ids(report.root):
+            # El productor existe en un fragmento del Planner pero aún no se ha integrado en la
+            # fusión (`docs/WAVE2_BACKLOG.json`): el contrato está pendiente, no roto.
+            problem = f"el productor `{from_ticket}` está congelado pero aún no integrado"
+            report.marked("pending", ticket_id, f"consumes {_describe(entry)}", [problem], module.rel())
+        elif status in MARKED_STATUSES:
             # Productor aún no integrado (p. ej. un ticket de la Oleada 2 pendiente de fusión):
             # se registra, no bloquea.
             report.marked(status, ticket_id, f"consumes {_describe(entry)}", [problem], module.rel())
@@ -470,6 +493,7 @@ def _check_producer_side(
 def run(root: Path = ROOT) -> Report:
     """Comprueba los contratos de todos los backlogs de oleada contra el código de `src/`."""
     report = Report()
+    report.root = root
     modules = load_modules(root)
     report.stats["modules"] = len(modules)
 

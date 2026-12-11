@@ -184,30 +184,25 @@ scope ValenciaHouseholdEmployeeDeduction:
   # efectuadas durante el periodo impositivo». El tope con el límite y la conversión a `money`
   # son el único redondeo de la cadena; la acotación a $0 cubre unas cuotas negativas, que son
   # un dato fuera de dominio y no un supuesto regulado (ADR 003 §4.1).
+  # Art. 4.Uno.i).b y párrafo sexto: sin los dos requisitos no hay deducción. Es la regla general
+  # del `scope`, y el derecho es la única `exception`, con condición positiva (AGENTS.md §1.2).
+  label requirements_of_article_4_uno_i_not_met
+  definition household_employee_deduction equals $0
+
+  # Art. 4.Uno.i).b: «Que los contribuyentes desarrollen actividades por cuenta propia o ajena
+  # por las cuales perciban rendimientos del trabajo o de actividades económicas». Art. 4.Cuatro,
+  # párrafo primero, al que remite el párrafo sexto de la letra i): la suma de la base liquidable
+  # general y de la del ahorro no puede superar 30.000 euros en tributación individual ni 47.000 en
+  # conjunta; el dato llega ya resuelto del ticket W2-CV-03. Cumplidos los dos, el 50 % de las
+  # cuotas con el límite ya minorado y prorrateado, en `decimal` y con un único redondeo.
   label deduction_limited_by_contributions_art_4_uno_i
-  definition household_employee_deduction equals
+  exception requirements_of_article_4_uno_i_not_met
+  definition household_employee_deduction
+  under condition taxpayer_works_for_third_parties and general_income_limit_met
+  consequence equals
     $1.00 *
       (Decimal.max of 0.0,
        (Decimal.min of ((decimal of household_employee_contributions) * 50%, deduction_limit)))
-
-  # Art. 4.Uno.i).b: «Que los contribuyentes desarrollen actividades por cuenta propia o ajena
-  # por las cuales perciban rendimientos del trabajo o de actividades económicas». El `not` no
-  # esquiva ningún `Conflict`: la entrada es el resultado del test del requisito y esta
-  # excepción es su otra rama.
-  label activity_requirement_art_4_uno_i_b
-  exception deduction_limited_by_contributions_art_4_uno_i
-  definition household_employee_deduction
-  under condition not taxpayer_works_for_third_parties
-  consequence equals $0
-
-  # Art. 4.Cuatro, párrafo primero, al que remite el párrafo sexto de la letra i): la suma de la
-  # base liquidable general y de la del ahorro no puede superar 30.000 euros en tributación
-  # individual ni 47.000 en conjunta. El dato llega ya resuelto del ticket W2-CV-03, que es el
-  # que calcula el coeficiente del art. 4.Cinco sobre la misma suma.
-  exception activity_requirement_art_4_uno_i_b
-  definition household_employee_deduction
-  under condition not general_income_limit_met
-  consequence equals $0
 ```
 
 ## Artículo 4.Cuatro — límite de base liquidable al que remite la letra i)

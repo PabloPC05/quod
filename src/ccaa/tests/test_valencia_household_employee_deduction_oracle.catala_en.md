@@ -451,12 +451,13 @@ scope Test_Valencia_Household_Single_Parent_Family_No_Dependants_Zero:
 
 ```catala
 #[test]
-declaration scope Test_Valencia_Household_Single_Parent_No_Minors_With_Ascendant_1430:
+declaration scope Test_Valencia_Household_Single_Parent_No_Minors_With_Ascendant_330:
   output result scope Valencia_household_employee_deduction.ValenciaHouseholdEmployeeDeduction
-scope Test_Valencia_Household_Single_Parent_No_Minors_With_Ascendant_1430:
-  # Requisito a) cumplido por el ascendiente: el tramo de descendientes es 1.100 (familia
-  # monoparental, que el párrafo cuarto no condiciona al número de menores) y se suma el de 330.
-  # Límite 1.430,00; 50 % de 2.860,00 = 1.430,00.
+scope Test_Valencia_Household_Single_Parent_No_Minors_With_Ascendant_330:
+  # Requisito a) cumplido por el ascendiente. El tramo de 1.100 euros de las familias
+  # monoparentales pertenece al párrafo de los menores a cargo: sin menor de 5 años no hay tramo
+  # de descendientes (ADR 005 §13 bis, cruce del Integrador). Límite 330,00; 50 % de 2.860,00 =
+  # 1.430,00, topado en 330,00.
   definition result.household_employee_contributions equals $2,860.00
   definition result.dependent_minors_under_five equals 0
   definition result.dependent_ascendants equals 1
@@ -465,7 +466,7 @@ scope Test_Valencia_Household_Single_Parent_No_Minors_With_Ascendant_1430:
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
   definition result.taxpayers_sharing_deduction equals 1
-  assertion result.household_employee_deduction = $1,430.00
+  assertion result.household_employee_deduction = $330.00
 ```
 
 ```catala

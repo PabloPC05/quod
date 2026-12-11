@@ -214,6 +214,22 @@ class MultiWaveTest(unittest.TestCase):
         self.assertEqual(len(report.errors), 1)
         self.assertIn("W9-99", report.errors[0]["message"])
 
+    def test_productor_congelado_pero_no_integrado_queda_pending(self) -> None:
+        build_multiwave_repo(
+            self.root,
+            wave1=[producer_ticket()],
+            wave2=[consumer_ticket(consumes=[dict(consumer_ticket()["consumes"][0], **{"from": "W2-XX-03"})])],
+        )
+        fragments = self.root / "docs" / "wave2_backlog"
+        fragments.mkdir(parents=True, exist_ok=True)
+        (fragments / "comunidad.json").write_text(
+            json.dumps({"ccaa": "comunidad", "tickets": [{"id": "W2-XX-03"}]}), encoding="utf-8"
+        )
+        report = cc.run(self.root)
+        self.assertEqual(report.errors, [])
+        self.assertEqual(len(report.pending), 1)
+        self.assertIn("aún no integrado", report.pending[0]["message"])
+
     def test_id_repetido_entre_backlogs_es_error(self) -> None:
         build_multiwave_repo(
             self.root, wave1=[producer_ticket()], wave2=[consumer_ticket(ticket_id="W1-01")]
