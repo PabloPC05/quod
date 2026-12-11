@@ -1,0 +1,104 @@
+{
+  "ticket_id": "W2-CB-09",
+  "role": "oracle",
+  "module": "Cantabria_home_improvement_deduction",
+  "thresholds_verified": [
+    "15 %",
+    "65 %",
+    "$1,000.00",
+    "$1,500.00",
+    "$500.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "2.3",
+      "summary": "La deducción es un solo producto: 15 % × qualifying_works_expenses_paid, compuesto en decimal y convertido a money una sola vez (ADR 003 §3.d.1). El tipo se comprueba sin fracción (1,00 → 0,15; 100,00 → 15,00) y con los cuatro medios céntimos exactos del fichero: 0,30 → 0,045 → $0.05, 1,10 → 0,165 → $0.17, 33,33 → 4,9995 → $5.00 y 100,10 → 15,015 → $15.02, todos redondeados alejándose de cero (ADR 003 §3.e.1); truncar daría un céntimo menos en los cuatro.",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "El límite de 1.000 euros es un máximo no estricto sobre la deducción ya calculada: se prueba u − 0,01 = 999,99 (base 6.666,60), u = 1.000,00 (bases 6.666,66 y 6.666,67, que redondean al tope sin pasarse) y u + 0,01 = 1.000,01 (base 6.666,70, 0,15 × 6.666,70 = 1.000,005 → $1.000,01 → recortado a $1.000,00), más 66.666,66 → $10.000,00 recortado a $1.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "El límite de 1.500 euros se prueba por las dos vías que lo producen: en tributación conjunta sin discapacidad (bases 9.999,93 → $1.499,99; 9.999,99 y 10.000,00 → $1.500,00; 10.000,07 → $1.500,01 recortado; 30.000,00 → $4.500,00 recortado) y en tributación individual con un declarante con el 65 % (9.999,90 → 1.499,985 → $1.499,99; 9.999,93 → $1.499,99; 10.000,00 → $1.500,00; 10.000,07 → $1.500,01 recortado; 10.000,10 → $1.500,02 recortado; 20.000,00 → $3.000,00 recortado).",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "El incremento de 500 euros NO es acumulativo en tributación individual: el párrafo cuarto lo liga a que «el contribuyente sea una persona con discapacidad» y una declaración individual tiene un titular, así que con la misma base de 10.000,00 (15 % = 1.500,00) los casos n = 1, n = 2 y n = 3 dan los tres $1.500,00; además n = 2 con base 12.000,00 (15 % = 1.800,00) y n = 3 con base 20.000,00 (15 % = 3.000,00) siguen dando $1.500,00 y no 2.000,00 ni 2.500,00. En tributación conjunta el incremento sí acumula: n = 1 → tope 2.000,00, n = 2 → 2.500,00, n = 3 → 3.000,00 y n = 5 → 4.000,00, cada uno con su frontera u − 0,01 / u / u + 0,01 en el espacio de la deducción.",
+      "adr": null
+    },
+    {
+      "article": "2.3",
+      "summary": "El umbral del 65 % es no estricto («igual o superior») y la metadata lo recibe ya resuelto en declarants_with_disability_at_least_65, así que su frontera se prueba con el contador: 0 declarantes (sin incremento) frente a 1 (con incremento), y los contadores fuera de dominio se leen como cero (individual −1 → tope 1.000,00 con base 10.000,00; conjunta −2 → tope 1.500,00 con base 20.000,00), nunca como un tope negativo ni como un derecho inventado.",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "Suelo de $0 sobre la deducción (ADR 003 §4.1), cubierto como negative_money: −$0.01 (−0,0015 → $0.00), −$1.000,00 → −$150,00 → $0.00, −$1.000,00 con el tope incrementado → $0.00, −$5.000,00 en conjunta → $0.00 y −$20.000,00 con dos contadores → $0.00. El incremento del tope no rescata un importe negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "El arrastre a los dos ejercicios siguientes no se modela en el scope: este entrega la deducción del periodo y el llamador gestiona el exceso (nota del backlog y ADR 003 §4.4). El caso de 66.666,66 lo documenta: bruto $10.000,00, deducción $1.000,00 y el resto pendiente fuera del scope.",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "Son precondiciones del llamador y no se reconstruyen en el scope (ADR 003 §4.2 y §4.4): los fines de las letras a) a d), la exclusión de viviendas afectas a actividad económica, garajes, jardines, parques, piscinas e instalaciones deportivas, la exigencia de factura y de pago por tarjeta, transferencia, cheque nominativo o ingreso en cuenta (con la exclusión del efectivo) y la incompatibilidad con deducciones estatales y con subvenciones no sujetas o exentas.",
+      "adr": "003"
+    },
+    {
+      "article": "2.3",
+      "summary": "El artículo no contiene escala de tipos, ni label, ni exception: el 15 % es un tipo único, los límites son importes fijos y las condiciones del supuesto no se ordenan por prevalencia. Por eso no se prueban tramos ni la columna «cuota íntegra» del cuadro del BOE (eso es W2-CB-01, Cantabria_scale) ni cadena de excepciones, y tampoco hay zero_divisor (el scope no divide), ni listas, ni fechas que declarar.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "2.3",
+      "summary": "La metadata congelada declara declarants_with_disability_at_least_65 como integer sin acotar la modalidad, mientras el texto limita el incremento individual a 500 euros «cuando el contribuyente sea una persona con discapacidad» (una sola vez) y reserva el incremento acumulativo por persona a la tributación conjunta. Mis casos Test_Oracle_Cantabria_CB09_Individual_Two_Disabled_Cap_Still_1500 y Test_Oracle_Cantabria_CB09_Individual_Three_Disabled_Cap_Still_1500 esperan $1.500,00 (incremento único); si el módulo aplica 500 × n también en individual darían 2.000,00 y 2.500,00 y el hallazgo sería del módulo. Si el Planner considera que n > 1 en individual está fuera de dominio, la precondición del llamador es n <= 1 en esa modalidad y conviene dejarlo escrito.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "2.3",
+      "summary": "El párrafo cuarto dice que las cantidades no deducidas por exceder el límite «podrán deducirse en los dos ejercicios siguientes», y el arrastre no cabe en la interfaz congelada (no hay entradas de ejercicios anteriores ni salida de pendiente). Mis casos esperan solo la deducción del periodo. Si el Planner quiere modelar el arrastre dentro del scope, faltan dos entradas (pendiente de ejercicios anteriores y su fecha) y una salida de remanente; hoy la única salida es la del ejercicio.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "2.3",
+      "summary": "El texto dice que la base son «las cantidades justificadas con factura y satisfechas mediante tarjeta de crédito o débito, transferencia bancaria, cheque nominativo o ingreso en cuentas» y que el efectivo no da derecho, pero la interfaz solo recibe un importe: si el llamador entrega el total pagado sin depurar el efectivo, la deducción sale alta. Es una precondición del llamador (ADR 003 §4.2) que no se puede probar desde el scope; queda anotada para que la auditoría streaming compruebe que ninguna nota del módulo la dé por verificada dentro del scope.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-09 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado como criterio de entrega: el módulo es un esqueleto sin lógica en paralelo al Coder, AGENTS.md §5.5; el cruce lo hace la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
