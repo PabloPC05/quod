@@ -856,7 +856,7 @@ positivas e inferiores a la base, e hijos sin derecho al mínimo por descendient
   escala(500) + escala(500) = 42,50 + 42,50 = 85,00 y la minoración es escala(2.980) = 253,30, luego la
   cuota no puede ser negativa → **$0.00**.
 - Mínimo nulo: la minoración es escala(1.980,00) = 168,30 y la cuota es 4.140,00 − 168,30 =
-  **4,071.70**, que es el valor con el que se fija el incremento de 1.980 euros del precepto.
+  **3,971.70**, que es el valor con el que se fija el incremento de 1.980 euros del precepto.
 - Mínimo de `$11,020.00`: la base de la minoración es 11.020,00 + 1.980,00 = 13.000,00, el primer límite
   de la tabla, y escala(13.000,00) = 1.105,00; cuota = 4.140,00 − 1.105,00 = **3,035.00**.
 
@@ -960,7 +960,7 @@ scope Test_Oracle_Cantabria_Scale_Food_Annuities_Subtraction_Base_Includes_1980:
   definition result.regional_minimum_in_general_base equals $0.00
   definition result.food_annuities_to_children equals $10,000.00
   definition result.children_entitled_to_descendants_allowance equals false
-  assertion result.regional_general_gross_tax = $4,071.70
+  assertion result.regional_general_gross_tax = $3,971.70
 
 #[test]
 declaration scope Test_Oracle_Cantabria_Scale_Food_Annuities_Subtraction_Base_At_First_Threshold:

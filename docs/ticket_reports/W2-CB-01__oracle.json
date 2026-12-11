@@ -68,7 +68,7 @@
     },
     {
       "article": "74.1.1.º y 74.1.2.º",
-      "summary": "La cuota de la base general es escala(base general) − escala(parte de la base general correspondiente al mínimo), la lectura literal de los dos números del apartado 1: 633,25 en 13.000,00; 1.513,25 en 21.000,00; 3.572,25 en 35.200,00; 8.036,25 en 60.000,00; 14.786,25 en 90.000,00; 41.736,25 en 200.000,00. La minoración se aplica a la parte del mínimo en esa base (regional_minimum_in_general_base) y no al mínimo total: con base 2.000 y mínimo 5.550 la cuota es 170,00 − 170,00 = 0,00, mientras que restar el mínimo total daría una cuota negativa que el art. 74 no contempla.",
+      "summary": "La cuota de la base general es escala(base general) − escala(parte de la base general correspondiente al mínimo), la lectura literal de los dos números del apartado 1: en 13.000,00 da 1.105,00 − 471,75 = 633,25; en 21.000,00, 1.985,00 − 471,75 = 1.513,25; en 35.200,00, 4.044,00 − 471,75 = 3.572,25; en 60.000,00, 8.036,25; en 90.000,00, 14.786,25; en 200.000,00, 41.736,25. La lectura alternativa escala(base − parte del mínimo) coincide en 13.000,00 (633,25, porque el primer tramo es lineal) pero da 1.374,50 en 21.000,00 y 3.239,25 en 35.200,00, y es incompatible con el número 2.º, que ordena aplicar la escala a la base entera y restar después la escala del mínimo, y con el precedente ya auditado de la Oleada 1 para el art. 63.1, de redacción idéntica (State_gross_tax.StateGeneralScale: «base_scale.scale_gross_tax - minimum_scale.scale_gross_tax»). La minoración se aplica a la parte del mínimo en esa base y no al mínimo total: con base 2.000 y mínimo 5.550 la cuota es 170,00 − 170,00 = 0,00.",
       "adr": null
     },
     {
@@ -83,12 +83,12 @@
     },
     {
       "article": "75",
-      "summary": "El incremento de 1.980 euros anuales se suma a la parte del mínimo antes de aplicarle la escala y no se compara con nada: con mínimo nulo la minoración es escala(1.980,00) = 168,30 (cuota 4.071,70) y con mínimo 11.020,00 la base de la minoración es exactamente 13.000,00, el primer límite de la tabla (minoración 1.105,00, cuota 3.035,00). Cuando la base de la minoración excede la base liquidable general el suelo en cero absorbe la diferencia, de modo que las dos lecturas posibles (escala del mínimo incrementado sin tope o acotada a la base) coinciden y el caso de suelo no discrimina entre ellas.",
+      "summary": "El incremento de 1.980 euros anuales se suma a la parte del mínimo antes de aplicarle la escala y no se compara con nada: con mínimo nulo la minoración es escala(1.980,00) = 168,30 y la cuota 4.140,00 − 168,30 = 3.971,70 (corregido el 2026-12-11: el fichero decía 4.071,70, error aritmético mío detectado por la verificación ciega), y con mínimo 11.020,00 la base de la minoración es exactamente 13.000,00, el primer límite de la tabla (minoración 1.105,00, cuota 3.035,00). El precedente auditado acota esa base con Money.min frente a la base liquidable (State_gross_tax: «Money.min of (state_personal_and_family_allowance + food_annuities_allowance_increase), (Money.max of $0, general_taxable_base)»); en esta escala las dos lecturas coinciden siempre que la base de la minoración exceda la base, porque la escala es convexa con f(0) = 0 y por tanto escala(anualidades) + escala(resto) ≤ escala(base) ≤ escala(minimo + 1.980), así que el suelo en cero absorbe la diferencia y ningún caso puede discriminar entre ellas. El caso de suelo está en el fichero y da 0,00 en las dos lecturas.",
       "adr": null
     },
     {
       "article": "76",
-      "summary": "La escala del ahorro no es competencia autonómica: se transcribe del texto estatal fijado con límites 0 / 6.000,00 / 50.000,00 / 200.000,00 / 300.000,00, amplitudes 6.000 / 44.000 / 150.000 / 100.000 y «En adelante», y tipos 9,5 % / 10,5 % / 11,5 % / 13,5 % / 15 %. La columna «Cuota íntegra» del art. 76 cierra en 570 / 5.190 / 22.440 / 35.940 y la cuota se minora en la escala aplicada a la parte del mínimo en la base del ahorro (527,25): 42,75 en 6.000,00; 4.662,75 en 50.000,00; 21.912,75 en 200.000,00; 35.412,75 en 300.000,00; 50.412,75 en 400.000,00. El art. 76 escribe tipos y cuotas sin decimales en unas celdas («9,5», «570», «15»); la lectura es 9,5 % y 570,00 euros, como confirma la aritmética de la propia tabla.",
+      "summary": "La escala del ahorro no es competencia autonómica: se transcribe del texto estatal fijado con límites 0 / 6.000,00 / 50.000,00 / 200.000,00 / 300.000,00, amplitudes 6.000 / 44.000 / 150.000 / 100.000 y «En adelante», y tipos 9,5 % / 10,5 % / 11,5 % / 13,5 % / 15 %. La columna «Cuota íntegra» del art. 76 cierra en 570 / 5.190 / 22.440 / 35.940 y la cuota se minora en la escala aplicada a la parte del mínimo en la base del ahorro (527,25): 42,75 en 6.000,00; 4.662,75 en 50.000,00; 21.912,75 en 200.000,00; 35.412,75 en 300.000,00; 50.412,75 en 400.000,00. La lectura alternativa escala(base del ahorro − 5.550,00) daría 4.607,25 en 50.000,00 y contradice el número 2.º del art. 76, que manda restar «el importe derivado de aplicar … la escala» al mínimo, no gravar la base ya minorada. El art. 76 escribe tipos y cuotas sin decimales en unas celdas («9,5», «570», «15»); la lectura es 9,5 % y 570,00 euros, como confirma la aritmética de la propia tabla.",
       "adr": null
     },
     {
@@ -105,13 +105,24 @@
       "article": "74.2 y 56.3",
       "summary": "El ticket declaró solo la clase negative_money, pero el scope publica un optional of decimal con cociente; se añade zero_divisor (tipo medio Absent con base general cero) y empty_and_singleton_list sobre Fiscal_math.ProgressiveScale (lista vacía → $0.00; un tramo con amplitud Absent al 24,50 % → 3.185,00 y al 8,50 % → 1.105,00), que es la aritmética a la que delegan las dos escalas. boundary_dates no aplica: ningún scope del ticket recibe fechas.",
       "adr": "003"
+    },
+    {
+      "article": "74 y 76",
+      "summary": "Revisión posterior a la verificación ciega (2026-12-11): se recalcularon a mano los 81 casos desde el BOE con un modelo independiente del módulo (escalas del art. 1 y del art. 76, redondeo por producto y por suma, reparto del art. 56.2, especialidad del art. 75 y suelo). El único valor que no cuadraba con el BOE era el del caso de mínimo nulo del art. 75 (963), que decía 4.071,70 y vale 3.971,70; corregido. Ningún otro caso se ha tocado y ninguno se ha ajustado a lo que devuelva el módulo (AGENTS.md §5.2).",
+      "adr": null
     }
   ],
   "open_doubts": [
     {
+      "article": "74.1.2.º, 75 y 76.2.º",
+      "summary": "Divergencia con la implementación en la verificación ciega: 31 de los 81 casos fallan en los tres backends y solo se comunicó una ubicación (963, el caso de mínimo nulo del art. 75), que era un error aritmético mío y ya está corregido a 3.971,70. Tras recalcular los 81 casos desde el BOE, ninguno de los valores del fichero se aparta de la ley, así que los fallos restantes solo pueden venir de una de estas lecturas del módulo, todas contrarias al texto: (i) cuota general = escala(base − parte del mínimo) en vez de escala(base) − escala(parte del mínimo), que rompería 25 de los 81 casos (art. 74.1.1.º y 2.º; con base 35.200,00 y mínimo 5.550,00 da 3.239,25 frente a los 3.572,25 de la ley, y con 21.000,00 da 1.374,50 frente a 1.513,25); (ii) cuota del ahorro = escala(base del ahorro − parte del mínimo) en vez de escala(base del ahorro) − escala(parte del mínimo), que rompería 13 casos (art. 76.1.º y 2.º; con 50.000,00 da 4.607,25 frente a 4.662,75); (iii) la especialidad del art. 75 aplicada sin sus tres condiciones (rompería 30 casos) o no aplicada nunca (5 casos), cuando con base 40.000,00, mínimo 5.550,00 y anualidades 10.000,00 la ley da 3.499,95 con el art. 75 y 4.436,25 con el art. 74.1. El precedente ya auditado del art. 63.1 (State_gross_tax.StateGeneralScale) hace la resta de las dos escalas y no el corrimiento de la base, y el art. 64 del mismo módulo reproduce la especialidad con label/exception. Hace falta que el auditor indique qué casos fallan (solo llegó una ubicación, y era mía) y un ADR o una decisión explícita que fije la lectura antes de fusionar, porque el texto no admite la del corrimiento: el número 2.º del art. 74 y del art. 76 ordena aplicar la escala a la base entera y minorar después la escala del mínimo.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
       "article": "74.2",
-      "summary": "El texto del art. 74.2 divide la cuota por la base liquidable general y no prevé base negativa, y el ADR 003 §3.e.4 solo cubre el denominador nulo. La spec congelada tampoco dice qué devolver con base general negativa: este fichero no afirma regional_general_average_tax_rate en ese caso, así que el módulo queda libre de fijarlo. Si se quiere pinzar, hace falta que el ADR 003 extienda el criterio de Absent a la base negativa (o que el Planner lo declare en la metadata).",
-      "severity": "media",
+      "summary": "El art. 74.2 divide la cuota por la base liquidable general y no prevé base negativa; el ADR 003 §3.e.4 solo cubre el denominador nulo y la spec congelada tampoco dice qué devolver. Este fichero no afirma el tipo medio con base general negativa, así que el módulo queda libre de fijarlo. El precedente de la Oleada 1 (State_gross_tax.StateGeneralScale: «if general_taxable_base <= $0 then Absent») resuelve el caso en la práctica devolviendo Absent también con base negativa; si se quiere pinzar, basta con que el ADR 003 extienda ese criterio.",
+      "severity": "baja",
       "needs_adr": false
     }
   ],
@@ -130,6 +141,11 @@
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-01 --role oracle --base feat/wave2b-luffy",
       "status": "ok",
       "duration_seconds": 1
+    },
+    {
+      "command": "python3 (recálculo a mano de los 81 casos desde el BOE con un modelo independiente del módulo, comparado aserción a aserción con el fichero; 1 discrepancia, corregida: 4.071,70 → 3.971,70)",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }
