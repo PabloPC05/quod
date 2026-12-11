@@ -78,9 +78,9 @@ c) Solo se aplicará esta deducción a un máximo de cinco inmuebles, destinados
 
 4\. El incumplimiento de los requisitos establecidos en este artículo para tener derecho a la aplicación de la deducción, dará lugar a que el contribuyente deba proceder a la integración en el Impuesto sobre la Renta de las Personas Físicas en el ejercicio del incumplimiento, de la cantidad que en su día se dedujo, liquidándose intereses de demora en los términos previstos en la Ley 58/2003, de 17 de diciembre, General Tributaria, y en su normativa de desarrollo.
 
-> <small>Se modifica, con efectos desde el 1 de enero de 2024, por el art. 1.2 del Decreto-ley 1/2025, de 3 de febrero. [Ref. BOE-A-2025-7592](https://www.boe.es/buscar/doc.php?id=BOE-A-2025-7592)</small>
+- <small>Se modifica, con efectos desde el 1 de enero de 2024, por el art. 1.2 del Decreto-ley 1/2025, de 3 de febrero. [Ref. BOE-A-2025-7592](https://www.boe.es/buscar/doc.php?id=BOE-A-2025-7592)</small>
 
-> <small>Se modifica, con efectos desde el 1 de enero de 2024, por la disposición final 10.17 de la Ley 5/2024, de 26 de diciembre. [Ref. BOE-A-2025-4913](https://www.boe.es/buscar/doc.php?id=BOE-A-2025-4913)</small>
+- <small>Se modifica, con efectos desde el 1 de enero de 2024, por la disposición final 10.17 de la Ley 5/2024, de 26 de diciembre. [Ref. BOE-A-2025-4913](https://www.boe.es/buscar/doc.php?id=BOE-A-2025-4913)</small>
 
 ```catala-metadata
 declaration structure CanariasPropertyPlacedInRentalMarket:
