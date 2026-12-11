@@ -39,9 +39,13 @@ Decisiones de modelado que la letra no cierra y que se aplican aquí:
    impuesto con el límite de 100 euros anuales». El `scope` compara dos importes legales en `money`
    —las cuotas satisfechas y el límite— sin ninguna conversión intermedia, así que el único redondeo
    posible es el de las entradas (ADR 003 §3.b y §3.c.2: el tope es él mismo un importe legal).
-3. **El contador de contribuyentes es una precondición (entero ≥ 1) y se blinda a 1.** Un valor fuera
-   de contrato se acota con `Integer.max of (…, 1)` para que el tope no se anule (ADR 003 §4.4 y clase
-   `zero_divisor` del ticket); el módulo no inventa un resultado para el cero.
+3. **El contador de contribuyentes es una precondición (entero ≥ 1) que el `scope` no corrige.** El
+   tope es `100,00 × n`, un producto y no un divisor: multiplicar por cero no divide, así que no hay
+   ningún divisor que blindar y el `scope` no inventa un tope de 100 euros para un valor fuera de
+   contrato (ADR 003 §4.4). Con `n = 0` no hay «contribuyentes que cumplan los requisitos» por los
+   que aplicar la cuantía, el tope es 0,00 y la deducción se queda en el suelo de 0,00; el suelo de
+   ADR 003 §4.1 cubre además el valor negativo, que no puede convertir la deducción en un importe
+   negativo.
 4. **El art. 32.20 es una cuantía fija por persona, no un umbral.** Los 250 euros se multiplican por el
    número de personas con derecho y se dividen por los contribuyentes que comparten la deducción por
    razón de una misma persona; no hay base, renta ni límite de cuota que comparar, así que no hay
@@ -147,10 +151,12 @@ scope LaRiojaAgrarianFeesDeduction:
   # disfrute», de modo que el tope del `scope` es de 100 euros por contribuyente y no un tope único
   # por declaración; el Manual de Renta 2025 lo confirma: «un límite máximo de 100 euros anuales
   # por cada contribuyente que cumpla los requisitos». El contador es una precondición (entero
-  # >= 1) y se acota a 1 para que un valor fuera de contrato no anule el tope (ADR 003 §4.4 y
-  # clase `zero_divisor` del ticket).
+  # >= 1) y el `scope` no la corrige (ADR 003 §4.4): el tope es un producto y no un divisor, así
+  # que multiplicar por cero no divide y no hay divisor que blindar. Con cero contribuyentes no
+  # hay «contribuyentes que cumplan los requisitos» por los que aplicar la cuantía, el tope es
+  # 0,00 y el suelo de ADR 003 §4.1 deja la deducción en 0,00, también con un contador negativo.
   definition deduction_limit equals
-    $100.00 * (decimal of (Integer.max of (contributors_meeting_requirements, 1)))
+    $100.00 * (decimal of contributors_meeting_requirements)
 
   # Art. 32.19, párrafo primero: «las cantidades abonadas [...] podrán ser deducidas de la cuota
   # íntegra autonómica del impuesto con el límite de 100 euros anuales», es decir, el 100 % de las

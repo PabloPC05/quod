@@ -15,8 +15,11 @@ ejecutar el módulo.
 Cubren también las tres clases de entrada del ticket:
 
 - `zero_divisor`: `contributors_meeting_requirements` y `taxpayers_sharing_deduction` son
-  precondiciones (entero ≥ 1) y el valor fuera de contrato `0` se acota con `Integer.max of (…, 1)`,
-  de modo que el tope no se anula y el reparto no divide por cero (ADR 003 §4.4).
+  precondiciones (entero ≥ 1) fuera de dominio con el valor `0`. El reparto del art. 32.20.c) sí
+  divide por `taxpayers_sharing_deduction`, así que el divisor se blinda con `Integer.max of (…, 1)` y
+  no hay cociente indefinido; el tope del art. 32.19 solo multiplica por
+  `contributors_meeting_requirements`, y multiplicar por cero no divide: el `scope` no corrige esa
+  precondición y con cero contribuyentes el tope y la deducción son `$0.00` (ADR 003 §4.4).
 - `empty_and_singleton_list`: la lista de personas de la unidad familiar se prueba vacía y con un solo
   elemento, que son los dos extremos del recorrido.
 - `boundary_dates`: el módulo no recibe ninguna fecha, y la deducción del art. 32.20 no se prorratea
@@ -141,11 +144,14 @@ declaration scope Test_W2LR13_Art32_19_Divisor_Cero:
   output result scope LaRioja_agrarian_and_celiac_deductions.LaRiojaAgrarianFeesDeduction
 scope Test_W2LR13_Art32_19_Divisor_Cero:
   # Clase `zero_divisor`: `contributors_meeting_requirements` es una precondición (entero >= 1) y el
-  # valor fuera de contrato 0 se acota a 1 con `Integer.max of (…, 1)`, de modo que el tope sigue
-  # siendo 100,00 en lugar de anularse.
+  # valor fuera de contrato 0 no se corrige, porque el tope es `100,00 × n` —un producto, no un
+  # divisor— y multiplicar por cero no divide (ADR 003 §4.4). Cálculo a mano: tope 100,00 × 0 = 0,00
+  # y deducción max(0,00; min(250,00; 0,00)) = 0,00: sin contribuyentes que cumplan los requisitos no
+  # hay cuantía que deducir, y el módulo no inventa el tope de 100,00.
   definition result.fees_paid equals $250.00
   definition result.contributors_meeting_requirements equals 0
-  assertion result.agrarian_fees_deduction = $100.00
+  assertion result.agrarian_fees_deduction = $0.00
+  assertion result.agrarian_fees_deduction != $100.00
 ```
 
 ## Art. 32.20 — 250 euros por persona integrante de la unidad familiar con enfermedad celíaca
