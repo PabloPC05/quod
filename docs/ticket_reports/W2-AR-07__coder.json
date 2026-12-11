@@ -64,24 +64,39 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_aragon_investment_deductions.catala_en.md'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck && for b in ocaml python c; do clerk test --backend $b --color=never src/ccaa/tests/test_aragon_investment_deductions.catala_en.md; done'",
       "status": "ok",
-      "duration_seconds": 222.65
+      "duration_seconds": 67.0
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_aragon_investment_deductions.catala_en.md'",
+      "command": "python3 scripts/cross_check_wave2.py W2-AR-07 --coder-branch wave2/W2-AR-07/coder-r2 --oracle-branch wave2/W2-AR-07/oracle-r2 (Coder 21 pasados y 0 fallidos en ocaml, python y c; Oracle 43 pasados y 0 fallidos en los tres; typecheck y contrato del Oracle OK)",
       "status": "ok",
-      "duration_seconds": 109.4
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/aragon/aragon_investment_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.38
+      "duration_seconds": 0.46
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/orchestrate_wave2.py verify-scope W2-AR-07 --role coder",
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 1.15
+      "duration_seconds": 1.3
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AR-07 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.14
     },
     {
       "command": "python3 (check_boundaries: boundary_points y zero_divisor_fields_of contra docs/wave2_backlog/aragon.json)",
