@@ -65,7 +65,7 @@
     },
     {
       "article": "15, edad del llamador",
-      "summary": "La metadata congelada recibe taxpayer_completed_age como entero, así que la conversión de la fecha de nacimiento en edad la hace el llamador y el contrato se fija con Fiscal_types.CompletedAge: nacido el 29 de febrero de 1984 tiene 40 años el 28 de febrero de 2026 (aniversario recortado al último día de febrero) y 39 el 27 de febrero; nacido el 28 de febrero de 1951 tiene 75 años el 28 de febrero de 2026 y 74 el nacido el 1 de marzo. Es la única evidencia posible de la clase boundary_dates, porque ninguno de los dos artículos tiene fecha propia.",
+      "summary": "La metadata congelada recibe taxpayer_completed_age como entero, así que la conversión de la fecha de nacimiento en edad la hace el llamador y el contrato se fija con Fiscal_types.CompletedAge. Con el devengo de este ejercicio (28 de febrero de 2026, año no bisiesto): las fronteras que el ticket mide se prueban con el último día de febrero, es decir 1986-02-28 → 40 años (2026 − 1986 = 40, tope de 740,00) y 1986-03-01 → 39 años (aniversario aún no llegado, tope de 760,00); y en los 75, 1951-02-28 → 75 y 1951-03-01 → 74. El 29 de febrero se reserva a la regla de recorte del aniversario: nacido el 1984-02-29 tiene 42 años el 2026-02-28 (2026 − 1984 = 42, con el aniversario recortado al último día de febrero) y 41 el 2026-02-27, y esas dos cifras son las que distinguen recortar al 28 de febrero de contar el aniversario el 1 de marzo. Un nacimiento el 29 de febrero no puede caer en las fronteras de 40 años con este devengo, porque el año en que se cumplen 40 volvería a ser bisiesto y no habría recorte.",
       "adr": "003"
     },
     {
@@ -85,11 +85,17 @@
     },
     {
       "article": "cierre del ticket",
-      "summary": "Recálculo ciego de los 62 casos desde el texto fijado sin ejecutar el módulo: las dos fórmulas de §2 (24 % de la cantidad satisfecha si las rentas no superan 46.455,00 / 61.770,00 y el alquiler excede del 10 % de las rentas netas de subvención, con tope 740,00 o 760,00; y 25 % con tope 1.200,00 y el mismo requisito de renta) reproducen los 62 valores esperados al céntimo. Ningún caso se ha ajustado a lo que devuelve el módulo, que no se ha leído.",
+      "summary": "Recálculo ciego de los 64 casos desde el texto fijado sin ejecutar el módulo: las dos fórmulas de §2 (24 % de la cantidad satisfecha si las rentas no superan 46.455,00 / 61.770,00 y el alquiler excede del 10 % de las rentas netas de subvención, con tope 740,00 o 760,00; y 25 % con tope 1.200,00 y el mismo requisito de renta) reproducen los 64 valores esperados al céntimo. La verificación ciega encontró un error aritmético mío en §10: los dos casos del 29 de febrero esperaban 40 y 39 años cuando 2026 − 1984 = 42 y 41; se han corregido el nombre del scope, el comentario y la aserción, y se han añadido los dos casos de la frontera de 40 años con el último día de febrero que §10 decía probar y no probaba. Ningún valor del fichero se ha ajustado a lo que devuelva el módulo, que no se ha leído: las 58 aserciones restantes no fallan por valor, fallan porque el módulo no define sus salidas (duda con needs_adr).",
       "adr": null
     }
   ],
   "open_doubts": [
+    {
+      "article": "15 y 15 bis, implementación de los dos scopes",
+      "summary": "El módulo no contradice ninguna cifra de este fichero, pero tampoco confirma ninguna: no define sus salidas. `clerk test --backend interpret` da 58 fallos de 64 y los 58, sin una sola excepción, son «no applicable rule to define this variable in this situation» en canarias_primary_residence_rent_deductions.catala_en.md:36.10-36.42 (scope del art. 15) y :51.11-38 (scope del 15 bis); el compilador avisa además de que income_limit_met, net_income_for_ten_percent_test, rent_exceeds_ten_percent_of_income, annual_maximum, deduction_before_limit y deed_in_lieu_rent_deduction están «declared but never defined». En `--backend ocaml` el primer error de evaluación aborta la tanda entera (0 de 64). Los únicos 6 casos que pasan son los de §10, que solo ejercitan Fiscal_types.CompletedAge. Las 58 aserciones de valor quedan por tanto sin verificar contra el modelo: los valores esperados no se tocan, porque se deducen del texto fijado, y lo que falta es que el Coder defina las internas y las dos salidas de la catala-metadata congelada. Si la interfaz real pretendida fuese otra (una regla condicionada por un label o una entrada más que mis casos no definen), el contrato de la spec congelada hay que enmendarlo con un ADR y volver a congelarlo, nunca rebajar el valor esperado del Oracle.",
+      "severity": "alta",
+      "needs_adr": true
+    },
     {
       "article": "15 bis, comentario de la spec congelada frente a su interfaz",
       "summary": "El comentario de CanariasDeedInLieuRentDeduction congela que «en tributación conjunta cada contribuyente aplica su límite individual y se suman las deducciones», pero el scope recibe una sola cantidad satisfecha y devuelve un único money: no puede sumar nada. La lectura que he congelado es que el llamador invoca el scope una vez por contribuyente (con su alquiler y su edad) y suma las salidas, de modo que el tope de 1.200,00 por contribuyente es el que se prueba en §11.15. Si la integración lo invoca una sola vez con el alquiler de la unidad familiar, la deducción saldrá 1.200,00 donde la ley y el Manual permiten 2.400,00; conviene que el contrato se escriba al lado del scope o que la interfaz reciba el número de contribuyentes.",
@@ -124,6 +130,16 @@
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-08 --role oracle",
       "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret src/ccaa/tests/test_canarias_primary_residence_rent_deductions_oracle.catala_en.md",
+      "status": "fail",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_canarias_primary_residence_rent_deductions_oracle.catala_en.md",
+      "status": "fail",
       "duration_seconds": null
     }
   ]

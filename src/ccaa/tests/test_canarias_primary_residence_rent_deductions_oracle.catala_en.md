@@ -748,36 +748,46 @@ scope Test_Oracle_Canarias_W2CA08_Negative_General_Base:
 
 El *scope* recibe `taxpayer_completed_age` como entero (art. 61.3.ª LIRPF: la edad que cuenta es la
 cumplida a la fecha de devengo), así que la conversión de la fecha de nacimiento en edad la hace el
-llamador. Los cuatro casos siguientes fijan esa conversión en las dos fronteras que este ticket mide
-(40 y 75 años) con las fechas donde se rompe el cómputo: el 29 de febrero de un año bisiesto y el
-último día de febrero de un año no bisiesto. El art. 15 no contiene ninguna fecha propia, de modo que
-esta es la única evidencia posible de la clase y va en paralelo a los casos de §6, que ya usan la edad
-ya calculada.
+llamador. Los seis casos siguientes fijan esa conversión: los dos primeros en el aniversario del
+29 de febrero, que se recorta al último día de febrero cuando el año del devengo no es bisiesto; los
+dos siguientes en la frontera de los 75 años con el último día de febrero; y los dos últimos en la
+frontera de los 40 años con esas mismas fechas de ruptura. El art. 15 no contiene ninguna fecha
+propia, de modo que esta es la única evidencia posible de la clase y va en paralelo a los casos de
+§6, que ya usan la edad ya calculada.
+
+Las dos fronteras no se pueden medir con un nacimiento el 29 de febrero y el devengo de este
+ejercicio: un nacimiento el 29 de febrero solo puede dar 42 o 41 años en el 28 de febrero de 2026, y
+los años de nacimiento que darían 40 (1986) y 75 (1951) no fueron bisiestos. Para los 40 años la
+incompatibilidad es además estructural —entre dos aniversarios de un 29 de febrero hay un múltiplo de
+4 años, y 40 lo es, así que el año en que se cumplen 40 volvería a ser bisiesto y el aniversario no se
+recortaría—. Por eso el 29 de febrero se usa para fijar la regla de recorte (42 y 41 años, que es lo
+que distingue recortar al 28 de febrero de contar el aniversario el 1 de marzo) y las dos fronteras se
+miden con el 28 de febrero y el 1 de marzo.
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Canarias_W2CA08_Leap_Day_Birth_40_Years:
+declaration scope Test_Oracle_Canarias_W2CA08_Leap_Day_Birth_42_Years:
   output age scope Fiscal_types.CompletedAge
-scope Test_Oracle_Canarias_W2CA08_Leap_Day_Birth_40_Years:
+scope Test_Oracle_Canarias_W2CA08_Leap_Day_Birth_42_Years:
   # Nacido el 29 de febrero de 1984 y devengo el 28 de febrero de 2026 (último
   # día de febrero de un año no bisiesto): el aniversario se recorta al 28 y los
-  # 40 años ya se han cumplido → 40. Es la frontera de «inferior a 40 años»:
-  # este contribuyente NO alcanza el tope de 760,00 (caso de §6.2).
+  # años cumplidos son 2026 − 1984 = 42. Si el llamador contase el aniversario el
+  # 1 de marzo, este mismo devengo daría 41: el caso discrimina el recorte.
   definition age.birth_date equals |1984-02-29|
   definition age.reference_date equals |2026-02-28|
-  assertion age.completed_age = 40
+  assertion age.completed_age = 42
 ```
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Canarias_W2CA08_Leap_Day_Birth_39_Years:
+declaration scope Test_Oracle_Canarias_W2CA08_Leap_Day_Birth_41_Years:
   output age scope Fiscal_types.CompletedAge
-scope Test_Oracle_Canarias_W2CA08_Leap_Day_Birth_39_Years:
-  # El día anterior, 27 de febrero de 2026, los 40 años aún no se han cumplido
-  # → 39, y este contribuyente sí alcanza el tope de 760,00 (§6.1).
+scope Test_Oracle_Canarias_W2CA08_Leap_Day_Birth_41_Years:
+  # El día anterior, 27 de febrero de 2026, todavía no ha llegado el aniversario
+  # recortado al 28 → 41 años cumplidos.
   definition age.birth_date equals |1984-02-29|
   definition age.reference_date equals |2026-02-27|
-  assertion age.completed_age = 39
+  assertion age.completed_age = 41
 ```
 
 ```catala
@@ -803,6 +813,32 @@ scope Test_Oracle_Canarias_W2CA08_Age_74_On_Month_End:
   definition age.birth_date equals |1951-03-01|
   definition age.reference_date equals |2026-02-28|
   assertion age.completed_age = 74
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Canarias_W2CA08_Age_40_On_Month_End:
+  output age scope Fiscal_types.CompletedAge
+scope Test_Oracle_Canarias_W2CA08_Age_40_On_Month_End:
+  # Frontera de los 40 años por fecha: nacido el 28 de febrero de 1986, el
+  # aniversario cae el mismo último día de febrero de 2026 → 2026 − 1986 = 40.
+  # 40 ya no es «inferior a 40», así que el tope es 740,00 (§6.2).
+  definition age.birth_date equals |1986-02-28|
+  definition age.reference_date equals |2026-02-28|
+  assertion age.completed_age = 40
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Canarias_W2CA08_Age_39_On_Month_End:
+  output age scope Fiscal_types.CompletedAge
+scope Test_Oracle_Canarias_W2CA08_Age_39_On_Month_End:
+  # Nacido un día después (1 de marzo de 1986) y con el mismo devengo del 28 de
+  # febrero de 2026: el aniversario aún no ha llegado → 39, que sí es «inferior
+  # a 40 años» y alcanza el tope de 760,00 (§6.1).
+  definition age.birth_date equals |1986-03-01|
+  definition age.reference_date equals |2026-02-28|
+  assertion age.completed_age = 39
 ```
 
 ## 11. Scope 2 (art. 15 bis) — el 25 %, el tope de `$1,200.00` y el nivel de renta
@@ -1116,7 +1152,7 @@ scope Test_Oracle_Canarias_W2CA08_Deed_Negative_General_Base:
 | :--- | :--- | :--- |
 | `negative_money` | importes negativos literales `-$100.00`, `-$1,000.00` | §4.8, §9.1, §9.2, §12.6, §12.7 |
 | `zero_divisor` | `definition result.general_tax_base equals $0.00` con la renta neta a cero, que es el umbral del 10 % (el *scope* del art. 15 no divide por ninguna base; el 15 bis tampoco) | §3.1, §3.2, §4.8, §12.5 |
-| `boundary_dates` | `\|1984-02-29\|` y `\|2026-02-28\|`, `\|2026-02-27\|` | §10 |
+| `boundary_dates` | nacimientos `\|1984-02-29\|`, `\|1986-02-28\|` / `\|1986-03-01\|` y `\|1951-02-28\|` / `\|1951-03-01\|` con devengo `\|2026-02-28\|`, y `\|2026-02-27\|` como día anterior | §10 |
 | `empty_and_singleton_list` | **no aplica**: la `catala-metadata` congelada no declara ninguna entrada de tipo lista | — |
 
 Umbrales del backlog cubiertos: `$740.00` (§5), `$760.00` (§6), `$1,200.00` (§11), `$46,455.00` y
