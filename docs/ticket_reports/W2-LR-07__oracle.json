@@ -15,7 +15,8 @@
     "suma de estancias cortas 183 días",
     "$300.00",
     "$150.00",
-    "50%"
+    "50%",
+    "1 ÷ taxpayers_sharing_deduction (fracción única del reparto)"
   ],
   "edge_classes_verified": [
     "zero_divisor",
@@ -49,12 +50,12 @@
     },
     {
       "article": "32.4",
-      "summary": "«Si se optase por declaraciones individuales … el 50 % de la misma» se aplica en `decimal` sobre la suma de sumandos, también sobre la bolsa del párrafo cuarto (120 días → 150,00 en conjunta y 75,00 en individual).",
-      "adr": null
+      "summary": "«Si se optase por declaraciones individuales … cada uno de los contribuyentes con derecho a la deducción se aplicará el 50 % de la misma» es una sola fracción, la del reparto entre los contribuyentes con derecho: `1 ÷ Integer.max of (taxpayers_sharing_deduction, 1)` en `decimal` cuando la declaración es individual y 1 cuando es conjunta, donde no hay reparto. No se apila un 0,5 adicional al divisor, y con un solo contribuyente con derecho la deducción es íntegra («cada uno de los contribuyentes» presupone más de uno). La fracción se arrastra en `decimal` y se convierte a `money` una sola vez. Los casos que apilaban las dos reducciones se han recalculado a mano desde el BOE y el ADR: 300,00 × (1 ÷ 2) = 150,00; 300,00 × (1 ÷ 1) = 300,00; 150,00 × (1 ÷ 2) = 75,00; 600,00 ÷ 7 = 85,71; 450,00 ÷ 4 = 112,50; 150,00 ÷ 7 = 21,43. Resuelta por ADR 006 §16.",
+      "adr": "006"
     },
     {
       "article": "32.4",
-      "summary": "El reparto entre contribuyentes con derecho divide por `Integer.max of (taxpayers_sharing_deduction, 1)` en `decimal` y la conversión a `money` es única al cerrar la deducción (ADR 003 §3.d.1): 600,00 × 0,5 ÷ 7 = 42,857… → $42.86 y 150,00 × 0,5 ÷ 7 = 10,714… → $10.71.",
+      "summary": "La cadena de cálculo es única y se redondea una sola vez al final (ADR 003 §3.d.1): suma de sumandos de todos los menores, multiplicación por la fracción única del reparto y conversión a `money`. 600,00 × (1 ÷ 7) = 85,714285… → $85.71 y 150,00 × (1 ÷ 7) = 21,428571… → $21.43, sin redondeo intermedio del 50 % ni del divisor.",
       "adr": "003"
     },
     {
@@ -66,20 +67,25 @@
       "article": "32.4",
       "summary": "El suelo es $0 tanto en el total como en cada sumando (ADR 003 §4.1): días negativos no generan derecho ni restan de la bolsa (−5 + 50 → $0.00), sin conversión intermedia en `money`.",
       "adr": "003"
+    },
+    {
+      "article": "32.4",
+      "summary": "Los cuatro casos de control del ADR 006 §16 están en el fichero y se calculan a mano desde el BOE: un menor de 200 días con dos progenitores en declaraciones individuales → 150,00 cada uno; en conjunta → 300,00; con un solo contribuyente con derecho → 300,00; un menor de 120 días con dos progenitores en individual → 75,00 cada uno.",
+      "adr": "006"
     }
   ],
   "open_doubts": [
     {
       "article": "32.4",
-      "summary": "Divergencia medida en el cruce ciego: el módulo devuelve el importe íntegro e ignora las dos reglas de reducción de la interfaz congelada. Con `filing_mode = Individual`, `taxpayers_sharing_deduction = 1` y un menor de 200 días da $300.00, donde el párrafo segundo del art. 32.4 («Si se optase por declaraciones individuales, cada uno de los contribuyentes con derecho a la deducción se aplicará el 50 % de la misma») da 300,00 × 0,5 = $150.00; y con `Joint` y `taxpayers_sharing_deduction = 2`, el mismo menor, da $300.00 donde el reparto entre los dos contribuyentes con derecho da $150.00 (medido con una sonda desechable fuera del repo, que no forma parte de la entrega). Los casos no se ajustan a la implementación: sus cifras se deducen del BOE. Son las ocho divergencias reales del fichero — los siete casos del 50 % y el reparto de `Test_W2LR07_Oracle_Joint_Two_Taxpayers_150_00` —; los otros dos rojos de los diez que cuenta el cruce (`Test_W2LR07_Oracle_Zero_Divisor_Joint_300_00` y `Test_W2LR07_Oracle_Negative_Days_Zero`) pasan cuando se ejecutan aislados y solo cuentan como fallidos porque `clerk test` aborta el fichero en la primera aserción fallida (línea 513). Los 25 tests del Coder pasan en los tres backends: la divergencia es de lectura del precepto, no de compilación ni de la interfaz. Hace falta el ADR que fije si el 50 % del párrafo segundo y el reparto entre contribuyentes con derecho se aplican en el módulo y cómo se combinan.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "Resuelta por ADR 006 §16. La divergencia que el cruce anterior medía contra el módulo (importe íntegro en individual con un contribuyente y en conjunta con dos) no era del módulo: era de la lectura del Oracle, que apilaba el 50 % del párrafo segundo y el divisor `taxpayers_sharing_deduction`. La fracción es única —`1 / taxpayers_sharing_deduction` en individual y 1 en conjunta—, así que los ocho casos afectados se han recalculado a mano y ya no queda ninguna divergencia de lectura que escalar.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "32.4",
-      "summary": "El 50 % de la declaración individual y el divisor `taxpayers_sharing_deduction` son la misma regla del BOE y la spec congela las dos como entradas. El texto dice «cada uno de los contribuyentes con derecho a la deducción se aplicará el 50 % de la misma», y la spec describe `taxpayers_sharing_deduction` como «contribuyentes con derecho sobre los mismos menores»: con dos progenitores en individual el BOE da 150,00 a cada uno (50 %) y la lectura que apila las dos reglas da 75,00 (50 % ÷ 2), es decir, la mitad de lo que dice la ley. Los tests se escriben con la lectura literal de la nota del backlog, que arrastra los dos factores en la cadena `decimal` (`Test_W2LR07_Oracle_Individual_Two_Taxpayers_75_00` → $75.00, `Test_W2LR07_Oracle_Joint_Two_Taxpayers_150_00` → $150.00, `Test_W2LR07_Oracle_Individual_Mixed_Reparto_56_25` → $56.25); si el Coder aplica solo una de las dos reglas, esos tres casos fallan y hay que decidir en un ADR si el divisor se aplica únicamente cuando la declaración es conjunta o si el 50 % ya es el reparto y el divisor sobra.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "Resuelta por ADR 006 §16. El 50 % del párrafo segundo y el divisor `taxpayers_sharing_deduction` son la misma regla del BOE: con dos progenitores en individual el texto da 150,00 a cada uno (50 %) y 150,00 es también 300,00 × (1 ÷ 2). Ya no se escriben casos con la lectura que apila las dos reducciones (`Individual_Two_Taxpayers_75_00`, `Joint_Two_Taxpayers_150_00`, `Individual_Mixed_Reparto_56_25`) y quedan las cuatro cifras de control del ADR: 150, 300, 300 y 75.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "32.4",
@@ -89,9 +95,9 @@
     },
     {
       "article": "32.4",
-      "summary": "La spec congela `taxpayers_sharing_deduction` como entrada del scope sin decir qué aporta cuando la declaración es conjunta: en conjunta no hay reparto entre cónyuges («se optase por declaraciones individuales» es la condición del 50 %). Los tests esperan que el divisor se aplique igual en conjunta (300,00 ÷ 2 = $150.00) porque la spec lo declara como «contribuyentes con derecho sobre los mismos menores» y no lo condiciona a la modalidad; es la otra cara de la duda anterior y se cerraría con el mismo ADR.",
-      "severity": "media",
-      "needs_adr": true
+      "summary": "Resuelta por ADR 006 §16. La spec congela `taxpayers_sharing_deduction` como entrada del scope y el ADR fija qué aporta en cada modalidad: 1 en la declaración conjunta, donde no hay reparto entre contribuyentes con derecho, y 1 ÷ n en la individual, donde el 50 % del párrafo segundo es precisamente ese reparto. `Test_W2LR07_Oracle_Joint_Two_Taxpayers_300_00` lo fija en $300.00.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "32.4",
@@ -128,18 +134,13 @@
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command python3 scripts/cross_check_wave2.py W2-LR-07 --coder-branch wave2/W2-LR-07/coder-r3 --oracle-branch wave2/W2-LR-07/oracle-r3 --json (tras renombrar los scopes: 0 problemas de contrato en el fichero del Oracle, 0 huecos de fronteras, typecheck global en verde; Coder 25/25 en ocaml, python y c; Oracle 26/36 en los tres backends, con una sola aserción fallida, la línea 513)",
-      "status": "fail",
-      "duration_seconds": null
-    },
-    {
-      "command": "clerk test --backend ocaml src/ccaa/tests/test_larioja_foster_care_deduction_oracle.catala_en.md en el worktree fusionado de las dos ramas (la primera aserción fallida, la de `Test_W2LR07_Oracle_Individual_Single_150_00`, aborta el fichero: los nueve casos siguientes no se ejecutan)",
-      "status": "fail",
-      "duration_seconds": null
-    },
-    {
-      "command": "sonda desechable en un worktree temporal fuera del repo, borrada después (no forma parte de la entrega): `Joint` + `taxpayers_sharing_deduction = 2` + 200 días devuelve $300.00; y los dos casos que el cruce cuenta como fallidos sin ejecutarlos se lanzan aislados y pasan (`Zero_Divisor_Joint_300_00` → $300.00, `Negative_Days_Zero` → $0.00)",
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-LR-07 --coder-branch refs/remotes/luffy/wave2/W2-LR-07/coder-r3 --oracle-branch review/W2-LR-07-oracle --base feat/wave2b-luffy --json",
       "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-LR-07 --coder-branch refs/remotes/luffy/wave2/W2-LR-07/coder-r3 --oracle-branch review/W2-LR-07-oracle --base main --json",
+      "status": "fail",
       "duration_seconds": null
     }
   ]

@@ -40,7 +40,7 @@ competente en materia de menores de esta Comunidad Autónoma de La Rioja» y la 
 del párrafo segundo son hechos del llamador: no son campos de la estructura y el `scope` no puede
 tantearlos desde este fichero.
 
-## 2. Reglas de traducción aplicadas (ADR 003 y convenciones del fragmento)
+## 2. Reglas de traducción aplicadas (ADR 003, ADR 006 §16 y convenciones del fragmento)
 
 | Fórmula del BOE | Operador | Fuente |
 | :--- | :--- | :--- |
@@ -49,11 +49,10 @@ tantearlos desde este fichero.
 | «sin que la estancia de ninguno de ellos supere los 90 días» | `cohabitation_days <= 90` entra en la bolsa de estancias cortas | ADR 003 §1.1 («supere» es `>`) |
 | «la suma de los periodos de los distintos acogimientos sí supere … dicho plazo» | `suma > 90` (no `>=`): 90 exactos no dan derecho | ADR 003 §1.1 |
 | tramos de la bolsa de estancias cortas | `suma >= 183` → 300,00; `90 < suma < 183` → 150,00; `suma <= 90` → 0,00 | art. 32.4, párrafo cuarto, con los mismos tramos del párrafo tercero (nota del backlog y ejemplos del Manual de Renta 2025) |
-| «se aplicará el 50 % de la misma» | × 0,5 en `decimal` cuando `filing_mode` es `Individual` | lectura literal |
-| divisor `taxpayers_sharing_deduction` | ÷ `Integer.max of (n, 1)` en `decimal` | convención del fragmento (`zero_divisor` del ticket) |
+| «se aplicará el 50 % de la misma» y «cada uno de los contribuyentes con derecho» | **una sola fracción**: `1 ÷ Integer.max of (taxpayers_sharing_deduction, 1)` en `decimal` si `filing_mode` es `Individual`; 1 si es `Joint` | ADR 006 §16: el 50 % es el reparto entre los contribuyentes con derecho, no una reducción que se apile a otro divisor |
 | «No procederá la deducción … cuando se hubiese producido la adopción» | el menor adoptado no devenga sumando **ni computa días** en la bolsa | lectura literal, por menor (el campo es de la estructura) |
 | deducción en cuota | suelo en `$0` en el total y en cada sumando | ADR 003 §4.1 |
-| redondeo | la cadena entera (suma, 50 %, reparto) se arrastra en `decimal` y se convierte a `money` **una sola vez** | ADR 003 §3.d.1 |
+| redondeo | la cadena entera (suma de sumandos y fracción única del reparto) se arrastra en `decimal` y se convierte a `money` **una sola vez** | ADR 003 §3.d.1 |
 
 ### 2.1 Cómo se compone la salida
 
@@ -65,8 +64,11 @@ tantearlos desde este fichero.
    `cohabitation_days <= 90`. Si la suma **supera** 90 días, la bolsa devenga 300,00 cuando la suma
    alcanza 183 y 150,00 cuando se queda por debajo de 183. Si la suma no supera 90, no devenga nada.
    Una estancia de 0 días o negativa no computa.
-3. **Reparto y redondeo.** El total se multiplica por 0,5 si la declaración es individual y se divide
-   por el número de contribuyentes con derecho (acotado a 1); la conversión a `money` es única.
+3. **Reparto y redondeo.** El total se multiplica por la **fracción única** del art. 32.4: en la
+   declaración individual, `1 ÷ Integer.max of (taxpayers_sharing_deduction, 1)` —con dos
+   contribuyentes con derecho es exactamente el 50 % del párrafo segundo, y con uno solo la
+   deducción es íntegra, porque «cada uno de los contribuyentes con derecho» presupone que hay más
+   de uno—; en la conjunta, 1, porque no hay reparto (ADR 006 §16). La conversión a `money` es única.
 
 Los tres ejemplos del Manual de Renta 2025 que recoge la nota del backlog son la comprobación de la
 bolsa: 3 × 40 = 120 días → 150,00; 3 × 70 = 210 días → 300,00; 200 días sueltos (300,00) + 2 × 60 =
@@ -88,7 +90,7 @@ frontera equivalente en un dominio de enteros es `u ± 1`, que es la que se prue
 
 | Clase de entrada | Evidencia en este fichero |
 | :--- | :--- |
-| `zero_divisor` (declarada) | `taxpayers_sharing_deduction = 0` con un menor de 200 días y un solo contribuyente: el divisor se acota a 1 y la deducción es la íntegra ($300.00 en conjunta, $150.00 en individual) |
+| `zero_divisor` (declarada) | `taxpayers_sharing_deduction = 0` con un menor de 200 días y un solo contribuyente: el divisor se acota a 1 y la deducción es la íntegra en las dos modalidades ($300.00 en conjunta y $300.00 en individual, porque la fracción única es `1 ÷ 1`) |
 | `empty_and_singleton_list` (declarada) | lista vacía → `$0.00`, y lista de un solo menor (183 días) → `$300.00` |
 | `negative_money` (no declarada) | no aplica: la interfaz congelada no tiene ninguna entrada `money` |
 | `boundary_dates` (no declarada) | no aplica: la interfaz congelada no tiene ninguna entrada de fecha; la convivencia llega ya contada en días por el llamador |
@@ -496,18 +498,36 @@ scope Test_W2LR07_Oracle_Adopted_Days_Not_In_Bag_Zero:
   assertion result.foster_care_deduction = $0.00
 ```
 
-### 4.8 Declaración individual — «el 50 % de la misma»
+### 4.8 Declaración individual — «el 50 % de la misma» es el reparto (ADR 006 §16)
 
 ```catala
 #[test]
-declaration scope Test_W2LR07_Oracle_Individual_Single_150_00:
+declaration scope Test_W2LR07_Oracle_Individual_Single_300_00:
   output result scope LaRioja_foster_care_deduction.LaRiojaFosterCareDeduction
-scope Test_W2LR07_Oracle_Individual_Single_150_00:
+scope Test_W2LR07_Oracle_Individual_Single_300_00:
   # «Si se optase por declaraciones individuales, cada uno de los contribuyentes con derecho a la
-  # deducción se aplicará el 50 % de la misma»: 300,00 × 0,5 = 150,00, con un solo contribuyente con
-  # derecho y un menor de 200 días.
+  # deducción se aplicará el 50 % de la misma» habla de «cada uno de los contribuyentes», que
+  # presupone más de uno: con un solo contribuyente con derecho no hay reparto que hacer y la
+  # deducción es íntegra (ADR 006 §16, tercer caso de control: 300,00). Menor de 200 días: 300,00.
   definition result.foster_placements equals
       [LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 200 -- adopted_by_same_family_in_period: false }]
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 1
+  assertion result.foster_care_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2LR07_Oracle_Individual_Bag_150_00:
+  output result scope LaRioja_foster_care_deduction.LaRiojaFosterCareDeduction
+scope Test_W2LR07_Oracle_Individual_Bag_150_00:
+  # La fracción única alcanza también a la bolsa de estancias cortas, y con un solo contribuyente con
+  # derecho es 1: 40 + 40 + 40 = 120 días dan 150,00 en conjunta y 150,00 × (1 ÷ 1) = 150,00 en
+  # individual (ADR 006 §16).
+  definition result.foster_placements equals
+      [LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 40 -- adopted_by_same_family_in_period: false };
+       LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 40 -- adopted_by_same_family_in_period: false };
+       LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 40 -- adopted_by_same_family_in_period: false }]
   definition result.filing_mode equals Individual
   definition result.taxpayers_sharing_deduction equals 1
   assertion result.foster_care_deduction = $150.00
@@ -515,21 +535,50 @@ scope Test_W2LR07_Oracle_Individual_Single_150_00:
 
 ```catala
 #[test]
-declaration scope Test_W2LR07_Oracle_Individual_Bag_75_00:
+declaration scope Test_W2LR07_Oracle_Individual_Two_Taxpayers_150_00:
   output result scope LaRioja_foster_care_deduction.LaRiojaFosterCareDeduction
-scope Test_W2LR07_Oracle_Individual_Bag_75_00:
-  # El 50 % alcanza también a la bolsa de estancias cortas: 40 + 40 + 40 = 120 días dan 150,00 en
-  # conjunta y 150,00 × 0,5 = 75,00 en individual.
+scope Test_W2LR07_Oracle_Individual_Two_Taxpayers_150_00:
+  # Primer caso de control del ADR 006 §16: dos progenitores en declaraciones individuales, un menor
+  # de 200 días. El 50 % del párrafo segundo es el reparto entre los dos contribuyentes con derecho y
+  # no se apila a un segundo divisor: 300,00 × (1 ÷ 2) = 150,00 para cada uno.
   definition result.foster_placements equals
-      [LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 40 -- adopted_by_same_family_in_period: false };
-       LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 40 -- adopted_by_same_family_in_period: false };
-       LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 40 -- adopted_by_same_family_in_period: false }]
+      [LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 200 -- adopted_by_same_family_in_period: false }]
   definition result.filing_mode equals Individual
-  definition result.taxpayers_sharing_deduction equals 1
+  definition result.taxpayers_sharing_deduction equals 2
+  assertion result.foster_care_deduction = $150.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2LR07_Oracle_Individual_Two_Taxpayers_120_75_00:
+  output result scope LaRioja_foster_care_deduction.LaRiojaFosterCareDeduction
+scope Test_W2LR07_Oracle_Individual_Two_Taxpayers_120_75_00:
+  # Cuarto caso de control del ADR 006 §16: menor con 120 días de convivencia («inferior a 183 días y
+  # superior a 90 días» → 150,00) y dos progenitores en declaraciones individuales → 150,00 × (1 ÷ 2)
+  # = 75,00 cada uno.
+  definition result.foster_placements equals
+      [LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 120 -- adopted_by_same_family_in_period: false }]
+  definition result.filing_mode equals Individual
+  definition result.taxpayers_sharing_deduction equals 2
   assertion result.foster_care_deduction = $75.00
 ```
 
-### 4.9 Reparto entre contribuyentes con derecho y divisor cero
+### 4.9 Declaración conjunta, divisor cero y cadena de redondeo
+
+```catala
+#[test]
+declaration scope Test_W2LR07_Oracle_Joint_Two_Taxpayers_300_00:
+  output result scope LaRioja_foster_care_deduction.LaRiojaFosterCareDeduction
+scope Test_W2LR07_Oracle_Joint_Two_Taxpayers_300_00:
+  # Segundo caso de control del ADR 006 §16: en la declaración conjunta no hay reparto —el 50 % del
+  # párrafo segundo solo actúa «si se optase por declaraciones individuales»—, así que la fracción es
+  # 1 aunque `taxpayers_sharing_deduction` valga 2: 300,00.
+  definition result.foster_placements equals
+      [LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 200 -- adopted_by_same_family_in_period: false }]
+  definition result.filing_mode equals Joint
+  definition result.taxpayers_sharing_deduction equals 2
+  assertion result.foster_care_deduction = $300.00
+```
 
 ```catala
 #[test]
@@ -547,69 +596,40 @@ scope Test_W2LR07_Oracle_Zero_Divisor_Joint_300_00:
 
 ```catala
 #[test]
-declaration scope Test_W2LR07_Oracle_Zero_Divisor_Individual_150_00:
+declaration scope Test_W2LR07_Oracle_Zero_Divisor_Individual_300_00:
   output result scope LaRioja_foster_care_deduction.LaRiojaFosterCareDeduction
-scope Test_W2LR07_Oracle_Zero_Divisor_Individual_150_00:
-  # zero_divisor en individual: 300,00 × 0,5 = 150,00 y el reparto por 0 se acota a 1 → 150,00.
+scope Test_W2LR07_Oracle_Zero_Divisor_Individual_300_00:
+  # zero_divisor en individual: el divisor se acota a 1 y la fracción única es `1 ÷ 1` = 1, de modo
+  # que la deducción es la íntegra → 300,00.
   definition result.foster_placements equals
       [LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 200 -- adopted_by_same_family_in_period: false }]
   definition result.filing_mode equals Individual
   definition result.taxpayers_sharing_deduction equals 0
-  assertion result.foster_care_deduction = $150.00
+  assertion result.foster_care_deduction = $300.00
 ```
 
 ```catala
 #[test]
-declaration scope Test_W2LR07_Oracle_Individual_Two_Taxpayers_75_00:
+declaration scope Test_W2LR07_Oracle_Individual_Seven_Taxpayers_85_71:
   output result scope LaRioja_foster_care_deduction.LaRiojaFosterCareDeduction
-scope Test_W2LR07_Oracle_Individual_Two_Taxpayers_75_00:
-  # Caso de la duda D-1: 300,00 × 0,5 = 150,00 (el 50 % del párrafo segundo) y reparto entre los
-  # 2 contribuyentes con derecho: 150,00 ÷ 2 = 75,00. Es la lectura literal de las dos reglas del
-  # backlog, que se apilan en la misma cadena `decimal` (ADR 003 §3.d.1).
-  definition result.foster_placements equals
-      [LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 200 -- adopted_by_same_family_in_period: false }]
-  definition result.filing_mode equals Individual
-  definition result.taxpayers_sharing_deduction equals 2
-  assertion result.foster_care_deduction = $75.00
-```
-
-```catala
-#[test]
-declaration scope Test_W2LR07_Oracle_Joint_Two_Taxpayers_150_00:
-  output result scope LaRioja_foster_care_deduction.LaRiojaFosterCareDeduction
-scope Test_W2LR07_Oracle_Joint_Two_Taxpayers_150_00:
-  # En declaración conjunta no hay 50 % («si se optase por declaraciones individuales») pero sí el
-  # reparto entre los contribuyentes con derecho sobre el mismo menor: 300,00 ÷ 2 = 150,00.
-  definition result.foster_placements equals
-      [LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 200 -- adopted_by_same_family_in_period: false }]
-  definition result.filing_mode equals Joint
-  definition result.taxpayers_sharing_deduction equals 2
-  assertion result.foster_care_deduction = $150.00
-```
-
-```catala
-#[test]
-declaration scope Test_W2LR07_Oracle_Individual_Seven_Taxpayers_42_86:
-  output result scope LaRioja_foster_care_deduction.LaRiojaFosterCareDeduction
-scope Test_W2LR07_Oracle_Individual_Seven_Taxpayers_42_86:
-  # Redondeo único (ADR 003 §3.d.1): dos menores de 200 días → 600,00; × 0,5 = 300,00; ÷ 7 =
-  # 42,857142857… → 42,86. Si se redondeara dos veces (300,00 ÷ 7 = 42,8571 y luego el 50 %) el
-  # resultado seguiría siendo 42,86; la cadena que discrimina es la del caso de cuatro contribuyentes.
+scope Test_W2LR07_Oracle_Individual_Seven_Taxpayers_85_71:
+  # Redondeo único (ADR 003 §3.d.1) sobre la cadena completa: dos menores de 200 días → 600,00;
+  # fracción única de la individual 1 ÷ 7 → 600,00 ÷ 7 = 85,714285714… → 85,71.
   definition result.foster_placements equals
       [LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 200 -- adopted_by_same_family_in_period: false };
        LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 200 -- adopted_by_same_family_in_period: false }]
   definition result.filing_mode equals Individual
   definition result.taxpayers_sharing_deduction equals 7
-  assertion result.foster_care_deduction = $42.86
+  assertion result.foster_care_deduction = $85.71
 ```
 
 ```catala
 #[test]
-declaration scope Test_W2LR07_Oracle_Individual_Mixed_Reparto_56_25:
+declaration scope Test_W2LR07_Oracle_Individual_Mixed_Reparto_112_50:
   output result scope LaRioja_foster_care_deduction.LaRiojaFosterCareDeduction
-scope Test_W2LR07_Oracle_Individual_Mixed_Reparto_56_25:
+scope Test_W2LR07_Oracle_Individual_Mixed_Reparto_112_50:
   # Sumandos heterogéneos y reparto: 200 días (300,00) + bolsa de 40 + 40 + 40 = 120 (150,00) →
-  # 450,00; × 0,5 = 225,00; ÷ 4 contribuyentes = 56,25.
+  # 450,00; fracción única 1 ÷ 4 → 450,00 ÷ 4 = 112,50.
   definition result.foster_placements equals
       [LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 200 -- adopted_by_same_family_in_period: false };
        LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 40 -- adopted_by_same_family_in_period: false };
@@ -617,21 +637,21 @@ scope Test_W2LR07_Oracle_Individual_Mixed_Reparto_56_25:
        LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 40 -- adopted_by_same_family_in_period: false }]
   definition result.filing_mode equals Individual
   definition result.taxpayers_sharing_deduction equals 4
-  assertion result.foster_care_deduction = $56.25
+  assertion result.foster_care_deduction = $112.50
 ```
 
 ```catala
 #[test]
-declaration scope Test_W2LR07_Oracle_Individual_Bag_Reparto_10_71:
+declaration scope Test_W2LR07_Oracle_Individual_Bag_Reparto_21_43:
   output result scope LaRioja_foster_care_deduction.LaRiojaFosterCareDeduction
-scope Test_W2LR07_Oracle_Individual_Bag_Reparto_10_71:
-  # Un menor de 91 días (150,00) en individual y 7 contribuyentes con derecho: 150,00 × 0,5 = 75,00;
-  # 75,00 ÷ 7 = 10,714285… → 10,71. Redondeo único de la cadena (ADR 003 §3.d.1).
+scope Test_W2LR07_Oracle_Individual_Bag_Reparto_21_43:
+  # Un menor de 91 días (150,00) en individual y 7 contribuyentes con derecho: fracción única 1 ÷ 7 →
+  # 150,00 ÷ 7 = 21,428571428… → 21,43. Redondeo único de la cadena (ADR 003 §3.d.1).
   definition result.foster_placements equals
       [LaRioja_foster_care_deduction.LaRiojaFosterPlacement { -- cohabitation_days: 91 -- adopted_by_same_family_in_period: false }]
   definition result.filing_mode equals Individual
   definition result.taxpayers_sharing_deduction equals 7
-  assertion result.foster_care_deduction = $10.71
+  assertion result.foster_care_deduction = $21.43
 ```
 
 ### 4.10 Datos fuera de dominio
