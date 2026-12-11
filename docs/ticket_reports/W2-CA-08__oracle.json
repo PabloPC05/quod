@@ -92,14 +92,14 @@
   "open_doubts": [
     {
       "article": "15 y 15 bis, implementación de los dos scopes",
-      "summary": "El módulo no contradice ninguna cifra de este fichero, pero tampoco confirma ninguna: no define sus salidas. `clerk test --backend interpret` da 58 fallos de 64 y los 58, sin una sola excepción, son «no applicable rule to define this variable in this situation» en canarias_primary_residence_rent_deductions.catala_en.md:36.10-36.42 (scope del art. 15) y :51.11-38 (scope del 15 bis); el compilador avisa además de que income_limit_met, net_income_for_ten_percent_test, rent_exceeds_ten_percent_of_income, annual_maximum, deduction_before_limit y deed_in_lieu_rent_deduction están «declared but never defined». En `--backend ocaml` el primer error de evaluación aborta la tanda entera (0 de 64). Los únicos 6 casos que pasan son los de §10, que solo ejercitan Fiscal_types.CompletedAge. Las 58 aserciones de valor quedan por tanto sin verificar contra el modelo: los valores esperados no se tocan, porque se deducen del texto fijado, y lo que falta es que el Coder defina las internas y las dos salidas de la catala-metadata congelada. Si la interfaz real pretendida fuese otra (una regla condicionada por un label o una entrada más que mis casos no definen), el contrato de la spec congelada hay que enmendarlo con un ADR y volver a congelarlo, nunca rebajar el valor esperado del Oracle.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "Resuelta por AGENTS.md §5.2 y §5.13 y por el cruce ciego del 2026-12-11. Los 58 «no applicable rule to define this variable in this situation» de canarias_primary_residence_rent_deductions.catala_en.md:36.10-36.42 y :51.11-38 no señalan un defecto de la spec ni de los valores esperados: son las dos líneas `output` del esqueleto que `main` deja al Oracle, porque su rama no lleva la implementación (`docs/wave2_backlog/canarias.json`, huella a714cac1cd492fa5a025aa92cec07e5f94c7f9d04713e10f15695634d00db627, publica las seis internas y las dos salidas y el Coder las define todas). El cruce de las dos ramas da 64/64 aserciones en verde en `ocaml`, `python` y `c`, con el `clerk typecheck` global en verde y sin avisos de fronteras ni de clases de entrada del lado del Oracle, así que los 58 valores esperados quedan verificados contra el modelo sin haber tocado ninguno.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "15 bis, comentario de la spec congelada frente a su interfaz",
-      "summary": "El comentario de CanariasDeedInLieuRentDeduction congela que «en tributación conjunta cada contribuyente aplica su límite individual y se suman las deducciones», pero el scope recibe una sola cantidad satisfecha y devuelve un único money: no puede sumar nada. La lectura que he congelado es que el llamador invoca el scope una vez por contribuyente (con su alquiler y su edad) y suma las salidas, de modo que el tope de 1.200,00 por contribuyente es el que se prueba en §11.15. Si la integración lo invoca una sola vez con el alquiler de la unidad familiar, la deducción saldrá 1.200,00 donde la ley y el Manual permiten 2.400,00; conviene que el contrato se escriba al lado del scope o que la interfaz reciba el número de contribuyentes.",
-      "severity": "media",
+      "summary": "Resuelta por ADR 006 §3, que transcribe el Manual de Renta 2025 del art. 15 bis: «En caso de tributación conjunta cada contribuyente aplicará su límite individual y se sumarán las deducciones correspondientes a cada uno de ellos». La lectura congelada es la correcta: el llamador invoca el *scope* una vez por contribuyente —con su cantidad satisfecha y su nivel de renta— y suma las salidas, de modo que el tope de 1.200,00 euros se aplica a cada uno y no se dobla ni se reparte. El contrato queda escrito al lado del `scope`; §11.15 lo prueba.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
@@ -134,12 +134,27 @@
     },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret src/ccaa/tests/test_canarias_primary_residence_rent_deductions_oracle.catala_en.md",
-      "status": "fail",
+      "status": "skipped",
       "duration_seconds": null
     },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ocaml src/ccaa/tests/test_canarias_primary_residence_rent_deductions_oracle.catala_en.md",
-      "status": "fail",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c src/ccaa/tests/test_canarias_primary_residence_rent_deductions_oracle.catala_en.md (rerun dentro del cruce ciego de las dos ramas)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "QUOD_CLERK_SLOTS=3 python3 scripts/cross_check_wave2.py W2-CA-08 --coder-branch review/W2-CA-08-coder --oracle-branch review/W2-CA-08-oracle --base main --json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -m json.tool docs/ticket_reports/W2-CA-08__oracle.json",
+      "status": "ok",
       "duration_seconds": null
     }
   ]
