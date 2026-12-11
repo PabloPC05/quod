@@ -1,0 +1,138 @@
+{
+  "ticket_id": "W2-CA-18",
+  "role": "oracle",
+  "module": "Canarias_tax_liability",
+  "thresholds_verified": [
+    "$0.00 (suelo del art. 77.2 LIRPF: con 570,00 de cuota íntegra y 500,00 de mitad del art. 68, una deducción autonómica de 70,01 deja -0,01 y la salida es 0,00; con 69,99 deja 0,01 y se conserva)",
+    "$0.01 de base liquidable general (escala del art. 18 bis: 0,01 x 9,00 % = 0,0009, que redondea a 0,00, de modo que la cuota no se mueve entre 0,00 y 0,01 de base)",
+    "$13,748.00 (primer límite de la escala del art. 18 bis, con los tres puntos 13.747,99 / 13.748,00 / 13.748,01, los tres con cuota 1.237,32)",
+    "$19,422.00 (segundo límite; cuota 1.889,83, columna del BOE)",
+    "$35,924.00 (tercer límite; cuota 4.200,11, columna del BOE)",
+    "$57,566.00 (cuarto límite; cuota 8.203,88, columna del BOE)",
+    "$93,268.00 (quinto límite; cuota 16.593,85, columna del BOE)",
+    "$123,745.00 (sexto límite y arranque del último tramo; cuota 24.213,10, que el BOE imprime como 24.213,1)",
+    "$6,000.00 (primer límite de la escala del ahorro del art. 76.1.º; cuota 570,00, columna del BOE)",
+    "$50,000.00 (segundo límite de la escala del ahorro; cuota 5.190,00)",
+    "$200,000.00 (tercer límite de la escala del ahorro; cuota 22.440,00)",
+    "$300,000.00 (cuarto límite de la escala del ahorro; cuota 35.940,00)",
+    "15 % de la cuota íntegra autonómica (art. 14 quater: con cuota íntegra 570,00 el límite es 85,50 exacto y los tres puntos son 85,49 / 85,50 / 85,51 de deducciones del bloque)",
+    "$570.00 de cuota íntegra autonómica (art. 18.1: la suma de deducciones se prueba en 569,99 / 570,00 / 570,01 y en 585,50 con los dos bloques juntos)",
+    "50 % (art. 77.1.a) LIRPF: 800,00 restan 400,00 y el agregado impar 1.234,55 resta 617,28, alejándose de cero)",
+    "1.980 euros anuales (art. 75 LIRPF: el mínimo que se resta pasa de 5.606,00 a 7.586,00 cuando hay anualidades por alimentos sin derecho de los hijos al mínimo por descendientes)",
+    "5.606,00 / 2.424,00 / 2.727,00 / 4.040,00 / 4.545,00 / 2.828,00 / 1.162,00 / 1.414,00 / 3.030,00 / 9.090,00 (cuantías del mínimo autonómico del art. 18 quater frente a los arts. 57 a 60 LIRPF, con el ajuste del art. 56.3 de 191,00 en el caso de la tabla completa)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "56.3 LIRPF",
+      "summary": "regional_allowance_adjustment es la diferencia simple entre el mínimo autonómico del art. 18 quater y el estatal de los arts. 57 a 60, con el signo conservado porque no es una deducción en cuota (ADR 003 §4.1). Caso A1 con la tabla completa: 19.191,00 (5.606,00 + 2.424,00 + 5.555,00 del descendiente menor de 3 años + 2.576,00 del ascendiente mayor de 75 + 3.030,00 de discapacidad) menos 19.000,00 estatal = 191,00. A2 solo contribuyente: 5.606,00 - 5.550,00 = 56,00. A3 con el mínimo autonómico por debajo: 5.550,00 - 5.606,00 = -56,00, que el módulo no acota a $0.",
+      "adr": "003"
+    },
+    {
+      "article": "73 LIRPF",
+      "summary": "La cuota íntegra autonómica es la suma de las dos cuotas del subscope Canarias_scale.CanariasGrossTax, sin recalcular. Caso C5 con las dos bases: general en el cuarto límite 8.203,88 (caso B8) y ahorro en el cuarto límite del art. 76.1.º 35.940,00 (caso C4) suman 44.143,88, y las dos cuotas se publican por separado.",
+      "adr": null
+    },
+    {
+      "article": "18 bis (Canarias)",
+      "summary": "El límite de cada tramo pertenece al tramo inferior (ADR 003 §1.2): en 13.748,00 la cuota es 1.237,32, la columna «Cuota íntegra», y en 13.748,01 sigue siendo 1.237,32 porque 0,01 x 11,50 % = 0,00115. Casos B3 a B10 en los seis límites: 1.237,32 / 1.889,83 / 4.200,11 / 8.203,88 / 16.593,85 / 24.213,10, y la comprobación tramo a tramo (13.748,00 x 9 % = 1.237,32; +5.674,00 x 11,50 % = 1.889,83; +16.502,00 x 14 % = 4.200,11; +21.642,00 x 18,50 % = 8.203,88; +35.702,00 x 23,50 % = 16.593,85; +30.477,00 x 25 % = 24.213,10) cierra el cuadro del BOE.",
+      "adr": "003"
+    },
+    {
+      "article": "76.1.º LIRPF",
+      "summary": "Con base general 0,00 y mínimo 0,00 la cuota del ahorro es la escala del art. 76 leída en sus cuatro límites: 570,00 / 5.190,00 / 22.440,00 / 35.940,00 (casos C1 a C4), que son las cuantías de la columna del BOE (6.000 x 9,5 % = 570,00; +44.000 x 10,5 % = 5.190,00; +150.000 x 11,5 % = 22.440,00; +100.000 x 13,5 % = 35.940,00).",
+      "adr": null
+    },
+    {
+      "article": "56.2 LIRPF",
+      "summary": "El reparto del mínimo es contrato del subscope y se prueba por la cuota resultante. Caso D1: base general 30.000,00 con mínimo 5.606,00 da cuota general escala(30.000,00) = 3.370,75 menos escala(5.606,00) = 504,54, o sea 2.866,21, y cuota del ahorro escala(10.000,00) = 990,00 sin parte del mínimo; cuota íntegra 3.856,21. Con base general negativa (D2, -5.000,00) el mínimo entero pasa al ahorro: 990,00 - 5.606,00 x 9,5 % (532,57) = 457,43, y la cuota general es 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "75 LIRPF",
+      "summary": "Casos E1 a E3: con anualidades de 12.000,00 inferiores a la base general 30.000,00 y sin derecho de los hijos al mínimo por descendientes, la cuota general es escala(12.000,00) = 1.080,00 más escala(18.000,00) = 1.726,30 menos escala(5.606,00 + 1.980,00 = 7.586,00) = 682,74, o sea 2.123,56; con derecho al mínimo por descendientes no aplica y la cuota es 2.866,21 (la del caso D1); y con anualidades iguales a la base general (10.000,00 = 10.000,00) la condición «inferior a» no se cumple y la cuota es 900,00 - 504,54 = 395,46.",
+      "adr": null
+    },
+    {
+      "article": "77.1.a) LIRPF",
+      "summary": "Solo se resta el 50 % del importe total de las deducciones del art. 68.2 a 68.5, con un único producto redondeado al céntimo alejándose de cero: 800,00 bajan la cuota en 400,00 (caso F1, cuota líquida 8.203,88 - 400,00 = 7.803,88) y 1.234,55 en 617,28 (caso F2, 617,275 exactos, cuota líquida 7.586,60); un truncamiento daría 617,27 y 7.586,61.",
+      "adr": "004"
+    },
+    {
+      "article": "14 quater (Canarias)",
+      "summary": "El tope del 15 % se mide sobre la cuota íntegra autonómica en decimal y se convierte a money una sola vez. Para que la frontera no arrastre el redondeo del límite, los casos G1 a G3 usan la cuota íntegra de 570,00 (caso C1), cuyo 15 % es 85,50 exacto: con 85,49 la deducción se aplica íntegra (cuota líquida 484,51), con 85,50 también (484,50) y con 85,51 el factor de prorrata 85,50/85,51 la deja en 85,50 (484,50). Caso G4 con las cuatro deducciones del bloque [600,00; 100,00; 400,00; 200,00] y cuota íntegra 8.203,88: límite 1.230,582 -> 1.230,58, factor 0,94660153..., aplicadas 567,96 + 94,66 + 378,64 + 189,32 = 1.230,58 exactos y cuota líquida 6.973,30.",
+      "adr": "006"
+    },
+    {
+      "article": "18.1 (Canarias)",
+      "summary": "El tope recae sobre la suma de todas las deducciones del capítulo y su límite es la cuota íntegra autonómica, no la líquida. Con la cuota íntegra de 570,00: suma 569,99 no se recorta (cuota líquida 0,01, caso H1), suma 570,00 se aplica entera sin recorte (0,00, caso H2) y suma 570,01 se acota a 570,00 (0,00, caso H3). El caso H4 junta los dos bloques (85,50 del art. 14 quater ya recortado más 500,00 del art. 77.1.b): 585,50 se acotan a 570,00.",
+      "adr": "006"
+    },
+    {
+      "article": "77.2 LIRPF",
+      "summary": "El suelo se modela como regla propia y se prueba en su frontera: -0,01 antes del suelo (570,00 - 500,00 - 70,01) deja la cuota líquida en 0,00 (caso I1) y 0,01 exacto (570,00 - 500,00 - 69,99) se conserva (caso I2). Nunca como condición negativa de la regla general, que es lo que prohíbe AGENTS.md §1.2.",
+      "adr": "003"
+    },
+    {
+      "article": "18.2 (Canarias) y ADR 006 §3",
+      "summary": "Las dos deducciones del 20 % sobre las mismas cuotas a la Seguridad Social del empleado del hogar son compatibles y cada una lleva su propio tope de 500,00: llegan como dos elementos de other_regional_deductions y el cierre no las deduplica (caso J4, 8.203,88 - 1.000,00 = 7.203,88). Resolver la compatibilidad es contrato de quien llama; el cierre solo suma.",
+      "adr": "006"
+    },
+    {
+      "article": "contrato del scope",
+      "summary": "Las listas se prueban en sus dos extremos: vacías (casos J1 y G1 a G3 con other_regional_deductions = []) y de un solo elemento (J2 con [50,00] del art. 14 quater y J3 con [100,00] del art. 77.1.b). La lista vacía es además la evidencia de zero_divisor: con housing_deductions = [] la suma que sirve de denominador de la prorrata del 15 % vale 0,00 y con las dos listas vacías vale 0,00 la del tope del art. 18.1, y en ningún caso el módulo puede dividir por cero.",
+      "adr": "003"
+    },
+    {
+      "article": "48.a y 50.3 LIRPF",
+      "summary": "Las bases negativas se pasan tal cual (casos D2 con base general -5.000,00 y D3 con base del ahorro -1.000,00): el signo no se recorta en la entrada y la escala devuelve cuota 0,00 por sí misma (ADR 003 §4.1).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "18.1 (Canarias) y 77.1.a) LIRPF",
+      "summary": "El art. 18.1 acota «la suma de las deducciones previstas en este capítulo» a la cuota íntegra autonómica y el art. 77.1.a) resta además el 50 % del art. 68. El cierre los aplica como dos minoraciones independientes contra la cuota íntegra, de modo que la cuota líquida puede llegar a cero por la mitad estatal sin que el tope autonómico intervenga (casos I1 e I2): si el art. 18.1 debiera recaer sobre lo que resta después del 50 %, esos dos casos darían otro resultado en la parte autonómica. Ninguna página del Manual de la AEAT publica el caso; falta contraste con Renta WEB.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "14 quater (Canarias)",
+      "summary": "El texto no dice cómo se redondea el límite del 15 % cuando la quinceava parte de la cuota íntegra no es exacta en céntimos (8.203,88 x 15 % = 1.230,582). El fichero mide la frontera solo con una cuota cuyo 15 % es exacto (570,00 -> 85,50) para no fijar por mi cuenta un redondeo del límite que el precepto no regula; queda abierto si el límite se redondea (1.230,58) o se arrastra exacto en la comparación.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 quater (Canarias) y ADR 006 §4",
+      "summary": "La regla del céntimo residual del ADR 006 §4 (a la deducción de mayor importe aplicado) no se ejercita aquí: el caso G4 da una suma de redondeos igual al límite y el caso de control del ADR necesita una cuota íntegra de 800,00 que la escala del art. 18 bis no produce con bases en céntimos. Queda por probar en el módulo de W2-CA-06/W2-CA-07, donde el 15 % sí se puede aislar con la cuota como entrada.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado como criterio de entrega: trabajo en paralelo al Coder sobre un esqueleto sin lógica y las aserciones fallarían por construcción; el cruce lo hace la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-18 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.41
+    }
+  ]
+}
