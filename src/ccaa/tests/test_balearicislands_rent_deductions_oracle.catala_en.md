@@ -502,7 +502,7 @@ scope Test_Oracle_BalearicIslands_IB04_Art3bis_Reforzado_Tope_650_00:
 declaration scope Test_Oracle_BalearicIslands_IB04_Art3bis_Reforzado_Tope_650_01:
   output result scope BalearicIslands_rent_deductions.BalearicIslandsPrimaryResidenceRentDeduction
 scope Test_Oracle_BalearicIslands_IB04_Art3bis_Reforzado_Tope_650_01:
-  # u + 0,01 del tope: 20 % × 3.250,05 = 650,01 → recortado a $650.00.
+  # u + 0,01 del tope: 20 % × 3.250,05 = 650,01 → $650.01 y el tope lo recorta a $650.00.
   definition result.rent_paid equals $3,250.05
   definition result.taxpayer_age equals 25
   definition result.taxpayer_carries_out_labour_or_professional_activity equals false
@@ -1645,7 +1645,7 @@ scope Test_Oracle_BalearicIslands_IB04_Art4quinquies_Tope_440_Rasante:
 declaration scope Test_Oracle_BalearicIslands_IB04_Art4quinquies_Tope_440_Muerde:
   output result scope BalearicIslands_rent_deductions.BalearicIslandsJobRelocationRentDeduction
 scope Test_Oracle_BalearicIslands_IB04_Art4quinquies_Tope_440_Muerde:
-  # 15 % × 2.933,40 = 440,01 → el tope lo recorta a $440.00.
+  # 15 % × 2.933,40 = 440,01 → $440.01 y el tope lo recorta a $440.00.
   definition result.rent_paid equals $2,933.40
   definition result.requirements_met equals true
   definition result.general_tax_base equals $20,000.00
