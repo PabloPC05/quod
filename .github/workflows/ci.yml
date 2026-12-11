@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Cierre nocturno del fuzzing con el perfil completo (`default`, 10.000
+  # ejemplos por test) sobre la matriz entera de shards: es el coste que un push
+  # no puede pagar y hasta ahora solo se hacía a mano antes de una Wave Gate.
+  schedule:
+    - cron: "15 3 * * *"
 
 jobs:
   repo-integrity:
@@ -60,29 +65,91 @@ jobs:
           # antes de guardar una entrada nueva.
           gc-max-store-size-linux: 5G
 
+      # `clerk test` a secas (backend `interpret` por defecto) no añade tests:
+      # medido en local, recoge los mismos 3.920 scopes de prueba que
+      # `--backend ocaml` (78 s compilado, 13 s interpretado) y el repositorio no
+      # tiene ningún bloque de test de CLI, así que lo único que aportaba era una
+      # cuarta pasada interpretada de la suite. Los tres backends compilados y el
+      # typecheck siguen siendo la puerta.
       - name: Typecheck, tests (ocaml, python, c) y build
         run: |
           nix develop --command bash -euo pipefail -c '
             clerk typecheck
-            clerk test
             clerk test --backend ocaml
             clerk test --backend python
             clerk test --backend c
             clerk build
           '
 
-      # Wave Gate 3 de docs/PLAN.md: fuzzing con Hypothesis sobre el backend
-      # Python que acaba de generar `clerk build` en `_target/python`. El perfil
-      # `ci` son 4.000 ejemplos por test, repartidos con `-n auto` entre los
-      # núcleos de la máquina (4 en `ubuntu-latest`) sin tocar los invariantes
-      # ni el número de ejemplos; el gate completo (10.000, 18 min medidos en
-      # serie) se lanza en local con `QUOD_FUZZ_PROFILE=default` o subiendo
-      # `QUOD_FUZZ_EXAMPLES`.
-      - name: Fuzzing de invariantes (Hypothesis)
-        timeout-minutes: 30
-        env:
-          QUOD_FUZZ_PROFILE: ci
-          QUOD_FUZZ_REQUIRE_TARGET: "1"
+      # El fuzzing importa el backend Python que acaba de generar `clerk build`
+      # (`_bridge.py` en `_target/python`). Se publica una vez y cada shard lo
+      # descarga, en lugar de recompilar los 55 módulos una vez por shard.
+      - name: Publicar el backend Python de `clerk build`
+        uses: actions/upload-artifact@v4
+        with:
+          name: catala-python-target
+          path: _target/python
+          if-no-files-found: error
+          retention-days: 1
+
+  fuzzing:
+    name: Fuzzing de invariantes (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    needs: catala-verify
+    # Con el perfil `ci` cada shard tarda ~1 min en local (6 núcleos, medido:
+    # 50 s `lirpf` y 83 s `ccaa`), así que 20 min cazan un cuelgue sin cortar un
+    # push legítimo; el `schedule` nocturno paga 6,7 veces más ejemplos y por eso
+    # tiene el margen de 60.
+    timeout-minutes: ${{ github.event_name == 'schedule' && 60 || 20 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Un job por bloque de `_TESTS_BY_SHARD` (tests/fuzzing/conftest.py), que
+        # es la única fuente del reparto. Los ids son jerárquicos: `ccaa` cubre
+        # `ccaa.galicia` y `ccaa.madrid`, así que en la Oleada 2B se añaden aquí
+        # los `ccaa.<ccaa>` y se quita `ccaa` sin tocar nada más.
+        shard:
+          - lirpf
+          - ccaa
+    env:
+      # Sin `QUOD_FUZZ_SHARD` la suite corre entera (uso local); cada job de la
+      # matriz ejecuta solo su shard y falla si algún test no cae en ninguno.
+      QUOD_FUZZ_SHARD: ${{ matrix.shard }}
+      # En CI el artefacto de `clerk build` es obligatorio: un skip silencioso
+      # dejaría verde la Wave Gate sin haber fuzzeado nada.
+      QUOD_FUZZ_REQUIRE_TARGET: "1"
+      # `ci` son 1.500 ejemplos por test en cada push y `default` los 10.000 del
+      # cierre nocturno; `QUOD_FUZZ_EXAMPLES` los redefiniría sin tocar perfiles.
+      QUOD_FUZZ_PROFILE: ${{ github.event_name == 'schedule' && 'default' || 'ci' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v32
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            keep-outputs = true
+            keep-env-derivations = true
+
+      # Misma clave que `catala-verify`: el cierre de `nix develop` ya está
+      # construido y estos jobs solo lo restauran.
+      - name: Restaurar la caché de Nix
+        uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock', 'nix/**') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-
+          gc-max-store-size-linux: 5G
+
+      - name: Descargar el backend Python de `clerk build`
+        uses: actions/download-artifact@v4
+        with:
+          name: catala-python-target
+          path: _target/python
+
+      # Hypothesis reparte los tests entre los núcleos de la máquina (4 en
+      # `ubuntu-latest`) con `-n auto`; la base de ejemplos va con `flock` entre
+      # workers (ver el docstring de `tests/fuzzing/conftest.py`).
+      - name: Fuzzing (${{ matrix.shard }})
         run: |
           LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c '
             python3 -m pytest tests/fuzzing -n auto -q

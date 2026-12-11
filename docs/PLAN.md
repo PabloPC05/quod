@@ -89,9 +89,10 @@ Protocolo de ejecución fijado en `AGENTS.md` §5 y automatizado en `scripts/orc
 3. `verify-scope <ticket> --role planner|coder|oracle` cierra el contrato de archivos de cada rol y
    `python3 scripts/collect_reports.py --strict` es la puerta de la tanda.
 
-1. **2A · Piloto manual (2 agentes, SIN automatización masiva todavía):**
-   - [ ] Implementar y auditar a mano **Galicia** y **Madrid** (escala autonómica, mínimos autonómicos y deducciones) para fijar el patrón oficial de `exception` y herencia de *scopes*.
-   - [ ] Validar vigencia exacta de cada norma por ejercicio (comprobar si `HEAD` de `legalize-es` ya incorpora reformas del año siguiente).
+1. **2A · Piloto manual (2 agentes, SIN automatización masiva todavía):** **completada.**
+   - [x] Implementar y auditar a mano **Galicia** y **Madrid** (escala autonómica, mínimos autonómicos y deducciones) para fijar el patrón oficial de `exception` y herencia de *scopes*.
+   - [x] Validar vigencia exacta de cada norma por ejercicio (comprobar si `HEAD` de `legalize-es` ya incorpora reformas del año siguiente).
+   - Estado: **33 tickets auditados** (`W2-GA-01..15` y `W2-M-01..18`, cierre `coder` + `oracle` en `docs/ticket_reports/`) y **Wave Gate 2A en verde** sobre `f4711ef` (golden tests de Galicia y Madrid, 3 backends, fuzzing y `check_repo.py`). El patrón queda fijado para la 2B: `label`/`exception`, redondeo único y suelo en `$0` de las deducciones en cuota.
 2. **2B · Flota paralela de las 13 CCAA restantes de régimen común:**
    - [ ] 1 comunidad = 1 worktree = 1 agente. Si se usa pipeline semiautomático de extracción, solo se aprueba si reproduce el 100 % de los casos ciegos de Galicia y Madrid sin discrepancias.
 3. **2C · Regímenes forales (bloque independiente, 4 agentes en paralelo):**
