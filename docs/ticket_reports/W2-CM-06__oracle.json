@@ -1,0 +1,144 @@
+{
+  "ticket_id": "W2-CM-06",
+  "role": "oracle",
+  "module": "CastileLaMancha_rent_deductions",
+  "thresholds_verified": [
+    "$12,500.00",
+    "$12,500.01",
+    "$12,499.99",
+    "$25,000.00",
+    "$25,000.01",
+    "$24,999.99",
+    "2.500 habitantes",
+    "2.501 habitantes",
+    "10.000 habitantes",
+    "10.001 habitantes",
+    "30 kilómetros",
+    "31 kilómetros",
+    "50.000 habitantes",
+    "50.001 habitantes",
+    "36 años",
+    "35 años",
+    "15 %",
+    "20 %",
+    "$500.00",
+    "$499.99",
+    "$500.01",
+    "$612.00",
+    "$611.99",
+    "$612.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "9.1",
+      "summary": "La deducción es el 15 por 100 de las cantidades satisfechas con un tope de $500.00: un solo producto compuesto en decimal, convertido a money una vez y acotado con Money.min, con suelo en $0.",
+      "adr": "003"
+    },
+    {
+      "article": "9.2",
+      "summary": "El 20 por 100 con tope de $612.00 no es una deducción añadida: sustituye a la vez al porcentaje y al tope del apartado 1 cuando concurre el supuesto a) o el b). Se prueba con la misma base ($1,000.00) para que 15 % ($150.00) y 20 % ($200.00) se distingan, y con base $4,000.00 para que los topes 500,00 y 612,00 se distingan.",
+      "adr": "003"
+    },
+    {
+      "article": "9.2",
+      "summary": "Fronteras del apartado 2: «hasta 2.500» y «hasta 10.000» se leen con <= (2.500 y 10.000 entran, 2.501 y 10.001 salen), y «superior a 2.500», «mayor de 30 kilómetros» y «superior a 50.000 habitantes» se leen con > (30 km y 50.000 habitantes exactos no cumplen, 31 km y 50.001 sí), conforme a la tabla de desigualdades del ADR 003 §1.1.",
+      "adr": "003"
+    },
+    {
+      "article": "9.2.b",
+      "summary": "La distancia se mide al municipio de más de 50.000 habitantes más próximo: el texto pide estar a más de 30 km de uno de ellos, y esa existencia equivale a que el más próximo esté a más de 30 km. Por eso los casos fijan el par (distance_to_large_municipality_km, nearest_large_municipality_population) con los dos límites a la vez y ambos son necesarios.",
+      "adr": null
+    },
+    {
+      "article": "9.3.a)",
+      "summary": "«Menor de treinta y seis años a la fecha del devengo» es edad cumplida < 36: 35 años cumple y 36 no, también cuando el municipio es rural, de modo que el requisito no se confunde con el del apartado 2.",
+      "adr": "002"
+    },
+    {
+      "article": "9.3.b)",
+      "summary": "La renta computable es base imponible general + base del ahorro − mínimo por descendientes, comparada con <= 12.500,00 en individual y <= 25.000,00 en conjunta («no supere» es <=). Los dos umbrales son exclusivos por modalidad y no se cruzan: 20.000,00 incumple en individual y cumple en conjunta.",
+      "adr": "003"
+    },
+    {
+      "article": "9 bis.1",
+      "summary": "El 15 por 100 de las cantidades satisfechas con máximo de $500.00 exige, además del requisito de renta, que el contrato esté vinculado a una adjudicación en pago de la totalidad de la deuda hipotecaria; sin ese hecho la deducción es $0.00 aunque todo lo demás se cumpla.",
+      "adr": "003"
+    },
+    {
+      "article": "9 bis.3",
+      "summary": "Los dos prorrateos del límite (días ÷ período y 1 ÷ declarantes) se componen en decimal junto con los $500.00 y se convierten a money una sola vez; el resultado es el tope que se compara con el 15 por 100 de la base con Money.min, no un porcentaje prorrateado.",
+      "adr": "003"
+    },
+    {
+      "article": "9 y 9 bis",
+      "summary": "Suelo en $0: una cantidad satisfecha negativa produce un producto negativo que se acota en 0,00 (regla de las deducciones). En cambio el signo de la base imponible general se conserva: una base de −5.000,00 cumple el requisito de renta y no se recorta.",
+      "adr": "003"
+    },
+    {
+      "article": "9",
+      "summary": "El art. 9 no se prorratea ni por días ni entre declarantes: el texto no lo escribe, y la metadata congelada refleja la asimetría con el art. 9 bis.3 no recibiendo lease_days_in_period ni taxpayers_sharing_deduction. No hay caso de reparto en el primer scope porque no existe campo donde ejercerlo.",
+      "adr": null
+    },
+    {
+      "article": "9.3.c), 9.4, 9 bis.1.c) y 9 bis.2",
+      "summary": "El NIF del arrendador, el concepto de vivienda habitual y la residencia habitual en Castilla-La Mancha son hechos que el llamador afirma al invocar el scope (o datos ya resueltos que entran como input, como el padrón a 1 de enero): no son campos de la metadata congelada y este fichero no puede hacerlos fallar.",
+      "adr": "003"
+    },
+    {
+      "article": "9.2 y 9 bis",
+      "summary": "No hay cadena de excepciones que probar: los supuestos a) y b) del art. 9.2 son excluyentes por construcción (<= 2.500 frente a > 2.500 y <= 10.000), y los arts. 9 y 9 bis son scopes distintos que el llamador invoca por separado. La única prelación es la del 9.2 sobre el 9.1, y se prueba con los topes 612,00 frente a 500,00.",
+      "adr": null
+    },
+    {
+      "article": "12 bis",
+      "summary": "El ADR 007 §9 (zonas rurales intermedias al 15 %) resuelve el art. 12 bis y no introduce ningún supuesto ni input en los arts. 9 y 9 bis: el 15 % de este ticket es el del apartado 1 con tope de 500,00, no el de las zonas rurales intermedias.",
+      "adr": "007"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "9.3.b)",
+      "summary": "El art. 9.3.b) enumera los umbrales con la conjunción «y» («12.500 euros en tributación individual y 25.000 euros en tributación conjunta»), mientras el art. 9 bis.1.b) usa «o». La spec congelada los modela como umbrales exclusivos por filing_mode, que es la lectura coherente con el art. 9 bis y con el Manual de Renta; queda anotado porque una lectura literal de la conjunción pediría los dos importes a la vez y ningún contribuyente puede cumplirlos ambos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "9 bis.3",
+      "summary": "El ADR 003 §3.e.4 prefiere optional/Absent para un cociente con denominador cero, pero la metadata congelada declara day_share y sharing_share como decimal, así que el módulo tiene que blindar el divisor (Integer.max of (n, 1)) y acotar la fracción en [0, 1]. Los dos casos de cero de este fichero eligen numerador nulo (lease_days_in_period = 0 con period_days = 0) para que el valor esperado no dependa de cómo se escriba el blindaje; si en el futuro la convención cambiara a opcional, el hueco es de la spec, no de los casos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "puerta de cierre del repositorio (no del articulado)",
+      "summary": "docs/WAVE2_BACKLOG.json —la fusión que leen check_repo.py y check_boundaries.py— no incluye ningún ticket de Castilla-La Mancha (0 de W2-CM-*), así que la comprobación mecánica de los umbrales en dinero y de las dos clases de entrada no verifica este ticket todavía. Se comprobó a mano con las funciones de scripts/check_boundaries.py contra el fichero de tests y el fragmento docs/wave2_backlog/castilla_la_mancha.json: los tres puntos de $12,500.00 y de $25,000.00 están, negative_money y zero_divisor están, y los umbrales de habitantes, kilómetros, años y porcentajes no son importes y no se comprueban mecánicamente. La cobertura queda acreditada por los 85 escenarios hasta que el Integrador regenere la fusión.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "sonda de control: fichero temporal en src/ccaa/tests/ con un output inexistente, clerk typecheck (exit 123, error localizado en el fichero de tests) y borrado de la sonda",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-06 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "comprobación de fronteras y clases con las funciones de scripts/check_boundaries.py aplicadas al fichero de tests y a docs/wave2_backlog/castilla_la_mancha.json ($12,500.00 y $25,000.00 con sus tres puntos; negative_money y zero_divisor presentes)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
