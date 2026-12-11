@@ -576,3 +576,45 @@ scope Test_W2GA14_Coder_Sintesis_Sobre_Renta:
   definition result.computable_family_members equals 2.0
   assertion result.school_materials_deduction = $0.00
 ```
+
+```catala
+#[test]
+declaration scope Test_W2GA14_Coder_Negative_Expense_Does_Not_Reduce_Other_Descendant:
+  output result scope Galicia_school_materials_deduction.GaliciaSchoolMaterialsDeduction
+
+scope Test_W2GA14_Coder_Negative_Expense_Does_Not_Reduce_Other_Descendant:
+  # Auditoría de la Tanda 3: el gasto negativo de un descendiente no puede restar de la deducción del
+  # otro. El suelo en `$0` se aplica a cada sumando (ADR 003 §4.1), así que el descendiente con −100
+  # euros aporta $0.00 y la deducción es el tope del otro, $105.00, no $90.00 (105,00 − 15,00).
+  definition result.descendants equals
+    [Galicia_school_materials_deduction.GaliciaSchoolMaterialsExpense {
+       -- deductible_expense: -$100.00
+       -- public_scholarship_for_same_school_year: false
+     };
+     Galicia_school_materials_deduction.GaliciaSchoolMaterialsExpense {
+       -- deductible_expense: $1,000.00
+       -- public_scholarship_for_same_school_year: false
+     }]
+  definition result.family_income equals $40,000.00
+  definition result.computable_family_members equals 2.0
+  assertion result.school_materials_deduction = $105.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2GA14_Coder_Renta_Per_Capita_29999_99:
+  output result scope Galicia_school_materials_deduction.GaliciaSchoolMaterialsDeduction
+
+scope Test_W2GA14_Coder_Renta_Per_Capita_29999_99:
+  # Frontera inferior de la renta per cápita en `$29,999.99`: 59.999,98 / 2 queda por debajo de los
+  # 30.000 euros del apartado 4 y la deducción se practica con su cuantía íntegra, el 15 % de 500,00
+  # = $75.00.
+  definition result.descendants equals
+    [Galicia_school_materials_deduction.GaliciaSchoolMaterialsExpense {
+       -- deductible_expense: $500.00
+       -- public_scholarship_for_same_school_year: false
+     }]
+  definition result.family_income equals $59,999.98
+  definition result.computable_family_members equals 2.0
+  assertion result.school_materials_deduction = $75.00
+```

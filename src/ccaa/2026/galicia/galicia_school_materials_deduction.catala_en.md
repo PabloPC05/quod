@@ -39,8 +39,10 @@ Decisiones de modelado que la letra del artículo no cierra y que se aplican aqu
    `decimal` y convertir a `money` una sola vez al cerrar la suma— no es la del ADR 004 §8, que fija
    un redondeo por cada sumando; la diferencia solo aparece con fracciones de céntimo y está
    documentada en la duda 1 del cierre (dos descendientes de 0,10 euros: 0,04 frente a 0,03).
-4. **Suelo en `$0` (ADR 003 §4.1).** Una deducción en cuota nunca es una minoración negativa: si
-   un gasto de entrada fuera negativo, la suma de los sumandos se acota con `Money.max of $0, (…)`.
+4. **Suelo en `$0` (ADR 003 §4.1).** Una deducción en cuota nunca es una minoración negativa: cada
+   sumando se acota con `Money.max of $0, (Money.min of …)` y el total vuelve a acotarse con
+   `Money.max of $0, (…)`, de modo que un gasto de entrada negativo ni resta de los demás
+   descendientes ni deja la salida por debajo de cero.
 5. **Los límites de la base y el prorrateo son del llamador (ADR 003 §4.2 y §4.4, ADR 004 §8).**
    `GaliciaSchoolMaterialsExpense.deductible_expense` es el gasto **ya acotado y atribuido**: el
    llamador aplica antes los topes de gasto de la Orden de la Consellería de Hacienda de 26 de
@@ -176,8 +178,8 @@ scope GaliciaSchoolMaterialsDeduction:
   # escolar. Cada sumando se compone en `decimal` —15 % por gasto— y se convierte a `money`
   # una sola vez; el tope entra después con `Money.min` sobre ese producto ya redondeado y
   # la suma se hace con `Money.sum`, que no vuelve a redondear porque los sumandos ya son
-  # céntimos exactos (ADR 003 §3.c.1 y §3.d.1; ADR 004 §8). El suelo en `$0` es la regla de
-  # las deducciones en cuota (ADR 003 §4.1).
+  # céntimos exactos (ADR 003 §3.c.1 y §3.d.1; ADR 004 §8). Cada sumando se acota en `$0` y el
+  # total también, que es la regla de las deducciones en cuota (ADR 003 §4.1).
   #
   # El filtro de la beca es el literal del apartado 5 —«las personas beneficiarias [...]
   # no podrán aplicar esta deducción con respecto a los gastos correspondientes al mismo
@@ -196,5 +198,6 @@ scope GaliciaSchoolMaterialsDeduction:
            d.public_scholarship_for_same_school_year = false)
        to let per_descendant_deduction equals
             $1.00 * (coefficient * (decimal of d.deductible_expense))
-          in Money.min of maximum_deduction, per_descendant_deduction))
+          in Money.max of $0,
+               (Money.min of maximum_deduction, per_descendant_deduction)))
 ```

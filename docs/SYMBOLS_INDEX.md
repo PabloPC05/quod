@@ -12,7 +12,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | :--- | ---: |
 | Módulos | 55 |
 | Scopes | 139 |
-| Estructuras | 13 |
+| Estructuras | 14 |
 | Enumeraciones | 22 |
 | Variantes de enumeración | 96 |
 | Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 1721 |
@@ -33,7 +33,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Galicia_new_company_deductions` | `src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
-| `Galicia_school_materials_deduction` | `src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md` | 1 | 0 | 0 | — |
+| `Galicia_school_materials_deduction` | `src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md` | 1 | 1 | 0 | — |
 | `Galicia_subsidy_deductions` | `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md` | 3 | 0 | 0 | — |
 | `Galicia_tax_liability` | `src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md` | 1 | 0 | 0 | `Galicia_scale` |
 | `Madrid_ascendants_and_selfemployment_deductions` | `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md` | 2 | 0 | 0 | — |
@@ -355,10 +355,16 @@ Dependencias: —
 
 **`GaliciaSchoolMaterialsDeduction`**
 
-- entradas: `computable_family_members` (decimal), `family_income` (money), `public_scholarship_for_same_school_year` (boolean), `qualifying_descendants_count` (integer), `school_materials_deduction_base` (money)
-- internos: `coefficient` (decimal), `maximum_deduction` (money), `per_capita_family_income` (money)
+- entradas: `computable_family_members` (decimal), `descendants` (list of GaliciaSchoolMaterialsExpense), `family_income` (money)
+- internos: `coefficient` (decimal), `maximum_deduction` (money), `per_capita_family_income` (decimal)
 - sub-scopes: —
 - salidas: `school_materials_deduction` (money)
+
+#### Estructuras
+
+**`GaliciaSchoolMaterialsExpense`**
+
+- datos: `deductible_expense` (money), `public_scholarship_for_same_school_year` (boolean)
 
 ### `Galicia_subsidy_deductions` — `src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md`
 
@@ -1638,6 +1644,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `GaliciaResearchDonationsDeduction` | scope | `Galicia_donations_and_agrarian_deductions` | `src/ccaa/2026/galicia/galicia_donations_and_agrarian_deductions.catala_en.md` |
 | `GaliciaSavingsScale` | scope | `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` |
 | `GaliciaSchoolMaterialsDeduction` | scope | `Galicia_school_materials_deduction` | `src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md` |
+| `GaliciaSchoolMaterialsExpense` | structure | `Galicia_school_materials_deduction` | `src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md` |
 | `GaliciaSpecialInterestProjectInvestmentDeduction` | scope | `Galicia_market_and_project_deductions` | `src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md` |
 | `GaliciaTaxLiability` | scope | `Galicia_tax_liability` | `src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md` |
 | `GaliciaTaxpayerAllowance` | scope | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` |

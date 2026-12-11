@@ -1283,6 +1283,69 @@
       "scope_count": 3
     },
     {
+      "id": "W2-GA-14",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Galicia_school_materials_deduction",
+      "title": "Deducción por adquisición de libros de texto y material escolar",
+      "articles": [
+        "Galicia 5.Veinticinco"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Galicia_school_materials_deduction",
+      "source_lines": {
+        "libros_de_texto": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:683-699"
+      },
+      "scopes": [
+        "GaliciaSchoolMaterialsDeduction"
+      ],
+      "boundary_thresholds": [
+        "$105.00",
+        "$30,000.00",
+        "15 %",
+        "33 %"
+      ],
+      "threshold_articles": {
+        "$105.00": "art. 5.Veinticinco.1, límite por descendiente matriculado",
+        "$30,000.00": "art. 5.Veinticinco.4, renta per cápita máxima de la unidad familiar",
+        "15 %": "art. 5.Veinticinco.1, porcentaje de deducción",
+        "33 %": "art. 5.Veinticinco.4 (miembros que computan por dos con discapacidad igual o superior al 33 %)"
+      },
+      "edge_classes": [
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaSchoolMaterialsDeduction",
+          "name": "school_materials_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "El 15 % se aplica a cada descendiente en `decimal` y el tope de 105 euros se aplica después con `Money.min` sobre ese producto ya compuesto; la suma de los sumandos y el suelo en `$0` se hacen con `Money.max of $0, (...)`, de modo que hay un solo redondeo por descendiente (ADR 003 §3.c.1, §3.d.1 y §4.1; ADR 004 §8).",
+        "La renta per cápita es un cociente: se calcula en `decimal` (`decimal of family_income / computable_family_members`), se compara con 30.000 euros en `decimal` (ADR 003 §3.a y §3.b) y no se redondea a `money` para comparar (ADR 004 §8). Precondición: `computable_family_members` ≥ 1 (art. 5.Veinticinco.4: «el número de miembros computables»)."
+      ],
+      "notes": [
+        "Copia literal del art. 5.Veinticinco (seis números).",
+        "El apartado 1 fija el tope «105 euros por descendiente matriculado» y el apartado 5 declara la incompatibilidad con becas «con respecto a los gastos correspondientes al mismo curso escolar»: las dos cosas se modelan por descendiente con la lista de entrada (ADR 004 §8).",
+        "El apartado 3 remite al prorrateo y a las reglas de convivencia de la normativa estatal (arts. 58 y 61 LIRPF): el número de contribuyentes con derecho lo resuelve el llamador, que ya dispone de `Minimo_personal`, y la base entra ya atribuida por titularidad.",
+        "Los topes de gasto de la Orden de la Consellería de Hacienda de 26 de marzo de 2026 (300 euros por periodo impositivo y 150 euros para material escolar deportivo) son límites de la BASE y los aplica el llamador (ADR 003 §4.2).",
+        "El apartado 4 exige renta per cápita de la unidad familiar igual o inferior a 30.000 euros; la renta es la del ejercicio anterior y los miembros con discapacidad igual o superior al 33 % o pensión de incapacidad permanente computan por dos.",
+        "La nota de consolidación del art. 5 remite la aplicación del apartado 25 a la declaración de 2025 mediante la disposición adicional quinta de la Ley 5/2025, que no está fijada en `sources/`: la deducción rige en 2026 con el texto del cuerpo y no se modela esa regla transitoria."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_school_materials_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_school_materials_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration structure GaliciaSchoolMaterialsExpense:\n  # Art. 5.Veinticinco.1 y 5.Veinticinco.3: parte del gasto del descendiente que corresponde al\n  # contribuyente. El llamador aplica antes los topes de gasto de la Orden de la Consellería de\n  # Hacienda de 26 de marzo de 2026 (300 euros por periodo impositivo y 150 euros en material\n  # escolar deportivo) y el prorrateo del apartado 3: la base es un gasto ya acotado y atribuido,\n  # no el gasto bruto de las facturas.\n  data deductible_expense content money\n  # Art. 5.Veinticinco.5: «las personas beneficiarias [...] no podrán aplicar esta deducción con\n  # respecto a los gastos correspondientes al mismo curso escolar». La beca se declara por\n  # descendiente, que es como la lee el Manual (ADR 004 §8).\n  data public_scholarship_for_same_school_year content boolean\n\ndeclaration scope GaliciaSchoolMaterialsDeduction:\n  # Art. 5.Veinticinco.1: «el 15 % de las cantidades satisfechas en el periodo impositivo para la\n  # adquisición de libros de texto [...] y del material escolar [...] para sus descendientes\n  # matriculados en centros docentes sostenidos con fondos públicos. La deducción tendrá como\n  # límite 105 euros por descendiente matriculado». Un elemento por descendiente, porque el tope y\n  # la beca del apartado 5 son por descendiente (ADR 004 §8); solo llegan los descendientes del\n  # apartado 2, los que dan derecho al mínimo por descendientes.\n  input descendants content list of GaliciaSchoolMaterialsExpense\n  # Art. 5.Veinticinco.4: renta de la unidad familiar del ejercicio inmediatamente anterior y\n  # número de miembros computables (los que acrediten discapacidad igual o superior al 33 % o\n  # pensión por incapacidad permanente computan por dos). Precondición: miembros >= 1.\n  input family_income content money\n  input computable_family_members content decimal\n  # El cociente se calcula en `decimal` y se compara exacto con 30.000 euros, sin redondearlo a\n  # `money` (ADR 003 §3.c.2 y ADR 004 §8).\n  internal per_capita_family_income content decimal\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output school_materials_deduction content money",
+      "catala_metadata_sha256": "3e7e1378b8a3848c55fb11dc311affa60ea29c16612526d87cd26118597d6825",
+      "scope_count": 1
+    },
+    {
       "id": "W2-M-01",
       "ccaa": "madrid",
       "wave": 2,
