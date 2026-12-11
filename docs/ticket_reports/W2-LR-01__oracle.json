@@ -1,0 +1,195 @@
+{
+  "ticket_id": "W2-LR-01",
+  "role": "oracle",
+  "module": "LaRioja_scale",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$100.00",
+    "$1,000.00",
+    "$1,980.00",
+    "$2,000.00",
+    "$5,549.99",
+    "$5,550.00",
+    "$5,550.01",
+    "$11,092.00",
+    "$6,000.00 - $0.01",
+    "$6,000.00",
+    "$6,000.00 + $0.01",
+    "$12,450.00 - $0.01",
+    "$12,450.00",
+    "$12,450.00 + $0.01",
+    "$20,200.00 - $0.01",
+    "$20,200.00",
+    "$20,200.00 + $0.01",
+    "$35,200.00 - $0.01",
+    "$35,200.00",
+    "$35,200.00 + $0.01",
+    "$40,000.00 - $0.01",
+    "$40,000.00",
+    "$40,000.00 + $0.01",
+    "$50,000.00 - $0.01",
+    "$50,000.00",
+    "$50,000.00 + $0.01",
+    "$60,000.00 - $0.01",
+    "$60,000.00",
+    "$60,000.00 + $0.01",
+    "$120,000.00 - $0.01",
+    "$120,000.00",
+    "$120,000.00 + $0.01",
+    "$200,000.00 - $0.01",
+    "$200,000.00",
+    "$200,000.00 + $0.01",
+    "$300,000.00 - $0.01",
+    "$300,000.00",
+    "$300,000.00 + $0.01",
+    "$400,000.00",
+    "$12,550.00",
+    "$20,300.00",
+    "$35,300.00",
+    "$40,100.00",
+    "$50,100.00",
+    "$60,100.00",
+    "$120,100.00",
+    "$39,999.99",
+    "$7,530.00",
+    "$2,980.00",
+    "$13,072.00",
+    "$22,697.90",
+    "$44,297.90",
+    "8 %",
+    "10,60 %",
+    "13,60 %",
+    "17,80 %",
+    "18,30 %",
+    "19 %",
+    "24,50 %",
+    "27 %",
+    "9,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "31",
+      "summary": "La tabla del art. 31 de la Ley 10/2017 (redacción del art. 1.1 de la Ley 13/2023) se transcribe como lista de Fiscal_math.ScaleBracket: 0,00 / 12.450,00 / 20.200,00 / 35.200,00 / 40.000,00 / 50.000,00 / 60.000,00 / 120.000,00 con 8 %, 10,60 %, 13,60 %, 17,80 %, 18,30 %, 19 %, 24,50 % y 27 %. Un caso compara la lista completa, así que una errata de límite, amplitud o tipo rompe el test.",
+      "adr": "003"
+    },
+    {
+      "article": "31",
+      "summary": "La columna «Cuota íntegra» del cuadro cierra al céntimo y es la prueba aritmética de que el límite pertenece al tramo inferior: 12.450 × 8 % = 996,00; + 7.750 × 10,60 % = 821,50 → 1.817,50; + 15.000 × 13,60 % = 2.040 → 3.857,50; + 4.800 × 17,80 % = 854,40 → 4.711,90; + 10.000 × 18,30 % = 1.830 → 6.541,90; + 10.000 × 19 % = 1.900 → 8.441,90; + 60.000 × 24,50 % = 14.700 → 23.141,90. Se comprueba límite a límite en u, u - 0,01 y u + 0,01.",
+      "adr": "003"
+    },
+    {
+      "article": "31",
+      "summary": "Como todas las amplitudes que se consumen enteras dan productos exactos al céntimo, el redondeo por operación de money coincide con el redondeo único (ADR 003 §3.d) y los valores esperados no dependen de qué convención elija el Coder: como mucho un tramo aporta fracción de céntimo en cada caso.",
+      "adr": "003"
+    },
+    {
+      "article": "74.1.2.º",
+      "summary": "La cuota de la base general es escala(base) menos escala(parte de la base general correspondiente al mínimo), con el reparto del art. 56.2 como entrada. Con el mínimo de referencia de 5.550,00 (art. 57.1 LIRPF) la minoración riojana es 444,00 (8 %), no los 527,25 de una escala que empezara al 9,5 %.",
+      "adr": null
+    },
+    {
+      "article": "56.2",
+      "summary": "Reparto del mínimo: base general superior al mínimo, el mínimo entero en la general; base inferior, la general por su importe y el ahorro por el resto acotado a la base del ahorro; sin base general, íntegro al ahorro. Seis casos más las fronteras en $5,549.99 / $5,550.00 / $5,550.01 y el caso de resto mayor que la base del ahorro.",
+      "adr": null
+    },
+    {
+      "article": "57.1",
+      "summary": "La Rioja no aprueba importes propios del mínimo del contribuyente: el art. 31 bis de la Ley 10/2017 solo incrementa un 10 % el mínimo por discapacidad de descendientes del art. 60.2 LIRPF (3.300 y 9.900 euros), que ningún caso activa. El mínimo de referencia del fichero es el estatal de 5.550,00 euros del art. 57.1, que entra como input del llamador junto con la parte que le corresponde en cada base.",
+      "adr": null
+    },
+    {
+      "article": "74.2",
+      "summary": "Tipo medio como fracción en [0, 1] redondeada a cuatro decimales (ADR 003 §3.e.2) y Absent con base liquidable general cero (ADR 003 §3.e.4): 552,00/12.450 = 0,0443; 1.373,50/20.200 = 0,068; 3.413,50/35.200 = 0,097; 4.267,90/40.000 = 0,1067; 6.097,90/50.000 = 0,122; 7.997,90/60.000 = 0,1333; 22.697,90/120.000 = 0,1891; 44.297,90/200.000 = 0,2215.",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "La cadena de excepciones del art. 75 se prueba en sus cuatro escalones: la especialidad exige anualidades positivas e inferiores a la base y que los hijos no tengan derecho al mínimo del art. 58; si falta cualquiera, prevalece la regla general del art. 74.1 (4.267,90 con base 40.000). Con la especialidad, cuota = escala(10.000) + escala(30.000) - escala(5.550 + 1.980) = 800,00 + 3.150,30 - 602,40 = 3.347,90, y el último inciso («sin que pueda resultar negativa») se fija con el caso de base 1.000 y anualidades 500, que baja a 0,00.",
+      "adr": null
+    },
+    {
+      "article": "76",
+      "summary": "La Rioja no aprueba escala propia de la base del ahorro, así que el scope publica la del art. 76.1.º LIRPF (0 / 6.000 / 50.000 / 200.000 / 300.000 con 9,5 %, 10,5 %, 11,5 %, 13,5 % y 15 %) y minora escala(parte del mínimo en el ahorro): 527,25 exactos con el mínimo de 5.550,00. Cuotas: 42,75 en 6.000; 4.662,75 en 50.000; 21.912,75 en 200.000; 35.412,75 en 300.000; 50.412,75 en 400.000.",
+      "adr": "003"
+    },
+    {
+      "article": "73",
+      "summary": "La cuota íntegra autonómica es la suma exacta de las dos cuotas de base ya redondeadas al céntimo: 7.997,90 + 4.662,75 = 12.660,65 y 44.297,90 + 50.412,75 = 94.710,65 son las dos comprobaciones de cola de las escalas.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "74.2",
+      "summary": "El art. 74.2 divide «la cuota obtenida por la aplicación de lo previsto en el apartado anterior»; cuando entra la especialidad del art. 75 la cuota sale de otro precepto y el texto no dice si el tipo medio se calcula con ella. El fichero no afirma el tipo medio en los nueve casos del art. 75; conviene que un ADR o una nota de la spec fijen la lectura.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "74.2",
+      "summary": "Con base liquidable general negativa (arts. 48.a y 50.3 LIRPF) el cociente es negativo y la spec solo prevé Absent para el denominador cero, con la fracción en [0, 1]. El texto no regula el caso: el test de base negativa afirma la cuota (0,00) y no el tipo medio.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "31 y 56.2",
+      "summary": "La spec congelada recibe a la vez `regional_personal_and_family_allowance` y `regional_minimum_in_general_base` en LaRiojaGeneralScale, y las dos bases y el mínimo en LaRiojaMinimumAllocation: no dice si el reparto del art. 56.2 lo calcula el módulo o lo entrega ya resuelto el llamador. Los 92 casos entregan las dos entradas coherentes entre sí (mínimo en la general = min(mínimo, base general)), de modo que el test no depende de esa decisión, pero un llamador que pase valores incoherentes no está cubierto por ningún caso.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "source_lines",
+      "summary": "Los dos bloques `source_lines` que el ticket asigna a los arts. 73, 74 y 76 no contienen esos preceptos: `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2470-2530` recorre el art. 68 (Ceuta y Melilla y deducciones del Patrimonio Histórico y por alquiler) y `:2560-2600` los arts. 70, 71 y 72. El texto de los arts. 73 a 76 se ha transcrito de su ubicación real en el mismo fichero fijado (`:2630-2633`, `:2634-2655`, `:2656-2667` y `:2668-2701`); el Planner debería corregir las líneas del backlog para que la auditoría las encuentre donde dice.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "31 ter",
+      "summary": "El art. 31 ter de la Ley 10/2017 ordena deflactar la escala cuando el IPC de La Rioja de diciembre supere el 3 %. El backlog no modela la deflactación y 2026 usa la tabla de 2023 sin actualizar: ningún caso de este fichero la cubre, y si el dato de IPC llegara a superar el 3 % la tabla del art. 31 dejaría de ser la vigente y el módulo entero quedaría obsoleto.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "31",
+      "summary": "La clase boundary_dates no aplica al ticket: ninguno de los cuatro scopes recibe ni calcula una fecha. La clase empty_and_singleton_list tampoco la declara el backlog; la lista de tramos que publican los dos scopes de escala se contrasta entera en los dos casos de transcripción, que es la comprobación más fuerte posible sobre ella.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "recálculo independiente a mano y con aritmética exacta de los 92 casos del fichero desde el texto fijado (escala del art. 31, reparto del art. 56.2, arts. 73 a 76 LIRPF): 118 magnitudes y las dos tablas de tramos, 0 discrepancias",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-01 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml src/ccaa/tests/test_larioja_scale_oracle.catala_en.md (no ejecutado: el módulo es el esqueleto sin lógica en esta rama y los 92 escenarios fallarían por construcción; el cruce contra la implementación lo hace la auditoría streaming, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
