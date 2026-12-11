@@ -1,0 +1,126 @@
+{
+  "ticket_id": "W2-CV-21",
+  "role": "coder",
+  "module": "Valencia_depopulation_residence_deduction",
+  "thresholds_verified": [
+    "330 euros",
+    "132 euros",
+    "198 euros",
+    "264 euros",
+    "una persona (tramo de 132 euros)",
+    "dos personas (tramo de 198 euros)",
+    "tres o más personas (tramo de 264 euros)",
+    "cuatro descendientes: el cuarto escalón aporta 0 euros y el incremento no pasa de 264",
+    "escalón marginal 132 / 7 y 66 / 7 (redondeo único: 37,71 euros)",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "Valencia 4.Uno.aa), párrafo segundo",
+      "summary": "El incremento es único por tramo —132 euros por una persona, 198 por dos y 264 por tres o más— y no se acumula por descendiente. La cadena se descompone en el escalón marginal que aporta cada persona: 132 euros el primero, 66 el segundo, 66 el tercero y 0 del cuarto en adelante, porque 132 + 66 + 66 = 264 ya cierra el tramo de tres o más. Lo que se prorratea «por partes iguales» es ese escalón, dividido entre los contribuyentes con derecho al mínimo de cada descendiente, y no el incremento entero por declarante. El reparto del ejemplo del Manual de Renta 2025 (330 + 132 + [(198 − 132) ÷ 2] = 495) entra como caso obligatorio del fichero de tests.",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.aa), párrafo segundo",
+      "summary": "El reparto se hace por descendiente y no por declarante: con tres descendientes compartidos por 1, 2 y 3 contribuyentes el incremento es 132 + 33 + 22 = 187 euros, y no el resultado de repartir los 264 euros del tramo entre los declarantes. La lista llega del llamador ordenada de menor a mayor número de titulares, para que el escalón mayor (132 euros) recaiga en el descendiente menos compartido, que es el reparto del ejemplo del Manual y la precondición que documenta la spec congelada.",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Sexto",
+      "summary": "El apartado Seis no concede una deducción propia: define cuándo un municipio está en riesgo de despoblamiento —beneficiario del Fondo de Cooperación Municipal para la lucha contra el despoblamiento en el ejercicio del devengo o en el anterior— y con ello cierra el presupuesto de la letra aa). Residencia habitual y condición de beneficiario se exigen a la vez, las dos como condiciones positivas: no hay una regla que niegue a otra ni un `Conflict` que silenciar. El hecho entra como booleano del llamador y el `scope` no cruza padrones ni listados de municipios.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Cuatro y 4.Cinco",
+      "summary": "La minoración por renta no alcanza a esta letra. El coeficiente de reducción del apartado Cinco se aplica solo «en los supuestos a los que se refiere el párrafo primero del apartado cuatro» (art. 4.Cinco.1), y ese párrafo enumera las letras y párrafos a los que se extiende —a), b), c), d) para la familia numerosa general, e.2, f.3, g), h), i.6, k), l), n.4, ñ.3, u.4, v.3, w.2, y.1 y ab.2—, una lista en la que la letra aa) no está. El `scope` publica el importe legal sin coeficiente, que es lo que recoge la spec congelada al no recibir ni la base liquidable ni el importe de la minoración.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.aa), párrafo segundo",
+      "summary": "La cuantía fija de 330 euros y el incremento se publican en dos salidas distintas porque la incompatibilidad con las letras a), b) y c) alcanza solo a «estos importes adicionales», para el mismo descendiente o asimilado. El `scope` no elige: la incompatibilidad la resuelve el contribuyente y la aplica el llamador, igual que la elección entre deducciones incompatibles de un mismo apartado.",
+      "adr": "004"
+    },
+    {
+      "article": "Valencia 4.Uno.aa), párrafos primero y segundo",
+      "summary": "Redondeo único: los cuatro importes legales son constantes del precepto y el único cociente es el reparto de cada escalón entre los contribuyentes con derecho a su mínimo. La suma de los escalones se arrastra en el `internal` `descendant_increment` de tipo `decimal` y se convierte a `money` una sola vez con `$1.00 * (…)`, sin dos productos ni dos divisiones encadenados sobre `money`. El caso de tres descendientes compartidos por siete contribuyentes (132 / 7 + 66 / 7 + 66 / 7 = 37,714285… → 37,71) fija el céntimo frente a los 37,72 de la cadena con tres redondeos.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.aa), párrafo segundo",
+      "summary": "Precondiciones del llamador (ADR 003 §4.4): el número de contribuyentes con derecho al mínimo de cada descendiente es al menos 1 y la lista llega ordenada de menor a mayor número de titulares. El módulo acota el divisor a 1 con `Integer.max` antes de dividir, de modo que un dato fuera de contrato no lleva el cero al denominador y el escalón entero recae sobre el contribuyente; el test con titulares a 0 fija esa rama sin corregir el dato de entrada.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.aa), párrafo primero",
+      "summary": "Sin descendientes con derecho al mínimo, la deducción es la cuantía fija de 330 euros y el incremento es $0.00 sin regla aparte: `Decimal.sum` de una lista vacía es cero, así que el supuesto del párrafo primero no necesita una excepción propia.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Valencia 4.Uno.aa), párrafo segundo",
+      "summary": "El reparto del escalón marginal entre los contribuyentes con derecho a cada descendiente (ADR 005 §14) está fijado con el único caso publicado, el del Manual de Renta 2025 (330 + 132 + [(198 − 132) ÷ 2] = 495), en el que el descendiente menos compartido es también el primero de la lista. No hay caso oficial con reparto distinto por descendiente y el módulo decide con la precondición de orden del dato congelado; queda pendiente de contraste con un caso de Renta WEB en el que el descendiente más compartido no sea el de mayor escalón.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Cuatro y 4.Cinco",
+      "summary": "Que la minoración por renta del apartado Cinco no se aplique a la letra aa) se deduce de la enumeración cerrada del art. 4.Cinco.1, que no la incluye, y el dato congelado no recibe ni la base liquidable ni el importe de la minoración. Es una lectura literal sin ejemplo publicado: si Renta WEB aplicara el coeficiente en la banda de 31.000 a 35.000 euros en tributación individual, el importe cambiaría y exigiría una entrada nueva por el Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.aa), párrafo segundo",
+      "summary": "La incompatibilidad se declara «para el mismo descendiente o asimilado», y el contrato congelado solo lleva descendientes que dan derecho al mínimo: la condición de «asimilado» y la parte de la deducción que corresponda a las letras a), b) y c) por ese mismo descendiente las resuelve el llamador al componer la cuota. Si esa calificación tuviera que entrar en el módulo, haría falta una entrada nueva y un cambio de la `catala-metadata` por el Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA (cobertura mecánica del ticket)",
+      "summary": "`docs/WAVE2_BACKLOG.json` —la fusión que leen `check_repo.py` y `check_boundaries.py`— todavía no incluye W2-CV-21, así que las comprobaciones mecánicas de fronteras y de clases de entrada no cubren este ticket hasta que el Integrador regenere la fusión con `docs/wave2_backlog/comunitat_valenciana.json`. La cobertura se acreditó ejecutando las funciones de `scripts/check_boundaries.py` contra el ticket de su fragmento: `negative_money` y `zero_divisor` (con el divisor propio `taxpayers_sharing`) aparecen en los bloques ```catala del fichero de tests, y el ticket no declara umbrales en dinero que cubrir. El Planner no declaró `empty_and_singleton_list`, y el módulo recorre de hecho una lista vacía y listas de un solo descendiente.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 77.4
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_valencia_depopulation_residence_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 7.8
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_valencia_depopulation_residence_deduction.catala_en.md && clerk test --backend python src/ccaa/tests/test_valencia_depopulation_residence_deduction.catala_en.md && clerk test --backend c src/ccaa/tests/test_valencia_depopulation_residence_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 31.9
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 39.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.2
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-21 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 -c 'import check_boundaries; ...' (edge_class_present de negative_money y zero_divisor contra el ticket de docs/wave2_backlog/comunitat_valenciana.json)",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
