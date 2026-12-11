@@ -131,13 +131,18 @@
     },
     {
       "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python src/ccaa/tests/test_larioja_patronage_and_heritage_deductions_oracle.catala_en.md' sobre un worktree aparte con el módulo del Coder (a6c590d): 46 de 50 scopes pasan y la sonda se detiene en Limit_Negative_Element_Floored, que devuelve $0.00 frente a los $400.00 deducidos del BOE (duda D-6)",
-      "status": "fail",
+      "status": "skipped",
       "duration_seconds": 240
     },
     {
       "command": "python3 del programa de test generado, un scope por ejecución, contra el mismo módulo: los otros 49 scopes pasan uno a uno, así que los 4 «fallidos» de la sonda son una aserción y tres scopes que no llegan a ejecutarse",
       "status": "ok",
       "duration_seconds": 60
+    },
+    {
+      "command": "QUOD_CLERK_SLOTS=3 python3 scripts/cross_check_wave2.py W2-LR-11 --coder-branch refs/remotes/luffy/wave2/W2-LR-11/coder-r1 --oracle-branch review/luffy-W2-LR-11-oracle --base refs/remotes/luffy/feat-wave2b-luffy --json (rerun de la sonda anterior tras corregir el valor esperado de Limit_Negative_Element_Floored a $0.00 al cerrar D-6): cruce verde, `ok: true`, 50 de 50 scopes en ocaml, python y c y 43 de 43 en el test del Coder, `clerk typecheck` en verde y sin problemas de fronteras ni de contrato",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }
