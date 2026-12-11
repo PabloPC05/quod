@@ -227,6 +227,45 @@ scope Test_W2MU15_Coder_Individual_U_Mas_001:
   assertion result.working_women_deduction = $0
 ```
 
+```catala
+#[test]
+declaration scope Test_W2MU15_Coder_Individual_Frontera_U_Literal:
+  output result scope Murcia_working_women_deduction.MurciaWorkingWomenDeduction
+
+scope Test_W2MU15_Coder_Individual_Frontera_U_Literal:
+  # `u` del umbral con la suma de bases en un solo importe: 20.000,00 euros de base general y
+  # 0,00 del ahorro son 20.000,00 exactos, que no superan el límite individual del art.
+  # 1.Catorce.2 («no supere» es `<=`, ADR 003 §1.1) y dan los 300,00 euros del primer hijo.
+  definition result.entitled_children equals [
+              Murcia_working_women_deduction.MurciaWorkingWomanChild { -- birth_order: 1 -- days_worked: 365 }]
+  definition result.dependent_persons_count equals 0
+  definition result.days_in_tax_period equals 365
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.requirements_met equals true
+  assertion result.working_women_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2MU15_Coder_Individual_Frontera_U_Mas_Literal:
+  output result scope Murcia_working_women_deduction.MurciaWorkingWomenDeduction
+
+scope Test_W2MU15_Coder_Individual_Frontera_U_Mas_Literal:
+  # `u + 0.01` del umbral con la suma de bases en un solo importe: 20.000,01 euros de base
+  # general y 0,00 del ahorro superan el límite individual y dejan la deducción en cero.
+  definition result.entitled_children equals [
+              Murcia_working_women_deduction.MurciaWorkingWomanChild { -- birth_order: 1 -- days_worked: 365 }]
+  definition result.dependent_persons_count equals 0
+  definition result.days_in_tax_period equals 365
+  definition result.general_tax_base equals $20,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.requirements_met equals true
+  assertion result.working_women_deduction = $0
+```
+
 ## 3. Art. 1.Catorce.2 — límite de 40.000 euros en declaración conjunta
 
 ```catala
@@ -300,6 +339,64 @@ scope Test_W2MU15_Coder_Conjunta_Por_Encima_Del_Limite_Individual:
   definition result.filing_mode equals Joint
   definition result.requirements_met equals true
   assertion result.working_women_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2MU15_Coder_Conjunta_Frontera_U_Menos_Literal:
+  output result scope Murcia_working_women_deduction.MurciaWorkingWomenDeduction
+
+scope Test_W2MU15_Coder_Conjunta_Frontera_U_Menos_Literal:
+  # `u - 0.01` del umbral de 40.000,00 en conjunta con la suma de bases en un solo importe:
+  # 39.999,99 euros de base general y 0,00 del ahorro dan derecho a los 300,00 del primer hijo.
+  definition result.entitled_children equals [
+              Murcia_working_women_deduction.MurciaWorkingWomanChild { -- birth_order: 1 -- days_worked: 365 }]
+  definition result.dependent_persons_count equals 0
+  definition result.days_in_tax_period equals 365
+  definition result.general_tax_base equals $39,999.99
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.requirements_met equals true
+  assertion result.working_women_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2MU15_Coder_Conjunta_Frontera_U_Literal:
+  output result scope Murcia_working_women_deduction.MurciaWorkingWomenDeduction
+
+scope Test_W2MU15_Coder_Conjunta_Frontera_U_Literal:
+  # `u` del umbral de 40.000,00 en conjunta con la suma de bases en un solo importe: 40.000,00
+  # euros de base general y 0,00 del ahorro siguen sin superar el límite del art. 1.Catorce.2.
+  definition result.entitled_children equals [
+              Murcia_working_women_deduction.MurciaWorkingWomanChild { -- birth_order: 1 -- days_worked: 365 }]
+  definition result.dependent_persons_count equals 0
+  definition result.days_in_tax_period equals 365
+  definition result.general_tax_base equals $40,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.requirements_met equals true
+  assertion result.working_women_deduction = $300.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2MU15_Coder_Conjunta_Frontera_U_Mas_Literal:
+  output result scope Murcia_working_women_deduction.MurciaWorkingWomenDeduction
+
+scope Test_W2MU15_Coder_Conjunta_Frontera_U_Mas_Literal:
+  # `u + 0.01` del umbral de 40.000,00 en conjunta con la suma de bases en un solo importe:
+  # 40.000,01 euros de base general y 0,00 del ahorro superan el límite y dejan la deducción en
+  # cero.
+  definition result.entitled_children equals [
+              Murcia_working_women_deduction.MurciaWorkingWomanChild { -- birth_order: 1 -- days_worked: 365 }]
+  definition result.dependent_persons_count equals 0
+  definition result.days_in_tax_period equals 365
+  definition result.general_tax_base equals $40,000.01
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Joint
+  definition result.requirements_met equals true
+  assertion result.working_women_deduction = $0
 ```
 
 ## 4. Clases de entrada del ticket

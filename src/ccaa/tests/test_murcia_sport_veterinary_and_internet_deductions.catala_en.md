@@ -615,6 +615,21 @@ scope Test_W2MU17_Veinticinco_Base_Conjunta_En_El_Umbral:
 
 ```catala
 #[test]
+declaration scope Test_W2MU17_Veinticinco_Frontera_Conjunta_U_Literal:
+  output result scope Murcia_sport_veterinary_and_internet_deductions.MurciaVeterinaryExpensesDeduction
+scope Test_W2MU17_Veinticinco_Frontera_Conjunta_U_Literal:
+  definition result.veterinary_expenses equals $100.00
+  definition result.general_tax_base equals $40,000.00
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Joint
+  # u del límite conjunto del art. 1.Veinticinco.2 con la suma de bases en un solo importe:
+  # 40.000,00 euros de base general y 0,00 del ahorro no superan el umbral («no supere» es
+  # `<=`), así que el 30 % de 100,00 euros son 30,00.
+  assertion result.veterinary_expenses_deduction = $30.00
+```
+
+```catala
+#[test]
 declaration scope Test_W2MU17_Veinticinco_Base_Conjunta_Justo_Encima:
   output result scope Murcia_sport_veterinary_and_internet_deductions.MurciaVeterinaryExpensesDeduction
 scope Test_W2MU17_Veinticinco_Base_Conjunta_Justo_Encima:

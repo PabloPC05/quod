@@ -126,6 +126,29 @@ scope Test_W2MU04_Tope_Trescientos_U_Mas:
 
 ```catala
 #[test]
+declaration scope Test_W2MU04_Frontera_Tope_Trescientos_U_Mas:
+  output result scope Murcia_rent_deduction.MurciaPrimaryResidenceRentDeduction
+scope Test_W2MU04_Frontera_Tope_Trescientos_U_Mas:
+  definition result.rent_amounts equals $3,000.10
+  definition result.taxpayer_birth_date equals |1996-01-01|
+  definition result.accrual_date equals |2026-12-31|
+  definition result.large_family_title equals false
+  definition result.disability_level equals None
+  definition result.general_tax_base equals $30,000
+  definition result.savings_tax_base equals $0
+  definition result.state_personal_and_family_allowance equals $5,550
+  definition result.owns_over_half_of_another_dwelling equals false
+  definition result.entitled_to_home_investment_deduction equals false
+  definition result.taxpayers_sharing_deduction equals 1
+  # El 10 % de 3.000,10 son exactamente 300,01 euros, el céntimo siguiente al límite por
+  # contrato: el importe no alcanza nunca ese céntimo porque el tope de 300 euros lo deja en
+  # el máximo legal.
+  assertion result.primary_residence_rent_deduction < $300.01
+  assertion result.primary_residence_rent_deduction = $300.00
+```
+
+```catala
+#[test]
 declaration scope Test_W2MU04_Tope_Trescientos_Base_Alta:
   output result scope Murcia_rent_deduction.MurciaPrimaryResidenceRentDeduction
 scope Test_W2MU04_Tope_Trescientos_Base_Alta:

@@ -387,6 +387,23 @@ scope Test_W2MU08_Renovables_Tope_7000_Producto_Muy_Superior:
   assertion result.renewable_energy_installation_deduction = $7,000.00
 
 #[test]
+declaration scope Test_W2MU08_Renovables_Frontera_Tope_7000_U_Mas:
+  output result scope Murcia_energy_and_electric_vehicle_deductions.MurciaRenewableEnergyInstallationDeduction
+
+scope Test_W2MU08_Renovables_Frontera_Tope_7000_U_Mas:
+  # Primer tramo del art. 1.Cinco.5.a).1.º (50 por 100) sobre una instalación de 30.000,00
+  # euros: el producto serían 15.000,00 y el tope de 7.000 euros del art. 1.Cinco.4 lo deja en
+  # el máximo legal. La deducción no alcanza nunca el céntimo siguiente al tope, 7.000,01.
+  definition result.installation_amounts equals $30,000.00
+  definition result.public_subsidies_amount equals $0.00
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.filing_mode equals Individual
+  definition result.invested_share equals 1.0
+  assertion result.renewable_energy_installation_deduction < $7,000.01
+  assertion result.renewable_energy_installation_deduction = $7,000.00
+
+#[test]
 declaration scope Test_W2MU08_Renovables_Subvenciones_Minoran_La_Base:
   output result scope Murcia_energy_and_electric_vehicle_deductions.MurciaRenewableEnergyInstallationDeduction
 
