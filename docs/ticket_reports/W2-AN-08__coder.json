@@ -1,0 +1,155 @@
+{
+  "ticket_id": "W2-AN-08",
+  "role": "coder",
+  "module": "Andalucia_care_deductions",
+  "thresholds_verified": [
+    "$80,000.00",
+    "$100,000.00",
+    "$500.00",
+    "75 años",
+    "$100.00",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "18.1, párrafo segundo",
+      "summary": "«no sea superior a 80.000 euros, en tributación individual, o a 100.000 euros en caso de tributación conjunta» se traduce en `<=` (ADR 003 §1.1): 80.000,00 euros exactos en individual y 100.000,00 en conjunta dan derecho y el céntimo siguiente lo quita. El precepto fija un umbral por modalidad, así que se aplica el que corresponde a `filing_mode` y no un tope único de declaración.",
+      "adr": "003"
+    },
+    {
+      "article": "18.1, párrafo segundo",
+      "summary": "El límite se mide sobre la suma de las bases imponibles general y del ahorro con el signo que traigan (arts. 48.a y 50.3 LIRPF): una base general negativa se conserva para comparar y el límite se cumple igual. Los tests fuerzan las tres fronteras de cada modalidad con las dos bases repartidas.",
+      "adr": "003"
+    },
+    {
+      "article": "18.1",
+      "summary": "La cuantía es de 100 euros «por persona con discapacidad» que genere el mínimo de los arts. 60 y 61 LIRPF, así que `disabled_persons_generating_allowance` cuenta los elementos de las dos listas (`number of`): un descendiente y un ascendiente son estructuras distintas y ninguna persona se cuenta dos veces. Las listas llegan ya depuradas por `Minimo_personal` (W1-11) y el módulo no recalifica la discapacidad.",
+      "adr": null
+    },
+    {
+      "article": "18.2",
+      "summary": "El prorrateo por partes iguales se compone en `decimal` (`1 / taxpayers_sharing_deduction`) y el divisor se blinda con `Integer.max of (…, 1)`: es una precondición entero >= 1 del llamador (ADR 003 §4.4) y el valor fuera de contrato no divide por cero (clase `zero_divisor` del ticket).",
+      "adr": "003"
+    },
+    {
+      "article": "18.1 y 18.2",
+      "summary": "Un solo redondeo: la cuantía por persona y la parte del prorrateo se multiplican en una cadena `decimal` y la conversión a `money` es única (ADR 003 §3.c.1 y §3.d.1), de modo que 300,00 euros entre dos contribuyentes son 150,00 y 100,00 entre tres son 33,33, no 33,34.",
+      "adr": "003"
+    },
+    {
+      "article": "18.3 y 19.1",
+      "summary": "El 20 % es un coeficiente `decimal` que multiplica una sola vez el importe satisfecho a la Seguridad Social y el resultado se acota con `Money.min` al tope de 500 euros, que es el único importe legal en `money` de la cadena (ADR 003 §3.b, §3.c.1 y §3.d.1). El tope es anual y por contribuyente, no por persona empleada ni por meses, y por eso no se prorratea.",
+      "adr": "003"
+    },
+    {
+      "article": "19.1.b)",
+      "summary": "«sea de edad igual o superior a 75 años» es `completed_age >= 75` (ADR 002 y ADR 003 §1.1), con la edad calculada dentro del módulo con `Fiscal_types.CompletedAge` a la fecha de devengo del art. 61.3.ª LIRPF, que es el `accrual_date` del contrato (ADR 003 §1.3 y §2.4). La frontera es ejecutable en los tests: 74, 75 y 76 años, más el aniversario el mismo 31 de diciembre y el del día siguiente.",
+      "adr": "002"
+    },
+    {
+      "article": "19.1.a)",
+      "summary": "El párrafo segundo exige los rendimientos del cónyuge o pareja «en el supuesto de cónyuges o miembros integrantes de la pareja» y el párrafo primero solo los del titular «o, en su caso,» los de su cónyuge o pareja: la existencia del cónyuge o pareja se lee en `spouse_or_partner_birth_date` —`Absent` no hay, `Present` hay— y solo entonces se exigen los dos rendimientos.",
+      "adr": null
+    },
+    {
+      "article": "18.1, 18.3 y 19.1",
+      "summary": "Sin derecho, importe cero: cada deducción se modela con una regla base de `$0` y la concesión como excepción bajo una condición positiva, sin ningún `not` en `under condition` (AGENTS.md §1.2), y el importe se acota con `Money.max of $0, …` porque una deducción en cuota nunca es negativa aunque la cotización o la base que entregue el llamador sea negativa (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "18.3, último párrafo, y 19.1",
+      "summary": "La afiliación en Andalucía al Sistema Especial de Empleados del Hogar, el título del hogar familiar y que la vivienda constituya la vivienda habitual son hechos acreditados del llamador (ADR 003 §4.2): llegan en `household_family_title_holder_registered_in_andalusia`, un solo booleano de la spec congelada que cubre las dos condiciones del art. 19.1.",
+      "adr": "003"
+    },
+    {
+      "article": "19.3 y 19.4",
+      "summary": "La incompatibilidad de la deducción por ayuda doméstica con la del art. 18.3 por la misma persona empleada y la elección de quien la aplica entre el titular y su cónyuge o pareja se declaran fuera del módulo: cada `scope` calcula la suya y el llamador entrega `$0` en la que no aplique y las cotizaciones de quien la aplica (ADR 004 §2).",
+      "adr": "004"
+    },
+    {
+      "article": "scripts/check_boundaries.py",
+      "summary": "La fusión `docs/WAVE2_BACKLOG.json` aún no incluye W2-AN-08 (55 tickets, ninguno es este), así que su comprobación mecánica de fronteras y clases de entrada no cubre el ticket en este checkout. Se verificó con `check_boundaries.py --root` sobre un directorio temporal propio con el ticket extraído de `docs/wave2_backlog/andalucia.json`: 1/1 con las tres fronteras de los 80.000, 100.000 y 500 euros y 1/1 con las tres clases de entrada, sin avisos.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "19.1.a)",
+      "summary": "La spec congelada no publica un booleano de existencia de cónyuge o pareja, así que el módulo la deduce de que `spouse_or_partner_birth_date` llegue como `Present`. Si el llamador manda una fecha de nacimiento por otro motivo con `spouse_or_partner_work_or_business_income` a `false`, la letra a) no se cumple; si no la manda, el requisito se agota en el titular. Cerrarlo exige recongelar el `scope` con un booleano explícito.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "18.3",
+      "summary": "El precepto limita la base de la deducción a «el importe satisfecho a la Seguridad Social, en concepto de cuota fija que sea por cuenta del empleador o empleadora», mientras que el nombre congelado de la entrada (`social_security_household_employee_contributions`) sugiere la cotización total. El contrato del módulo documenta que el llamador entrega solo la cuota fija a cargo del empleador; si entregara la cotización íntegra el 20 % saldría sobre una base mayor que la legal.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "18.3 y 19.1",
+      "summary": "El primer céntimo de cotización que rebasa el tope no es 2.500,01 sino 2.500,03: 2.500,01 por el 20 % son 500,002 euros y el redondeo al céntimo de `money` (ADR 003 §3.d.4) los devuelve como 500,00. Ningún caso oficial del Manual discrimina si la AEAT compara antes o después de redondear; el módulo aplica el redondeo único del ADR 003 §3.d.1 y los tests fijan la frontera en 2.499,99, 2.500,00, 2.500,01 y 2.501,00.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "19.1",
+      "summary": "El módulo recibe un único booleano para las dos condiciones del art. 19.1 —afiliación en Andalucía al Sistema Especial de Empleados del Hogar y que la vivienda constituya la vivienda habitual— porque así lo congela la spec. El llamador debe entregarlo a `false` si falla cualquiera de las dos y el módulo no puede distinguir cuál falló.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18.1",
+      "summary": "El módulo prorratea la deducción con `taxpayers_sharing_deduction` (art. 18.2) mientras las estructuras de `Minimo_personal` traen a su vez `taxpayers_sharing_minimum`. Son dos prorrateos de la misma persona con reglas estatales distintas —el del mínimo, que ya viene aplicado en la calificación, y el de la deducción autonómica—, pero el módulo no puede comprobar que el llamador no haya repartido dos veces la misma persona.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/check_boundaries.py",
+      "summary": "Hasta que el Integrador regenere la fusión, la cobertura de fronteras y clases de entrada de este ticket no se verifica en la ejecución del repo: queda acreditada por los 46 escenarios del fichero de tests y por la pasada de `check_boundaries.py --root` sobre un backlog de una sola entrada, que da 1/1 y 1/1 sin avisos.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_andalucia_care_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.46
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_andalucia_care_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 283.97
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py --root <directorio temporal propio con docs/WAVE2_BACKLOG.json de una sola entrada>",
+      "status": "ok",
+      "duration_seconds": 0.06
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.55
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 1.37
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.35
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AN-08 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.13
+    }
+  ]
+}
