@@ -135,6 +135,7 @@ scope Test_W2AS19_Tope_Seis_Mil_U_Mas:
   definition result.company_investment_requirements_met equals true
   # u+0.01: el 30 por ciento de 20.000,03 son 6.000,009 sin tope y el límite del apartado 2 los
   # devuelve a 6.000,00. El punto u+0.01 de un tope no es alcanzable como resultado.
+  assertion result.company_investment_deduction < $6,000.01
   assertion result.company_investment_deduction = $6,000.00
 ```
 
