@@ -95,9 +95,9 @@
   "open_doubts": [
     {
       "article": "4.Uno.h), párrafo 1.º",
-      "summary": "La rama «o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %» no es representable con la interfaz congelada: Fiscal_types.DisabilityLevel solo distingue None, Between33And65 y AtLeast65 y no dice si el grado del 33 % al 65 % es intelectual o mental ni si es permanente. Un ascendiente de 66 años con un 40 % intelectual permanente da derecho a 197 euros según el BOE y el scope no tiene con qué saberlo; con la lectura contraria, un ascendiente de 66 años con un 40 % físico cobraría una deducción que el texto no le concede. Falta una entrada del contrato (un booleano de discapacidad intelectual o mental permanente) o recongelar la catala-metadata del ticket. Por eso este Oracle no escribe ningún caso de ese lado: el valor no es deducible del texto con la interfaz actual.",
+      "summary": "La rama «o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %» no es representable con la interfaz congelada: Fiscal_types.DisabilityLevel solo distingue None, Between33And65 y AtLeast65 y no dice si el grado del 33 % al 65 % es intelectual o mental ni si es permanente. Un ascendiente de 66 años con un 40 % intelectual permanente da derecho a 197 euros según el BOE y el scope no tiene con qué saberlo; con la lectura contraria, un ascendiente de 66 años con un 40 % físico cobraría una deducción que el texto no le concede. Falta una entrada del contrato (un booleano de discapacidad intelectual o mental permanente) o recongelar la catala-metadata del ticket. Por eso este Oracle no escribe ningún caso de ese lado: el valor no es deducible del texto con la interfaz actual. Resuelta por el ADR 005 §19: se recongela la structure con permanent_intellectual_or_mental_disability y el Integrador añade los dos casos de control (197,00 y 0,00).",
       "severity": "alta",
-      "needs_adr": true
+      "needs_adr": false
     },
     {
       "article": "4.Uno.h), regla 1.ª, párrafo 2.º",

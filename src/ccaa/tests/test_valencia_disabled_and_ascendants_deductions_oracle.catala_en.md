@@ -501,7 +501,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Singleton_76_Years:
   # cumplidos a 31-12-2026 (el aniversario de 2026 ya pasó), sin grado reconocido — la edad sola basta.
   # 197 × 1,0000 ÷ 1 = 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -530,7 +530,7 @@ scope Test_Oracle_Valencia_W2CV07_H_75th_Birthday_On_Accrual_Date:
   # Umbral de 75 años en su valor exacto y en el día: nacido el 31-12-1951, cumple 75 el mismo día del
   # devengo (31-12-2026) → 2026 − 1951 = 75. «mayores de 75 años» = edad >= 75 (ADR 002): deduce.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1951-12-31| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1951-12-31| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -545,7 +545,7 @@ scope Test_Oracle_Valencia_W2CV07_H_74_Years_No_Disability:
   # u−1 del umbral de 75 años: nacido el 01-01-1952, 74 años a 31-12-2026 (el aniversario ya pasó). Sin
   # grado reconocido no llega a la segunda rama de la letra h) → $0,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1952-01-01| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1952-01-01| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -560,7 +560,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Eve_Of_75th_Birthday:
   # Frontera del umbral en el día, lado negativo: nacido el 28-02-1951 y devengo el 27-02-2026. El
   # aniversario de 2026 (28-02) todavía no ha llegado → 2026 − 1951 − 1 = 74 años → $0,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1951-02-28| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1951-02-28| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-02-27|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -575,7 +575,7 @@ scope Test_Oracle_Valencia_W2CV07_H_75th_Birthday_On_Accrual:
   # El mismo contribuyente del caso anterior con el devengo un día después: 28-02-2026, fin de mes y día
   # del aniversario → 2026 − 1951 = 75 años → deduce 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1951-02-28| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1951-02-28| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-02-28|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -590,7 +590,7 @@ scope Test_Oracle_Valencia_W2CV07_H_65_Exact_With_65_Percent:
   # Segunda rama de la letra h) en sus dos umbrales exactos: nacido el 31-12-1961 (65 años justo el día
   # del devengo) y grado igual o superior al 65 % → 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1961-12-31| -- disability_level: AtLeast65 -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1961-12-31| -- disability_level: AtLeast65 -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -605,7 +605,7 @@ scope Test_Oracle_Valencia_W2CV07_H_64_Years_With_65_Percent:
   # u−1 de los 65 años: nacido el 01-01-1962 → 64 años a 31-12-2026. Con grado del 65 % pero sin llegar
   # a los 65 ni a los 75 años, no cumple ninguna de las dos ramas → $0,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1962-01-01| -- disability_level: AtLeast65 -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1962-01-01| -- disability_level: AtLeast65 -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -619,7 +619,7 @@ declaration scope Test_Oracle_Valencia_W2CV07_H_66_Years_With_65_Percent:
 scope Test_Oracle_Valencia_W2CV07_H_66_Years_With_65_Percent:
   # u+1 de los 65 años: nacido el 15-06-1960 → 66 años a 31-12-2026, con grado del 65 % → 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1960-06-15| -- disability_level: AtLeast65 -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1960-06-15| -- disability_level: AtLeast65 -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -634,7 +634,7 @@ scope Test_Oracle_Valencia_W2CV07_H_74_Years_With_65_Percent:
   # 74 años (u−1 de 75) con grado del 65 %: no llega al umbral de edad de la primera rama pero sí al de
   # la segunda («mayores de 65 años que tengan un grado [...] igual o superior al 65 %») → 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1952-01-01| -- disability_level: AtLeast65 -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1952-01-01| -- disability_level: AtLeast65 -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -649,7 +649,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Age_Route_With_33_To_65_Disability:
   # 76 años con grado del 33-65 %: la primera rama («mayores de 75 años») no mira el grado, así que la
   # deducción no depende de la duda del grado del 33 % al 65 % (§9) → 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: Between33And65 -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: Between33And65 -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -665,7 +665,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Leap_Day_Birth_74_Years:
   # (ADR 001 y CompletedAge), así que a 31-12-2026 tiene 74 años cumplidos y no 75. Deduce por la segunda
   # rama, con grado del 65 % → 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1952-02-29| -- disability_level: AtLeast65 -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1952-02-29| -- disability_level: AtLeast65 -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -680,7 +680,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Income_7999_99:
   # u−0,01 del umbral de 8.000: rentas anuales no exentas de 7.999,99 no son «superiores a 8.000 euros»
   # → deduce 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $7,999.99 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $7,999.99 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -695,7 +695,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Income_8000_Exact:
   # u del umbral de 8.000: «no tengan rentas anuales [...] superiores a 8.000 euros»; 8.000,00 exactos
   # no son superiores → deduce 197,00 (ADR 003 §1.1, fila «no supere / no exceda»).
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $8,000.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $8,000.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -710,7 +710,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Income_8000_01:
   # u+0,01 del umbral de 8.000: 8.000,01 ya es «superior a 8.000 euros» → el ascendiente no da derecho
   # a la deducción aunque tenga 76 años → $0,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $8,000.01 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $8,000.01 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -725,7 +725,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Negative_Annual_Income:
   # Clase `negative_money`: rentas anuales no exentas negativas (−500,00). No son «superiores a 8.000
   # euros», así que el ascendiente de 76 años deduce 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: -$500.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: -$500.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -740,7 +740,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Declaration_1799_99:
   # Regla 2.ª, u−0,01 del umbral de 1.800: el ascendiente presenta declaración con rentas de 1.799,99,
   # que no son «superiores a 1.800 euros» → deduce 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: true -- declaration_income: $1,799.99 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: true -- declaration_income: $1,799.99 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -755,7 +755,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Declaration_1800_Exact:
   # Regla 2.ª, u del umbral de 1.800: «rentas superiores a 1.800 euros»; 1.800,00 exactos no son
   # superiores → deduce 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: true -- declaration_income: $1,800.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: true -- declaration_income: $1,800.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -770,7 +770,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Declaration_Over_1800_Excludes:
   # Regla 2.ª, u+0,01 del umbral de 1.800: 1.800,01 es «superior a 1.800 euros» y la deducción «no
   # procederá» aunque el ascendiente tenga 76 años y rentas no exentas por debajo de 8.000 → $0,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: true -- declaration_income: $1,800.01 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: true -- declaration_income: $1,800.01 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -786,7 +786,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Declaration_Income_Without_Filing:
   # rentas de 5.000,00 no excluyen nada y el ascendiente de 76 años deduce 197,00 (el umbral que se
   # aplica es el de 8.000 de rentas anuales, que sí cumple).
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $5,000.00 -- files_declaration: false -- declaration_income: $5,000.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $5,000.00 -- files_declaration: false -- declaration_income: $5,000.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -801,7 +801,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Negative_Declaration_Income:
   # Clase `negative_money` en el segundo importe: el ascendiente presenta declaración con rentas de
   # −100,00, que no son «superiores a 1.800 euros» → deduce 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: true -- declaration_income: -$100.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: true -- declaration_income: -$100.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -816,7 +816,7 @@ scope Test_Oracle_Valencia_W2CV07_H_No_Cohabitation:
   # Regla 3.ª: «será necesario que los ascendientes convivan con el contribuyente, al menos, la mitad
   # del período impositivo». Sin convivencia no hay deducción aunque el ascendiente tenga 76 años.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: false -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: false -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -830,7 +830,7 @@ declaration scope Test_Oracle_Valencia_W2CV07_H_Sharing_One_No_Prorate:
 scope Test_Oracle_Valencia_W2CV07_H_Sharing_One_No_Prorate:
   # Regla 1.ª con un solo declarante con derecho: 197 × 1,0000 ÷ 1 = 197,00 (el reparto no cambia nada).
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -845,7 +845,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Sharing_Two:
   # Regla 1.ª: «su importe se prorrateará entre ellos por partes iguales». Dos declarantes con derecho
   # sobre el mismo ascendiente: 197 × 1,0000 ÷ 2 = 98,50.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 2 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 2 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -859,7 +859,7 @@ declaration scope Test_Oracle_Valencia_W2CV07_H_Sharing_Seven:
 scope Test_Oracle_Valencia_W2CV07_H_Sharing_Seven:
   # Reparto entre siete declarantes: 197 ÷ 7 = 28,142857… → 28,14 (un solo redondeo).
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 7 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 7 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -875,7 +875,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Sharing_Zero_No_Prorate:
   # no procede y el importe queda íntegro (convención de W2-CV-04 y W2-CV-08: un divisor nulo no
   # reparte, no anula) → 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 0 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 0 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -889,7 +889,7 @@ declaration scope Test_Oracle_Valencia_W2CV07_H_Coefficient_Half:
 scope Test_Oracle_Valencia_W2CV07_H_Coefficient_Half:
   # 4.Cinco.1 con base 28.500,00: coeficiente 0,5. 197 × 0,5 ÷ 1 = 98,50.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 0.5
@@ -903,7 +903,7 @@ declaration scope Test_Oracle_Valencia_W2CV07_H_Coefficient_Near_One:
 scope Test_Oracle_Valencia_W2CV07_H_Coefficient_Near_One:
   # 4.Cinco.1 con base 27.003,30: coeficiente 0,9989. 197 × 0,9989 = 196,7833 → 196,78.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 0.9989
@@ -918,7 +918,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Coefficient_Zero:
   # 4.Cinco.1 con base 30.000,00: coeficiente 0. El límite del 4.Cuatro se cumple, pero el porcentaje
   # anula el importe: 197 × 0 = 0,00, aunque el ascendiente tenga 76 años.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 0.0
@@ -933,7 +933,7 @@ scope Test_Oracle_Valencia_W2CV07_H_Income_Limit_Not_Met:
   # Remisión al 4.Cuatro (base liquidable 30.000,01 en individual): el booleano llega resuelto en `false`
   # y no hay deducción aunque el ascendiente sea elegible → $0,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals false
   definition result.deduction_amount_coefficient equals 1.0
@@ -948,8 +948,8 @@ scope Test_Oracle_Valencia_W2CV07_H_Two_Ascendants_Both_Qualify:
   # «197 euros por cada ascendiente»: dos ascendientes elegibles (76 y 75 años) sin reparto.
   # 197 + 197 = 394,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 };
-       Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1951-12-31| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 };
+       Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1951-12-31| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -964,8 +964,8 @@ scope Test_Oracle_Valencia_W2CV07_H_Two_Ascendants_One_Qualifies:
   # El segundo ascendiente (74 años, sin grado) no cumple ninguna rama: su sumando es 0,00 y la
   # deducción es solo la del primero: 197 + 0 = 197,00.
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 };
-       Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1952-01-01| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 };
+       Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1952-01-01| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -982,8 +982,8 @@ scope Test_Oracle_Valencia_W2CV07_H_Two_Ascendants_Sharing_Three_Single_Rounding
   # Redondear cada sumando daría 65,67 + 65,67 = 131,34: la cadena es en `decimal` y el redondeo es
   # único al final (ADR 003 §3.d.1 y `rounding_notes` del backlog).
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 3 };
-       Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 3 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 3 };
+       Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 3 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -997,11 +997,45 @@ declaration scope Test_Oracle_Valencia_W2CV07_H_Coefficient_Half_And_Sharing_Two
 scope Test_Oracle_Valencia_W2CV07_H_Coefficient_Half_And_Sharing_Two:
   # Coeficiente y reparto en la misma cadena: 197 × 0,5 ÷ 2 = 49,25 (exacto, sin redondeo intermedio).
   definition result.ascendants equals
-      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 2 }]
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1950-06-15| -- disability_level: None -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 2 }]
   definition result.accrual_date equals |2026-12-31|
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 0.5
   assertion result.ascendants_deduction = $49.25
+```
+
+
+### Integrador — ADR 005 §19 (discapacidad intelectual o mental permanente)
+
+```catala
+#[test]
+declaration scope Test_Oracle_Valencia_W2CV07_H_Integrador_66_Years_33_To_65_Intellectual:
+  output result scope Valencia_disabled_and_ascendants_deductions.ValenciaAscendantsDeduction
+scope Test_Oracle_Valencia_W2CV07_H_Integrador_66_Years_33_To_65_Intellectual:
+  # ADR 005 §19, caso de control: 66 años (nacido el 15-06-1960), grado del 33 al 65 % intelectual
+  # o mental permanente: «o un grado de discapacidad intelectual o mental ... igual o superior al
+  # 33 %» → 197 × 1 ÷ 1 = 197,00.
+  definition result.ascendants equals
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1960-06-15| -- disability_level: Between33And65 -- permanent_intellectual_or_mental_disability: true -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  assertion result.ascendants_deduction = $197.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Valencia_W2CV07_H_Integrador_66_Years_33_To_65_Not_Intellectual:
+  output result scope Valencia_disabled_and_ascendants_deductions.ValenciaAscendantsDeduction
+scope Test_Oracle_Valencia_W2CV07_H_Integrador_66_Years_33_To_65_Not_Intellectual:
+  # ADR 005 §19, caso de control: el mismo ascendiente con un grado del 33 al 65 % que no es
+  # intelectual o mental permanente: de 65 a 74 años exige el 65 % → 0,00.
+  definition result.ascendants equals
+      [Valencia_disabled_and_ascendants_deductions.ValenciaAscendantWithDeduction { -- ascendant_birth_date: |1960-06-15| -- disability_level: Between33And65 -- permanent_intellectual_or_mental_disability: false -- non_exempt_annual_income: $0.00 -- files_declaration: false -- declaration_income: $0.00 -- cohabited_at_least_half_period: true -- taxpayers_sharing_deduction: 1 }]
+  definition result.accrual_date equals |2026-12-31|
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  assertion result.ascendants_deduction = $0.00
 ```
 
 ## 9. Lo que este fichero no prueba (y pasa al cierre JSON)
