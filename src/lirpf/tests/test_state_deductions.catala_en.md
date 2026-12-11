@@ -566,6 +566,10 @@ declaration scope Test_State_Net_Tax_Liability_Subtracts_Additional_Deductions_A
 #[test]
 declaration scope Test_State_Net_Tax_Liability_Additional_Deductions_Have_No_Floor:
   output unit scope State_deductions.StateNetTaxLiability
+
+#[test]
+declaration scope Test_W1_16_Audit_Negative_Deductions_Do_Not_Raise_The_Net_Liability:
+  output unit scope State_deductions.StateNetTaxLiability
 ```
 
 ```catala
@@ -647,4 +651,18 @@ scope Test_Donations_Negative_Taxable_Base:
   definition unit.political_party_dues_and_contributions equals $700.00
   assertion unit.applied_deduction_base = $0.00
   assertion unit.donations_deduction = $0.00
+```
+
+```catala
+scope Test_W1_16_Audit_Negative_Deductions_Do_Not_Raise_The_Net_Liability:
+  # Wave Gate 2A: los dos agregados de deducciones se acotan en `$0` antes de restarse, igual que en
+  # las capas autonómicas, así que un importe negativo fuera de dominio no puede dejar la cuota
+  # líquida estatal por encima de la íntegra (ADR 003 §4.1). Sin el acotado saldría $30,200.00. El
+  # fuzzing de la Wave Gate 2A encontró este caso con cuota 20.200,00 y agregado −20.000,00.
+  definition unit.state_gross_tax equals $20,200.00
+  definition unit.article_68_1_and_68_6_deductions equals -$10,000.00
+  definition unit.article_68_2_to_68_5_deductions equals -$20,000.00
+  definition unit.energy_efficiency_housing_deduction equals $0.00
+  definition unit.electric_vehicle_and_charging_point_deduction equals $0.00
+  assertion unit.state_net_tax_liability = $20,200.00
 ```

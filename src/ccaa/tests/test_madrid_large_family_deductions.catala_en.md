@@ -648,3 +648,22 @@ scope Test_Art14_Small_Cuota_Rounds_Down:
   definition result.entitled_descendants_count equals 2
   assertion result.low_income_large_family_deduction = $0.00
 ```
+
+```catala
+#[test]
+declaration scope Test_W2M14_Audit_Negative_Deductions_Do_Not_Raise_The_Base_Of_Art_14:
+  output result scope Madrid_large_family_deductions.MadridLowIncomeLargeFamilyDeduction
+scope Test_W2M14_Audit_Negative_Deductions_Do_Not_Raise_The_Base_Of_Art_14:
+  # Wave Gate 2A: las dos deducciones que minoran la cuota se acotan en `$0` antes de restarse, así
+  # que un importe negativo fuera de dominio no aumenta la base del 10 % por encima del límite legal
+  # (ADR 003 §4.1). Con 10.000,00 de cuota íntegra y 0,00 de deducciones reales, la deducción es
+  # $1,000.00; sin el acotado, −100.000,00 de deducciones estatales darían una base de 110.000,00 y
+  # una deducción de $11,000.00, por encima del 10 % de la cuota íntegra.
+  definition result.regional_gross_tax equals $10,000.00
+  definition result.other_regional_deductions equals $0.00
+  definition result.state_deductions_against_regional_gross_tax equals -$100,000.00
+  definition result.general_tax_base equals $20,000.00
+  definition result.savings_tax_base equals $4,000.00
+  definition result.entitled_descendants_count equals 2
+  assertion result.low_income_large_family_deduction = $1,000.00
+```

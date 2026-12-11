@@ -418,12 +418,18 @@ declaration scope StateNetTaxLiability:
 ```catala
 scope StateNetTaxLiability:
   # Art. 67.1.b): «El 50 por ciento del importe total de las deducciones».
+  # Wave Gate 2A: el agregado es una entrada de fuera de dominio y se acota en `$0` antes de
+  # aplicar el porcentaje, igual que en la capa autonómica (W2-GA-15) y en W2-M-18: una deducción
+  # negativa no puede aumentar la cuota líquida estatal (ADR 003 §4.1).
   definition half_of_article_68_2_to_68_5_deductions equals
-    article_68_2_to_68_5_deductions * 50%
+    Money.max of $0, (article_68_2_to_68_5_deductions * 50%)
 
   # Art. 67.1: «la suma de: a) [...] b) [...]».
+  # Cada sumando se acota en `$0` por separado: el de los apartados 1 y 6 del art. 68 también llega
+  # de fuera de dominio (ADR 003 §4.1, Wave Gate 2A).
   definition article_67_deduction_sum equals
-    article_68_1_and_68_6_deductions + half_of_article_68_2_to_68_5_deductions
+    (Money.max of $0, article_68_1_and_68_6_deductions)
+    + half_of_article_68_2_to_68_5_deductions
 
   definition state_net_tax_liability_before_floor equals
     state_gross_tax - article_67_deduction_sum

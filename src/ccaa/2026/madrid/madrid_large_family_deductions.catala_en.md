@@ -219,12 +219,15 @@ scope MadridLowIncomeLargeFamilyDeduction:
   # la resta se arrastra en `decimal`, sin redondeo antes del porcentaje (ADR 003 §3.c.1). El
   # resultado se acota en cero porque el ADR 004 §3 lo manda: una cuota ya consumida no genera una
   # base negativa (decisión 5).
+  # Wave Gate 2A: las dos deducciones que minoran la cuota llegan de fuera de dominio y se acotan
+  # en `$0` por separado, de modo que un importe negativo no aumente la base del 10 % por encima del
+  # límite legal (ADR 003 §4.1).
   label remaining_regional_gross_tax_art_14
   definition remaining_regional_gross_tax equals
     Decimal.max of 0.0,
       ((decimal of regional_gross_tax)
-       - (decimal of other_regional_deductions)
-       - (decimal of state_deductions_against_regional_gross_tax))
+       - (decimal of (Money.max of $0, other_regional_deductions))
+       - (decimal of (Money.max of $0, state_deductions_against_regional_gross_tax)))
 
   # Art. 14: «una deducción del 10 por 100 del importe resultante». El porcentaje se aplica en
   # `decimal` y la conversión a `money` se hará una sola vez en la consecuencia (ADR 003 §3.a y
