@@ -1,0 +1,2253 @@
+#!/usr/bin/env python3
+"""Scheduler de **tareas** de la Oleada 2C en `dev-machine` (`run_wave2_queue.py tasks …`).
+
+La cola por tickets (`run_wave2_queue.py run`) reserva dos agentes por ticket y espera a que los
+dos terminen: con 9 agentes DeepSeek eso deja huecos cada vez que un rol acaba antes que el otro.
+Aquí la unidad es la **tarea** (un rol de un ticket, un Planner, un auditor, un fuzz), y el
+scheduler mantiene exactamente `--max-workers` agentes vivos:
+
+- **Cola priorizada sin barreras.** En cuanto se libera un slot entra la siguiente tarea `READY`
+  de menor `priority` (desempate FIFO por `seq`). P0 = `F0` (Planner) y `rebase_only`; P1 = `F1`
+  de Navarra; P2 = `F1` de Bizkaia (rellena lo que Navarra no ocupa, por puro orden de prioridad);
+  P3 = `F2`/`F3` (auditor y fuzz diferencial, se crean solos al fusionarse su `F1`); P4 = backfill.
+- **Fichero de tareas vivo** (`_target/wave_2c_dev.json`): se relee en cada ciclo y toda escritura
+  es leer-modificar-escribir bajo `flock` y `os.replace`, así que Opus puede `tasks add`/`approve`
+  en caliente sin pisar al scheduler.
+- **Lanzamiento sin bloquear**: `t3 thread start <worktree-del-pool> -` sin `--wait`; el estado se
+  sondea con `t3 thread show <id> --json`. Eso permite `TASK_TIMEOUT_SEC` (900 s) e
+  `IDLE_TIMEOUT_SEC` (240 s sin actividad en el hilo ni en el worktree). `t3` v0.1.15 no tiene
+  interrupt por CLI: en timeout la tarea pasa a `ESCALATED`, el slot se libera al instante y el
+  worktree queda en **cuarentena** hasta que su hilo esté ocioso (el pool repone uno nuevo si hace
+  falta).
+- **Backoff por tarea** ante 429 / rate limit (`RATE_LIMIT_RE`): la tarea vuelve a `READY` con
+  `not_before`, nunca hay pausa global.
+- **Pool de 14 worktrees persistentes** (`wt-2c-01`..`wt-2c-14` en `<repo>/../quod-pool/`),
+  desacoplado de los slots. Cada worktree se registra una vez como proyecto de T3
+  (`tasks pool init` → `t3 project add <ruta> --title quod-pool-NN`) y el hilo se lanza con
+  `t3 thread start <ruta> -` **sin** `--worktree`. Fallback: `--pool-mode t3-worktree` lanza con
+  `--worktree <base> --branch <rama>` (como la cola por tickets) y el pool es lógico (14 plazas).
+- **`merge_worker` único y secuencial** (un hilo): unidad = ticket (Coder + Oracle en
+  `VERIFYING`) o tarea suelta (auditor, Planner aprobado, fuzz). Rebase sobre `target_branch` →
+  `verify-scope --base <target>` → `cross_check_wave2.py` → `check_boundaries.py` → smoke
+  (`clerk typecheck` global) → fast-forward del target → `integrate_wave2.py` +
+  `generate_symbol_index.py` (y `wire_wave2.py` tras un Planner) con su commit.
+- **Estados**: `BLOCKED` → `READY` → `RUNNING` → `VERIFYING` → (`REVIEW_OPUS`, solo Planner) →
+  `MERGING` → `MERGED`; `ESCALATED` (con `_target/wave2c_escalations/<tarea>.diff` y `.err`).
+- **`_target/wave2c_status.json`**: resumen compacto reescrito en cada ciclo; es lo único que lee el
+  orquestador.
+
+Reglas de la Oleada 2 que este módulo hereda sin tocarlas: el Oracle nunca recibe nada del Coder
+(`oracle_feedback` + `assert_oracle_isolation`), la puerta de archivos por rol es `verify-scope`, y
+Gipuzkoa y Álava son de `luffy`: cualquier tarea suya se rechaza.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import copy
+import json
+import os
+import re
+import shutil
+import sys
+import threading
+import time
+from dataclasses import dataclass, field, fields
+from pathlib import Path
+from typing import Callable, Iterable, Sequence
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import orchestrate_wave2  # noqa: E402
+import run_wave2_queue as rq  # noqa: E402
+
+ROOT = rq.ROOT
+
+# --------------------------------------------------------------------------------------------
+# Constantes (todas sobreescribibles por flag)
+# --------------------------------------------------------------------------------------------
+
+TASKS_FILE = rq.TARGET_DIR / "wave_2c_dev.json"
+STATUS_FILE = rq.TARGET_DIR / "wave2c_status.json"
+POOL_FILE = rq.TARGET_DIR / "wave2c_pool.json"
+SCHEDULER_LOCK = rq.TARGET_DIR / "wave2c_scheduler.lock"
+ESCALATION_DIR = rq.TARGET_DIR / "wave2c_escalations"
+FUZZ_DIR = rq.TARGET_DIR / "wave2c_fuzz"
+
+STAGGER_SEC = 4.0
+TASK_TIMEOUT_SEC = 900.0
+IDLE_TIMEOUT_SEC = 240.0
+MAX_RETRIES = 2
+TICK_SEC = 1.0
+POLL_SEC = 10.0
+RATE_LIMIT_BACKOFF_BASE = 30.0
+RATE_LIMIT_BACKOFF_MAX = 600.0
+
+POOL_SIZE = 14
+POOL_EXTRA_LIMIT = 6  # reposiciones por cuarentena por encima de las 14 plazas
+POOL_PREFIX = "wt-2c-"
+POOL_PROJECT_PREFIX = "quod-pool-"
+POOL_MODES = ("project", "t3-worktree")
+# `git clean -fdx` respeta lo que acelera la compilación (caché de `clerk` y del devShell).
+CLEAN_KEEP = ("_build", "_target/nix-bin", ".direnv", "result")
+
+KINDS = ("agent", "cross_check", "mechanical")
+ROLES = ("planner", "coder", "oracle", "auditor", "fuzz", "rebase")
+PHASES = ("F0", "F1", "F2", "F3", "P4")
+STATES = (
+    "BLOCKED",
+    "READY",
+    "RUNNING",
+    "VERIFYING",
+    "REVIEW_OPUS",
+    "MERGING",
+    "MERGED",
+    "ESCALATED",
+)
+ACTIVE_STATES = ("RUNNING", "VERIFYING", "MERGING")
+
+# Reparto de territorios de la 2C (`docs/WAVE2C_DUAL_OPUS.md` §1): dev-machine lleva Navarra y
+# Bizkaia; Gipuzkoa y Álava son de `luffy` y aquí no entran nunca.
+FOREIGN_CCAA = {"gipuzkoa": "luffy", "alava": "luffy"}
+FOREIGN_TICKET_PREFIXES = ("W2-SS-", "W2-VI-")
+TERRITORY_BRANCHES = {"navarra": "wave-2c/navarra", "bizkaia": "wave-2c/bizkaia"}
+F1_PRIORITY = {"navarra": 1, "bizkaia": 2}
+# Ficheros compartidos que un agente de F1 no puede tocar nunca: los regenera el merge_worker.
+F1_FORBIDDEN_FILES = (
+    "clerk.toml",
+    "docs/COVERAGE.md",
+    "docs/SYMBOLS_INDEX.md",
+    "docs/WAVE2_BACKLOG.json",
+    "docs/wave2_backlog/",
+)
+
+# Plaza de compilación compartida de la máquina (`scripts/clerk_slot.sh`, `QUOD_CLERK_SLOTS`).
+SMOKE_COMMAND = ("nix", "develop", "--command", "scripts/clerk_slot.sh", "clerk", "typecheck")
+FUZZ_SHELL = (
+    "python3 scripts/generate_ccaa_fuzzing.py --ccaa {ccaa} --module {module} --out {out} && "
+    "QUOD_FUZZ_PROFILE=fast PYTHONPATH=tests/fuzzing python3 -m pytest {out} -q -n auto"
+)
+
+BUSY_THREAD_STATES = ("running", "starting", "queued", "pending", "working", "busy")
+FAILED_THREAD_STATES = ("failed", "error", "errored", "interrupted", "cancelled", "canceled")
+
+
+def now_iso(clock: Callable[[], float] = time.time) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(clock()))
+
+
+def one_line(text: str, limit: int = 200) -> str:
+    """Primera línea útil de un error, acotada: el status no lleva logs largos."""
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if line:
+            return line[:limit]
+    return ""
+
+
+# --------------------------------------------------------------------------------------------
+# Tareas y fichero de tareas
+# --------------------------------------------------------------------------------------------
+
+
+@dataclass
+class Task:
+    """Una tarea de la cola 2C. Los campos de la spec más lo que hace falta para reanudar."""
+
+    id: str
+    kind: str = "agent"
+    role: str = "coder"
+    ticket: str = ""
+    ccaa: str = ""
+    phase: str = "P4"
+    priority: int = 4
+    depends_on: list[str] = field(default_factory=list)
+    files_owned: list[str] = field(default_factory=list)
+    target_branch: str = rq.BASE_BRANCH
+    state: str = "BLOCKED"
+    attempts: int = 0
+    branch: str = ""
+    worktree: str = ""
+    thread_id: str = ""
+    pid: int = 0
+    started_at: str = ""
+    last_error: str = ""
+    rebase_only: bool = False
+    # Extras de funcionamiento (no los escribe Opus).
+    seq: int = 0
+    approved: bool = False
+    oracle_branch: str = ""  # solo `cross_check`: la rama del Oracle a cruzar con `branch`
+    feedback: str = ""
+    not_before: float = 0.0
+    rate_limit_hits: int = 0
+    started_ts: float = 0.0
+    activity_ts: float = 0.0
+    activity_sig: str = ""
+    pool_slot: str = ""
+    launch_head: str = ""  # sha de la rama al lanzar: un reintento que no la mueve no entrega
+    history: list[str] = field(default_factory=list)
+
+    def note(self, message: str, clock: Callable[[], float] = time.time) -> None:
+        self.history.append(f"{now_iso(clock)} {message}")
+        del self.history[:-30]
+
+    def to_dict(self) -> dict:
+        return {item.name: copy.deepcopy(getattr(self, item.name)) for item in fields(self)}
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Task":
+        known = {item.name for item in fields(cls)}
+        values = {key: copy.deepcopy(value) for key, value in data.items() if key in known}
+        task = cls(**values)
+        task.id = str(task.id)
+        task.priority = int(task.priority or 0)
+        task.attempts = int(task.attempts or 0)
+        task.depends_on = [str(dep) for dep in task.depends_on or []]
+        task.files_owned = [str(path) for path in task.files_owned or []]
+        return task
+
+    @property
+    def is_agent(self) -> bool:
+        return self.kind == "agent"
+
+
+def foreign_reason(task: Task) -> str:
+    """Motivo por el que la tarea es de otro territorio (vacío si es de esta máquina)."""
+    if task.ccaa in FOREIGN_CCAA:
+        return f"`{task.ccaa}` es territorio de `{FOREIGN_CCAA[task.ccaa]}`: dev-machine no la lanza"
+    if any(task.ticket.startswith(prefix) for prefix in FOREIGN_TICKET_PREFIXES):
+        return f"`{task.ticket}` es de Gipuzkoa/Álava (territorio de `luffy`)"
+    return ""
+
+
+def task_problems(task: Task) -> list[str]:
+    """Lo que hace inválida una tarea (se marca `ESCALATED` y no se lanza nunca)."""
+    problems: list[str] = []
+    reason = foreign_reason(task)
+    if reason:
+        problems.append(reason)
+    if task.kind not in KINDS:
+        problems.append(f"kind desconocido '{task.kind}' (válidos: {', '.join(KINDS)})")
+    if task.role not in ROLES:
+        problems.append(f"rol desconocido '{task.role}' (válidos: {', '.join(ROLES)})")
+    if task.phase not in PHASES:
+        problems.append(f"fase desconocida '{task.phase}' (válidas: {', '.join(PHASES)})")
+    if task.state not in STATES:
+        problems.append(f"estado desconocido '{task.state}'")
+    if task.phase == "F1":
+        touched = [
+            path
+            for path in task.files_owned
+            if any(path == bad or (bad.endswith("/") and path.startswith(bad)) for bad in F1_FORBIDDEN_FILES)
+        ]
+        if touched:
+            problems.append(
+                "F1 no puede tocar clerk.toml ni índices (los regenera el merge_worker): "
+                + ", ".join(touched)
+            )
+    return problems
+
+
+class TaskStore:
+    """`_target/wave_2c_dev.json`: leer-modificar-escribir atómico bajo `flock`.
+
+    El cerrojo va en un fichero hermano (`.lock`) porque `os.replace` cambia el inodo del fichero
+    de datos. Lo comparten el scheduler, su `merge_worker` y los subcomandos `tasks add/approve/
+    retry` que lanza Opus, así que nadie escribe sobre una lectura vieja.
+    """
+
+    def __init__(self, path: Path):
+        self.path = path
+        self._lock = threading.RLock()
+
+    @contextlib.contextmanager
+    def _locked(self):
+        import fcntl
+
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        lock_path = self.path.with_name(self.path.name + ".lock")
+        with self._lock, open(lock_path, "a+", encoding="utf-8") as handle:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+    def _read(self) -> dict:
+        if not self.path.is_file():
+            return {"version": 1, "seq": 0, "tasks": []}
+        try:
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise RuntimeError(f"{self.path}: JSON ilegible ({error}); no se sobrescribe") from error
+        if isinstance(data, list):
+            data = {"version": 1, "tasks": data}
+        data.setdefault("tasks", [])
+        data.setdefault("seq", 0)
+        return data
+
+    def load(self) -> list[Task]:
+        with self._locked():
+            return [Task.from_dict(raw) for raw in self._read()["tasks"] if isinstance(raw, dict)]
+
+    @contextlib.contextmanager
+    def edit(self):
+        """Bloque de edición: `with store.edit() as tasks:` (lista de `Task` mutable)."""
+        with self._locked():
+            data = self._read()
+            tasks = [Task.from_dict(raw) for raw in data["tasks"] if isinstance(raw, dict)]
+            before = [task.to_dict() for task in tasks]
+            seq = int(data.get("seq") or 0)
+            for task in tasks:
+                if not task.seq:
+                    seq += 1
+                    task.seq = seq
+            holder = _TaskList(tasks, seq)
+            yield holder
+            after = [task.to_dict() for task in holder.tasks]
+            if after == before and holder.seq == int(data.get("seq") or 0):
+                return
+            data["tasks"] = after
+            data["seq"] = holder.seq
+            data["updated_at"] = now_iso()
+            temporary = self.path.with_name(self.path.name + ".tmp")
+            temporary.write_text(
+                json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+            os.replace(temporary, self.path)
+
+
+class _TaskList(list):
+    """Lista de tareas con su contador FIFO (`seq`) y búsqueda por id."""
+
+    def __init__(self, tasks: list[Task], seq: int):
+        super().__init__(tasks)
+        self.seq = seq
+
+    @property
+    def tasks(self) -> list[Task]:
+        return list(self)
+
+    def get(self, task_id: str) -> Task | None:
+        for task in self:
+            if task.id == task_id:
+                return task
+        return None
+
+    def add(self, task: Task) -> Task:
+        if self.get(task.id) is not None:
+            raise ValueError(f"ya existe una tarea con id '{task.id}'")
+        self.seq += 1
+        task.seq = self.seq
+        self.append(task)
+        return task
+
+
+# --------------------------------------------------------------------------------------------
+# Runners: T3 sin bloquear (pool) y de mentira
+# --------------------------------------------------------------------------------------------
+
+
+@dataclass
+class ThreadStatus:
+    """Estado de un hilo resumido para el scheduler."""
+
+    state: str = "done"  # running | done | failed | waiting | unknown
+    updated_at: str = ""
+    item_count: int = 0
+    worktree: str = ""
+    branch: str = ""
+    error: str = ""
+
+    @property
+    def busy(self) -> bool:
+        return self.state == "running"
+
+    @property
+    def signature(self) -> str:
+        return f"{self.updated_at}|{self.item_count}"
+
+
+def classify_thread(data: object) -> ThreadStatus:
+    """`t3 thread show <id> --json` → `ThreadStatus` (formato de t3 v0.1.15).
+
+    Visto en `dev-machine`: `{"thread": {"status": "running|completed|waiting", "activeRunId",
+    "updatedAt", "itemCount", "worktreePath", "branch", …}, "messages": […], "error": …}`.
+    """
+    if not isinstance(data, dict):
+        return ThreadStatus(state="unknown")
+    thread = data.get("thread") if isinstance(data.get("thread"), dict) else data
+    status = str(thread.get("status") or "").lower()
+    error = data.get("error")
+    error_text = json.dumps(error, ensure_ascii=False) if error else ""
+    if status in BUSY_THREAD_STATES:
+        state = "running"
+    elif status in FAILED_THREAD_STATES:
+        state = "failed"
+    elif status == "waiting":
+        state = "waiting"
+    elif status:
+        state = "done"
+    else:
+        state = "running" if thread.get("activeRunId") else "done"
+    if state in ("failed", "waiting") and not error_text:
+        messages = data.get("messages") if isinstance(data.get("messages"), list) else []
+        if messages:
+            error_text = json.dumps(messages[-1], ensure_ascii=False)[:2000]
+    return ThreadStatus(
+        state=state,
+        updated_at=str(thread.get("updatedAt") or ""),
+        item_count=int(thread.get("itemCount") or 0),
+        worktree=str(thread.get("worktreePath") or ""),
+        branch=str(thread.get("branch") or ""),
+        error=error_text,
+    )
+
+
+class T3PoolRunner(rq.T3Runner):
+    """`T3Runner` sin `--wait`: arranca el hilo en un worktree del pool y luego se sondea."""
+
+    def start(
+        self,
+        cwd: Path,
+        prompt: str,
+        *,
+        title: str,
+        thinking: str,
+        worktree_base: str = "",
+        branch: str = "",
+    ) -> rq.AgentRun:
+        argv = [
+            *self.executable,
+            "thread",
+            "start",
+            str(cwd),
+            "-",
+            "--title",
+            title,
+            "--provider",
+            self.provider,
+            "--model",
+            self.model,
+            "--option",
+            f"{self.effort_option}={thinking}",
+        ]
+        if worktree_base:  # fallback `--pool-mode t3-worktree`
+            argv += ["--worktree", worktree_base, "--branch", branch]
+        argv.append("--json")
+        result = self._exec(argv, cwd if cwd.is_dir() else self.root, prompt)
+        return rq.AgentRun(
+            thread_id=rq.thread_id_of(result.stdout),
+            ok=result.returncode == 0,
+            exit_code=result.returncode,
+            output=result.output,
+            branch=branch,
+            worktree=rq.worktree_path_of(result.stdout),
+            thinking=thinking,
+        )
+
+    def status(self, thread_id: str) -> ThreadStatus:
+        result = self._exec(
+            [*self.executable, "thread", "show", thread_id, "--json", "--messages", "1"],
+            self.root,
+            None,
+        )
+        if result.returncode != 0:
+            return ThreadStatus(state="unknown", error=one_line(result.output))
+        try:
+            return classify_thread(json.loads(result.stdout or "{}"))
+        except json.JSONDecodeError:
+            return ThreadStatus(state="unknown", error="`t3 thread show` no devolvió JSON")
+
+
+class MockPoolRunner(rq.MockRunner):
+    """Runner de mentira para los tests y `--runner mock`: sin cuota y sin hilos reales.
+
+    `script[thread] = [ThreadStatus, …]` fija lo que devuelve cada sondeo (el último se repite);
+    `start_hook(task_title)` puede devolver un `AgentRun` (p. ej. un 429 al arrancar).
+    """
+
+    def __init__(self, *, start_hook: Callable[[str], rq.AgentRun | None] | None = None):
+        super().__init__()
+        self.start_hook = start_hook
+        self.script: dict[str, list[ThreadStatus]] = {}
+        self.default_status = ThreadStatus(state="done")
+        self.started: list[dict] = []
+        self._counter = 0
+        self._lock = threading.Lock()
+
+    def start(self, cwd, prompt, *, title, thinking, worktree_base="", branch=""):
+        with self._lock:
+            self._counter += 1
+            thread_id = f"mock-thread-{self._counter}"
+            self.started.append(
+                {"thread": thread_id, "cwd": str(cwd), "title": title, "prompt": prompt,
+                 "thinking": thinking, "worktree_base": worktree_base, "branch": branch}
+            )
+        forced = self.start_hook(title) if self.start_hook else None
+        if forced is not None:
+            return forced
+        return rq.AgentRun(thread_id=thread_id, ok=True, branch=branch, thinking=thinking)
+
+    def status(self, thread_id: str) -> ThreadStatus:
+        with self._lock:
+            queue = self.script.get(thread_id)
+            if not queue:
+                return self.default_status
+            return queue.pop(0) if len(queue) > 1 else queue[0]
+
+
+# --------------------------------------------------------------------------------------------
+# Pool de worktrees persistentes
+# --------------------------------------------------------------------------------------------
+
+
+def default_pool_dir(root: Path, run: rq.Run | None = None) -> Path:
+    """`<checkout principal>/../quod-pool`: al lado del repo, nunca en `/tmp`.
+
+    Se resuelve desde `git rev-parse --git-common-dir` para que dé lo mismo lanzar desde el
+    checkout principal o desde un worktree (en `dev-machine`:
+    `/home/pablo/actualizar-ramas/quod-pool`).
+    """
+    result = rq.executor(run)(["git", "rev-parse", "--git-common-dir"], root, None)
+    common = (result.stdout or "").strip().splitlines()[:1]
+    if result.returncode == 0 and common:
+        git_dir = Path(common[0])
+        if not git_dir.is_absolute():
+            git_dir = (root / git_dir).resolve()
+        return git_dir.parent.parent / "quod-pool"
+    return root.parent / "quod-pool"
+
+
+class WorktreePool:
+    """14 worktrees persistentes registrados como proyectos de T3, desacoplados de los slots.
+
+    Quién está ocupado se deduce de las tareas (`RUNNING`/`MERGING` con `pool_slot`), así que el
+    único estado propio es el inventario (registrado o no) y la cuarentena, en
+    `_target/wave2c_pool.json`.
+    """
+
+    def __init__(
+        self,
+        root: Path,
+        pool_dir: Path,
+        *,
+        size: int = POOL_SIZE,
+        run: rq.Run | None = None,
+        t3: Sequence[str] = ("t3",),
+        state_path: Path | None = None,
+        base: str = rq.BASE_BRANCH,
+        mode: str = "project",
+    ):
+        self.root = root
+        self.pool_dir = pool_dir
+        self.size = size
+        self.run = rq.executor(run)
+        self.t3 = tuple(t3)
+        self.state_path = state_path or root / POOL_FILE
+        self.base = base
+        self.mode = mode
+        self._lock = threading.RLock()
+
+    # -- inventario ---------------------------------------------------------------------------
+
+    def _load(self) -> dict:
+        if not self.state_path.is_file():
+            return {"worktrees": {}, "quarantined": {}}
+        try:
+            data = json.loads(self.state_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            data = {}
+        data.setdefault("worktrees", {})
+        data.setdefault("quarantined", {})
+        return data
+
+    def _save(self, data: dict) -> None:
+        self.state_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.state_path.with_name(self.state_path.name + ".tmp")
+        temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        os.replace(temporary, self.state_path)
+
+    def name_of(self, index: int) -> str:
+        return f"{POOL_PREFIX}{index:02d}"
+
+    def path_of(self, name: str) -> Path:
+        return self.pool_dir / name
+
+    def _is_worktree(self, path: Path) -> bool:
+        return (path / ".git").exists()
+
+    def _create(self, name: str, data: dict) -> list[str]:
+        """Worktree desacoplado en la base y registro como proyecto de T3 (idempotente)."""
+        problems: list[str] = []
+        path = self.path_of(name)
+        entry = data["worktrees"].setdefault(name, {"path": str(path), "registered": False})
+        if not self._is_worktree(path):
+            self.pool_dir.mkdir(parents=True, exist_ok=True)
+            added = self.run(["git", "worktree", "add", "--detach", str(path), self.base], self.root, None)
+            if added.returncode != 0:
+                problems.append(f"{name}: `git worktree add` falló: {one_line(added.output)}")
+                return problems
+        if self.mode == "project" and not entry.get("registered"):
+            number = name[len(POOL_PREFIX):]
+            result = self.run(
+                [*self.t3, "project", "add", str(path), "--title", f"{POOL_PROJECT_PREFIX}{number}"],
+                self.root,
+                None,
+            )
+            if result.returncode == 0 or re.search(r"already|exist|ya ", result.output, re.I):
+                entry["registered"] = True
+            else:
+                problems.append(f"{name}: `t3 project add` falló: {one_line(result.output)}")
+        return problems
+
+    def init(self) -> tuple[list[str], list[str]]:
+        """`tasks pool init`: crea y registra lo que falte. Devuelve (hechos, problemas)."""
+        with self._lock:
+            data = self._load()
+            done: list[str] = []
+            problems: list[str] = []
+            for index in range(1, self.size + 1):
+                name = self.name_of(index)
+                before = json.dumps(data["worktrees"].get(name), sort_keys=True)
+                exists = self._is_worktree(self.path_of(name))
+                issues = self._create(name, data)
+                problems.extend(issues)
+                after = json.dumps(data["worktrees"].get(name), sort_keys=True)
+                if not issues and (before != after or not exists):
+                    done.append(name)
+            self._save(data)
+            return done, problems
+
+    def names(self) -> list[str]:
+        data = self._load()
+        ready = [
+            name
+            for name, entry in sorted(data["worktrees"].items())
+            if self._is_worktree(Path(entry.get("path") or self.path_of(name)))
+            and (self.mode != "project" or entry.get("registered"))
+        ]
+        return ready
+
+    def quarantined(self) -> dict[str, dict]:
+        return dict(self._load()["quarantined"])
+
+    # -- asignación ---------------------------------------------------------------------------
+
+    def acquire(self, busy: Iterable[str]) -> str:
+        """Primer worktree libre (ni ocupado por una tarea ni en cuarentena), o '' si no hay.
+
+        Si todo está ocupado porque hay worktrees en cuarentena, se repone uno nuevo
+        (`wt-2c-15`, …) hasta `POOL_EXTRA_LIMIT`: un hilo colgado no puede comerse el pool.
+        """
+        with self._lock:
+            taken = set(busy) | set(self.quarantined())
+            for name in self.names():
+                if name not in taken:
+                    return name
+            data = self._load()
+            if not data["quarantined"]:
+                return ""
+            total = len(data["worktrees"])
+            if total >= self.size + POOL_EXTRA_LIMIT:
+                return ""
+            name = self.name_of(total + 1)
+            problems = self._create(name, data)
+            self._save(data)
+            return "" if problems else name
+
+    def git(self, name: str, *argv: str) -> rq.CommandResult:
+        return self.run(["git", *argv], self.path_of(name), None)
+
+    def scrub(self, name: str) -> None:
+        """Deja el árbol limpio sin tirar la caché de compilación (`_build`, nix)."""
+        self.git(name, "rebase", "--abort")
+        self.git(name, "merge", "--abort")
+        self.git(name, "reset", "--hard", "--quiet")
+        excludes: list[str] = []
+        for keep in CLEAN_KEEP:
+            excludes += ["-e", keep]
+        self.git(name, "clean", "-fdx", "--quiet", *excludes)
+
+    def assign(self, name: str, branch: str, target: str) -> tuple[bool, str]:
+        """Echa la rama de la tarea: la existente tal cual o una nueva desde el target."""
+        self.scrub(name)
+        if rq.branch_exists(self.root, branch, self.run):
+            other = rq.branch_worktree(self.root, branch, self.run)
+            if other and Path(other) != self.path_of(name):
+                # La rama sigue echada en otro worktree (p. ej. el de un hilo anterior): se suelta.
+                self.run(["git", "switch", "--detach", "--quiet"], Path(other), None)
+            result = self.git(name, "switch", "--quiet", branch)
+        else:
+            result = self.git(name, "switch", "--quiet", "-C", branch, target)
+        if result.returncode != 0:
+            return False, f"`git switch {branch}` en {name} falló: {one_line(result.output)}"
+        return True, ""
+
+    def release(self, name: str) -> None:
+        """Devuelve el worktree al pool: limpio y desacoplado en la base."""
+        if not name:
+            return
+        self.scrub(name)
+        self.git(name, "switch", "--detach", "--quiet", self.base)
+
+    def quarantine(self, name: str, thread_id: str, task_id: str, clock=time.time) -> None:
+        if not name:
+            return
+        with self._lock:
+            data = self._load()
+            data["quarantined"][name] = {"thread_id": thread_id, "task": task_id, "since": now_iso(clock)}
+            self._save(data)
+
+    def sweep_quarantine(self, is_busy: Callable[[str], bool]) -> list[str]:
+        """Libera los worktrees en cuarentena cuyo hilo ya está ocioso."""
+        freed: list[str] = []
+        with self._lock:
+            data = self._load()
+            for name, entry in list(data["quarantined"].items()):
+                thread_id = str(entry.get("thread_id") or "")
+                if thread_id and is_busy(thread_id):
+                    continue
+                data["quarantined"].pop(name, None)
+                freed.append(name)
+            if freed:
+                self._save(data)
+        for name in freed:
+            if self.mode == "project" or self._is_worktree(self.path_of(name)):
+                self.release(name)
+        return freed
+
+
+# --------------------------------------------------------------------------------------------
+# Prompts
+# --------------------------------------------------------------------------------------------
+
+
+def find_ticket(root: Path, ticket_id: str) -> tuple[dict, dict]:
+    found = orchestrate_wave2.find_ticket(root, ticket_id)
+    if found is None:
+        raise RuntimeError(f"{ticket_id}: no está en docs/wave2_backlog/*.json de {root}")
+    return found
+
+
+def known_ccaa() -> set[str]:
+    """Slugs que admite el Planner: los 15 de régimen común y los forales que añada otro agente."""
+    slugs = set(orchestrate_wave2.COMMON_REGIME_CCAA)
+    for name in ("FORAL_CCAA", "FORAL_REGIME_CCAA", "FORAL_TERRITORIES"):
+        extra = getattr(orchestrate_wave2, name, None)
+        if extra:
+            slugs |= set(extra)
+    return slugs
+
+
+def auditor_prompt_builder() -> Callable[..., str]:
+    builder = getattr(orchestrate_wave2, "build_auditor_prompt", None)
+    if builder is None:
+        raise RuntimeError(
+            "orchestrate_wave2.build_auditor_prompt(root, ticket_raw, backlog, base) no existe "
+            "todavía (lo añade otro agente en paralelo): la tarea del auditor no se puede lanzar"
+        )
+    return builder
+
+
+def task_footer(task: Task, worktree: Path | None) -> str:
+    owned = "\n".join(f"- `{path}`" for path in task.files_owned) or "- (los de tu contrato)"
+    where = f"`{worktree}`" if worktree is not None else "el worktree que T3 crea para este hilo"
+    return (
+        "\n\n---\n"
+        f"Tarea `{task.id}` · rol `{task.role}` · fase `{task.phase}`.\n"
+        f"Trabajas en {where}, rama `{task.branch}` (sale de `{task.target_branch}`). "
+        "Commitea tu entrega en esta rama; no hagas push, no cambies de rama ni toques otras ramas.\n"
+        "Ficheros que puedes crear o editar (cualquier otro cambio lo rechaza `verify-scope`):\n"
+        f"{owned}\n"
+    )
+
+
+def rebase_prompt(task: Task, worktree: Path) -> str:
+    owned = "\n".join(f"- `{path}`" for path in task.files_owned) or "- (los de tu contrato)"
+    return (
+        f"[{task.id}] Solo hay que rebasar tu entrega: no cambies su contenido.\n\n"
+        f"1. En `{worktree}`, rama `{task.branch}`: `git rebase {task.target_branch}`.\n"
+        "2. Resuelve los conflictos **solo** dentro de estos ficheros, conservando tu trabajo y lo\n"
+        f"   que ya está en `{task.target_branch}`:\n{owned}\n"
+        "3. `git rebase --continue` hasta terminar. Si un conflicto cae fuera de esos ficheros,\n"
+        "   `git rebase --abort` y explica por qué en tu respuesta final.\n"
+        "No hagas push ni toques otras ramas.\n"
+    )
+
+
+def build_prompt(root: Path, task: Task, worktree: Path | None) -> str:
+    """Prompt de la tarea con los builders de `orchestrate_wave2` (sin reescribirlos).
+
+    `root` es un checkout del `target_branch` (de ahí se leen el fragmento y el BOE fijado);
+    `worktree` es donde trabajará el agente (None en el fallback `t3-worktree`).
+    """
+    if task.rebase_only or task.role == "rebase":
+        return rebase_prompt(task, worktree or root)
+    if task.role == "planner":
+        if task.ccaa not in known_ccaa():
+            raise RuntimeError(
+                f"`orchestrate_wave2` no conoce la comunidad '{task.ccaa}' (faltan los slugs "
+                "forales): el Planner no se puede lanzar"
+            )
+        body = orchestrate_wave2.build_planner_prompt(root, task.ccaa)
+        return body + task_footer(task, worktree)
+    ticket, backlog = find_ticket(root, task.ticket)
+    if task.role == "coder":
+        body = orchestrate_wave2.build_coder_prompt(root, ticket, backlog)
+    elif task.role == "oracle":
+        body = orchestrate_wave2.build_oracle_prompt(root, ticket, backlog)
+    elif task.role == "auditor":
+        body = auditor_prompt_builder()(root, ticket, backlog, task.target_branch)
+    else:
+        raise RuntimeError(f"el rol '{task.role}' no lanza agentes")
+    prompt = body + task_footer(task, worktree)
+    if task.feedback:
+        prompt += "\n## Reintento: lo que falló en la verificación\n\n" + task.feedback
+    if task.role == "oracle":
+        typed = rq.build_ticket(ticket, backlog)
+        # Red de seguridad del aislamiento: el prompt del Oracle no puede citar nada del Coder.
+        rq.assert_oracle_isolation(task.feedback or "", typed)
+    return prompt
+
+
+def thinking_of(root: Path, task: Task, policy: str) -> str:
+    if policy in ("high", "low"):
+        return policy
+    if task.role in ("planner", "auditor") or task.rebase_only or task.attempts >= 1:
+        return rq.THINKING_CAREFUL
+    try:
+        ticket, backlog = find_ticket(root, task.ticket)
+    except RuntimeError:
+        return rq.THINKING_CAREFUL
+    typed = rq.build_ticket(ticket, backlog)
+    closing = str((backlog.get("closing_interface") or {}).get("ticket") or "")
+    typed.is_closing = typed.id == closing
+    return rq.thinking_for(typed, 1, policy)
+
+
+# --------------------------------------------------------------------------------------------
+# Unidades de merge y su resultado
+# --------------------------------------------------------------------------------------------
+
+
+@dataclass
+class MergeUnit:
+    """Lo que el merge_worker fusiona de una vez."""
+
+    key: str
+    tasks: list[Task]
+    priority: int = 4
+    seq: int = 0
+
+    @property
+    def target(self) -> str:
+        return self.tasks[0].target_branch
+
+    def role(self, role: str) -> Task | None:
+        for task in self.tasks:
+            if task.role == role:
+                return task
+        return None
+
+
+@dataclass
+class MergeResult:
+    status: str  # merged | rebase_failed | verify_failed | escalate | retry
+    error: str = ""
+    feedback: dict[str, str] = field(default_factory=dict)  # task id → mensaje de reintento
+    failed: list[str] = field(default_factory=list)  # tareas que no rebasaron
+    merged_sha: str = ""
+    expansion: list[Task] = field(default_factory=list)
+
+
+def mergeable_units(tasks: Sequence[Task]) -> list[MergeUnit]:
+    """Unidades listas para fusionar, por prioridad y FIFO.
+
+    Un ticket con Coder y Oracle es una unidad solo cuando los dos están en `VERIFYING`; un
+    Planner, solo aprobado; el resto (auditor, fuzz, cross_check, rebase suelto) va solo.
+    """
+    units: list[MergeUnit] = []
+    pairs: dict[str, list[Task]] = {}
+    for task in tasks:
+        if task.state != "VERIFYING":
+            continue
+        if task.role in ("coder", "oracle") and task.kind == "agent":
+            pairs.setdefault(f"{task.ticket}@{task.target_branch}", []).append(task)
+            continue
+        if task.role == "planner" and not task.approved:
+            continue
+        units.append(MergeUnit(task.id, [task], task.priority, task.seq))
+    for key, members in pairs.items():
+        roles = {task.role for task in members}
+        siblings = [
+            task
+            for task in tasks
+            if task.ticket == members[0].ticket
+            and task.role in ("coder", "oracle")
+            and task.kind == "agent"
+            and task.state not in ("MERGED",)
+        ]
+        sibling_roles = {task.role for task in siblings}
+        if roles == {"coder", "oracle"} or (sibling_roles <= roles):
+            units.append(
+                MergeUnit(
+                    key,
+                    sorted(members, key=lambda task: task.role),
+                    min(task.priority for task in members),
+                    min(task.seq for task in members),
+                )
+            )
+    return sorted(units, key=lambda unit: (unit.priority, unit.seq))
+
+
+# --------------------------------------------------------------------------------------------
+# Fusión real (git + scripts del repo)
+# --------------------------------------------------------------------------------------------
+
+
+class GitMerger:
+    """Los pasos de fusión de una unidad en un worktree del pool. Todo inyectable en tests."""
+
+    def __init__(
+        self,
+        root: Path,
+        pool: WorktreePool,
+        *,
+        base: str = rq.BASE_BRANCH,
+        run: rq.Run | None = None,
+        env: Callable[[], dict[str, str] | None] = lambda: None,
+        verify: Callable[..., tuple[bool, str]] | None = None,
+        cross: Callable[..., dict | None] | None = None,
+        closure: Callable[[Path, rq.Ticket], list[str]] | None = None,
+        log: Callable[[str], None] = print,
+    ):
+        self.root = root
+        self.pool = pool
+        self.base = base
+        self.run = rq.executor(run)
+        self.env = env
+        self.verify = verify or rq.verify_scope
+        self.cross = cross or rq.cross_check
+        self.closure = closure or rq.escalation_reasons
+        self.log = log
+
+    # -- utilidades git -----------------------------------------------------------------------
+
+    def git(self, cwd: Path, *argv: str) -> rq.CommandResult:
+        return self.run(["git", *argv], cwd, None)
+
+    def head(self, cwd: Path, ref: str = "HEAD") -> str:
+        result = self.git(cwd, "rev-parse", ref)
+        return (result.stdout or "").strip() if result.returncode == 0 else ""
+
+    def ensure_target(self, target: str) -> None:
+        """Las ramas de territorio (`wave-2c/<ccaa>`) nacen de la base la primera vez."""
+        if not rq.branch_exists(self.root, target, self.run):
+            self.git(self.root, "branch", target, self.base)
+            self.log(f"merge_worker: creada `{target}` desde `{self.base}`")
+
+    def advance_target(self, target: str, new: str, old: str) -> tuple[bool, str]:
+        """Fast-forward del target: en su checkout si está echado (limpio), si no `update-ref`."""
+        checked_out = rq.branch_worktree(self.root, target, self.run)
+        if checked_out:
+            status = self.git(Path(checked_out), "status", "--porcelain", "--untracked-files=no")
+            if (status.stdout or "").strip():
+                return False, f"`{target}` está echada en {checked_out} con cambios sin commitear"
+            merged = self.git(Path(checked_out), "merge", "--ff-only", "--quiet", new)
+            if merged.returncode != 0:
+                return False, f"fast-forward de `{target}` falló: {one_line(merged.output)}"
+            return True, ""
+        updated = self.git(self.root, "update-ref", f"refs/heads/{target}", new, old)
+        if updated.returncode != 0:
+            return False, f"`update-ref {target}` falló (¿se movió?): {one_line(updated.output)}"
+        return True, ""
+
+    def script(self, cwd: Path, *argv: str, env: dict[str, str] | None = None) -> rq.CommandResult:
+        return self.run(rq.python_script(list(argv)), cwd, None, env if env is not None else self.env())
+
+    def commit_all(self, cwd: Path, message: str) -> bool:
+        self.git(cwd, "add", "-A")
+        if not (self.git(cwd, "status", "--porcelain").stdout or "").strip():
+            return False
+        result = self.git(cwd, "commit", "--quiet", "--no-verify", "-m", message)
+        return result.returncode == 0
+
+    def rebase(self, cwd: Path, branch: str, target: str) -> tuple[bool, str]:
+        other = rq.branch_worktree(self.root, branch, self.run)
+        if other and Path(other) != cwd:
+            self.run(["git", "switch", "--detach", "--quiet"], Path(other), None)
+        switched = self.git(cwd, "switch", "--quiet", branch)
+        if switched.returncode != 0:
+            return False, f"`git switch {branch}` falló: {one_line(switched.output)}"
+        rebased = self.git(cwd, "rebase", "--quiet", target)
+        if rebased.returncode != 0:
+            self.git(cwd, "rebase", "--abort")
+            return False, f"`git rebase {target}` de `{branch}` falló: {one_line(rebased.output)}"
+        return True, ""
+
+    # -- la unidad ----------------------------------------------------------------------------
+
+    def merge(self, unit: MergeUnit, slot: str) -> MergeResult:
+        cwd = self.pool.path_of(slot)
+        target = unit.target
+        self.ensure_target(target)
+        self.pool.scrub(slot)
+        old = self.head(self.root, target)
+        first = unit.tasks[0]
+        if first.kind == "mechanical":
+            return self._mechanical(unit, cwd, target)
+        if first.kind == "cross_check":
+            return self._cross_only(unit, cwd, target, old)
+
+        # 1. Rebase de cada rama sobre el target.
+        failed: list[str] = []
+        errors: list[str] = []
+        for task in unit.tasks:
+            ok, error = self.rebase(cwd, task.branch, target)
+            if not ok:
+                failed.append(task.id)
+                errors.append(error)
+        if failed:
+            return MergeResult("rebase_failed", "; ".join(errors), failed=failed)
+
+        # 2. verify-scope de cada rol, siempre con `--base` (HANDOFF §4.9).
+        try:
+            ticket = self._ticket(cwd, unit) if first.role != "planner" else None
+        except RuntimeError as error:
+            return MergeResult("escalate", str(error))
+        scope_errors: dict[str, str] = {}
+        for task in unit.tasks:
+            self.git(cwd, "switch", "--quiet", task.branch)
+            # El Planner se verifica por comunidad (`verify-scope <ccaa> --role planner`).
+            scope_ticket = ticket or rq.Ticket(
+                id=task.ccaa, ccaa=task.ccaa, batch="", module_name="", target_file="",
+                test_file="", oracle_test_file="", depends_on=(), articles=(), needs_adr=False,
+                is_closing=False, fragment="",
+            )
+            ok, message = self.verify(cwd, scope_ticket, task.role, base=target, env=self.env())
+            if not ok:
+                scope_errors[task.role] = message
+
+        if first.role in ("coder", "oracle"):
+            return self._ticket_unit(unit, cwd, target, old, ticket, scope_errors)
+        if scope_errors:
+            task = first
+            return MergeResult("verify_failed", scope_errors[task.role], feedback={task.id: scope_errors[task.role]})
+        return self._single(unit, cwd, target, old, ticket)
+
+    def _ticket(self, cwd: Path, unit: MergeUnit) -> rq.Ticket:
+        raw, backlog = find_ticket(cwd, unit.tasks[0].ticket)
+        typed = rq.build_ticket(raw, backlog)
+        closing = str((backlog.get("closing_interface") or {}).get("ticket") or "")
+        typed.is_closing = typed.id == closing
+        return typed
+
+    def _ticket_unit(self, unit, cwd, target, old, ticket, scope_errors) -> MergeResult:
+        coder, oracle = unit.role("coder"), unit.role("oracle")
+        report: dict | None = {"ok": False}
+        if not scope_errors and coder and oracle:
+            report = self.cross(
+                cwd, ticket, coder.branch, oracle.branch, base=target, env=self.env()
+            )
+        elif not scope_errors:
+            # Ticket de un solo rol (backfill): no hay cruce, solo las puertas de abajo.
+            report = {"ok": True}
+        verdict = rq.judge(
+            ticket, report,
+            coder_scope=scope_errors.get("coder", ""), oracle_scope=scope_errors.get("oracle", ""),
+        )
+        if not verdict.ok:
+            return MergeResult(
+                "verify_failed", "; ".join((verdict.coder + verdict.oracle + verdict.shared)[:3]),
+                feedback=self._feedback(ticket, unit, verdict),
+            )
+        # 3. Merge de las dos ramas sobre el target, en el mismo worktree.
+        self.git(cwd, "switch", "--detach", "--quiet", target)
+        for task in unit.tasks:
+            merged = self.git(cwd, "merge", "--no-ff", "--no-edit", "--quiet", task.branch)
+            if merged.returncode != 0:
+                self.git(cwd, "merge", "--abort")
+                return MergeResult("escalate", f"la fusión de `{task.branch}` falló: {one_line(merged.output)}")
+        closure = self.closure(cwd, ticket)
+        if closure:
+            return MergeResult("escalate", "el cierre pide ADR o deja una comprobación en rojo: " + closure[0])
+        gate = self._gates(cwd)
+        if gate:
+            verdict = rq.Verdict(shared=[gate])
+            return MergeResult("verify_failed", gate, feedback=self._feedback(ticket, unit, verdict))
+        return self._finish(unit, cwd, target, old, post=[("scripts/integrate_wave2.py", unit.tasks[0].ticket)])
+
+    def _feedback(self, ticket: rq.Ticket, unit: MergeUnit, verdict: rq.Verdict) -> dict[str, str]:
+        feedback: dict[str, str] = {}
+        coder, oracle = unit.role("coder"), unit.role("oracle")
+        if coder and (verdict.coder or verdict.shared):
+            feedback[coder.id] = rq.coder_feedback(ticket, verdict)
+        if oracle and verdict.oracle:
+            extra = [coder.branch, coder.worktree] if coder else []
+            message = rq.oracle_feedback(ticket, verdict, extra_forbidden=extra)
+            rq.assert_oracle_isolation(message, ticket, extra_forbidden=extra)
+            feedback[oracle.id] = message
+        if not feedback and coder:
+            feedback[coder.id] = rq.coder_feedback(ticket, verdict)
+        return feedback
+
+    def _gates(self, cwd: Path) -> str:
+        boundaries = self.script(cwd, "scripts/check_boundaries.py")
+        if boundaries.returncode != 0:
+            return "`check_boundaries.py` en rojo: " + one_line(boundaries.output)
+        smoke = self.run(list(SMOKE_COMMAND), cwd, None, self.env())
+        if smoke.returncode != 0:
+            return "smoke `clerk typecheck` global en rojo: " + one_line(smoke.stderr or smoke.output)
+        return ""
+
+    def _single(self, unit, cwd, target, old, ticket) -> MergeResult:
+        task = unit.tasks[0]
+        self.git(cwd, "switch", "--detach", "--quiet", target)
+        merged = self.git(cwd, "merge", "--no-ff", "--no-edit", "--quiet", task.branch)
+        if merged.returncode != 0:
+            self.git(cwd, "merge", "--abort")
+            return MergeResult("escalate", f"la fusión de `{task.branch}` falló: {one_line(merged.output)}")
+        if task.role == "auditor" and ticket is not None:
+            reasons = self.closure(cwd, ticket)
+            if reasons:
+                return MergeResult("escalate", "el auditor rechaza: " + reasons[0])
+        post: list[tuple[str, ...]] = []
+        if task.role == "planner":
+            post = [("scripts/wire_wave2.py", task.ccaa)]
+        else:
+            gate = self._gates(cwd)
+            if gate:
+                return MergeResult("verify_failed", gate, feedback={task.id: gate})
+        return self._finish(unit, cwd, target, old, post=post)
+
+    def _cross_only(self, unit, cwd, target, old) -> MergeResult:
+        task = unit.tasks[0]
+        ticket = self._ticket(cwd, unit)
+        report = self.cross(cwd, ticket, task.branch, task.oracle_branch, base=target, env=self.env())
+        verdict = rq.judge(ticket, report)
+        if not verdict.ok:
+            return MergeResult("escalate", "cruce en rojo: " + "; ".join((verdict.coder + verdict.oracle + verdict.shared)[:2]))
+        self.git(cwd, "switch", "--detach", "--quiet", target)
+        for branch in (task.branch, task.oracle_branch):
+            merged = self.git(cwd, "merge", "--no-ff", "--no-edit", "--quiet", branch)
+            if merged.returncode != 0:
+                self.git(cwd, "merge", "--abort")
+                return MergeResult("escalate", f"la fusión de `{branch}` falló: {one_line(merged.output)}")
+        gate = self._gates(cwd)
+        if gate:
+            return MergeResult("escalate", gate)
+        return self._finish(unit, cwd, target, old, post=[("scripts/integrate_wave2.py", task.ticket)])
+
+    def _mechanical(self, unit, cwd, target) -> MergeResult:
+        task = unit.tasks[0]
+        self.git(cwd, "switch", "--detach", "--quiet", target)
+        if task.role != "fuzz":
+            return MergeResult("escalate", f"tarea mecánica sin implementación: rol '{task.role}'")
+        try:
+            raw, _backlog = find_ticket(cwd, task.ticket)
+        except RuntimeError as error:
+            return MergeResult("escalate", str(error))
+        out = FUZZ_DIR / f"test_{task.ticket.replace('-', '_').lower()}.py"
+        command = FUZZ_SHELL.format(ccaa=task.ccaa, module=raw.get("module_name", ""), out=out)
+        (cwd / FUZZ_DIR).mkdir(parents=True, exist_ok=True)
+        result = self.run(["nix", "develop", "--command", "bash", "-c", command], cwd, None, self.env())
+        if result.returncode != 0:
+            tail = (result.output.strip().splitlines() or ["sin salida"])[-1]
+            return MergeResult("escalate", f"fuzz diferencial en rojo: {tail[:200]}")
+        return MergeResult("merged", merged_sha=self.head(cwd))
+
+    def _finish(self, unit, cwd, target, old, *, post: list[tuple[str, ...]]) -> MergeResult:
+        new = self.head(cwd)
+        ok, error = self.advance_target(target, new, old)
+        if not ok:
+            return MergeResult("retry", error)
+        # Post-merge: integración y regeneración, con su commit en el target.
+        # Un fallo aquí no deshace la fusión (el target ya avanzó): se devuelve `merged` con el
+        # error, que queda en `last_error` y en `post_merge_errors` del status para Opus.
+        for step in [*post, ("scripts/generate_symbol_index.py",)]:
+            result = self.script(cwd, *step)
+            if result.returncode != 0:
+                return MergeResult(
+                    "merged", f"post-merge `{' '.join(step)}` falló: {one_line(result.output)}",
+                    merged_sha=new,
+                )
+        label = ", ".join(task.ticket or task.ccaa for task in unit.tasks[:1])
+        if self.commit_all(cwd, f"integra {label} (merge_worker de la Oleada 2C)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"):
+            after = self.head(cwd)
+            ok, error = self.advance_target(target, after, new)
+            if not ok:
+                return MergeResult("merged", f"post-merge: la integración no avanzó el target: {error}", merged_sha=new)
+            new = after
+        return MergeResult("merged", merged_sha=new)
+
+
+# --------------------------------------------------------------------------------------------
+# Expansión del Planner y tareas derivadas
+# --------------------------------------------------------------------------------------------
+
+
+def target_for(ccaa: str, phase: str, base: str) -> str:
+    if phase == "P4":
+        return base
+    return TERRITORY_BRANCHES.get(ccaa, base)
+
+
+def expand_planner(root: Path, planner: Task, existing: Sequence[Task], base: str) -> list[Task]:
+    """Tareas F1 (Coder + Oracle por ticket) del fragmento recién fusionado del Planner.
+
+    `files_owned` sale de `orchestrate_wave2.allowed_files` (el contrato de `verify-scope`) y tiene
+    que ser disjunto entre todas las tareas; ninguna puede tocar `clerk.toml` ni los índices.
+    """
+    ccaa = planner.ccaa
+    if ccaa in FOREIGN_CCAA:
+        raise ValueError(foreign_reason(planner))
+    path = root / "docs" / "wave2_backlog" / f"{ccaa}.json"
+    if not path.is_file():
+        raise ValueError(f"no hay fragmento {path.relative_to(root)} tras fusionar el Planner")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    backlog = orchestrate_wave2.wrap_backlog(data, path.relative_to(root).as_posix())
+    tickets = [ticket for ticket in backlog["tickets"] if isinstance(ticket, dict) and ticket.get("id")]
+    closing = str((data.get("closing_interface") or {}).get("ticket") or "")
+    ids = [str(ticket["id"]) for ticket in tickets]
+    taken = {task.id for task in existing}
+    priority = F1_PRIORITY.get(ccaa, 4)
+    phase = "F1" if ccaa in F1_PRIORITY else "P4"
+    target = target_for(ccaa, phase, base)
+    owners: dict[str, str] = {}
+    created: list[Task] = []
+    for ticket in tickets:
+        ticket_id = str(ticket["id"])
+        if any(ticket_id.startswith(prefix) for prefix in FOREIGN_TICKET_PREFIXES):
+            raise ValueError(f"{ticket_id}: ticket de Gipuzkoa/Álava en el fragmento de {ccaa}")
+        # Solo dependencias de este fragmento: las de fuera ya están en el target (o no son tareas).
+        deps = [str(dep) for dep in ticket.get("depends_on") or [] if dep and str(dep) in ids]
+        if ticket_id == closing:
+            deps += [other for other in ids if other != ticket_id]
+        depends = [f"{dep}:{role}" for dep in dict.fromkeys(deps) for role in ("coder", "oracle")]
+        for role in ("coder", "oracle"):
+            task_id = f"{ticket_id}:{role}"
+            if task_id in taken:
+                continue
+            owned = orchestrate_wave2.allowed_files(ticket, backlog, role)
+            for owned_path in owned:
+                if owned_path in owners:
+                    raise ValueError(
+                        f"files_owned no disjuntos: `{owned_path}` es de {owners[owned_path]} y de {task_id}"
+                    )
+                owners[owned_path] = task_id
+            task = Task(
+                id=task_id, kind="agent", role=role, ticket=ticket_id, ccaa=ccaa, phase=phase,
+                priority=priority, depends_on=depends, files_owned=owned, target_branch=target,
+                state="BLOCKED", branch=f"wave-2c/{ticket_id}/{role}",
+            )
+            problems = task_problems(task)
+            if problems:
+                raise ValueError(f"{task_id}: " + "; ".join(problems))
+            created.append(task)
+    return created
+
+
+def followups_for(unit: MergeUnit, existing: Sequence[Task]) -> list[Task]:
+    """Tras fusionar un ticket de F1: auditor (F2) y fuzz diferencial (F3), los dos P3."""
+    first = unit.tasks[0]
+    if first.phase != "F1" or first.role not in ("coder", "oracle"):
+        return []
+    taken = {task.id for task in existing}
+    ticket = first.ticket
+    created: list[Task] = []
+    auditor = Task(
+        id=f"{ticket}:auditor", kind="agent", role="auditor", ticket=ticket, ccaa=first.ccaa,
+        phase="F2", priority=3, files_owned=[orchestrate_wave2.report_path(ticket, "auditor")],
+        target_branch=first.target_branch, state="READY", branch=f"wave-2c/{ticket}/auditor",
+    )
+    fuzz = Task(
+        id=f"{ticket}:fuzz", kind="mechanical", role="fuzz", ticket=ticket, ccaa=first.ccaa,
+        phase="F3", priority=3, target_branch=first.target_branch, state="READY",
+    )
+    for task in (auditor, fuzz):
+        if task.id not in taken:
+            created.append(task)
+    return created
+
+
+# --------------------------------------------------------------------------------------------
+# El scheduler
+# --------------------------------------------------------------------------------------------
+
+
+class Scheduler:
+    """Bucle de slots por agente + `merge_worker` secuencial sobre el fichero de tareas."""
+
+    def __init__(
+        self,
+        root: Path,
+        store: TaskStore,
+        pool: WorktreePool,
+        *,
+        runner: object,
+        merger: object | None = None,
+        max_workers: int = 9,
+        base: str = rq.BASE_BRANCH,
+        stagger: float = STAGGER_SEC,
+        task_timeout: float = TASK_TIMEOUT_SEC,
+        idle_timeout: float = IDLE_TIMEOUT_SEC,
+        max_retries: int = MAX_RETRIES,
+        tick: float = TICK_SEC,
+        poll: float = POLL_SEC,
+        backoff_base: float = RATE_LIMIT_BACKOFF_BASE,
+        backoff_max: float = RATE_LIMIT_BACKOFF_MAX,
+        thinking_policy: str = rq.DEFAULT_THINKING_POLICY,
+        pool_mode: str = "project",
+        run: rq.Run | None = None,
+        prompt: Callable[[Path, Task, Path], str] = build_prompt,
+        clock: Callable[[], float] = time.time,
+        sleep: Callable[[float], None] = time.sleep,
+        status_path: Path | None = None,
+        escalation_dir: Path | None = None,
+        log: Callable[[str], None] = print,
+        pid: int | None = None,
+    ):
+        if max_workers < 1 or max_workers > rq.MAX_WORKERS_LIMIT:
+            raise ValueError(f"--max-workers fuera de rango: {max_workers} (1 a {rq.MAX_WORKERS_LIMIT})")
+        if pool_mode not in POOL_MODES:
+            raise ValueError(f"--pool-mode desconocido: {pool_mode}")
+        self.root = root
+        self.store = store
+        self.pool = pool
+        self.runner = runner
+        self.merger = merger
+        self.max_workers = max_workers
+        self.base = base
+        self.stagger = stagger
+        self.task_timeout = task_timeout
+        self.idle_timeout = idle_timeout
+        self.max_retries = max_retries
+        self.tick = tick
+        self.poll_every = poll
+        self.backoff_base = backoff_base
+        self.backoff_max = backoff_max
+        self.thinking_policy = thinking_policy
+        self.pool_mode = pool_mode
+        self.run = rq.executor(run)
+        self.prompt = prompt
+        self.clock = clock
+        self.sleep = sleep
+        self.status_path = status_path or root / STATUS_FILE
+        self.escalation_dir = escalation_dir or root / ESCALATION_DIR
+        self.log = log
+        self.pid = pid if pid is not None else os.getpid()
+        self.last_launch = -1e18
+        self.last_poll = -1e18
+        self.merging: set[str] = set()
+        self.merge_active = 0
+        self.merge_max_concurrency = 0
+        self._merge_lock = threading.Lock()
+        self._stop = threading.Event()
+        self._merge_thread: threading.Thread | None = None
+
+    # -- utilidades ---------------------------------------------------------------------------
+
+    def note(self, task: Task, message: str) -> None:
+        task.note(message, self.clock)
+        self.log(f"[{task.id}] {message}")
+
+    def busy_slots(self, tasks: Sequence[Task]) -> set[str]:
+        return {
+            task.pool_slot
+            for task in tasks
+            if task.pool_slot and task.state in ("RUNNING", "MERGING")
+        } | set(self.merge_slots)
+
+    @property
+    def merge_slots(self) -> set[str]:
+        return set(getattr(self, "_merge_slots", set()))
+
+    def running_agents(self, tasks: Sequence[Task]) -> list[Task]:
+        return [task for task in tasks if task.is_agent and task.state == "RUNNING"]
+
+    def branch_head(self, branch: str) -> str:
+        result = self.run(["git", "rev-parse", "--verify", "--quiet", branch], self.root, None)
+        return (result.stdout or "").strip() if result.returncode == 0 else ""
+
+    def delivered(self, task: Task) -> bool:
+        if not task.branch or not rq.branch_exists(self.root, task.branch, self.run):
+            return False
+        if task.launch_head and self.branch_head(task.branch) == task.launch_head:
+            # Un reintento sobre una rama que ya tenía commits: si el agente no la movió, no hay
+            # entrega nueva (volver a fusionar lo mismo solo gastaría otro intento).
+            return False
+        if task.rebase_only:
+            result = self.run(
+                ["git", "merge-base", "--is-ancestor", task.target_branch, task.branch], self.root, None
+            )
+            return result.returncode == 0
+        return rq.branch_commits_ahead(self.root, task.branch, task.target_branch, self.run) > 0
+
+    def thread_busy(self, thread_id: str) -> bool:
+        try:
+            return self.runner.status(thread_id).busy
+        except Exception:  # noqa: BLE001  (sin t3 no se libera nada por error)
+            return True
+
+    def escalate(self, task: Task, error: str) -> None:
+        task.state = "ESCALATED"
+        task.last_error = one_line(error, 300)
+        task.pid = 0
+        self.note(task, f"ESCALATED: {task.last_error}")
+        self.escalation_dir.mkdir(parents=True, exist_ok=True)
+        safe = task.id.replace("/", "_").replace(":", "__")
+        (self.escalation_dir / f"{safe}.err").write_text(task.last_error + "\n", encoding="utf-8")
+        diff = ""
+        if task.branch and rq.branch_exists(self.root, task.branch, self.run):
+            result = self.run(["git", "diff", f"{task.target_branch}...{task.branch}"], self.root, None)
+            diff = result.stdout or ""
+        (self.escalation_dir / f"{safe}.diff").write_text(diff, encoding="utf-8")
+
+    def fail(self, task: Task, error: str) -> None:
+        """Un fallo cuenta como intento; más de `max_retries` → `ESCALATED`."""
+        task.attempts += 1
+        task.pid = 0
+        task.thread_id = ""
+        if task.attempts > self.max_retries:
+            self.escalate(task, f"{task.attempts} fallo(s): {error}")
+            return
+        task.state = "READY"
+        task.last_error = one_line(error, 300)
+        self.note(task, f"fallo {task.attempts}/{self.max_retries}: {task.last_error}; vuelve a READY")
+
+    def backoff(self, task: Task, error: str) -> None:
+        """429 / rate limit: backoff exponencial **de esta tarea**, sin gastar intento."""
+        task.rate_limit_hits += 1
+        delay = min(self.backoff_base * (2 ** (task.rate_limit_hits - 1)), self.backoff_max)
+        task.not_before = self.clock() + delay
+        task.state = "READY"
+        task.pid = 0
+        task.thread_id = ""
+        task.last_error = one_line(error, 200)
+        self.note(task, f"rate limit ({task.rate_limit_hits}); backoff {delay:g}s solo para esta tarea")
+
+    # -- reconciliación -----------------------------------------------------------------------
+
+    def validate(self, tasks: Sequence[Task]) -> None:
+        for task in tasks:
+            if task.state in ("ESCALATED", "MERGED"):
+                continue
+            problems = task_problems(task)
+            if problems:
+                self.escalate(task, "; ".join(problems))
+
+    def unblock(self, tasks: Sequence[Task]) -> None:
+        states = {task.id: task.state for task in tasks}
+        for task in tasks:
+            if task.state not in ("BLOCKED", "READY"):
+                continue
+            missing = [dep for dep in task.depends_on if states.get(dep) != "MERGED"]
+            unknown = [dep for dep in task.depends_on if dep not in states]
+            if missing and task.state == "READY":
+                task.state = "BLOCKED"
+            elif not missing and task.state == "BLOCKED":
+                task.state = "READY"
+                task.last_error = ""
+                self.note(task, "dependencias fusionadas: READY")
+            if unknown:
+                task.last_error = "depends_on desconocidas: " + ", ".join(unknown)
+        for task in tasks:
+            if task.state == "READY" and task.kind in ("cross_check", "mechanical"):
+                task.state = "VERIFYING"
+                self.note(task, f"{task.kind}: directa al merge_worker")
+
+    def recover_orphans(self, tasks: Sequence[Task]) -> list[str]:
+        """`RUNNING`/`VERIFYING`/`MERGING` sin PID vivo ni hilo activo vuelven a la cola."""
+        recovered: list[str] = []
+        for task in tasks:
+            if task.state not in ACTIVE_STATES:
+                continue
+            if task.state == "MERGING":
+                if task.id in self.merging:
+                    continue
+                task.state = "VERIFYING"
+                task.pid = 0
+                self.note(task, "huérfana en MERGING: vuelve a VERIFYING")
+                recovered.append(task.id)
+                continue
+            if task.state == "RUNNING":
+                # `scheduler_lock` garantiza un solo `tasks run` por checkout: un PID que no es el
+                # nuestro es de un proceso muerto (aunque el número lo haya reutilizado otro).
+                if task.pid == self.pid:
+                    continue
+                if task.thread_id and self.thread_busy(task.thread_id):
+                    task.pid = self.pid  # se adopta: el hilo sigue vivo
+                    task.activity_ts = task.activity_ts or self.clock()
+                    task.started_ts = task.started_ts or self.clock()
+                    self.note(task, "hilo vivo de un arranque anterior: adoptado")
+                    continue
+                if self.delivered(task):
+                    task.state = "REVIEW_OPUS" if task.role == "planner" else "VERIFYING"
+                    self.note(task, f"huérfana con entrega en `{task.branch}`: {task.state}")
+                else:
+                    task.state = "READY"
+                    self.note(task, "huérfana sin entrega: vuelve a READY")
+                task.pid = 0
+                task.thread_id = ""
+                if task.pool_slot:
+                    self.pool.release(task.pool_slot)
+                    task.pool_slot = ""
+                recovered.append(task.id)
+                continue
+            if task.state == "VERIFYING" and task.kind == "agent" and not self.delivered(task):
+                task.state = "READY"
+                self.note(task, "en VERIFYING sin entrega en su rama: vuelve a READY")
+                recovered.append(task.id)
+        return recovered
+
+    # -- agentes ------------------------------------------------------------------------------
+
+    def worktree_signature(self, task: Task) -> str:
+        if not task.worktree or not Path(task.worktree).is_dir():
+            return ""
+        head = self.run(["git", "rev-parse", "HEAD"], Path(task.worktree), None)
+        status = self.run(["git", "status", "--porcelain"], Path(task.worktree), None)
+        return f"{(head.stdout or '').strip()}|{hash(status.stdout or '')}"
+
+    def to_poll(self, tasks: Sequence[Task]) -> dict[str, str]:
+        """Hilos que sondear (tarea → hilo): se consultan **fuera** del cerrojo del fichero."""
+        return {
+            task.id: task.thread_id
+            for task in self.running_agents(tasks)
+            if task.pid == self.pid and task.thread_id
+        }
+
+    def fetch_statuses(self, threads: dict[str, str]) -> dict[str, ThreadStatus]:
+        statuses: dict[str, ThreadStatus] = {}
+        for task_id, thread_id in threads.items():
+            try:
+                statuses[task_id] = self.runner.status(thread_id)
+            except Exception as error:  # noqa: BLE001  (t3 caído: cuenta como desconocido)
+                statuses[task_id] = ThreadStatus(state="unknown", error=str(error))
+        return statuses
+
+    def poll(self, tasks: Sequence[Task], statuses: dict[str, ThreadStatus] | None = None) -> None:
+        now = self.clock()
+        if statuses is None:
+            statuses = self.fetch_statuses(self.to_poll(tasks))
+        for task in self.running_agents(tasks):
+            if task.pid != self.pid:
+                continue
+            status = statuses.get(task.id)
+            if status is None:
+                continue
+            if status.worktree and not task.worktree:
+                task.worktree = status.worktree
+            signature = status.signature + "#" + self.worktree_signature(task)
+            if signature != task.activity_sig:
+                task.activity_sig = signature
+                task.activity_ts = now
+            if status.busy or status.state == "unknown":
+                if now - task.started_ts > self.task_timeout:
+                    self.timeout(task, f"timeout: {self.task_timeout:g}s sin terminar")
+                elif now - task.activity_ts > self.idle_timeout:
+                    self.timeout(task, f"idle: {self.idle_timeout:g}s sin actividad en el hilo ni en el worktree")
+                continue
+            self.finished(task, status)
+
+    def timeout(self, task: Task, error: str) -> None:
+        """No hay interrupt por CLI: escala, libera el slot y pone el worktree en cuarentena."""
+        slot = task.pool_slot
+        self.pool.quarantine(slot, task.thread_id, task.id, self.clock)
+        task.pool_slot = ""
+        self.escalate(task, f"{error} (hilo {task.thread_id}; worktree {slot or task.worktree} en cuarentena)")
+
+    def finished(self, task: Task, status: ThreadStatus) -> None:
+        if status.state == "failed" and rq.RATE_LIMIT_RE.search(status.error or ""):
+            self._release_agent(task, commit=False)
+            self.backoff(task, status.error)
+            return
+        self._release_agent(task, commit=True)
+        if self.delivered(task):
+            task.pid = 0
+            task.feedback = ""
+            task.rebase_only = False
+            if task.role == "planner" and not task.approved:
+                task.state = "REVIEW_OPUS"
+                self.note(task, "Planner entregado: espera `tasks approve`")
+            else:
+                task.state = "VERIFYING"
+                self.note(task, f"entregado en `{task.branch}`: VERIFYING")
+            return
+        detail = status.error or f"el hilo terminó ({status.state}) sin commits en `{task.branch}`"
+        self.fail(task, detail)
+
+    def _release_agent(self, task: Task, *, commit: bool) -> None:
+        """Rescata lo que el agente dejó sin commitear y devuelve su worktree al pool."""
+        path = Path(task.worktree) if task.worktree else None
+        if path and path.is_dir():
+            if commit:
+                self.run(["git", "add", "-A"], path, None)
+                status = self.run(["git", "status", "--porcelain"], path, None)
+                if (status.stdout or "").strip():
+                    self.run(
+                        ["git", "commit", "--quiet", "--no-verify", "-m",
+                         f"wip({task.id}): cambios del agente sin commitear"],
+                        path, None,
+                    )
+            if self.pool_mode == "t3-worktree":
+                self.run(["git", "switch", "--detach", "--quiet"], path, None)
+        if task.pool_slot:
+            self.pool.release(task.pool_slot)
+            task.pool_slot = ""
+
+    def launchable(self, tasks: Sequence[Task]) -> list[Task]:
+        now = self.clock()
+        ready = [
+            task
+            for task in tasks
+            if task.is_agent and task.state == "READY" and task.not_before <= now
+        ]
+        return sorted(ready, key=lambda task: (0 if task.rebase_only else task.priority, task.seq))
+
+    def launch_next(self, tasks: Sequence[Task]) -> Task | None:
+        """Lanza **una** tarea si hay slot, worktree y ha pasado el `stagger`."""
+        if len(self.running_agents(tasks)) >= self.max_workers:
+            return None
+        now = self.clock()
+        if now - self.last_launch < self.stagger:
+            return None
+        for task in self.launchable(tasks):
+            launched = self.launch(task, tasks)
+            if launched is None:
+                return None  # sin worktree libre: no tiene sentido probar las siguientes
+            if launched:
+                self.last_launch = now
+                return task
+        return None
+
+    def launch(self, task: Task, tasks: Sequence[Task]) -> bool | None:
+        """True si arrancó; False si la tarea falló al arrancar; None si no hay worktree."""
+        if not task.branch:
+            scope = task.ticket or task.ccaa or task.id
+            task.branch = f"wave-2c/{scope}/{task.role}"
+        slot = ""
+        cwd = self.root
+        worktree_base = ""
+        if self.pool_mode == "project":
+            slot = self.pool.acquire(self.busy_slots(tasks))
+            if not slot:
+                return None
+            if self.merger is not None and hasattr(self.merger, "ensure_target"):
+                self.merger.ensure_target(task.target_branch)
+            ok, error = self.pool.assign(slot, task.branch, task.target_branch)
+            if not ok:
+                self.pool.release(slot)
+                self.fail(task, error)
+                return False
+            cwd = self.pool.path_of(slot)
+            task.launch_head = self.branch_head(task.branch)
+        else:
+            # Fallback: el worktree lo crea T3 (`--worktree <base> --branch <rama>`); el pool es
+            # lógico (14 plazas) y un worktree físico del pool solo sirve para leer el target.
+            busy = len(self.running_agents(tasks)) + len(self.pool.quarantined())
+            if busy >= self.pool.size:
+                return None
+            if rq.branch_exists(self.root, task.branch, self.run):
+                previous = task.branch
+                worktree_base = previous
+                task.branch = rq.free_branch_name(
+                    self.root, rq.attempt_branch(previous, task.attempts + 1), self.run
+                )
+            else:
+                worktree_base = task.target_branch
+            task.launch_head = ""
+        reader = ""
+        source = cwd
+        if not slot:
+            reader = self.pool.acquire(self.busy_slots(tasks))
+            if reader:
+                self.pool.scrub(reader)
+                self.pool.git(reader, "switch", "--detach", "--quiet", task.target_branch)
+                source = self.pool.path_of(reader)
+        try:
+            prompt = self.prompt(source, task, cwd if slot else None)
+            thinking = thinking_of(source, task, self.thinking_policy)
+        except Exception as error:  # noqa: BLE001  (prompt imposible: se escala, no tumba la cola)
+            for name in (slot, reader):
+                if name:
+                    self.pool.release(name)
+            self.escalate(task, f"no se pudo construir el prompt: {error}")
+            return False
+        if reader:
+            self.pool.release(reader)
+        title = f"{task.id} · {task.role}" + (" (rebase)" if task.rebase_only else "")
+        result = self.runner.start(
+            cwd, prompt, title=title, thinking=thinking,
+            worktree_base=worktree_base, branch=task.branch if worktree_base else "",
+        )
+        if not result.ok or not result.thread_id:
+            if slot:
+                self.pool.release(slot)
+            if rq.RATE_LIMIT_RE.search(result.output or ""):
+                self.backoff(task, result.output)
+            else:
+                self.fail(task, "`t3 thread start` falló: " + one_line(result.output))
+            return False
+        now = self.clock()
+        task.state = "RUNNING"
+        task.thread_id = result.thread_id
+        task.pool_slot = slot
+        task.worktree = str(cwd) if slot else (result.worktree or "")
+        task.pid = self.pid
+        task.started_at = now_iso(self.clock)
+        task.started_ts = now
+        task.activity_ts = now
+        task.activity_sig = ""
+        task.not_before = 0.0
+        self.note(task, f"RUNNING en {slot or 'worktree de T3'} (hilo {task.thread_id}, thinking={thinking})")
+        return True
+
+    # -- merge_worker -------------------------------------------------------------------------
+
+    def merge_step(self) -> bool:
+        """Una unidad, de principio a fin. True si había algo que fusionar."""
+        with self._merge_lock:
+            self.merge_active += 1
+            self.merge_max_concurrency = max(self.merge_max_concurrency, self.merge_active)
+            try:
+                return self._merge_step()
+            finally:
+                self.merge_active -= 1
+
+    def _merge_step(self) -> bool:
+        if self.merger is None:
+            return False
+        with self.store.edit() as tasks:
+            units = mergeable_units(tasks)
+            if not units:
+                return False
+            unit = units[0]
+            slot = self.pool.acquire(self.busy_slots(tasks))
+            if not slot:
+                return False
+            for task in unit.tasks:
+                task.state = "MERGING"
+                task.pid = self.pid
+                self.merging.add(task.id)
+            self._merge_slots = {slot}
+            ids = [task.id for task in unit.tasks]
+            unit = MergeUnit(unit.key, [copy.deepcopy(task) for task in unit.tasks], unit.priority, unit.seq)
+        self.log(f"merge_worker: {unit.key} → `{unit.target}` en {slot}")
+        try:
+            result = self.merger.merge(unit, slot)
+        except Exception as error:  # noqa: BLE001  (una unidad rota no tumba el worker)
+            result = MergeResult("escalate", f"excepción en el merge_worker: {error}")
+        expansion: list[Task] = []
+        expansion_error = ""
+        if result.status == "merged" and unit.tasks[0].role == "planner":
+            try:
+                expansion = expand_planner(self.pool.path_of(slot), unit.tasks[0], self.store.load(), self.base)
+            except (ValueError, OSError, json.JSONDecodeError) as error:
+                expansion_error = str(error)
+        self.pool.release(slot)
+        self._merge_slots = set()
+        with self.store.edit() as tasks:
+            members = [tasks.get(task_id) for task_id in ids]
+            members = [task for task in members if task is not None]
+            for task in members:
+                self.merging.discard(task.id)
+                task.pid = 0
+            self.apply_merge(tasks, members, unit, result)
+            if expansion_error and members:
+                self.escalate(members[0], f"Planner fusionado, pero la expansión a F1 falló: {expansion_error}")
+            for task in expansion:
+                tasks.add(task)
+            if expansion:
+                self.log(f"merge_worker: {len(expansion)} tarea(s) F1 creadas desde {unit.key}")
+        return True
+
+    def apply_merge(self, tasks, members: list[Task], unit: MergeUnit, result: MergeResult) -> None:
+        if result.status == "merged":
+            for task in members:
+                task.state = "MERGED"
+                task.last_error = result.error
+                task.feedback = ""
+                self.note(task, f"MERGED en `{task.target_branch}` ({result.merged_sha[:10]})")
+            for followup in followups_for(unit, tasks):
+                tasks.add(followup)
+            return
+        if result.status == "retry":
+            for task in members:
+                task.state = "VERIFYING"
+                self.note(task, f"merge aplazado: {one_line(result.error)}")
+            return
+        if result.status == "rebase_failed":
+            for task in members:
+                if task.id in result.failed:
+                    task.attempts += 1
+                    if task.attempts > self.max_retries:
+                        self.escalate(task, f"rebase imposible: {result.error}")
+                        continue
+                    task.state = "READY"
+                    task.priority = 0
+                    task.rebase_only = True
+                    task.last_error = one_line(result.error, 300)
+                    self.note(task, "rebase fallido: READY con priority 0 y rebase_only")
+                else:
+                    task.state = "VERIFYING"
+            return
+        if result.status == "verify_failed":
+            for task in members:
+                message = result.feedback.get(task.id)
+                if not message:
+                    task.state = "VERIFYING"
+                    continue
+                task.feedback = message
+                self.fail(task, result.error or "cruce en rojo")
+            return
+        for task in members:
+            self.escalate(task, result.error or "merge escalado")
+
+    def _merge_loop(self) -> None:
+        while not self._stop.is_set():
+            try:
+                worked = self.merge_step()
+            except Exception as error:  # noqa: BLE001
+                self.log(f"merge_worker: error inesperado: {error}")
+                worked = False
+            if not worked:
+                self._stop.wait(self.tick)
+
+    # -- ciclo --------------------------------------------------------------------------------
+
+    def cycle(self, *, recover: bool = False) -> list[Task]:
+        """Un ciclo: releer, validar, recuperar, desbloquear, sondear, lanzar y escribir status.
+
+        `t3 thread show` de los hilos vivos va fuera del cerrojo del fichero de tareas: nueve
+        consultas no pueden bloquear al merge_worker ni a un `tasks approve` de Opus.
+        """
+        with self.store.edit() as tasks:
+            self.validate(tasks)
+            if recover:
+                self.recover_orphans(tasks)
+            self.unblock(tasks)
+            now = self.clock()
+            due = now - self.last_poll >= self.poll_every
+            threads = self.to_poll(tasks) if due else {}
+        statuses: dict[str, ThreadStatus] = {}
+        if due:
+            self.last_poll = now
+            statuses = self.fetch_statuses(threads)
+            self.pool.sweep_quarantine(self.thread_busy)
+        with self.store.edit() as tasks:
+            if due:
+                self.poll(tasks, statuses)
+            self.launch_next(tasks)
+            snapshot = [copy.deepcopy(task) for task in tasks]
+        self.write_status(snapshot)
+        return snapshot
+
+    def idle(self, tasks: Sequence[Task]) -> bool:
+        if any(task.state in ("RUNNING", "MERGING") for task in tasks):
+            return False
+        if self.launchable(tasks) or any(
+            task.is_agent and task.state == "READY" for task in tasks
+        ):
+            return False
+        return not mergeable_units(tasks) and self.merge_active == 0
+
+    def run_loop(self, *, watch: bool = False, max_cycles: int | None = None, threaded_merge: bool = True) -> list[Task]:
+        snapshot = self.cycle(recover=True)
+        if threaded_merge and self.merger is not None:
+            self._merge_thread = threading.Thread(target=self._merge_loop, name="merge_worker", daemon=True)
+            self._merge_thread.start()
+        cycles = 0
+        try:
+            while True:
+                if not threaded_merge:
+                    self.merge_step()
+                snapshot = self.cycle(recover=watch)
+                if not watch and self.idle(snapshot):
+                    break
+                cycles += 1
+                if max_cycles is not None and cycles >= max_cycles:
+                    break
+                self.sleep(self.tick)
+        except KeyboardInterrupt:
+            self.log("tasks: interrumpido; el estado queda en disco y se reanuda al arrancar")
+        finally:
+            self._stop.set()
+            if self._merge_thread is not None:
+                self._merge_thread.join(timeout=600)
+            snapshot = [copy.deepcopy(task) for task in self.store.load()]
+            self.write_status(snapshot)
+        return snapshot
+
+    # -- status -------------------------------------------------------------------------------
+
+    def status_payload(self, tasks: Sequence[Task]) -> dict:
+        now = self.clock()
+        running = self.running_agents(tasks)
+        quarantined = self.pool.quarantined()
+        names = self.pool.names() if self.pool_mode == "project" else []
+        busy = self.busy_slots(tasks)
+        if self.pool_mode == "project":
+            free = len([name for name in names if name not in busy and name not in quarantined])
+        else:
+            free = max(0, self.pool.size - len(running) - len(quarantined))
+        return {
+            "updated_at": now_iso(self.clock),
+            "slots": {"max": self.max_workers, "busy": len(running)},
+            "pool": {"free": free, "busy": len(busy) if self.pool_mode == "project" else len(running), "quarantined": len(quarantined)},
+            "active": [
+                {"task": task.id, "role": task.role, "elapsed_s": int(now - (task.started_ts or now))}
+                for task in sorted(running, key=lambda item: item.seq)
+            ],
+            "ready": [task.id for task in sorted(
+                (task for task in tasks if task.state == "READY"),
+                key=lambda task: (0 if task.rebase_only else task.priority, task.seq),
+            )],
+            "blocked": sum(1 for task in tasks if task.state == "BLOCKED"),
+            "verifying": [task.id for task in tasks if task.state in ("VERIFYING", "MERGING")],
+            "review_opus": [task.id for task in tasks if task.state == "REVIEW_OPUS"],
+            "merged": sum(1 for task in tasks if task.state == "MERGED"),
+            "post_merge_errors": [
+                task.id for task in tasks if task.state == "MERGED" and task.last_error
+            ],
+            "escalated": [
+                {"task": task.id, "error_1_linea": one_line(task.last_error, 160)}
+                for task in tasks
+                if task.state == "ESCALATED"
+            ],
+        }
+
+    def write_status(self, tasks: Sequence[Task]) -> dict:
+        payload = self.status_payload(tasks)
+        self.status_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.status_path.with_name(self.status_path.name + ".tmp")
+        temporary.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        os.replace(temporary, self.status_path)
+        return payload
+
+
+def pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+@contextlib.contextmanager
+def scheduler_lock(root: Path):
+    """Una sola instancia de `tasks run` por checkout (si no, dos schedulers se pisarían)."""
+    import fcntl
+
+    path = root / SCHEDULER_LOCK
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a+", encoding="utf-8") as handle:
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError(f"ya hay un `tasks run` vivo (cerrojo {path})") from None
+        try:
+            yield
+        finally:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
+# --------------------------------------------------------------------------------------------
+# Rescate de los ficheros de estado de la cola por tickets
+# --------------------------------------------------------------------------------------------
+
+
+def import_legacy(
+    root: Path,
+    state_path: Path,
+    tasks: _TaskList,
+    *,
+    overrides: dict[tuple[str, str], str],
+    base: str,
+    run: rq.Run | None = None,
+) -> list[str]:
+    """Tickets atascados en `RUNNING`/`CROSS_CHECKING` de una cola antigua → tareas P4.
+
+    Cada rol con entrega en git entra en `VERIFYING` con su rama (el merge_worker los cruza en
+    cuanto estén los dos); el que no tiene entrega entra en `READY`. `overrides` fija la rama buena
+    cuando la registrada no lo es (W2-CV-10: el Oracle bueno es `wave2/W2-CV-10/oracle-r2-r2`).
+    """
+    state = rq.QueueState.load(state_path)
+    imported: list[str] = []
+    for ticket_id, ticket_state in sorted(state.tickets.items()):
+        if ticket_state.status not in rq.INTERRUPTED_STATUSES:
+            continue
+        found = orchestrate_wave2.find_ticket(root, ticket_id)
+        ccaa = str((found[1] if found else {}).get("ccaa") or "")
+        for role in ("coder", "oracle"):
+            task_id = f"{ticket_id}:{role}"
+            if tasks.get(task_id) is not None:
+                continue
+            registered = ticket_state.coder_branch if role == "coder" else ticket_state.oracle_branch
+            branch = overrides.get((ticket_id, role), registered)
+            owned = orchestrate_wave2.allowed_files(found[0], found[1], role) if found else []
+            delivered = rq.branch_commits_ahead(root, branch, base, run) > 0 if branch else False
+            task = Task(
+                id=task_id, kind="agent", role=role, ticket=ticket_id, ccaa=ccaa, phase="P4",
+                priority=4, files_owned=owned, target_branch=base, branch=branch,
+                state="VERIFYING" if delivered else "READY",
+                thread_id=ticket_state.coder_thread if role == "coder" else ticket_state.oracle_thread,
+                attempts=0,
+            )
+            task.note(f"importada de {state_path.name} ({ticket_state.status}; rama `{branch}`)")
+            problems = task_problems(task)
+            if problems:
+                raise ValueError(f"{task_id}: " + "; ".join(problems))
+            tasks.add(task)
+            imported.append(task_id)
+    return imported
+
+
+# --------------------------------------------------------------------------------------------
+# CLI (`run_wave2_queue.py tasks …`)
+# --------------------------------------------------------------------------------------------
+
+
+def tasks_path(args: argparse.Namespace) -> Path:
+    path = Path(getattr(args, "tasks_file", None) or TASKS_FILE)
+    return path if path.is_absolute() else args.root / path
+
+
+def make_pool(args: argparse.Namespace, run: rq.Run | None = None) -> WorktreePool:
+    pool_dir = Path(args.pool_dir) if getattr(args, "pool_dir", None) else default_pool_dir(args.root, run)
+    return WorktreePool(
+        args.root, pool_dir, size=getattr(args, "pool_size", POOL_SIZE), run=run,
+        t3=tuple(getattr(args, "t3", None) or ("t3",)), base=args.base,
+        mode=getattr(args, "pool_mode", "project"),
+    )
+
+
+def make_task_from_args(args: argparse.Namespace, tasks: _TaskList) -> list[Task]:
+    created: list[Task] = []
+    if args.json:
+        raw = json.loads(args.json)
+        for item in raw if isinstance(raw, list) else [raw]:
+            created.append(Task.from_dict(item))
+    elif args.planner:
+        ccaa = args.planner
+        created.append(
+            Task(
+                id=f"F0-{ccaa}:planner", kind="agent", role="planner", ccaa=ccaa, phase="F0",
+                priority=0, files_owned=[f"docs/wave2_backlog/{ccaa}.json"],
+                target_branch=args.target or target_for(ccaa, "F0", args.base), state="READY",
+                branch=f"wave-2c/{ccaa}/planner",
+            )
+        )
+    elif args.ticket:
+        found = orchestrate_wave2.find_ticket(args.root, args.ticket)
+        if found is None:
+            raise ValueError(f"{args.ticket}: no está en docs/wave2_backlog/*.json")
+        ticket, backlog = found
+        ccaa = str(backlog.get("ccaa") or "")
+        phase = args.phase or "P4"
+        for role in args.roles:
+            owned = orchestrate_wave2.allowed_files(ticket, backlog, role)
+            created.append(
+                Task(
+                    id=f"{args.ticket}:{role}", kind="agent", role=role, ticket=args.ticket,
+                    ccaa=ccaa, phase=phase, priority=4 if phase == "P4" else 3,
+                    files_owned=owned, target_branch=args.target or target_for(ccaa, phase, args.base),
+                    state="READY", branch=f"wave-2c/{args.ticket}/{role}",
+                    depends_on=list(args.depends_on or []),
+                )
+            )
+    else:
+        raise ValueError("indica `--planner <ccaa>`, `--ticket <id>` o `--json '<tarea>'`")
+    for task in created:
+        if args.priority is not None:
+            task.priority = args.priority
+        if task.state == "BLOCKED" and not task.depends_on:
+            task.state = "READY"
+        problems = task_problems(task)
+        if problems:
+            raise ValueError(f"{task.id}: " + "; ".join(problems))
+    return created
+
+
+def cmd_tasks(args: argparse.Namespace) -> int:
+    action = getattr(args, "tasks_cmd", None)
+    store = TaskStore(tasks_path(args))
+    if action == "add":
+        try:
+            with store.edit() as tasks:
+                created = make_task_from_args(args, tasks)
+                for task in created:
+                    tasks.add(task)
+        except (ValueError, json.JSONDecodeError) as error:
+            print(f"ERROR: {error}", file=sys.stderr)
+            return 2
+        print("añadidas: " + ", ".join(task.id for task in created))
+        return 0
+    if action in ("approve", "retry"):
+        with store.edit() as tasks:
+            task = tasks.get(args.task_id)
+            if task is None:
+                print(f"ERROR: no hay tarea '{args.task_id}'", file=sys.stderr)
+                return 2
+            if action == "approve":
+                if task.role != "planner" or task.state != "REVIEW_OPUS":
+                    print(f"ERROR: {task.id} no es un Planner en REVIEW_OPUS ({task.state})", file=sys.stderr)
+                    return 2
+                task.approved = True
+                task.state = "VERIFYING"
+                task.note("aprobada por Opus: al merge_worker")
+            else:
+                problems = task_problems(task)
+                if problems:
+                    print(f"ERROR: {task.id}: " + "; ".join(problems), file=sys.stderr)
+                    return 2
+                task.state = "READY" if task.kind == "agent" else "VERIFYING"
+                task.attempts = 0
+                task.rate_limit_hits = 0
+                task.not_before = 0.0
+                task.last_error = ""
+                task.pid = 0
+                task.thread_id = ""
+                task.note("reintento pedido a mano")
+        print(f"{args.task_id}: {'aprobada' if action == 'approve' else 'en READY'}")
+        return 0
+    if action == "import-legacy":
+        overrides: dict[tuple[str, str], str] = {}
+        for item in args.branch or []:
+            match = re.fullmatch(r"([^:=]+):(coder|oracle)=(.+)", item)
+            if not match:
+                print(f"ERROR: --branch '{item}' no es TICKET:ROL=RAMA", file=sys.stderr)
+                return 2
+            overrides[(match.group(1), match.group(2))] = match.group(3)
+        try:
+            with store.edit() as tasks:
+                imported = import_legacy(args.root, Path(args.state_file), tasks, overrides=overrides, base=args.base)
+        except ValueError as error:
+            print(f"ERROR: {error}", file=sys.stderr)
+            return 2
+        print("importadas: " + (", ".join(imported) or "ninguna (nada atascado)"))
+        return 0
+    if action == "pool":
+        if getattr(args, "pool_cmd", None) != "init":
+            print("ERROR: uso: tasks pool init", file=sys.stderr)
+            return 2
+        pool = make_pool(args)
+        done, problems = pool.init()
+        for problem in problems:
+            print(f"ERROR: {problem}", file=sys.stderr)
+        print(f"pool en {pool.pool_dir}: {len(pool.names())}/{pool.size} listos" + (f"; nuevos/registrados: {', '.join(done)}" if done else ""))
+        return 1 if problems else 0
+    if action == "status":
+        path = args.root / STATUS_FILE
+        tasks = store.load()
+        scheduler = Scheduler(args.root, store, make_pool(args), runner=None, max_workers=args.max_workers, log=lambda _m: None)
+        payload = scheduler.status_payload(tasks)
+        if path.is_file():
+            payload["status_file_updated_at"] = json.loads(path.read_text(encoding="utf-8")).get("updated_at")
+        print(json.dumps(payload, ensure_ascii=False, indent=1))
+        return 0
+    if action == "run":
+        if not args.confirm:
+            print("ERROR: `tasks run` requiere `--confirm`: lanza agentes reales.", file=sys.stderr)
+            return 2
+        runner: object
+        if args.runner == "t3":
+            runner = T3PoolRunner(args.root, provider=args.provider, model=args.model, effort_option=args.effort_option)
+        else:
+            runner = MockPoolRunner()
+        pool = make_pool(args)
+        nix = rq.NixEnvironment(args.root, enabled=args.cache_nix_env)
+        holder: dict[str, dict | None] = {"env": None}
+        merger = GitMerger(args.root, pool, base=args.base, env=lambda: holder["env"])
+        scheduler = Scheduler(
+            args.root, store, pool, runner=runner, merger=merger, max_workers=args.max_workers,
+            base=args.base, stagger=args.stagger, task_timeout=args.task_timeout,
+            idle_timeout=args.idle_timeout, max_retries=args.task_max_retries,
+            thinking_policy=args.thinking_policy, pool_mode=args.pool_mode,
+        )
+        try:
+            with scheduler_lock(args.root):
+                if nix.prepare():
+                    holder["env"] = nix.environ()
+                print(nix.describe())
+                if args.pool_mode == "project" and not pool.names():
+                    print("ERROR: el pool está vacío: ejecuta antes `tasks pool init`", file=sys.stderr)
+                    return 2
+                snapshot = scheduler.run_loop(watch=args.watch)
+        except RuntimeError as error:
+            print(f"ERROR: {error}", file=sys.stderr)
+            return 2
+        escalated = [task.id for task in snapshot if task.state == "ESCALATED"]
+        print(json.dumps(scheduler.status_payload(snapshot), ensure_ascii=False))
+        return 1 if escalated else 0
+    print("ERROR: falta la acción: tasks run|status|add|approve|retry|import-legacy|pool init", file=sys.stderr)
+    return 2
+
+
+def add_tasks_parser(sub: argparse._SubParsersAction) -> None:
+    """Subcomando `tasks` de `run_wave2_queue.py` (no altera el modo por tickets)."""
+    p_tasks = sub.add_parser("tasks", help="scheduler de tareas de la Oleada 2C (slots por agente)")
+    p_tasks.add_argument(
+        "--tasks-file", default=str(TASKS_FILE), help=f"fichero de tareas (por defecto {TASKS_FILE})"
+    )
+    p_tasks.set_defaults(func=cmd_tasks)
+    actions = p_tasks.add_subparsers(dest="tasks_cmd")
+
+    def common(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--tasks-file", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        parser.add_argument("--max-workers", type=int, default=argparse.SUPPRESS,
+                            help="agentes concurrentes exactos (9 → 9 agentes)")
+        parser.add_argument("--pool-dir", default=None, help="directorio del pool (por defecto <repo>/../quod-pool)")
+        parser.add_argument("--pool-size", type=int, default=POOL_SIZE, help=f"worktrees del pool (por defecto {POOL_SIZE})")
+        parser.add_argument("--pool-mode", choices=POOL_MODES, default="project",
+                            help="`project` (worktrees del pool como proyectos de T3) o el fallback `t3-worktree`")
+        parser.add_argument("--t3", nargs="+", default=["t3"], help=argparse.SUPPRESS)
+
+    p_run = actions.add_parser("run", help="arranca el scheduler (requiere --confirm)")
+    common(p_run)
+    p_run.add_argument("--confirm", action="store_true")
+    p_run.add_argument("--watch", action="store_true", help="no termina al vaciarse la cola")
+    p_run.add_argument("--runner", choices=("t3", "mock"), default="t3")
+    p_run.add_argument("--provider", default=rq.T3_PROVIDER)
+    p_run.add_argument("--model", default=rq.T3_MODEL)
+    p_run.add_argument("--effort-option", default=rq.T3_EFFORT_OPTION)
+    p_run.add_argument("--stagger", type=float, default=STAGGER_SEC, help=f"segundos entre lanzamientos ({STAGGER_SEC:g})")
+    p_run.add_argument("--task-timeout", type=float, default=TASK_TIMEOUT_SEC, help=f"segundos por tarea ({TASK_TIMEOUT_SEC:g})")
+    p_run.add_argument("--idle-timeout", type=float, default=IDLE_TIMEOUT_SEC, help=f"segundos sin actividad ({IDLE_TIMEOUT_SEC:g})")
+    p_run.add_argument("--task-max-retries", type=int, default=MAX_RETRIES, help=f"fallos antes de ESCALATED ({MAX_RETRIES})")
+
+    p_status = actions.add_parser("status", help="resumen compacto (el mismo de wave2c_status.json)")
+    common(p_status)
+
+    p_add = actions.add_parser("add", help="añade tareas en caliente")
+    p_add.add_argument("--tasks-file", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p_add.add_argument("--planner", default="", help="tarea F0 del Planner de una comunidad")
+    p_add.add_argument("--ticket", default="", help="tareas de un ticket del backlog (P4 por defecto)")
+    p_add.add_argument("--roles", nargs="+", default=["coder", "oracle"], choices=("coder", "oracle", "auditor"))
+    p_add.add_argument("--phase", choices=PHASES, default=None)
+    p_add.add_argument("--priority", type=int, default=None)
+    p_add.add_argument("--target", default="", help="target_branch (por defecto según fase y comunidad)")
+    p_add.add_argument("--depends-on", nargs="*", default=[])
+    p_add.add_argument("--json", default="", help="tarea(s) completas en JSON")
+
+    for name, text in (("approve", "aprueba un Planner en REVIEW_OPUS"), ("retry", "devuelve una tarea a READY")):
+        parser = actions.add_parser(name, help=text)
+        parser.add_argument("--tasks-file", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        parser.add_argument("task_id")
+
+    p_import = actions.add_parser("import-legacy", help="rescata tickets atascados de una cola antigua")
+    p_import.add_argument("--tasks-file", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p_import.add_argument("state_file")
+    p_import.add_argument("--branch", action="append", default=[], metavar="TICKET:ROL=RAMA",
+                          help="rama buena de un rol (p. ej. W2-CV-10:oracle=wave2/W2-CV-10/oracle-r2-r2)")
+
+    p_pool = actions.add_parser("pool", help="pool de worktrees")
+    pool_actions = p_pool.add_subparsers(dest="pool_cmd")
+    p_init = pool_actions.add_parser("init", help="crea y registra los worktrees del pool (idempotente)")
+    common(p_init)

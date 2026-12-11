@@ -85,6 +85,18 @@ Uso:
         run --confirm --ccaa gipuzkoa alava --watch --watch-interval 45 --auto-merge \
         --cleanup-worktrees --auto-push-every 6           # demonio de la 2C en `luffy`
 
+Scheduler de tareas (`tasks`, Oleada 2C en `dev-machine`): el modo por tickets conserva su
+semántica (`--max-workers 18` = 9 tickets de Coder + Oracle). `tasks` cuenta **agentes**:
+`tasks run --confirm --watch --max-workers 9` mantiene 9 agentes vivos, cada rol es una tarea
+propia, sin barreras de lote, con un pool de 14 worktrees persistentes y un `merge_worker`
+secuencial. Todo está en `scripts/wave2c_scheduler.py` y en `docs/WAVE2C_DUAL_OPUS.md` §4 bis:
+
+    python3 scripts/run_wave2_queue.py tasks pool init       # una vez: pool + `t3 project add`
+    python3 scripts/run_wave2_queue.py tasks add --planner navarra
+    python3 scripts/run_wave2_queue.py tasks run --confirm --watch --max-workers 9
+    python3 scripts/run_wave2_queue.py tasks status          # = _target/wave2c_status.json
+    python3 scripts/run_wave2_queue.py tasks approve F0-navarra:planner
+
 Los flags de la máquina (`--root`, `--base`, `--max-workers`, `--thinking-policy`,
 `--cache-nix-env`, `--state`) van **antes** del subcomando; los del alcance y del demonio
 (`--ccaa`, `--exclude-ccaa`, `--tickets`, `--watch…`, `--auto-merge`, `--auto-push-every`) van
@@ -3182,7 +3194,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--max-workers",
         type=int,
         default=DEFAULT_MAX_WORKERS,
-        help=f"agentes en paralelo (1 a {MAX_WORKERS_LIMIT}; por defecto {DEFAULT_MAX_WORKERS})",
+        help=(
+            f"agentes en paralelo (1 a {MAX_WORKERS_LIMIT}; por defecto {DEFAULT_MAX_WORKERS}). "
+            "En `run` (por tickets) vuelan max_workers // 2 tickets de Coder + Oracle; en "
+            "`tasks run` son exactamente N agentes (9 → 9)"
+        ),
     )
     parser.add_argument(
         "--max-retries",
@@ -3304,6 +3320,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="tope del backoff, en segundos",
     )
     p_run.set_defaults(func=cmd_run)
+
+    # Scheduler de tareas de la Oleada 2C (`tasks …`): vive en su propio módulo y no cambia nada
+    # del modo por tickets. Import diferido porque `wave2c_scheduler` importa este módulo.
+    import wave2c_scheduler  # noqa: PLC0415
+
+    wave2c_scheduler.add_tasks_parser(sub)
     return parser
 
 

@@ -1,0 +1,722 @@
+"""Tests de `scripts/wave2c_scheduler.py` (scheduler de tareas de la Oleada 2C).
+
+Herméticos: no se lanza ningún agente ni se llama al `t3` real. El runner es `MockPoolRunner`, el
+reloj es falso (el `sleep` lo avanza) y `git` se simula salvo en los tests del pool y del
+`GitMerger`, que crean un repo de verdad en un directorio temporal (con un `t3` falso).
+"""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import run_wave2_queue as rq  # noqa: E402
+import wave2c_scheduler as ws  # noqa: E402
+from test_run_wave2_queue import build_repo, fragment_payload, ticket_payload  # noqa: E402
+
+CR = rq.CommandResult
+
+
+class Clock:
+    def __init__(self, start: float = 1_000_000.0):
+        self.t = start
+
+    def __call__(self) -> float:
+        return self.t
+
+    def sleep(self, seconds: float) -> None:
+        self.t += seconds
+
+
+class FakeGit:
+    """`git` simulado: ramas que existen, ramas con entrega y worktrees que se «crean»."""
+
+    def __init__(self):
+        self.delivered: set[str] = set()
+        self.existing: set[str] = set()
+        self.heads: dict[str, str] = {}
+        self.calls: list[list[str]] = []
+
+    def __call__(self, argv, cwd, stdin=None, env=None):
+        argv = list(argv)
+        self.calls.append(argv)
+        if argv[:3] == ["git", "rev-parse", "--verify"]:
+            branch = argv[-1]
+            ok = branch in self.delivered or branch in self.existing
+            sha = self.heads.get(branch, f"{branch}@{'d' if branch in self.delivered else 'e'}")
+            return CR(0, sha + "\n") if ok else CR(1)
+        if argv[:3] == ["git", "rev-list", "--count"]:
+            branch = argv[3].split("..", 1)[1]
+            return CR(0, "2\n" if branch in self.delivered else "0\n")
+        if argv[:2] == ["git", "merge-base"]:
+            return CR(0 if argv[-1] in self.delivered else 1)
+        if argv[:3] == ["git", "worktree", "add"]:
+            path = Path(argv[-2])
+            path.mkdir(parents=True, exist_ok=True)
+            (path / ".git").write_text("gitdir: x\n", encoding="utf-8")
+            return CR(0)
+        if argv[:2] == ["git", "diff"]:
+            return CR(0, "diff --git a/x b/x\n")
+        return CR(0, "")
+
+
+def running(signature: str = "s") -> ws.ThreadStatus:
+    return ws.ThreadStatus(state="running", updated_at=signature, item_count=1)
+
+
+class SchedulerTestCase(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.git = FakeGit()
+        self.clock = Clock()
+        self.logs: list[str] = []
+        self.store = ws.TaskStore(self.root / ws.TASKS_FILE)
+        self.pool_dir = self.root / "quod-pool"
+        self.pool = ws.WorktreePool(
+            self.root, self.pool_dir, size=14, run=self.git, t3=("t3-falso",), mode="project"
+        )
+        self.pool.init()
+        self.runner = ws.MockPoolRunner()
+        self.runner.default_status = running()
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def make(self, **kwargs) -> ws.Scheduler:
+        defaults = dict(
+            runner=self.runner, merger=None, max_workers=9, stagger=0.0, tick=1.0, poll=0.0,
+            run=self.git, prompt=lambda root, task, worktree: f"prompt de {task.id}",
+            clock=self.clock, sleep=self.clock.sleep, log=self.logs.append, pid=4242,
+        )
+        defaults.update(kwargs)
+        return ws.Scheduler(self.root, self.store, self.pool, **defaults)
+
+    def add(self, *tasks: ws.Task) -> None:
+        with self.store.edit() as current:
+            for task in tasks:
+                current.add(task)
+
+    def task(self, task_id: str) -> ws.Task:
+        found = [task for task in self.store.load() if task.id == task_id]
+        self.assertTrue(found, task_id)
+        return found[0]
+
+    def coder(self, ticket: str, **kwargs) -> ws.Task:
+        values = dict(id=f"{ticket}:coder", role="coder", ticket=ticket, ccaa="navarra",
+                      phase="F1", priority=1, state="READY", branch=f"wave-2c/{ticket}/coder",
+                      target_branch="wave-2c/navarra")
+        values.update(kwargs)
+        return ws.Task(**values)
+
+    def cycles(self, scheduler: ws.Scheduler, count: int) -> list[ws.Task]:
+        snapshot: list[ws.Task] = []
+        for _ in range(count):
+            snapshot = scheduler.cycle()
+            self.clock.sleep(1.0)
+        return snapshot
+
+
+class SlotsTest(SchedulerTestCase):
+    def test_nueve_slots_son_nueve_agentes(self) -> None:
+        self.add(*(self.coder(f"W2-NA-{index:02d}") for index in range(1, 13)))
+        scheduler = self.make(max_workers=9)
+        snapshot = self.cycles(scheduler, 15)
+        running_tasks = [task for task in snapshot if task.state == "RUNNING"]
+        self.assertEqual(len(running_tasks), 9)
+        self.assertEqual(len(self.runner.started), 9)
+        self.assertEqual(sum(1 for task in snapshot if task.state == "READY"), 3)
+        # Cada agente tiene su worktree del pool, distinto y sin `--worktree`.
+        slots = {task.pool_slot for task in running_tasks}
+        self.assertEqual(len(slots), 9)
+        self.assertTrue(all(call["worktree_base"] == "" for call in self.runner.started))
+        # En cuanto uno termina (con entrega), entra el siguiente: sin barrera de lote.
+        finished = running_tasks[0]
+        self.git.delivered.add(finished.branch)
+        self.runner.script[finished.thread_id] = [ws.ThreadStatus(state="done")]
+        snapshot = self.cycles(scheduler, 2)
+        self.assertEqual(self.task(finished.id).state, "VERIFYING")
+        self.assertEqual(sum(1 for task in snapshot if task.state == "RUNNING"), 9)
+        self.assertEqual(len(self.runner.started), 10)
+
+    def test_prioridad_y_relleno_p1_p2(self) -> None:
+        tasks = [ws.Task(id="F0-navarra:planner", role="planner", ccaa="navarra", phase="F0",
+                         priority=0, state="READY", target_branch="wave-2c/navarra")]
+        tasks += [self.coder(f"W2-BI-{index:02d}", ccaa="bizkaia", priority=2,
+                             target_branch="wave-2c/bizkaia") for index in range(1, 11)]
+        tasks += [self.coder(f"W2-NA-{index:02d}") for index in range(1, 4)]
+        tasks += [self.coder("W2-LR-15", ccaa="la_rioja", phase="P4", priority=4, target_branch="main")]
+        self.add(*tasks)
+        scheduler = self.make(max_workers=9)
+        self.cycles(scheduler, 12)
+        order = [call["title"].split(" · ")[0] for call in self.runner.started]
+        self.assertEqual(order[0], "F0-navarra:planner")
+        self.assertEqual(order[1:4], ["W2-NA-01:coder", "W2-NA-02:coder", "W2-NA-03:coder"])
+        self.assertEqual(order[4:], [f"W2-BI-{index:02d}:coder" for index in range(1, 6)])
+        self.assertNotIn("W2-LR-15:coder", order)
+
+    def test_stagger_entre_lanzamientos(self) -> None:
+        self.add(*(self.coder(f"W2-NA-{index:02d}") for index in range(1, 4)))
+        scheduler = self.make(stagger=4.0)
+        starts: list[float] = []
+        for _ in range(12):
+            before = len(self.runner.started)
+            scheduler.cycle()
+            if len(self.runner.started) > before:
+                starts.append(self.clock())
+            self.clock.sleep(1.0)
+        self.assertEqual(len(starts), 3)
+        self.assertGreaterEqual(starts[1] - starts[0], 4.0)
+        self.assertGreaterEqual(starts[2] - starts[1], 4.0)
+
+
+class TimeoutTest(SchedulerTestCase):
+    def test_timeout_escala_libera_slot_y_pone_cuarentena(self) -> None:
+        self.add(self.coder("W2-NA-01"), self.coder("W2-NA-02"))
+        scheduler = self.make(max_workers=1, task_timeout=30.0, idle_timeout=1000.0)
+        scheduler.cycle()
+        first = self.task("W2-NA-01:coder")
+        self.assertEqual(first.state, "RUNNING")
+        # El hilo sigue «trabajando» (firma cambiante) pero se pasa del tope de 30 s.
+        self.runner.script[first.thread_id] = [running(f"t{index}") for index in range(100)]
+        self.clock.sleep(31.0)
+        scheduler.cycle()
+        escalated = self.task("W2-NA-01:coder")
+        self.assertEqual(escalated.state, "ESCALATED")
+        self.assertIn("timeout", escalated.last_error)
+        self.assertIn(first.pool_slot, self.pool.quarantined())
+        # El slot se libera al instante: el siguiente arranca en otro worktree.
+        second = self.task("W2-NA-02:coder")
+        self.assertEqual(second.state, "RUNNING")
+        self.assertNotEqual(second.pool_slot, first.pool_slot)
+        err = self.root / ws.ESCALATION_DIR / "W2-NA-01__coder.err"
+        self.assertTrue(err.is_file())
+        self.assertTrue((self.root / ws.ESCALATION_DIR / "W2-NA-01__coder.diff").is_file())
+        self.assertIn("timeout", err.read_text(encoding="utf-8"))
+        # Cuando el hilo colgado por fin queda ocioso, el worktree vuelve al pool.
+        self.runner.script[first.thread_id] = [ws.ThreadStatus(state="done")]
+        scheduler.cycle()
+        self.assertNotIn(first.pool_slot, self.pool.quarantined())
+
+    def test_idle_sin_actividad_escala(self) -> None:
+        self.add(self.coder("W2-NA-01"))
+        scheduler = self.make(task_timeout=10_000.0, idle_timeout=60.0)
+        scheduler.cycle()
+        self.clock.sleep(30.0)
+        scheduler.cycle()
+        self.assertEqual(self.task("W2-NA-01:coder").state, "RUNNING")
+        self.clock.sleep(61.0)
+        scheduler.cycle()
+        task = self.task("W2-NA-01:coder")
+        self.assertEqual(task.state, "ESCALATED")
+        self.assertIn("idle", task.last_error)
+        self.assertEqual(len(self.pool.quarantined()), 1)
+
+    def test_pool_repone_si_la_cuarentena_lo_agota(self) -> None:
+        for name in self.pool.names():
+            self.pool.quarantine(name, "hilo-colgado", "x")
+        self.assertEqual(self.pool.acquire(set()), "wt-2c-15")
+        self.assertIn("wt-2c-15", self.pool.names())
+
+
+class BackoffTest(SchedulerTestCase):
+    def test_429_backoff_por_tarea_sin_pausa_global(self) -> None:
+        hits: list[str] = []
+
+        def hook(title: str):
+            if title.startswith("W2-NA-01") and not hits:
+                hits.append(title)
+                return rq.AgentRun(ok=False, exit_code=1, output="HTTP 429 Too Many Requests")
+            return None
+
+        self.runner.start_hook = hook
+        self.add(self.coder("W2-NA-01"), self.coder("W2-NA-02"))
+        scheduler = self.make(backoff_base=30.0)
+        scheduler.cycle()
+        scheduler.cycle()
+        limited, other = self.task("W2-NA-01:coder"), self.task("W2-NA-02:coder")
+        self.assertEqual(limited.state, "READY")
+        self.assertEqual((limited.rate_limit_hits, limited.attempts), (1, 0))
+        self.assertGreater(limited.not_before, self.clock())
+        self.assertEqual(other.state, "RUNNING", "un 429 de una tarea no pausa a las demás")
+        self.clock.sleep(31.0)
+        scheduler.cycle()
+        self.assertEqual(self.task("W2-NA-01:coder").state, "RUNNING")
+
+    def test_reintento_que_no_mueve_la_rama_no_es_entrega(self) -> None:
+        branch = "wave-2c/W2-NA-01/coder"
+        self.git.delivered.add(branch)  # ya tenía commits del intento anterior
+        self.add(self.coder("W2-NA-01", attempts=1, feedback="corrige x"))
+        scheduler = self.make()
+        scheduler.cycle()
+        task = self.task("W2-NA-01:coder")
+        self.assertEqual(task.launch_head, f"{branch}@d")
+        self.assertIn("corrige x", self.runner.started[0]["prompt"] + task.feedback)
+        self.runner.script[task.thread_id] = [ws.ThreadStatus(state="done")]
+        scheduler.cycle()
+        task = self.task("W2-NA-01:coder")
+        # Cuenta como fallo (intento 2) y, como hay slot, se relanza en el mismo ciclo.
+        self.assertEqual((task.state, task.attempts, len(self.runner.started)), ("RUNNING", 2, 2))
+        # Si el agente sí commitea, la rama se mueve y es entrega.
+        thread = self.task("W2-NA-01:coder").thread_id
+        self.git.heads[branch] = "nuevo-sha"
+        self.runner.script[thread] = [ws.ThreadStatus(state="done")]
+        scheduler.cycle()
+        self.assertEqual(self.task("W2-NA-01:coder").state, "VERIFYING")
+
+    def test_hilo_fallido_por_rate_limit_hace_backoff(self) -> None:
+        self.add(self.coder("W2-NA-01"))
+        scheduler = self.make()
+        scheduler.cycle()
+        thread = self.task("W2-NA-01:coder").thread_id
+        self.runner.script[thread] = [ws.ThreadStatus(state="failed", error="rate limit exceeded")]
+        scheduler.cycle()
+        task = self.task("W2-NA-01:coder")
+        self.assertEqual((task.state, task.rate_limit_hits, task.attempts), ("READY", 1, 0))
+
+
+class FakeMerger:
+    """Merger de mentira: devuelve resultados guionizados y mide la concurrencia."""
+
+    def __init__(self, results=None, delay: float = 0.0):
+        self.results = list(results or [])
+        self.delay = delay
+        self.active = 0
+        self.max_active = 0
+        self.units: list[str] = []
+        self._lock = threading.Lock()
+
+    def merge(self, unit, slot):
+        with self._lock:
+            self.active += 1
+            self.max_active = max(self.max_active, self.active)
+            self.units.append(unit.key)
+        time.sleep(self.delay)
+        with self._lock:
+            self.active -= 1
+        return self.results.pop(0) if self.results else ws.MergeResult("merged", merged_sha="f" * 40)
+
+
+class MergeTest(SchedulerTestCase):
+    def verifying_pair(self, ticket: str) -> None:
+        self.git.delivered |= {f"wave-2c/{ticket}/coder", f"wave-2c/{ticket}/oracle"}
+        self.add(
+            self.coder(ticket, state="VERIFYING"),
+            self.coder(ticket, id=f"{ticket}:oracle", role="oracle", state="VERIFYING",
+                       branch=f"wave-2c/{ticket}/oracle"),
+        )
+
+    def test_unidad_de_ticket_y_followups_f2_f3(self) -> None:
+        self.verifying_pair("W2-NA-01")
+        merger = FakeMerger()
+        scheduler = self.make(merger=merger)
+        self.assertTrue(scheduler.merge_step())
+        self.assertEqual(merger.units, ["W2-NA-01@wave-2c/navarra"])
+        self.assertEqual(self.task("W2-NA-01:coder").state, "MERGED")
+        self.assertEqual(self.task("W2-NA-01:oracle").state, "MERGED")
+        auditor, fuzz = self.task("W2-NA-01:auditor"), self.task("W2-NA-01:fuzz")
+        self.assertEqual((auditor.phase, auditor.priority, auditor.state), ("F2", 3, "READY"))
+        self.assertEqual((fuzz.kind, fuzz.phase, fuzz.priority), ("mechanical", "F3", 3))
+        self.assertEqual(auditor.files_owned, ["docs/ticket_reports/W2-NA-01__auditor.json"])
+        scheduler.cycle()
+        self.assertEqual(self.task("W2-NA-01:fuzz").state, "VERIFYING")
+
+    def test_coder_solo_no_forma_unidad_sin_el_oracle(self) -> None:
+        self.git.delivered.add("wave-2c/W2-NA-01/coder")
+        self.add(self.coder("W2-NA-01", state="VERIFYING"),
+                 self.coder("W2-NA-01", id="W2-NA-01:oracle", role="oracle", state="RUNNING", pid=4242))
+        self.assertEqual(ws.mergeable_units(self.store.load()), [])
+
+    def test_rebase_fallido_vuelve_p0_rebase_only(self) -> None:
+        self.verifying_pair("W2-NA-01")
+        merger = FakeMerger([ws.MergeResult("rebase_failed", "conflicto en x", failed=["W2-NA-01:coder"])])
+        scheduler = self.make(merger=merger)
+        scheduler.merge_step()
+        coder, oracle = self.task("W2-NA-01:coder"), self.task("W2-NA-01:oracle")
+        self.assertEqual((coder.state, coder.priority, coder.rebase_only), ("READY", 0, True))
+        self.assertEqual(oracle.state, "VERIFYING")
+        self.add(self.coder("W2-NA-09"))
+        scheduler.cycle()
+        self.assertTrue(self.runner.started[0]["title"].startswith("W2-NA-01:coder"))
+        self.assertIn("(rebase)", self.runner.started[0]["title"])
+
+    def test_cruce_en_rojo_reintenta_y_luego_escala(self) -> None:
+        self.verifying_pair("W2-NA-01")
+        failure = ws.MergeResult("verify_failed", "rojo", feedback={"W2-NA-01:oracle": "recalcula"})
+        merger = FakeMerger([failure])
+        scheduler = self.make(merger=merger, max_retries=1)
+        scheduler.merge_step()
+        oracle = self.task("W2-NA-01:oracle")
+        self.assertEqual((oracle.state, oracle.attempts, oracle.feedback), ("READY", 1, "recalcula"))
+        self.assertEqual(self.task("W2-NA-01:coder").state, "VERIFYING")
+        with self.store.edit() as tasks:
+            tasks.get("W2-NA-01:oracle").state = "VERIFYING"
+        merger.results = [failure]
+        scheduler.merge_step()
+        oracle = self.task("W2-NA-01:oracle")
+        self.assertEqual(oracle.state, "ESCALATED")
+        self.assertTrue((self.root / ws.ESCALATION_DIR / "W2-NA-01__oracle.err").is_file())
+
+    def test_merge_secuencial_nunca_dos_a_la_vez(self) -> None:
+        for index in range(1, 5):
+            self.verifying_pair(f"W2-NA-{index:02d}")
+        merger = FakeMerger(delay=0.05)
+        scheduler = self.make(merger=merger, max_workers=1)
+        rival = threading.Thread(target=lambda: [scheduler.merge_step() for _ in range(4)])
+        rival.start()
+        snapshot = scheduler.run_loop(watch=False, max_cycles=200)
+        rival.join()
+        self.assertEqual(merger.max_active, 1)
+        self.assertEqual(scheduler.merge_max_concurrency, 1)
+        tickets = [unit for unit in merger.units if "@" in unit]
+        self.assertEqual(sorted(tickets), [f"W2-NA-{index:02d}@wave-2c/navarra" for index in range(1, 5)])
+        self.assertEqual(len(tickets), 4, "cada unidad se fusiona una sola vez")
+        # Los fuzz (F3) que crea cada fusión de F1 pasan por el mismo worker, de uno en uno.
+        self.assertEqual(sorted(unit for unit in merger.units if "@" not in unit),
+                         [f"W2-NA-{index:02d}:fuzz" for index in range(1, 5)])
+        merged = [task.id for task in snapshot if task.state == "MERGED" and task.role in ("coder", "oracle")]
+        self.assertEqual(len(merged), 8)
+
+
+class OrphanTest(SchedulerTestCase):
+    def test_recupera_huerfanos(self) -> None:
+        self.git.delivered |= {"b/entregada", "b/verificando"}
+        self.add(
+            self.coder("W2-NA-01", state="RUNNING", pid=999_999, thread_id="h1", branch="b/entregada"),
+            self.coder("W2-NA-02", state="RUNNING", pid=999_999, thread_id="h2", branch="b/vacia"),
+            self.coder("W2-NA-03", state="RUNNING", pid=999_999, thread_id="h3", branch="b/viva"),
+            self.coder("W2-NA-04", state="MERGING", pid=999_999, branch="b/verificando"),
+            self.coder("W2-NA-05", state="VERIFYING", branch="b/sin-entrega"),
+            self.coder("W2-NA-06", state="VERIFYING", branch="b/verificando"),
+        )
+        self.runner.script["h1"] = [ws.ThreadStatus(state="done")]
+        self.runner.script["h2"] = [ws.ThreadStatus(state="done")]
+        self.runner.script["h3"] = [running()]
+        scheduler = self.make(max_workers=1)
+        with self.store.edit() as tasks:
+            recovered = scheduler.recover_orphans(tasks)
+        states = {task.id.split(":")[0]: task.state for task in self.store.load()}
+        self.assertEqual(states["W2-NA-01"], "VERIFYING")
+        self.assertEqual(states["W2-NA-02"], "READY")
+        self.assertEqual(states["W2-NA-03"], "RUNNING")
+        self.assertEqual(self.task("W2-NA-03:coder").pid, 4242, "hilo vivo: adoptado")
+        self.assertEqual(states["W2-NA-04"], "VERIFYING")
+        self.assertEqual(states["W2-NA-05"], "READY")
+        self.assertEqual(states["W2-NA-06"], "VERIFYING")
+        self.assertNotIn("W2-NA-03:coder", recovered)
+
+
+class PlannerTest(SchedulerTestCase):
+    def write_fragment(self, directory: Path, tickets: list[dict], closing: str = "") -> None:
+        path = directory / "docs" / "wave2_backlog" / "navarra.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(fragment_payload("navarra", tickets, closing=closing)), encoding="utf-8")
+
+    def test_review_opus_approve_y_expansion(self) -> None:
+        planner = ws.Task(id="F0-navarra:planner", role="planner", ccaa="navarra", phase="F0",
+                          priority=0, state="READY", target_branch="wave-2c/navarra",
+                          branch="wave-2c/navarra/planner")
+        self.add(planner)
+        scheduler = self.make(merger=FakeMerger())
+        scheduler.cycle()
+        thread = self.task(planner.id).thread_id
+        self.git.delivered.add(planner.branch)
+        self.runner.script[thread] = [ws.ThreadStatus(state="done")]
+        scheduler.cycle()
+        self.assertEqual(self.task(planner.id).state, "REVIEW_OPUS")
+        self.assertFalse(scheduler.merge_step(), "sin aprobar no se fusiona")
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = rq.main(["--root", str(self.root), "tasks", "approve", planner.id])
+        self.assertEqual(code, 0)
+        self.assertEqual(self.task(planner.id).state, "VERIFYING")
+
+        tickets = [
+            ticket_payload("W2-NA-01", "Navarre_scale", "navarra"),
+            ticket_payload("W2-NA-02", "Navarre_minimum", "navarra"),
+            ticket_payload("W2-NA-03", "Navarre_tax_liability", "navarra"),
+        ]
+        for name in self.pool.names():
+            self.write_fragment(self.pool.path_of(name), tickets, closing="W2-NA-03")
+        self.assertTrue(scheduler.merge_step())
+        self.assertEqual(self.task(planner.id).state, "MERGED")
+        created = {task.id: task for task in self.store.load() if task.phase == "F1"}
+        self.assertEqual(len(created), 6)
+        coder = created["W2-NA-01:coder"]
+        self.assertEqual((coder.priority, coder.target_branch, coder.state), (1, "wave-2c/navarra", "BLOCKED"))
+        owned = [path for task in created.values() for path in task.files_owned]
+        self.assertEqual(len(owned), len(set(owned)), "files_owned disjuntos")
+        self.assertFalse(any(path.startswith(("clerk.toml", "docs/COVERAGE")) for path in owned))
+        closing = created["W2-NA-03:oracle"]
+        self.assertEqual(
+            sorted(closing.depends_on),
+            ["W2-NA-01:coder", "W2-NA-01:oracle", "W2-NA-02:coder", "W2-NA-02:oracle"],
+        )
+        scheduler.cycle()
+        self.assertEqual(self.task("W2-NA-01:coder").state, "RUNNING")
+
+    def test_expansion_con_ficheros_solapados_escala_el_planner(self) -> None:
+        first = ticket_payload("W2-NA-01", "Navarre_scale", "navarra")
+        second = ticket_payload("W2-NA-02", "Navarre_scale", "navarra")  # mismo módulo
+        planner = ws.Task(id="F0-navarra:planner", role="planner", ccaa="navarra", phase="F0",
+                          priority=0, state="VERIFYING", approved=True, target_branch="wave-2c/navarra",
+                          branch="wave-2c/navarra/planner")
+        self.git.delivered.add(planner.branch)
+        self.add(planner)
+        for name in self.pool.names():
+            self.write_fragment(self.pool.path_of(name), [first, second])
+        scheduler = self.make(merger=FakeMerger())
+        scheduler.merge_step()
+        task = self.task(planner.id)
+        self.assertEqual(task.state, "ESCALATED")
+        self.assertIn("no disjuntos", task.last_error)
+        self.assertFalse(any(item.phase == "F1" for item in self.store.load()))
+
+
+class TerritoryTest(SchedulerTestCase):
+    def test_rechaza_gipuzkoa_y_alava(self) -> None:
+        for args in (["add", "--planner", "alava"], ["add", "--planner", "gipuzkoa"]):
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                code = rq.main(["--root", str(self.root), "tasks", *args])
+            self.assertEqual(code, 2)
+            self.assertIn("luffy", err.getvalue())
+        self.assertEqual(self.store.load(), [])
+        # Una tarea metida a mano en el fichero tampoco se lanza nunca.
+        self.add(
+            ws.Task(id="x:planner", role="planner", ccaa="gipuzkoa", phase="F0", priority=0, state="READY"),
+            self.coder("W2-VI-01", ccaa="", state="READY"),
+            self.coder("W2-NA-01"),
+        )
+        scheduler = self.make()
+        scheduler.cycle()
+        self.assertEqual(self.task("x:planner").state, "ESCALATED")
+        self.assertEqual(self.task("W2-VI-01:coder").state, "ESCALATED")
+        self.assertEqual([call["title"].split(" · ")[0] for call in self.runner.started], ["W2-NA-01:coder"])
+
+    def test_f1_no_toca_indices(self) -> None:
+        bad = self.coder("W2-NA-01", files_owned=["clerk.toml"])
+        self.assertTrue(any("clerk.toml" in problem for problem in ws.task_problems(bad)))
+
+
+class StatusTest(SchedulerTestCase):
+    def test_status_json_compacto(self) -> None:
+        self.add(
+            self.coder("W2-NA-01"),
+            self.coder("W2-NA-02", state="BLOCKED", depends_on=["W2-NA-01:coder"]),
+            self.coder("W2-NA-03", state="ESCALATED", last_error="cruce rojo\nlínea 2"),
+            self.coder("W2-NA-04", state="MERGED"),
+            ws.Task(id="F0-bizkaia:planner", role="planner", ccaa="bizkaia", phase="F0", state="REVIEW_OPUS"),
+        )
+        scheduler = self.make(max_workers=9)
+        scheduler.cycle()
+        data = json.loads((self.root / ws.STATUS_FILE).read_text(encoding="utf-8"))
+        self.assertEqual(
+            set(data),
+            {"updated_at", "slots", "pool", "active", "ready", "blocked", "verifying",
+             "review_opus", "merged", "escalated", "post_merge_errors"},
+        )
+        self.assertEqual(data["slots"], {"max": 9, "busy": 1})
+        self.assertEqual(data["pool"], {"free": 13, "busy": 1, "quarantined": 0})
+        self.assertEqual(data["active"][0]["task"], "W2-NA-01:coder")
+        self.assertEqual((data["blocked"], data["merged"]), (1, 1))
+        self.assertEqual(data["review_opus"], ["F0-bizkaia:planner"])
+        self.assertEqual(data["escalated"], [{"task": "W2-NA-03:coder", "error_1_linea": "cruce rojo"}])
+        self.assertLess(len(json.dumps(data)), 2000)
+
+
+class LegacyTest(SchedulerTestCase):
+    def test_import_legacy_rescata_cross_checking_con_rama_buena(self) -> None:
+        build_repo(self.root, {"comunitat_valenciana": fragment_payload(
+            "comunitat_valenciana", [ticket_payload("W2-CV-10", "Valencia_home", "comunitat_valenciana")]
+        )})
+        state = rq.QueueState(path=self.root / "legacy.json")
+        stuck = state.ticket("W2-CV-10")
+        stuck.status = "CROSS_CHECKING"
+        stuck.coder_branch = "wave2/W2-CV-10/coder"
+        stuck.oracle_branch = "wave2/W2-CV-10/oracle"
+        state.ticket("W2-CV-11").status = "MERGED"
+        state.save()
+        self.git.delivered |= {"wave2/W2-CV-10/coder", "wave2/W2-CV-10/oracle-r2-r2"}
+        with self.store.edit() as tasks:
+            imported = ws.import_legacy(
+                self.root, state.path, tasks, overrides={("W2-CV-10", "oracle"): "wave2/W2-CV-10/oracle-r2-r2"},
+                base="main", run=self.git,
+            )
+        self.assertEqual(imported, ["W2-CV-10:coder", "W2-CV-10:oracle"])
+        oracle = self.task("W2-CV-10:oracle")
+        self.assertEqual((oracle.state, oracle.branch, oracle.phase), ("VERIFYING", "wave2/W2-CV-10/oracle-r2-r2", "P4"))
+        self.assertEqual(oracle.files_owned[0], "src/ccaa/tests/test_valencia_home_oracle.catala_en.md")
+        units = ws.mergeable_units(self.store.load())
+        self.assertEqual([unit.key for unit in units], ["W2-CV-10@main"])
+
+
+class RunnerTest(unittest.TestCase):
+    def test_start_sin_wait_y_fallback_con_worktree(self) -> None:
+        calls: list[list[str]] = []
+
+        def fake(argv, cwd, stdin=None, env=None):
+            calls.append(list(argv))
+            return CR(0, json.dumps({"threadId": "t-1"}))
+
+        runner = ws.T3PoolRunner(Path("/tmp"), run=fake)
+        run = runner.start(Path("/tmp"), "hola", title="x", thinking="high")
+        self.assertEqual(run.thread_id, "t-1")
+        self.assertNotIn("--wait", calls[0])
+        self.assertNotIn("--worktree", calls[0])
+        runner.start(Path("/tmp"), "hola", title="x", thinking="low", worktree_base="main", branch="b")
+        self.assertIn("--worktree", calls[1])
+        self.assertEqual(calls[1][calls[1].index("--branch") + 1], "b")
+
+    def test_clasifica_thread_show(self) -> None:
+        sample = {"thread": {"status": "running", "activeRunId": "r", "updatedAt": "u", "itemCount": 3},
+                  "messages": [], "error": None}
+        self.assertTrue(ws.classify_thread(sample).busy)
+        sample["thread"]["status"] = "completed"
+        self.assertEqual(ws.classify_thread(sample).state, "done")
+        sample["thread"]["status"] = "failed"
+        sample["messages"] = [{"role": "assistant", "text": "429 Too Many Requests"}]
+        status = ws.classify_thread(sample)
+        self.assertEqual(status.state, "failed")
+        self.assertTrue(rq.RATE_LIMIT_RE.search(status.error))
+
+
+def git(cwd: Path, *argv: str) -> str:
+    result = subprocess.run(["git", *argv], cwd=cwd, text=True, capture_output=True, check=True,
+                            env={**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+                                 "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"})
+    return result.stdout.strip()
+
+
+class RealGitTestCase(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.base = Path(self._tmp.name)
+        self.root = self.base / "quod"
+        self.root.mkdir()
+        git(self.root, "init", "-q", "-b", "main")
+        git(self.root, "config", "user.name", "t")
+        git(self.root, "config", "user.email", "t@t")
+        self.ticket = ticket_payload("W2-NA-01", "Navarre_scale", "navarra")
+        build_repo(self.root, {"navarra": fragment_payload("navarra", [self.ticket])})
+        (self.root / ".gitignore").write_text("_target/\n", encoding="utf-8")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "base")
+
+    def tearDown(self) -> None:
+        subprocess.run(["git", "worktree", "prune"], cwd=self.root, capture_output=True)
+        self._tmp.cleanup()
+
+
+class PoolTest(RealGitTestCase):
+    def test_pool_init_idempotente_con_t3_falso(self) -> None:
+        log = self.base / "t3.log"
+        fake = self.base / "t3"
+        fake.write_text(f"#!/bin/sh\necho \"$@\" >> {log}\necho '{{\"id\":\"p\"}}'\n", encoding="utf-8")
+        fake.chmod(0o755)
+        pool = ws.WorktreePool(self.root, self.base / "quod-pool", size=3, t3=(str(fake),))
+        done, problems = pool.init()
+        self.assertEqual((done, problems), (["wt-2c-01", "wt-2c-02", "wt-2c-03"], []))
+        lines = log.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lines), 3)
+        self.assertIn("project add", lines[0])
+        self.assertIn("--title quod-pool-01", lines[0])
+        done, problems = pool.init()
+        self.assertEqual((done, problems), ([], []))
+        self.assertEqual(len(log.read_text(encoding="utf-8").splitlines()), 3, "no registra dos veces")
+        self.assertEqual(pool.names(), ["wt-2c-01", "wt-2c-02", "wt-2c-03"])
+        # Asignar echa la rama desde el target; devolver deja el worktree desacoplado y limpio.
+        ok, error = pool.assign("wt-2c-01", "wave-2c/W2-NA-01/coder", "main")
+        self.assertTrue(ok, error)
+        path = pool.path_of("wt-2c-01")
+        self.assertEqual(git(path, "branch", "--show-current"), "wave-2c/W2-NA-01/coder")
+        (path / "basura.txt").write_text("x", encoding="utf-8")
+        pool.release("wt-2c-01")
+        self.assertEqual(git(path, "branch", "--show-current"), "")
+        self.assertFalse((path / "basura.txt").exists())
+
+    def test_default_pool_dir_al_lado_del_repo(self) -> None:
+        self.assertEqual(ws.default_pool_dir(self.root), self.base / "quod-pool")
+
+
+class GitMergerTest(RealGitTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.pool = ws.WorktreePool(self.root, self.base / "quod-pool", size=2, mode="t3-worktree")
+        self.pool.init()
+        self.scripts: list[list[str]] = []
+
+        def run(argv, cwd, stdin=None, env=None):
+            argv = list(argv)
+            if argv[:1] == [sys.executable] or tuple(argv) == ws.SMOKE_COMMAND:
+                self.scripts.append(argv)
+                return CR(0, "ok")
+            return rq.run_command(argv, cwd, stdin, env)
+
+        self.merger = ws.GitMerger(
+            self.root, self.pool, run=run, log=lambda _m: None,
+            verify=lambda *a, **k: (True, ""),
+            cross=lambda *a, **k: {"ok": True},
+            closure=lambda worktree, ticket: [],
+        )
+
+    def branch(self, name: str, path: str, text: str) -> None:
+        git(self.root, "switch", "-q", "-c", name, "main")
+        (self.root / path).write_text(text, encoding="utf-8")
+        git(self.root, "commit", "-q", "-am", f"entrega {name}")
+        git(self.root, "switch", "-q", "main")
+
+    def unit(self) -> ws.MergeUnit:
+        tasks = [
+            ws.Task(id="W2-NA-01:coder", role="coder", ticket="W2-NA-01", ccaa="navarra",
+                    phase="P4", branch="wave-2c/W2-NA-01/coder", target_branch="main", state="MERGING"),
+            ws.Task(id="W2-NA-01:oracle", role="oracle", ticket="W2-NA-01", ccaa="navarra",
+                    phase="P4", branch="wave-2c/W2-NA-01/oracle", target_branch="main", state="MERGING"),
+        ]
+        return ws.MergeUnit("W2-NA-01@main", tasks)
+
+    def test_fusiona_ticket_y_avanza_el_target(self) -> None:
+        self.branch("wave-2c/W2-NA-01/coder", self.ticket["target_file"], "código\n")
+        self.branch("wave-2c/W2-NA-01/oracle", self.ticket["oracle_test_file"], "oracle\n")
+        before = git(self.root, "rev-parse", "main")
+        result = self.merger.merge(self.unit(), "wt-2c-01")
+        self.assertEqual(result.status, "merged", result.error)
+        self.assertNotEqual(git(self.root, "rev-parse", "main"), before)
+        self.assertEqual((self.root / self.ticket["target_file"]).read_text(encoding="utf-8"), "código\n")
+        ran = [" ".join(argv[1:2]) for argv in self.scripts if argv[0] == sys.executable]
+        self.assertIn("scripts/check_boundaries.py", ran)
+        self.assertIn("scripts/integrate_wave2.py", ran)
+        self.assertIn("scripts/generate_symbol_index.py", ran)
+
+    def test_rebase_en_conflicto(self) -> None:
+        self.branch("wave-2c/W2-NA-01/coder", self.ticket["target_file"], "código del coder\n")
+        self.branch("wave-2c/W2-NA-01/oracle", self.ticket["oracle_test_file"], "oracle\n")
+        (self.root / self.ticket["target_file"]).write_text("otra cosa en main\n", encoding="utf-8")
+        git(self.root, "commit", "-q", "-am", "main se mueve")
+        result = self.merger.merge(self.unit(), "wt-2c-01")
+        self.assertEqual(result.status, "rebase_failed")
+        self.assertEqual(result.failed, ["W2-NA-01:coder"])
+
+    def test_feedback_del_oracle_aislado(self) -> None:
+        typed = rq.build_ticket(self.ticket, {"path": "docs/wave2_backlog/navarra.json"})
+        unit = self.unit()
+        verdict = rq.Verdict(coder=["falla tu módulo"], oracle=[])
+        self.assertEqual(set(self.merger._feedback(typed, unit, verdict)), {"W2-NA-01:coder"})
+        verdict = rq.Verdict(oracle=[f"tu caso 3 diverge de {self.ticket['target_file']}"])
+        feedback = self.merger._feedback(typed, unit, verdict)
+        self.assertNotIn(self.ticket["target_file"], feedback["W2-NA-01:oracle"])
+
+
+if __name__ == "__main__":
+    unittest.main()
