@@ -12,7 +12,7 @@ lanzado todavía: el arranque es el Paso 0 y el Paso 4.
 
 | Máquina | Rama base | Comunidades | Ticket | Demonio | Opus |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `dev-machine` | `main` | Navarra (`navarra`) + Bizkaia (`bizkaia`) | `W2-NA-*`, `W2-BI-*` | `--ccaa navarra bizkaia` | **Opus-dev** |
+| `dev-machine` | `main` (territorios en `wave-2c/navarra`, `wave-2c/bizkaia`) | Navarra (`navarra`) + Bizkaia (`bizkaia`) | `W2-NA-*`, `W2-BI-*` | `tasks run --watch --max-workers 9` (§4 bis) | **Opus-dev** |
 | `luffy` | `feat/wave2c-luffy` | Gipuzkoa (`gipuzkoa`) + Álava (`alava`) | `W2-SS-*`, `W2-VI-*` | `--ccaa gipuzkoa alava` | **Opus-luffy** |
 
 Siglas de ticket (`W2-<sigla>-NN`, únicas en todos los fragmentos, ver `AGENTS.md` §5.1): `NA`
@@ -106,7 +106,10 @@ Ninguna cola arranca hasta que los cuatro fragmentos estén congelados y cablead
 
 ## 4. Arrancar el demonio continuo (comandos exactos)
 
-`dev-machine` (dueño de `main`, Navarra + Bizkaia):
+En `dev-machine` el bucle mecánico es el **scheduler de tareas** del §4 bis; el bloque siguiente
+queda como alternativa (modo por tickets, mismo script) por si hubiera que volver a él.
+
+`dev-machine` (dueño de `main`, Navarra + Bizkaia), modo por tickets:
 
 ```bash
 cd ~/quod
@@ -167,6 +170,59 @@ Detalles que conviene tener a mano:
 - **Otro proveedor.** Por defecto usa el proveedor de Mistral Vibe; con OpenCode Go,
   `--provider opencode --model opencode-go/deepseek-v4.1-flash --effort-option variant`.
 
+## 4 bis. `dev-machine`: scheduler de tareas (9 agentes continuos)
+
+En `dev-machine` el demonio por tickets (§4) se sustituye por el **scheduler de tareas**
+(`run_wave2_queue.py tasks`, código en `scripts/wave2c_scheduler.py`). La diferencia de fondo es la
+unidad: el modo por tickets reserva Coder + Oracle a la vez (`--max-workers 18` = 9 tickets) y
+espera a los dos; `tasks` programa **tareas** sueltas y `--max-workers 9` son exactamente 9 agentes
+vivos. El modo por tickets no cambia y sigue siendo el de `luffy` (§4).
+
+### Arranque (comandos exactos)
+
+```bash
+cd ~/actualizar-ramas/quod
+# 1. Una vez: los 14 worktrees del pool en ../quod-pool/wt-2c-01..14, registrados como proyectos
+#    de T3 (`t3 project add <ruta> --title quod-pool-NN`). Idempotente: repetirlo no duplica nada.
+python3 scripts/run_wave2_queue.py tasks pool init
+# 2. Rescate de lo que la cola por tickets dejó atascado (W2-CV-10: su Oracle bueno es r2-r2).
+python3 scripts/run_wave2_queue.py tasks import-legacy _target/wave2_queue_state_cv.json \
+  --branch W2-CV-10:oracle=wave2/W2-CV-10/oracle-r2-r2
+# 3. Los Planners de F0 (P0) y el backfill P4 que toque (HANDOFF_2C.md §3).
+python3 scripts/run_wave2_queue.py tasks add --planner navarra
+python3 scripts/run_wave2_queue.py tasks add --planner bizkaia
+python3 scripts/run_wave2_queue.py tasks add --ticket W2-LR-15
+# 4. El scheduler, continuo.
+QUOD_CLERK_SLOTS=2 python3 scripts/run_wave2_queue.py tasks run --confirm --watch --max-workers 9
+```
+
+`--max-workers` vale delante o detrás de `tasks run`; **dilo siempre** (el valor por defecto del
+script es 12, el de la cola por tickets).
+
+### Qué hace
+
+| Pieza | Comportamiento |
+| :--- | :--- |
+| Fichero de tareas | `_target/wave_2c_dev.json`, releído en cada ciclo; toda escritura es leer-modificar-escribir bajo `flock` (`.lock` hermano) y `os.replace`. Opus puede `tasks add` / `approve` / `retry` en caliente. |
+| Estados | `BLOCKED` → `READY` → `RUNNING` → `VERIFYING` → (`REVIEW_OPUS`, solo Planner) → `MERGING` → `MERGED`; `ESCALATED`. |
+| Prioridad | Sin barreras ni `wait_all`: cada slot libre lo ocupa la `READY` de menor `priority` (desempate FIFO). P0 `F0` y `rebase_only` · P1 `F1` Navarra · P2 `F1` Bizkaia (rellena lo que Navarra no ocupa) · P3 `F2` auditor y `F3` fuzz (se crean solos al fusionarse su `F1`) · P4 backfill (`target_branch: main`). |
+| Ramas | `F0`/`F1`/`F2`/`F3` de cada territorio van a `wave-2c/navarra` o `wave-2c/bizkaia` (se crean desde `main` la primera vez); cada tarea trabaja en `wave-2c/<ticket>/<rol>`. |
+| Lanzamiento | `t3 thread start <worktree del pool> -` **sin** `--wait` ni `--worktree`; `STAGGER_SEC = 4` entre lanzamientos (`--stagger`). El estado se sondea con `t3 thread show <id> --json`. |
+| Timeouts | `TASK_TIMEOUT_SEC = 900` (`--task-timeout`) e `IDLE_TIMEOUT_SEC = 240` sin cambios en el hilo (`updatedAt`, `itemCount`) ni en el worktree (`HEAD`, `git status`) (`--idle-timeout`). `t3` v0.1.15 no tiene interrupt por CLI: la tarea pasa a `ESCALATED`, el slot se libera al instante y el worktree queda en **cuarentena** hasta que su hilo esté ocioso; si la cuarentena agota el pool, se repone uno nuevo (`wt-2c-15`…, hasta 6 de más). |
+| Reintentos | `MAX_RETRIES = 2` (`--task-max-retries`): más de 2 fallos → `ESCALATED`. Un 429 / rate limit no gasta intento: backoff exponencial **de esa tarea** (30 s, 60 s… hasta 600 s), nunca pausa global. Un reintento que no mueve la rama no cuenta como entrega. |
+| Pool | 14 worktrees persistentes, desacoplados de los slots. Al asignar: `git switch` a la rama de la tarea (o `-C <rama> <target>`), con `git clean -fdx` que respeta `_build`, `_target/nix-bin`, `.direnv` y `result`; al devolver, desacoplado en la base. Fallback `--pool-mode t3-worktree`: `t3 thread start --worktree <base> --branch <rama>` y pool lógico de 14 plazas. |
+| `merge_worker` | Un único hilo, una unidad cada vez. Unidad = ticket (Coder + Oracle los dos en `VERIFYING`) o tarea suelta (auditor, Planner aprobado, fuzz, `cross_check`). Pasos: rebase de cada rama sobre su `target_branch` en un worktree del pool → `verify-scope --base <target>` → `cross_check_wave2.py` → `check_boundaries.py` → smoke `clerk typecheck` global (con `scripts/clerk_slot.sh`) → fast-forward del target → `integrate_wave2.py <ticket>` + `generate_symbol_index.py` (tras un Planner, `wire_wave2.py <ccaa>`) con su commit en el target. |
+| Fallos de merge | Rebase en conflicto → la tarea vuelve a `READY` con `priority 0` y `rebase_only` (un agente que solo rebasa y resuelve dentro de sus `files_owned`). Cruce en rojo → *feedback* del `judge` (el del Oracle pasa por `oracle_feedback` y `assert_oracle_isolation`) y reintento hasta `MAX_RETRIES`. Cada `ESCALATED` deja `_target/wave2c_escalations/<tarea>.diff` y `<tarea>.err` (error de una línea). |
+| Planner | Al terminar pasa a `REVIEW_OPUS`. `tasks approve F0-<ccaa>:planner` lo manda al `merge_worker`, que lo fusiona, corre `wire_wave2.py <ccaa>` y lo **expande** en tareas F1 (Coder + Oracle por ticket) con `files_owned` disjuntos; ninguna F1 puede tocar `clerk.toml` ni los índices. |
+| Territorio | Toda tarea de `gipuzkoa`, `alava`, `W2-SS-*` o `W2-VI-*` se rechaza (`tasks add` sale con 2; una metida a mano queda `ESCALATED` sin lanzarse). |
+| Huérfanos | Al arrancar y en cada ciclo de `--watch`: `RUNNING` sin hilo vivo → `VERIFYING` si su rama ya tiene la entrega (o `REVIEW_OPUS` si es un Planner), si no `READY`; un hilo que sigue vivo se adopta; `MERGING` → `VERIFYING`. Un solo `tasks run` por checkout (`_target/wave2c_scheduler.lock`). |
+| Status | `_target/wave2c_status.json`, reescrito en cada ciclo: `updated_at`, `slots` {max, busy}, `pool` {free, busy, quarantined}, `active` [{task, role, elapsed_s}], `ready`, `blocked`, `verifying`, `review_opus`, `merged`, `escalated` [{task, error_1_linea}] y `post_merge_errors`. Es lo único que lee Opus-dev; `tasks status` imprime lo mismo. |
+
+Dependencias que no están en esta rama: los slugs forales en `scripts/orchestrate_wave2.py` (sin
+ellos `verify-scope <ccaa> --role planner` y el prompt del Planner rechazan `navarra`/`bizkaia`) y
+`build_auditor_prompt` con el rol `auditor` en `verify-scope`. Mientras falten, la tarea afectada
+queda `ESCALATED` con el motivo exacto en su `.err`.
+
 ## 5. Prompts listos para copiar y pegar
 
 ### 5.1 Hilo de Opus-dev (dueño de `main`, Navarra + Bizkaia)
@@ -175,10 +231,10 @@ Detalles que conviene tener a mano:
 Eres Opus-dev: el único dueño de `main` en la Oleada 2C de Quod (regímenes forales).
 
 TERRITORIO: Navarra (`navarra`, tickets W2-NA-*) y Bizkaia (`bizkaia`, W2-BI-*). Nada más.
-El demonio `scripts/run_wave2_queue.py --watch` corre en `dev-machine` con
-`--ccaa navarra bizkaia --base main --max-workers 8 --watch --auto-merge --cleanup-worktrees
---auto-push-every 6`: es él quien lanza Coder y Oracle, corre el cruce ciego, reintenta, integra y
-empuja. Tú NO lanzas agentes, no relanzas tickets y no repites lo que hace el demonio: la cuota de
+El scheduler `scripts/run_wave2_queue.py tasks run --confirm --watch --max-workers 9` corre en
+`dev-machine` (§4 bis de `docs/WAVE2C_DUAL_OPUS.md`): es él quien lanza Planners, Coders, Oracles y
+auditores, corre el cruce ciego, reintenta, fusiona en `wave-2c/navarra` y `wave-2c/bizkaia` e
+integra. Su estado está en `_target/wave2c_status.json` (no leas logs largos). Tú NO lanzas agentes, no relanzas tickets y no repites lo que hace el demonio: la cuota de
 Claude Max / Mistral Vibe es compartida con la otra máquina y es el recurso escaso.
 
 TUS TRES TRABAJOS, en este orden:
@@ -187,11 +243,11 @@ TUS TRES TRABAJOS, en este orden:
    ≤3 artículos, y texto literal contra `sources/ccaa/2026/<ccaa>/`. Si un fragmento no se sostiene,
    se recongela antes de que su ticket se lance: no se "arregla" el código para que cuadre con una
    spec floja.
-2. Resolver los `ESCALATE_OPUS` del alcance: lee `_target/wave2_escalations/<ticket>.md` y decide con
-   el BOE delante si la divergencia es del Coder, del Oracle o del Planner. Lo que sea criterio
-   jurídico va a `docs/ADR/ADR_2C_navarra_bizkaia.md`, fechado y con el texto que lo sostiene. Si hay
-   que reencolar, pon el ticket en `PENDING` en `_target/wave2_queue_state.json`: el demonio lo ve en
-   el ciclo siguiente.
+2. Resolver los `ESCALATED` del status: lee `_target/wave2c_escalations/<tarea>.err` (y su
+   `.diff`) y decide con el BOE delante si la divergencia es del Coder, del Oracle o del Planner. Lo
+   que sea criterio jurídico va a `docs/ADR/ADR_2C_navarra_bizkaia.md`, fechado y con el texto que
+   lo sostiene. Para reencolar: `tasks retry <tarea>`; para un Planner revisado:
+   `tasks approve F0-<ccaa>:planner`. El scheduler lo ve en el ciclo siguiente.
 3. Cerrar el territorio: cuando Navarra y Bizkaia estén íntegras en `main`, ejecuta
    `python3 scripts/check_repo.py`, `python3 scripts/collect_reports.py --strict`,
    `python3 -m unittest discover -s scripts/tests` y el gate de Catala (`clerk typecheck`,
@@ -214,8 +270,8 @@ REGLAS QUE NO PUEDES SALTARTE (AGENTS.md §1 y §5):
 CUOTA: antes de lanzar un trabajo largo, pregúntate si el demonio ya lo va a hacer. Un ticket
 bloqueado por `depends_on` no se desbloquea a mano: lo detecta el demonio.
 
-Empieza confirmando en una línea el estado del demonio (`python3 scripts/run_wave2_queue.py status`)
-y qué es lo siguiente que te toca de los tres trabajos.
+Empieza confirmando en una línea el estado del scheduler (`python3 scripts/run_wave2_queue.py tasks
+status`) y qué es lo siguiente que te toca de los tres trabajos.
 ```
 
 ### 5.2 Hilo de Opus-luffy (dueño de `feat/wave2c-luffy`, Gipuzkoa + Álava)
