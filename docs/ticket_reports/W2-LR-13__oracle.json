@@ -1,0 +1,97 @@
+{
+  "ticket_id": "W2-LR-13",
+  "role": "oracle",
+  "module": "LaRioja_agrarian_and_celiac_deductions",
+  "thresholds_verified": [
+    "$100.00",
+    "$250.00"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "32.19",
+      "summary": "El art. 32.19 no fija porcentaje: se deduce el 100 % de las cuotas pagadas, acotado por el tope. Fórmula probada: max($0.00, min(fees_paid, $100.00 × contributors_meeting_requirements)).",
+      "adr": null
+    },
+    {
+      "article": "32.19",
+      "summary": "El tope de 100 euros es «por cada uno de los contribuyentes que cumplan los requisitos» en tributación conjunta: se multiplica por el número de contribuyentes con derecho y no se reparte ni se prorratea. El caso Joint_Single_Below_With_Two_Contributors (50,00 pagados con dos contribuyentes → $50.00, no $25.00) separa las dos lecturas.",
+      "adr": null
+    },
+    {
+      "article": "32.19",
+      "summary": "Suelo $0 en la deducción: una cuota pagada negativa (-$500.00) no puede producir una deducción negativa.",
+      "adr": "003 §4.1"
+    },
+    {
+      "article": "32.20",
+      "summary": "250 euros por cada persona integrante de la unidad familiar con la enfermedad acreditada; la acreditación llega ya decidida por el llamador en celiac_condition_certified y el módulo no interpreta el certificado médico de la letra d).",
+      "adr": null
+    },
+    {
+      "article": "32.20.c",
+      "summary": "El reparto por partes iguales se arrastra en decimal (250,00 ÷ n) y la conversión a money es única al sumar la lista: 2 × (250,00 ÷ 3) = 166,666666… → $166.67, no 83,33 + 83,33 = 166,66. Los casos Two_Members_Shared_By_Three, Three_And_Seven_Shared y Eight_Members_Shared_By_Three separan una sola conversión de dos.",
+      "adr": "003 §3.d"
+    },
+    {
+      "article": "32.20.c",
+      "summary": "El divisor taxpayers_sharing_deduction se blinda con Integer.max of (n, 1): a 0 se comporta como un contribuyente ($250.00) y a -2 tampoco produce un importe negativo por divisor negativo.",
+      "adr": "003 §3.e.2"
+    },
+    {
+      "article": "32.20.a",
+      "summary": "No hay escala autonómica ni columna «cuota íntegra» en este módulo: los dos scopes son deducciones sobre una cuota que llega resuelta, así que las fronteras se prueban sobre el tope de 100 euros y sobre el cociente de 250 euros, no sobre tramos.",
+      "adr": null
+    },
+    {
+      "article": "32.19 y 32.20",
+      "summary": "Ninguno de los dos preceptos declara incompatibilidades ni prevalencias entre supuestos, de modo que no hay cadena de label/exception que probar: los dos scopes son independientes y acumulables.",
+      "adr": null
+    },
+    {
+      "article": "32.19",
+      "summary": "La certificación de la organización profesional agraria («justificación documental mediante certificación») es una precondición del llamador: la metadata congelada no recibe ese documento y el scope solo ve el importe pagado.",
+      "adr": "003 §2"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "32.19",
+      "summary": "El backlog declara la clase de borde boundary_dates para este ticket, pero la metadata congelada no recibe ninguna fecha: ni el art. 32.19 ni el art. 32.20 tienen una entrada de tipo date (las fechas de emisión y diagnóstico del certificado del art. 32.20.d y el cierre anual de la certificación del art. 32.19 se resuelven en el llamador). No he inventado un campo de fecha que contradiga la spec: la evidencia de la clase queda documentada en el apartado 8 del fichero de tests y no ejecutada. Falta que el Planner retire boundary_dates de edge_classes en la próxima revisión del fragmento, o que declare los campos de fecha.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.19",
+      "summary": "contributors_meeting_requirements está en zero_divisor_fields, pero el precepto lo usa como multiplicador del tope, no como divisor. Con 0 (fuera de la precondición >= 1) la lectura literal da tope 0,00 y deducción $0.00 (caso Zero_Contributors), mientras que aplicar el blindaje Integer.max of (n, 1) daría $100.00. Las dos lecturas son defendibles y solo discrepan fuera de contrato: conviene que la spec diga si el blindaje alcanza también a este campo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.20",
+      "summary": "El art. 32.20.c distribuye el importe «por partes iguales» entre los contribuyentes con derecho por la misma persona, pero la metadata congela una sola entrada por persona con el recuento taxpayers_sharing_deduction y no el importe ya repartido. Si el llamador declarara un recuento superior al real, el módulo repartiría de más sin poder detectarlo: la coherencia del recuento es responsabilidad de la capa de entrada y conviene dejarlo escrito en la spec.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.07
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-13 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
