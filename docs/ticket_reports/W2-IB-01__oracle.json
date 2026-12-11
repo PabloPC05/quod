@@ -1,0 +1,107 @@
+{
+  "ticket_id": "W2-IB-01",
+  "role": "oracle",
+  "module": "BalearicIslands_scale",
+  "thresholds_verified": [
+    "$0",
+    "$10,000.00",
+    "$18,000.00",
+    "$30,000.00",
+    "$48,000.00",
+    "$70,000.00",
+    "$90,000.00",
+    "$120,000.00",
+    "$175,000.00",
+    "9 %",
+    "11,25 %",
+    "14,25 %",
+    "17,50 %",
+    "19 %",
+    "21,75 %",
+    "22,75 %",
+    "23,75 %",
+    "24,75 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "1",
+      "summary": "La escala del art. 1 se transcribe como lista de nueve tramos (cortes en 10.000, 18.000, 30.000, 48.000, 70.000, 90.000, 120.000 y 175.000, tipos del 9 % al 24,75 %) y se contrasta en cada límite con la columna «Cuota íntegra» del BOE: 900,00 / 1.800,00 / 3.510,00 / 6.660,00 / 10.840,00 / 15.190,00 / 22.015,00 / 35.077,50, todas exactas en céntimos.",
+      "adr": "003"
+    },
+    {
+      "article": "74.1.1.º y 74.1.2.º",
+      "summary": "La cuota de la base general es la resta de dos importes de escala: escala(base) menos escala(parte de la base correspondiente al mínimo). Con el mínimo de 5.550,00 del art. 57.1 la minoración es 5.550,00 × 9 % = 499,50, y en la escala del ahorro 5.550,00 × 9,5 % = 527,25. La resta no vuelve a redondear porque sus dos términos son importes legales.",
+      "adr": "003"
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio general autonómico se prueba como fracción en [0, 1] con cuatro decimales de fracción y Absent cuando la base liquidable general es cero (caso de la clase zero_divisor). Las bases elegidas no caen en un empate de redondeo: por eso 10.000,00 y 18.000,00 llevan un céntimo de más cuando se afirma el tipo.",
+      "adr": "003"
+    },
+    {
+      "article": "56.2",
+      "summary": "El reparto del mínimo se acota a la parte positiva de cada base: la base general negativa obra como base general nula y la parte del mínimo que no cabe en una base no excede su importe. Los casos de frontera son base general 5.549,99 (resto 0,01), base del ahorro menor que el resto (1.000 / 2.000 con mínimo 5.550) y las dos bases negativas.",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "Cadena de excepciones del art. 75 comprobada en sus tres escalones: la regla general del art. 74.1 prevalece si los hijos tienen derecho al mínimo por descendientes del art. 58, si las anualidades no son «inferiores» a la base liquidable general (igualdad incluida) o si no hay anualidades. Cuando aplica, la escala se aplica separadamente a las anualidades y al resto, la minoración usa el mínimo incrementado en 1.980 euros y la cuota se acota en $0.",
+      "adr": null
+    },
+    {
+      "article": "2",
+      "summary": "El mínimo autonómico de referencia es 5.550,00 euros (mínimo general del art. 57.1 LIRPF, que el art. 2 no incrementa) y 6.815,00 euros para el contribuyente de 66 años del caso de control del ADR 007 §4 (5.550,00 + 1.265,00). La diferencia entre las dos lecturas es visible en las escalas: escala(6.815,00) = 613,35 frente a escala(7.370,00) = 663,30.",
+      "adr": "007"
+    },
+    {
+      "article": "76",
+      "summary": "La escala del ahorro es la tabla del texto estatal fijado (5 tramos del 9,5 % al 15 %, cuotas 570,00 / 5.190,00 / 22.440,00 / 35.940,00), porque el art. 76 no es competencia autonómica; se prueba en los cuatro límites y en el tramo «En adelante» y se minora con la parte del mínimo en la base del ahorro.",
+      "adr": null
+    },
+    {
+      "article": "73",
+      "summary": "La cuota íntegra autonómica es la suma de las dos cuotas ya calculadas, sin minoraciones cruzadas ni redondeo adicional; cada sumando se afirma por separado en todos los casos del scope, además del total.",
+      "adr": null
+    },
+    {
+      "article": "74.1 y 76.1",
+      "summary": "Redondeo por operación de money: cada producto de la escala redondea al céntimo y la cuota es la suma de importes ya redondeados. En la tabla del art. 1 todas las amplitudes son euros enteros y todos los tipos dan céntimos exactos, así que la cuota coincide al céntimo con el BOE; fuera de los límites un exceso de $0.01 aporta como mucho 0,002475 euros, de modo que u-0.01, u y u+0.01 dan la misma cuota.",
+      "adr": "003"
+    },
+    {
+      "article": "74.1.2.º",
+      "summary": "El par (regional_personal_and_family_allowance, regional_minimum_in_general_base) es una precondición del llamador: los casos lo aportan coherente (la parte en la base general igual al mínimo cuando la base lo alcanza y a la base cuando no) y el módulo no lo corrige.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "74.2",
+      "summary": "La spec congela el tipo medio como fracción en [0, 1] y Absent solo «si la base liquidable general es cero», pero no dice qué devuelve con base liquidable general negativa, supuesto que el ticket sí declara con la clase negative_money: el cociente del art. 74.2 existe y es negativo, fuera del rango [0, 1] que la propia salida declara. Los tests de este cierre solo afirman la cuota con base negativa y dejan el tipo medio sin aserción. Falta una línea en ADR 003 §3.e.4 que extienda el Absent a la base negativa, coherente con ADR 003 §4 («una base general negativa equivale a no existe base liquidable general»).",
+      "severity": "media",
+      "needs_adr": true
+    },
+    {
+      "article": "74.2 y 75",
+      "summary": "Con anualidades por alimentos del art. 75, el art. 74.2 define el tipo medio sobre «la cuota obtenida por la aplicación de lo previsto en el apartado anterior», y el apartado 1 se aplica en ese supuesto con la especialidad del art. 75 (dos escalas y minoración por mínimo + 1.980). La spec no dice si regional_general_average_tax_rate usa esa cuota o la del art. 74.1 sin la especialidad, y la diferencia es material (en el caso de base 40.000,00 con anualidades de 10.000,00: 3.732,30 frente a 4.760,50 de numerador). Los tests no afirman el tipo medio en los casos del art. 75 hasta que se decida.",
+      "severity": "media",
+      "needs_adr": true
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-01 --role oracle --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
