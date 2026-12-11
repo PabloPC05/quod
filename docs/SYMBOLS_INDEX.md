@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5392 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5393 |
 
 ## 1. Resumen por módulo
 
@@ -5473,7 +5473,7 @@ Dependencias: `Fiscal_types`, `Murcia_scale`
 
 - entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
 - internos: `article_68_half_of_deductions` (decimal), `regional_deductions_total` (decimal), `regional_net_tax_liability_before_floor` (money), `total_deductions` (decimal)
-- sub-scopes: —
+- sub-scopes: `gross_tax_scope` (scope `Murcia_scale.MurciaGrossTax`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_gross_tax` (money), `regional_net_tax_liability` (money), `regional_personal_and_family_allowance` (money), `regional_savings_gross_tax` (money)
 
 ### `Murcia_transitional_housing_deductions` — `src/ccaa/2026/murcia/murcia_transitional_housing_deductions.catala_en.md`
