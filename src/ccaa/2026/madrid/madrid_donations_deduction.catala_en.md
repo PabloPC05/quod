@@ -117,8 +117,12 @@ scope MadridDonationsDeduction:
   # comparación se hacen en `money`, que no redondea (ADR 003 §3.b); la base se acota en cero porque
   # el apartado 3 la quiere un porcentaje de una base liquidable que no puede ser negativa
   # (ADR 003 §4.1, nota 7).
+  # Cada clase de donativo se acota en `$0` antes de sumarla: un donativo negativo está fuera de
+  # contrato y no puede restar del que sí lo es (ADR 003 §4.1 y §4.4).
   definition donations_base equals
-    let donated_amount equals donations_to_foundations + donations_to_sports_clubs in
+    let donated_amount equals
+          (Money.max of $0, donations_to_foundations)
+          + (Money.max of $0, donations_to_sports_clubs) in
     Decimal.max of 0.00,
       (decimal of (Money.min of donated_amount, donations_base_limit))
 

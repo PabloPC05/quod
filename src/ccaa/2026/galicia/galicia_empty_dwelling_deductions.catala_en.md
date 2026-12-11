@@ -253,7 +253,9 @@ scope GaliciaEmptyDwellingLeaseDeduction:
   # inmuebles radicados en Galicia que se destinen al arrendamiento de vivienda». La suma de cuantías
   # legales es exacta en `money` —un entero por 500, sin fracción de céntimo— y es el importe que el
   # apartado 2 manda prorratear (nota 4).
-  definition deduction_before_share equals $500.00 * (decimal of vacant_dwellings_leased)
+  # El número de viviendas se acota en `0` —una cuenta negativa está fuera de contrato— antes de
+  # multiplicarlo por los 500 euros (ADR 003 §4.1 y §4.4).
+  definition deduction_before_share equals $500.00 * (decimal of (Integer.max of (vacant_dwellings_leased, 0)))
 
   # Regla general del art. 5.Veintitrés: la deducción exige los requisitos del apartado 3 —y del
   # apartado 4 para la duración del arrendamiento— que el llamador acredita en `requirements_met`
@@ -276,5 +278,7 @@ scope GaliciaEmptyDwellingLeaseDeduction:
   under condition requirements_met and monthly_rent <= $700
   consequence equals
     Money.max of $0,
-      (Money.min of ((deduction_before_share * ownership_share), regional_gross_tax))
+      (Money.min of (
+         (deduction_before_share * (Decimal.max of ownership_share, 0.0)),
+         regional_gross_tax))
 ```

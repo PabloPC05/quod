@@ -198,11 +198,13 @@ scope MadridNewEntityInvestmentDeduction:
   # redondear— para que el grupo se convierta a `money` una sola vez (ADR 003 §3.c.1 y §3.d.1). El
   # filtro reparte las inversiones entre los dos tipos y límites del precepto (decisión 2) y no
   # excluye ningún supuesto regulado: no hay `Conflict` que silenciar (AGENTS.md §1.2).
+  # El importe de cada inversión se acota en `0.00` —una inversión negativa está fuera de contrato—
+  # antes de multiplicarlo por el porcentaje y de sumarlo con las demás (ADR 003 §4.1 y §4.4).
   definition amount_per_investment equals
     map each investment among
       (list of investment among investments such that
          investment.requirements_met and not investment.university_or_research_entity) to
-      decimal of investment.investment_amount * 40%
+      (Decimal.max of (decimal of investment.investment_amount), 0.00) * 40%
 
   # Art. 15.1 a 15.5: la deducción es la suma de los dos tipos que el precepto dota de límite
   # propio. El del 40 por 100 se acota en 9.279,00 euros («El límite de deducción aplicable será de
@@ -216,16 +218,20 @@ scope MadridNewEntityInvestmentDeduction:
   # `docs/CATALA_1X_SPEC.md` §6.
   label new_entity_investment_deduction_art_15
   definition new_entity_investment_deduction equals
-    Money.max of $0, (
-      (Money.min of ($1.00 * (Decimal.sum of amount_per_investment)), $9,279.00)
-      + (Money.min of (
-           $1.00
-           * (Decimal.sum of (map each investment among
-                (list of investment among investments such that
-                   investment.requirements_met
-                   and investment.university_or_research_entity) to
-                decimal of investment.investment_amount * 50%)),
-           $12,372.00)))
+    let general_basket equals
+          Money.max of $0,
+            (Money.min of ($1.00 * (Decimal.sum of amount_per_investment)), $9,279.00) in
+    let research_basket equals
+          Money.max of $0,
+            (Money.min of (
+               $1.00
+               * (Decimal.sum of (map each investment among
+                    (list of investment among investments such that
+                       investment.requirements_met
+                       and investment.university_or_research_entity) to
+                    (Decimal.max of (decimal of investment.investment_amount), 0.00) * 50%)),
+               $12,372.00)) in
+    Money.max of $0, (general_basket + research_basket)
 ```
 
 ## Artículo 17. Deducción por inversiones realizadas en entidades cotizadas en el Mercado Alternativo Bursátil.

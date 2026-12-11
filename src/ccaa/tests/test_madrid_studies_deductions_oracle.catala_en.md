@@ -362,12 +362,14 @@ scope Test_Oracle_Madrid_W2M13_Loans_Negative_Single:
 declaration scope Test_Oracle_Madrid_W2M13_Loans_Negative_Net:
   output result scope Madrid_studies_deductions.MadridStudiesLoanInterestDeduction
 scope Test_Oracle_Madrid_W2M13_Loans_Negative_Net:
-  # La spec congela `interest_total` en `decimal`, es decir, una suma única: 100,00 − 300,00 = −200,00
-  # y el suelo en $0 actúa sobre el total. Un módulo que acotara cada préstamo daría $100.00.
+  # **Recálculo de auditoría (Oleada 2A).** El Oracle esperaba $0 con una suma única: 100,00 − 300,00
+  # = −200,00 y el suelo en $0 sobre el total. La auditoría decide acotar cada interés en `0.00` antes
+  # de sumarlo (ADR 003 §4.1), que es la alternativa que el propio cierre del Oracle calculaba:
+  # 100,00 + 0,00 = $100.00.
   definition result.study_loans equals
       [Madrid_studies_deductions.MadridStudyLoan { -- interest_paid: $100.00 -- granted_by_credit_entity: true }
       ; Madrid_studies_deductions.MadridStudyLoan { -- interest_paid: -$300.00 -- granted_by_credit_entity: true }]
-  assertion result.studies_loan_interest_deduction = $0
+  assertion result.studies_loan_interest_deduction = $100.00
 ```
 
 ```catala
@@ -375,12 +377,13 @@ scope Test_Oracle_Madrid_W2M13_Loans_Negative_Net:
 declaration scope Test_Oracle_Madrid_W2M13_Loans_Negative_Mixed_Net:
   output result scope Madrid_studies_deductions.MadridStudiesLoanInterestDeduction
 scope Test_Oracle_Madrid_W2M13_Loans_Negative_Mixed_Net:
-  # La misma lectura, con el total positivo: 1.000,00 − 300,00 = 700,00 y el suelo no llega a actuar.
-  # Un módulo que acotara cada préstamo devolvería $1,000.00; el que suma y luego acota, $700.00.
+  # **Recálculo de auditoría (Oleada 2A)**, con el total positivo: el Oracle esperaba $700.00 con la
+  # suma única 1.000,00 − 300,00. Con cada interés acotado en `0.00` la deducción es 1.000,00 + 0,00 =
+  # $1,000.00, la otra alternativa que dejaba escrita el cierre.
   definition result.study_loans equals
       [Madrid_studies_deductions.MadridStudyLoan { -- interest_paid: $1,000.00 -- granted_by_credit_entity: true }
       ; Madrid_studies_deductions.MadridStudyLoan { -- interest_paid: -$300.00 -- granted_by_credit_entity: true }]
-  assertion result.studies_loan_interest_deduction = $700.00
+  assertion result.studies_loan_interest_deduction = $1,000.00
 ```
 
 ## Casos — Art. 12 ter, base y tope (MadridYoungStudiesDeduction)

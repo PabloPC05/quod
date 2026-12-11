@@ -573,14 +573,15 @@ scope Test_Oracle_Madrid_W2M16_Negative_Everything:
 declaration scope Test_Oracle_Madrid_W2M16_Negative_Foundations_Net_Positive:
   output result scope Madrid_donations_deduction.MadridDonationsDeduction
 scope Test_Oracle_Madrid_W2M16_Negative_Foundations_Net_Positive:
-  # Suma con signo opuesto: −100,00 (fundaciones) + 1.050,00 (clubes) = 950,00, que cabe en
-  # el tope de 1.000,00; 15 % = 142,50 → $142.50. La spec congela el suelo sobre la base, no
-  # sobre cada sumando: acotar apartado a apartado daría 0,00 + 1.050,00 = 1.050,00, recortado
-  # al tope → $150.00. Es la lectura que se escala en el cierre.
+  # **Recálculo de auditoría (Oleada 2A).** El Oracle esperaba aquí $142.50 con la suma con signo
+  # opuesto: −100,00 + 1.050,00 = 950,00 → 15 % = 142,50. La auditoría decide acotar cada clase de
+  # donativo en `$0` antes de sumarla (ADR 003 §4.1: un dato fuera de dominio no puede restar de la
+  # deducción de otro): 0,00 + 1.050,00 = 1.050,00, recortado al tope de 1.000,00 → 15 % = $150.00,
+  # que es el valor que el propio cierre del Oracle daba como alternativa.
   definition result.donations_to_foundations equals -$100.00
   definition result.donations_to_sports_clubs equals $1,050.00
   definition result.donations_base_limit equals $1,000.00
-  assertion result.donations_deduction = $142.50
+  assertion result.donations_deduction = $150.00
 ```
 
 ```catala
@@ -588,12 +589,13 @@ scope Test_Oracle_Madrid_W2M16_Negative_Foundations_Net_Positive:
 declaration scope Test_Oracle_Madrid_W2M16_Negative_Clubs_Net_Positive:
   output result scope Madrid_donations_deduction.MadridDonationsDeduction
 scope Test_Oracle_Madrid_W2M16_Negative_Clubs_Net_Positive:
-  # Simetría del par anterior: 1.050,00 (fundaciones) − 100,00 (clubes) = 950,00 → $142.50.
-  # El orden de los dos apartados no puede cambiar el importe.
+  # **Recálculo de auditoría (Oleada 2A)**, simétrico del caso anterior: con cada clase acotada en
+  # `$0`, 1.050,00 + 0,00 = 1.050,00 y el tope de 1.000,00 deja 15 % = $150.00 (el Oracle esperaba
+  # $142.50 con la suma con signo). El orden de los dos apartados no cambia el importe.
   definition result.donations_to_foundations equals $1,050.00
   definition result.donations_to_sports_clubs equals -$100.00
   definition result.donations_base_limit equals $1,000.00
-  assertion result.donations_deduction = $142.50
+  assertion result.donations_deduction = $150.00
 ```
 
 ```catala

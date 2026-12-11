@@ -329,3 +329,18 @@ scope Test_Negative_Money_Base_Limit:
   definition result.donations_base_limit equals -$500.00
   assertion result.donations_deduction = $0.00
 ```
+
+```catala
+#[test]
+declaration scope Test_W2M16_Audit_Negative_Donation_Does_Not_Reduce_The_Other:
+  output result scope Madrid_donations_deduction.MadridDonationsDeduction
+
+scope Test_W2M16_Audit_Negative_Donation_Does_Not_Reduce_The_Other:
+  # Auditoría de la Oleada 2A: cada clase de donativo se acota en `$0` antes de sumarlas (ADR 003
+  # §4.1). Con −1.000,00 a fundaciones y +1.000,00 a clubes la base es 1.000,00 y la deducción
+  # $150.00, no $0.00.
+  definition result.donations_to_foundations equals -$1,000.00
+  definition result.donations_to_sports_clubs equals $1,000.00
+  definition result.donations_base_limit equals $5,000.00
+  assertion result.donations_deduction = $150.00
+```

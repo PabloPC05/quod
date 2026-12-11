@@ -377,3 +377,16 @@ scope Test_Art12ter_Five_Months_Of_Registration_Only:
   definition result.registration_fees_paid equals $600.00
   assertion result.young_studies_deduction = $0.00
 ```
+
+```catala
+#[test]
+declaration scope Test_W2M13_Audit_Negative_Interest_Does_Not_Reduce:
+  output result scope Madrid_studies_deductions.MadridStudiesLoanInterestDeduction
+scope Test_W2M13_Audit_Negative_Interest_Does_Not_Reduce:
+  # Auditoría de la Oleada 2A: cada interés se acota en `0.00` antes de sumarse (ADR 003 §4.1). Con
+  # un préstamo de +500,00 y otro de −500,00 la deducción es $500.00, no $0.00.
+  definition result.study_loans equals
+    [Madrid_studies_deductions.MadridStudyLoan { -- interest_paid: $500.00 -- granted_by_credit_entity: true };
+     Madrid_studies_deductions.MadridStudyLoan { -- interest_paid: -$500.00 -- granted_by_credit_entity: true }]
+  assertion result.studies_loan_interest_deduction = $500.00
+```

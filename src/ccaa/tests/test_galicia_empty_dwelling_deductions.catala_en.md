@@ -623,3 +623,34 @@ scope Test_W2GA12_Coder_Arrendamiento_Tres_Viviendas_Prorrateo_Mitad:
   definition result.regional_gross_tax equals $10,000.00
   assertion result.empty_dwelling_lease_deduction = $750.00
 ```
+
+```catala
+#[test]
+declaration scope Test_W2GA12_Audit_Dos_Negativos_No_Dan_Deduccion_Positiva:
+  output result scope Galicia_empty_dwelling_deductions.GaliciaEmptyDwellingLeaseDeduction
+scope Test_W2GA12_Audit_Dos_Negativos_No_Dan_Deduccion_Positiva:
+  # Auditoría de la Oleada 2A: dos datos fuera de contrato no pueden multiplicarse y producir una
+  # deducción positiva. El número de viviendas se acota en 0 (`Integer.max`) y la titularidad en 0.0
+  # (`Decimal.max`), así que −2 viviendas al −100 % dan $0.00 (ADR 003 §4.1 y §4.4).
+  definition result.vacant_dwellings_leased equals -2
+  definition result.ownership_share equals -1.0
+  definition result.monthly_rent equals $600.00
+  definition result.requirements_met equals true
+  definition result.regional_gross_tax equals $10,000.00
+  assertion result.empty_dwelling_lease_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2GA12_Audit_Titularidad_Negativa:
+  output result scope Galicia_empty_dwelling_deductions.GaliciaEmptyDwellingLeaseDeduction
+scope Test_W2GA12_Audit_Titularidad_Negativa:
+  # Una titularidad negativa con una vivienda sí válida tampoco genera deducción: el porcentaje se
+  # acota en 0.0 antes de multiplicarlo por los 500 euros.
+  definition result.vacant_dwellings_leased equals 2
+  definition result.ownership_share equals -0.5
+  definition result.monthly_rent equals $600.00
+  definition result.requirements_met equals true
+  definition result.regional_gross_tax equals $10,000.00
+  assertion result.empty_dwelling_lease_deduction = $0.00
+```

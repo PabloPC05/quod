@@ -657,3 +657,48 @@ scope Test_W2M15_Art17bis_Just_Above_Third_Cap:
   definition result.articles_15_and_17_deductions_applied equals false
   assertion result.new_resident_investment_deduction = $12,372.01
 ```
+
+```catala
+#[test]
+declaration scope Test_W2M15_Audit_Negative_General_Investment_Does_Not_Reduce:
+  output result scope Madrid_investment_deductions.MadridNewEntityInvestmentDeduction
+
+scope Test_W2M15_Audit_Negative_General_Investment_Does_Not_Reduce:
+  # Auditoría de la Oleada 2A: una inversión con importe negativo está fuera de contrato y no puede
+  # restar de la deducción de las demás (ADR 003 §4.1 y §4.4). Con +1.000,00 y −1.000,00 en la cesta
+  # general la deducción es 0,40 × 1.000,00 = $400.00, no $0.00.
+  definition result.investments equals
+    [Madrid_investment_deductions.MadridEntityInvestment {
+       -- investment_amount: $1,000.00
+       -- university_or_research_entity: false
+       -- requirements_met: true
+     };
+     Madrid_investment_deductions.MadridEntityInvestment {
+       -- investment_amount: -$1,000.00
+       -- university_or_research_entity: false
+       -- requirements_met: true
+     }]
+  assertion result.new_entity_investment_deduction = $400.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2M15_Audit_Negative_Research_Investment_Does_Not_Reduce_General_Basket:
+  output result scope Madrid_investment_deductions.MadridNewEntityInvestmentDeduction
+
+scope Test_W2M15_Audit_Negative_Research_Investment_Does_Not_Reduce_General_Basket:
+  # El importe negativo de la cesta del 50 por 100 no puede comerse la cesta del 40 por 100: cada
+  # cesta se acota en `$0` antes de sumarse. 0,40 × 1.000,00 + max(0; 0,50 × −1.000,00) = $400.00.
+  definition result.investments equals
+    [Madrid_investment_deductions.MadridEntityInvestment {
+       -- investment_amount: $1,000.00
+       -- university_or_research_entity: false
+       -- requirements_met: true
+     };
+     Madrid_investment_deductions.MadridEntityInvestment {
+       -- investment_amount: -$1,000.00
+       -- university_or_research_entity: true
+       -- requirements_met: true
+     }]
+  assertion result.new_entity_investment_deduction = $400.00
+```

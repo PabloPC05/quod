@@ -172,11 +172,13 @@ scope MadridStudiesLoanInterestDeduction:
   # a `money` se hace una sola vez en la consecuencia (ADR 003 §3.c.1 y §3.d.1; decisión 2).
   # `Decimal.sum` de una lista vacía es cero, así que el contribuyente sin préstamos de entidad de
   # crédito no necesita regla aparte (decisión 13).
+  # Cada interés se acota en `0.00` antes de sumarse: un préstamo con intereses negativos está fuera
+  # de contrato y no puede restar de la deducción de los demás (ADR 003 §4.1 y §4.4).
   definition interest_total equals
     Decimal.sum of
       (map each loan among
         (list of loan among study_loans such that loan.granted_by_credit_entity)
-       to decimal of loan.interest_paid)
+       to (Decimal.max of (decimal of loan.interest_paid), 0.00))
 
   # Art. 12 bis.1: la deducción es el importe de los intereses, sin porcentaje ni tope (decisión 1).
   # Una deducción en cuota nunca es negativa: `Money.max of $0, (…)` acota un interés negativo, que
