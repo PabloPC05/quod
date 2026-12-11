@@ -20,6 +20,12 @@ Reglas que este script **no** puede saltarse (son las de `AGENTS.md` §5):
 3. **Un ticket son 1 a 3 artículos** y la puerta de archivos por rol es `verify-scope`: un agente
    que se sale de su módulo no pasa el cruce.
 
+Velocidad: el punto donde se gana o se pierde la tanda son las llamadas al modelo y la evaluación
+del devShell. `--thinking-policy adaptive` baja el razonamiento a `low` en el primer intento de las
+deducciones estándar y lo deja en `high` donde hay cálculo fino (escalas, mínimos, topes y cierres)
+o en cuanto un ticket reintenta; `--cache-nix-env` evalúa el devShell **una vez** con
+`nix print-dev-env` y reutiliza su entorno en cada `verify-scope` y cada `cross_check_wave2.py`.
+
 Estados de un ticket (`_target/wave2_queue_state.json`, reanudable tras un corte):
 
 | Estado | Significado |
@@ -37,6 +43,8 @@ Uso:
     python3 scripts/run_wave2_queue.py --dry-run          # plan de cola, no lanza nada
     python3 scripts/run_wave2_queue.py status             # estado persistente
     python3 scripts/run_wave2_queue.py run --confirm      # lanza la flota (12 agentes)
+    python3 scripts/run_wave2_queue.py run --confirm --thinking-policy adaptive \
+        --cache-nix-env                                   # valores por defecto de la 2B
 
 Código de salida: 1 si el plan no se puede construir (backlog ilegible, DAG con ciclo) o si algún
 ticket queda escalado tras `run`; 2 si los argumentos no son válidos o falta `--confirm`.
@@ -104,6 +112,48 @@ RATE_LIMIT_RE = re.compile(
 )
 TIMEOUT_RE = re.compile(r"timed?[\s_-]?out|timeout|ETIMEDOUT|deadline exceeded", re.IGNORECASE)
 
+# Política de `thinking` del modelo (`--option thinking=…`). `t3 thread start --help` lo pasa como
+# opción del modelo y el registro ACP de Mistral Vibe declara `thinking` con `off|low|high|max`
+# (por defecto `high` para `deepseek-v4-1-flash-1017`). Bajarlo a `low` casi duplica la velocidad
+# por turno; subirlo a `high` es lo que necesita el cálculo de una escala o un cierre.
+THINKING_POLICIES = ("adaptive", "high", "low")
+DEFAULT_THINKING_POLICY = "adaptive"
+THINKING_FAST = "low"
+THINKING_CAREFUL = "high"
+# Módulos donde `low` no es negociable: escalas, mínimos, cierres y topes de deducciones.
+THINKING_CAREFUL_MARKERS = (
+    "_scale",
+    "_gross_tax",
+    "_minimum",
+    "_tax_liability",
+    "_settlement",
+    "_deduction_limits",
+)
+
+# Variables del devShell que se propagan a los subprocesos de verificación cuando el entorno se
+# pre-calienta con `nix print-dev-env` (el resto es ruido y puede confundir a `clerk`).
+NIX_ENV_VARS = (
+    "PATH",
+    "HOST_PATH",
+    "IN_NIX_SHELL",
+    "OCAMLPATH",
+    "OCAMLFIND_DESTDIR",
+    "NIX_PATH",
+    "PKG_CONFIG_PATH",
+    "CMAKE_PREFIX_PATH",
+    "PYTHONPATH",
+    "LIBRARY_PATH",
+    "CPATH",
+    "C_INCLUDE_PATH",
+    "LOCALE_ARCHIVE",
+    "TZDIR",
+    "SSL_CERT_FILE",
+    "NIX_SSL_CERT_FILE",
+    "NIX_CC",
+    "VIRTUAL_ENV",
+)
+NIX_BIN_DIR = TARGET_DIR / "nix-bin"
+
 # Estados en los que el ticket ya no ocupa cola: su módulo existe (o va a existir) en la base.
 DONE_STATUSES = ("MERGED", "READY_TO_MERGE")
 # Estados de los que se reanuda: un corte a mitad deja el ticket en vuelo y hay que relanzarlo.
@@ -137,9 +187,20 @@ class CommandResult:
 Run = Callable[..., CommandResult]
 
 
-def run_command(argv: Sequence[str], cwd: Path, stdin: str | None = None) -> CommandResult:
-    """Ejecutor real. `LD_LIBRARY_PATH` vacío porque el devShell de Quod lo exige."""
+def run_command(
+    argv: Sequence[str],
+    cwd: Path,
+    stdin: str | None = None,
+    env: dict[str, str] | None = None,
+) -> CommandResult:
+    """Ejecutor real. `LD_LIBRARY_PATH` vacío porque el devShell de Quod lo exige.
+
+    `env` es el entorno pre-calentado del devShell (`NixEnvironment.environ()`): se superpone al
+    del proceso para que el subproceso no tenga que volver a evaluar el flake.
+    """
     environment = dict(os.environ)
+    if env:
+        environment.update({key: str(value) for key, value in env.items()})
     environment["LD_LIBRARY_PATH"] = ""
     completed = subprocess.run(
         list(argv),
@@ -161,6 +222,144 @@ def executor(run: Run | None) -> Run:
 def python_script(argv: Sequence[str]) -> list[str]:
     """Comando de un script del repo con el intérprete que está corriendo este proceso."""
     return [sys.executable, *argv]
+
+
+
+# --------------------------------------------------------------------------------------------
+# DevShell pre-calentado (para no evaluar el flake de Nix en cada cruce)
+# --------------------------------------------------------------------------------------------
+
+
+def nix_variable_value(entry: object) -> str:
+    """Valor de una variable de `nix print-dev-env --json`.
+
+    El formato real de Nix (`{'bashFunctions': …, 'variables': {'PATH': {'type': 'exported',
+    'value': [...o 'cadena'…]}}}`) envuelve cada variable en `{type, value}` y las rutas vienen
+    como lista; versiones antiguas devuelven un objeto plano de cadenas. Se aceptan las dos formas.
+    """
+    if isinstance(entry, dict):
+        entry = entry.get("value")
+    if isinstance(entry, list):
+        return ":".join(str(item) for item in entry if str(item))
+    return "" if entry is None else str(entry)
+
+
+@dataclass
+class NixEnvironment:
+    """DevShell evaluado una sola vez, para reutilizarlo en cada verificación.
+
+    `scripts/cross_check_wave2.py` llama a `nix develop --command clerk …` por cada backend y por
+    cada fichero: con 12 agentes eso son decenas de evaluaciones del flake por minuto. Aquí se
+    evalúa **una vez** con `nix print-dev-env --json`, se guardan las variables del devShell y se
+    deja un `nix` de guardia en `_target/nix-bin/` que reenvía `nix develop --command X` a `X` con
+    ese entorno ya resuelto. Cualquier otro uso de `nix` se delega al binario real, y si
+    `print-dev-env` falla se sigue con el `nix develop` de siempre (fallback limpio).
+    """
+
+    root: Path = ROOT
+    enabled: bool = True
+    variables: dict[str, str] = field(default_factory=dict)
+    problems: list[str] = field(default_factory=list)
+    ready: bool = False
+    nix_binary: str = ""
+    shim_dir: Path | None = None
+
+    def prepare(self, run: "Run | None" = None, which: Callable[[str], str | None] = shutil.which) -> bool:
+        """Evalúa el devShell y deja el `nix` de guardia. Devuelve si el caché quedó listo."""
+        if not self.enabled:
+            self.problems.append("cacheo del devShell desactivado (`--no-cache-nix-env`)")
+            return False
+        nix = which("nix")
+        if not nix:
+            self.problems.append("no hay `nix` en PATH: se sigue con `nix develop` en cada cruce")
+            return False
+        self.nix_binary = nix
+        result = executor(run)(
+            [nix, "print-dev-env", "--json"], self.root, None, {"LD_LIBRARY_PATH": ""}
+        )
+        if result.returncode != 0:
+            self.problems.append(
+                "`nix print-dev-env --json` falló (se sigue con `nix develop` en cada cruce): "
+                + (result.output.strip().splitlines() or [""])[-1]
+            )
+            return False
+        try:
+            data = json.loads(result.stdout or "{}")
+        except json.JSONDecodeError as error:
+            self.problems.append(
+                f"`nix print-dev-env --json` no devolvió JSON ({error}): se sigue con `nix develop`"
+            )
+            return False
+        if not isinstance(data, dict):
+            self.problems.append("`nix print-dev-env --json` no devolvió un objeto: sin caché")
+            return False
+        # `nix print-dev-env --json` envuelve todo en `variables`; otras versiones dan un objeto
+        # plano con las variables en la raíz.
+        payload = data.get("variables") if isinstance(data.get("variables"), dict) else data
+        variables: dict[str, str] = {}
+        for key, entry in (payload or {}).items():
+            name = str(key)
+            if not (name in NIX_ENV_VARS or name.startswith("NIX_")):
+                continue
+            value = nix_variable_value(entry)
+            if value.strip():
+                variables[name] = value
+        if "PATH" not in variables:
+            self.problems.append("el devShell no declara `PATH`: sin caché, no habría `clerk`")
+            return False
+        self.variables = variables
+        self.shim_dir = self._write_shim()
+        self.ready = True
+        return True
+
+    def _write_shim(self) -> Path | None:
+        """Deja `_target/nix-bin/nix`: `develop --command X` ejecuta `X` sin re-evaluar el flake."""
+        try:
+            directory = self.root / NIX_BIN_DIR
+            directory.mkdir(parents=True, exist_ok=True)
+            shim = directory / "nix"
+            shim.write_text(
+                "#!/bin/sh\n"
+                "# `nix` de guardia de la cola de la Oleada 2B: `nix develop --command X` ejecuta X\n"
+                "# con el devShell ya evaluado (`nix print-dev-env`), sin volver a evaluar el flake.\n"
+                "# Cualquier otro uso se delega al binario real.\n"
+                'if [ "$1" = "develop" ]; then\n'
+                '  case "$2" in\n'
+                "    --command|-c)\n"
+                "      shift 2\n"
+                '      if [ $# -gt 0 ]; then exec "$@"; fi\n'
+                '      echo "nix-shim: `nix develop --command` sin comando" >&2\n'
+                "      exit 2\n"
+                "      ;;\n"
+                "  esac\n"
+                "fi\n"
+                f'exec "{self.nix_binary}" "$@"\n',
+                encoding="utf-8",
+            )
+            shim.chmod(0o755)
+            return directory
+        except OSError as error:
+            self.problems.append(f"no se pudo escribir el `nix` de guardia ({error}): sin caché")
+            self.shim_dir = None
+            return None
+
+    def environ(self) -> dict[str, str] | None:
+        """Entorno a superponer a los subprocesos de verificación, o None si no hay caché."""
+        if not self.ready:
+            return None
+        environment = dict(self.variables)
+        if self.shim_dir is not None:
+            environment["PATH"] = f"{self.shim_dir}:{environment.get('PATH', '')}"
+        return environment
+
+    def describe(self) -> str:
+        """Línea de log: qué se cacheó o por qué no se pudo."""
+        if self.ready:
+            return (
+                f"devShell cacheado con `nix print-dev-env`: {len(self.variables)} variable(s) y "
+                f"`nix develop --command` resuelto sin re-evaluar el flake ({self.shim_dir})"
+            )
+        return "devShell sin cachear: " + ("; ".join(self.problems) or "sin motivo declarado")
 
 
 # --------------------------------------------------------------------------------------------
@@ -337,6 +536,55 @@ def discover(root: Path = ROOT) -> Discovery:
 
 
 # --------------------------------------------------------------------------------------------
+# Política de `thinking` (velocidad frente a cálculo)
+# --------------------------------------------------------------------------------------------
+
+
+def requires_careful_thinking(ticket: Ticket) -> bool:
+    """El ticket necesita `thinking: high` ya en el primer intento.
+
+    Escalas, mínimos, topes de deducciones y cierres de comunidad son cálculo fino (tramos,
+    redondeo único, agregación de todos los módulos de la CCAA): ahí bajar el razonamiento es
+    tirar el ticket. Un ticket con `depends_on` también se considera estructural: su interfaz
+    depende de otro módulo y el error se paga en el cruce.
+    """
+    haystack = f"{ticket.module_name} {Path(ticket.target_file).stem}".lower()
+    if any(marker in haystack for marker in THINKING_CAREFUL_MARKERS):
+        return True
+    return ticket.is_closing or bool(ticket.depends_on)
+
+
+def thinking_for(
+    ticket: Ticket, attempt: int, policy: str = DEFAULT_THINKING_POLICY
+) -> str:
+    """`thinking` del modelo para este ticket en este intento, según la política pedida.
+
+    - `high` / `low`: fija el valor para todos los intentos.
+    - `adaptive`: el intento 1 de una deducción estándar va en `low` (casi el doble de rápido por
+      turno) y escala, mínimo, cierre o dependiente va en `high`; **cualquier reintento** sube a
+      `high`, porque un fallo ya demostró que el ticket no era trivial.
+    """
+    if policy in ("high", "low"):
+        return policy
+    if policy != "adaptive":
+        raise ValueError(
+            f"política de thinking desconocida: '{policy}'. Válidas: {', '.join(THINKING_POLICIES)}"
+        )
+    if attempt >= 2:
+        return THINKING_CAREFUL
+    return THINKING_CAREFUL if requires_careful_thinking(ticket) else THINKING_FAST
+
+
+def thinking_plan(plan: "Plan", policy: str = DEFAULT_THINKING_POLICY) -> dict[str, int]:
+    """Cuántos tickets de la cola lista arrancan en cada nivel (para `--dry-run`)."""
+    counts = {THINKING_FAST: 0, THINKING_CAREFUL: 0}
+    for ticket in plan.ready:
+        counts[thinking_for(ticket, 1, policy)] += 1
+    return counts
+
+
+
+# --------------------------------------------------------------------------------------------
 # DAG de dependencias
 # --------------------------------------------------------------------------------------------
 
@@ -476,6 +724,7 @@ class TicketState:
     oracle_branch: str = ""
     coder_thread: str = ""
     oracle_thread: str = ""
+    thinking: str = ""
     last_error: str = ""
     updated_at: str = ""
     history: list[str] = field(default_factory=list)
@@ -494,6 +743,7 @@ class TicketState:
             "oracle_branch": self.oracle_branch,
             "coder_thread": self.coder_thread,
             "oracle_thread": self.oracle_thread,
+            "thinking": self.thinking,
             "last_error": self.last_error,
             "updated_at": self.updated_at,
             "history": list(self.history),
@@ -508,6 +758,7 @@ class TicketState:
             oracle_branch=str(data.get("oracle_branch") or ""),
             coder_thread=str(data.get("coder_thread") or ""),
             oracle_thread=str(data.get("oracle_thread") or ""),
+            thinking=str(data.get("thinking") or ""),
             last_error=str(data.get("last_error") or ""),
             updated_at=str(data.get("updated_at") or ""),
             history=[str(line) for line in data.get("history") or []],
@@ -579,6 +830,7 @@ class AgentRun:
     output: str = ""
     branch: str = ""
     worktree: str = ""
+    thinking: str = ""
 
     @property
     def kind(self) -> str:
@@ -623,22 +875,46 @@ def thread_id_of(stdout: str) -> str:
     return ""
 
 
+def worktree_path_of(stdout: str) -> str:
+    """Ruta del worktree en la salida JSON de `t3 thread start`/`show`, si la trae."""
+    try:
+        data = json.loads(stdout or "{}")
+    except json.JSONDecodeError:
+        return ""
+    if not isinstance(data, dict):
+        return ""
+    thread = data.get("thread") if isinstance(data.get("thread"), dict) else data
+    for key in ("worktreePath", "worktree_path", "cwd"):
+        value = thread.get(key)
+        if isinstance(value, str) and value:
+            return value
+    return ""
+
+
 class T3Runner:
     """Runner de `dev-machine`: hilos de T3 Code sobre el modelo barato de la flota.
 
-    Usa la CLI del servidor de T3 (`t3 thread start|send|show`), con el proyecto apuntando al
-    worktree del rol, de modo que **cada agente corre en su propio worktree** y no ve el del otro:
+    Comandos, con los flags tal y como los acepta `t3 v0.1.15` (`t3 thread start --help`, verificado
+    en `dev-machine`; el detalle está en `docs/reports/pipe_continuous_queue.md`):
 
-        t3 thread start <worktree> - --title <ticket · rol> --provider <p> --model <m> --wait --json
+        t3 thread start <root> - --title <ticket · rol> --provider <p> --model <m> \
+            --option thinking=<low|high> --worktree <base> --branch <rama> --wait --json
         t3 thread send <thread> - --wait --json
         t3 thread show <thread> --json
 
-    Son las tres operaciones del contrato del runner (`launch`/`send`/`wait`) y los equivalentes en
-    la CLI del servidor de las herramientas `t3_thread_launch`, `t3_thread_send` y `t3_thread_read`:
-    el demonio es un proceso de Python y habla con el servidor por su CLI.
+    Tres detalles del binario mandan aquí:
+
+    1. `--worktree <base>` + `--branch <rama>` es la forma que tiene el servidor de crear el
+       worktree aislado del rol; la ruta resultante se lee de `t3 thread show --json`
+       (`thread.worktreePath`), que es lo que `verify-scope` necesita después.
+    2. `--option thinking=…` **solo existe en `thread start`**: `thread send` no acepta opciones,
+       así que un reintento que sube a `thinking: high` se hace con un lanzamiento nuevo sobre una
+       rama derivada de la anterior (el trabajo del worktree viaja porque la base es la rama).
+    3. `--option` exige `--provider` y `--model`, y se repite por cada opción; aquí solo se toca
+       `thinking` (`mode` se queda en el valor por defecto del modelo).
 
     `--wait` bloquea hasta que el agente termina, así que `wait()` no hace falta en el camino
-    normal: se usa solo para confirmar que el hilo quedó ocioso cuando `start` vuelve con éxito.
+    normal: se usa para resolver la ruta del worktree y para confirmar que el hilo quedó ocioso.
     """
 
     def __init__(
@@ -657,19 +933,28 @@ class T3Runner:
         self.executable = tuple(executable)
         self.calls: list[dict] = []
 
-    def _exec(self, argv: Sequence[str], cwd: Path, stdin: str | None) -> CommandResult:
+    def _exec(
+        self, argv: Sequence[str], cwd: Path, stdin: str | None, env: dict[str, str] | None = None
+    ) -> CommandResult:
         self.calls.append({"argv": list(argv), "cwd": str(cwd)})
-        return self.run(list(argv), cwd, stdin)
+        return self.run(list(argv), cwd, stdin, env)
 
     def launch(
-        self, ticket: Ticket, role: str, prompt: str, *, branch: str, worktree: Path
+        self,
+        ticket: Ticket,
+        role: str,
+        prompt: str,
+        *,
+        base: str = BASE_BRANCH,
+        branch: str,
+        thinking: str = THINKING_CAREFUL,
     ) -> AgentRun:
-        """Lanza el agente del rol en su worktree con el prompt que da `orchestrate_wave2.py`."""
+        """Lanza el agente del rol en un worktree nuevo basado en `base` y con su `thinking`."""
         argv = [
             *self.executable,
             "thread",
             "start",
-            str(worktree),
+            str(self.root),
             "-",
             "--title",
             f"{ticket.id} · {role} ({ticket.module_name})",
@@ -677,21 +962,34 @@ class T3Runner:
             self.provider,
             "--model",
             self.model,
+            "--option",
+            f"thinking={thinking}",
+            "--worktree",
+            base,
+            "--branch",
+            branch,
             "--wait",
             "--json",
         ]
-        result = self._exec(argv, worktree, prompt)
+        result = self._exec(argv, self.root, prompt)
+        thread_id = thread_id_of(result.stdout)
+        worktree = worktree_path_of(result.stdout)
+        if thread_id and not worktree:
+            # La ruta no venía en la respuesta: se pregunta al hilo, que es su fuente de verdad.
+            state = self.wait(thread_id)
+            worktree = str(state.get("worktree") or "")
         return AgentRun(
-            thread_id=thread_id_of(result.stdout),
+            thread_id=thread_id,
             ok=result.returncode == 0,
             exit_code=result.returncode,
             output=result.output,
             branch=branch,
-            worktree=str(worktree),
+            worktree=worktree,
+            thinking=thinking,
         )
 
     def send(self, thread_id: str, message: str, *, cwd: Path | None = None) -> AgentRun:
-        """Reencauza un reintento al mismo hilo (conserva contexto y rama)."""
+        """Reencauza un reintento al mismo hilo (conserva contexto, rama y `thinking`)."""
         argv = [*self.executable, "thread", "send", thread_id, "-", "--wait", "--json"]
         result = self._exec(argv, cwd or self.root, message)
         return AgentRun(
@@ -702,8 +1000,8 @@ class T3Runner:
         )
 
     def wait(self, thread_id: str) -> dict:
-        """Estado del hilo: confirmación de que quedó ocioso (`--wait` ya bloqueó antes)."""
-        result = self.run(
+        """Estado del hilo: rama, worktree y si quedó ocioso (`--wait` ya bloqueó antes)."""
+        result = self._exec(
             [*self.executable, "thread", "show", thread_id, "--json"], self.root, None
         )
         try:
@@ -712,8 +1010,14 @@ class T3Runner:
             return {"idle": True, "raw": result.stdout}
         if not isinstance(data, dict):
             return {"idle": True}
-        busy = data.get("busy") or data.get("running") or data.get("activeTurn")
-        return {"idle": not bool(busy), "raw": data}
+        thread = data.get("thread") if isinstance(data.get("thread"), dict) else data
+        busy = thread.get("busy") or thread.get("running") or thread.get("activeRunId")
+        return {
+            "idle": not bool(busy),
+            "worktree": thread.get("worktreePath") or "",
+            "branch": thread.get("branch") or "",
+            "raw": data,
+        }
 
 
 class MockRunner:
@@ -721,6 +1025,8 @@ class MockRunner:
 
     Es el que usan los tests (y `--runner mock`, para ver el bucle entero sin gastar cuota). El
     `hook` permite forzar un resultado por llamada, bloquear para medir concurrencia o fallar.
+    No crea worktrees: devuelve la ruta vacía y la cola usa su fábrica, igual que haría un runner
+    que no declare `worktreePath`.
     """
 
     def __init__(
@@ -737,7 +1043,14 @@ class MockRunner:
         self.kinds: list[str] = []
 
     def launch(
-        self, ticket: Ticket, role: str, prompt: str, *, branch: str, worktree: Path
+        self,
+        ticket: Ticket,
+        role: str,
+        prompt: str,
+        *,
+        base: str = BASE_BRANCH,
+        branch: str,
+        thinking: str = THINKING_CAREFUL,
     ) -> AgentRun:
         self.calls.append(
             {
@@ -745,8 +1058,11 @@ class MockRunner:
                 "ticket": ticket.id,
                 "role": role,
                 "branch": branch,
-                "worktree": str(worktree),
+                "base": base,
+                "thinking": thinking,
                 "prompt": prompt,
+                # El runner de mentira no crea worktrees: la cola la crea con su fábrica.
+                "worktree": "",
             }
         )
         self.kinds.append(f"launch:{ticket.id}:{role}")
@@ -758,7 +1074,7 @@ class MockRunner:
             exit_code=result.exit_code,
             output=result.output,
             branch=branch,
-            worktree=str(worktree),
+            thinking=thinking,
         )
 
     def send(self, thread_id: str, message: str, *, cwd: Path | None = None) -> AgentRun:
@@ -1075,7 +1391,13 @@ def coder_feedback(ticket: Ticket, verdict: Verdict) -> str:
 
 
 def verify_scope(
-    worktree: Path, ticket: Ticket, role: str, *, base: str = BASE_BRANCH, run: Run | None = None
+    worktree: Path,
+    ticket: Ticket,
+    role: str,
+    *,
+    base: str = BASE_BRANCH,
+    run: Run | None = None,
+    env: dict[str, str] | None = None,
 ) -> tuple[bool, str]:
     """`orchestrate_wave2.py verify-scope` dentro del worktree del rol. Devuelve (ok, mensaje)."""
     result = executor(run)(
@@ -1092,6 +1414,7 @@ def verify_scope(
         ),
         worktree,
         None,
+        env,
     )
     if result.returncode == 0:
         return True, ""
@@ -1111,8 +1434,13 @@ def cross_check(
     *,
     base: str = BASE_BRANCH,
     run: Run | None = None,
+    env: dict[str, str] | None = None,
 ) -> dict | None:
-    """`scripts/cross_check_wave2.py --json` en su worktree desechable. None si no se puede leer."""
+    """`scripts/cross_check_wave2.py --json` en su worktree desechable. None si no se puede leer.
+
+    `env` es el devShell pre-calentado: el cruce arranca `nix develop --command clerk …` varias
+    veces por ticket y, con el `nix` de guardia en `PATH`, esas llamadas no re-evalúan el flake.
+    """
     result = executor(run)(
         python_script(
             [
@@ -1129,6 +1457,7 @@ def cross_check(
         ),
         root,
         None,
+        env,
     )
     text = (result.stdout or "").strip()
     if not text:
@@ -1202,8 +1531,15 @@ class Wave2Queue:
         cross: Callable[..., dict | None] | None = None,
         escalate: Callable[[Path, Ticket], list[str]] | None = None,
         worktrees: WorktreeFactory | None = None,
+        thinking_policy: str = DEFAULT_THINKING_POLICY,
+        nix: NixEnvironment | None = None,
         log: Callable[[str], None] = print,
     ):
+        if thinking_policy not in THINKING_POLICIES:
+            raise ValueError(
+                f"política de thinking desconocida: '{thinking_policy}'. "
+                f"Válidas: {', '.join(THINKING_POLICIES)}"
+            )
         if slots < 1 or slots > MAX_WORKERS_LIMIT:
             raise ValueError(
                 f"--max-workers fuera de rango: {slots} (1 a {MAX_WORKERS_LIMIT}; por defecto "
@@ -1229,6 +1565,10 @@ class Wave2Queue:
         self.cross = cross or cross_check
         self.escalate = escalate or escalation_reasons
         self.worktrees = worktrees or WorktreeFactory(root, run=run, base=base)
+        self.thinking_policy = thinking_policy
+        self.nix = nix if nix is not None else NixEnvironment(root)
+        self.environment: dict[str, str] | None = None
+        self._prepared = False
         self.log = log
         self._semaphore = threading.BoundedSemaphore(slots)
         self._state_lock = threading.RLock()
@@ -1264,12 +1604,21 @@ class Wave2Queue:
         return min(self.backoff_base * (2 ** (attempt - 1)), self.max_backoff)
 
     def _launch(
-        self, ticket: Ticket, role: str, prompt: str, branch: str, worktree: Path
+        self,
+        ticket: Ticket,
+        role: str,
+        prompt: str,
+        *,
+        branch: str,
+        base: str | None = None,
+        thinking: str = THINKING_CAREFUL,
     ) -> AgentRun:
         """Lanza un agente reintentando con *backoff* mientras el proveedor diga 429 o timeout."""
         last = AgentRun(ok=False, output="el runner no respondió")
         for attempt in range(1, self.backoff_retries + 1):
-            last = self.runner.launch(ticket, role, prompt, branch=branch, worktree=worktree)
+            last = self.runner.launch(
+                ticket, role, prompt, base=base or self.base, branch=branch, thinking=thinking
+            )
             if last.kind not in RETRYABLE_KINDS or attempt >= self.backoff_retries:
                 break
             delay = self.backoff_delay(attempt)
@@ -1302,14 +1651,25 @@ class Wave2Queue:
 
     # -- worktrees ----------------------------------------------------------------------------
 
-    def _create_worktree(self, ticket: Ticket, role: str, branch: str) -> Path:
-        """Crea el worktree del rol y recuerda su ruta para `verify-scope` y el cierre."""
-        workspace = self.worktrees.create(branch, self.base)
-        if not workspace.created or workspace.path is None:
-            raise RuntimeError(
-                f"[{ticket.id}] no se pudo crear el worktree del {role}: "
-                + "; ".join(workspace.problems)
-            )
+    def _worktree_for(
+        self, ticket: Ticket, role: str, run: "AgentRun", branch: str, base: str | None = None
+    ) -> Path:
+        """Ruta del worktree del rol: la que declara el runner o una que crea la cola.
+
+        En `dev-machine` el worktree lo crea el servidor de T3 (`--worktree <base> --branch <rama>`)
+        y su ruta llega en `AgentRun.worktree`; aquí solo se recuerda. Si el runner no la declara
+        (`MockRunner`), la cola la crea con `mktemp -d` y su propia rama, sin duplicar el trabajo.
+        """
+        workspace: Workspace
+        if run.worktree:
+            workspace = Workspace(path=Path(run.worktree), created=True)
+        else:
+            workspace = self.worktrees.create(branch, base or self.base)
+            if not workspace.created or workspace.path is None:
+                raise RuntimeError(
+                    f"[{ticket.id}] no se pudo crear el worktree del {role}: "
+                    + "; ".join(workspace.problems)
+                )
         with self._worktree_lock:
             self.workspaces[(ticket.id, role)] = workspace
             self.worktree_paths[(ticket.id, role)] = workspace.path
@@ -1337,36 +1697,43 @@ class Wave2Queue:
     # -- un ticket ----------------------------------------------------------------------------
 
     def _launch_pair(self, ticket: Ticket) -> tuple[AgentRun, AgentRun]:
-        """Lanza Coder y Oracle a la vez, cada uno en su worktree y con su prompt."""
+        """Lanza Coder y Oracle a la vez, cada uno en su worktree, con su prompt y su `thinking`."""
         coder_prompt = orchestrate_wave2.build_coder_prompt(self.root, ticket.raw, ticket.backlog)
         oracle_prompt = orchestrate_wave2.build_oracle_prompt(self.root, ticket.raw, ticket.backlog)
         ticket_state = self.state.ticket(ticket.id)
         ticket_state.coder_branch = ticket_state.coder_branch or f"wave2/{ticket.id}/coder"
         ticket_state.oracle_branch = ticket_state.oracle_branch or f"wave2/{ticket.id}/oracle"
-        coder_path = self._create_worktree(ticket, "coder", ticket_state.coder_branch)
-        oracle_path = self._create_worktree(ticket, "oracle", ticket_state.oracle_branch)
+        thinking = thinking_for(ticket, 1, self.thinking_policy)
+        ticket_state.thinking = thinking
+        self.log(
+            f"[{ticket.id}] thinking={thinking} ({self.thinking_policy}; "
+            f"{'cálculo fino' if requires_careful_thinking(ticket) else 'deducción estándar'})"
+        )
 
         results: dict[str, AgentRun] = {}
 
-        def launch(role: str, prompt: str, branch: str, worktree: Path) -> None:
+        def launch(role: str, prompt: str, branch: str) -> None:
             try:
-                results[role] = self._launch(ticket, role, prompt, branch, worktree)
+                results[role] = self._launch(
+                    ticket, role, prompt, branch=branch, thinking=thinking
+                )
             except Exception as error:  # noqa: BLE001  (un rol caído no tumba al otro)
                 results[role] = AgentRun(ok=False, output=f"el runner falló: {error}")
 
         pairs = [
-            ("coder", coder_prompt, ticket_state.coder_branch, coder_path),
-            ("oracle", oracle_prompt, ticket_state.oracle_branch, oracle_path),
+            ("coder", coder_prompt, ticket_state.coder_branch),
+            ("oracle", oracle_prompt, ticket_state.oracle_branch),
         ]
         if self.agents_per_ticket < AGENTS_PER_TICKET:
             # Con un solo permiso de agente los dos roles no caben a la vez: se encadenan en vez
             # de saltarse el semáforo, que es el techo real de agentes en vuelo.
-            for role, prompt, branch, worktree in pairs:
-                launch(role, prompt, branch, worktree)
+            for role, prompt, branch in pairs:
+                launch(role, prompt, branch)
         else:
             threads = [
-                threading.Thread(target=launch, args=pair, name=f"{ticket.id}-{pair[0]}",
-                                 daemon=True)
+                threading.Thread(
+                    target=launch, args=pair, name=f"{ticket.id}-{pair[0]}", daemon=True
+                )
                 for pair in pairs
             ]
             for thread in threads:
@@ -1375,18 +1742,56 @@ class Wave2Queue:
                 thread.join()
         coder_run = results.get("coder") or AgentRun(ok=False, output="el Coder no arrancó")
         oracle_run = results.get("oracle") or AgentRun(ok=False, output="el Oracle no arrancó")
-        if coder_run.thread_id:
-            ticket_state.coder_thread = coder_run.thread_id
-        if oracle_run.thread_id:
-            ticket_state.oracle_thread = oracle_run.thread_id
-        for run in (coder_run, oracle_run):
-            # `--wait` ya bloqueó: esto solo confirma que el hilo quedó ocioso.
-            if run.thread_id and hasattr(self.runner, "wait"):
-                try:
-                    self.runner.wait(run.thread_id)
-                except Exception:  # noqa: BLE001  (confirmar no puede tumbar el ticket)
-                    pass
+
+        for role, run, branch in (
+            ("coder", coder_run, ticket_state.coder_branch),
+            ("oracle", oracle_run, ticket_state.oracle_branch),
+        ):
+            if run.thread_id:
+                if role == "coder":
+                    ticket_state.coder_thread = run.thread_id
+                else:
+                    ticket_state.oracle_thread = run.thread_id
+            try:
+                self._worktree_for(ticket, role, run, branch, self.base)
+            except RuntimeError as error:
+                # Sin worktree no hay `verify-scope` ni cruce: el ticket no puede seguir.
+                raise RuntimeError(str(error)) from error
         return coder_run, oracle_run
+
+    def prepare_environment(self) -> dict[str, str] | None:
+        """Pre-calienta el devShell una sola vez y devuelve el entorno para las verificaciones."""
+        prepared = self.nix.prepare(self.run)
+        self.environment = self.nix.environ()
+        self.log(self.nix.describe())
+        return self.environment if prepared else None
+
+    def _relaunch(
+        self, ticket: Ticket, role: str, prompt: str, *, thinking: str, attempt: int
+    ) -> AgentRun:
+        """Relanza un rol con otro `thinking`: rama nueva basada en la anterior, mismo trabajo.
+
+        `t3 thread send` no acepta `--option`, así que subir de `low` a `high` no se puede hacer
+        sobre el hilo vivo. La rama anterior hace de base (`--worktree <rama>`), de modo que el
+        agente arranca con el trabajo del intento anterior y con el razonamiento que necesita.
+        """
+        ticket_state = self.state.ticket(ticket.id)
+        current = ticket_state.coder_branch if role == "coder" else ticket_state.oracle_branch
+        branch = f"{current}-r{attempt}"
+        self.log(f"[{ticket.id}] {role}: relanzado con thinking={thinking} en `{branch}`")
+        run = self._launch(
+            ticket, role, prompt, branch=branch, base=current, thinking=thinking
+        )
+        if role == "coder":
+            ticket_state.coder_branch = branch
+            if run.thread_id:
+                ticket_state.coder_thread = run.thread_id
+        else:
+            ticket_state.oracle_branch = branch
+            if run.thread_id:
+                ticket_state.oracle_thread = run.thread_id
+        self._worktree_for(ticket, role, run, branch, current)
+        return run
 
     def process(self, ticket: Ticket) -> TicketOutcome:
         """Bucle completo de un ticket, con los permisos de agente del semáforo reservados."""
@@ -1432,13 +1837,19 @@ class Wave2Queue:
             coder_scope = oracle_scope = ""
             if coder_run.ok:
                 _, coder_scope = self.verify(
-                    self.worktree_of(ticket.id, "coder") or self.root, ticket, "coder",
+                    self.worktree_of(ticket.id, "coder") or self.root,
+                    ticket,
+                    "coder",
                     base=self.base,
+                    env=self.environment,
                 )
             if oracle_run.ok:
                 _, oracle_scope = self.verify(
-                    self.worktree_of(ticket.id, "oracle") or self.root, ticket, "oracle",
+                    self.worktree_of(ticket.id, "oracle") or self.root,
+                    ticket,
+                    "oracle",
                     base=self.base,
+                    env=self.environment,
                 )
             report = None
             if coder_run.ok and oracle_run.ok and not coder_scope and not oracle_scope:
@@ -1448,6 +1859,7 @@ class Wave2Queue:
                     ticket_state.coder_branch,
                     ticket_state.oracle_branch,
                     base=self.base,
+                    env=self.environment,
                 )
             verdict = judge(ticket, report, coder_scope=coder_scope, oracle_scope=oracle_scope)
             if not coder_run.ok:
@@ -1478,41 +1890,70 @@ class Wave2Queue:
                 return self._escalate(
                     ticket, ["no hay hilo al que reencauzar el reintento"] + reasons, infra=True
                 )
-            self._retry(ticket, verdict)
+            self._retry(ticket, verdict, attempt + 1)
 
         return self._escalate(ticket, ["sin veredicto tras los reintentos"], infra=True)
 
-    def _retry(self, ticket: Ticket, verdict: Verdict) -> None:
-        """Reenvía el *feedback* a cada rol, con aislamiento estricto para el Oracle."""
+    def _retry(self, ticket: Ticket, verdict: Verdict, next_attempt: int) -> None:
+        """Reenvía el *feedback* a cada rol, subiendo el `thinking` si toca.
+
+        Dos caminos, porque el binario manda:
+
+        - Si el `thinking` no cambia (p. ej. política `high`, o ya se subió), se reencauza el
+          *feedback* al hilo vivo con `t3 thread send`: el agente conserva su contexto.
+        - Si sube (`adaptive`: `low` → `high`), `thread send` no admite `--option`, así que se
+          relanza el rol en una rama derivada de la suya con el *feedback* como mensaje inicial.
+        """
         ticket_state = self.state.ticket(ticket.id)
-        ticket_state.note("reintento: " + "; ".join((verdict.coder + verdict.oracle)[:3]))
+        target = thinking_for(ticket, next_attempt, self.thinking_policy)
+        escalate = target != ticket_state.thinking
+        ticket_state.thinking = target
+        ticket_state.note(
+            f"reintento {next_attempt} con thinking={target}"
+            + (" (relanzado)" if escalate else "")
+        )
         with self._state_lock:
             self.state.save()
-        threads: list[threading.Thread] = []
-        if verdict.coder or verdict.shared:
-            message = coder_feedback(ticket, verdict)
-            threads.append(
-                threading.Thread(
-                    target=self._send,
-                    args=(ticket, "coder", ticket_state.coder_thread, message),
-                    daemon=True,
-                )
-            )
+
         if verdict.oracle:
             extra = [
                 ticket_state.coder_branch,
                 str(self.worktree_of(ticket.id, "coder") or ""),
             ]
-            message = oracle_feedback(ticket, verdict, extra_forbidden=extra)
+            oracle_message = oracle_feedback(ticket, verdict, extra_forbidden=extra)
             # Red de seguridad: si el mensaje filtra algo del Coder, no se envía y se escala.
-            assert_oracle_isolation(message, ticket, extra_forbidden=extra)
-            threads.append(
-                threading.Thread(
-                    target=self._send,
-                    args=(ticket, "oracle", ticket_state.oracle_thread, message),
-                    daemon=True,
+            assert_oracle_isolation(oracle_message, ticket, extra_forbidden=extra)
+        else:
+            oracle_message = ""
+
+        jobs: list[tuple[str, str]] = []
+        if verdict.coder or verdict.shared:
+            jobs.append(("coder", coder_feedback(ticket, verdict)))
+        if verdict.oracle:
+            jobs.append(("oracle", oracle_message))
+
+        threads: list[threading.Thread] = []
+        for role, message in jobs:
+            if escalate:
+                threads.append(
+                    threading.Thread(
+                        target=self._relaunch,
+                        args=(ticket, role, message),
+                        kwargs={"thinking": target, "attempt": next_attempt},
+                        daemon=True,
+                    )
                 )
-            )
+            else:
+                thread_id = (
+                    ticket_state.coder_thread if role == "coder" else ticket_state.oracle_thread
+                )
+                threads.append(
+                    threading.Thread(
+                        target=self._send,
+                        args=(ticket, role, thread_id, message),
+                        daemon=True,
+                    )
+                )
         for thread in threads:
             thread.start()
         for thread in threads:
@@ -1635,6 +2076,10 @@ class Wave2Queue:
 
     def run_queue(self, selected: Iterable[str] | None = None) -> list[TicketOutcome]:
         """Bucle continuo: mantiene el semáforo lleno hasta que no quede nada lanzable."""
+        if not self._prepared:
+            # Una sola evaluación del devShell para toda la tanda (si `--cache-nix-env`).
+            self.prepare_environment()
+            self._prepared = True
         plan = self.plan()
         discovery = plan.discovery
         wanted = set(selected or ())
@@ -1699,7 +2144,13 @@ class Wave2Queue:
 # --------------------------------------------------------------------------------------------
 
 
-def format_plan(plan: Plan, *, limit: int = 20) -> list[str]:
+def format_plan(
+    plan: Plan,
+    *,
+    limit: int = 20,
+    thinking_policy: str = DEFAULT_THINKING_POLICY,
+    nix_line: str = "",
+) -> list[str]:
     """Plan de cola en texto: totales, tabla por comunidad y la cola lista para lanzar."""
     total = len(plan.rows)
     integrated = plan.count("INTEGRATED")
@@ -1708,15 +2159,29 @@ def format_plan(plan: Plan, *, limit: int = 20) -> list[str]:
     frozen = plan.count("NOT_FROZEN")
     escalated = plan.count("ESCALATE_OPUS")
     crossed = plan.count(*DONE_STATUSES)
+    thinking = thinking_plan(plan, thinking_policy)
     lines = [
         f"Cola de la Oleada 2 · {total} tickets en docs/wave2_backlog/*.json",
         f"  ya integrados: {integrated} · listos (Ready): {ready} · "
         f"bloqueados por depends_on: {blocked}",
         f"  sin congelar: {frozen} · escalados a Opus: {escalated} · "
         f"en READY_TO_MERGE/MERGED: {crossed}",
-        "",
-        f"{'CCAA':<22}{'tickets':>8}{'integ':>7}{'ready':>7}{'block':>7}{'otros':>7}",
+        f"  thinking ({thinking_policy}): {thinking[THINKING_FAST]} en `{THINKING_FAST}` · "
+        f"{thinking[THINKING_CAREFUL]} en `{THINKING_CAREFUL}`"
+        + (
+            " (escalas, mínimos, cierres y dependientes van siempre en `high`)"
+            if thinking_policy == "adaptive"
+            else ""
+        ),
     ]
+    if nix_line:
+        lines.append(f"  {nix_line}")
+    lines.extend(
+        [
+            "",
+            f"{'CCAA':<22}{'tickets':>8}{'integ':>7}{'ready':>7}{'block':>7}{'otros':>7}",
+        ]
+    )
     for ccaa, rows in plan.by_ccaa().items():
         integrated_rows = sum(1 for row in rows if row.status == "INTEGRATED")
         ready_rows = sum(1 for row in rows if row.status == "READY")
@@ -1735,11 +2200,14 @@ def format_plan(plan: Plan, *, limit: int = 20) -> list[str]:
 
     if plan.ready:
         shown = plan.ready[:limit] if limit else plan.ready
-        lines.extend(["", f"Cola lista ({len(plan.ready)}); los primeros {len(shown)}:"])
+        lines.extend(
+            ["", f"Cola lista ({len(plan.ready)}); los primeros {len(shown)} (con su thinking):"]
+        )
         for ticket in shown:
+            level = thinking_for(ticket, 1, thinking_policy)
             lines.append(
                 f"  {ticket.id:<11} {ticket.ccaa:<20} {ticket.module_name:<46} "
-                f"{ticket.closing_label}"
+                f"{ticket.closing_label:<8} {level:<5}"
             )
         if limit and len(plan.ready) > limit:
             lines.append(f"  … y {len(plan.ready) - limit} más")
@@ -1763,7 +2231,8 @@ def format_status(state: QueueState, plan: Plan | None = None) -> list[str]:
     for ticket_id in sorted(state.tickets):
         ticket_state = state.tickets[ticket_id]
         detail = f" ({ticket_state.attempts} intento(s))" if ticket_state.attempts else ""
-        lines.append(f"  {ticket_id:<11} {ticket_state.status:<15}{detail}")
+        level = f" thinking={ticket_state.thinking}" if ticket_state.thinking else ""
+        lines.append(f"  {ticket_id:<11} {ticket_state.status:<15}{detail}{level}")
         if ticket_state.last_error:
             lines.append(f"              {ticket_state.last_error[:160]}")
     resumable = sorted(
@@ -1798,10 +2267,27 @@ def cmd_dry_run(args: argparse.Namespace) -> int:
     except ValueError as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
-    print("\n".join(format_plan(plan, limit=args.limit)))
+    nix_line = (
+        "devShell: se precalienta una vez al arrancar (`nix print-dev-env`)"
+        if args.cache_nix_env
+        else "devShell: sin cachear (`--no-cache-nix-env`)"
+    )
+    print(
+        "\n".join(
+            format_plan(
+                plan,
+                limit=args.limit,
+                thinking_policy=args.thinking_policy,
+                nix_line=nix_line,
+            )
+        )
+    )
     print("")
     print("No se ha lanzado ningún agente. Para arrancar la flota:")
-    print(f"  python3 scripts/run_wave2_queue.py run --confirm --max-workers {args.max_workers}")
+    print(
+        f"  python3 scripts/run_wave2_queue.py run --confirm --max-workers {args.max_workers} "
+        f"--thinking-policy {args.thinking_policy}"
+    )
     return 0
 
 
@@ -1836,6 +2322,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         backoff_base=args.backoff_base,
         max_backoff=args.max_backoff,
         auto_merge=args.auto_merge,
+        thinking_policy=args.thinking_policy,
+        nix=NixEnvironment(args.root, enabled=args.cache_nix_env),
     )
     resumed = queue.resume()
     if resumed:
@@ -1882,6 +2370,24 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--base", default=BASE_BRANCH, help=f"rama base (por defecto {BASE_BRANCH})"
+    )
+    parser.add_argument(
+        "--thinking-policy",
+        choices=THINKING_POLICIES,
+        default=DEFAULT_THINKING_POLICY,
+        help=(
+            "razonamiento del modelo: `adaptive` (low en deducciones estándar, high en escalas, "
+            "mínimos, cierres y reintentos), `high` o `low` (por defecto adaptive)"
+        ),
+    )
+    parser.add_argument(
+        "--cache-nix-env",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help=(
+            "precalienta el devShell una sola vez con `nix print-dev-env` y reutiliza su entorno "
+            "en cada verificación (por defecto activado si hay `nix`)"
+        ),
     )
     parser.add_argument("--state", type=Path, default=None, help="estado alternativo (tests)")
     parser.add_argument(
