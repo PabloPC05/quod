@@ -1,0 +1,114 @@
+{
+  "ticket_id": "W2-CV-18",
+  "role": "oracle",
+  "module": "Valencia_cultural_and_music_deductions",
+  "thresholds_verified": [
+    "21 %",
+    "$50,000.00",
+    "$49,999.99",
+    "$50,000.01",
+    "$165.00",
+    "$164.99",
+    "$165.01",
+    "$60,000.00",
+    "$59,999.99",
+    "$60,000.01",
+    "$72,000.00",
+    "$71,999.99",
+    "$72,000.01",
+    "$78,000.00",
+    "$77,999.99",
+    "$78,000.01",
+    "$150.00",
+    "$149.99",
+    "$150.01",
+    "$54,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "4.Uno.x",
+      "summary": "«La base máxima de la deducción … será de 165 €» es un tope sobre la BASE, no sobre la cuota: se recorta la cantidad de abonos a 165,00 y después se aplica el 21 %, luego el máximo legal es 0,21 × 165,00 = 34,65. Mismo criterio que la decisión del fragmento para W2-CV-09 («base máxima … es un tope sobre la BASE … el porcentaje se aplica después del tope»). Caso discriminante: 1.000,00 de abonos dan 34,65 (no 165,00 ni 210,00).",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.x",
+      "summary": "«Rentas inferiores a 50.000 €» es un umbral estricto: 49.999,99 deduce y 50.000,00 no; una renta negativa también es inferior al umbral. La renta es la suma de la base liquidable general y de la del ahorro, y llega como combined_taxable_base.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.ae",
+      "summary": "El coeficiente del número 2.º minora el LÍMITE de 150 euros y no el resultado: el BOE dice «multiplicar el límite de deducción por un porcentaje» y ADR 005 §12 lo confirma. Caso de control: coeficiente 0,5 y 200,00 de gasto dan 75,00 (no 37,50).",
+      "adr": "005"
+    },
+    {
+      "article": "4.Uno.ae",
+      "summary": "Las cinco clases de gasto de las letras a) a e) se suman en una sola base con el límite único de 150 euros; el contrato congelado recibe la suma como musical_expenses_amount, de modo que el scope no distingue la naturaleza del gasto.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.ae",
+      "summary": "La cadena producto/tope/reparto se arrastra en decimal y se convierte a money una sola vez (ADR 003 §3.d.1). Caso discriminante: coeficiente 0,9999, gasto 200,00 y dos declarantes → 149,985 ÷ 2 = 74,9925 → 74,99; redondear el límite antes daría 75,00.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.ae",
+      "summary": "El reparto «por partes iguales» del número 3.º divide el importe entre declarantes (1 ÷ n, fracción en [0,1]); con n = 0 se aplica la convención de la casa: un divisor nulo no reparte, no anula (W2-CV-04, W2-CV-05, W2-CV-08).",
+      "adr": "003"
+    },
+    {
+      "article": "4.Uno.ae",
+      "summary": "Los umbrales 54.000/60.000 (individual) y 72.000/78.000 (conjunta) no son entradas de este scope: high_income_limit_met y high_income_deduction_coefficient llegan ya resueltos de W2-CV-03. Se prueban como el booleano y los valores extremos del coeficiente que producen esas bases (1,0 en el suelo, 0,0 en el techo, casi 0 un céntimo antes). La frontera exacta del intervalo corresponde al Oracle de W2-CV-03.",
+      "adr": null
+    },
+    {
+      "article": "4.Uno.x y 4.Uno.ae",
+      "summary": "Ninguna deducción en cuota puede ser negativa (ADR 003 §4.1): un importe negativo o un coeficiente negativo producen un resultado acotado en $0.00, comprobado además con la cota > -$0.01.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Uno.ae, número 3.º",
+      "summary": "El texto no regula taxpayers_sharing_deduction = 0 y la precondición congelada es >= 1. Los tests aplican la convención de la casa (el divisor nulo no reparte: el importe queda íntegro). Si el Coder opta por anular la deducción, Test_Oracle_Valencia_W2CV18_Music_Sharing_Zero_No_Prorate falla; ADR 003 §4.4 lo deja como error del llamador y no fija resultado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.Uno.ae, número 2.º",
+      "summary": "En el valor exacto de 60.000,00 individuales (78.000,00 conjuntos) el texto dice «no debe superar», luego high_income_limit_met debería ser true y el coeficiente 0; el resultado es 0,00 en cualquier caso. Se deja constancia para que W2-CV-03 fije el booleano en el límite exacto y no un céntimo antes; no cambia la deducción de este ticket.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-18 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 - (check_boundaries.check_money_boundaries y check_edge_classes sobre el ticket W2-CV-18 y sobre el fichero del Oracle aislado)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Valencia_cultural_and_music_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
