@@ -9855,6 +9855,319 @@
       "scope_count": 2,
       "catala_metadata": "declaration enumeration AsturiasLargeFamilyCategory:\n  -- General\n  -- Special\n\ndeclaration scope AsturiasLargeFamilyDeduction:\n  # Art. 11.1: 1.000 euros para las familias numerosas de categoría general y 2.000 euros\n  # para las de categoría especial, con el título expedido por la autoridad competente en\n  # materia de servicios sociales a la fecha de devengo. Art. 11.1, párrafo segundo:\n  # se equiparan a la categoría general las unidades formadas por uno o dos ascendientes con\n  # dos hijos, sean o no comunes, y en ese supuesto solo tiene derecho el contribuyente cuya\n  # base imponible no resulte superior a 35.000 euros en individual ni a 45.000 en conjunta.\n  # Art. 11.3: prorrateo por partes iguales entre los contribuyentes con derecho que\n  # tributen individualmente. El Manual práctico de Renta 2025 precisa que el número de\n  # personas con derecho se determina sin tener en cuenta si sus bases imponibles alcanzan\n  # o no el límite: el divisor es el número de contribuyentes con derecho, no el de los que\n  # pueden aplicarla.\n  input large_family_category content AsturiasLargeFamilyCategory\n  input two_children_household_without_title content boolean\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_required content boolean\n  internal income_limit_met content boolean\n  internal sharing_share content decimal\n  output large_family_deduction content money\n\ndeclaration scope AsturiasSingleParentFamilyDeduction:\n  # Art. 12.1: 500 euros para el contribuyente que tenga a su cargo descendientes y no\n  # conviva con cualquier otra persona ajena a ellos, salvo ascendientes que generen el\n  # mínimo por ascendientes del art. 59 LIRPF. Art. 12.5: solo tiene derecho el contribuyente\n  # cuya base imponible no resulte superior a 45.000 euros, y tampoco quien sume renta del\n  # período y anualidades por alimentos exentas por encima de esa cifra. Art. 12.6: no se\n  # aplica en custodia compartida. Art. 12.7: se entiende que hay convivencia cuando se ha\n  # producido durante al menos 183 días al año.\n  input shared_custody content boolean\n  input cohabitation_days_with_descendants content integer\n  input general_tax_base content money\n  input savings_tax_base content money\n  input exempt_food_annuities content money\n  internal income_limit_met content boolean\n  output single_parent_family_deduction content money",
       "catala_metadata_sha256": "1e26924c987da5d1eff9b69af10592fdbbfde99aad607c5f3691119547977bac"
+    },
+    {
+      "id": "W2-CA-05",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Canarias_cultural_and_nonprofit_donations",
+      "title": "Donaciones para fines culturales, deportivos, investigación o docencia y donaciones a entidades sin ánimo de lucro",
+      "articles": [
+        "Canarias 4 bis",
+        "Canarias 4 ter"
+      ],
+      "additional_articles": [
+        "Ley 49/2002 art. 19",
+        "LIRPF 68.3",
+        "Canarias 5"
+      ],
+      "module_header": "> Module Canarias_cultural_and_nonprofit_donations\n> Using Fiscal_types",
+      "source_lines": {
+        "donaciones_fines_culturales": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:158-186",
+        "donaciones_entidades_sin_animo_lucro": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:188-205",
+        "requisitos_certificacion": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:207-217"
+      },
+      "scopes": [
+        "CanariasCulturalDonationsDeduction",
+        "CanariasNonProfitDonationsDeduction"
+      ],
+      "boundary_thresholds": [
+        "$150.00",
+        "$3,000.00",
+        "$50,000.00",
+        "10 %",
+        "15 %",
+        "17,5 %",
+        "20 %",
+        "5 %"
+      ],
+      "threshold_articles": {
+        "$150.00": "art. 4 ter.1, «Base de deducción importe hasta 150 euros» y «que exceda de 150 euros»",
+        "$3,000.00": "art. 4 bis.b) y c), «La base máxima de deducción, a estos efectos, será de 3.000 euros por periodo impositivo»",
+        "$50,000.00": "art. 4 bis.a), d), e) y f), «será de 50.000 euros por periodo impositivo»",
+        "10 %": "art. 4 ter.2, «no podrá exceder del 10% de la base liquidable del contribuyente»",
+        "15 %": "art. 4 bis, «podrán deducir el 15 por 100»; art. 4 ter.1, «Resto base de deducción»",
+        "17,5 %": "art. 4 ter.1, párrafo segundo, «será el 17,5%»",
+        "20 %": "art. 4 ter.1, «Base de deducción importe hasta 150 euros»",
+        "5 %": "art. 4 bis, «con el límite del 5 por 100 de la cuota íntegra autonómica»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money",
+        "zero_divisor"
+      ],
+      "produces": [
+        {
+          "scope": "CanariasCulturalDonationsDeduction",
+          "name": "cultural_donations_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CanariasNonProfitDonationsDeduction",
+          "name": "non_profit_donations_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CanariasNonProfitDonationsDeduction",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "CanariasNonProfitDonationsDeduction",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        }
+      ],
+      "rounding_notes": [
+        "Un solo redondeo por resultado legal: el porcentaje, el prorrateo y el tope se componen en `decimal` y se convierten a `money` una sola vez, en el último paso (ADR 003 §3.c.1 y §3.d, AGENTS.md §5.4).",
+        "Toda deducción en cuota es una minoración y se acota en `$0`: si una entrada fuera de dominio diera un resultado negativo, la salida es `Money.max of $0, (…)` (ADR 003 §4.1).",
+        "Cuando el 10 % de la base liquidable recorta la base del art. 4 ter, el importe de cada entidad se reduce en la misma proporción (`base_scale_factor` en `decimal`), porque el texto no dice cómo repartir el exceso entre entidades con tipos distintos; es la misma solución que el art. 69.1 aplica en `State_deductions.DonationsDeduction` (W1-16)."
+      ],
+      "notes": [
+        "Art. 4 bis: las seis letras tienen bases separadas y bases máximas propias; el Manual de Renta 2025 las describe «por período impositivo y contribuyente», así que en tributación conjunta cada contribuyente aplica su base máxima individual y el 5 % se calcula sobre la cuota conjunta.",
+        "Art. 4 ter.1, párrafo segundo: el exceso de 150 euros se calcula «en favor de esa misma entidad», de modo que el tramo del 20 % es por entidad y no una bolsa única por contribuyente. El Manual de Renta 2025 reproduce la escala y el tipo incrementado sin alterarla.",
+        "Art. 4 ter.1 cifra la base en la definida por la Ley 49/2002, que no está en `sources/`: la base entra como dato del llamador (ADR 003 §4.2), con la salvedad de que aquí la escala de tipos sí está en el texto fijado y por eso se modela.",
+        "La incompatibilidad del art. 4 ter.3 con los arts. 3 y 4 bis sobre las mismas cantidades se declara en `incompatibilities` del fragmento (las tres deducciones viven en dos tickets) y la resuelve el llamador (ADR 004 §2)."
+      ],
+      "ccaa": "canarias",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "recipient"
+      ],
+      "target_file": "src/ccaa/2026/canarias/canarias_cultural_and_nonprofit_donations.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_cultural_and_nonprofit_donations.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_cultural_and_nonprofit_donations_oracle.catala_en.md",
+      "catala_metadata": "declaration structure CanariasDonationRecipient:\n  # Art. 4 ter.2: «La base de la deducción será la definida en la Ley 49/2002», es decir el\n  # importe del donativo a esa entidad; la escala del apartado 1 se aplica «a la base de la\n  # deducción en favor de esa misma entidad».\n  data deduction_base content money\n  # Art. 4 ter.1, párrafo segundo: «Si en los dos periodos impositivos inmediatos anteriores\n  # se hubieran realizado donativos, donaciones o aportaciones con derecho a deducción en\n  # favor de una misma entidad por importe igual o superior, en cada uno de ellos, al del\n  # ejercicio anterior».\n  data repeated_donation_to_same_entity content boolean\n\ndeclaration scope CanariasCulturalDonationsDeduction:\n  # Art. 4 bis: el 15 por 100 de las donaciones y aportaciones de cada letra, cada una con\n  # su propia base máxima por período impositivo y contribuyente: 50.000 euros en a), d),\n  # e) y f) y 3.000 euros en b) y c).\n  input public_administration_donation_base content money\n  input cultural_company_donation_base content money\n  input scientific_company_donation_base content money\n  input university_or_research_donation_base content money\n  input higher_education_access_donation_base content money\n  input technology_based_capital_contribution_base content money\n  # Art. 4 bis, último párrafo: el importe no puede exceder del 5 % de la cuota íntegra\n  # autonómica, calculado sobre la cuota resultante de la tributación conjunta.\n  input regional_gross_tax content money\n  internal limited_donation_bases content list of money\n  internal cultural_deduction_before_limit content decimal\n  internal quota_limit content money\n  output cultural_donations_deduction content money\n\ndeclaration scope CanariasNonProfitDonationsDeduction:\n  # Art. 4 ter.1: escala del 20 % hasta 150 euros y del 15 % del resto de la base de cada\n  # entidad, con el 17,5 % para el exceso de 150 euros de la entidad en la que se reitera\n  # la donación.\n  input donation_recipients content list of CanariasDonationRecipient\n  # Art. 4 ter.2: «La base de la deducción a la que se refiere este artículo no podrá\n  # exceder del 10% de la base liquidable del contribuyente», que es la suma de la base\n  # liquidable general y de la del ahorro (arts. 50 y 51 LIRPF, ADR 006 §5).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  internal recipient_base_sum content money\n  internal contributor_taxable_base content money\n  internal deduction_base_limit content money\n  internal base_scale_factor content decimal\n  internal donations_deduction_before_limit content decimal\n  output non_profit_donations_deduction content money",
+      "catala_metadata_sha256": "e05b206b8eff43f037452050adeff61c319d89217151a5154ccc1ff5c0e62dd9",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-CA-06",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Canarias_built_heritage_and_home_investment_deductions",
+      "title": "Deducciones del inmueble: restauración de bienes de interés cultural e inversión en vivienda habitual",
+      "articles": [
+        "Canarias 6",
+        "Canarias 14"
+      ],
+      "additional_articles": [
+        "Canarias 14 quater",
+        "LIRPF 68.1 (redacción a 1-1-2012)"
+      ],
+      "module_header": "> Module Canarias_built_heritage_and_home_investment_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "restauracion_inmuebles_culturales": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:219-225",
+        "inversion_vivienda_habitual": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:487-511",
+        "limite_conjunto_art_14_quater": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:573-577",
+        "inversion_estatal_2012": "sources/aux/2012/BOE-A-2006-20764.pre2013-898f5be7b355.md (art. 68.1)"
+      },
+      "scopes": [
+        "CanariasBuiltHeritageRestorationDeduction",
+        "CanariasPrimaryResidenceInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$26,035.00",
+        "$46,455.00",
+        "$6,000.00",
+        "10 %",
+        "5 %",
+        "3,5 %",
+        "5,5 %",
+        "4 %",
+        "40 años"
+      ],
+      "threshold_articles": {
+        "$26,035.00": "art. 14, «Si la renta es inferior a 26.035 euros»",
+        "$46,455.00": "art. 14, «igual o superior a 26.035 euros e inferior a 46.455 euros»",
+        "$6,000.00": "art. 14, «La base máxima de esta deducción será de 6.000 euros anuales»",
+        "10 %": "art. 6, «con el límite del 10 por 100 de la cuota íntegra autonómica»",
+        "5 %": "art. 14, «el 5%» (renta inferior a 26.035 euros)",
+        "3,5 %": "art. 14, «el 3,5%» (renta igual o superior a 26.035 e inferior a 46.455)",
+        "5,5 %": "art. 14, «serán del 5,5% y del 4%, respectivamente, si el contribuyente es menor de 40 años»",
+        "4 %": "art. 14, «del 5,5% y del 4%, respectivamente»",
+        "40 años": "art. 14, «si el contribuyente es menor de 40 años»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "CanariasBuiltHeritageRestorationDeduction",
+          "name": "built_heritage_restoration_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CanariasPrimaryResidenceInvestmentDeduction",
+          "name": "primary_residence_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "CanariasPrimaryResidenceInvestmentDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "CanariasPrimaryResidenceInvestmentDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Un solo redondeo por resultado legal: el porcentaje, el prorrateo y el tope se componen en `decimal` y se convierten a `money` una sola vez, en el último paso (ADR 003 §3.c.1 y §3.d, AGENTS.md §5.4).",
+        "Toda deducción en cuota es una minoración y se acota en `$0`: si una entrada fuera de dominio diera un resultado negativo, la salida es `Money.max of $0, (…)` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "Art. 14: los porcentajes del 5 %, 3,5 %, 5,5 % y 4 % dependen de la base imponible general y del ahorro; el Manual de Renta 2025 precisa que se toma la de cada contribuyente «en régimen de tributación individual», también en declaración conjunta, y que la base máxima de 6.000 euros es «por contribuyente».",
+        "Art. 14: la base máxima de 6.000 euros anuales se aplica a la cantidad satisfecha antes de aplicar el porcentaje; la deducción es `min(cantidades, 6.000) × tipo`, con un solo redondeo (ADR 003 §3.d).",
+        "Art. 14: el concepto de vivienda habitual y los requisitos restantes son los del art. 68.1 LIRPF en la redacción vigente el 1 de enero de 2012, que no está en `sources/` como texto del ejercicio: son precondiciones del llamador y el módulo recibe la cantidad que los cumple (ADR 003 §4.2 y §4.4).",
+        "Art. 6: el límite del 10 % de la cuota íntegra autonómica es propio de la deducción; además la suma de los arts. 6, 14, 14 bis y 14 ter no puede exceder el 15 % de la cuota (art. 14 quater), que se declara en `global_caps` y aplica `Canarias_home_works_deductions`.",
+        "Art. 14 bis.6 declara incompatibles las deducciones de los arts. 6 y 14 con la del art. 14 bis sobre las mismas cantidades: se declara en `incompatibilities`."
+      ],
+      "ccaa": "canarias",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/canarias/canarias_built_heritage_and_home_investment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_built_heritage_and_home_investment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_built_heritage_and_home_investment_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope CanariasBuiltHeritageRestorationDeduction:\n  # Art. 6: el 10 por 100 de las cantidades destinadas por los titulares de bienes inmuebles\n  # ubicados en Canarias a su restauración, rehabilitación o reparación, con el límite del\n  # 10 por 100 de la cuota íntegra autonómica.\n  input restoration_expenses content money\n  input regional_gross_tax content money\n  internal deduction_before_limit content decimal\n  internal quota_limit content money\n  output built_heritage_restoration_deduction content money\n\ndeclaration scope CanariasPrimaryResidenceInvestmentDeduction:\n  # Art. 14: el 5 % si la renta es inferior a 26.035 euros y el 3,5 % si es igual o superior\n  # a 26.035 e inferior a 46.455; el 5,5 % y el 4 % si el contribuyente es menor de 40 años.\n  # La base máxima es de 6.000 euros anuales por contribuyente.\n  input investment_amount content money\n  # La renta de la tabla es la base imponible general y del ahorro del contribuyente en\n  # régimen de tributación individual (Manual de Renta 2025, «Por inversión en vivienda\n  # habitual»: casillas [0435] y [0460] «de su declaración en régimen de tributación\n  # individual»), también cuando la declaración sea conjunta (art. 2.3).\n  input general_tax_base content money\n  input savings_tax_base content money\n  input taxpayer_completed_age content integer\n  internal contributor_tax_base content money\n  internal applicable_rate content decimal\n  internal limited_base content money\n  output primary_residence_investment_deduction content money",
+      "catala_metadata_sha256": "d683696a94b72ce592a5f029218a6cee0d1f91380bed71a38894e2ffce34fe9a",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-CA-07",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Canarias_home_works_deductions",
+      "title": "Obras en la vivienda habitual: rehabilitación energética, adecuación por discapacidad y límite conjunto del 15 %",
+      "articles": [
+        "Canarias 14 bis",
+        "Canarias 14 ter",
+        "Canarias 14 quater"
+      ],
+      "additional_articles": [
+        "Canarias 6",
+        "Canarias 14"
+      ],
+      "module_header": "> Module Canarias_home_works_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "rehabilitacion_energetica": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:513-543",
+        "adecuacion_discapacidad": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:545-571",
+        "limite_conjunto_art_14_quater": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:573-577",
+        "restauracion_inmuebles_culturales": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:219-225",
+        "inversion_vivienda_habitual": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md:487-511"
+      },
+      "scopes": [
+        "CanariasEnergyRehabilitationDeduction",
+        "CanariasDisabilityHomeAdaptationDeduction",
+        "CanariasHousingDeductionsCap"
+      ],
+      "boundary_thresholds": [
+        "$7,000.00",
+        "$15,000.00",
+        "$35,735.00",
+        "10 %",
+        "12 %",
+        "14 %",
+        "15 %",
+        "18 %",
+        "65 años",
+        "65 %"
+      ],
+      "threshold_articles": {
+        "$7,000.00": "art. 14 bis.3, «La base máxima anual de esta deducción será de 7000 euros por contribuyente»",
+        "$15,000.00": "art. 14 ter.5, «La base máxima de esta deducción será de 15.000 euros»",
+        "$35,735.00": "art. 14 ter.2, «no tengan rentas anuales, excluidas las exentas, superiores a 35.735 euros»",
+        "10 %": "art. 14 bis.1, «con el límite del 10 % de la cuota íntegra autonómica»",
+        "12 %": "art. 14 bis.1, «la deducción del 12 %»",
+        "14 %": "art. 14 ter.1, «podrán deducir el 14%»",
+        "15 %": "art. 14 quater, «no podrá superar el 15 por 100 de la cuota íntegra autonómica»",
+        "18 %": "art. 14 ter.1 y 2, «El porcentaje de deducción será del 18% si el contribuyente fuera mayor de 65 años»",
+        "65 años": "art. 14 ter.1 y 2, «si el contribuyente fuera mayor de 65 años»",
+        "65 %": "art. 14 ter.1, «un grado de discapacidad igual o superior al 65%»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money",
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "produces": [
+        {
+          "scope": "CanariasEnergyRehabilitationDeduction",
+          "name": "energy_rehabilitation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CanariasDisabilityHomeAdaptationDeduction",
+          "name": "disability_home_adaptation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "CanariasHousingDeductionsCap",
+          "name": "applied_housing_deductions",
+          "type": "list of money"
+        },
+        {
+          "scope": "CanariasHousingDeductionsCap",
+          "name": "applied_housing_deductions_total",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Un solo redondeo por resultado legal: el porcentaje, el prorrateo y el tope se componen en `decimal` y se convierten a `money` una sola vez, en el último paso (ADR 003 §3.c.1 y §3.d, AGENTS.md §5.4).",
+        "Toda deducción en cuota es una minoración y se acota en `$0`: si una entrada fuera de dominio diera un resultado negativo, la salida es `Money.max of $0, (…)` (ADR 003 §4.1).",
+        "El límite conjunto del art. 14 quater se aplica sobre la suma ya compuesta; si la recorta, el factor (límite ÷ suma) se calcula en `decimal`, se aplica una sola vez a cada deducción y el céntimo residual se asigna a la de mayor importe aplicado, de modo que la suma de las partes sea exactamente el límite (ADR 006 §4)."
+      ],
+      "notes": [
+        "Art. 14 bis.3 y art. 14 ter.5: el Manual de Renta 2025 añade «por contribuyente» a las bases máximas de 7.000 y 15.000 euros, que la ley enuncia sin unidad; se congela la lectura del Manual y, en conjunta, cada contribuyente aplica su base máxima.",
+        "Art. 14 ter.1 y 2: el porcentaje es el 14 % y pasa al 18 % si la persona con discapacidad es además mayor de 65 años; la edad se mide con `completed_age >= 65` (ADR 002) y la discapacidad con `DisabilityLevel.AtLeast65`.",
+        "Art. 14 ter.6: solo se prorratea la base máxima, no el porcentaje; el reparto es por partes iguales entre los contribuyentes con derecho respecto de los mismos ascendientes o descendientes y corresponde a los de grado más cercano cuando el parentesco difiere.",
+        "Art. 14 quater: el límite conjunto del 15 % abarca las deducciones de los arts. 6, 14, 14 bis y 14 ter, que viven en dos tickets distintos de la misma tanda; por eso el scope recibe los cuatro importes y publica el total aplicable, y el tope se declara además en `global_caps`; el reparto del exceso que la ley no regula lo fija el ADR 006 §4.",
+        "El Manual de Renta 2025 reproduce en las tres páginas (arts. 6, 14, 14 bis y 14 ter) el límite conjunto del 15 % de la cuota íntegra autonómica: se confirma la lectura literal."
+      ],
+      "ccaa": "canarias",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "taxpayer"
+      ],
+      "target_file": "src/ccaa/2026/canarias/canarias_home_works_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_home_works_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_home_works_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope CanariasEnergyRehabilitationDeduction:\n  # Art. 14 bis.1: el 12 % de las cantidades destinadas a obras de rehabilitación energética\n  # de la vivienda habitual, con el límite del 10 % de la cuota íntegra autonómica.\n  input rehabilitation_expenses content money\n  # Art. 14 bis.3: la base máxima anual es de 7.000 euros por contribuyente.\n  input regional_gross_tax content money\n  internal limited_base content money\n  internal deduction_before_limit content decimal\n  internal quota_limit content money\n  output energy_rehabilitation_deduction content money\n\ndeclaration scope CanariasDisabilityHomeAdaptationDeduction:\n  # Art. 14 ter.1 y 2: el 14 % de las cantidades satisfechas en la adecuación de la vivienda\n  # habitual y el 18 % si la persona con discapacidad es además mayor de 65 años. La base\n  # máxima es de 15.000 euros por contribuyente.\n  input adaptation_expenses content money\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  input taxpayer_completed_age content integer\n  # Art. 14 ter.2: la discapacidad puede ser la del cónyuge, ascendiente o descendiente que\n  # conviva con el contribuyente y no tenga rentas anuales superiores a 35.735 euros.\n  input cohabiting_disabled_person_level content Fiscal_types.DisabilityLevel\n  input cohabiting_disabled_person_completed_age content integer\n  input cohabiting_disabled_person_non_exempt_income content money\n  # Art. 14 ter.6: la base máxima se prorratea por partes iguales entre los contribuyentes\n  # con derecho respecto de los mismos ascendientes o descendientes.\n  input taxpayers_sharing_deduction_base content integer\n  internal applicable_rate content decimal\n  internal prorated_maximum_base content money\n  internal limited_base content money\n  output disability_home_adaptation_deduction content money\n\ndeclaration scope CanariasHousingDeductionsCap:\n  # Art. 14 quater: «El importe de las deducciones previstas en los artículos 6, 14, 14-bis y\n  # 14-ter ... no podrá superar el 15 por 100 de la cuota íntegra autonómica». Los cuatro\n  # importes llegan en ese orden desde los tickets W2-CA-06 y W2-CA-07.\n  input housing_deductions content list of money\n  input regional_gross_tax content money\n  internal housing_deductions_sum content decimal\n  internal housing_deductions_limit content money\n  # ADR 006 §4: si la suma supera el límite, el recorte se reparte a prorrata —factor =\n  # límite ÷ suma, en `decimal`— con un solo redondeo por sumando y el céntimo residual en la\n  # deducción de mayor importe aplicado (en empate, la del artículo de número menor).\n  internal apportionment_factor content decimal\n  output applied_housing_deductions content list of money\n  output applied_housing_deductions_total content money",
+      "catala_metadata_sha256": "e0199254148d8cf05123b0b08ed588b8a7e4728280d9cf2e4449e1223589c8c2",
+      "scope_count": 3
     }
   ]
 }
