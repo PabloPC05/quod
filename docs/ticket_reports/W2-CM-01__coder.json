@@ -1,0 +1,148 @@
+{
+  "ticket_id": "W2-CM-01",
+  "role": "coder",
+  "module": "CastileLaMancha_scale",
+  "thresholds_verified": [
+    "$0",
+    "$12,450.00",
+    "$20,200.00",
+    "$35,200.00",
+    "$60,000.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "9,5 %",
+    "12 %",
+    "15 %",
+    "18,5 %",
+    "22,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "13 bis",
+      "summary": "La tabla se transcribe con sus cuatro columnas en el cuerpo Markdown y se declara como list of Fiscal_math.ScaleBracket aplicada por Fiscal_math.ProgressiveScale; ningun tipo de escala propio. Cada limite pertenece al tramo inferior: la columna «Cuota integra» cierra al centimo (12.450,00 x 9,50 % = 1.182,75; 7.750,00 x 12,00 % = 930,00 y 1.182,75 + 930,00 = 2.112,75; 15.000,00 x 15,00 % = 2.250,00 y 2.112,75 + 2.250,00 = 4.362,75; 24.800,00 x 18,50 % = 4.588,00 y 4.362,75 + 4.588,00 = 8.950,75). Los cuatro productos son exactos en centimos, asi que no hay desviacion de redondeo frente al BOE.",
+      "adr": "003"
+    },
+    {
+      "article": "74.1.1.º y 74.1.2.º",
+      "summary": "La cuota de la base liquidable general es la escala aplicada a toda la base menos la escala aplicada a la parte de esa base que corresponde al minimo autonomico, literalmente el numero 1.º seguido del numero 2.º; no se simplifica a escala(base - minimo). La cuota es la resta de dos importes de escala ya redondeados por ProgressiveScale, sin cadena en decimal.",
+      "adr": "003"
+    },
+    {
+      "article": "56.2",
+      "summary": "Los tres parrafos del art. 56.2 son un solo reparto continuo: regla general (el minimo forma parte de la base general), excepcion cuando el minimo supera la base general (entra por el importe de la base y el resto al ahorro) y el parrafo tercero como caso de base cero, cubierto por la misma excepcion. Una base general negativa (arts. 48.a y 50.3) cae en el parrafo tercero y la parte del minimo se acota a $0 con Money.max, sin condicion negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "56.2 y 76.2.º",
+      "summary": "La parte del minimo que va al ahorro se recorta por arriba con la base del ahorro y por abajo con $0: un resto negativo (minimo fuera de dominio) o una base del ahorro negativa no pueden convertir la minoracion del art. 76 en una suma. Casos fijados en la seccion 1 de los tests.",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "La especialidad exige tres hechos del precepto: anualidades del art. 7.k por importe positivo, hijos sin derecho al minimo por descendientes del art. 58 e importe de las anualidades estrictamente inferior a la base liquidable general (<, ADR 003 §1.1). La cuota resultante se acota en $0 con Money.max por la clausula «sin que pueda resultar negativa como consecuencia de tal minoracion» (caso Sin_Cuota_Negativa: 3.038,75 - 3.129,75 = -91,00, publicado como 0,00).",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "El incremento de 1.980 euros anuales se fija con un caso propio: con minimo cero la base de la minoracion es 1.980,00, escala(1.980) = 188,10 y la cuota 2.850,65 (sin el incremento seria 3.038,75). El minimo incrementado se recorta a la base liquidable general positiva y, al caer en 12.450,00 exactos, el centimo siguiente (12.450,01) no desplaza la cuota.",
+      "adr": "003"
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio de gravamen general autonomico se devuelve como fraccion en [0, 1] con cuatro decimales (dos del porcentaje) mediante Decimal.round_to_decimal, y Absent cuando la base liquidable general es cero o negativa: el cociente no existe y la ley no fija entonces ningun tipo. El divisor cero esta fijado con tests (clase zero_divisor) y con base $0.01 se comprueba que el cociente si existe y vale 0,0.",
+      "adr": "003"
+    },
+    {
+      "article": "76",
+      "summary": "La escala del ahorro no es competencia autonoma: se transcribe la tabla del texto estatal fijado (6.000, 50.000, 200.000 y 300.000 euros; 9,5 %, 10,5 %, 11,5 %, 13,5 % y 15 %) y la unica intervencion de la Comunidad es la parte del minimo que el art. 56.2 atribuye a la base del ahorro, que entra como input ya repartida por CastileLaManchaMinimumAllocation.",
+      "adr": null
+    },
+    {
+      "article": "73",
+      "summary": "La cuota integra autonómica es la suma de las dos cuotas y publica ademas la de cada tipo de renta (regional_general_gross_tax y regional_savings_gross_tax), que son las que el art. 80.2 necesita y las que consume CastileLaMancha_tax_liability (W2-CM-15). La suma es exacta sobre dos importes ya redondeados; no hay clausula de no negatividad en el art. 73 y no se inventa ninguna.",
+      "adr": "003"
+    },
+    {
+      "article": "56.3",
+      "summary": "Castilla-La Mancha no aprueba importes propios del minimo personal y familiar: el minimo autonomico que modula las dos escalas es el estatal que publica Minimo_personal (W1-11), sin incremento ni disminucion. El modulo no recalcula su cuantia ni la comprueba (contrato del llamador, ADR 003 §4.4); los tests usan 5.550,00, el minimo general del contribuyente del art. 57.1.",
+      "adr": "003"
+    },
+    {
+      "article": "13 bis, 56.2, 73 a 76",
+      "summary": "Texto literal copiado byte a byte de los seis bloques que fija el ticket (BOE-A-2014-1368:701-712 y BOE-A-2006-20764:2104-2110, 2630-2632, 2634-2642, 2656-2658 y 2668-2682), con las notas de consolidacion (<small>) excluidas como notas segun sources/README.md. check_legal_text.py --file revisa 39 parrafos con 28 identicos byte a byte al BOE y 0 avisos; el texto propio del modulo no entra en el umbral de similitud.",
+      "adr": null
+    },
+    {
+      "article": "plan de pruebas",
+      "summary": "75 tests, todos en verde con el interprete. Cada limite de tramo de los arts. 13 bis y 76.1.º se prueba en u - $0.01, u y u + $0.01, la base $0 en $0 y $0.01, y se anade un caso u + $1.00 por tramo para acreditar el tipo marginal (9,5 %, 12 %, 15 %, 18,5 % y 22,5 %; y 9,5 %, 10,5 %, 11,5 %, 13,5 % y 15 %). Las dos tablas se contrastan ademas como list of ScaleBracket. Los tests no replican el codigo: los importes salen de la tabla del BOE tramo a tramo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "75",
+      "summary": "El precepto manda minorar la cuantia total en la escala aplicada a «la parte de la base liquidable general correspondiente al minimo ... incrementado en 1.980 euros», sin decir que esa parte se recorte a la base. El modulo aplica el recorte (Money.min con la base positiva) por coherencia con el art. 74.1.2.º y con StateGeneralScale, y de ahi sale el suelo en $0 del caso Sin_Cuota_Negativa; si el minimo incrementado pudiera superar la base, el texto no lo regula. Falta contraste con un caso de Renta WEB con anualidades y minimo alto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "56.2",
+      "summary": "El reparto acota la parte del minimo que va al ahorro con la base del ahorro y con $0, que es la lectura del parrafo segundo cuando el minimo supera las dos bases. El texto no dice que ocurre si la base del ahorro llega negativa (dato fuera de dominio de los arts. 50.1 y 50.2): el modulo la trata con el suelo y no inventa un supuesto regulado. Si la auditoria quiere fijar otro comportamiento, hace falta una enmienda del ADR 003.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio se calcula sobre la cuota del apartado 1, que ya incorpora la especialidad del art. 75 cuando procede. El texto no aclara si el tipo medio debe calcularse antes o despues de esa especialidad; se toma la cuota efectivamente publicada por el scope, que es la que el contribuyente lleva a la casilla. No hay ejemplo oficial que discrimine.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "13 bis",
+      "summary": "El fichero fijado de la Ley 8/2013 (commit 48d5294) no lleva ninguna nota «Tengase en cuenta» con efectos 1 de enero de 2027 para el art. 13 bis, y sources/README.md no lo enumera entre los preceptos con redaccion 2027; por tanto la escala transcrita es la vigente en 2026. Si una oleada posterior fijara una escala nueva de Castilla-La Mancha, el modulo habria que recongelarlo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castilelamancha_scale.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.7
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castilelamancha_scale.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 29.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/castilelamancha_scale.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.21
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.64
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-01 --role coder --base 42c6b38",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
