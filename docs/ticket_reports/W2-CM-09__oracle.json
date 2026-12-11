@@ -102,9 +102,9 @@
     },
     {
       "article": "12 quater.1.a)",
-      "summary": "El backlog de Castilla-La Mancha declara $22,946.00 y $31,485.00 en los boundary_thresholds de W2-CM-09 y la verificación ciega de fronteras exige sus puntos u - 0,01 y u + 0,01, pero esos importes son la base liquidable del art. 12 quater.1.a) (ticket W2-CM-11, línea 525 de la norma fijada) y ninguno de los tres scopes del art. 12, 12 ter y 12 octies los usa: su límite de renta es la base imponible (general más ahorro), no la base liquidable. No se pueden cubrir en este fichero sin inventar un caso fuera de los scopes del ticket. Para cerrarla hay que quitar los dos umbrales de W2-CM-09 (o trasladarlos a W2-CM-11) en el fragmento y en docs/WAVE2_BACKLOG.json; se marca needs_adr: true para que la puerta de cierre no los dé por cubiertos mientras siga la divergencia.",
-      "severity": "media",
-      "needs_adr": true
+      "summary": "El backlog de Castilla-La Mancha declara $22,946.00 y $31,485.00 en los boundary_thresholds de W2-CM-09 y la verificación ciega de fronteras exige sus puntos u - 0,01 y u + 0,01, pero esos importes son la base liquidable del art. 12 quater.1.a) (ticket W2-CM-11, línea 525 de la norma fijada) y ninguno de los tres scopes del art. 12, 12 ter y 12 octies los usa: su límite de renta es la base imponible (general más ahorro), no la base liquidable. No se pueden cubrir en este fichero sin inventar un caso fuera de los scopes del ticket. Para cerrarla hay que quitar los dos umbrales de W2-CM-09 (o trasladarlos a W2-CM-11) en el fragmento y en docs/WAVE2_BACKLOG.json; se marca needs_adr: true para que la puerta de cierre no los dé por cubiertos mientras siga la divergencia. Resuelta por ADR 007 §16: los dos importes son la base liquidable del art. 12 quater.1.a) y salen de los `boundary_thresholds` de W2-CM-09 para quedarse solo en W2-CM-11, el ticket de ese artículo, porque ningún `scope` de este ticket recibe esa magnitud —sus arts. 12, 12 ter y 12 octies limitan la base imponible (12.500 / 25.000 y 27.000 / 36.000 euros)—. La regla general que fija el ADR es que un umbral en dinero de un ticket tiene que poder alcanzarse con una entrada de su propia `catala-metadata` congelada. El mismo apartado decide que el tope de 180.000 euros del art. 12 ter.2 repartido por titularidad se arrastra en `decimal` hasta la única conversión final a `money`: un tope prorrateado es un importe calculado y no se redondea. El fichero del Oracle no tenía casos de frontera en 22.946 ni en 31.485 —solo la nota de su tabla de cobertura, que los declara mal asignados—, así que no queda ningún caso que retirar ni que conservar. La `catala-metadata` no se recongela.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
@@ -136,6 +136,11 @@
     {
       "command": "clerk test --backend ocaml|python|c src/ccaa/tests/test_castilelamancha_housing_deductions_oracle.catala_en.md (no concluyente en la rama del Oracle: el módulo de esta rama es el esqueleto de wire_wave2; el cruce ciego lo ejecuta contra la rama del Coder)",
       "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command clerk typecheck (QUOD_CLERK_SLOTS=3; cierre tras ADR 007 §16: «Typechecking successful!», sin errores, solo avisos de variables no usadas en los esqueletos de otros tickets)",
+      "status": "ok",
       "duration_seconds": null
     }
   ]
