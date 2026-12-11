@@ -87,19 +87,21 @@ A los efectos de la aplicación de las deducciones autonómicas de la Comunidad 
    discapacidad**» y «el **tercer o posterior** hijo que padezca dicha discapacidad»: cuenta hijos
    con discapacidad, no todos los hijos. Un hijo discapacitado que ocupa el cuarto lugar de la
    familia y es el tercer discapacitado cobra 1.100 euros, aunque por la letra a) cobre 796. Los
-   casos §5.8, §5.9 y §5.10 discriminan esta lectura frente a la que reutilizaría el número de orden
-   de la letra a).
+   casos §5.17, §5.18 y §5.19 discriminan esta lectura frente a la que reutilizaría el número de
+   orden de la letra a). Y al revés: el hijo con `birth_order` 3 o 4 que es el **primer** hijo con
+   discapacidad de la lista cobra 600 euros de complemento (§5.11 y §5.12), de modo que el ordinal
+   del apartado b) no se toma nunca del número de orden del apartado a).
 2. **Cada hijo discapacitado cobra por las dos letras a la vez.** El apartado b) concede su importe
    «además de la que proceda por la aplicación del apartado a) anterior»: es acumulación expresa, no
    una alternativa. Todos los casos del §5 con `AtLeast65` y convivencia ininterrumpida suman las dos
    cuantías.
 3. **La convivencia ininterrumpida es condición del complemento, no de la letra a).** Un hijo con
-   `AtLeast65` y `continuous_coexistence_since_birth` falso cobra sólo la letra a) (§5.5): el texto
+   `AtLeast65` y `continuous_coexistence_since_birth` falso cobra sólo la letra a) (§5.13): el texto
    subordina a esa convivencia «la cantidad a deducir» del apartado b), y no la del a).
 4. **El 65 % es un umbral cerrado y en el dominio lo decide el constructor del enumerado.**
    `AtLeast65` es «igual o superior al 65 %» (el texto usa esa misma expresión) y `Between33And65`
    queda por debajo: no hay cálculo de porcentaje que hacer y el punto `u` del 65 % es el propio
-   constructor (§5.6 y §5.7).
+   constructor (§5.14 frente a §5.9 a §5.12).
 5. **El límite del art. 10.2 se mide sobre «rentas», que el art. 17 define como la base imponible
    general y del ahorro.** Por eso el *scope* recibe las dos bases y el umbral se compara con su
    suma. En tributación conjunta el umbral es 61.770 y **sustituye** al de 46.455 —la norma dice «y,
@@ -125,7 +127,7 @@ A los efectos de la aplicación de las deducciones autonómicas de la Comunidad 
     (§8.6). Se documenta como cobertura no observable, no como caso ausente.
 11. **Un solo redondeo (ADR 003 §3.d):** la suma y el reparto se arrastran en `decimal` y se
     convierten a `money` al final, con redondeo al céntimo más próximo. Los casos con división no
-    exacta (§9.10) lo fijan.
+    exacta (§9.8) lo fijan.
 
 ## 4. Las cuentas a mano (resumen)
 
@@ -136,13 +138,15 @@ A los efectos de la aplicación de las deducciones autonómicas de la Comunidad 
 | §5.4 | 1 (4, —, —) | 796 | 0 | 796 | 1 | 796,00 |
 | §5.5 | 1 (5, —, —) | 928 | 0 | 928 | 1 | 928,00 |
 | §5.7 | 1..5 | 265+265+530+796+928 = 2.784 | 0 | 2.784 | 1 | 2.784,00 |
-| §5.11 | 1 (1, ≥65, sí) | 265 | 600 | 865 | 1 | 865,00 |
-| §5.13 | 1 (3, ≥65, sí) | 530 | 1.100 | 1.630 | 1 | 1.630,00 |
+| §5.9 | 1 (1, ≥65, sí) | 265 | 600 | 865 | 1 | 865,00 |
+| §5.11 | 1 (3, ≥65, sí) | 530 | 600 | 1.130 | 1 | 1.130,00 |
+| §5.12 | 1 (4, ≥65, sí) | 796 | 600 | 1.396 | 1 | 1.396,00 |
 | §5.17 | 3 (1, 3, 4 · ≥65 · sí) | 265+530+796 = 1.591 | 600+600+1.100 = 2.300 | 3.891 | 1 | 3.891,00 |
 | §5.18 | 4 (1 ≥65, 2 no, 3 ≥65, 4 ≥65) | 1.856 | 2.300 | 4.156 | 1 | 4.156,00 |
 | §5.19 | 5 (1,2,3 ≥65 · 4,5 no) | 2.784 | 2.300 | 5.084 | 1 | 5.084,00 |
+| §6.2 | las de §5.11 | 530 | 600 | 1.130 | 2 | 565,00 |
 | §6.4 | las de §5.19 | 2.784 | 2.300 | 5.084 | 2 | 2.542,00 |
-| §9.10 | familia numerosa especial | 796 | — | 796 | 3 | 265,33 |
+| §9.8 | familia numerosa especial | 796 | — | 796 | 3 | 265,33 |
 
 ## 5. Art. 10.1.a) — tramo por número de orden, y art. 10.1.b) — complemento por discapacidad
 
@@ -271,8 +275,10 @@ scope Test_Oracle_Canarias_W2CA11_Orders_Six_And_Seven:
 
 ### El complemento del art. 10.1.b)
 
-Punto `u` del 65 %: `AtLeast65` cobra el complemento y `Between33And65` no. Punto `u` del primer
-discapacitado: el 1.º y el 2.º cobran 600 y el 3.º pasa a 1.100.
+Punto `u` del 65 %: `AtLeast65` cobra el complemento y `Between33And65` no. Ordinal del complemento:
+el 1.º y el 2.º hijo **con discapacidad** cobran 600 y del 3.º en adelante son 1.100. Por eso un hijo
+que es el 3.º o el 4.º de la familia pero el primero con discapacidad cobra 600 (§5.11 y §5.12), y el
+1.100 sólo aparece cuando la lista trae tres hijos discapacitados (§5.17, §5.18 y §5.19).
 
 ```catala
 #[test]
@@ -306,31 +312,35 @@ scope Test_Oracle_Canarias_W2CA11_Disabled_Second_Child_Complement_600:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Canarias_W2CA11_Disabled_Third_Child_Complement_1100:
+declaration scope Test_Oracle_Canarias_W2CA11_Disabled_Third_Child_First_Disabled_Complement_600:
   output result scope Canarias_birth_and_large_family_deductions.CanariasBirthOrAdoptionDeduction
-scope Test_Oracle_Canarias_W2CA11_Disabled_Third_Child_Complement_1100:
-  # Tercer hijo con discapacidad: letra a) 530,00 + letra b) 1.100,00 (tercer hijo con
-  # discapacidad) = 1.630,00. Frontera del complemento en 600 -> 1.100.
+scope Test_Oracle_Canarias_W2CA11_Disabled_Third_Child_First_Disabled_Complement_600:
+  # Tercer hijo de la familia (art. 10.1.d) y único hijo con discapacidad de la lista. Letra a):
+  # 530,00 por el tercero. Letra b): es el «primer hijo que padezca dicha discapacidad» porque no
+  # hay ningún otro hijo discapacitado delante, así que el complemento es 600,00 y no 1.100,00 —
+  # el ordinal del apartado b) no es el del apartado a). Total 530,00 + 600,00 = 1.130,00.
   definition result.newborn_children equals [Canarias_birth_and_large_family_deductions.CanariasNewbornChild { -- birth_order: 3 -- disability_level: AtLeast65 -- continuous_coexistence_since_birth: true }]
   definition result.taxpayers_sharing_deduction equals 1
   definition result.general_tax_base equals $0
   definition result.savings_tax_base equals $0
   definition result.filing_mode equals Individual
-  assertion result.birth_or_adoption_deduction = $1,630.00
+  assertion result.birth_or_adoption_deduction = $1,130.00
 ```
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Canarias_W2CA11_Disabled_Fourth_Child_Complement_1100:
+declaration scope Test_Oracle_Canarias_W2CA11_Disabled_Fourth_Child_First_Disabled_Complement_600:
   output result scope Canarias_birth_and_large_family_deductions.CanariasBirthOrAdoptionDeduction
-scope Test_Oracle_Canarias_W2CA11_Disabled_Fourth_Child_Complement_1100:
-  # Cuarto hijo con discapacidad, tercero de los discapacitados: 796,00 + 1.100,00 = 1.896,00.
+scope Test_Oracle_Canarias_W2CA11_Disabled_Fourth_Child_First_Disabled_Complement_600:
+  # Cuarto hijo de la familia y único hijo con discapacidad de la lista: 796,00 de la letra a) más
+  # 600,00 de la letra b) —es el primer hijo discapacitado— = 1.396,00. La frontera 600 -> 1.100
+  # del complemento está en el tercer hijo CON discapacidad, no en el tercer hijo a secas.
   definition result.newborn_children equals [Canarias_birth_and_large_family_deductions.CanariasNewbornChild { -- birth_order: 4 -- disability_level: AtLeast65 -- continuous_coexistence_since_birth: true }]
   definition result.taxpayers_sharing_deduction equals 1
   definition result.general_tax_base equals $0
   definition result.savings_tax_base equals $0
   definition result.filing_mode equals Individual
-  assertion result.birth_or_adoption_deduction = $1,896.00
+  assertion result.birth_or_adoption_deduction = $1,396.00
 ```
 
 ```catala
@@ -477,14 +487,15 @@ scope Test_Oracle_Canarias_W2CA11_Shared_By_Two_Taxpayers:
 declaration scope Test_Oracle_Canarias_W2CA11_Shared_By_Two_With_Disability:
   output result scope Canarias_birth_and_large_family_deductions.CanariasBirthOrAdoptionDeduction
 scope Test_Oracle_Canarias_W2CA11_Shared_By_Two_With_Disability:
-  # (530,00 + 1.100,00) ÷ 2 = 1.630,00 ÷ 2 = 815,00. El reparto recae sobre el importe de las dos
-  # letras a la vez porque el art. 10.1.c) dice «su importe», sin distinguir apartados.
+  # (530,00 + 600,00) ÷ 2 = 1.130,00 ÷ 2 = 565,00. El reparto recae sobre el importe de las dos
+  # letras a la vez porque el art. 10.1.c) dice «su importe», sin distinguir apartados; el
+  # complemento son 600,00 porque el único hijo discapacitado es el primero de ellos.
   definition result.newborn_children equals [Canarias_birth_and_large_family_deductions.CanariasNewbornChild { -- birth_order: 3 -- disability_level: AtLeast65 -- continuous_coexistence_since_birth: true }]
   definition result.taxpayers_sharing_deduction equals 2
   definition result.general_tax_base equals $0
   definition result.savings_tax_base equals $0
   definition result.filing_mode equals Individual
-  assertion result.birth_or_adoption_deduction = $815.00
+  assertion result.birth_or_adoption_deduction = $565.00
 ```
 
 ```catala
@@ -750,14 +761,14 @@ scope Test_Oracle_Canarias_W2CA11_Zero_Sharing_Taxpayers:
 declaration scope Test_Oracle_Canarias_W2CA11_Zero_Sharing_Taxpayers_With_Disability:
   output result scope Canarias_birth_and_large_family_deductions.CanariasBirthOrAdoptionDeduction
 scope Test_Oracle_Canarias_W2CA11_Zero_Sharing_Taxpayers_With_Disability:
-  # El mismo blindaje con un importe compuesto por las dos letras: 530,00 + 1.100,00 = 1.630,00
+  # El mismo blindaje con un importe compuesto por las dos letras: 530,00 + 600,00 = 1.130,00
   # íntegros.
   definition result.newborn_children equals [Canarias_birth_and_large_family_deductions.CanariasNewbornChild { -- birth_order: 3 -- disability_level: AtLeast65 -- continuous_coexistence_since_birth: true }]
   definition result.taxpayers_sharing_deduction equals 0
   definition result.general_tax_base equals $0
   definition result.savings_tax_base equals $0
   definition result.filing_mode equals Individual
-  assertion result.birth_or_adoption_deduction = $1,630.00
+  assertion result.birth_or_adoption_deduction = $1,130.00
 ```
 
 ```catala
@@ -932,12 +943,12 @@ esta deducción», la del art. 10. Por eso los casos del art. 13 no declaran bas
 
 ## 11. Cobertura declarada y cobertura no aplicable
 
-- **Umbrales del backlog probados**: `$265.00` (§5.1, §5.2, §6.1, §5.9), `$530.00` (§5.3, §5.6,
-  §6.2), `$796.00` (§5.4, §5.5, §6.3, §9.2, §9.9), `$928.00` (§5.5, §5.6, §5.8, §8.3),
-  `$600.00` (§5.11, §5.12, §5.16, §5.17), `$1,100.00` (§5.13, §5.14, §5.17, §5.18), `$597.00`
-  (§9.1, §9.5, §9.10), `$1,326.00` (§9.3, §9.7), `$1,459.00` (§9.4, §9.6, §9.11), `$46,455.00`
-  (§7.1, §7.2, §7.3, §7.9, §8.2), `$61,770.00` (§7.4, §7.5, §7.6, §7.7) y **65 %** (§5.6, §5.7,
-  §5.11 a §5.19 y §9.3 a §9.11).
+- **Umbrales del backlog probados**: `$265.00` (§5.1, §5.2, §6.1, §5.9), `$530.00` (§5.3, §5.11,
+  §5.14, §6.2), `$796.00` (§5.4, §5.12, §5.13, §6.3, §9.2, §9.8), `$928.00` (§5.5, §5.6, §5.8,
+  §8.3), `$600.00` (§5.9 a §5.12, §5.16 a §5.19, §6.2, §6.4, §8.5), `$1,100.00` (§5.17 a §5.19,
+  §6.4), `$597.00` (§9.1, §9.5, §9.9), `$1,326.00` (§9.3, §9.7), `$1,459.00` (§9.4, §9.6, §9.10,
+  §9.11), `$46,455.00` (§7.1 a §7.3, §7.9, §8.2), `$61,770.00` (§7.4 a §7.7) y **65 %** (§5.9 a
+  §5.19, §9.3, §9.4, §9.6 y §9.10 a §9.11).
 - **`u - 0,01`, `u` y `u + 0,01`** se prueban en los dos únicos umbrales en dinero que funcionan como
   límite de derecho: 46.454,99 / 46.455,00 / 46.455,01 (§7.1 a §7.3) y 61.769,99 / 61.770,00 /
   61.770,01 (§7.4 a §7.6). Las cuantías de 265, 530, 796, 928, 600, 1.100, 597, 1.326 y 1.459 euros
@@ -945,11 +956,12 @@ esta deducción», la del art. 10. Por eso los casos del art. 13 no declaran bas
   que las module y su frontera es el número de orden del hijo o el booleano de la discapacidad, que
   sí se prueban en sus dos lados.
 - **`$0`** aparece en su punto exacto: deducción nula por lista vacía (§8.1), por límite de renta
-  superado en un céntimo (§7.3, §7.6, §7.9) y por base cero en los dos casos de renta nula (§5.1 y
-  §8.1). El extremo `$0,01` no tiene hecho legal propio: el importe más pequeño que el texto concede
-  es una cuantía fija; la renta de 0,01 entra en el límite superior y no cambia nada frente a 0,00.
+  superado en un céntimo (§7.3, §7.6, §7.8, §7.9) y por base cero en los dos casos de renta nula
+  (§5.1 y §8.1). El extremo `$0,01` no tiene hecho legal propio: el importe más pequeño que el texto
+  concede es una cuantía fija; la renta de 0,01 entra en el límite superior y no cambia nada frente
+  a 0,00.
 - **`empty_and_singleton_list`**: lista vacía en §8.1 y listas de un solo elemento en §5.1 a §5.6,
-  §5.11 a §5.16 y §6.1 a §6.3.
+  §5.9 a §5.19, §6.1 a §6.3 y §8.2 a §8.6.
 - **`negative_money`**: importes negativos literales en las dos bases del art. 10.2 (§8.2 con la base
   del ahorro negativa y §8.3 con las dos negativas).
 - **`zero_divisor`**: divisor a cero en los dos *scopes* (§8.4, §8.5, §9.9 y §9.10), y además con
@@ -967,7 +979,7 @@ esta deducción», la del art. 10. Por eso los casos del art. 13 no declaran bas
   a) anterior»), y el art. 13.1 tampoco encadena excepciones: sus cuatro cuantías se seleccionan por
   categoría y por el booleano de la discapacidad, con dos valores por cada rama. La única prelación
   del texto —600 euros hasta el segundo hijo con discapacidad, 1.100 del tercero en adelante— queda
-  probada en sus dos lados en §5.11/§5.12 frente a §5.13/§5.14.
+  probada en sus dos lados en §5.9 y §5.10 frente a §5.17, §5.18 y §5.19.
 - **No observable con esta interfaz**: el suelo `$0` de la deducción por un importe negativo. Las
   cuantías legales son positivas y el divisor va blindado, así que ningún camino produce un resultado
   negativo; el suelo se cumple por construcción y se documenta aquí en lugar de inventar un caso que

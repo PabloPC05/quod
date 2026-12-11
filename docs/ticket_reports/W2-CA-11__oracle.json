@@ -34,6 +34,11 @@
     },
     {
       "article": "10.1.b)",
+      "summary": "El ordinal del complemento se cuenta entre los hijos con discapacidad de la lista y no reutiliza el número de orden de la letra a): un hijo con `birth_order` 3 o 4 que es el único hijo con minusvalía >= 65 % de la lista es el «primer hijo que padezca dicha discapacidad» y cobra 600,00, no 1.100,00. La primera entrega aplicaba el tramo de la letra a) a la letra b) en cuatro casos (1.630,00 / 1.896,00 / 815,00 / 1.630,00) y el recálculo desde el texto fijado los deja en 1.130,00 / 1.396,00 / 565,00 / 1.130,00; los casos que discriminan la lectura correcta del 1.100 son los de tres hijos discapacitados (3.891,00 / 4.156,00 / 5.084,00).",
+      "adr": null
+    },
+    {
+      "article": "10.1.b)",
       "summary": "El complemento se ordena entre los hijos CON discapacidad, no entre todos los hijos: el texto dice «el primer o segundo hijo que padezca dicha discapacidad» y «el tercer o posterior hijo que padezca dicha discapacidad». Tres hijos discapacitados que son el 1.º, 3.º y 4.º de la familia cobran 600 + 600 + 1.100 (no 600 + 1.100 + 1.100): 1.591 de la letra a) más 2.300 de la b) son 3.891,00, frente a los 4.391,00 de la lectura que reutilizara el número de orden de la letra a).",
       "adr": null
     },
@@ -86,7 +91,7 @@
   "open_doubts": [
     {
       "article": "10.1.b)",
-      "summary": "La `catala-metadata` congela `birth_order` en el hijo, pero no dice si el ordinal del complemento («primer o segundo hijo que padezca dicha discapacidad», «tercer o posterior») se cuenta ordenando los hijos con discapacidad por `birth_order` o por su posición en la lista. Mis casos entregan siempre la lista en orden ascendente de `birth_order`, donde las dos lecturas coinciden (hijo 1.º, 3.º y 4.º discapacitados → 600, 600 y 1.100), así que el importe está cerrado; solo queda por fijar en el comentario del `input` qué pasa con una lista desordenada, que hoy no es hecho regulado.",
+      "summary": "La `catala-metadata` congela `birth_order` en el hijo, pero no dice si el ordinal del complemento («primer o segundo hijo que padezca dicha discapacidad», «tercer o posterior») se cuenta ordenando los hijos con discapacidad por `birth_order` o por su posición en la lista. Mis casos entregan siempre la lista en orden ascendente de `birth_order`, donde las dos lecturas coinciden (hijos 1.º, 3.º y 4.º discapacitados → 600, 600 y 1.100), así que el importe está cerrado; solo queda por fijar en el comentario del `input` qué pasa con una lista desordenada, que hoy no es hecho regulado. El límite de la interfaz es otro y conviene dejarlo escrito: `newborn_children` sólo lleva los hijos nacidos o adoptados en el período, de modo que el ordinal del complemento se cuenta entre los hijos con discapacidad **de esa lista**. Un tercer hijo con discapacidad cuyos dos hermanos discapacitados anteriores nacieron en ejercicios previos cobraría 1.100,00 según el texto y el módulo devuelve 600,00, porque no puede saber que existen; cubrirlo exige una entrada nueva en la spec congelada (decisión del Planner, no del Oracle). Ningún caso del ticket cambia por ello: los tres casos de 1.100,00 traen los tres hijos discapacitados dentro del período.",
       "severity": "media",
       "needs_adr": false
     },
@@ -111,7 +116,7 @@
   ],
   "checks_run": [
     {
-      "command": "recalculo a mano de los 50 casos desde sources/ccaa/2026/canarias/BOC-j-2009-90008.md (arts. 10, 13, 17 y 18), con la aritmética escrita junto a cada caso y en el cuadro de cuentas del §4 del fichero de tests",
+      "command": "recalculo a mano de los 50 casos desde sources/ccaa/2026/canarias/BOC-j-2009-90008.md (arts. 10, 13, 17 y 18), segunda pasada tras el cruce ciego, con la aritmética escrita junto a cada caso y en el cuadro del §4",
       "status": "ok",
       "duration_seconds": null
     },
@@ -121,17 +126,22 @@
       "duration_seconds": 190.0
     },
     {
-      "command": "clerk test (no ejecutado como criterio de entrega)",
-      "status": "skipped",
-      "duration_seconds": null
+      "command": "clerk test --backend interpret|ocaml|python|c del fichero del Oracle sobre la fusión de wave2/W2-CA-11/coder y wave2/W2-CA-11/oracle-r2 (sólo ejecución, sin leer la implementación)",
+      "status": "ok",
+      "duration_seconds": 95.0
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.14
+      "duration_seconds": 0.2
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-11 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
       "status": "ok",
       "duration_seconds": null
     }
