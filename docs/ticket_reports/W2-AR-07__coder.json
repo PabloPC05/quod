@@ -60,6 +60,12 @@
       "summary": "`docs/WAVE2_BACKLOG.json`, la fusión que leen `check_repo.py` y `check_boundaries.py`, todavía no incluye W2-AR-07, así que la comprobación mecánica de los tres umbrales en dinero y de las dos clases de entrada no verifica este ticket aún. La cobertura se comprobó ejecutando las funciones de `scripts/check_boundaries.py` contra el ticket de `docs/wave2_backlog/aragon.json`: los tres umbrales tienen sus tres puntos y `negative_money` y `zero_divisor` están presentes en los bloques ```catala de los tests. Queda para el Integrador al regenerar la fusión.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "scripts/cross_check_wave2.py (ticket W2-AR-07)",
+      "summary": "El parte «0 fallidos de 0 (—)» no es una aserción fallida ni un test que no pasa: es el valor de reserva de `backend_result()` cuando no encuentra el cuadro resumen, y `clerk test` no lo imprime cuando el fichero de tests no declara ningún `#[test]`. Reproducido en un worktree desechable sobre `main`, donde el test del Coder solo dice «Pendiente.»: `clerk test --backend python` devuelve únicamente el rótulo «NO TESTS WERE RUN», sin filas, que es exactamente el «—» del parte. La cronología de las ramas lo sitúa: `coder` se creó a las 15:34 y no recibió los 21 tests hasta las 15:44:54, mientras el fichero del Oracle ya estaba completo a las 15:38:49, así que un cruce lanzado en esa ventana deja el «—» en los tres backends del Coder. En las cabezas actuales de `coder-r2` (996ed38) y `oracle-r2` (bf27aa6) el cruce está en verde en ocaml, python y c —21 y 43 pasados, ninguna aserción fallida—, comprobado tres veces. Quien vuelva a leer un «—» debe mirar la salida cruda de `clerk test` y repetir el cruce sobre las cabezas de las dos ramas antes de tratarlo como rojo.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
@@ -70,6 +76,11 @@
     },
     {
       "command": "python3 scripts/cross_check_wave2.py W2-AR-07 --coder-branch wave2/W2-AR-07/coder-r2 --oracle-branch wave2/W2-AR-07/oracle-r2 (Coder 21 pasados y 0 fallidos en ocaml, python y c; Oracle 43 pasados y 0 fallidos en los tres; typecheck y contrato del Oracle OK)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "git worktree add --detach $(mktemp -d)/wt 3a0c66c && LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python --color=never src/ccaa/tests/test_aragon_investment_deductions.catala_en.md' (esqueleto «Pendiente.» de main: devuelve «NO TESTS WERE RUN» sin cuadro resumen, que es el «—» del parte)",
       "status": "ok",
       "duration_seconds": null
     },
