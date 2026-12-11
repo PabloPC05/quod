@@ -15,6 +15,16 @@
   "decisions": [
     {
       "article": "2.3",
+      "summary": "RECUENTO A MANO TRAS LA VERIFICACIÓN CIEGA (51 casos, 0 valores cambiados). Cada caso se ha vuelto a deducir solo del texto fijado en `sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md:146-165` y del ADR 003, y la aritmética se ha comprobado con fracciones exactas aplicando el redondeo al céntimo alejándose de cero: tope = 1.000,00 en individual sin discapacidad; 1.000,00 + 500,00 en individual con n >= 1 (una sola vez); 1.500,00 en conjunta sin discapacidad; 1.500,00 + 500 x n en conjunta con n >= 1; deducción = max(min(redondeo(0,15 x base), tope), 0,00). Los 51 valores del fichero coinciden con ese recálculo: no había ningún tramo mal leído, ningún redondeo torcido ni ninguna frontera u ± 0,01 desplazada.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "CAUSA DE LA DIVERGENCIA «0 fallidos de 0»: el fichero marcaba cada scope de prueba con `##[test]` en vez de `#[test]`, la forma que usan los demás ficheros de `src/ccaa/tests/`. Con `##[test]` clerk no descubre ningún test: la regla `@test` no se genera en `_build/clerk.ninja`, la ejecución termina en «NO TESTS WERE RUN» y el resumen cae a 0 pasados / 0 fallidos con ratio «—» en los tres backends. Corregida solo la marca y sin tocar ningún valor esperado, el cruce con la rama del Coder ejecuta los 51 casos y da 51/51 en verde en `ocaml`, `python` y `c`. Ningún caso se ha adaptado a la implementación (`AGENTS.md` §5.2).",
+      "adr": null
+    },
+    {
+      "article": "2.3",
       "summary": "La deducción es un solo producto: 15 % × qualifying_works_expenses_paid, compuesto en decimal y convertido a money una sola vez (ADR 003 §3.d.1). El tipo se comprueba sin fracción (1,00 → 0,15; 100,00 → 15,00) y con los cuatro medios céntimos exactos del fichero: 0,30 → 0,045 → $0.05, 1,10 → 0,165 → $0.17, 33,33 → 4,9995 → $5.00 y 100,10 → 15,015 → $15.02, todos redondeados alejándose de cero (ADR 003 §3.e.1); truncar daría un céntimo menos en los cuatro.",
       "adr": "003"
     },
@@ -62,9 +72,15 @@
   "open_doubts": [
     {
       "article": "2.3",
-      "summary": "La metadata congelada declara declarants_with_disability_at_least_65 como integer sin acotar la modalidad, mientras el texto limita el incremento individual a 500 euros «cuando el contribuyente sea una persona con discapacidad» (una sola vez) y reserva el incremento acumulativo por persona a la tributación conjunta. Mis casos Test_Oracle_Cantabria_CB09_Individual_Two_Disabled_Cap_Still_1500 y Test_Oracle_Cantabria_CB09_Individual_Three_Disabled_Cap_Still_1500 esperan $1.500,00 (incremento único); si el módulo aplica 500 × n también en individual darían 2.000,00 y 2.500,00 y el hallazgo sería del módulo. Si el Planner considera que n > 1 en individual está fuera de dominio, la precondición del llamador es n <= 1 en esa modalidad y conviene dejarlo escrito.",
+      "summary": "DIVERGENCIA DE LA VERIFICACIÓN CIEGA, PENDIENTE DE REGLA ESCRITA (needs_adr). La verificación informó «0 fallidos de 0 (—)» en los tres backends porque el fichero marcaba los scopes de prueba con `##[test]` y clerk solo reconoce `#[test]`: no se ejecutó ni un caso y el resumen no distingue «cero fallos» de «cero casos». Ya está corregido en esta rama: el cruce ciego da 51/51 en ocaml, python y c sin cambiar ningún valor. El hueco del harness sigue abierto: hoy un `test_*_oracle.catala_en.md` que no ejecuta nada pasa `clerk typecheck`, pasa `collect_reports.py --strict` y muestra «NO TESTS WERE RUN» sin romper ninguna puerta; hace falta una comprobación (en `check_repo.py` o `check_boundaries.py`) que falle si un fichero de oráculo no produce al menos un caso ejecutado en los tres backends. El mismo defecto de marca sigue en `src/ccaa/tests/test_cantabria_foster_and_single_parent_deductions_oracle.catala_en.md` (W2-CB-05): es de otro ticket y no lo toco por el contrato de ficheros de §5.8, pero el Integrador debería reabrirlo antes de la Wave Gate.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "2.3",
+      "summary": "La metadata congelada declara declarants_with_disability_at_least_65 como integer sin acotar la modalidad, mientras el texto limita el incremento individual a 500 euros «cuando el contribuyente sea una persona con discapacidad» (una sola vez) y reserva el incremento acumulativo por persona a la tributación conjunta («por cada contribuyente con dicha discapacidad»). Mis casos Test_Oracle_Cantabria_CB09_Individual_Two_Disabled_Cap_Still_1500 y Test_Oracle_Cantabria_CB09_Individual_Three_Disabled_Cap_Still_1500 esperan $1.500,00 (incremento único) y así los ha confirmado el cruce, pero la lectura se sostiene en el BOE, no en el módulo: conviene que el Planner escriba la precondición del llamador (n <= 1 en tributación individual) en la metadata o en un ADR, porque hoy la interfaz admite un valor que la ley no contempla en esa modalidad.",
       "severity": "media",
-      "needs_adr": false
+      "needs_adr": true
     },
     {
       "article": "2.3",
@@ -81,23 +97,43 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "command": "python3 (fracciones exactas) sobre los 51 casos del fichero: 0,15 x base, redondeo al céntimo alejándose de cero, tope por modalidad y contador, suelo $0; 51/51 valores coinciden",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-CB-09 --coder-branch wave2/W2-CB-09/coder-r2-r1 --oracle-branch wave2/W2-CB-09/oracle-r2-r1 --json (worktree temporal: typecheck global + clerk test --backend ocaml|python|c de los dos ficheros)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml del fichero del oráculo (51/51) dentro del cruce",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend python del fichero del oráculo (51/51) dentro del cruce",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend c del fichero del oráculo (51/51) dentro del cruce",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk typecheck (global) dentro del cruce",
       "status": "ok",
       "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 0.06
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-09 --role oracle",
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CB-09 --role oracle --base wave2/W2-CB-09/oracle",
       "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "clerk test (no ejecutado como criterio de entrega: el módulo es un esqueleto sin lógica en paralelo al Coder, AGENTS.md §5.5; el cruce lo hace la auditoría streaming)",
-      "status": "skipped",
       "duration_seconds": null
     }
   ]
