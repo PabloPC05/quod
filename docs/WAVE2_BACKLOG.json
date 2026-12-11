@@ -5536,6 +5536,177 @@
         "month",
         "taxpayers_sharing"
       ]
+    },
+    {
+      "id": "W2-CV-07",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_disabled_and_ascendants_deductions",
+      "title": "Deducciones por contribuyente con discapacidad y por ascendientes (art. 4.Uno.g, h)",
+      "articles": [
+        "Valencia 4.Uno.g",
+        "Valencia 4.Uno.h"
+      ],
+      "additional_articles": [
+        "Valencia 4.Cuatro",
+        "Valencia 4.Cinco",
+        "LIRPF 59"
+      ],
+      "module_header": "> Module Valencia_disabled_and_ascendants_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "contribuyente_discapacidad": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:368-372",
+        "ascendientes": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:374-386"
+      },
+      "scopes": [
+        "ValenciaDisabledTaxpayerDeduction",
+        "ValenciaAscendantsDeduction"
+      ],
+      "boundary_thresholds": [
+        "65 años",
+        "75 años",
+        "33 %",
+        "65 %",
+        "$8,000.00",
+        "$1,800.00"
+      ],
+      "fixed_amounts": [
+        "$197.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_disabled_and_ascendants_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_disabled_and_ascendants_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_disabled_and_ascendants_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaDisabledTaxpayerDeduction",
+          "name": "disabled_taxpayer_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaAscendantsDeduction",
+          "name": "ascendants_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaDisabledTaxpayerDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaDisabledTaxpayerDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        },
+        {
+          "scope": "ValenciaAscendantsDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaAscendantsDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        },
+        {
+          "scope": "ValenciaAscendantsDeduction",
+          "name": "accrual_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."
+        }
+      ],
+      "rounding_notes": [
+        "Las dos deducciones son 197 euros por persona: el producto por el coeficiente del art. 4.Cinco y por el reparto entre declarantes se arrastra en `decimal` y se redondea una sola vez por sumando (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "Las dos letras comparten la misma cuantía (197 euros por persona), el mismo límite de base liquidable y el mismo esquema de prorrateo entre declarantes; por eso van en un ticket.",
+        "Letra g): «En cualquier caso, no procederá esta deducción si ... el contribuyente percibe algún tipo de prestación que ... se halle exenta» es un hecho del llamador; el scope no recalcula la exención del art. 7 LIRPF.",
+        "Letra h): el módulo aplica las tres reglas del precepto —prorrateo entre declarantes con el mismo ascendiente, preferencia del grado más cercano y exclusión cuando el ascendiente declara más de 1.800 euros— sobre una estructura propia, porque cada ascendiente puede tener un reparto distinto y el `Minimo_personal.Ascendant` no lleva el grado de parentesco.",
+        "Letra h): los dos umbrales de renta del ascendiente (8.000 euros de rentas anuales excluidas las exentas y 1.800 euros de renta declarada) se comprueban los dos: el segundo excluye la deducción aunque el primero se cumpla."
+      ],
+      "catala_metadata": "declaration scope ValenciaDisabledTaxpayerDeduction:\n  # Art. 4.Uno.g): «Para contribuyentes con discapacidad, con un grado de discapacidad igual o\n  # superior al 33 %, de edad igual o superior a 65 años ...: 197 euros por cada contribuyente».\n  input disability_level content Fiscal_types.DisabilityLevel\n  input age_at_accrual content integer\n  # «no procederá esta deducción si, como consecuencia de la situación de discapacidad ..., el\n  # contribuyente percibe algún tipo de prestación que ... se halle exenta».\n  input receives_exempt_disability_benefit content boolean\n  input general_income_limit_met content boolean\n  input deduction_amount_coefficient content decimal\n  output disabled_taxpayer_deduction content money\n\ndeclaration structure ValenciaAscendantWithDeduction:\n  # Art. 4.Uno.h): «ascendientes mayores de 75 años, y ... mayores de 65 años que tengan un grado\n  # de discapacidad igual o superior al 65 %, o un grado de discapacidad intelectual o mental\n  # reconocido de manera permanente igual o superior al 33 %», «cuando, en ambos casos, convivan\n  # con el contribuyente y no tengan rentas anuales, excluidas las exentas, superiores a 8.000\n  # euros».\n  data ascendant_birth_date content date\n  data disability_level content Fiscal_types.DisabilityLevel\n  # «o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o\n  # superior al 33 %»: true si el grado acreditado es intelectual o mental y permanente\n  # (ADR 005 §19). Con `Between33And65` y false, el ascendiente de 65 a 74 años no da derecho.\n  data permanent_intellectual_or_mental_disability content boolean\n  data non_exempt_annual_income content money\n  # Regla 2.ª: «No procederá la aplicación de esta deducción cuando los ascendientes ... presenten\n  # declaración ... con rentas superiores a 1.800 euros».\n  data files_declaration content boolean\n  data declaration_income content money\n  # Regla 3.ª: «será necesario que los ascendientes convivan con el contribuyente, al menos, la\n  # mitad del período impositivo».\n  data cohabited_at_least_half_period content boolean\n  # Regla 1.ª: prorrateo «entre ellos por partes iguales». Precondición: >= 1.\n  data taxpayers_sharing_deduction content integer\n\ndeclaration scope ValenciaAscendantsDeduction:\n  # Art. 4.Uno.h): «197 euros por cada ascendiente en línea directa por consanguinidad, afinidad\n  # o adopción».\n  input ascendants content list of ValenciaAscendantWithDeduction\n  input accrual_date content date\n  input general_income_limit_met content boolean\n  input deduction_amount_coefficient content decimal\n  internal qualifying_ascendant_amounts content list of decimal\n  output ascendants_deduction content money\n",
+      "catala_metadata_sha256": "6c3ee6f361c74f9c5fb46a947ddd27972b8b04bb1e4712ece03779f16a4c79b8",
+      "zero_divisor_fields": [
+        "taxpayers_sharing"
+      ]
+    },
+    {
+      "id": "W2-CV-09",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_rental_income_deduction",
+      "title": "Deducción por rendimientos de arrendamientos de vivienda (art. 4.Uno.j)",
+      "articles": [
+        "Valencia 4.Uno.j"
+      ],
+      "additional_articles": [
+        "Valencia 4.Dos"
+      ],
+      "module_header": "> Module Valencia_rental_income_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "rendimientos_arrendamiento": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:408-418",
+        "patrimonio_art_4_dos": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:764-766"
+      },
+      "scopes": [
+        "ValenciaRentalIncomeDeduction"
+      ],
+      "boundary_thresholds": [
+        "3 años",
+        "5 %",
+        "$3,300.00"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_rental_income_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_rental_income_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_rental_income_deduction_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaRentalIncomeDeduction",
+          "name": "rental_income_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "El 5 % de los rendimientos íntegros se calcula en `decimal`, se topa en la base máxima de 3.300 euros y se convierte a `money` una sola vez (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "«La base máxima anual de esta deducción se establece en 3.300 euros» es un tope sobre la BASE (los rendimientos íntegros deducibles), no sobre la cuota: el 5 % se aplica después del tope.",
+        "Los cuatro requisitos del precepto entran como hechos del llamador, incluida la fianza depositada a favor de la Generalitat y la no coincidencia de la persona inquilina con el contrato anterior cuando la vivienda estuvo arrendada menos de tres años.",
+        "Art. 4.Dos: la letra j) exige que el patrimonio comprobado crezca al menos en la cuantía de las inversiones; entra como atestación del llamador y no se recalcula."
+      ],
+      "catala_metadata": "declaration scope ValenciaRentalIncomeDeduction:\n  # Art. 4.Uno.j): «el 5 % de los rendimientos íntegros en el periodo impositivo», con los\n  # requisitos del precepto: contrato iniciado en el período, renta mensual que no supere el\n  # precio de referencia y fianza depositada a favor de la Generalitat antes de que termine.\n  input gross_rental_income content money\n  input contract_started_in_period content boolean\n  input monthly_rent_within_reference_price content boolean\n  input deposit_paid_to_generalitat content boolean\n  # Art. 4.Uno.j).2: «En el caso de que la vivienda hubiese estado arrendada con anterioridad por\n  # una duración inferior a tres años, la persona inquilina no coincida con la establecida en el\n  # contrato anterior».\n  input previous_lease_duration_months content integer\n  input tenant_differs_from_previous_contract content boolean\n  # Art. 4.Dos: «La aplicación de las deducciones recogidas en las letras j, k, l, m y o ...\n  # requerirá que el importe comprobado del patrimonio del contribuyente al finalizar el periodo\n  # impositivo exceda del valor que arrojase su comprobación al comienzo del mismo en, al menos,\n  # la cuantía de las inversiones realizadas».\n  input wealth_increase_covers_investment content boolean\n  # Art. 4.Uno.j), último párrafo: «La base máxima anual de esta deducción se establece en 3.300\n  # euros».\n  internal deductible_rental_income content money\n  output rental_income_deduction content money\n",
+      "catala_metadata_sha256": "e98ebc38b0363c6c72d5ea02e175b594f81de4ea3c7992b15d9fa33d4d41be60"
     }
   ]
 }
