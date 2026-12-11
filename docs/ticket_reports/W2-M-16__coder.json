@@ -1,0 +1,138 @@
+{
+  "ticket_id": "W2-M-16",
+  "role": "coder",
+  "module": "Madrid_donations_deduction",
+  "thresholds_verified": [
+    "15%",
+    "10%"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "CCAA_MADRID 9.1 y 9.2",
+      "summary": "Los dos apartados son acumulativos: el 15 por 100 de lo donado a fundaciones y el 15 por 100 de lo donado a clubes deportivos elementales y básicos se suman sobre una base común, que después acota el art. 18.3. El tope se aplica una sola vez a la suma, no a cada donativo por separado (test `Test_Art18_3_Cap_On_The_Sum_Of_Both_Donations`: 1.500,00 + 1.500,00 con un tope de 2.000,00 dan 300,00 y no 450,00).",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 18.3",
+      "summary": "El 10 por 100 acota la base de la deducción y no la cuota: «la base de la misma no podrá exceder del 10 por cien de la base liquidable», de modo que la deducción máxima es el 1,5 por 100 de la base liquidable. Con 100.000,00 euros donados y un tope de 1.000,00 la deducción es 150,00 euros; la lectura contraria —tope de la cuota ya calculada— daría 1.000,00 (test `Test_Art18_3_Cap_Applies_To_The_Base_And_Not_To_The_Deduction`).",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 18.3",
+      "summary": "Contraste con el Manual práctico de Renta 2025 de la AEAT, capítulo 17 («Comunidad de Madrid — Por donativos a fundaciones y clubes deportivos»): reproduce el apartado 3 en los mismos términos —la base de la deducción no puede exceder del 10 por cien de la base liquidable, suma de la general y la del ahorro—, es decir, lo aplica a la base, y no ofrece una segunda lectura del precepto. La consulta se hizo sobre el texto indexado del Manual porque la sede de la AEAT no admite acceso automatizado (duda 2 del cierre).",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 18.3",
+      "summary": "El 10 por 100 llega ya calculado: `donations_base_limit` es el tope en euros que publica `Madrid_deduction_limits.MadridDeductionsIncomeLimits` (ticket W2-M-17) a partir de la base liquidable general y de la del ahorro, y este módulo no recibe la base liquidable ni vuelve a aplicar el porcentaje (ADR 003 §4.2). El nombre y el tipo son los del contrato `consumes` del backlog y coinciden con la `catala-metadata` del productor.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 9.1, 9.2 y 18.3",
+      "summary": "Un solo redondeo (ADR 003 §3.d.1): la suma de los dos donativos y la comparación con el tope se hacen en `money`, que no redondea; la base pasa a `decimal`, el 15 por 100 se compone en `decimal` sin ningún producto ni división intermedios sobre `money`, y la conversión a `money` se hace una única vez en la salida con `$1.00 * deduction_amount`. Los tests fijan el céntimo del producto: el 15 por 100 de 2.006,69 euros son 301,0035 → 301,00 y el de 2.006,70 son 301,005 → 301,01.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 9 y 18.3",
+      "summary": "Acotación en cero (ADR 003 §4.1) y clase de entrada `negative_money`: la base se acota con `Decimal.max of 0.00, (…)` porque el art. 18.3 la define como un porcentaje de una base liquidable que no puede ser negativa (arts. 48.a y 50.3 LIRPF) y la deducción en cuota se acota con `Money.max of $0, (…)` porque es una minoración. Los tests pasan una donación de -1.000,00 euros y un tope de -500,00 euros y la salida es `$0.00`.",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 9 y 18.3",
+      "summary": "No hay divisores que proteger: el precepto no prorratea la deducción ni la reparte entre contribuyentes, así que el módulo no divide y no necesita la guarda `Integer.max of (…, 1)`. Tampoco hay `label` ni `exception`: el tope es aritmética y no un supuesto alternativo, de modo que no hay conflicto que resolver ni condición negativa que lo silencie (AGENTS.md §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "CCAA_MADRID 9.1, párrafo segundo, 9.2, párrafo segundo y 18.4",
+      "summary": "Los requisitos del expediente no se modelan: la inscripción en el Registro de Fundaciones de la Comunidad de Madrid con rendición de cuentas y depósito, la inscripción en el Registro de Asociaciones Deportivas y la justificación documental exigida por el art. 18.4, párrafo primero, son condiciones del contribuyente y no importes. El llamador declara en `donations_to_foundations` y en `donations_to_sports_clubs` solo las cantidades que los cumplen (ADR 003 §4.4).",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 18",
+      "summary": "La nota de consolidación del art. 18 («Se deroga el apartado 3 por la disposición derogatoria única.2.a) de la Ley 6/2013, de 23 de diciembre») se trata como historial de reformas: la redacción fijada en `sources/` sigue publicando el apartado 3 y el Manual práctico de Renta 2025 de la AEAT lo reproduce como vigente, de modo que el módulo lo aplica. La contradicción documental se escala como duda 1 del cierre.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_MADRID 9 y 18.3",
+      "summary": "Texto literal: los cinco párrafos de los dos preceptos se han insertado leyéndolos de `sources/ccaa/2026/madrid/BOCM-m-2010-90068.md` (líneas 449, 451, 453, 455, 457 y 819) sin resumir ni parafrasear, y se han omitido las notas `<small>` de consolidación. El bloque `catala-metadata` es idéntico byte a byte al congelado por el Planner y su SHA-256 vuelve a dar `8385e83a54807a334e3e41309ae21a95899898d75706a76ba20666def5c91bb1`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "CCAA_MADRID 18.3",
+      "summary": "El texto fijado conserva el apartado 3 del art. 18 en el cuerpo del artículo y, en el historial de reformas, una nota que lo declara derogado por la disposición derogatoria única.2.a) de la Ley 6/2013, de 23 de diciembre. Si la derogación siguiera viva, el tope del 10 por 100 desaparecería y con él la entrada `donations_base_limit`; el módulo lo aplica porque la redacción fijada lo publica y el Manual práctico de Renta 2025 de la AEAT lo reproduce. Cerrarlo exige contrastar el texto refundido con la Ley 6/2013 fuera de `sources/` (la norma no está fijada en el `MANIFEST`) o una consulta a la Comunidad de Madrid.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 18.3",
+      "summary": "El contraste con el Manual práctico de Renta 2025 de la AEAT se hizo sobre su texto indexado: la página de la sede de la AEAT no admite acceso automatizado y no se pudo leer el capítulo 17 completo. La lectura aplicada —el tope sobre la base— coincide con el fragmento reproducido, pero si el Manual añadiera algún ejemplo con otra imputación habría que reabrirlo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 18.3",
+      "summary": "`donations_base_limit` lo publica el ticket W2-M-17, que sigue siendo un esqueleto en esta fusión. El módulo espera el tope en euros (10 por 100 de la base liquidable) ya acotado o acotable: si el productor devolviera el porcentaje, la base liquidable o un importe negativo sin acotar, la integración cambia. Aquí la base se acota en cero por su cuenta, de modo que un tope negativo no produce una deducción negativa.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_MADRID 9",
+      "summary": "`docs/WAVE2_BACKLOG.json` (la fusión que leen `check_contracts.py` y `check_boundaries.py`) no incluye el ticket W2-M-16 ni su productor W2-M-17 —21 tickets en la fusión, ninguno de los dos—, así que los dos umbrales del ticket y su clase de entrada no se verifican mecánicamente. La cobertura queda acreditada por los 20 tests del módulo hasta que el Integrador regenere la fusión.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/check_repo.py",
+      "summary": "La comprobación completa del repo está en rojo antes y después de este ticket, con la misma salida byte a byte: los dos errores son del cierre del Oracle de W2-GA-14 (`galicia_school_materials_deduction`, dudas `needs_adr` de los arts. 5.Veinticinco.1 y 5.Veinticinco.5), fusionado en `main`, que la puerta `collect_reports --strict` convierte en error. La comprobación que ejercita este ticket —`--skip-symbol-index --skip-wave2-closures --skip-reports`— pasa en verde con los 18 avisos heredados. Queda para el Integrador cerrar o enmendar el ADR que exige W2-GA-14.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 24.57
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test src/ccaa/tests/test_madrid_donations_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 0.72
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend ocaml src/ccaa/tests/test_madrid_donations_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.78
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend python src/ccaa/tests/test_madrid_donations_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 1.05
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'clerk test --backend c src/ccaa/tests/test_madrid_donations_deduction.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.1
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.28
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures --skip-reports",
+      "status": "ok",
+      "duration_seconds": 15.14
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-M-16 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.24
+    }
+  ]
+}
