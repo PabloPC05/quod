@@ -250,6 +250,8 @@ class QueueTestCase(unittest.TestCase):
         self.run_calls: list[list[str]] = []
         self.cross_calls: list[tuple] = []
         self.verify_calls: list[tuple] = []
+        self.cross_envs: list[dict | None] = []
+        self.verify_envs: list[dict | None] = []
         self.escalate_reasons: list[str] = []
         self.cross_reports: list[dict | None] = []
         self.verify_failures: dict[str, str] = {}
@@ -273,6 +275,7 @@ class QueueTestCase(unittest.TestCase):
             escalate=lambda worktree, ticket: list(self.escalate_reasons),
             sleep=self.sleeps.append,
             log=self.logs.append,
+            nix=rq.NixEnvironment(self.root, enabled=False),
             backoff_base=1.0,
             max_backoff=8.0,
             backoff_retries=3,
@@ -280,14 +283,26 @@ class QueueTestCase(unittest.TestCase):
         defaults.update(kwargs)
         return rq.Wave2Queue(**defaults)
 
-    def fake_verify(self, worktree: Path, ticket: rq.Ticket, role: str, *, base: str = "main"):
+    def fake_verify(
+        self,
+        worktree: Path,
+        ticket: rq.Ticket,
+        role: str,
+        *,
+        base: str = "main",
+        env: dict | None = None,
+    ):
         self.verify_calls.append((ticket.id, role, str(worktree)))
+        self.verify_envs.append(env)
         pending = self.verify_sequence.get(role) or []
         failure = pending.pop(0) if pending else self.verify_failures.get(role, "")
         return (not failure, failure)
 
-    def fake_cross(self, root: Path, ticket, coder_branch, oracle_branch, *, base="main"):
+    def fake_cross(
+        self, root: Path, ticket, coder_branch, oracle_branch, *, base="main", env=None
+    ):
         self.cross_calls.append((ticket.id, coder_branch, oracle_branch))
+        self.cross_envs.append(env)
         if self.cross_reports:
             return self.cross_reports.pop(0)
         return cross_report(ticket.raw)
@@ -300,8 +315,8 @@ class QueueTestCase(unittest.TestCase):
         path = self.root / rq.STATE_FILE
         return json.loads(path.read_text(encoding="utf-8"))
 
-    def single_ticket_repo(self, **kwargs) -> None:
-        ticket = ticket_payload("W2-GA-01", "Galicia_scale", **kwargs)
+    def single_ticket_repo(self, module: str = "Galicia_scale", **kwargs) -> None:
+        ticket = ticket_payload("W2-GA-01", module, **kwargs)
         self.repo({CCAA: fragment_payload(CCAA, [ticket])})
 
 
@@ -513,9 +528,13 @@ class IsolationTest(QueueTestCase):
         # El código del Coder vive en su módulo y en su worktree, no en el prompt del Oracle.
         self.assertNotIn(CODER_SENTINEL, oracle_prompt)
         self.assertNotIn("src/ccaa/2026/galicia/galicia_scale.catala_en.md", oracle_prompt)
+        # Los worktrees se sueltan al cruzar: se comprueba la ruta con la que se verificó cada rol.
+        rutas = {role: worktree for _ticket, role, worktree in self.verify_calls}
+        self.assertEqual(set(rutas), {"coder", "oracle"})
+        self.assertNotEqual(rutas["coder"], rutas["oracle"])
         self.assertNotEqual(
-            self.runner.launched("coder")[0]["worktree"],
-            self.runner.launched("oracle")[0]["worktree"],
+            self.runner.launched("coder")[0]["branch"],
+            self.runner.launched("oracle")[0]["branch"],
         )
 
     def test_el_feedback_al_oracle_no_lleva_nada_del_coder(self) -> None:
@@ -680,7 +699,7 @@ class EscalationTest(QueueTestCase):
         self.single_ticket_repo()
         commands: list[list[str]] = []
 
-        def fake_run(argv, cwd, stdin=None):
+        def fake_run(argv, cwd, stdin=None, env=None):
             commands.append(list(argv))
             return rq.CommandResult(0, "", "")
 
@@ -697,6 +716,249 @@ class EscalationTest(QueueTestCase):
             ],
         )
         self.assertTrue((self.root / rq.LOCK_FILE).is_file())
+
+
+
+class ThinkingTest(QueueTestCase):
+    """Política de `thinking` adaptativa: low en deducción, high en cálculo fino y en reintentos."""
+
+    def test_la_deduccion_estandar_arranca_en_low(self) -> None:
+        self.repo(
+            {
+                CCAA: fragment_payload(
+                    CCAA, [ticket_payload("W2-GA-03", "Galicia_birth_deduction")]
+                )
+            }
+        )
+        queue = self.make_queue()
+        self.assertEqual(queue.run_queue()[0].status, "READY_TO_MERGE")
+
+        lanzamientos = self.runner.launched()
+        self.assertEqual({call["thinking"] for call in lanzamientos}, {"low"})
+        self.assertEqual({call["role"] for call in lanzamientos}, {"coder", "oracle"})
+        self.assertEqual(self.state(queue)["tickets"]["W2-GA-03"]["thinking"], "low")
+
+    def test_escala_minimo_y_cierre_arrancan_en_high(self) -> None:
+        self.repo(
+            {
+                CCAA: fragment_payload(
+                    CCAA,
+                    [
+                        ticket_payload("W2-GA-01", "Galicia_scale"),
+                        ticket_payload("W2-GA-02", "Galicia_minimum"),
+                        ticket_payload(
+                            "W2-GA-15",
+                            "Galicia_tax_liability",
+                            depends_on=["W2-GA-01", "W2-GA-02"],
+                        ),
+                    ],
+                    closing="W2-GA-15",
+                )
+            }
+        )
+        queue = self.make_queue()
+        outcomes = queue.run_queue()
+
+        self.assertEqual(len(outcomes), 3)
+        self.assertEqual({call["thinking"] for call in self.runner.launched()}, {"high"})
+
+    def test_el_reintento_sube_a_high_y_relanza(self) -> None:
+        self.single_ticket_repo("Galicia_birth_deduction")
+        ticket = self.ticket_of("W2-GA-01")
+        self.cross_reports = [
+            cross_report(ticket.raw, ok=False, oracle_assertions=["this assertion doesn't hold"]),
+            cross_report(ticket.raw, ok=True),
+        ]
+        queue = self.make_queue(max_retries=2)
+        outcome = queue.run_queue()[0]
+
+        self.assertEqual(outcome.status, "READY_TO_MERGE")
+        lanzamientos = self.runner.launched("oracle")
+        self.assertEqual([call["thinking"] for call in lanzamientos], ["low", "high"])
+        # La rama del reintento se deriva de la anterior y se apoya en ella.
+        self.assertEqual(lanzamientos[1]["branch"], "wave2/W2-GA-01/oracle-r2")
+        self.assertEqual(lanzamientos[1]["base"], "wave2/W2-GA-01/oracle")
+        # `thread send` no acepta `--option`: subir de nivel es un lanzamiento, no un mensaje.
+        self.assertEqual(self.runner.sent(), [])
+        # El Coder no tenía nada que corregir: no se relanza ni gasta cuota.
+        self.assertEqual([call["thinking"] for call in self.runner.launched("coder")], ["low"])
+        # El cruce del intento 2 usa la rama nueva.
+        self.assertEqual(self.cross_calls[1][2], "wave2/W2-GA-01/oracle-r2")
+        # El prompt del relanzamiento es el feedback del Oracle: sigue sin ver al Coder.
+        self.assertIn("verificación ciega", lanzamientos[1]["prompt"])
+        self.assertNotIn(CODER_SENTINEL, lanzamientos[1]["prompt"])
+        estado = self.state(queue)["tickets"]["W2-GA-01"]
+        self.assertEqual(estado["thinking"], "high")
+        self.assertEqual(estado["oracle_branch"], "wave2/W2-GA-01/oracle-r2")
+        self.assertEqual(estado["coder_branch"], "wave2/W2-GA-01/coder")
+
+    def test_con_politica_high_el_reintento_reencauza_sin_relanzar(self) -> None:
+        self.single_ticket_repo("Galicia_birth_deduction")
+        ticket = self.ticket_of("W2-GA-01")
+        self.cross_reports = [
+            cross_report(ticket.raw, ok=False, oracle_assertions=["this assertion doesn't hold"]),
+            cross_report(ticket.raw, ok=True),
+        ]
+        queue = self.make_queue(max_retries=2, thinking_policy="high")
+        self.assertEqual(queue.run_queue()[0].status, "READY_TO_MERGE")
+
+        self.assertEqual([call["thinking"] for call in self.runner.launched()], ["high", "high"])
+        self.assertEqual(len(self.runner.sent()), 1)
+        self.assertEqual(self.state(queue)["tickets"]["W2-GA-01"]["thinking"], "high")
+
+    def test_con_politica_low_el_reintento_no_sube(self) -> None:
+        self.single_ticket_repo("Galicia_birth_deduction")
+        ticket = self.ticket_of("W2-GA-01")
+        self.cross_reports = [
+            cross_report(ticket.raw, ok=False, oracle_assertions=["this assertion doesn't hold"]),
+            cross_report(ticket.raw, ok=True),
+        ]
+        queue = self.make_queue(max_retries=2, thinking_policy="low")
+        queue.run_queue()
+        self.assertEqual([call["thinking"] for call in self.runner.launched()], ["low", "low"])
+        self.assertEqual(len(self.runner.sent()), 1)
+
+    def test_politica_desconocida(self) -> None:
+        self.single_ticket_repo()
+        with self.assertRaises(ValueError):
+            self.make_queue(thinking_policy="medium")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as raised:
+            rq.main(["--root", str(self.root), "--dry-run", "--thinking-policy", "medium"])
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("invalid choice", err.getvalue())
+
+    def test_el_dry_run_cuenta_low_y_high(self) -> None:
+        self.repo(
+            {
+                CCAA: fragment_payload(
+                    CCAA,
+                    [
+                        ticket_payload("W2-GA-01", "Galicia_scale"),
+                        ticket_payload("W2-GA-03", "Galicia_birth_deduction"),
+                    ],
+                )
+            }
+        )
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(rq.main(["--root", str(self.root), "--dry-run"]), 0)
+        printed = out.getvalue()
+        self.assertIn("thinking (adaptive): 1 en `low` · 1 en `high`", printed)
+        self.assertIn("devShell: se precalienta", printed)
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rq.main(["--root", str(self.root), "--dry-run", "--thinking-policy", "high"])
+        self.assertIn("thinking (high): 0 en `low` · 2 en `high`", out.getvalue())
+
+
+class NixCacheTest(QueueTestCase):
+    """DevShell pre-calentado: un solo `print-dev-env`, shim de `nix` y fallback limpio."""
+
+    NIX_JSON = {
+        "bashFunctions": {"_activatePkgs": "…"},
+        "variables": {
+            "PATH": {"type": "exported", "value": ["/nix/store/aaa-catala/bin", "/usr/bin"]},
+            "OCAMLPATH": {"type": "exported", "value": "/nix/store/bbb/lib"},
+            "NIX_CC": {"type": "exported", "value": "/nix/store/ccc-gcc/bin/cc"},
+            "HOME": {"type": "exported", "value": "/home/queda-fuera"},
+        },
+    }
+
+    def fake_run(self, log: list[list[str]], *, payload: dict | None = None, code: int = 0):
+        def fake(argv, cwd, stdin=None, env=None):
+            log.append(list(argv))
+            salida = json.dumps(payload if payload is not None else self.NIX_JSON)
+            return rq.CommandResult(code, salida, "")
+
+        return fake
+
+    def test_prepara_el_devshell_y_deja_el_nix_de_guardia(self) -> None:
+        log: list[list[str]] = []
+        entorno = rq.NixEnvironment(self.root)
+        self.assertTrue(entorno.prepare(self.fake_run(log), which=lambda name: "/usr/bin/nix"))
+
+        self.assertEqual(log[0][1:], ["print-dev-env", "--json"])
+        env = entorno.environ() or {}
+        self.assertTrue(env["PATH"].startswith(str(self.root / rq.NIX_BIN_DIR)))
+        self.assertIn("/nix/store/aaa-catala/bin", env["PATH"])
+        self.assertEqual(env["OCAMLPATH"], "/nix/store/bbb/lib")
+        self.assertIn("NIX_CC", env)  # cualquier NIX_* entra
+        self.assertNotIn("HOME", env)  # el resto del devShell no se propaga
+
+        shim = self.root / rq.NIX_BIN_DIR / "nix"
+        self.assertTrue(shim.is_file())
+        self.assertTrue(shim.stat().st_mode & 0o111)
+        texto = shim.read_text(encoding="utf-8")
+        self.assertIn("develop", texto)
+        self.assertIn("/usr/bin/nix", texto)
+        self.assertIn("devShell cacheado", entorno.describe())
+
+    def test_admite_el_json_plano_de_otras_versiones(self) -> None:
+        log: list[list[str]] = []
+        entorno = rq.NixEnvironment(self.root)
+        plano = {"PATH": "/nix/store/zzz/bin:/usr/bin", "NIX_CC": "/nix/store/ccc"}
+        self.assertTrue(
+            entorno.prepare(self.fake_run(log, payload=plano), which=lambda name: "/usr/bin/nix")
+        )
+        self.assertEqual(entorno.variables["PATH"], "/nix/store/zzz/bin:/usr/bin")
+
+    def test_si_print_dev_env_falla_cae_al_nix_develop(self) -> None:
+        log: list[list[str]] = []
+        entorno = rq.NixEnvironment(self.root)
+        self.assertFalse(
+            entorno.prepare(
+                self.fake_run(log, payload={}, code=1), which=lambda name: "/usr/bin/nix"
+            )
+        )
+        self.assertIsNone(entorno.environ())
+        self.assertIn("print-dev-env", entorno.describe())
+        self.assertFalse((self.root / rq.NIX_BIN_DIR / "nix").exists())
+
+    def test_sin_json_valido_no_cachea(self) -> None:
+        entorno = rq.NixEnvironment(self.root)
+
+        def fake(argv, cwd, stdin=None, env=None):
+            return rq.CommandResult(0, "no es json", "")
+
+        self.assertFalse(entorno.prepare(fake, which=lambda name: "/usr/bin/nix"))
+        self.assertIsNone(entorno.environ())
+
+    def test_sin_nix_en_el_path_no_hay_cache(self) -> None:
+        log: list[list[str]] = []
+        entorno = rq.NixEnvironment(self.root)
+        self.assertFalse(entorno.prepare(self.fake_run(log), which=lambda name: None))
+        self.assertEqual(log, [])
+        self.assertIn("nix", entorno.describe())
+
+    def test_desactivado_no_ejecuta_nada(self) -> None:
+        log: list[list[str]] = []
+        entorno = rq.NixEnvironment(self.root, enabled=False)
+        self.assertFalse(entorno.prepare(self.fake_run(log), which=lambda name: "/usr/bin/nix"))
+        self.assertEqual(log, [])
+        self.assertIn("desactivado", entorno.describe())
+
+    def test_la_cola_pasa_el_entorno_a_las_verificaciones(self) -> None:
+        self.single_ticket_repo()
+        log: list[list[str]] = []
+        queue = self.make_queue(
+            run=self.fake_run(log),
+            nix=rq.NixEnvironment(self.root),
+        )
+        queue.run_queue()
+
+        self.assertEqual(log[0][1:], ["print-dev-env", "--json"])
+        self.assertTrue(self.cross_envs and self.cross_envs[0] is not None)
+        self.assertIn(str(self.root / rq.NIX_BIN_DIR), self.cross_envs[0]["PATH"])
+        self.assertEqual(self.verify_envs, [self.cross_envs[0], self.cross_envs[0]])
+
+    def test_la_cola_sin_cache_deja_el_entorno_vacio(self) -> None:
+        self.single_ticket_repo()
+        queue = self.make_queue()  # el fixture desactiva el caché
+        queue.run_queue()
+        self.assertEqual(set(self.cross_envs), {None})
+        self.assertEqual(set(self.verify_envs), {None})
 
 
 class StateTest(QueueTestCase):
@@ -792,45 +1054,125 @@ class RunnerTest(QueueTestCase):
         commands: list[list[str]] = []
         stdin: list[str | None] = []
 
-        def fake_run(argv, cwd, stdin_text=None):
+        def fake_run(argv, cwd, stdin_text=None, env=None):
             commands.append(list(argv))
             stdin.append(stdin_text)
-            return rq.CommandResult(0, json.dumps({"threadId": "hilo-1"}), "")
+            if argv[:3] == ["t3", "thread", "start"]:
+                return rq.CommandResult(
+                    0,
+                    json.dumps(
+                        {
+                            "threadId": "hilo-1",
+                            "thread": {"worktreePath": "/tmp/wt/w2-ga-01-coder"},
+                        }
+                    ),
+                    "",
+                )
+            return rq.CommandResult(0, "{}", "")
 
         runner = rq.T3Runner(self.root, run=fake_run)
-        ticket = rq.Ticket(
-            id="W2-GA-01",
+        run = runner.launch(
+            self.ticket_only(),
+            "coder",
+            "PROMPT",
+            base="main",
+            branch="wave2/W2-GA-01/coder",
+            thinking="low",
+        )
+
+        self.assertTrue(run.ok)
+        self.assertEqual(run.thread_id, "hilo-1")
+        self.assertEqual(run.worktree, "/tmp/wt/w2-ga-01-coder")
+        self.assertEqual(run.thinking, "low")
+        argv = commands[0]
+        self.assertEqual(argv[:3], ["t3", "thread", "start"])
+        # El proyecto es la raíz de la cola y el worktree lo crea el servidor con --worktree/--branch.
+        self.assertEqual(argv[3], str(self.root))
+        self.assertEqual(argv[argv.index("--worktree") + 1], "main")
+        self.assertEqual(argv[argv.index("--branch") + 1], "wave2/W2-GA-01/coder")
+        self.assertEqual(argv[argv.index("--option") + 1], "thinking=low")
+        self.assertEqual(argv[argv.index("--provider") + 1], rq.T3_PROVIDER)
+        self.assertEqual(argv[argv.index("--model") + 1], rq.T3_MODEL)
+        self.assertIn("--wait", argv)
+        self.assertIn("--json", argv)
+        self.assertEqual(stdin[0], "PROMPT")
+        self.assertIn("W2-GA-01", argv[argv.index("--title") + 1])
+
+    def test_t3_runner_resuelve_el_worktree_con_show(self) -> None:
+        """Si `start` no trae la ruta, se pregunta al hilo: `thread show --json` la declara."""
+        commands: list[list[str]] = []
+
+        def fake_run(argv, cwd, stdin_text=None, env=None):
+            commands.append(list(argv))
+            if argv[:3] == ["t3", "thread", "start"]:
+                return rq.CommandResult(0, json.dumps({"threadId": "hilo-2"}), "")
+            return rq.CommandResult(
+                0, json.dumps({"thread": {"worktreePath": "/tmp/wt/x", "branch": "b"}}), ""
+            )
+
+        runner = rq.T3Runner(self.root, run=fake_run)
+        run = runner.launch(
+            self.ticket_only(), "oracle", "P", base="main", branch="rama", thinking="high"
+        )
+        self.assertEqual(run.worktree, "/tmp/wt/x")
+        self.assertEqual(commands[1][:3], ["t3", "thread", "show"])
+        self.assertIn("--json", commands[1])
+
+    def test_t3_runner_send_no_lleva_option(self) -> None:
+        """`thread send` no acepta `--option`: por eso un reintento que sube de nivel relanza."""
+        commands: list[list[str]] = []
+
+        def fake_run(argv, cwd, stdin_text=None, env=None):
+            commands.append(list(argv))
+            return rq.CommandResult(0, "{}", "")
+
+        runner = rq.T3Runner(self.root, run=fake_run)
+        runner.send("hilo-3", "feedback")
+        argv = commands[0]
+        self.assertEqual(argv[:3], ["t3", "thread", "send"])
+        self.assertNotIn("--option", argv)
+
+    def test_politica_de_thinking_del_ticket(self) -> None:
+        ticket = self.ticket_only(module="Andalucia_housing_deductions")
+        escama = self.ticket_only(ticket_id="W2-GA-01", module="Galicia_scale")
+        minimo = self.ticket_only(ticket_id="W2-GA-02", module="Galicia_minimum")
+        cierre = self.ticket_only(
+            ticket_id="W2-GA-15", module="Galicia_tax_liability", closing=True
+        )
+        for fino in (escama, minimo, cierre):
+            self.assertTrue(rq.requires_careful_thinking(fino))
+            self.assertEqual(rq.thinking_for(fino, 1), "high")
+        self.assertFalse(rq.requires_careful_thinking(ticket))
+        self.assertEqual(rq.thinking_for(ticket, 1), "low")
+        self.assertEqual(rq.thinking_for(ticket, 2), "high")  # cualquier reintento sube
+        self.assertEqual(rq.thinking_for(ticket, 1, "low"), "low")
+        self.assertEqual(rq.thinking_for(ticket, 3, "low"), "low")
+        self.assertEqual(rq.thinking_for(escama, 1, "high"), "high")
+
+    def ticket_only(self, ticket_id: str = "W2-GA-01", module: str = "Galicia_scale",
+                    closing: bool = False) -> rq.Ticket:
+        """Ticket suelto para probar piezas que no necesitan el repo."""
+        return rq.Ticket(
+            id=ticket_id,
             ccaa=CCAA,
             batch="W2-A",
-            module_name="Galicia_scale",
-            target_file="a",
-            test_file="b",
-            oracle_test_file="c",
+            module_name=module,
+            target_file=f"src/ccaa/2026/galicia/{module.lower()}.catala_en.md",
+            test_file=f"src/ccaa/tests/test_{module.lower()}.catala_en.md",
+            oracle_test_file=f"src/ccaa/tests/test_{module.lower()}_oracle.catala_en.md",
             depends_on=(),
             articles=(),
             needs_adr=False,
-            is_closing=False,
+            is_closing=closing,
             fragment="docs/wave2_backlog/galicia.json",
         )
-        run = runner.launch(ticket, "coder", "PROMPT", branch="wave2/W2-GA-01/coder",
-                            worktree=self.root)
-        self.assertTrue(run.ok)
-        self.assertEqual(run.thread_id, "hilo-1")
-        argv = commands[0]
-        self.assertEqual(argv[:3], ["t3", "thread", "start"])
-        self.assertIn("--wait", argv)
-        self.assertIn("--json", argv)
-        self.assertEqual(argv[argv.index("--provider") + 1], rq.T3_PROVIDER)
-        self.assertEqual(argv[argv.index("--model") + 1], rq.T3_MODEL)
-        self.assertEqual(stdin[0], "PROMPT")
-        self.assertIn("W2-GA-01", argv[argv.index("--title") + 1])
 
     def test_worktree_factory_usa_mktemp_y_su_propia_rama(self) -> None:
         commands: list[list[str]] = []
         temporary = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, temporary, ignore_errors=True)
 
-        def fake_run(argv, cwd, stdin=None):
+        def fake_run(argv, cwd, stdin=None, env=None):
             commands.append(list(argv))
             if argv[:2] == ["mktemp", "-d"]:
                 return rq.CommandResult(0, f"{temporary}\n", "")
@@ -861,7 +1203,7 @@ class RunnerTest(QueueTestCase):
         temporary = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, temporary, ignore_errors=True)
 
-        def fake_run(argv, cwd, stdin=None):
+        def fake_run(argv, cwd, stdin=None, env=None):
             commands.append(list(argv))
             if argv[:2] == ["mktemp", "-d"]:
                 return rq.CommandResult(0, f"{temporary}\n", "")
