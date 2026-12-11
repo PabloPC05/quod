@@ -88,7 +88,12 @@ Decisiones de modelado que la letra de la ley no cierra y que se aplican aquí:
    congelada). La cantidad no se prorratea: la letra c) fija una cuantía única y el prorrateo del
    art. 10.3.a) solo alcanza al importe de la deducción de cada contribuyente con derecho, que este
    módulo no reparte porque la `catala-metadata` congelada no recibe el número de contribuyentes en
-   este `scope`; el reparto lo hace el integrador autonómico.
+   este `scope`. Ese reparto **no** lo hace el integrador autonómico: `CastileAndLeonTaxLiability`
+   (W2-CL-15) recibe `regional_deductions` como lista de importes «ya con sus topes» y solo los
+   suma. El art. 10.3.a) alcanza a todo el art. 4.4 («los artículos 3 a 5, ambos incluidos») y la
+   lista de entrada llega «por hijo y antes del prorrateo», así que la omisión es una contradicción
+   entre la spec congelada y el BOE, escalada en la auditoría del ticket: mientras no se recongele
+   con un divisor, el caso de dos contribuyentes con derecho no se puede escribir.
 5. **Un solo redondeo (ADR 003 §3.c.1 y §3.d.1).** El 50 % o el 100 % del art. 4.4 se aplica sobre
    la suma de los importes del art. 4.1 a 4.3 con la cadena en `decimal` —la suma se convierte con
    `decimal of` y el porcentaje multiplica en `decimal`— y la conversión a `money` es única, con

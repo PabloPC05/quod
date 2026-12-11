@@ -73,15 +73,15 @@
   "open_doubts": [
     {
       "article": "Castilla y León 10.3.c)",
-      "summary": "El precepto declara las deducciones de los arts. 4 y 5 incompatibles con la percepción de ayudas y prestaciones públicas de análoga naturaleza de la Junta de Castilla y León (Bono Nacimiento), pero la `catala-metadata` congelada de este ticket no recibe ningún campo para ese hecho, así que el módulo no puede aplicar la elección y solo la documenta como precondición del llamador: se le entregan únicamente los hijos por los que no se percibió la ayuda. Si el Integrador necesita la exclusión dentro del módulo, hace falta un campo nuevo en la spec congelada.",
-      "severity": "media",
+      "summary": "El precepto declara las deducciones de los arts. 4 y 5 incompatibles con la percepción de ayudas y prestaciones públicas de análoga naturaleza de la Junta de Castilla y León (Bono Nacimiento), pero la `catala-metadata` congelada de este ticket no recibe ningún campo para ese hecho, así que el módulo no puede aplicar la elección y solo la documenta como precondición del llamador: se le entregan únicamente los hijos por los que no se percibió la ayuda. Resuelta por ADR 004 §2: la elección entre deducciones incompatibles la hace el contribuyente y entra como dato —el llamador aporta $0 en la que no aplica—, y el art. 4.6 ya declara compatibles entre sí todas las deducciones del art. 4; no hace falta añadir ningún campo a la spec congelada.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "Castilla y León 10.3.a)",
-      "summary": "El prorrateo del art. 10.3.a) se modela solo en el scope de gastos de adopción, porque la spec congelada de `CastileAndLeonMultipleBirthDeduction` no recibe el número de contribuyentes con derecho. El reparto del art. 4.4 —el porcentaje de las letras a) y b) y los 901 euros de la letra c)— queda entero en manos del integrador autonómico; conviene que el integrador lo aplique a la salida completa y no solo a una parte.",
-      "severity": "media",
-      "needs_adr": false
+      "summary": "El art. 10.3.a) prorratea «las deducciones establecidas en los artículos 3 a 5, ambos incluidos» y el art. 4.4 está dentro del art. 4, pero la `catala-metadata` congelada de `CastileAndLeonMultipleBirthDeduction` no recibe ningún divisor: el importe del art. 4.4 se compone sobre la salida `birth_or_adoption_deduction_per_child` de W2-CL-04, que el contrato de ese ticket define «por hijo y antes del prorrateo del art. 10.3.a)», de modo que con dos contribuyentes con derecho cada declaración publicaría el 100 % (1.242,50) en lugar del 50 % (621,25). No lo puede reparar el integrador: `CastileAndLeonTaxLiability` (W2-CL-15) recibe `regional_deductions` como «list of money» de importes «ya con sus topes» y solo los suma, sin ningún reparto. Es una contradicción entre la spec congelada y el BOE que la interfaz no permite ni probar; hace falta un ADR y el recongelado, y mientras tanto no se toca el código (auditoría W2-CL-05).",
+      "severity": "alta",
+      "needs_adr": true
     },
     {
       "article": "Castilla y León 4.4",
