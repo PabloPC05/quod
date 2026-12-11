@@ -1,0 +1,176 @@
+{
+  "ticket_id": "W2-AS-09",
+  "role": "oracle",
+  "module": "Asturias_family_deductions",
+  "thresholds_verified": [
+    "$35,000.00",
+    "$45,000.00",
+    "183 días",
+    "$1,000.00",
+    "$2,000.00",
+    "$500.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "11.1, párrafo primero",
+      "summary": "La unidad que ostenta el título de familia numerosa cobra 1.000 euros (categoría general) o 2.000 euros (especial) sin límite de base imponible: el párrafo segundo solo limita a la unidad que accede por la equiparación. Esperados de control: título general con 40.000,00 de base → $1,000.00; título especial con 40.000,00 → $2,000.00.",
+      "adr": "007"
+    },
+    {
+      "article": "11.1, párrafo segundo",
+      "summary": "El límite de la equiparación se elige por `filing_mode`: 35.000,00 en tributación individual y 45.000,00 en conjunta. Un tributante individual con 45.000,00 de base y `two_children_household_without_title = true` cobra $0.00, y uno en conjunta con 35.000,01 cobra $1,000.00.",
+      "adr": "007"
+    },
+    {
+      "article": "11.1, párrafo segundo, y 12.5",
+      "summary": "«no resulte superior a» admite la igualdad: los umbrales se prueban en u-0,01, u y u+0,01 con `<=`. 35.000,00 y 45.000,00 exactos cumplen; un céntimo más no. En el art. 12.5 el segundo inciso («excedan de 45.000») también admite la igualdad, porque solo prohíbe exceder.",
+      "adr": "003"
+    },
+    {
+      "article": "11.3",
+      "summary": "Prorrateo por partes iguales solo en declaración individual y con más de un contribuyente con derecho; en conjunta hay una sola declaración y la deducción no se divide. Casos: divisor 3 individual → 1.000,00 ÷ 3 = $333.33; el mismo divisor en conjunta → $1,000.00.",
+      "adr": "003"
+    },
+    {
+      "article": "11.3",
+      "summary": "El prorrateo se aplica después del límite y nunca lo rescata: con 40.000,00 de base en individual y divisor 3 el esperado es $0.00, no 333,33. Con 35.000,00 exactos y divisor 3 sí se reparte ($333.33).",
+      "adr": "007"
+    },
+    {
+      "article": "11.3",
+      "summary": "Divisor cero con `Integer.max of (n, 1)`: `taxpayers_sharing_deduction = 0` se comporta como un solo contribuyente y devuelve la cuantía íntegra ($1,000.00). Es convención de modelado del ADR 003 §3.e, no texto del BOE.",
+      "adr": "003"
+    },
+    {
+      "article": "11.3 y 12",
+      "summary": "Redondeo único al céntimo con la mitad al alza: la cuantía se divide en `decimal` y se convierte a `money` una sola vez. Casos discriminantes escritos: 1.000,00 ÷ 64 = 15,625 → $15.63; 1.000,00 ÷ 3 → $333.33; 2.000,00 ÷ 3 → $666.67; 2.000,00 ÷ 64 = 31,25 → $31.25.",
+      "adr": "003"
+    },
+    {
+      "article": "12.6",
+      "summary": "La exclusión de la custodia compartida prevalece sobre los umbrales del art. 12.5 y sobre la regla de los 183 días del art. 12.7: con custodia compartida, 183 días y 45.000,00 exactos el esperado es $0.00.",
+      "adr": null
+    },
+    {
+      "article": "12.7",
+      "summary": "«durante al menos 183 días» admite el 183 exacto (`>= 183`): 182 días → $0.00, 183 → $500.00, 184 → $500.00. Se prueban además 0 días, -1 días, 365 y 366 (ejercicio bisiesto).",
+      "adr": "003"
+    },
+    {
+      "article": "12.5",
+      "summary": "Los dos incisos del art. 12.5 se prueban por separado: la base imponible sola (general + ahorro) no puede superar 45.000,00, y esa misma suma más las anualidades por alimentos exentas tampoco. Caso clave: base 20.000,00 con anualidades 25.000,01 → $0.00 aunque la base esté muy por debajo del umbral.",
+      "adr": null
+    },
+    {
+      "article": "11 y 12",
+      "summary": "Suelo $0 en la deducción y en cada sumando (ADR 003 §4.1): bases y anualidades negativas no pueden producir una deducción negativa ni invertir el sentido de «no resulte superior a». Casos: base -6.000,00 → $1,000.00; base -1.500,00 en el art. 12 → $500.00; anualidades -1.000,00 → $500.00.",
+      "adr": "003"
+    },
+    {
+      "article": "11 y 12",
+      "summary": "El texto no declara incompatibles las dos deducciones ni publica un tope conjunto: se prueban acumuladas en un mismo contribuyente (2.000,00 + 500,00).",
+      "adr": null
+    },
+    {
+      "article": "11.2",
+      "summary": "La categoría (general o especial) es un hecho del llamador que decide la Ley 40/2003, norma que no está en `sources/MANIFEST.json`: el test entrega `large_family_category` ya resuelta y no la deduce de nada.",
+      "adr": "007"
+    },
+    {
+      "article": "11.3",
+      "summary": "Recálculo a mano de los dos casos que fallan en el cruce ciego, desde el texto fijado (`sources/ccaa/2026/asturias/BOE-A-2015-945.md:383` y `:389-391`) y sin mirar la implementación: la cuantía es 1.000,00 (categoría general, art. 11.1.a) o 2.000,00 (especial, art. 11.1.b), y el prorrateo del art. 11.3 exige dos condiciones copulativas —más de un contribuyente con derecho **y** que «realicen declaración individual del impuesto»—, así que en tributación conjunta con tres contribuyentes con derecho el esperado sigue siendo $1,000.00 y $2,000.00. No hay tramo, redondeo ni frontera `u±0,01` mal leídos: los dos casos se mantienen tal cual.",
+      "adr": null
+    },
+    {
+      "article": "11.3",
+      "summary": "Cómo leer el «30 fallidos de 58»: son dos divergencias reales más 28 abortos del runner. Los backends compilados (ocaml, python, c) ejecutan 28 scopes en verde y paran en la primera aserción que falla (§4.10), de modo que los 28 restantes cuentan como fallidos sin haberse ejecutado; con `--backend interpret`, que no aborta, el recuento es 56/58 y los dos únicos fallos son §4.10 y §4.11. El fichero del Coder (29 casos) está en verde en los tres backends.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11.3, prorrateo con `filing_mode = Joint`",
+      "summary": "Divergencia del cruce ciego: de los 58 casos pasan 56 y fallan exactamente dos, §4.10 (`Test_Oracle_Asturias_W2AS09_Art11_Joint_No_Sharing`) y §4.11 (`Test_Oracle_Asturias_W2AS09_Art11_Joint_Special_No_Sharing`), donde el módulo devuelve $333.33 y $666.67 y el texto fijado da $1,000.00 y $2,000.00. El art. 11.3 condiciona el prorrateo a que los contribuyentes con derecho «realicen declaración individual del impuesto»: en conjunta hay una sola declaración y la cuantía no se divide. La `catala-metadata` congelada lo dice con las mismas palabras («prorrateo por partes iguales entre los contribuyentes con derecho que tributen individualmente»), luego la divergencia es con el BOE y con la spec, no entre dos lecturas del texto. Los casos no se han adaptado (AGENTS.md §5.2). La única salida distinta de corregir el módulo sería obligar al llamador a entregar `taxpayers_sharing_deduction = 1` en conjunta (precondición del ADR 003 §4.4), pero eso no está escrito ni en la `catala-metadata` congelada ni en el ADR 003, y el scope ya recibe `filing_mode`: es él quien debe decidir. Un ADR o una frase en el comentario del scope lo cierran; mientras tanto, el cierre queda en rojo.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "12.1, 12.2 y 12.3",
+      "summary": "El scope `AsturiasSingleParentFamilyDeduction` no recibe ninguna entrada que represente las condiciones sustantivas del art. 12.1 (tener descendientes a su cargo, no convivir con persona ajena salvo ascendientes del art. 59 LIRPF) ni las del art. 12.2 y 12.3 (rentas del descendiente, tutela y acogimiento). Con la `catala-metadata` congelada, un contribuyente sin descendientes obtiene $500.00. Se ha probado la lectura de que esas condiciones son hechos del llamador (el módulo calcula cuantía, umbrales y prorrateo) y no se ha escrito ningún caso que las exija; si el Planner quería modelarlas, faltan entradas y hay que congelar una spec nueva.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3",
+      "summary": "El art. 11.3 exige «convivencia del contribuyente con el resto de la unidad familiar» y el scope no recibe ninguna entrada de convivencia (solo el hecho positivo `two_children_household_without_title`). Se ha probado la lectura de que es un hecho del llamador. Si debía modelarse, falta la entrada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12.5, segundo inciso",
+      "summary": "El BOE mide el segundo límite sobre «la suma de renta del período y anualidades por alimentos exentas», que no es la base imponible. El scope solo recibe `general_tax_base`, `savings_tax_base` y `exempt_food_annuities`, así que los casos se han calculado con base imponible + anualidades como aproximación de la renta del período. Un contribuyente con renta del período alta y base imponible baja (reducciones o exenciones) daría un resultado distinto con la lectura literal.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "11.1, párrafo segundo",
+      "summary": "Combinación no resuelta por el ADR 007 §8 ni por el BOE: `large_family_category = Special` con `two_children_household_without_title = true` (unidad con título especial y dos hijos). No está claro si prevalece el título (2.000,00 sin límite) o si la equiparación arrastra el límite de 35.000,00 / 45.000,00. No se ha escrito ningún caso con esa combinación para no fijar por mi cuenta una lectura que la spec no tiene.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12.7",
+      "summary": "El art. 12.7 condiciona la regla de los 183 días a que «a lo largo del ejercicio se lleve a cabo una alteración de la situación familiar», pero el scope no recibe ninguna entrada que diga si hubo alteración: los casos se han calculado con `cohabitation_days_with_descendants >= 183` como condición incondicional. Si el llamador entrega el año completo cuando no hay alteración, la lectura es inocua; si entrega los días de la situación anterior, no lo es.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12.7 / clase de entrada boundary_dates",
+      "summary": "El ticket declara la clase `boundary_dates`, pero ninguno de los dos scopes tiene una entrada de tipo `date`: no hay fin de mes, 29 de febrero ni fecha de devengo que probar. La clase se ha cubierto con la frontera del contador de días del art. 12.7 (182 / 183 / 184) más los extremos 0, -1, 365 y 366 (ejercicio bisiesto). Si la clase pretendía una entrada `date`, falta en la `catala-metadata` congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "11.3",
+      "summary": "Con `taxpayers_sharing_deduction = 0` la expectativa $1,000.00 se deduce de la convención `Integer.max of (n, 1)` (ADR 003 §3.e), no del BOE: el texto no contempla un divisor cero. Se deja escrito porque es el único punto del fichero cuyo valor esperado no sale del articulado.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.14
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c (Oracle) — 28/58 en verde, 30 en rojo en los tres backends",
+      "status": "fail",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_asturias_family_deductions_oracle.catala_en.md — 56/58 en verde; fallan §4.10 y §4.11",
+      "status": "fail",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-AS-09 --coder-branch wave2/W2-AS-09/coder --oracle-branch wave2/W2-AS-09/oracle-r2 --json — Coder 29/29 en verde, Oracle 28/58",
+      "status": "fail",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-09 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
