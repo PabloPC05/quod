@@ -1,0 +1,150 @@
+{
+  "ticket_id": "W2-CA-09",
+  "role": "oracle",
+  "module": "Canarias_landlord_expense_deductions",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01",
+    "$150.00",
+    "$800.00",
+    "10 %",
+    "75 %",
+    "$1,500.00 (base que agota el tope del 10 %)",
+    "$200.00 (base que agota el tope del 75 %)"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "15 ter.1",
+      "summary": "La deducción de cada inmueble es 0,10 × gastos con el tope de 150,00 del apartado 3 y el prorrateo del apartado 3 párrafo 2.º; el total es la suma de las deducciones por inmueble. Se fija con 1.000,00 → 100,00 frente al 75 % del art. 15 quater, que daría 750,00.",
+      "adr": null
+    },
+    {
+      "article": "15 ter.3",
+      "summary": "El tope de 150,00 es por inmueble y se aplica antes del prorrateo por cuota de titularidad: 3.000,00 al 50 % da 150,00 × 0,5 = 75,00 y no 150,00, porque prorratear primero dejaría dos cotitulares deduciendo 300,00 por una finca cuyo límite legal es 150,00. Cuatro cotitulares al 25 % suman exactamente los 150,00 (37,50 cada uno).",
+      "adr": null
+    },
+    {
+      "article": "15 ter.3",
+      "summary": "El tope por inmueble no se comparte entre fincas: dos inmuebles con 3.000,00 de gastos dan 150,00 + 150,00 = 300,00, y un tope único sobre la suma habría dado 150,00.",
+      "adr": null
+    },
+    {
+      "article": "15 ter.3",
+      "summary": "El redondeo es uno por inmueble y luego se suman importes de money, porque el importe acotado de cada finca es él mismo un importe legal (ADR 003 §3.c.1 y §3.c.2): 333,33 × 3 da 33,33 + 33,33 + 33,33 = 99,99 y 1.234,56 × 2 da 246,92, frente a 100,00 y 246,91 de una conversión única sobre la suma.",
+      "adr": "003"
+    },
+    {
+      "article": "15 ter.3",
+      "summary": "La cuota de titularidad que prorratea se acota en [0, 1] (ADR 003 §3.e.2): −0,5 da $0.00 y 1,5 da el tope de 150,00, nunca 225,00.",
+      "adr": "003"
+    },
+    {
+      "article": "15 ter.1",
+      "summary": "Toda deducción se acota en $0 y el suelo es por sumando: −1.000,00 de gastos da $0.00 y no −$100.00, y una lista de 1.000,00 y −500,00 da 100,00, no 50,00 (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "15 quater",
+      "summary": "La deducción es 0,75 × primas con el tope de 150,00 anuales; el tope se alcanza con 200,00 de primas y 199,99 dan 149,99. El redondeo es al céntimo mitad alejándose de cero: 0,02 → $0.02, 0,06 → $0.05 y 0,05 → $0.04 (ADR 003 §3.c.1 y §3.d.1).",
+      "adr": "003"
+    },
+    {
+      "article": "15 quater.e)",
+      "summary": "«Que el importe mensual del arrendamiento no sea superior a 800 euros» es una condición de la base, no un tope del importe: 800,00 exactos y 799,99 sí dan deducción, 800,01 la apaga entera aunque las primas sean 1.000,00. El umbral se compara en money con el valor exacto (ADR 003 §1.1 y §3.b), así que «no superior» incluye la igualdad.",
+      "adr": "003"
+    },
+    {
+      "article": "15 ter.6",
+      "summary": "La incompatibilidad con el art. 15 quater sobre las mismas cantidades no se modela dentro de los scopes, que no reciben ningún dato de la otra deducción: la elección la hace el contribuyente y entra por el llamador, que entrega $0 a la que no aplica (ADR 004 §2). El caso conjunto fija las dos cifras por separado (20,00 y 150,00 sobre las mismas 200,00) para que la auditoría vea de qué depende.",
+      "adr": "004"
+    },
+    {
+      "article": "15 ter.4, 15 ter.5 y 15 quater a)–d)",
+      "summary": "Los requisitos que no entran en el contrato congelado (arrendamiento de vivienda del art. 2 LAU, NIF e importe anual del prestador, duración del contrato de un año, fianza depositada, rendimiento declarado como capital inmobiliario, arrendador al corriente con referencia catastral) son precondiciones del llamador (ADR 003 §4.4) y los casos no las prueban: no hay campo que las reciba.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "15 ter.3",
+      "summary": "Unidad del redondeo cuando la lista tiene varios inmuebles. La spec congelada declara `internal property_deductions content list of decimal`, que invita a acumular en decimal y convertir una sola vez, mientras que el `rounding_notes` de `docs/wave2_backlog/canarias.json` dice «un solo redondeo por inmueble» y el tope del art. 15 ter.3 es por inmueble. Los tests esperan el redondeo por inmueble (333,33 × 3 → $99.99; 1.234,56 × 2 → $246.92). Si la implementación suma en decimal y convierte al final, las dos aserciones fallan con un céntimo de diferencia (100,00 y 246,91) y no es un error de la implementación sino una regla que la spec no fija: hace falta que el Planner escriba la unidad de redondeo en la `catala-metadata` o en una nota vinculante.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15 ter.3",
+      "summary": "¿`deductible_expenses` es la base de toda la finca o solo la parte satisfecha por el contribuyente? El precepto prorratea «su importe» por el porcentaje de participación, y el tope es por inmueble, así que los casos tratan `deductible_expenses` como la base de la finca y `ownership_share` como el reparto posterior (3.000,00 al 50 % → 75,00). Si el llamador entrega su propia mitad de las facturas y además la cuota 0,5, el resultado se prorratea dos veces; el contrato del campo debería decirlo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15 ter.6",
+      "summary": "El art. 15 ter.6 prohíbe aplicar las dos deducciones «sobre las mismas cantidades» y las notas del ticket dicen que la incompatibilidad «se declara en `incompatibilities`», pero la `catala-metadata` congelada no tiene ningún campo ni scope de cierre que la recoja. Nada dentro del módulo impide sumar 20,00 del art. 15 ter y 150,00 del art. 15 quater sobre las mismas primas: la única garantía es la disciplina del llamador (ADR 004 §2). O se añade el campo/servicio que lo comprueba, o se acepta por escrito que la comprobación queda fuera del módulo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15 quater",
+      "summary": "El contrato solo recibe la letra e) (importe mensual) de los cinco requisitos del art. 15 quater: la duración del contrato de un año o más, la fianza depositada a favor de la Comunidad Autónoma de Canarias, la declaración como rendimientos del capital inmobiliario y la identificación del arrendatario y de la referencia catastral no tienen campo, así que un llamador que no las compruebe obtiene una deducción que la ley no concede. Los 40 casos de este fichero suponen cumplidas las letras a) a d); conviene que la spec lo diga en el comentario del scope y que el llamador lo acredite.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15 ter.5",
+      "summary": "La aplicación de la deducción por gastos de reparación y conservación «queda condicionada a la declaración por parte del contribuyente del número de identificación fiscal del prestador de los servicios y de su importe anual»; el contrato no recibe ni el NIF ni el desglose por prestador, y `deductible_expenses` mezcla gastos de reparación con formalización, seguros y certificados energéticos. Un módulo que quiera aplicar la condición tendría que separar las clases de gasto; hoy no puede.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15 quater.e)",
+      "summary": "El art. 15 quater no dice cómo se obtiene el «importe mensual del arrendamiento» cuando la renta no es constante en el ejercicio (actualizaciones, meses sin arrendar, prorrateos). El contrato recibe el importe ya mensual y los casos solo prueban la comparación con 800,00: la regla de cálculo es del llamador y no está escrita en ninguna parte.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "15 ter.2",
+      "summary": "La base son «las cantidades justificadas con factura» conforme al RD 1619/2012, con obligación de conservarla durante el plazo de prescripción. No hay ningún campo que acredite la factura, así que el requisito es del llamador; se deja constancia para que la auditoría no lo cuente como cubierto por los casos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "15 ter y 15 quater",
+      "summary": "La clase `zero_divisor` no tiene divisor propio: ninguno de los dos artículos divide por una magnitud, el backlog deja `zero_divisor_fields` vacío y el `internal deduction_before_limit content decimal` es un producto, no un cociente. Se cubre con la evidencia disponible (cuota de titularidad 0,0 como factor nulo del prorrateo y entradas a 0,00 en el art. 15 quater) y se avisa para que el check de fronteras no la dé por probada con un cociente que el texto no tiene.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Ley 29/1994 art. 2 y 36.1",
+      "summary": "Los artículos adicionales del ticket remiten a la LAU (arrendamiento de vivienda del art. 2 y fianza del art. 36.1) y esa norma no está fijada en `sources/`: no se han podido citar literalmente ni comprobar contra un texto fijado, así que se tratan como requisitos del llamador y no como condiciones modeladas.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-09 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/tests/test_canarias_landlord_expense_deductions_oracle.catala_en.md (no aplicable: el script no revisa el texto legal de los ficheros de tests/)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Canarias_landlord_expense_deductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
