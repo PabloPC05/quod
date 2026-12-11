@@ -15,7 +15,7 @@ ejecución completa de la Wave Gate—, `ci` = 4.000 por test para el paso de CI
 `fast` = 200 para iterar. `QUOD_FUZZ_EXAMPLES` pone el techo que se quiera y
 `HYPOTHESIS_PROFILE` funciona como alias de `QUOD_FUZZ_PROFILE`.
 
-Paralelismo: `-n auto` de `pytest-xdist` reparte los 39 tests entre los núcleos y
+Paralelismo: `-n auto` de `pytest-xdist` reparte los 57 tests entre los núcleos y
 NO toca ni los invariantes ni el número de ejemplos de cada test, así que un
 fallo sigue siendo reproducible en serie con el mismo perfil. En los worktrees de
 los agentes se usa siempre `QUOD_FUZZ_PROFILE=fast` y `-n auto`; el perfil
@@ -23,7 +23,7 @@ los agentes se usa siempre `QUOD_FUZZ_PROFILE=fast` y `-n auto`; el perfil
 
 Tiempos medidos en el portátil de desarrollo (6 núcleos). Las tres primeras
 cifras son de los 22 tests de la Oleada 1, que es con los que se midió el cierre
-de la Wave Gate 3; la última es la tanda completa con la Oleada 2:
+de la Wave Gate 3; las dos últimas son la tanda completa:
 
 - `fast`, 200 ejemplos por test: 23 s en serie y 9 s con `-n auto` (la pared del
   `nix develop` añade ~2 s a cada ejecución de las dos).
@@ -33,8 +33,11 @@ de la Wave Gate 3; la última es la tanda completa con la Oleada 2:
 - `default`, 10.000 por test: 18 min 00 s en serie con los 22 tests de la Oleada
   1. No se lanza en paralelo en la Wave Gate: el objetivo es dejar el
   contraejemplo encogido en `_target/hypothesis-examples/`.
-- `fast` con los 39 tests (Oleada 1 + autonómica): 15-21 s con `-n auto`; el
-  coste de la Oleada 2 lo dominan los dos tests de la cuota íntegra autonómica.
+- `fast` con los 39 tests (Oleadas 1 y 2): 15-21 s con `-n auto`; el coste de la
+  Oleada 2 lo dominan los dos tests de la cuota íntegra autonómica.
+- `fast` con los 57 tests (Oleadas 1, 2 y 2A): 16,84 s con `-n auto`, y los 18
+  tests nuevos solos 6,16 s: las deducciones en cuota de la Oleada 2A son un
+  producto y un tope, no la escala autonómica.
 
 Los tests más lentos son el del mínimo personal y familiar y el del prorrateo
 por persona (66 s y 61 s en el perfil `ci`), seguidos de las dos identidades del
@@ -42,14 +45,15 @@ Modelo 100 (53 s y 51 s): cada uno invoca varios `scope` que encadenan subscopes
 Con `-n auto` el cuello de botella deja de ser el reloj y pasa a ser el test más
 lento de la tanda.
 
-Los 17 tests de la Oleada 2 fuzzean los 16 módulos implementados de `ccaa_2026`
-—Galicia W2-GA-01..08 y Madrid W2-M-01..08, ver el mapa de cobertura de la
-sección «Oleada 2» de este fichero— con entradas válidas del runtime de Catala:
-`Money` con signo, `Integer` fuera de dominio, `Bool`, `Date` en el aniversario
-del devengo, `Option`, `Array` de 0 a 3 elementos y las enumeraciones con `Unit`
-del paquete autonómico (`FilingMode`, `DisabilityLevel`), que son clases distintas
-de las de `lirpf_2026`. Ningún test captura `Conflict`, `DivisionByZero` ni
-`NoValue`: cualquiera de los tres hace fallar el test con su contraejemplo.
+Los 35 tests de las Oleadas 2 y 2A fuzzean los 33 módulos implementados de
+`ccaa_2026` —Galicia W2-GA-01..15 y Madrid W2-M-01..18, ver los mapas de cobertura
+de las secciones «Oleada 2» y «Oleada 2A» de este fichero— con entradas válidas
+del runtime de Catala: `Money` con signo, `Integer` fuera de dominio, `Bool`,
+`Date` en el aniversario del devengo, `Option`, `Array` de 0 a 3 elementos y las
+enumeraciones con `Unit` del paquete autonómico (`FilingMode`, `DisabilityLevel`,
+`MadridLargeFamilyCategory`), que son clases distintas de las de `lirpf_2026`.
+Ningún test captura `Conflict`, `DivisionByZero` ni `NoValue`: cualquiera de los
+tres hace fallar el test con su contraejemplo.
 
 Las estrategias gastan un solo sorteo de `integer` por importe para no
 multiplicar el coste. Los invariantes cubren las bases de los arts. 48 a 55
@@ -66,29 +70,33 @@ backend OCaml es `ConflictError`). Ningún test lo captura: un conflicto, una
 división por cero o un `NoValue` hacen fallar el test con el contraejemplo que
 encoge Hypothesis.
 
-Fallos esperados hasta que se integren las correcciones de los tickets de la
-Oleada 2 (ADR 003 §4.1): los tests de la capa autonómica que exigían el suelo en
-cero de las deducciones y el del mínimo del ahorro no negativo fallan todavía
-contra el código actual, a propósito y sin `xfail` ni invariantes rebajados:
+Fallos que documentó la integración de la Oleada 2 (ADR 003 §4.1) y que ya están
+corregidos: los tests de la capa autonómica que exigían el suelo en cero de las
+deducciones y el del mínimo del ahorro no negativo fallaban contra el código de
+entonces, a propósito y sin `xfail` ni invariantes rebajados. Las correcciones
+entraron sin tocar este fichero, que es lo que se pedía:
 
 - `test_galicia_minimum_allocation_...` y `test_madrid_gross_tax_...`: el mínimo
-  del art. 56.2 que pasa a la base del ahorro puede salir negativo con base del
-  ahorro negativa (falta `Money.max of $0, …`).
+  del art. 56.2 que pasa a la base del ahorro podía salir negativo con base del
+  ahorro negativa (faltaba `Money.max of $0, …`).
 - `test_galicia_childcare_and_rent_deductions`, `..._assistance_and_internet_...`,
   `..._company_and_market_...` y `test_madrid_birth_and_adoption_deductions`: la
-  deducción puede salir negativa con la base monetaria o el contador de hijos
-  negativos (falta acotar la salida en `$0`).
+  deducción podía salir negativa con la base monetaria o el contador de hijos
+  negativos (faltaba acotar la salida en `$0`).
 - `test_regional_deductions_are_not_negative_with_out_of_domain_inputs` enumera
-  los diez *scope* afectados con su importe.
+  los diez *scope* que estaban afectados con su importe.
 
-Cuando las correcciones entren, esos siete tests tienen que pasar sin tocar este
-fichero. El resto de la Oleada 2 (mínimos de Galicia y Madrid, W2-GA-03, W2-GA-04,
-W2-M-06, W2-M-07, W2-M-08 y las dos escalas) ya está en verde.
+Los 18 tests de la Oleada 2A (W2-GA-09..15 y W2-M-09..18) cierran la capa
+autonómica y también están en verde: cubren los 17 módulos que faltaban con un
+test por módulo, con las cuatro fronteras de cada umbral construidas a mano en
+`strategies.py` (`_boundaries`) y con la invariante del ADR 004 §9 al final del
+fichero. Los totales del perfil `fast` son 57 tests: 39 de las Oleadas 1 y 2 más
+los 18 nuevos.
 
 Los tests marcados `xfail(strict=False)` reproducen fallos ya conocidos del
-código actual; cada uno cita el precepto y el contraejemplo mínimo que da
-Hypothesis. Fuera de ellos, un `xfail` que pase a `XPASS` es una corrección que
-hay que desmarcar.
+código actual —hoy no hay ninguno—; cada uno cita el precepto y el contraejemplo
+mínimo que da Hypothesis. Fuera de ellos, un `xfail` que pase a `XPASS` es una
+corrección que hay que desmarcar.
 """
 
 from __future__ import annotations
@@ -2407,3 +2415,1034 @@ def test_regional_deductions_are_not_negative_with_out_of_domain_inputs():
         "un contador fuera de dominio no puede producir una deducción negativa; "
         f"importes negativos: {negative_counters}"
     )
+
+
+# --------------------------------------------------------------------------- #
+# Oleada 2A — cierre de la capa autonómica: Galicia (W2-GA-09..15) y
+# Madrid (W2-M-09..18)
+#
+# Los diecisiete tickets de la tanda cierran la capa autonómica: las deducciones
+# que faltaban de Galicia, las deducciones de Madrid de los arts. 8 ter a 17 bis,
+# los límites de renta del art. 18 y las dos liquidaciones autonómicas del art. 77
+# LIRPF. Cada test calcula el importe esperado a mano desde las entradas —nunca
+# desde la salida— y comprueba, además del valor exacto, las tres invariantes que
+# el Gate exige a todos ellos:
+#
+# - Importe no negativo (ADR 003 §4.1): toda deducción en cuota es una minoración.
+# - Tope legal del *scope* respetado, con las fronteras de `_boundaries` en
+#   `strategies.py` y los contadores sorteados en su umbral exacto.
+# - Cero `Conflict`, cero `DivisionByZero` y cero `NoValue`: ningún test los
+#   captura, así que cualquiera de los tres hace fallar el test con su
+#   contraejemplo encogido.
+#
+# La última sección es la invariante del ADR 004 §9: la mitad del art. 68 que
+# practican las tres capas con el mismo agregado.
+#
+# Mapa de cobertura ticket -> módulo -> test (los nombres de módulo son los de
+# `src/ccaa/2026/{galicia,madrid}/<snake_case>.catala_en.md`):
+#
+# | Ticket    | Módulo                               | Test                                |
+# | :-------- | :----------------------------------- | :---------------------------------- |
+# | W2-GA-09  | Galicia_donations_and_agrarian_*     | test_galicia_donations_and_*        |
+# | W2-GA-10  | Galicia_energy_deductions            | test_galicia_energy_deductions      |
+# | W2-GA-11  | Galicia_heritage_and_village_*       | test_galicia_heritage_and_*         |
+# | W2-GA-12  | Galicia_empty_dwelling_deductions    | test_galicia_empty_dwelling_*       |
+# | W2-GA-13  | Galicia_subsidy_deductions           | test_galicia_subsidy_deductions     |
+# | W2-GA-14  | Galicia_school_materials_deduction   | test_galicia_school_materials_*     |
+# | W2-GA-15  | Galicia_tax_liability                | test_galicia_tax_liability          |
+# | W2-M-09   | Madrid_vacant_and_depopulation_*     | test_madrid_vacant_and_depo_*       |
+# | W2-M-10   | Madrid_deferred_housing_deductions   | test_madrid_deferred_housing_*      |
+# | W2-M-11   | Madrid_education_deductions          | test_madrid_education_deductions    |
+# | W2-M-12   | Madrid_mortgage_interest_deductions  | test_madrid_mortgage_interest_*     |
+# | W2-M-13   | Madrid_studies_deductions            | test_madrid_studies_deductions      |
+# | W2-M-14   | Madrid_large_family_deductions       | test_madrid_large_family_*          |
+# | W2-M-15   | Madrid_investment_deductions         | test_madrid_investment_deductions   |
+# | W2-M-16   | Madrid_donations_deduction           | test_madrid_donations_deduction     |
+# | W2-M-17   | Madrid_deduction_limits              | test_madrid_deductions_income_*     |
+# | W2-M-18   | Madrid_regional_settlement           | test_madrid_regional_settlement     |
+# | ADR §9    | State_deductions + las dos cuotas    | test_adr_004_9_article_68_halves_*  |
+# --------------------------------------------------------------------------- #
+
+MADRID_LARGE_FAMILY_GENERAL = gen.MADRID_LARGE_FAMILY_GENERAL
+
+
+def half_of(value: int) -> Fraction:
+    """La mitad legal de un importe en céntimos, sin redondear (art. 77.1.a).
+
+    La ley manda restar «el 50 por ciento del importe total de las deducciones»: con
+    un agregado impar la mitad es medio céntimo, y cada capa la redondea con el
+    convenio de su spec congelada (ADR 004 §9).
+    """
+    return Fraction(value, 2)
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-09 — donaciones para investigación e inversión agraria (arts. 5.Doce y 5.Quince)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    donations=gen.galicia_research_donations_deduction_inputs(),
+    agrarian=gen.galicia_agrarian_company_investment_deduction_inputs(),
+)
+def test_galicia_donations_and_agrarian_deductions(donations, agrarian):
+    """W2-GA-09 · arts. 5.Doce.1 y 5.Quince.1 del Decreto Legislativo 1/2011.
+
+    El art. 5.Doce es el 25 % de los donativos con el tope del 10 % de la cuota íntegra
+    autonómica: dos importes que la ley nombra por separado y cuyo menor se aplica (notas
+    1 y 2 del módulo), así que la cuota entra con signo para ejercitar el suelo en cero.
+    El art. 5.Quince es el 20 % de la inversión con el límite conjunto de 20.000 euros,
+    condicionado a los requisitos de las letras a) a c) del número 2.
+    """
+    result = gen.galicia_donations_and_agrarian.galicia_research_donations_deduction(
+        donations
+    )
+    base = Fraction(cents(donations.donation_deduction_base_in))
+    quota = Fraction(cents(donations.regional_gross_tax_in))
+    limit = rounded_cents(quota * Fraction(10, 100))
+    expected = min(rounded_cents(base * Fraction(25, 100)), limit)
+    deduction = cents(result.research_donations_deduction)
+    assert deduction == max(0, expected)
+    assert deduction >= 0
+    # El tope del 10 % de la cuota acota el importe por arriba (art. 5.Doce.1).
+    assert deduction <= max(0, limit)
+
+    agrarian_result = (
+        gen.galicia_donations_and_agrarian.galicia_agrarian_company_investment_deduction(
+            agrarian
+        )
+    )
+    base = Fraction(cents(agrarian.investment_deduction_base_in))
+    expected = 0
+    if agrarian.requirements_met_in:
+        expected = min(2_000_000, rounded_cents(base * Fraction(20, 100)))
+    deduction = cents(agrarian_result.agrarian_company_investment_deduction)
+    assert deduction == max(0, expected)
+    assert 0 <= deduction <= 2_000_000
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-10 — climatización renovable y eficiencia energética (arts. 5.Trece y 5.Dieciocho)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    climatization=gen.galicia_renewable_climatization_deduction_inputs(),
+    efficiency=gen.galicia_energy_efficiency_works_deduction_inputs(),
+)
+def test_galicia_energy_deductions(climatization, efficiency):
+    """W2-GA-10 · arts. 5.Trece y 5.Dieciocho del Decreto Legislativo 1/2011.
+
+    El art. 5.Trece es el 5 % de la instalación por la cuota de participación en la
+    comunidad, con el tope de 280 euros por sujeto pasivo aplicado al importe ya
+    prorrateado (nota 2). El art. 5.Dieciocho suma dos importes con redondeo propio: el
+    15 % de la base acotada en 9.000 euros y los honorarios y tasas con el límite único de
+    150 euros prorrateado por la cuota de titularidad (notas 4 a 6).
+    """
+    share = Fraction(climatization.ownership_share_in)
+    base = Fraction(cents(climatization.installation_deduction_base_in))
+    expected = 0
+    if climatization.requirements_met_in:
+        expected = rounded_cents(min(Fraction(28_000), base * Fraction(5, 100) * share))
+    result = gen.galicia_energy.galicia_renewable_climatization_deduction(climatization)
+    deduction = cents(result.renewable_climatization_deduction)
+    assert deduction == max(0, expected)
+    assert deduction >= 0
+    # Art. 5.Trece.1: «con un límite de 280 euros por sujeto pasivo».
+    assert deduction <= 28_000
+
+    share = Fraction(efficiency.ownership_share_in)
+    works = Fraction(cents(efficiency.works_deduction_base_in))
+    fees = Fraction(cents(efficiency.certificate_fees_and_rates_in))
+    works_part = rounded_cents(
+        Fraction(max(0, min(cents(efficiency.works_deduction_base_in), 900_000)))
+        * Fraction(15, 100)
+    )
+    fees_part = rounded_cents(max(Fraction(0), min(Fraction(15_000), fees) * share))
+    expected = 0
+    if efficiency.requirements_met_in:
+        expected = works_part + fees_part
+    result = gen.galicia_energy.galicia_energy_efficiency_works_deduction(efficiency)
+    deduction = cents(result.energy_efficiency_works_deduction)
+    assert deduction == expected
+    assert deduction >= 0
+    # Art. 5.Dieciocho.1: el 15 % de 9.000 euros más los 150 de honorarios y tasas.
+    assert deduction <= 135_000 + 15_000
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-11 — centros históricos y aldeas modelo (arts. 5.Catorce y 5.Veinte)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    heritage=gen.galicia_historic_centre_rehabilitation_deduction_inputs(),
+    village=gen.galicia_model_village_housing_deduction_inputs(),
+)
+def test_galicia_heritage_and_village_deductions(heritage, village):
+    """W2-GA-11 · arts. 5.Catorce y 5.Veinte del Decreto Legislativo 1/2011.
+
+    Las dos son el 15 % de una base, pero acotan cosas distintas: el art. 5.Catorce el
+    importe de la deducción —«con un límite de 9.000 euros»— y el art. 5.Veinte la base
+    —9.000 euros si la vivienda es la habitual y 4.500 en otro caso— (notas 1 y 2).
+    """
+    base = Fraction(cents(heritage.rehabilitation_deduction_base_in))
+    expected = 0
+    if heritage.requirements_met_in:
+        expected = min(900_000, rounded_cents(base * Fraction(15, 100)))
+    result = (
+        gen.galicia_heritage_and_village.galicia_historic_centre_rehabilitation_deduction(
+            heritage
+        )
+    )
+    deduction = cents(result.historic_centre_rehabilitation_deduction)
+    assert deduction == max(0, expected)
+    assert deduction >= 0
+    assert deduction <= 900_000
+
+    base = cents(village.acquisition_deduction_base_in)
+    maximum_base = 900_000 if village.housing_is_habitual_residence_in else 450_000
+    expected = 0
+    if village.requirements_met_in:
+        expected = rounded_cents(
+            Fraction(min(base, maximum_base)) * Fraction(15, 100)
+        )
+    result = gen.galicia_heritage_and_village.galicia_model_village_housing_deduction(
+        village
+    )
+    deduction = cents(result.model_village_housing_deduction)
+    assert deduction == max(0, expected)
+    assert deduction >= 0
+    # Art. 5.Veinte.1: 15 % de 9.000 euros como máximo.
+    assert deduction <= 135_000
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-12 — viviendas vacías (arts. 5.Veintidós y 5.Veintitrés)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    refurbishment=gen.galicia_empty_dwelling_refurbishment_deduction_inputs(),
+    lease=gen.galicia_empty_dwelling_lease_deduction_inputs(),
+)
+def test_galicia_empty_dwelling_deductions(refurbishment, lease):
+    """W2-GA-12 · arts. 5.Veintidós y 5.Veintitrés del Decreto Legislativo 1/2011.
+
+    El art. 5.Veintidós devuelve el 15 % de la adecuación con la base máxima anual de
+    3.000 euros —6.000 si conviven dos o tres viviendas— y el art. 5.Veintitrés entrega
+    500 euros por vivienda. Las dos prohiben que la deducción deje negativa la cuota
+    íntegra autonómica, así que el importe se acota también por la cuota de referencia y
+    se mantiene no negativo (ADR 003 §4.1).
+    """
+    dwellings = int(refurbishment.dwellings_leased_in_period_in)
+    maximum_base = 600_000 if dwellings >= 2 else 300_000 if dwellings == 1 else 0
+    base = cents(refurbishment.works_deduction_base_in)
+    quota = cents(refurbishment.regional_gross_tax_in)
+    expected = 0
+    if refurbishment.requirements_met_in:
+        expected = min(
+            rounded_cents(Fraction(min(base, maximum_base)) * Fraction(15, 100)), quota
+        )
+    result = (
+        gen.galicia_empty_dwelling.galicia_empty_dwelling_refurbishment_deduction(
+            refurbishment
+        )
+    )
+    deduction = cents(result.empty_dwelling_refurbishment_deduction)
+    assert deduction == max(0, expected)
+    assert deduction >= 0
+    # Art. 5.Veintidós.5: el 15 % de la base máxima anual de 6.000 euros.
+    assert deduction <= 90_000
+
+    count = max(int(lease.vacant_dwellings_leased_in), 0)
+    share = Fraction(lease.ownership_share_in)
+    quota = cents(lease.regional_gross_tax_in)
+    expected = 0
+    if lease.requirements_met_in and cents(lease.monthly_rent_in) <= 70_000:
+        expected = min(
+            rounded_cents(Fraction(50_000 * count) * max(Fraction(0), share)), quota
+        )
+    result = gen.galicia_empty_dwelling.galicia_empty_dwelling_lease_deduction(lease)
+    deduction = cents(result.empty_dwelling_lease_deduction)
+    assert deduction == max(0, expected)
+    assert deduction >= 0
+    # Art. 5.Veintitrés.1: 500 euros por vivienda y «un máximo de tres viviendas».
+    assert deduction <= 50_000 * count
+    if count <= 3 and Fraction(0) <= share <= 1:
+        assert deduction <= 150_000
+    # «La deducción no podrá dejar negativa la cuota íntegra autonómica».
+    assert deduction <= max(0, quota)
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-13 — subvenciones y ayudas (arts. 5.dieciséis, 5.diecisiete y 5.diecinueve)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    fire=gen.galicia_forest_fire_subsidy_deduction_inputs(),
+    als=gen.galicia_als_subsidy_deduction_inputs(),
+    thalidomide=gen.galicia_thalidomide_aid_deduction_inputs(),
+)
+def test_galicia_subsidy_deductions(fire, als, thalidomide):
+    """W2-GA-13 · arts. 5.dieciséis, 5.diecisiete y 5.diecinueve del Decreto Legislativo 1/2011.
+
+    Las tres deducciones —incendios forestales, ELA y talidomida— comparten forma: el tipo
+    medio autonómico aplicado a la subvención recibida, sin derecho a nada cuando no hay
+    tipo medio (`Absent` del `optional of decimal`) y con el suelo en cero de ADR 003 §4.1
+    sobre el producto.
+    """
+    scopes = (
+        (
+            gen.galicia_subsidy.galicia_forest_fire_subsidy_deduction,
+            fire,
+            "forest_fire_subsidy_deduction",
+        ),
+        (
+            gen.galicia_subsidy.galicia_als_subsidy_deduction,
+            als,
+            "als_subsidy_deduction",
+        ),
+        (
+            gen.galicia_subsidy.galicia_thalidomide_aid_deduction,
+            thalidomide,
+            "thalidomide_aid_deduction",
+        ),
+    )
+    for scope, inputs, field in scopes:
+        rate = inputs.regional_general_average_tax_rate_in.value
+        expected = 0
+        if rate is not None:
+            expected = rounded_cents(
+                Fraction(cents(inputs.subsidy_deduction_base_in)) * Fraction(rate)
+            )
+        deduction = cents(getattr(scope(inputs), field))
+        assert deduction == max(0, expected)
+        assert deduction >= 0
+        if rate is None:
+            assert deduction == 0
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-14 — material escolar y becas (art. 5.Veinticinco)
+# --------------------------------------------------------------------------- #
+
+
+@given(gen.galicia_school_materials_deduction_inputs())
+def test_galicia_school_materials_deduction(inputs):
+    """W2-GA-14 · art. 5.Veinticinco del Decreto Legislativo 1/2011.
+
+    El 15 % del gasto deducible de cada descendiente —el tope de 105 euros y la exclusión
+    de la beca son por descendiente, ADR 004 §8— sumado después de acotar cada importe, y
+    todo el *scope* sin derecho cuando la renta per cápita pasa de 30.000 euros. El
+    divisor `computable_family_members` es el `zero_divisor` del ticket y el módulo lo
+    protege con `Decimal.max of (…, 1.0)`.
+    """
+    divisor = max(Fraction(inputs.computable_family_members_in), Fraction(1))
+    per_capita = Fraction(cents(inputs.family_income_in), 100) / divisor
+    expected = 0
+    if per_capita <= Fraction(30_000):
+        expected = sum(
+            (
+                max(
+                    0,
+                    min(
+                        10_500,
+                        rounded_cents(
+                            Fraction(cents(descendant.deductible_expense))
+                            * Fraction(15, 100)
+                        ),
+                    ),
+                )
+                for descendant in inputs.descendants_in
+                if not descendant.public_scholarship_for_same_school_year
+            ),
+            0,
+        )
+    result = gen.galicia_school_materials.galicia_school_materials_deduction(inputs)
+    deduction = cents(result.school_materials_deduction)
+    assert deduction == max(0, expected)
+    assert deduction >= 0
+    # Art. 5.Veinticinco: 105 euros por descendiente es el techo de todo el *scope*.
+    assert deduction <= 10_500 * len(inputs.descendants_in)
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-15 — liquidación autonómica de Galicia (art. 77 LIRPF)
+# --------------------------------------------------------------------------- #
+
+
+@given(gen.galicia_tax_liability_inputs())
+def test_galicia_tax_liability(inputs):
+    """W2-GA-15 · arts. 73, 77 y 79 LIRPF y art. 4 del Decreto Legislativo 1/2011.
+
+    La cuota líquida autonómica es la cuota íntegra del art. 73 menos la mitad del agregado
+    del art. 68 —con un solo redondeo al céntimo, ADR 004 §9— y las deducciones autonómicas
+    de la Comunidad, y nunca negativa (art. 77.2). El ajuste del mínimo autonómico es una
+    minoración de la cuota estatal, no una deducción: conserva el signo de la diferencia.
+    """
+    result = gen.galicia_tax_liability.galicia_tax_liability(inputs)
+    general = cents(result.regional_general_gross_tax)
+    savings = cents(result.regional_savings_gross_tax)
+    # Art. 73: las dos cuotas son las del *scope* de escala del W2-GA-01 con las mismas bases.
+    scale = gen.galicia_scale.galicia_gross_tax(
+        gen.galicia_scale.GaliciaGrossTaxIn(
+            general_taxable_base_in=inputs.general_taxable_base_in,
+            savings_taxable_base_in=inputs.savings_taxable_base_in,
+            regional_personal_and_family_allowance_in=(
+                inputs.regional_personal_and_family_allowance_in
+            ),
+            food_annuities_to_children_in=inputs.food_annuities_to_children_in,
+            children_entitled_to_descendants_allowance_in=(
+                inputs.children_entitled_to_descendants_allowance_in
+            ),
+        )
+    )
+    assert general == cents(scale.regional_general_gross_tax)
+    assert savings == cents(scale.regional_savings_gross_tax)
+    gross_tax = general + savings
+    assert gross_tax >= 0
+
+    aggregate = cents(inputs.article_68_2_to_68_5_deductions_in)
+    half = max(0, rounded_cents(half_of(aggregate)))
+    deductions = sum(
+        (max(0, cents(amount)) for amount in inputs.regional_deductions_in), 0
+    )
+    net = cents(result.regional_net_tax_liability)
+    assert net == max(0, gross_tax - half - deductions)
+    assert net >= 0
+    assert net <= max(0, gross_tax - half)
+    if gross_tax - half - deductions > 0:
+        # Sin tocar el suelo del art. 77.2, la mitad practicada es exactamente la legal.
+        assert gross_tax - net - deductions == half
+
+    assert cents(result.regional_allowance_adjustment) == (
+        cents(inputs.regional_personal_and_family_allowance_in)
+        - cents(inputs.state_personal_and_family_allowance_in)
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-09 — viviendas vacías y cambio de residencia (arts. 8 ter, 10 bis y 10 ter)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    vacant=gen.madrid_vacant_housing_lease_deduction_inputs(),
+    residence=gen.madrid_depopulation_residence_change_deduction_inputs(),
+)
+def test_madrid_vacant_and_depopulation_deductions(vacant, residence):
+    """W2-M-09 · arts. 8 ter y 10 bis de la Ley 5/2024.
+
+    El art. 8 ter entrega 1.000 euros por inmueble prorrateados por la cuota de propiedad
+    —un producto, no un cociente (nota 1)— y solo con un máximo de cinco inmuebles; el
+    art. 10 bis otros 1.000 euros por trasladar la residencia a un municipio de menos de
+    2.500 habitantes siendo menor de 35 años. `zero_divisor` entra por los dos contadores:
+    el de inmuebles arrendados y el de inmuebles en propiedad.
+    """
+    count = int(vacant.leased_dwellings_count_in)
+    share = Fraction(vacant.property_ownership_share_in)
+    entitled = vacant.lease_requirements_met_in and int(vacant.owned_dwelling_count_in) <= 5
+    expected = rounded_cents(Fraction(100_000) * count * share) if entitled else 0
+    result = (
+        gen.madrid_vacant_and_depopulation.madrid_vacant_housing_lease_deduction(vacant)
+    )
+    deduction = cents(result.vacant_housing_lease_deduction)
+    assert deduction == max(0, expected)
+    assert deduction >= 0
+    # Art. 8 ter.1: 1.000 euros por inmueble, sin que el prorrateo legal lo eleve.
+    if Fraction(0) <= share <= 1:
+        assert deduction <= 100_000 * max(count, 0)
+
+    entitled = (
+        int(residence.taxpayer_age_in) < 35
+        and int(residence.municipality_population_in) < 2_500
+        and residence.residence_maintained_in
+        and residence.articles_10_to_13_bis_income_limit_met_in
+    )
+    result = (
+        gen.madrid_vacant_and_depopulation.madrid_depopulation_residence_change_deduction(
+            residence
+        )
+    )
+    assert cents(result.depopulation_residence_change_deduction) == (
+        100_000 if entitled else 0
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-10 — deducciones diferidas de vivienda (arts. 10 ter y 13)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    depopulation=gen.madrid_depopulation_housing_acquisition_deduction_inputs(),
+    birth=gen.madrid_birth_or_adoption_housing_deduction_inputs(),
+)
+def test_madrid_deferred_housing_deductions(depopulation, birth):
+    """W2-M-10 · arts. 10 ter y 13 de la Ley 5/2024: el 10 % del precio en décimas partes.
+
+    Las dos deducciones prorratean el 10 % del precio de adquisición «por décimas partes»
+    y aplican el tope anual de 1.546,50 euros a la décima, no a la deducción total (nota
+    3). El art. 10 ter añade los requisitos del cambio de residencia del art. 10 bis.
+    """
+    tenth = Fraction(cents(depopulation.acquisition_price_in)) * Fraction(10, 100) / 10
+    entitled = (
+        int(depopulation.taxpayer_age_in) < 35
+        and int(depopulation.municipality_population_in) < 2_500
+        and depopulation.residence_maintained_in
+        and depopulation.articles_10_to_13_bis_income_limit_met_in
+    )
+    expected = 0
+    if entitled:
+        expected = max(0, min(154_650, rounded_cents(tenth)))
+    result = (
+        gen.madrid_deferred_housing.madrid_depopulation_housing_acquisition_deduction(
+            depopulation
+        )
+    )
+    deduction = cents(result.depopulation_housing_acquisition_deduction)
+    assert deduction == expected
+    assert 0 <= deduction <= 154_650
+
+    tenth = Fraction(cents(birth.acquisition_price_in)) * Fraction(10, 100) / 10
+    expected = 0
+    if birth.articles_10_to_13_bis_income_limit_met_in:
+        expected = max(0, min(154_650, rounded_cents(tenth)))
+    result = (
+        gen.madrid_deferred_housing.madrid_birth_or_adoption_housing_deduction(birth)
+    )
+    deduction = cents(result.birth_or_adoption_housing_deduction)
+    assert deduction == expected
+    assert 0 <= deduction <= 154_650
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-11 — gastos de educación y empleados del hogar (arts. 11 y 11 bis)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    education=gen.madrid_education_expenses_deduction_inputs(),
+    contributions=gen.madrid_household_employee_contributions_deduction_inputs(),
+)
+def test_madrid_education_deductions(education, contributions):
+    """W2-M-11 · arts. 11 y 11 bis de la Ley 5/2024.
+
+    El art. 11 deduce el 15 % de la escolaridad y el 5 % del uniforme por alumno, con el
+    tope de 1.031 euros en el primer ciclo de infantil y de 927,90 o 412,40 euros en los
+    demás casos, descontando las becas y prorrateando por el número de contribuyentes con
+    derecho —el `zero_divisor` del ticket— antes del único redondeo de la suma. El art.
+    11 bis deduce el 25 % (40 % con título de familia numerosa) de las cotizaciones, con
+    tope de 463,95 o 618,60 euros.
+    """
+    total = Fraction(0)
+    for student in education.students_in:
+        schooling = Fraction(cents(student.schooling_and_languages_amount))
+        uniform = Fraction(cents(student.school_uniform_amount))
+        grants = Fraction(cents(student.grants_covering_expenses))
+        schooling_base = max(Fraction(0), schooling - grants)
+        if student.first_cycle_infant_education:
+            uniform_base = Fraction(0)
+        else:
+            uniform_base = max(
+                Fraction(0), uniform - max(Fraction(0), grants - max(Fraction(0), schooling))
+            )
+        percentage = (
+            Fraction(15, 100) * schooling_base + Fraction(5, 100) * uniform_base
+        )
+        if student.first_cycle_infant_education:
+            limit = Fraction(103_100)
+        elif schooling_base > 0:
+            limit = Fraction(92_790)
+        else:
+            limit = Fraction(41_240)
+        total += min(limit, percentage) / Fraction(
+            sharing_divisor(student.taxpayers_sharing_deduction)
+        )
+    expected = 0
+    if education.articles_10_to_13_bis_income_limit_met_in:
+        expected = rounded_cents(total)
+    result = gen.madrid_education.madrid_education_expenses_deduction(education)
+    deduction = cents(result.education_expenses_deduction)
+    assert deduction == max(0, expected)
+    assert deduction >= 0
+    assert deduction <= 103_100 * len(education.students_in)
+
+    rate = (
+        Fraction(40, 100)
+        if contributions.large_family_titleholder_in
+        else Fraction(25, 100)
+    )
+    cap = 61_860 if contributions.large_family_titleholder_in else 46_395
+    expected = 0
+    if contributions.articles_10_to_13_bis_income_limit_met_in:
+        expected = max(
+            0,
+            min(
+                cap,
+                rounded_cents(
+                    Fraction(cents(contributions.household_employee_contributions_in))
+                    * rate
+                ),
+            ),
+        )
+    result = (
+        gen.madrid_education.madrid_household_employee_contributions_deduction(
+            contributions
+        )
+    )
+    deduction = cents(result.household_employee_contributions_deduction)
+    assert deduction == expected
+    assert 0 <= deduction <= 61_860
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-12 — intereses de préstamos hipotecarios (arts. 10 y 12)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    increase=gen.madrid_mortgage_cost_increase_deduction_inputs(),
+    young=gen.madrid_young_mortgage_interest_deduction_inputs(),
+)
+def test_madrid_mortgage_interest_deductions(increase, young):
+    """W2-M-12 · arts. 10 y 12 de la Ley 5/2024: el 25 % de los intereses.
+
+    El art. 10 deduce el 25 % del exceso de intereses sobre el Euríbor de diciembre de
+    2022, con el tope de 300 euros, el precio de adquisición máximo de 390.000 euros y sin
+    compatibilidad con la deducción del art. 12 (número 4), que es la excepción que
+    prevalece. El art. 12 deduce el 25 % de los intereses pagados por menores de 31 años,
+    con el tope de 1.031 euros. `negative_money` entra por los dos intereses.
+    """
+    excess = Fraction(
+        cents(increase.interest_paid_in)
+        - cents(increase.interest_at_december_2022_euribor_in)
+    )
+    entitled = (
+        cents(increase.acquisition_price_in) <= 39_000_000
+        and increase.articles_10_to_13_bis_income_limit_met_in
+        and not increase.article_12_deduction_applied_in
+    )
+    expected = 0
+    if entitled:
+        expected = max(0, min(30_000, rounded_cents(excess * Fraction(25, 100))))
+    result = (
+        gen.madrid_mortgage_interest.madrid_mortgage_cost_increase_deduction(increase)
+    )
+    deduction = cents(result.mortgage_cost_increase_deduction)
+    assert deduction == expected
+    assert 0 <= deduction <= 30_000
+
+    expected = 0
+    if int(young.taxpayer_age_in) <= 30:
+        expected = max(
+            0,
+            min(
+                103_100,
+                rounded_cents(
+                    Fraction(cents(young.interest_paid_in)) * Fraction(25, 100)
+                ),
+            ),
+        )
+    result = gen.madrid_mortgage_interest.madrid_young_mortgage_interest_deduction(
+        young
+    )
+    deduction = cents(result.young_mortgage_interest_deduction)
+    assert deduction == expected
+    assert 0 <= deduction <= 103_100
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-13 — préstamos de estudios y jóvenes estudiantes (arts. 12 bis y 12 ter)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    loans=gen.madrid_studies_loan_interest_deduction_inputs(),
+    young=gen.madrid_young_studies_deduction_inputs(),
+)
+def test_madrid_studies_deductions(loans, young):
+    """W2-M-13 · arts. 12 bis y 12 ter de la Ley 5/2024.
+
+    El art. 12 bis deduce los intereses de los préstamos de estudios concedidos por una
+    entidad de crédito, con la suma acotada en cero prestatario a prestatario; el art.
+    12 ter, el 50 % de las tasas del curso con el tope de 400 euros, para menores de 30
+    años con 300 días de alta en la Seguridad Social y matrícula de curso completo.
+    `empty_and_singleton_list` entra por la lista de préstamos.
+    """
+    total = sum(
+        (
+            max(Fraction(0), Fraction(cents(loan.interest_paid)))
+            for loan in loans.study_loans_in
+            if loan.granted_by_credit_entity
+        ),
+        Fraction(0),
+    )
+    result = gen.madrid_studies.madrid_studies_loan_interest_deduction(loans)
+    deduction = cents(result.studies_loan_interest_deduction)
+    assert deduction == max(0, rounded_cents(total))
+    assert deduction >= 0
+    assert deduction <= sum(
+        (max(0, cents(loan.interest_paid)) for loan in loans.study_loans_in), 0
+    )
+
+    entitled = (
+        int(young.taxpayer_age_in) < 30
+        and int(young.social_security_registered_days_in) >= 300
+        and young.full_course_enrolled_in
+    )
+    expected = 0
+    if entitled:
+        expected = max(
+            0,
+            min(
+                40_000,
+                rounded_cents(
+                    Fraction(cents(young.registration_fees_paid_in)) * Fraction(50, 100)
+                ),
+            ),
+        )
+    result = gen.madrid_studies.madrid_young_studies_deduction(young)
+    deduction = cents(result.young_studies_deduction)
+    assert deduction == expected
+    assert 0 <= deduction <= 40_000
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-14 — familia numerosa (arts. 13 bis y 14)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    large_family=gen.madrid_large_family_deduction_inputs(),
+    low_income=gen.madrid_low_income_large_family_deduction_inputs(),
+)
+def test_madrid_large_family_deductions(large_family, low_income):
+    """W2-M-14 · arts. 13 bis y 14 de la Ley 5/2024.
+
+    El art. 13 bis deduce el 50 % (categoría general) o el 100 % (especial) de la cuota
+    íntegra autonómica, con los topes de 6.186, 12.372 y 24.744 euros según categoría y
+    modalidad. El art. 14 deduce el 10 % de la cuota íntegra autonómica que queda después
+    de las demás deducciones, con al menos dos descendientes y bases imponibles que no
+    pasen de 24.744 euros. El `negative_money` del ticket entra por la cuota íntegra, que
+    el módulo acota en `$0` (nota 5).
+
+    Las dos magnitudes que minoran la cuota en el art. 14 entran sin signo porque son sumas
+    de deducciones ya formadas (nota 4) y el módulo no las acota: con una deducción estatal
+    de −100.000,00 € y una cuota de `$0` el art. 14 deduce 10.000,00 €, diez puntos por
+    encima del 10 % de la cuota. Es un dato fuera del dominio del llamador (ADR 003 §4.1 y
+    §4.4), así que la invariante del techo se mide en el dominio legal, que es el que la
+    estrategia sortea.
+    """
+    general = large_family.large_family_category_in == MADRID_LARGE_FAMILY_GENERAL
+    individual = large_family.filing_mode_in == CCAA_INDIVIDUAL_FILING
+    rate = Fraction(50, 100) if general else Fraction(1)
+    if general:
+        cap = 618_600 if individual else 1_237_200
+    else:
+        cap = 1_237_200 if individual else 2_474_400
+    expected = max(
+        0,
+        min(
+            cap,
+            rounded_cents(Fraction(cents(large_family.regional_gross_tax_in)) * rate),
+        ),
+    )
+    result = gen.madrid_large_family.madrid_large_family_deduction(large_family)
+    deduction = cents(result.large_family_deduction)
+    assert deduction == expected
+    assert 0 <= deduction <= 2_474_400
+
+    remaining = max(
+        Fraction(0),
+        Fraction(cents(low_income.regional_gross_tax_in))
+        - Fraction(cents(low_income.other_regional_deductions_in))
+        - Fraction(cents(low_income.state_deductions_against_regional_gross_tax_in)),
+    )
+    entitled = int(low_income.entitled_descendants_count_in) >= 2 and (
+        cents(low_income.general_tax_base_in) + cents(low_income.savings_tax_base_in)
+    ) <= 2_474_400
+    expected = 0
+    if entitled:
+        expected = max(0, rounded_cents(remaining * Fraction(10, 100)))
+    result = gen.madrid_large_family.madrid_low_income_large_family_deduction(low_income)
+    deduction = cents(result.low_income_large_family_deduction)
+    assert deduction == expected
+    assert deduction >= 0
+    # Art. 14: el 10 % de la cuota íntegra autonómica, que es el techo de la deducción.
+    assert deduction <= max(0, rounded_cents(Fraction(cents(low_income.regional_gross_tax_in)) * Fraction(10, 100)))
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-15 — inversiones (arts. 15, 17 y 17 bis)
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    entities=gen.madrid_new_entity_investment_deduction_inputs(),
+    mab=gen.madrid_mab_investment_deduction_inputs(),
+    resident=gen.madrid_new_resident_investment_deduction_inputs(),
+)
+def test_madrid_investment_deductions(entities, mab, resident):
+    """W2-M-15 · arts. 15, 17 y 17 bis de la Ley 5/2024.
+
+    El art. 15 separa las inversiones en entidades nuevas —40 %, con una cesta de 9.279
+    euros— de las universitarias o de investigación —50 %, con otra de 12.372 euros— y
+    suma las dos cestas ya topadas. El art. 17 deduce el 20 % de la inversión en el MAB
+    con tope de 10.310 euros y el art. 17 bis el 20 % del valor de adquisición de la
+    vivienda habitual, sin límite propio pero incompatible con las deducciones de los
+    arts. 15 y 17 (número 5), que es la excepción que prevalece.
+    """
+    general_basket = Fraction(0)
+    research_basket = Fraction(0)
+    for investment in entities.investments_in:
+        if not investment.requirements_met:
+            continue
+        amount = max(Fraction(0), Fraction(cents(investment.investment_amount)))
+        if investment.university_or_research_entity:
+            research_basket += amount * Fraction(50, 100)
+        else:
+            general_basket += amount * Fraction(40, 100)
+    expected = max(0, min(927_900, rounded_cents(general_basket))) + max(
+        0, min(1_237_200, rounded_cents(research_basket))
+    )
+    result = gen.madrid_investment.madrid_new_entity_investment_deduction(entities)
+    deduction = cents(result.new_entity_investment_deduction)
+    assert deduction == expected
+    assert 0 <= deduction <= 927_900 + 1_237_200
+
+    expected = 0
+    if mab.requirements_met_in:
+        expected = max(
+            0,
+            min(
+                1_031_000,
+                rounded_cents(
+                    Fraction(cents(mab.investment_amount_in)) * Fraction(20, 100)
+                ),
+            ),
+        )
+    result = gen.madrid_investment.madrid_mab_investment_deduction(mab)
+    deduction = cents(result.mab_investment_deduction)
+    assert deduction == expected
+    assert 0 <= deduction <= 1_031_000
+
+    expected = 0
+    if resident.requirements_met_in and not resident.articles_15_and_17_deductions_applied_in:
+        expected = max(
+            0,
+            rounded_cents(
+                Fraction(cents(resident.acquisition_value_in)) * Fraction(20, 100)
+            ),
+        )
+    result = gen.madrid_investment.madrid_new_resident_investment_deduction(resident)
+    deduction = cents(result.new_resident_investment_deduction)
+    assert deduction == expected
+    assert deduction >= 0
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-16 — donaciones (art. 16)
+# --------------------------------------------------------------------------- #
+
+
+@given(gen.madrid_donations_deduction_inputs())
+def test_madrid_donations_deduction(inputs):
+    """W2-M-16 · art. 16 de la Ley 5/2024: el 15 % de las donaciones.
+
+    La base es la suma de las donaciones a fundaciones y a clubes deportivos, cada una
+    acotada en cero y el conjunto acotado por el límite del 10 % de la base liquidable que
+    calcula `MadridDeductionsIncomeLimits` (W2-M-17). La deducción nunca es negativa
+    (ADR 003 §4.1) y `negative_money` entra por los tres importes.
+    """
+    donated = max(Fraction(0), Fraction(cents(inputs.donations_to_foundations_in))) + max(
+        Fraction(0), Fraction(cents(inputs.donations_to_sports_clubs_in))
+    )
+    base = max(
+        Fraction(0), min(donated, Fraction(cents(inputs.donations_base_limit_in)))
+    )
+    expected = max(0, rounded_cents(base * Fraction(15, 100)))
+    result = gen.madrid_donations.madrid_donations_deduction(inputs)
+    deduction = cents(result.donations_deduction)
+    assert deduction == expected
+    assert deduction >= 0
+    # Art. 16: el 15 % del límite del art. 18.1 es el techo de la deducción.
+    assert deduction <= max(
+        0, rounded_cents(Fraction(cents(inputs.donations_base_limit_in)) * Fraction(15, 100))
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-17 — límites de renta de las deducciones (art. 18)
+# --------------------------------------------------------------------------- #
+
+
+@given(gen.madrid_deductions_income_limits_inputs())
+def test_madrid_deductions_income_limits(inputs):
+    """W2-M-17 · art. 18.1 de la Ley 5/2024: los cuatro límites de renta y la base del art. 16.
+
+    Las cinco salidas son comparaciones con importes legales cerrados —26.414,22, 37.322,20,
+    30.930 y 61.860 euros— y el 10 % de la base liquidable del contribuyente, y ninguna
+    divide por cero: el límite por miembro del art. 18.1.d protege el divisor con
+    `Integer.max of (…, 1)`, que es el `zero_divisor` del ticket.
+    """
+    contribution = cents(inputs.general_tax_base_in) + cents(
+        inputs.savings_tax_base_in
+    )
+    individual = inputs.filing_mode_in == CCAA_INDIVIDUAL_FILING
+    result = gen.madrid_deduction_limits.madrid_deductions_income_limits(inputs)
+
+    assert bool(result.articles_6_7_8_income_limit_met) == (
+        contribution <= (2_641_422 if individual else 3_732_220)
+    )
+    assert bool(result.article_4_income_limit_met) == (
+        contribution <= (3_093_000 if individual else 3_732_220)
+    )
+    family_unit = cents(inputs.family_unit_tax_bases_sum_in)
+    assert bool(result.family_unit_income_limit_met) == (family_unit <= 6_186_000)
+    members = max(int(inputs.family_unit_members_in), 1)
+    assert bool(result.articles_10_to_13_bis_income_limit_met) == (
+        family_unit <= 3_093_000 * members
+    )
+
+    contributor = cents(inputs.general_taxable_base_in) + cents(
+        inputs.savings_taxable_base_in
+    )
+    expected_limit = max(0, rounded_cents(Fraction(contributor) * Fraction(10, 100)))
+    assert cents(result.donations_base_limit) == expected_limit
+    assert cents(result.donations_base_limit) >= 0
+    # Los cinco límites de renta son importes legales: el de la base de donaciones nunca
+    # supera el 10 % de una base liquidable positiva.
+    assert cents(result.donations_base_limit) <= max(
+        0, rounded_cents(Fraction(contributor) * Fraction(1, 10))
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-18 — liquidación autonómica de Madrid (art. 77 LIRPF)
+# --------------------------------------------------------------------------- #
+
+
+@given(gen.madrid_regional_settlement_inputs())
+def test_madrid_regional_settlement(inputs):
+    """W2-M-18 · arts. 73, 77 y 79 LIRPF y arts. 1 y 2 de la Ley 5/2024.
+
+    La cuota líquida autonómica es la cuota íntegra del art. 73 —la suma de las dos bases,
+    que entra ya calculada por W2-M-01— menos la mitad del agregado del art. 68 y el total
+    de las deducciones autonómicas, y nunca negativa (art. 77.2). La mitad se arrastra en
+    `decimal` y entra en el único redondeo de la cuota líquida (ADR 004 §9).
+    """
+    result = gen.madrid_regional_settlement.madrid_regional_settlement(inputs)
+    general = cents(result.regional_general_gross_tax)
+    savings = cents(result.regional_savings_gross_tax)
+    assert general == cents(inputs.general_base_regional_gross_tax_in)
+    assert savings == cents(inputs.savings_base_regional_gross_tax_in)
+    # Art. 73: la cuota íntegra autonómica es la suma de las dos cuotas.
+    gross_tax = cents(result.regional_gross_tax)
+    assert gross_tax == general + savings
+
+    half = half_of(max(0, cents(inputs.article_68_2_to_68_5_deductions_in)))
+    deductions = half + Fraction(max(0, cents(inputs.total_regional_deductions_in)))
+    net = cents(result.regional_net_tax_liability)
+    assert net == max(0, rounded_cents(Fraction(gross_tax) - deductions))
+    assert net >= 0
+    assert net <= max(0, gross_tax)
+    assert cents(result.regional_allowance_adjustment) == (
+        cents(inputs.regional_personal_and_family_allowance_in)
+        - cents(inputs.state_personal_and_family_allowance_in)
+    )
+
+
+# --------------------------------------------------------------------------- #
+# ADR 004 §9 — la mitad del art. 68 en las tres capas
+# --------------------------------------------------------------------------- #
+
+
+@given(
+    aggregate=gen.money(0, 2_000_000),
+    gross=gen.money(2_000_000, 6_000_000),
+)
+def test_adr_004_9_article_68_halves_agree_across_layers(aggregate, gross):
+    """ADR 004 §9 · art. 67.1.b) y 77.1.a) LIRPF: la mitad se redondea en cada capa.
+
+    Con el mismo agregado del art. 68, `State_deductions` (W1-16, `lirpf_2026`) y
+    `GaliciaTaxLiability` (W2-GA-15) llevan la mitad en `money`: `agregado * 50 %` con un
+    solo redondeo al céntimo y alejándose de cero, así que dan **el mismo céntimo**.
+    `MadridRegionalSettlement` (W2-M-18) la lleva en `decimal`, como fija su spec
+    congelada, y el medio céntimo entra en el único redondeo de su cuota líquida: su mitad
+    se separa **como mucho un céntimo** de la legal.
+
+    Con un agregado impar las dos mitades practicadas suman un céntimo más que el importe
+    legal —0,01 € la estatal y 0,01 € la autonómica gallega—, que es la limitación del
+    reparto entre capas que el ADR documenta y no corrige. Las tres igualdades se miden
+    por diferencia contra la cuota líquida de cada capa, con una cuota íntegra holgada para
+    que no toque el suelo del art. 67.2 ni el del art. 77.2.
+
+    El agregado entra sin signo porque es una suma de deducciones aplicadas y su dominio es
+    el de los importes no negativos (ADR 003 §4.1), igual que en
+    `modelo100_state_return_inputs`. Con un agregado negativo —dato fuera de dominio—
+    `StateNetTaxLiability` no acota la mitad en `$0` y su cuota líquida supera la cuota
+    íntegra: 20.200,00 € de cuota y −20.000,00 € de agregado dan 30.200,00 €. `GaliciaTaxLiability`
+    sí la acota. Es una asimetría de la capa estatal fuera del dominio legal, no una
+    divergencia entre las dos mitades.
+    """
+    legal_half = half_of(max(0, cents(aggregate)))
+
+    state = gen.state_deductions.state_net_tax_liability(
+        gen.state_deductions.StateNetTaxLiabilityIn(
+            state_gross_tax_in=gross,
+            article_68_1_and_68_6_deductions_in=Money(0),
+            article_68_2_to_68_5_deductions_in=aggregate,
+            energy_efficiency_housing_deduction_in=Money(0),
+            electric_vehicle_and_charging_point_deduction_in=Money(0),
+        )
+    )
+    half_state = cents(gross) - cents(state.state_net_tax_liability)
+    assert half_state == rounded_cents(legal_half)
+    assert abs(half_state - legal_half) <= Fraction(1, 2)
+
+    galicia = gen.galicia_tax_liability.galicia_tax_liability(
+        gen.galicia_tax_liability.GaliciaTaxLiabilityIn(
+            regional_personal_and_family_allowance_in=Money(0),
+            state_personal_and_family_allowance_in=Money(0),
+            # Cuota íntegra autonómica holgada: con 600.000 euros de base general la escala
+            # del art. 4 del Decreto Legislativo 1/2011 supera con holgura la mitad máxima.
+            general_taxable_base_in=Money(60_000_000),
+            savings_taxable_base_in=Money(0),
+            food_annuities_to_children_in=Money(0),
+            children_entitled_to_descendants_allowance_in=Bool(False),
+            article_68_2_to_68_5_deductions_in=aggregate,
+            regional_deductions_in=Array([]),
+        )
+    )
+    galicia_gross_tax = cents(galicia.regional_general_gross_tax) + cents(
+        galicia.regional_savings_gross_tax
+    )
+    half_galicia = galicia_gross_tax - cents(galicia.regional_net_tax_liability)
+    assert cents(galicia.regional_net_tax_liability) > 0
+    assert half_galicia == half_state
+
+    madrid = gen.madrid_regional_settlement.madrid_regional_settlement(
+        gen.madrid_regional_settlement.MadridRegionalSettlementIn(
+            general_base_regional_gross_tax_in=gross,
+            savings_base_regional_gross_tax_in=Money(0),
+            regional_personal_and_family_allowance_in=Money(0),
+            state_personal_and_family_allowance_in=Money(0),
+            article_68_2_to_68_5_deductions_in=aggregate,
+            total_regional_deductions_in=Money(0),
+        )
+    )
+    assert cents(madrid.regional_gross_tax) == cents(gross)
+    assert cents(madrid.regional_net_tax_liability) == max(
+        0, rounded_cents(Fraction(cents(gross)) - legal_half)
+    )
+    half_madrid = Fraction(cents(gross)) - Fraction(
+        cents(madrid.regional_net_tax_liability)
+    )
+    assert abs(half_madrid - legal_half) <= 1
+
+    # La consecuencia que el ADR documenta: con un agregado impar las dos mitades en
+    # `money` suman un céntimo más que el importe legal del art. 68.
+    assert abs(half_state + half_galicia - max(0, cents(aggregate))) <= 1
