@@ -14,6 +14,12 @@ Precondiciones legales que no se fuzzean (documentadas en `src/`):
 - `taxpayers_sharing_minimum >= 1` en cada `Descendant` y en cada
   `Ascendant` (`Minimo_personal`, art. 61.1.ª): el prorrateo es por persona.
 Se generan dentro de esos dominios; el cero sería error de quien llama.
+
+Fronteras: `LEGAL_THRESHOLDS_CENTS` guarda los umbrales de la Oleada 1, que
+comparten todos los tests, y `_boundaries(u)` devuelve `u-0.01`, `u` y `u+0.01`
+—los tres puntos de `AGENTS.md` §3.3, con el `0` que ya está en el dominio— para
+cada tope legal propio de un *scope* de la capa autonómica. `money(min, max,
+extra)` mezcla los dos conjuntos sin tocar el de la Oleada 1.
 """
 
 from __future__ import annotations
@@ -111,17 +117,42 @@ def _sample(offset: int, span: int, special: list, convert):
     return st.integers(min_value=0, max_value=len(special) + span - 1).map(convert_raw)
 
 
-def money(min_cents: int = 0, max_cents: int = 50_000_000) -> st.SearchStrategy:
-    """Importe en céntimos: umbrales legales ±1 céntimo y valores arbitrarios."""
-    thresholds = [
-        value for value in LEGAL_THRESHOLDS_CENTS if min_cents <= value <= max_cents
-    ]
+def _boundaries(*amount_cents: int) -> tuple[int, ...]:
+    """Los cuatro puntos de frontera de AGENTS.md §3.3: `u-0.01`, `u` y `u+0.01`.
+
+    Los umbrales de la Oleada 1 viven en `LEGAL_THRESHOLDS_CENTS`; los topes de las
+    deducciones autonómicas de la Oleada 2A son de cada `scope` y cada estrategia
+    los pide aquí. El cuarto punto, `$0`, lo aporta siempre el dominio de `money`.
+    """
+    return tuple(
+        amount + delta for amount in amount_cents for delta in (-1, 0, 1)
+    )
+
+
+def money(
+    min_cents: int = 0, max_cents: int = 50_000_000, extra: tuple[int, ...] = ()
+) -> st.SearchStrategy:
+    """Importe en céntimos: umbrales legales ±1 céntimo y valores arbitrarios.
+
+    `extra` añade los umbrales propios del *scope* que se está fuzzeando —los topes
+    de las deducciones autonómicas de la Oleada 2A— sin tocar los de la Oleada 1,
+    que son compartidos por todos los tests.
+    """
+    thresholds = sorted(
+        {
+            value
+            for value in (*LEGAL_THRESHOLDS_CENTS, *extra)
+            if min_cents <= value <= max_cents
+        }
+    )
     return _sample(min_cents, max_cents - min_cents + 1, thresholds, Money)
 
 
-def signed_money(max_cents: int = 50_000_000) -> st.SearchStrategy:
+def signed_money(
+    max_cents: int = 50_000_000, extra: tuple[int, ...] = ()
+) -> st.SearchStrategy:
     """Importe con signo (pérdidas patrimoniales, bases imponibles negativas)."""
-    return money(-max_cents, max_cents)
+    return money(-max_cents, max_cents, extra)
 
 
 PERCENTAGES = [
@@ -1281,4 +1312,662 @@ def madrid_young_selfemployment_deduction_inputs(draw):
         first_census_registration_in=draw(_boolean()),
         activity_mainly_in_madrid_in=draw(_boolean()),
         registered_for_one_year_in=draw(_boolean()),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Oleada 2A — cierre de la capa autonómica: Galicia W2-GA-09..15 y Madrid
+# W2-M-09..18
+#
+# Los diecisiete tickets de la tanda no declaran `zero_divisor_fields`, pero cuatro
+# de sus *scope* dividen por un contador y lo protegen con `max of (…, 1)`:
+# `GaliciaSchoolMaterialsDeduction` (`computable_family_members`),
+# `MadridEducationExpensesDeduction` (`taxpayers_sharing_deduction`) y
+# `MadridDeductionsIncomeLimits` (`family_unit_members`); `GaliciaEmptyDwelling*` y
+# `MadridVacantHousingLeaseDeduction` multiplican por un contador acotado con
+# `Integer.max of (…, 0)`. Las estrategias sortean el cero y los negativos en todos
+# ellos, así que el `DivisionByZero` y la deducción negativa son alcanzables.
+#
+# Las `edge_classes` del ticket se reparten igual que en la Oleada 2:
+# `negative_money` en las bases de deducción, las cuotas de referencia y las
+# cuotas de titularidad; `empty_and_singleton_list` en las listas (`regional_deductions`,
+# `students`, `study_loans`, `investments`); `boundary_dates` en las edades, que
+# entran ya resueltas como `integer` y se sortean en su umbral exacto; y
+# `zero_divisor` en los contadores anteriores.
+# --------------------------------------------------------------------------- #
+
+galicia_donations_and_agrarian = _bridge.ccaa_module(
+    "Galicia_donations_and_agrarian_deductions"
+)
+galicia_energy = _bridge.ccaa_module("Galicia_energy_deductions")
+galicia_heritage_and_village = _bridge.ccaa_module(
+    "Galicia_heritage_and_village_deductions"
+)
+galicia_empty_dwelling = _bridge.ccaa_module("Galicia_empty_dwelling_deductions")
+galicia_subsidy = _bridge.ccaa_module("Galicia_subsidy_deductions")
+galicia_school_materials = _bridge.ccaa_module("Galicia_school_materials_deduction")
+galicia_tax_liability = _bridge.ccaa_module("Galicia_tax_liability")
+madrid_vacant_and_depopulation = _bridge.ccaa_module(
+    "Madrid_vacant_and_depopulation_housing_deductions"
+)
+madrid_deferred_housing = _bridge.ccaa_module("Madrid_deferred_housing_deductions")
+madrid_education = _bridge.ccaa_module("Madrid_education_deductions")
+madrid_mortgage_interest = _bridge.ccaa_module("Madrid_mortgage_interest_deductions")
+madrid_studies = _bridge.ccaa_module("Madrid_studies_deductions")
+madrid_large_family = _bridge.ccaa_module("Madrid_large_family_deductions")
+madrid_investment = _bridge.ccaa_module("Madrid_investment_deductions")
+madrid_donations = _bridge.ccaa_module("Madrid_donations_deduction")
+madrid_deduction_limits = _bridge.ccaa_module("Madrid_deduction_limits")
+madrid_regional_settlement = _bridge.ccaa_module("Madrid_regional_settlement")
+
+MADRID_LARGE_FAMILY_GENERAL = enum(
+    madrid_large_family.MadridLargeFamilyCategory,
+    madrid_large_family.MadridLargeFamilyCategory.Code.General,
+)
+MADRID_LARGE_FAMILY_SPECIAL = enum(
+    madrid_large_family.MadridLargeFamilyCategory,
+    madrid_large_family.MadridLargeFamilyCategory.Code.Special,
+)
+
+
+def _large_family_category() -> st.SearchStrategy:
+    return st.sampled_from([MADRID_LARGE_FAMILY_GENERAL, MADRID_LARGE_FAMILY_SPECIAL])
+
+
+# Cuotas de titularidad, de propiedad y de participación de los arts. 5.trece, 5.dieciocho,
+# 5.veintitrés y 8 ter: 0, un céntimo, un cuarto, un medio, tres cuartos, la unidad y los dos
+# fuera de dominio (negativa y superior a la unidad), que es donde el prorrateo invierte el
+# signo si el `Decimal.max` del módulo no lo protege.
+_OWNERSHIP_SHARES = (
+    Decimal(0),
+    Decimal(1, 100),
+    Decimal(1, 4),
+    Decimal(1, 2),
+    Decimal(3, 4),
+    Decimal(1),
+    Decimal(-1, 4),
+    Decimal(5, 4),
+)
+
+
+def ccaa_ownership_share() -> st.SearchStrategy:
+    """`edge_class zero_divisor` y `negative_money`: cuota de titularidad en [0, 1]."""
+    return st.sampled_from(_OWNERSHIP_SHARES)
+
+
+# Tipos medios y porcentajes autonómicos: el 5, 10, 15, 20, 25 y 50 % de los artículos, el
+# 100 % y los dos fuera de dominio (negativo y por encima de la unidad).
+_CCAA_RATES = (
+    Decimal(0),
+    Decimal(1, 100),
+    Decimal(5, 100),
+    Decimal(10, 100),
+    Decimal(15, 100),
+    Decimal(20, 100),
+    Decimal(25, 100),
+    Decimal(50, 100),
+    Decimal(1),
+    Decimal(-1, 10),
+    Decimal(3, 2),
+)
+
+
+def ccaa_rate() -> st.SearchStrategy:
+    """Tipo medio autonómico (`regional_general_average_tax_rate`) y porcentajes."""
+    return st.sampled_from(_CCAA_RATES)
+
+
+# Miembros computables de la unidad familiar (art. 5.veinticinco.4): el divisor del cociente
+# protegido con `Decimal.max of (…, 1.0)`, con el cero y los negativos de `zero_divisor`.
+_MEMBERS = (
+    Decimal(-1),
+    Decimal(0),
+    Decimal(1),
+    Decimal(2),
+    Decimal(3),
+    Decimal(4),
+    Decimal(1, 2),
+)
+
+
+def ccaa_computable_members() -> st.SearchStrategy:
+    """`edge_class zero_divisor`: miembros computables y su medio miembro fuera de dominio."""
+    return st.sampled_from(_MEMBERS)
+
+
+def ccaa_threshold_counter(values: tuple[int, ...]) -> st.SearchStrategy:
+    """Contador entero sorteado en las fronteras exactas del ticket."""
+    return st.sampled_from(values).map(Integer)
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-09 — donaciones para investigación e inversión agraria (arts. 5.Doce y 5.Quince)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def galicia_research_donations_deduction_inputs(draw):
+    """Art. 5.Doce: 25 % de los donativos con el tope del 10 % de la cuota íntegra."""
+    return galicia_donations_and_agrarian.GaliciaResearchDonationsDeductionIn(
+        donation_deduction_base_in=draw(signed_money(4_000_000)),
+        # «dicha cuota» es la cuota íntegra autonómica completa (art. 73 LIRPF): entra con
+        # signo para ejercitar el suelo en cero de ADR 003 §4.1 sobre el tope.
+        regional_gross_tax_in=draw(signed_money(3_000_000)),
+    )
+
+
+@st.composite
+def galicia_agrarian_company_investment_deduction_inputs(draw):
+    """Art. 5.Quince: 20 % de la base con el límite conjunto de 20.000 euros."""
+    return galicia_donations_and_agrarian.GaliciaAgrarianCompanyInvestmentDeductionIn(
+        investment_deduction_base_in=draw(
+            signed_money(4_000_000, _boundaries(2_000_000))
+        ),
+        requirements_met_in=draw(_boolean()),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-10 — climatización renovable y eficiencia energética (arts. 5.Trece y 5.Dieciocho)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def galicia_renewable_climatization_deduction_inputs(draw):
+    """Art. 5.Trece: 5 % de la instalación con el tope de 280 euros por sujeto pasivo.
+
+    El tope se alcanza con 5.600 euros de base y la cuota de titularidad a la unidad, así que
+    la frontera del importe se sortea en los 560.000 céntimos de base.
+    """
+    return galicia_energy.GaliciaRenewableClimatizationDeductionIn(
+        installation_deduction_base_in=draw(
+            signed_money(1_000_000, _boundaries(560_000))
+        ),
+        ownership_share_in=draw(ccaa_ownership_share()),
+        requirements_met_in=draw(_boolean()),
+    )
+
+
+@st.composite
+def galicia_energy_efficiency_works_deduction_inputs(draw):
+    """Art. 5.Dieciocho: 15 % de la obra con base máxima de 9.000 euros más honorarios."""
+    return galicia_energy.GaliciaEnergyEfficiencyWorksDeductionIn(
+        # El tope de 9.000 euros acota la base; el de 150 euros, los honorarios y las tasas.
+        works_deduction_base_in=draw(signed_money(2_000_000, _boundaries(900_000))),
+        certificate_fees_and_rates_in=draw(signed_money(40_000, _boundaries(15_000))),
+        ownership_share_in=draw(ccaa_ownership_share()),
+        requirements_met_in=draw(_boolean()),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-11 — centros históricos y aldeas modelo (arts. 5.Catorce y 5.Veinte)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def galicia_historic_centre_rehabilitation_deduction_inputs(draw):
+    """Art. 5.Catorce: 15 % de la rehabilitación con el tope de 9.000 euros."""
+    return (
+        galicia_heritage_and_village.GaliciaHistoricCentreRehabilitationDeductionIn(
+            # El tope de 9.000 euros se alcanza con 60.000 euros de base.
+            rehabilitation_deduction_base_in=draw(
+                signed_money(20_000_000, _boundaries(6_000_000))
+            ),
+            requirements_met_in=draw(_boolean()),
+        )
+    )
+
+
+@st.composite
+def galicia_model_village_housing_deduction_inputs(draw):
+    """Art. 5.Veinte: 15 % con base máxima de 9.000 o de 4.500 euros según el destino."""
+    return galicia_heritage_and_village.GaliciaModelVillageHousingDeductionIn(
+        acquisition_deduction_base_in=draw(
+            signed_money(2_000_000, _boundaries(450_000, 900_000))
+        ),
+        housing_is_habitual_residence_in=draw(_boolean()),
+        requirements_met_in=draw(_boolean()),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-12 — viviendas vacías (arts. 5.Veintidós y 5.Veintitrés)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def galicia_empty_dwelling_refurbishment_deduction_inputs(draw):
+    """Art. 5.Veintidós: 15 % de la adecuación con base máxima anual de 3.000 o 6.000 euros."""
+    return galicia_empty_dwelling.GaliciaEmptyDwellingRefurbishmentDeductionIn(
+        works_deduction_base_in=draw(
+            signed_money(2_000_000, _boundaries(300_000, 600_000))
+        ),
+        # Art. 5.Veintidós.5: dos o tres viviendas elevan el tope; una sola lo deja en 3.000.
+        dwellings_leased_in_period_in=draw(
+            ccaa_threshold_counter((-1, 0, 1, 2, 3, 4))
+        ),
+        requirements_met_in=draw(_boolean()),
+        regional_gross_tax_in=draw(signed_money(1_000_000)),
+    )
+
+
+@st.composite
+def galicia_empty_dwelling_lease_deduction_inputs(draw):
+    """Art. 5.Veintitrés: 500 euros por vivienda, con el tope de la cuota íntegra."""
+    return galicia_empty_dwelling.GaliciaEmptyDwellingLeaseDeductionIn(
+        # Art. 5.Veintitrés.1.d): «un máximo de tres viviendas»; 3 es la frontera.
+        vacant_dwellings_leased_in=draw(ccaa_threshold_counter((-1, 0, 1, 2, 3, 4))),
+        ownership_share_in=draw(ccaa_ownership_share()),
+        # Art. 5.Veintitrés.1: la renta mensual no puede superar los 700 euros.
+        monthly_rent_in=draw(money(0, 150_000, _boundaries(70_000))),
+        requirements_met_in=draw(_boolean()),
+        regional_gross_tax_in=draw(signed_money(500_000)),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-13 — subvenciones y ayudas (arts. 5.dieciséis, 5.diecisiete y 5.diecinueve)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def _subsidy_deduction_inputs(draw, scope):
+    """Los tres *scope* del ticket comparten forma: base de la subvención y tipo medio."""
+    return scope(
+        subsidy_deduction_base_in=draw(signed_money(1_000_000)),
+        # `optional of decimal`: el tipo medio solo existe si hay cuota general positiva.
+        regional_general_average_tax_rate_in=draw(option(ccaa_rate())),
+    )
+
+
+def galicia_forest_fire_subsidy_deduction_inputs():
+    return _subsidy_deduction_inputs(
+        galicia_subsidy.GaliciaForestFireSubsidyDeductionIn
+    )
+
+
+def galicia_als_subsidy_deduction_inputs():
+    return _subsidy_deduction_inputs(galicia_subsidy.GaliciaAlsSubsidyDeductionIn)
+
+
+def galicia_thalidomide_aid_deduction_inputs():
+    return _subsidy_deduction_inputs(galicia_subsidy.GaliciaThalidomideAidDeductionIn)
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-14 — material escolar y becas (art. 5.Veinticinco)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def galicia_school_materials_expense(draw):
+    """Un descendiente del art. 5.Veinticinco con su gasto deducible y su beca."""
+    return galicia_school_materials.GaliciaSchoolMaterialsExpense(
+        # El tope de 105 euros por descendiente se alcanza con 700 euros de gasto.
+        deductible_expense=draw(signed_money(200_000, _boundaries(70_000))),
+        public_scholarship_for_same_school_year=draw(_boolean()),
+    )
+
+
+@st.composite
+def galicia_school_materials_deduction_inputs(draw):
+    """Art. 5.Veinticinco: 15 % del gasto, tope por descendiente y renta per cápita."""
+    return galicia_school_materials.GaliciaSchoolMaterialsDeductionIn(
+        descendants_in=Array(
+            draw(st.lists(galicia_school_materials_expense(), max_size=3))
+        ),
+        # Art. 5.Veinticinco.4: la frontera es la renta per cápita de 30.000 euros.
+        family_income_in=draw(signed_money(4_000_000, _boundaries(3_000_000))),
+        computable_family_members_in=draw(ccaa_computable_members()),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-GA-15 — liquidación autonómica de Galicia (art. 77 LIRPF)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def galicia_tax_liability_inputs(draw):
+    """Art. 77: cuota íntegra autonómica menos la mitad del art. 68 y las deducciones."""
+    return galicia_tax_liability.GaliciaTaxLiabilityIn(
+        regional_personal_and_family_allowance_in=draw(signed_money(3_000_000)),
+        state_personal_and_family_allowance_in=draw(signed_money(3_000_000)),
+        general_taxable_base_in=draw(money(0, 60_000_000)),
+        savings_taxable_base_in=draw(money(0, 30_000_000)),
+        food_annuities_to_children_in=draw(money(0, 9_000_000)),
+        children_entitled_to_descendants_allowance_in=draw(_boolean()),
+        article_68_2_to_68_5_deductions_in=draw(signed_money(2_000_000)),
+        # `edge_class empty_and_singleton_list`: la lista de deducciones autonómicas va de 0
+        # a 3 importes y puede traer importes fuera de dominio.
+        regional_deductions_in=Array(draw(st.lists(signed_money(1_000_000), max_size=3))),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-09 — viviendas vacías y cambio de residencia (arts. 8 ter, 10 bis y 10 ter)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def madrid_vacant_housing_lease_deduction_inputs(draw):
+    """Art. 8 ter: 1.000 euros por inmueble prorrateados por la cuota de propiedad."""
+    return madrid_vacant_and_depopulation.MadridVacantHousingLeaseDeductionIn(
+        leased_dwellings_count_in=draw(ccaa_threshold_counter((-1, 0, 1, 2, 3, 4, 5, 6))),
+        property_ownership_share_in=draw(ccaa_ownership_share()),
+        # Art. 8 ter.2.c): «un máximo de cinco inmuebles»; 5 es la frontera cerrada.
+        owned_dwelling_count_in=draw(ccaa_threshold_counter((-1, 0, 4, 5, 6, 7))),
+        lease_requirements_met_in=draw(_boolean()),
+    )
+
+
+@st.composite
+def madrid_depopulation_residence_change_deduction_inputs(draw):
+    """Art. 10 bis: 1.000 euros por el cambio de residencia a un municipio pequeño."""
+    return (
+        madrid_vacant_and_depopulation.MadridDepopulationResidenceChangeDeductionIn(
+            # «Menores de treinta y cinco años»: 34, 35 y 36.
+            taxpayer_age_in=draw(ccaa_threshold_counter((-1, 0, 34, 35, 36, 60))),
+            # «Inferior a 2.500 habitantes»: 2.499, 2.500 y 2.501.
+            municipality_population_in=draw(
+                ccaa_threshold_counter((0, 2_499, 2_500, 2_501, 5_000))
+            ),
+            residence_maintained_in=draw(_boolean()),
+            articles_10_to_13_bis_income_limit_met_in=draw(_boolean()),
+        )
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-10 — deducciones diferidas de vivienda (arts. 10 ter y 13)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def madrid_depopulation_housing_acquisition_deduction_inputs(draw):
+    """Art. 10 ter: el 10 % del precio, en décimas partes y con tope de 1.546,50 euros."""
+    return (
+        madrid_deferred_housing.MadridDepopulationHousingAcquisitionDeductionIn(
+            taxpayer_age_in=draw(ccaa_threshold_counter((-1, 0, 34, 35, 36, 60))),
+            # El tope de 1.546,50 euros se alcanza con 154.650 euros de precio de adquisición.
+            acquisition_price_in=draw(
+                signed_money(20_000_000, _boundaries(15_465_000))
+            ),
+            municipality_population_in=draw(
+                ccaa_threshold_counter((0, 2_499, 2_500, 2_501, 5_000))
+            ),
+            residence_maintained_in=draw(_boolean()),
+            articles_10_to_13_bis_income_limit_met_in=draw(_boolean()),
+        )
+    )
+
+
+@st.composite
+def madrid_birth_or_adoption_housing_deduction_inputs(draw):
+    """Art. 13: la misma décima parte del art. 10 ter, solo con el límite de renta."""
+    return madrid_deferred_housing.MadridBirthOrAdoptionHousingDeductionIn(
+        acquisition_price_in=draw(signed_money(20_000_000, _boundaries(15_465_000))),
+        articles_10_to_13_bis_income_limit_met_in=draw(_boolean()),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-11 — gastos de educación y empleados del hogar (arts. 11 y 11 bis)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def madrid_student_education_expenses(draw):
+    """Un alumno del art. 11 con su escolaridad, su uniforme y sus becas."""
+    return madrid_education.MadridStudentEducationExpenses(
+        # El tope de 927,90 euros del 15 % se alcanza con 6.186 euros de escolaridad.
+        schooling_and_languages_amount=draw(
+            signed_money(1_000_000, _boundaries(618_600))
+        ),
+        school_uniform_amount=draw(signed_money(200_000)),
+        first_cycle_infant_education=draw(_boolean()),
+        grants_covering_expenses=draw(signed_money(500_000)),
+        taxpayers_sharing_deduction=draw(ccaa_sharing_counter()),
+    )
+
+
+@st.composite
+def madrid_education_expenses_deduction_inputs(draw):
+    """Art. 11: 15 % de escolaridad y 5 % de uniforme, con tope por alumno y por ciclo."""
+    return madrid_education.MadridEducationExpensesDeductionIn(
+        # `edge_class empty_and_singleton_list`: de 0 a 3 alumnos.
+        students_in=Array(draw(st.lists(madrid_student_education_expenses(), max_size=3))),
+        articles_10_to_13_bis_income_limit_met_in=draw(_boolean()),
+    )
+
+
+@st.composite
+def madrid_household_employee_contributions_deduction_inputs(draw):
+    """Art. 11 bis: 25 % o 40 % de las cotizaciones, con tope de 463,95 o 618,60 euros."""
+    return madrid_education.MadridHouseholdEmployeeContributionsDeductionIn(
+        # Los dos topes se alcanzan con 1.855,80 y 1.546,50 euros de cotizaciones.
+        household_employee_contributions_in=draw(
+            signed_money(400_000, _boundaries(154_650, 185_580))
+        ),
+        large_family_titleholder_in=draw(_boolean()),
+        articles_10_to_13_bis_income_limit_met_in=draw(_boolean()),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-12 — intereses de préstamos hipotecarios (arts. 10 y 12)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def madrid_mortgage_cost_increase_deduction_inputs(draw):
+    """Art. 10: 25 % del exceso de intereses con tope de 300 euros."""
+    return madrid_mortgage_interest.MadridMortgageCostIncreaseDeductionIn(
+        interest_paid_in=draw(signed_money(500_000)),
+        interest_at_december_2022_euribor_in=draw(signed_money(500_000)),
+        # Art. 10.1: precio de adquisición máximo de 390.000 euros.
+        acquisition_price_in=draw(
+            signed_money(45_000_000, _boundaries(39_000_000))
+        ),
+        articles_10_to_13_bis_income_limit_met_in=draw(_boolean()),
+        article_12_deduction_applied_in=draw(_boolean()),
+    )
+
+
+@st.composite
+def madrid_young_mortgage_interest_deduction_inputs(draw):
+    """Art. 12: 25 % de los intereses pagados por menores de 31 años, tope 1.031 euros."""
+    return madrid_mortgage_interest.MadridYoungMortgageInterestDeductionIn(
+        # «No podrán superar los 30 años» de edad: 29, 30 y 31 son las tres fronteras.
+        taxpayer_age_in=draw(ccaa_threshold_counter((-1, 0, 29, 30, 31, 60))),
+        interest_paid_in=draw(signed_money(500_000, _boundaries(412_400))),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-13 — intereses de préstamos de estudios y jóvenes estudiantes (arts. 12 bis y 12 ter)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def madrid_study_loan(draw):
+    """Un préstamo de estudios del art. 12 bis y su entidad concedente."""
+    return madrid_studies.MadridStudyLoan(
+        interest_paid=draw(signed_money(150_000)),
+        granted_by_credit_entity=draw(_boolean()),
+    )
+
+
+@st.composite
+def madrid_studies_loan_interest_deduction_inputs(draw):
+    """Art. 12 bis: los intereses de los préstamos de estudios concedidos por una entidad."""
+    return madrid_studies.MadridStudiesLoanInterestDeductionIn(
+        # `edge_class empty_and_singleton_list`: de 0 a 3 préstamos.
+        study_loans_in=Array(draw(st.lists(madrid_study_loan(), max_size=3))),
+    )
+
+
+@st.composite
+def madrid_young_studies_deduction_inputs(draw):
+    """Art. 12 ter: 50 % de las tasas, con tope de 400 euros y 300 días cotizados."""
+    return madrid_studies.MadridYoungStudiesDeductionIn(
+        # «Menores de 30 años»: 29, 30 y 31; los 300 días de alta, en su frontera.
+        taxpayer_age_in=draw(ccaa_threshold_counter((-1, 0, 29, 30, 31, 45))),
+        # El tope de 400 euros se alcanza con 800 euros de tasas.
+        registration_fees_paid_in=draw(signed_money(200_000, _boundaries(80_000))),
+        social_security_registered_days_in=draw(
+            ccaa_threshold_counter((-1, 0, 299, 300, 301, 365))
+        ),
+        full_course_enrolled_in=draw(_boolean()),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-14 — familia numerosa (arts. 13 bis y 14)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def madrid_large_family_deduction_inputs(draw):
+    """Art. 13 bis: el 50 % (general) o el 100 % (especial) de la cuota íntegra autonómica."""
+    return madrid_large_family.MadridLargeFamilyDeductionIn(
+        # El tope de la categoría general se alcanza con 12.372 euros de cuota al 50 % y el de
+        # la especial con 6.186 euros al 100 %.
+        regional_gross_tax_in=draw(
+            signed_money(20_000_000, _boundaries(618_600, 1_237_200))
+        ),
+        large_family_category_in=draw(_large_family_category()),
+        filing_mode_in=draw(_ccaa_filing_mode()),
+    )
+
+
+@st.composite
+def madrid_low_income_large_family_deduction_inputs(draw):
+    """Art. 14: el 10 % de la cuota íntegra autonómica remanente, con base imponible máxima.
+
+    Las dos magnitudes que minoran la cuota son sumas de deducciones ya formadas —«el resto de
+    deducciones autonómicas» y la parte estatal que el art. 77.1.a) LIRPF imputa a la cuota
+    autonómica (nota 4 del módulo)—, así que su dominio legal es el de los importes no negativos
+    (ADR 003 §4.1) y el módulo no las acota: un negativo las restaría, y la deducción del art. 14
+    superaría el 10 % de la cuota íntegra. La cuota íntegra sí entra con signo, que es la clase
+    `negative_money` del ticket y el dato que el módulo acota en `$0` (nota 5).
+    """
+    return madrid_large_family.MadridLowIncomeLargeFamilyDeductionIn(
+        regional_gross_tax_in=draw(signed_money(30_000_000)),
+        other_regional_deductions_in=draw(money(0, 10_000_000)),
+        state_deductions_against_regional_gross_tax_in=draw(
+            money(0, 10_000_000)
+        ),
+        general_tax_base_in=draw(signed_money(30_000_000)),
+        savings_tax_base_in=draw(signed_money(10_000_000)),
+        # Art. 14: al menos dos descendientes con derecho; la suma de bases no pasa de 24.744 €.
+        entitled_descendants_count_in=draw(
+            ccaa_threshold_counter((-1, 0, 1, 2, 3, 4))
+        ),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-15 — inversiones (arts. 15, 17 y 17 bis)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def madrid_entity_investment(draw):
+    """Una inversión del art. 15 en una entidad nueva, universitaria o de investigación."""
+    return madrid_investment.MadridEntityInvestment(
+        investment_amount=draw(signed_money(3_000_000)),
+        university_or_research_entity=draw(_boolean()),
+        requirements_met=draw(_boolean()),
+    )
+
+
+@st.composite
+def madrid_new_entity_investment_deduction_inputs(draw):
+    """Art. 15: 40 % en entidades nuevas y 50 % en universitarias, con dos cestas topadas."""
+    return madrid_investment.MadridNewEntityInvestmentDeductionIn(
+        # `edge_class empty_and_singleton_list`: de 0 a 3 inversiones.
+        investments_in=Array(draw(st.lists(madrid_entity_investment(), max_size=3))),
+    )
+
+
+@st.composite
+def madrid_mab_investment_deduction_inputs(draw):
+    """Art. 17: 20 % de la inversión en el MAB, con tope de 10.310 euros."""
+    return madrid_investment.MadridMabInvestmentDeductionIn(
+        # El tope de 10.310 euros se alcanza con 51.550 euros de inversión.
+        investment_amount_in=draw(signed_money(8_000_000, _boundaries(5_155_000))),
+        requirements_met_in=draw(_boolean()),
+    )
+
+
+@st.composite
+def madrid_new_resident_investment_deduction_inputs(draw):
+    """Art. 17 bis: 20 % del valor de adquisición, con la incompatibilidad del número 5."""
+    return madrid_investment.MadridNewResidentInvestmentDeductionIn(
+        acquisition_value_in=draw(signed_money(8_000_000)),
+        requirements_met_in=draw(_boolean()),
+        articles_15_and_17_deductions_applied_in=draw(_boolean()),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-16 — donaciones (art. 16)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def madrid_donations_deduction_inputs(draw):
+    """Art. 16: 15 % de las donaciones con el límite del 10 % de la base del art. 18.1."""
+    return madrid_donations.MadridDonationsDeductionIn(
+        donations_to_foundations_in=draw(signed_money(2_000_000)),
+        donations_to_sports_clubs_in=draw(signed_money(2_000_000)),
+        # La calcula `MadridDeductionsIncomeLimits` (W2-M-17); entra con signo por ADR 003 §4.1.
+        donations_base_limit_in=draw(signed_money(1_000_000)),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-17 — límites de renta de las deducciones (art. 18)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def madrid_deductions_income_limits_inputs(draw):
+    """Art. 18.1: los cuatro límites de renta y la base de las donaciones del art. 16."""
+    return madrid_deduction_limits.MadridDeductionsIncomeLimitsIn(
+        # 26.414,22 y 37.322,20 euros (individual y conjunta) son las dos fronteras del
+        # art. 18.1.a) y b): se sortean en el importe exacto y en sus dos céntimos vecinos.
+        general_tax_base_in=draw(
+            signed_money(4_000_000, _boundaries(2_641_422, 3_732_220))
+        ),
+        savings_tax_base_in=draw(signed_money(2_000_000)),
+        # 61.860 euros (art. 18.1.c) y 30.930 euros por miembro (art. 18.1.d).
+        family_unit_tax_bases_sum_in=draw(
+            signed_money(8_000_000, _boundaries(3_093_000, 6_186_000))
+        ),
+        filing_mode_in=draw(_ccaa_filing_mode()),
+        # `edge_class zero_divisor`: el divisor del art. 18.1.d se protege con `max of (…, 1)`.
+        family_unit_members_in=draw(ccaa_threshold_counter((-2, 0, 1, 2, 3, 4, 5))),
+        general_taxable_base_in=draw(signed_money(4_000_000)),
+        savings_taxable_base_in=draw(signed_money(2_000_000)),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# W2-M-18 — liquidación autonómica de Madrid (art. 77 LIRPF)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def madrid_regional_settlement_inputs(draw):
+    """Art. 77.1.a): cuota íntegra autonómica menos la mitad del art. 68 y las deducciones."""
+    return madrid_regional_settlement.MadridRegionalSettlementIn(
+        general_base_regional_gross_tax_in=draw(signed_money(30_000_000)),
+        savings_base_regional_gross_tax_in=draw(signed_money(10_000_000)),
+        regional_personal_and_family_allowance_in=draw(signed_money(3_000_000)),
+        state_personal_and_family_allowance_in=draw(signed_money(3_000_000)),
+        article_68_2_to_68_5_deductions_in=draw(signed_money(2_000_000)),
+        total_regional_deductions_in=draw(signed_money(5_000_000)),
     )
