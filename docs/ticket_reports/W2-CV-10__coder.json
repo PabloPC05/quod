@@ -1,0 +1,135 @@
+{
+  "ticket_id": "W2-CV-10",
+  "role": "coder",
+  "module": "Valencia_home_acquisition_deductions",
+  "thresholds_verified": [
+    "35 años: se prueba en 34, 35 y 36 años cumplidos a la fecha de devengo; «edad igual o inferior a 35 años» incluye los 35 exactos y 36 no devenga nada (ADR 003 §1.1)",
+    "5 %: 5 % × $1,234.56 = $61.73 con la cadena compuesta en `decimal` y una sola conversión a `money`; 5 % × $0.10 = $0.01 (medio céntimo al alza), 5 % × $0.09 = $0.00 y 5 % × $0.01 = $0.00 en las dos letras",
+    "65 %: `Fiscal_types.AtLeast65` devenga el 5 % de la letra l); el umbral no tiene céntimos intermedios porque el dato congelado es el constructor de una enumeración de tres valores",
+    "33 %: `Between33And65` devenga el 5 % de la letra l) y `None`, que queda por debajo de los dos umbrales, no devenga nada",
+    "$112.00, con su frontera en $111.99, $112.00 y $112.01 como literales `money` en bloques ```catala del fichero de tests: la cuantía fija de la letra m) da $112.00 en los tres puntos, porque no depende de la cuantía de la ayuda",
+    "$112.00, prorrateo observable: 112,00 ÷ 2 = 56,00 y 112,00 ÷ 3 = 37,33; con el tipo medio, 10 % × 1.000,00 = 100,00, ÷ 2 ejercicios quedaría en 50,00 y ÷ 3 en 33,33 (un solo redondeo, ADR 003 §3.d.2)",
+    "$0: con $0.00 y con $0.01 de cantidades satisfechas o de ayuda pública la deducción es $0 en las tres letras; con $0.10 de base el 5 % llega a $0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "Valencia 4.Uno.k) y 4.Uno.l)",
+      "summary": "Las dos letras son deducciones de cuantía fija a los efectos del art. 4.Cinco.1 y su coeficiente multiplica el importe —no un límite en euros, que estas letras no tienen—, así que la deducción es 5 % × cantidades × coeficiente (ADR 005 §12). La cadena se compone en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.d.1); el suelo en `$0` acota la salida, también con un coeficiente fuera de dominio (ADR 003 §4.1).",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.k)",
+      "summary": "«edad igual o inferior a 35 años a la fecha de devengo del impuesto» se modela como `taxpayer_age <= 35`: el operador es cerrado por el extremo inferior de la tabla del ADR 003 §1.1 y la edad llega cumplida, calculada por el llamador con `Fiscal_types.CompletedAge` a esa fecha (ADR 002, integrado en el ADR 003 §1.3).",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.k) y 4.Uno.l)",
+      "summary": "La exclusión de los intereses es del llamador: la base entra ya sin esa parte en `acquisition_amount_excluding_interest`. Los intereses son un dato del préstamo que no está en `sources/` y el precepto remite el concepto de vivienda habitual y de adquisición a la normativa estatal, de modo que el módulo no recalcula ni la base ni el concepto (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.k) y 4.Uno.l), párrafo segundo; Valencia 4.Cuatro",
+      "summary": "El límite de la suma de las dos bases liquidables entra como el booleano `general_income_limit_met` que publica `ValenciaDeductionsIncomeLimits` (W2-CV-03): los límites del párrafo primero del apartado Cuatro —30.000 y 47.000 euros, con el escalado que confirma el ADR 005 §12— no se recalculan aquí. El requisito entra en positivo en la condición que devenga la deducción, sin ninguna condición `not` (AGENTS.md §1.2).",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Dos",
+      "summary": "El incremento del patrimonio comprobado entra como atestación del llamador (`wealth_increase_covers_investment`) en las dos letras: el «importe comprobado del patrimonio» es el resultado de un procedimiento de comprobación que no está en `sources/` y el módulo no lo recalcula (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.l)",
+      "summary": "«un grado de discapacidad igual o superior al 65 %; o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %» se modela con `Fiscal_types.DisabilityLevel`: `AtLeast65` cubre el primero y `Between33And65` el segundo, de modo que la deducción se devenga con cualquier grado distinto de `None`. El tipo no distingue la naturaleza del grado, así que el llamador solo entrega `Between33And65` cuando el grado es intelectual o mental y permanente; queda como duda abierta al cierre.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.m), guiones primero y segundo",
+      "summary": "La cantidad «que proceda de entre las siguientes» se elige por el hecho y no por el importe: con `urban_rehabilitation_area_aid` a *true* la deducción es el tipo medio de gravamen general autonómico aplicado a la ayuda y en cualquier otro caso los 112 euros por contribuyente. El tipo medio entra como `optional of decimal` desde `ValenciaGeneralScale` y su ausencia deja esa rama en `$0`, porque sin cuota íntegra autonómica no hay tipo definido y el precepto no prevé un tipo cero (ADR 003 §3.e.4).",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.m), guion primero",
+      "summary": "Los 112 euros son una cuantía fija por contribuyente: no dependen de la cuantía de la ayuda —el precepto los hace depender de haber destinado a la vivienda cantidades procedentes de una subvención de la Generalitat, hecho que el llamador atestigua al invocar el `scope`— ni se reparten entre declarantes. La letra m) no figura en la enumeración del art. 4.Cinco.1, así que su importe no lleva coeficiente y el contrato congelado no recibe ninguno.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.m), guion primero, última oración",
+      "summary": "El prorrateo por los ejercicios en que se imputen las ayudas se aplica a las dos cuantías: el contrato congelado da un solo `imputation_years` y un solo `internal deductible_aid_amount` para todo el `scope` y la nota de redondeo del backlog pide el reparto en la rama del tipo medio. La división se hace en `decimal` y el redondeo a `money` es único (ADR 003 §3.d.2); el divisor se acota con `Integer.max of (imputation_years, 1)` porque la precondición «>= 1» es del llamador (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.k), l) y m), párrafo tercero de k) y l) y párrafo final de m)",
+      "summary": "El párrafo tercero de k) y l) declara la compatibilidad de cada letra con las otras dos, así que el módulo publica las tres deducciones por separado y no las suma ni las excluye; la incompatibilidad del párrafo final de m) con quien ya se aplicó k) o l) por las mismas cantidades es una elección sobre deducciones practicadas y el contrato congelado de la letra no lleva el dato, de modo que la resuelve el llamador y queda como duda abierta.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.k), l) y m) (redacción vigente en 2026)",
+      "summary": "La nota de consolidación del artículo alcanza a las letras c), h), i), l), n) y z) del apartado uno —art. 82.1 de la Ley 3/2026—, y la redacción con efectos 1 de enero de 2027 no entra en el cuerpo de k) ni de m); en la letra l) la redacción se transcribe del cuerpo del precepto y la nota «Téngase en cuenta» no se usa (sources/README.md y AGENTS.md §5.10).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Valencia 4.Uno.l)",
+      "summary": "La letra admite dos grados distintos —el 65 % de cualquier naturaleza y el 33 % intelectual o mental reconocido de manera permanente— y `Fiscal_types.DisabilityLevel` solo tiene tres constructores, sin la naturaleza del grado. El contrato congelado no lleva el booleano y el módulo concede la deducción con cualquier `Between33And65`, igual que la letra g) del mismo artículo, dejando al llamador la acreditación de que el grado es intelectual o mental y permanente. El ADR 005 §19 recongeló por este mismo motivo el ascendiente de la letra h) con `permanent_intellectual_or_mental_disability`; si el Planner quiere la misma estrictez aquí, hay que recongelar W2-CV-10 con ese booleano.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Dos y 4.Uno.m)",
+      "summary": "El apartado Dos condiciona también la letra m) al incremento del patrimonio comprobado, pero el contrato congelado de `ValenciaPublicAidHomeDeduction` no recibe la atestación: el `scope` no puede exigirla y el requisito queda documentado como precondición del llamador. Si el Planner quiere que el módulo lo haga cumplir, hace falta una entrada más en la próxima congelación.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.m), guion segundo",
+      "summary": "El prorrateo por ejercicios de imputación aparece escrito en el guion de los 112 euros y se aplica también a la rama del tipo medio, siguiendo la nota de redondeo del backlog y el contrato congelado (un solo `imputation_years` para el `scope`). La lectura alternativa —que en la rama del tipo medio la cuantía de la ayuda ya sea la parte imputada al ejercicio y no haya que volver a dividir— daría una deducción hasta N veces mayor cuando la ayuda se impute en varios años. Queda pendiente de contraste con el Manual de Renta.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.m), guion segundo",
+      "summary": "Con el hecho de la rehabilitación urbana a *true* y el tipo medio ausente la deducción es `$0` y no los 112 euros del guion primero: se sigue el criterio del ADR 003 §3.e.4 para el tipo medio y el precedente de los módulos de subvenciones de Galicia y Asturias («sin tipo medio no hay cantidad que aplicar»), pero el texto dice «la cantidad que proceda de entre las siguientes», lo que admitiría caer a la cuantía fija cuando el tipo no esté disponible. Con cuota íntegra autonómica positiva las dos lecturas coinciden.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.m), párrafo final",
+      "summary": "La incompatibilidad con las letras k) y l) por las mismas cantidades procedentes de ayudas públicas no se modela: el contrato congelado no lleva el dato y la nota del backlog la declara en `incompatibilities` del fragmento, no en el `scope`. La elección entre deducciones ya practicadas la resuelve el llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "CCAA_COMUNITAT_VALENCIANA (cobertura mecánica del ticket)",
+      "summary": "`docs/WAVE2_BACKLOG.json` —la fusión que leen `check_repo.py` y `check_boundaries.py`— todavía no incluye W2-CV-10, así que las comprobaciones mecánicas no cubren este ticket hasta que el Integrador regenere la fusión con `docs/wave2_backlog/comunitat_valenciana.json`. La cobertura se acreditó ejecutando las funciones de `scripts/check_boundaries.py` contra el ticket de su fragmento, sin errores ni avisos: las dos clases de entrada están cubiertas y el ticket no declara umbrales en dinero —sus umbrales son 35 años, 5 %, 65 % y 33 %—, de modo que la comprobación de fronteras en dinero no aplica.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_valencia_home_acquisition_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 47.3
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_valencia_home_acquisition_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 62.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures && python3 scripts/check_contracts.py && python3 scripts/orchestrate_wave2.py verify-scope W2-CV-10 --role coder",
+      "status": "ok",
+      "duration_seconds": 1.7
+    }
+  ]
+}
