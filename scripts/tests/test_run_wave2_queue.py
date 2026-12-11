@@ -1774,6 +1774,26 @@ class RunnerTest(QueueTestCase):
             ["git", "worktree", "add", str(temporary / "worktree"), "wave2/W2-GA-01/coder"],
         )
 
+    def test_worktree_factory_reuse_usa_el_worktree_donde_ya_esta_echada_la_rama(self) -> None:
+        commands: list[list[str]] = []
+        listing = (
+            "worktree /repo\nHEAD abc\nbranch refs/heads/main\n\n"
+            "worktree /t3/worktrees/quod/agente\nHEAD def\n"
+            "branch refs/heads/wave2/W2-GA-01/coder\n"
+        )
+
+        def fake_run(argv, cwd, stdin=None, env=None):
+            commands.append(list(argv))
+            if argv[:3] == ["git", "worktree", "list"]:
+                return rq.CommandResult(0, listing, "")
+            return rq.CommandResult(1, "", "no debería llamarse")
+
+        workspace = rq.WorktreeFactory(self.root, run=fake_run).reuse("wave2/W2-GA-01/coder")
+        self.assertTrue(workspace.created)
+        self.assertEqual(workspace.path, Path("/t3/worktrees/quod/agente"))
+        self.assertIsNone(workspace.temp_dir)
+        self.assertFalse(any(argv[:3] == ["git", "worktree", "add"] for argv in commands))
+
     def test_clasificacion_de_fallos(self) -> None:
         self.assertEqual(rq.failure_kind("", 0), "ok")
         self.assertEqual(rq.failure_kind("Error 429: Too Many Requests", 1), "rate_limit")

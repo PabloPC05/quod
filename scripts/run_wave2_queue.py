@@ -1222,7 +1222,14 @@ class WorktreeFactory:
         Es el caso del rol que ya tiene su entrega en git (ticket reanudado): `verify-scope` y el
         cruce necesitan un checkout de esa rama, y `git worktree add` sin `-b` la reutiliza tal cual
         en vez de chocar con ella.
+
+        Si la rama ya está echada en otro worktree (el que T3 creó para el agente del intento
+        anterior), git se niega a echarla dos veces: se usa ese mismo worktree, igual que cuando
+        el runner declara la ruta.
         """
+        checked_out = branch_worktree(self.root, branch, self.run)
+        if checked_out:
+            return Workspace(path=Path(checked_out), branch=branch, created=True)
         workspace = self._new_workspace(branch)
         if workspace.path is None:
             return workspace
