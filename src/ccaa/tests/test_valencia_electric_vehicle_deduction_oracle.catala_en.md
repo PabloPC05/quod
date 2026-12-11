@@ -723,8 +723,9 @@ declaration scope Test_Oracle_Valencia_Art4UnoY_Coefficient_Negative:
   output result scope Valencia_electric_vehicle_deduction.ValenciaElectricVehicleDeduction
 
 scope Test_Oracle_Valencia_Art4UnoY_Coefficient_Negative:
-  # Coeficiente fuera de dominio por abajo: -0,2. La deducción se acota en 0,00 (ADR 003 §4.1) y
-  # el porcentaje del art. 4.Cinco se acota en [0, 1] (ADR 003 §3.e.2): las dos lecturas dan 0,00.
+  # Coeficiente fuera de dominio por abajo: -0,2. No se acota el coeficiente (ADR 003 §4.4: el dato
+  # fuera de dominio no se enmascara); lo que acota es la deducción, que nunca es negativa
+  # (ADR 003 §4.1, regla de las deducciones en cuota): 0,10 × 1.000,00 × (-0,2) = -20,00 → 0,00.
   definition result.vehicle_amount equals $1,000.00
   definition result.maximum_subsidised_amount equals $1,400.00
   definition result.public_subsidy_amount equals $0.00
@@ -739,14 +740,17 @@ declaration scope Test_Oracle_Valencia_Art4UnoY_Coefficient_Above_One:
   output result scope Valencia_electric_vehicle_deduction.ValenciaElectricVehicleDeduction
 
 scope Test_Oracle_Valencia_Art4UnoY_Coefficient_Above_One:
-  # Coeficiente fuera de dominio por arriba (1,5): el porcentaje del art. 4.Cinco es una fracción
-  # que prorratea y se acota en [0, 1] (ADR 003 §3.e.2) → 0,10 × 1.000,00 × 1,0 = 100,00.
+  # Coeficiente fuera de dominio por arriba (1,5): el art. 4.Cinco.1 solo lo produce en (0, 1] —con
+  # suma en (27.000, 30.000] la fórmula 100 × (1 − d/3.000) no pasa del 100 %—, así que 1,5 es un dato
+  # del llamador que el texto no contempla y el `scope` no corrige (ADR 003 §4.4: «las precondiciones
+  # son del llamador y se documentan, no se enmascaran»). Se aplica, por tanto, la fórmula del §2 tal
+  # cual, con el único suelo del §4.1: 0,10 × min(1.000,00; 1.540,00) × 1,5 = 150,00.
   definition result.vehicle_amount equals $1,000.00
   definition result.maximum_subsidised_amount equals $1,400.00
   definition result.public_subsidy_amount equals $0.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.5
-  assertion result.electric_vehicle_deduction = $100.00
+  assertion result.electric_vehicle_deduction = $150.00
 ```
 
 ```catala
@@ -794,8 +798,14 @@ scope Test_Oracle_Valencia_Art4UnoY_Coefficient_0_333_On_1111_11:
    es por contribuyente y período, y el `scope` solo recibe un importe. Queda como contrato del llamador
    (ADR 003 §4.2); si el Planner quisiera que el fragmento lo rechazara, haría falta un campo de
    adquisiciones y una recongelación.
-4. **Coeficiente fuera de `[0, 1]`.** El caso `Coefficient_Above_One` asevera la acotación de ADR 003
-   §3.e.2 (porcentaje que prorratea → `[0, 1]`); el resto de la oleada solo fija el suelo `$0.00`.
+4. **Coeficiente fuera de `(0, 1]`.** El art. 4.Cinco.1 no puede producirlo: con la suma en
+   `(27.000, 30.000]` la fórmula `100 × (1 − d/3.000)` da entre 0 y 100 %. Es, por tanto, un dato del
+   llamador fuera de dominio, y ADR 003 §4.4 manda documentarlo y no corregirlo; el único recorte es el
+   suelo `$0.00` de la deducción (§4.1). Los dos casos aseveran eso: `Above_One` da
+   `0,10 × 1.000,00 × 1,5 = 150,00` y `Negative` cae en el suelo `0,00`. Lo que **no** se hace es acotar
+   el coeficiente en `[0, 1]` —ADR 003 §3.e.2 fija la unidad del tipo, no su dominio—: si el Planner
+   quisiera que el fragmento rechazara esos datos, haría falta un `optional`/precondición explícita y una
+   recongelación.
 5. **`public_subsidy_amount` negativo.** No hay convención declarada; este fichero **no** lo prueba
    porque el texto no lo contempla y la respuesta no es deducible («parte financiada con subvenciones»
    no puede ser negativa). El suelo de la base, en cambio, sí se prueba con `maximum_subsidised_amount`

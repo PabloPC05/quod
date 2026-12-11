@@ -57,8 +57,8 @@
     },
     {
       "article": "4.Cinco.1",
-      "summary": "El coeficiente del art. 4.Cinco.1 minora el importe ya topado y su colocación respecto del mínimo es indiferente (0,10 × min(c; t) × k = min(0,10 × c × k; 0,10 × t × k)), así que no se prueba como decisión separada. Con coeficiente fuera de [0, 1] se aplica la acotación de ADR 003 §3.e.2 (1,5 → 1,0 da 100,00 y -0,2 da 0,00).",
-      "adr": "005"
+      "summary": "El coeficiente del art. 4.Cinco.1 minora el importe ya topado y su colocación respecto del mínimo es indiferente (0,10 × min(c; t) × k = min(0,10 × c × k; 0,10 × t × k)), así que no se prueba como decisión separada. El precepto solo lo produce en (0, 1] —con la suma en (27.000, 30.000] la fórmula 100 × (1 − d/3.000) no pasa del 100 %—, de modo que un coeficiente fuera de ese intervalo es un dato del llamador que el scope no corrige (ADR 003 §4.4: las precondiciones se documentan, no se enmascaran). Se aplica la fórmula con el único suelo de la deducción en 0,00 (§4.1): 1,5 → 0,10 × 1.000,00 × 1,5 = 150,00 y -0,2 → 0,00. No se acota el coeficiente en [0, 1]: ADR 003 §3.e.2 fija su unidad, no su dominio.",
+      "adr": "003"
     },
     {
       "article": "4.Cuatro, párrafo primero",
@@ -92,8 +92,8 @@
     },
     {
       "article": "4.Cinco.1",
-      "summary": "Con coeficiente mayor que 1 el módulo debe acotarlo en [0, 1] (ADR 003 §3.e.2) y no escalar la deducción por encima del importe topado; el resto de la oleada solo fija el suelo 0,00 para coeficientes fuera de dominio, así que el caso Coefficient_Above_One asevera 100,00 y no 150,00 y queda pendiente de confirmación expresa.",
-      "severity": "media",
+      "summary": "Un coeficiente mayor que 1 o negativo no lo puede producir el art. 4.Cinco.1 (la fórmula da entre 0 y 100 % para la suma en (27.000, 30.000]) ni lo contempla el texto, así que el contrato congelado lo recibe como dato del llamador y el scope no lo corrige (ADR 003 §4.4): la deducción es 0,10 × min(cantidades; base máxima) × coeficiente con el único suelo de 0,00 (§4.1), es decir 150,00 con 1,5 y 0,00 con -0,2. Queda como duda documental si el Planner prefiere que el fragmento rechace esos datos con una precondición explícita, lo que exigiría recongelar la catala-metadata.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
