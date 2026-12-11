@@ -1,0 +1,105 @@
+{
+  "ticket_id": "W2-CV-15",
+  "role": "oracle",
+  "module": "Valencia_housing_loan_cost_deduction",
+  "thresholds_verified": [
+    "50 %",
+    "360 días",
+    "359 días",
+    "361 días",
+    "365 días",
+    "0 días",
+    "$100.00",
+    "$50.00",
+    "$0.00",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "Valencia 4.Uno.u) párrafo 1.º",
+      "summary": "El orden de las operaciones es min(50 % × diferencia positiva ; 100 × coeficiente), no 50 % × min(diferencia ; 100): con diferencia 150,00 y coeficiente 1 el resultado es $75.00 y la lectura alternativa daría $50.00 (caso Half_Ratio_Below_Limit).",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Cinco sobre 4.Uno.u)",
+      "summary": "El coeficiente de renta minora el límite de 100 euros y no el resultado (ADR 005 §12): con diferencia 150,00 y coeficiente 0,5 el resultado es min(75,00 ; 50,00) = $50.00, no 37,50.",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.u) párrafo 2.º",
+      "summary": "El prorrateo de los intereses del período divide entre el 360 literal del precepto (no entre los días del año) y solo rige cuando loan_constituted_in_previous_year es cierto: con 359 días, 1.200,00 × 359 ÷ 360 = 1.196,6666… y la deducción es $98.33; con el préstamo anterior a ese año los días se ignoran y el resultado es $5.00.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.u) párrafo 2.º",
+      "summary": "El tope del prorrateo es el interés efectivamente satisfecho en el período («sin que pueda resultar de este cálculo un importe superior a los efectivamente satisfechos en este ejercicio»): con 365 días y 100,00 de interés del período la base es 100,00 y no 101,3888…, de modo que la deducción es $25.00 y no $25.69.",
+      "adr": "005"
+    },
+    {
+      "article": "Valencia 4.Uno.u) párrafo 2.º",
+      "summary": "Lo que se resta es el interés completo del año de la concesión («los intereses satisfechos durante ese año se restarán»), sin prorratearlo: solo se prorratea el importe del período. El campo interest_paid_in_previous_year transporta, en esta rama, el interés del año de la concesión.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.u) párrafo 1.º y párrafo 3.º",
+      "summary": "Las dos exclusiones —deducción estatal por inversión en vivienda habitual aplicada y límite de renta del art. 4.Cuatro incumplido— se modelan como label/exception encadenados (AGENTS.md §1.2 y ADR 003 §4.3): el caso Both_Exceptions_Chain_No_Conflict las hace concurrir y exige $0.00 sin ConflictError, lo que detecta las excepciones hermanas.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.u) párrafo 1.º",
+      "summary": "Toda la cadena se calcula en decimal y se convierte a money una sola vez (ADR 003 §3.d.1), con el céntimo al alza en el empate: 0,5 × 0,01 = 0,005 → $0.01 (Minimum_Positive_Difference_Cent). La deducción es una minoración en cuota y nunca es negativa (ADR 003 §4.1): una diferencia negativa y un interés negativo literal dan $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "Valencia 4.Uno.u)",
+      "summary": "El contrato congelado no declara listas ni el ticket contiene escala autonómica, así que empty_and_singleton_list no aplica y no hay tramos de escala ni columna «cuota íntegra» que contrastar en este ticket.",
+      "adr": null
+    },
+    {
+      "article": "Valencia 4.Uno.u) párrafo 2.º",
+      "summary": "La clase boundary_dates se acredita con las fechas de la concesión de las que el llamador cuenta los días, anotadas en el bloque catala: 2025-12-31 (0 días), 2024-02-29 (306 días), 2024-01-05 (361 días) y 2024-01-01 (365 días).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Valencia 4.Uno.u) párrafo 2.º",
+      "summary": "La spec congelada dice «el tope, el de los intereses satisfechos en el año de la concesión», pero el BOE acota el resultado del prorrateo a «los efectivamente satisfechos en este ejercicio» —el período impositivo, que es el interés que se prorratea— y ADR 005 §16 lo confirma («el tope en los intereses efectivamente satisfechos en el ejercicio»). Las dos lecturas dan resultados distintos: con 365 días, 100,00 de interés del período y 50,00 del año de la concesión, el tope en el período da $25.00 (caso Prorate_Cap_Binds_Below_Limit) y el tope en el año de la concesión da $0.00. Este fichero asevera la lectura del BOE; si la implementación sigue el comentario de la spec, el caso falla y hay que corregir la spec, no el caso.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "Valencia 4.Cinco sobre 4.Uno.u)",
+      "summary": "La catala-metadata recibe deduction_amount_coefficient como decimal sin precondición declarada de intervalo, mientras ADR 003 §3.e.2 acota a [0, 1] los porcentajes que prorratean. Dentro del dominio el recorte no cambia ningún resultado (con 1,00001 el tope sería 100,001 y la deducción seguiría siendo $100.00), pero un coeficiente negativo sin acotar daría una deducción negativa; se pide anotar la precondición ≥ 0 en el contrato de la entrada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Valencia 4.Uno.u) párrafo 1.º",
+      "summary": "El requisito «siempre que no hubieran aplicado la deducción estatal por inversión en vivienda habitual» es una incompatibilidad con una deducción de la Oleada 1 y el fragmento de la comunidad no puede nombrar esa salida en sus incompatibilities: queda como hecho del llamador. Si la Oleada 1 gana la deducción estatal, el importe efectivo aplicado por el contribuyente depende de una elección que ningún scope resuelve; el Manual de la AEAT no publica ejemplo de la letra u) en ese supuesto.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-15 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
