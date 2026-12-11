@@ -109,8 +109,8 @@
       "needs_adr": false
     },
     {
-      "article": "scripts/cross_check_wave2.py",
-      "summary": "El veredicto en rojo recibido describe los tres backends como «0 fallidos de 0 (—)», que es la fila por defecto de `backend_result` cuando `clerk test` no imprime ninguna fila de resumen: no es un resultado posible de estos ficheros, porque con un único fallo el total sería mayor que cero (52 tests en el del Coder y 69 en el del Oracle). El cruce ciego de esta entrega, relanzado con las mismas ramas y la misma base (`main` = 8c1726f), sale en verde: `clerk typecheck` global correcto, 52/52 en `c`, `ocaml` y `python` para el fichero del Coder y 69/69 para el del Oracle, sin aserciones fallidas ni problemas de contrato, y el `clerk test` de los tres backends compilados repetido en el worktree del Coder también pasa 52/52. Un 0/0 con ratio «—» apunta a una ejecución en la que `clerk test` no llegó a producir la tabla (slot de compilación o cadena de herramientas del devShell cacheado), no al módulo.",
+      "article": "scripts/run_wave2_queue.py y flake.nix",
+      "summary": "El veredicto en rojo («0 fallidos de 0 (—)» en los tres backends) es el entorno cacheado de la cola, no el módulo. `NixEnvironment` evalúa el devShell con `nix print-dev-env --json` y sustituye `nix develop --command X` por `X` con esas variables, pero el `PATH` de `print-dev-env` no incluye `${packages.catala-ocamlc}/bin`, que el `shellHook` del devShell antepone (`flake.nix:58-62`) justamente «para que clerk encuentre zarith». Con ese entorno, `clerk typecheck` (intérprete) pasa, pero `clerk test --backend ocaml|python|c` sale con código 123 y «Required OCaml library not found at \"/nix/store/ap1rcdzxxfwv5vdsg5l9cdlx69zvg4bs-ocaml-5.5.2/lib/ocaml/zarith\"», sin tabla de resumen, y `backend_result` devuelve su fila por defecto: 0 fallidos, 0 totales, ratio «—». Es reproducible con el entorno de la cola (los tres backends dan 123 y el fichero del Oracle queda igual, en 0/0) y el control lo confirma: con `/nix/store/i75mg35yk8f4bn75k29yw2wwlkxrpdm4-ocamlc/bin` delante del `PATH` del mismo entorno cacheado, los tres backends pasan 52/52; con el `nix develop` sin tocar, el cruce ciego sale en verde (52/52 del Coder y 69/69 del Oracle). El arreglo es de la cola o del flake, no de este ticket: construir el entorno cacheado con `nix develop --command env` para que el hook se aplique, añadir `catala-ocamlc` a los `buildInputs` del devShell, o relanzar con `--no-cache-nix-env`.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -175,6 +175,11 @@
       "command": "python3 scripts/collect_reports.py --strict",
       "status": "ok",
       "duration_seconds": 0.2
+    },
+    {
+      "command": "control de infraestructura: `scripts/clerk_slot.sh clerk test --backend ocaml|python|c` del módulo con el entorno cacheado de la cola (`NixEnvironment`) y `/nix/store/i75mg35yk8f4bn75k29yw2wwlkxrpdm4-ocamlc/bin` delante del `PATH`",
+      "status": "ok",
+      "duration_seconds": null
     }
   ]
 }
