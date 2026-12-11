@@ -1,0 +1,125 @@
+{
+  "ticket_id": "W2-EX-04",
+  "role": "oracle",
+  "module": "Extremadura_care_deductions",
+  "thresholds_verified": [
+    "$0",
+    "$30,000.00",
+    "$55,000.00",
+    "$150.00",
+    "$220.00",
+    "$400.00",
+    "$16,800.00",
+    "65 %",
+    "3.000 habitantes"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "5.1",
+      "summary": "La cuantía es 150,00 por cada ascendiente o descendiente que cumpla el apartado 1 (grado igual o superior al 65 % —AtLeast65—, o incapacitación judicial o curatela representativa; convivencia al menos la mitad del período; renta del familiar no superior al doble del IPREM y sin obligación de declarar por Patrimonio). Dos familiares suman 300,00 y tres 450,00; un elemento con Between33And65 o sin cohabitación no suma.",
+      "adr": null
+    },
+    {
+      "article": "5.2",
+      "summary": "El importe sube a 220,00 por el familiar respecto del que se ha reconocido el derecho a una ayuda a la dependencia aún no percibida a 31 de diciembre, siempre que se cumplan todos los requisitos del apartado 1: con bases 30.000,01 o renta del familiar 16.800,01 la deducción es 0,00 y no 220,00. Con un familiar en el supuesto del apartado 2 y otro no, la deducción es 220,00 + 150,00 = 370,00.",
+      "adr": null
+    },
+    {
+      "article": "5.1.b",
+      "summary": "«no sea superior a» es <= (ADR 003 §1.1): 30.000,00 individual y 55.000,00 conjunta cumplen y u + 0,01 no. La magnitud limitada es la suma de las bases (15.000,00 + 15.000,00 pasa; 15.000,00 + 15.000,01 no) y el modo de tributación elige el umbral: 30.000,01 en conjunta sigue dando derecho.",
+      "adr": "003"
+    },
+    {
+      "article": "5.1.c",
+      "summary": "«no sean superiores al doble del IPREM» es <=: con double_iprem 16.800,00 pasan 16.799,99 y 16.800,00 y no pasa 16.800,01; la renta negativa del familiar cumple. El doble del IPREM entra como dato del llamador (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "5.1.a",
+      "summary": "El prorrateo «por partes iguales» se aplica por persona sobre su número de cotitulares y la deducción del contribuyente es la suma en decimal de sus cuotas, convertida a money una sola vez al final (ADR 003 §3.c.1 y §3.d.1): 150,00 ÷ 3 = 50,00 y 220,00 ÷ 3 = 73,33. Dos familiares de 220,00 con tres cotitulares dan 146,666… → 146,67, no 73,33 + 73,33 = 146,66: la cuota de un familiar no es un importe que la ley nombre, así que redondearla a money antes de sumarla es el money intermedio que §3.c.2 no admite. El divisor 0 o negativo se comporta como 1 (Integer.max of (n, 1), ADR 003 §3.e.2): deducción íntegra.",
+      "adr": "003"
+    },
+    {
+      "article": "12 bis",
+      "summary": "La exclusión del límite exige población inferior a 3.000 (2.999 sí, 3.000 no) y además familia numerosa o ascendiente separado legalmente o sin vínculo matrimonial con dos hijos. Alcanza expresamente a los arts. 5 y 6, pero no al tope de 400,00 por unidad familiar del art. 6: con población 2.999 y familia numerosa, gasto propio 4.000,00 de 8.000,00, la deducción sigue siendo 200,00.",
+      "adr": null
+    },
+    {
+      "article": "6.1",
+      "summary": "La deducción es min(0,10 × gasto propio, 400,00 × gasto propio ÷ gasto de la unidad) con la cadena en decimal y una sola conversión a money: 10 % × 3.333,33 = 333,33; 400,00 × 4.000,00 ÷ 12.000,00 = 133,33. El tope de 400,00 se prueba en 399,99, 400,00 y 400,01, y con 1.000,00 y 10.000,00 de gasto.",
+      "adr": "003"
+    },
+    {
+      "article": "6.1.f",
+      "summary": "«no exceda de» es <=: 30.000,00 individual y 55.000,00 conjunta cumplen y u + 0,01 no; una base general negativa de -5.000,00 también cumple y la deducción es la íntegra. Los requisitos a) a e) llegan resueltos en requirements_met y su fallo deja la deducción en 0,00.",
+      "adr": "003"
+    },
+    {
+      "article": "6.1",
+      "summary": "Suelo en $0 de cada deducción (ADR 003 §4.1): un gasto de -1.000,00 da 10 % = -100,00 y la salida es 0,00, no un importe negativo. Con gasto propio y de la unidad a $0 la proporción no está definida y la deducción es 0,00, sin división por cero.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.1.a",
+      "summary": "El tercer párrafo de la letra a) manda que, con distinto grado de parentesco, la deducción corresponda «al de grado más cercano», pero el contrato congelado no recibe el grado de parentesco ni un indicador de prelación: sólo taxpayers_sharing_deduction. Dos contribuyentes de distinto grado que incluyan a la misma persona con 1 cotitular deducirían ambos 150,00 (300,00 en total) en lugar de 150,00. Se documenta como precondición del llamador (la lista ya trae sólo a quien tiene derecho), pero si la auditoría quiere que el módulo lo imponga hace falta un campo y un ADR.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "6.1",
+      "summary": "El BOE dice que «su importe será prorrateado» entre los contribuyentes con derecho y el Manual 2025 lo concreta en función de las cantidades satisfechas por cada progenitor; la spec congela el prorrateo del límite (400,00 × gasto propio ÷ gasto de la unidad), que es lo que prueban los tests. Las dos lecturas coinciden cuando el gasto propio es la mitad o un tercio del de la unidad, pero divergen cuando el 10 % no agota el tope: propio 1.000,00 de 3.000,00 da 100,00 con el límite prorrateado y 50,00 si se prorrateara por igual el importe de la deducción. Test_W2EX04_Oracle_Art6_Prorated_Limit_Not_Binding fija la lectura de la spec.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5.2",
+      "summary": "El apartado 2 exige «tenga a su cargo» al familiar, y el contrato no recibe ese hecho: se infiere de dependency_assistance_pending_payment junto con los requisitos del apartado 1 (convivencia al menos la mitad del período y renta del familiar limitada). Si el llamador pudiera acreditar la ayuda pendiente sin tener al familiar a cargo, el módulo pagaría 220,00 igualmente. Duda documental sobre el contrato del llamador, sin efecto en los casos cubiertos por los tests.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-04 --role oracle --base HEAD^",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Extremadura_care_deductions (no ejecutado en la primera entrega: el módulo era un esqueleto sin lógica y el cruce lo hace la auditoría streaming, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c sobre el fichero del Oracle cruzado con la rama del Coder wave2/W2-EX-04/coder-r3 (worktree temporal, solo para localizar los casos implicados de la revisión: los valores se recalcularon desde el BOE y el ADR 003, no se copiaron de esta ejecución)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
