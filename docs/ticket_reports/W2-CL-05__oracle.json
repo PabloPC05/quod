@@ -9,6 +9,10 @@
     "dos años (art. 4.4.c: n = 1 cumple, n = 2 cumple, n = 3 no cumple)",
     "50 % (art. 4.4.a)",
     "100 % (art. 4.4.b)",
+    "$1,242.50",
+    "$621.25",
+    "$450.50",
+    "$300.33",
     "$901.00",
     "$784.00",
     "$3,625.00"
@@ -25,8 +29,18 @@
       "adr": "006"
     },
     {
+      "article": "4.4 y 10.3.a)",
+      "summary": "El prorrateo del art. 10.3.a) alcanza al art. 4.4, porque el precepto prorratea las deducciones «establecidas en los artículos 3 a 5, ambos incluidos» y el art. 4.4 está dentro del art. 4. La catala-metadata recongelada (huella f6023176b596e93e4fb8c4a73d078d02fa615a26e60e7c81e16261909a18a569) da a CastileAndLeonMultipleBirthDeduction input taxpayers_sharing_deduction content integer e internal sharing_share content decimal, con multiple_birth_amount y additional_multiple_birth_amount en decimal, y los 901 euros de la letra c) también se reparten. Casos de control del ADR 007 §18 al céntimo: 1.242,50 con un contribuyente, 621,25 con dos, 450,50 con dos y lista vacía (901,00 ÷ 2) y 300,33 con tres y lista vacía (901,00 ÷ 3 = 300,333…).",
+      "adr": "007"
+    },
+    {
+      "article": "4.4 y 10.3.a)",
+      "summary": "Redondeo único sobre la composición completa (porcentaje × suma + 901) antes de convertir a money: 0,50 × 2.485,01 = 1.242,505 no se redondea a 1.242,51 antes de repartir, así que con dos contribuyentes da 1.242,505 ÷ 2 = 621,2525 → 621,25 y no 621,26 (ADR 003 §3.d.1 con el ADR 007 §18). La frontera de céntimo del importe prorrateado se prueba en 621,24, 621,25 y 621,26, y la del importe íntegro en 1.242,49, 1.242,50 y 1.242,51.",
+      "adr": "003"
+    },
+    {
       "article": "4.4",
-      "summary": "«de dos o más hijos» es la puerta del apartado y alcanza a las tres letras: con un solo importe en la lista (frontera u − 1 del umbral de dos hijos) o con la lista vacía no nace ninguna deducción y el resultado es $0,00, aunque el porcentaje del 50 % esté definido para dos. Se prueban los dos extremos de la clase empty_and_singleton_list.",
+      "summary": "«de dos o más hijos» es la puerta del apartado y alcanza a las tres letras: con un solo importe en la lista (frontera u − 1 del umbral de dos hijos) o con la lista vacía no nace la deducción de las letras a) y b) y el resultado es $0,00, aunque el porcentaje del 50 % esté definido para dos. Se prueban los dos extremos de la clase empty_and_singleton_list, y con la lista vacía en los dos años siguientes queda aislado el 901,00 de la letra c), que sí se devenga.",
       "adr": null
     },
     {
@@ -36,7 +50,7 @@
     },
     {
       "article": "4.4.c)",
-      "summary": "El plazo de los 901 euros se resuelve con n = tax_year − last_multiple_birth_or_adoption_year y se concede solo con 1 <= n <= 2: n = 1 → 901,00, n = 2 → 901,00 (umbral exacto), n = 3 → 0,00 y n = 0 (año del nacimiento) → 0,00, que es la lectura de «los dos años siguientes al nacimiento o adopción» y la duda D-5 del backlog confirmada por el Manual de Renta 2025. Es un solo importe por parto múltiple y no por hijo: tres hijos en el año siguiente dan 901,00 y no 2.703,00.",
+      "summary": "El plazo de los 901 euros se resuelve con n = tax_year − last_multiple_birth_or_adoption_year y se concede solo con 1 <= n <= 2: n = 1 → 901,00, n = 2 → 901,00 (umbral exacto), n = 3 → 0,00 y n = 0 (año del nacimiento) → 0,00, que es la lectura de «los dos años siguientes al nacimiento o adopción» y la duda D-5 del backlog confirmada por el Manual de Renta 2025. Es un solo importe por parto múltiple y no por hijo: tres hijos en el año siguiente dan 901,00 y no 2.703,00, y con cuatro contribuyentes con derecho se reparte en 225,25.",
       "adr": null
     },
     {
@@ -46,7 +60,7 @@
     },
     {
       "article": "4.4 y 4.5",
-      "summary": "Composición en decimal y una sola conversión a money, con redondeo al céntimo más próximo y mitad al alza (ADR 003 §3.d.1 y §3.e.1): 0,50 × 2.485,01 = 1.242,505 → $1,242.51 (no 1.242,50, que es lo que daría truncar). El prorrateo del art. 10.3.a) es una sola división sobre el importe legal ya en money: 784,00 ÷ 6 = 130,666… → $130.67 y 3.625,00 ÷ 7 = 517,857… → $517.86, que discriminan redondeo frente a truncamiento.",
+      "summary": "Composición en decimal y una sola conversión a money, con redondeo al céntimo más próximo y mitad al alza (ADR 003 §3.d.1 y §3.e.1): 0,50 × 2.485,01 = 1.242,505 → $1,242.51 (no 1.242,50, que es lo que daría truncar) y 1.242,50 ÷ 3 = 414,166… → $414.17. El prorrateo del art. 10.3.a) del art. 4.5 es una sola división sobre el importe legal ya en money: 784,00 ÷ 6 = 130,666… → $130.67 y 3.625,00 ÷ 7 = 517,857… → $517.86, que discriminan redondeo frente a truncamiento.",
       "adr": "003"
     },
     {
@@ -56,7 +70,7 @@
     },
     {
       "article": "10.3.a) y 4.5",
-      "summary": "El prorrateo del art. 10.3.a) se compone en decimal sobre el importe legal del art. 4.5 y se prueba con k = 0, 1, 2, 3, 4, 6 y 7 en las dos cuantías. Con k = 0 (fuera de dominio) el divisor se blinda a 1 y el importe es el íntegro (784,00 y 3.625,00), que es la convención del fragmento para la clase zero_divisor.",
+      "summary": "El prorrateo del art. 10.3.a) se compone en decimal sobre el importe legal del art. 4.5 y se prueba con k = 0, 1, 2, 3, 4, 6 y 7 en las dos cuantías. Con k = 0 (fuera de dominio) el divisor se blinda a 1 y el importe es el íntegro (784,00 y 3.625,00), que es la convención del fragmento para la clase zero_divisor, y lo mismo en el art. 4.4 (1.242,50).",
       "adr": null
     },
     {
@@ -78,53 +92,48 @@
   "open_doubts": [
     {
       "article": "10.3.a) aplicado al 4.4",
-      "summary": "El art. 10.3.a) prorratea las deducciones «establecidas en los artículos 3 a 5, ambos incluidos» cuando hay más de un contribuyente con derecho, y el art. 4.4 está dentro del art. 4. La catala-metadata congelada aplica esa regla al art. 4.5 (taxpayers_sharing_deduction + sharing_share, probados con k = 0, 1, 2, 3, 4, 6 y 7) y NO la aplica al art. 4.4, que no recibe ningún divisor. Como W2-CL-04 entrega los importes «por hijo y antes del prorrateo del art. 10.3.a)», el importe del art. 4.4 se compone sobre cantidades sin repartir y nunca se divide entre los dos progenitores: con dos contribuyentes con derecho cada declaración publicaría el 100 % de 1.242,50 en lugar de los 621,25 que resulta de prorratear. Es una contradicción entre la spec congelada y el BOE que la interfaz no permite ni probar. Fix recomendado: añadir a CastileAndLeonMultipleBirthDeduction los mismos input taxpayers_sharing_deduction content integer e internal sharing_share content decimal del art. 4.5 (precedente idéntico: ValenciaMultipleBirthDeduction, W2-CV-05) y recongelar; mientras no se recongele, el caso de dos contribuyentes con derecho al art. 4.4 no se puede escribir. Auditoría de la escalada (2026-12-11): la duda se confirma y es de la spec, no de las dos implementaciones. El cruce ciego da 25/25 y 35/35 en ocaml, python y c, así que no hay aserción en rojo que la resuelva; el texto de `sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md:500` cubre todo el art. 4.4 y la salida `birth_or_adoption_deduction_per_child` de W2-CL-04 está por contrato «antes del prorrateo», mientras que `CastileAndLeonTaxLiability` (W2-CL-15) recibe `regional_deductions` como lista de importes «ya con sus topes» y solo los suma. Ni ADR 003, ni ADR 004, ni ADR 006 §9, ni ADR 007 deciden el reparto del art. 4.4: el ADR 006 §9 solo fija que el porcentaje se aplica a la suma. Pendiente de ADR y de recongelado; no se toca el código por esta duda.",
-      "severity": "alta",
-      "needs_adr": true
+      "summary": "Resuelta por ADR 007 §18 (recongelado). El art. 10.3.a) prorratea las deducciones «establecidas en los artículos 3 a 5, ambos incluidos» cuando hay más de un contribuyente con derecho, y el art. 4.4 está dentro del art. 4. La catala-metadata anterior (huella 506d95bf…) daba el divisor solo al art. 4.5, así que con dos contribuyentes cada declaración publicaba el importe íntegro del art. 4.4. La recongelada (huella f6023176b596e93e4fb8c4a73d078d02fa615a26e60e7c81e16261909a18a569) añade a CastileAndLeonMultipleBirthDeduction input taxpayers_sharing_deduction content integer e internal sharing_share content decimal, con multiple_birth_amount y additional_multiple_birth_amount en decimal, y el 901 euros de la letra c) también se prorratea. Los cuatro casos de control del ADR se prueban al céntimo (1.242,50, 621,25, 450,50 y 300,33) más la clase zero_divisor (k = 0 tratado como 1 → 1.242,50) y las fronteras de céntimo del importe prorrateado.",
+      "severity": "baja",
+      "needs_adr": false
     },
     {
       "article": "4.4.c)",
-      "summary": "El contrato del llamador en los dos años siguientes al parto no está fijado. El art. 4.4.c) concede 901 euros «durante los dos años siguientes», y en esos ejercicios el art. 4.1 no concede nada por el hijo nacido en un período anterior. Para que el children_count derivado del tamaño de la lista siga reconociendo el parto múltiple, el llamador tiene que entregar un elemento por hijo con $0,00; si entregara la lista vacía, un módulo que exigiera dos o más elementos para el 901 negaría una deducción que la ley concede. Los casos 14, 15, 16, 18 y 19 se han escrito con importes a cero justamente para que las dos lecturas (el 901 depende solo del plazo, o depende además de que la lista tenga dos o más elementos) coincidan; falta que el Planner lo fije en el comentario del campo. Resuelta por la `catala-metadata` congelada: `additional_deduction_applies` se define solo con `tax_year` y `last_multiple_birth_or_adoption_year`, de modo que los 901 euros no dependen del tamaño de la lista y el llamador puede entregar la lista vacía en los dos ejercicios siguientes; el comentario del campo debería decirlo, sin recongelado.",
+      "summary": "El contrato del llamador en los dos años siguientes al parto está resuelto por la catala-metadata congelada: additional_deduction_applies se define solo con tax_year y last_multiple_birth_or_adoption_year, de modo que los 901 euros no dependen del tamaño de la lista y el llamador puede entregar la lista vacía (casos List_Empty_Two_Taxpayers_450_50, List_Empty_Three_Taxpayers_300_33 y List_Empty_Four_Taxpayers_225_25, que dan 450,50, 300,33 y 225,25). Queda solo la mejora documental de decirlo en el comentario del campo de la spec, sin recongelado.",
       "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "4.5",
-      "summary": "El precepto cuantifica 784 euros «por cada adopción» inscrita en el período, pero la catala-metadata recibe un solo booleano adoption_registered_in_tax_period: dos adopciones inscritas en el mismo período impositivo no pueden dar 1.568,00 y el caso no se puede escribir. Si el Planner considera alcanzable el supuesto, el campo debería ser un contador; hoy la única salida para el llamador es declarar una sola inscripción por período. Resuelta por el contrato `produces`/`consumes`: el llamador invoca el scope una vez por adopción inscrita en el período y aporta cada importe como un elemento de `regional_deductions` de `CastileAndLeonTaxLiability` (art. 77.1.b LIRPF), que es una «list of money»; dos adopciones dan así 392,00 + 392,00 en la declaración de cada progenitor. No hace falta cambiar el booleano, solo documentar esa invocación repetida.",
+      "summary": "El precepto cuantifica 784 euros «por cada adopción» inscrita en el período, pero la catala-metadata recibe un solo booleano adoption_registered_in_tax_period: dos adopciones inscritas en el mismo período impositivo no pueden dar 1.568,00 en una sola invocación. Resuelta por el contrato produces/consumes: el llamador invoca el scope una vez por adopción inscrita en el período y aporta cada importe como un elemento de regional_deductions de CastileAndLeonTaxLiability (art. 77.1.b LIRPF), que es una «list of money»; dos adopciones dan así 392,00 + 392,00 en la declaración de cada progenitor. No hace falta cambiar el booleano, solo documentar esa invocación repetida.",
       "severity": "baja",
       "needs_adr": false
     },
     {
       "article": "10.3.a)",
-      "summary": "El texto fijado no dice «por partes iguales»: solo que el importe «se prorrateará en la declaración de cada uno de ellos». La igualdad de partes es la lectura congelada (y la del art. 61.1.ª LIRPF que el fragmento cita en otros tickets), y los 16 casos del art. 4.5 la asumen; un reparto por otra magnitud daría importes distintos y exigiría una entrada que la interfaz no tiene. Resuelta por la `catala-metadata` congelada: el comentario del propio campo `taxpayers_sharing_deduction` en el scope del art. 4.5 dice «el importe se prorratea por partes iguales en la declaración de cada uno de ellos», así que la igualdad de partes es la lectura congelada y no un añadido del Oracle.",
+      "summary": "El texto fijado no dice «por partes iguales»: solo que el importe «se prorrateará en la declaración de cada uno de ellos». Resuelta por la catala-metadata congelada: el comentario de taxpayers_sharing_deduction en los dos scopes dice «el importe se prorratea por partes iguales en la declaración de cada uno de ellos» y sharing_share es decimal, de modo que el reparto se hace sobre el importe íntegro; un reparto por otra magnitud daría importes distintos y exigiría una entrada que la interfaz no tiene.",
       "severity": "baja",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "command": "LD_LIBRARY_PATH= nix develop --command clerk typecheck",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "control negativo del typecheck: una definition result.campo_que_no_existe en el primer caso produjo «unknown identifier for a variable of scope CastileAndLeon_multiple_birth_and_adoption_expenses_deductions.CastileAndLeonMultipleBirthDeduction» sobre este fichero (línea 267), y el fichero se restauró idéntico (SHA-256 ad3a1f0e86d91bbcc4fd9bfb3c0c74b4681239673ffb44f0e669e6d98f3683ef)",
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-05 --role oracle --base HEAD~1",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CL-05 --role oracle --base feat/wave2b-luffy",
+      "command": "python3 scripts/check_boundaries.py (la puerta de las fronteras del ticket: 126/126 umbrales y 141/141 clases de entrada cubiertas)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "clerk test (no ejecutado: el Oracle trabaja en paralelo al Coder sobre un esqueleto sin lógica y sus aserciones fallarían por construcción; el cruce lo hace la auditoría streaming)",
+      "command": "clerk test (no ejecutado: el Oracle trabaja en paralelo al Coder sobre un esqueleto sin lógica y sus aserciones fallarían por construcción; el cruce lo hace el integrador con cross_check_wave2.py)",
       "status": "skipped",
-      "duration_seconds": null
-    },
-    {
-      "command": "rerun del cruce ciego de la auditoría: python3 scripts/cross_check_wave2.py W2-CL-05 --coder-branch refs/remotes/luffy/wave2/W2-CL-05/coder --oracle-branch refs/remotes/luffy/wave2/W2-CL-05/oracle --base refs/remotes/luffy/feat-wave2b-luffy --json; el fichero del Oracle pasa 35/35 en ocaml, 35/35 en python y 35/35 en c contra el módulo del Coder, con typecheck en verde y sin problemas de fronteras ni de contrato (ok: true)",
-      "status": "ok",
       "duration_seconds": null
     }
   ]
