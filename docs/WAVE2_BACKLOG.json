@@ -2908,6 +2908,70 @@
       ],
       "catala_metadata": "declaration scope MadridRegionalSettlement:\n  # Arts. 73 y 74.1 LIRPF: cuota íntegra autonómica de cada tipo de renta, que\n  # calcula Madrid_regional_gross_tax.\n  input general_base_regional_gross_tax content money\n  input savings_base_regional_gross_tax content money\n  # Art. 56.3 LIRPF: mínimo personal y familiar autonómico y estatal.\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Art. 77.1.a) y b) LIRPF: el 50 % de las deducciones de los apartados 2 a 5\n  # del art. 68 y el importe de las deducciones autonómicas.\n  input article_68_2_to_68_5_deductions content money\n  input total_regional_deductions content money\n  internal half_of_article_68_2_to_68_5_deductions content decimal\n  internal total_deductions_against_regional_gross_tax content decimal\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money\n  output regional_net_tax_liability content money\n  output regional_allowance_adjustment content money\n",
       "catala_metadata_sha256": "719fdeddfaaa661b345147be5e9f4b5b72cd75ae58d6841f06210463c283e648"
+    },
+    {
+      "id": "W2-AN-09",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Andalucia_company_investment_deduction",
+      "title": "Deducción por inversión en acciones y participaciones sociales de constitución o ampliación de capital",
+      "articles": [
+        "Andalucía 20"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Andalucia_company_investment_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "inversion_acciones": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md:401-430"
+      },
+      "scopes": [
+        "AndaluciaCompanyInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$4,000.00",
+        "$12,000.00",
+        "40 %",
+        "tres años"
+      ],
+      "threshold_articles": {
+        "$4,000.00": "art. 20.2, «En todo caso, el límite de deducción aplicable será de 4.000 euros anuales», aplicado al sumando del 20 % de la base general",
+        "$12,000.00": "art. 20.4, «será del 50%, con un límite de 12.000 euros», aplicado al sumando del 50 % de la base universitaria e independiente del límite de 4.000 euros del apartado 2 (ADR 005 §1)",
+        "40 %": "art. 20.3.a), «no se llegue a poseer durante ningún día del año natural más del 40% del total del capital social»",
+        "tres años": "art. 20.3.b), «Que dicha participación se mantenga un mínimo de tres años»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "AndaluciaCompanyInvestmentDeduction",
+          "name": "company_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "La deducción es la suma de dos sumandos acotados: `$1.00 * (Decimal.min of 20 % × base general, 4.000 + Decimal.min of 50 % × base universitaria, 12.000)`, cada sumando en `decimal` y un único redondeo al `output company_investment_deduction` (ADR 003 §3.d.1, AGENTS.md §5.4 y ADR 005 §1). Convertir cada sumando a `money` antes de sumar redondearía dos veces y el caso de control de 30.000 + 30.000 euros no distinguiría las dos lecturas en los céntimos.",
+        "Los topes de 4.000 y 12.000 euros son importes legales enteros: entran con `Decimal.min` sobre la misma cadena, sin fracción de céntimo y sin redondeo previo del producto.",
+        "ADR 003 §4.1: la deducción se acota en `$0` después de la suma; una base negativa entregada por el llamador no puede producir una deducción negativa."
+      ],
+      "notes": [
+        "Art. 20.1: 20 por ciento de las cantidades invertidas en el ejercicio en la adquisición de acciones o participaciones sociales por acuerdos de constitución de sociedades o de ampliación de capital, en sociedades anónimas, anónimas laborales, de responsabilidad limitada, limitadas laborales o cooperativas.",
+        "Art. 20.2 y 20.4: dos bases independientes, la inversión general y la inversión en sociedades creadas o participadas por universidades o centros de investigación (ADR 005 §1). La general se deduce al 20 % con el tope de 4.000 euros del apartado 2; la universitaria, al 50 % con el tope de 12.000 euros del apartado 4. Los dos topes son independientes: «el límite incrementado de 12.000 euros es independiente del límite general de 4.000 euros establecido para el resto de las inversiones que originan el derecho a la deducción» (Manual práctico de Renta 2025, AEAT, «Por inversión en la adquisición de acciones y participaciones sociales»).",
+        "Caso de control (ADR 005 §1): 30.000 euros de inversión general y 30.000 euros de inversión en una sociedad participada por una universidad dan min(20 % × 30.000; 4.000) + min(50 % × 30.000; 12.000) = 4.000,00 + 12.000,00 = 16.000,00 euros, no 12.000,00 euros. Es el caso que separa la lectura recongelada de la anterior (tope único de 12.000) y el Oracle lo prueba en las cuatro fronteras de cada tope, con las dos bases a la vez.",
+        "Art. 20.3 a) a e): participación no superior al 40 por ciento del capital o de los derechos de voto, mantenimiento de tres años, ausencia de funciones ejecutivas o de dirección y de relación laboral, escritura pública, domicilio social y fiscal en Andalucía, actividad económica y plantilla mínima de una persona con contrato a jornada completa durante veinticuatro meses: hechos acreditados del llamador.",
+        "El art. 20.4 exige «los mismos requisitos de los apartados anteriores», así que `requirements_met` cubre las dos bases: la sociedad universitaria se somete al 40 por ciento, a los tres años y al resto de las letras del apartado 3 igual que la general.",
+        "El reparto entre declarantes no existe en el art. 20 (ni tope por vivienda ni prorrateo): los dos topes son del contribuyente que realiza la inversión y no hay entrada en `global_caps`. Los dos topes son límites del resultado de un único producto, no de una entrada, y por eso se quedan en `boundary_thresholds` con su artículo, como en el resto de la tanda (`W2-AN-06` con 150 euros, `W2-GA-14` con 105 euros)."
+      ],
+      "ccaa": "andalucia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/andalucia/andalucia_company_investment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_company_investment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_company_investment_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration scope AndaluciaCompanyInvestmentDeduction:\n  # Art. 20.1: «una deducción en la cuota íntegra autonómica del impuesto sobre la renta de las\n  # personas físicas del 20% de las cantidades invertidas durante el ejercicio en la adquisición\n  # de acciones o participaciones sociales como consecuencia de acuerdos de constitución de\n  # sociedades o de ampliación de capital», en sociedades anónimas, anónimas laborales, de\n  # responsabilidad limitada, limitadas laborales o cooperativas.\n  # Art. 20.2: «En todo caso, el límite de deducción aplicable será de 4.000 euros anuales».\n  input general_investment_base content money\n  # Art. 20.4: «La deducción prevista en este artículo, con los mismos requisitos de los\n  # apartados anteriores, será del 50%, con un límite de 12.000 euros, en el caso de sociedades\n  # creadas o participadas por universidades o centros de investigación». El límite de 12.000\n  # euros es independiente del de 4.000 euros del apartado 2 (ADR 005 §1).\n  input university_or_research_center_investment_base content money\n  # Art. 20.3 a) a e): participación no superior al 40 por ciento del capital o de los derechos\n  # de voto, mantenimiento de tres años, ausencia de funciones ejecutivas o de dirección,\n  # escritura pública y domicilio y actividad económica en Andalucía con la plantilla exigida:\n  # hechos acreditados del llamador (ADR 003 §4.2).\n  input requirements_met content boolean\n  # Los dos sumandos se arrastran en `decimal`, cada uno con su tope, y se convierten a `money`\n  # una sola vez en la salida (ADR 003 §3.d.1 y ADR 005 §1).\n  internal general_deduction content decimal\n  internal university_or_research_center_deduction content decimal\n  output company_investment_deduction content money",
+      "catala_metadata_sha256": "221a885905d3daff382ff2c0a85934c4a0ddb15dc421e12b54803d702584f5a4",
+      "scope_count": 1
     }
   ]
 }
