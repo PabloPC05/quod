@@ -1,0 +1,110 @@
+{
+  "ticket_id": "W2-CV-03",
+  "role": "coder",
+  "module": "Valencia_deduction_limits",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01",
+    "$27,000.00",
+    "$30,000.00",
+    "$31,000.00",
+    "$35,000.00",
+    "$44,000.00",
+    "$47,000.00",
+    "$54,000.00",
+    "$58,000.00",
+    "$60,000.00",
+    "$72,000.00",
+    "$78,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "4.Cuatro, párrafos primero y segundo",
+      "summary": "Los dos párrafos son escalones independientes y no uno ampliado: 30.000 euros individuales y 47.000 conjuntos para las deducciones que enumera el párrafo primero, y 35.000 y 58.000 para la letra d) cuando el contribuyente es de familia numerosa o monoparental de categoría especial. El módulo publica un booleano y un coeficiente por escalón y el llamador elige el que corresponde a cada deducción.",
+      "adr": "005"
+    },
+    {
+      "article": "4.Cuatro, párrafo primero (y letras ac, ad y ae del apartado Uno)",
+      "summary": "Las letras ac), ad) y ae) no figuran en la lista del apartado cuatro y llevan un tercer escalón propio —60.000 euros individuales y 78.000 conjuntos— con suelo en 54.000 y 72.000 y divisor 6.000. Se modela con sus propias entradas y salidas y no reutilizando las del escalón general.",
+      "adr": null
+    },
+    {
+      "article": "4.Cuatro y 4.Cinco.1 y .2",
+      "summary": "«No podrá ser superior a» y «no sea superior a» son `<=`, de modo que el importe exacto del techo conserva el derecho; «inferior a», el suelo de la minoración, es `<` aunque no cambia ningún resultado, porque en el suelo exacto la fórmula del apartado cinco da el 100 % y el coeficiente sigue siendo 1. Los tres umbrales quedan probados en `u - 0,01`, `u` y `u + 0,01` y no hay hueco ni solape entre tramos.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Cinco.1 y .2",
+      "summary": "El porcentaje «100 × (1 − diferencia / 3.000, 4.000 o 6.000)» se publica como fracción de [0, 1] y se calcula íntegro en `decimal`: la diferencia y la anchura se convierten, se dividen una sola vez y el módulo no redondea nada, porque el único redondeo es el del producto de cada deducción. La anchura es la misma en las dos modalidades (3.000, 4.000 y 6.000 euros) porque techo y suelo distan lo mismo.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Cinco (aplicación)",
+      "summary": "El coeficiente minora el LÍMITE de deducción y no el resultado: el módulo lo publica para que cada deducción calcule `min(porcentaje × base; límite × coeficiente)`. El caso de control del ADR 005 §12 —28.500 euros de base liquidable general más ahorro en individual— da exactamente 0,5 y queda probado, junto con los puntos medios de los otros tres tramos.",
+      "adr": "005"
+    },
+    {
+      "article": "7",
+      "summary": "Del artículo 7 solo se usa su regla de no multiplicación: los umbrales y coeficientes que publica el módulo son por declaración y no se elevan por el número de miembros de la unidad familiar, de modo que en conjunta rigen 47.000, 58.000 y 78.000 euros y no las cifras individuales multiplicadas. Sus remisiones internas están desactualizadas y no se usan como lista de deducciones ni como fuente de umbrales.",
+      "adr": "005"
+    },
+    {
+      "article": "4.Cuatro y 4.Cinco sobre arts. 48.a y 50.3 LIRPF",
+      "summary": "Las bases liquidables negativas se conservan y no se acotan a `$0`: quedan por debajo de todos los suelos, así que los tres límites se cumplen y los tres coeficientes valen 1. Recortar la base ocultaría la pérdida y falsearía la comparación con los umbrales; es la clase `negative_money` del ticket.",
+      "adr": "003"
+    },
+    {
+      "article": "4.Cuatro, párrafo primero (contrato)",
+      "summary": "El módulo no calcula deducciones: recibe las dos bases liquidables del art. 50 LIRPF y la modalidad de tributación, y publica los tres límites de renta y los tres coeficientes. La suma de las dos bases se hace una sola vez y todas las fronteras se comparan en `money` contra `money`, sin conversión que pueda mover un céntimo.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.Cuatro, párrafo primero, y 7",
+      "summary": "Las dos listas de deducciones afectadas no coinciden letra a letra (el apartado cuatro cita «el punto 4.º del párrafo segundo de la letra n)» y el art. 7 «el punto 5 del párrafo segundo de la letra n», que no existe). Ningún umbral ni coeficiente depende de la lista, así que el módulo no la resuelve; queda para el Integrador al cablear cada deducción a su escalón. Duda documental, sin efecto en el cálculo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 30.9
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend ocaml src/ccaa/tests/test_valencia_deduction_limits.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 26.8
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend python src/ccaa/tests/test_valencia_deduction_limits.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 11.7
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c 'clerk test --backend c src/ccaa/tests/test_valencia_deduction_limits.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 36.3
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 82.3
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.8
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-03 --role coder",
+      "status": "ok",
+      "duration_seconds": 1.1
+    }
+  ]
+}
