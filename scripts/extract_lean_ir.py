@@ -958,6 +958,7 @@ def extraer_parametros(lineas: list[str], fichero: str) -> list[dict]:
                     "referencias": [],
                     "docstring": _docstring_en_datos(docstring_previo(lineas, i)),
                     "estructurado": False,
+                    "prueba": _es_prueba(nombre),
                 }
             )
             continue
@@ -993,9 +994,19 @@ def extraer_parametros(lineas: list[str], fichero: str) -> list[dict]:
                 "referencias": _referencias(campos),
                 "docstring": _docstring_en_datos(docstring_previo(lineas, i)),
                 "estructurado": True,
+                "prueba": _es_prueba(nombre),
             }
         )
     return parametros
+
+
+def _es_prueba(nombre: str) -> bool:
+    """¿La definición es un registro de prueba y no una parametrización legal?
+
+    El repositorio usa `parametrosIRPFDePrueba` en sus propias demostraciones; no es una
+    parametrización de ninguna comunidad y no debe llegar al Planner como si lo fuera.
+    """
+    return "DePrueba" in nombre
 
 
 def _referencias(campos: object) -> list[str]:
@@ -1377,7 +1388,11 @@ def _mapa_articulos(ir: dict) -> dict:
 def _resumen(ir: dict) -> dict:
     """Cifras de la extracción: lo que el informe de `docs/reports/` publica."""
     por_impuesto = {impuesto: 0 for impuesto in IMPUESTOS}
+    de_prueba = 0
     for parametros in ir["parametros"]:
+        if parametros["prueba"]:
+            de_prueba += 1
+            continue
         impuesto = parametros["impuesto"]
         por_impuesto[impuesto] = por_impuesto.get(impuesto, 0) + 1
     por_tipo: dict[str, int] = {}
@@ -1399,7 +1414,8 @@ def _resumen(ir: dict) -> dict:
     return {
         "modulos": len(ir["meta"]["modulos_leidos"]),
         "escalas": len(ir["escalas"]),
-        "parametrizaciones": len(ir["parametros"]),
+        "parametrizaciones": len(ir["parametros"]) - de_prueba,
+        "parametrizaciones_de_prueba": de_prueba,
         "parametrizaciones_por_impuesto": por_impuesto,
         "ccaa_irpf": len(comunidades_irpf),
         "ccaa_irpf_slugs": comunidades_irpf,
@@ -1525,7 +1541,8 @@ def avisos_planner(ir: dict, ccaa: str | None = None, impuesto: str | None = Non
             "campos": parametros["campos"],
         }
         for parametros in ir["parametros"]
-        if casa_ccaa(
+        if not parametros["prueba"]
+        and casa_ccaa(
             {
                 "ccaa": parametros["comunidad"],
                 "ccaa_mencionadas": comunidades_en_texto(
