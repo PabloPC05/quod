@@ -1,0 +1,89 @@
+{
+  "ticket_id": "W2-EX-11",
+  "role": "coder",
+  "module": "Extremadura_patronage_donations_deduction",
+  "thresholds_verified": [
+    "$500.00",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "11 quinquies.3",
+      "summary": "Los 500 euros son un único tope conjunto para la suma de la deducción cultural y la de patrocinio deportivo, no 500 euros por cada base: el precepto habla de «el importe máximo de las deducciones» en singular y el Manual práctico de Renta 2025 lo explicita («Se trata de un límite máximo conjunto para las 2 deducciones anteriores»). Entra con `Money.min` sobre la deducción ya calculada.",
+      "adr": null
+    },
+    {
+      "article": "11 quinquies.1 y 2",
+      "summary": "Los dos apartados conceden el mismo 20 por 100, así que el coeficiente es único y se aplica a la suma de las dos bases; las dos bases llegan ya calificadas por el llamador (actividad de la entidad, domicilio fiscal en Extremadura, dedicación habitual del deportista) como hechos acreditados.",
+      "adr": "003"
+    },
+    {
+      "article": "11 quinquies.1 y 2",
+      "summary": "Redondeo único: el 20 por 100 se compone en `decimal` sobre la base ya sumada y se convierte a `money` una sola vez con `$1.00 *`; no hay dos productos ni divisiones encadenados sobre `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "11 quinquies.1 y 2",
+      "summary": "Suelo en `$0` en cada sumando y en el total: una donación negativa (clase `negative_money`) se acota en `$0` antes de sumar, de modo que no resta de la otra base ni produce una deducción negativa.",
+      "adr": "003"
+    },
+    {
+      "article": "11 quinquies.4 y 5",
+      "summary": "Los requisitos de forma del apartado 4 y las exclusiones de socios, partícipes y familiares del apartado 5 entran como un único hecho booleano del llamador: regla base de importe `$0` y concesión como excepción positiva, sin ningún `not` en `under condition`.",
+      "adr": null
+    },
+    {
+      "article": "11 quinquies.6",
+      "summary": "La comunicación de las donaciones percibidas a la Consejería competente en materia de Hacienda es una obligación formal de la entidad donataria y no del contribuyente, así que no se modela ni entra como entrada del scope.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "11 quinquies.3",
+      "summary": "El precepto limita la deducción «por contribuyente» y el Manual la llama «límite máximo conjunto para las 2 deducciones anteriores», pero ninguno aclara si en tributación conjunta el techo es de 500 euros por declaración o de 500 euros por cada contribuyente con derecho. El scope publica el importe de un contribuyente —con su propio tope de 500 euros— y el llamador decide si agrega o no los de los demás, de modo que el modelo no fija la lectura.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_extremadura_patronage_donations_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_extremadura_patronage_donations_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 32.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/extremadura/extremadura_patronage_donations_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.15
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.08
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-EX-11 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.1
+    }
+  ]
+}
