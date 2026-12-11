@@ -11834,6 +11834,2476 @@
       ],
       "catala_metadata": "declaration scope ValenciaValencianLanguageDonationsDeduction:\n  # Art. 4.Uno.r): «el 20 por ciento para los primeros 250 euros y el 25 por ciento para el resto\n  # del importe de las donaciones de importes dinerarios ... en favor de las siguientes\n  # entidades» que fomentan el valenciano.\n  input donation_amount content money\n  input donations_base_limit content money\n  internal deductible_donation content money\n  internal first_bracket_amount content decimal\n  internal remaining_bracket_amount content decimal\n  output valencian_language_donations_deduction content money\n\ndeclaration scope ValenciaCulturalPatronageDonationsDeduction:\n  # Art. 4.Uno.s).1: «una deducción del 25 por ciento de las cuantías en que se valoren las\n  # donaciones o los préstamos de uso o comodato efectuadas a proyectos o actividades culturales,\n  # científicas o deportivas no profesionales declarados o considerados de interés social».\n  input donation_or_loan_value content money\n  # «No obstante, en el caso de que el contribuyente se aplique la deducción prevista en la letra\n  # a) del apartado 3 del artículo 68 de la Ley 35/2006 ... los primeros 250 euros del valor de la\n  # donación disfrutarán de una deducción del 20 por ciento».\n  input state_article_68_3_a_deduction_applied content boolean\n  # Número 3: «El valor determinado de acuerdo con lo dispuesto en el apartado anterior, tendrá\n  # como límite máximo el valor normal en el mercado del bien o derecho transmitido».\n  input arms_length_market_value content money\n  input donations_base_limit content money\n  internal deductible_value content money\n  internal first_bracket_amount content decimal\n  internal remaining_bracket_amount content decimal\n  output cultural_patronage_donations_deduction content money\n\ndeclaration scope ValenciaDonationsBaseLimit:\n  # Art. 4.Dos, segundo inciso: «la base de las deducciones a las que se refieren los números 2 y\n  # 3 de la letra q, la letra r y la letra s del citado apartado uno no podrá superar el 30 por\n  # cien de la base liquidable del contribuyente».\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  internal combined_taxable_base content decimal\n  output donations_base_limit content money\n",
       "catala_metadata_sha256": "52380d8a5374df8830b9745fee9124b01d4670e363dc2f044e5a90b00c4bb6ea"
+    },
+    {
+      "id": "W2-AS-01",
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-AS-02",
+        "W2-AS-03",
+        "W2-AS-04"
+      ],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Escala autonómica: cuota íntegra de la base general y del ahorro (arts. 2, LIRPF 74 y 76)",
+      "module_name": "Asturias_scale",
+      "articles": [
+        "Asturias 2",
+        "LIRPF 74",
+        "LIRPF 76"
+      ],
+      "module_header": "> Module Asturias_scale\n> Using Fiscal_types\n> Using Fiscal_math",
+      "source_lines": {
+        "escala_autonomica_art_2": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:172-190",
+        "minimo_del_contribuyente_art_2_bis": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:195-201",
+        "escala_autonomica_art_74": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2634-2654",
+        "anualidades_art_75": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2656-2666",
+        "escala_ahorro_art_76": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2679-2697",
+        "minimo_art_56_2": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2104-2110"
+      },
+      "scopes": [
+        "AsturiasMinimumAllocation",
+        "AsturiasGeneralScale",
+        "AsturiasSavingsScale",
+        "AsturiasGrossTax"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$12,450.00",
+        "$5,257.20",
+        "$17,707.20",
+        "$15,300.00",
+        "$33,007.20",
+        "$20,400.00",
+        "$53,407.20",
+        "$16,592.80",
+        "$70,000.00",
+        "$20,000.00",
+        "$90,000.00",
+        "$85,000.00",
+        "$175,000.00",
+        "$6,000.00",
+        "$50,000.00",
+        "$200,000.00",
+        "$300,000.00",
+        "$44,000.00",
+        "$150,000.00",
+        "$100,000.00",
+        "9,00 %",
+        "12,00 %",
+        "14,00 %",
+        "19,20 %",
+        "21,50 %",
+        "22,50 %",
+        "25,00 %",
+        "26,00 %",
+        "9,5 %",
+        "10,5 %",
+        "11,5 %",
+        "13,5 %",
+        "15 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 2, primer tramo («Base liquidable – Hasta euros» 0,00) y art. 76.1.º LIRPF",
+        "$12,450.00": "art. 2, tramo 1: «Base liquidable – Hasta euros» y «Resto base liquidable – Hasta euros»",
+        "$5,257.20": "art. 2, tramo 2: «Resto base liquidable – Hasta euros»",
+        "$17,707.20": "art. 2, tramo 2: «Base liquidable – Hasta euros»",
+        "$15,300.00": "art. 2, tramo 3: «Resto base liquidable – Hasta euros»",
+        "$33,007.20": "art. 2, tramo 3: «Base liquidable – Hasta euros»",
+        "$20,400.00": "art. 2, tramo 4: «Resto base liquidable – Hasta euros»",
+        "$53,407.20": "art. 2, tramo 4: «Base liquidable – Hasta euros»",
+        "$16,592.80": "art. 2, tramo 5: «Resto base liquidable – Hasta euros»",
+        "$70,000.00": "art. 2, tramo 5: «Base liquidable – Hasta euros»",
+        "$20,000.00": "art. 2, tramo 6: «Resto base liquidable – Hasta euros»",
+        "$90,000.00": "art. 2, tramo 6: «Base liquidable – Hasta euros»",
+        "$85,000.00": "art. 2, tramo 7: «Resto base liquidable – Hasta euros»",
+        "$175,000.00": "art. 2, tramo 7: «Base liquidable – Hasta euros»",
+        "$6,000.00": "art. 76.1.º LIRPF, tramo 1: «Resto base liquidable del ahorro»",
+        "$50,000.00": "art. 76.1.º LIRPF, tramo 2: «Base liquidable del ahorro – Hasta euros»",
+        "$200,000.00": "art. 76.1.º LIRPF, tramo 3",
+        "$300,000.00": "art. 76.1.º LIRPF, tramo 4",
+        "$44,000.00": "art. 76.1.º LIRPF, tramo 2: «Resto base liquidable del ahorro»",
+        "$150,000.00": "art. 76.1.º LIRPF, tramo 3: «Resto»",
+        "$100,000.00": "art. 76.1.º LIRPF, tramo 4: «Resto»",
+        "9,00 %": "art. 2, tramo 1: «Tipo aplicable – Porcentaje»",
+        "12,00 %": "art. 2, tramo 2",
+        "14,00 %": "art. 2, tramo 3",
+        "19,20 %": "art. 2, tramo 4",
+        "21,50 %": "art. 2, tramo 5",
+        "22,50 %": "art. 2, tramo 6",
+        "25,00 %": "art. 2, tramo 7",
+        "26,00 %": "art. 2, tramo 8 («En adelante»)",
+        "9,5 %": "art. 76.1.º LIRPF, tramo 1",
+        "10,5 %": "art. 76.1.º LIRPF, tramo 2",
+        "11,5 %": "art. 76.1.º LIRPF, tramo 3",
+        "13,5 %": "art. 76.1.º LIRPF, tramo 4",
+        "15 %": "art. 76.1.º LIRPF, tramo 5 («En adelante»)"
+      },
+      "fixed_amounts": [
+        "$1,980.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasMinimumAllocation",
+          "name": "regional_minimum_in_general_base",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasMinimumAllocation",
+          "name": "regional_minimum_in_savings_base",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasGeneralScale",
+          "name": "regional_general_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "AsturiasGeneralScale",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasGeneralScale",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "AsturiasSavingsScale",
+          "name": "regional_savings_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "AsturiasSavingsScale",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasGrossTax",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasGrossTax",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasGrossTax",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasGrossTax",
+          "name": "regional_gross_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasMinimumAllocation",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "AsturiasMinimumAllocation",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "AsturiasGeneralScale",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "AsturiasSavingsScale",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "AsturiasGrossTax",
+          "name": "regional_taxpayer_minimum",
+          "type": "money",
+          "from": "W2-AS-02",
+          "from_scope": "AsturiasTaxpayerMinimum",
+          "from_name": "regional_taxpayer_minimum"
+        },
+        {
+          "scope": "AsturiasGrossTax",
+          "name": "regional_ascendants_minimum",
+          "type": "money",
+          "from": "W2-AS-02",
+          "from_scope": "AsturiasAscendantsMinimum",
+          "from_name": "regional_ascendants_allowance"
+        },
+        {
+          "scope": "AsturiasGrossTax",
+          "name": "regional_descendants_minimum",
+          "type": "money",
+          "from": "W2-AS-03",
+          "from_scope": "AsturiasDescendantsMinimum",
+          "from_name": "regional_descendants_allowance"
+        },
+        {
+          "scope": "AsturiasGrossTax",
+          "name": "regional_disability_minimum",
+          "type": "money",
+          "from": "W2-AS-04",
+          "from_scope": "AsturiasDisabilityMinimum",
+          "from_name": "regional_disability_allowance"
+        },
+        {
+          "scope": "AsturiasGeneralScale",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "AsturiasGeneralScale",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        }
+      ],
+      "notes": [
+        "Copia literal de la tabla del art. 2, con sus cuatro columnas, en la redacción del art. único.1 de la Ley 3/2025, de 19 de noviembre (efectos 1-1-2026). El límite de cada tramo pertenece al tramo inferior y la columna «Cuota íntegra» cierra al céntimo: 12.450,00 × 9,00 % = 1.120,50; 5.257,20 × 12,00 % = 630,864 y 1.120,50 + 630,864 = 1.751,364; 15.300,00 × 14,00 % = 2.142,00 y 1.751,364 + 2.142,00 = 3.893,364; 20.400,00 × 19,20 % = 3.916,80 y 3.893,364 + 3.916,80 = 7.810,164; 16.592,80 × 21,50 % = 3.567,452 y 7.810,164 + 3.567,452 = 11.377,616; 20.000,00 × 22,50 % = 4.500,00 y 11.377,616 + 4.500,00 = 15.877,616; 85.000,00 × 25,00 % = 21.250,00 y 15.877,616 + 21.250,00 = 37.127,616. Es la prueba aritmética de ADR 003 §1.2 y la duda D-AS-07.",
+        "Dos tramos del art. 2 tienen una cuota acumulada con fracción de céntimo (5.257,20 × 12,00 % = 630,864 y 16.592,80 × 21,50 % = 3.567,452), de modo que la columna del BOE solo cierra con el cálculo acumulado exacto: desde 70.000 euros, la suma de los tramos redondeados uno a uno da 11.377,61 y el BOE publica 11.377,62. El ADR 007 §5 lo resuelve a favor del cálculo por tramos de `Fiscal_math.ProgressiveScale`: la cuota de la escala es 11.377,61 y el Oracle no puede deducir el caso de la columna publicada. La divergencia de un céntimo aparece en cualquier base en la que se acumulen fracciones (20.000,00 → 2.072,35 frente a 2.072,36) y desaparece en los límites exactos hasta 53.407,20.",
+        "La escala del ahorro no es competencia de la Comunidad Autónoma: el art. 2 solo fija la escala de la base liquidable general, así que se transcribe la del art. 76.1.º LIRPF del texto estatal fijado (6.000 / 50.000 / 200.000 / 300.000 y 9,5 / 10,5 / 11,5 / 13,5 / 15), modulada por la parte del mínimo autonómico que corresponde a la base del ahorro (art. 56.2 LIRPF). Su columna también cierra: 6.000 × 9,5 % = 570,00; 44.000 × 10,5 % = 4.620,00 y 570,00 + 4.620,00 = 5.190,00; 150.000 × 11,5 % = 17.250,00 y 5.190,00 + 17.250,00 = 22.440,00; 100.000 × 13,5 % = 13.500,00 y 22.440,00 + 13.500,00 = 35.940,00.",
+        "Ningún tipo de escala propio: la tabla se declara como `list of Fiscal_math.ScaleBracket` y se aplica con `Fiscal_math.ProgressiveScale`, sin reimplementar la aritmética (AGENTS.md §5 y `docs/GLOSSARY.md` § Aritmética fiscal).",
+        "La cuota íntegra autonómica de la base general es «escala(base) − escala(parte de la base correspondiente al mínimo autonómico)» (art. 74.1.1.º y 2.º LIRPF), el mismo esquema que el art. 63.1 estatal ya modelado en `State_gross_tax.StateGeneralScale` (W1-15).",
+        "`AsturiasGrossTax` suma los cuatro mínimos autonómicos que publican W2-AS-02, W2-AS-03 y W2-AS-04 —la misma suma que el art. 56.3 LIRPF hace con los estatales— y publica `regional_personal_and_family_allowance`, que el cierre W2-AS-20 consume para el ajuste del art. 56.3. La estructura es la de `MadridGrossTax` (W2-M-01).",
+        "El art. 75 LIRPF (anualidades por alimentos) es la versión autonómica del art. 64 estatal: escala aplicada por separado a las anualidades y al resto de la base, mínimo incrementado en 1.980 euros anuales y suelo en $0 «sin que pueda resultar negativa como consecuencia de tal minoración». Se calca la estructura ya auditada de `StateGeneralScale`.",
+        "Precondición del llamador: `general_taxable_base` y `savings_taxable_base` pueden ser negativas (arts. 48.a y 50.3 LIRPF) y la escala se aplica a la parte positiva; el contrato de `AsturiasMinimumAllocation` documenta ese caso, igual que `StateGrossTax.minimum_in_general_base`."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_scale_oracle.catala_en.md",
+      "scope_count": 4,
+      "catala_metadata": "declaration scope AsturiasMinimumAllocation:\n  # Art. 56.2 LIRPF, aplicado al mínimo personal y familiar autonómico modulado por el\n  # art. 56.3: el mínimo forma parte primero de la base liquidable general y, por el resto,\n  # de la del ahorro (el párrafo tercero es el caso de base general cero).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Arts. 2 bis a 2 quinquies del Decreto Legislativo 2/2014: mínimo personal y familiar\n  # autonómico, que es la suma de los cuatro mínimos que publican W2-AS-02, W2-AS-03 y\n  # W2-AS-04 con las cuantías de la Ley 3/2025 (efectos 1-1-2026).\n  input regional_personal_and_family_allowance content money\n  internal minimum_not_in_general_base content money\n  output regional_minimum_in_general_base content money\n  output regional_minimum_in_savings_base content money\n\ndeclaration scope AsturiasGeneralScale:\n  # Art. 2 del Decreto Legislativo 2/2014: escala autonómica de la base liquidable general,\n  # en la redacción del art. único.1 de la Ley 3/2025, de 19 de noviembre (efectos\n  # 1-1-2026). Art. 74.1.1.º LIRPF: se aplican los tipos aprobados por la Comunidad.\n  input general_taxable_base content money\n  # Arts. 2 bis a 2 quinquies: mínimo personal y familiar autonómico total.\n  input regional_personal_and_family_allowance content money\n  # Art. 74.1.2.º LIRPF: parte de la base liquidable general correspondiente al mínimo.\n  input regional_minimum_in_general_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k) y derecho de\n  # los hijos al mínimo por descendientes del art. 58.\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  # Art. 75 LIRPF: «incrementado en 1.980 euros anuales».\n  internal food_annuities_allowance_increase content money\n  internal art_75_minimum_subtraction_base content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  food_annuities_scale scope Fiscal_math.ProgressiveScale\n  remaining_general_base_scale scope Fiscal_math.ProgressiveScale\n  art_75_minimum_scale scope Fiscal_math.ProgressiveScale\n  # La cuota es la resta de dos importes de escala: dos importes legales ya redondeados al\n  # céntimo por `Fiscal_math.ProgressiveScale`, sin cadena en `decimal` (ADR 003 §3.c.2).\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output regional_general_gross_tax content money\n  # Art. 74.2 LIRPF: tipo medio de gravamen general autonómico, «se expresará con dos\n  # decimales»; se devuelve como fracción en [0, 1] (ADR 003 §3.e.2) y `Absent` si la base\n  # liquidable general es cero (ADR 003 §3.e.4).\n  output regional_general_average_tax_rate content optional of decimal\n\ndeclaration scope AsturiasSavingsScale:\n  # Art. 76 LIRPF: la escala del ahorro no es competencia autonómica —el art. 2 del\n  # Decreto Legislativo 2/2014 solo fija la escala de la base general—; se aplica la del\n  # texto estatal fijado, modulada por el mínimo del art. 56.3.\n  input savings_taxable_base content money\n  # Art. 56.2 y 76.2.º LIRPF: parte de la base liquidable del ahorro correspondiente al\n  # mínimo autonómico.\n  input regional_minimum_in_savings_base content money\n  internal regional_savings_scale_tax content money\n  internal regional_savings_minimum_tax content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  output regional_savings_scale content list of Fiscal_math.ScaleBracket\n  output regional_savings_gross_tax content money\n\ndeclaration scope AsturiasGrossTax:\n  # Art. 73 LIRPF: «La cuota íntegra autonómica del Impuesto será la suma de las cuantías\n  # resultantes de aplicar los tipos de gravamen, a los que se refieren los artículos 74 y\n  # 76 de esta Ley, a la base liquidable general y del ahorro, respectivamente».\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Arts. 2 bis a 2 quinquies del Decreto Legislativo 2/2014: los cuatro mínimos\n  # autonómicos, la misma suma que el art. 56.3 LIRPF hace con los estatales.\n  input regional_taxpayer_minimum content money\n  input regional_ascendants_minimum content money\n  input regional_descendants_minimum content money\n  input regional_disability_minimum content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  minimum_allocation_scope scope AsturiasMinimumAllocation\n  general_scale_scope scope AsturiasGeneralScale\n  savings_scale_scope scope AsturiasSavingsScale\n  # Parte de cada base que corresponde al mínimo autonómico (art. 56.2), tal como la\n  # reparte `AsturiasMinimumAllocation`, para alimentar las dos escalas.\n  internal regional_minimum_in_general_base content money\n  internal regional_minimum_in_savings_base content money\n  output regional_personal_and_family_allowance content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money",
+      "catala_metadata_sha256": "b2e4351041a8d74a211ef20dd6050ae1d3c574108fddc83d42851dd696701598",
+      "additional_articles": [
+        "LIRPF 56.2",
+        "LIRPF 56.3",
+        "LIRPF 73",
+        "LIRPF 75"
+      ]
+    },
+    {
+      "id": "W2-AS-15",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Emancipación de jóvenes y gastos vitales de los contribuyentes de hasta 35 años (arts. 14 terdecies y 14 sexdecies)",
+      "module_name": "Asturias_emancipation_and_vital_expenses_deductions",
+      "articles": [
+        "Asturias 14 terdecies",
+        "Asturias 14 sexdecies"
+      ],
+      "module_header": "> Module Asturias_emancipation_and_vital_expenses_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "emancipacion_art_14_terdecies": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:737-749",
+        "gastos_vitales_art_14_sexdecies": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:765-791"
+      },
+      "scopes": [
+        "AsturiasEmancipationDeduction",
+        "AsturiasVitalExpensesDeduction"
+      ],
+      "boundary_thresholds": [
+        "$1,000.00",
+        "$35,000.00",
+        "$45,000.00",
+        "$28,000.00",
+        "$2,000.00",
+        "$1,500.00",
+        "25 años",
+        "26 años",
+        "30 años",
+        "35 años",
+        "36 años"
+      ],
+      "threshold_articles": {
+        "$1,000.00": "art. 14 terdecies.1: «podrán aplicar una deducción de hasta 1.000 euros»",
+        "$35,000.00": "art. 14 terdecies.4: base imponible en tributación individual",
+        "$45,000.00": "art. 14 terdecies.4: base imponible en tributación conjunta",
+        "$28,000.00": "art. 14 sexdecies.1: «cuya base imponible no resulte superior a 28.000 euros anuales»",
+        "$2,000.00": "art. 14 sexdecies.2: importe máximo para los contribuyentes de hasta 25 años",
+        "$1,500.00": "art. 14 sexdecies.2: importe máximo entre 26 y 30 años",
+        "25 años": "art. 14 sexdecies.2: «2.000 euros para los contribuyentes de hasta 25 años»",
+        "26 años": "art. 14 sexdecies.2: «entre los 26 y los 30 años»",
+        "30 años": "art. 14 sexdecies.2: «entre los 26 y los 30 años» y «entre los 30 y los 35 años»",
+        "35 años": "art. 14 sexdecies.1 y .2 («de hasta 35 años» y «entre los 30 y los 35 años») y art. 14 terdecies.1 («jóvenes de hasta 35 años»)",
+        "36 años": "art. 14 terdecies en la lectura del Manual práctico de Renta 2025: la deducción se aplica en el ejercicio en que se cumplen los 36 años si la emancipación y los gastos son anteriores"
+      },
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasEmancipationDeduction",
+          "name": "emancipation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasVitalExpensesDeduction",
+          "name": "vital_expenses_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasEmancipationDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AsturiasEmancipationDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AsturiasVitalExpensesDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AsturiasVitalExpensesDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AsturiasEmancipationDeduction",
+          "name": "taxpayer_age_at_emancipation",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Edad cumplida del contribuyente a la fecha de la emancipación, calculada con `Fiscal_types.CompletedAge`. El Manual práctico de Renta 2025 precisa que la deducción se aplica en el ejercicio en que se cumplen los 36 años si la emancipación y los gastos son anteriores: por eso la edad se mide a la emancipación y no al devengo."
+        },
+        {
+          "scope": "AsturiasEmancipationDeduction",
+          "name": "emancipation_expenses",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Gastos directamente vinculados a la emancipación del ejercicio (mobiliario, transporte, arrendamiento o adquisición de vivienda), según el art. 14 terdecies.2 y la precisión del Manual práctico de Renta 2025."
+        },
+        {
+          "scope": "AsturiasEmancipationDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12)."
+        },
+        {
+          "scope": "AsturiasVitalExpensesDeduction",
+          "name": "youngest_completed_age_in_period",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Menor edad cumplida del contribuyente durante el período impositivo, que satisface las dos precisiones del Manual práctico de Renta 2025: el requisito de edad se refiere a la fecha del hecho y quien atraviesa dos tramos aplica el importe máximo de mayor cuantía."
+        },
+        {
+          "scope": "AsturiasVitalExpensesDeduction",
+          "name": "vital_expenses",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cantidades satisfechas por los gastos de las letras a) a f) del art. 14 sexdecies.1: vivienda y suministros, educativos, transporte y movilidad, tecnología, deportivos y culturales."
+        }
+      ],
+      "notes": [
+        "El art. 14 terdecies y el art. 14 sexdecies son las dos deducciones por edad del contribuyente joven, con la base imponible como umbral y un importe máximo por tramos o por contribuyente: el bloque homogéneo de AGENTS.md §5.3.",
+        "El art. 14 terdecies solo dice «una deducción de hasta 1.000 euros»: el Manual práctico de Renta 2025 concreta que es el 100 por cien de los gastos con máximo de 1.000 euros por contribuyente. Se congela la lectura del Manual (duda D-AS-05) porque sin ella el scope no tiene base que aplicar.",
+        "El art. 14 sexdecies.2 solapa el tramo de 30 años («entre los 26 y los 30» y «entre los 30 y los 35») y no dice qué pasa si el contribuyente cambia de tramo dentro del ejercicio. El Manual práctico de Renta 2025 resuelve las dos cosas: los tramos son 26-30 y 31-35, y quien está en dos tramos aplica el importe mayor. El scope lo recibe como la menor edad cumplida del período (duda D-AS-04).",
+        "El umbral de 28.000 euros del art. 14 sexdecies.1 no distingue entre tributación individual y conjunta. El Manual práctico de Renta 2025 sí lo concreta: mide «la suma de las bases imponibles general y del ahorro, casillas [0435] y [0460] de la declaración», de modo que es un umbral único por declaración, y su tope de deducción en conjunta se aplica a cada contribuyente (ADR 007 §7).",
+        "El Manual práctico de Renta 2025, «Por emancipación de jóvenes de hasta 35 años de edad», confirma el 100 por cien de los gastos, el máximo de 1.000 euros por contribuyente, los umbrales de 35.000 / 45.000 euros y que la deducción se aplica una única vez en el ejercicio de la primera emancipación; «Por los gastos vitales en que incurran los contribuyentes de hasta 35 años» confirma los tres tramos y precisa que el límite en conjunta se aplica a cada contribuyente y no por declaración."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_emancipation_and_vital_expenses_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_emancipation_and_vital_expenses_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_emancipation_and_vital_expenses_deductions_oracle.catala_en.md",
+      "scope_count": 2,
+      "catala_metadata": "declaration scope AsturiasEmancipationDeduction:\n  # Art. 14 terdecies.1: los contribuyentes de hasta 35 años que se emancipen durante el\n  # ejercicio pueden aplicar una deducción de hasta 1.000 euros. El Manual práctico de Renta\n  # 2025 concreta la lectura: es el 100 por ciento de los gastos directamente vinculados a\n  # la emancipación —mobiliario, transporte, arrendamiento o adquisición de vivienda—, con\n  # un importe máximo de 1.000 euros por contribuyente, y se aplica también en el ejercicio\n  # en que se cumplen los 36 años si la emancipación y los gastos son anteriores al\n  # cumplimiento de esa edad, de modo que la condición de edad se mide a la fecha de la\n  # emancipación (`taxpayer_age_at_emancipation`). Art. 14 terdecies.3: se aplica una única\n  # vez, en el ejercicio de la primera emancipación. Art. 14 terdecies.4: base imponible no\n  # superior a 35.000 euros en individual ni a 45.000 en conjunta.\n  input emancipation_expenses content money\n  input taxpayer_age_at_emancipation content integer\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal annual_cap content money\n  output emancipation_deduction content money\n\ndeclaration scope AsturiasVitalExpensesDeduction:\n  # Art. 14 sexdecies.1: el importe de las cantidades satisfechas en el ejercicio en\n  # concepto de gastos de vivienda y suministros, educativos, de transporte y movilidad, en\n  # tecnología, deportivos y culturales, para los contribuyentes de hasta 35 años cuya base\n  # imponible no resulte superior a 28.000 euros anuales. Art. 14 sexdecies.2: el importe\n  # máximo es de 2.000 euros hasta 25 años, 1.500 entre 26 y 30 años y 1.000 entre 30 y 35\n  # años. El Manual práctico de Renta 2025 resuelve el solape del tramo de 30 años y la\n  # movilidad de tramos dentro del ejercicio: el requisito de edad se refiere a la fecha del\n  # hecho que da derecho a la deducción, quien se encuentre en dos tramos durante el\n  # ejercicio aplica el importe máximo de mayor cuantía y en tributación conjunta el límite\n  # se aplica a cada contribuyente y no por declaración. Las tres precisiones se satisfacen\n  # recibiendo la menor edad cumplida del contribuyente en el período.\n  input vital_expenses content money\n  input youngest_completed_age_in_period content integer\n  input general_tax_base content money\n  input savings_tax_base content money\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  output vital_expenses_deduction content money",
+      "catala_metadata_sha256": "133e7b8c6c5d2f59f5d4c96b1e93663c87d0f046c3dfc6c1441c29ee146918f9"
+    },
+    {
+      "id": "W2-AS-16",
+      "batch": "W2-A",
+      "depends_on": [],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Ayudas a enfermos de ELA y gastos de la enfermedad celíaca (arts. 14 quaterdecies y 14 novodecies)",
+      "module_name": "Asturias_subsidy_and_celiac_deductions",
+      "articles": [
+        "Asturias 14 quaterdecies",
+        "Asturias 14 novodecies"
+      ],
+      "module_header": "> Module Asturias_subsidy_and_celiac_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "ayudas_ela_art_14_quaterdecies": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:751-755",
+        "enfermedad_celiaca_art_14_novodecies": "sources/ccaa/2026/asturias/BOE-A-2015-945.md:827-845"
+      },
+      "scopes": [
+        "AsturiasAlsSubsidyDeduction",
+        "AsturiasCeliacDeduction"
+      ],
+      "boundary_thresholds": [
+        "$35,000.00",
+        "$45,000.00"
+      ],
+      "threshold_articles": {
+        "$35,000.00": "art. 14 novodecies.5: base imponible en tributación individual",
+        "$45,000.00": "art. 14 novodecies.5: base imponible en tributación conjunta"
+      },
+      "fixed_amounts": [
+        "$100.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasAlsSubsidyDeduction",
+          "name": "als_subsidy_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasCeliacDeduction",
+          "name": "celiac_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasAlsSubsidyDeduction",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal",
+          "from": "W2-AS-01",
+          "from_scope": "AsturiasGeneralScale",
+          "from_name": "regional_general_average_tax_rate"
+        },
+        {
+          "scope": "AsturiasCeliacDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "AsturiasCeliacDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "AsturiasAlsSubsidyDeduction",
+          "name": "subsidy_integrated_in_general_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Importe de la subvención o ayuda del Principado a enfermos de esclerosis lateral amiotrófica integrado en la base imponible general, que es el alcance del art. 14 quaterdecies."
+        },
+        {
+          "scope": "AsturiasCeliacDeduction",
+          "name": "celiac_family_members",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Personas de la unidad familiar del art. 14 novodecies.2 con enfermedad celíaca diagnosticada: el contribuyente, su cónyuge en declaración conjunta y quienes generen derecho al mínimo por ascendientes o descendientes. El informe médico oficial del apartado 4 lo acredita el llamador."
+        },
+        {
+          "scope": "AsturiasCeliacDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12): el cónyuge solo computa en la conjunta (art. 14 novodecies.2)."
+        }
+      ],
+      "notes": [
+        "Los dos artículos son deducciones que dependen de una magnitud o de una persona ajena al gasto: la subvención integrada en la base y el número de miembros celíacos. Solo comparten estructura de cierre —importe acotado y suelo—, pero el bloque homogéneo mínimo de AGENTS.md §5.3 los agrupa y el ticket queda pequeño y revisable.",
+        "El art. 14 quaterdecies remite a «los tipos medios de gravamen» en plural. El art. 2 no aprueba escala para la base del ahorro, así que el único tipo medio autonómico propio es el general del art. 74.2 LIRPF que publica `Asturias_scale`; se aplica como fracción en [0, 1] y `Absent` cuando la base liquidable general es cero (ADR 003 §3.e.2 y §3.e.4). Es la lectura que ADR 005 §9 fijó para el art. 612-13 de Cataluña.",
+        "El art. 14 novodecies.3 prorratea el importe máximo por partes iguales entre los contribuyentes con derecho por los mismos ascendientes o descendientes; el Manual práctico de Renta 2025 lo repite sin añadir nada. El límite de 100 euros es por persona diagnosticada, no por declaración.",
+        "El Manual práctico de Renta 2025, «Por la obtención de ayudas o subvenciones otorgadas por el Principado de Asturias a enfermos de Esclerosis Lateral Amiotrófica», confirma la fórmula sin ejemplo numérico, y «Por gastos derivados de la enfermedad celíaca diagnosticada» confirma los 100 euros por persona, la composición de la unidad familiar y el prorrateo, y añade el requisito de que el contribuyente satisfaga de forma efectiva los gastos.",
+        "El art. 14 nonies (ayudas COVID) no está en este ticket: el Tribunal Constitucional lo declaró inconstitucional y nulo (STC 21/2022) y queda fuera del fragmento (`out_of_scope`)."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_subsidy_and_celiac_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_subsidy_and_celiac_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_subsidy_and_celiac_deductions_oracle.catala_en.md",
+      "scope_count": 2,
+      "catala_metadata": "declaration scope AsturiasAlsSubsidyDeduction:\n  # Art. 14 quaterdecies: cuando el contribuyente haya integrado en la base imponible\n  # general una subvención o ayuda pública del Principado a enfermos de esclerosis lateral\n  # amiotrófica, la deducción es el importe que resulte de aplicar los tipos medios de\n  # gravamen a la cuantía que se integre en la base liquidable.\n  # El art. 2 no aprueba escala para la base del ahorro, así que el tipo medio que se aplica\n  # es el general autonómico del art. 74.2 LIRPF que publica W2-AS-01, devuelto como\n  # fracción en [0, 1] y `Absent` si la base liquidable general es cero (ADR 003 §3.e.2 y\n  # §3.e.4). Lectura de precedente: ADR 005 §9 para el art. 612-13 de Cataluña.\n  input subsidy_integrated_in_general_base content money\n  input regional_general_average_tax_rate content optional of decimal\n  internal applicable_rate content decimal\n  output als_subsidy_deduction content money\n\ndeclaration scope AsturiasCeliacDeduction:\n  # Art. 14 novodecies.1: 100 euros por los gastos asociados a la enfermedad celíaca\n  # diagnosticada por cada miembro de la unidad familiar diagnosticado. Art. 14\n  # novodecies.2: a estos efectos son miembros de la unidad familiar el propio\n  # contribuyente, su cónyuge en los casos de declaración conjunta y las personas que\n  # generen derecho al mínimo por ascendientes o descendientes de la normativa estatal.\n  # Art. 14 novodecies.3: prorrateo por partes iguales entre los contribuyentes con derecho\n  # por los mismos ascendientes o descendientes. Art. 14 novodecies.5: base imponible no\n  # superior a 35.000 euros en individual ni a 45.000 en conjunta.\n  input celiac_family_members content integer\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal sharing_share content decimal\n  output celiac_deduction content money",
+      "catala_metadata_sha256": "e8b08b1a517ae9d024ed006fb8f2cf1f35e2f6f4bf30f70cede192f051e70680"
+    },
+    {
+      "id": "W2-CV-19",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_electric_vehicle_deduction",
+      "title": "Deducción por adquisición de vehículos eléctricos nuevos (art. 4.Uno.y)",
+      "articles": [
+        "Valencia 4.Uno.y"
+      ],
+      "additional_articles": [
+        "Valencia 4.Cuatro",
+        "Valencia 4.Cinco"
+      ],
+      "module_header": "> Module Valencia_electric_vehicle_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "vehiculos_nuevos": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:632-636"
+      },
+      "scopes": [
+        "ValenciaElectricVehicleDeduction"
+      ],
+      "boundary_thresholds": [
+        "10 %"
+      ],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_electric_vehicle_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_electric_vehicle_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_electric_vehicle_deduction_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaElectricVehicleDeduction",
+          "name": "electric_vehicle_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaElectricVehicleDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaElectricVehicleDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        }
+      ],
+      "rounding_notes": [
+        "La base máxima (importe subvencionable + 10 %) se calcula en `decimal` y el 10 % de la cantidades destinadas se aplica sobre la base acotada, con un único redondeo final (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "La base máxima NO es una cifra del BOE: es «el importe máximo subvencionable para cada tipo de vehículo, de acuerdo con la mencionada Orden 5/2020 ... incrementado en un 10 %». Entra como dato del llamador y el fragmento no inventa el importe por tipo de vehículo.",
+        "«Por periodo impositivo cada contribuyente podrá deducirse las cantidades destinadas a la adquisición de un único vehículo»: el tope es por contribuyente y ejercicio, y una segunda adquisición en el mismo período no da derecho a una segunda deducción.",
+        "La parte financiada con subvenciones o ayudas públicas se excluye de la base."
+      ],
+      "catala_metadata": "declaration scope ValenciaElectricVehicleDeduction:\n  # Art. 4.Uno.y): «El 10 % de las cantidades destinadas por el contribuyente durante el periodo\n  # impositivo a la adquisición de vehículos nuevos pertenecientes a las categorías incluidas en\n  # la Orden 5/2020, de 8 de junio».\n  input vehicle_amount content money\n  # «La base máxima de la deducción estará constituida por el importe máximo subvencionable para\n  # cada tipo de vehículo, de acuerdo con la mencionada Orden 5/2020 ... incrementado en un 10 %,\n  # del que se excluirá la parte de la adquisición financiada con subvenciones o ayudas públicas».\n  input maximum_subsidised_amount content money\n  input public_subsidy_amount content money\n  input general_income_limit_met content boolean\n  input deduction_amount_coefficient content decimal\n  internal maximum_deductible_base content money\n  output electric_vehicle_deduction content money\n",
+      "catala_metadata_sha256": "007435b3387abc12f6b674ad788a71e840d63bfb55572fd617425ba3a278c608"
+    },
+    {
+      "id": "W2-CV-23",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_fertility_treatment_deduction",
+      "title": "Deducción por tratamientos de fertilidad (art. 4.Uno.ab)",
+      "articles": [
+        "Valencia 4.Uno.ab"
+      ],
+      "additional_articles": [
+        "Valencia 4.Cuatro",
+        "Valencia 4.Cinco"
+      ],
+      "module_header": "> Module Valencia_fertility_treatment_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "fertilidad": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:676-678"
+      },
+      "scopes": [
+        "ValenciaFertilityTreatmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "40 años",
+        "45 años"
+      ],
+      "fixed_amounts": [
+        "$100.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_fertility_treatment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_fertility_treatment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_fertility_treatment_deduction_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaFertilityTreatmentDeduction",
+          "name": "fertility_treatment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaFertilityTreatmentDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaFertilityTreatmentDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        }
+      ],
+      "rounding_notes": [
+        "La cuantía es fija (100 euros) y solo se multiplica por la minoración del art. 4.Cinco en `decimal`, con un único redondeo final (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "La cuantía no depende del gasto: el precepto dedica 100 euros a «las cantidades satisfechas ... en tratamientos de fertilidad» sin porcentaje ni límite propio, pero exige que la suma de bases liquidables no supere los límites del apartado cuatro.",
+        "«mujeres con una edad comprendida entre 40 y 45 años» es un tramo cerrado por los dos extremos (ADR 003 §1.2): 40 y 45 años incluidos. La edad se determina a la fecha de devengo.",
+        "La deducción es de la mujer contribuyente: en tributación conjunta la aplica la unidad familiar pero no se duplica (art. 7)."
+      ],
+      "catala_metadata": "declaration scope ValenciaFertilityTreatmentDeduction:\n  # Art. 4.Uno.ab): «Por las cantidades satisfechas en el periodo impositivo por mujeres con una\n  # edad comprendida entre 40 y 45 años en tratamientos de fertilidad realizados en clínicas o\n  # centros autorizados: 100 euros».\n  input treatment_amount content money\n  input taxpayer_age content integer\n  # «La suma de la base liquidable general y de la base liquidable del ahorro del contribuyente no\n  # será superior a los límites establecidos en el párrafo primero del apartado cuatro de este\n  # artículo».\n  input general_income_limit_met content boolean\n  input deduction_amount_coefficient content decimal\n  output fertility_treatment_deduction content money\n",
+      "catala_metadata_sha256": "169426e30921b583e6340e7eea718e4fab1f698a81d3cc58de62a2b3b4d263c9"
+    },
+    {
+      "id": "W2-MU-01",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_scale",
+      "title": "Escala autonómica del IRPF: cuota íntegra de la base general y del ahorro",
+      "articles": [
+        "Murcia 2",
+        "LIRPF 74",
+        "LIRPF 76"
+      ],
+      "additional_articles": [
+        "LIRPF 56.2",
+        "LIRPF 56.3",
+        "LIRPF 73",
+        "LIRPF 75"
+      ],
+      "module_header": "> Module Murcia_scale\n> Using Fiscal_types\n> Using Fiscal_math\n> Using State_gross_tax",
+      "source_lines": {
+        "escala_autonomica": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:719-742",
+        "disposicion_adicional_quinta_no_aplicable": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:1731-1777",
+        "minimo_art_56_2_y_56_3": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2100-2115",
+        "escala_autonomica_art_74": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2634-2655",
+        "anualidades_art_75": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2656-2667",
+        "escala_ahorro_art_76": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2668-2703"
+      },
+      "scopes": [
+        "MurciaMinimumAllocation",
+        "MurciaGeneralScale",
+        "MurciaSavingsScale",
+        "MurciaGrossTax"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$12,450.00",
+        "$20,200.00",
+        "$34,000.00",
+        "$60,000.00",
+        "9,50 %",
+        "11,20 %",
+        "13,30 %",
+        "17,90 %",
+        "22,50 %",
+        "$6,000.00",
+        "$50,000.00",
+        "$200,000.00",
+        "$300,000.00",
+        "9,5 %",
+        "10,5 %",
+        "11,5 %",
+        "13,5 %",
+        "15 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 2, primera fila «Base liquidable – Hasta euros» y art. 76.1.º LIRPF",
+        "$12,450.00": "art. 2, tramo 1 «Resto b. liquidable – Hasta euros»",
+        "$20,200.00": "art. 2, tramo 2 «Base liquidable – Hasta euros» y «Resto» del tramo 1",
+        "$34,000.00": "art. 2, tramo 3 «Base liquidable – Hasta euros» y «Resto» del tramo 2",
+        "$60,000.00": "art. 2, tramo 4 «Base liquidable – Hasta euros» y «Resto» del tramo 3",
+        "9,50 %": "art. 2, tramo 1 «Tipo aplicable – Porcentaje»",
+        "11,20 %": "art. 2, tramo 2 «Tipo aplicable – Porcentaje»",
+        "13,30 %": "art. 2, tramo 3 «Tipo aplicable – Porcentaje»",
+        "17,90 %": "art. 2, tramo 4 «Tipo aplicable – Porcentaje»",
+        "22,50 %": "art. 2, tramo 5 «En adelante», «Tipo aplicable – Porcentaje»",
+        "$6,000.00": "art. 76.1.º LIRPF, tramo 1 «Resto base liquidable del ahorro – Hasta euros»",
+        "$50,000.00": "art. 76.1.º LIRPF, tramo 2 «Base liquidable del ahorro – Hasta euros»",
+        "$200,000.00": "art. 76.1.º LIRPF, tramo 3 «Base liquidable del ahorro – Hasta euros»",
+        "$300,000.00": "art. 76.1.º LIRPF, tramo 4 «Base liquidable del ahorro – Hasta euros»",
+        "9,5 %": "art. 76.1.º LIRPF, tramo 1 «Tipo aplicable – Porcentaje»",
+        "10,5 %": "art. 76.1.º LIRPF, tramo 2 «Tipo aplicable – Porcentaje»",
+        "11,5 %": "art. 76.1.º LIRPF, tramo 3 «Tipo aplicable – Porcentaje»",
+        "13,5 %": "art. 76.1.º LIRPF, tramo 4 «Tipo aplicable – Porcentaje»",
+        "15 %": "art. 76.1.º LIRPF, tramo 5 «Tipo aplicable – Porcentaje»"
+      },
+      "fixed_amounts": [
+        "$1,980.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaMinimumAllocation",
+          "name": "minimum_in_general_base",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaMinimumAllocation",
+          "name": "minimum_in_savings_base",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaGeneralScale",
+          "name": "regional_general_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "MurciaGeneralScale",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaGeneralScale",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal"
+        },
+        {
+          "scope": "MurciaSavingsScale",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaGrossTax",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaGrossTax",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaGrossTax",
+          "name": "regional_gross_tax",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaMinimumAllocation",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "MurciaMinimumAllocation",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "MurciaMinimumAllocation",
+          "name": "state_personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance"
+        },
+        {
+          "scope": "MurciaGeneralScale",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "MurciaSavingsScale",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "MurciaGrossTax",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "MurciaGrossTax",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "MurciaGrossTax",
+          "name": "state_personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance"
+        },
+        {
+          "scope": "MurciaGeneralScale",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        },
+        {
+          "scope": "MurciaGeneralScale",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."
+        }
+      ],
+      "rounding_notes": [
+        "La cuota de cada base es una resta de dos importes de escala: ambos son importes legales (`scale_gross_tax` de `Fiscal_math.ProgressiveScale`, que ya redondea al céntimo) y la resta es exacta; no hay cadena en `decimal` que arrastrar (ADR 003 §3.c.2).",
+        "`regional_general_average_tax_rate` se calcula en `decimal` y se convierte una sola vez a cuatro decimales de fracción (ADR 003 §3.e.2); es un tipo, no un importe.",
+        "`MurciaMinimumAllocation` no multiplica ni divide: solo resta importes en `money` y acota con `Money.max`/`Money.min` (art. 56.2 LIRPF)."
+      ],
+      "notes": [
+        "La escala de 2026 es la del art. 2 del Decreto Legislativo 1/2010 (Ley 14/2018), no la de la disposición adicional quinta, que fija escalas solo «aplicable en los ejercicios 2019, 2020, 2021 y 2022» (sources/README.md, «Murcia. Sin reformas con efectos 2026»).",
+        "Los cinco tramos se transcriben con sus cuatro columnas y cierran al céntimo: 12.450,00 × 9,50 % = 1.182,75; 1.182,75 + 7.750,00 × 11,20 % = 2.050,75; 2.050,75 + 13.800,00 × 13,30 % = 3.886,15; 3.886,15 + 26.000,00 × 17,90 % = 8.540,15 (prueba aritmética de ADR 003 §1.2).",
+        "La Región de Murcia no ha regulado mínimo autonómico: el capítulo I del título I solo tiene los arts. 1 (deducciones) y 2 (escala), y el índice del Manual práctico de Renta 2025 de la AEAT para Murcia no recoge ningún apartado de mínimo. El mínimo del art. 56.3 LIRPF entra sin incremento ni disminución y `Murcia_tax_liability` publica `regional_allowance_adjustment` en $0.",
+        "La escala del ahorro no se reimplementa: se consume `State_gross_tax.StateSavingsScale` (W1-15), como en Madrid (W2-M-01).",
+        "El incremento de 1.980 euros anuales del mínimo que añade el art. 75 LIRPF entra en `fixed_amounts`: no es un límite con el que se compare una entrada."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_scale_oracle.catala_en.md",
+      "catala_metadata": "declaration scope MurciaMinimumAllocation:\n  # Art. 56.2 LIRPF: cuando la base liquidable general supera el mínimo personal y\n  # familiar, éste forma parte de la base liquidable general; por el resto, de la del\n  # ahorro.\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 56.3 LIRPF: el mínimo se ve «incrementados o disminuidos a efectos de cálculo del\n  # gravamen autonómico en los importes que [...] hayan sido aprobados por la Comunidad\n  # Autónoma». El capítulo I del título I del Decreto Legislativo 1/2010 no aprueba\n  # ninguno (arts. 1 y 2: solo deducciones y escala), así que el mínimo que modula el\n  # art. 74.1.2.º es el estatal, sin incremento ni disminución (duda D-1).\n  input state_personal_and_family_allowance content money\n  internal minimum_not_in_general_base content money\n  output minimum_in_general_base content money\n  output minimum_in_savings_base content money\n\ndeclaration scope MurciaGeneralScale:\n  # Art. 2, párrafo primero: «se aprueba la escala autonómica de tipos de gravamen\n  # aplicable a la base liquidable general». La tabla vigente en 2026 es la del cuerpo del\n  # art. 2 (Ley 14/2018), no la de la disposición adicional quinta, que fija escalas solo\n  # para 2019, 2020, 2021 y 2022.\n  input general_taxable_base content money\n  # Art. 74.1.2.º LIRPF: parte de la base liquidable general correspondiente al mínimo\n  # personal y familiar.\n  input minimum_in_general_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k) y derecho de\n  # los hijos al mínimo por descendientes del art. 58.\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal art_75_applies content boolean\n  internal food_annuities_allowance_increase content money\n  internal art_75_minimum_subtraction_base content money\n  base_scale scope Fiscal_math.ProgressiveScale\n  minimum_scale scope Fiscal_math.ProgressiveScale\n  food_annuities_scale scope Fiscal_math.ProgressiveScale\n  remaining_general_base_scale scope Fiscal_math.ProgressiveScale\n  art_75_minimum_scale scope Fiscal_math.ProgressiveScale\n  # La cuota es la resta de dos importes de escala ya redondeados al céntimo por\n  # `Fiscal_math.ProgressiveScale`, sin cadena en `decimal` (ADR 003 §3.c.2).\n  output regional_general_scale content list of Fiscal_math.ScaleBracket\n  output regional_general_gross_tax content money\n  # Art. 74.2 LIRPF: tipo medio de gravamen general autonómico, «expresado con dos\n  # decimales», como fracción en [0, 1] (ADR 003 §3.e.2) y `Absent` si la base liquidable\n  # general es cero (ADR 003 §3.e.4).\n  output regional_general_average_tax_rate content optional of decimal\n\ndeclaration scope MurciaSavingsScale:\n  # Art. 76 LIRPF: la escala del ahorro no es competencia autonómica; su tabla es la del\n  # art. 66.1 y la publica `State_gross_tax.StateSavingsScale` (W1-15).\n  input savings_taxable_base content money\n  # Art. 56.2 y 76.2.º LIRPF: parte de la base liquidable del ahorro correspondiente al\n  # mínimo personal y familiar.\n  input minimum_in_savings_base content money\n  savings_scale_source scope State_gross_tax.StateSavingsScale\n  internal regional_savings_minimum_tax content money\n  output regional_savings_gross_tax content money\n\ndeclaration scope MurciaGrossTax:\n  # Art. 73 LIRPF: «La cuota íntegra autonómica del Impuesto será la suma de las cuantías\n  # resultantes de aplicar los tipos de gravamen, a los que se refieren los artículos 74 y\n  # 76 de esta Ley, a la base liquidable general y del ahorro, respectivamente».\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  input state_personal_and_family_allowance content money\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  internal minimum_in_general_base content money\n  internal minimum_in_savings_base content money\n  general_scale scope MurciaGeneralScale\n  savings_scale scope MurciaSavingsScale\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money\n",
+      "catala_metadata_sha256": "51fa1664545c7feeedaa6628f68a31c4dcfce19f0f129bad37de716b78d6fbbc",
+      "scope_count": 4
+    },
+    {
+      "id": "W2-MU-02",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_housing_deductions",
+      "title": "Deducciones por adquisición de vivienda habitual: jóvenes de hasta 40 años y familias numerosas",
+      "articles": [
+        "Murcia 1.Uno",
+        "Murcia 1.Quince"
+      ],
+      "additional_articles": [
+        "LIRPF 61.3.ª",
+        "Murcia DT única.4"
+      ],
+      "module_header": "> Module Murcia_housing_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "uno_vivienda_habitual": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:133-158",
+        "quince_familias_numerosas": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:481-502"
+      },
+      "scopes": [
+        "MurciaHousingInvestmentDeduction",
+        "MurciaLargeFamilyHousingDeduction"
+      ],
+      "boundary_thresholds": [
+        "$40,000.00",
+        "$1,800.00",
+        "$9,040.00",
+        "$300.00",
+        "$5,000.00",
+        "5 %",
+        "10 %",
+        "15 %"
+      ],
+      "threshold_articles": {
+        "$40,000.00": "art. 1.Uno.1, «cuya base imponible sea inferior a 40.000 euros»",
+        "$1,800.00": "art. 1.Uno.1, «siempre que la base imponible del ahorro no supere los 1.800 euros»",
+        "$9,040.00": "art. 1.Uno.6, base máxima; el límite estatal a 31-12-2012 es 9.040 euros (Manual 2025)",
+        "$300.00": "art. 1.Uno.6, párrafo segundo, «no podrá superar los 300 euros anuales»",
+        "$5,000.00": "art. 1.Quince.2, «La base máxima de la deducción es de 5.000 euros anuales»",
+        "5 %": "art. 1.Uno.1, «una deducción por inversión en vivienda habitual del 5 por 100»",
+        "10 %": "art. 1.Quince.1, «una deducción en la cuota íntegra autonómica del 10 %»",
+        "15 %": "art. 1.Quince.1, «el porcentaje de deducción será del 15 %»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaHousingInvestmentDeduction",
+          "name": "housing_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaLargeFamilyHousingDeduction",
+          "name": "large_family_housing_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaHousingInvestmentDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaHousingInvestmentDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "La base se minora y se acota en `money` y el 5 % se aplica después: un solo producto y un solo redondeo al céntimo (ADR 003 §3.d).",
+        "El tope de 300 euros del art. 1.Uno.6 y la base máxima de 5.000 euros del art. 1.Quince.2 se aplican en `money` con `Money.min`, por separado en cada deducción."
+      ],
+      "notes": [
+        "Art. 1.Uno.9: la incompatibilidad con la deducción del apartado Quince se declara en `incompatibilities`; el Manual 2025 la limita a «una misma vivienda» y la exceptúa en el régimen transitorio (duda D-13).",
+        "El art. 1.Uno.6 remite el límite de la base a «el importe anual establecido como límite para la deducción de vivienda habitual contemplada en la normativa estatal»: el Manual 2025 lo fija en 9.040 euros, que coincide con el art. 68.1.1.º de la LIRPF en la redacción vigente a 31-12-2012 (instantánea `LIRPF_35_2006_PRE2013`).",
+        "La base del art. 1.Quince.2 son las cantidades satisfechas, incluidos gastos e intereses; el llamador la entrega ya compuesta y acotada por contrato y ejercicio, y el período máximo de quince años (art. 1.Quince.3) es precondición suya.",
+        "`MurciaLargeFamilyCategory` distingue la categoría general (10 %) de la especial (15 %) del art. 1.Quince.1."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_housing_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration enumeration MurciaLargeFamilyCategory:\n  -- General\n  -- Special\n\ndeclaration scope MurciaHousingInvestmentDeduction:\n  # Art. 1.Uno.1: «una deducción por inversión en vivienda habitual del 5 por 100 sobre la\n  # base de deducción», con residencia habitual en la Región de Murcia, edad igual o\n  # inferior a 40 años en el momento del devengo y base imponible inferior a 40.000 euros,\n  # siempre que la base imponible del ahorro no supere los 1.800 euros.\n  input housing_investment_amounts content money\n  # Art. 1.Uno.6: la base máxima es el «importe anual establecido como límite para la\n  # deducción de vivienda habitual contemplada en la normativa estatal» (9.040 euros, el\n  # límite del art. 68.1 LIRPF en la redacción vigente a 31 de diciembre de 2012, Manual\n  # 2025, duda D-14) minorado en las cantidades que constituyan base de la deducción\n  # estatal, sin que la diferencia pueda ser negativa.\n  input state_housing_deduction_base content money\n  # Art. 1.Uno.1 y art. 61.3.ª LIRPF: la edad se mide en la fecha de devengo. El llamador\n  # entrega la fecha de nacimiento de quien cumple el requisito.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  # Art. 1.Uno.1: bases imponibles general y del ahorro para el doble límite de renta.\n  input general_tax_base content money\n  input savings_tax_base content money\n  # Art. 1.Uno.6, párrafo segundo: el importe de la deducción no podrá superar los 300\n  # euros anuales, «tanto en tributación individual como en conjunta» (Manual 2025).\n  internal taxpayer_age content integer\n  internal age_requirement_met content boolean\n  internal income_limit_met content boolean\n  internal maximum_deduction_base content money\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output housing_investment_deduction content money\n\ndeclaration scope MurciaLargeFamilyHousingDeduction:\n  # Art. 1.Quince.1: deducción del 10 por 100 de la cantidad destinada a la adquisición de\n  # una nueva vivienda habitual para las familias numerosas de categoría general y del 15\n  # por 100 para las de categoría especial.\n  input housing_acquisition_amounts content money\n  input large_family_category content MurciaLargeFamilyCategory\n  # Art. 1.Quince.2: «La base máxima de la deducción es de 5.000 euros anuales».\n  # Art. 1.Quince.3: se puede aplicar «por un período máximo de quince años»; el período es\n  # precondición del llamador y no se modela.\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  output large_family_housing_deduction content money\n",
+      "catala_metadata_sha256": "fdc3180f9fb7c16201e6a255e58debcf9f08f39b816a3a53fb9358a9e28003f5",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-MU-03",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_transitional_housing_deductions",
+      "title": "Régimen transitorio de la deducción autonómica por inversión en vivienda habitual",
+      "articles": [
+        "Murcia DT única",
+        "LIRPF 68.1",
+        "LIRPF 78"
+      ],
+      "additional_articles": [
+        "LIRPF DT 18.ª"
+      ],
+      "module_header": "> Module Murcia_transitional_housing_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "disposicion_transitoria_unica": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:1876-1911",
+        "art_68_1_pre2013": "sources/aux/2012/BOE-A-2006-20764.pre2013-898f5be7b355.md:1852-1880",
+        "art_78_tramo_autonomico_pre2013": "sources/aux/2012/BOE-A-2006-20764.pre2013-898f5be7b355.md:2157-2172"
+      },
+      "scopes": [
+        "MurciaTransitionalHousingDeduction",
+        "MurciaPre2013HousingDeduction"
+      ],
+      "boundary_thresholds": [
+        "$24,200.00",
+        "$1,800.00",
+        "$9,040.00",
+        "2 %",
+        "3 %",
+        "7,5 %"
+      ],
+      "threshold_articles": {
+        "$24,200.00": "disposición transitoria única.1, «base imponible general menos el mínimo personal y familiar sea inferior a 24.200 euros»",
+        "$1,800.00": "disposición transitoria única.1, «la base imponible del ahorro no supere 1.800 euros»",
+        "$9,040.00": "art. 68.1.1.º LIRPF a 31-12-2012, «La base máxima de esta deducción será de 9.040 euros anuales»",
+        "2 %": "disposición transitoria única.1, «una deducción del 2% de las cantidades satisfechas»",
+        "3 %": "disposición transitoria única.1, «Esta deducción será del 3% en el caso de contribuyentes cuya base imponible general menos el mínimo personal y familiar sea inferior a 24.200 euros»",
+        "7,5 %": "art. 78.2.a) LIRPF a 31-12-2012, «Con carácter general el 7,5 por ciento»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaTransitionalHousingDeduction",
+          "name": "transitional_housing_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaPre2013HousingDeduction",
+          "name": "pre2013_housing_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaTransitionalHousingDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaTransitionalHousingDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "El porcentaje se aplica una sola vez sobre las cantidades satisfechas, ya acotadas por el llamador: no hay cadena que arrastrar en `decimal` (ADR 003 §3.d)."
+      ],
+      "notes": [
+        "El apartado 2 de la disposición transitoria única no crea deducción propia: permite aplicar la del art. 1.Uno a quien ya dedujo por vivienda entre 2001 y 2012, con sus requisitos y en particular el de la edad (Manual 2025, «Régimen transitorio de la deducción por inversión en vivienda habitual»). Se remite a W2-MU-02 y no se modela aparte.",
+        "El tramo autonómico de la deducción estatal para las inversiones anteriores a 1-1-2013 (apartado 4) se fija por remisión a la normativa estatal: el art. 78.2.a) de la LIRPF a 31-12-2012 da el 7,5 por ciento si la Comunidad no aprobó otro porcentaje, y el texto fijado de Murcia no lo aprueba (ADR 006 §8). `sources/` no fija la norma murciana anterior a 2013: queda como deuda documental, sin bloquear la congelación.",
+        "El art. 78.2.b) de la LIRPF a 31-12-2012 (10 por ciento para las obras de adecuación por discapacidad) no se modela: el texto fijado de Murcia no lo recoge."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_transitional_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_transitional_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_transitional_housing_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope MurciaTransitionalHousingDeduction:\n  # Disposición transitoria única.1: los contribuyentes que aplicaron las deducciones\n  # autonómicas por adquisición o rehabilitación de vivienda habitual de los ejercicios\n  # 1998, 1999 y 2000 «podrán aplicar una deducción del 2% de las cantidades satisfechas en\n  # el ejercicio», que «será del 3% en el caso de contribuyentes cuya base imponible\n  # general menos el mínimo personal y familiar sea inferior a 24.200 euros, siempre que la\n  # base imponible del ahorro no supere 1.800 euros».\n  input housing_investment_amounts content money\n  input general_tax_base content money\n  input savings_tax_base content money\n  # Casilla [0519] de la declaración: mínimo personal y familiar del contribuyente.\n  input state_personal_and_family_allowance content money\n  # Disposición transitoria única.1: «siempre que, en el primer caso, se trate de viviendas\n  # de nueva construcción» (hecho acreditado del llamador).\n  input new_construction_housing content boolean\n  internal general_base_after_allowance content money\n  internal increased_rate_applies content boolean\n  internal coefficient content decimal\n  output transitional_housing_deduction content money\n\ndeclaration scope MurciaPre2013HousingDeduction:\n  # Disposición transitoria única.4: «La aplicación del tramo autonómico de la deducción por\n  # inversión en vivienda habitual para los contribuyentes que hubiesen invertido en ésta\n  # con anterioridad a 1 de enero de 2013, se realizará en los términos y condiciones que\n  # establezca la normativa estatal reguladora del régimen transitorio aplicable a la citada\n  # deducción». El tramo autonómico es el del art. 78 de la LIRPF en la redacción vigente a\n  # 31 de diciembre de 2012 (instantánea LIRPF_35_2006_PRE2013): «Si la Comunidad Autónoma\n  # no hubiese aprobado los porcentajes a que se refiere el apartado anterior, serán de\n  # aplicación los siguientes: a) Con carácter general el 7,5 por ciento». El texto fijado de\n  # Murcia no aprueba un porcentaje del tramo: la deducción del art. 1.Uno es propia y tiene\n  # otros requisitos, así que rige el tipo subsidiario del art. 78.2.a) (ADR 006 §8).\n  input housing_investment_amounts content money\n  # Art. 68.1.1.º LIRPF en la redacción vigente a 31 de diciembre de 2012: «La base máxima\n  # de esta deducción será de 9.040 euros anuales».\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  output pre2013_housing_deduction content money\n",
+      "catala_metadata_sha256": "8420064c201655a6005e4c3309c15f54b998023e0166b44de1df1b913a7454d0",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-MU-04",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_rent_deduction",
+      "title": "Deducción autonómica por arrendamiento de vivienda habitual",
+      "articles": [
+        "Murcia 1.Trece",
+        "LIRPF 68.1"
+      ],
+      "additional_articles": [
+        "Murcia 1.Uno",
+        "Murcia 1.Quince"
+      ],
+      "module_header": "> Module Murcia_rent_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "trece_arrendamiento": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:431-460"
+      },
+      "scopes": [
+        "MurciaPrimaryResidenceRentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$40,000.00",
+        "$1,800.00",
+        "$300.00",
+        "10 %",
+        "65 %",
+        "40 años"
+      ],
+      "threshold_articles": {
+        "$40,000.00": "art. 1.Trece.3.4), «la base imponible general menos el mínimo personal y familiar del contribuyente sea inferior a 40.000 euros»",
+        "$1,800.00": "art. 1.Trece.3.4), «siempre que la base imponible del ahorro no supere los 1.800 euros»",
+        "$300.00": "art. 1.Trece.1, «con el límite de 300 euros anuales por contrato de arrendamiento»",
+        "10 %": "art. 1.Trece.1, «una deducción del 10 % de las cantidades no subvencionadas»",
+        "65 %": "art. 1.Trece.3.1).c), «discapacidad con un grado reconocido igual o superior al 65 %»",
+        "40 años": "art. 1.Trece.3.1).a), «Que el contribuyente tenga cuarenta años o menos a la fecha de devengo»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaPrimaryResidenceRentDeduction",
+          "name": "primary_residence_rent_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaPrimaryResidenceRentDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaPrimaryResidenceRentDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "MurciaPrimaryResidenceRentDeduction",
+          "name": "state_personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance"
+        }
+      ],
+      "rounding_notes": [
+        "El 10 % se aplica una sola vez sobre las cantidades satisfechas y el tope de 300 euros se aplica en `money` antes de dividir entre los declarantes (ADR 003 §3.d).",
+        "El prorrateo del art. 1.Trece.4 se calcula en `decimal` y se convierte a `money` una sola vez."
+      ],
+      "notes": [
+        "El art. 1.Trece.3.6) prohíbe la deducción a quien tenga derecho a alguna deducción por inversión en vivienda habitual: es la incompatibilidad declarada en `incompatibilities` y entra como hecho del llamador (`entitled_to_home_investment_deduction`).",
+        "El art. 1.Trece.3.3) exige la presentación del modelo del ITPAJD del contrato de arrendamiento y el art. 1.Trece.2 excluye las cantidades pagadas en efectivo: hechos acreditados del llamador (ADR 003 §4.2).",
+        "El Manual 2025 precisa que el prorrateo del apartado 4 no se practica «si uno de los arrendatarios no puede aplicar la deducción por tener una base imponible superior a la cuantía permitida»: el número de declarantes con derecho lo aporta el llamador (duda D-8)."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_rent_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_rent_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_rent_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration scope MurciaPrimaryResidenceRentDeduction:\n  # Art. 1.Trece.1: deducción del 10 por 100 de «las cantidades no subvencionadas\n  # satisfechas en el ejercicio» por el alquiler de la vivienda habitual, con el límite de\n  # 300 euros anuales por contrato de arrendamiento.\n  input rent_amounts content money\n  # Art. 1.Trece.3.1): cuarenta años o menos a la fecha de devengo, familia con la\n  # consideración legal de numerosa o discapacidad reconocida igual o superior al 65 por\n  # 100. El llamador entrega la fecha de nacimiento de quien cumple el requisito de edad.\n  input taxpayer_birth_date content date\n  input accrual_date content date\n  input large_family_title content boolean\n  input disability_level content Fiscal_types.DisabilityLevel\n  # Art. 1.Trece.3.4): «la base imponible general menos el mínimo personal y familiar del\n  # contribuyente sea inferior a 40.000 euros, siempre que la base imponible del ahorro no\n  # supere los 1.800 euros».\n  input general_tax_base content money\n  input savings_tax_base content money\n  input state_personal_and_family_allowance content money\n  # Art. 1.Trece.3.5) y 3.6): no ser titular de más del 50 por 100 de otra vivienda y no\n  # tener derecho a deducción alguna por inversión en vivienda habitual (hechos acreditados\n  # del llamador; el segundo es la incompatibilidad declarada en el fragmento).\n  input owns_over_half_of_another_dwelling content boolean\n  input entitled_to_home_investment_deduction content boolean\n  # Art. 1.Trece.4: «el importe total [...] se prorrateará por partes iguales en la\n  # declaración de cada uno de ellos»; el Manual 2025 precisa que el prorrateo no se hace\n  # si el otro arrendatario no puede aplicar la deducción (duda D-8).\n  input taxpayers_sharing_deduction content integer\n  internal taxpayer_age content integer\n  internal subjective_requirement_met content boolean\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output primary_residence_rent_deduction content money\n",
+      "catala_metadata_sha256": "769a936808c7608c935c33f11572dc2e7dc286385088be137291f0f1a366bbb5",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-MU-05",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_donations_deductions",
+      "title": "Deducciones por donativos al mecenazgo cultural, a la investigación biosanitaria y por donación de bienes del patrimonio cultural",
+      "articles": [
+        "Murcia 1.Dos"
+      ],
+      "additional_articles": [
+        "LIRPF 68.3"
+      ],
+      "module_header": "> Module Murcia_donations_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "dos_donaciones": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:159-212"
+      },
+      "scopes": [
+        "MurciaCulturalPatronageDonationDeduction",
+        "MurciaBiosanitaryResearchDonationDeduction",
+        "MurciaCulturalHeritageAssetDonationDeduction"
+      ],
+      "boundary_thresholds": [
+        "50 %",
+        "15 %"
+      ],
+      "threshold_articles": {
+        "50 %": "art. 1.Dos.1.a) y 1.Dos.2.a), «El importe a deducir será el 50 % de las cantidades donadas»",
+        "15 %": "art. 1.Dos.3, «podrán deducirse de la cuota íntegra autonómica del impuesto el 15 % de las donaciones puras y simples»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaCulturalPatronageDonationDeduction",
+          "name": "cultural_patronage_donation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaBiosanitaryResearchDonationDeduction",
+          "name": "biosanitary_research_donation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaCulturalHeritageAssetDonationDeduction",
+          "name": "cultural_heritage_asset_donation_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "La base se minora en la deducción estatal en `money` y el porcentaje se aplica después, con un solo redondeo (ADR 003 §3.d); la base de la donación de bienes se acota en el valor de mercado antes de aplicar el 15 %."
+      ],
+      "notes": [
+        "Ninguna de las tres deducciones del art. 1.Dos tiene tope en el texto fijado: el 50 % y el 15 % se aplican a la base completa, y el Manual 2025 lo confirma («para la deducción autonómica no se fija límite»).",
+        "El art. 1.Dos.4 declara las tres deducciones incompatibles con el crédito fiscal del art. 12 de la Ley 4/2022 de mecenazgo «en tanto el referido crédito fiscal permanezca vigente». El crédito no es una deducción del Impuesto, así que no entra en `incompatibilities`: cada scope recibe `regional_patronage_tax_credit_applied` y devuelve $0 cuando el contribuyente lo aplica (D-9).",
+        "La base de la donación de bienes es el valor contable en el momento de la transmisión y, en su defecto, el valor del Impuesto sobre el Patrimonio, con el límite del valor normal en el mercado (art. 1.Dos.3, párrafos segundo y tercero): entran los dos valores y el scope se queda con el menor."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_donations_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_donations_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_donations_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope MurciaCulturalPatronageDonationDeduction:\n  # Art. 1.Dos.1.a): «El importe a deducir será el 50 % de las cantidades donadas» en\n  # donaciones dinerarias puras y simples destinadas a la protección del patrimonio\n  # cultural de la Región de Murcia o a la promoción de actividades culturales,\n  # artísticas, sociales, científico-tecnológicas y medioambientales.\n  input donations_to_cultural_patronage content money\n  # Art. 1.Dos.1.d): la base se minora en las cantidades que constituyan base de la\n  # deducción estatal por donativos del art. 68.3 LIRPF.\n  input state_donation_deduction_base content money\n  # Art. 1.Dos.4: la deducción es incompatible «con el crédito fiscal a que se refiere el\n  # artículo 12 de la Ley de Mecenazgo de la Comunidad Autónoma de la Región de Murcia, en\n  # tanto el referido crédito fiscal permanezca vigente». El crédito no es una deducción\n  # del Impuesto: entra como hecho del llamador (duda D-9).\n  input regional_patronage_tax_credit_applied content boolean\n  internal deductible_base content decimal\n  internal coefficient content decimal\n  output cultural_patronage_donation_deduction content money\n\ndeclaration scope MurciaBiosanitaryResearchDonationDeduction:\n  # Art. 1.Dos.2.a): «El importe a deducir será el 50 % de las cantidades donadas» cuando\n  # el destino sea la investigación biosanitaria a que se refiere la Ley 4/1994, de 26 de\n  # julio, de Salud de la Región de Murcia.\n  input donations_to_biosanitary_research content money\n  # Art. 1.Dos.2.d): minoración por la base de la deducción estatal del art. 68.3 LIRPF.\n  input state_donation_deduction_base content money\n  # Art. 1.Dos.4: incompatibilidad con el crédito fiscal de la Ley de Mecenazgo.\n  input regional_patronage_tax_credit_applied content boolean\n  internal deductible_base content decimal\n  internal coefficient content decimal\n  output biosanitary_research_donation_deduction content money\n\ndeclaration scope MurciaCulturalHeritageAssetDonationDeduction:\n  # Art. 1.Dos.3: «el 15 % de las donaciones puras y simples efectuadas durante el período\n  # impositivo de bienes» inscritos en el Inventario del Patrimonio Cultural de la Región\n  # de Murcia. La base es «el valor contable que tuviesen los bienes donados en el momento\n  # de la transmisión» y, en su defecto, el valor del Impuesto sobre el Patrimonio, con el\n  # límite del valor normal en el mercado.\n  input donated_asset_book_value content money\n  input donated_asset_patrimonial_value content money\n  input donated_asset_market_value content money\n  # Art. 1.Dos.4: incompatibilidad con el crédito fiscal de la Ley de Mecenazgo.\n  input regional_patronage_tax_credit_applied content boolean\n  internal book_or_patrimonial_value content money\n  internal deductible_base content money\n  internal coefficient content decimal\n  output cultural_heritage_asset_donation_deduction content money\n",
+      "catala_metadata_sha256": "e57f4d99ab2ae407549294d58f8d4eb17129d1f8406ead8ce4bc073b3fad267a",
+      "scope_count": 3
+    },
+    {
+      "id": "W2-MU-06",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_childcare_deduction",
+      "title": "Deducción por gastos de guardería del primer ciclo de educación infantil",
+      "articles": [
+        "Murcia 1.Tres",
+        "LIRPF 58"
+      ],
+      "additional_articles": [
+        "Murcia 1.Tres.5"
+      ],
+      "module_header": "> Module Murcia_childcare_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "tres_guarderia": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:213-228"
+      },
+      "scopes": [
+        "MurciaChildcareDeduction"
+      ],
+      "boundary_thresholds": [
+        "$30,000.00",
+        "$50,000.00",
+        "$1,000.00",
+        "20 %"
+      ],
+      "threshold_articles": {
+        "$30,000.00": "art. 1.Tres.4, «no supere la cantidad de 30.000 euros, en declaraciones individuales»",
+        "$50,000.00": "art. 1.Tres.4, «y 50.000 euros en declaraciones conjuntas»",
+        "$1,000.00": "art. 1.Tres.3, «no excederá de 1.000 euros por cada uno de los hijos o descendientes»",
+        "20 %": "art. 1.Tres.1, «podrán deducir el 20 por 100 de las cantidades satisfechas por gastos educativos»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaChildcareDeduction",
+          "name": "childcare_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaChildcareDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaChildcareDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "MurciaChildcareDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
+        }
+      ],
+      "rounding_notes": [
+        "Cada sumando se compone en `decimal` (base del descendiente × 20 %), se convierte a `money` una sola vez y se acota con `Money.max`/`Money.min` antes de sumar (ADR 003 §3.d.1 y §4.1).",
+        "El tope por descendiente se divide entre los declarantes con derecho antes de acotar el sumando; la división se hace en `decimal` (ADR 004 §8 y ADR 005 §4)."
+      ],
+      "notes": [
+        "El art. 1.Tres.3 limita la deducción «por cada uno de los hijos o descendientes»: la spec recibe un elemento por descendiente y aplica el 20 % a la base ya minorada en becas (art. 1.Tres.2).",
+        "El Manual 2025 fija el reparto del tope cuando el menor convive con más de un progenitor: «cada uno podrá deducir el 20 por 100 del importe satisfecho con un máximo de 500 euros cada uno».",
+        "La convivencia con los menores escolarizados (art. 1.Tres.5) y la etapa educativa del art. 1.Tres.1 son hechos acreditados del llamador."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_childcare_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_childcare_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_childcare_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration structure MurciaChildcareExpense:\n  # Art. 1.Tres.2: la base son las cantidades satisfechas por custodia, alimentación y\n  # adquisición de vestuario de uso exclusivo escolar del descendiente, minorada en las\n  # becas y ayudas obtenidas de cualquier Administración Pública que cubran esos gastos.\n  data childcare_expense content money\n  data public_scholarship_amount content money\n\ndeclaration scope MurciaChildcareDeduction:\n  # Art. 1.Tres.1: el 20 por 100 de los gastos de guardería del primer ciclo de educación\n  # infantil. Un elemento por descendiente con derecho al mínimo por descendientes del\n  # art. 58 LIRPF (art. 1.Tres.1), porque el tope del apartado 3 y la minoración por becas\n  # del apartado 2 son por descendiente.\n  input descendants content list of MurciaChildcareExpense\n  # Art. 1.Tres.4: «la suma de la base imponible general y de la base imponible del ahorro\n  # no supere la cantidad de 30.000 euros, en declaraciones individuales y 50.000 euros en\n  # declaraciones conjuntas».\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 1.Tres.5: el importe «se prorrateará por partes iguales en la declaración de cada\n  # uno» de los progenitores, tutores o adoptantes. El Manual 2025 lo fija en 500 euros\n  # para cada uno cuando ambos tienen derecho (duda D-15): el tope de 1.000 euros por\n  # descendiente se divide entre los declarantes con derecho.\n  input taxpayers_sharing_deduction content integer\n  internal maximum_deduction_per_descendant content money\n  internal amount_per_descendant content list of decimal\n  internal coefficient content decimal\n  internal income_limit_met content boolean\n  output childcare_deduction content money\n",
+      "catala_metadata_sha256": "9ab2bda06ed3e88a28ccd0a46bb32e6bb4ad1c08bb7690d7e8ec5330b9d3db48",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-MU-07",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_water_and_charging_deductions",
+      "title": "Deducciones por dispositivos domésticos de ahorro de agua y por instalación de infraestructuras de recarga",
+      "articles": [
+        "Murcia 1.Cuatro",
+        "Murcia 1.Veinte"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Murcia_water_and_charging_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "cuatro_ahorro_agua": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:229-240",
+        "veinte_infraestructuras_recarga": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:613-626"
+      },
+      "scopes": [
+        "MurciaWaterSavingDeviceDeduction",
+        "MurciaElectricVehicleChargingPointDeduction"
+      ],
+      "boundary_thresholds": [
+        "$300.00",
+        "$60.00",
+        "$4,000.00",
+        "20 %",
+        "100 %"
+      ],
+      "threshold_articles": {
+        "$300.00": "art. 1.Cuatro.4, «La base máxima anual de esta deducción se establece en la cantidad de 300 euros»",
+        "$60.00": "art. 1.Cuatro.4, «el importe de la citada deducción pueda superar los 60 euros anuales»",
+        "$4,000.00": "art. 1.Veinte.2, «con un límite máximo de 4.000 euros»",
+        "20 %": "art. 1.Cuatro.1, «del 20% de las inversiones realizadas en dispositivos domésticos de ahorro de agua»",
+        "100 %": "art. 1.Veinte.2 y Manual 2025, «El 100 por 100 de la base definida en el punto siguiente»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaWaterSavingDeviceDeduction",
+          "name": "water_saving_device_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaElectricVehicleChargingPointDeduction",
+          "name": "electric_vehicle_charging_point_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Cada deducción aplica su porcentaje una sola vez sobre la base ya minorada y acotada en `money`; el tope se aplica después con `Money.min` (ADR 003 §3.d)."
+      ],
+      "notes": [
+        "El art. 1.Veinte no fija en el texto fijado el porcentaje de la deducción por infraestructuras de recarga: el Manual 2025 («Por gastos en la instalación de infraestructuras de recarga de vehículos eléctricos») dice «El 100 por 100 de la base definida en el punto siguiente» y «Se establece un límite máximo de 4.000 euros por infraestructura de recarga y contribuyente» (duda D-6). Se congela la lectura del Manual.",
+        "El art. 1.Cuatro.5 y el art. 1.Veinte exigen reconocimiento previo de la Administración regional o justificación con factura: hechos acreditados del llamador.",
+        "El art. 1.Veinte.4 y el art. 1.Cinco.6 ordenan estas deducciones en penúltimo y último lugar cuando concurren con otras; el orden solo afecta a los remanentes por insuficiencia de cuota, que no se modelan (ver `out_of_scope`)."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_water_and_charging_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_water_and_charging_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_water_and_charging_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope MurciaWaterSavingDeviceDeduction:\n  # Art. 1.Cuatro.1: «una deducción en el tramo autonómico del citado Impuesto del 20% de\n  # las inversiones realizadas en dispositivos domésticos de ahorro de agua».\n  input water_saving_device_investment content money\n  # Art. 1.Cuatro.4: «La base máxima anual de esta deducción se establece en la cantidad de\n  # 300 euros, sin que, en todo caso, el importe de la citada deducción pueda superar los\n  # 60 euros anuales».\n  # Art. 1.Cuatro.5: la deducción exige el reconocimiento previo de la Administración\n  # regional (hecho acreditado del llamador).\n  internal maximum_deduction_base content money\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output water_saving_device_deduction content money\n\ndeclaration scope MurciaElectricVehicleChargingPointDeduction:\n  # Art. 1.Veinte.2: la base son las cantidades satisfechas para la instalación de la\n  # infraestructura de recarga, «incluidos los gastos y tributos inherentes a la misma,\n  # minorada con las subvenciones o ayudas públicas percibidas, con un límite máximo de\n  # 4.000 euros». El texto fijado no fija el porcentaje; el Manual 2025, «Por gastos en la\n  # instalación de infraestructuras de recarga de vehículos eléctricos», dice «El 100 por\n  # 100 de la base definida en el punto siguiente» y «Se establece un límite máximo de\n  # 4.000 euros por infraestructura de recarga y contribuyente» (duda D-6).\n  input charging_point_installation_cost content money\n  input public_subsidies_amount content money\n  # Manual 2025, misma página: «Si hubiera más de un contribuyente que hubiera satisfecho\n  # cantidades por la misma infraestructura procederá el prorrateo de la deducción, a\n  # partes iguales en el caso de gananciales y según los pagos realizados en el resto de\n  # supuestos».\n  input taxpayers_sharing_deduction content integer\n  internal maximum_deduction_base content money\n  internal coefficient content decimal\n  output electric_vehicle_charging_point_deduction content money\n",
+      "catala_metadata_sha256": "d10834109eaa2c3c65ea85d7cd759b08efc59cc508775939b3bdd4e19b442ede",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-MU-08",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_energy_and_electric_vehicle_deductions",
+      "title": "Deducciones por instalaciones de energías renovables y por adquisición de vehículos eléctricos",
+      "articles": [
+        "Murcia 1.Cinco",
+        "Murcia 1.Diecinueve"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Murcia_energy_and_electric_vehicle_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "cinco_renovables": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:241-294",
+        "diecinueve_vehiculos_electricos": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:553-612"
+      },
+      "scopes": [
+        "MurciaRenewableEnergyInstallationDeduction",
+        "MurciaElectricVehiclePurchaseDeduction"
+      ],
+      "boundary_thresholds": [
+        "$35,000.00",
+        "$45,000.00",
+        "$60,000.00",
+        "$50,000.00",
+        "$75,000.00",
+        "$95,000.00",
+        "$7,000.00",
+        "$53,000.00",
+        "$10,000.00",
+        "$3,000.00",
+        "50 %",
+        "37,50 %",
+        "25 %",
+        "30 %",
+        "22,50 %",
+        "15 %"
+      ],
+      "threshold_articles": {
+        "$35,000.00": "art. 1.Cinco.5.a).2.º y 1.Diecinueve.3.a).2.º, «igual o superior a 35.000 euros»",
+        "$45,000.00": "art. 1.Cinco.5.a).3.º, «igual o superior a 45.000 euros e inferior a 60.000 euros»",
+        "$60,000.00": "art. 1.Cinco.5.a).4.º y 1.Diecinueve.3.a).4.º, «igual o superior a 60.000 euros, no habrá derecho»",
+        "$50,000.00": "art. 1.Cinco.5.b).2.º y 1.Diecinueve.3.b).2.º, «igual o superior a 50.000 euros e inferior a 75.000 euros»",
+        "$75,000.00": "art. 1.Cinco.5.b).3.º, «igual o superior a 75.000 euros e inferior 95.000 euros»",
+        "$95,000.00": "art. 1.Cinco.5.b).4.º y 1.Diecinueve.3.b).4.º, «igual o superior a 95.000 euros, no habrá derecho»",
+        "$7,000.00": "art. 1.Cinco.4, «En ningún caso el importe de la deducción podrá superar los 7.000 euros», y art. 1.Diecinueve.3, «no podrá superar los 7.000 euros por vehículo»",
+        "$53,000.00": "art. 1.Diecinueve.2, «53.000 euros si se trata de vehículos BEV de 8 o 9 plazas»",
+        "$10,000.00": "art. 1.Diecinueve.2, «10.000 euros en caso de motocicletas»",
+        "$3,000.00": "art. 1.Diecinueve.2, «3.000 euros en caso de ciclomotores»",
+        "50 %": "art. 1.Cinco.5.a).1.º, «el 50 por 100 de la base de deducción»",
+        "37,50 %": "art. 1.Cinco.5.a).2.º, «el 37,50 por 100 de la base de deducción»",
+        "25 %": "art. 1.Cinco.5.a).3.º, «el 25 por 100 de la base de deducción»",
+        "30 %": "art. 1.Diecinueve.3.a).1.º, «el 30 por 100 de la base de deducción»",
+        "22,50 %": "art. 1.Diecinueve.3.a).2.º, «el 22,50 por 100 de la base de deducción»",
+        "15 %": "art. 1.Diecinueve.3.a).3.º, «el 15 por 100 de la base de deducción»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaRenewableEnergyInstallationDeduction",
+          "name": "renewable_energy_installation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaElectricVehiclePurchaseDeduction",
+          "name": "electric_vehicle_purchase_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaRenewableEnergyInstallationDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaRenewableEnergyInstallationDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "MurciaRenewableEnergyInstallationDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
+        },
+        {
+          "scope": "MurciaElectricVehiclePurchaseDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaElectricVehiclePurchaseDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "MurciaElectricVehiclePurchaseDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
+        }
+      ],
+      "rounding_notes": [
+        "El porcentaje se aplica una sola vez sobre la base acotada; el tope de 7.000 euros y el prorrateo se aplican después en `money` (ADR 003 §3.d).",
+        "El prorrateo de renovables (en proporción a la cantidad invertida) se hace en `decimal` y se convierte a `money` una sola vez."
+      ],
+      "notes": [
+        "Los dos preceptos comparten la estructura de tramos por base imponible (50/37,50/25 por 100 y 30/22,50/15 por 100, con los umbrales 35.000, 45.000, 60.000 y 50.000, 75.000, 95.000) y el mismo tope de 7.000 euros, pero con bases máximas distintas: 45.000 euros por turismo (53.000 en los BEV de 8 o 9 plazas), 10.000 por motocicleta y 3.000 por ciclomotor.",
+        "El art. 1.Cinco.5.a).1.º dice «inferior a 35.000 euros» y el art. 1.Diecinueve.3.a).1.º «no supera los 35.000 euros»: el primero es estricto y el segundo no, y la spec lo refleja en cada comparación (ADR 003 §1.1).",
+        "El Manual 2025 añade al art. 1.Diecinueve que «cada contribuyente podrá aplicar la deducción por la adquisición de un único vehículo eléctrico en cada período impositivo» y que el prorrateo entre los dos titulares del contrato alcanza al importe, al límite de 7.000 euros y a la base máxima por vehículo (duda D-10).",
+        "El art. 1.Cinco.6 y el art. 1.Diecinueve.6 ordenan las deducciones y permiten arrastrar el exceso dos y tres ejercicios respectivamente: los remanentes quedan fuera de alcance (ver `out_of_scope`)."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_energy_and_electric_vehicle_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_energy_and_electric_vehicle_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_energy_and_electric_vehicle_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration structure MurciaElectricVehicleKind:\n  # Art. 1.Diecinueve.1.b) y 2: turismos (categoría M1), motocicletas (L3e, L4e y L5e) y\n  # ciclomotores (L1e); el límite de la base por vehículo depende del tipo.\n  data vehicle_category content MurciaElectricVehicleCategory\n  data eight_or_nine_seat_bev content boolean\n\ndeclaration enumeration MurciaElectricVehicleCategory:\n  -- PassengerCar\n  -- Motorcycle\n  -- Moped\n\ndeclaration scope MurciaRenewableEnergyInstallationDeduction:\n  # Art. 1.Cinco.4: base = «la totalidad del coste de la instalación, con exclusión de las\n  # ayudas y subvenciones percibidas para esta finalidad».\n  input installation_amounts content money\n  input public_subsidies_amount content money\n  # Art. 1.Cinco.5: el porcentaje depende de «la cantidad resultante de la suma de la base\n  # imponible general y de la base imponible del ahorro»: 50 por 100 por debajo de 35.000\n  # euros en declaración individual, 37,50 por 100 desde 35.000, 25 por 100 desde 45.000 y\n  # sin derecho desde 60.000; en conjunta, 50, 37,50 y 25 por 100 con los umbrales de\n  # 50.000, 75.000 y 95.000 euros.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 1.Cinco.5, párrafo final: «el importe y el límite máximo de la citada deducción se\n  # prorrateará en la declaración de cada uno de ellos en proporción a la cantidad\n  # invertida».\n  input invested_share content decimal\n  # Art. 1.Cinco.4: «En ningún caso el importe de la deducción podrá superar los 7.000\n  # euros».\n  internal total_income content money\n  internal maximum_deduction_base content money\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output renewable_energy_installation_deduction content money\n\ndeclaration scope MurciaElectricVehiclePurchaseDeduction:\n  # Art. 1.Diecinueve.3: el 30, el 22,50 o el 15 por 100 de la base según la suma de las\n  # bases imponibles, sin derecho desde 60.000 euros en declaración individual y desde\n  # 95.000 en conjunta.\n  input vehicle_acquisition_value content money\n  input public_subsidies_amount content money\n  input vehicle_kind content MurciaElectricVehicleKind\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 1.Diecinueve.2: límites de la base por vehículo de 45.000 euros (53.000 en los\n  # BEV de 8 o 9 plazas), 10.000 en motocicletas y 3.000 en ciclomotores.\n  # Art. 1.Diecinueve.3: «en ningún caso podrá superar los 7.000 euros por vehículo».\n  # Manual 2025: el prorrateo entre los dos titulares del contrato alcanza al importe, al\n  # límite de 7.000 euros y a la base máxima (duda D-10).\n  input taxpayers_sharing_deduction content integer\n  internal total_income content money\n  internal maximum_deduction_base content money\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output electric_vehicle_purchase_deduction content money\n",
+      "catala_metadata_sha256": "ccdd94c770c590f846fa70d65a5f13d7d6190629c94e8968d017aa297c27eb8c",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-MU-09",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_business_investment_deductions",
+      "title": "Deducciones por inversión en entidades nuevas, en el segmento de empresas en expansión y en entidades de economía social",
+      "articles": [
+        "Murcia 1.Seis",
+        "Murcia 1.Siete",
+        "Murcia 1.Veinticuatro"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Murcia_business_investment_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "seis_entidades_nuevas": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:295-324",
+        "siete_segmento_expansion": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:325-346",
+        "veinticuatro_economia_social": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:651-676"
+      },
+      "scopes": [
+        "MurciaNewEntityInvestmentDeduction",
+        "MurciaMabInvestmentDeduction",
+        "MurciaSocialEconomyInvestmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$4,000.00",
+        "$10,000.00",
+        "20 %"
+      ],
+      "threshold_articles": {
+        "$4,000.00": "art. 1.Seis.1, «con un límite de 4.000 euros», y art. 1.Veinticuatro.1, «El importe máximo de esta deducción será de 4.000 euros»",
+        "$10,000.00": "art. 1.Siete.1, «con un límite de 10.000 euros»",
+        "20 %": "art. 1.Seis.1, «el 20 % de las cantidades invertidas»; art. 1.Siete.1 y art. 1.Veinticuatro.1, «el 20 %» y «del 20 por 100»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaNewEntityInvestmentDeduction",
+          "name": "new_entity_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaMabInvestmentDeduction",
+          "name": "mab_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaSocialEconomyInvestmentDeduction",
+          "name": "social_economy_investment_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Cada deducción es un solo producto (20 % × base) acotado con `Money.min` en su límite: un único redondeo al céntimo (ADR 003 §3.d)."
+      ],
+      "notes": [
+        "Los tres preceptos son el mismo patrón: 20 por 100 de la inversión con un tope propio (4.000, 10.000 y 4.000 euros) y requisitos que el llamador acredita.",
+        "El art. 1.Seis.3, el art. 1.Siete.4 y el art. 1.Veinticuatro.6 declaran las tres deducciones incompatibles entre sí «para las mismas inversiones»: se declara en `incompatibilities` y la elección la hace el contribuyente (ADR 004 §2).",
+        "Los requisitos de permanencia (tres, dos y cinco años) y la pérdida del beneficio por incumplimiento (art. 1.Seis.2, 1.Siete.3 y 1.Veinticuatro.5) no son calculables en el ejercicio y quedan como hechos acreditados del llamador."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_business_investment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_business_investment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_business_investment_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope MurciaNewEntityInvestmentDeduction:\n  # Art. 1.Seis.1: «podrán deducir en la cuota íntegra autonómica, y con un límite de 4.000\n  # euros, el 20 % de las cantidades invertidas durante el ejercicio en la adquisición de\n  # acciones o participaciones sociales» de entidades nuevas o de reciente creación.\n  input investment_amount content money\n  # Art. 1.Seis.1.a) a f): participación no superior al 40 por 100, domicilio y actividad en\n  # la Región de Murcia, plantilla mínima, escritura pública, mantenimiento de tres años y\n  # comunicación previa (hechos acreditados del llamador, ADR 003 §4.2).\n  input requirements_met content boolean\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output new_entity_investment_deduction content money\n\ndeclaration scope MurciaMabInvestmentDeduction:\n  # Art. 1.Siete.1: «podrán deducir en la cuota íntegra autonómica, y con un límite de\n  # 10.000 euros, el 20 % de las cantidades invertidas durante el ejercicio en la\n  # adquisición de acciones» del segmento de empresas en expansión del mercado alternativo\n  # bursátil.\n  input investment_amount content money\n  # Art. 1.Siete.2: participación no superior al 10 por 100, mantenimiento de dos años,\n  # domicilio en la Región de Murcia, escritura pública y comunicación previa (hechos\n  # acreditados del llamador).\n  input requirements_met content boolean\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output mab_investment_deduction content money\n\ndeclaration scope MurciaSocialEconomyInvestmentDeduction:\n  # Art. 1.Veinticuatro.1: «una deducción del 20 por 100 de las cantidades invertidas\n  # durante el periodo impositivo en las aportaciones realizadas con la finalidad de ser\n  # socio en entidades que formen parte de la economía social. El importe máximo de esta\n  # deducción será de 4.000 euros».\n  input investment_amount content money\n  # Art. 1.Veinticuatro.2 a 5: participación no superior al 40 por 100, entidad de la\n  # economía social con domicilio en Murcia, plantilla mínima, escritura pública y\n  # mantenimiento de cinco años (hechos acreditados del llamador).\n  input requirements_met content boolean\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output social_economy_investment_deduction content money\n",
+      "catala_metadata_sha256": "ae39876653476a78c597c22c345956662979a9d9f484ba8abd47501b34f07a3e",
+      "scope_count": 3
+    },
+    {
+      "id": "W2-MU-10",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_school_materials_deduction",
+      "title": "Deducción por adquisición de material escolar y libros de texto",
+      "articles": [
+        "Murcia 1.Ocho",
+        "LIRPF 58"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Murcia_school_materials_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "ocho_material_escolar": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:347-372"
+      },
+      "scopes": [
+        "MurciaSchoolMaterialsDeduction"
+      ],
+      "boundary_thresholds": [
+        "$20,000.00",
+        "$40,000.00",
+        "$33,000.00",
+        "$53,000.00"
+      ],
+      "threshold_articles": {
+        "$20,000.00": "art. 1.Ocho.3.a).1.º, «no supere los 20.000 euros»",
+        "$40,000.00": "art. 1.Ocho.3.a).2.º, «no supere los 40.000 euros»",
+        "$33,000.00": "art. 1.Ocho.3.b).1.º, «no supere los 33.000 euros»",
+        "$53,000.00": "art. 1.Ocho.3.b).2.º, «no supere los 53.000 euros»"
+      },
+      "fixed_amounts": [
+        "$120.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaSchoolMaterialsDeduction",
+          "name": "school_materials_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaSchoolMaterialsDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaSchoolMaterialsDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "MurciaSchoolMaterialsDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
+        }
+      ],
+      "rounding_notes": [
+        "Cada sumando es una resta de importes legales en `money` (120 euros menos las becas del descendiente), acotada en `$0`, y el prorrateo se hace en `decimal` con un único redondeo por sumando (ADR 003 §3.d.1 y §4.1)."
+      ],
+      "notes": [
+        "La deducción es una cuantía fija de 120 euros por descendiente, no un porcentaje: entra un elemento por descendiente solo por la minoración por becas del art. 1.Ocho.6.",
+        "Los cuatro límites de renta del art. 1.Ocho.3 dependen de la condición legal de familia numerosa (20.000/40.000 y 33.000/53.000) y de la modalidad de declaración.",
+        "El Manual 2025 añade que «en el caso de que uno de los contribuyentes con derecho a la aplicación del beneficio fiscal no presente declaración por no estar obligado el otro contribuyente si cumple los requisitos puede aplicarla en su totalidad»: el número de declarantes con derecho lo aporta el llamador (duda D-7)."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_school_materials_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_school_materials_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_school_materials_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration structure MurciaSchoolMaterialsDescendant:\n  # Art. 1.Ocho.6: «El importe de la deducción deberá minorarse, por cada descendiente, en\n  # la cantidad correspondiente a las becas y ayudas obtenidas en el período impositivo\n  # procedentes de la Comunidad Autónoma de la Región de Murcia o de cualquier otra\n  # Administración Pública» que cubran esos gastos.\n  data scholarship_amount content money\n\ndeclaration scope MurciaSchoolMaterialsDeduction:\n  # Art. 1.Ocho.2: «El importe de la deducción será de 120 euros por cada descendiente».\n  # Art. 1.Ocho.5: solo cuentan los descendientes que den derecho al mínimo por\n  # descendientes del art. 58 LIRPF. Un elemento por descendiente, porque la minoración por\n  # becas es por descendiente (ADR 004 §8).\n  input descendants content list of MurciaSchoolMaterialsDescendant\n  # Art. 1.Ocho.3: la suma de las bases imponibles no puede superar 20.000 euros en\n  # individual y 40.000 en conjunta para las familias no numerosas, ni 33.000 y 53.000 para\n  # las familias numerosas.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  input large_family_title content boolean\n  # Art. 1.Ocho.4: «Cuando exista más de un declarante con derecho a la aplicación de la\n  # deducción, el importe de la misma se prorrateará por partes iguales en la declaración de\n  # cada uno de ellos». El Manual 2025 añade que si uno de ellos no presenta declaración por\n  # no estar obligado, el otro puede aplicarla en su totalidad (duda D-7).\n  input taxpayers_sharing_deduction content integer\n  internal maximum_deduction_per_descendant content money\n  internal amount_per_descendant content list of decimal\n  internal income_limit_met content boolean\n  output school_materials_deduction content money\n",
+      "catala_metadata_sha256": "d1657f29bc3741390ab47e14dfd59d27b5b1d94ee86c57544bb0666e36bd94fa",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-MU-11",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_birth_and_disability_deductions",
+      "title": "Deducciones por nacimiento o adopción y para contribuyentes con discapacidad",
+      "articles": [
+        "Murcia 1.Nueve",
+        "Murcia 1.Diez"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Murcia_birth_and_disability_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "nueve_nacimiento_adopcion": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:373-388",
+        "diez_discapacidad": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:389-394"
+      },
+      "scopes": [
+        "MurciaBirthOrAdoptionDeduction",
+        "MurciaTaxpayerDisabilityDeduction"
+      ],
+      "boundary_thresholds": [
+        "$30,000.00",
+        "$50,000.00",
+        "$40,000.00",
+        "33 %"
+      ],
+      "threshold_articles": {
+        "$30,000.00": "art. 1.Nueve.2, «no supere la cantidad de 30.000 euros, en declaraciones individuales»",
+        "$50,000.00": "art. 1.Nueve.2, «y 50.000 euros en declaraciones conjuntas»",
+        "$40,000.00": "art. 1.Diez.2, «no sea superior a 40.000 euros, ya sea tributación individual o conjunta»",
+        "33 %": "art. 1.Diez.1, «un grado de discapacidad igual o superior al 33 %»"
+      },
+      "fixed_amounts": [
+        "$100.00",
+        "$150.00",
+        "$200.00",
+        "$300.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaBirthOrAdoptionDeduction",
+          "name": "birth_or_adoption_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaTaxpayerDisabilityDeduction",
+          "name": "taxpayer_disability_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaBirthOrAdoptionDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaBirthOrAdoptionDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "MurciaBirthOrAdoptionDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
+        },
+        {
+          "scope": "MurciaTaxpayerDisabilityDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaTaxpayerDisabilityDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "El importe del nacimiento es una cuantía legal que solo se divide por dos: la mitad se calcula en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.d).",
+        "La deducción por discapacidad es una cuantía fija: no hay producto que redondear."
+      ],
+      "notes": [
+        "El art. 1.Nueve.1 fija 100, 200 y 300 euros según el orden del hijo; el art. 1.Nueve.4 y el Manual 2025 determinan el orden por el número de hijos preexistentes de cada progenitor.",
+        "El art. 1.Nueve.3 practica la deducción «por mitad» entre los dos progenitores y el Manual 2025 añade que, si uno de ellos no cumple el límite de base imponible, el otro aplica el importe íntegro: el número de declarantes con derecho lo aporta el llamador (duda D-4).",
+        "El art. 1.Diez no distingue entre tributación individual y conjunta: el límite de 40.000 euros es el mismo en las dos."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_birth_and_disability_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_birth_and_disability_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_birth_and_disability_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope MurciaBirthOrAdoptionDeduction:\n  # Art. 1.Nueve.1: «100 euros si se trata del primer hijo», «200 euros si se trata del\n  # segundo hijo» y «300 euros si se trata del tercer hijo o sucesivos», por cada hijo\n  # nacido o adoptado en el período impositivo. El orden es el del número de hijos\n  # preexistentes (art. 1.Nueve.4 y Manual 2025).\n  input child_birth_order content integer\n  # Art. 1.Nueve.2: «la suma de la base imponible general y de la base imponible del ahorro\n  # no supere la cantidad de 30.000 euros, en declaraciones individuales, y 50.000 euros en\n  # declaraciones conjuntas».\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 1.Nueve.3: el importe «se practicará por mitad en la declaración de cada uno de los\n  # progenitores o adoptantes, salvo que estos tributen presentando una única declaración\n  # conjunta». El Manual 2025 precisa que si uno de ellos no cumple el límite de base\n  # imponible, el importe íntegro lo aplica el otro (duda D-4): el número de declarantes con\n  # derecho lo aporta el llamador.\n  input taxpayers_sharing_deduction content integer\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  output birth_or_adoption_deduction content money\n\ndeclaration scope MurciaTaxpayerDisabilityDeduction:\n  # Art. 1.Diez.1: «Los contribuyentes que tengan acreditado un grado de discapacidad igual\n  # o superior al 33 % tendrán derecho a aplicar [...] una deducción de 150 euros».\n  input taxpayer_disability_level content Fiscal_types.DisabilityLevel\n  # Art. 1.Diez.2: «cuando la suma de las bases imponibles general y del ahorro no sea\n  # superior a 40.000 euros, ya sea tributación individual o conjunta».\n  input general_tax_base content money\n  input savings_tax_base content money\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  output taxpayer_disability_deduction content money\n",
+      "catala_metadata_sha256": "c1120387b034bfe9b4de120a1b83e7b691288c2757cb8692dea7c6e9bda27f23",
+      "scope_count": 2
+    },
+    {
+      "id": "W2-MU-12",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_household_care_deductions",
+      "title": "Deducción por conciliación: cuidado de descendientes menores y de ascendientes mayores de 65 años",
+      "articles": [
+        "Murcia 1.Once"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Murcia_household_care_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "once_conciliacion": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:395-420"
+      },
+      "scopes": [
+        "MurciaChildcareReconciliationDeduction",
+        "MurciaAscendantCareReconciliationDeduction",
+        "MurciaHouseholdCareDeductionLimit"
+      ],
+      "boundary_thresholds": [
+        "$34,000.00",
+        "$400.00",
+        "$800.00",
+        "20 %",
+        "12 años",
+        "65 años"
+      ],
+      "threshold_articles": {
+        "$34,000.00": "art. 1.Once.2.b) y 1.Once.3.b), «no debe superar la cantidad de 34.000 euros»",
+        "$400.00": "art. 1.Once.1 y 1.Once.3, «con el límite de deducción de 400 euros anuales»",
+        "$800.00": "art. 1.Once.4, «con un límite máximo en total en ese caso de 800 euros anuales»",
+        "20 %": "art. 1.Once.1 y 1.Once.3, «podrán deducir el 20 por ciento de las cuotas ingresadas»",
+        "12 años": "art. 1.Once.1, «al menos, un hijo menor de 12 años»",
+        "65 años": "art. 1.Once.3, «mayores de sesenta y cinco años que estén a su cuidado»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaChildcareReconciliationDeduction",
+          "name": "childcare_reconciliation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaAscendantCareReconciliationDeduction",
+          "name": "ascendant_care_reconciliation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaHouseholdCareDeductionLimit",
+          "name": "combined_household_care_deductions",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaChildcareReconciliationDeduction",
+          "name": "family_unit_tax_bases_sum",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Suma de las bases imponibles general y del ahorro de todos los miembros de la unidad familiar: la compone el llamador con las salidas de W1-13 (GeneralTaxBase y SavingsTaxBase) de cada miembro; el scope congelado recibe solo la suma (corregido por el Integrador)."
+        },
+        {
+          "scope": "MurciaAscendantCareReconciliationDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaAscendantCareReconciliationDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "Cada deducción es un producto (20 % × cuotas) acotado en `money` en su límite de 400 euros; la suma del apartado 4 se acota después en 800 euros (ADR 003 §3.d)."
+      ],
+      "notes": [
+        "El art. 1.Once.4 fija un tope conjunto de 800 euros cuando un mismo contribuyente aplica las dos deducciones, con personas distintas contratadas; el Manual 2025 añade que también procede con una única persona que preste los servicios «de forma sucesiva, no simultánea». El scope `MurciaHouseholdCareDeductionLimit` lo aplica y `global_caps` lo declara.",
+        "El límite de 34.000 euros del apartado 2 se mide sobre la unidad familiar y el del apartado 3 sobre el contribuyente: la primera entrada es la suma de las bases de la unidad y la segunda las del contribuyente.",
+        "El Manual 2025 precisa que solo cuentan las cotizaciones «pagadas a partir del momento en que el ascendiente cumple los 65 años» (duda D-3)."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_household_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_household_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_household_care_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope MurciaChildcareReconciliationDeduction:\n  # Art. 1.Once.1: el 20 por 100 «de las cuotas ingresadas por tales cotizaciones con el\n  # límite de deducción de 400 euros anuales» del Sistema Especial de Empleados de Hogar,\n  # por la contratación de una persona para atender o cuidar a descendientes menores.\n  input household_employee_contributions content money\n  # Art. 1.Once.2.b): «La cantidad resultante de la suma de la base imponible general y de\n  # la base imponible del ahorro no debe superar la cantidad de 34.000 euros, en la unidad\n  # familiar». El Manual 2025 lo aplica a las bases de ambos cónyuges o miembros de la\n  # pareja (duda D-2), que es la suma que entra.\n  input family_unit_tax_bases_sum content money\n  # Art. 1.Once.2.a) a d): alta como empleador del hogar familiar, hijo menor de 12 años con\n  # derecho al mínimo por descendientes, titular y cónyuge padres de los hijos de la unidad\n  # familiar y percepción de rendimientos del trabajo o de actividades económicas.\n  input requirements_met content boolean\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output childcare_reconciliation_deduction content money\n\ndeclaration scope MurciaAscendantCareReconciliationDeduction:\n  # Art. 1.Once.3: el 20 por 100 «de las cuotas ingresadas por tales cotizaciones con el\n  # límite de deducción de 400 euros anuales» por la contratación de una persona para\n  # atender o cuidar a mayores de sesenta y cinco años con derecho al mínimo por\n  # ascendientes. El Manual 2025 precisa que solo cuentan «las cotizaciones pagadas a partir\n  # del momento en que el ascendiente cumple los 65 años» (duda D-3).\n  input household_employee_contributions content money\n  # Art. 1.Once.3.b): la suma de las bases imponibles del contribuyente no puede superar\n  # 34.000 euros.\n  input general_tax_base content money\n  input savings_tax_base content money\n  # Art. 1.Once.3.a) y c): alta como empleador del hogar familiar y rendimientos del trabajo\n  # o de actividades económicas.\n  input requirements_met content boolean\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output ascendant_care_reconciliation_deduction content money\n\ndeclaration scope MurciaHouseholdCareDeductionLimit:\n  # Art. 1.Once.4: «Para la aplicación simultánea por un mismo contribuyente de las\n  # deducciones previstas en los apartados anteriores se requerirá que se haya contratado a\n  # personas distintas para las funciones citadas, con un límite máximo en total en ese caso\n  # de 800 euros anuales». Manual 2025: la doble aplicación también procede «por la\n  # contratación de una única persona que preste los servicios de cuidado de forma sucesiva,\n  # no simultánea».\n  input has_contracted_distinct_persons content boolean\n  input childcare_reconciliation_deduction content money\n  input ascendant_care_reconciliation_deduction content money\n  internal combined_deduction content money\n  output combined_household_care_deductions content money\n",
+      "catala_metadata_sha256": "7ea9a328d3174d543bd4800cdb605d73f01fc53f3dae5ac2bde32b21cec47f2c",
+      "scope_count": 3
+    },
+    {
+      "id": "W2-MU-13",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_foster_care_deduction",
+      "title": "Deducción por acogimiento no remunerado de mayores de 65 años y personas con discapacidad",
+      "articles": [
+        "Murcia 1.Doce"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Murcia_foster_care_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "doce_acogimiento": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:421-430"
+      },
+      "scopes": [
+        "MurciaUnpaidFosterCareDeduction"
+      ],
+      "boundary_thresholds": [
+        "65 años",
+        "33 %",
+        "183 días"
+      ],
+      "threshold_articles": {
+        "65 años": "art. 1.Doce.1, «persona mayor de sesenta y cinco años»",
+        "33 %": "art. 1.Doce.1, «discapacidad igual o superior al 33 por 100»",
+        "183 días": "art. 1.Doce.1, «conviva con el contribuyente durante más de ciento ochenta y tres días al año»"
+      },
+      "fixed_amounts": [
+        "$600.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaUnpaidFosterCareDeduction",
+          "name": "unpaid_foster_care_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "Cada sumando es la cuantía legal de 600 euros dividida entre los contribuyentes con derecho: la división se hace en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.d)."
+      ],
+      "notes": [
+        "El art. 1.Doce.1 permite la deducción por cada persona acogida; el art. 1.Doce.2 excluye el acogimiento de mayores de 65 años cuando hay vínculo de parentesco de consanguinidad o afinidad de grado igual o inferior al cuarto.",
+        "El art. 1.Doce.3 prorratea el importe por partes iguales cuando la persona acogida genera el derecho para más de un contribuyente que tributa individualmente.",
+        "La acreditación documental del art. 1.Doce.3, párrafo segundo (certificado del órgano regional y de empadronamiento), es precondición del llamador."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_foster_care_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_foster_care_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_foster_care_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration structure MurciaFosterCarePerson:\n  # Art. 1.Doce.1: persona mayor de sesenta y cinco años o con un grado de discapacidad\n  # igual o superior al 33 por 100, que conviva con el contribuyente «durante más de\n  # ciento ochenta y tres días al año en régimen de acogimiento sin contraprestación».\n  data age content integer\n  data disability_level content Fiscal_types.DisabilityLevel\n  data cohabitation_days content integer\n  # Art. 1.Doce.1 y 2: el acogimiento no puede dar lugar a ayudas o subvenciones de la\n  # Comunidad Autónoma y, para los mayores de 65 años, no puede haber vínculo de parentesco\n  # de consanguinidad o afinidad de grado igual o inferior al cuarto.\n  data received_regional_subsidies content boolean\n  data fourth_degree_or_closer_kinship content boolean\n  # Art. 1.Doce.3: número de contribuyentes con derecho a la deducción por esa persona, que\n  # prorratean el importe por partes iguales si tributan individualmente.\n  data taxpayers_sharing_deduction content integer\n\ndeclaration scope MurciaUnpaidFosterCareDeduction:\n  # Art. 1.Doce.1: «podrán deducir 600 euros por cada persona mayor de sesenta y cinco años\n  # o con discapacidad igual o superior al 33 por 100» acogida en las condiciones del\n  # apartado.\n  input fostered_persons content list of MurciaFosterCarePerson\n  internal maximum_deduction_per_person content money\n  internal amount_per_person content list of decimal\n  output unpaid_foster_care_deduction content money\n",
+      "catala_metadata_sha256": "525423d8752bbe5535cc4c94a717d88c2575d769e896b980adf9d085cc10bc49",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-MU-14",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_single_parent_family_deduction",
+      "title": "Deducción por familia monoparental",
+      "articles": [
+        "Murcia 1.Dieciséis"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Murcia_single_parent_family_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "dieciseis_monoparental": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:503-522"
+      },
+      "scopes": [
+        "MurciaSingleParentFamilyDeduction"
+      ],
+      "boundary_thresholds": [
+        "$35,240.00",
+        "$8,000.00",
+        "183 días"
+      ],
+      "threshold_articles": {
+        "$35,240.00": "art. 1.Dieciséis.5, «cuya suma de base imponible y anualidades por alimentos exentas excedan de 35.240 euros»",
+        "$8,000.00": "art. 1.Dieciséis.2.a) y b), «no tengan rentas anuales, excluidas las exentas, superiores a 8.000 euros»",
+        "183 días": "art. 1.Dieciséis.6, «se haya producido durante al menos 183 días al año»"
+      },
+      "fixed_amounts": [
+        "$303.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaSingleParentFamilyDeduction",
+          "name": "single_parent_family_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaSingleParentFamilyDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaSingleParentFamilyDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        }
+      ],
+      "rounding_notes": [
+        "La deducción es una cuantía fija: no hay producto ni prorrateo que redondear (ADR 003 §3.d)."
+      ],
+      "notes": [
+        "El art. 1.Dieciséis.5 mide el límite sobre «la suma de base imponible y anualidades por alimentos exentas»: entran las dos bases imponibles y las anualidades exentas percibidas por los hijos que dan derecho a la deducción.",
+        "La condición de familia monoparental, la ausencia de rentas de los descendientes por encima de 8.000 euros y la convivencia de al menos 183 días son hechos acreditados del llamador."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_single_parent_family_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_single_parent_family_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_single_parent_family_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration scope MurciaSingleParentFamilyDeduction:\n  # Art. 1.Dieciséis.1: «Podrá aplicar una deducción de 303 euros sobre la cuota autonómica\n  # del impuesto todo contribuyente que tenga a su cargo descendientes», siempre que no\n  # conviva con otra persona ajena a ellos salvo ascendientes con derecho al mínimo por\n  # ascendientes (hecho acreditado del llamador).\n  input single_parent_family content boolean\n  # Art. 1.Dieciséis.2: los descendientes no pueden tener rentas anuales, excluidas las\n  # exentas, superiores a 8.000 euros (hecho acreditado del llamador).\n  input dependent_descendants_income_limit_met content boolean\n  # Art. 1.Dieciséis.5: «No tendrán derecho a esta deducción los contribuyentes cuya suma de\n  # base imponible y anualidades por alimentos exentas excedan de 35.240 euros».\n  input general_tax_base content money\n  input savings_tax_base content money\n  input exempt_food_annuities content money\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  output single_parent_family_deduction content money\n",
+      "catala_metadata_sha256": "4560e72ca35d6aad7c7a9e6d44a609436b154f261777d36e9c93d1da401b5ba4",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-MU-15",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_working_women_deduction",
+      "title": "Deducción autonómica para mujeres trabajadoras por hijos menores de 18 años y personas dependientes",
+      "articles": [
+        "Murcia 1.Catorce"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Murcia_working_women_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "catorce_mujeres_trabajadoras": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:461-480"
+      },
+      "scopes": [
+        "MurciaWorkingWomenDeduction"
+      ],
+      "boundary_thresholds": [
+        "$20,000.00",
+        "$40,000.00",
+        "18 años",
+        "75 años",
+        "65 %",
+        "183 días"
+      ],
+      "threshold_articles": {
+        "$20,000.00": "art. 1.Catorce.2, «no supere la cantidad de 20.000 euros en declaraciones individuales»",
+        "$40,000.00": "art. 1.Catorce.2, «y 40.000 euros en declaraciones conjuntas»",
+        "18 años": "art. 1.Catorce.1, «por cada hijo menor de 18 años»",
+        "75 años": "art. 1.Catorce.3, «al ascendiente mayor de 75 años»",
+        "65 %": "art. 1.Catorce.3, «grado de discapacidad igual o superior al 65 por 100»",
+        "183 días": "art. 1.Catorce.3, «conviva con el contribuyente durante más de ciento ochenta y tres días al año»"
+      },
+      "fixed_amounts": [
+        "$300.00",
+        "$350.00",
+        "$400.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaWorkingWomenDeduction",
+          "name": "working_women_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaWorkingWomenDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaWorkingWomenDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "MurciaWorkingWomenDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
+        }
+      ],
+      "rounding_notes": [
+        "Cada cuantía del apartado 1 —las de los hijos y la de la persona dependiente a cargo— se prorratea por días trabajados en `decimal` (días trabajados ÷ días del período) y se convierte a `money` una sola vez por sumando (ADR 003 §3.d y ADR 006 §7)."
+      ],
+      "notes": [
+        "El art. 1.Catorce.4 prorratea el importe «de forma proporcional al número de días trabajados»; el denominador es el número de días del período impositivo (365 en 2026), que aporta el llamador, y el prorrateo alcanza también a la cuantía por persona dependiente a cargo porque el Manual de Renta 2025 lo dice así (ADR 006 §7).",
+        "El art. 1.Catorce.5 impide que una misma persona dé derecho a más de una de las cuantías del apartado 1; el Manual 2025 añade que el orden de los hijos se determina por su fecha de nacimiento, computando todos aunque no generen derecho.",
+        "El art. 1.Catorce.3 exige convivencia de más de 183 días para la persona dependiente, y el Manual 2025 aclara que la deducción corresponde exclusivamente a mujeres de alta en la Seguridad Social o mutualidad por una actividad por cuenta propia o ajena."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_working_women_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_working_women_deduction_oracle.catala_en.md",
+      "catala_metadata": "declaration structure MurciaWorkingWomanChild:\n  # Art. 1.Catorce.1: el importe depende del orden del hijo menor de 18 años; el Manual 2025\n  # precisa que «el número de orden de los hijos y/o descendientes vendrá determinado por su\n  # fecha de nacimiento, computándose todos ellos con independencia de que generen derecho a\n  # la deducción o no».\n  data birth_order content integer\n  # Art. 1.Catorce.4: «El importe de la deducción por hijo a cargo se calculará de forma\n  # proporcional al número de días trabajados». El denominador es el número de días del\n  # período impositivo (365 en 2026, 366 en un año bisiesto) y lo aporta el llamador; los días\n  # de alta parcial cuentan enteros (ADR 006 §7).\n  data days_worked content integer\n\ndeclaration scope MurciaWorkingWomenDeduction:\n  # Art. 1.Catorce.1: «300 euros si se trata del primer hijo», «350 euros si se trata del\n  # segundo hijo», «400 euros si se trata del tercer hijo o sucesivos» y «400 euros por\n  # persona dependiente a su cargo».\n  input entitled_children content list of MurciaWorkingWomanChild\n  input dependent_persons_count content integer\n  input days_in_tax_period content integer\n  # Art. 1.Catorce.2: la suma de las bases imponibles no puede superar 20.000 euros en\n  # declaraciones individuales ni 40.000 en declaraciones conjuntas.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 1.Catorce.3 y 5: persona dependiente (ascendiente mayor de 75 años o ascendiente o\n  # descendiente con discapacidad igual o superior al 65 por 100) que conviva más de 183\n  # días y que no dé derecho a más de una de las cuantías del apartado 1 (hecho acreditado\n  # del llamador).\n  input requirements_met content boolean\n  # ADR 006 §7: el prorrateo por días trabajados alcanza a todas las cuantías del apartado 1,\n  # también a los 400 euros por persona dependiente a cargo, porque el Manual de Renta 2025 lo\n  # dice así: `factor = días trabajados ÷ días del período`, en `decimal`.\n  internal apportionment_factor content decimal\n  internal amount_per_child content list of decimal\n  internal dependent_person_amount content decimal\n  internal income_limit_met content boolean\n  output working_women_deduction content money\n",
+      "catala_metadata_sha256": "7190b2bb869763d9849260f288e0c55cb5e4c782a2eabf949e5e5e80b4c19a70",
+      "scope_count": 1
+    },
+    {
+      "id": "W2-MU-16",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_education_and_health_expense_deductions",
+      "title": "Deducciones por enseñanza de idiomas, cristales graduados y gastos de enfermedades raras",
+      "articles": [
+        "Murcia 1.Diecisiete",
+        "Murcia 1.Veintiuno",
+        "Murcia 1.Veintitrés"
+      ],
+      "additional_articles": [
+        "LIRPF 58"
+      ],
+      "module_header": "> Module Murcia_education_and_health_expense_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "diecisiete_idiomas": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:523-530",
+        "veintiuno_cristales": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:627-630",
+        "veintitres_enfermedades_raras": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:645-650"
+      },
+      "scopes": [
+        "MurciaLanguageLearningDeduction",
+        "MurciaOpticalAidDeduction",
+        "MurciaRareDiseaseDeduction"
+      ],
+      "boundary_thresholds": [
+        "$25,000.00",
+        "$40,000.00",
+        "$300.00",
+        "$100.00",
+        "15 %",
+        "30 %",
+        "12 años"
+      ],
+      "threshold_articles": {
+        "$25,000.00": "art. 1.Diecisiete.1, «sea inferior a 25.000 euros en declaraciones individuales»",
+        "$40,000.00": "art. 1.Diecisiete.1, «y 40.000 euros en conjuntas»",
+        "$300.00": "art. 1.Diecisiete.1, «con el límite de 300 euros por hijo»; art. 1.Veintitrés, «con un límite de 300 euros»",
+        "$100.00": "art. 1.Veintiuno, «El importe máximo de la deducción será de 100 euros»",
+        "15 %": "art. 1.Diecisiete.1, «una deducción del 15 %»",
+        "30 %": "art. 1.Veintiuno, «una deducción del 30 %»",
+        "12 años": "art. 1.Veintiuno, «para los menores de doce años»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaLanguageLearningDeduction",
+          "name": "language_learning_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaOpticalAidDeduction",
+          "name": "optical_aid_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaRareDiseaseDeduction",
+          "name": "rare_disease_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaLanguageLearningDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaLanguageLearningDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "MurciaLanguageLearningDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
+        }
+      ],
+      "rounding_notes": [
+        "Cada sumando de idiomas se compone en `decimal` (15 % × gasto del hijo, acotado en 300 euros y dividido entre los declarantes) y se convierte a `money` una sola vez (ADR 003 §3.d.1)."
+      ],
+      "notes": [
+        "El límite de idiomas es por hijo y los del art. 1.Veintiuno y el art. 1.Veintitrés son por declaración (Manual 2025: «Se establece un límite máximo de 100 euros por declaración» y «300 euros por declaración»).",
+        "El art. 1.Diecisiete.1 exige «sea inferior a 25.000 euros en declaraciones individuales y 40.000 euros en conjuntas»: el límite es estricto en las dos modalidades (ADR 003 §1.1).",
+        "El Manual 2025 precisa que en el art. 1.Veintiuno la edad se mide «en el momento en el que se satisfagan las cantidades, no resultando imprescindible que el requisito de edad se cumpla a la fecha de devengo».",
+        "El art. 1.Veintitrés no fija porcentaje: el Manual 2025 lo aplica al «100 por 100 de las cantidades satisfechas» con el límite de 300 euros, que es la lectura congelada (duda D-5)."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_education_and_health_expense_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_education_and_health_expense_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_education_and_health_expense_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration structure MurciaLanguageCourseExpense:\n  # Art. 1.Diecisiete.1: cantidades pagadas por el aprendizaje extraescolar de idiomas\n  # extranjeros de cada hijo que dé derecho al mínimo por descendientes.\n  data language_course_expense content money\n\ndeclaration scope MurciaLanguageLearningDeduction:\n  # Art. 1.Diecisiete.1: «una deducción del 15 % de las cantidades pagadas por los gastos de\n  # aprendizaje extraescolar de idiomas extranjeros [...] con el límite de 300 euros por\n  # hijo». Un elemento por hijo, porque el límite es por hijo.\n  input entitled_children content list of MurciaLanguageCourseExpense\n  # Art. 1.Diecisiete.1: «El contribuyente cuya suma de la base imponible general y del\n  # ahorro sea inferior a 25.000 euros en declaraciones individuales y 40.000 euros en\n  # conjuntas»; el límite es estricto en las dos modalidades.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 1.Diecisiete.2: «la deducción se prorratea por partes iguales en la declaración de\n  # cada uno de ellos» cuando los hijos conviven con ambos padres y tributan individualmente.\n  input taxpayers_sharing_deduction content integer\n  internal maximum_deduction_per_child content money\n  internal amount_per_child content list of decimal\n  internal income_limit_met content boolean\n  output language_learning_deduction content money\n\ndeclaration scope MurciaOpticalAidDeduction:\n  # Art. 1.Veintiuno: «una deducción del 30 % de las cantidades satisfechas en el período\n  # impositivo por la adquisición de cristales graduados, lentes de contacto y soluciones de\n  # limpieza para los menores de doce años por los que se apliquen el mínimo por\n  # descendientes. El importe máximo de la deducción será de 100 euros». El Manual 2025\n  # precisa que la edad se mide al satisfacer las cantidades, no en la fecha de devengo.\n  input optical_aid_expenses content money\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output optical_aid_deduction content money\n\ndeclaration scope MurciaRareDiseaseDeduction:\n  # Art. 1.Veintitrés: «podrán deducir las cantidades satisfechas en el periodo impositivo\n  # con destino al tratamiento y cuidado de las personas afectadas por las enfermedades\n  # denominadas «raras», con un límite de 300 euros». El Manual 2025 lo aplica al 100 por\n  # 100 de las cantidades y fija el límite «por declaración».\n  input rare_disease_expenses content money\n  internal maximum_deduction content money\n  output rare_disease_deduction content money\n",
+      "catala_metadata_sha256": "b15fb73e7bb3070b48df163974570caa5ebe0bc3c6ccced358452dc2d7fd7291",
+      "scope_count": 3
+    },
+    {
+      "id": "W2-MU-17",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Murcia_sport_veterinary_and_internet_deductions",
+      "title": "Deducciones por acceso a internet en municipios pequeños, práctica deportiva y gastos veterinarios",
+      "articles": [
+        "Murcia 1.Dieciocho",
+        "Murcia 1.Veintidós",
+        "Murcia 1.Veinticinco"
+      ],
+      "additional_articles": [],
+      "module_header": "> Module Murcia_sport_veterinary_and_internet_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "dieciocho_internet": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:531-552",
+        "veintidos_deporte": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:631-644",
+        "veinticinco_veterinarios": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md:677-688"
+      },
+      "scopes": [
+        "MurciaInternetAccessDeduction",
+        "MurciaSportAndHealthyActivitiesDeduction",
+        "MurciaVeterinaryExpensesDeduction"
+      ],
+      "boundary_thresholds": [
+        "15.000 habitantes",
+        "$300.00",
+        "$25,000.00",
+        "$40,000.00",
+        "$150.00",
+        "$100.00",
+        "30 %",
+        "100 %",
+        "65 años"
+      ],
+      "threshold_articles": {
+        "15.000 habitantes": "art. 1.Dieciocho.1.a), «población de derecho a 31 de diciembre sea inferior a 15.000 habitantes»",
+        "$300.00": "art. 1.Dieciocho.1, «con un límite máximo de 300 euros»",
+        "$25,000.00": "art. 1.Veintidós.2 y 1.Veinticinco.2, «no supere la cantidad de 25.000 euros en declaraciones individuales»",
+        "$40,000.00": "art. 1.Veintidós.2 y 1.Veinticinco.2, «y 40.000 euros en declaraciones conjuntas»",
+        "$150.00": "art. 1.Veintidós.1, «Esta deducción tendrá un límite máximo anual de 150 euros»",
+        "$100.00": "art. 1.Veinticinco.1, «El importe máximo de la deducción será de 100 euros»",
+        "30 %": "art. 1.Dieciocho.1, «pueden deducir el 30 %»; art. 1.Veintidós.1 y 1.Veinticinco.1, «un 30 %»",
+        "100 %": "art. 1.Veintidós.1, «la deducción ascenderá al 100 % de estas cantidades»",
+        "65 años": "art. 1.Veintidós.1, «En el caso de mayores de sesenta y cinco años»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "MurciaInternetAccessDeduction",
+          "name": "internet_access_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaSportAndHealthyActivitiesDeduction",
+          "name": "sport_and_healthy_activities_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "MurciaVeterinaryExpensesDeduction",
+          "name": "veterinary_expenses_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MurciaSportAndHealthyActivitiesDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaSportAndHealthyActivitiesDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "MurciaSportAndHealthyActivitiesDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
+        },
+        {
+          "scope": "MurciaVeterinaryExpensesDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "GeneralTaxBase",
+          "from_name": "general_tax_base"
+        },
+        {
+          "scope": "MurciaVeterinaryExpensesDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-13",
+          "from_scope": "SavingsTaxBase",
+          "from_name": "savings_tax_base"
+        },
+        {
+          "scope": "MurciaVeterinaryExpensesDeduction",
+          "name": "filing_mode",
+          "type": "Fiscal_types.FilingMode",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."
+        }
+      ],
+      "rounding_notes": [
+        "Las tres deducciones aplican su porcentaje una sola vez sobre la base acotada y el tope en `money` después; el prorrateo de internet se hace en `decimal` (ADR 003 §3.d)."
+      ],
+      "notes": [
+        "El art. 1.Dieciocho.2 y el Manual 2025 aplican el tope de 300 euros a «todas las cantidades satisfechas durante el ejercicio» y lo prorratean «a partes iguales entre los contribuyentes que tengan derecho a aplicar la deducción».",
+        "El art. 1.Veintidós.1 eleva el porcentaje al 100 por 100 «en caso de ser pagadas por mayores de 65 años»; la edad se mide en años cumplidos a la fecha de devengo (ADR 002).",
+        "El art. 1.Veintidós.1 excluye de la base «las cuotas estatutarias periódicas abonadas a entidades o clubes sociales o entidades deportivas sin ánimo de lucro», y el art. 1.Veinticinco.3 exige factura: hechos acreditados del llamador."
+      ],
+      "ccaa": "murcia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/murcia/murcia_sport_veterinary_and_internet_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_sport_veterinary_and_internet_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_sport_veterinary_and_internet_deductions_oracle.catala_en.md",
+      "catala_metadata": "declaration scope MurciaInternetAccessDeduction:\n  # Art. 1.Dieciocho.1: «pueden deducir el 30 % de las cantidades satisfechas, en concepto de\n  # cuota de alta y cuotas mensuales, con un límite máximo de 300 euros».\n  input internet_access_amounts content money\n  # Art. 1.Dieciocho.1.a): residencia habitual en un municipio cuya «población de derecho a\n  # 31 de diciembre sea inferior a 15.000 habitantes».\n  input municipality_population content integer\n  # Art. 1.Dieciocho.2 y 3: el límite se aplica a todas las cantidades del ejercicio y se\n  # prorratea a partes iguales entre los contribuyentes con derecho.\n  input taxpayers_sharing_deduction content integer\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output internet_access_deduction content money\n\ndeclaration scope MurciaSportAndHealthyActivitiesDeduction:\n  # Art. 1.Veintidós.1: «podrán deducir un 30 % de las cantidades satisfechas en el periodo\n  # impositivo en gastos asociados a los servicios relativos al ejercicio físico y a la\n  # práctica deportiva»; «En el caso de mayores de sesenta y cinco años la deducción\n  # ascenderá al 100 % de estas cantidades».\n  input sport_expenses content money\n  # Art. 1.Veintidós.1 y ADR 002: la edad se mide en años cumplidos a la fecha de devengo\n  # (65 o más).\n  input taxpayer_age content integer\n  # Art. 1.Veintidós.2: la suma de las bases imponibles no puede superar 25.000 euros en\n  # individual ni 40.000 en conjunta.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 1.Veintidós.1, párrafo cuarto: «Esta deducción tendrá un límite máximo anual de 150\n  # euros. El límite de deducción se establecerá por contribuyente».\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output sport_and_healthy_activities_deduction content money\n\ndeclaration scope MurciaVeterinaryExpensesDeduction:\n  # Art. 1.Veinticinco.1: «una deducción del 30 % de las cantidades satisfechas en el período\n  # impositivo en concepto de gastos por servicios veterinarios prestados a sus animales\n  # domésticos. El importe máximo de la deducción será de 100 euros».\n  input veterinary_expenses content money\n  # Art. 1.Veinticinco.2: la suma de las bases imponibles no puede superar 25.000 euros en\n  # individual ni 40.000 en conjunta.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal maximum_deduction content money\n  internal coefficient content decimal\n  output veterinary_expenses_deduction content money\n",
+      "catala_metadata_sha256": "48ae91c784dc54ddd612ff2cede2b97d34aa00dd8929a01d966a73696fd5ba2b",
+      "scope_count": 3
     }
   ]
 }
