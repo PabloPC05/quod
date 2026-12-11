@@ -1346,6 +1346,176 @@
       "scope_count": 1
     },
     {
+      "id": "W2-GA-15",
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-GA-01",
+        "W2-GA-02",
+        "W2-GA-03",
+        "W2-GA-04",
+        "W2-GA-05",
+        "W2-GA-06",
+        "W2-GA-07",
+        "W2-GA-08",
+        "W2-GA-09",
+        "W2-GA-10",
+        "W2-GA-11",
+        "W2-GA-12",
+        "W2-GA-13",
+        "W2-GA-14"
+      ],
+      "module_name": "Galicia_tax_liability",
+      "title": "Cierre de la comunidad: ajuste del mínimo del art. 56.3 y cuota líquida autonómica del art. 77",
+      "articles": [
+        "LIRPF 56.3",
+        "LIRPF 73",
+        "LIRPF 77"
+      ],
+      "additional_articles": [
+        "Galicia 4 bis",
+        "LIRPF 56.2"
+      ],
+      "module_header": "> Module Galicia_tax_liability\n> Using Galicia_scale",
+      "source_lines": {
+        "ajuste_minimo": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2110-2114",
+        "suma_cuotas": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2630-2632",
+        "cuota_liquida_autonomica": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2704-2712",
+        "minimo_autonomico": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md:237-283"
+      },
+      "scopes": [
+        "GaliciaTaxLiability"
+      ],
+      "boundary_thresholds": [
+        "$0"
+      ],
+      "threshold_articles": {
+        "$0": "art. 77.2 LIRPF «no podrá ser negativo»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money"
+      ],
+      "produces": [
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "regional_allowance_adjustment",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "regional_net_tax_liability",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-GA-02",
+          "from_scope": "GaliciaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "state_personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "article_68_2_to_68_5_deductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 LIRPF: es input de StateNetTaxLiability (W1-16) y de Filing_obligation_and_modelo100 (W1-20), y ningún ticket lo publica; el llamador lo aporta calculado."
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (art. 7.k y 75 LIRPF); también input de Filing_obligation_and_modelo100 (W1-20)."
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (arts. 64 y 75 LIRPF); también input de Filing_obligation_and_modelo100 (W1-20)."
+        },
+        {
+          "scope": "GaliciaTaxLiability",
+          "name": "regional_deductions",
+          "type": "list of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Agregación de las deducciones autonómicas de los tickets W2-GA-03 a W2-GA-14: cada una publica su importe y el llamador entrega la lista de las que aplica, ya resueltas las incompatibilidades del art. 5 (arts. 5.Tres.4, 5.Dieciocho.5, 5.Quince, 5.Veinte y 5.Veintiuno). La suma la hace este scope."
+        }
+      ],
+      "rounding_notes": [
+        "El ajuste del art. 56.3 y las cuotas íntegras son restas y sumas de importes legales en `money`: no hay cadena que arrastrar (ADR 003 §3.c.2). Las cuotas íntegras llegan ya redondeadas por la escala (`Fiscal_math.ProgressiveScale`).",
+        "El 50 % de las deducciones del art. 68.2 a 68.5 se calcula sobre un importe legal en `money` con un único producto (art. 77.1.a) y es el mismo importe que ya usa el art. 67 estatal.",
+        "La suma de la lista `regional_deductions` se hace con `Money.sum of (map each amount among regional_deductions to amount)`, que suma importes legales ya redondeados uno a uno."
+      ],
+      "notes": [
+        "Esta es la **interfaz de salida común** de la comunidad: publica `regional_general_gross_tax`, `regional_savings_gross_tax`, `regional_net_tax_liability` y `regional_allowance_adjustment`, los cuatro de tipo `money`, que son exactamente los `input` de `Filing_obligation_and_modelo100.Modelo100StateReturn` (tres) y de `Minimo_personal.TotalPersonalAndFamilyAllowance` (el ajuste). No se exporta ninguna otra salida: el resto son `internal`.",
+        "`regional_allowance_adjustment` = mínimo personal y familiar autonómico (art. 4 bis) − mínimo estatal antes de la modulación: es la lectura del art. 56.3 LIRPF («incrementados o disminuidos … en los importes … aprobados por la Comunidad Autónoma») cuando la Comunidad fija sus propias cuantías. El signo se conserva: Galicia tiene mínimos superiores a los estatales.",
+        "La cuota líquida es la del art. 77.1: cuota íntegra autonómica (suma de las de las bases general y del ahorro, art. 73) menos el 50 % de las deducciones de los apartados 2 a 5 del art. 68 y menos las deducciones autonómicas; con el suelo del art. 77.2 («no podrá ser negativo»), que se modela con `label`/`exception`.",
+        "El 50 % restante de las deducciones del art. 68.2 a 68.5 lo resta el art. 67.1.b) a la cuota íntegra estatal (`State_deductions.StateNetTaxLiability`, W1-16): los dos módulos consumen el mismo importe total y no se solapan.",
+        "`> Using Galicia_scale` es válido porque la tanda W2-B se ejecuta después de fusionar W2-A en `main` (`docs/CATALA_1X_SPEC.md` §7 y AGENTS.md §5). Las deducciones no se invocan como subscope: sus importes entran como datos, porque cada scope de deducción exige los hechos de su artículo y la elección entre deducciones incompatibles es del contribuyente.",
+        "ADR 004 §2: el cierre suma las deducciones que aporta el llamador (que elige entre incompatibles); documentar en comentario que no se suman dos incompatibles."
+      ],
+      "ccaa": "galicia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "target_file": "src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_tax_liability_oracle.catala_en.md",
+      "catala_metadata": "declaration scope GaliciaTaxLiability:\n  # Art. 56.3 LIRPF y art. 4 bis del Decreto Legislativo 1/2011: el mínimo autonómico y\n  # el mínimo estatal antes de la modulación. Su diferencia es el ajuste del art. 56.3.\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Arts. 50 y 56.2 LIRPF: bases liquidables general y del ahorro (W1-14).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas\n  # en los apartados 2, 3, 4 y 5 del artículo 68 de esta Ley». El otro 50 % ya lo resta\n  # el art. 67.1.b) a la cuota íntegra estatal (State_deductions, W1-16).\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas del art. 5 del Decreto Legislativo\n  # 1/2011 que el contribuyente aplica, cada una ya con sus límites y resueltas por quien\n  # llama las incompatibilidades del propio art. 5.\n  input regional_deductions content list of money\n  internal regional_half_of_article_68_deductions content money\n  internal regional_deductions_total content money\n  internal regional_net_tax_liability_before_floor content money\n  gross_tax_scope scope Galicia_scale.GaliciaGrossTax\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_net_tax_liability content money",
+      "catala_metadata_sha256": "0515174b57ffea27de7fca40e675d880d8067de2416a72b0fabbcdf5c0580730",
+      "scope_count": 1
+    },
+    {
       "id": "W2-M-01",
       "ccaa": "madrid",
       "wave": 2,
@@ -2622,6 +2792,122 @@
       ],
       "catala_metadata": "declaration scope MadridDeductionsIncomeLimits:\n  # Art. 18.1: base imponible del contribuyente (general más ahorro) y suma de\n  # las bases imponibles de todos los miembros de la unidad familiar.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input family_unit_tax_bases_sum content money\n  input filing_mode content Fiscal_types.FilingMode\n  # Art. 18.2: base imponible del contribuyente y del resto de miembros de su\n  # unidad familiar, frente a 30.930 euros por miembro.\n  input family_unit_members content integer\n  # Art. 18.3: base liquidable general más la del ahorro.\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  output articles_6_7_8_income_limit_met content boolean\n  output article_4_income_limit_met content boolean\n  output family_unit_income_limit_met content boolean\n  output articles_10_to_13_bis_income_limit_met content boolean\n  output donations_base_limit content money\n",
       "catala_metadata_sha256": "4c9f83ff3f8acb5496190ddf75bceb9b376f99b080411256b3d92816914fe1d7"
+    },
+    {
+      "id": "W2-M-18",
+      "ccaa": "madrid",
+      "wave": 2,
+      "title": "Cierre de la comunidad: cuota líquida autonómica y modulación del mínimo personal y familiar (arts. 73, 77 y 56.3 LIRPF)",
+      "module_name": "Madrid_regional_settlement",
+      "target_file": "src/ccaa/2026/madrid/madrid_regional_settlement.catala_en.md",
+      "test_file": "src/ccaa/tests/test_madrid_regional_settlement.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_madrid_regional_settlement_oracle.catala_en.md",
+      "articles": [
+        "LIRPF 73",
+        "LIRPF 77"
+      ],
+      "scopes": [
+        "MadridRegionalSettlement"
+      ],
+      "using_modules": [],
+      "produces": [
+        {
+          "scope": "MadridRegionalSettlement",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MadridRegionalSettlement",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MadridRegionalSettlement",
+          "name": "regional_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "MadridRegionalSettlement",
+          "name": "regional_net_tax_liability",
+          "type": "money"
+        },
+        {
+          "scope": "MadridRegionalSettlement",
+          "name": "regional_allowance_adjustment",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "MadridRegionalSettlement",
+          "name": "general_base_regional_gross_tax",
+          "type": "money",
+          "from": "W2-M-01",
+          "from_scope": "MadridGrossTax",
+          "from_name": "regional_general_gross_tax"
+        },
+        {
+          "scope": "MadridRegionalSettlement",
+          "name": "savings_base_regional_gross_tax",
+          "type": "money",
+          "from": "W2-M-01",
+          "from_scope": "MadridGrossTax",
+          "from_name": "regional_savings_gross_tax"
+        },
+        {
+          "scope": "MadridRegionalSettlement",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-M-01",
+          "from_scope": "MadridGrossTax",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "MadridRegionalSettlement",
+          "name": "state_personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance"
+        },
+        {
+          "scope": "MadridRegionalSettlement",
+          "name": "article_68_2_to_68_5_deductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "mismatch",
+          "note": "Art. 77.1.a) LIRPF: el 50 % de las deducciones de los apartados 2 a 5 del art. 68. Ningún ticket de la Oleada 1 publica esa magnitud (es el hueco ya registrado en docs/WAVE1_BACKLOG.json, W1-20): entra del llamador."
+        },
+        {
+          "scope": "MadridRegionalSettlement",
+          "name": "total_regional_deductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Suma de las deducciones autonómicas de la tanda (art. 77.1.b LIRPF). La compone el Integrador al fusionar los módulos de deducciones de esta oleada, igual que Filing_obligation_and_modelo100 encadena los módulos de la Oleada 1; ningún ticket de la tanda puede publicarla porque se implementan en paralelo."
+        }
+      ],
+      "boundary_thresholds": [
+        "$0"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Este es el scope de cierre de la comunidad y la única puerta de la capa autonómica: publica exactamente `regional_general_gross_tax`, `regional_savings_gross_tax`, `regional_net_tax_liability` y `regional_allowance_adjustment`, los cuatro de tipo `money`, que son los inputs homónimos de `Filing_obligation_and_modelo100.Modelo100StateReturn` y de `Minimo_personal.TotalPersonalAndFamilyAllowance`.",
+        "Art. 73 LIRPF: la cuota íntegra autonómica es la suma de las cuantías de los arts. 74 y 76; `regional_general_gross_tax` y `regional_savings_gross_tax` son esas dos cuantías, que calcula el ticket W2-M-01 y que este scope recibe y publica sin recalcular.",
+        "Art. 77.1 LIRPF: la cuota líquida autonómica es la cuota íntegra menos el 50 por ciento de las deducciones de los apartados 2 a 5 del art. 68 y menos el importe de las deducciones autonómicas. Art. 77.2: el resultado no puede ser negativo y se acota con `Money.max of $0, …` (clase `negative_money`), que es lo que el texto manda, no una condición inventada.",
+        "El 50 por ciento de las deducciones estatales de los arts. 68.2 a 68.5 se compone en `decimal` y se aplica una sola vez (ADR 003 §3.d.1).",
+        "Art. 56.3 LIRPF: `regional_allowance_adjustment` es la diferencia entre el mínimo personal y familiar autonómico (suma de los arts. 2 a 2 quater) y el mínimo estatal antes de la modulación, que es exactamente el ajuste que `Minimo_personal.TotalPersonalAndFamilyAllowance` suma a `state_personal_and_family_allowance`.",
+        "`total_regional_deductions` llega como input con `status: pending` en `consumes`: lo suma el Integrador cuando estén fusionados los módulos de deducciones de esta tanda, igual que `Filing_obligation_and_modelo100` encadena los módulos de la Oleada 1. `article_68_2_to_68_5_deductions` es el hueco ya documentado en `docs/WAVE1_BACKLOG.json` (ningún ticket de la Oleada 1 lo publica)."
+      ],
+      "catala_metadata": "declaration scope MadridRegionalSettlement:\n  # Arts. 73 y 74.1 LIRPF: cuota íntegra autonómica de cada tipo de renta, que\n  # calcula Madrid_regional_gross_tax.\n  input general_base_regional_gross_tax content money\n  input savings_base_regional_gross_tax content money\n  # Art. 56.3 LIRPF: mínimo personal y familiar autonómico y estatal.\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Art. 77.1.a) y b) LIRPF: el 50 % de las deducciones de los apartados 2 a 5\n  # del art. 68 y el importe de las deducciones autonómicas.\n  input article_68_2_to_68_5_deductions content money\n  input total_regional_deductions content money\n  internal half_of_article_68_2_to_68_5_deductions content decimal\n  internal total_deductions_against_regional_gross_tax content decimal\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money\n  output regional_net_tax_liability content money\n  output regional_allowance_adjustment content money\n",
+      "catala_metadata_sha256": "719fdeddfaaa661b345147be5e9f4b5b72cd75ae58d6841f06210463c283e648"
     }
   ]
 }

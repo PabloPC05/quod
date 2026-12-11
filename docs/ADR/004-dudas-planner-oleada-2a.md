@@ -93,8 +93,33 @@ así se documenta en el comentario del campo.
 descendiente se recalculan con el cálculo a la vista y se anotan como recálculo de auditoría. La huella
 nueva de la spec queda en `docs/wave2_backlog/galicia.json` (ticket `W2-GA-14` y `planner_freeze`).
 
+### 9. La mitad del art. 77.1.a) se redondea en cada capa, y con un agregado impar las dos mitades suman un céntimo de más
+
+El art. 77.1.a) manda restar «El 50 por ciento del importe total de las deducciones previstas en los
+apartados 2, 3, 4 y 5 del artículo 68» de la cuota íntegra **autonómica**, y el art. 67.1.b) resta el
+mismo 50 % de la **estatal**. Las dos capas reciben el importe total agregado y cada una calcula su
+mitad: no hay una mitad única que se reparta. Con un total de un número impar de céntimos la mitad es
+medio céntimo y cada capa la redondea como puede.
+
+**Decisión:** cada capa redondea su propia mitad, con el convenio de su spec congelada:
+
+- `State_deductions` (W1-16, art. 67.1.b) y `GaliciaTaxLiability` (W2-GA-15, art. 77.1.a) llevan la
+  mitad en `money`: `agregado * 50 %` con un solo redondeo al céntimo y alejándose de cero. Las dos
+  capas dan **el mismo céntimo**, porque comparten tipo y fórmula.
+- `MadridRegionalSettlement` (W2-M-18) la lleva en `decimal`, como fija su spec congelada: el medio
+  céntimo entra en el único redondeo de la cuota líquida autonómica.
+
+**Consecuencia, documentada y no corregida aquí:** con un agregado impar la suma de las dos mitades
+practicadas puede separarse un céntimo del importe legal (0,01 € de deducciones: la estatal resta 0,01
+y la autonómica gallega otros 0,01, 0,02 en total; Madrid resta 0,005, que su redondeo final absorbe).
+Es una limitación del reparto entre capas, no del cálculo de cada una, y la invariante que se exige es
+`|mitad estatal + mitad autonómica − mitad legal| <= 0,01`. La arregla un re-congelado que alinee
+Madrid con `money`; mientras tanto, la divergencia queda fijada por los casos de medio céntimo de los
+dos Oracles y por la invariante del fuzzing.
+
 ## Consecuencias y pruebas asociadas (`tests/golden_aeat/`)
 
-- Los Coders y los Oracles de `W2-GA-04`, `W2-GA-02`, `W2-M-02`, `W2-M-03`, `W2-M-14` y `W2-GA-14` implementan y prueban estas reglas. Las notas de cada ticket remiten a este ADR.
+- Los Coders y los Oracles de `W2-GA-04`, `W2-GA-02`, `W2-M-02`, `W2-M-03`, `W2-M-14`, `W2-GA-14`,
+  `W2-GA-15` y `W2-M-18` implementan y prueban estas reglas. Las notas de cada ticket remiten a este ADR.
 - Los casos de frontera que piden estas decisiones son: 2 y 3 hijos (y 3 con categoría especial) en Galicia; base del art. 14 de Madrid con deducciones que superan la cuota (debe quedar en $0); y un descendiente fallecido en el mínimo autonómico.
 - Si un caso oficial contradice cualquiera de las decisiones 1, 3 o 4, este ADR pasa a «Reemplazado» y se corrige el módulo.
