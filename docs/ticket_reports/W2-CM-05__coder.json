@@ -1,0 +1,106 @@
+{
+  "ticket_id": "W2-CM-05",
+  "role": "coder",
+  "module": "CastileLaMancha_foster_care_deductions",
+  "thresholds_verified": [
+    "$12,500.00",
+    "$25,000.00",
+    "183 días",
+    "65 años",
+    "33 %",
+    "$500.00",
+    "$600.00",
+    "$0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "7.5.a) y 8.4.a)",
+      "summary": "La suma de la base imponible general y la del ahorro se compara con 12.500 euros en tributación individual y 25.000 en conjunta con `<=`, porque el texto excluye el supuesto en que la suma «sea superior» y el valor exacto del umbral conserva el derecho; el límite se elige por la modalidad de `filing_mode` y no por el número de contribuyentes.",
+      "adr": "003"
+    },
+    {
+      "article": "7 y 8",
+      "summary": "El contador de personas acogidas y el límite de renta condicionan la deducción entera y no un tramo de su importe, así que cada `scope` tiene una regla general de importe `$0` y una única `exception` con la conjunción de los requisitos: no hay condiciones negativas ni excepciones hermanas que puedan chocar en un `Conflict`.",
+      "adr": "003"
+    },
+    {
+      "article": "7.1, 7.2, 7.3, 7.5.b, 8.1 y 8.2",
+      "summary": "Los hechos que la letra no convierte en cálculo —la convivencia de más de 183 días, la exclusión de los menores adoptados en el período, la ausencia de ayudas de la Junta y la ausencia de parentesco de consanguinidad o afinidad hasta el cuarto grado— llegan como contadores ya depurados por el llamador, que es la única forma que admite la `catala-metadata` congelada (`integer`) y lo que fijan las notas del ticket. Los 183 días, los 65 años y el 33 % se prueban por eso con el contador en 0 y en 1.",
+      "adr": "003"
+    },
+    {
+      "article": "7.1, 7.4, 8.1 y 8.3",
+      "summary": "Las cuantías legales de 500 y 600 euros se quedan en `money` —son importes que la ley nombra— y la parte del prorrateo se arrastra en `decimal`, de modo que sobre la cuantía hay un único producto y una única conversión: nunca dos productos encadenados sobre `money`. La suma del primer menor y de los sucesivos es exacta en euros, así que no añade un redondeo intermedio.",
+      "adr": "003"
+    },
+    {
+      "article": "7.4 y 8.3",
+      "summary": "El prorrateo «si optaran por tributación individual» se modela como la fracción 1/N entre los contribuyentes con derecho, con el divisor acotado a 1: en tributación conjunta la declaración es una sola y el contrato del llamador entrega 1, que es la misma convención que usan los módulos ya fusionados de la Oleada 2 (`sharing_share`), en vez de ramificar por `filing_mode` dentro del prorrateo.",
+      "adr": "003"
+    },
+    {
+      "article": "7.4 y 8.3",
+      "summary": "`taxpayers_sharing_deduction` es una precondición del llamador (entero >= 1) y se acota con `Integer.max of (…, 1)` para que un cero fuera de dominio no llegue al denominador: es la clase `zero_divisor` del ticket y se prueba en los dos `scope`.",
+      "adr": "003"
+    },
+    {
+      "article": "7 y 8",
+      "summary": "Las dos deducciones se acotan en `$0`: una minoración en cuota no puede ser negativa, y así una base imponible general negativa del llamador —clase `negative_money`— no devuelve un importe que la cuota líquida tendría que sumar. El importe no depende de las bases, solo de los contadores, de modo que la base negativa se limita a no romper el requisito de renta.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "La puerta de contrato de archivos se corre contra la base del worktree (`feat/wave2b-luffy`), no contra `main`: este checkout nace de la rama de la Oleada 2B y `main` no contiene sus fusiones, de modo que `verify-scope` con la base por defecto atribuye al Coder los cierres y módulos de otros tickets ya fusionados. Con la base del worktree los cambios quedan acotados al módulo, al test, a este cierre y al fichero de propuestas de glosario, que es lo que hizo este rol.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "7.2, 7.3, 8.1 y 8.2",
+      "summary": "La `catala-metadata` congelada recibe el número de personas acogidas como `integer`, de modo que el módulo no puede comprobar el ordinal del art. 7.2 ni distinguir por sí mismo los acogimientos excluidos por adopción en el período (art. 7.3), por ayudas de la Junta (arts. 7.5.b y 8.1) o por parentesco hasta el cuarto grado (art. 8.2): todo eso viaja ya depurado desde el llamador, como fijan las notas del ticket. Si una oleada posterior quiere que el modelo razone sobre la lista de personas en vez de sobre un contador, es un cambio de la spec congelada y no de este módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_castilelamancha_foster_care_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_castilelamancha_foster_care_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 37.41
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/castilla_la_mancha/castilelamancha_foster_care_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.17
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 0.65
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.15
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.09
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-05 --role coder --base feat/wave2b-luffy",
+      "status": "ok",
+      "duration_seconds": 0.14
+    }
+  ]
+}
