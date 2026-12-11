@@ -1,0 +1,150 @@
+{
+  "ticket_id": "W2-CA-01",
+  "role": "oracle",
+  "module": "Canarias_scale",
+  "thresholds_verified": [
+    "$0",
+    "$13,748.00",
+    "$19,422.00",
+    "$35,924.00",
+    "$57,566.00",
+    "$93,268.00",
+    "$123,745.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "9 %",
+    "11,5 %",
+    "14 %",
+    "18,5 %",
+    "23,5 %",
+    "25 %",
+    "26 %",
+    "$5,550.00",
+    "$1,980.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "18 bis",
+      "summary": "La escala se transcribe con siete tramos, el último con amplitud `Absent` («en adelante») al 26,00 %, y sus límites se comprueban contra la columna «Cuota íntegra» del BOE límite a límite: 1.237,32; 1.889,83; 4.200,11; 8.203,88; 16.593,85 y 24.213,10.",
+      "adr": "003"
+    },
+    {
+      "article": "18 bis",
+      "summary": "El límite de cada tramo pertenece al tramo inferior: en `u` la cuota es exactamente la cuota acumulada de la tabla y no hay hueco ni solape entre tramos contiguos.",
+      "adr": "003"
+    },
+    {
+      "article": "74.1.2.º",
+      "summary": "La minoración es la escala aplicada a la *parte* de la base liquidable general correspondiente al mínimo (`regional_minimum_in_general_base`), no al mínimo total; se fija con un caso en el que los dos importes difieren (5.550,00 de mínimo y 2.000,00 en la base general: 4.954,17 - 180,00 = 4.774,17).",
+      "adr": null
+    },
+    {
+      "article": "74.2",
+      "summary": "Tipo medio como fracción en [0, 1] redondeada a cuatro decimales de fracción (dos del porcentaje) y `Absent` con base liquidable general cero. El caso de base 10.000,00 discrimina redondeo frente a truncamiento (0,04005 → 0,0401 y no 0,0400).",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "La especialidad se modela como excepción de la regla general del art. 74.1 y se prueba en sus tres escalones: anualidades satisfechas positivas, hijos sin derecho al mínimo del art. 58, y anualidades inferiores a la base general (`<`, ADR 003 §1.1), con igualdad y con exceso fuera. La minoración es escala(parte del mínimo + 1.980,00) y la cuota no puede resultar negativa (caso con cuota -178,20 acotado a $0.00).",
+      "adr": "003"
+    },
+    {
+      "article": "56.2",
+      "summary": "Reparto del mínimo: entero en la base general si ésta lo supera, base general entera más el resto en la del ahorro si es inferior, e íntegro en la del ahorro sin base general. Con base general igual al mínimo las dos ramas dan el mismo reparto, así que la frontera no queda abierta.",
+      "adr": null
+    },
+    {
+      "article": "56.2",
+      "summary": "Una parte no puede exceder su todo: el resto del mínimo se acota al importe de la base del ahorro y la parte de una base negativa (arts. 48.a y 50.3 LIRPF) es cero, de modo que una base general negativa obra como «no existe base liquidable general».",
+      "adr": "003"
+    },
+    {
+      "article": "76.1.º",
+      "summary": "La escala del ahorro es la del texto estatal fijado (no es competencia autonómica); la cuota es escala(base) - escala(parte del mínimo en esa base) y se prueban los cuatro límites y el tramo del 15 %.",
+      "adr": null
+    },
+    {
+      "article": "73",
+      "summary": "La cuota íntegra autonómica es la suma exacta de las dos cuotas de escala, ya redondeadas al céntimo; el reparto del mínimo que consume es el del art. 56.2 y no se recalcula en la escala.",
+      "adr": null
+    },
+    {
+      "article": "18 bis",
+      "summary": "La cuota de cada escala es la suma de los productos ya redondeados al céntimo (`Fiscal_math.ProgressiveScale`) y las restas entre importes de `money` son exactas; como los tipos se aplican sobre tramos de euros enteros, no hay desviación frente a la columna del BOE y un exceso de $0.01 aporta 0,0009 a 0,0026 euros, luego la cuota no se mueve alrededor de un límite.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "56.2",
+      "summary": "Cuando el mínimo supera la suma de las dos bases, el párrafo segundo manda pasar «el resto» a la base liquidable del ahorro sin decir si se acota a su importe. Leído al pie de la letra, ese resto puede exceder la base del ahorro y el art. 76 produciría una cuota negativa (base 1.000,00, ahorro 2.000,00 y mínimo 5.550,00 darían 3.550,00 de resto en una base de 2.000,00 y una cuota de ahorro de 190,00 - 337,25). El fichero sigue la lectura de que una parte no puede exceder su todo y acota a la base, coherente con `test_aragon_scale_oracle` y con ADR 003 §4.1; queda por fijar en el ADR de convenciones porque cambia el valor de `regional_minimum_in_savings_base`.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "75",
+      "summary": "El precepto exige que las anualidades sean «inferiores a la base liquidable general», pero no dice que hayan de ser positivas. Con 0,00 satisfechos la condición literal se cumpliría y la minoración incluiría el incremento de 1.980,00; el fichero afirma la regla general (4.454,67 frente a 4.276,47) porque sin anualidades no hay nada que «satisfagan» ni que gravar separadamente. Falta confirmación en el Manual de la AEAT o en una consulta de la DGT.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "76",
+      "summary": "El art. 76 no dice «sin que pueda resultar negativa» (a diferencia del art. 75) y la escala del ahorro no acota por sí sola una minoración mayor que la base. La no negatividad depende de que `regional_minimum_in_savings_base` no exceda la base del ahorro, es decir, del reparto del art. 56.2 del apartado anterior. El fichero solo prueba entradas en las que el mínimo cabe en su base.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "18 bis",
+      "summary": "El texto fijado imprime «24.213,1» en la columna «Cuota íntegra» del tramo 7, que es un defecto de la tabla consolidada: la suma de los productos de los tramos anteriores da 24.213,10 y con un solo decimal la fila no cerraría. Se documenta y el tramo entra con $24,213.10, como ya anota el backlog; no hay contradicción entre la spec congelada y el BOE.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "74.2",
+      "summary": "El backlog declara `zero_divisor_fields` vacío, pero el tipo medio del art. 74.2 divide por la base liquidable general, que puede ser cero. La clase `zero_divisor` se cubre con base cero → `Absent` (ADR 003 §3.e.4); conviene que el fragmento declare el campo para que `check_boundaries.py` lo vigile en los demás tickets.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "74.2",
+      "summary": "Los umbrales de porcentaje del backlog (9 %, 11,5 %, 14 %, 18,5 %, 23,5 %, 25 % y 26 %) no son límites con los que se compare una entrada: son datos del tramo. Se verifican como valor publicado de la escala (aserción de la lista de tramos) y no en `u - 0.01` / `u` / `u + 0.01`, que no tienen sentido sobre un tipo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18 bis",
+      "summary": "La clase `boundary_dates` no aplica a este ticket: ninguno de los cuatro *scopes* recibe ni calcula una fecha (el período impositivo y el devengo son de `TaxPeriod`, Oleada 0). El fichero cubre `negative_money`, `zero_divisor` y `empty_and_singleton_list` sobre la lista de tramos de `Fiscal_math.ProgressiveScale`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "recálculo independiente desde el texto fijado de los 103 escenarios del fichero (aritmética exacta en fracciones, redondeo al céntimo por operación): 129 magnitudes y las dos tablas de tramos, 0 discrepancias",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CA-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no se ejecuta como criterio de entrega: el módulo es el esqueleto sin lógica y las aserciones fallarían por construcción; AGENTS.md §5.5 y el prompt del ticket)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
