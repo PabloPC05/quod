@@ -104,11 +104,11 @@ como `#[test]` en §3.8, §3.9, §4 y §5. El divisor se fija además aquí, con
 una sola vez para que se vea exactamente qué valor recibe el módulo:
 
 ```catala
-declaration scope IB07_Divisor_De_Reparto_Cero:
+declaration scope W2IB07_Divisor_De_Reparto_Cero:
   output taxpayers_sharing_deduction content integer
 ```
 ```catala
-scope IB07_Divisor_De_Reparto_Cero:
+scope W2IB07_Divisor_De_Reparto_Cero:
   # Art. 4.2, 4 bis.2 y 4 ter.2: el divisor es el número de declarantes entre los que se reparte
   # la deducción. Cero está fuera del dominio legal —el reparto es «por partes iguales» entre los
   # que conviven con el hijo— y el ticket lo blinda con `Integer.max of (n, 1)`: los tests
@@ -133,9 +133,9 @@ ninguna circunstancia del apartado 4.
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Cap_220_Below:
+declaration scope Test_Oracle_W2IB07_Textbooks_Cap_220_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Cap_220_Below:
+scope Test_Oracle_W2IB07_Textbooks_Cap_220_Below:
   # Art. 4.1: «hasta el límite máximo de 220 euros por hijo». u − 0,01 del tope: el 100 % del
   # gasto, 219,99, queda por debajo y el tope no recorta todavía.
   definition result.textbook_expenses equals [$219.99]
@@ -151,9 +151,9 @@ scope Test_Oracle_IB07_Textbooks_Cap_220_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Cap_220_At:
+declaration scope Test_Oracle_W2IB07_Textbooks_Cap_220_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Cap_220_At:
+scope Test_Oracle_W2IB07_Textbooks_Cap_220_At:
   # Art. 4.1: u del tope. 100 % × 220,00 = 220,00, exactamente el «límite máximo»; el importe
   # igual al tope pertenece a la deducción (ADR 003 §1.1).
   definition result.textbook_expenses equals [$220.00]
@@ -169,9 +169,9 @@ scope Test_Oracle_IB07_Textbooks_Cap_220_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Cap_220_Above:
+declaration scope Test_Oracle_W2IB07_Textbooks_Cap_220_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Cap_220_Above:
+scope Test_Oracle_W2IB07_Textbooks_Cap_220_Above:
   # Art. 4.1: u + 0,01 del tope. 100 % × 220,01 = 220,01, recortado a 220,00.
   definition result.textbook_expenses equals [$220.01]
   definition result.enhanced_cap_circumstances_met equals false
@@ -196,9 +196,9 @@ scope Test_Oracle_IB07_Textbooks_Cap_220_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Cap_350_Below:
+declaration scope Test_Oracle_W2IB07_Textbooks_Cap_350_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Cap_350_Below:
+scope Test_Oracle_W2IB07_Textbooks_Cap_350_Below:
   # Art. 4.4: con las circunstancias del apartado 4 el límite «será de 350 euros por hijo».
   # u − 0,01: 349,99 queda por debajo del tope reforzado.
   definition result.textbook_expenses equals [$349.99]
@@ -214,9 +214,9 @@ scope Test_Oracle_IB07_Textbooks_Cap_350_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Cap_350_At:
+declaration scope Test_Oracle_W2IB07_Textbooks_Cap_350_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Cap_350_At:
+scope Test_Oracle_W2IB07_Textbooks_Cap_350_At:
   # Art. 4.4: u del tope reforzado. 100 % × 350,00 = 350,00.
   definition result.textbook_expenses equals [$350.00]
   definition result.enhanced_cap_circumstances_met equals true
@@ -231,9 +231,9 @@ scope Test_Oracle_IB07_Textbooks_Cap_350_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Cap_350_Above:
+declaration scope Test_Oracle_W2IB07_Textbooks_Cap_350_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Cap_350_Above:
+scope Test_Oracle_W2IB07_Textbooks_Cap_350_Above:
   # Art. 4.4: u + 0,01 del tope reforzado. 100 % × 350,01 recortado a 350,00.
   definition result.textbook_expenses equals [$350.01]
   definition result.enhanced_cap_circumstances_met equals true
@@ -248,9 +248,9 @@ scope Test_Oracle_IB07_Textbooks_Cap_350_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Cap_350_Requires_Circumstances:
+declaration scope Test_Oracle_W2IB07_Textbooks_Cap_350_Requires_Circumstances:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Cap_350_Requires_Circumstances:
+scope Test_Oracle_W2IB07_Textbooks_Cap_350_Requires_Circumstances:
   # Art. 4.1 frente a art. 4.4: el mismo gasto de 350,00 sin ninguna circunstancia del
   # apartado 4 se queda en el tope general de 220,00 (350,00 − 220,00 = 130,00 de diferencia).
   definition result.textbook_expenses equals [$350.00]
@@ -266,9 +266,9 @@ scope Test_Oracle_IB07_Textbooks_Cap_350_Requires_Circumstances:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Enhanced_Cap_Not_Binding:
+declaration scope Test_Oracle_W2IB07_Textbooks_Enhanced_Cap_Not_Binding:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Enhanced_Cap_Not_Binding:
+scope Test_Oracle_W2IB07_Textbooks_Enhanced_Cap_Not_Binding:
   # Art. 4.4: el tope reforzado no altera el 100 % del art. 4.1. Con 220,01 y la circunstancia
   # cumplida la deducción es el gasto entero, porque 220,01 < 350,00.
   definition result.textbook_expenses equals [$220.01]
@@ -284,9 +284,9 @@ scope Test_Oracle_IB07_Textbooks_Enhanced_Cap_Not_Binding:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Cap_Is_Per_Child:
+declaration scope Test_Oracle_W2IB07_Textbooks_Cap_Is_Per_Child:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Cap_Is_Per_Child:
+scope Test_Oracle_W2IB07_Textbooks_Cap_Is_Per_Child:
   # Art. 4.1: el tope es «por cada hijo», no un tope único de la deducción. Dos hijos con
   # 1.000,00 cada uno → 220,00 + 220,00 = 440,00, y no 220,00.
   definition result.textbook_expenses equals [$1,000.00; $1,000.00]
@@ -312,9 +312,9 @@ scope Test_Oracle_IB07_Textbooks_Cap_Is_Per_Child:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Income_Individual_Below:
+declaration scope Test_Oracle_W2IB07_Textbooks_Income_Individual_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Income_Individual_Below:
+scope Test_Oracle_W2IB07_Textbooks_Income_Individual_Below:
   # Art. 4.3: «la base imponible total no supere ... 33.000 euros en el caso de tributación
   # individual». u − 0,01: 32.999,99 cumple.
   definition result.textbook_expenses equals [$220.00]
@@ -330,9 +330,9 @@ scope Test_Oracle_IB07_Textbooks_Income_Individual_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Income_Individual_At:
+declaration scope Test_Oracle_W2IB07_Textbooks_Income_Individual_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Income_Individual_At:
+scope Test_Oracle_W2IB07_Textbooks_Income_Individual_At:
   # Art. 4.3: u de la base imponible total individual. «no supere» es <= (ADR 003 §1.1):
   # 33.000,00 cumple y la deducción se mantiene.
   definition result.textbook_expenses equals [$220.00]
@@ -348,9 +348,9 @@ scope Test_Oracle_IB07_Textbooks_Income_Individual_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Income_Individual_Above:
+declaration scope Test_Oracle_W2IB07_Textbooks_Income_Individual_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Income_Individual_Above:
+scope Test_Oracle_W2IB07_Textbooks_Income_Individual_Above:
   # Art. 4.3: u + 0,01. 33.000,01 supera el límite y la deducción entera desaparece: el
   # apartado 3 condiciona «la aplicación de esta deducción», no su importe.
   definition result.textbook_expenses equals [$220.00]
@@ -366,9 +366,9 @@ scope Test_Oracle_IB07_Textbooks_Income_Individual_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Income_Is_Total_Base_At:
+declaration scope Test_Oracle_W2IB07_Textbooks_Income_Is_Total_Base_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Income_Is_Total_Base_At:
+scope Test_Oracle_W2IB07_Textbooks_Income_Is_Total_Base_At:
   # Art. 4.3 habla de «la base imponible total»: general 20.000,00 + ahorro 13.000,00 =
   # 33.000,00, que cumple exactamente el límite.
   definition result.textbook_expenses equals [$220.00]
@@ -384,9 +384,9 @@ scope Test_Oracle_IB07_Textbooks_Income_Is_Total_Base_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Income_Is_Total_Base_Above:
+declaration scope Test_Oracle_W2IB07_Textbooks_Income_Is_Total_Base_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Income_Is_Total_Base_Above:
+scope Test_Oracle_W2IB07_Textbooks_Income_Is_Total_Base_Above:
   # Art. 4.3: general 20.000,00 + ahorro 13.000,01 = 33.000,01 supera el límite individual.
   # Una base general de 20.000,00 por sí sola no habría frenado nada: frena la suma.
   definition result.textbook_expenses equals [$220.00]
@@ -411,9 +411,9 @@ scope Test_Oracle_IB07_Textbooks_Income_Is_Total_Base_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Income_Joint_Below:
+declaration scope Test_Oracle_W2IB07_Textbooks_Income_Joint_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Income_Joint_Below:
+scope Test_Oracle_W2IB07_Textbooks_Income_Joint_Below:
   # Art. 4.3: «52.800 euros en el caso de tributación conjunta». u − 0,01: 52.799,99 cumple.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -428,9 +428,9 @@ scope Test_Oracle_IB07_Textbooks_Income_Joint_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Income_Joint_At:
+declaration scope Test_Oracle_W2IB07_Textbooks_Income_Joint_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Income_Joint_At:
+scope Test_Oracle_W2IB07_Textbooks_Income_Joint_At:
   # Art. 4.3: u del límite de la tributación conjunta. 52.800,00 cumple.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -445,9 +445,9 @@ scope Test_Oracle_IB07_Textbooks_Income_Joint_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Income_Joint_Above:
+declaration scope Test_Oracle_W2IB07_Textbooks_Income_Joint_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Income_Joint_Above:
+scope Test_Oracle_W2IB07_Textbooks_Income_Joint_Above:
   # Art. 4.3: u + 0,01 del límite conjunto. 52.800,01 supera y no hay deducción.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -462,9 +462,9 @@ scope Test_Oracle_IB07_Textbooks_Income_Joint_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Income_Joint_Mode_Differs:
+declaration scope Test_Oracle_W2IB07_Textbooks_Income_Joint_Mode_Differs:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Income_Joint_Mode_Differs:
+scope Test_Oracle_W2IB07_Textbooks_Income_Joint_Mode_Differs:
   # Art. 4.3: el umbral depende del modo de tributación. La misma base de 33.000,01 que anula
   # la deducción individual no llega al límite conjunto de 52.800,00.
   definition result.textbook_expenses equals [$220.00]
@@ -493,9 +493,9 @@ scope Test_Oracle_IB07_Textbooks_Income_Joint_Mode_Differs:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Large_Family_20_Individual_Below:
+declaration scope Test_Oracle_W2IB07_Textbooks_Large_Family_20_Individual_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Large_Family_20_Individual_Below:
+scope Test_Oracle_W2IB07_Textbooks_Large_Family_20_Individual_Below:
   # Art. 4.4, párrafo segundo: «los límites de renta ... se incrementarán en un 20%».
   # 33.000,00 × 1,20 = 39.600,00. u − 0,01: 39.599,99 cumple.
   definition result.textbook_expenses equals [$220.00]
@@ -511,9 +511,9 @@ scope Test_Oracle_IB07_Textbooks_Large_Family_20_Individual_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Large_Family_20_Individual_At:
+declaration scope Test_Oracle_W2IB07_Textbooks_Large_Family_20_Individual_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Large_Family_20_Individual_At:
+scope Test_Oracle_W2IB07_Textbooks_Large_Family_20_Individual_At:
   # Art. 4.4: u del límite incrementado en el 20 %: 39.600,00 cumple.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -528,9 +528,9 @@ scope Test_Oracle_IB07_Textbooks_Large_Family_20_Individual_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Large_Family_20_Individual_Above:
+declaration scope Test_Oracle_W2IB07_Textbooks_Large_Family_20_Individual_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Large_Family_20_Individual_Above:
+scope Test_Oracle_W2IB07_Textbooks_Large_Family_20_Individual_Above:
   # Art. 4.4: u + 0,01 del límite del 20 %: 39.600,01 supera y anula la deducción.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -545,9 +545,9 @@ scope Test_Oracle_IB07_Textbooks_Large_Family_20_Individual_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Large_Family_20_Joint_Below:
+declaration scope Test_Oracle_W2IB07_Textbooks_Large_Family_20_Joint_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Large_Family_20_Joint_Below:
+scope Test_Oracle_W2IB07_Textbooks_Large_Family_20_Joint_Below:
   # Art. 4.4: 52.800,00 × 1,20 = 63.360,00. u − 0,01 en tributación conjunta: 63.359,99.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -562,9 +562,9 @@ scope Test_Oracle_IB07_Textbooks_Large_Family_20_Joint_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Large_Family_20_Joint_At:
+declaration scope Test_Oracle_W2IB07_Textbooks_Large_Family_20_Joint_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Large_Family_20_Joint_At:
+scope Test_Oracle_W2IB07_Textbooks_Large_Family_20_Joint_At:
   # Art. 4.4: u de 63.360,00 en tributación conjunta: cumple.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -579,9 +579,9 @@ scope Test_Oracle_IB07_Textbooks_Large_Family_20_Joint_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Large_Family_20_Joint_Above:
+declaration scope Test_Oracle_W2IB07_Textbooks_Large_Family_20_Joint_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Large_Family_20_Joint_Above:
+scope Test_Oracle_W2IB07_Textbooks_Large_Family_20_Joint_Above:
   # Art. 4.4: u + 0,01 de 63.360,00 en tributación conjunta: supera.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -609,9 +609,9 @@ scope Test_Oracle_IB07_Textbooks_Large_Family_20_Joint_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Large_Family_30_Individual_Below:
+declaration scope Test_Oracle_W2IB07_Textbooks_Large_Family_30_Individual_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Large_Family_30_Individual_Below:
+scope Test_Oracle_W2IB07_Textbooks_Large_Family_30_Individual_Below:
   # Art. 4.4: «en el caso particular de familias numerosas de categoría especial, en un 30%».
   # 33.000,00 × 1,30 = 42.900,00. u − 0,01: 42.899,99 cumple.
   definition result.textbook_expenses equals [$220.00]
@@ -627,9 +627,9 @@ scope Test_Oracle_IB07_Textbooks_Large_Family_30_Individual_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Large_Family_30_Individual_At:
+declaration scope Test_Oracle_W2IB07_Textbooks_Large_Family_30_Individual_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Large_Family_30_Individual_At:
+scope Test_Oracle_W2IB07_Textbooks_Large_Family_30_Individual_At:
   # Art. 4.4: u del límite incrementado en el 30 %: 42.900,00 cumple.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -644,9 +644,9 @@ scope Test_Oracle_IB07_Textbooks_Large_Family_30_Individual_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Large_Family_30_Individual_Above:
+declaration scope Test_Oracle_W2IB07_Textbooks_Large_Family_30_Individual_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Large_Family_30_Individual_Above:
+scope Test_Oracle_W2IB07_Textbooks_Large_Family_30_Individual_Above:
   # Art. 4.4: u + 0,01 del límite del 30 %: 42.900,01 supera y no hay deducción.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -661,9 +661,9 @@ scope Test_Oracle_IB07_Textbooks_Large_Family_30_Individual_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Large_Family_30_Joint_Below:
+declaration scope Test_Oracle_W2IB07_Textbooks_Large_Family_30_Joint_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Large_Family_30_Joint_Below:
+scope Test_Oracle_W2IB07_Textbooks_Large_Family_30_Joint_Below:
   # Art. 4.4: 52.800,00 × 1,30 = 68.640,00. u − 0,01 en tributación conjunta: 68.639,99.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -678,9 +678,9 @@ scope Test_Oracle_IB07_Textbooks_Large_Family_30_Joint_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Large_Family_30_Joint_At:
+declaration scope Test_Oracle_W2IB07_Textbooks_Large_Family_30_Joint_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Large_Family_30_Joint_At:
+scope Test_Oracle_W2IB07_Textbooks_Large_Family_30_Joint_At:
   # Art. 4.4: u de 68.640,00 en tributación conjunta: cumple.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -695,9 +695,9 @@ scope Test_Oracle_IB07_Textbooks_Large_Family_30_Joint_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Large_Family_30_Joint_Above:
+declaration scope Test_Oracle_W2IB07_Textbooks_Large_Family_30_Joint_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Large_Family_30_Joint_Above:
+scope Test_Oracle_W2IB07_Textbooks_Large_Family_30_Joint_Above:
   # Art. 4.4: u + 0,01 de 68.640,00 en tributación conjunta: supera.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -723,9 +723,9 @@ el mismo límite y prevalece el 30 %, que es el que el texto enuncia como supues
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Special_Category_Prevails_At_20_Limit:
+declaration scope Test_Oracle_W2IB07_Textbooks_Special_Category_Prevails_At_20_Limit:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Special_Category_Prevails_At_20_Limit:
+scope Test_Oracle_W2IB07_Textbooks_Special_Category_Prevails_At_20_Limit:
   # Art. 4.4, párrafo segundo: la categoría especial es un supuesto de familia numerosa, así que
   # los dos incrementos concurren sobre el mismo límite y prevalece el 30 %. Con 42.899,99 y las
   # dos marcas activas la deducción existe: 42.899,99 <= 42.900,00 y > 39.600,00.
@@ -742,9 +742,9 @@ scope Test_Oracle_IB07_Textbooks_Special_Category_Prevails_At_20_Limit:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Special_Category_Prevails_Above_30_Limit:
+declaration scope Test_Oracle_W2IB07_Textbooks_Special_Category_Prevails_Above_30_Limit:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Special_Category_Prevails_Above_30_Limit:
+scope Test_Oracle_W2IB07_Textbooks_Special_Category_Prevails_Above_30_Limit:
   # Art. 4.4: con las dos marcas activas el límite es 42.900,00, así que 42.900,01 supera.
   definition result.textbook_expenses equals [$220.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -759,9 +759,9 @@ scope Test_Oracle_IB07_Textbooks_Special_Category_Prevails_Above_30_Limit:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_General_Category_Only_Above_20_Limit:
+declaration scope Test_Oracle_W2IB07_Textbooks_General_Category_Only_Above_20_Limit:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_General_Category_Only_Above_20_Limit:
+scope Test_Oracle_W2IB07_Textbooks_General_Category_Only_Above_20_Limit:
   # Art. 4.4: el contraste con el caso anterior. La misma base de 42.899,99 con la única marca
   # de familia numerosa, sin categoría especial, choca con el límite del 20 %, 39.600,00:
   # 42.899,99 > 39.600,00 y no hay deducción.
@@ -790,9 +790,9 @@ scope Test_Oracle_IB07_Textbooks_General_Category_Only_Above_20_Limit:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Income_Zero_Base:
+declaration scope Test_Oracle_W2IB07_Textbooks_Income_Zero_Base:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Income_Zero_Base:
+scope Test_Oracle_W2IB07_Textbooks_Income_Zero_Base:
   # Art. 4.3: una base imponible total de 0,00 no supera ningún límite, de modo que el requisito
   # de renta se cumple y el 100 % del gasto se deduce.
   definition result.textbook_expenses equals [$220.00]
@@ -808,9 +808,9 @@ scope Test_Oracle_IB07_Textbooks_Income_Zero_Base:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Expense_Zero:
+declaration scope Test_Oracle_W2IB07_Textbooks_Expense_Zero:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Expense_Zero:
+scope Test_Oracle_W2IB07_Textbooks_Expense_Zero:
   # Art. 4.1: el 100 % de 0,00 euros de gasto es 0,00; el suelo de $0 de ADR 003 §4.1 no cambia
   # nada y no hay deducción que aplicar.
   definition result.textbook_expenses equals [$0.00]
@@ -826,9 +826,9 @@ scope Test_Oracle_IB07_Textbooks_Expense_Zero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Expense_One_Cent:
+declaration scope Test_Oracle_W2IB07_Textbooks_Expense_One_Cent:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Expense_One_Cent:
+scope Test_Oracle_W2IB07_Textbooks_Expense_One_Cent:
   # Art. 4.1: el punto de $0,01 del gasto; el 100 % de un céntimo es un céntimo.
   definition result.textbook_expenses equals [$0.01]
   definition result.enhanced_cap_circumstances_met equals false
@@ -843,9 +843,9 @@ scope Test_Oracle_IB07_Textbooks_Expense_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Negative_Expense:
+declaration scope Test_Oracle_W2IB07_Textbooks_Negative_Expense:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Negative_Expense:
+scope Test_Oracle_W2IB07_Textbooks_Negative_Expense:
   # `negative_money`. Un gasto de −100,00 no es una cantidad satisfecha: el sumando se acota en
   # $0 (ADR 003 §4.1, regla de las deducciones en cuota) y la deducción es nula.
   definition result.textbook_expenses equals [-$100.00]
@@ -861,9 +861,9 @@ scope Test_Oracle_IB07_Textbooks_Negative_Expense:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Negative_Base:
+declaration scope Test_Oracle_W2IB07_Textbooks_Negative_Base:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Negative_Base:
+scope Test_Oracle_W2IB07_Textbooks_Negative_Base:
   # `negative_money` en la base. Una base imponible total de −1.000,00 no supera los 33.000,00
   # del art. 4.3, de modo que el requisito de renta se cumple y la deducción es el 100 % del
   # gasto. Lo que se acota en $0 es la deducción, no la base (ADR 003 §4.1).
@@ -880,9 +880,9 @@ scope Test_Oracle_IB07_Textbooks_Negative_Base:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Mixed_Negative_And_Positive_Expenses:
+declaration scope Test_Oracle_W2IB07_Textbooks_Mixed_Negative_And_Positive_Expenses:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Mixed_Negative_And_Positive_Expenses:
+scope Test_Oracle_W2IB07_Textbooks_Mixed_Negative_And_Positive_Expenses:
   # `negative_money` dentro de la lista: el suelo de ADR 003 §4.1 se aplica a cada sumando por
   # separado. Primer hijo −100,00 → 0,00; segundo hijo 500,00 → min(500,00; 220,00) = 220,00.
   # Si el suelo se aplicara al total, 400,00 se recortarían igualmente a 220,00; los casos que
@@ -900,9 +900,9 @@ scope Test_Oracle_IB07_Textbooks_Mixed_Negative_And_Positive_Expenses:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Empty_List:
+declaration scope Test_Oracle_W2IB07_Textbooks_Empty_List:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Empty_List:
+scope Test_Oracle_W2IB07_Textbooks_Empty_List:
   # `empty_and_singleton_list`: sin ningún hijo que curse los estudios del art. 4.1 no hay sumando
   # que recorrer y la deducción es 0,00. Los casos de un solo elemento son todos los demás.
   definition result.textbook_expenses equals []
@@ -927,9 +927,9 @@ scope Test_Oracle_IB07_Textbooks_Empty_List:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Prorate_Two_Taxpayers:
+declaration scope Test_Oracle_W2IB07_Textbooks_Prorate_Two_Taxpayers:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Prorate_Two_Taxpayers:
+scope Test_Oracle_W2IB07_Textbooks_Prorate_Two_Taxpayers:
   # Art. 4.2, párrafo segundo: si los hijos conviven con ambos padres y tributan individualmente,
   # la deducción se prorratea por partes iguales, y el Manual de la AEAT precisa que se
   # prorratean «tanto las cantidades satisfechas como el límite máximo». Un hijo con 440,00 →
@@ -947,9 +947,9 @@ scope Test_Oracle_IB07_Textbooks_Prorate_Two_Taxpayers:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Prorate_Two_Children_Two_Taxpayers:
+declaration scope Test_Oracle_W2IB07_Textbooks_Prorate_Two_Children_Two_Taxpayers:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Prorate_Two_Children_Two_Taxpayers:
+scope Test_Oracle_W2IB07_Textbooks_Prorate_Two_Children_Two_Taxpayers:
   # Art. 4.2: tope por hijo y prorrateo por declarante. 220,00 / 2 + 220,00 / 2 = 110,00 + 110,00.
   definition result.textbook_expenses equals [$440.00; $300.00]
   definition result.enhanced_cap_circumstances_met equals false
@@ -964,9 +964,9 @@ scope Test_Oracle_IB07_Textbooks_Prorate_Two_Children_Two_Taxpayers:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Prorate_Three_Taxpayers_Per_Summand_Rounding:
+declaration scope Test_Oracle_W2IB07_Textbooks_Prorate_Three_Taxpayers_Per_Summand_Rounding:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Prorate_Three_Taxpayers_Per_Summand_Rounding:
+scope Test_Oracle_W2IB07_Textbooks_Prorate_Three_Taxpayers_Per_Summand_Rounding:
   # Art. 4.2 con tres declarantes y tres hijos: 220,00 / 3 = 73,333… y la salida es la suma de
   # sumandos ya redondeados (ADR 004 §8 y `rounding_notes` del ticket): 73,33 × 3 = 219,99, no
   # 220,00. Es el caso que discrimina el redondeo por sumando del redondeo sobre el total.
@@ -983,9 +983,9 @@ scope Test_Oracle_IB07_Textbooks_Prorate_Three_Taxpayers_Per_Summand_Rounding:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Textbooks_Zero_Divisor:
+declaration scope Test_Oracle_W2IB07_Textbooks_Zero_Divisor:
   output result scope BalearicIslands_education_deductions.BalearicIslandsTextbooksDeduction
-scope Test_Oracle_IB07_Textbooks_Zero_Divisor:
+scope Test_Oracle_W2IB07_Textbooks_Zero_Divisor:
   # `zero_divisor` sobre `taxpayers_sharing_deduction`. El divisor se blinda con
   # `Integer.max of (n, 1)` (ADR 003 §4.4 y `rounding_notes` del ticket), así que un 0 se
   # comporta como un 1: 220,00 / 1 = 220,00, sin prorrateo ni cociente indefinido.
@@ -1027,9 +1027,9 @@ tributación individual y un declarante con derecho.
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Below_Cap:
+declaration scope Test_Oracle_W2IB07_Language_Below_Cap:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Below_Cap:
+scope Test_Oracle_W2IB07_Language_Below_Cap:
   # Art. 4 bis.1: «se deducirá el 15 % de los importes destinados a dicho aprendizaje».
   # 15 % × 700,00 = 105,00, por debajo del límite de 110,00.
   definition result.language_expenses equals [$700.00]
@@ -1042,9 +1042,9 @@ scope Test_Oracle_IB07_Language_Below_Cap:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Below_Cap_Mid:
+declaration scope Test_Oracle_W2IB07_Language_Below_Cap_Mid:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Below_Cap_Mid:
+scope Test_Oracle_W2IB07_Language_Below_Cap_Mid:
   # Art. 4 bis.1: 15 % × 730,00 = 109,50, justo un céntimo por debajo del límite.
   definition result.language_expenses equals [$730.00]
   definition result.general_tax_base equals $20,000.00
@@ -1056,9 +1056,9 @@ scope Test_Oracle_IB07_Language_Below_Cap_Mid:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Cap_110_At:
+declaration scope Test_Oracle_W2IB07_Language_Cap_110_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Cap_110_At:
+scope Test_Oracle_W2IB07_Language_Cap_110_At:
   # Art. 4 bis.1: u del límite. El gasto cuyo 15 % es exactamente el tope es 110,00 / 0,15 =
   # 733,333…; se usa 733,33 → 15 % = 109,9995 → 110,00 tras el redondeo único a céntimos, de
   # modo que el tope y el producto coinciden en el límite.
@@ -1072,9 +1072,9 @@ scope Test_Oracle_IB07_Language_Cap_110_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Cap_110_Above:
+declaration scope Test_Oracle_W2IB07_Language_Cap_110_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Cap_110_Above:
+scope Test_Oracle_W2IB07_Language_Cap_110_Above:
   # Art. 4 bis.1: u + 0,01 del gasto. 15 % × 733,34 = 110,001, recortado al límite de 110,00.
   definition result.language_expenses equals [$733.34]
   definition result.general_tax_base equals $20,000.00
@@ -1086,9 +1086,9 @@ scope Test_Oracle_IB07_Language_Cap_110_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Cap_110_High_Expense:
+declaration scope Test_Oracle_W2IB07_Language_Cap_110_High_Expense:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Cap_110_High_Expense:
+scope Test_Oracle_W2IB07_Language_Cap_110_High_Expense:
   # Art. 4 bis.1: 15 % × 740,00 = 111,00 > 110,00; la deducción se queda en el límite.
   definition result.language_expenses equals [$740.00]
   definition result.general_tax_base equals $20,000.00
@@ -1100,9 +1100,9 @@ scope Test_Oracle_IB07_Language_Cap_110_High_Expense:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Expense_Zero:
+declaration scope Test_Oracle_W2IB07_Language_Expense_Zero:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Expense_Zero:
+scope Test_Oracle_W2IB07_Language_Expense_Zero:
   # Art. 4 bis.1: el 15 % de 0,00 es 0,00.
   definition result.language_expenses equals [$0.00]
   definition result.general_tax_base equals $20,000.00
@@ -1114,9 +1114,9 @@ scope Test_Oracle_IB07_Language_Expense_Zero:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Expense_One_Cent:
+declaration scope Test_Oracle_W2IB07_Language_Expense_One_Cent:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Expense_One_Cent:
+scope Test_Oracle_W2IB07_Language_Expense_One_Cent:
   # Art. 4 bis.1: 15 % × 0,01 = 0,0015, que redondeado a céntimos es 0,00. El punto de $0,01 del
   # gasto no genera deducción.
   definition result.language_expenses equals [$0.01]
@@ -1129,9 +1129,9 @@ scope Test_Oracle_IB07_Language_Expense_One_Cent:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Empty_List:
+declaration scope Test_Oracle_W2IB07_Language_Empty_List:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Empty_List:
+scope Test_Oracle_W2IB07_Language_Empty_List:
   # `empty_and_singleton_list`: sin hijos que aprendan idiomas no hay base de la deducción.
   definition result.language_expenses equals []
   definition result.general_tax_base equals $20,000.00
@@ -1143,9 +1143,9 @@ scope Test_Oracle_IB07_Language_Empty_List:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Two_Children_Below_Cap:
+declaration scope Test_Oracle_W2IB07_Language_Two_Children_Below_Cap:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Two_Children_Below_Cap:
+scope Test_Oracle_W2IB07_Language_Two_Children_Below_Cap:
   # Art. 4 bis.1 con dos hijos y el límite global congelado: 15 % × (700,00 + 700,00) = 210,00,
   # por debajo de 110,00 × 2 = 220,00.
   definition result.language_expenses equals [$700.00; $700.00]
@@ -1158,9 +1158,9 @@ scope Test_Oracle_IB07_Language_Two_Children_Below_Cap:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Two_Children_At_Cap:
+declaration scope Test_Oracle_W2IB07_Language_Two_Children_At_Cap:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Two_Children_At_Cap:
+scope Test_Oracle_W2IB07_Language_Two_Children_At_Cap:
   # Art. 4 bis.1: 15 % × (733,33 + 733,33) = 15 % × 1.466,66 = 219,999 → 220,00, que es el
   # límite global 110,00 × 2.
   definition result.language_expenses equals [$733.33; $733.33]
@@ -1173,9 +1173,9 @@ scope Test_Oracle_IB07_Language_Two_Children_At_Cap:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Two_Children_Above_Cap:
+declaration scope Test_Oracle_W2IB07_Language_Two_Children_Above_Cap:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Two_Children_Above_Cap:
+scope Test_Oracle_W2IB07_Language_Two_Children_Above_Cap:
   # Art. 4 bis.1: 15 % × (750,00 + 750,00) = 225,00, recortado a 110,00 × 2 = 220,00.
   definition result.language_expenses equals [$750.00; $750.00]
   definition result.general_tax_base equals $20,000.00
@@ -1187,9 +1187,9 @@ scope Test_Oracle_IB07_Language_Two_Children_Above_Cap:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Global_Cap_Reading:
+declaration scope Test_Oracle_W2IB07_Language_Global_Cap_Reading:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Global_Cap_Reading:
+scope Test_Oracle_W2IB07_Language_Global_Cap_Reading:
   # Lectura global del límite que congela la `catala-metadata` (D-IB-05; Manual de la AEAT: «el
   # límite puede aplicarse de forma global para el conjunto de hijos»). 15 % × (2.000,00 +
   # 100,00) = 315,00, recortado a 110,00 × 2 = 220,00. La lectura estrictamente individual daría
@@ -1204,9 +1204,9 @@ scope Test_Oracle_IB07_Language_Global_Cap_Reading:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Prorate_Two_Taxpayers:
+declaration scope Test_Oracle_W2IB07_Language_Prorate_Two_Taxpayers:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Prorate_Two_Taxpayers:
+scope Test_Oracle_W2IB07_Language_Prorate_Two_Taxpayers:
   # Art. 4 bis.2: «la deducción se prorrateará por partes iguales en la declaración de cada uno
   # de ellos». 110,00 × 2 / 2 = 110,00, el mismo importe que el caso global con dos hijos.
   definition result.language_expenses equals [$2,000.00; $100.00]
@@ -1219,9 +1219,9 @@ scope Test_Oracle_IB07_Language_Prorate_Two_Taxpayers:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Prorate_Three_Taxpayers:
+declaration scope Test_Oracle_W2IB07_Language_Prorate_Three_Taxpayers:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Prorate_Three_Taxpayers:
+scope Test_Oracle_W2IB07_Language_Prorate_Three_Taxpayers:
   # Art. 4 bis.2: un hijo con 1.200,00 → min(15 % × 1.200,00 = 180,00; 110,00 × 1) = 110,00,
   # entre 3 = 36,666… → 36,67.
   definition result.language_expenses equals [$1,200.00]
@@ -1234,9 +1234,9 @@ scope Test_Oracle_IB07_Language_Prorate_Three_Taxpayers:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Zero_Divisor:
+declaration scope Test_Oracle_W2IB07_Language_Zero_Divisor:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Zero_Divisor:
+scope Test_Oracle_W2IB07_Language_Zero_Divisor:
   # `zero_divisor`: con el divisor blindado a `Integer.max of (n, 1)` un 0 se comporta como 1 y la
   # deducción es el tope entero, 110,00.
   definition result.language_expenses equals [$800.00]
@@ -1249,9 +1249,9 @@ scope Test_Oracle_IB07_Language_Zero_Divisor:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Negative_Expense:
+declaration scope Test_Oracle_W2IB07_Language_Negative_Expense:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Negative_Expense:
+scope Test_Oracle_W2IB07_Language_Negative_Expense:
   # `negative_money`: 15 % × (−100,00) = −15,00, que se acota en $0 porque la deducción en cuota
   # nunca es negativa (ADR 003 §4.1).
   definition result.language_expenses equals [-$100.00]
@@ -1264,9 +1264,9 @@ scope Test_Oracle_IB07_Language_Negative_Expense:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Mixed_Signs:
+declaration scope Test_Oracle_W2IB07_Language_Mixed_Signs:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Mixed_Signs:
+scope Test_Oracle_W2IB07_Language_Mixed_Signs:
   # `negative_money` dentro de la lista: el porcentaje se aplica al agregado del art. 4 bis.1
   # (`deductible_expenses` es un único `decimal` en la metadata congelada), 15 % × (800,00 −
   # 100,00) = 105,00, por debajo del tope de 110,00. El suelo de $0 solo hace falta cuando el
@@ -1294,9 +1294,9 @@ Límite de renta del art. 4 bis.3, con `[$800.00]`, que daría 110,00 si el lím
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Income_Individual_Below:
+declaration scope Test_Oracle_W2IB07_Language_Income_Individual_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Income_Individual_Below:
+scope Test_Oracle_W2IB07_Language_Income_Individual_Below:
   # Art. 4 bis.3: el límite de renta es el mismo del art. 4.3. u − 0,01: 32.999,99 cumple.
   definition result.language_expenses equals [$800.00]
   definition result.general_tax_base equals $32,999.99
@@ -1308,9 +1308,9 @@ scope Test_Oracle_IB07_Language_Income_Individual_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Income_Individual_At:
+declaration scope Test_Oracle_W2IB07_Language_Income_Individual_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Income_Individual_At:
+scope Test_Oracle_W2IB07_Language_Income_Individual_At:
   # Art. 4 bis.3: u del límite individual; 33.000,00 cumple («no supere»).
   definition result.language_expenses equals [$800.00]
   definition result.general_tax_base equals $33,000.00
@@ -1322,9 +1322,9 @@ scope Test_Oracle_IB07_Language_Income_Individual_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Income_Individual_Above:
+declaration scope Test_Oracle_W2IB07_Language_Income_Individual_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Income_Individual_Above:
+scope Test_Oracle_W2IB07_Language_Income_Individual_Above:
   # Art. 4 bis.3: u + 0,01. 33.000,01 supera el límite y la deducción desaparece entera.
   definition result.language_expenses equals [$800.00]
   definition result.general_tax_base equals $33,000.01
@@ -1336,9 +1336,9 @@ scope Test_Oracle_IB07_Language_Income_Individual_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Income_Joint_Below:
+declaration scope Test_Oracle_W2IB07_Language_Income_Joint_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Income_Joint_Below:
+scope Test_Oracle_W2IB07_Language_Income_Joint_Below:
   # Art. 4 bis.3: límite de 52.800,00 en conjunta. u − 0,01: 52.799,99 cumple.
   definition result.language_expenses equals [$800.00]
   definition result.general_tax_base equals $52,799.99
@@ -1350,9 +1350,9 @@ scope Test_Oracle_IB07_Language_Income_Joint_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Income_Joint_At:
+declaration scope Test_Oracle_W2IB07_Language_Income_Joint_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Income_Joint_At:
+scope Test_Oracle_W2IB07_Language_Income_Joint_At:
   # Art. 4 bis.3: u del límite conjunto; 52.800,00 cumple.
   definition result.language_expenses equals [$800.00]
   definition result.general_tax_base equals $52,800.00
@@ -1364,9 +1364,9 @@ scope Test_Oracle_IB07_Language_Income_Joint_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Income_Joint_Above:
+declaration scope Test_Oracle_W2IB07_Language_Income_Joint_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Income_Joint_Above:
+scope Test_Oracle_W2IB07_Language_Income_Joint_Above:
   # Art. 4 bis.3: u + 0,01 del límite conjunto; 52.800,01 supera.
   definition result.language_expenses equals [$800.00]
   definition result.general_tax_base equals $52,800.01
@@ -1378,9 +1378,9 @@ scope Test_Oracle_IB07_Language_Income_Joint_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Income_Is_Total_Base:
+declaration scope Test_Oracle_W2IB07_Language_Income_Is_Total_Base:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Income_Is_Total_Base:
+scope Test_Oracle_W2IB07_Language_Income_Is_Total_Base:
   # Art. 4 bis.3 exige que «la base imponible total» no supere el límite: general 20.000,00 +
   # ahorro 13.000,01 = 33.000,01, que supera el umbral individual aunque la base general sola esté
   # muy por debajo.
@@ -1394,9 +1394,9 @@ scope Test_Oracle_IB07_Language_Income_Is_Total_Base:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Language_Income_No_Large_Family_Increment:
+declaration scope Test_Oracle_W2IB07_Language_Income_No_Large_Family_Increment:
   output result scope BalearicIslands_education_deductions.BalearicIslandsForeignLanguageLearningDeduction
-scope Test_Oracle_IB07_Language_Income_No_Large_Family_Increment:
+scope Test_Oracle_W2IB07_Language_Income_No_Large_Family_Increment:
   # Art. 4 bis.3 no contiene el incremento del 20 % del art. 4.4: una base de 39.600,00, que en
   # libros de texto quedaría dentro con familia numerosa, aquí supera los 33.000,00 y anula la
   # deducción.
@@ -1440,9 +1440,9 @@ Con un descendiente, la cuota que iguala la deducción es 1.800,00 / 0,5 = 3.600
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_One_Descendant:
+declaration scope Test_Oracle_W2IB07_Higher_Education_One_Descendant:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_One_Descendant:
+scope Test_Oracle_W2IB07_Higher_Education_One_Descendant:
   # Art. 4 ter.1: «una deducción de 1.800 euros por cada descendente». Un descendiente y cuota
   # íntegra autonómica de 100.000,00 → tope del 50 % = 50.000,00, que no aprieta.
   definition result.qualifying_descendants_count equals 1
@@ -1456,9 +1456,9 @@ scope Test_Oracle_IB07_Higher_Education_One_Descendant:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_No_Descendant:
+declaration scope Test_Oracle_W2IB07_Higher_Education_No_Descendant:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_No_Descendant:
+scope Test_Oracle_W2IB07_Higher_Education_No_Descendant:
   # Art. 4 ter.1: sin descendientes que cursen los estudios no hay deducción; 1.800,00 × 0 = 0,00.
   definition result.qualifying_descendants_count equals 0
   definition result.general_tax_base equals $20,000.00
@@ -1471,9 +1471,9 @@ scope Test_Oracle_IB07_Higher_Education_No_Descendant:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Two_Descendants:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Two_Descendants:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Two_Descendants:
+scope Test_Oracle_W2IB07_Higher_Education_Two_Descendants:
   # Art. 4 ter.1: 1.800,00 × 2 = 3.600,00, y el tope del 50 % de 100.000,00 = 50.000,00 no aprieta.
   definition result.qualifying_descendants_count equals 2
   definition result.general_tax_base equals $20,000.00
@@ -1486,9 +1486,9 @@ scope Test_Oracle_IB07_Higher_Education_Two_Descendants:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Three_Descendants:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Three_Descendants:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Three_Descendants:
+scope Test_Oracle_W2IB07_Higher_Education_Three_Descendants:
   # Art. 4 ter.1: 1.800,00 × 3 = 5.400,00.
   definition result.qualifying_descendants_count equals 3
   definition result.general_tax_base equals $20,000.00
@@ -1501,9 +1501,9 @@ scope Test_Oracle_IB07_Higher_Education_Three_Descendants:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Cap_Below:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Cap_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Cap_Below:
+scope Test_Oracle_W2IB07_Higher_Education_Cap_Below:
   # Art. 4 ter.1: «con el límite del 50 % de la cuota íntegra autonómica». u − 0,01 de la cuota
   # que iguala el tope (1.800,00 / 0,5 = 3.600,00): 3.599,98 → tope 1.799,99, que recorta los
   # 1.800,00.
@@ -1518,9 +1518,9 @@ scope Test_Oracle_IB07_Higher_Education_Cap_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Cap_At:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Cap_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Cap_At:
+scope Test_Oracle_W2IB07_Higher_Education_Cap_At:
   # Art. 4 ter.1: u de la cuota, 3.600,00 → 50 % = 1.800,00, exactamente la deducción; el tope se
   # cumple con el valor exacto.
   definition result.qualifying_descendants_count equals 1
@@ -1534,9 +1534,9 @@ scope Test_Oracle_IB07_Higher_Education_Cap_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Cap_Above:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Cap_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Cap_Above:
+scope Test_Oracle_W2IB07_Higher_Education_Cap_Above:
   # Art. 4 ter.1: u + 0,01 de la cuota, 3.600,02 → tope 1.800,01, que no recorta 1.800,00.
   definition result.qualifying_descendants_count equals 1
   definition result.general_tax_base equals $20,000.00
@@ -1549,9 +1549,9 @@ scope Test_Oracle_IB07_Higher_Education_Cap_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Cap_Two_Descendants_Below:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Cap_Two_Descendants_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Cap_Two_Descendants_Below:
+scope Test_Oracle_W2IB07_Higher_Education_Cap_Two_Descendants_Below:
   # Art. 4 ter.1 con dos descendientes: la cuota que iguala los 3.600,00 es 7.200,00. u − 0,01:
   # 7.199,98 → tope 3.599,99.
   definition result.qualifying_descendants_count equals 2
@@ -1565,9 +1565,9 @@ scope Test_Oracle_IB07_Higher_Education_Cap_Two_Descendants_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Cap_Two_Descendants_At:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Cap_Two_Descendants_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Cap_Two_Descendants_At:
+scope Test_Oracle_W2IB07_Higher_Education_Cap_Two_Descendants_At:
   # Art. 4 ter.1: u de la cuota con dos descendientes, 7.200,00 → tope 3.600,00.
   definition result.qualifying_descendants_count equals 2
   definition result.general_tax_base equals $20,000.00
@@ -1580,9 +1580,9 @@ scope Test_Oracle_IB07_Higher_Education_Cap_Two_Descendants_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Cap_Two_Descendants_Above:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Cap_Two_Descendants_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Cap_Two_Descendants_Above:
+scope Test_Oracle_W2IB07_Higher_Education_Cap_Two_Descendants_Above:
   # Art. 4 ter.1: u + 0,01, 7.200,02 → tope 3.600,01, que no recorta.
   definition result.qualifying_descendants_count equals 2
   definition result.general_tax_base equals $20,000.00
@@ -1595,9 +1595,9 @@ scope Test_Oracle_IB07_Higher_Education_Cap_Two_Descendants_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Zero_Gross_Tax:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Zero_Gross_Tax:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Zero_Gross_Tax:
+scope Test_Oracle_W2IB07_Higher_Education_Zero_Gross_Tax:
   # Art. 4 ter.1: con cuota íntegra autonómica de 0,00 el 50 % es 0,00 y la deducción queda en 0,00.
   definition result.qualifying_descendants_count equals 1
   definition result.general_tax_base equals $20,000.00
@@ -1610,9 +1610,9 @@ scope Test_Oracle_IB07_Higher_Education_Zero_Gross_Tax:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Tiny_Gross_Tax:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Tiny_Gross_Tax:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Tiny_Gross_Tax:
+scope Test_Oracle_W2IB07_Higher_Education_Tiny_Gross_Tax:
   # Art. 4 ter.1: cuota de 0,02 → 50 % = 0,01, que es la deducción: el punto de $0,01 de la cadena.
   definition result.qualifying_descendants_count equals 1
   definition result.general_tax_base equals $20,000.00
@@ -1625,9 +1625,9 @@ scope Test_Oracle_IB07_Higher_Education_Tiny_Gross_Tax:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Negative_Gross_Tax:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Negative_Gross_Tax:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Negative_Gross_Tax:
+scope Test_Oracle_W2IB07_Higher_Education_Negative_Gross_Tax:
   # `negative_money`: una cuota íntegra de −1.000,00 da un tope de −500,00; la deducción en cuota se
   # acota en $0 (ADR 003 §4.1).
   definition result.qualifying_descendants_count equals 1
@@ -1661,9 +1661,9 @@ scope Test_Oracle_IB07_Higher_Education_Negative_Gross_Tax:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Prorate_Two_Taxpayers:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Prorate_Two_Taxpayers:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Prorate_Two_Taxpayers:
+scope Test_Oracle_W2IB07_Higher_Education_Prorate_Two_Taxpayers:
   # Art. 4 ter.2: «la deducción se prorrateará por partes iguales en la declaración de cada uno».
   # 1.800,00 × 1 / 2 = 900,00, con tope de 50.000,00 que no aprieta.
   definition result.qualifying_descendants_count equals 1
@@ -1677,9 +1677,9 @@ scope Test_Oracle_IB07_Higher_Education_Prorate_Two_Taxpayers:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Prorate_Three_Taxpayers:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Prorate_Three_Taxpayers:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Prorate_Three_Taxpayers:
+scope Test_Oracle_W2IB07_Higher_Education_Prorate_Three_Taxpayers:
   # Art. 4 ter.2: 1.800,00 / 3 = 600,00.
   definition result.qualifying_descendants_count equals 1
   definition result.general_tax_base equals $20,000.00
@@ -1692,9 +1692,9 @@ scope Test_Oracle_IB07_Higher_Education_Prorate_Three_Taxpayers:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Prorate_Two_Descendants_Two_Taxpayers:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Prorate_Two_Descendants_Two_Taxpayers:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Prorate_Two_Descendants_Two_Taxpayers:
+scope Test_Oracle_W2IB07_Higher_Education_Prorate_Two_Descendants_Two_Taxpayers:
   # Art. 4 ter.2: 1.800,00 × 2 / 2 = 1.800,00.
   definition result.qualifying_descendants_count equals 2
   definition result.general_tax_base equals $20,000.00
@@ -1707,9 +1707,9 @@ scope Test_Oracle_IB07_Higher_Education_Prorate_Two_Descendants_Two_Taxpayers:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Prorate_Then_Cap:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Prorate_Then_Cap:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Prorate_Then_Cap:
+scope Test_Oracle_W2IB07_Higher_Education_Prorate_Then_Cap:
   # Art. 4 ter.1 y 2: el tope es de la declaración del contribuyente, que es quien aplica su parte
   # de la deducción («con el límite del 50 % de la cuota íntegra autonómica» de su propia
   # declaración, y `rounding_notes` del ticket ordena prorratear y después acotar). 1.800,00 / 2 =
@@ -1726,9 +1726,9 @@ scope Test_Oracle_IB07_Higher_Education_Prorate_Then_Cap:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Zero_Divisor:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Zero_Divisor:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Zero_Divisor:
+scope Test_Oracle_W2IB07_Higher_Education_Zero_Divisor:
   # `zero_divisor`: con el divisor blindado a `Integer.max of (n, 1)` un 0 se comporta como 1 y la
   # deducción es el importe completo, 1.800,00.
   definition result.qualifying_descendants_count equals 1
@@ -1742,9 +1742,9 @@ scope Test_Oracle_IB07_Higher_Education_Zero_Divisor:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Zero_Descendants_Zero_Divisor:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Zero_Descendants_Zero_Divisor:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Zero_Descendants_Zero_Divisor:
+scope Test_Oracle_W2IB07_Higher_Education_Zero_Descendants_Zero_Divisor:
   # `zero_divisor` con el recuento a cero: 1.800,00 × 0 / 1 = 0,00.
   definition result.qualifying_descendants_count equals 0
   definition result.general_tax_base equals $20,000.00
@@ -1757,9 +1757,9 @@ scope Test_Oracle_IB07_Higher_Education_Zero_Descendants_Zero_Divisor:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Income_Individual_Below:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Income_Individual_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Income_Individual_Below:
+scope Test_Oracle_W2IB07_Higher_Education_Income_Individual_Below:
   # Art. 4 ter.3.b): u − 0,01 del límite individual, 32.999,99 no es superior a 33.000,00 y la
   # deducción procede.
   definition result.qualifying_descendants_count equals 1
@@ -1773,9 +1773,9 @@ scope Test_Oracle_IB07_Higher_Education_Income_Individual_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Income_Individual_At:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Income_Individual_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Income_Individual_At:
+scope Test_Oracle_W2IB07_Higher_Education_Income_Individual_At:
   # Art. 4 ter.3.b): la deducción no se aplica cuando la base «sea superior a 33.000 euros»;
   # 33.000,00 no es superior, de modo que la deducción procede.
   definition result.qualifying_descendants_count equals 1
@@ -1789,9 +1789,9 @@ scope Test_Oracle_IB07_Higher_Education_Income_Individual_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Income_Individual_Above:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Income_Individual_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Income_Individual_Above:
+scope Test_Oracle_W2IB07_Higher_Education_Income_Individual_Above:
   # Art. 4 ter.3.b): 33.000,01 sí es superior y la deducción no se aplica.
   definition result.qualifying_descendants_count equals 1
   definition result.general_tax_base equals $33,000.01
@@ -1804,9 +1804,9 @@ scope Test_Oracle_IB07_Higher_Education_Income_Individual_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Income_Joint_Below:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Income_Joint_Below:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Income_Joint_Below:
+scope Test_Oracle_W2IB07_Higher_Education_Income_Joint_Below:
   # Art. 4 ter.3.b): u − 0,01 del límite conjunto, 52.799,99 no es superior y la deducción procede.
   definition result.qualifying_descendants_count equals 1
   definition result.general_tax_base equals $52,799.99
@@ -1819,9 +1819,9 @@ scope Test_Oracle_IB07_Higher_Education_Income_Joint_Below:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Income_Joint_At:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Income_Joint_At:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Income_Joint_At:
+scope Test_Oracle_W2IB07_Higher_Education_Income_Joint_At:
   # Art. 4 ter.3.b): «o a 52.800 en el caso de tributación conjunta». 52.800,00 no es superior.
   definition result.qualifying_descendants_count equals 1
   definition result.general_tax_base equals $52,800.00
@@ -1834,9 +1834,9 @@ scope Test_Oracle_IB07_Higher_Education_Income_Joint_At:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Income_Joint_Above:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Income_Joint_Above:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Income_Joint_Above:
+scope Test_Oracle_W2IB07_Higher_Education_Income_Joint_Above:
   # Art. 4 ter.3.b): 52.800,01 es superior al límite conjunto.
   definition result.qualifying_descendants_count equals 1
   definition result.general_tax_base equals $52,800.01
@@ -1849,9 +1849,9 @@ scope Test_Oracle_IB07_Higher_Education_Income_Joint_Above:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Income_Is_Total_Base:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Income_Is_Total_Base:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Income_Is_Total_Base:
+scope Test_Oracle_W2IB07_Higher_Education_Income_Is_Total_Base:
   # Art. 4 ter.3.b) habla de «la base imponible total»: general 20.000,00 + ahorro 13.000,01 =
   # 33.000,01, superior al umbral individual.
   definition result.qualifying_descendants_count equals 1
@@ -1865,9 +1865,9 @@ scope Test_Oracle_IB07_Higher_Education_Income_Is_Total_Base:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Income_No_Increment:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Income_No_Increment:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Income_No_Increment:
+scope Test_Oracle_W2IB07_Higher_Education_Income_No_Increment:
   # Art. 4 ter.3.b) no recoge los incrementos del 20 % y del 30 % del art. 4.4: 39.600,00 supera
   # los 33.000,00 y la deducción no se aplica.
   definition result.qualifying_descendants_count equals 1
@@ -1881,9 +1881,9 @@ scope Test_Oracle_IB07_Higher_Education_Income_No_Increment:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IB07_Higher_Education_Negative_Base:
+declaration scope Test_Oracle_W2IB07_Higher_Education_Negative_Base:
   output result scope BalearicIslands_education_deductions.BalearicIslandsHigherEducationAwayFromIslandDeduction
-scope Test_Oracle_IB07_Higher_Education_Negative_Base:
+scope Test_Oracle_W2IB07_Higher_Education_Negative_Base:
   # `negative_money` en la base: −5.000,00 no es superior a 33.000,00, el requisito de renta se
   # cumple y la deducción es 1.800,00.
   definition result.qualifying_descendants_count equals 1
