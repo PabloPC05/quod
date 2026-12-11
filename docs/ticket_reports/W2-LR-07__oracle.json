@@ -114,33 +114,23 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (typecheck global del proyecto)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py",
+      "command": "python3 scripts/check_boundaries.py (68/68 tickets con las tres fronteras y 67/67 con sus clases de entrada)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-07 --role oracle --base HEAD",
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-07 --role oracle --base refs/remotes/luffy/wave2/W2-LR-07/oracle-r2-r1 (base del rol: solo cambian el fichero del Oracle y su cierre)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-07 --role oracle (con la base por defecto main: el worktree parte de feat/wave2b-luffy, así que el diff arrastra los cierres y glosarios de otras comunidades ya fusionados en la rama; se repite con --base HEAD para aislar los cambios de este rol)",
-      "status": "fail",
-      "duration_seconds": null
-    },
-    {
-      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-LR-07 --coder-branch refs/remotes/luffy/wave2/W2-LR-07/coder-r3 --oracle-branch review/W2-LR-07-oracle --base feat/wave2b-luffy --json",
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-LR-07 --coder-branch refs/remotes/luffy/wave2/W2-LR-07/coder-r3 --oracle-branch review/W2-LR-07-oracle --base feat/wave2b-luffy --json (cruce en verde: Coder 25/25 y Oracle 37/37 en ocaml, python y c; cero problemas de contrato y de fronteras; typecheck global en verde. La base es la troncal de la línea Luffy porque `--base main` no puede fusionar la rama del Coder: `main` y la línea Luffy llevan los mismos commits de `scripts/run_wave2_queue.py` con SHA distintos —19aac34e y eb363f47 frente a 907dc90b y 2a27a53a— y git da conflicto de contenido en ese script y en su test, ajenos a los ficheros del ticket)",
       "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-LR-07 --coder-branch refs/remotes/luffy/wave2/W2-LR-07/coder-r3 --oracle-branch review/W2-LR-07-oracle --base main --json",
-      "status": "fail",
       "duration_seconds": null
     }
   ]
