@@ -1,0 +1,187 @@
+{
+  "ticket_id": "W2-CM-01",
+  "role": "oracle",
+  "module": "CastileLaMancha_scale",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$1,980.00",
+    "$5,550.00",
+    "$12,450.00",
+    "$20,200.00",
+    "$35,200.00",
+    "$60,000.00",
+    "$400,000.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "9,5 %",
+    "12 %",
+    "15 %",
+    "18,5 %",
+    "22,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "13 bis",
+      "summary": "La tabla del art. 13 bis se transcribe como lista de Fiscal_math.ScaleBracket (0 / 12.450,00 / 20.200,00 / 35.200,00 / 60.000,00 con 9,50 %, 12,00 %, 15,00 %, 18,50 % y 22,50 %) y el límite de cada tramo pertenece al inferior: la columna «Cuota íntegra» cierra al céntimo (12.450,00 × 9,50 % = 1.182,75; + 7.750,00 × 12,00 % = 930,00 → 2.112,75; + 15.000,00 × 15,00 % = 2.250,00 → 4.362,75; + 24.800,00 × 18,50 % = 4.588,00 → 8.950,75). Se contrasta con un caso que compara la lista de tramos completa.",
+      "adr": "003"
+    },
+    {
+      "article": "13 bis",
+      "summary": "El quinto tramo del art. 13 bis es «En adelante» al 22,50 %, mientras que el art. 63.1 LIRPF del mismo texto estatal fijado tiene un quinto tramo de 240.000,00 al 22,50 % (cuota íntegra 62.950,75 hasta 300.000,00) y un sexto al 24,50 %. La tabla manchega acaba antes y esa diferencia es competencia autonómica del art. 74.1.1.º LIRPF, no una errata: el caso con base 400.000,00 fija 84.923,50 para el art. 13 bis frente a los 86.923,50 que daría la escala estatal, de modo que una transcripción de la tabla estatal de seis tramos no pasa el test.",
+      "adr": null
+    },
+    {
+      "article": "57.1",
+      "summary": "Castilla-La Mancha no aprueba importes propios del art. 56.3 LIRPF, así que el mínimo personal y familiar autonómico es el estatal. El mínimo de referencia de los casos es 5.550,00 euros anuales (art. 57.1 LIRPF), que entra como input del llamador y cuya parte en cada base reparte el art. 56.2. escala(5.550,00) = 5.550 × 9,5 % = 527,25 es la minoración de referencia de la escala general y de la del ahorro; escala(5.550 + 1.980) = 715,35 es la del art. 75.",
+      "adr": null
+    },
+    {
+      "article": "56.2",
+      "summary": "El reparto del mínimo es continuo en tres párrafos: base general superior al mínimo → el mínimo entero en la general; base inferior → la base en la general y el resto en la del ahorro; sin base general → todo al ahorro. El resto se acota en la base del ahorro porque el precepto dice que el mínimo «formará parte de» esa base y una parte no puede exceder su todo (caso general 1.000 / ahorro 2.000 / mínimo 5.550 → 1.000 y 2.000; resto igual a la base → 1.000 y 4.550; sin bases → 0 y 0).",
+      "adr": null
+    },
+    {
+      "article": "56.2",
+      "summary": "Con base liquidable general negativa (arts. 48.a y 50.3 LIRPF) el mínimo va íntegro a la base del ahorro y la cuota general es cero: es el párrafo tercero («cuando no exista base liquidable general»), el mismo criterio ya auditado de StateGrossTax.MinimumAllocation (Oleada 1). Es la evidencia de la clase negative_money en el reparto.",
+      "adr": null
+    },
+    {
+      "article": "74.1.1.º y 74.1.2.º",
+      "summary": "La cuota general es escala(base liquidable general) − escala(parte de la base correspondiente al mínimo), no escala(base − mínimo) ni escala(base) − escala(mínimo total). Con base 2.000 y mínimo 5.550 la cuota es escala(2.000) − escala(2.000) = 190,00 − 190,00 = 0,00; restar el mínimo total daría una cuota negativa que el art. 74 no contempla porque la base gravada es solo la que excede del mínimo.",
+      "adr": null
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio se devuelve como fracción en [0, 1] redondeada una sola vez a cuatro decimales (dos decimales del porcentaje que manda el precepto, ADR 003 §3.e.2): 655,50 / 12.450,00 → 0,0527; 1.585,50 / 20.200,00 → 0,0785; 3.835,50 / 35.200,00 → 0,1090; 8.423,50 / 60.000,00 → 0,1404; 17.423,50 / 100.000,00 → 0,1742. Es Absent con base liquidable general cero (ADR 003 §3.e.4) y escala(5.550) − escala(5.550) = 0 con base igual al mínimo.",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "La especialidad exige las tres condiciones del precepto a la vez: anualidades del art. 7.k) positivas e inferiores a la base liquidable general y que los hijos no tengan derecho al mínimo por descendientes del art. 58; en cualquier otro caso prevalece el art. 74.1. La cuota es escala(anualidades) + escala(resto) − escala(parte del mínimo + 1.980), con suelo en cero. Con base 40.000, mínimo 5.550 y anualidades 10.000: 950,00 + 3.582,75 − 715,35 = 3.817,40; sin la especialidad, 5.250,75 − 527,25 = 4.723,50.",
+      "adr": null
+    },
+    {
+      "article": "75",
+      "summary": "El incremento de 1.980 euros anuales se suma a la parte del mínimo en la base general antes de aplicarle la escala y no se compara con ningún otro importe, así que no es una frontera en u-0,01 / u / u+0,01: se fija con su valor exacto, escala(1.980,00) = 188,10, en el caso de mínimo nulo (4.532,75 − 188,10 = 4.344,65).",
+      "adr": null
+    },
+    {
+      "article": "76",
+      "summary": "La escala del ahorro se transcribe del texto estatal fijado (0 / 6.000 / 50.000 / 200.000 / 300.000 con 9,5 %, 10,5 %, 11,5 %, 13,5 % y 15 %; la columna «Cuota íntegra» cierra en 570, 5.190, 22.440 y 35.940) porque la Comunidad no ha aprobado una propia, y la cuota se minora en la escala aplicada a la parte del mínimo en la base del ahorro: 5.550 × 9,5 % = 527,25 exactos (570,00 − 527,25 = 42,75; 5.190,00 − 527,25 = 4.662,75; 22.440,00 − 527,25 = 21.912,75; 35.940,00 − 527,25 = 35.412,75; 50.940,00 − 527,25 = 50.412,75 con base 400.000).",
+      "adr": "003"
+    },
+    {
+      "article": "73",
+      "summary": "La cuota íntegra autonómica es la suma de las dos cuotas de escala sin redondeo añadido: ambas son importes de money ya redondeados al céntimo por Fiscal_math.ProgressiveScale y la resta de la minoración del mínimo es exacta. Caso base: general 40.000 y ahorro 10.000 con mínimo 5.550 → 4.723,50 + 990,00 = 5.713,50; con mínimo repartido 2.000 / 3.550 → 0,00 + 652,75 = 652,75.",
+      "adr": "003"
+    },
+    {
+      "article": "56.2",
+      "summary": "Casos escritos de CastileLaManchaMinimumAllocation (11): general 30.000 / ahorro 20.000 / mínimo 5.550 → 5.550,00 y 0,00; 2.000 / 10.000 → 2.000,00 y 3.550,00; 0 / 10.000 → 0,00 y 5.550,00; 5.550 / 10.000 → 5.550,00 y 0,00; 5.549,99 / 10.000 → 5.549,99 y 0,01; 1.000 / 2.000 → 1.000,00 y 2.000,00; 1.000 / 4.550 → 1.000,00 y 4.550,00; 0 / 0 → 0,00 y 0,00; 30.000 / 20.000 / mínimo 0 → 0,00 y 0,00; -5.000 / 10.000 → 0,00 y 5.550,00; -1.500 / -800 / mínimo 4.000 → 0,00 y 0,00.",
+      "adr": null
+    },
+    {
+      "article": "13 bis",
+      "summary": "Casos escritos de CastileLaManchaGeneralScale (33, todos con mínimo 5.550 salvo donde se dice): la tabla completa como dato; base 0,00 y 0,01 → 0,00; 12.449,99 / 12.450,00 / 12.450,01 → 655,50; 20.199,99 / 20.200,00 / 20.200,01 → 1.585,50; 35.199,99 / 35.200,00 / 35.200,01 → 3.835,50; 59.999,99 / 60.000,00 / 60.000,01 → 8.423,50; 100.000,00 → 17.423,50; 400.000,00 → 84.923,50; base igual al mínimo → 0,00 y tipo medio 0,0; base 2.000 con mínimo 5.550 → 0,00; tipos medios 655,50/12.450 → 0,0527, 1.585,50/20.200 → 0,0785, 3.835,50/35.200 → 0,1090, 8.423,50/60.000 → 0,1404, 17.423,50/100.000 → 0,1742; base 0 → Absent; art. 75 con base 40.000 y anualidades 10.000 → 3.817,40, con hijos con derecho al mínimo → 4.723,50, anualidades iguales a la base → 4.723,50, superiores → 4.723,50, 39.999,99 → 4.535,40, anualidades 0 → 4.723,50, suelo en cero → 0,00 y mínimo nulo → 4.344,65.",
+      "adr": null
+    },
+    {
+      "article": "76",
+      "summary": "Casos escritos de CastileLaManchaSavingsScale (19): la tabla completa como dato; base 0,00 y 0,01 → 0,00; 5.999,99 / 6.000,00 / 6.000,01 → 42,75; 49.999,99 / 50.000,00 / 50.000,01 → 4.662,75; 199.999,99 / 200.000,00 / 200.000,01 → 21.912,75; 299.999,99 / 300.000,00 / 300.000,01 → 35.412,75; 400.000,00 → 50.412,75; sin mínimo autonómico → 5.190,00; mínimo igual a la base → 0,00; base -1.000,00 → 0,00.",
+      "adr": null
+    },
+    {
+      "article": "73",
+      "summary": "Casos escritos de CastileLaManchaGrossTax (7): general 40.000 y ahorro 10.000 → 4.723,50 + 990,00 = 5.713,50; 2.000 y 10.000 con mínimo repartido 2.000 / 3.550 → 0,00 + 652,75 = 652,75; 0 y 10.000 → 0,00 + 462,75 = 462,75; 30.000 con anualidades 5.000 y ahorro 20.000 → 2.592,40 + 2.040,00 = 4.632,40; 0 y 0 → 0,00; -5.000 y 10.000 → 0,00 + 462,75; 30.000 y -1.000 con mínimo 4.000 → 3.202,75 + 0,00. Y dos casos sobre Fiscal_math.ProgressiveScale con lista vacía (0,00) y de un solo tramo al 22,5 % (7.920,00).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "74.1.2.º",
+      "summary": "La spec declara regional_personal_and_family_allowance como input de CastileLaManchaGeneralScale, pero el número 2.º minora por la parte del mínimo en la base general y el mínimo total no interviene en ninguna operación del scope. El input sobrante invita a restar el mínimo total; los tests fijan cuál es la magnitud correcta con base 2.000 y mínimo 5.550, donde el total daría una cuota negativa. Se cierra con un ADR o con una enmienda de la spec, no con un cambio de los casos.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "56.2",
+      "summary": "La spec no dice si el «resto» del mínimo se acota en la base liquidable del ahorro. Los tests lo esperan acotado (general 1.000, ahorro 2.000, mínimo 5.550 → 1.000 / 2.000; resto igual a la base → 1.000 / 4.550). Si el módulo devuelve 1.000 / 4.550 la discrepancia es de lectura del párrafo segundo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "56.2",
+      "summary": "Con base del ahorro negativa y base general también negativa (-1.500 y -800, mínimo 4.000) los tests esperan 0,00 / 0,00: una «parte» del mínimo no puede ser negativa. El precedente de la Oleada 1 (StateGrossTax.MinimumAllocation) acota solo por arriba con Money.min of minimum_not_in_general_base, savings_taxable_base, de modo que con esos datos devolvería -800,00. La cuota del ahorro sale 0,00 en las dos lecturas (ProgressiveScale recorta la base negativa), así que la discrepancia es de valor intermedio, no de cuota; pero los dos módulos tienen que decir lo mismo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "76.2.º",
+      "summary": "Ni el art. 76 ni la spec congelada fijan un suelo en cero para la cuota del ahorro, mientras que el art. 75 lo dice expresamente para la general («sin que pueda resultar negativa como consecuencia de tal minoración»). Con base del ahorro cero y una parte del mínimo positiva la resta daría un importe negativo; el caso de base cero solo es coherente si CastileLaManchaMinimumAllocation acota el mínimo en la base. Falta fijar si el scope debe acotar en $0 por sí mismo, para que un llamador que pase un mínimo mayor que la base no produzca una cuota negativa.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "75",
+      "summary": "La spec no escribe la condición de que las anualidades sean positivas. Leído al pie de la letra, unas anualidades de $0 son «inferiores a la base liquidable general» y la minoración de 1.980 euros se aplicaría sin contrapartida, alterando la cuota de todo contribuyente sin anualidades. Los tests esperan la regla general en anualidades nulas, iguales o superiores a la base; el precedente StateGrossTax (Oleada 1) exige food_annuities_to_children > $0, y ese es el criterio que se prueba.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "74.2",
+      "summary": "La spec devuelve Absent «si la base liquidable general es cero» y no dice nada de una base negativa, mientras que StateGrossTax (W1) devuelve Absent con general_taxable_base <= $0. Ningún test fija el caso negativo para no inventar una regla: el art. 74.2 no define el tipo medio cuando el cociente no es un tipo de gravamen. Conviene alinear las dos condiciones.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "74.2",
+      "summary": "El ticket no declara zero_divisor_fields, pero el tipo medio del art. 74.2 divide por la base liquidable general, que puede ser cero. La clase zero_divisor se cubre con base cero → Absent (ADR 003 §3.e.4); conviene que el backlog declare el campo para que check_boundaries lo vigile.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "13 bis",
+      "summary": "La tabla del art. 13 bis coincide tramo a tramo con la del art. 63.1 LIRPF hasta 60.000,00, y solo se separa en el último tramo (22,50 % «En adelante» frente al 24,50 % estatal por encima de 300.000,00). Es una trampa de transcripción: copiar la tabla estatal o «completar» la manchega con el tramo del 24,50 % cambia la cuota por encima de 300.000,00. Se deja constancia para que la auditoría no la «corrija» contra el texto estatal, y el caso con base 400.000,00 lo detecta.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-01 --role oracle (base por defecto 'main': no es una comprobación válida en este worktree —la rama de la tanda arrastra los ficheros de los tickets ya fusionados y la lista de cambios ajenos no es de este rol—, así que se repite con el punto de rama real)",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CM-01 --role oracle --base 42c6b38 (punto de rama del worktree): cambios acotados a src/ccaa/tests/test_castilelamancha_scale_oracle.catala_en.md y docs/ticket_reports/W2-CM-01__oracle.json",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module CastileLaMancha_scale (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo puede ser todavía un esqueleto, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
