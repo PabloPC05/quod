@@ -83,7 +83,13 @@ Decisiones de modelado que la letra de los dos artículos no cierra y que se apl
    potestativo («podrá»), de modo que el *scope* devuelve la deducción de la adquisición; una cuota por
    cónyuge exigiría recongelar la spec con un divisor al estilo de `taxpayers_sharing_deduction` del
    art. 14 decies.5, y el tope se seguiría aplicando antes del reparto (duda D-AS-14 del cierre del
-   ticket).
+   ticket). El contrato que se sigue es, por tanto, el que exige la auditoría: el llamador ejecuta el
+   *scope* **una sola vez sobre la adquisición completa** y, si el matrimonio ejercita el reparto
+   potestativo del apartado 2, **divide por mitades la salida** —3.750,00 euros por cónyuge sobre una
+   deducción de 7.500,00 euros—, nunca la entrada. Los dos casos
+   `Gananciales_Acota_Antes_De_Repartir` (deducción de la adquisición completa: `$7,500.00`) y
+   `Gananciales_Cuota_Por_Conyuge` (mitad de esa deducción ya acotada: `$3,750.00` por cónyuge, no
+   `$4,500.00`) fijan las dos mitades del reparto.
 9. **El art. 14 undecies.5 es un hecho acreditado y el periodo impositivo también.** Que el vehículo
    no esté afecto a actividades económicas, que sea nuevo o kilómetro cero de las categorías del anexo
    I del Real Decreto 266/2021 (apartado 4) y que la adquisición caiga en los ejercicios 2022 a 2026
@@ -359,8 +365,9 @@ scope AsturiasElectricVehicleDeduction:
   # impositivo por la adquisición de los citados vehículos», sobre la base acotada del apartado 3. La
   # conversión a `money` es única y el importe se acota en `$0`, porque ninguna deducción en cuota
   # puede ser negativa (ADR 003 §3.d.1 y §4.1). El prorrateo potestativo del apartado 2 se aplica
-  # sobre esta deducción ya acotada y la divide por mitades fuera del *scope* (nota 8): nunca se
-  # reparten las cantidades antes de acotar la base.
+  # sobre esta deducción ya acotada y la divide por mitades fuera del *scope* (nota 8): el llamador
+  # llama una sola vez, con las cantidades y las ayudas del vehículo completo, y reparte la salida si
+  # el matrimonio ejercita el reparto; nunca se reparten las cantidades antes de acotar la base.
   label electric_vehicle_deduction_art_14_undecies
   exception no_right_to_electric_vehicle_deduction_art_14_undecies
   definition electric_vehicle_deduction

@@ -81,6 +81,11 @@
       "article": "14 undecies.2 (correccion de la auditoria)",
       "summary": "La auditoria rechazo el contrato de las entradas del vehiculo: la nota 8 decia al llamador que entregara a cada conyuge su mitad de las cantidades satisfechas, con lo que el tope de 50.000 euros del apartado 3 recaia sobre cada mitad y la pareja deducia 9.000,00 euros por un vehiculo de 60.000,00. Se corrige el contrato y la nota -no la aritmetica, que ya era 15 % x min(50.000,00; max(0; cantidades - ayudas)) sobre lo que recibe el scope-: el llamador entrega los importes del vehiculo completo y divide despues la deduccion si ejerce el reparto potestativo del apartado 2. La funcion calculada no cambia, de modo que los tests ciegos del Oracle siguen en verde; se anade el caso Gananciales_Acota_Antes_De_Repartir (60.000,00 -> $7,500.00).",
       "adr": "007"
+    },
+    {
+      "article": "14 undecies.2 (segunda correccion de la auditoria)",
+      "summary": "La auditoria r2 cerro su hallazgo de severidad alta con dos salidas posibles -contrato que mande ejecutar el scope una vez sobre la adquisicion completa y reparta la salida, o recongelacion con divisor- y anoto ademas que el apartado 2 no se probaba en ninguno de los dos ficheros de tests. Se completa la primera: el contrato de la salida dice ahora que el llamador llama una sola vez, con las cantidades y las ayudas del vehiculo completo, y divide la deduccion ya acotada por mitades si el matrimonio ejercita el reparto potestativo, y se anade el caso Gananciales_Cuota_Por_Conyuge, que ejecuta el scope una sola vez con 60.000,00 euros y fija las dos mitades en $3,750.00 por conyuge y $7,500.00 por pareja, frente a los $4,500.00 y $9,000.00 que daria repartir las cantidades antes de acotar la base. La aritmetica del modulo no cambia -15 % x min(50.000,00; max(0; cantidades - ayudas))-, de modo que los tests ciegos del Oracle siguen en verde.",
+      "adr": "007"
     }
   ],
   "open_doubts": [
@@ -98,7 +103,7 @@
     },
     {
       "article": "14 undecies.2",
-      "summary": "El reparto potestativo del apartado 2 queda fuera del scope: la spec congelada no declara divisor para el vehiculo y su salida es la deduccion de la adquisicion, que el llamador divide por mitades si el matrimonio opta por el reparto; el tope del apartado 3 se aplica antes, como manda ADR 007 6, de modo que un vehiculo de 60.000,00 euros da 7.500,00 en total y 3.750,00 por conyuge. Si el Planner prefiere una cuota por conyuge, como hacen La Rioja (larioja_vehicle_deductions) y Murcia (murcia_energy_and_electric_vehicle_deductions) con la misma clausula, hay que recongelar el scope con un divisor al estilo de taxpayers_sharing_deduction del art. 14 decies.5 y manteniendo el tope antes del reparto; el criterio juridico ya esta fijado en ADR 007 6.",
+      "summary": "El reparto potestativo del apartado 2 queda fuera del scope: la spec congelada no declara divisor para el vehiculo y su salida es la deduccion de la adquisicion, que el llamador divide por mitades si el matrimonio opta por el reparto; el tope del apartado 3 se aplica antes, como manda ADR 007 6, de modo que un vehiculo de 60.000,00 euros da 7.500,00 en total y 3.750,00 por conyuge, y el caso Gananciales_Cuota_Por_Conyuge lo prueba sobre la salida del scope. Si el Planner prefiere una cuota por conyuge, como hacen La Rioja (larioja_vehicle_deductions) y Murcia (murcia_energy_and_electric_vehicle_deductions) con la misma clausula, hay que recongelar el scope con un divisor al estilo de taxpayers_sharing_deduction del art. 14 decies.5 y manteniendo el tope antes del reparto; el criterio juridico ya esta fijado en ADR 007 6.",
       "severity": "media",
       "needs_adr": false
     }
@@ -188,6 +193,41 @@
       "command": "python3 scripts/collect_reports.py --strict (fix1: la puerta de la tanda sobre los 523 informes, con la duda de severidad media del reparto del vehiculo)",
       "status": "ok",
       "duration_seconds": 0.35
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_housing_and_vehicle_deductions.catala_en.md' (fix2: 45 casos, 0 fallidos, con el caso Gananciales_Cuota_Por_Conyuge)",
+      "status": "ok",
+      "duration_seconds": 2.4
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_housing_and_vehicle_deductions.catala_en.md' (fix2: typecheck del proyecto entero, 62,4 s, y 45/45 casos del modulo, 1,3 s)",
+      "status": "ok",
+      "duration_seconds": 65.03
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_housing_and_vehicle_deductions.catala_en.md (fix2: el texto legal fijado no cambia, 19 parrafos revisados, 0 avisos)",
+      "status": "ok",
+      "duration_seconds": 0.35
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures (fix2: 30 avisos heredados de condiciones negativas de otros modulos)",
+      "status": "ok",
+      "duration_seconds": 3.49
+    },
+    {
+      "command": "python3 scripts/check_contracts.py (fix2)",
+      "status": "ok",
+      "duration_seconds": 0.47
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (fix2: 178/178 tickets con las tres fronteras y 218/218 con sus clases de entrada)",
+      "status": "ok",
+      "duration_seconds": 0.37
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-14 --role coder (fix2)",
+      "status": "ok",
+      "duration_seconds": 0.12
     }
   ]
 }
