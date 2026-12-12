@@ -1,0 +1,117 @@
+{
+  "ticket_id": "W2-LR-09",
+  "role": "auditor",
+  "module": "LaRioja_emancipated_young_deductions",
+  "thresholds_verified": [
+    "36 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "32.9",
+      "summary": "Hay un solo tipo: el 40 % con unidad familiar monoparental o con residencia en un municipio del anexo I, sin acumular, porque el segundo párrafo enumera las dos circunstancias con una «o» disyuntiva. El módulo lo resuelve con `single_parent_family_unit or resident_in_small_municipality` sobre un único 40 %, y los cuatro casos (ninguna, cada una y las dos) están probados en los dos ficheros de tests.",
+      "adr": null
+    },
+    {
+      "article": "32.10",
+      "summary": "«La deducción se ampliará al 20%» y «al 25%» sustituyen al 15 % y no se acumulan; cuando concurren las dos circunstancias se aplica el 25 %, el mayor, y el 45 % no existe. La escalera del módulo es la del precepto, sin condición negativa que adelante la exclusión de la otra rama, y el caso de control del ADR (1.200,00 con las dos circunstancias → 300,00) y sus tres tramos (30,00 + 80,00 + 150,00 = 260,00) están probados.",
+      "adr": "006 §10"
+    },
+    {
+      "article": "32.9 y 32.10, párrafo sobre la edad",
+      "summary": "«tendrá la consideración de joven aquel contribuyente que no haya cumplido los 36 años de edad a la finalización del periodo impositivo» se modela como `completed_age < 36` con `Fiscal_types.CompletedAge` y `reference_date: accrual_date`, que es el devengo del art. 61.3.ª LIRPF (31 de diciembre en La Rioja). 35 años dan derecho, 36 lo retiran el mismo día del devengo y el 29 de febrero se recorta al último día de febrero: 35, 36 y 36+1 día están probados en los dos scopes.",
+      "adr": "001, 002 y 003 §1.3 y §2.2"
+    },
+    {
+      "article": "32.9 y 32.10, primeros párrafos",
+      "summary": "No hay doble redondeo: `applicable_rate`, el producto y la fracción de reparto se arrastran en `decimal` y la conversión a `money` es única, en `$1.00 * (deduction_before_proration * fracción)`. Ningún `internal … content money` entre dos operaciones —los tres internos son `boolean`, `decimal` y `decimal`— y ninguna división encadenada sobre `money`. Los casos de medio céntimo y los de prorrateo con fracción (300,00 ÷ 7 = 42,86 y 180,00 ÷ 7 = 25,71) pasan en los dos ficheros.",
+      "adr": "003 §3.c.1 y §3.d.1, y ADR 004 §10"
+    },
+    {
+      "article": "32.9 y 32.10, párrafo del prorrateo",
+      "summary": "Se prorratea «la misma» deducción, no un tope, así que no hay tope previo que aplicar antes del reparto: la fracción es `Decimal.min of 1.0, (1.0 / n)`, acotada en (0, 1], y el divisor se blinda con `Integer.max of (taxpayers_sharing_deduction, 1)`, la convención de la casa para el campo `zero_divisor_fields` del ticket.",
+      "adr": "003 §3.e.2 y §4.4"
+    },
+    {
+      "article": "32.9 y 32.10, importes negativos",
+      "summary": "El suelo se aplica al componer la deducción, antes del prorrateo (`Decimal.max of 0.0, (applicable_rate * (decimal of annual_expenses))`), y con la fracción acotada en (0, 1] el producto final no puede ser negativo: unos gastos negativos dan `$0.00`. Probado con -$0.01, -$1,234.56, -$1,000.00 y -$20,000.00 en los dos scopes.",
+      "adr": "003 §4.1"
+    },
+    {
+      "article": "32.9 y 32.10, letras a) a c) y párrafos finales",
+      "summary": "El régimen de propiedad o arrendamiento, la antelación mínima de 6 meses del contrato y su mantenimiento hasta el devengo, la titularidad del contrato, el concepto de vivienda habitual de los arts. 68.1.3.º de la Ley 35/2006 y 54 del RIRPF, la aplicación única por vivienda y contribuyente y la no vinculación a actividad económica son hechos que el llamador acredita: el módulo los documenta en su contrato de entradas y no los inventa. El límite de base liquidable llega resuelto como `income_limit_met` desde W2-LR-03.",
+      "adr": "003 §4.2"
+    },
+    {
+      "article": "32.9 y 32.10",
+      "summary": "Literalidad: los dos bloques de texto fijado del módulo son idénticos byte a byte a `sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:569-594` y `:595-622`, con las 13 y 14 líneas completas y en el mismo orden, sin resumen ni párrafo omitido; `check_legal_text.py` da 25 párrafos idénticos y 0 avisos, y el módulo no contiene ninguna condición negativa que pueda silenciar un `Conflict`.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "La spec congelada está intacta: el bloque `catala-metadata` del módulo es idéntico al de `docs/wave2_backlog/la_rioja.json` (huella `4c4a295748efe5cf37149fb2f0f7e142c95197f030560abb89630e9545daf4a4`, que reproduzco sobre el `catala_metadata` del backlog), con dos scopes sin sub-scopes, siete `input`, tres `internal` y un `output` `money` en cada uno.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Los tests corren de verdad y cubren cada frontera y cada clase: 36 casos con el atributo exacto `#[test]` en el fichero del Coder y 59 en el del Oracle, 95 aserciones interpretadas con 0 fallos. Los esperados del Oracle los he recalculado desde el BOE (tipos del 30/40 % y del 15/20/25 %, prorrateos, medio céntimo y fechas de 29 de febrero) y coinciden; no son un volcado de la salida del módulo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "32.9 y 32.10, contrato de `annual_expenses`",
+      "summary": "El contrato de la entrada dice que los gastos llegan «ya atribuidos al declarante» (módulo:209), pero la consecuencia los prorratea entre los convivientes con derecho (`$1.00 * (… * (Decimal.min of 1.0, (1.0 / n)))`, módulo:270-274 y 320-324), y `LaRioja_tax_liability` avisa de que cada scope de deducción recibe los importes «sin prorratear» (larioja_tax_liability.catala_en.md:185). El BOE prorratea «la misma» deducción sobre el gasto de la vivienda habitual, así que el módulo calcula bien, pero un llamador que tome al pie de la letra «ya atribuidos al declarante» dividirá dos veces: 1.000,00 al 30 % con dos convivientes daría 75,00 en vez de 150,00. Se cierra sustituyendo esa frase por «sin prorratear, que el scope reparte entre los convivientes con derecho».",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "32.9 b) y 32.10 b), umbral de los 6 meses",
+      "summary": "«El contrato deberá suscribirse con una antelación mínima de 6 meses a la fecha de devengo del impuesto y deberá mantenerse, al menos, hasta dicha fecha» es un umbral declarado en el ticket que no tiene ningún test: la `catala-metadata` congelada no declara ninguna entrada con la fecha de suscripción del contrato, y `check_boundaries.py` solo exige las tres fronteras de los umbrales en dinero (`money_thresholds` filtra por `$`), por eso queda en verde con 176/176. Queda documentado como hecho del llamador en la decisión 10 del módulo y en §1.5 del Oracle. Cerrarlo exige una entrada nueva en la interfaz, que es cambio de spec y no del Coder: lo decide el Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "32.9 y 32.10, decisión 7 del módulo",
+      "summary": "La decisión 7 afirma que el suelo se repite «otra vez en el resultado» (módulo:124), pero la consecuencia no envuelve la salida en `Money.max of $0`: solo hay `Decimal.max of 0.0` sobre `deduction_before_proration` (módulo:250 y 302). No cambia ningún resultado, porque el tipo es positivo, la deducción está acotada antes del reparto y la fracción está en (0, 1], pero el comentario describe un código que no existe y conviene ajustarlo a lo que se ejecuta.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD (base de verify-scope: 91b1410cb14ca104901ce12e14c6fb211f4c5d6a)",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_emancipated_young_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.08
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.68
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 33.61
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_larioja_emancipated_young_deductions.catala_en.md src/ccaa/tests/test_larioja_emancipated_young_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 110.3
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-09 --role auditor --base 91b1410cb14ca104901ce12e14c6fb211f4c5d6a",
+      "status": "ok",
+      "duration_seconds": 1.14
+    }
+  ]
+}
