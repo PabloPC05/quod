@@ -1,0 +1,132 @@
+{
+  "ticket_id": "W2-LR-02",
+  "role": "auditor",
+  "module": "LaRioja_minimum",
+  "thresholds_verified": [
+    "33 %",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "31 bis",
+      "summary": "Las dos cuantías se copian del BOE como importes legales (3.300 y 9.900 euros anuales) y no se derivan multiplicando 3.000 y 9.000 por 1,10: el art. 31 bis publica el resultado, y escribirlo como producto encadenaría un redondeo que la ley no manda.",
+      "adr": "003"
+    },
+    {
+      "article": "31 bis / 60.2",
+      "summary": "El aumento de 3.000 euros «en concepto de gastos de asistencia» no se incrementa («No se modifica la cuantía del concepto ‘gastos de asistencia’»): entra íntegro y una sola vez, de modo que el grado del 65 % da 9.900 + 3.000 = 12.900 y no 13.200 ni 15.900, aunque concurran el grado y la ayuda de terceras personas.",
+      "adr": null
+    },
+    {
+      "article": "60.2 / 60.3",
+      "summary": "Solo aporta cuantía el descendiente que sea persona con discapacidad (grado ≥ 33 %, `DisabilityLevel` distinto de `None`, art. 60.3); el descendiente con derecho al mínimo del art. 58 y sin grado acreditado conserva su posición en la lista con $0, para que el prorrateo cruce las dos listas por posición.",
+      "adr": null
+    },
+    {
+      "article": "61.1.ª",
+      "summary": "El prorrateo se hace por persona con `taxpayers_sharing_minimum` (entero ≥ 1), en `decimal`, con `Integer.max of (n, 1)` para un valor fuera de contrato; la fracción es 1/n y por tanto queda en (0, 1], y la conversión a `money` es única sobre la suma (3.685,71 y no 3.685,72; 471,43 y no 471,42).",
+      "adr": "003"
+    },
+    {
+      "article": "61.4.ª",
+      "summary": "El fallecido no rebaja el mínimo por discapacidad del art. 60.2: el art. 61.4.ª sustituye «la cuantía» del mínimo por descendientes o ascendientes de los arts. 58 y 59, y la de 2.400 euros la aplica `Minimo_personal` en su propio mínimo; este `scope` no la recibe ni la recalcula.",
+      "adr": "004"
+    },
+    {
+      "article": "56.3",
+      "summary": "El cierre resta el mínimo estatal por discapacidad de descendientes y suma el riojano sobre el total estatal, en vez de recalcular los cuatro mínimos: la partida restada es exactamente la que el total estatal ya contiene (mismo `DisabilityAllowance.descendants_disability_allowance`), así que no queda residuo de céntimo y la diferencia es +300,00 o +900,00 por descendiente prorrateado. Suma y resta de importes ya redondeados: sin redondeo encadenado.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "La `catala-metadata` incrustada es byte a byte la congelada por el Planner en `docs/wave2_backlog/la_rioja.json` (huella 18a7fc51e88b8511f13c645642920dc7a315fe1d1b8ba0b56c4fcc243faa7169): dos `scope`, cinco `input`, dos internos y dos `output`, sin ningún cambio de interfaz. El código usa las cinco entradas y las dos internas declaradas.",
+      "adr": null
+    },
+    {
+      "article": "60.3 / 60.2",
+      "summary": "Los umbrales del ticket (33 % y 65 %) son escalones de `Fiscal_types.DisabilityLevel` (`None`, `Between33And65`, `AtLeast65`), no importes con los que se compare una entrada: 32,99 % y 64,99 % no son representables, y los tests recorren las tres ramas con el resto de los datos constantes, que es la única evidencia de frontera posible para una enumeración de tres valores.",
+      "adr": null
+    },
+    {
+      "article": "31 bis / 60.2 / 61.1.ª",
+      "summary": "No hay ningún `internal … content money` entre dos operaciones: `descendants_disability_amounts` compone únicamente importes legales exactos (3.300, 9.900 y 3.000, todos con céntimos cero) y el único producto que toca `money` es la conversión final `$1.00 *` sobre la suma en `decimal`. El cierre del art. 56.3 no añade ningún producto ni división.",
+      "adr": "003"
+    },
+    {
+      "article": "31 bis / 60 / 61",
+      "summary": "El módulo no contiene ninguna condición `under condition … not (…)` (0 avisos de `check_legal_text.py`), ni `label`/`exception` donde el texto no encadena excepciones: el art. 31 bis sustituye cuantías en una sola definición y la prelación del párrafo segundo del art. 60.2 sobre el primero se resuelve como valor, no como etiqueta. No hay `Conflict` que silenciar.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Los 46 casos de los dos ficheros de test llevan el atributo exacto `#[test]` dentro de un bloque ```catala```, y `clerk test --backend interpret` los ejecuta y los aprueba (46/46): 14 del Coder y 32 del Oracle, sin marcadores inertes.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Cada valor esperado del fichero del Oracle se deduce del BOE y lo he recalculado a mano: 3.300, 9.900, 12.900, 16.200, 9.750 (`3.300 + 12.900/2 + 0`), 471,43 (3.300/7), 1.842,86 (12.900/7), 733,33 (2 × 3.300/9), 3.685,71 (2 × 12.900/7) y las nueve filas del cierre del art. 56.3 (5.550, 8.250, 11.250, 14.250, 20.850, 9.600, 13.950, 0 y 100.900). Ninguno discrepa.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "61.3.ª",
+      "summary": "`src/ccaa/2026/la_rioja/larioja_minimum.catala_en.md:146` declara `input accrual_date content date` y el módulo no lo lee en ninguna definición: `clerk test` avisa «Unused variable: accrual_date does not contribute to computing any of scope LaRiojaDescendantsDisabilityAllowance outputs». El art. 61.3.ª («se realizará atendiendo a la situación existente en la fecha de devengo del Impuesto») queda así cumplido solo por contrato del llamador, y la interfaz congela una entrada que ningún código consume. No cambia ningún resultado —la lista llega depurada de `Minimo_personal.AllowanceGeneratingDescendants`, que sí usa `accrual_date`— y el art. 60.2 no depende de la edad («cualquiera que sea su edad»), pero si el Planner quiere una interfaz limpia hay que recongelar la `catala-metadata` para retirarla.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "60 / 61",
+      "summary": "El módulo no copia las diez notas `<small>` de consolidación del BOE de los arts. 60 (cinco) y 61 (cinco), aunque su cabecera afirma que «Las notas `<small>` de consolidación del BOE se copian como citas sangradas» y sí copia las dos del art. 31 bis (`src/ccaa/2026/la_rioja/larioja_minimum.catala_en.md:85` y `:87`, frente al bloque vacío entre el art. 60.3 y el art. 61). No son texto articulado y `check_legal_text.py` las descarta, así que no altera ninguna cuantía: es una asimetría documental de la cabecera, no un texto legal alterado.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_minimum.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.61
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.17
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 23.06
+    },
+    {
+      "command": "python3 scripts/wire_wave2.py --check la_rioja",
+      "status": "ok",
+      "duration_seconds": 1.6
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_larioja_minimum.catala_en.md src/ccaa/tests/test_larioja_minimum_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 27.39
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-02 --role auditor --base 1060c0ca2a5a4c232a619b55f45118d6ffb913a6",
+      "status": "ok",
+      "duration_seconds": 0.5
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W2-LR-02 --coder-branch wave-2c/W2-LR-02/coder --oracle-branch wave-2c/W2-LR-02/oracle (no ejecutable: auditoría a posteriori, las ramas del Coder y del Oracle no existen en este checkout)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
