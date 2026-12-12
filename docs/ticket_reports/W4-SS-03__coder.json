@@ -1,0 +1,124 @@
+{
+  "ticket_id": "W4-SS-03",
+  "role": "coder",
+  "module": "Ss_reta_computable_income",
+  "thresholds_verified": [
+    "$0",
+    "7 %",
+    "3 %",
+    "90 días"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "308.1.c) regla 1.ª, párrafo tercero",
+      "summary": "En estimación directa el rendimiento computable es «el rendimiento neto, incrementado en el importe de las cuotas de la Seguridad Social y aportaciones a mutualidades alternativas del titular»: una suma de dos importes legales que se hace en `money` y conserva el signo, porque la ley no fija suelo y un rendimiento neto negativo sigue siendo un rendimiento computable negativo. La rama de la estimación objetiva es `exception` de la rama directa, con su `label` propio, en vez de una condición negativa en la regla general (AGENTS.md §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.c) regla 1.ª, párrafo cuarto",
+      "summary": "En estimación objetiva el rendimiento computable es el rendimiento neto previo minorado solo en las actividades agrícolas, forestales y ganaderas y el rendimiento neto previo en el resto; la minoración y el rendimiento neto previo entran como datos del llamador porque la Orden anual del método de estimación objetiva no está en `sources/`. La minoración no se toma por su cuenta, así que el `internal objective_estimation_computable_income` es una sola resta.",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.c) regla 1.ª, párrafo segundo, y LIRPF 28.1 y 30.2.1.ª",
+      "summary": "`net_income` se consume ya calculado con las normas del IRPF y las cuotas de la Seguridad Social entran como importe del llamador, porque el rendimiento neto del IRPF ya las ha minorado como gasto deducible: el incremento de la regla 1.ª rompe la circularidad cuota → gasto → rendimiento → base → cuota y el módulo no resuelve ningún punto fijo.",
+      "adr": "016"
+    },
+    {
+      "article": "308.1.c) regla 2.ª, párrafo primero",
+      "summary": "El tipo general es el 7 por ciento y el 3 por ciento de las letras b) y e) del art. 305.2 es su excepción. El tipo se escribe como fracción en [0, 1] (`7%` es `0.07`), la deducción es un único producto `money * decimal` con un solo redondeo y la condición de la excepción es la conjunción del supuesto de alta y el requisito de días.",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.c) regla 2.ª, párrafo segundo",
+      "summary": "«Bastará con haber figurado noventa días en alta» es una regla de suficiencia: con noventa días o más opera el 3 por ciento y por debajo rige el 7 por ciento, que es la regla principal del párrafo primero. Frontera probada en 89, 90 y 91 días.",
+      "adr": "016"
+    },
+    {
+      "article": "308.1.c) regla 2.ª",
+      "summary": "`deductible_generic_expenses` se acota en `$0` porque es una minoración y la regla de las deducciones no admite importes negativos; con un rendimiento computable negativo la deducción es cero y el rendimiento neto conserva su signo.",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.a) regla 1.ª y 308.1.c) regla 3.ª",
+      "summary": "El promedio mensual es un único cociente compuesto en `decimal` y convertido a `money` una sola vez en el producto final (`$1.00 * (decimal … / decimal …)`), nunca dividiendo `money`, porque de él depende la asignación de tramo y encadenar redondeos desplazaría la frontera.",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.c) regla 3.ª",
+      "summary": "`months_of_the_regularised_period` es dato del llamador —sin alta durante todo el año el período no son doce meses— y el divisor se blinda con `Integer.max of (…, 1)`, probado en 0, 1, 2, 3, 7 y 12 meses.",
+      "adr": "016"
+    },
+    {
+      "article": "308.1.c) regla 1.ª, párrafos quinto a séptimo",
+      "summary": "Los rendimientos del autónomo societario del art. 305.2.b) viven en `W4-SS-07` y no se duplican aquí; los de los socios trabajadores de cooperativas de trabajo asociado y los de las letras c), d) y e) del art. 305.2 entran sumados en `net_income` o en las cuotas según su naturaleza, porque el art. 308.1.c) no les fija una fórmula distinta de la de la regla 1.ª.",
+      "adr": null
+    },
+    {
+      "article": "308.1.c) regla 1.ª",
+      "summary": "El texto legal se transcribe párrafo a párrafo desde `sources/lgss_8_2015/2026/BOE-A-2015-11724.md:5633,5653-5671,5673` y `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:1134-1136,1172-1176`; ninguna línea del módulo empieza por `>` fuera de las directivas Catala y el módulo no lleva `> Using` porque no consume ningún otro scope.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "308.1.c) regla 2.ª, párrafo segundo",
+      "summary": "Por debajo de noventa días de alta el texto no dice expresamente qué porcentaje rige; se implementa la lectura de ADR 016 §7 (opera el 7 por ciento como regla general). La lectura contraria —que el 3 por ciento también se aplique porque la regla solo habla de suficiencia— sigue siendo defendible y solo la resolvería un caso del Manual de la Seguridad Social, que no está en `sources/`.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "308.1.c) regla 1.ª, párrafo cuarto",
+      "summary": "El rendimiento computable de la estimación objetiva es una resta de dos importes del llamador (`objective_estimation_prior_net_income - agricultural_forestry_or_livestock_minimisation`) y no se acota en `$0`: el precepto no fija suelo para el resultado y ADR 003 §4.1 solo autoriza el recorte donde la ley lo dice. Un caso del Manual con minoración superior al rendimiento neto previo lo confirmaría o lo corregiría en una línea.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 30.2.1.ª",
+      "summary": "El límite de la deducción de las aportaciones a mutualidades de previsión social es la cuota máxima por contingencias comunes del RETA, que publica `W4-SS-04` (`SsRetaMonthlyQuota.monthly_quota_by_contingency`), pero no existe módulo del art. 30.2.1.ª LIRPF que lo consuma: el enlace queda citado en el módulo y sin consumidor, tal como registra ADR 016 §10.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgss/tests/test_ss_reta_computable_income.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 153
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lgss/tests/test_ss_reta_computable_income.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 190
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgss/2026/ss_reta_computable_income.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.7
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 6.6
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.8
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-SS-03 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
