@@ -463,7 +463,12 @@ def module_header(ticket: dict) -> str:
     header = str(ticket.get("module_header") or "").strip()
     if header:
         return header
-    return f"> Module {ticket.get('module_name')}\n> Using Fiscal_types"
+    using = [str(name).strip() for name in ticket.get("using_modules") or [] if str(name).strip()]
+    metadata = str(ticket.get("catala_metadata") or "")
+    for name in ("Fiscal_types", "Fiscal_math"):
+        if name not in using and (name == "Fiscal_types" or f"{name}." in metadata):
+            using.append(name)
+    return "\n".join([f"> Module {ticket.get('module_name')}", *(f"> Using {name}" for name in using)])
 
 
 def module_skeleton(ticket: dict, fragment: dict, ccaa: str) -> str:

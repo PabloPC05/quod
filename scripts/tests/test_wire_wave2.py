@@ -590,3 +590,21 @@ class RepoRealTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ModuleHeaderUsingTest(unittest.TestCase):
+    """El esqueleto declara los `> Using` del ticket (W2-NA-26 usa `Fiscal_math.ScaleBracket`)."""
+
+    def test_respeta_using_modules(self) -> None:
+        ticket = {"module_name": "Navarre_scale", "using_modules": ["Fiscal_types", "Fiscal_math"]}
+        self.assertEqual(
+            ww.module_header(ticket),
+            "> Module Navarre_scale\n> Using Fiscal_types\n> Using Fiscal_math",
+        )
+
+    def test_deduce_fiscal_math_de_la_metadata(self) -> None:
+        ticket = {"module_name": "M", "catala_metadata": "output s content list of Fiscal_math.ScaleBracket"}
+        self.assertIn("> Using Fiscal_math", ww.module_header(ticket))
+
+    def test_minima_sin_datos(self) -> None:
+        self.assertEqual(ww.module_header({"module_name": "M"}), "> Module M\n> Using Fiscal_types")

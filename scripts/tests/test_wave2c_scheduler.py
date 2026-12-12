@@ -903,3 +903,19 @@ class PlannerGateTest(SchedulerTestCase):
         self.assertNotEqual(task.state, "REVIEW_OPUS")
         self.assertIn("catala_metadata_sha256", task.feedback)
         self.assertEqual(task.attempts, 1)
+
+
+class ClerkErrorsTest(unittest.TestCase):
+    def test_compacta_las_cajas_de_clerk(self) -> None:
+        text = (
+            "┌─[ERROR]─\n│\n│  Variable name \"x\" already used\n│\n│ First use:\n"
+            "├─➤ src/a.catala_en.md:35.12-39:\n│    │\n"
+            "┌─[ERROR]─\n│\n│  Variable name \"x\" already used\n│\n│ First use:\n"
+            "├─➤ src/a.catala_en.md:35.12-39:\n"
+            "┌─[ERROR]─\n│\n│  Unknown type \"T\": no declaration\n│\n├─➤ src/b.catala_en.md:40.34-56:\n"
+        )
+        self.assertEqual(
+            ws.clerk_errors(text),
+            '- src/a.catala_en.md:35.12-39: Variable name "x" already used\n'
+            '- src/b.catala_en.md:40.34-56: Unknown type "T": no declaration',
+        )
