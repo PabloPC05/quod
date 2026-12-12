@@ -95,13 +95,22 @@ Dos. La aplicación de las deducciones recogidas en las letras j, k, l, m y o de
    fichero; lo que sí se fija aquí es que el tipo se aplica como fracción, sin volver a dividir por
    100 (casos `M_Rate_Twenty_Percent` y `M_Rate_Ten_And_Half`: `$1,000.00` al 20 % son `$200.00`, no
    `$20.00`).
+9. **La naturaleza y la permanencia del grado del 4.Uno.l) son precondición del llamador.** La
+   segunda rama de la letra l) pide tres hechos —grado `>= 33 %`, «intelectual o mental» y
+   «reconocido de manera permanente»— y `Fiscal_types.DisabilityLevel` solo lleva el primero. Los
+   otros dos no son deducibles de ninguna entrada y no se pueden suponer en contra del
+   contribuyente: el scope recibe el tramo `Between33And65` ya acreditado como intelectual o
+   mental permanente (ADR 003 §4.4, que manda documentar las precondiciones y no enmascararlas,
+   igual que la convención 3 hace con el coeficiente del 4.Cinco fuera de `[0, 1]`). Por eso el caso
+   `L_Between33And65_Threshold` fija `$500.00` y la exclusión del grado físico del 33 % al 65 %
+   queda como hueco de la interfaz, no como cifra deducible (§7.1).
 
 ## 2. Aritmética a mano de las tres letras
 
 | Letra | Fórmula deducida del texto | Requisitos que la spec entrega resueltos |
 | :--- | :--- | :--- |
 | 4.Uno.k) | `suelo0(5 % × cantidades_sin_intereses × coef)` si `edad <= 35` | `general_income_limit_met` (4.Cuatro), `wealth_increase_covers_investment` (4.Dos) |
-| 4.Uno.l) | `suelo0(5 % × cantidades_sin_intereses × coef)` si el grado es `>= 65 %`, o si consta un «grado de discapacidad intelectual o mental reconocido de manera permanente» `>= 33 %` (duda §7.1: la interfaz solo recibe el tramo) | `general_income_limit_met` (4.Cuatro), `wealth_increase_covers_investment` (4.Dos) |
+| 4.Uno.l) | `suelo0(5 % × cantidades_sin_intereses × coef)` si el grado es `>= 65 %`, o si consta un «grado de discapacidad intelectual o mental reconocido de manera permanente» `>= 33 %` (el tramo del grado es lo único que llega; la naturaleza y la permanencia son precondición del llamador, §7.1) | `general_income_limit_met` (4.Cuatro), `wealth_increase_covers_investment` (4.Dos) |
 | 4.Uno.m) | `suelo0(112 / ejercicios)` fuera del ámbito urbano; `suelo0(tipo × ayuda / ejercicios)` dentro | ninguno: el 4.Uno.m) no está en la lista de límites del apartado cuatro, y el 4.Dos no tiene entrada en la spec (duda del cierre) |
 
 Comprobaciones aritméticas de referencia, todas a mano:
@@ -119,7 +128,7 @@ Comprobaciones aritméticas de referencia, todas a mano:
 | **35 años** (4.Uno.k) | `edad <= 35` | 34 → deduce | 35 → deduce | 36 → `$0.00` |
 | **5 %** (4.Uno.k y l) | producto en `decimal` | `$0.09` → `$0.00` | `$0.10` → `$0.01` | `$0.11` → `$0.01` |
 | **65 %** (4.Uno.l) | `AtLeast65` | `None` → `$0.00` | `AtLeast65` → `$500.00` | — (el enum no tiene más grados) |
-| **33 %** (4.Uno.l) | `Between33And65` «intelectual o mental permanente» | `None` → `$0.00` | `Between33And65` → `$0.00` (duda §7.1) | `AtLeast65` → `$500.00` |
+| **33 %** (4.Uno.l) | `Between33And65` con el grado «intelectual o mental permanente» acreditado | `None` → `$0.00` | `Between33And65` → `$500.00` | `AtLeast65` → `$500.00` |
 | **$112.00** (4.Uno.m) | cuantía fija, no depende de la ayuda | `$111.99` → `$112.00` | `$112.00` → `$112.00` | `$112.01` → `$112.00` |
 | **$0** (suelo de la deducción) | ADR 003 §4.1 | `$0.00` → `$0.00` | `$0.01` → `$0.00` (5 %) | `$0.10` → `$0.01` |
 | **1 ejercicio** (4.Uno.m, prorrateo) | divisor blindado | 0 → como 1 ejercicio | 1 → importe íntegro | 2 → mitad |
@@ -454,24 +463,29 @@ scope Test_Oracle_Valencia_W2CV10_L_None_Grade:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Valencia_W2CV10_L_Between33And65_Bucket_Only:
+declaration scope Test_Oracle_Valencia_W2CV10_L_Between33And65_Threshold:
   output result scope Valencia_home_acquisition_deductions.ValenciaDisabledHomeAcquisitionDeduction
-scope Test_Oracle_Valencia_W2CV10_L_Between33And65_Bucket_Only:
-  # u del umbral «33 %»: la letra l) solo admite el grado del 33 % al 65 % cuando es «un
-  # grado de discapacidad intelectual o mental reconocido de manera permanente», y
-  # `Fiscal_types.DisabilityLevel` no distingue la naturaleza del grado. Es el mismo defecto
-  # que ADR 005 §19 cerró en la letra h) recongelando `ValenciaAscendantWithDeduction` con
-  # `permanent_intellectual_or_mental_disability`, y su lista de recongelados nombra a
-  # W2-CV-07 pero no a este ticket, aunque el texto de l) es la misma alternativa. La lectura
-  # literal no concede la deducción a un grado del 33 % meramente físico -> $0.00. Duda
-  # abierta del cierre JSON (severidad alta, `needs_adr: true`); divergencia medida del
-  # cruce ciego: el módulo devuelve $500.00.
+scope Test_Oracle_Valencia_W2CV10_L_Between33And65_Threshold:
+  # u del umbral «33 %» de la letra l): la segunda rama pide «un grado de discapacidad
+  # intelectual o mental reconocido de manera permanente igual o superior al 33 %», y con el
+  # grado en su valor exacto —33 %, no más— el precepto concede el 5 %:
+  # 10.000,00 x 0,05 = 500,00; x 1,0 = 500,00.
+  # De los tres hechos que exige esa rama (cuantía del grado, naturaleza intelectual o mental
+  # y permanencia), la interfaz congelada solo recibe el tramo: los otros dos son hechos del
+  # contribuyente y por tanto precondición del llamador, que pasa `Between33And65` cuando
+  # constan (ADR 003 §4.4: las precondiciones se documentan, no se enmascaran). Afirmar $0.00
+  # para este tramo obligaría al scope a inventar que el grado no es intelectual ni permanente,
+  # que es justo lo que §4.4 prohíbe. `None` (abajo) y `AtLeast65` (arriba) cierran las tres
+  # fronteras del umbral.
+  # Lo que la interfaz no puede probar es la exclusión: un grado del 33 % meramente físico
+  # cobra la deducción igual, y el recongelado con el booleano de la naturaleza del grado que
+  # ADR 005 §19 hizo en la letra h) no llegó a este ticket (§7.1, duda `needs_adr: true`).
   definition result.disability_level equals Between33And65
   definition result.acquisition_amount_excluding_interest equals $10,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
   definition result.wealth_increase_covers_investment equals true
-  assertion result.disabled_home_acquisition_deduction = $0.00
+  assertion result.disabled_home_acquisition_deduction = $500.00
 ```
 
 ### 5.2 Frontera del 5 %: el primer céntimo de deducción
@@ -906,15 +920,16 @@ scope Test_Oracle_Valencia_W2CV10_M_Aid_Negative:
 
 ## 7. Lo que este fichero no puede probar y lo que se escala
 
-1. **El grado del 33 % de la letra l) no es expresable con la interfaz congelada** (duda de
-   severidad alta). El texto solo admite, entre el 33 % y el 65 %, «un grado de discapacidad
-   intelectual o mental reconocido de manera permanente igual o superior al 33 %», y
-   `Fiscal_types.DisabilityLevel` no distingue la naturaleza del grado; ADR 005 §19 ya cerró el
-   mismo defecto en la letra h) recongelando su *scope* con
-   `permanent_intellectual_or_mental_disability`. Aquí no se recongeló: el caso
-   `L_Between33And65_Bucket_Only` fija la lectura literal (un grado del 33 % meramente físico no
-   deduce, `$0.00`) y el lado contrario —el contribuyente con discapacidad intelectual permanente
-   del 33 %— queda sin poder probarse hasta que el Planner añada el booleano.
+1. **La exclusión del grado físico del 33 % de la letra l) no es expresable con la interfaz
+   congelada** (duda de severidad alta). El texto solo admite, entre el 33 % y el 65 %, «un grado
+   de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %»,
+   y `Fiscal_types.DisabilityLevel` lleva la cuantía del grado pero no su naturaleza ni su
+   permanencia. ADR 005 §19 cerró el mismo defecto en la letra h) recongelando su *scope* con
+   `permanent_intellectual_or_mental_disability`; aquí no se recongeló. El caso
+   `L_Between33And65_Threshold` fija lo que sí es deducible del BOE con el tramo acreditado
+   ($500.00, convención 9) y deja sin poder probarse la exclusión: un grado del 33 % meramente
+   físico cobra la deducción igual, y ningún test de este fichero puede detectarlo mientras el
+   Planner no añada el booleano.
 2. **El 4.Dos no tiene entrada en `ValenciaPublicAidHomeDeduction`** (duda de severidad alta). El
    apartado Dos enumera «las letras j, k, l, m y o» como sujetas al requisito de incremento del
    patrimonio comprobado, pero la interfaz congelada solo recibe
