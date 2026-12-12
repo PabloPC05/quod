@@ -1,0 +1,67 @@
+{
+  "ticket_id": "W4-LSC-05",
+  "role": "planner",
+  "module": "Lsc_director_remuneration",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "217.1",
+      "summary": "El carácter gratuito del cargo se publica como booleano: la regla general es la gratuidad y los estatutos que fijan un sistema de remuneración son el hecho que la desplaza.",
+      "adr": null
+    },
+    {
+      "article": "217.2",
+      "summary": "Los siete conceptos de las letras a) a g) se modelan como enumeración y la retribución como lista de importes por concepto, de modo que el módulo clasifica pero no elige el sistema de remuneración.",
+      "adr": null
+    },
+    {
+      "article": "217.3",
+      "summary": "El máximo anual aprobado por la junta es una entrada y el exceso se acota en `$0`; el módulo no reparte la retribución entre administradores porque esa distribución es un acuerdo, no un cálculo legal.",
+      "adr": "003"
+    },
+    {
+      "article": "249.3 y 249.4",
+      "summary": "Solo entran los apartados 3 y 4 del art. 249: el contrato aprobado por el consejo y la prohibición de percibir retribución por funciones ejecutivas no previstas en él. Los apartados 1 y 2 son procedimiento y quedan fuera.",
+      "adr": "020"
+    },
+    {
+      "article": "217.4",
+      "summary": "La «proporción razonable con la importancia de la sociedad … y los estándares de mercado» es un juicio sin importe calculable: queda fuera del alcance y se documenta en el ADR 020 §1.",
+      "adr": "020"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command clerk start",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core /tmp/lsc_scratch.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

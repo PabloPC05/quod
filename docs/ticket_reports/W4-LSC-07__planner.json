@@ -1,0 +1,70 @@
+{
+  "ticket_id": "W4-LSC-07",
+  "role": "planner",
+  "module": "Lsc_own_shares",
+  "thresholds_verified": [
+    "$0",
+    "20 %",
+    "5 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "140.1 y 140.2",
+      "summary": "La sociedad limitada no tiene tope porcentual de autocartera: se modela la lista taxativa de supuestos de las letras a) a d), con los hechos que exige la letra d), y la nulidad de pleno derecho del apartado 2.",
+      "adr": "020"
+    },
+    {
+      "article": "146.1.b), párrafo segundo",
+      "summary": "El patrimonio neto del precepto se calcula con sus dos minoraciones y sus dos incrementos propios (`net_assets_for_acquisition`) en lugar de recibirse ya calculado.",
+      "adr": "020"
+    },
+    {
+      "article": "146.2",
+      "summary": "El tope del veinte por ciento del valor nominal se compara en `decimal` y se publica además como importe en `money` con un solo redondeo; se declara `zero_divisor` sobre el capital social.",
+      "adr": "003"
+    },
+    {
+      "article": "146.1.a)",
+      "summary": "El plazo de cinco años de la autorización se computa con `Date.add_round_down` desde la fecha del acuerdo y se declara `boundary_dates` como clase obligatoria.",
+      "adr": "003"
+    },
+    {
+      "article": "148.c)",
+      "summary": "Se modela la reserva indisponible del art. 148.c) con su condición de mantenimiento; la reserva del art. 142.2 se cita sin calificarla de indisponible porque el texto no lo hace.",
+      "adr": "020"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command clerk start",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core /tmp/lsc_scratch.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
