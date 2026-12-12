@@ -1,0 +1,108 @@
+{
+  "ticket_id": "W2-BI-13",
+  "role": "coder",
+  "module": "Bizkaia_social_security_reductions",
+  "thresholds_verified": [
+    "$5,000.00",
+    "$8,000.00",
+    "$4,000.00",
+    "$10,000.00",
+    "$24,250.00",
+    "$2,400.00"
+  ],
+  "edge_classes_verified": ["negative_money"],
+  "decisions": [
+    {
+      "article": "71.1.d)",
+      "summary": "El límite conjunto de 10.000 euros anuales acota la suma de las aportaciones de las letras a), b) y c), no solo las contribuciones empresariales: el precepto dice «respetando los límites establecidos en las mismas [letras]» y la «preferencia para las realizadas a sistemas de empleo» solo tiene sentido si las tres compiten dentro del mismo tope.",
+      "adr": null
+    },
+    {
+      "article": "71.4",
+      "summary": "Orden de aplicación literal: primero los sistemas de empleo (letras b y c, con sus límites propios de 8.000 y 4.000 euros) y después los sistemas distintos de los de empleo (letra a, 5.000 euros), comprobando el límite conjunto en cada paso.",
+      "adr": null
+    },
+    {
+      "article": "71.3",
+      "summary": "El exceso de ejercicios anteriores se reduce en el remanente del límite conjunto que dejan las aportaciones del año, porque el apartado 3 manda respetar «los respectivos límites», también «en el caso de que resulte de aplicación el límite conjunto» de la letra d).",
+      "adr": null
+    },
+    {
+      "article": "70.3",
+      "summary": "Las aportaciones a los sistemas de previsión social del cónyuge o pareja de hecho se reducen con su límite propio de 2.400 euros anuales y fuera de los límites del art. 71, que el precepto declara independientes («con independencia de las reducciones realizadas de acuerdo con los límites a que se refiere el artículo siguiente»).",
+      "adr": null
+    },
+    {
+      "article": "72.1",
+      "summary": "Se reduce primero la propia persona con discapacidad (24.250 euros) y solo el remanente del límite conjunto alcanza a los aportantes, cuyo importe se acota antes en los 8.000 euros de la letra a); el párrafo final cierra el conjunto por beneficiario en 24.250 euros.",
+      "adr": null
+    },
+    {
+      "article": "70.1 a 72",
+      "summary": "Cada entrada se acota en $0 antes de aplicarle su límite, de modo que un importe negativo no genera reducción (clase de entrada negative_money).",
+      "adr": "003"
+    },
+    {
+      "article": "70.1 a 72",
+      "summary": "La spec congelada solo declara el interno joint_limit_available, así que los intermedios de cada salida se componen con `let` locales; todas las operaciones son mínimos, sumas y restas de importes legales en `money`, de modo que la salida se convierte una sola vez y no hay doble redondeo.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "70.3",
+      "summary": "La spec congelada rotula spouse_contributions bajo el «Art. 70.1» y el backlog no declara los 2.400 euros del art. 70.3 entre sus umbrales de frontera. El módulo aplica el límite propio de 2.400 euros del texto legal; si la intención del Planner era que esas aportaciones compitieran dentro del límite conjunto del art. 71.1.d), hay que reabrir la spec congelada y el Oracle y el Coder discreparán en ese caso.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "71.3",
+      "summary": "prior_years_excess es un importe único sin clasificar por sistema, así que el módulo solo puede aplicarlo al remanente del límite conjunto: no puede comprobar que el exceso respete por separado los límites de las letras a) y c). Un desglose por letra exigiría separar la entrada en la spec congelada del Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "72.1.a)",
+      "summary": "El límite de 8.000 euros es «por cada persona aportante» y la entrada disability_system_contributions_by_third_parties es un importe agregado: el scope lo aplica una vez al total y no lo multiplica por un número de aportantes que no recibe. Un caso con varios aportantes a favor de la misma persona con discapacidad exige desglosar la entrada por persona aportante.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/ccaa/tests/test_bizkaia_social_security_reductions.catala_en.md (iteración, vía scripts/clerk_slot.sh)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_bizkaia_social_security_reductions.catala_en.md (vía scripts/clerk_slot.sh)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_social_security_reductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.65
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.93
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.87
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.49
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-13 --role coder --base 2e25b8d6",
+      "status": "ok",
+      "duration_seconds": 0.16
+    }
+  ]
+}
