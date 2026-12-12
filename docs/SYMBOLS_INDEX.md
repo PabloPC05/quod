@@ -10,12 +10,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 
 | Magnitud | Total |
 | :--- | ---: |
-| Módulos | 268 |
-| Scopes | 563 |
-| Estructuras | 59 |
-| Enumeraciones | 29 |
-| Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5483 |
+| Módulos | 350 |
+| Scopes | 775 |
+| Estructuras | 70 |
+| Enumeraciones | 80 |
+| Variantes de enumeración | 393 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7250 |
 
 ## 1. Resumen por módulo
 
@@ -193,6 +193,12 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Galicia_energy_deductions` | `src/ccaa/2026/galicia/galicia_energy_deductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Galicia_family_deductions` | `src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Galicia_heritage_and_village_deductions` | `src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` | 3 | 0 | 0 | — |
+| `Galicia_isd_donation_reduction_rules` | `src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md` | 1 | 0 | 0 | — |
+| `Galicia_isd_home_and_family_business_reductions` | `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` | 2 | 0 | 0 | — |
+| `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Isd_state_tariff_and_tax` |
 | `Galicia_market_and_project_deductions` | `src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Galicia_minimum` | `src/ccaa/2026/galicia/galicia_minimum.catala_en.md` | 5 | 0 | 0 | `Fiscal_types`, `Minimo_personal` |
 | `Galicia_new_company_deductions` | `src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md` | 2 | 0 | 0 | — |
@@ -231,6 +237,11 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `LaRioja_transitional_home_deductions` | `src/ccaa/2026/la_rioja/larioja_transitional_home_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `LaRioja_vehicle_deductions` | `src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md` | 2 | 2 | 1 | `Fiscal_types` |
 | `LaRioja_young_home_deductions` | `src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md` | 2 | 1 | 0 | `Fiscal_types` |
+| `Isd_madrid_cash_donation_reduction` | `src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_madrid_donation_bonification_and_liability` | `src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_madrid_inter_vivos_business_reductions` | `src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md` | 2 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_madrid_relationship_assimilation` | `src/ccaa/2026/madrid/isd_madrid_relationship_assimilation.catala_en.md` | 1 | 0 | 0 | `Isd_state_tariff_and_tax` |
+| `Isd_madrid_tariff_and_coefficient` | `src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md` | 2 | 0 | 0 | `Fiscal_math`, `Isd_state_tariff_and_tax` |
 | `Madrid_ascendants_and_selfemployment_deductions` | `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md` | 2 | 0 | 0 | — |
 | `Madrid_birth_and_adoption_deductions` | `src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
 | `Madrid_deduction_limits` | `src/ccaa/2026/madrid/madrid_deduction_limits.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
@@ -269,6 +280,55 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Murcia_working_women_deduction` | `src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
 | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` | 1 | 1 | 0 | — |
 | `Fiscal_types` | `src/core/fiscal_types.catala_en.md` | 2 | 0 | 7 | — |
+| `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` | 3 | 1 | 1 | — |
+| `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` | 3 | 0 | 0 | — |
+| `Isd_donation_taxpayer` | `src/isd/2026/isd_donation_taxpayer.catala_en.md` | 1 | 0 | 1 | — |
+| `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` | 2 | 0 | 1 | `Fiscal_math` |
+| `Isd_transfer_and_taxable_event` | `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` | 2 | 0 | 1 | — |
+| `Iva_agriculture_compensation` | `src/iva/2026/iva_agriculture_compensation.catala_en.md` | 2 | 0 | 2 | — |
+| `Iva_agriculture_scope` | `src/iva/2026/iva_agriculture_scope.catala_en.md` | 2 | 0 | 2 | — |
+| `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` | 6 | 0 | 2 | `Fiscal_types` |
+| `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` | 7 | 0 | 2 | `Fiscal_types` |
+| `Iva_cash_basis_accrual` | `src/iva/2026/iva_cash_basis_accrual.catala_en.md` | 4 | 0 | 0 | — |
+| `Iva_cash_basis_scope` | `src/iva/2026/iva_cash_basis_scope.catala_en.md` | 2 | 0 | 2 | — |
+| `Iva_deduction_exercise` | `src/iva/2026/iva_deduction_exercise.catala_en.md` | 4 | 0 | 0 | `Fiscal_types` |
+| `Iva_deduction_limits` | `src/iva/2026/iva_deduction_limits.catala_en.md` | 3 | 0 | 3 | `Fiscal_types` |
+| `Iva_deduction_requirements` | `src/iva/2026/iva_deduction_requirements.catala_en.md` | 2 | 0 | 2 | `Fiscal_types` |
+| `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` | 6 | 0 | 2 | `Fiscal_types` |
+| `Iva_investment_goods_delivery` | `src/iva/2026/iva_investment_goods_delivery.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Iva_investment_goods_regularisation` | `src/iva/2026/iva_investment_goods_regularisation.catala_en.md` | 5 | 0 | 2 | `Fiscal_types` |
+| `Iva_period_settlement` | `src/iva/2026/iva_period_settlement.catala_en.md` | 5 | 0 | 1 | `Fiscal_types` |
+| `Iva_prorrata_general` | `src/iva/2026/iva_prorrata_general.catala_en.md` | 4 | 0 | 0 | `Fiscal_types` |
+| `Iva_prorrata_special` | `src/iva/2026/iva_prorrata_special.catala_en.md` | 4 | 0 | 0 | `Fiscal_types` |
+| `Iva_refund` | `src/iva/2026/iva_refund.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Iva_retail_surcharge_rate` | `src/iva/2026/iva_retail_surcharge_rate.catala_en.md` | 2 | 0 | 1 | — |
+| `Iva_retail_surcharge_subjection` | `src/iva/2026/iva_retail_surcharge_subjection.catala_en.md` | 1 | 0 | 2 | — |
+| `Iva_retail_trader` | `src/iva/2026/iva_retail_trader.catala_en.md` | 1 | 0 | 1 | — |
+| `Iva_simplified_scope` | `src/iva/2026/iva_simplified_scope.catala_en.md` | 1 | 0 | 1 | — |
+| `Iva_simplified_settlement` | `src/iva/2026/iva_simplified_settlement.catala_en.md` | 2 | 0 | 0 | — |
+| `Iva_tax_rate` | `src/iva/2026/iva_tax_rate.catala_en.md` | 3 | 0 | 2 | `Fiscal_types` |
+| `Iva_taxable_base` | `src/iva/2026/iva_taxable_base.catala_en.md` | 1 | 0 | 0 | `Fiscal_types` |
+| `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` | 3 | 0 | 0 | — |
+| `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` | 2 | 1 | 1 | — |
+| `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` | 4 | 1 | 1 | — |
+| `Ss_reta_annual_regularisation` | `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md` | 2 | 0 | 0 | `Ss_contribution_quota`, `Ss_reta_contribution` |
+| `Ss_reta_computable_income` | `src/lgss/2026/ss_reta_computable_income.catala_en.md` | 3 | 0 | 1 | — |
+| `Ss_reta_contribution` | `src/lgss/2026/ss_reta_contribution.catala_en.md` | 3 | 1 | 0 | `Ss_contribution_quota` |
+| `Ss_reta_reduced_quota` | `src/lgss/2026/ss_reta_reduced_quota.catala_en.md` | 2 | 0 | 1 | — |
+| `Lgt_enforcement_surcharges` | `src/lgt/2026/lgt_enforcement_surcharges.catala_en.md` | 2 | 0 | 1 | — |
+| `Lgt_late_filing_surcharge` | `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md` | 5 | 0 | 0 | — |
+| `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` | 5 | 2 | 2 | — |
+| `Lgt_penalty_assessment_and_refunds` | `src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Lgt_penalty_common_rules` |
+| `Lgt_penalty_common_rules` | `src/lgt/2026/lgt_penalty_common_rules.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
+| `Lgt_penalty_failure_to_pay` | `src/lgt/2026/lgt_penalty_failure_to_pay.catala_en.md` | 1 | 0 | 0 | `Fiscal_types`, `Lgt_penalty_common_rules` |
+| `Lgt_penalty_gradation_and_reductions` | `src/lgt/2026/lgt_penalty_gradation_and_reductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Lgt_penalty_common_rules` |
+| `Lgt_penalty_improper_requests_and_offsets` | `src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md` | 3 | 0 | 1 | `Fiscal_types`, `Lgt_penalty_common_rules` |
+| `Lgt_penalty_norm_conflict` | `src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md` | 1 | 0 | 1 | `Fiscal_types`, `Lgt_penalty_common_rules` |
+| `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` | 1 | 0 | 1 | — |
+| `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` | 1 | 1 | 1 | `Lgt_prescription_periods` |
+| `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` | 2 | 0 | 1 | — |
+| `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
+| `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` | 2 | 0 | 0 | — |
 | `Beckham_regime` | `src/lirpf/2026/beckham_regime.catala_en.md` | 4 | 0 | 2 | `Differential_deductions`, `Fiscal_math`, `Fiscal_types` |
 | `Business_direct_estimation` | `src/lirpf/2026/business_direct_estimation.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
 | `Business_objective_and_reductions` | `src/lirpf/2026/business_objective_and_reductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
@@ -283,12 +343,34 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
 | `Minimo_personal` | `src/lirpf/2026/minimo_personal.catala_en.md` | 7 | 2 | 0 | `Fiscal_types` |
 | `Movable_capital_income` | `src/lirpf/2026/movable_capital_income.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Pf_farming_forestry_and_objective_withholding` | `src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md` | 1 | 0 | 1 | — |
+| `Pf_objective_estimation_installment` | `src/lirpf/2026/pf_objective_estimation_installment.catala_en.md` | 1 | 0 | 0 | — |
+| `Pf_other_income_withholding` | `src/lirpf/2026/pf_other_income_withholding.catala_en.md` | 3 | 0 | 0 | — |
+| `Pf_payments_in_kind_on_account` | `src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md` | 2 | 0 | 0 | — |
+| `Pf_professional_activity_withholding` | `src/lirpf/2026/pf_professional_activity_withholding.catala_en.md` | 1 | 0 | 0 | — |
+| `Pf_urban_lease_withholding` | `src/lirpf/2026/pf_urban_lease_withholding.catala_en.md` | 1 | 0 | 0 | — |
 | `Real_estate_income` | `src/lirpf/2026/real_estate_income.catala_en.md` | 3 | 0 | 1 | `Fiscal_types` |
 | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` | 4 | 0 | 0 | `Fiscal_types` |
 | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` | 4 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
 | `Tax_base_reductions` | `src/lirpf/2026/tax_base_reductions.catala_en.md` | 2 | 0 | 0 | `Fiscal_types`, `Joint_filing` |
 | `Tax_bases_integration` | `src/lirpf/2026/tax_bases_integration.catala_en.md` | 3 | 0 | 0 | `Business_objective_and_reductions`, `Capital_gains_exemptions`, `Capital_gains_rules`, `Employment_net`, `Fiscal_types`, `Imputed_income`, `Movable_capital_income`, `Real_estate_income` |
 | `Withholdings` | `src/lirpf/2026/withholdings.catala_en.md` | 4 | 0 | 3 | `Fiscal_math`, `Fiscal_types` |
+| `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` | 1 | 1 | 0 | `Fiscal_types` |
+| `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` | 2 | 1 | 1 | `Fiscal_types` |
+| `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` | 2 | 0 | 1 | `Fiscal_types` |
+| `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` | 6 | 0 | 0 | `Fiscal_types` |
+| `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` | 1 | 0 | 0 | `Fiscal_math`, `Fiscal_types` |
+| `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | 4 | 1 | 0 | `Fiscal_types` |
+| `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | 7 | 0 | 1 | `Fiscal_types` |
+| `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` | 3 | 1 | 1 | `Fiscal_types` |
+| `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` | 2 | 0 | 0 | `Fiscal_types` |
+| `Lsc_legal_reserve` | `src/lsc/2026/lsc_legal_reserve.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Lsc_losses_and_dissolution` | `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Lsc_minimum_capital` | `src/lsc/2026/lsc_minimum_capital.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
+| `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` | 4 | 0 | 1 | `Fiscal_types` |
+| `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | 3 | 0 | 0 | `Fiscal_types` |
 
 ## 2. Símbolos por módulo
 
@@ -3818,6 +3900,119 @@ Dependencias: —
 - sub-scopes: —
 - salidas: `model_village_housing_deduction` (money)
 
+### `Galicia_isd_agrarian_and_forest_reductions` — `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`GaliciaIsdAgrarianExploitationReduction`**
+
+- entradas: `donated_agrarian_exploitation_value` (money), `donee_keeps_exploitation_and_farmer_condition_five_years` (boolean), `donee_relationship_within_allowed_degrees` (boolean), `donor_completed_age` (integer), `donor_permanent_absolute_or_greater_disability` (boolean), `donor_was_professional_farmer_and_lost_condition` (boolean), `exploitation_activity_over_two_years` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `agrarian_exploitation_reduction` (money), `agrarian_exploitation_reduction_applies` (boolean)
+
+**`GaliciaIsdForestLandReduction`**
+
+- entradas: `association_certificate_provided` (boolean), `forest_plots_value` (money), `ownership_kept_for_remaining_commitment_term` (boolean), `plots_in_forest_owners_joint_management_association` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `forest_land_reduction` (money), `forest_land_reduction_applies` (boolean)
+
+**`GaliciaIsdRuralLandReduction`**
+
+- entradas: `acquisition_formalized_in_public_deed` (boolean), `construction_affect_to_operating_exploitation` (boolean), `construction_incorporated_to_land_management_instruments` (boolean), `construction_on_rural_land_value` (money), `donee_relationship_within_allowed_degrees` (boolean), `plots_kept_out_of_abandonment_five_years` (boolean), `plots_not_abandoned_or_abandonment_reverted_within_one_year` (boolean), `rural_plots_value` (money)
+- internos: `reduction_eligible_value` (money)
+- sub-scopes: —
+- salidas: `rural_land_reduction` (money), `rural_land_reduction_applies` (boolean)
+
+### `Galicia_isd_donation_reduction_rules` — `src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`GaliciaIsdDonationReductionRules`**
+
+- entradas: `asset_or_right_value` (money), `charges_and_encumbrances_amount` (money), `proportional_deductible_debts_amount` (money), `reduction_requested_by_taxpayer` (boolean), `state_reduction_based_on_asset_nature` (boolean)
+- internos: `reduction_base_before_floor` (money)
+- sub-scopes: —
+- salidas: `reduction_base` (money), `regional_reductions_available` (boolean)
+
+### `Galicia_isd_home_and_family_business_reductions` — `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`GaliciaIsdFamilyBusinessReduction`**
+
+- entradas: `assets_covered_by_wealth_tax_business_exemption` (boolean), `business_activity_period_over_two_years` (boolean), `donated_business_acquisition_value` (money), `donee_keeps_assets_and_exemption_five_years` (boolean), `donee_relationship_within_allowed_degrees` (boolean), `donor_ceased_director_functions_within_one_year` (boolean), `donor_completed_age` (integer), `donor_permanent_absolute_or_greater_disability` (boolean), `management_centre_kept_five_years` (boolean), `management_centre_or_tax_domicile_in_galicia` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `family_business_reduction` (money), `family_business_reduction_applies` (boolean)
+
+**`GaliciaIsdFirstHomeDonationReduction`**
+
+- entradas: `donation_amount` (money), `donation_formalized_in_public_deed` (boolean), `donation_paid_pending_price_or_third_party_financing` (boolean), `donee_completed_age` (integer), `donee_income_tax_base_minus_allowance` (money), `donee_is_gender_violence_victim` (boolean), `donee_owns_another_home` (boolean), `first_donation_date` (date), `home_acquisition_date` (optional of date), `home_is_donee_first_habitational_home` (boolean), `home_located_in_galicia` (boolean), `previous_donations_to_same_donee_amount` (money), `purpose_declaration_simultaneous_with_donation` (boolean)
+- internos: `acquisition_deadline` (date), `donations_within_limit` (boolean), `donee_income_within_limit` (boolean), `home_acquired_within_deadline` (boolean), `qualifying_donee` (boolean)
+- sub-scopes: —
+- salidas: `first_home_donation_reduction` (money), `first_home_donation_reduction_applies` (boolean)
+
+### `Galicia_isd_multiplier_coefficient` — `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`GaliciaIsdDonationTaxLiability`**
+
+- entradas: `gross_tax` (money), `preexisting_wealth` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: —
+- sub-scopes: —
+- salidas: `multiplier_coefficient` (decimal), `tax_liability` (money)
+
+**`GaliciaIsdMultiplierCoefficient`**
+
+- entradas: `preexisting_wealth` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: `applicable_coefficient` (decimal)
+- sub-scopes: —
+- salidas: `multiplier_coefficient` (decimal)
+
+### `Galicia_isd_new_business_and_fire_reductions` — `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`GaliciaIsdNewBusinessReduction`**
+
+- entradas: `acceptance_formalized_in_public_deed_with_purpose` (boolean), `activity_and_investment_level_maintained` (boolean), `business_constituted_or_acquired_within_six_months` (boolean), `donation_amount` (money), `donee_disability_degree_at_least_33` (boolean), `donee_income_tax_base_minus_allowance` (money), `donee_net_wealth_excluding_habitual_home` (money), `employment_contract_maintained_four_years` (boolean), `management_centre_kept_four_years` (boolean), `management_centre_or_tax_domicile_in_galicia` (boolean), `previous_donations_to_same_donee_amount` (money)
+- internos: `donations_within_statutory_limit` (boolean), `statutory_limit` (money)
+- sub-scopes: —
+- salidas: `new_business_reduction` (money), `new_business_reduction_applies` (boolean)
+
+**`GaliciaIsdWildfireRepairReduction`**
+
+- entradas: `acquisition_formalized_in_public_deed` (boolean), `donated_amount` (money), `donation_date` (date), `donee_previous_wealth` (money), `goods_destined_to_repair_within_twelve_months` (boolean), `previous_reductions_to_same_taxpayer_amount` (money), `public_aid_and_insurance_received` (money), `suffered_damage_amount` (money)
+- internos: `damage_not_covered_amount` (money), `donation_within_eligibility_dates` (boolean), `reduction_limit` (money)
+- sub-scopes: —
+- salidas: `wildfire_repair_reduction` (money), `wildfire_repair_reduction_applies` (boolean)
+
+### `Galicia_isd_tariff` — `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`GaliciaIsdTariff`**
+
+- entradas: `donation_formalized_in_public_deed` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `taxable_base` (money)
+- internos: `donation_scale` (list of Fiscal_math.ScaleBracket), `general_scale` (list of Fiscal_math.ScaleBracket), `groups_iii_and_iv_scale` (list of Fiscal_math.ScaleBracket)
+- sub-scopes: —
+- salidas: `applicable_scale` (list of Fiscal_math.ScaleBracket), `gross_tax` (money)
+
 ### `Galicia_market_and_project_deductions` — `src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md`
 
 Dependencias: —
@@ -4761,6 +4956,92 @@ Dependencias: `Fiscal_types`
 
 - datos: `housing_in_small_municipality` (boolean), `non_subsidised_rent_paid` (money)
 
+### `Isd_madrid_cash_donation_reduction` — `src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdMadridCashDonationReduction`**
+
+- entradas: `destination_manifested_in_donation_deed` (boolean), `donation_amount` (money), `donation_destined_to_eligible_purpose_within_one_year` (boolean), `donation_formalized_in_public_deed` (boolean), `donee_is_second_degree_collateral_by_consanguinity` (boolean), `previous_reductions_to_same_donee_amount` (money), `public_deed_formalized_after_voluntary_period` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: `eligible_donee` (boolean), `formal_requirements_met` (boolean), `reduction_headroom` (money)
+- sub-scopes: —
+- salidas: `cash_donation_reduction` (money), `cash_donation_reduction_applies` (boolean)
+
+### `Isd_madrid_donation_bonification_and_liability` — `src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdMadridDonationTaxLiability`**
+
+- entradas: `donation_formalized_in_public_deed` (boolean), `formalization_in_public_deed_required` (boolean), `proportion_of_assets_declared_in_self_assessment` (decimal), `public_deed_formalized_after_voluntary_period` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `source_of_funds_justified_and_manifested_in_deed` (boolean), `tax_liability_before_bonification` (money), `taxable_base` (money), `transaction_in_cash_or_article_12_assets` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `bonification_amount` (money), `bonification_rate` (decimal), `tax_liability` (money)
+
+**`IsdMadridInterVivosBonification`**
+
+- entradas: `donation_formalized_in_public_deed` (boolean), `formalization_in_public_deed_required` (boolean), `proportion_of_assets_declared_in_self_assessment` (decimal), `public_deed_formalized_after_voluntary_period` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `source_of_funds_justified_and_manifested_in_deed` (boolean), `tax_liability_before_bonification` (money), `taxable_base` (money), `transaction_in_cash_or_article_12_assets` (boolean)
+- internos: `bonification_factor` (decimal), `eligible_under_small_amount_rule` (boolean), `group_bonification_rate` (decimal), `self_assessment_exempt_under_small_amount_rule` (boolean)
+- sub-scopes: —
+- salidas: `bonification_amount` (money), `bonification_rate` (decimal), `self_assessment_exempt` (boolean)
+
+### `Isd_madrid_inter_vivos_business_reductions` — `src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdMadridInterVivosBusinessReduction`**
+
+- entradas: `business_net_value` (money), `donee_exercised_director_functions_four_years` (boolean), `donee_has_labour_contract_with_ten_years_seniority` (boolean), `donee_is_fourth_degree_collateral_by_consanguinity_or_affinity` (boolean), `donee_keeps_assets_and_affectation_five_years` (boolean), `donor_activity_income_exceeds_half_of_labour_and_economic_income` (boolean), `donor_exercised_activity_habitually_personally_and_directly` (boolean), `donor_permanent_absolute_or_greater_disability` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `requirements_met_by_person_in_letter_a` (boolean), `taxpayer_opted_for_regional_reduction` (boolean)
+- internos: `eligible_donee` (boolean), `requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `business_reduction` (money), `business_reduction_applies` (boolean)
+
+**`IsdMadridInterVivosShareholdingReduction`**
+
+- entradas: `donee_exercised_director_functions_four_years` (boolean), `donee_has_labour_contract_with_ten_years_seniority` (boolean), `donee_is_fourth_degree_collateral_by_consanguinity_or_affinity` (boolean), `donee_keeps_shares_five_years_and_entity_keeps_economic_activity` (boolean), `donor_or_family_member_exercises_director_functions_with_majority_income` (boolean), `donor_participation_at_least_five_percent_or_twenty_percent_with_family_group` (boolean), `entity_main_activity_is_not_asset_management` (boolean), `no_disposals_reducing_acquired_value_substantially` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `shares_value_affected_to_business_activity` (money), `taxpayer_opted_for_regional_reduction` (boolean)
+- internos: `eligible_donee` (boolean), `requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `shareholding_reduction` (money), `shareholding_reduction_applies` (boolean)
+
+### `Isd_madrid_relationship_assimilation` — `src/ccaa/2026/madrid/isd_madrid_relationship_assimilation.catala_en.md`
+
+Dependencias: `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdMadridRelationshipAssimilation`**
+
+- entradas: `donee_completed_age` (integer), `minor_under_guardianship_or_foster_care` (boolean), `registered_de_fact_union_with_donor` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: `assimilated_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- sub-scopes: —
+- salidas: `assimilation_applied` (boolean), `effective_relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+
+### `Isd_madrid_tariff_and_coefficient` — `src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
+
+#### Scopes
+
+**`IsdMadridMultiplierCoefficient`**
+
+- entradas: `gross_tax` (money), `preexisting_wealth` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
+- internos: `applicable_coefficient` (decimal), `lower_band_maximum` (optional of money), `lower_coefficient` (decimal), `tax_with_lower_coefficient` (money)
+- sub-scopes: —
+- salidas: `excess_reduction` (money), `multiplier_coefficient` (decimal), `tax_liability` (money), `tax_with_multiplier` (money)
+
+**`IsdMadridTariff`**
+
+- entradas: `taxable_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_scale` (list of Fiscal_math.ScaleBracket), `gross_tax` (money)
+
 ### `Madrid_ascendants_and_selfemployment_deductions` — `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md`
 
 Dependencias: —
@@ -5611,6 +5892,1522 @@ Dependencias: —
 
 - variantes: `CommonRegime` (CommonRegimeAutonomousCommunity), `ForalRegime` (ForalTerritory), `CityRegime` (AutonomousCity), `AbroadRegime`
 
+### `Isd_donation_reductions` — `src/isd/2026/isd_donation_reductions.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdDonationTaxableBaseReductions`**
+
+- entradas: `regional_reductions` (list of IsdDonationReduction), `regional_reductions_regulated` (boolean), `regional_regulation_applicable` (boolean), `state_reductions` (list of IsdDonationReduction), `taxable_base_before_reductions` (money)
+- internos: `regional_reductions_applied` (money), `replaced_state_reductions_total` (money), `state_reductions_applied` (money), `state_reductions_total` (money)
+- sub-scopes: —
+- salidas: `regional_reductions_apply` (boolean), `taxable_base` (money), `taxable_base_after_state_reductions` (money)
+
+**`IsdFamilyBusinessDonationReduction`**
+
+- entradas: `assets_covered_by_wealth_tax_business_exemption` (boolean), `donated_business_acquisition_value` (money), `donee_keeps_assets_and_wealth_tax_exemption` (boolean), `donor_ceased_director_functions_and_remuneration` (boolean), `donor_completed_age` (integer), `donor_permanent_absolute_or_greater_disability` (boolean)
+- internos: `conditions_met` (boolean)
+- sub-scopes: —
+- salidas: `family_business_reduction` (money), `family_business_reduction_applies` (boolean)
+
+**`IsdHistoricalHeritageDonationReduction`**
+
+- entradas: `assets_covered_by_historical_heritage_protection` (boolean), `donated_cultural_assets_value` (money), `donee_keeps_assets_and_wealth_tax_exemption` (boolean), `donee_relationship_within_allowed_degrees` (boolean), `donor_completed_age` (integer), `donor_permanent_absolute_or_greater_disability` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `historical_heritage_reduction` (money), `historical_heritage_reduction_applies` (boolean)
+
+#### Estructuras
+
+**`IsdDonationReduction`**
+
+- datos: `reduction_amount` (money), `reduction_origin` (IsdReductionOrigin), `replaced_state_reduction_amount` (optional of money)
+
+#### Enumeraciones
+
+**`IsdReductionOrigin`**
+
+- variantes: `State`, `RegionalOwn`, `RegionalImprovementOfStateReduction`
+
+### `Isd_donation_taxable_base` — `src/isd/2026/isd_donation_taxable_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdDonationAssetValue`**
+
+- entradas: `assets_are_real_estate` (boolean), `cadastral_reference_value` (optional of money), `declared_value` (optional of money), `market_value` (money)
+- internos: `reference_value_certifiable` (boolean)
+- sub-scopes: —
+- salidas: `asset_value` (money)
+
+**`IsdDonationDeductibleAmounts`**
+
+- entradas: `charges_amount` (money), `charges_meet_article_12_requirements` (boolean), `debts_amount` (money), `debts_secured_by_real_rights_on_donated_assets` (boolean), `donee_feasibly_assumed_debt_payment` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `deductible_charges` (money), `deductible_debts` (money), `non_deductible_debt_amount` (money)
+
+**`IsdDonationTaxableBase`**
+
+- entradas: `asset_value` (money), `deductible_charges` (money), `deductible_debts` (money)
+- internos: `net_value` (money)
+- sub-scopes: —
+- salidas: `taxable_base` (money)
+
+### `Isd_donation_taxpayer` — `src/isd/2026/isd_donation_taxpayer.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdDonationTaxpayer`**
+
+- entradas: `minor_had_sufficient_prior_means_and_applied_them` (boolean), `onerous_acquisition_by_ascendant_as_minor_representative` (boolean), `presumption_communicated_before_liquidation` (boolean), `recipient_is_physical_person` (boolean), `related_party_wealth_increase_within_prescription` (boolean), `transferred_assets_and_rights_value` (money), `wealth_decrease_recorded_by_administration` (boolean)
+- internos: `article_4_1_presumption_applies` (boolean), `article_4_2_presumption_applies` (boolean)
+- sub-scopes: —
+- salidas: `obligation_to_pay_tax` (boolean), `presumed_taxable_base` (optional of money), `presumption_duly_communicated` (boolean), `presumption_of_lucrative_transmission` (boolean), `taxpayer_kind` (IsdDonationTaxpayerKind)
+
+#### Enumeraciones
+
+**`IsdDonationTaxpayerKind`**
+
+- variantes: `DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`
+
+### `Isd_state_tariff_and_tax` — `src/isd/2026/isd_state_tariff_and_tax.catala_en.md`
+
+Dependencias: `Fiscal_math`
+
+#### Scopes
+
+**`IsdMultiplierCoefficient`**
+
+- entradas: `gross_tax` (money), `preexisting_wealth` (money), `regional_coefficients_approved` (boolean), `regional_regulation_applicable` (boolean), `relationship_group` (IsdRelationshipGroup)
+- internos: `applicable_coefficient` (decimal), `coefficient_scale_applies` (boolean), `excess_amount` (money), `multiplier_difference` (money), `preexisting_wealth_difference` (money), `preexisting_wealth_tier_ceiling` (money), `previous_coefficient` (decimal)
+- sub-scopes: —
+- salidas: `excess_reduction` (money), `multiplier_coefficient` (decimal), `tax_liability` (money), `tax_with_multiplier` (money)
+
+**`IsdStateTariff`**
+
+- entradas: `real_estate_located_abroad` (boolean), `real_obligation_to_contribute` (boolean), `regional_regulation_applicable` (boolean), `regional_scale_approved` (boolean), `taxable_base` (money), `taxpayer_or_donor_not_resident` (boolean)
+- internos: `state_tariff_applies` (boolean)
+- sub-scopes: —
+- salidas: `gross_tax` (money), `state_scale` (list of Fiscal_math.ScaleBracket)
+
+#### Enumeraciones
+
+**`IsdRelationshipGroup`**
+
+- variantes: `GroupI`, `GroupII`, `GroupIII`, `GroupIV`
+
+### `Isd_transfer_and_taxable_event` — `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IsdDonationTaxableEvent`**
+
+- entradas: `recipient_is_legal_person` (boolean), `transfer_nature` (IsdTransferNature)
+- internos: —
+- sub-scopes: —
+- salidas: `subject_to_corporate_income_tax` (boolean), `subject_to_inheritance_and_gift_tax` (boolean)
+
+**`IsdTransferClassification`**
+
+- entradas: `assets_covered_by_article_20_6` (boolean), `donee_acceptance_proven` (boolean), `donee_bears_charge_below_value` (boolean), `liberality_proven` (boolean), `merit_or_service_rendered_to_donor` (boolean), `onerous_consideration_paid` (boolean), `service_constitutes_payable_debt` (boolean), `title_is_succession_or_life_insurance` (boolean)
+- internos: `article_618_donation` (boolean), `article_619_donation` (boolean)
+- sub-scopes: —
+- salidas: `donee_income_subject_to_personal_income_tax` (boolean), `donor_capital_gain_subject_to_personal_income_tax` (boolean), `subject_to_inheritance_and_gift_tax` (boolean), `transfer_nature` (IsdTransferNature)
+
+#### Enumeraciones
+
+**`IsdTransferNature`**
+
+- variantes: `LucrativeInterVivos`, `RemuneratoryInterVivos`, `PayableServicePayment`, `OnerousTransmission`, `SuccessionOrLifeInsurance`
+
+### `Iva_agriculture_compensation` — `src/iva/2026/iva_agriculture_compensation.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IvaAgricultureCompensation`**
+
+- entradas: `compensation_right_has_arisen` (boolean), `indirect_taxes_included_in_the_price` (money), `market_value_of_the_products_or_services` (money), `operation_class` (IvaAgricultureCompensationClass), `operation_without_monetary_consideration` (boolean), `sale_price_of_the_products_or_services` (money), `separately_charged_accessory_expenses` (money)
+- internos: `compensation_percentage` (decimal)
+- sub-scopes: —
+- salidas: `compensation_amount` (money)
+
+**`IvaAgricultureCompensationRefund`**
+
+- entradas: `acquisition_is_of_natural_products_for_resale_under_the_retail_surcharge_regime` (boolean), `compensation_paid` (money), `operation_is_an_export_or_a_dispatch_to_another_member_state` (boolean), `payer_is_under_the_retail_surcharge_regime` (boolean), `services_rendered_to_recipients_established_outside_the_application_territory` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `deductible_compensation` (money), `deduction_excluded` (boolean), `refund_obligor` (IvaAgricultureCompensationRefundObligor)
+
+#### Enumeraciones
+
+**`IvaAgricultureCompensationClass`**
+
+- variantes: `AgriculturalOrForestryProductsAndAccessoryServices`, `LivestockOrFishingProductsAndAccessoryServices`
+
+**`IvaAgricultureCompensationRefundObligor`**
+
+- variantes: `PublicTreasury`, `AcquirerOrRecipient`
+
+### `Iva_agriculture_scope` — `src/iva/2026/iva_agriculture_scope.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IvaAgricultureApplicability`**
+
+- entradas: `activity_started_in_the_prior_year` (boolean), `holds_an_agricultural_forestry_livestock_or_fishing_exploitation` (boolean), `integrated_livestock_farming` (boolean), `is_cooperative_or_agrarian_transformation_company` (boolean), `is_merchant_company` (boolean), `leases_out_or_assigns_the_exploitation` (boolean), `previously_excluded_for_exceeding_volume_limits` (boolean), `prior_year_acquisitions_and_imports` (money), `prior_year_operations_volume` (money), `prior_year_other_operations_volume` (money), `regulation_operations_volume_limit` (money), `renounced_the_agriculture_regime` (boolean), `renounced_the_objective_estimate_regime` (boolean), `renounced_the_simplified_regime` (boolean), `volume_limits_exceeded_in_successive_years` (boolean)
+- internos: `acquisitions_and_imports_limit` (money)
+- sub-scopes: —
+- salidas: `applicable` (boolean), `excluded` (boolean), `exclusion_causes` (list of IvaAgricultureExclusionCause), `reentry_after_limits_not_exceeded` (boolean)
+
+**`IvaAgricultureObjectiveScope`**
+
+- entradas: `activity_class` (IvaAgricultureNonEligibleActivity), `obtains_natural_products_directly_from_crops_exploitations_or_catches` (boolean), `prior_year_accessory_services_amount` (money), `prior_year_main_operations_volume` (money), `products_marketed_continuously_in_fixed_establishments_outside_the_exploitation` (boolean), `products_marketed_in_establishments_where_other_activities_are_performed` (boolean), `products_marketed_mixed_with_goods_acquired_from_third_parties` (boolean), `products_used_for_transformation_elaboration_or_manufacture` (boolean), `services_are_accessory_to_the_exploitation` (boolean), `services_contribute_to_the_recipient_production` (boolean), `services_rendered_with_the_ordinary_means_of_the_exploitation` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `accessory_services_included` (boolean), `activity_included_in_the_regime` (boolean), `products_excluded_from_the_regime` (boolean)
+
+#### Enumeraciones
+
+**`IvaAgricultureExclusionCause`**
+
+- variantes: `HoldingLeasedOutOrAssigned`, `IntegratedLivestockFarming`, `MerchantCompany`, `CooperativeOrAgrarianTransformationCompany`, `OperationsVolumeExceeded`, `OtherOperationsVolumeExceeded`, `AcquisitionsAndImportsVolumeExceeded`, `ObjectiveEstimateRegimeRenounced`, `SimplifiedRegimeRenounced`
+
+**`IvaAgricultureNonEligibleActivity`**
+
+- variantes: `RecreationalHuntingExploitation`, `MaritimeFishing`, `IndependentLivestockFarming`, `ServicesOtherThanAccessoryServices`
+
+### `Iva_base_modification` — `src/iva/2026/iva_base_modification.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaBaseModificationExclusion`**
+
+- entradas: `accrual_date` (date), `credit_between_linked_parties` (boolean), `credit_guaranteed_or_insured_by_entity` (boolean), `credit_has_real_guarantee` (boolean), `credit_owed_or_guaranteed_by_public_entity` (boolean), `guaranteed_or_insured_amount` (money), `insolvency_order_date` (date), `modification_under_article_80_four` (boolean), `real_guaranteed_amount` (money), `recipient_established_in_application_territory_or_canaries_ceuta_melilla` (boolean), `taxable_base_before_modification` (money)
+- internos: `prohibition_applies` (boolean)
+- sub-scopes: —
+- salidas: `base_modification_is_prohibited` (boolean), `modifiable_amount` (money)
+
+**`IvaBaseReduction`**
+
+- entradas: `operation_void_amount` (money), `post_operation_discounts_amount` (money), `price_altered_amount` (money), `returned_reusable_packaging_amount` (money), `taxable_base_before_reduction` (money)
+- internos: `total_reduction` (money)
+- sub-scopes: —
+- salidas: `modified_taxable_base` (money)
+
+**`IvaInsolvencyBaseReduction`**
+
+- entradas: `accrual_date` (date), `insolvency_conclusion_ground` (IvaInsolvencyConclusionGround), `insolvency_debtor_report_deadline_end_date` (date), `insolvency_order_date` (date), `reduction_request_date` (date), `taxable_base_before_reduction` (money), `taxpayer_elects_reduction` (boolean), `unpaid_repercutied_vat_amount` (money)
+- internos: `reduction_deadline` (date), `two_month_period_end` (date)
+- sub-scopes: —
+- salidas: `modified_taxable_base` (money), `reduction_applies` (boolean), `reinstatement_required` (boolean)
+
+**`IvaProvisionalTaxableBase`**
+
+- entradas: `final_amount` (optional of money), `provisional_amount_determined_on_founded_criteria` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `taxable_base` (money), `taxable_base_is_provisional` (boolean)
+
+**`IvaTreasuryCreditOnModification`**
+
+- entradas: `recipient_applied_deduction_amount` (money), `repercutied_vat_amount` (money)
+- internos: `non_deductible_quota_amount` (money)
+- sub-scopes: —
+- salidas: `recipient_is_also_debtor` (boolean), `treasury_credit_amount` (money)
+
+**`IvaUncollectibleCreditReduction`**
+
+- entradas: `accrual_date` (date), `annual_volume_of_operations_previous_year` (money), `cash_basis_accrual_date` (date), `cash_basis_regime_applies` (boolean), `collection_claimed_judicially_notarially_or_by_other_means` (boolean), `credit_owed_by_public_entity` (boolean), `credit_recorded_in_required_ledgers` (boolean), `last_or_only_instalment_due_date` (date), `operation_is_deferred_price_with_period_over_one_year` (boolean), `public_entity_certificate_provided` (boolean), `recipient_is_business_or_professional` (boolean), `reduction_request_date` (date), `repercutied_vat_amount` (money), `taxable_base_before_reduction` (money), `taxable_base_of_operation_without_vat` (money), `uncollectible_term` (IvaUncollectibleCreditTerm), `unpaid_credit_amount` (money)
+- internos: `modification_deadline` (date), `six_month_term_available` (boolean), `term_end_date` (date), `term_start_date` (date), `uncollectibility_conditions_met` (boolean), `uncollectible_share` (decimal)
+- sub-scopes: —
+- salidas: `modified_taxable_base` (money), `reduction_applies` (boolean), `reduction_deadline` (date), `uncollectible_credit_amount` (money)
+
+#### Enumeraciones
+
+**`IvaInsolvencyConclusionGround`**
+
+- variantes: `Article176OneFirst`, `Article176OneFourth`, `Article176OneFifth`, `OtherGround`
+
+**`IvaUncollectibleCreditTerm`**
+
+- variantes: `SixMonths`, `OneYear`
+
+### `Iva_base_special_rules` — `src/iva/2026/iva_base_special_rules.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaCommissionBase`**
+
+- entradas: `commission_amount` (money), `commission_operation_class` (IvaCommissionOperationClass), `consideration_agreed_by_commission_agent` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `taxable_base` (money)
+
+**`IvaForeignCurrencyBase`**
+
+- entradas: `bank_of_spain_selling_rate_at_accrual` (decimal), `consideration_in_foreign_currency` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `taxable_base` (money)
+
+**`IvaInvestmentGoldSuppliedBase`**
+
+- entradas: `consideration_amount` (money), `investment_gold_market_value_at_accrual` (money), `operation_uses_investment_gold_supplied_by_recipient` (boolean), `recipient_gold_acquisition_was_exempt` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `taxable_base` (money)
+
+**`IvaLinkedPartyBase`**
+
+- entradas: `normal_market_value` (money), `operation_generates_right_to_deduction` (boolean), `parties_are_linked` (boolean), `recipient_has_total_deduction_right` (boolean), `stipulated_consideration` (money), `taxpayer_applies_prorrata` (boolean)
+- internos: `stipulated_above_market_value` (boolean), `stipulated_below_market_value` (boolean), `valuation_rule_condition_met` (boolean)
+- sub-scopes: —
+- salidas: `market_value_rule_applies` (boolean), `taxable_base` (money)
+
+**`IvaMixedOperationSplit`**
+
+- entradas: `goods_market_value` (money), `is_accessory_prestation_of_a_principal_operation` (boolean), `services_market_value` (money), `single_price_amount` (money)
+- internos: `goods_share` (decimal), `market_value_total` (money), `services_share` (decimal)
+- sub-scopes: —
+- salidas: `goods_taxable_base` (money), `services_taxable_base` (money), `split_applies` (boolean)
+
+**`IvaNonMonetaryConsideration`**
+
+- entradas: `agreed_amount_in_money` (money), `agreed_amount_is_accredited` (boolean), `monetary_part_amount` (money), `value_by_self_consumption_rules` (money)
+- internos: `partial_monetary_total` (money)
+- sub-scopes: —
+- salidas: `taxable_base` (money)
+
+**`IvaSelfConsumptionBase`**
+
+- entradas: `acquisition_base_amount` (money), `assigned_assets_depreciation_amount` (money), `cost_of_goods_and_services_used` (money), `personnel_expenses_amount` (money), `self_consumption_class` (IvaSelfConsumptionClass), `service_provision_cost` (money), `value_at_delivery` (money)
+- internos: `transformation_cost` (money)
+- sub-scopes: —
+- salidas: `taxable_base` (money)
+
+#### Enumeraciones
+
+**`IvaCommissionOperationClass`**
+
+- variantes: `GoodsFromPrincipalToCommissionAgent`, `GoodsFromCommissionAgentToPrincipal`, `ServiceRenderedForThirdParty`, `ServiceAcquiredForThirdParty`
+
+**`IvaSelfConsumptionClass`**
+
+- variantes: `GoodsDeliveredInTheSameStateAsAcquired`, `GoodsTransformedByTheTaxpayer`, `GoodsWhoseValueHasAltered`, `Services`
+
+### `Iva_cash_basis_accrual` — `src/iva/2026/iva_cash_basis_accrual.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IvaCashBasisAccrual`**
+
+- entradas: `collected_amount` (money), `collection_date` (optional of date), `operation_date` (date), `total_operation_amount` (money), `vat_rate_of_the_operation` (decimal)
+- internos: `deferred_accrual_deadline` (date)
+- sub-scopes: —
+- salidas: `vat_accrual_date` (date), `vat_accrued_in_the_period` (money)
+
+**`IvaCashBasisDeduction`**
+
+- entradas: `deduction_exercised_on` (date), `deduction_right_arose_on` (date), `input_vat_amount` (money), `operation_date` (date), `paid_amount` (money), `payment_date` (optional of date)
+- internos: `deferred_deduction_deadline` (date)
+- sub-scopes: —
+- salidas: `deductible_vat_in_the_period` (money), `deduction_right_date` (date), `deduction_right_lapsed` (boolean)
+
+**`IvaCashBasisInsolvency`**
+
+- entradas: `deduction_right_arose_on` (date), `insolvency_order_date` (date), `pending_accrued_vat_amount` (money), `pending_input_vat_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductible_vat_on_the_insolvency_order_date` (money), `deduction_right_lapsed_before_the_insolvency` (boolean), `vat_accrued_on_the_insolvency_order_date` (money)
+
+**`IvaCashBasisRecipientDeduction`**
+
+- entradas: `input_vat_amount` (money), `operation_date` (date), `paid_amount` (money), `payment_date` (optional of date), `recipient_is_under_the_cash_basis_regime` (boolean)
+- internos: `deferred_deduction_deadline` (date)
+- sub-scopes: —
+- salidas: `deductible_vat_in_the_period` (money), `deduction_right_date` (date)
+
+### `Iva_cash_basis_scope` — `src/iva/2026/iva_cash_basis_scope.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IvaCashBasisApplicability`**
+
+- entradas: `activity_not_started_before_the_current_year` (boolean), `activity_started_in_the_prior_year` (boolean), `cash_collections_from_the_same_recipient` (money), `opted_for_the_regime` (boolean), `prior_year_operations_volume` (money), `renounced_the_regime` (boolean)
+- internos: `cash_collections_limit` (money), `operations_volume_limit` (money), `renunciation_minimum_years` (integer)
+- sub-scopes: —
+- salidas: `applicable` (boolean), `exclusion_causes` (list of IvaCashBasisExclusionCause)
+
+**`IvaCashBasisObjectiveScope`**
+
+- entradas: `operation_exclusion` (optional of IvaCashBasisOperationExclusion), `operation_performed_in_the_application_territory` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `operation_covered_by_the_regime` (boolean)
+
+#### Enumeraciones
+
+**`IvaCashBasisExclusionCause`**
+
+- variantes: `PriorYearOperationsVolumeExceeded`, `CashCollectionsFromTheSameRecipientExceeded`, `NoOptionForTheRegime`
+
+**`IvaCashBasisOperationExclusion`**
+
+- variantes: `OperationUnderAnotherSpecialRegime`, `ExemptDeliveryOfGoodsUnderArticles21To25`, `IntraCommunityAcquisition`, `OperationWhereTheRecipientIsTheTaxablePerson`, `ImportationOrOperationAssimilatedToAnImportation`, `OperationUnderArticle9OneOrArticle12`
+
+### `Iva_deduction_exercise` — `src/iva/2026/iva_deduction_exercise.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaDeductionExerciseDeadline`**
+
+- entradas: `deduction_exercise_date` (date), `deduction_right_accrual_date` (date), `dispute_final_resolution_date` (optional of date), `insolvency_declared` (boolean), `insolvency_period_end_date` (date)
+- internos: `four_year_period_end` (date), `insolvency_four_year_period_end` (date)
+- sub-scopes: —
+- salidas: `deduction_exercise_deadline` (date), `deduction_period_rectification_available` (boolean), `deduction_right_has_lapsed` (boolean)
+
+**`IvaDestinationRectification`**
+
+- entradas: `destruction_or_loss_not_attributable_to_taxpayer` (boolean), `intended_destination_changed` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `rectification_required` (boolean)
+
+**`IvaExcessCompensation`**
+
+- entradas: `compensated_amount` (money), `compensation_claim_date` (date), `excess_amount` (money), `origin_period_filing_date` (date), `taxpayer_opts_for_refund` (boolean)
+- internos: `four_year_period_end` (date)
+- sub-scopes: —
+- salidas: `compensation_applies` (boolean), `compensation_available` (boolean), `compensation_deadline` (date), `pending_excess_after_compensation` (money)
+
+**`IvaSupportedQuotaTiming`**
+
+- entradas: `accrual_rule_under_article_98_four` (boolean), `deduction_right_accrual_date` (date), `invoice_receipt_date` (date), `operation_accrual_date` (date)
+- internos: —
+- sub-scopes: —
+- salidas: `quota_supported_date` (date)
+
+### `Iva_deduction_limits` — `src/iva/2026/iva_deduction_limits.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaAffectationDeduction`**
+
+- entradas: `goods_affected_directly_and_exclusively` (boolean), `non_affectation_class` (IvaNonAffectationClass)
+- internos: —
+- sub-scopes: —
+- salidas: `deductible_share` (decimal)
+
+**`IvaInvestmentGoodsAffectationDeduction`**
+
+- entradas: `expected_business_use_share` (decimal), `proven_effective_business_use_share` (optional of decimal), `vehicle_class` (IvaVehicleClass), `vehicle_in_full_attribution_list` (boolean)
+- internos: `presumed_share` (decimal)
+- sub-scopes: —
+- salidas: `applied_business_use_share` (decimal), `regularisation_required` (boolean)
+
+**`IvaNonDeductibleExpenses`**
+
+- entradas: `destined_to_be_delivered_for_consideration` (boolean), `exclusively_industrial_commercial_agrarian_clinical_or_scientific` (boolean), `expense_class` (IvaNonDeductibleExpenseClass), `fiscally_deductible_for_irpf_or_corporate_income_tax` (boolean), `free_samples_or_low_value_advertising` (boolean), `quota_amount` (money)
+- internos: `deduction_allowed` (boolean)
+- sub-scopes: —
+- salidas: `deductible_amount` (money), `prorrata_rule_applies` (boolean)
+
+#### Enumeraciones
+
+**`IvaNonAffectationClass`**
+
+- variantes: `UsedAlternatelyInNonBusinessActivities`, `UsedSimultaneouslyInBusinessAndPrivateNeeds`, `NotRecordedInOfficialBooksOrRegisters`, `NotIntegratedInBusinessAssets`, `UsedForPersonalNeedsOfTheTaxpayerOrStaff`
+
+**`IvaNonDeductibleExpenseClass`**
+
+- variantes: `JewelleryPreciousStonesPearlsOrGoldOrPlatinumObjects`, `FoodBeveragesAndTobacco`, `ShowsAndRecreationalServices`, `AttentionToClientsEmployeesOrThirdParties`, `TravelAccommodationAndRestorationServices`
+
+**`IvaVehicleClass`**
+
+- variantes: `PassengerCarTrailerMotorcycleOrMoped`, `OtherInvestmentGood`
+
+### `Iva_deduction_requirements` — `src/iva/2026/iva_deduction_requirements.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaDeductionAccrual`**
+
+- entradas: `accrual_rule` (IvaDeductionAccrualRule), `delivery_date` (date), `operation_accrual_date` (date), `travel_agency_operation_accrual_date` (date)
+- internos: —
+- sub-scopes: —
+- salidas: `deduction_right_accrual_date` (date)
+
+**`IvaDeductionFormalRequirements`**
+
+- entradas: `deduction_period_is_open` (boolean), `document_is_rectified` (boolean), `document_meets_legal_and_regulatory_requirements` (boolean), `goods_acquired_in_common_by_several_persons` (boolean), `quota_expressly_and_separately_stated` (money), `requested_deduction_amount` (money), `share_of_base_and_quota_stated_in_invoice` (decimal), `supporting_document_class` (IvaDeductionSupportingDocumentClass)
+- internos: `limit_of_the_deductible_quota` (money)
+- sub-scopes: —
+- salidas: `deductible_amount` (money), `deduction_exercisable` (boolean)
+
+#### Enumeraciones
+
+**`IvaDeductionAccrualRule`**
+
+- variantes: `GeneralRule`, `OccasionalDeliveryOfNewTransportMeans`, `ArtObjectsAntiquesAndCollectibles`, `TravelAgencyServicesNotUnderTheSpecialRegime`
+
+**`IvaDeductionSupportingDocumentClass`**
+
+- variantes: `OriginalInvoice`, `InvoiceOfIntraCommunityAcquisitionRecordedInTheReturn`, `ImportationSettlementOrSelfAssessmentDocument`, `OriginalInvoiceOrAccountingReceiptUnderArticle84`, `OriginalReceiptOfAgriculturalForestryLivestockOrFishingExploitation`
+
+### `Iva_deduction_right` — `src/iva/2026/iva_deduction_right.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaActivityAllocationDeduction`**
+
+- entradas: `goods_destined_exclusively_to_non_subject_operations` (boolean), `quotas_without_intention_of_business_use` (money), `subject_operations_amount` (money), `total_income_amount` (money)
+- internos: `subject_operations_share` (decimal)
+- sub-scopes: —
+- salidas: `deductible_amount` (money), `deductible_percentage` (decimal)
+
+**`IvaDeductionCap`**
+
+- entradas: `legally_applicable_amount` (money), `quota_has_accrued` (boolean), `requested_deduction_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `admissible_amount` (money), `deduction_is_admitted` (boolean)
+
+**`IvaDeductionRight`**
+
+- entradas: `goods_used_in_operations_under_article_94_one` (boolean), `quota_amount` (money), `quota_origin` (IvaDeductibleQuotaOrigin), `quota_repercutied_directly` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `deductible_quota_amount` (money), `deduction_right_arises` (boolean)
+
+**`IvaDeductionTaxpayerRequirement`**
+
+- entradas: `delivers_new_transport_means_occasionally` (boolean), `has_started_habitual_activity` (boolean), `is_business_or_professional` (boolean), `quotas_supported_before_start_of_activity` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `deduction_under_articles_111_to_113_applies` (boolean), `may_exercise_deduction_right` (boolean)
+
+**`IvaDestinationOperationDeduction`**
+
+- entradas: `destination_operation_class` (IvaDestinationOperationClass), `operation_directly_related_to_exports` (boolean), `recipient_established_outside_the_community` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `operation_originates_deduction_right` (boolean)
+
+**`IvaOccasionalTransportDeduction`**
+
+- entradas: `quota_that_would_be_charged_if_not_exempt` (money), `supported_quota_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductible_amount` (money)
+
+#### Enumeraciones
+
+**`IvaDeductibleQuotaOrigin`**
+
+- variantes: `DomesticOperationByAnotherTaxpayer`, `ImportationOfGoods`, `OperationUnderArticle9OneCOrD84One2And4Or140Quinquies`, `IntraCommunityAcquisition`
+
+**`IvaDestinationOperationClass`**
+
+- variantes: `TaxableAndNotExemptOperationInTheTerritory`, `OperationOutsideTheTerritoryThatWouldGrantTheRight`, `ExemptInsuranceOrFinancialOperationRelatedToExports`
+
+### `Iva_investment_goods_delivery` — `src/iva/2026/iva_investment_goods_delivery.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaInvestmentGoodsDeliveryExclusion`**
+
+- entradas: `operation_under_article_7_one` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `article_110_applies` (boolean)
+
+**`IvaInvestmentGoodsDeliveryRegularisation`**
+
+- entradas: `deduction_for_the_remaining_years_amount` (money), `delivery_is_exempt_or_not_subject` (boolean), `delivery_is_taxable_and_not_exempt` (boolean), `delivery_originates_right_to_deduction` (boolean), `regularisation_last_year` (integer), `vat_charged_on_the_delivery_amount` (money), `year_of_delivery` (integer)
+- internos: `limited_deduction_amount` (money)
+- sub-scopes: —
+- salidas: `complementary_deduction_amount` (money), `complementary_income_amount` (money), `remaining_regularisation_years` (integer), `single_regularisation_applies` (boolean)
+
+### `Iva_investment_goods_regularisation` — `src/iva/2026/iva_investment_goods_regularisation.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaInvestmentGoodConcept`**
+
+- entradas: `asset_is_corporeal_movable_semoviente_or_immovable` (boolean), `non_investment_good_class` (optional of IvaNonInvestmentGoodClass), `normally_used_more_than_one_year_as_working_means` (boolean), `other_good_value_below_the_applicable_threshold` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `is_investment_good` (boolean)
+
+**`IvaInvestmentGoodsRegularisationAmount`**
+
+- entradas: `definitive_deduction_percentage` (integer), `investment_goods_quotas_amount` (money), `is_land_or_building` (boolean), `percentage_applied_in_repurcusion_year` (integer), `quotas_supported_after_acquisition_or_entry_into_service` (boolean)
+- internos: `deduction_actually_practised_amount` (decimal), `deduction_that_would_proceed_amount` (decimal), `difference_amount` (decimal), `divisor` (integer)
+- sub-scopes: —
+- salidas: `regularisation_amount` (money), `regularisation_amount_is_complementary_income` (boolean), `regularisation_period_of_liquidation` (IvaRegularisationLiquidationPeriod)
+
+**`IvaInvestmentGoodsRegularisationExclusion`**
+
+- entradas: `definitive_loss_or_unusability_duly_justified` (boolean), `operation_under_article_7_one` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `regularisation_required` (boolean)
+
+**`IvaInvestmentGoodsRegularisationTrigger`**
+
+- entradas: `definitive_deduction_percentage` (integer), `exclusively_granting_operations_in_acquisition_year` (boolean), `exclusively_non_granting_operations_in_acquisition_year` (boolean), `percentage_applied_in_repurcusion_year` (integer), `situation_modified_in_a_later_year` (boolean)
+- internos: `percentage_difference` (integer)
+- sub-scopes: —
+- salidas: `difference_exceeds_ten_points` (boolean), `regularisation_applies` (boolean)
+
+**`IvaInvestmentGoodsRegularisationYears`**
+
+- entradas: `acquisition_year` (integer), `effective_use_or_entry_into_service_year` (optional of integer), `is_land_or_building` (boolean)
+- internos: `first_regularisation_year` (integer), `regularisation_year_count` (integer)
+- sub-scopes: —
+- salidas: `regularisation_first_year` (integer), `regularisation_last_year` (integer), `regularisation_years` (integer)
+
+#### Enumeraciones
+
+**`IvaNonInvestmentGoodClass`**
+
+- variantes: `AccessoryOrSparePartForRepair`, `RepairWorkOnOtherInvestmentGoods`, `PackagingEvenIfReusable`, `WorkClothing`, `OtherGoodUnderTheLegacyThreshold`
+
+**`IvaRegularisationLiquidationPeriod`**
+
+- variantes: `LastPeriodOfTheNaturalYear`, `SameYearAsQuotasSupported`
+
+### `Iva_period_settlement` — `src/iva/2026/iva_period_settlement.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaInsolvencyPeriodSettlement`**
+
+- entradas: `balance_in_favour_before_the_insolvency` (money), `insolvency_declared_in_the_period` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `compensation_between_both_declarations_available` (boolean), `two_declarations_required` (boolean)
+
+**`IvaPeriodSettlement`**
+
+- entradas: `accrued_vat_amount` (money), `deductible_vat_amount` (money), `pending_compensation_from_previous_periods` (money), `refund_option_available` (boolean), `taxpayer_opts_for_refund` (boolean)
+- internos: `applied_deduction_amount` (money)
+- sub-scopes: —
+- salidas: `amount_to_compensate` (money), `amount_to_pay` (money), `amount_to_refund` (money), `final_balance_after_compensation` (money), `settlement_result` (money)
+
+**`IvaSettlementFilingDeadline`**
+
+- entradas: `is_last_or_only_period_of_the_year` (boolean), `period_end_date` (date), `settlement_period_class` (IvaSettlementPeriodClass)
+- internos: `filing_day` (integer), `filing_month` (integer), `filing_year` (integer)
+- sub-scopes: —
+- salidas: `filing_deadline` (date), `filing_deadline_day` (integer)
+
+**`IvaSettlementObligations`**
+
+- entradas: `administration_has_sufficient_information` (boolean), `carries_out_only_exempt_operations_under_articles_20_and_26` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `annual_summary_return_required` (boolean), `electronic_filing_required` (boolean), `periodic_self_assessment_required` (boolean)
+
+**`IvaSettlementPeriod`**
+
+- entradas: `acquired_business_patrimony_volume_amount` (money), `annual_volume_of_operations_previous_year` (money), `applies_special_group_of_entities_regime` (boolean), `authorised_for_monthly_refund` (boolean), `holder_of_tax_warehouse_of_hydrocarbons_or_extractor` (boolean), `transmitted_patrimony_volume_amount` (money)
+- internos: `volume_of_operations_exceeds_the_limit` (boolean)
+- sub-scopes: —
+- salidas: `monthly_settlement_required` (boolean), `settlement_period_class` (IvaSettlementPeriodClass)
+
+#### Enumeraciones
+
+**`IvaSettlementPeriodClass`**
+
+- variantes: `QuarterlyNatural`, `MonthlyNatural`
+
+### `Iva_prorrata_general` — `src/iva/2026/iva_prorrata_general.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaGeneralProrrataPercentage`**
+
+- entradas: `consideration_to_taxable_base_adjustment_granting` (money), `consideration_to_taxable_base_adjustment_not_granting` (money), `operations_granting_deduction_amount` (money), `operations_not_computable_amount` (money), `operations_not_granting_deduction_amount` (money)
+- internos: `denominator_amount` (money), `numerator_amount` (money), `prorrata_fraction` (decimal)
+- sub-scopes: —
+- salidas: `deduction_percentage` (optional of integer), `deduction_percentage_defined` (boolean)
+
+**`IvaProrrataApplicability`**
+
+- entradas: `carries_out_operations_granting_deduction` (boolean), `carries_out_operations_not_granting_deduction` (boolean), `operation_is_self_consumption_of_stocks_or_under_article_9_one_d` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `full_deduction_applies` (boolean), `prorrata_rule_applies` (boolean)
+
+**`IvaProrrataClass`**
+
+- entradas: `general_prorrata_deduction_total` (money), `special_prorrata_deduction_total` (money), `taxpayer_opts_for_special_prorrata` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `general_exceeds_special_by_ten_percent_or_more` (boolean), `special_prorrata_applies` (boolean)
+
+**`IvaProrrataDeductionAmount`**
+
+- entradas: `deduction_percentage` (integer), `non_deductible_quotas_under_articles_95_and_96` (money), `supported_quotas_amount` (money)
+- internos: `deducible_quotas_amount` (money), `deduction_share` (decimal)
+- sub-scopes: —
+- salidas: `deductible_amount` (money)
+
+### `Iva_prorrata_special` — `src/iva/2026/iva_prorrata_special.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaDefinitiveProrrataAndRegularisation`**
+
+- entradas: `definitive_deduction_percentage` (integer), `non_deductible_quotas_under_articles_95_and_96` (money), `provisional_percentage_applied` (optional of integer), `supported_quotas_amount` (money)
+- internos: `deductible_quotas_amount` (money), `definitive_share` (decimal), `provisional_share` (decimal)
+- sub-scopes: —
+- salidas: `definitive_deduction_amount` (money), `provisional_regularisation_amount` (money)
+
+**`IvaInterruptedActivityProrrata`**
+
+- entradas: `last_three_years_granting_amount` (money), `last_three_years_total_amount` (money)
+- internos: `fraction` (decimal)
+- sub-scopes: —
+- salidas: `definitive_deduction_percentage` (optional of integer)
+
+**`IvaProvisionalProrrataPercentage`**
+
+- entradas: `activity_start_provisional_percentage` (optional of integer), `previous_year_definitive_percentage` (optional of integer), `requested_provisional_percentage` (optional of integer), `significant_circumstances_altering_the_percentage` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `provisional_deduction_percentage` (optional of integer), `provisional_percentage_is_the_previous_definitive` (boolean)
+
+**`IvaSpecialProrrataDeduction`**
+
+- entradas: `deduction_percentage` (integer), `non_deductible_quotas_under_articles_95_and_96` (money), `quotas_used_exclusively_in_operations_granting_deduction` (money), `quotas_used_exclusively_in_operations_not_granting_deduction` (money), `quotas_used_only_in_part_in_operations_granting_deduction` (money)
+- internos: `partial_share` (decimal), `partially_deductible_amount` (money)
+- sub-scopes: —
+- salidas: `deductible_amount` (money)
+
+### `Iva_refund` — `src/iva/2026/iva_refund.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaRefundAdministrationDeadline`**
+
+- entradas: `filing_presented_within_the_deadline` (boolean), `payment_order_date` (optional of date), `self_assessment_filing_date` (date), `self_assessment_filing_deadline_end_date` (date)
+- internos: `six_month_period_end` (date), `six_month_period_start` (date)
+- sub-scopes: —
+- salidas: `automatic_refund_applies` (boolean), `late_payment_interest_accrual_start_date` (date), `provisional_assessment_deadline` (date)
+
+**`IvaRefundOfCreditBalance`**
+
+- entradas: `credit_balance_at_period_end` (money), `credit_balance_at_year_end` (money), `taxpayer_opts_for_monthly_refund` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `period_of_liquidation_is_monthly` (boolean), `refund_request_available` (boolean), `refundable_amount` (money)
+
+### `Iva_retail_surcharge_rate` — `src/iva/2026/iva_retail_surcharge_rate.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IvaRetailSurchargeAmount`**
+
+- entradas: `rate_class` (IvaRetailSurchargeRateClass), `vat_taxable_base_of_the_operation` (money)
+- internos: `applicable_surcharge_rate` (decimal)
+- sub-scopes: —
+- salidas: `surcharge_amount` (money)
+
+**`IvaRetailSurchargeRate`**
+
+- entradas: `rate_class` (IvaRetailSurchargeRateClass)
+- internos: —
+- sub-scopes: —
+- salidas: `surcharge_rate` (decimal)
+
+#### Enumeraciones
+
+**`IvaRetailSurchargeRateClass`**
+
+- variantes: `General`, `GoodsUnderTheArticle91OneRate`, `GoodsUnderTheArticle91TwoRate`, `ManufacturedTobacco`
+
+### `Iva_retail_surcharge_subjection` — `src/iva/2026/iva_retail_surcharge_subjection.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IvaRetailSurchargeSubjection`**
+
+- entradas: `buyer_accredits_not_being_under_the_retail_surcharge_regime` (boolean), `buyer_is_a_retail_trader_that_is_not_a_merchant_company` (boolean), `excluded_product_class` (optional of IvaRetailSurchargeExcludedProductClass), `goods_are_not_the_object_of_the_buyer_trade` (boolean), `operation_class` (IvaRetailSurchargeOperationClass), `operation_is_subject_and_not_exempt_from_vat` (boolean), `seller_is_under_the_agriculture_regime` (boolean), `vat_taxable_base_of_the_operation` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `surcharge_applies` (boolean), `surcharge_taxable_base` (money)
+
+#### Enumeraciones
+
+**`IvaRetailSurchargeExcludedProductClass`**
+
+- variantes: `MotorVehiclesAndTrailers`, `VesselsAndShips`, `Aircraft`, `VehicleAccessoriesAndSpareParts`, `JewelleryPreciousStonesAndPreciousMetals`, `LuxuryFurGarments`, `OriginalArtworksAntiquesAndCollectables`, `PreviouslyUsedGoods`, `PoultryAndBeekeepingEquipment`, `HydrocarbonProductsSubjectToExciseDuties`, `IndustrialMachinery`, `ConstructionMaterials`, `MineralsExceptCoal`, `UnmanufacturedIronSteelAndOtherMetals`, `InvestmentGold`
+
+**`IvaRetailSurchargeOperationClass`**
+
+- variantes: `DeliveryToRetailTraderThatIsNotAMerchantCompany`, `IntraCommunityAcquisitionByRetailTrader`, `ImportationByRetailTrader`, `AcquisitionUnderReverseChargeByRetailTrader`
+
+### `Iva_retail_trader` — `src/iva/2026/iva_retail_trader.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IvaRetailTraderCondition`**
+
+- entradas: `all_members_are_individuals` (boolean), `applies_objective_estimate_with_signs_indices_and_modules` (boolean), `goods_have_been_manufactured_elaborated_or_transformed` (boolean), `habitually_delivers_movable_or_livestock_goods` (boolean), `is_individual_or_income_attribution_entity` (boolean), `no_commercial_activity_in_the_prior_year` (boolean), `sales_to_public_entities_or_final_consumers` (money), `total_sales_of_those_goods` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `eighty_percent_requirement_met` (boolean), `exclusion_causes` (list of IvaRetailTraderExclusionCause), `retail_trader` (boolean)
+
+#### Enumeraciones
+
+**`IvaRetailTraderExclusionCause`**
+
+- variantes: `MerchantCompany`, `NotAllMembersAreIndividuals`, `ProductsTransformedByTheTaxpayer`, `SalesToFinalConsumersBelowEightyPercent`, `ActivityNotListedByTheMinisterialOrder`
+
+### `Iva_simplified_scope` — `src/iva/2026/iva_simplified_scope.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IvaSimplifiedApplicability`**
+
+- entradas: `activity_limits_fixed_by_the_minister_exceeded` (boolean), `all_members_are_individuals` (boolean), `carries_out_activities_listed_by_the_ministerial_order` (boolean), `is_individual_or_income_attribution_entity` (boolean), `objective_scope_amended_by_regulation` (boolean), `other_activities_outside_the_simplified_regime` (boolean), `other_activities_under_agriculture_or_retail_surcharge` (boolean), `prior_year_acquisitions_and_imports_excluding_fixed_assets` (money), `prior_year_income_from_agricultural_activities` (money), `prior_year_income_from_general_activities` (money), `renounced_or_excluded_from_the_objective_estimate_regime` (boolean), `renounced_the_simplified_regime` (boolean)
+- internos: `acquisitions_and_imports_limit` (money), `agricultural_activities_income_limit` (money), `general_activities_income_limit` (money), `renunciation_minimum_years` (integer)
+- sub-scopes: —
+- salidas: `applicable` (boolean), `exclusion_causes` (list of IvaSimplifiedExclusionCause)
+
+#### Enumeraciones
+
+**`IvaSimplifiedExclusionCause`**
+
+- variantes: `OtherActivitiesOutsideTheSimplifiedRegime`, `GeneralActivitiesIncomeVolumeExceeded`, `AgriculturalActivitiesIncomeVolumeExceeded`, `AcquisitionsAndImportsVolumeExceeded`, `ObjectiveEstimateRegimeRenouncedOrExcluded`, `ActivityLimitsFixedByTheMinisterExceeded`, `SimplifiedRegimeObjectiveScopeAmended`
+
+### `Iva_simplified_settlement` — `src/iva/2026/iva_simplified_settlement.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`IvaSimplifiedAnnualSettlement`**
+
+- entradas: `accrued_vat_and_retail_surcharge_from_modules` (money), `activity_is_carried_out_in_determined_premises` (boolean), `effective_use_share_of_common_acquisitions` (decimal), `input_vat_on_agricultural_compensations_paid` (money), `input_vat_on_current_operations` (money), `input_vat_on_fixed_assets` (money), `input_vat_on_travel_hospitality_and_restaurants` (money), `minimum_amount_fixed_by_the_minister` (money), `vat_on_fixed_asset_disposals` (money), `vat_on_intra_community_acquisitions` (money), `vat_on_reverse_charge_operations` (money)
+- internos: `accrued_vat_from_article_123_operations` (money), `deductible_input_vat_on_current_operations` (money), `hard_to_justify_input_vat` (money), `settlement_result_before_the_minimum` (money)
+- sub-scopes: —
+- salidas: `amount_to_be_paid` (money), `deductible_input_vat` (money), `settlement_result` (money)
+
+**`IvaSimplifiedInstalmentPayments`**
+
+- entradas: `annual_settlement_result` (money), `instalments_already_made` (integer), `ministerial_instalment_share` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `final_declaration_amount` (money), `instalment_amount` (money)
+
+### `Iva_tax_rate` — `src/iva/2026/iva_tax_rate.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaTaxAmount`**
+
+- entradas: `accrual_date` (date), `operation_qualification` (IvaOperationQualification), `operation_rate_class` (IvaTaxRateClass), `taxable_base` (money)
+- internos: `vat_rate` (decimal)
+- sub-scopes: —
+- salidas: `accrued_vat_amount` (money)
+
+**`IvaTaxRate`**
+
+- entradas: `accrual_date` (date), `operation_qualification` (IvaOperationQualification), `operation_rate_class` (IvaTaxRateClass)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_rate_class` (IvaTaxRateClass), `applicable_tax_rate` (decimal), `tax_rate_applies` (boolean)
+
+**`IvaTaxableEvent`**
+
+- entradas: `operation_qualification` (IvaOperationQualification)
+- internos: —
+- sub-scopes: —
+- salidas: `is_exempt_from_tax` (boolean), `is_subject_to_tax` (boolean), `is_taxable_operation` (boolean)
+
+#### Enumeraciones
+
+**`IvaOperationQualification`**
+
+- variantes: `SubjectAndNotExempt`, `Exempt`, `NotSubject`
+
+**`IvaTaxRateClass`**
+
+- variantes: `GeneralRate`, `ReducedRate`, `SuperReducedRate`, `ZeroRate`
+
+### `Iva_taxable_base` — `src/iva/2026/iva_taxable_base.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`IvaTaxableBase`**
+
+- entradas: `commissions_freight_transport_and_insurance_amount` (money), `consideration_amount` (money), `debts_assumed_by_recipient_amount` (money), `express_vat_repercussion_is_mandatory` (boolean), `indemnities_amount` (money), `interest_excess_over_usual_market_amount` (money), `packaging_and_containers_amount` (money), `price_deferral_interest_amount` (money), `prior_or_simultaneous_discounts_amount` (money), `retained_perceptions_amount` (money), `subsidies_linked_to_price_amount` (money), `sums_paid_in_name_and_on_behalf_of_client_amount` (money), `taxes_and_levies_amount` (money), `transaction_is_resolved_with_retained_perceptions` (boolean), `vat_quota_not_expressly_charged_amount` (money)
+- internos: `excluded_amounts_total` (money), `included_amounts_total` (money), `vat_quota_included_in_consideration` (money)
+- sub-scopes: —
+- salidas: `taxable_base` (money)
+
+### `Ss_autonomo_societario` — `src/lgss/2026/ss_autonomo_societario.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`SsCorporateAutonomoComputableIncome`**
+
+- entradas: `capital_share` (decimal), `equity_profit_distributions` (money), `is_director` (boolean), `work_income_from_the_entity` (money)
+- internos: `participation_threshold_met` (boolean)
+- sub-scopes: —
+- salidas: `computable_income` (money)
+
+**`SsCorporateAutonomoContributionFloor`**
+
+- entradas: `chosen_contribution_base` (money), `days_registered_in_special_regime` (integer), `general_regime_group_7_minimum_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `definitive_base_floored_at_group_7` (money), `minimum_contribution_base` (money)
+
+**`SsCorporateAutonomoControlTest`**
+
+- entradas: `administration_proves_effective_control` (boolean), `capital_share` (decimal), `family_holds_at_least_half_of_the_capital` (boolean), `performs_direction_and_management_functions` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `compulsorily_included_in_reta` (boolean)
+
+### `Ss_contribution_quota` — `src/lgss/2026/ss_contribution_quota.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`SsGeneralRegimeContributionQuota`**
+
+- entradas: `contingency_rates` (list of SsContingencyRate), `contribution_base` (money), `overtime_remuneration` (money)
+- internos: `rate_base` (money)
+- sub-scopes: —
+- salidas: `employee_contribution` (money), `employer_contribution` (money), `total_contribution` (money)
+
+**`SsProfessionalContingenciesRateAdjustment`**
+
+- entradas: `breaches_occupational_safety_obligations` (boolean), `repeated_breach` (boolean), `tariff_rate` (decimal), `uses_effective_prevention_means` (boolean)
+- internos: `adjustment_rate` (decimal)
+- sub-scopes: —
+- salidas: `adjusted_rate` (decimal)
+
+#### Estructuras
+
+**`SsContingencyRate`**
+
+- datos: `applies_to_overtime_remuneration` (boolean), `contingency` (SsSocialSecurityContingency), `employee_rate` (decimal), `employer_rate` (decimal)
+
+#### Enumeraciones
+
+**`SsSocialSecurityContingency`**
+
+- variantes: `CommonContingencies`, `ProfessionalContingencies`, `Unemployment`, `WageGuaranteeFund`, `VocationalTraining`, `CessationOfActivity`
+
+### `Ss_general_regime_contribution_base` — `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`SsGeneralRegimeComputableRemuneration`**
+
+- entradas: `actually_received_monthly_remuneration` (money), `entitled_monthly_remuneration` (money), `excluded_remunerations` (list of SsExcludedRemuneration), `non_monthly_remunerations` (list of money)
+- internos: `exclusions_applied` (money), `monthly_remuneration` (money), `prorated_non_monthly_remunerations` (money)
+- sub-scopes: —
+- salidas: `monthly_computable_remuneration` (money), `overtime_remuneration` (money)
+
+**`SsGeneralRegimeContributionBase`**
+
+- entradas: `maximum_contribution_base` (money), `minimum_contribution_base` (money), `monthly_computable_remuneration` (money)
+- internos: `base_after_minimum_cap` (money)
+- sub-scopes: —
+- salidas: `contribution_base` (money), `maximum_cap_applied` (boolean), `minimum_cap_applied` (boolean)
+
+**`SsGeneralRegimeMinimumContributionBase`**
+
+- entradas: `minimum_base_fixed_by_the_budget_law` (optional of money), `minimum_interprofessional_wage` (money)
+- internos: `one_sixth_increase_factor` (decimal), `wage_increased_by_one_sixth` (money)
+- sub-scopes: —
+- salidas: `budget_law_minimum_base_applies` (boolean), `minimum_contribution_base` (money)
+
+**`SsGeneralRegimeVacationSettlement`**
+
+- entradas: `affected_months` (integer), `daily_vacation_remuneration` (money), `maximum_contribution_base` (money), `vacation_days` (integer)
+- internos: `maximum_base_for_affected_months` (money), `settlement_remuneration` (money)
+- sub-scopes: —
+- salidas: `complementary_settlement_base` (money)
+
+#### Estructuras
+
+**`SsExcludedRemuneration`**
+
+- datos: `amount` (money), `exclusion_reason` (SsContributionBaseExclusion)
+
+#### Enumeraciones
+
+**`SsContributionBaseExclusion`**
+
+- variantes: `TravelExpensesWithPublicTransport`, `TravelAndSubsistenceAllowances`, `DeathTransferSuspensionAndDismissalCompensations`, `SocialSecurityBenefitsAndTrainingAllowances`, `Overtime`
+
+### `Ss_reta_annual_regularisation` — `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md`
+
+Dependencias: `Ss_contribution_quota`, `Ss_reta_contribution`
+
+#### Scopes
+
+**`SsRetaAnnualRegularisation`**
+
+- entradas: `contingency_rates` (list of Ss_contribution_quota.SsContingencyRate), `definitive_contribution_base` (money), `months_of_the_regularised_period` (integer), `provisional_contribution_base` (money), `provisional_quota` (money), `provisional_quota_paid_in_the_voluntary_period` (boolean)
+- internos: `definitive_monthly_quota` (money), `definitive_total_quota` (money)
+- sub-scopes: —
+- salidas: `amount_due` (money), `refund_due` (money), `regularisation_difference` (money)
+
+**`SsRetaDefinitiveContributionBase`**
+
+- entradas: `annual_net_computable_income` (money), `applicable_bracket` (Ss_reta_contribution.SsRetaBracket), `general_regime_group_7_minimum_base` (money), `income_tax_return_filed_with_declared_income` (boolean), `months_of_the_regularised_period` (integer)
+- internos: `proportional_definitive_base` (money)
+- sub-scopes: —
+- salidas: `definitive_contribution_base` (money), `minimum_base_of_group_7_applied` (boolean)
+
+### `Ss_reta_computable_income` — `src/lgss/2026/ss_reta_computable_income.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`SsRetaComputableIncome`**
+
+- entradas: `agricultural_forestry_or_livestock_activity` (boolean), `agricultural_forestry_or_livestock_minimisation` (money), `estimation_method` (SsIncomeEstimationMethod), `net_income` (money), `objective_estimation_prior_net_income` (money), `social_security_and_mutual_fund_contributions` (money)
+- internos: `objective_estimation_computable_income` (money)
+- sub-scopes: —
+- salidas: `computable_income` (money)
+
+**`SsRetaGenericExpenseDeduction`**
+
+- entradas: `autonomous_worker_under_article_305_2_b_or_e` (boolean), `computable_income` (money), `days_registered_in_special_regime` (integer)
+- internos: `generic_expense_deduction_rate` (decimal)
+- sub-scopes: —
+- salidas: `deductible_generic_expenses` (money), `net_computable_income` (money)
+
+**`SsRetaMonthlyAverageIncome`**
+
+- entradas: `annual_net_computable_income` (money), `months_of_the_regularised_period` (integer)
+- internos: —
+- sub-scopes: —
+- salidas: `monthly_average_net_income` (money)
+
+#### Enumeraciones
+
+**`SsIncomeEstimationMethod`**
+
+- variantes: `DirectEstimation`, `ObjectiveEstimation`
+
+### `Ss_reta_contribution` — `src/lgss/2026/ss_reta_contribution.catala_en.md`
+
+Dependencias: `Ss_contribution_quota`
+
+#### Scopes
+
+**`SsRetaContributionBase`**
+
+- entradas: `applicable_bracket` (SsRetaBracket), `autonomous_worker_under_article_305_2_b_e_or_k` (boolean), `chosen_contribution_base` (money), `days_registered_in_special_regime` (integer), `ex_officio_registration` (boolean), `first_general_table_bracket_minimum_base` (money), `general_regime_group_7_minimum_base` (money)
+- internos: `maximum_contribution_base` (money), `minimum_contribution_base` (money)
+- sub-scopes: —
+- salidas: `contribution_base` (money), `minimum_base_raised_to_group_7` (boolean)
+
+**`SsRetaContributionBracket`**
+
+- entradas: `general_regime_minimum_contribution_base` (money), `general_table_brackets` (list of SsRetaBracket), `monthly_average_net_income` (money), `reduced_table_brackets` (list of SsRetaBracket)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_bracket` (SsRetaBracket), `reduced_table_applies` (boolean)
+
+**`SsRetaMonthlyQuota`**
+
+- entradas: `contingency_rates` (list of Ss_contribution_quota.SsContingencyRate), `contribution_base` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `monthly_quota` (money), `monthly_quota_by_contingency` (list of money)
+
+#### Estructuras
+
+**`SsRetaBracket`**
+
+- datos: `bracket_ceiling` (optional of money), `bracket_floor` (money), `maximum_contribution_base` (money), `minimum_contribution_base` (money)
+
+### `Ss_reta_reduced_quota` — `src/lgss/2026/ss_reta_reduced_quota.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`SsRetaReducedQuota`**
+
+- entradas: `annual_minimum_interprofessional_wage` (money), `annual_net_computable_income` (money), `first_general_table_bracket_minimum_base` (money), `monthly_reduced_quota` (money), `monthly_reduced_quota_from_twenty_fifth_month` (money), `months_of_the_second_period_affected_by_reduction` (integer), `prior_natural_year_income_below_interprofessional_wage` (boolean), `reduced_quota_applies` (boolean), `reference_date` (date), `registration_effective_date` (date), `second_period_spans_two_natural_years` (boolean), `severe_disability_gender_violence_or_terrorism_victim` (boolean)
+- internos: `applicable_period` (SsReducedQuotaPeriod), `income_below_interprofessional_wage` (boolean), `months_since_registration` (integer)
+- sub-scopes: —
+- salidas: `cessation_of_activity_and_training_contribution_due` (boolean), `contribution_base_for_benefits` (money), `monthly_quota` (money), `regularisation_applies` (boolean)
+
+**`SsRetaReducedQuotaEligibility`**
+
+- entradas: `family_member_up_to_second_degree` (boolean), `initial_registration` (boolean), `member_of_consecrated_life_institute` (boolean), `previously_enjoyed_reductions` (boolean), `requested_at_registration` (boolean), `years_since_previous_registration` (integer)
+- internos: `required_absence_years` (integer)
+- sub-scopes: —
+- salidas: `reduced_quota_applies` (boolean)
+
+#### Enumeraciones
+
+**`SsReducedQuotaPeriod`**
+
+- variantes: `FirstPeriod`, `SecondPeriod`, `OutsideReducedQuotaPeriod`
+
+### `Lgt_enforcement_surcharges` — `src/lgt/2026/lgt_enforcement_surcharges.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`LgtEnforcementInterestCompatibility`**
+
+- entradas: `enforcement_period_start_date` (date), `enforcement_surcharge_type` (LgtEnforcementSurchargeType), `payment_date` (date), `unpaid_in_voluntary_period_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `enforcement_interest_base` (money), `enforcement_interest_end_date` (date), `enforcement_interest_start_date` (date), `interest_chargeable_from_enforcement_start` (boolean)
+
+**`LgtEnforcementSurcharge`**
+
+- entradas: `mutual_assistance_debt` (boolean), `paid_before_enforcement_notice` (boolean), `paid_before_reduced_enforcement_deadline` (boolean), `unpaid_in_voluntary_period_amount` (money)
+- internos: `surcharge_type` (LgtEnforcementSurchargeType)
+- sub-scopes: —
+- salidas: `applicable_surcharge_percentage` (decimal), `enforcement_surcharge_amount` (money), `enforcement_surcharge_type` (LgtEnforcementSurchargeType)
+
+#### Enumeraciones
+
+**`LgtEnforcementSurchargeType`**
+
+- variantes: `Executive`, `ReducedEnforcement`, `OrdinaryEnforcement`, `NoEnforcementSurcharge`
+
+### `Lgt_late_filing_surcharge` — `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`LgtLateFilingSurcharge`**
+
+- entradas: `amount_to_be_paid` (money), `complete_months_of_delay` (integer), `filing_deadline_date` (date), `presentation_date` (date)
+- internos: `monthly_surcharge_percentage` (decimal), `twelve_months_elapsed` (boolean)
+- sub-scopes: —
+- salidas: `interest_excluded_by_surcharge` (boolean), `late_filing_surcharge` (money), `surcharge_percentage` (decimal)
+
+**`LgtLateFilingSurchargeApplicability`**
+
+- entradas: `paid_or_requested_deferral_at_presentation` (boolean), `presented_after_statutory_deadline` (boolean), `prior_administrative_requirement` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `enforcement_period_surcharges_also_chargeable` (boolean), `late_filing_surcharge_applies` (boolean)
+
+**`LgtLateFilingSurchargeInterest`**
+
+- entradas: `filing_deadline_date` (date), `liquidation_derived_from_late_declaration` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `interest_waived_from_presentation_to_voluntary_period_end` (boolean), `late_filing_interest_start_date` (date)
+
+**`LgtLateFilingSurchargeReduction`**
+
+- entradas: `instalment_granted_with_guarantee` (boolean), `surcharge_amount` (money), `surcharge_paid_within_voluntary_period` (boolean), `tax_debt_paid_within_voluntary_period` (boolean)
+- internos: `reduction_applicable` (boolean)
+- sub-scopes: —
+- salidas: `reduced_surcharge_amount` (money), `reduction_requirements_met` (boolean), `surcharge_reduction_amount` (money)
+
+**`LgtLateFilingSurchargeWaiver`**
+
+- entradas: `administration_notice_date` (date), `full_acknowledgement_and_payment` (boolean), `presentation_date` (date), `rectification_or_appeal_filed` (boolean), `sanction_derived_from_administration_regularisation` (boolean)
+- internos: `six_month_period_elapsed` (boolean)
+- sub-scopes: —
+- salidas: `surcharge_waiver_applies` (boolean)
+
+### `Lgt_late_payment_interest` — `src/lgt/2026/lgt_late_payment_interest.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`LgtDefaultInterestAccrual`**
+
+- entradas: `executive_or_reduced_enforcement_surcharge_chargeable` (boolean), `improperly_refunded_amount` (money), `interest_trigger` (LgtDefaultInterestTrigger), `late_filing_surcharge_regime_applies` (boolean), `unpaid_in_time_amount` (money)
+- internos: `trigger_excludes_interest` (boolean)
+- sub-scopes: —
+- salidas: `default_interest_base` (money), `default_interest_due` (boolean)
+
+**`LgtDefaultInterestAmount`**
+
+- entradas: `default_interest_base` (money), `interest_rate_segments` (list of LgtInterestRateSegment)
+- internos: `accrual_days` (integer), `weighted_rate_days` (decimal)
+- sub-scopes: —
+- salidas: `default_interest_amount` (money), `weighted_average_interest_rate` (optional of decimal)
+
+**`LgtDefaultInterestNewLiquidation`**
+
+- entradas: `annulled_liquidation_interest_start_date` (date), `new_liquidation_date` (date), `resolution_execution_deadline` (date)
+- internos: `interest_end_date` (date)
+- sub-scopes: —
+- salidas: `new_liquidation_interest_end_date` (date), `new_liquidation_interest_start_date` (date)
+
+**`LgtDefaultInterestPeriod`**
+
+- entradas: `administration_delays` (list of LgtAdministrationDelay), `delay_days` (integer), `delay_end_date` (date), `delay_start_date` (date)
+- internos: —
+- sub-scopes: —
+- salidas: `interest_accrual_days` (integer), `interest_excluded_days` (integer)
+
+**`LgtDefaultInterestRate`**
+
+- entradas: `budget_act_default_interest_rate` (decimal), `budget_act_sets_default_interest_rate` (boolean), `debt_secured_by_guarantee_or_insurance_certificate` (boolean), `legal_interest_rate` (decimal)
+- internos: `increased_legal_interest_rate` (decimal), `statutory_increase` (decimal)
+- sub-scopes: —
+- salidas: `applicable_default_interest_rate` (decimal)
+
+#### Estructuras
+
+**`LgtAdministrationDelay`**
+
+- datos: `delay_days` (integer), `delay_end_date` (date), `delay_kind` (LgtAdministrationDelayKind), `delay_start_date` (date)
+
+**`LgtInterestRateSegment`**
+
+- datos: `applicable_interest_rate` (decimal), `segment_days` (integer), `segment_end_date` (date), `segment_start_date` (date)
+
+#### Enumeraciones
+
+**`LgtAdministrationDelayKind`**
+
+- variantes: `GeneralResolutionDeadline`, `CompensationResolutionDeadline`, `AssessmentDeadline`, `AdministrativeAppealResolutionDeadline`, `DeferralOrInstalmentResolutionDeadline`
+
+**`LgtDefaultInterestTrigger`**
+
+- variantes: `VoluntaryPeriodExpiredWithoutPayment`, `SelfAssessmentLateOrIncorrect`, `ActExecutionSuspended`, `EnforcementPeriodStarted`, `MutualAssistanceCollectionRequest`, `ImproperRefundObtained`, `NoStatutoryTrigger`
+
+### `Lgt_penalty_assessment_and_refunds` — `src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Lgt_penalty_common_rules`
+
+#### Scopes
+
+**`LgtPenaltyImproperRefunds`**
+
+- entradas: `false_or_falsified_documents_used` (boolean), `fraudulent_means_used` (boolean), `incorrect_bookkeeping_incidence_share` (decimal), `ocultation_exists` (boolean), `refund_obtained_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `infringement_class` (Lgt_penalty_common_rules.LgtInfringementClass), `maximum_penalty_percentage` (decimal), `minimum_penalty_percentage` (decimal), `sanction_base` (money)
+
+**`LgtPenaltyIncompleteDeclaration`**
+
+- entradas: `amount_resulting_from_declared_data` (money), `assessment_amount` (money), `declaration_filed` (boolean), `false_or_falsified_documents_used` (boolean), `fraudulent_means_used` (boolean), `incorrect_bookkeeping_incidence_share` (decimal), `ocultation_exists` (boolean)
+- internos: `sanction_base_amount` (money)
+- sub-scopes: —
+- salidas: `infringement_class` (Lgt_penalty_common_rules.LgtInfringementClass), `maximum_penalty_percentage` (decimal), `minimum_penalty_percentage` (decimal), `sanction_base` (money)
+
+### `Lgt_penalty_common_rules` — `src/lgt/2026/lgt_penalty_common_rules.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LgtFraudulentMeans`**
+
+- entradas: `absolute_failure_to_keep_accounting_or_books` (boolean), `false_documents_affected_amount` (money), `false_or_falsified_documents_used` (boolean), `incorrect_bookkeeping_affected_amount` (money), `incorrect_keeping_of_books` (boolean), `interposed_persons_used_to_conceal_identity` (boolean), `sanction_base` (money), `separate_accountings_not_disclosing_true_position` (boolean)
+- internos: `false_documents_share` (optional of decimal), `incorrect_bookkeeping_share` (optional of decimal)
+- sub-scopes: —
+- salidas: `fraudulent_means_used` (boolean), `substantial_accounting_anomaly` (boolean)
+
+**`LgtOcultation`**
+
+- entradas: `debt_derived_from_ocultation` (money), `declaration_not_filed_or_with_inexistent_or_false_data` (boolean), `operations_income_or_other_data_partially_omitted` (boolean), `sanction_base` (money)
+- internos: `hidden_debt_share` (optional of decimal)
+- sub-scopes: —
+- salidas: `ocultation_exists` (boolean)
+
+**`LgtPenaltyBaseApplication`**
+
+- entradas: `falls_under_article_191_six` (boolean), `sanction_base_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `penalty_applies_over_whole_sanction_base` (boolean), `sanction_base` (money), `unitary_classification` (boolean)
+
+#### Enumeraciones
+
+**`LgtInfringementClass`**
+
+- variantes: `Minor`, `Serious`, `VerySerious`
+
+### `Lgt_penalty_failure_to_pay` — `src/lgt/2026/lgt_penalty_failure_to_pay.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Lgt_penalty_common_rules`
+
+#### Scopes
+
+**`LgtPenaltyFailureToPay`**
+
+- entradas: `false_or_falsified_documents_used` (boolean), `fraudulent_means_used` (boolean), `incorrect_bookkeeping_incidence_share` (decimal), `ocultation_exists` (boolean), `prior_requirement_for_same_concepts_and_periods` (boolean), `refund_improperly_obtained` (money), `self_regularisation_without_article_27_four_requirements` (boolean), `total_amount_that_should_have_been_paid` (money), `unpaid_amount` (money), `withholdings_and_payments_on_account_not_paid` (money)
+- internos: `improper_refund_case` (boolean), `sanction_base_amount` (money), `withholdings_share` (optional of decimal)
+- sub-scopes: —
+- salidas: `article_193_penalty_excluded` (boolean), `economic_damage_is_one_hundred_percent` (boolean), `infringement_class` (Lgt_penalty_common_rules.LgtInfringementClass), `maximum_penalty_percentage` (decimal), `minimum_penalty_percentage` (decimal), `sanction_base` (money)
+
+### `Lgt_penalty_gradation_and_reductions` — `src/lgt/2026/lgt_penalty_gradation_and_reductions.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Lgt_penalty_common_rules`
+
+#### Scopes
+
+**`LgtPenaltyGradation`**
+
+- entradas: `administration_cannot_know_invoicing_amount` (boolean), `agreement_with_tax_administration` (boolean), `conformity_of_the_interested_party` (boolean), `invoicing_breach_affected_amount` (money), `minimum_penalty_percentage` (decimal), `operations_subject_to_invoicing_duty_amount` (money), `prior_infringement_same_nature` (boolean), `prior_sanction_class` (Lgt_penalty_common_rules.LgtInfringementClass), `prior_sanction_within_four_years` (boolean), `sanction_base` (money), `total_amount_that_should_have_been_paid` (money)
+- internos: `economic_damage_increase` (decimal), `economic_damage_share` (optional of decimal), `invoicing_breach_share` (optional of decimal), `invoicing_increase` (decimal), `repetition_increase` (decimal)
+- sub-scopes: —
+- salidas: `economic_damage_percentage` (optional of decimal), `graded_minimum_penalty_percentage` (decimal), `invoicing_breach_is_substantial` (boolean), `reduction_criterion_applies` (boolean), `repetition_criterion_applies` (boolean)
+
+**`LgtPenaltyReduction`**
+
+- entradas: `agreement_with_tax_administration` (boolean), `conformity_of_the_interested_party` (boolean), `prompt_payment_without_appeal` (boolean), `sanction_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `amount_after_first_reduction` (money), `first_reduction_percentage` (decimal), `prompt_payment_reduction_percentage` (decimal), `reduced_sanction_amount` (money)
+
+### `Lgt_penalty_improper_requests_and_offsets` — `src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Lgt_penalty_common_rules`
+
+#### Scopes
+
+**`LgtPenaltyImproperBenefitRequest`**
+
+- entradas: `other_penalty_under_articles_191_192_195_or_194_one` (boolean), `relevant_data_omitted_or_false_data_included` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `fixed_penalty_amount` (money), `infringement_class` (Lgt_penalty_common_rules.LgtInfringementClass), `infringement_exists` (boolean)
+
+**`LgtPenaltyImproperItems`**
+
+- entradas: `improper_item_kind` (LgtImproperItemKind), `improperly_determined_or_credited_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `infringement_class` (Lgt_penalty_common_rules.LgtInfringementClass), `later_penalties_deduction_applies` (boolean), `penalty_percentage` (decimal), `sanction_base` (money)
+
+**`LgtPenaltyImproperRefundRequest`**
+
+- entradas: `improperly_requested_refund_amount` (money), `refund_actually_obtained` (boolean), `relevant_data_omitted_or_false_data_included` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `infringement_class` (Lgt_penalty_common_rules.LgtInfringementClass), `infringement_exists` (boolean), `penalty_percentage` (decimal), `sanction_base` (money)
+
+#### Enumeraciones
+
+**`LgtImproperItemKind`**
+
+- variantes: `TaxableBaseOffsetOrDeductionItem`, `TaxDueDeductionItem`, `ApparentTaxCredit`
+
+### `Lgt_penalty_norm_conflict` — `src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md`
+
+Dependencias: `Fiscal_types`, `Lgt_penalty_common_rules`
+
+#### Scopes
+
+**`LgtPenaltyNormConflict`**
+
+- entradas: `administrative_criterion_published_before_filing_deadline` (boolean), `amount` (money), `improper_items_relate_to_taxable_base` (boolean), `regularisation_under_article_15` (boolean), `situation` (LgtConflictPenaltySituation), `substantially_identical_case_to_administrative_criterion` (boolean)
+- internos: `regularisation_requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `article_188_reductions_apply` (boolean), `incompatible_with_articles_191_193_194_195_penalties` (boolean), `infringement_class` (Lgt_penalty_common_rules.LgtInfringementClass), `penalty_percentage` (decimal), `sanction_base` (money)
+
+#### Enumeraciones
+
+**`LgtConflictPenaltySituation`**
+
+- variantes: `FailureToPay`, `ImproperRefundObtained`, `ImproperRefundRequested`, `ImproperItemsDetermined`
+
+### `Lgt_prescription_computation` — `src/lgt/2026/lgt_prescription_computation.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`LgtPrescriptionStartDate`**
+
+- entradas: `accrual_date` (optional of date), `filing_deadline_date` (date), `latest_collection_action_notice_date` (optional of date), `refund_deadline_date` (optional of date), `start_rule` (LgtPrescriptionStartRule), `voluntary_period_end_date` (date)
+- internos: —
+- sub-scopes: —
+- salidas: `prescription_start_date` (date)
+
+#### Enumeraciones
+
+**`LgtPrescriptionStartRule`**
+
+- variantes: `AssessmentFromFilingDeadline`, `AssessmentFromAccrualForPeriodicReceiptTaxes`, `EnforcementFromVoluntaryPeriodEnd`, `RequestRefundFromRefundDeadline`, `ObtainRefundFromRefundDeadline`, `SecondaryLiabilityFromMainDebtorVoluntaryPeriodEnd`, `SecondaryLiabilityFromResponsibilityFacts`, `SecondaryLiabilityFromLatestCollectionAction`
+
+### `Lgt_prescription_interruption` — `src/lgt/2026/lgt_prescription_interruption.catala_en.md`
+
+Dependencias: `Lgt_prescription_periods`
+
+#### Scopes
+
+**`LgtPrescriptionInterruption`**
+
+- entradas: `claim_limited_to_one_obligor` (boolean), `connected_obligations_with_different_taxation` (boolean), `firm_resolution_notice_date` (optional of date), `initial_prescription_start_date` (date), `insolvency_conclusion_firm_date` (optional of date), `interruptive_acts` (list of LgtInterruptiveAct), `obligation_is_joint_shared` (boolean), `prescribed_right` (Lgt_prescription_periods.LgtPrescribedRight)
+- internos: `applicable_acts` (list of LgtInterruptiveAct)
+- sub-scopes: —
+- salidas: `interruption_extends_to_connected_obligations` (boolean), `interruption_extends_to_other_obligors` (boolean), `interruption_occurred` (boolean), `interruptive_acts_count` (integer), `prescription_restart_date` (date), `restart_waits_for_firm_resolution` (boolean)
+
+#### Estructuras
+
+**`LgtInterruptiveAct`**
+
+- datos: `act_date` (date), `act_kind` (LgtInterruptiveActKind)
+
+#### Enumeraciones
+
+**`LgtInterruptiveActKind`**
+
+- variantes: `AdministrationAssessmentAction`, `ClaimOrAppealFiled`, `ActDuringClaimOrAppeal`, `CriminalReferralOrProsecutorComplaint`, `JudicialStayOrder`, `TaxpayerAssessmentAction`, `AdministrationCollectionAction`, `TaxpayerPaymentAction`, `InsolvencyDeclaration`, `CivilOrCriminalCollectionAction`, `TaxpayerRefundRequest`, `AdministrationRefundAction`, `TaxpayerRectificationAction`, `MutualAssistanceAct`
+
+### `Lgt_prescription_periods` — `src/lgt/2026/lgt_prescription_periods.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`LgtCompensationCheckPeriod`**
+
+- entradas: `compensated_bases_or_applied_deductions_to_check` (boolean), `filing_deadline_date` (date)
+- internos: —
+- sub-scopes: —
+- salidas: `check_right_prescription_start_date` (date), `check_right_prescription_years` (integer)
+
+**`LgtPrescriptionPeriod`**
+
+- entradas: `prescribed_right` (LgtPrescribedRight)
+- internos: —
+- sub-scopes: —
+- salidas: `prescription_years` (integer)
+
+#### Enumeraciones
+
+**`LgtPrescribedRight`**
+
+- variantes: `DetermineTaxDebtByAssessment`, `EnforcePaymentOfLiquidatedDebt`, `RequestRefunds`, `ObtainRefunds`
+
+### `Lgt_qualification_abuse_and_simulation` — `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LgtNormConflictApplication`**
+
+- entradas: `acts_notoriously_artificial_or_improper` (boolean), `advisory_committee_favourable_report` (boolean), `no_relevant_effects_distinct_from_tax_saving` (boolean), `tax_base_or_tax_debt_reduced` (boolean), `taxable_event_avoided_totally_or_partially` (boolean)
+- internos: `conflict_requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `applicable_taxation_regime` (LgtTaxationRegime), `conflict_in_norm_application_declared` (boolean), `late_payment_interest_liquidated` (boolean), `penalty_requires_article_206_bis` (boolean), `tax_charged_under_usual_or_proper_acts` (boolean)
+
+**`LgtQualification`**
+
+- entradas: `declared_form_differs_from_legal_nature` (boolean), `validity_defects_affecting_the_act` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_taxation_regime` (LgtTaxationRegime), `declared_denomination_is_binding` (boolean), `taxation_follows_legal_nature` (boolean), `validity_defects_are_disregarded` (boolean)
+
+**`LgtSimulation`**
+
+- entradas: `actually_performed_act_covered_by_taxable_event` (boolean), `simulation_exists` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `applicable_taxation_regime` (LgtTaxationRegime), `late_payment_interest_liquidated` (boolean), `penalty_proceeds` (boolean), `taxable_event_is_actually_performed_act` (boolean)
+
+#### Enumeraciones
+
+**`LgtTaxationRegime`**
+
+- variantes: `DeclaredForm`, `LegalNatureRequalification`, `UsualOrProperActs`, `ActuallyPerformedAct`
+
+### `Lgt_voluntary_period_deadlines` — `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`LgtAssessmentLiquidationDeadline`**
+
+- entradas: `deadline_is_statutory_holiday` (boolean), `next_business_day_date` (date), `notification_received_date` (date)
+- internos: `calendar_deadline_date` (date), `deadline_falls_on_saturday` (boolean), `notification_day` (integer)
+- sub-scopes: —
+- salidas: `first_half_of_month_notification` (boolean), `voluntary_period_end_date` (date)
+
+**`LgtSelfAssessmentDeadline`**
+
+- entradas: `deadline_is_statutory_holiday` (boolean), `next_business_day_date` (date), `tax_deadline_date` (date)
+- internos: `deadline_falls_on_saturday` (boolean)
+- sub-scopes: —
+- salidas: `voluntary_period_end_date` (date)
+
 ### `Beckham_regime` — `src/lirpf/2026/beckham_regime.catala_en.md`
 
 Dependencias: `Differential_deductions`, `Fiscal_math`, `Fiscal_types`
@@ -6133,6 +7930,111 @@ Dependencias: `Fiscal_types`
 - sub-scopes: —
 - salidas: `gross_savings_movable_capital_income` (money)
 
+### `Pf_farming_forestry_and_objective_withholding` — `src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`PfFarmingForestryAndObjectiveWithholding`**
+
+- entradas: `activity_class` (PfEconomicActivityClass), `compensation_payments` (money), `current_and_capital_subsidies` (money), `gross_income_paid` (money), `taxpayer_communicated_direct_estimation_to_payer` (boolean), `withholding_rate` (decimal)
+- internos: `direct_estimation_communication_applies` (boolean), `subsidies_and_compensations_amount` (money), `subsidies_and_compensations_excluded` (boolean)
+- sub-scopes: —
+- salidas: `retention_required` (boolean), `withholding_amount` (money), `withholding_base` (money)
+
+#### Enumeraciones
+
+**`PfEconomicActivityClass`**
+
+- variantes: `AgriculturalOrLivestockActivity`, `PorkOrPoultryFatteningActivity`, `ForestryActivity`, `BusinessActivityUnderObjectiveEstimation`
+
+### `Pf_objective_estimation_installment` — `src/lirpf/2026/pf_objective_estimation_installment.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`PfObjectiveEstimationInstallment`**
+
+- entradas: `income_obtained_in_ceuta_or_melilla_with_deduction` (boolean), `objective_estimation_data_base_available` (boolean), `objective_estimation_net_income` (money), `prior_year_net_income` (money), `quarter_sales_or_income_volume` (money), `retentions_and_payments_on_account_for_quarter` (money), `salaried_workers_count` (integer), `voluntary_higher_percentage` (optional of decimal)
+- internos: `applicable_percentage` (decimal), `deduction_ceiling` (money), `installment_base` (money), `installment_before_deductions` (money), `percentage_after_ceuta_or_melilla_reduction` (decimal), `prior_year_income_minoracion` (money), `prior_year_minoracion_deduction` (money), `retentions_deduction` (money), `staff_based_percentage` (decimal), `statutory_percentage` (decimal)
+- sub-scopes: —
+- salidas: `applicable_installment_percentage` (decimal), `installment_payment` (money), `prior_year_minoracion_carried_forward` (money), `retentions_excess_carried_forward` (money)
+
+### `Pf_other_income_withholding` — `src/lirpf/2026/pf_other_income_withholding.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`PfImageRightsAndOtherIncomeWithholding`**
+
+- entradas: `gross_income_paid` (money), `withholding_rate` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `withholding_amount` (money), `withholding_base` (money)
+
+**`PfPrizesWithholding`**
+
+- entradas: `prize_amount` (money), `prize_under_ley_16_1977_gaming_regulation` (boolean), `withholding_rate` (decimal)
+- internos: `retention_excluded` (boolean)
+- sub-scopes: —
+- salidas: `retention_required` (boolean), `withholding_amount` (money), `withholding_base` (money)
+
+**`PfSubscriptionRightsWithholding`**
+
+- entradas: `amount_obtained_in_the_operation` (money), `amount_received_by_depositary_entity` (money), `withholding_obligor_is_depositary_entity` (boolean), `withholding_rate` (decimal)
+- internos: —
+- sub-scopes: —
+- salidas: `withholding_amount` (money), `withholding_base` (money)
+
+### `Pf_payments_in_kind_on_account` — `src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`PfEmploymentPaymentInKindOnAccount`**
+
+- entradas: `employment_withholding_rate` (decimal), `payment_in_kind_value` (money), `promoter_contribution_to_pension_plan_reducing_tax_base` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `payment_on_account_amount` (money), `payment_on_account_required` (boolean)
+
+**`PfMovableCapitalPaymentInKindOnAccount`**
+
+- entradas: `acquisition_value_or_cost_for_payer` (money), `agreed_value` (money), `market_value` (money), `movable_capital_withholding_rate` (decimal), `secondary_adjustment_under_article_18_11_lis` (boolean)
+- internos: `payment_on_account_base` (money)
+- sub-scopes: —
+- salidas: `payment_on_account_amount` (money)
+
+### `Pf_professional_activity_withholding` — `src/lirpf/2026/pf_professional_activity_withholding.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`PfProfessionalActivityWithholding`**
+
+- entradas: `gross_income_paid` (money), `income_obtained_in_ceuta_or_melilla_with_deduction` (boolean), `professional_activity_exercised_in_year_before_start` (boolean), `start_up_conditions_communicated_to_payer` (boolean), `tax_periods_since_activity_start` (integer), `withholding_rate` (decimal)
+- internos: `start_up_period_applies` (boolean), `start_up_rate` (decimal), `start_up_seven_percent_applies` (boolean)
+- sub-scopes: —
+- salidas: `applicable_withholding_rate` (decimal), `withholding_amount` (money), `withholding_base` (money)
+
+### `Pf_urban_lease_withholding` — `src/lirpf/2026/pf_urban_lease_withholding.catala_en.md`
+
+Dependencias: —
+
+#### Scopes
+
+**`PfUrbanLeaseWithholding`**
+
+- entradas: `annual_rent_paid_by_tenant_to_same_landlord` (money), `dwelling_leased_by_company_for_its_employees` (boolean), `landlord_activity_under_group_861_with_non_zero_quota` (boolean), `lease_consideration_excluding_vat` (money), `withholding_rate` (decimal)
+- internos: `annual_amount_exclusion_applies` (boolean), `retention_excluded` (boolean)
+- sub-scopes: —
+- salidas: `retention_required` (boolean), `withholding_amount` (money), `withholding_base` (money)
+
 ### `Real_estate_income` — `src/lirpf/2026/real_estate_income.catala_en.md`
 
 Dependencias: `Fiscal_types`
@@ -6328,6 +8230,506 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 **`WithholdingIncomeClass`**
 
 - variantes: `EmploymentBoardMembership`, `CoursesConferencesAndSeminars`, `LiteraryArtisticOrScientificWorks`, `EmploymentArrearsPriorYears`, `MovableCapitalIncome`, `ProfessionalActivity`, `AgriculturalOrLivestockActivity`, `ForestryActivity`, `BusinessActivityUnderObjectiveEstimation`, `CollectiveInvestmentTransferGain`, `PublicForestryUsufructGain`, `SubscriptionRightsTransferGain`, `GamesPrizes`, `UrbanPropertyLease`, `IndustrialPropertyTechnicalAssistanceAndMovablePropertyLease`, `IntellectualPropertyRights`, `ImageExploitationRights`
+
+### `Lis_instalment_payment` — `src/lis/2026/lis_instalment_payment.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LisInstalmentPaymentObligation`**
+
+- entradas: `entity_under_article_29_4_or_5` (boolean), `net_turnover_previous_twelve_months` (money), `period_instalment_option_exercised` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `instalment_payment_required` (boolean), `period_instalment_modality_applies` (boolean), `period_instalment_modality_compulsory` (boolean)
+
+**`LisPeriodInstalmentPayment`**
+
+- entradas: `applicable_tax_rate` (decimal), `partial_period_taxable_base` (money), `period_bonuses` (money), `prior_instalments_of_the_period` (money), `withholdings_and_payments_on_account` (money)
+- internos: `gross_instalment_payment` (money), `instalment_percentage` (decimal)
+- sub-scopes: —
+- salidas: `instalment_payment_amount` (money)
+
+**`LisPriorPeriodInstalmentPayment`**
+
+- entradas: `prior_period_deductions_and_bonuses` (money), `prior_period_gross_tax` (money), `prior_period_withholdings_and_payments_on_account` (money)
+- internos: `instalment_payment_base` (money)
+- sub-scopes: —
+- salidas: `instalment_payment_amount` (money)
+
+### `Lis_loss_offset` — `src/lis/2026/lis_loss_offset.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LisLossOffset`**
+
+- entradas: `acquirer_prior_participation_below_25_percent` (boolean), `debt_waiver_income` (money), `entity_inactive_three_months_before_acquisition` (boolean), `entity_is_asset_holding` (boolean), `entity_is_newly_created` (boolean), `ownership_acquired_after_period_end` (boolean), `pending_negative_bases` (list of LisNegativeBaseCarryforward), `period_is_entity_extinction` (boolean), `positive_base_periods_as_new_entity` (integer), `prior_taxable_base` (money), `tax_period_days` (integer)
+- internos: `applicable_offset_limit` (money), `million_euro_limit` (money), `seventy_percent_limit` (money), `total_pending_negative_bases` (money)
+- sub-scopes: —
+- salidas: `applied_loss_offset` (money), `offset_limit_applies` (boolean), `remaining_negative_bases` (list of LisNegativeBaseCarryforward)
+
+#### Estructuras
+
+**`LisNegativeBaseCarryforward`**
+
+- datos: `generation_tax_year` (integer), `pending_amount` (money)
+
+### `Lis_non_deductible_expenses` — `src/lis/2026/lis_non_deductible_expenses.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LisNonDeductibleExpenses`**
+
+- entradas: `expenses` (list of LisExpenseItem), `net_turnover_amount` (money)
+- internos: `customer_entertainment_deductible_amount` (money), `customer_entertainment_limit` (money), `deductible_amount_by_item` (list of money)
+- sub-scopes: —
+- salidas: `deductible_expenses` (money), `non_deductible_expenses` (money)
+
+**`LisSeverancePaymentDeduction`**
+
+- entradas: `mandatory_employment_statute_amount` (money), `severance_payment_for_each_recipient` (list of money)
+- internos: `deductible_threshold_per_recipient` (money)
+- sub-scopes: —
+- salidas: `deductible_severance_payments` (money), `non_deductible_severance_payments` (money)
+
+#### Estructuras
+
+**`LisExpenseItem`**
+
+- datos: `effective_transaction_proven` (boolean), `expense_amount` (money), `expense_class` (LisNonDeductibleExpenseClass), `is_correlated_with_income` (boolean), `is_customary_personnel_expense` (boolean), `is_customer_or_supplier_entertainment` (boolean), `is_high_management_director_remuneration` (boolean), `is_sales_promotion_expense` (boolean), `prior_increase_in_taxable_base` (money), `valid_economic_reasons_proven` (boolean)
+
+#### Enumeraciones
+
+**`LisNonDeductibleExpenseClass`**
+
+- variantes: `OwnFundsRemuneration`, `CorporateIncomeTaxAccounting`, `FinesAndPenalties`, `GamblingLosses`, `GiftsAndLiberalities`, `ActsContraryToLegalOrder`, `TaxHavenServices`, `IntragroupAcquisitionFinancingExpenses`, `SeverancePayments`, `EquityImpairmentLosses`, `FairValueDecreases`, `DocumentedLegalActsDuty`, `Article38BisDeductedExpenses`
+
+### `Lis_provisions` — `src/lis/2026/lis_provisions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LisProvisionDeduction`**
+
+- entradas: `contributions_meet_article_14_2_requirements` (boolean), `environmental_plan_approved_by_tax_administration` (boolean), `equity_instruments_delivered_to_employees` (boolean), `provision_class` (LisProvisionClass), `provision_expense_amount` (money)
+- internos: `provision_is_deductible` (boolean)
+- sub-scopes: —
+- salidas: `deductible_provision_expense` (money), `non_deductible_provision_expense` (money)
+
+**`LisWarrantyProvisionLimit`**
+
+- entradas: `live_sales_with_warranty` (money), `sales_with_warranty_in_period_and_previous_two` (money), `warranty_expenses_in_period_and_previous_two` (money)
+- internos: `warranty_expense_ratio` (decimal)
+- sub-scopes: —
+- salidas: `maximum_warranty_provision_balance` (money)
+
+#### Enumeraciones
+
+**`LisProvisionClass`**
+
+- variantes: `PensionPlanContingencyProvision`, `LongTermEmployeeBenefit`, `ImplicitOrTacitObligationProvision`, `OnerousContractProvision`, `RestructuringProvision`, `SalesReturnRiskProvision`, `CashSettledShareBasedPaymentExpense`, `EnvironmentalActionExpense`
+
+### `Lis_related_party_transactions` — `src/lis/2026/lis_related_party_transactions.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LisCapitalReductionIncome`**
+
+- entradas: `capital_reduction_returns_contributions` (boolean), `market_value_of_element_received` (money), `tax_value_of_participation` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `integrated_income` (money)
+
+**`LisMarketValueIncome`**
+
+- entradas: `market_value_of_element` (money), `tax_value_of_element` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `integrated_income` (money)
+
+**`LisNetFinancialExpensesDeduction`**
+
+- entradas: `acquisition_debt_at_most_70_percent_of_price` (boolean), `entity_is_credit_institution_or_insurer` (boolean), `net_financial_expenses` (money), `operating_profit` (money), `period_is_entity_extinction` (boolean), `tax_period_days` (integer)
+- internos: `applicable_financial_expense_limit` (money), `million_euro_limit` (money), `thirty_percent_limit` (money)
+- sub-scopes: —
+- salidas: `deductible_net_financial_expenses` (money), `non_deductible_net_financial_expenses` (money), `unused_limit_to_carry_forward` (money)
+
+**`LisRelatedPartyDifferenceAllocation`**
+
+- entradas: `agreed_value` (money), `market_value` (money), `participation_percentage` (decimal)
+- internos: `difference_favouring_entity` (money), `difference_favouring_partner` (money)
+- sub-scopes: —
+- salidas: `own_funds_remuneration_amount` (money), `partner_income_amount` (money), `partner_liberality_amount` (money), `partner_profit_distribution_amount` (money)
+
+**`LisRelatedPartyDocumentation`**
+
+- entradas: `counterparty_transactions_amount` (money), `entity_and_counterparty_in_same_fiscal_group` (boolean), `net_turnover_amount` (money), `objective_estimation_related_party_transaction` (boolean), `transaction_is_business_transfer` (boolean), `transaction_is_intangible_asset` (boolean), `transaction_is_real_estate` (boolean), `transaction_is_share_transfer` (boolean)
+- internos: `simplified_documentation_applicable` (boolean)
+- sub-scopes: —
+- salidas: `simplified_documentation_required` (boolean), `specific_documentation_required` (boolean)
+
+**`LisRelatedPartyProfessionalServices`**
+
+- entradas: `average_salary_of_comparable_employees` (money), `comparable_employees_exist` (boolean), `partner_remuneration_amount` (money), `partners_remuneration_over_prior_result` (decimal), `professional_activity_income_share` (decimal), `public_multiple_income_indicator` (money)
+- internos: `minimum_remuneration_per_partner` (money)
+- sub-scopes: —
+- salidas: `market_value_presumption_applicable` (boolean)
+
+### `Lis_tax_rate` — `src/lis/2026/lis_tax_rate.catala_en.md`
+
+Dependencias: `Fiscal_math`, `Fiscal_types`
+
+#### Scopes
+
+**`LisTaxRate`**
+
+- entradas: `entity_is_asset_holding_entity` (boolean), `entity_is_newly_created` (boolean), `entity_meets_article_101` (boolean), `net_turnover_previous_period` (money), `positive_base_period_ordinal_as_new_entity` (integer), `tax_period_days` (integer)
+- internos: `microenterprise_scale_applies` (boolean), `microenterprise_scale_first_limit` (money), `new_creation_rate_applies` (boolean), `reduced_dimension_rate_applies` (boolean)
+- sub-scopes: —
+- salidas: `applicable_scale` (list of Fiscal_math.ScaleBracket), `scale_applies` (boolean), `single_tax_rate` (decimal), `single_tax_rate_applies` (boolean)
+
+### `Lis_taxable_base` — `src/lis/2026/lis_taxable_base.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LisAccountingImputation`**
+
+- entradas: `expense_amount` (money), `expense_recorded_in_profit_and_loss_account` (boolean), `freely_or_accelerated_depreciable_asset` (boolean), `reversal_amount` (money), `reversal_of_non_deductible_expense` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `deductible_expense` (money), `imputable_reversal_income` (money)
+
+**`LisDeferredInstalmentCreditImpairment`**
+
+- entradas: `impairment_loss_amount` (money), `income_not_yet_integrated` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `deductible_impairment_loss` (money)
+
+**`LisDeferredPriceOperation`**
+
+- entradas: `accrual_date` (date), `collected_instalments` (list of money), `entity_applies_accrual_criterion` (boolean), `last_or_only_instalment_due_date` (date), `total_consideration` (money)
+- internos: `collected_share` (decimal), `deferred_price_period_exceeds_one_year` (boolean)
+- sub-scopes: —
+- salidas: `deferral_applies` (boolean), `imputable_income` (money)
+
+**`LisTaxableBase`**
+
+- entradas: `accounting_result` (money), `prior_period_loss_offset` (money), `tax_adjustments` (list of LisTaxAdjustment)
+- internos: `income_before_loss_offset` (money)
+- sub-scopes: —
+- salidas: `taxable_base` (money)
+
+#### Estructuras
+
+**`LisTaxAdjustment`**
+
+- datos: `adjustment_amount` (money)
+
+### `Lis_value_corrections` — `src/lis/2026/lis_value_corrections.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LisAssetImpairmentDeduction`**
+
+- entradas: `article_21_1_a_requirement_met` (boolean), `article_21_1_b_requirement_met` (boolean), `asset_impairment_loss_amount` (money), `participation_in_non_resident_entity` (boolean), `relates_to_debt_securities` (boolean), `relates_to_equity_instruments` (boolean), `relates_to_intangible_assets_including_goodwill` (boolean), `relates_to_property_plant_equipment_or_investment_property` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `deductible_asset_impairment_loss` (money), `non_deductible_asset_impairment_loss` (money)
+
+**`LisConstantPercentageDepreciation`**
+
+- entradas: `amortisation_years` (integer), `asset_is_building_furniture_or_fixtures` (boolean)
+- internos: `constant_percentage` (decimal), `weighting_factor` (decimal)
+- sub-scopes: —
+- salidas: `constant_amortisation_percentage` (decimal), `constant_percentage_applicable` (boolean)
+
+**`LisCreditImpairmentDeduction`**
+
+- entradas: `accrual_date` (date), `credit_owed_by_public_law_entity` (boolean), `credit_owed_by_related_party` (boolean), `credit_subject_to_arbitral_or_judicial_proceedings` (boolean), `debtor_declared_in_insolvency_proceedings` (boolean), `debtor_prosecuted_for_asset_concealment` (boolean), `due_date` (date), `global_estimate_of_insolvency_risk` (boolean), `impairment_loss_amount` (money), `obligations_claimed_judicially_or_in_litigation` (boolean), `related_party_liquidation_phase_opened` (boolean)
+- internos: `circumstance_concurring` (boolean), `six_month_period_elapsed` (boolean)
+- sub-scopes: —
+- salidas: `deductible_impairment_loss` (money), `non_deductible_impairment_loss` (money)
+
+**`LisFreeDepreciation`**
+
+- entradas: `investment_in_new_assets` (money), `new_asset_unit_value` (money), `tax_period_days` (integer)
+- internos: `free_depreciation_period_limit` (money)
+- sub-scopes: —
+- salidas: `deductible_free_depreciation` (money)
+
+**`LisIntangibleDepreciationLimit`**
+
+- entradas: `intangible_or_goodwill_amount` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `annual_depreciation_limit` (money)
+
+**`LisStraightLineDepreciation`**
+
+- entradas: `asset_class` (LisDepreciationAssetClass), `asset_value` (money)
+- internos: `maximum_amortisation_years` (integer), `maximum_linear_coefficient` (decimal)
+- sub-scopes: —
+- salidas: `maximum_linear_depreciation` (money)
+
+**`LisSumOfDigitsDepreciation`**
+
+- entradas: `amortisation_years` (integer), `asset_is_building_furniture_or_fixtures` (boolean)
+- internos: `sum_of_digits` (integer)
+- sub-scopes: —
+- salidas: `first_year_depreciation_share` (decimal), `sum_of_digits_applicable` (boolean)
+
+#### Enumeraciones
+
+**`LisDepreciationAssetClass`**
+
+- variantes: `CivilWorksGeneral`, `Pavements`, `MiningInfrastructureAndWorks`, `HydroelectricPowerPlants`, `NuclearPowerPlants`, `CoalPowerPlants`, `RenewablePowerPlants`, `OtherPowerPlants`, `IndustrialBuildings`, `LandExclusivelyForSlagHeaps`, `WarehousesAndDeposits`, `CommercialAdministrativeServiceBuildingsAndDwellings`, `SubstationsTransmissionAndDistributionNetworks`, `Cables`, `OtherInstallations`, `Machinery`, `MedicalAndSimilarEquipment`, `LocomotivesWagonsAndTractionEquipment`, `ShipsAndAircraft`, `InternalTransportElements`, `ExternalTransportElements`, `Lorries`, `Furniture`, `Linen`, `Glassware`, `Tools`, `MouldsMatricesAndModels`, `OtherFixtures`, `ElectronicEquipment`, `DataProcessingEquipment`, `ComputerSystemsAndPrograms`, `CinematographicPhonographicVideoAndAudiovisualProductions`, `OtherElements`
+
+### `Lsc_director_remuneration` — `src/lsc/2026/lsc_director_remuneration.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LscDirectorRemunerationMaximum`**
+
+- entradas: `annual_maximum_approved_by_general_meeting` (money), `directors_remuneration` (list of LscDirectorRemunerationItem)
+- internos: `excess_over_approved_maximum` (money), `total_remuneration_of_the_board` (money)
+- sub-scopes: —
+- salidas: `excess_remuneration` (money), `remuneration_within_approved_maximum` (boolean), `total_annual_remuneration` (money)
+
+**`LscDirectorRemunerationRegime`**
+
+- entradas: `remuneration_system_set_in_bylaws` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `office_is_gratuitous` (boolean)
+
+**`LscExecutiveDirectorContract`**
+
+- entradas: `all_concepts_provided_in_contract` (boolean), `amount_provided_in_contract` (money), `contract_approved_by_the_board` (boolean), `executive_functions_remuneration` (money)
+- internos: `non_contractual_amount` (money)
+- sub-scopes: —
+- salidas: `non_contractual_remuneration` (money), `payable_executive_remuneration` (money)
+
+#### Estructuras
+
+**`LscDirectorRemunerationItem`**
+
+- datos: `amount` (money), `concept` (LscDirectorRemunerationConcept)
+
+#### Enumeraciones
+
+**`LscDirectorRemunerationConcept`**
+
+- variantes: `FixedAllowance`, `AttendanceFees`, `ProfitParticipation`, `VariableRemunerationWithIndicators`, `SharesOrShareLinkedRemuneration`, `SeveranceIndemnities`, `SavingsOrPensionSchemes`
+
+### `Lsc_dividend_distribution` — `src/lsc/2026/lsc_dividend_distribution.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LscDividendDistribution`**
+
+- entradas: `distributed_amount` (money), `is_limited_liability_company` (boolean), `partner_paid_in_share` (decimal), `partner_share_in_share_capital` (decimal)
+- internos: `partner_share` (decimal)
+- sub-scopes: —
+- salidas: `partner_dividend` (money)
+
+**`LscDividendDistributionLimit`**
+
+- entradas: `freely_disposable_reserves` (money), `legal_reserve_endowment` (money), `net_assets` (money), `prior_years_losses` (money), `profit_directly_recognised_in_net_assets` (money), `profit_of_the_year` (money), `share_capital` (money)
+- internos: `distributable_reserves_and_profit` (money), `net_assets_room_for_distribution` (money), `profit_after_legal_reserve` (money)
+- sub-scopes: —
+- salidas: `distributable_profit` (money), `net_assets_after_distribution` (money), `profit_applied_to_prior_years_losses` (money)
+
+**`LscResearchAndDevelopmentDistributionLimit`**
+
+- entradas: `available_reserves` (money), `research_and_development_assets` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `available_reserves_required` (money), `distribution_permitted` (boolean)
+
+### `Lsc_interim_dividend` — `src/lsc/2026/lsc_interim_dividend.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LscInterimDividendMaximum`**
+
+- entradas: `estimated_tax_payable` (money), `mandatory_reserve_endowment` (money), `prior_years_losses` (money), `results_since_last_financial_year_end` (money)
+- internos: `amounts_deductible_from_results` (money)
+- sub-scopes: —
+- salidas: `interim_dividend_maximum` (money)
+
+**`LscInterimDividendRequirement`**
+
+- entradas: `agreed_by_general_meeting_or_directors` (boolean), `interim_dividend_amount` (money), `interim_dividend_maximum` (money), `sufficient_liquidity_statement` (boolean)
+- internos: `excess_over_maximum` (money)
+- sub-scopes: —
+- salidas: `interim_dividend_admissible` (boolean), `interim_dividend_excess` (money)
+
+### `Lsc_legal_reserve` — `src/lsc/2026/lsc_legal_reserve.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LscLegalReserveAfterCapitalReduction`**
+
+- entradas: `legal_reserve_balance` (money), `new_share_capital` (money)
+- internos: `required_legal_reserve` (money)
+- sub-scopes: —
+- salidas: `legal_reserve_condition_met` (boolean), `legal_reserve_required_after_reduction` (money)
+
+**`LscLegalReserveAvailability`**
+
+- entradas: `available_reserves` (money), `legal_reserve_balance` (money), `losses_to_be_offset` (money), `share_capital` (money)
+- internos: `available_reserves_shortfall` (money), `reserve_ceiling` (money)
+- sub-scopes: —
+- salidas: `available_reserves_required` (money), `legal_reserve_usable_for_losses` (money), `legal_reserve_within_ceiling` (boolean)
+
+**`LscLegalReserveEndowment`**
+
+- entradas: `legal_reserve_balance` (money), `profit_of_the_year` (money), `share_capital` (money)
+- internos: `reserve_amount_missing_from_ceiling` (money), `reserve_ceiling` (money)
+- sub-scopes: —
+- salidas: `legal_reserve_ceiling` (money), `legal_reserve_endowment` (money), `legal_reserve_reaches_ceiling` (boolean)
+
+### `Lsc_losses_and_dissolution` — `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LscDissolutionByCapitalBelowLegalMinimum`**
+
+- entradas: `consequence_of_legal_compliance` (boolean), `minimum_share_capital` (money), `share_capital` (money)
+- internos: `capital_below_legal_minimum` (boolean)
+- sub-scopes: —
+- salidas: `dissolution_by_capital_below_minimum_due` (boolean)
+
+**`LscDissolutionByLosses`**
+
+- entradas: `capital_modified_to_sufficient_amount` (boolean), `insolvency_proceedings_applicable` (boolean), `net_assets` (money), `share_capital` (money)
+- internos: `net_assets_below_half` (boolean)
+- sub-scopes: —
+- salidas: `dissolution_by_losses_due` (boolean), `dissolution_threshold` (money)
+
+**`LscMandatoryCapitalReduction`**
+
+- entradas: `financial_year_elapsed_without_recovery` (boolean), `is_public_limited_company` (boolean), `net_assets` (money), `share_capital` (money)
+- internos: `net_assets_below_two_thirds` (boolean)
+- sub-scopes: —
+- salidas: `mandatory_capital_reduction_due` (boolean), `mandatory_reduction_threshold` (money)
+
+### `Lsc_minimum_capital` — `src/lsc/2026/lsc_minimum_capital.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LscCapitalBelowLegalMinimum`**
+
+- entradas: `consequence_of_legal_compliance` (boolean), `minimum_share_capital` (money), `subscribed_capital` (money)
+- internos: —
+- sub-scopes: —
+- salidas: `capital_below_legal_minimum` (boolean)
+
+**`LscMinimumShareCapital`**
+
+- entradas: `is_limited_liability_company` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `minimum_share_capital` (money)
+
+**`LscSubMinimumCapitalRules`**
+
+- entradas: `equity_insufficient_to_meet_social_obligations` (boolean), `is_limited_liability_company` (boolean), `legal_reserve_balance` (money), `profit_of_the_year` (money), `share_capital` (money)
+- internos: `reserve_amount_missing_from_threshold` (money), `rules_apply` (boolean), `sub_minimum_capital_threshold` (money)
+- sub-scopes: —
+- salidas: `mandatory_reserve_endowment` (money), `partners_solidary_liability_amount` (money), `sub_minimum_capital_rules_apply` (boolean)
+
+### `Lsc_own_shares` — `src/lsc/2026/lsc_own_shares.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LscLimitedLiabilityOwnSharesAcquisition`**
+
+- entradas: `acquisition_case` (LscOwnSharesAcquisitionCase), `authorised_by_general_meeting` (boolean), `charged_to_profits_or_freely_disposable_reserves` (boolean), `separated_excluded_or_restricted_shareholding` (boolean)
+- internos: `case_requirements_met` (boolean)
+- sub-scopes: —
+- salidas: `acquisition_null` (boolean), `acquisition_permitted` (boolean)
+
+**`LscOwnSharesAuthorisationDuration`**
+
+- entradas: `acquisition_date` (date), `authorisation_date` (date)
+- internos: —
+- sub-scopes: —
+- salidas: `acquisition_within_authorisation` (boolean), `authorisation_end_date` (date)
+
+**`LscOwnSharesIndisposableReserve`**
+
+- entradas: `parent_shares_amount_in_assets` (money), `shares_still_held` (boolean)
+- internos: —
+- sub-scopes: —
+- salidas: `indisposable_reserve_amount` (money)
+
+**`LscPublicLimitedOwnSharesLimit`**
+
+- entradas: `acquired_own_shares_nominal_value` (money), `equity_recognised_in_annual_accounts` (money), `group_own_shares_nominal_value` (money), `legal_and_statutory_indisposable_reserves` (money), `nominal_and_share_premium_recorded_as_liability` (money), `prior_own_shares_nominal_value` (money), `profit_directly_recognised_in_equity` (money), `share_capital` (money), `uncalled_subscribed_capital` (money)
+- internos: `net_assets_condition_met` (boolean), `own_shares_percentage` (decimal)
+- sub-scopes: —
+- salidas: `net_assets_condition_met_for_acquisition` (boolean), `net_assets_for_acquisition` (money), `own_shares_acquisition_permitted` (boolean), `own_shares_nominal_limit` (money)
+
+#### Enumeraciones
+
+**`LscOwnSharesAcquisitionCase`**
+
+- variantes: `UniversalPatrimonyGratuitousTitleOrJudicialAward`, `CapitalReductionAgreementExecution`, `AcquisitionUnderArticle109_3`, `AuthorisedByGeneralMeetingAgainstProfitsOrFreeReserves`
+
+### `Lsc_profit_sharing_remuneration` — `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md`
+
+Dependencias: `Fiscal_types`
+
+#### Scopes
+
+**`LscDirectorProfitSharingAmount`**
+
+- entradas: `distributable_profit` (money), `is_limited_liability_company` (boolean), `legal_reserve_endowment` (money), `nominal_share_value` (money), `percentage_applicable` (decimal), `statutory_preferential_dividend_percentage` (decimal), `statutory_reserve_endowment` (money)
+- internos: `priority_dividend_percentage` (decimal), `profit_available_for_sharing` (money)
+- sub-scopes: —
+- salidas: `priority_dividend_amount` (money), `profit_sharing_amount` (money)
+
+**`LscDirectorProfitSharingPercentage`**
+
+- entradas: `general_meeting_percentage` (decimal), `is_limited_liability_company` (boolean), `statutory_maximum_percentage` (decimal)
+- internos: `applicable_percentage` (decimal)
+- sub-scopes: —
+- salidas: `percentage_applicable` (decimal), `statutory_maximum_exceeded` (boolean)
+
+**`LscShareBasedDirectorRemuneration`**
+
+- entradas: `general_meeting_agreement` (boolean), `maximum_shares_agreed` (integer), `share_based_remuneration_set_in_bylaws` (boolean), `shares_assigned_in_the_year` (integer)
+- internos: `shares_exceeding_agreed_maximum` (integer)
+- sub-scopes: —
+- salidas: `share_based_remuneration_applicable` (boolean), `shares_exceeding_agreement` (integer)
 
 ## 3. Índice alfabético
 
@@ -6737,6 +9139,17 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `GaliciaGrossTax` | scope | `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` |
 | `GaliciaHighSpeedInternetDeduction` | scope | `Galicia_assistance_and_internet_deductions` | `src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md` |
 | `GaliciaHistoricCentreRehabilitationDeduction` | scope | `Galicia_heritage_and_village_deductions` | `src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md` |
+| `GaliciaIsdAgrarianExploitationReduction` | scope | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` |
+| `GaliciaIsdDonationReductionRules` | scope | `Galicia_isd_donation_reduction_rules` | `src/ccaa/2026/galicia/galicia_isd_donation_reduction_rules.catala_en.md` |
+| `GaliciaIsdDonationTaxLiability` | scope | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` |
+| `GaliciaIsdFamilyBusinessReduction` | scope | `Galicia_isd_home_and_family_business_reductions` | `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md` |
+| `GaliciaIsdFirstHomeDonationReduction` | scope | `Galicia_isd_home_and_family_business_reductions` | `src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md` |
+| `GaliciaIsdForestLandReduction` | scope | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` |
+| `GaliciaIsdMultiplierCoefficient` | scope | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` |
+| `GaliciaIsdNewBusinessReduction` | scope | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` |
+| `GaliciaIsdRuralLandReduction` | scope | `Galicia_isd_agrarian_and_forest_reductions` | `src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md` |
+| `GaliciaIsdTariff` | scope | `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` |
+| `GaliciaIsdWildfireRepairReduction` | scope | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` |
 | `GaliciaMinimumAllocation` | scope | `Galicia_scale` | `src/ccaa/2026/galicia/galicia_scale.catala_en.md` |
 | `GaliciaModelVillageHousingDeduction` | scope | `Galicia_heritage_and_village_deductions` | `src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md` |
 | `GaliciaNewCompanyFinancingDeduction` | scope | `Galicia_new_company_deductions` | `src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md` |
@@ -6763,6 +9176,128 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `IncomeAttributionRegime` | scope | `Imputed_income` | `src/lirpf/2026/imputed_income.catala_en.md` |
 | `InternationalDoubleTaxation` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `IrregularWorkReduction` | scope | `Employment_gross` | `src/lirpf/2026/employment_gross.catala_en.md` |
+| `IsdDonationAssetValue` | scope | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` |
+| `IsdDonationDeductibleAmounts` | scope | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` |
+| `IsdDonationReduction` | structure | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` |
+| `IsdDonationTaxableBase` | scope | `Isd_donation_taxable_base` | `src/isd/2026/isd_donation_taxable_base.catala_en.md` |
+| `IsdDonationTaxableBaseReductions` | scope | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` |
+| `IsdDonationTaxableEvent` | scope | `Isd_transfer_and_taxable_event` | `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` |
+| `IsdDonationTaxpayer` | scope | `Isd_donation_taxpayer` | `src/isd/2026/isd_donation_taxpayer.catala_en.md` |
+| `IsdDonationTaxpayerKind` | enumeration | `Isd_donation_taxpayer` | `src/isd/2026/isd_donation_taxpayer.catala_en.md` |
+| `IsdFamilyBusinessDonationReduction` | scope | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` |
+| `IsdHistoricalHeritageDonationReduction` | scope | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` |
+| `IsdMadridCashDonationReduction` | scope | `Isd_madrid_cash_donation_reduction` | `src/ccaa/2026/madrid/isd_madrid_cash_donation_reduction.catala_en.md` |
+| `IsdMadridDonationTaxLiability` | scope | `Isd_madrid_donation_bonification_and_liability` | `src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md` |
+| `IsdMadridInterVivosBonification` | scope | `Isd_madrid_donation_bonification_and_liability` | `src/ccaa/2026/madrid/isd_madrid_donation_bonification_and_liability.catala_en.md` |
+| `IsdMadridInterVivosBusinessReduction` | scope | `Isd_madrid_inter_vivos_business_reductions` | `src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md` |
+| `IsdMadridInterVivosShareholdingReduction` | scope | `Isd_madrid_inter_vivos_business_reductions` | `src/ccaa/2026/madrid/isd_madrid_inter_vivos_business_reductions.catala_en.md` |
+| `IsdMadridMultiplierCoefficient` | scope | `Isd_madrid_tariff_and_coefficient` | `src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md` |
+| `IsdMadridRelationshipAssimilation` | scope | `Isd_madrid_relationship_assimilation` | `src/ccaa/2026/madrid/isd_madrid_relationship_assimilation.catala_en.md` |
+| `IsdMadridTariff` | scope | `Isd_madrid_tariff_and_coefficient` | `src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md` |
+| `IsdMultiplierCoefficient` | scope | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` |
+| `IsdReductionOrigin` | enumeration | `Isd_donation_reductions` | `src/isd/2026/isd_donation_reductions.catala_en.md` |
+| `IsdRelationshipGroup` | enumeration | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` |
+| `IsdStateTariff` | scope | `Isd_state_tariff_and_tax` | `src/isd/2026/isd_state_tariff_and_tax.catala_en.md` |
+| `IsdTransferClassification` | scope | `Isd_transfer_and_taxable_event` | `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` |
+| `IsdTransferNature` | enumeration | `Isd_transfer_and_taxable_event` | `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` |
+| `IvaActivityAllocationDeduction` | scope | `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` |
+| `IvaAffectationDeduction` | scope | `Iva_deduction_limits` | `src/iva/2026/iva_deduction_limits.catala_en.md` |
+| `IvaAgricultureApplicability` | scope | `Iva_agriculture_scope` | `src/iva/2026/iva_agriculture_scope.catala_en.md` |
+| `IvaAgricultureCompensation` | scope | `Iva_agriculture_compensation` | `src/iva/2026/iva_agriculture_compensation.catala_en.md` |
+| `IvaAgricultureCompensationClass` | enumeration | `Iva_agriculture_compensation` | `src/iva/2026/iva_agriculture_compensation.catala_en.md` |
+| `IvaAgricultureCompensationRefund` | scope | `Iva_agriculture_compensation` | `src/iva/2026/iva_agriculture_compensation.catala_en.md` |
+| `IvaAgricultureCompensationRefundObligor` | enumeration | `Iva_agriculture_compensation` | `src/iva/2026/iva_agriculture_compensation.catala_en.md` |
+| `IvaAgricultureExclusionCause` | enumeration | `Iva_agriculture_scope` | `src/iva/2026/iva_agriculture_scope.catala_en.md` |
+| `IvaAgricultureNonEligibleActivity` | enumeration | `Iva_agriculture_scope` | `src/iva/2026/iva_agriculture_scope.catala_en.md` |
+| `IvaAgricultureObjectiveScope` | scope | `Iva_agriculture_scope` | `src/iva/2026/iva_agriculture_scope.catala_en.md` |
+| `IvaBaseModificationExclusion` | scope | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` |
+| `IvaBaseReduction` | scope | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` |
+| `IvaCashBasisAccrual` | scope | `Iva_cash_basis_accrual` | `src/iva/2026/iva_cash_basis_accrual.catala_en.md` |
+| `IvaCashBasisApplicability` | scope | `Iva_cash_basis_scope` | `src/iva/2026/iva_cash_basis_scope.catala_en.md` |
+| `IvaCashBasisDeduction` | scope | `Iva_cash_basis_accrual` | `src/iva/2026/iva_cash_basis_accrual.catala_en.md` |
+| `IvaCashBasisExclusionCause` | enumeration | `Iva_cash_basis_scope` | `src/iva/2026/iva_cash_basis_scope.catala_en.md` |
+| `IvaCashBasisInsolvency` | scope | `Iva_cash_basis_accrual` | `src/iva/2026/iva_cash_basis_accrual.catala_en.md` |
+| `IvaCashBasisObjectiveScope` | scope | `Iva_cash_basis_scope` | `src/iva/2026/iva_cash_basis_scope.catala_en.md` |
+| `IvaCashBasisOperationExclusion` | enumeration | `Iva_cash_basis_scope` | `src/iva/2026/iva_cash_basis_scope.catala_en.md` |
+| `IvaCashBasisRecipientDeduction` | scope | `Iva_cash_basis_accrual` | `src/iva/2026/iva_cash_basis_accrual.catala_en.md` |
+| `IvaCommissionBase` | scope | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` |
+| `IvaCommissionOperationClass` | enumeration | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` |
+| `IvaDeductibleQuotaOrigin` | enumeration | `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` |
+| `IvaDeductionAccrual` | scope | `Iva_deduction_requirements` | `src/iva/2026/iva_deduction_requirements.catala_en.md` |
+| `IvaDeductionAccrualRule` | enumeration | `Iva_deduction_requirements` | `src/iva/2026/iva_deduction_requirements.catala_en.md` |
+| `IvaDeductionCap` | scope | `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` |
+| `IvaDeductionExerciseDeadline` | scope | `Iva_deduction_exercise` | `src/iva/2026/iva_deduction_exercise.catala_en.md` |
+| `IvaDeductionFormalRequirements` | scope | `Iva_deduction_requirements` | `src/iva/2026/iva_deduction_requirements.catala_en.md` |
+| `IvaDeductionRight` | scope | `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` |
+| `IvaDeductionSupportingDocumentClass` | enumeration | `Iva_deduction_requirements` | `src/iva/2026/iva_deduction_requirements.catala_en.md` |
+| `IvaDeductionTaxpayerRequirement` | scope | `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` |
+| `IvaDefinitiveProrrataAndRegularisation` | scope | `Iva_prorrata_special` | `src/iva/2026/iva_prorrata_special.catala_en.md` |
+| `IvaDestinationOperationClass` | enumeration | `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` |
+| `IvaDestinationOperationDeduction` | scope | `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` |
+| `IvaDestinationRectification` | scope | `Iva_deduction_exercise` | `src/iva/2026/iva_deduction_exercise.catala_en.md` |
+| `IvaExcessCompensation` | scope | `Iva_deduction_exercise` | `src/iva/2026/iva_deduction_exercise.catala_en.md` |
+| `IvaForeignCurrencyBase` | scope | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` |
+| `IvaGeneralProrrataPercentage` | scope | `Iva_prorrata_general` | `src/iva/2026/iva_prorrata_general.catala_en.md` |
+| `IvaInsolvencyBaseReduction` | scope | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` |
+| `IvaInsolvencyConclusionGround` | enumeration | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` |
+| `IvaInsolvencyPeriodSettlement` | scope | `Iva_period_settlement` | `src/iva/2026/iva_period_settlement.catala_en.md` |
+| `IvaInterruptedActivityProrrata` | scope | `Iva_prorrata_special` | `src/iva/2026/iva_prorrata_special.catala_en.md` |
+| `IvaInvestmentGoldSuppliedBase` | scope | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` |
+| `IvaInvestmentGoodConcept` | scope | `Iva_investment_goods_regularisation` | `src/iva/2026/iva_investment_goods_regularisation.catala_en.md` |
+| `IvaInvestmentGoodsAffectationDeduction` | scope | `Iva_deduction_limits` | `src/iva/2026/iva_deduction_limits.catala_en.md` |
+| `IvaInvestmentGoodsDeliveryExclusion` | scope | `Iva_investment_goods_delivery` | `src/iva/2026/iva_investment_goods_delivery.catala_en.md` |
+| `IvaInvestmentGoodsDeliveryRegularisation` | scope | `Iva_investment_goods_delivery` | `src/iva/2026/iva_investment_goods_delivery.catala_en.md` |
+| `IvaInvestmentGoodsRegularisationAmount` | scope | `Iva_investment_goods_regularisation` | `src/iva/2026/iva_investment_goods_regularisation.catala_en.md` |
+| `IvaInvestmentGoodsRegularisationExclusion` | scope | `Iva_investment_goods_regularisation` | `src/iva/2026/iva_investment_goods_regularisation.catala_en.md` |
+| `IvaInvestmentGoodsRegularisationTrigger` | scope | `Iva_investment_goods_regularisation` | `src/iva/2026/iva_investment_goods_regularisation.catala_en.md` |
+| `IvaInvestmentGoodsRegularisationYears` | scope | `Iva_investment_goods_regularisation` | `src/iva/2026/iva_investment_goods_regularisation.catala_en.md` |
+| `IvaLinkedPartyBase` | scope | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` |
+| `IvaMixedOperationSplit` | scope | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` |
+| `IvaNonAffectationClass` | enumeration | `Iva_deduction_limits` | `src/iva/2026/iva_deduction_limits.catala_en.md` |
+| `IvaNonDeductibleExpenseClass` | enumeration | `Iva_deduction_limits` | `src/iva/2026/iva_deduction_limits.catala_en.md` |
+| `IvaNonDeductibleExpenses` | scope | `Iva_deduction_limits` | `src/iva/2026/iva_deduction_limits.catala_en.md` |
+| `IvaNonInvestmentGoodClass` | enumeration | `Iva_investment_goods_regularisation` | `src/iva/2026/iva_investment_goods_regularisation.catala_en.md` |
+| `IvaNonMonetaryConsideration` | scope | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` |
+| `IvaOccasionalTransportDeduction` | scope | `Iva_deduction_right` | `src/iva/2026/iva_deduction_right.catala_en.md` |
+| `IvaOperationQualification` | enumeration | `Iva_tax_rate` | `src/iva/2026/iva_tax_rate.catala_en.md` |
+| `IvaPeriodSettlement` | scope | `Iva_period_settlement` | `src/iva/2026/iva_period_settlement.catala_en.md` |
+| `IvaProrrataApplicability` | scope | `Iva_prorrata_general` | `src/iva/2026/iva_prorrata_general.catala_en.md` |
+| `IvaProrrataClass` | scope | `Iva_prorrata_general` | `src/iva/2026/iva_prorrata_general.catala_en.md` |
+| `IvaProrrataDeductionAmount` | scope | `Iva_prorrata_general` | `src/iva/2026/iva_prorrata_general.catala_en.md` |
+| `IvaProvisionalProrrataPercentage` | scope | `Iva_prorrata_special` | `src/iva/2026/iva_prorrata_special.catala_en.md` |
+| `IvaProvisionalTaxableBase` | scope | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` |
+| `IvaRefundAdministrationDeadline` | scope | `Iva_refund` | `src/iva/2026/iva_refund.catala_en.md` |
+| `IvaRefundOfCreditBalance` | scope | `Iva_refund` | `src/iva/2026/iva_refund.catala_en.md` |
+| `IvaRegularisationLiquidationPeriod` | enumeration | `Iva_investment_goods_regularisation` | `src/iva/2026/iva_investment_goods_regularisation.catala_en.md` |
+| `IvaRetailSurchargeAmount` | scope | `Iva_retail_surcharge_rate` | `src/iva/2026/iva_retail_surcharge_rate.catala_en.md` |
+| `IvaRetailSurchargeExcludedProductClass` | enumeration | `Iva_retail_surcharge_subjection` | `src/iva/2026/iva_retail_surcharge_subjection.catala_en.md` |
+| `IvaRetailSurchargeOperationClass` | enumeration | `Iva_retail_surcharge_subjection` | `src/iva/2026/iva_retail_surcharge_subjection.catala_en.md` |
+| `IvaRetailSurchargeRate` | scope | `Iva_retail_surcharge_rate` | `src/iva/2026/iva_retail_surcharge_rate.catala_en.md` |
+| `IvaRetailSurchargeRateClass` | enumeration | `Iva_retail_surcharge_rate` | `src/iva/2026/iva_retail_surcharge_rate.catala_en.md` |
+| `IvaRetailSurchargeSubjection` | scope | `Iva_retail_surcharge_subjection` | `src/iva/2026/iva_retail_surcharge_subjection.catala_en.md` |
+| `IvaRetailTraderCondition` | scope | `Iva_retail_trader` | `src/iva/2026/iva_retail_trader.catala_en.md` |
+| `IvaRetailTraderExclusionCause` | enumeration | `Iva_retail_trader` | `src/iva/2026/iva_retail_trader.catala_en.md` |
+| `IvaSelfConsumptionBase` | scope | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` |
+| `IvaSelfConsumptionClass` | enumeration | `Iva_base_special_rules` | `src/iva/2026/iva_base_special_rules.catala_en.md` |
+| `IvaSettlementFilingDeadline` | scope | `Iva_period_settlement` | `src/iva/2026/iva_period_settlement.catala_en.md` |
+| `IvaSettlementObligations` | scope | `Iva_period_settlement` | `src/iva/2026/iva_period_settlement.catala_en.md` |
+| `IvaSettlementPeriod` | scope | `Iva_period_settlement` | `src/iva/2026/iva_period_settlement.catala_en.md` |
+| `IvaSettlementPeriodClass` | enumeration | `Iva_period_settlement` | `src/iva/2026/iva_period_settlement.catala_en.md` |
+| `IvaSimplifiedAnnualSettlement` | scope | `Iva_simplified_settlement` | `src/iva/2026/iva_simplified_settlement.catala_en.md` |
+| `IvaSimplifiedApplicability` | scope | `Iva_simplified_scope` | `src/iva/2026/iva_simplified_scope.catala_en.md` |
+| `IvaSimplifiedExclusionCause` | enumeration | `Iva_simplified_scope` | `src/iva/2026/iva_simplified_scope.catala_en.md` |
+| `IvaSimplifiedInstalmentPayments` | scope | `Iva_simplified_settlement` | `src/iva/2026/iva_simplified_settlement.catala_en.md` |
+| `IvaSpecialProrrataDeduction` | scope | `Iva_prorrata_special` | `src/iva/2026/iva_prorrata_special.catala_en.md` |
+| `IvaSupportedQuotaTiming` | scope | `Iva_deduction_exercise` | `src/iva/2026/iva_deduction_exercise.catala_en.md` |
+| `IvaTaxAmount` | scope | `Iva_tax_rate` | `src/iva/2026/iva_tax_rate.catala_en.md` |
+| `IvaTaxRate` | scope | `Iva_tax_rate` | `src/iva/2026/iva_tax_rate.catala_en.md` |
+| `IvaTaxRateClass` | enumeration | `Iva_tax_rate` | `src/iva/2026/iva_tax_rate.catala_en.md` |
+| `IvaTaxableBase` | scope | `Iva_taxable_base` | `src/iva/2026/iva_taxable_base.catala_en.md` |
+| `IvaTaxableEvent` | scope | `Iva_tax_rate` | `src/iva/2026/iva_tax_rate.catala_en.md` |
+| `IvaTreasuryCreditOnModification` | scope | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` |
+| `IvaUncollectibleCreditReduction` | scope | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` |
+| `IvaUncollectibleCreditTerm` | enumeration | `Iva_base_modification` | `src/iva/2026/iva_base_modification.catala_en.md` |
+| `IvaVehicleClass` | enumeration | `Iva_deduction_limits` | `src/iva/2026/iva_deduction_limits.catala_en.md` |
 | `JointFilingReduction` | scope | `Joint_filing` | `src/lirpf/2026/joint_filing.catala_en.md` |
 | `LaRiojaAgrarianFeesDeduction` | scope | `LaRioja_agrarian_and_celiac_deductions` | `src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md` |
 | `LaRiojaAuthorsCulturalGoodsDonationDeduction` | scope | `LaRioja_patronage_and_heritage_deductions` | `src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md` |
@@ -6810,6 +9345,111 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `LargeFamilyAndDisabilityDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `LargeFamilyDeduction` | scope | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
 | `LargeFamilySituation` | structure | `Differential_deductions` | `src/lirpf/2026/differential_deductions.catala_en.md` |
+| `LgtAdministrationDelay` | structure | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` |
+| `LgtAdministrationDelayKind` | enumeration | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` |
+| `LgtAssessmentLiquidationDeadline` | scope | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` |
+| `LgtCompensationCheckPeriod` | scope | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` |
+| `LgtConflictPenaltySituation` | enumeration | `Lgt_penalty_norm_conflict` | `src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md` |
+| `LgtDefaultInterestAccrual` | scope | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` |
+| `LgtDefaultInterestAmount` | scope | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` |
+| `LgtDefaultInterestNewLiquidation` | scope | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` |
+| `LgtDefaultInterestPeriod` | scope | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` |
+| `LgtDefaultInterestRate` | scope | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` |
+| `LgtDefaultInterestTrigger` | enumeration | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` |
+| `LgtEnforcementInterestCompatibility` | scope | `Lgt_enforcement_surcharges` | `src/lgt/2026/lgt_enforcement_surcharges.catala_en.md` |
+| `LgtEnforcementSurcharge` | scope | `Lgt_enforcement_surcharges` | `src/lgt/2026/lgt_enforcement_surcharges.catala_en.md` |
+| `LgtEnforcementSurchargeType` | enumeration | `Lgt_enforcement_surcharges` | `src/lgt/2026/lgt_enforcement_surcharges.catala_en.md` |
+| `LgtFraudulentMeans` | scope | `Lgt_penalty_common_rules` | `src/lgt/2026/lgt_penalty_common_rules.catala_en.md` |
+| `LgtImproperItemKind` | enumeration | `Lgt_penalty_improper_requests_and_offsets` | `src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md` |
+| `LgtInfringementClass` | enumeration | `Lgt_penalty_common_rules` | `src/lgt/2026/lgt_penalty_common_rules.catala_en.md` |
+| `LgtInterestRateSegment` | structure | `Lgt_late_payment_interest` | `src/lgt/2026/lgt_late_payment_interest.catala_en.md` |
+| `LgtInterruptiveAct` | structure | `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` |
+| `LgtInterruptiveActKind` | enumeration | `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` |
+| `LgtLateFilingSurcharge` | scope | `Lgt_late_filing_surcharge` | `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md` |
+| `LgtLateFilingSurchargeApplicability` | scope | `Lgt_late_filing_surcharge` | `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md` |
+| `LgtLateFilingSurchargeInterest` | scope | `Lgt_late_filing_surcharge` | `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md` |
+| `LgtLateFilingSurchargeReduction` | scope | `Lgt_late_filing_surcharge` | `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md` |
+| `LgtLateFilingSurchargeWaiver` | scope | `Lgt_late_filing_surcharge` | `src/lgt/2026/lgt_late_filing_surcharge.catala_en.md` |
+| `LgtNormConflictApplication` | scope | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
+| `LgtOcultation` | scope | `Lgt_penalty_common_rules` | `src/lgt/2026/lgt_penalty_common_rules.catala_en.md` |
+| `LgtPenaltyBaseApplication` | scope | `Lgt_penalty_common_rules` | `src/lgt/2026/lgt_penalty_common_rules.catala_en.md` |
+| `LgtPenaltyFailureToPay` | scope | `Lgt_penalty_failure_to_pay` | `src/lgt/2026/lgt_penalty_failure_to_pay.catala_en.md` |
+| `LgtPenaltyGradation` | scope | `Lgt_penalty_gradation_and_reductions` | `src/lgt/2026/lgt_penalty_gradation_and_reductions.catala_en.md` |
+| `LgtPenaltyImproperBenefitRequest` | scope | `Lgt_penalty_improper_requests_and_offsets` | `src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md` |
+| `LgtPenaltyImproperItems` | scope | `Lgt_penalty_improper_requests_and_offsets` | `src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md` |
+| `LgtPenaltyImproperRefundRequest` | scope | `Lgt_penalty_improper_requests_and_offsets` | `src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md` |
+| `LgtPenaltyImproperRefunds` | scope | `Lgt_penalty_assessment_and_refunds` | `src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md` |
+| `LgtPenaltyIncompleteDeclaration` | scope | `Lgt_penalty_assessment_and_refunds` | `src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md` |
+| `LgtPenaltyNormConflict` | scope | `Lgt_penalty_norm_conflict` | `src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md` |
+| `LgtPenaltyReduction` | scope | `Lgt_penalty_gradation_and_reductions` | `src/lgt/2026/lgt_penalty_gradation_and_reductions.catala_en.md` |
+| `LgtPrescribedRight` | enumeration | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` |
+| `LgtPrescriptionInterruption` | scope | `Lgt_prescription_interruption` | `src/lgt/2026/lgt_prescription_interruption.catala_en.md` |
+| `LgtPrescriptionPeriod` | scope | `Lgt_prescription_periods` | `src/lgt/2026/lgt_prescription_periods.catala_en.md` |
+| `LgtPrescriptionStartDate` | scope | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` |
+| `LgtPrescriptionStartRule` | enumeration | `Lgt_prescription_computation` | `src/lgt/2026/lgt_prescription_computation.catala_en.md` |
+| `LgtQualification` | scope | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
+| `LgtSelfAssessmentDeadline` | scope | `Lgt_voluntary_period_deadlines` | `src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md` |
+| `LgtSimulation` | scope | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
+| `LgtTaxationRegime` | enumeration | `Lgt_qualification_abuse_and_simulation` | `src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md` |
+| `LisAccountingImputation` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisAssetImpairmentDeduction` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisCapitalReductionIncome` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
+| `LisConstantPercentageDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisCreditImpairmentDeduction` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisDeferredInstalmentCreditImpairment` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisDeferredPriceOperation` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisDepreciationAssetClass` | enumeration | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisExpenseItem` | structure | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
+| `LisFreeDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisInstalmentPaymentObligation` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |
+| `LisIntangibleDepreciationLimit` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisLossOffset` | scope | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` |
+| `LisMarketValueIncome` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
+| `LisNegativeBaseCarryforward` | structure | `Lis_loss_offset` | `src/lis/2026/lis_loss_offset.catala_en.md` |
+| `LisNetFinancialExpensesDeduction` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
+| `LisNonDeductibleExpenseClass` | enumeration | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
+| `LisNonDeductibleExpenses` | scope | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
+| `LisPeriodInstalmentPayment` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |
+| `LisPriorPeriodInstalmentPayment` | scope | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` |
+| `LisProvisionClass` | enumeration | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` |
+| `LisProvisionDeduction` | scope | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` |
+| `LisRelatedPartyDifferenceAllocation` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
+| `LisRelatedPartyDocumentation` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
+| `LisRelatedPartyProfessionalServices` | scope | `Lis_related_party_transactions` | `src/lis/2026/lis_related_party_transactions.catala_en.md` |
+| `LisSeverancePaymentDeduction` | scope | `Lis_non_deductible_expenses` | `src/lis/2026/lis_non_deductible_expenses.catala_en.md` |
+| `LisStraightLineDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisSumOfDigitsDepreciation` | scope | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` |
+| `LisTaxAdjustment` | structure | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisTaxRate` | scope | `Lis_tax_rate` | `src/lis/2026/lis_tax_rate.catala_en.md` |
+| `LisTaxableBase` | scope | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` |
+| `LisWarrantyProvisionLimit` | scope | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` |
+| `LscCapitalBelowLegalMinimum` | scope | `Lsc_minimum_capital` | `src/lsc/2026/lsc_minimum_capital.catala_en.md` |
+| `LscDirectorProfitSharingAmount` | scope | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` |
+| `LscDirectorProfitSharingPercentage` | scope | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` |
+| `LscDirectorRemunerationConcept` | enumeration | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` |
+| `LscDirectorRemunerationItem` | structure | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` |
+| `LscDirectorRemunerationMaximum` | scope | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` |
+| `LscDirectorRemunerationRegime` | scope | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` |
+| `LscDissolutionByCapitalBelowLegalMinimum` | scope | `Lsc_losses_and_dissolution` | `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md` |
+| `LscDissolutionByLosses` | scope | `Lsc_losses_and_dissolution` | `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md` |
+| `LscDividendDistribution` | scope | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` |
+| `LscDividendDistributionLimit` | scope | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` |
+| `LscExecutiveDirectorContract` | scope | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` |
+| `LscInterimDividendMaximum` | scope | `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` |
+| `LscInterimDividendRequirement` | scope | `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` |
+| `LscLegalReserveAfterCapitalReduction` | scope | `Lsc_legal_reserve` | `src/lsc/2026/lsc_legal_reserve.catala_en.md` |
+| `LscLegalReserveAvailability` | scope | `Lsc_legal_reserve` | `src/lsc/2026/lsc_legal_reserve.catala_en.md` |
+| `LscLegalReserveEndowment` | scope | `Lsc_legal_reserve` | `src/lsc/2026/lsc_legal_reserve.catala_en.md` |
+| `LscLimitedLiabilityOwnSharesAcquisition` | scope | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` |
+| `LscMandatoryCapitalReduction` | scope | `Lsc_losses_and_dissolution` | `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md` |
+| `LscMinimumShareCapital` | scope | `Lsc_minimum_capital` | `src/lsc/2026/lsc_minimum_capital.catala_en.md` |
+| `LscOwnSharesAcquisitionCase` | enumeration | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` |
+| `LscOwnSharesAuthorisationDuration` | scope | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` |
+| `LscOwnSharesIndisposableReserve` | scope | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` |
+| `LscPublicLimitedOwnSharesLimit` | scope | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` |
+| `LscResearchAndDevelopmentDistributionLimit` | scope | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` |
+| `LscShareBasedDirectorRemuneration` | scope | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` |
+| `LscSubMinimumCapitalRules` | scope | `Lsc_minimum_capital` | `src/lsc/2026/lsc_minimum_capital.catala_en.md` |
 | `MadridAscendantsAllowance` | scope | `Madrid_taxpayer_and_ascendants_minimum` | `src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md` |
 | `MadridAscendantsCareDeduction` | scope | `Madrid_ascendants_and_selfemployment_deductions` | `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md` |
 | `MadridBirthOrAdoptionDeduction` | scope | `Madrid_birth_and_adoption_deductions` | `src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md` |
@@ -6904,6 +9544,16 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `Over65AnnuityReinvestment` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `Over65PrimaryResidenceExemption` | scope | `Capital_gains_rules` | `src/lirpf/2026/capital_gains_rules.catala_en.md` |
 | `PensionPlanReductionLimit` | scope | `Tax_base_reductions` | `src/lirpf/2026/tax_base_reductions.catala_en.md` |
+| `PfEconomicActivityClass` | enumeration | `Pf_farming_forestry_and_objective_withholding` | `src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md` |
+| `PfEmploymentPaymentInKindOnAccount` | scope | `Pf_payments_in_kind_on_account` | `src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md` |
+| `PfFarmingForestryAndObjectiveWithholding` | scope | `Pf_farming_forestry_and_objective_withholding` | `src/lirpf/2026/pf_farming_forestry_and_objective_withholding.catala_en.md` |
+| `PfImageRightsAndOtherIncomeWithholding` | scope | `Pf_other_income_withholding` | `src/lirpf/2026/pf_other_income_withholding.catala_en.md` |
+| `PfMovableCapitalPaymentInKindOnAccount` | scope | `Pf_payments_in_kind_on_account` | `src/lirpf/2026/pf_payments_in_kind_on_account.catala_en.md` |
+| `PfObjectiveEstimationInstallment` | scope | `Pf_objective_estimation_installment` | `src/lirpf/2026/pf_objective_estimation_installment.catala_en.md` |
+| `PfPrizesWithholding` | scope | `Pf_other_income_withholding` | `src/lirpf/2026/pf_other_income_withholding.catala_en.md` |
+| `PfProfessionalActivityWithholding` | scope | `Pf_professional_activity_withholding` | `src/lirpf/2026/pf_professional_activity_withholding.catala_en.md` |
+| `PfSubscriptionRightsWithholding` | scope | `Pf_other_income_withholding` | `src/lirpf/2026/pf_other_income_withholding.catala_en.md` |
+| `PfUrbanLeaseWithholding` | scope | `Pf_urban_lease_withholding` | `src/lirpf/2026/pf_urban_lease_withholding.catala_en.md` |
 | `PrimaryResidenceReinvestment` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `PrimaryResidenceTransitionalDeduction` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
 | `ProgressiveScale` | scope | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` |
@@ -6918,6 +9568,32 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 | `ScaleBracket` | structure | `Fiscal_math` | `src/core/fiscal_math.catala_en.md` |
 | `SeveranceExemption` | scope | `Exemptions_and_accrual` | `src/lirpf/2026/exemptions_and_accrual.catala_en.md` |
 | `SimplifiedDirectExpenses` | scope | `Business_direct_estimation` | `src/lirpf/2026/business_direct_estimation.catala_en.md` |
+| `SsContingencyRate` | structure | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` |
+| `SsContributionBaseExclusion` | enumeration | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` |
+| `SsCorporateAutonomoComputableIncome` | scope | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` |
+| `SsCorporateAutonomoContributionFloor` | scope | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` |
+| `SsCorporateAutonomoControlTest` | scope | `Ss_autonomo_societario` | `src/lgss/2026/ss_autonomo_societario.catala_en.md` |
+| `SsExcludedRemuneration` | structure | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` |
+| `SsGeneralRegimeComputableRemuneration` | scope | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` |
+| `SsGeneralRegimeContributionBase` | scope | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` |
+| `SsGeneralRegimeContributionQuota` | scope | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` |
+| `SsGeneralRegimeMinimumContributionBase` | scope | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` |
+| `SsGeneralRegimeVacationSettlement` | scope | `Ss_general_regime_contribution_base` | `src/lgss/2026/ss_general_regime_contribution_base.catala_en.md` |
+| `SsIncomeEstimationMethod` | enumeration | `Ss_reta_computable_income` | `src/lgss/2026/ss_reta_computable_income.catala_en.md` |
+| `SsProfessionalContingenciesRateAdjustment` | scope | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` |
+| `SsReducedQuotaPeriod` | enumeration | `Ss_reta_reduced_quota` | `src/lgss/2026/ss_reta_reduced_quota.catala_en.md` |
+| `SsRetaAnnualRegularisation` | scope | `Ss_reta_annual_regularisation` | `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md` |
+| `SsRetaBracket` | structure | `Ss_reta_contribution` | `src/lgss/2026/ss_reta_contribution.catala_en.md` |
+| `SsRetaComputableIncome` | scope | `Ss_reta_computable_income` | `src/lgss/2026/ss_reta_computable_income.catala_en.md` |
+| `SsRetaContributionBase` | scope | `Ss_reta_contribution` | `src/lgss/2026/ss_reta_contribution.catala_en.md` |
+| `SsRetaContributionBracket` | scope | `Ss_reta_contribution` | `src/lgss/2026/ss_reta_contribution.catala_en.md` |
+| `SsRetaDefinitiveContributionBase` | scope | `Ss_reta_annual_regularisation` | `src/lgss/2026/ss_reta_annual_regularisation.catala_en.md` |
+| `SsRetaGenericExpenseDeduction` | scope | `Ss_reta_computable_income` | `src/lgss/2026/ss_reta_computable_income.catala_en.md` |
+| `SsRetaMonthlyAverageIncome` | scope | `Ss_reta_computable_income` | `src/lgss/2026/ss_reta_computable_income.catala_en.md` |
+| `SsRetaMonthlyQuota` | scope | `Ss_reta_contribution` | `src/lgss/2026/ss_reta_contribution.catala_en.md` |
+| `SsRetaReducedQuota` | scope | `Ss_reta_reduced_quota` | `src/lgss/2026/ss_reta_reduced_quota.catala_en.md` |
+| `SsRetaReducedQuotaEligibility` | scope | `Ss_reta_reduced_quota` | `src/lgss/2026/ss_reta_reduced_quota.catala_en.md` |
+| `SsSocialSecurityContingency` | enumeration | `Ss_contribution_quota` | `src/lgss/2026/ss_contribution_quota.catala_en.md` |
 | `StartupInvestmentDeduction` | scope | `State_deductions` | `src/lirpf/2026/state_deductions.catala_en.md` |
 | `StartupReinvestmentExemption` | scope | `Capital_gains_exemptions` | `src/lirpf/2026/capital_gains_exemptions.catala_en.md` |
 | `StateGeneralScale` | scope | `State_gross_tax` | `src/lirpf/2026/state_gross_tax.catala_en.md` |

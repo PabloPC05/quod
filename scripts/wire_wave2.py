@@ -170,6 +170,10 @@ FREEZE_INTERFACE_EXCEPTIONS: frozenset[tuple[str, str, str]] = frozenset(
         # números dígitos, así que no hay campo que el llamador pueda proteger de la división por
         # cero (misma clase de hueco que W2-LR-14). Se corrige al recongelar el fragmento.
         ("W4-IS-01", "zero_divisor_fields", "sum_of_digits"),
+        # Divisores `internal`/`output` de las specs del ADR 013 (misma clase que W4-IS-01).
+        ("W6-LGT-01", "zero_divisor_fields", "accrual_days"),
+        ("W6-SAN-03", "zero_divisor_fields", "sanction_base"),
+        ("W6-SAN-04", "zero_divisor_fields", "sanction_base"),
     }
 )
 
