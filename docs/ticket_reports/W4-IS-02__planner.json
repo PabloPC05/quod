@@ -1,0 +1,68 @@
+{
+  "ticket_id": "W4-IS-02",
+  "role": "planner",
+  "module": "Lis_provisions",
+  "thresholds_verified": [
+    "$0",
+    "0 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "14.1 a 14.6",
+      "adr": "003",
+      "summary": "La no deducibilidad del art. 14.1 es la regla general y las deducibilidades de los apartados 2, 4 y 6 son excepciones encadenadas con `label`/`exception`, no condiciones negativas en la regla base."
+    },
+    {
+      "article": "14.3",
+      "adr": null,
+      "summary": "Las cinco clases no deducibles del apartado 3 son constructores de `LisProvisionClass`, junto con las clases de los apartados 1, 2 y 4."
+    },
+    {
+      "article": "14.9",
+      "adr": null,
+      "summary": "El porcentaje del art. 14.9 es un solo cociente entre dos agregados de tres períodos (gastos de garantías y ventas con garantías), no tres cocientes."
+    },
+    {
+      "article": "14.7 y 14.8",
+      "adr": "011",
+      "summary": "Los regímenes sectoriales de aseguradoras y de sociedades de garantía recíproca quedan fuera: su magnitud de referencia no está en sources/ (ADR 011 §10)."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/fetch_norm.sh --add --id LIS_27_2014 --boe-id BOE-A-2014-12328 --tax-year 2026 --title \"Ley 27/2014, de 27 de noviembre, del Impuesto sobre Sociedades\" es/8b/BOE-A-2014-12328.md sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Lis_provisions>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los ocho módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

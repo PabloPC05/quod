@@ -1,0 +1,75 @@
+{
+  "ticket_id": "W4-IS-07",
+  "role": "planner",
+  "module": "Lis_taxable_base",
+  "thresholds_verified": [
+    "$0",
+    "1 año"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates",
+    "empty_and_singleton_list",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "10.1 y 10.3",
+      "adr": null,
+      "summary": "La base imponible se calcula corrigiendo el resultado contable con las correcciones de esta Ley —lista `LisTaxAdjustment` con signo— y restando la compensación que publica `LisLossOffset`."
+    },
+    {
+      "article": "10.1 y 26.1",
+      "adr": "003",
+      "summary": "La base imponible se conserva negativa y no se acota en `$0`: el art. 26.1 habla de «bases imponibles negativas» (ADR 003 §4.1)."
+    },
+    {
+      "article": "11.3.1.º",
+      "adr": null,
+      "summary": "Único requisito de registro que impone el texto fijado: el gasto no imputado contablemente no es deducible, salvo los elementos de amortización libre o acelerada."
+    },
+    {
+      "article": "11.4",
+      "adr": "003",
+      "summary": "El corte del año de las operaciones a plazos se comprueba con `Date.add_round_down` y con la comparación estricta de «superior al año» (ADR 003 §2.1)."
+    },
+    {
+      "article": "28",
+      "adr": "011",
+      "summary": "Duda D-1 resuelta en el ADR 011 §3: no existe el art. 28.2 y la justificación del gasto (art. 106.4 LGT, no fijado en sources/) no se modela."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "scripts/fetch_norm.sh --add --id LIS_27_2014 --boe-id BOE-A-2014-12328 --tax-year 2026 --title \"Ley 27/2014, de 27 de noviembre, del Impuesto sobre Sociedades\" es/8b/BOE-A-2014-12328.md sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Lis_taxable_base>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los ocho módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

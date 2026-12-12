@@ -1,0 +1,1288 @@
+{
+  "wave": "4",
+  "tax": "IS",
+  "identifier": "sociedades",
+  "source_norm": "LIS_27_2014",
+  "norm_ids": [
+    "LIS_27_2014",
+    "LIRPF_35_2006"
+  ],
+  "source": {
+    "local_path": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+    "boe_id": "BOE-A-2014-12328",
+    "commit": "c6bcc005446b5bcac10ac4994040d0e6d7af09c1",
+    "sha256": "6c1ea52f09b6b3806f44d1b93253add103d9fa161d2a67f77d51b696bb9e17ba",
+    "tax_year": 2026,
+    "title": "Ley 27/2014, de 27 de noviembre, del Impuesto sobre Sociedades"
+  },
+  "planner_freeze": {
+    "catala_metadata": "declaration enumeration LisDepreciationAssetClass:\n  # Art. 12.1.a): tipos de elemento de la tabla de coeficientes de amortización lineal.\n  -- CivilWorksGeneral\n  -- Pavements\n  -- MiningInfrastructureAndWorks\n  -- HydroelectricPowerPlants\n  -- NuclearPowerPlants\n  -- CoalPowerPlants\n  -- RenewablePowerPlants\n  -- OtherPowerPlants\n  -- IndustrialBuildings\n  -- LandExclusivelyForSlagHeaps\n  -- WarehousesAndDeposits\n  -- CommercialAdministrativeServiceBuildingsAndDwellings\n  -- SubstationsTransmissionAndDistributionNetworks\n  -- Cables\n  -- OtherInstallations\n  -- Machinery\n  -- MedicalAndSimilarEquipment\n  -- LocomotivesWagonsAndTractionEquipment\n  -- ShipsAndAircraft\n  -- InternalTransportElements\n  -- ExternalTransportElements\n  -- Lorries\n  -- Furniture\n  -- Linen\n  -- Glassware\n  -- Tools\n  -- MouldsMatricesAndModels\n  -- OtherFixtures\n  -- ElectronicEquipment\n  -- DataProcessingEquipment\n  -- ComputerSystemsAndPrograms\n  -- CinematographicPhonographicVideoAndAudiovisualProductions\n  -- OtherElements\n\ndeclaration scope LisStraightLineDepreciation:\n  # Art. 12.1.a): coeficiente lineal máximo y período de años máximo de la tabla.\n  input asset_class content LisDepreciationAssetClass\n  input asset_value content money\n  internal maximum_linear_coefficient content decimal\n  internal maximum_amortisation_years content integer\n  output maximum_linear_depreciation content money\n\ndeclaration scope LisConstantPercentageDepreciation:\n  # Art. 12.1.b): porcentaje constante sobre el valor pendiente de amortización.\n  input amortisation_years content integer\n  input asset_is_building_furniture_or_fixtures content boolean\n  internal weighting_factor content decimal\n  internal constant_percentage content decimal\n  output constant_percentage_applicable content boolean\n  output constant_amortisation_percentage content decimal\n\ndeclaration scope LisSumOfDigitsDepreciation:\n  # Art. 12.1.c): método de los números dígitos.\n  input amortisation_years content integer\n  input asset_is_building_furniture_or_fixtures content boolean\n  internal sum_of_digits content integer\n  output sum_of_digits_applicable content boolean\n  output first_year_depreciation_share content decimal\n\ndeclaration scope LisIntangibleDepreciationLimit:\n  # Art. 12.2: límite anual máximo de la veinteava parte del importe.\n  input intangible_or_goodwill_amount content money\n  output annual_depreciation_limit content money\n\ndeclaration scope LisFreeDepreciation:\n  # Art. 12.3.e): elementos nuevos de valor unitario no superior a 300 euros, hasta 25.000 euros\n  # referidos al período impositivo.\n  input new_asset_unit_value content money\n  input investment_in_new_assets content money\n  input tax_period_days content integer\n  internal free_depreciation_period_limit content money\n  output deductible_free_depreciation content money\n\ndeclaration scope LisCreditImpairmentDeduction:\n  # Art. 13.1: pérdidas por deterioro de los créditos derivadas de las posibles insolvencias.\n  input impairment_loss_amount content money\n  input due_date content date\n  input accrual_date content date\n  input debtor_declared_in_insolvency_proceedings content boolean\n  input debtor_prosecuted_for_asset_concealment content boolean\n  input obligations_claimed_judicially_or_in_litigation content boolean\n  input credit_owed_by_public_law_entity content boolean\n  input credit_subject_to_arbitral_or_judicial_proceedings content boolean\n  input credit_owed_by_related_party content boolean\n  input related_party_liquidation_phase_opened content boolean\n  input global_estimate_of_insolvency_risk content boolean\n  internal six_month_period_elapsed content boolean\n  internal circumstance_concurring content boolean\n  output deductible_impairment_loss content money\n  output non_deductible_impairment_loss content money\n\ndeclaration scope LisAssetImpairmentDeduction:\n  # Art. 13.2: pérdidas por deterioro de los elementos patrimoniales no deducibles.\n  input asset_impairment_loss_amount content money\n  input relates_to_property_plant_equipment_or_investment_property content boolean\n  input relates_to_intangible_assets_including_goodwill content boolean\n  input relates_to_equity_instruments content boolean\n  input relates_to_debt_securities content boolean\n  input article_21_1_a_requirement_met content boolean\n  input article_21_1_b_requirement_met content boolean\n  input participation_in_non_resident_entity content boolean\n  output deductible_asset_impairment_loss content money\n  output non_deductible_asset_impairment_loss content money\n\ndeclaration enumeration LisProvisionClass:\n  # Art. 14.1 a 14.6: clases de gastos por provisiones y otros gastos del art. 14.\n  -- PensionPlanContingencyProvision\n  -- LongTermEmployeeBenefit\n  -- ImplicitOrTacitObligationProvision\n  -- OnerousContractProvision\n  -- RestructuringProvision\n  -- SalesReturnRiskProvision\n  -- CashSettledShareBasedPaymentExpense\n  -- EnvironmentalActionExpense\n\ndeclaration scope LisProvisionDeduction:\n  # Art. 14.1 a 14.6: deducibilidad de los gastos por provisiones y de los pagos con instrumentos\n  # de patrimonio.\n  input provision_expense_amount content money\n  input provision_class content LisProvisionClass\n  input contributions_meet_article_14_2_requirements content boolean\n  input environmental_plan_approved_by_tax_administration content boolean\n  input equity_instruments_delivered_to_employees content boolean\n  internal provision_is_deductible content boolean\n  output deductible_provision_expense content money\n  output non_deductible_provision_expense content money\n\ndeclaration scope LisWarrantyProvisionLimit:\n  # Art. 14.9: gastos inherentes a los riesgos derivados de garantías de reparación y revisión.\n  input live_sales_with_warranty content money\n  input warranty_expenses_in_period_and_previous_two content money\n  input sales_with_warranty_in_period_and_previous_two content money\n  internal warranty_expense_ratio content decimal\n  output maximum_warranty_provision_balance content money\n\ndeclaration enumeration LisNonDeductibleExpenseClass:\n  # Art. 15, letras a) a n): gastos que no tienen la consideración de fiscalmente deducibles.\n  -- OwnFundsRemuneration\n  -- CorporateIncomeTaxAccounting\n  -- FinesAndPenalties\n  -- GamblingLosses\n  -- GiftsAndLiberalities\n  -- ActsContraryToLegalOrder\n  -- TaxHavenServices\n  -- IntragroupAcquisitionFinancingExpenses\n  -- SeverancePayments\n  -- EquityImpairmentLosses\n  -- FairValueDecreases\n  -- DocumentedLegalActsDuty\n  -- Article38BisDeductedExpenses\n\ndeclaration structure LisExpenseItem:\n  # Art. 15: un gasto del período con los hechos que el precepto exige para calificarlo.\n  data expense_amount content money\n  data expense_class content LisNonDeductibleExpenseClass\n  data effective_transaction_proven content boolean\n  data valid_economic_reasons_proven content boolean\n  data is_customer_or_supplier_entertainment content boolean\n  data is_customary_personnel_expense content boolean\n  data is_sales_promotion_expense content boolean\n  data is_correlated_with_income content boolean\n  data is_high_management_director_remuneration content boolean\n  data prior_increase_in_taxable_base content money\n\ndeclaration scope LisNonDeductibleExpenses:\n  # Art. 15: calificación de los gastos del período y límite del 1 por ciento de la cifra de\n  # negocios para las atenciones a clientes o proveedores.\n  input expenses content list of LisExpenseItem\n  input net_turnover_amount content money\n  internal customer_entertainment_limit content money\n  internal customer_entertainment_deductible_amount content money\n  internal deductible_amount_by_item content list of money\n  output deductible_expenses content money\n  output non_deductible_expenses content money\n\ndeclaration scope LisSeverancePaymentDeduction:\n  # Art. 15.i): límite del mayor de 1 millón de euros y del importe obligatorio del Estatuto.\n  input severance_payment_for_each_recipient content list of money\n  input mandatory_employment_statute_amount content money\n  internal deductible_threshold_per_recipient content money\n  output deductible_severance_payments content money\n  output non_deductible_severance_payments content money\n\ndeclaration scope LisNetFinancialExpensesDeduction:\n  # Art. 16.1 a 16.6: límite del 30 por ciento del beneficio operativo y umbral de 1 millón.\n  input net_financial_expenses content money\n  input operating_profit content money\n  input tax_period_days content integer\n  input entity_is_credit_institution_or_insurer content boolean\n  input period_is_entity_extinction content boolean\n  input acquisition_debt_at_most_70_percent_of_price content boolean\n  internal thirty_percent_limit content money\n  internal million_euro_limit content money\n  internal applicable_financial_expense_limit content money\n  output deductible_net_financial_expenses content money\n  output non_deductible_net_financial_expenses content money\n  output unused_limit_to_carry_forward content money\n\ndeclaration scope LisMarketValueIncome:\n  # Art. 17.5: integración de la diferencia entre el valor de mercado y el valor fiscal.\n  input market_value_of_element content money\n  input tax_value_of_element content money\n  output integrated_income content money\n\ndeclaration scope LisCapitalReductionIncome:\n  # Art. 17.6, 17.7 y 17.10: reducción de capital, prima de emisión y distribución de beneficios.\n  input market_value_of_element_received content money\n  input tax_value_of_participation content money\n  input capital_reduction_returns_contributions content boolean\n  output integrated_income content money\n\ndeclaration scope LisRelatedPartyDocumentation:\n  # Art. 18.3: documentación específica, contenido simplificado y sus excepciones.\n  input net_turnover_amount content money\n  input counterparty_transactions_amount content money\n  input transaction_is_business_transfer content boolean\n  input transaction_is_share_transfer content boolean\n  input transaction_is_real_estate content boolean\n  input transaction_is_intangible_asset content boolean\n  input entity_and_counterparty_in_same_fiscal_group content boolean\n  input objective_estimation_related_party_transaction content boolean\n  internal simplified_documentation_applicable content boolean\n  output simplified_documentation_required content boolean\n  output specific_documentation_required content boolean\n\ndeclaration scope LisRelatedPartyProfessionalServices:\n  # Art. 18.6: presunción de valor de mercado en los servicios del socio profesional.\n  input professional_activity_income_share content decimal\n  input partners_remuneration_over_prior_result content decimal\n  input partner_remuneration_amount content money\n  input average_salary_of_comparable_employees content money\n  input public_multiple_income_indicator content money\n  input comparable_employees_exist content boolean\n  internal minimum_remuneration_per_partner content money\n  output market_value_presumption_applicable content boolean\n\ndeclaration scope LisRelatedPartyDifferenceAllocation:\n  # Art. 18.11: tratamiento de la diferencia entre el valor convenido y el valor de mercado.\n  input agreed_value content money\n  input market_value content money\n  input participation_percentage content decimal\n  internal difference_favouring_partner content money\n  internal difference_favouring_entity content money\n  output own_funds_remuneration_amount content money\n  output partner_profit_distribution_amount content money\n  output partner_income_amount content money\n  output partner_liberality_amount content money\n\ndeclaration structure LisNegativeBaseCarryforward:\n  # Art. 26.1: base imponible negativa de un período anterior pendiente de compensación.\n  data generation_tax_year content integer\n  data pending_amount content money\n\ndeclaration scope LisLossOffset:\n  # Art. 26.1 a 26.4: compensación de bases imponibles negativas de períodos anteriores.\n  input prior_taxable_base content money\n  input pending_negative_bases content list of LisNegativeBaseCarryforward\n  input tax_period_days content integer\n  input entity_is_newly_created content boolean\n  input positive_base_periods_as_new_entity content integer\n  input period_is_entity_extinction content boolean\n  input debt_waiver_income content money\n  input ownership_acquired_after_period_end content boolean\n  input acquirer_prior_participation_below_25_percent content boolean\n  input entity_inactive_three_months_before_acquisition content boolean\n  input entity_is_asset_holding content boolean\n  internal total_pending_negative_bases content money\n  internal seventy_percent_limit content money\n  internal million_euro_limit content money\n  internal applicable_offset_limit content money\n  output offset_limit_applies content boolean\n  output applied_loss_offset content money\n  output remaining_negative_bases content list of LisNegativeBaseCarryforward\n\ndeclaration scope LisTaxRate:\n  # Art. 29.1: tipo general, escala de las entidades con cifra de negocios inferior a 1 millón,\n  # tipo de las entidades del art. 101 y tipo de las entidades de nueva creación. La DT 44.ª.2\n  # fija las especialidades de los períodos impositivos que se inicien dentro de 2026.\n  input net_turnover_previous_period content money\n  input entity_meets_article_101 content boolean\n  input entity_is_newly_created content boolean\n  input positive_base_period_ordinal_as_new_entity content integer\n  input entity_is_asset_holding_entity content boolean\n  input tax_period_days content integer\n  internal microenterprise_scale_first_limit content money\n  internal microenterprise_scale_applies content boolean\n  internal reduced_dimension_rate_applies content boolean\n  internal new_creation_rate_applies content boolean\n  output single_tax_rate content decimal\n  output single_tax_rate_applies content boolean\n  output applicable_scale content list of Fiscal_math.ScaleBracket\n  output scale_applies content boolean\n\ndeclaration structure LisTaxAdjustment:\n  # Art. 10.3: corrección del resultado contable por aplicación de los preceptos de esta Ley, con\n  # el signo que resulte (positiva si aumenta la base imponible, negativa si la disminuye).\n  data adjustment_amount content money\n\ndeclaration scope LisTaxableBase:\n  # Art. 10.1 y 10.3: la base imponible es la renta obtenida en el período minorada por la\n  # compensación de bases imponibles negativas de períodos anteriores.\n  input accounting_result content money\n  input tax_adjustments content list of LisTaxAdjustment\n  input prior_period_loss_offset content money\n  internal income_before_loss_offset content money\n  output taxable_base content money\n\ndeclaration scope LisDeferredPriceOperation:\n  # Art. 11.4: operaciones a plazos o con precio aplazado.\n  input total_consideration content money\n  input collected_instalments content list of money\n  input accrual_date content date\n  input last_or_only_instalment_due_date content date\n  input entity_applies_accrual_criterion content boolean\n  internal deferred_price_period_exceeds_one_year content boolean\n  internal collected_share content decimal\n  output deferral_applies content boolean\n  output imputable_income content money\n\ndeclaration scope LisDeferredInstalmentCreditImpairment:\n  # Art. 11.4, párrafo cuarto: el deterioro de los créditos no es deducible en la parte no\n  # integrada en la base imponible por aplicación del criterio de cobro.\n  input impairment_loss_amount content money\n  input income_not_yet_integrated content money\n  output deductible_impairment_loss content money\n\ndeclaration scope LisAccountingImputation:\n  # Art. 11.3.1.º, 11.5 y 11.6: inscripción contable de ingresos y gastos y reversión de gastos y\n  # deterioros.\n  input expense_amount content money\n  input expense_recorded_in_profit_and_loss_account content boolean\n  input freely_or_accelerated_depreciable_asset content boolean\n  input reversal_amount content money\n  input reversal_of_non_deductible_expense content boolean\n  output deductible_expense content money\n  output imputable_reversal_income content money\n\ndeclaration scope LisInstalmentPaymentObligation:\n  # Art. 40.1 y 40.3: obligación de efectuar el pago fraccionado y modalidad aplicable.\n  input entity_under_article_29_4_or_5 content boolean\n  input net_turnover_previous_twelve_months content money\n  input period_instalment_option_exercised content boolean\n  output instalment_payment_required content boolean\n  output period_instalment_modality_compulsory content boolean\n  output period_instalment_modality_applies content boolean\n\ndeclaration scope LisPriorPeriodInstalmentPayment:\n  # Art. 40.2: base de la cuota íntegra del último período con plazo de declaración vencido y\n  # porcentaje del 18 por ciento.\n  input prior_period_gross_tax content money\n  input prior_period_deductions_and_bonuses content money\n  input prior_period_withholdings_and_payments_on_account content money\n  internal instalment_payment_base content money\n  output instalment_payment_amount content money\n\ndeclaration scope LisPeriodInstalmentPayment:\n  # Art. 40.3: cinco séptimos del tipo de gravamen sobre la base imponible del período.\n  input partial_period_taxable_base content money\n  input applicable_tax_rate content decimal\n  input period_bonuses content money\n  input withholdings_and_payments_on_account content money\n  input prior_instalments_of_the_period content money\n  internal instalment_percentage content decimal\n  internal gross_instalment_payment content money\n  output instalment_payment_amount content money",
+    "catala_metadata_sha256": "abd3ffc1d98cfff2f451c6ab13d3530e2f16904dedf6283ecc3aeb57db2e779b",
+    "module_order": [
+      "Lis_value_corrections",
+      "Lis_provisions",
+      "Lis_non_deductible_expenses",
+      "Lis_related_party_transactions",
+      "Lis_loss_offset",
+      "Lis_tax_rate",
+      "Lis_taxable_base",
+      "Lis_instalment_payment"
+    ],
+    "frozen_at": "2026-12-12",
+    "rule": "El Planner congela el texto de los bloques `catala-metadata` de los ocho módulos, en el orden de `module_order`, unidos por una línea en blanco y sin normalizar. La huella es el SHA-256 de esa cadena en UTF-8. Si un ticket declara su propia `catala_metadata`, la del ticket es la que se pega en el módulo y su huella la que acompaña al prompt."
+  },
+  "batch_order": {
+    "W4-A": "paralela: W4-IS-01 a W4-IS-06, archivos disjuntos",
+    "W4-B": "serial y posterior al merge de W4-A: W4-IS-07 (base imponible) y W4-IS-08 (pagos fraccionados)"
+  },
+  "closing_interface": {
+    "wave": "4B",
+    "outputs": [
+      {
+        "scope": "LisTaxableBase",
+        "name": "taxable_base",
+        "type": "money"
+      },
+      {
+        "scope": "LisTaxRate",
+        "name": "single_tax_rate",
+        "type": "decimal"
+      },
+      {
+        "scope": "LisTaxRate",
+        "name": "applicable_scale",
+        "type": "list of Fiscal_math.ScaleBracket"
+      },
+      {
+        "scope": "LisPriorPeriodInstalmentPayment",
+        "name": "instalment_payment_amount",
+        "type": "money"
+      },
+      {
+        "scope": "LisPeriodInstalmentPayment",
+        "name": "instalment_payment_amount",
+        "type": "money"
+      },
+      {
+        "scope": "LisRelatedPartyDifferenceAllocation",
+        "name": "own_funds_remuneration_amount",
+        "type": "money"
+      },
+      {
+        "scope": "LisRelatedPartyDifferenceAllocation",
+        "name": "partner_profit_distribution_amount",
+        "type": "money"
+      }
+    ],
+    "consumers": [
+      "Oleada 1, art. 25.1.d) LIRPF: `own_funds_remuneration_amount` y `partner_profit_distribution_amount` son las rentas del socio que la Oleada 1 modela como rendimientos del capital mobiliario; hoy no existe módulo del art. 25 LIRPF que las consuma y entran como input.",
+      "Oleada 1, art. 41 LIRPF: la valoración de las operaciones vinculadas del IRPF se remite a la LIS; el módulo de la Oleada 1 no existe y el valor entra como input.",
+      "Oleada 7 (`engine/`): comparación nómina frente a dividendo en una SL; necesita `taxable_base`, el tipo y el pago fraccionado."
+    ]
+  },
+  "conventions": [
+    "**Redondeo único (ADR 003 §3.d).** Toda magnitud compuesta por más de una operación se arrastra en `decimal` y se convierte a `money` una sola vez, en el último paso; los tipos son fracciones `decimal` en [0, 1] y nunca se convierten a `money`.",
+    "**Las comparaciones con porcentajes se hacen en `decimal`** (ADR 003 §3.a): los límites del 30 por ciento del art. 16.1, del 70 por ciento del art. 26.1 y del 1 por ciento del art. 15.e) se comparan así para no desplazar el umbral un céntimo.",
+    "**El signo se conserva donde la ley lo admite.** La base imponible puede ser negativa (art. 26.1: «bases imponibles negativas») y no se acota en `$0` (ADR 003 §4.1).",
+    "**Prohibido ocultar conflictos (AGENTS.md §1.2).** Las excepciones de los arts. 13.1, 14 y 15 se modelan con `label` y `exception` encadenadas en el orden del precepto.",
+    "**Lo que el texto fijado no contiene no se modela.** Las remisiones al RIS (RD 634/2015), al Código de Comercio y a la LGT entran como entradas del llamador con el contrato escrito al lado del scope; el ADR 011 las enumera.",
+    "**Prerrequisito del llamador.** Un dato fuera de dominio (días de período cero o negativos, importes de gasto no devengados, valores de mercado sin determinar) es error de quien llama: el scope no lo corrige ni inventa un resultado (ADR 003 §4.4)."
+  ],
+  "incompatibilities": [],
+  "global_caps": [],
+  "open_doubts": [
+    {
+      "id": "D-1",
+      "article": "LIS 28",
+      "summary": "La instrucción del Planner citaba el «art. 28.2» para la justificación del gasto, pero el art. 28 de la LIS no tiene apartados: su texto completo es «El impuesto se devengará el último día del período impositivo». El texto fijado de la LIS no contiene ninguna regla general de justificación del gasto; la exigencia de prueba está en el art. 106.4 LGT, que no está en sources/.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/011-dudas-planner-sociedades.md §3: no se modela la justificación; se modela el requisito de registro contable del art. 11.3.1.º y la prueba entra como hecho del llamador."
+    },
+    {
+      "id": "D-2",
+      "article": "LIRPF 41",
+      "summary": "El art. 41 LIRPF remite a «el artículo 16 del texto refundido de la Ley del Impuesto sobre Sociedades», que es el RDLeg 4/2004 (derogado), y en la LIS 27/2014 el art. 16 es la limitación de gastos financieros mientras que la valoración de operaciones vinculadas es el art. 18. La remisión del IRPF apunta al contenido, no al número.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/011-dudas-planner-sociedades.md §6: la remisión se lee como arts. 17 y 18 LIS 27/2014 y el valor de mercado entra como entrada del llamador."
+    },
+    {
+      "id": "D-3",
+      "article": "LIS 29 y DT 44.ª",
+      "summary": "El cuerpo del art. 29.1 fija el 17, el 20 y el 25 por ciento, pero la DT 44.ª.2 desplaza los tipos para los períodos que se inicien dentro de 2026 (19, 21 y 23 por ciento) y la DT 44.ª.1 hizo lo propio para 2025. La redacción aplicable al ejercicio no es la del cuerpo del artículo.",
+      "severity": "alta",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/011-dudas-planner-sociedades.md §7: el módulo de 2026 transcribe el art. 29.1 con las especialidades de la DT 44.ª.2 y excluye la DT 44.ª.1 (2025) y la 44.ª.3 y 4 (2027 y 2028); no hace falta instantánea histórica porque las tres están en el cuerpo consolidado."
+    },
+    {
+      "id": "D-4",
+      "article": "LIS 26.1 y 16.1",
+      "summary": "Los dos preceptos combinan un límite porcentual con un umbral en importe sin decir cómo se relacionan: «con el límite del 70 por ciento ... En todo caso, se podrán compensar ... hasta el importe de 1 millón de euros» y «serán deducibles ... con el límite del 30 por ciento ... En todo caso, serán deducibles ... por importe de 1 millón de euros».",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/011-dudas-planner-sociedades.md §4: el límite aplicable es el mayor de los dos importes, de modo que el millón funciona como suelo y no como techo adicional."
+    },
+    {
+      "id": "D-5",
+      "article": "LIS 26",
+      "summary": "El art. 26 no dice en qué orden se aplican las bases imponibles negativas de varios ejercicios cuando el límite no alcanza a todas.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/011-dudas-planner-sociedades.md §5: se aplican primero las de generación más antigua, por coherencia con el art. 26.5 y con el art. 11.12."
+    },
+    {
+      "id": "D-6",
+      "article": "LIS 40.3",
+      "summary": "«multiplicar por cinco séptimos el tipo de gravamen redondeado por defecto»: no se sabe si el truncamiento alcanza al tipo de gravamen o al porcentaje resultante, ni con cuántos decimales se redondea por defecto.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/011-dudas-planner-sociedades.md §8: el participio concierta con «tipo de gravamen» y el truncamiento es inmaterial con los tipos enteros de 2026."
+    }
+  ],
+  "decisions": [
+    {
+      "article": "LIS 29 y DT 44.ª",
+      "summary": "El tipo de gravamen de 2026 se congela con el art. 29.1 y las especialidades de la DT 44.ª.2 (19, 21 y 23 por ciento) y no con los tipos del cuerpo del artículo; las especialidades de 2025, 2027 y 2028 se excluyen citándolas.",
+      "adr": "011"
+    },
+    {
+      "article": "LIS 26.1 y 16.1",
+      "summary": "El límite aplicable cuando el texto combina un porcentaje y un importe «en todo caso» es el mayor de los dos: el importe es un suelo, no un techo adicional.",
+      "adr": "011"
+    },
+    {
+      "article": "LIS 28",
+      "summary": "No existe el art. 28.2 y la LIS no regula la justificación del gasto: se modela el requisito de registro contable del art. 11.3.1.º y la prueba entra como hecho del llamador.",
+      "adr": "011"
+    },
+    {
+      "article": "LIRPF 41",
+      "summary": "La remisión del art. 41 LIRPF al «artículo 16 del texto refundido» se lee como los arts. 17 y 18 de la LIS vigente; el valor de mercado entra como entrada del llamador.",
+      "adr": "011"
+    },
+    {
+      "article": "LIS 26",
+      "summary": "Las bases imponibles negativas pendientes se aplican por orden de generación, de la más antigua a la más reciente.",
+      "adr": "011"
+    },
+    {
+      "article": "LIS 40.3",
+      "summary": "El «tipo de gravamen redondeado por defecto» se trunca antes de multiplicar por cinco séptimos y el truncamiento no altera el resultado con los tipos enteros de 2026.",
+      "adr": "011"
+    },
+    {
+      "article": "LIS 12 y 13",
+      "summary": "La tabla de coeficientes de amortización se transcribe como enumeración de 33 filas con cifras; las filas de cabecera no son elementos amortizables.",
+      "adr": null
+    },
+    {
+      "article": "LIS 12.3.e), 16.4 y 26.2",
+      "summary": "Los tres prorrateos del período impositivo usan 365 días como denominador, que es el que el art. 29.1 declara expresamente.",
+      "adr": "011"
+    },
+    {
+      "article": "LIS 10.1",
+      "summary": "La base imponible se conserva con signo cuando es negativa: el art. 26.1 habla de «bases imponibles negativas» y el art. 10.1 no manda acotarla.",
+      "adr": "003"
+    }
+  ],
+  "out_of_scope": [
+    "Consolidación fiscal (arts. 55 a 76) y grupos de sociedades.",
+    "Cooperativas (art. 29.2 y Ley 20/1990), entidades sin fines lucrativos (art. 29.3 y Ley 49/2002), instituciones de inversión colectiva (art. 29.4), fondos de pensiones (art. 29.5), entidades de crédito e hidrocarburos (art. 29.6) y Zona Especial Canaria (art. 29.7).",
+    "Régimen de las agrupaciones de interés económico, uniones temporales y entidades de tenencia de valores (arts. 42 a 54) y todos los regímenes especiales del título VII.",
+    "Cuota íntegra y cuota líquida (art. 30), tributación mínima (art. 30 bis), deducciones para evitar la doble imposición (arts. 31 y 32), bonificaciones (arts. 33 y 34), deducciones por incentivos (arts. 35 a 39) y deducción de pagos a cuenta (art. 41).",
+    "Exención de dividendos y rentas de participaciones (art. 21) y rentas de establecimientos permanentes (art. 22): sus requisitos entran como hechos del llamador en los arts. 13.2 y 15.k) y l).",
+    "Reserva de capitalización (art. 25) y reducción de intangibles (art. 23): se citan como base previa de los arts. 26.1 y 11.12 y no se modelan.",
+    "Régimen de las asimetrías híbridas (art. 15 bis) y de las operaciones con paraísos fiscales (art. 19).",
+    "Infracciones y sanciones (art. 18.13 y LGT) y los acuerdos previos de valoración (art. 18.9).",
+    "Ceuta y Melilla (arts. 33 y 34, DA 5.ª y DA 20.ª) e Impuesto sobre la Renta de no Residentes.",
+    "Las remisiones al RIS (RD 634/2015) y al Código de Comercio, que no están fijados en sources/: entran como entradas del llamador."
+  ],
+  "tickets": [
+    {
+      "id": "W4-IS-01",
+      "wave": "4",
+      "batch": "W4-A",
+      "depends_on": [],
+      "title": "Correcciones de valor: amortizaciones y pérdidas por deterioro de los elementos patrimoniales",
+      "module_name": "Lis_value_corrections",
+      "module_header": "> Module Lis_value_corrections\n> Using Fiscal_types",
+      "target_file": "src/lis/2026/lis_value_corrections.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_value_corrections.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_value_corrections_oracle.catala_en.md",
+      "articles": [
+        "LIS 12",
+        "LIS 13"
+      ],
+      "additional_articles": [
+        "LIS 21.1"
+      ],
+      "source_lines": {
+        "amortizaciones_art_12": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:466-574",
+        "tabla_coeficientes_art_12_1_a": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:476-534",
+        "porcentaje_constante_art_12_1_b": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:537-548",
+        "numeros_digitos_art_12_1_c": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:550-554",
+        "intangible_y_fondo_de_comercio_art_12_2": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:558-562",
+        "libertad_amortizacion_art_12_3_e": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:568-570",
+        "deterioro_creditos_art_13_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:576-596",
+        "deterioro_elementos_art_13_2": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:598-608",
+        "requisitos_art_21_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1194-1202"
+      },
+      "scopes": [
+        "LisStraightLineDepreciation",
+        "LisConstantPercentageDepreciation",
+        "LisSumOfDigitsDepreciation",
+        "LisIntangibleDepreciationLimit",
+        "LisFreeDepreciation",
+        "LisCreditImpairmentDeduction",
+        "LisAssetImpairmentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$300.00",
+        "$25,000.00",
+        "5 años",
+        "8 años",
+        "11 %",
+        "5 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 13.1 (deterioro de créditos) y art. 12.1.a), inicio de la tabla de coeficientes",
+        "$300.00": "art. 12.3.e) «cuyo valor unitario no exceda de 300 euros»",
+        "$25,000.00": "art. 12.3.e) «hasta el límite de 25.000 euros referido al período impositivo»",
+        "5 años": "art. 12.1.b) 1.º «período de amortización inferior a 5 años»",
+        "8 años": "art. 12.1.b) 2.º y 3.º «igual o superior a 8 años»",
+        "11 %": "art. 12.1.b) «El porcentaje constante no podrá ser inferior al 11 por ciento»",
+        "5 %": "art. 12.2 «la veinteava parte de su importe» (1/20)"
+      },
+      "edge_classes": [
+        "zero_divisor",
+        "boundary_dates",
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "amortisation_years",
+        "sum_of_digits"
+      ],
+      "produces": [
+        {
+          "scope": "LisStraightLineDepreciation",
+          "name": "maximum_linear_depreciation",
+          "type": "money"
+        },
+        {
+          "scope": "LisConstantPercentageDepreciation",
+          "name": "constant_percentage_applicable",
+          "type": "boolean"
+        },
+        {
+          "scope": "LisConstantPercentageDepreciation",
+          "name": "constant_amortisation_percentage",
+          "type": "decimal"
+        },
+        {
+          "scope": "LisSumOfDigitsDepreciation",
+          "name": "sum_of_digits_applicable",
+          "type": "boolean"
+        },
+        {
+          "scope": "LisSumOfDigitsDepreciation",
+          "name": "first_year_depreciation_share",
+          "type": "decimal"
+        },
+        {
+          "scope": "LisIntangibleDepreciationLimit",
+          "name": "annual_depreciation_limit",
+          "type": "money"
+        },
+        {
+          "scope": "LisFreeDepreciation",
+          "name": "deductible_free_depreciation",
+          "type": "money"
+        },
+        {
+          "scope": "LisCreditImpairmentDeduction",
+          "name": "deductible_impairment_loss",
+          "type": "money"
+        },
+        {
+          "scope": "LisCreditImpairmentDeduction",
+          "name": "non_deductible_impairment_loss",
+          "type": "money"
+        },
+        {
+          "scope": "LisAssetImpairmentDeduction",
+          "name": "deductible_asset_impairment_loss",
+          "type": "money"
+        },
+        {
+          "scope": "LisAssetImpairmentDeduction",
+          "name": "non_deductible_asset_impairment_loss",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LisFreeDepreciation",
+          "name": "tax_period_days",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: días del período impositivo. El art. 27.1 fija que el período coincide con el ejercicio económico y el art. 27.3 que no exceda de 12 meses; el cómputo concreto de días lo aporta quien llama."
+        },
+        {
+          "scope": "LisCreditImpairmentDeduction",
+          "name": "accrual_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: fecha de devengo del Impuesto (art. 28: el último día del período impositivo)."
+        }
+      ],
+      "rounding_notes": [
+        "El coeficiente de la tabla del art. 12.1.a) y el porcentaje constante del art. 12.1.b) son tipos: se componen en `decimal` (100 ÷ años × 1,5/2/2,5) y no se convierten a `money` (ADR 003 §3.e.2). La amortización del período es un solo producto `money * decimal`, con un único redondeo al céntimo.",
+        "La veinteava parte del art. 12.2 es una única división: se compone en `decimal` y se convierte a `money` una sola vez (ADR 003 §3.c.1); no se divide `money` entre 20.",
+        "El límite de 25.000 euros del art. 12.3.e) se prorratea en `decimal` (25.000 × días ÷ 365) y se redondea una sola vez al convertirlo a `money`; el tope por elemento no se prorratea."
+      ],
+      "notes": [
+        "Art. 12.1.a): la tabla de coeficientes se transcribe literalmente con sus dos columnas numéricas («Coeficiente lineal máximo» y «Periodo de años máximo») y se modela como la enumeración `LisDepreciationAssetClass`, una por fila con cifras. Las filas de cabecera de la tabla («Obra civil», «Centrales», «Edificios», «Instalaciones», «Elementos de transporte», «Mobiliario y enseres», «Equipos electrónicos e informáticos…») no son elementos amortizables y no generan constructor: el texto solo da coeficiente y período a las filas con cifras (33).",
+        "Art. 12.1.b): los tres cortes de la ponderación son los del texto —«inferior a 5 años», «igual o superior a 5 años e inferior a 8 años» e «igual o superior a 8 años»— y el suelo del 11 por ciento se aplica después de ponderar. «Los edificios, mobiliario y enseres no podrán acogerse» a este método ni al de números dígitos: el booleano `asset_is_building_furniture_or_fixtures` es el hecho que lo impide.",
+        "Art. 12.1.c): la suma de dígitos es `n × (n + 1) ÷ 2` y la cuota del primer año es `n ÷ suma`, que es la lectura de «La suma de dígitos se determinará en función del período de amortización».",
+        "Art. 12.2: el límite anual máximo de la veinteava parte se aplica al inmovilizado intangible «Cuando la misma no pueda estimarse de manera fiable» y, en todo caso, al fondo de comercio («La amortización del fondo de comercio será deducible con el límite anual máximo de la veinteava parte de su importe»). El contrato del scope lo dice: se invoca solo para esos dos supuestos.",
+        "Art. 12.3.e): los dos topes son acumulativos y el segundo es «referido al período impositivo»; el prorrateo del texto es «multiplicar 25.000 euros por la proporción existente entre la duración del período impositivo respecto del año».",
+        "Art. 13.1: la concurrencia de «alguna de las siguientes circunstancias» (letras a a d) y las tres exclusiones del párrafo final (1.º a 3.º) se modelan con `label` y `exception` encadenadas en el orden del precepto; la exclusión de los créditos de entidades de derecho público cede «excepto que sean objeto de un procedimiento arbitral o judicial que verse sobre su existencia o cuantía» (input propio) y la de los créditos con vinculadas cede si «estén en situación de concurso y se haya producido la apertura de la fase de liquidación».",
+        "Art. 13.2.b): la letra se lee con la remisión al art. 21.1 a) y b), cuyos requisitos entran como dos booleanos (`article_21_1_a_requirement_met`, `article_21_1_b_requirement_met`) y un tercero que dice si la participación es en entidad no residente. La deducibilidad de las pérdidas del apartado 2 se difiere «en los términos establecidos en el artículo 20», que queda fuera de esta oleada: el scope solo califica el período del deterioro.",
+        "Fuera y documentado en el ADR 011: art. 12.1.d) (plan aceptado por la Administración, acto administrativo que entra como hecho del llamador), art. 12.1.e) «El contribuyente justifique su importe» (precondición de prueba, no cálculo), arts. 12.3.a) a d) (libertad de amortización sectorial con requisitos de calificación previa), art. 13.1 párrafo reglamentario (remisión al desarrollo reglamentario, RIS) y art. 13.2 último párrafo (remisión al art. 20)."
+      ],
+      "catala_metadata": "declaration enumeration LisDepreciationAssetClass:\n  # Art. 12.1.a): tipos de elemento de la tabla de coeficientes de amortización lineal.\n  -- CivilWorksGeneral\n  -- Pavements\n  -- MiningInfrastructureAndWorks\n  -- HydroelectricPowerPlants\n  -- NuclearPowerPlants\n  -- CoalPowerPlants\n  -- RenewablePowerPlants\n  -- OtherPowerPlants\n  -- IndustrialBuildings\n  -- LandExclusivelyForSlagHeaps\n  -- WarehousesAndDeposits\n  -- CommercialAdministrativeServiceBuildingsAndDwellings\n  -- SubstationsTransmissionAndDistributionNetworks\n  -- Cables\n  -- OtherInstallations\n  -- Machinery\n  -- MedicalAndSimilarEquipment\n  -- LocomotivesWagonsAndTractionEquipment\n  -- ShipsAndAircraft\n  -- InternalTransportElements\n  -- ExternalTransportElements\n  -- Lorries\n  -- Furniture\n  -- Linen\n  -- Glassware\n  -- Tools\n  -- MouldsMatricesAndModels\n  -- OtherFixtures\n  -- ElectronicEquipment\n  -- DataProcessingEquipment\n  -- ComputerSystemsAndPrograms\n  -- CinematographicPhonographicVideoAndAudiovisualProductions\n  -- OtherElements\n\ndeclaration scope LisStraightLineDepreciation:\n  # Art. 12.1.a): coeficiente lineal máximo y período de años máximo de la tabla.\n  input asset_class content LisDepreciationAssetClass\n  input asset_value content money\n  internal maximum_linear_coefficient content decimal\n  internal maximum_amortisation_years content integer\n  output maximum_linear_depreciation content money\n\ndeclaration scope LisConstantPercentageDepreciation:\n  # Art. 12.1.b): porcentaje constante sobre el valor pendiente de amortización.\n  input amortisation_years content integer\n  input asset_is_building_furniture_or_fixtures content boolean\n  internal weighting_factor content decimal\n  internal constant_percentage content decimal\n  output constant_percentage_applicable content boolean\n  output constant_amortisation_percentage content decimal\n\ndeclaration scope LisSumOfDigitsDepreciation:\n  # Art. 12.1.c): método de los números dígitos.\n  input amortisation_years content integer\n  input asset_is_building_furniture_or_fixtures content boolean\n  internal sum_of_digits content integer\n  output sum_of_digits_applicable content boolean\n  output first_year_depreciation_share content decimal\n\ndeclaration scope LisIntangibleDepreciationLimit:\n  # Art. 12.2: límite anual máximo de la veinteava parte del importe.\n  input intangible_or_goodwill_amount content money\n  output annual_depreciation_limit content money\n\ndeclaration scope LisFreeDepreciation:\n  # Art. 12.3.e): elementos nuevos de valor unitario no superior a 300 euros, hasta 25.000 euros\n  # referidos al período impositivo.\n  input new_asset_unit_value content money\n  input investment_in_new_assets content money\n  input tax_period_days content integer\n  internal free_depreciation_period_limit content money\n  output deductible_free_depreciation content money\n\ndeclaration scope LisCreditImpairmentDeduction:\n  # Art. 13.1: pérdidas por deterioro de los créditos derivadas de las posibles insolvencias.\n  input impairment_loss_amount content money\n  input due_date content date\n  input accrual_date content date\n  input debtor_declared_in_insolvency_proceedings content boolean\n  input debtor_prosecuted_for_asset_concealment content boolean\n  input obligations_claimed_judicially_or_in_litigation content boolean\n  input credit_owed_by_public_law_entity content boolean\n  input credit_subject_to_arbitral_or_judicial_proceedings content boolean\n  input credit_owed_by_related_party content boolean\n  input related_party_liquidation_phase_opened content boolean\n  input global_estimate_of_insolvency_risk content boolean\n  internal six_month_period_elapsed content boolean\n  internal circumstance_concurring content boolean\n  output deductible_impairment_loss content money\n  output non_deductible_impairment_loss content money\n\ndeclaration scope LisAssetImpairmentDeduction:\n  # Art. 13.2: pérdidas por deterioro de los elementos patrimoniales no deducibles.\n  input asset_impairment_loss_amount content money\n  input relates_to_property_plant_equipment_or_investment_property content boolean\n  input relates_to_intangible_assets_including_goodwill content boolean\n  input relates_to_equity_instruments content boolean\n  input relates_to_debt_securities content boolean\n  input article_21_1_a_requirement_met content boolean\n  input article_21_1_b_requirement_met content boolean\n  input participation_in_non_resident_entity content boolean\n  output deductible_asset_impairment_loss content money\n  output non_deductible_asset_impairment_loss content money",
+      "catala_metadata_sha256": "a153e481fe5d4cd2e4eb6af151b5eb2fb2aa3e36e907d06bc2850a384fa62c0d"
+    },
+    {
+      "id": "W4-IS-02",
+      "wave": "4",
+      "batch": "W4-A",
+      "depends_on": [],
+      "title": "Provisiones y otros gastos: gastos no deducibles y límite de la provisión por garantías",
+      "module_name": "Lis_provisions",
+      "module_header": "> Module Lis_provisions\n> Using Fiscal_types",
+      "target_file": "src/lis/2026/lis_provisions.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_provisions.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_provisions_oracle.catala_en.md",
+      "articles": [
+        "LIS 14"
+      ],
+      "additional_articles": [],
+      "source_lines": {
+        "provisiones_contingencias_art_14_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:618-624",
+        "retribuciones_largo_plazo_art_14_2": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:626-644",
+        "gastos_asociados_art_14_3": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:646-656",
+        "medioambientales_art_14_4": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:658-660",
+        "integracion_art_14_5": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:662",
+        "instrumentos_de_patrimonio_art_14_6": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:664",
+        "garantias_de_reparacion_art_14_9": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:666"
+      },
+      "scopes": [
+        "LisProvisionDeduction",
+        "LisWarrantyProvisionLimit"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "0 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 14.5 y 14.9 (importe aplicado a su finalidad y saldo de la provisión)",
+        "0 %": "art. 14.9 (proporción del párrafo primero cuando no hay ventas con garantías vivas)"
+      },
+      "edge_classes": [
+        "zero_divisor",
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "sales_with_warranty_in_period_and_previous_two"
+      ],
+      "produces": [
+        {
+          "scope": "LisProvisionDeduction",
+          "name": "deductible_provision_expense",
+          "type": "money"
+        },
+        {
+          "scope": "LisProvisionDeduction",
+          "name": "non_deductible_provision_expense",
+          "type": "money"
+        },
+        {
+          "scope": "LisWarrantyProvisionLimit",
+          "name": "maximum_warranty_provision_balance",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LisProvisionDeduction",
+          "name": "provision_expense_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: dotación del período según la cuenta de pérdidas y ganancias (art. 10.3)."
+        }
+      ],
+      "rounding_notes": [
+        "La proporción del art. 14.9 se compone en `decimal` (gastos ÷ ventas con garantías) y se aplica una sola vez a las ventas con garantías vivas, con un único redondeo al céntimo (ADR 003 §3.c.1).",
+        "No hay cadena de productos sobre `money`: el importe de la dotación y su calificación son la misma magnitud, y la deducible y la no deducible se reparten sin redondear."
+      ],
+      "notes": [
+        "Art. 14.1: la regla general es la no deducibilidad «de los gastos por provisiones y fondos internos para la cobertura de contingencias idénticas o análogas a las que son objeto del Texto Refundido de la Ley de Regulación de los Planes y Fondos de Pensiones», y la excepción es temporal: «Estos gastos serán fiscalmente deducibles en el período impositivo en que se abonen las prestaciones» (art. 14.5). El scope califica el gasto del período; el devengo posterior lo resuelve el llamador por período.",
+        "Art. 14.2: son deducibles «las contribuciones de los promotores de planes de pensiones» y las de planes de previsión social empresarial, con los tres requisitos de los números 1.º a 3.º para las contingencias análogas; el booleano `contributions_meet_article_14_2_requirements` los resume.",
+        "Art. 14.3: las cinco clases no deducibles (obligaciones implícitas o tácitas, costes de cumplimiento de contratos, reestructuraciones, riesgo de devoluciones de ventas y pagos basados en instrumentos de patrimonio satisfechos en efectivo) se modelan como constructores de `LisProvisionClass`.",
+        "Art. 14.4: los gastos medioambientales son deducibles «cuando se correspondan a un plan formulado por el contribuyente y aceptado por la Administración tributaria»; el hecho entra como booleano.",
+        "Art. 14.6: los pagos basados en instrumentos de patrimonio satisfechos mediante entrega «serán fiscalmente deducibles cuando se produzca esta entrega», no en el período del devengo contable; el booleano `equity_instruments_delivered_to_employees` fija el momento.",
+        "Art. 14.9: el límite es «el resultado de aplicar a las ventas con garantías vivas a la conclusión del período impositivo el porcentaje determinado por la proporción en que se hubieran hallado los gastos realizados para hacer frente a las garantías habidas en el período impositivo y en los dos anteriores en relación a las ventas con garantías realizadas en dichos períodos impositivos»: dos agregados de tres períodos, no tres cocientes.",
+        "Fuera y documentado en el ADR 011: arts. 14.7 y 14.8 (provisiones técnicas de aseguradoras y fondo de provisiones técnicas de las sociedades de garantía recíproca: regímenes sectoriales con remisión a normas propias, incluido el 75 por ciento del art. 14.8) y art. 14.9 párrafos segundo y tercero en cuanto a las devoluciones de ventas y a las entidades de nueva creación (mismo cociente, períodos disponibles)."
+      ],
+      "catala_metadata": "declaration enumeration LisProvisionClass:\n  # Art. 14.1 a 14.6: clases de gastos por provisiones y otros gastos del art. 14.\n  -- PensionPlanContingencyProvision\n  -- LongTermEmployeeBenefit\n  -- ImplicitOrTacitObligationProvision\n  -- OnerousContractProvision\n  -- RestructuringProvision\n  -- SalesReturnRiskProvision\n  -- CashSettledShareBasedPaymentExpense\n  -- EnvironmentalActionExpense\n\ndeclaration scope LisProvisionDeduction:\n  # Art. 14.1 a 14.6: deducibilidad de los gastos por provisiones y de los pagos con instrumentos\n  # de patrimonio.\n  input provision_expense_amount content money\n  input provision_class content LisProvisionClass\n  input contributions_meet_article_14_2_requirements content boolean\n  input environmental_plan_approved_by_tax_administration content boolean\n  input equity_instruments_delivered_to_employees content boolean\n  internal provision_is_deductible content boolean\n  output deductible_provision_expense content money\n  output non_deductible_provision_expense content money\n\ndeclaration scope LisWarrantyProvisionLimit:\n  # Art. 14.9: gastos inherentes a los riesgos derivados de garantías de reparación y revisión.\n  input live_sales_with_warranty content money\n  input warranty_expenses_in_period_and_previous_two content money\n  input sales_with_warranty_in_period_and_previous_two content money\n  internal warranty_expense_ratio content decimal\n  output maximum_warranty_provision_balance content money",
+      "catala_metadata_sha256": "566a33498b577ef3ec77d8dd9108eba721e45cbb8ce787edcb6c5c93d18a89d5"
+    },
+    {
+      "id": "W4-IS-03",
+      "wave": "4",
+      "batch": "W4-A",
+      "depends_on": [],
+      "title": "Gastos no deducibles: relación del art. 15 y límite de las indemnizaciones por extinción",
+      "module_name": "Lis_non_deductible_expenses",
+      "module_header": "> Module Lis_non_deductible_expenses\n> Using Fiscal_types",
+      "target_file": "src/lis/2026/lis_non_deductible_expenses.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_non_deductible_expenses.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_non_deductible_expenses_oracle.catala_en.md",
+      "articles": [
+        "LIS 15"
+      ],
+      "additional_articles": [
+        "LIS 11.3.1.º"
+      ],
+      "source_lines": {
+        "gastos_no_deducibles_art_15": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:668-736",
+        "atenciones_a_clientes_art_15_e": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:688",
+        "indemnizaciones_art_15_i": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:698-706",
+        "inscripcion_contable_art_11_3_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:406"
+      },
+      "scopes": [
+        "LisNonDeductibleExpenses",
+        "LisSeverancePaymentDeduction"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$1,000,000.00",
+        "1 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 15 (gasto sin importe) y art. 15.i) (perceptor sin indemnización)",
+        "$1,000,000.00": "art. 15.i) 1.º «1 millón de euros»",
+        "1 %": "art. 15.e) «con el límite del 1 por ciento del importe neto de la cifra de negocios»"
+      },
+      "edge_classes": [
+        "empty_and_singleton_list",
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LisNonDeductibleExpenses",
+          "name": "deductible_expenses",
+          "type": "money"
+        },
+        {
+          "scope": "LisNonDeductibleExpenses",
+          "name": "non_deductible_expenses",
+          "type": "money"
+        },
+        {
+          "scope": "LisSeverancePaymentDeduction",
+          "name": "deductible_severance_payments",
+          "type": "money"
+        },
+        {
+          "scope": "LisSeverancePaymentDeduction",
+          "name": "non_deductible_severance_payments",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LisNonDeductibleExpenses",
+          "name": "net_turnover_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: «importe neto de la cifra de negocios del período impositivo» del art. 15.e), determinado con arreglo a los apartados 2 y 3 del art. 101."
+        },
+        {
+          "scope": "LisSeverancePaymentDeduction",
+          "name": "mandatory_employment_statute_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: «El importe establecido con carácter obligatorio en el Estatuto de los Trabajadores, en su normativa de desarrollo o, en su caso, en la normativa reguladora de la ejecución de sentencias». Ni el Estatuto ni su normativa están fijados en sources/."
+        }
+      ],
+      "rounding_notes": [
+        "El límite del 1 por ciento se compone en `decimal` (1 % × cifra de negocios) y se compara con el gasto en `decimal`, no con `money * decimal`, para no desplazar el umbral un céntimo (ADR 003 §3.a).",
+        "El umbral del art. 15.i) es un `Money.max` de dos importes legales, sin producto ni división: no hay redondeo que aplicar.",
+        "La suma de los importes deducibles y no deducibles es una suma de `money` exacta; el redondeo de cada partida ya lo hizo el producto o la división que la originó."
+      ],
+      "notes": [
+        "Art. 15: las letras a) a n) se modelan como constructores de `LisNonDeductibleExpenseClass`; el importe y los hechos de cada gasto van en `LisExpenseItem`, de modo que el módulo no reclasifica gastos que el llamador ya conoce.",
+        "Art. 15.e): la regla es la no deducibilidad de «Los donativos y liberalidades», con dos excepciones que el propio párrafo enumera: los gastos «por atenciones a clientes o proveedores» —deducibles «con el límite del 1 por ciento del importe neto de la cifra de negocios del período impositivo»— y los que no son liberalidad por los usos y costumbres, por promoción de ventas o por correlación con los ingresos. Los cuatro hechos son campos de `LisExpenseItem`.",
+        "Art. 15.e) párrafo cuarto: las retribuciones a los administradores por funciones de alta dirección o por contrato laboral no están comprendidas en la letra; el hecho `is_high_management_director_remuneration` lo separa de la retribución de fondos propios de la letra a).",
+        "Art. 15.g) y 15.h): las dos excepciones de prueba («excepto que el contribuyente pruebe que el gasto devengado responde a una operación o transacción efectivamente realizada» y «salvo que el contribuyente acredite que existen motivos económicos válidos») entran como booleanos del ítem: son hechos del llamador, no cálculo.",
+        "Art. 15.i): el límite es, «para cada perceptor», el mayor de «1 millón de euros» y «El importe establecido con carácter obligatorio en el Estatuto de los Trabajadores», sin que cuente «la establecida en virtud de convenio, pacto o contrato»; el alcance es por perceptor y por eso el input es una lista de importes. El número 2.º (despido improcedente en los supuestos de los arts. 51 y 52.c) del Estatuto) llega ya resuelto en `mandatory_employment_statute_amount`.",
+        "Art. 15.b): la letra se transcribe con la redacción vigente en 2026, que menciona el Impuesto sobre Sociedades «y del Impuesto Complementario» (Ley 7/2024); la clase del gasto es una sola.",
+        "La justificación del gasto no está en el art. 15 ni en el art. 28, que solo tiene un párrafo sobre el devengo: el ADR 011 documenta qué precepto la regula y qué se modela (el registro contable del art. 11.3.1.º).",
+        "Fuera y documentado en el ADR 011: art. 15.k) y l) en cuanto a la remisión al art. 21 (los requisitos de la exención de dividendos se reciben como hechos), art. 15.m) (deuda tributaria del ITPAJD, cuyo hecho se recibe) y art. 15.n) (remisión al art. 38 bis, fuera de alcance)."
+      ],
+      "catala_metadata": "declaration enumeration LisNonDeductibleExpenseClass:\n  # Art. 15, letras a) a n): gastos que no tienen la consideración de fiscalmente deducibles.\n  -- OwnFundsRemuneration\n  -- CorporateIncomeTaxAccounting\n  -- FinesAndPenalties\n  -- GamblingLosses\n  -- GiftsAndLiberalities\n  -- ActsContraryToLegalOrder\n  -- TaxHavenServices\n  -- IntragroupAcquisitionFinancingExpenses\n  -- SeverancePayments\n  -- EquityImpairmentLosses\n  -- FairValueDecreases\n  -- DocumentedLegalActsDuty\n  -- Article38BisDeductedExpenses\n\ndeclaration structure LisExpenseItem:\n  # Art. 15: un gasto del período con los hechos que el precepto exige para calificarlo.\n  data expense_amount content money\n  data expense_class content LisNonDeductibleExpenseClass\n  data effective_transaction_proven content boolean\n  data valid_economic_reasons_proven content boolean\n  data is_customer_or_supplier_entertainment content boolean\n  data is_customary_personnel_expense content boolean\n  data is_sales_promotion_expense content boolean\n  data is_correlated_with_income content boolean\n  data is_high_management_director_remuneration content boolean\n  data prior_increase_in_taxable_base content money\n\ndeclaration scope LisNonDeductibleExpenses:\n  # Art. 15: calificación de los gastos del período y límite del 1 por ciento de la cifra de\n  # negocios para las atenciones a clientes o proveedores.\n  input expenses content list of LisExpenseItem\n  input net_turnover_amount content money\n  internal customer_entertainment_limit content money\n  internal customer_entertainment_deductible_amount content money\n  internal deductible_amount_by_item content list of money\n  output deductible_expenses content money\n  output non_deductible_expenses content money\n\ndeclaration scope LisSeverancePaymentDeduction:\n  # Art. 15.i): límite del mayor de 1 millón de euros y del importe obligatorio del Estatuto.\n  input severance_payment_for_each_recipient content list of money\n  input mandatory_employment_statute_amount content money\n  internal deductible_threshold_per_recipient content money\n  output deductible_severance_payments content money\n  output non_deductible_severance_payments content money",
+      "catala_metadata_sha256": "a5d5ee81744be5998603987588e4ade01ec6fae574b14e29eeb6f2f6c028b81f"
+    },
+    {
+      "id": "W4-IS-04",
+      "wave": "4",
+      "batch": "W4-A",
+      "depends_on": [],
+      "title": "Operaciones vinculadas: límite de gastos financieros, valoración y ajuste del art. 18.11",
+      "module_name": "Lis_related_party_transactions",
+      "module_header": "> Module Lis_related_party_transactions\n> Using Fiscal_types",
+      "target_file": "src/lis/2026/lis_related_party_transactions.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_related_party_transactions.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md",
+      "articles": [
+        "LIS 16",
+        "LIS 17",
+        "LIS 18"
+      ],
+      "additional_articles": [
+        "LIRPF 41"
+      ],
+      "source_lines": {
+        "gastos_financieros_art_16": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:830-870",
+        "valoracion_art_17": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:872-932",
+        "operaciones_vinculadas_art_18": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:934-1102",
+        "documentacion_art_18_3": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:960-990",
+        "socio_profesional_art_18_6": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1003-1018",
+        "diferencia_art_18_11": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1063-1077",
+        "remision_lirpf_art_41": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:1692"
+      },
+      "scopes": [
+        "LisNetFinancialExpensesDeduction",
+        "LisMarketValueIncome",
+        "LisCapitalReductionIncome",
+        "LisRelatedPartyDocumentation",
+        "LisRelatedPartyProfessionalServices",
+        "LisRelatedPartyDifferenceAllocation"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$1,000,000.00",
+        "$250,000.00",
+        "$45,000,000.00",
+        "30 %",
+        "70 %",
+        "25 %",
+        "5 %",
+        "75 %",
+        "1,5 veces",
+        "5 veces"
+      ],
+      "threshold_articles": {
+        "$0": "art. 16.1 (gastos financieros netos) y art. 18.11 (diferencia entre valores)",
+        "$1,000,000.00": "art. 16.1 «En todo caso, serán deducibles gastos financieros netos del período impositivo por importe de 1 millón de euros»",
+        "$250,000.00": "art. 18.3.d) «siempre que el importe de la contraprestación del conjunto de operaciones no supere los 250.000 euros»",
+        "$45,000,000.00": "art. 18.3 párrafo segundo «sea inferior a 45 millones de euros»",
+        "30 %": "art. 16.1 y 16.5 «con el límite del 30 por ciento del beneficio operativo»",
+        "70 %": "art. 16.5 «se financia con deuda, como máximo, en un 70 por ciento del precio de adquisición»",
+        "25 %": "art. 18.2 «la participación deberá ser igual o superior al 25 por ciento»",
+        "5 %": "art. 16.1 «el porcentaje de participación, directo o indirecto, sea al menos el 5 por ciento»",
+        "75 %": "art. 18.6.a) y b) «más del 75 por ciento de los ingresos» y «no sea inferior al 75 por ciento del resultado previo»",
+        "1,5 veces": "art. 18.6.c) 2.º «No sea inferior a 1,5 veces el salario medio»",
+        "5 veces": "art. 18.6.c) 2.º «no podrá ser inferior a 5 veces el Indicador Público de Renta de Efectos Múltiples»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LisNetFinancialExpensesDeduction",
+          "name": "deductible_net_financial_expenses",
+          "type": "money"
+        },
+        {
+          "scope": "LisNetFinancialExpensesDeduction",
+          "name": "non_deductible_net_financial_expenses",
+          "type": "money"
+        },
+        {
+          "scope": "LisNetFinancialExpensesDeduction",
+          "name": "unused_limit_to_carry_forward",
+          "type": "money"
+        },
+        {
+          "scope": "LisMarketValueIncome",
+          "name": "integrated_income",
+          "type": "money"
+        },
+        {
+          "scope": "LisCapitalReductionIncome",
+          "name": "integrated_income",
+          "type": "money"
+        },
+        {
+          "scope": "LisRelatedPartyDocumentation",
+          "name": "simplified_documentation_required",
+          "type": "boolean"
+        },
+        {
+          "scope": "LisRelatedPartyDocumentation",
+          "name": "specific_documentation_required",
+          "type": "boolean"
+        },
+        {
+          "scope": "LisRelatedPartyProfessionalServices",
+          "name": "market_value_presumption_applicable",
+          "type": "boolean"
+        },
+        {
+          "scope": "LisRelatedPartyDifferenceAllocation",
+          "name": "own_funds_remuneration_amount",
+          "type": "money"
+        },
+        {
+          "scope": "LisRelatedPartyDifferenceAllocation",
+          "name": "partner_profit_distribution_amount",
+          "type": "money"
+        },
+        {
+          "scope": "LisRelatedPartyDifferenceAllocation",
+          "name": "partner_income_amount",
+          "type": "money"
+        },
+        {
+          "scope": "LisRelatedPartyDifferenceAllocation",
+          "name": "partner_liberality_amount",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LisNetFinancialExpensesDeduction",
+          "name": "tax_period_days",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: días del período impositivo (art. 27)."
+        },
+        {
+          "scope": "LisRelatedPartyDifferenceAllocation",
+          "name": "market_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: valor de mercado de la operación vinculada. Su determinación se rige por el art. 18.1 y 18.4 LIS y, en el IRPF, por la remisión del art. 41 LIRPF; la Oleada 1 no tiene módulo del art. 41 LIRPF, que además remite a «el artículo 16 del texto refundido de la Ley del Impuesto sobre Sociedades» (RDLeg 4/2004, ya derogado), hoy arts. 17 y 18 de la LIS 27/2014 (ADR 011 §6)."
+        },
+        {
+          "scope": "LisRelatedPartyDifferenceAllocation",
+          "name": "agreed_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: valor convenido por las partes."
+        },
+        {
+          "scope": "LisRelatedPartyProfessionalServices",
+          "name": "average_salary_of_comparable_employees",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: «el salario medio de los asalariados de la entidad que cumplan funciones análogas» (art. 18.6.c) 2.º)."
+        },
+        {
+          "scope": "LisRelatedPartyProfessionalServices",
+          "name": "public_multiple_income_indicator",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: «el Indicador Público de Renta de Efectos Múltiples» vigente (art. 18.6.c) 2.º). En sources/ solo consta la cuantía de 2023 (Ley 31/2022, DA 90.ª: 7.200 euros anuales); la de 2026 no se puede derivar del texto fijado y entra como dato."
+        }
+      ],
+      "rounding_notes": [
+        "El límite del 30 por ciento del beneficio operativo se compone en `decimal` y se compara en `decimal` (ADR 003 §3.a); el importe deducible se convierte a `money` una sola vez.",
+        "El límite aplicable del art. 16.1 es el mayor de dos importes legales ya redondeados (el 30 por ciento del beneficio operativo y el millón de euros prorrateado): `Money.max` de dos `money`, sin producto encadenado.",
+        "La diferencia del art. 18.11 se descompone con un solo producto por tramo: la parte que corresponde al porcentaje de participación es `diferencia × porcentaje` (un producto sobre `money`) y el resto es una resta exacta, de modo que los dos tramos suman la diferencia sin redondeo adicional."
+      ],
+      "notes": [
+        "Art. 16.1: la regla es el límite del 30 por ciento del beneficio operativo y el suelo es «En todo caso, serán deducibles gastos financieros netos del período impositivo por importe de 1 millón de euros»: el límite aplicable es el mayor de los dos y los gastos netos se acotan a él.",
+        "Art. 16.1 párrafo tercero: el beneficio operativo no se recalcula aquí. El texto lo define partiendo del «resultado de explotación de la cuenta de pérdidas y ganancias del ejercicio determinado de acuerdo con el Código de Comercio» con una serie de eliminaciones y adiciones; como el Código de Comercio no está fijado en sources/, entra como input `operating_profit` y el contrato dice que el llamador aplica esas eliminaciones.",
+        "Art. 16.2: «la diferencia entre el citado límite y los gastos financieros netos del período impositivo se adicionará al límite previsto en el apartado 1 ... en los períodos impositivos que concluyan en los cinco años inmediatos y sucesivos»: sale como `unused_limit_to_carry_forward`, no como gasto deducible del período.",
+        "Art. 16.4: el millón de euros se prorratea «por la proporción existente entre la duración del período impositivo respecto del año».",
+        "Art. 16.5: el límite adicional del 30 por ciento «del beneficio operativo de la propia entidad que realizó dicha adquisición» no se aplica si «la adquisición se financia con deuda, como máximo, en un 70 por ciento del precio de adquisición»; el booleano `acquisition_debt_at_most_70_percent_of_price` recoge ese hecho.",
+        "Art. 16.6: la limitación no se aplica a las entidades de crédito y aseguradoras ni en el período en que se produzca la extinción de la entidad (salvo operación de reestructuración, que entra como hecho del llamador).",
+        "Art. 17.5: «la entidad transmitente integrará en su base imponible la diferencia entre el valor de mercado de los elementos transmitidos y su valor fiscal»; el art. 17.6 hace lo propio con el exceso del valor de mercado de lo recibido sobre el valor fiscal de la participación en la reducción de capital, y el art. 17.10 excluye la reducción de capital «cuya finalidad sea diferente a la devolución de aportaciones».",
+        "Art. 18.3: el umbral de 45 millones da acceso al «contenido simplificado» y el de 250.000 euros exime de documentación («siempre que el importe de la contraprestación del conjunto de operaciones no supere los 250.000 euros, de acuerdo con el valor de mercado»); las cinco operaciones del párrafo tercero nunca admiten contenido simplificado y se modelan como hechos.",
+        "Art. 18.6: la presunción exige «más del 75 por ciento» de los ingresos por actividades profesionales, que las retribuciones de todos los socios-profesionales no sean inferiores al 75 por ciento del resultado previo y que la de cada socio no sea inferior a 1,5 veces el salario medio de los asalariados con funciones análogas o, en su ausencia, a 5 veces el IPREM. Los dos cortes son estrictos donde el texto dice «más del» y no estrictos donde dice «no sea inferior».",
+        "Art. 18.11: la diferencia entre el valor convenido y el de mercado se reparte con el porcentaje de participación: la parte que corresponde a ese porcentaje es, a favor del socio, «retribución de fondos propios para la entidad y ... participación en beneficios para el socio», y a favor de la entidad «aportación del socio o partícipe a los fondos propios de la entidad»; el resto es «utilidad percibida» o «renta para la entidad, y de liberalidad para el socio o partícipe».",
+        "Fuera y documentado en el ADR 011: art. 18.1, 18.2 (definición de vinculación, que entra como hecho), 18.4 y 18.5 (métodos de valoración: el valor de mercado entra ya determinado), 18.7 (acuerdos de reparto de costes), 18.8 (establecimientos permanentes), 18.9 (acuerdos previos de valoración), 18.12 (comprobación), 18.13 (infracciones y sanciones) y 18.14 (efectos en otros impuestos)."
+      ],
+      "catala_metadata": "declaration scope LisNetFinancialExpensesDeduction:\n  # Art. 16.1 a 16.6: límite del 30 por ciento del beneficio operativo y umbral de 1 millón.\n  input net_financial_expenses content money\n  input operating_profit content money\n  input tax_period_days content integer\n  input entity_is_credit_institution_or_insurer content boolean\n  input period_is_entity_extinction content boolean\n  input acquisition_debt_at_most_70_percent_of_price content boolean\n  internal thirty_percent_limit content money\n  internal million_euro_limit content money\n  internal applicable_financial_expense_limit content money\n  output deductible_net_financial_expenses content money\n  output non_deductible_net_financial_expenses content money\n  output unused_limit_to_carry_forward content money\n\ndeclaration scope LisMarketValueIncome:\n  # Art. 17.5: integración de la diferencia entre el valor de mercado y el valor fiscal.\n  input market_value_of_element content money\n  input tax_value_of_element content money\n  output integrated_income content money\n\ndeclaration scope LisCapitalReductionIncome:\n  # Art. 17.6, 17.7 y 17.10: reducción de capital, prima de emisión y distribución de beneficios.\n  input market_value_of_element_received content money\n  input tax_value_of_participation content money\n  input capital_reduction_returns_contributions content boolean\n  output integrated_income content money\n\ndeclaration scope LisRelatedPartyDocumentation:\n  # Art. 18.3: documentación específica, contenido simplificado y sus excepciones.\n  input net_turnover_amount content money\n  input counterparty_transactions_amount content money\n  input transaction_is_business_transfer content boolean\n  input transaction_is_share_transfer content boolean\n  input transaction_is_real_estate content boolean\n  input transaction_is_intangible_asset content boolean\n  input entity_and_counterparty_in_same_fiscal_group content boolean\n  input objective_estimation_related_party_transaction content boolean\n  internal simplified_documentation_applicable content boolean\n  output simplified_documentation_required content boolean\n  output specific_documentation_required content boolean\n\ndeclaration scope LisRelatedPartyProfessionalServices:\n  # Art. 18.6: presunción de valor de mercado en los servicios del socio profesional.\n  input professional_activity_income_share content decimal\n  input partners_remuneration_over_prior_result content decimal\n  input partner_remuneration_amount content money\n  input average_salary_of_comparable_employees content money\n  input public_multiple_income_indicator content money\n  input comparable_employees_exist content boolean\n  internal minimum_remuneration_per_partner content money\n  output market_value_presumption_applicable content boolean\n\ndeclaration scope LisRelatedPartyDifferenceAllocation:\n  # Art. 18.11: tratamiento de la diferencia entre el valor convenido y el valor de mercado.\n  input agreed_value content money\n  input market_value content money\n  input participation_percentage content decimal\n  internal difference_favouring_partner content money\n  internal difference_favouring_entity content money\n  output own_funds_remuneration_amount content money\n  output partner_profit_distribution_amount content money\n  output partner_income_amount content money\n  output partner_liberality_amount content money",
+      "catala_metadata_sha256": "206f9c2e7775b169aa21dc5a3f3f6f6ef26867c5d875da6c1deabf669ac43324"
+    },
+    {
+      "id": "W4-IS-05",
+      "wave": "4",
+      "batch": "W4-A",
+      "depends_on": [],
+      "title": "Compensación de bases imponibles negativas: límite del 70 por ciento y umbral del millón",
+      "module_name": "Lis_loss_offset",
+      "module_header": "> Module Lis_loss_offset\n> Using Fiscal_types",
+      "target_file": "src/lis/2026/lis_loss_offset.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_loss_offset.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_loss_offset_oracle.catala_en.md",
+      "articles": [
+        "LIS 26"
+      ],
+      "additional_articles": [
+        "LIS 25",
+        "LIS 29.1"
+      ],
+      "source_lines": {
+        "compensacion_art_26_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1478-1490",
+        "prorrateo_art_26_2": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1492",
+        "nueva_creacion_art_26_3": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1494",
+        "entidad_adquirida_art_26_4": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1496-1510",
+        "prescripcion_art_26_5": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1512",
+        "reserva_de_capitalizacion_art_25": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1422-1476"
+      },
+      "scopes": [
+        "LisLossOffset"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$1,000,000.00",
+        "70 %",
+        "25 %",
+        "50 %",
+        "3 meses",
+        "2 años"
+      ],
+      "threshold_articles": {
+        "$0": "art. 26.1 (base imponible previa cero) y art. 26.3 (períodos con base positiva)",
+        "$1,000,000.00": "art. 26.1 «hasta el importe de 1 millón de euros» y art. 26.2 (prorrateo del millón)",
+        "70 %": "art. 26.1 «con el límite del 70 por ciento de la base imponible previa»",
+        "25 %": "art. 26.4.b) «hubieran tenido una participación inferior al 25 por ciento»",
+        "50 %": "art. 26.4.c) 2.º «superior al 50 por ciento del importe medio de la cifra de negocios»",
+        "3 meses": "art. 26.4.c) 1.º «dentro de los 3 meses anteriores a la adquisición»",
+        "2 años": "art. 26.4.c) 2.º «en los 2 años posteriores a la adquisición»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LisLossOffset",
+          "name": "offset_limit_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "LisLossOffset",
+          "name": "applied_loss_offset",
+          "type": "money"
+        },
+        {
+          "scope": "LisLossOffset",
+          "name": "remaining_negative_bases",
+          "type": "list of LisNegativeBaseCarryforward"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LisLossOffset",
+          "name": "prior_taxable_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: «base imponible previa a la aplicación de la reserva de capitalización establecida en el artículo 25 ... y a su compensación». La reserva de capitalización del art. 25 queda fuera del alcance de la oleada."
+        },
+        {
+          "scope": "LisLossOffset",
+          "name": "tax_period_days",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: días del período impositivo (art. 27)."
+        },
+        {
+          "scope": "LisLossOffset",
+          "name": "entity_inactive_three_months_before_acquisition",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: hecho del art. 26.4.c) 1.º, que remite a la actividad de la entidad adquirida, no a un cálculo del módulo."
+        }
+      ],
+      "rounding_notes": [
+        "El límite del 70 por ciento se compone en `decimal` y se compara en `decimal` con la base previa, no con `money * decimal` (ADR 003 §3.a); el importe compensable se convierte a `money` una sola vez.",
+        "El límite aplicable es el mayor de dos importes legales ya redondeados (70 por ciento de la base previa y millón de euros prorrateado): `Money.max` de dos `money`, sin cadena.",
+        "El reparto por años de las bases pendientes opera sobre `money` y solo suma y resta: no añade redondeos."
+      ],
+      "notes": [
+        "Art. 26.1: el límite es «el 70 por ciento de la base imponible previa a la aplicación de la reserva de capitalización establecida en el artículo 25 de esta Ley y a su compensación» y el suelo es «En todo caso, se podrán compensar en el período impositivo bases imponibles negativas hasta el importe de 1 millón de euros». Como en el art. 16, el límite aplicable es el mayor de los dos.",
+        "Art. 26.1 párrafo tercero: «La limitación a la compensación de bases imponibles negativas no resultará de aplicación en el importe de las rentas correspondientes a quitas o esperas consecuencia de un acuerdo con los acreedores» y esas bases no consumen el millón: el input `debt_waiver_income` separa esa parte de la base previa.",
+        "Art. 26.2: el millón se prorratea «por la proporción existente entre la duración del período impositivo respecto del año».",
+        "Art. 26.3: el límite no se aplica «en el caso de entidades de nueva creación a que se refiere el artículo 29.1 de esta Ley, en los 3 primeros períodos impositivos en que se genere una base imponible positiva previa a su compensación»; por eso el scope recibe el ordinal (`positive_base_periods_as_new_entity`) y no un booleano.",
+        "Art. 26.4: las tres circunstancias son concurrentes («cuando concurran las siguientes circunstancias») y las de la letra c) se remiten a la actividad y a la cifra de negocios de la entidad adquirida: entran como hechos del llamador. El módulo decide la no compensabilidad, no la cuantifica.",
+        "El art. 25 no está modelado (reserva de capitalización) y sin embargo el art. 26.1 lo menciona: la base previa que recibe el scope es la de después de las correcciones y antes de la reserva y de la compensación, tal como dice el texto.",
+        "Orden de aplicación de las bases pendientes: el art. 26 no lo fija; el ADR 011 §5 congela que se aplican primero las de generación más antigua, por coherencia con el art. 26.5 (que exige acreditar las bases de los 10 años anteriores) y con el art. 11.12, que sí lo dice para las dotaciones por deterioro."
+      ],
+      "catala_metadata": "declaration structure LisNegativeBaseCarryforward:\n  # Art. 26.1: base imponible negativa de un período anterior pendiente de compensación.\n  data generation_tax_year content integer\n  data pending_amount content money\n\ndeclaration scope LisLossOffset:\n  # Art. 26.1 a 26.4: compensación de bases imponibles negativas de períodos anteriores.\n  input prior_taxable_base content money\n  input pending_negative_bases content list of LisNegativeBaseCarryforward\n  input tax_period_days content integer\n  input entity_is_newly_created content boolean\n  input positive_base_periods_as_new_entity content integer\n  input period_is_entity_extinction content boolean\n  input debt_waiver_income content money\n  input ownership_acquired_after_period_end content boolean\n  input acquirer_prior_participation_below_25_percent content boolean\n  input entity_inactive_three_months_before_acquisition content boolean\n  input entity_is_asset_holding content boolean\n  internal total_pending_negative_bases content money\n  internal seventy_percent_limit content money\n  internal million_euro_limit content money\n  internal applicable_offset_limit content money\n  output offset_limit_applies content boolean\n  output applied_loss_offset content money\n  output remaining_negative_bases content list of LisNegativeBaseCarryforward",
+      "catala_metadata_sha256": "203586b7ed5241dab9b32061f572686908cdbbb8bc2fee4829665ff65777e7a9"
+    },
+    {
+      "id": "W4-IS-06",
+      "wave": "4",
+      "batch": "W4-A",
+      "depends_on": [],
+      "title": "Tipo de gravamen: tipo general, escala de micropymes y tipos reducidos, con las especialidades de 2026",
+      "module_name": "Lis_tax_rate",
+      "module_header": "> Module Lis_tax_rate\n> Using Fiscal_types\n> Using Fiscal_math",
+      "target_file": "src/lis/2026/lis_tax_rate.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_tax_rate.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_tax_rate_oracle.catala_en.md",
+      "articles": [
+        "LIS 29"
+      ],
+      "additional_articles": [
+        "LIS DT 44.ª",
+        "LIS 101"
+      ],
+      "source_lines": {
+        "tipo_de_gravamen_art_29_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1544-1588",
+        "tipo_reducida_dimension_art_101": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:3244-3256",
+        "aplicacion_transitoria_dt_44_2": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:4916-4928",
+        "aplicacion_transitoria_dt_44_1_y_3_4": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:4902-4914"
+      },
+      "scopes": [
+        "LisTaxRate"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$1,000,000.00",
+        "$10,000,000.00",
+        "$50,000.00",
+        "365 días",
+        "25 %",
+        "23 %",
+        "21 %",
+        "19 %",
+        "15 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 29.1.a) y DT 44.ª.2.a) i) «Por la parte de base imponible comprendida entre 0 y 50.000 euros»",
+        "$1,000,000.00": "art. 29.1 «cuyo importe neto de la cifra de negocios del período impositivo inmediato anterior sea inferior a 1 millón de euros»",
+        "$10,000,000.00": "art. 101.1 «sea inferior a 10 millones de euros»",
+        "$50,000.00": "art. 29.1.a) y DT 44.ª.2.a) i) «entre 0 y 50.000 euros»",
+        "365 días": "art. 29.1 párrafo segundo y DT 44.ª.2.a) «el número de días del período impositivo entre 365 días»",
+        "25 %": "art. 29.1 «El tipo general de gravamen ... será el 25 por ciento»",
+        "23 %": "DT 44.ª.2.b) «Las entidades que cumplan las previsiones previstas en el artículo 101 ... tributarán al 23 %»",
+        "21 %": "DT 44.ª.2.a) ii) «Por la parte de base imponible restante, al tipo del 21 por ciento»",
+        "19 %": "DT 44.ª.2.a) i) «al tipo del 19 por ciento»",
+        "15 %": "art. 29.1 «las entidades de nueva creación ... tributarán ... al tipo del 15 por ciento»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LisTaxRate",
+          "name": "single_tax_rate",
+          "type": "decimal"
+        },
+        {
+          "scope": "LisTaxRate",
+          "name": "single_tax_rate_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "LisTaxRate",
+          "name": "applicable_scale",
+          "type": "list of Fiscal_math.ScaleBracket"
+        },
+        {
+          "scope": "LisTaxRate",
+          "name": "scale_applies",
+          "type": "boolean"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LisTaxRate",
+          "name": "net_turnover_previous_period",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: «importe neto de la cifra de negocios del período impositivo inmediato anterior», determinado con arreglo a los apartados 2 y 3 del art. 101 (elevado al año si el período fue inferior, y referido al grupo de sociedades del art. 42 del Código de Comercio)."
+        },
+        {
+          "scope": "LisTaxRate",
+          "name": "entity_meets_article_101",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: si la entidad «cumple las previsiones previstas en el artículo 101» (cifra de negocios inferior a 10 millones de euros y no patrimonial)."
+        },
+        {
+          "scope": "LisTaxRate",
+          "name": "tax_period_days",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: días del período impositivo (art. 27)."
+        }
+      ],
+      "rounding_notes": [
+        "Los tipos son fracciones `decimal` en [0, 1] (25 % = 0.25), no importes: no se convierten a `money` (ADR 003 §3.e.2). El art. 29 y la DT 44.ª no piden expresar el tipo con dos decimales.",
+        "El tramo de 50.000 euros se prorratea en `decimal` (50.000 × días ÷ 365) y se redondea una sola vez al construir el `ScaleBracket`, que es `money`.",
+        "La escala se aplica con `Fiscal_math.ProgressiveScale`, que redondea la cuota de cada tramo al céntimo: es el importe legal de la escala, no un artefacto (ADR 003 §3.c.2)."
+      ],
+      "notes": [
+        "Redacción aplicable a los períodos que se inicien en 2026: el art. 29.1 en la redacción de la Ley 7/2024 y, para las especialidades cuantitativas, la DT 44.ª.2, que desplaza los tipos del cuerpo del art. 29.1: frente al 17 por ciento y el 20 por ciento de la escala y al 20 por ciento de las entidades del art. 101, en 2026 rigen el 19 por ciento, el 21 por ciento y el 23 por ciento. Las especialidades de la DT 44.ª.1 (2025: 21, 22 y 24 por ciento) y de la DT 44.ª.3 y 4 (2027: 22 por ciento; 2028: 21 por ciento) se citan y se excluyen: tienen efectos en períodos que empiezan después de 2026 (ADR 011 §7).",
+        "No se crea una instantánea histórica: la DT 44.ª está en el cuerpo consolidado del texto fijado con el commit c6bcc005 de legalize-es y la redacción de 2026 es la que este expresa; lo que se excluye es el apartado 1 (2025) y los apartados 3 y 4 (2027 y 2028), no una redacción anterior que el BOE haya sustituido.",
+        "La escala de la DT 44.ª.2.a) se transcribe con dos tramos («entre 0 y 50.000 euros» y «Por la parte de base imponible restante»): el límite de 50.000 euros pertenece al tramo inferior y el superior queda abierto, que es la aritmética interna de la escala (ADR 003 §1.2 y §1.3).",
+        "El segundo párrafo del art. 29.1 y el de la DT 44.ª.2.a) fijan el prorrateo del tramo: «la parte de la base imponible que tributará al tipo del 19 por ciento será la resultante de aplicar a 50.000 euros la proporción en la que se hallen el número de días del período impositivo entre 365 días, o la base imponible del período impositivo cuando esta fuera inferior».",
+        "Art. 29.1, entidades de nueva creación: 15 por ciento «en el primer período impositivo en que la base imponible resulte positiva y en el siguiente ..., excepto si ... deban tributar a un tipo inferior»; como el 15 por ciento es inferior a los tipos de la escala de micropymes de 2026 (19 y 21 por ciento) y al 23 por ciento del art. 101, la excepción no desplaza el 15 por ciento cuando la entidad es además micropyme o de reducida dimensión (ADR 011 §7).",
+        "Art. 29.1, exclusiones de las entidades de nueva creación: actividad económica realizada previamente por entidades vinculadas del art. 18 o por una persona física con participación superior al 50 por ciento, y pertenencia a un grupo del art. 42 del Código de Comercio: son hechos del llamador.",
+        "Art. 29.1, último párrafo: «Los tipos de gravamen del 20 por ciento, 17 por ciento y del 15 por ciento ... no resultarán de aplicación a aquellas entidades que tengan la consideración de entidad patrimonial» (art. 5.2): el booleano `entity_is_asset_holding_entity` los desplaza al tipo general, y por la remisión de la DT 44.ª.2 lo mismo vale para el 19, el 21 y el 23 por ciento.",
+        "Fuera y documentado en el ADR 011: art. 29.2 (cooperativas fiscalmente protegidas), 29.3 (entidades de la Ley 49/2002), 29.4 y 29.5 (tipos del 1 y del 0 por ciento de las instituciones de inversión colectiva y los fondos de pensiones, con sus requisitos de accionistas y plazos), 29.6 (30 por ciento de las entidades de crédito y de hidrocarburos) y 29.7 (Zona Especial Canaria)."
+      ],
+      "catala_metadata": "declaration scope LisTaxRate:\n  # Art. 29.1: tipo general, escala de las entidades con cifra de negocios inferior a 1 millón,\n  # tipo de las entidades del art. 101 y tipo de las entidades de nueva creación. La DT 44.ª.2\n  # fija las especialidades de los períodos impositivos que se inicien dentro de 2026.\n  input net_turnover_previous_period content money\n  input entity_meets_article_101 content boolean\n  input entity_is_newly_created content boolean\n  input positive_base_period_ordinal_as_new_entity content integer\n  input entity_is_asset_holding_entity content boolean\n  input tax_period_days content integer\n  internal microenterprise_scale_first_limit content money\n  internal microenterprise_scale_applies content boolean\n  internal reduced_dimension_rate_applies content boolean\n  internal new_creation_rate_applies content boolean\n  output single_tax_rate content decimal\n  output single_tax_rate_applies content boolean\n  output applicable_scale content list of Fiscal_math.ScaleBracket\n  output scale_applies content boolean",
+      "catala_metadata_sha256": "55a07a7da1cb8336ac5e6734f3342374b84d9f9d138a35728866d3f01f096061"
+    },
+    {
+      "id": "W4-IS-07",
+      "wave": "4",
+      "batch": "W4-B",
+      "depends_on": [
+        "W4-IS-01",
+        "W4-IS-02",
+        "W4-IS-03",
+        "W4-IS-05"
+      ],
+      "title": "Concepto y determinación de la base imponible e imputación temporal",
+      "module_name": "Lis_taxable_base",
+      "module_header": "> Module Lis_taxable_base\n> Using Fiscal_types",
+      "target_file": "src/lis/2026/lis_taxable_base.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_taxable_base.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_taxable_base_oracle.catala_en.md",
+      "articles": [
+        "LIS 10",
+        "LIS 11"
+      ],
+      "additional_articles": [
+        "LIS 26",
+        "LIS 28"
+      ],
+      "source_lines": {
+        "base_imponible_art_10": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:390-398",
+        "imputacion_temporal_art_11": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:400-464",
+        "inscripcion_contable_art_11_3_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:406",
+        "operaciones_a_plazos_art_11_4": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:418-424",
+        "reversion_art_11_5_y_11_6": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:426-430",
+        "devengo_art_28": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1536-1542",
+        "compensacion_art_26_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1478-1480"
+      },
+      "scopes": [
+        "LisTaxableBase",
+        "LisDeferredPriceOperation",
+        "LisDeferredInstalmentCreditImpairment",
+        "LisAccountingImputation"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "1 año"
+      ],
+      "threshold_articles": {
+        "$0": "art. 10.1 y 26.1 (base imponible negativa) y art. 11.5 y 11.6 (reversión)",
+        "1 año": "art. 11.4 «el período transcurrido entre el devengo y el vencimiento del último o único plazo sea superior al año»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "boundary_dates",
+        "empty_and_singleton_list",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "total_consideration"
+      ],
+      "produces": [
+        {
+          "scope": "LisTaxableBase",
+          "name": "taxable_base",
+          "type": "money"
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "deferral_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "imputable_income",
+          "type": "money"
+        },
+        {
+          "scope": "LisDeferredInstalmentCreditImpairment",
+          "name": "deductible_impairment_loss",
+          "type": "money"
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "name": "deductible_expense",
+          "type": "money"
+        },
+        {
+          "scope": "LisAccountingImputation",
+          "name": "imputable_reversal_income",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LisTaxableBase",
+          "name": "accounting_result",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: «resultado contable determinado de acuerdo con las normas previstas en el Código de Comercio» (art. 10.3). El Código de Comercio no está fijado en sources/."
+        },
+        {
+          "scope": "LisTaxableBase",
+          "name": "tax_adjustments",
+          "type": "list of LisTaxAdjustment",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Agregado de las correcciones que publican W4-IS-01 (arts. 12 y 13), W4-IS-02 (art. 14), W4-IS-03 (art. 15) y W4-IS-04 (arts. 16 a 18): el llamador convierte cada importe deducible y no deducible en una entrada de la lista, con su signo."
+        },
+        {
+          "scope": "LisTaxableBase",
+          "name": "prior_period_loss_offset",
+          "type": "money",
+          "from": "W4-IS-05",
+          "from_scope": "LisLossOffset",
+          "from_name": "applied_loss_offset"
+        },
+        {
+          "scope": "LisDeferredPriceOperation",
+          "name": "accrual_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: fecha de devengo (art. 28, el último día del período impositivo)."
+        }
+      ],
+      "rounding_notes": [
+        "La base imponible es una suma y una resta de importes legales: `accounting_result` más las correcciones y menos la compensación. Solo suma en `money`, sin producto ni división que redondee (ADR 003 §3.c.3).",
+        "La base imponible puede ser negativa y el signo se conserva: el art. 26.1 habla de «bases imponibles negativas» y el art. 10.1 no autoriza a acotarla en cero (ADR 003 §4.1).",
+        "La parte imputable de una operación a plazos se compone en `decimal` (cobros exigibles ÷ contraprestación total) y se aplica una sola vez a la renta, con un único redondeo (ADR 003 §3.c.1)."
+      ],
+      "notes": [
+        "Art. 10.1: «La base imponible estará constituida por el importe de la renta obtenida en el período impositivo minorada por la compensación de bases imponibles negativas de períodos impositivos anteriores». La compensación no se recalcula en este módulo: entra como `prior_period_loss_offset`, que publica `LisLossOffset` (W4-IS-05), y aquí solo se resta.",
+        "Art. 10.2 y 10.4: los métodos de estimación objetiva e indirecta y sus signos, índices o módulos quedan fuera; el módulo modela la estimación directa del art. 10.3, que es el método general.",
+        "Art. 10.3: el resultado contable se corrige «mediante la aplicación de los preceptos establecidos en esta Ley», de modo que la lista `tax_adjustments` es el agregado de las correcciones de los arts. 12 a 18 y cada corrección conserva el nombre y el signo que le da el precepto que la produce.",
+        "Art. 11.3.1.º: «No serán fiscalmente deducibles los gastos que no se hayan imputado contablemente en la cuenta de pérdidas y ganancias o en una cuenta de reservas ..., a excepción de lo previsto en esta Ley respecto de los elementos patrimoniales que puedan amortizarse libremente o de forma acelerada»: es el único requisito de registro que el texto fijado impone y se modela con dos entradas booleanas.",
+        "Art. 11.4: son operaciones a plazos las que cumplen «que el período transcurrido entre el devengo y el vencimiento del último o único plazo sea superior al año»; el cómputo se hace con `Date.add_round_down` y la comparación estricta del ADR 003 §2.1 («superior al año»), no con una suma de meses.",
+        "Art. 11.4 párrafo cuarto: «No resultará fiscalmente deducible el deterioro de valor de los créditos respecto de aquel importe que no haya sido objeto de integración en la base imponible por aplicación del criterio establecido en este apartado, hasta que esta se realice»: la parte no integrada entra como input y el módulo la excluye de la deducción.",
+        "Art. 11.5 y 11.6: «No se integrará en la base imponible la reversión de gastos que no hayan sido fiscalmente deducibles» y, en cambio, la reversión de un deterioro que sí fue deducible se imputa al período en que se produce.",
+        "Justificación del gasto (ADR 011 §3): el art. 28 no tiene apartados —su texto completo es «El impuesto se devengará el último día del período impositivo»—, así que no existe un art. 28.2 y el texto fijado de la LIS no contiene ninguna regla general de justificación del gasto. Lo que se modela del registro es el art. 11.3.1.º, y la exigencia de prueba entra como hecho del llamador.",
+        "Fuera y documentado en el ADR 011: art. 11.2 (criterios de imputación excepcionales, sujetos a aprobación administrativa), art. 11.3.2.º (cambios de criterio contable), art. 11.8 (seguros de vida con riesgo de inversión), art. 11.9 y 11.10 (rentas negativas intragrupo), art. 11.12 (límite del 70 por ciento de las dotaciones con activos por impuesto diferido) y art. 11.13 (quitas y esperas concursales)."
+      ],
+      "catala_metadata": "declaration structure LisTaxAdjustment:\n  # Art. 10.3: corrección del resultado contable por aplicación de los preceptos de esta Ley, con\n  # el signo que resulte (positiva si aumenta la base imponible, negativa si la disminuye).\n  data adjustment_amount content money\n\ndeclaration scope LisTaxableBase:\n  # Art. 10.1 y 10.3: la base imponible es la renta obtenida en el período minorada por la\n  # compensación de bases imponibles negativas de períodos anteriores.\n  input accounting_result content money\n  input tax_adjustments content list of LisTaxAdjustment\n  input prior_period_loss_offset content money\n  internal income_before_loss_offset content money\n  output taxable_base content money\n\ndeclaration scope LisDeferredPriceOperation:\n  # Art. 11.4: operaciones a plazos o con precio aplazado.\n  input total_consideration content money\n  input collected_instalments content list of money\n  input accrual_date content date\n  input last_or_only_instalment_due_date content date\n  input entity_applies_accrual_criterion content boolean\n  internal deferred_price_period_exceeds_one_year content boolean\n  internal collected_share content decimal\n  output deferral_applies content boolean\n  output imputable_income content money\n\ndeclaration scope LisDeferredInstalmentCreditImpairment:\n  # Art. 11.4, párrafo cuarto: el deterioro de los créditos no es deducible en la parte no\n  # integrada en la base imponible por aplicación del criterio de cobro.\n  input impairment_loss_amount content money\n  input income_not_yet_integrated content money\n  output deductible_impairment_loss content money\n\ndeclaration scope LisAccountingImputation:\n  # Art. 11.3.1.º, 11.5 y 11.6: inscripción contable de ingresos y gastos y reversión de gastos y\n  # deterioros.\n  input expense_amount content money\n  input expense_recorded_in_profit_and_loss_account content boolean\n  input freely_or_accelerated_depreciable_asset content boolean\n  input reversal_amount content money\n  input reversal_of_non_deductible_expense content boolean\n  output deductible_expense content money\n  output imputable_reversal_income content money",
+      "catala_metadata_sha256": "470699b87edb8971dbe8c7c90c0e683d5ea1113d9f11b43b9affd15c3423ff97"
+    },
+    {
+      "id": "W4-IS-08",
+      "wave": "4",
+      "batch": "W4-B",
+      "depends_on": [
+        "W4-IS-06",
+        "W4-IS-07"
+      ],
+      "title": "Pagos fraccionados del Modelo 202: modalidad del art. 40.2 y modalidad del art. 40.3",
+      "module_name": "Lis_instalment_payment",
+      "module_header": "> Module Lis_instalment_payment\n> Using Fiscal_types",
+      "target_file": "src/lis/2026/lis_instalment_payment.catala_en.md",
+      "test_file": "src/lis/tests/test_lis_instalment_payment.catala_en.md",
+      "oracle_test_file": "src/lis/tests/test_lis_instalment_payment_oracle.catala_en.md",
+      "articles": [
+        "LIS 40"
+      ],
+      "additional_articles": [
+        "LIS 29",
+        "LIS 30.1"
+      ],
+      "source_lines": {
+        "pago_fraccionado_art_40": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:2208-2236",
+        "plazos_art_40_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:2210-2212",
+        "modalidad_cuota_art_40_2": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:2214-2218",
+        "modalidad_base_art_40_3": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:2220-2230",
+        "cuota_integra_art_30_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1634-1636",
+        "tipo_de_gravamen_art_29_1": "sources/lis_27_2014/2026/BOE-A-2014-12328.md:1544-1588"
+      },
+      "scopes": [
+        "LisInstalmentPaymentObligation",
+        "LisPriorPeriodInstalmentPayment",
+        "LisPeriodInstalmentPayment"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$6,000,000.00",
+        "18 %",
+        "5/7"
+      ],
+      "threshold_articles": {
+        "$0": "art. 40.2 y 40.3 (pago fraccionado nulo) y art. 40.1 (entidades no obligadas)",
+        "$6,000,000.00": "art. 40.3 «cuyo importe neto de la cifra de negocios haya superado la cantidad de 6 millones de euros durante los 12 meses anteriores»",
+        "18 %": "art. 40.2 «el porcentaje del 18 por ciento»",
+        "5/7": "art. 40.3 «multiplicar por cinco séptimos el tipo de gravamen redondeado por defecto»"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LisInstalmentPaymentObligation",
+          "name": "instalment_payment_required",
+          "type": "boolean"
+        },
+        {
+          "scope": "LisInstalmentPaymentObligation",
+          "name": "period_instalment_modality_compulsory",
+          "type": "boolean"
+        },
+        {
+          "scope": "LisInstalmentPaymentObligation",
+          "name": "period_instalment_modality_applies",
+          "type": "boolean"
+        },
+        {
+          "scope": "LisPriorPeriodInstalmentPayment",
+          "name": "instalment_payment_amount",
+          "type": "money"
+        },
+        {
+          "scope": "LisPeriodInstalmentPayment",
+          "name": "instalment_payment_amount",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LisPeriodInstalmentPayment",
+          "name": "applicable_tax_rate",
+          "type": "decimal",
+          "from": "W4-IS-06",
+          "from_scope": "LisTaxRate",
+          "from_name": "single_tax_rate"
+        },
+        {
+          "scope": "LisPeriodInstalmentPayment",
+          "name": "partial_period_taxable_base",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: «la parte de la base imponible del período de los 3, 9 u 11 primeros meses de cada año natural determinada según las normas previstas en esta Ley» (art. 40.3)."
+        },
+        {
+          "scope": "LisPriorPeriodInstalmentPayment",
+          "name": "prior_period_gross_tax",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: «la cuota íntegra del último período impositivo cuyo plazo de declaración estuviese vencido el primer día de los 20 naturales» (art. 40.2), es decir, la cuota íntegra del art. 30.1, que no está modelada en esta oleada."
+        },
+        {
+          "scope": "LisPriorPeriodInstalmentPayment",
+          "name": "prior_period_deductions_and_bonuses",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador: «las deducciones y bonificaciones que le fueren de aplicación al contribuyente» (art. 40.2); los arts. 31 a 39 quedan fuera del alcance."
+        }
+      ],
+      "rounding_notes": [
+        "El porcentaje del art. 40.3 se compone en `decimal` (5/7 × tipo) y se aplica una sola vez a la base, con un único redondeo al céntimo (ADR 003 §3.c.1); no se encadenan dos productos sobre `money`.",
+        "El 18 por ciento del art. 40.2 se aplica también una sola vez sobre la base del pago fraccionado, que ya es un importe legal redondeado (una resta de `money`).",
+        "Las deducciones del art. 40.3 (bonificaciones, retenciones y pagos previos) se restan del importe ya redondeado: son importes legales, no factores, y la resta es exacta."
+      ],
+      "notes": [
+        "Art. 40.1: los tres pagos se presentan «En los primeros 20 días naturales de los meses de abril, octubre y diciembre». El cómputo del plazo no se modela: el ADR 003 §2.5 lo excluye cuando depende de un calendario de días inhábiles y el texto no dice si son hábiles; el llamador aporta la fecha y la declaración ya presentada. El apartado sí fija quién no está obligado: «las entidades a las que se refieren los apartados 4 y 5 del artículo 29».",
+        "Art. 40.2: la base es «la cuota íntegra del último período impositivo cuyo plazo de declaración estuviese vencido ..., minorado en las deducciones y bonificaciones que le fueren de aplicación al contribuyente, así como en las retenciones e ingresos a cuenta correspondientes a aquél», y la cuantía es ese 18 por ciento. La cuota íntegra del art. 30.1 no se recalcula aquí: entra ya calculada, porque el art. 30 queda fuera del alcance.",
+        "Art. 40.3: la base es «la parte de la base imponible del período de los 3, 9 u 11 primeros meses de cada año natural determinada según las normas previstas en esta Ley» y el porcentaje es el «que resulte de multiplicar por cinco séptimos el tipo de gravamen redondeado por defecto».",
+        "Art. 40.3, diferencia con el 40.2: de la cuota del 40.3 se deducen «las bonificaciones del Capítulo III ..., otras bonificaciones ..., las retenciones e ingresos a cuenta ... y los pagos fraccionados efectuados», pero no las deducciones de la cuota: el 40.2 sí las minora. Los dos scopes reciben por eso entradas distintas.",
+        "Art. 40.3, obligatoriedad: «estarán obligados a aplicar la modalidad a que se refiere este apartado los contribuyentes cuyo importe neto de la cifra de negocios haya superado la cantidad de 6 millones de euros durante los 12 meses anteriores a la fecha en que se inicie el período impositivo»; la opción se ejerce en la declaración censal y el contribuyente queda vinculado, lo que entra como booleano del llamador.",
+        "El «tipo de gravamen redondeado por defecto» del art. 40.3 se lee como el tipo truncado antes de multiplicar por cinco séptimos (el participio concierta con «tipo de gravamen», no con «porcentaje»). Con los tipos del art. 29 vigentes en 2026 —19, 21, 23, 25 y 15 por ciento, todos enteros— el truncamiento no altera nada; el ADR 011 §8 lo documenta y el scope no lo implementa como operación separada.",
+        "Fuera y documentado en el ADR 011: art. 40.4 (los porcentajes pueden modificarse por la Ley de Presupuestos Generales del Estado, no fijada en sources/), art. 40.5 (naturaleza de deuda tributaria), la DA 5.ª (incidencia del régimen canario y de Ceuta y Melilla) y la DA 20.ª (pagos fraccionados de 2026 con rentas de Ceuta y Melilla): las ciudades con Estatuto de Autonomía quedan fuera del alcance de la oleada."
+      ],
+      "catala_metadata": "declaration scope LisInstalmentPaymentObligation:\n  # Art. 40.1 y 40.3: obligación de efectuar el pago fraccionado y modalidad aplicable.\n  input entity_under_article_29_4_or_5 content boolean\n  input net_turnover_previous_twelve_months content money\n  input period_instalment_option_exercised content boolean\n  output instalment_payment_required content boolean\n  output period_instalment_modality_compulsory content boolean\n  output period_instalment_modality_applies content boolean\n\ndeclaration scope LisPriorPeriodInstalmentPayment:\n  # Art. 40.2: base de la cuota íntegra del último período con plazo de declaración vencido y\n  # porcentaje del 18 por ciento.\n  input prior_period_gross_tax content money\n  input prior_period_deductions_and_bonuses content money\n  input prior_period_withholdings_and_payments_on_account content money\n  internal instalment_payment_base content money\n  output instalment_payment_amount content money\n\ndeclaration scope LisPeriodInstalmentPayment:\n  # Art. 40.3: cinco séptimos del tipo de gravamen sobre la base imponible del período.\n  input partial_period_taxable_base content money\n  input applicable_tax_rate content decimal\n  input period_bonuses content money\n  input withholdings_and_payments_on_account content money\n  input prior_instalments_of_the_period content money\n  internal instalment_percentage content decimal\n  internal gross_instalment_payment content money\n  output instalment_payment_amount content money",
+      "catala_metadata_sha256": "3b46fca6ec7d5a9253cd3251b18e76fa8da8b7ebbc3f749d6f86af61c2d88419"
+    }
+  ]
+}
