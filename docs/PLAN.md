@@ -5,6 +5,7 @@
 Catala es un motor de reglas computacionales con *default logic*, no un formalizador de principios constitucionales ni derecho orgánico.
 
 - **Entra en Quod (Catala):** normas tributarias con base imponible, reducciones, escalas, deducciones, cuotas, límites, recargos, plazos o sanciones calculables (IRPF, Autónomos/RETA, IS, IVA, IP/ITSGF, ISD/ITPAJD, núcleo calculable de LGT).
+- **Entra también, con límite (ADR 013 §3):** de la Ley de Sociedades de Capital, solo los preceptos calculables que fijan un importe con efecto directo en la carga fiscal (reserva legal, límites al reparto de dividendos, reservas indisponibles, retribución de administradores, capital mínimo, umbrales de disolución y autocartera). El resto de la LSC es `no_computacional`.
 - **Se queda fuera (permanece en `lean-ley-espanola`):** Constitución Española, Ley General Presupuestaria, Tribunal de Cuentas, Patrimonio de las AAPP, subvenciones no fiscales y artículos puramente programáticos u orgánicos (que en `docs/COVERAGE.md` se marcan como `no_computacional` con motivo).
 
 ---
@@ -20,6 +21,20 @@ El orden combina **dependencias técnicas** (de abajo arriba, evitando duplicar 
 > - **Contrato de carga total** de `engine/` (`engine/total_burden.py`).
 >
 > **4B y 5B pasan por delante de 5A.** Las secciones de cada oleada conservan su texto histórico.
+
+> **Reorientación del 2026-12-12 (ADR 013).** Se deja de abarcar todas las comunidades autónomas:
+> - Las 15 de régimen común se mantienen como están.
+> - La 2C sigue congelada y la capa gallega del ISD sale de la cola.
+> - No se abren capas autonómicas nuevas.
+>
+> Orden vigente:
+> 1. **4C** IVA.
+> 2. **4A** cotizaciones y pagos a cuenta.
+> 3. **6A** LGT computacional.
+> 4. **4D** Ley de Sociedades de Capital, solo preceptos calculables.
+> 5. Implementación de **4B** y **5B**, solo la parte estatal.
+>
+> Cada oleada empieza por sus Planners (spec congelada) y sigue con la cola continua de Coder y Oracle.
 
 ### Oleada 0 — Cimientos inmutables (BLOQUEANTE · 1 solo agente, sin paralelismo)
 Nadie lanza flotas en paralelo hasta cerrar estos puntos:
@@ -135,16 +150,18 @@ Reglas que no se recortan:
 - [ ] `engine/bridge.py` mínimo: evaluar `Modelo100StateReturn` + cierre autonómico desde Python sobre el backend C de `clerk build` para un perfil completo, sin búsqueda ni palancas.
 
 ### Oleada 4 — Autónomos, Pyme y Retenciones (Sinergia directa con gestorías)
-1. **4A · Autónomos y retenciones:** RETA (cotización por ingresos reales), pagos fraccionados (Modelos 130/131) y retenciones de trabajo/profesionales/alquileres (Modelos 111, 115, 180, 190).
+1. **4A · Autónomos y retenciones:** *(prioridad 2 desde el ADR 013; specs en `docs/wave4_backlog/cotizaciones.json` y `pagos_a_cuenta.json`)* RETA (cotización por ingresos reales), pagos fraccionados (Modelos 130/131) y retenciones de trabajo/profesionales/alquileres (Modelos 111, 115, 180, 190).
 2. **4B · Impuesto sobre Sociedades (LIS 27/2014) + IRNR:** *(adelantada por el ADR 010: spec congelada en `docs/wave4_backlog/sociedades.json`, ADR 011; IRNR fuera)* Base imponible, tipos (general, micropymes, nueva creación), reservas de capitalización y nivelación. **Prerrequisito del optimizador cruzado Nómina vs. Dividendos en SL (`engine/`, Oleada 7).**
-3. **4C · IVA e imposición indirecta (LIVA 37/1992):** Tipos, prorrata general/especial, recargo de equivalencia, regímenes especiales, Modelos 303/390 (posteriormente IGIC/IPSI si hay demanda).
+3. **4C · IVA e imposición indirecta (LIVA 37/1992):** *(prioridad 1 desde el ADR 013; specs en `docs/wave4_backlog/iva_nucleo.json` e `iva_regimenes.json`)* Tipos, prorrata general/especial, recargo de equivalencia, regímenes especiales, Modelos 303/390 (posteriormente IGIC/IPSI si hay demanda).
+
+4. **4D · Ley de Sociedades de Capital (RDLeg 1/2010), preceptos calculables** *(nueva, ADR 013 §3; prioridad 4; spec en `docs/wave4_backlog/lsc.json`)*: reserva legal, límites al reparto de dividendos y reservas indisponibles, retribución de administradores (enlace con el art. 15.e LIS), capital mínimo, umbrales de disolución por pérdidas y autocartera.
 
 ### Oleada 5 — Patrimonio y Transmisiones (Alto valor patrimonial)
 1. **5A · IP + ITSGF (Modelos 714/718):** Escudo fiscal (límite conjunto IRPF + IP del 60 %, cruzando *scopes* con Oleada 1), mínimos y bonificaciones autonómicas.
 2. **5B · ISD e ITPAJD (Modelos 600, 620, 650, 651):** *(adelantada por delante de 5A por el ADR 010, solo donaciones: spec congelada en `docs/wave5_backlog/isd_donaciones.json`, ADR 012; mortis causa, ITPAJD y seguros, fuera)* Estatal + normativa autonómica/foral en flota paralela (1 CCAA = 1 worktree).
 
 ### Oleada 6 — LGT computacional y otros tributos (bajo demanda)
-1. **6A · Núcleo calculable de la LGT (Ley 58/2003):** Prescripción, recargos art. 27 (extemporánea), recargos art. 28 (período ejecutivo), intereses de demora art. 26 y cuantificación/reducciones de sanciones arts. 187–188.
+1. **6A · Núcleo calculable de la LGT (Ley 58/2003):** *(prioridad 3 desde el ADR 013, con calificación, conflicto y simulación de los arts. 13, 15 y 16 como scopes de clasificación; specs en `docs/wave6_backlog/`)* Prescripción, recargos art. 27 (extemporánea), recargos art. 28 (período ejecutivo), intereses de demora art. 26 y cuantificación/reducciones de sanciones arts. 187–188.
 2. **6B · IIEE y Haciendas Locales:** Solo fórmulas de cuota (IBI, IAE, IIVTNU / plusvalía municipal) si un cliente lo solicita.
 
 
