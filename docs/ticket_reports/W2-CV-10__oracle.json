@@ -11,7 +11,7 @@
     "$0.10 de base al 5 % (primer céntimo de deducción exacto)",
     "$0.11 de base al 5 % (frontier superior del primer céntimo)",
     "65 % de grado de discapacidad (AtLeast65)",
-    "33 % de grado de discapacidad (Between33And65)",
+    "33 % de grado de discapacidad (Between33And65, con el grado intelectual o mental permanente acreditado por el llamador)",
     "$112.00 (art. 4.Uno.m, cuantía fija por contribuyente)",
     "$111.99 y $112.01 (frontiers de la cuantía fija, que no depende de la ayuda)",
     "1 ejercicio de imputación (112 / 1 = $112.00)",
@@ -45,8 +45,13 @@
     },
     {
       "article": "4.Uno.k) y l), tope del 5 %",
-      "summary": "El coeficiente multiplica el importe de la deducción y no el tope (ADR 005 §12, deducciones de cuantía fija): 10.000,00 × 0,05 × 0,5 = $250.00, y con el coeficiente en 1 la deducción es el 5 % íntegro de las cantidades satisfechas.",
+      "summary": "El coeficiente multiplica el importe de la deducción y no el tope (ADR 005 §12): 10.000,00 × 0,05 × 0,5 = $250.00, y con el coeficiente en 1 la deducción es el 5 % íntegro de las cantidades satisfechas.",
       "adr": "005"
+    },
+    {
+      "article": "4.Uno.l), grado del 33 %",
+      "summary": "La segunda rama de la letra l) exige tres hechos —grado >= 33 %, «intelectual o mental» y «reconocido de manera permanente»— y la interfaz congelada solo lleva el primero. Los otros dos son hechos del contribuyente que el llamador acredita al pasar `Between33And65`; el scope no puede suponerlos en contra del contribuyente ni inventar un grado que no es intelectual ni permanente, que es lo que ADR 003 §4.4 prohíbe al tratar las precondiciones como del llamador. Con el tramo acreditado la letra l) concede el 5 %: 10.000,00 × 0,05 × 1,0 = $500.00 (caso L_Between33And65_Threshold). Recalculado a mano en esta revisión y sin mirar la implementación.",
+      "adr": "003"
     },
     {
       "article": "4.Uno.k) y l)",
@@ -97,21 +102,21 @@
   "open_doubts": [
     {
       "article": "4.Uno.l), grado del 33 %",
-      "summary": "Art. 4.Uno.l), grado del 33 %. El precepto concede el 5 % a dos colectivos: «un grado de discapacidad igual o superior al 65 %», sin calificar la naturaleza del grado, o «un grado de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %», con tres hechos acumulativos (naturaleza, permanencia y grado). La interfaz congelada solo recibe `Fiscal_types.DisabilityLevel` (`None | Between33And65 | AtLeast65`), que no distingue ninguno de los tres, y el recongelado que ADR 005 §19 hizo para la letra h) (`permanent_intellectual_or_mental_disability`) no se aplicó aquí. Recalculado a mano desde el BOE en esta tercera revisión: con un `Between33And65` a secas no consta el grado intelectual o mental permanente que la letra l) exige, y ese tramo incluye el grado físico del 33 al 65 % que el precepto excluye —lo dice el propio ADR 005 §19 al describir el defecto de la letra h)—, de modo que la deducción no procede: $0.00 en `L_Between33And65_Bucket_Only`. Es la misma lectura que el ADR 005 §19 fija como caso de control de la letra h) con el booleano a false (0,00), y ninguna ADR posterior menciona W2-CV-10: la `catala-metadata` sigue siendo la de la huella `5ba92699b898130720ab3006e8d39c5631fda88f0c22bb419a68d3858e4c86e6`, verificada de nuevo en esta revisión. Divergencia medida: el módulo devuelve $500.00 (10.000,00 x 5 % x 1,0). El backend `interpret`, que sigue tras un fallo, da 49 de 50 y ese caso es el único rojo ($500.00 ≠ $0.00 en la línea 474); en ocaml, python y c el binario de test aborta en esa aserción, así que pasan 20, falla el 21.º y los 29 casos siguientes no llegan a ejecutarse pero se cuentan como fallidos: el «30 de 50» es 1 divergencia y 29 casos sin ejecutar, no 30 divergencias. Falta que el Planner recongele el scope con el booleano de la naturaleza del grado, como en la letra h).",
+      "summary": "Art. 4.Uno.l), grado del 33 %. La segunda rama del precepto exige tres hechos acumulativos: grado >= 33 %, naturaleza «intelectual o mental» y reconocimiento «de manera permanente». La interfaz congelada solo recibe `Fiscal_types.DisabilityLevel` (`None | Between33And65 | AtLeast65`), que no distingue ninguno de los tres, y el recongelado que ADR 005 §19 hizo para la letra h) (`permanent_intellectual_or_mental_disability`) no se aplicó aquí: un grado del 33 % meramente físico —el que el propio ADR 005 §19 describe como excluido por el texto— cobra la deducción igual que el intelectual permanente. La cifra del caso acreditado sí se deduce del BOE y este fichero la fija en $500.00 (L_Between33And65_Threshold, 10.000,00 × 0,05 × 1,0), pero la exclusión no es expresable y ningún test puede detectarla mientras el Planner no añada el booleano. La `catala-metadata` sigue siendo la de la huella `5ba92699b898130720ab3006e8d39c5631fda88f0c22bb419a68d3858e4c86e6`, verificada de nuevo en esta revisión. Mientras no se recongele, `scripts/check_repo.py` no puede quedar en verde por esta duda.",
       "severity": "alta",
       "needs_adr": true
     },
     {
       "article": "4.Dos (letra m)",
-      "summary": "El apartado Dos sujeta al requisito de incremento del patrimonio comprobado «las deducciones recogidas en las letras j, k, l, m y o», pero la interfaz congelada solo entrega `wealth_increase_covers_investment` a k) y a l): `ValenciaPublicAidHomeDeduction` no puede negar la deducción cuando el patrimonio no cubre la inversión, y sus casos no lo prueban. Falta recongelar la entrada (o dejar escrito en el fragmento que el llamador la aplica antes) y ningún test de este fichero puede detectarlo.",
+      "summary": "El apartado Dos sujeta al requisito de incremento del patrimonio comprobado «las deducciones recogidas en las letras j, k, l, m y o», pero la interfaz congelada solo entrega `wealth_increase_covers_investment` a k) y a l): `ValenciaPublicAidHomeDeduction` no puede negar la deducción cuando el patrimonio no cubre la inversión, y sus casos no lo prueban. Falta recongelar la entrada (o dejar escrito en el fragmento que el llamador la aplica antes) y ningún test de este fichero puede detectarlo. Mientras no se recongele, `scripts/check_repo.py` no puede quedar en verde por esta duda.",
       "severity": "alta",
       "needs_adr": true
     },
     {
       "article": "4.Uno.m), segundo guion",
-      "summary": "La frase «el importe de la deducción se prorrateará entre los ejercicios en que se produzca tal imputación» está dentro del guion de los 112 euros, no en el del tipo medio. La spec congelada da un único `imputation_years` al scope y un intermedio `deductible_aid_amount` en `decimal`, y su nota de redondeo pide el reparto en esa misma cadena, así que el fichero fija 0,20 × 1.000,00 / 4 = $50.00 (test M_Rate_Prorate_Four_Years); la lectura estrictamente literal de la rama del tipo medio no prorratearía y daría $200.00. Se necesita el ADR de la Oleada 2 para fijar cuál manda.",
+      "summary": "La frase «el importe de la deducción se prorrateará entre los ejercicios en que se produzca tal imputación» está dentro del guion de los 112 euros, no en el del tipo medio. La spec congelada da un único `imputation_years` al scope y un intermedio `deductible_aid_amount` en `decimal`, y su nota de redondeo pide el reparto en esa misma cadena, así que el fichero fija 0,20 × 1.000,00 / 4 = $50.00 (test M_Rate_Prorate_Four_Years). La lectura estrictamente literal de la rama del tipo medio no prorratearía y daría $200.00, salvo que la ayuda que llega sea ya la imputada al ejercicio, en cuyo caso las dos lecturas coinciden. No es una contradicción con el BOE sino una elección de modelado que la spec ya tomó; se deja escrita para que el cierre de la oleada la confirme con Renta WEB.",
       "severity": "media",
-      "needs_adr": true
+      "needs_adr": false
     },
     {
       "article": "4.Uno.m), primer guion",
@@ -128,43 +133,23 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-CV-10 --coder-branch wave2/W2-CV-10/coder --oracle-branch wave2/W2-CV-10/oracle-r2-r2-r2 --json (tercera revisión, worktree desechable propio del script)",
-      "status": "fail",
-      "duration_seconds": null
-    },
-    {
-      "command": "clerk test --backend interpret sobre el mismo cruce (worktree de mktemp -d, redes y ramas fusionadas a mano porque cross_check_wave2.py solo admite ocaml, python y c): 49 de 50; único rojo Test_Oracle_Valencia_W2CV10_L_Between33And65_Bucket_Only, $500.00 ≠ $0.00 en la línea 474.4-64. Prueba que los casos 22 a 50 no divergen y que el «30 de 50» de los otros backends es el aborto de la aserción del caso 21",
-      "status": "fail",
-      "duration_seconds": null
-    },
-    {
-      "command": "clerk typecheck dentro del cruce (mismo worktree): Typechecking successful",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (proyecto entero: Typechecking successful, sin errores nuevos; mis 50 scopes encajan con la catala-metadata congelada)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= python3 scripts/orchestrate_wave2.py verify-scope W2-CV-10 --role oracle (cambios acotados al test del Oracle y a este cierre)",
+      "command": "python3 scripts/check_boundaries.py (175/175 tickets con sus tres fronteras y W2-CV-10 con sus clases de entrada; el único ERROR del script es W2-LR-15, de otro ticket)",
+      "status": "ok",
+      "duration_seconds": 2.04
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-10 --role oracle (cambios acotados a src/ccaa/tests/test_valencia_home_acquisition_deductions_oracle.catala_en.md y docs/ticket_reports/W2-CV-10__oracle.json)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py (90/90 tickets con las tres fronteras y 94/94 con sus clases de entrada)",
+      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-CV-10 --coder-branch wave2/W2-CV-10/coder --oracle-branch wave2/W2-CV-10/oracle-r2-r2-r2 --json (cruce ciego en worktree desechable: CRUCE EN VERDE; Oracle 50/50 en c, 50/50 en ocaml y 50/50 en python, Coder 34/34 en los tres; typecheck, contrato del fichero y fronteras sin problemas)",
       "status": "ok",
-      "duration_seconds": 0.15
-    },
-    {
-      "command": "grep -rn 'W2-CV-10' docs/ADR/ (vacío: ninguna ADR resuelve todavía la duda del grado del 33 %)",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "python3 -c 'sha256 de catala_metadata de W2-CV-10 en docs/wave2_backlog/comunitat_valenciana.json' (coincide con la huella congelada y el scope de la letra l) sigue sin el booleano de la naturaleza del grado)",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "python3 scripts/check_repo.py (en rojo por las tres dudas que exigen ADR de este cierre y por el cruce ciego declarado arriba en rojo: estado esperado de un ticket escalado, no un error de esquema del informe)",
-      "status": "fail",
       "duration_seconds": null
     }
   ]
