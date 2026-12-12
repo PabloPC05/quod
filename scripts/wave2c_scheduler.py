@@ -2069,7 +2069,9 @@ def make_task_from_args(args: argparse.Namespace, tasks: _TaskList) -> list[Task
                 id=f"F0-{ccaa}:planner", kind="agent", role="planner", ccaa=ccaa, phase="F0",
                 priority=0, files_owned=[f"docs/wave2_backlog/{ccaa}.json"],
                 target_branch=args.target or target_for(ccaa, "F0", args.base), state="READY",
-                branch=f"wave-2c/{ccaa}/planner",
+                # Fuera de `wave-2c/<ccaa>/…`: `wave-2c/<ccaa>` es la rama de territorio y git no
+                # admite una rama que cuelgue de otra.
+                branch=f"wave-2c/F0-{ccaa}/planner",
             )
         )
     elif args.ticket:

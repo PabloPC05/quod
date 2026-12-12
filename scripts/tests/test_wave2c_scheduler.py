@@ -438,7 +438,7 @@ class PlannerTest(SchedulerTestCase):
     def test_review_opus_approve_y_expansion(self) -> None:
         planner = ws.Task(id="F0-navarra:planner", role="planner", ccaa="navarra", phase="F0",
                           priority=0, state="READY", target_branch="wave-2c/navarra",
-                          branch="wave-2c/navarra/planner")
+                          branch="wave-2c/F0-navarra/planner")
         self.add(planner)
         scheduler = self.make(merger=FakeMerger())
         scheduler.cycle()
@@ -483,7 +483,7 @@ class PlannerTest(SchedulerTestCase):
         second = ticket_payload("W2-NA-02", "Navarre_scale", "navarra")  # mismo módulo
         planner = ws.Task(id="F0-navarra:planner", role="planner", ccaa="navarra", phase="F0",
                           priority=0, state="VERIFYING", approved=True, target_branch="wave-2c/navarra",
-                          branch="wave-2c/navarra/planner")
+                          branch="wave-2c/F0-navarra/planner")
         self.git.delivered.add(planner.branch)
         self.add(planner)
         for name in self.pool.names():
@@ -786,3 +786,15 @@ class GeneralRoleTest(unittest.TestCase):
             self.assertEqual(merger.general_scope(repo, task, "main"), "")
             (repo / "a.txt").write_text("b\n"); git("commit", "-qam", "fuera")
             self.assertIn("a.txt", merger.general_scope(repo, task, "main"))
+
+
+class PlannerBranchNamespaceTest(unittest.TestCase):
+    """La rama del Planner no puede colgar de la rama de territorio (`wave-2c/<ccaa>` ya existe)."""
+
+    def test_rama_del_planner_fuera_del_espacio_del_territorio(self):
+        import argparse
+        args = argparse.Namespace(json=None, planner="navarra", ticket=None, target=None, base="main",
+                                  priority=None, roles=None, phase=None, depends_on=None)
+        (task,) = ws.make_task_from_args(args, ws._TaskList([], 0))
+        territory = ws.target_for("navarra", "F0", "main")
+        self.assertFalse(task.branch.startswith(territory + "/"), task.branch)
