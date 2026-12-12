@@ -1,0 +1,107 @@
+{
+  "ticket_id": "W5-ISD-02",
+  "role": "oracle",
+  "module": "Isd_donation_taxpayer",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "ISD 5",
+      "summary": "`obligation_to_pay_tax` es verdadera si y solo si `recipient_is_physical_person`: el art. 5 obliga «cuando sean personas físicas» y el art. 1 ciñe el tributo a los incrementos lucrativos obtenidos por personas físicas (art. 3.2 para la jurídica). Se prueba con donatario persona física y con donatario que no lo es.",
+      "adr": null
+    },
+    {
+      "article": "ISD 4.1",
+      "summary": "La presunción es una conjunción de dos hechos: disminución del patrimonio que resulte de los registros o datos de la Administración y incremento correspondiente en cónyuge, descendientes, herederos o legatarios dentro del plazo del art. 25. Faltando cualquiera de los dos no hay presunción; se prueban los cuatro vértices de la tabla de verdad.",
+      "adr": null
+    },
+    {
+      "article": "ISD 4.2",
+      "summary": "La presunción exige la adquisición onerosa del ascendiente como representante del descendiente menor de edad y que no se pruebe la previa existencia de bienes o medios suficientes del menor aplicados a la adquisición («a menos que»). Probada la excepción no hay presunción ni base presumida.",
+      "adr": null
+    },
+    {
+      "article": "ISD 4.2",
+      "summary": "`presumed_taxable_base` es `Present` del valor de los bienes o derechos transmitidos cuando se cumple la presunción del 4.2 —el único importe que el art. 4 cuantifica— y `Absent` cuando no se cumple ninguna presunción, en lugar de un `$0` que afirmaría una presunción con base nula.",
+      "adr": "012"
+    },
+    {
+      "article": "ISD 4.2",
+      "summary": "El importe recibido se publica sin acotar: el art. 4.2 fija la presunción «por el valor de los bienes o derechos transmitidos» y no manda recorte a $0, así que el signo se conserva (ADR 003 §4.1) y un valor negativo se ve como error del llamador (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "ISD 5.b) y 4.2",
+      "summary": "`taxpayer_kind` es `MinorDescendantUnderArticle4Two` cuando se cumple la presunción del 4.2, porque la ley presume la transmisión «a favor de éstos» y el art. 5.b) hace contribuyente al favorecido; en cualquier otro caso es `DoneeOrFavouredParty`, el donatario del art. 5.b).",
+      "adr": null
+    },
+    {
+      "article": "ISD 4.3",
+      "summary": "El trámite de audiencia se publica tal cual llega en `presumption_duly_communicated` y no condiciona ni la presunción ni la obligación de pago: es un trámite, no un supuesto del tributo.",
+      "adr": "012"
+    },
+    {
+      "article": "ISD 25",
+      "summary": "El plazo de prescripción no se computa en el módulo: se remite a los arts. 64 y siguientes de la LGT, que no está en `sources/`, y entra ya valorado como hecho del llamador. El único caso que se prueba es su ausencia.",
+      "adr": "012"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "ISD 4.1",
+      "summary": "La spec congelada no fija qué importe publica `presumed_taxable_base` cuando solo se cumple la presunción del art. 4.1: el precepto no cuantiza nada (habla del «incremento patrimonial correspondiente», que no es una entrada) y la única entrada de dinero está documentada como el valor del art. 4.2. Por eso el fichero no asevera la base en los casos del 4.1 solo; falta que el Planner o un ADR digan si con el 4.1 solo la base es `Absent` o el valor del 4.2.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "ISD 5 y 4.2",
+      "summary": "La enumeración congelada `IsdDonationTaxpayerKind` tiene dos valores y ninguno expresa «no hay contribuyente»: con un destinatario que no es persona física (arts. 1, 3.2 y 5) el módulo tendrá que devolver una de las dos clases aunque la obligación de pago sea falsa. Los casos de persona no física aseveran solo `obligation_to_pay_tax = false`. Una tercera clase o un ADR que fije la lectura cerrarían la duda.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "ISD 4.3",
+      "summary": "La spec no dice qué vale `presumption_duly_communicated` cuando no se cumple ninguna presunción: el art. 4.3 se refiere a «las presunciones a que se refieren los números anteriores» y sin presunción el trámite no tiene objeto. El fichero solo asevera la salida en los casos con presunción.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "ISD 4.2",
+      "summary": "El backlog justifica el umbral `$0` con «la lista vacía de bienes», pero la `catala-metadata` congelada no tiene ninguna lista: la entrada es un `money` suelto. El umbral no es una frontera del texto legal, sino la convención de pruebas del proyecto; se prueban `$0` (con y sin presunción) y `$0.01`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "ISD 4.2",
+      "summary": "Riesgo de divergencia con el Coder en el signo del valor transmitido: si el módulo acota el importe a $0 por la regla del suelo de las deducciones, los casos `Value_Negative` fallarán. La lectura que sostiene este fichero es ADR 003 §4.1 (no se acota donde la ley no lo dice), porque la presunción no es una deducción; el contraste queda para la auditoría en streaming.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.68
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-02 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 1.35
+    }
+  ]
+}
