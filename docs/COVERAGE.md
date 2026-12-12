@@ -398,7 +398,7 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-BI-21 | `Bizkaia_care_deductions` | `src/ccaa/2026/bizkaia/bizkaia_care_deductions.catala_en.md` | `pendiente` |
 | W2-BI-22 | `Bizkaia_protected_assets_and_rent_deductions` | `src/ccaa/2026/bizkaia/bizkaia_protected_assets_and_rent_deductions.catala_en.md` | `auditado` |
 | W2-BI-23 | `Bizkaia_housing_deductions` | `src/ccaa/2026/bizkaia/bizkaia_housing_deductions.catala_en.md` | `pendiente` |
-| W2-BI-24 | `Bizkaia_business_investment_deductions` | `src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md` | `pendiente` |
+| W2-BI-24 | `Bizkaia_business_investment_deductions` | `src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md` | `auditado` |
 | W2-BI-25 | `Bizkaia_social_security_deductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md` | `pendiente` |
 | W2-BI-26 | `Bizkaia_energy_and_vehicle_deductions` | `src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md` | `pendiente` |
 | W2-BI-27 | `Bizkaia_double_taxation_and_dues_deductions` | `src/ccaa/2026/bizkaia/bizkaia_double_taxation_and_dues_deductions.catala_en.md` | `pendiente` |

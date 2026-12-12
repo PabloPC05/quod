@@ -24276,6 +24276,84 @@
       "catala_metadata": "declaration scope BizkaiaProtectedAssetsDeduction:\n  # Art. 85: 30 % de las aportaciones al patrimonio protegido de la persona con discapacidad,\n  # con el límite anual máximo de 3.000 euros.\n  input contributions_to_protected_assets content money\n  output protected_assets_deduction content money\n\ndeclaration scope BizkaiaPrimaryResidenceRentDeduction:\n  # Art. 86: 20 % con 1.600 euros de límite, o 35 % con 2.800 para los colectivos del apartado 2,\n  # con el requisito de base liquidable del apartado 8 y la resta de subvenciones del apartado 3.\n  # Art. 86.6: lo que se reparte es la deducción, pero el precepto mantiene «el porcentaje y el\n  # límite ... según corresponda a cada uno de ellos»: el coeficiente se aplica a las cantidades\n  # satisfechas y cada contribuyente acota después con su límite íntegro (duda D-15).\n  input amounts_paid_for_rent content money\n  input exempt_subsidies_for_rent content money\n  input belongs_to_an_increased_percentage_collective content boolean\n  input taxpayer_age content integer\n  input disability_level content Fiscal_types.DisabilityLevel\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 86.6: proporción de las cantidades satisfechas que corresponde a cada contribuyente.\n  input judicially_shared_proration_coefficient content decimal\n  output rent_deduction content money",
       "catala_metadata_sha256": "551e31d684d59fc02f4bbcbd51fd15a3ab33c888c4ca31b89a96309ebda84fd9",
       "module_header": "> Module Bizkaia_protected_assets_and_rent_deductions\n> Using Fiscal_types"
+    },
+    {
+      "id": "W2-BI-24",
+      "batch": "W2-C",
+      "depends_on": [],
+      "module_name": "Bizkaia_business_investment_deductions",
+      "title": "Participación de los trabajadores, inversión en pymes y Fondos Europeos (arts. 89, 90 y 90 bis)",
+      "articles": [
+        "Bizkaia 89",
+        "Bizkaia 90",
+        "Bizkaia 90 bis"
+      ],
+      "source_lines": {
+        "participacion_89": "sources/ccaa/2026/bizkaia/NF-13-2013.md:2554-2580",
+        "pymes_90": "sources/ccaa/2026/bizkaia/NF-13-2013.md:2582-2630",
+        "fondos_90bis": "sources/ccaa/2026/bizkaia/NF-13-2013.md:2632-2650"
+      },
+      "scopes": [
+        "BizkaiaWorkerParticipationDeduction",
+        "BizkaiaNewCompanyInvestmentDeduction",
+        "BizkaiaEuropeanFundsDeduction"
+      ],
+      "boundary_thresholds": [
+        "10 %",
+        "15 %",
+        "25 %",
+        "30 %",
+        "35 %",
+        "40 %",
+        "20 %",
+        "$1,200.00",
+        "$1,800.00",
+        "$6,000.00",
+        "$9,000.00",
+        "$750.00"
+      ],
+      "fixed_amounts": [
+        "$1,200.00",
+        "$1,800.00",
+        "$6,000.00",
+        "$9,000.00",
+        "$750.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_business_investment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_business_investment_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "BizkaiaWorkerParticipationDeduction",
+          "name": "worker_participation_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BizkaiaNewCompanyInvestmentDeduction",
+          "name": "new_company_investment_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BizkaiaEuropeanFundsDeduction",
+          "name": "european_funds_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "notes": [
+        "Art. 89: 10 % con 1.200 euros de límite y 15 % con 1.800 para mujeres (apartado 1); 10 % con 6.000 y 15 % con 9.000 cuando la financiación proviene de préstamos de Fondos de las Administraciones Públicas vascas (apartado 3). Los dos apartados son bases distintas, no porcentajes alternativos sobre la misma base.",
+        "Art. 90: 25 % y 30 % para mujeres en la letra general (apartado 1) y 35 % y 40 % para empresas innovadoras o de economía plateada (apartado 2); la base excluye las participaciones que superen el 25 % del capital (apartado 3) y el apartado 7 fija el tope conjunto del 20 % de la base liquidable: va en `global_caps`.",
+        "Art. 90 bis: 15 % de las cantidades satisfechas con el límite de 750 euros anuales. Las tres deducciones son opciones que se ejercitan con la presentación de la declaración (art. 105) y el llamador entrega $0 en las que no se ejerciten."
+      ],
+      "ccaa": "bizkaia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "catala_metadata": "declaration scope BizkaiaWorkerParticipationDeduction:\n  # Art. 89.1: 10 % con 1.200 euros y 15 % con 1.800 para mujeres. Art. 89.3: 10 % con 6.000 y\n  # 15 % con 9.000 cuando procede de préstamos de Fondos de las Administraciones Públicas vascas.\n  input cash_paid_for_shares content money\n  input taxpayer_is_woman content boolean\n  input financed_by_basque_public_funds content boolean\n  output worker_participation_deduction content money\n\ndeclaration scope BizkaiaNewCompanyInvestmentDeduction:\n  # Art. 90.1 y 90.2: 25 % (30 % si mujer) y 35 % (40 % si mujer) para innovadoras o economía\n  # plateada; art. 90.3: la base excluye la participación superior al 25 % del capital.\n  input acquisition_value_of_shares content money\n  input shares_over_25_percent_of_capital content money\n  input taxpayer_is_woman content boolean\n  input innovative_or_silver_economy_company content boolean\n  output new_company_investment_deduction content money\n\ndeclaration scope BizkaiaEuropeanFundsDeduction:\n  # Art. 90 bis: 15 % de las cantidades satisfechas, con el límite de 750 euros anuales.\n  input amounts_paid_for_fund_units content money\n  output european_funds_deduction content money",
+      "catala_metadata_sha256": "9e363cfe5223d26f3d8e46cabbfc2fbef4aa29207c1c66fad40e082e48753dfd",
+      "module_header": "> Module Bizkaia_business_investment_deductions\n> Using Fiscal_types"
     }
   ]
 }
