@@ -1,0 +1,122 @@
+{
+  "ticket_id": "W6-SAN-02",
+  "role": "coder",
+  "module": "Lgt_penalty_common_rules",
+  "thresholds_verified": [
+    "$0.00",
+    "10 %",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "zero_divisor",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "184.1, párrafo segundo",
+      "summary": "`unitary_classification` vale `true` siempre y sin depender de ningún dato: el precepto ordena calificar cada infracción «de forma unitaria» y no admite otra lectura. `penalty_applies_over_whole_sanction_base` es una regla general `true` con una sola `exception` — `falls_under_article_191_six`, que la deja en `false` —, escrita como hecho positivo del llamador y no como condición negativa sobre un hecho que el módulo no declara (AGENTS.md §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "184.1, párrafo segundo",
+      "summary": "`sanction_base` devuelve la base que fija el precepto tipificador de cada infracción (arts. 191.1, 192.1, 193.1, 194.1 y 195.1) sin volver a redondearla ni repartirla: el módulo no hace ninguna operación que produzca un importe nuevo, así que no hay segundo redondeo que evitar (ADR 003 §3.d y notas de redondeo del ticket).",
+      "adr": "003"
+    },
+    {
+      "article": "184.2",
+      "summary": "La incidencia de la deuda ocultada se mide como cociente en `decimal` — `hidden_debt_share` — y se compara en `decimal` contra `10%`, nunca en `money`, porque `money * decimal` redondea a céntimos antes de comparar y desplazaría el umbral (ADR 003 §3.a). Con base de la sanción de `$0` el cociente está indefinido y se publica `Absent`, no un `0.0` que afirmaría una incidencia nula habiendo base (ADR 003 §3.e.4); el denominador va además blindado con `Money.max of …, ($0.01)`.",
+      "adr": "003"
+    },
+    {
+      "article": "184.2",
+      "summary": "El umbral se aplica con `>` porque el texto dice «superior al 10 por ciento»: el valor exacto del 10 por ciento no cumple. Los tests lo fijan en 9,99 %, 10,00 % y 10,01 % de incidencia sobre una base de `$10,000.00` (ADR 003 §1.1).",
+      "adr": "003"
+    },
+    {
+      "article": "184.2",
+      "summary": "La ocultación exige las dos cosas a la vez: el hecho objetivo — cualquiera de sus dos ramas, que entran por separado en `declaration_not_filed_or_with_inexistent_or_false_data` y `operations_income_or_other_data_partially_omitted` — y la incidencia superior al 10 por ciento. Sin hecho objetivo no hay ocultación aunque la incidencia sea del 50 por ciento, y sin base de la sanción no hay incidencia que superar.",
+      "adr": null
+    },
+    {
+      "article": "184.3.a)",
+      "summary": "De las tres anomalías sustanciales, solo la tercera lleva umbral: las letras a) 1.º (incumplimiento absoluto de la llevanza) y a) 2.º (contabilidades distintas que no permiten conocer la verdadera situación) son sustanciales por sí mismas y la a) 3.º (llevanza incorrecta) exige que la incidencia «represente un porcentaje superior al 50 por ciento del importe de la base de la sanción». `substantial_accounting_anomaly` publica la concurrencia de cualquiera de las tres y el umbral solo se aplica a la tercera, con `>` y con el mismo tratamiento del cociente que el art. 184.2.",
+      "adr": "003"
+    },
+    {
+      "article": "184.3.b)",
+      "summary": "Los documentos falsos o falseados son medio fraudulento solo si concurren las dos cosas: su empleo (`false_or_falsified_documents_used`) y una incidencia superior al 10 por ciento de la base (`false_documents_share`). El booleano de uso y el importe afectado entran por separado para que el umbral se pueda aplicar; con incidencia igual o inferior el hecho sigue siendo relevante para los arts. 191.2.a) y 191.3.a), que lo tratan como supuesto de infracción no leve sin ser medio fraudulento.",
+      "adr": null
+    },
+    {
+      "article": "184.3.c)",
+      "summary": "La utilización de personas o entidades interpuestas se modela con un solo booleano, porque el precepto agrupa en él la finalidad de ocultar la identidad y la titularidad, la renta o la operación figuradas a nombre de un tercero: separarlos obligaría a inventar un supuesto que el texto no contempla. No lleva umbral de incidencia.",
+      "adr": null
+    },
+    {
+      "article": "184.2 y 184.3",
+      "summary": "Los tres cocientes del precepto no se acotan en `[0, 1]`. No son cuotas de titularidad ni fracciones que prorrateen un importe (ADR 003 §3.e.2), sino la incidencia de un importe sobre la base de la sanción, y el propio texto la admite por encima del 100 por ciento al fijar umbrales del 10 y del 50 por ciento. Acotarlos convertiría una incidencia del 120 por ciento en el 100 por cien y perdería información.",
+      "adr": "003"
+    },
+    {
+      "article": "184.2 y 184.3",
+      "summary": "Los importes que el llamador entrega fuera de dominio (deuda ocultada negativa, importe afectado negativo) no se recortan a `$0`: el precepto no acota esos importes en cero y la incidencia resultante queda por debajo del umbral, que es el resultado visible de un dato imposible (ADR 003 §4.1 y §4.4). Los tests lo fijan con sendos casos negativos.",
+      "adr": "003"
+    },
+    {
+      "article": "183.2 y 184.1",
+      "summary": "`LgtInfringementClass` se declara aquí, tal como congela la spec, y es la única enumeración de clases de infracción de la oleada: los módulos de los arts. 187, 191 a 195 y 206 bis la importan cualificada con `> Using` y no la redefinen (AGENTS.md §1.3 y ADR 019 §2).",
+      "adr": "019"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "183.2 y 184.1",
+      "summary": "La `catala-metadata` congelada declara la enumeración `LgtInfringementClass` pero ninguna de las tres salidas del ticket la publica: la clase concreta de cada infracción la fijan los arts. 191 a 206, que son los tickets `W6-SAN-03` a `W6-SAN-07` (W6-B), y este módulo solo aporta la declaración del tipo y la unidad de calificación. No hay campo donde devolverla y no se ha inventado. Si el Integrador necesita que el módulo publique la clase de un supuesto concreto, hace falta recongelar la spec con un `input`/`output` de la enumeración.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "184.3.a) 3.º",
+      "summary": "El precepto pide que la incidencia de la llevanza incorrecta supere el 50 por ciento «del importe de la base de la sanción», y el módulo lo aplica literalmente sobre la base de la sanción del precepto tipificador. Si en algún tributo esa base se fija sobre magnitudes distintas de la cuota (los arts. 191 y siguientes usan porcentajes de la cuota o importes fijos), la lectura administrativa de qué se toma como base de la sanción la tendrá que cerrar el ticket del art. 191; este módulo no la reinterpreta.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lgt/tests/test_lgt_penalty_common_rules.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lgt/tests/test_lgt_penalty_common_rules.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 255.02
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/2026/lgt_penalty_common_rules.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.5
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.37
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.54
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.55
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-SAN-02 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.14
+    }
+  ]
+}
