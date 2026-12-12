@@ -1,0 +1,57 @@
+{
+  "ticket_id": "W4-IVA-07",
+  "role": "planner",
+  "module": "Iva_deduction_requirements",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "97.uno",
+      "summary": "Los cinco documentos justificativos se modelan como enumeración y el cumplimiento de los requisitos reglamentarios entra como booleano, porque el RD 1619/2012 no está fijado.",
+      "adr": "014"
+    },
+    {
+      "article": "97.tres",
+      "summary": "La cuota deducible no puede exceder de la cuota expresa y separadamente consignada: `Money.min` de dos importes legales.",
+      "adr": null
+    },
+    {
+      "article": "98",
+      "summary": "El apartado dos está derogado; el nacimiento general y las tres excepciones se modelan como enumeración de regla de devengo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Iva_deduction_requirements>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los catorce módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c \"hashlib.sha256(<catala_metadata>).hexdigest() == catala_metadata_sha256\"",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
