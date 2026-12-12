@@ -3,7 +3,8 @@
 - **Fecha:** 2026-12-12
 - **Estado:** Aceptado (Opus integrador de la Oleada 2C)
 - **Ámbito:** `W2-BI-05`, `W2-BI-11`, `W2-BI-13`, `W2-BI-14`, `W2-BI-20`, `W2-BI-21`, `W2-BI-22`,
-  `W2-BI-24`, `W2-BI-25` y `W2-BI-26`
+  `W2-BI-24`, `W2-BI-25`, `W2-BI-26` y, en recongelado aparte (`R11-bizkaia:planner`),
+  `W2-BI-07` y `W2-BI-08`
 - **Fuente:** `sources/ccaa/2026/bizkaia/NF-13-2013.md` (Norma Foral 13/2013 de Bizkaia, ADR 008).
 - **Origen:** los cierres JSON de los Oracle de `W2-BI-05`, `W2-BI-11`, `W2-BI-21`, `W2-BI-25` y `W2-BI-26`, y de los
   auditores de `W2-BI-13`, `W2-BI-14`, `W2-BI-20`, `W2-BI-22` y `W2-BI-24` (ramas
@@ -134,6 +135,45 @@ deducción se calcula sobre la segunda, nunca sobre la primera.
   anula la deducción cuando hay más de una compra. El recongelado **retira**
   `number_of_purchases_in_the_year`: el scope recibe los datos de la compra por la que se deduce.
 
+### 11. `W2-BI-07`, arts. 30.3 y 32.6: los hechos del 30.3 van en cada inmueble del 32.6
+
+El cruce ciego dio 17 discrepancias de 49 sin error aritmético. La interfaz congelada tiene dos listas
+que repiten el mismo rendimiento: `irregular_real_estate_items`, con importe bruto y hechos del 30.3,
+y `real_estate_items`, con el íntegro de cada inmueble. El Coder usó la primera como fracción sobre
+el íntegro de los inmuebles `OtherRealEstate`; el Oracle sumó su `gross_amount` como renta. El texto
+fija el orden: el 30.3 da «el rendimiento íntegro» de los rendimientos del 32.6 con los porcentajes de
+integración, y el 32.6 minora después ese íntegro en sus gastos, sin neto negativo por inmueble.
+**Recongelar** (`R11-bizkaia:planner`):
+
+- se retira `irregular_real_estate_items`; los hechos del 30.3 (período de generación ya contado,
+  notoriedad reglamentaria, periodicidad o recurrencia y si procede de la constitución de derechos
+  reales de uso o disfrute) pasan a `BizkaiaRealEstateItem` y solo operan en los inmuebles del 32.6;
+- el tope de 300.000 euros se mide sobre la suma de los íntegros del 32.6 con porcentaje inferior al
+  100 %, empezando por el porcentaje más reducido (30.3, párrafo cuarto), y el exceso entra al 100 %;
+- el 50 % exige también que no sea periódico ni recurrente (es un giro dentro de la hipótesis del 60 %);
+- el neto de cada inmueble no puede ser negativo (último párrafo de cada apartado del 32); un íntegro
+  negativo queda fuera de dominio y se retira `negative_money` si solo alcanzaba a íntegros.
+
+Casos de control: un inmueble del 32.6 con 100.000,00 de íntegro, 3 años, no periódico y sin gastos →
+60.000,00; el mismo con 6 años → 50.000,00; con 2 años → 100.000,00; un íntegro irregular al 60 % de
+300.000,01 → 180.000,01.
+
+### 12. `W2-BI-08`, art. 39: `net_movable_capital_income` publica el importe ya integrado
+
+El cruce dio 19 discrepancias de 24 por una lectura del contrato, no de aritmética. El único output
+que llega a la base imponible es `net_movable_capital_income`, y ningún otro lleva la integración del
+39.3, así que **publica el rendimiento neto ya integrado**: neto de los arts. 39.1 y 39.2, después los
+porcentajes del 39.3 con el tope de 300.000 euros, y el exceso al 100 %. Es la misma estructura que el
+art. 30.3 para el capital inmobiliario (§11). Además:
+
+- la bonificación del 30 % del subarrendamiento (39.2, párrafo tercero) **minora** el rendimiento neto,
+  como la del art. 32.1, y se publica también aparte si el contrato tiene su output;
+- el 50 % por período superior a cinco años exige también que no sea periódico ni recurrente, igual
+  que en el §11: un rendimiento periódico de 6 años se integra al 100 %.
+
+El recongelado (`R11-bizkaia:planner`) solo reescribe la descripción del output y la nota del contrato
+para que digan esto; no cambia campos.
+
 ## Consecuencias
 
 - `R10-bizkaia:planner` (fase `REFREEZE`, aprobado y con destino `wave-2c/bizkaia`) enmienda solo
@@ -144,3 +184,5 @@ deducción se calcula sobre la segunda, nunca sobre la primera.
 - Tras el recongelado se reentregan el Coder y el Oracle de esos tickets, y después los auditores de
   `W2-BI-13`, `W2-BI-14`, `W2-BI-20` y `W2-BI-24` reauditan contra este ADR.
 - `W2-BI-22:auditor` reaudita sin recongelado, con este §7 como resolución de su duda.
+- `R11-bizkaia:planner` (fase `REFREEZE`, tras `R10`) recongela `W2-BI-07` (§11) y aclara el contrato de
+  `W2-BI-08` (§12). Después se reentregan el Coder y el Oracle de los dos tickets.
