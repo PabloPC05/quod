@@ -51,8 +51,8 @@
   ],
   "open_doubts": [
     {
-      "article": "77.2 y 50 % del art. 77.1.a)",
-      "summary": "Puerta de fronteras de la tanda en rojo por un ticket ajeno: `python3 scripts/check_boundaries.py` sale con código 1 y su único error es `docs/WAVE2_BACKLOG.json:W2-LR-15: sin evidencia de las clases de entrada empty_and_singleton_list`, con el resumen «175/175 tickets con las tres fronteras cubiertas, 212/213 tickets con sus clases de entrada cubiertas»; `check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures` reproduce ese mismo error como único contenido de «ERRORES DE VERIFICACIÓN EN QUOD». Ninguno de los dos nombra a W2-AS-20: sus tres clases están cubiertas (`-$1,000.00` y `-$500.00`, bases a `$0.00` y lista `[]` con `[$300.00]`) y `scripts/check_boundaries.py` aplicado a este ticket devuelve `True` sin errores ni avisos. La causa es de W2-LR-15 y no se puede arreglar desde aquí (AGENTS.md §5.8 y `verify-scope --role coder` acotan mis cambios a mi módulo, mi test y este cierre): su módulo `LaRioja_rural_and_disability_works_deductions` no declara ninguna entrada `list of`, así que la clase `empty_and_singleton_list` que congela el Planner es inalcanzable en su fichero de tests, mientras que su fichero del Oracle sí contiene `[]` y la comprobación por ticket de `cross_check_wave2.py` —que suma `test_file` y `oracle_test_file`— da verde. Las tres salidas posibles son del Planner o del Integrador: declarar `test_files` con el fichero del Oracle en `docs/wave2_backlog/la_rioja.json`, retirar `empty_and_singleton_list` de ese ticket, o hacer que `scripts/check_boundaries.py` lea también `oracle_test_file` como ya hace `boundary_gaps`. El cruce ciego de W2-AS-20 no está en rojo: el verificador solo llega a la puerta de fronteras cuando el cruce de las dos ramas ya dio verde.",
+      "article": "Puerta de fusión (ajena a los arts. 56.3, 73 y 77 LIRPF)",
+      "summary": "BLOQUEO AJENO, no defecto de este ticket, y por eso no va en `checks_run`: `collect_reports` marca inválido un cierre que lleve una comprobación en rojo, y las tres que salen en rojo no son mías. El cruce ciego de W2-AS-20 dio verde (sus dos ramas se fusionan y `clerk typecheck` pasa en el worktree fusionado), pero el planificador de la Oleada 2C rechaza la fusión en su puerta final `_gates` (`scripts/wave2c_scheduler.py:1130-1133`), que corre `scripts/check_boundaries.py` sobre el repo entero y no sobre el ticket: `python3 scripts/check_boundaries.py` sale 1 (0,60 s), `python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures` sale 1 (12,59 s) y `python3 scripts/check_contracts.py` sale 1 (0,75 s). Sus dos únicas piedras, en este checkout y en el worktree fusionado, son de otros tickets: (1) `check_boundaries.py` sale 1 por `docs/WAVE2_BACKLOG.json:W2-LR-15: sin evidencia de las clases de entrada empty_and_singleton_list ... en src/ccaa/tests/test_larioja_rural_and_disability_works_deductions.catala_en.md` —el Planner congeló `empty_and_singleton_list` en un módulo sin ninguna entrada `list of`, así que la clase es inalcanzable en el fichero del Coder; la evidencia sí existe en su fichero del Oracle, que `check_boundaries.py` no lee porque `ticket_test_files` solo mira `test_file`/`test_files` y no `oracle_test_file`, al revés que `cross_check_wave2.boundary_gaps`—, y `check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures` reproduce ese único error; (2) `check_contracts.py` sale 1 con 3 errores sin registrar de otros tickets: W2-IB-11 por partida doble (`TaxableBases.savings_tax_base` está declarado como `input` y no como `output`, y W1-14 no lo lista en su `produces`) y W2-LR-15 (`W1-16` no lista `PrimaryResidenceTransitionalDeduction.primary_residence_transitional_deduction_base` en su `produces`). Ninguno de los dos nombra a W2-AS-20: sus tres clases de entrada están cubiertas (`-$1,000.00`, `-$500.00`, bases a `$0.00` y lista `[]` junto a `[$300.00]`) y `check_boundaries.check_edge_classes` sobre este ticket devuelve `True` sin errores ni avisos, solo y en unión con el fichero del Oracle. Arreglo, que NO cabe en mis cuatro ficheros (`AGENTS.md` §5.8 y `verify-scope --role coder`): añadir `\"test_files\": [test_file, oracle_test_file]` a W2-LR-15 en `docs/wave2_backlog/la_rioja.json` y en `docs/WAVE2_BACKLOG.json`, o retirar `empty_and_singleton_list` de ese ticket en el recongelado, o hacer que `ticket_test_files` lea también `oracle_test_file`; y registrar `status: pending` en los tres `consumes` de W2-IB-11 y W2-LR-15 que `check_contracts.py` señala. Mientras eso no se aplique, la puerta de fusión rechaza todos los tickets de la oleada, no solo este.",
       "severity": "media",
       "needs_adr": false
     },
@@ -79,22 +79,22 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_tax_liability.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 171.85
+      "duration_seconds": 165.08
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_tax_liability.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.6
-    },
-    {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-20 --role coder",
-      "status": "ok",
-      "duration_seconds": 0.15
+      "duration_seconds": 0.79
     },
     {
       "command": "python3 -c \"import json,sys;sys.path.insert(0,'scripts');import check_boundaries as cb;from pathlib import Path;t=[x for x in json.load(open('docs/wave2_backlog/asturias.json'))['tickets'] if x['id']=='W2-AS-20'][0];e=[];w=[];print(cb.check_edge_classes(t,'W2-AS-20',Path('.'),e,w),e,w)\"",
       "status": "ok",
-      "duration_seconds": 0.2
+      "duration_seconds": 0.11
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-20 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.26
     }
   ]
 }
