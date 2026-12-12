@@ -393,8 +393,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Hecho del llamador: la forma o denominación declarada por los interesados frente a la naturaleza jurídica del negocio. Sustituir una denominación por una naturaleza es una calificación, no una operación aritmética (ADR 003 §4.2)."
+          "status": "mismatch",
+          "note": "Hecho del llamador: la forma o denominación declarada por los interesados frente a la naturaleza jurídica del negocio. Sustituir una denominación por una naturaleza es una calificación, no una operación aritmética (ADR 003 §4.2). Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtQualification",
@@ -403,8 +403,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Hecho del llamador: el art. 13 manda prescindir «de los defectos que pudieran afectar a su validez»; la nulidad o la anulabilidad se acreditan, no se calculan."
+          "status": "mismatch",
+          "note": "Hecho del llamador: el art. 13 manda prescindir «de los defectos que pudieran afectar a su validez»; la nulidad o la anulabilidad se acreditan, no se calculan. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtNormConflictApplication",
@@ -413,8 +413,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 15.1.a): «notoriamente artificiosos o impropios para la consecución del resultado obtenido». Es una prueba, no una operación: entra como hecho del llamador."
+          "status": "mismatch",
+          "note": "Art. 15.1.a): «notoriamente artificiosos o impropios para la consecución del resultado obtenido». Es una prueba, no una operación: entra como hecho del llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtNormConflictApplication",
@@ -423,8 +423,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 15.1.b): «no resulten efectos jurídicos o económicos relevantes, distintos del ahorro fiscal y de los efectos que se hubieran obtenido con los actos o negocios usuales o propios». Hecho del llamador."
+          "status": "mismatch",
+          "note": "Art. 15.1.b): «no resulten efectos jurídicos o económicos relevantes, distintos del ahorro fiscal y de los efectos que se hubieran obtenido con los actos o negocios usuales o propios». Hecho del llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtNormConflictApplication",
@@ -433,8 +433,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 15.2: informe previo favorable de la Comisión consultiva del art. 159 LGT. Acto administrativo que la LGT fijada no modela: entra como hecho acreditado del llamador."
+          "status": "mismatch",
+          "note": "Art. 15.2: informe previo favorable de la Comisión consultiva del art. 159 LGT. Acto administrativo que la LGT fijada no modela: entra como hecho acreditado del llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtSimulation",
@@ -443,8 +443,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 16.2: «La existencia de simulación será declarada por la Administración tributaria en el correspondiente acto de liquidación». Hecho del llamador: la LGT fijada no contiene los indicios ni la prueba de la simulación."
+          "status": "mismatch",
+          "note": "Art. 16.2: «La existencia de simulación será declarada por la Administración tributaria en el correspondiente acto de liquidación». Hecho del llamador: la LGT fijada no contiene los indicios ni la prueba de la simulación. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtSimulation",
@@ -453,8 +453,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 16.1 y 16.3: si el acto efectivamente realizado no queda bajo el hecho imponible no nace deuda que regularizar; la sujeción del acto real la aporta el llamador."
+          "status": "mismatch",
+          "note": "Art. 16.1 y 16.3: si el acto efectivamente realizado no queda bajo el hecho imponible no nace deuda que regularizar; la sujeción del acto real la aporta el llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         }
       ],
       "rounding_notes": [
@@ -557,8 +557,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "La base de la sanción la fija el precepto tipificador de cada infracción (arts. 191.1, 192.1, 193.1, 194.1 y 195.1) en el módulo de su ticket (`W6-SAN-03` a `W6-SAN-05`); este scope solo aplica la regla de unidad del art. 184.1, párrafo segundo."
+          "status": "mismatch",
+          "note": "La base de la sanción la fija el precepto tipificador de cada infracción (arts. 191.1, 192.1, 193.1, 194.1 y 195.1) en el módulo de su ticket (`W6-SAN-03` a `W6-SAN-05`); este scope solo aplica la regla de unidad del art. 184.1, párrafo segundo. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyBaseApplication",
@@ -567,8 +567,8 @@
           "from": "W6-SAN-03",
           "from_scope": "LgtPenaltyFailureToPay",
           "from_name": "self_regularisation_without_article_27_four_requirements",
-          "status": null,
-          "note": "Art. 184.1, párrafo segundo: la aplicación sobre la totalidad de la base tiene una única excepción, el supuesto del art. 191.6, que declara `W6-SAN-03`. Mientras ese ticket no esté integrado, el booleano entra del llamador."
+          "status": "mismatch",
+          "note": "Art. 184.1, párrafo segundo: la aplicación sobre la totalidad de la base tiene una única excepción, el supuesto del art. 191.6, que declara `W6-SAN-03`. Mientras ese ticket no esté integrado, el booleano entra del llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtOcultation",
@@ -577,8 +577,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 184.2: deuda derivada de la ocultación en relación con la base de la sanción. La cuantía la determina la regularización de cada tributo; no la produce ningún fragmento de esta oleada."
+          "status": "mismatch",
+          "note": "Art. 184.2: deuda derivada de la ocultación en relación con la base de la sanción. La cuantía la determina la regularización de cada tributo; no la produce ningún fragmento de esta oleada. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtOcultation",
@@ -587,8 +587,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Base de la sanción del precepto tipificador (arts. 191 a 195); entra como entrada para poder calcular el cociente del art. 184.2."
+          "status": "mismatch",
+          "note": "Base de la sanción del precepto tipificador (arts. 191 a 195); entra como entrada para poder calcular el cociente del art. 184.2. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtFraudulentMeans",
@@ -597,8 +597,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Base de la sanción del precepto tipificador; el art. 184.3.a) 3.º y b) miden la incidencia sobre ella."
+          "status": "mismatch",
+          "note": "Base de la sanción del precepto tipificador; el art. 184.3.a) 3.º y b) miden la incidencia sobre ella. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         }
       ],
       "rounding_notes": [
@@ -725,8 +725,8 @@
           "from": "W6-SAN-02",
           "from_scope": "LgtFraudulentMeans",
           "from_name": "false_or_falsified_documents_used",
-          "status": null,
-          "note": "Art. 191.2.a) y 191.3.a): facturas, justificantes o documentos falsos o falseados «aunque ello no sea constitutivo de medio fraudulento». Se publica en `LgtFraudulentMeans` y aquí se recibe como hecho."
+          "status": "mismatch",
+          "note": "Art. 191.2.a) y 191.3.a): facturas, justificantes o documentos falsos o falseados «aunque ello no sea constitutivo de medio fraudulento». Se publica en `LgtFraudulentMeans` y aquí se recibe como hecho. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyFailureToPay",
@@ -735,8 +735,8 @@
           "from": "W6-SAN-02",
           "from_scope": "LgtFraudulentMeans",
           "from_name": "incorrect_bookkeeping_share",
-          "status": null,
-          "note": "Art. 191.2.b) y 191.3.b): la incidencia de la llevanza incorrecta de los libros, medida como la define el art. 184.3.a) 3.º. Entra como fracción `decimal` ya calculada; con base de la sanción cero no está definida y el llamador no puede invocar el supuesto (ADR 003 §4.4)."
+          "status": "mismatch",
+          "note": "Art. 191.2.b) y 191.3.b): la incidencia de la llevanza incorrecta de los libros, medida como la define el art. 184.3.a) 3.º. Entra como fracción `decimal` ya calculada; con base de la sanción cero no está definida y el llamador no puede invocar el supuesto (ADR 003 §4.4). Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyFailureToPay",
@@ -745,8 +745,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 191.6: el supuesto se define por remisión al art. 27.4 (recargos por declaración extemporánea sin requerimiento previo), que modela el Planner de deuda en `docs/wave6_backlog/lgt_deuda.json` (`W6-LGT-*`). Mientras ese fragmento no esté integrado, el llamador aporta el booleano acreditado."
+          "status": "mismatch",
+          "note": "Art. 191.6: el supuesto se define por remisión al art. 27.4 (recargos por declaración extemporánea sin requerimiento previo), que modela el Planner de deuda en `docs/wave6_backlog/lgt_deuda.json` (`W6-LGT-*`). Mientras ese fragmento no esté integrado, el llamador aporta el booleano acreditado. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyFailureToPay",
@@ -755,8 +755,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 191.6, párrafo segundo: la regla no se aplica si la autoliquidación posterior incluye conceptos y períodos respecto de los que se notificó previamente un requerimiento. Hecho del llamador."
+          "status": "mismatch",
+          "note": "Art. 191.6, párrafo segundo: la regla no se aplica si la autoliquidación posterior incluye conceptos y períodos respecto de los que se notificó previamente un requerimiento. Hecho del llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyFailureToPay",
@@ -765,8 +765,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 191.5 y art. 187.1.b) 2.º: cuantía total que hubiera debido ingresarse en la autoliquidación. La calcula el módulo del tributo de que se trate; no la produce `lgt_deuda.json`, que solo modela intereses, recargos y prescripción."
+          "status": "mismatch",
+          "note": "Art. 191.5 y art. 187.1.b) 2.º: cuantía total que hubiera debido ingresarse en la autoliquidación. La calcula el módulo del tributo de que se trate; no la produce `lgt_deuda.json`, que solo modela intereses, recargos y prescripción. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         }
       ],
       "rounding_notes": [
@@ -903,8 +903,8 @@
           "from": "W6-SAN-02",
           "from_scope": "LgtFraudulentMeans",
           "from_name": "incorrect_bookkeeping_share",
-          "status": null,
-          "note": "Art. 192.2.b) y 192.3.b): incidencia de la llevanza incorrecta sobre la base de la sanción, con la medida del art. 184.3.a) 3.º."
+          "status": "mismatch",
+          "note": "Art. 192.2.b) y 192.3.b): incidencia de la llevanza incorrecta sobre la base de la sanción, con la medida del art. 184.3.a) 3.º. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyImproperRefunds",
@@ -933,8 +933,8 @@
           "from": "W6-SAN-02",
           "from_scope": "LgtFraudulentMeans",
           "from_name": "incorrect_bookkeeping_share",
-          "status": null,
-          "note": "Art. 193.2.b) y 193.3.b): misma medida que en el art. 192."
+          "status": "mismatch",
+          "note": "Art. 193.2.b) y 193.3.b): misma medida que en el art. 192. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         }
       ],
       "rounding_notes": [
@@ -1061,8 +1061,8 @@
           "from": "W6-SAN-04",
           "from_scope": "LgtPenaltyImproperRefunds",
           "from_name": "sanction_base",
-          "status": null,
-          "note": "Art. 194.1 exige que la devolución se solicite «sin que las devoluciones se hayan obtenido»: si se obtuvieron, la infracción es la del art. 193 (`W6-SAN-04`). El booleano entra del llamador y el módulo del art. 193 publica la base de la otra rama."
+          "status": "mismatch",
+          "note": "Art. 194.1 exige que la devolución se solicite «sin que las devoluciones se hayan obtenido»: si se obtuvieron, la infracción es la del art. 193 (`W6-SAN-04`). El booleano entra del llamador y el módulo del art. 193 publica la base de la otra rama. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyImproperBenefitRequest",
@@ -1071,8 +1071,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 194.2: la infracción solo existe si no procede imponer sanción por los arts. 191, 192, 195 o por el art. 194.1. La concurrencia la resuelve el integrador con las salidas de `W6-SAN-03`, `W6-SAN-04` y de este mismo ticket; el booleano entra del llamador mientras tanto."
+          "status": "mismatch",
+          "note": "Art. 194.2: la infracción solo existe si no procede imponer sanción por los arts. 191, 192, 195 o por el art. 194.1. La concurrencia la resuelve el integrador con las salidas de `W6-SAN-03`, `W6-SAN-04` y de este mismo ticket; el booleano entra del llamador mientras tanto. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyImproperItems",
@@ -1081,8 +1081,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 195.1: «el importe de las cantidades indebidamente determinadas o acreditadas»; en el supuesto del párrafo segundo, el incremento de la renta neta o de las cuotas repercutidas o la minoración de las cantidades o cuotas a deducir, que el llamador aporta ya calculado con esa lectura."
+          "status": "mismatch",
+          "note": "Art. 195.1: «el importe de las cantidades indebidamente determinadas o acreditadas»; en el supuesto del párrafo segundo, el incremento de la renta neta o de las cuotas repercutidas o la minoración de las cantidades o cuotas a deducir, que el llamador aporta ya calculado con esa lectura. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         }
       ],
       "rounding_notes": [
@@ -1183,8 +1183,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 206 bis.2: la infracción existe «exclusivamente cuando se acredite la existencia de igualdad sustancial entre el caso objeto de regularización y aquel o aquellos otros supuestos en los que se hubiera establecido criterio administrativo». Hecho del llamador: la LGT fijada no contiene el criterio publicado, que se aprueba por la vía del art. 15.2."
+          "status": "mismatch",
+          "note": "Art. 206 bis.2: la infracción existe «exclusivamente cuando se acredite la existencia de igualdad sustancial entre el caso objeto de regularización y aquel o aquellos otros supuestos en los que se hubiera establecido criterio administrativo». Hecho del llamador: la LGT fijada no contiene el criterio publicado, que se aprueba por la vía del art. 15.2. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyNormConflict",
@@ -1193,8 +1193,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 206 bis.2: el criterio administrativo ha de ser «hecho público para general conocimiento antes del inicio del plazo para la presentación de la correspondiente declaración o autoliquidación». La fecha del plazo es del Planner de deuda (`W6-LGT-*`); aquí entra el hecho ya contrastado."
+          "status": "mismatch",
+          "note": "Art. 206 bis.2: el criterio administrativo ha de ser «hecho público para general conocimiento antes del inicio del plazo para la presentación de la correspondiente declaración o autoliquidación». La fecha del plazo es del Planner de deuda (`W6-LGT-*`); aquí entra el hecho ya contrastado. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyNormConflict",
@@ -1203,8 +1203,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Cuantía de la situación del art. 206 bis.1, letras a) a d): la cantidad no ingresada, la devuelta indebidamente, la indebidamente solicitada o la improcedentemente determinada o acreditada, según el constructor de `LgtConflictPenaltySituation`."
+          "status": "mismatch",
+          "note": "Cuantía de la situación del art. 206 bis.1, letras a) a d): la cantidad no ingresada, la devuelta indebidamente, la indebidamente solicitada o la improcedentemente determinada o acreditada, según el constructor de `LgtConflictPenaltySituation`. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         }
       ],
       "rounding_notes": [
@@ -1344,8 +1344,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Mínimo de la clase de la infracción, del precepto tipificador (50 por ciento en la leve, 50 en la grave y 100 en la muy grave; 15 en los arts. 194.1 y 195.2 en la base). Lo publican `W6-SAN-03` a `W6-SAN-06`; entra como `decimal` para no encadenar dos productos sobre `money`."
+          "status": "mismatch",
+          "note": "Mínimo de la clase de la infracción, del precepto tipificador (50 por ciento en la leve, 50 en la grave y 100 en la muy grave; 15 en los arts. 194.1 y 195.2 en la base). Lo publican `W6-SAN-03` a `W6-SAN-06`; entra como `decimal` para no encadenar dos productos sobre `money`. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyGradation",
@@ -1354,8 +1354,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 187.1.a): la comisión repetida exige que el sujeto «hubiera sido sancionado por una infracción de la misma naturaleza ... en virtud de resolución firme en vía administrativa dentro de los cuatro años anteriores». La clase anterior la aporta el llamador; la enumeración se importa de `Lgt_penalty_common_rules`."
+          "status": "mismatch",
+          "note": "Art. 187.1.a): la comisión repetida exige que el sujeto «hubiera sido sancionado por una infracción de la misma naturaleza ... en virtud de resolución firme en vía administrativa dentro de los cuatro años anteriores». La clase anterior la aporta el llamador; la enumeración se importa de `Lgt_penalty_common_rules`. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyGradation",
@@ -1364,8 +1364,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 187.1.b) 1.º: numerador del perjuicio económico. Es la base de la sanción del precepto tipificador."
+          "status": "mismatch",
+          "note": "Art. 187.1.b) 1.º: numerador del perjuicio económico. Es la base de la sanción del precepto tipificador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyGradation",
@@ -1374,8 +1374,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 187.1.b) 2.º: «la cuantía total que hubiera debido ingresarse en la autoliquidación o por la adecuada declaración del tributo o el importe de la devolución inicialmente obtenida». La aporta el módulo del tributo y el llamador elige la rama aplicable."
+          "status": "mismatch",
+          "note": "Art. 187.1.b) 2.º: «la cuantía total que hubiera debido ingresarse en la autoliquidación o por la adecuada declaración del tributo o el importe de la devolución inicialmente obtenida». La aporta el módulo del tributo y el llamador elige la rama aplicable. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyGradation",
@@ -1384,8 +1384,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 187.1.c), segunda rama: el incumplimiento es sustancial «cuando, como consecuencia de dicho incumplimiento, la Administración tributaria no pueda conocer el importe de las operaciones sujetas al deber de facturación». Hecho del llamador."
+          "status": "mismatch",
+          "note": "Art. 187.1.c), segunda rama: el incumplimiento es sustancial «cuando, como consecuencia de dicho incumplimiento, la Administración tributaria no pueda conocer el importe de las operaciones sujetas al deber de facturación». Hecho del llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyReduction",
@@ -1394,8 +1394,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Importe de la sanción ya graduada, que resulta de aplicar el porcentaje del precepto tipificador sobre la base. Lo calcula el integrador con las salidas de `W6-SAN-03` a `W6-SAN-06`."
+          "status": "mismatch",
+          "note": "Importe de la sanción ya graduada, que resulta de aplicar el porcentaje del precepto tipificador sobre la base. Lo calcula el integrador con las salidas de `W6-SAN-03` a `W6-SAN-06`. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPenaltyReduction",
@@ -1404,8 +1404,8 @@
           "from": null,
           "from_scope": null,
           "from_name": null,
-          "status": null,
-          "note": "Art. 188.3.a) y b): el ingreso total en el plazo del art. 62.2 y la ausencia de recurso o reclamación. El plazo y el aplazamiento con aval son del Planner de deuda (`docs/wave6_backlog/lgt_deuda.json`, `W6-LGT-*`); aquí entra el cumplimiento ya acreditado."
+          "status": "mismatch",
+          "note": "Art. 188.3.a) y b): el ingreso total en el plazo del art. 62.2 y la ausencia de recurso o reclamación. El plazo y el aplazamiento con aval son del Planner de deuda (`docs/wave6_backlog/lgt_deuda.json`, `W6-LGT-*`); aquí entra el cumplimiento ya acreditado. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         }
       ],
       "rounding_notes": [

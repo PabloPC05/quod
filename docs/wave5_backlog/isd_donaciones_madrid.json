@@ -383,8 +383,8 @@
           "from": "W5-ISD-05",
           "from_scope": "IsdMultiplierCoefficient",
           "from_name": "relationship_group",
-          "status": null,
-          "note": null
+          "status": "mismatch",
+          "note": "Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         }
       ],
       "rounding_notes": [

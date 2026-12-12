@@ -347,8 +347,8 @@
           "from": "W6-LGT-03",
           "from_scope": "LgtEnforcementSurcharge",
           "from_name": "enforcement_surcharge_type",
-          "status": null,
-          "note": "Art. 26.2.d) in fine: la salvedad es que «sea exigible el recargo ejecutivo o el recargo de apremio reducido» (art. 28.5). El booleano es `enforcement_surcharge_type` del W6-LGT-03 comparado con esos dos constructores."
+          "status": "mismatch",
+          "note": "Art. 26.2.d) in fine: la salvedad es que «sea exigible el recargo ejecutivo o el recargo de apremio reducido» (art. 28.5). El booleano es `enforcement_surcharge_type` del W6-LGT-03 comparado con esos dos constructores. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtDefaultInterestRate",
@@ -1200,8 +1200,8 @@
           "from": "W6-LGT-05",
           "from_scope": "LgtPrescriptionPeriod",
           "from_name": "prescribed_right",
-          "status": null,
-          "note": "Art. 68.1 a 68.4: cada letra del art. 66 tiene su lista de actos interruptivos, así que el derecho que se computa selecciona la lista aplicable. La enumeración vive en `Lgt_prescription_periods` (W6-LGT-05) y llega por `> Using`; el valor lo aporta el llamador."
+          "status": "mismatch",
+          "note": "Art. 68.1 a 68.4: cada letra del art. 66 tiene su lista de actos interruptivos, así que el derecho que se computa selecciona la lista aplicable. La enumeración vive en `Lgt_prescription_periods` (W6-LGT-05) y llega por `> Using`; el valor lo aporta el llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "LgtPrescriptionInterruption",

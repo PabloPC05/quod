@@ -938,8 +938,8 @@
           "from": "W4-SS-02",
           "from_scope": "SsGeneralRegimeContributionQuota",
           "from_name": "contingency_rates",
-          "status": "linked",
-          "note": "Mismo esquema de tipo por contingencia del art. 145.1, aplicado aquí a la base del art. 308.1.a). El tipo llega como entrada: la LGSS lo remite a la Ley de Presupuestos Generales del Estado. Es un input del scope y no una `Using`: el tipo se declara una sola vez en `W4-SS-02`."
+          "status": "mismatch",
+          "note": "Mismo esquema de tipo por contingencia del art. 145.1, aplicado aquí a la base del art. 308.1.a). El tipo llega como entrada: la LGSS lo remite a la Ley de Presupuestos Generales del Estado. Es un input del scope y no una `Using`: el tipo se declara una sola vez en `W4-SS-02`. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "SsRetaContributionBracket",
@@ -1148,8 +1148,8 @@
           "from": "W4-SS-02",
           "from_scope": "SsGeneralRegimeContributionQuota",
           "from_name": "contingency_rates",
-          "status": "linked",
-          "note": "Tipos con los que se recalcula la cuota de la base definitiva; son los mismos del art. 308.1.b)."
+          "status": "mismatch",
+          "note": "Tipos con los que se recalcula la cuota de la base definitiva; son los mismos del art. 308.1.b). Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "SsRetaDefinitiveContributionBase",
@@ -1316,7 +1316,9 @@
         {
           "scope": "SsRetaReducedQuotaEligibility",
           "name": "required_absence_years",
-          "type": "integer"
+          "type": "integer",
+          "status": "mismatch",
+          "note": "Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "SsRetaReducedQuota",
@@ -1518,8 +1520,8 @@
           "from": "W1-05",
           "from_scope": "MovableCapitalIncome",
           "from_name": "gross_movable_capital_income",
-          "status": "linked",
-          "note": "Rendimientos íntegros derivados de la participación en los fondos propios de la entidad, que el IRPF califica como rendimientos del capital mobiliario; el art. 308.1.c) regla 1.ª, párrafo quinto, los suma al rendimiento computable del autónomo societario."
+          "status": "mismatch",
+          "note": "Rendimientos íntegros derivados de la participación en los fondos propios de la entidad, que el IRPF califica como rendimientos del capital mobiliario; el art. 308.1.c) regla 1.ª, párrafo quinto, los suma al rendimiento computable del autónomo societario. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."
         },
         {
           "scope": "SsCorporateAutonomoControlTest",
