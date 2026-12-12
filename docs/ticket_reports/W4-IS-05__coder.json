@@ -1,0 +1,145 @@
+{
+  "ticket_id": "W4-IS-05",
+  "role": "coder",
+  "module": "Lis_loss_offset",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$999,999.99",
+    "$1,000,000.00",
+    "$1,000,000.01",
+    "$1,428,571.42",
+    "$1,428,571.43",
+    "$1,428,571.44",
+    "70 %",
+    "69,99 %",
+    "70,01 %",
+    "25 %",
+    "3 meses",
+    "3 períodos impositivos"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "26.1",
+      "summary": "El límite aplicable es el mayor de los dos importes legales —el 70 por ciento de la base imponible previa y el millón prorrateado— y no su suma: «En todo caso» introduce un supuesto de compensación incondicional, no una ampliación del techo porcentual, y acumularlos dejaría el párrafo segundo sin efecto con base previa cero. Los dos importes son legales y ya están redondeados, así que el máximo no añade redondeo.",
+      "adr": "011"
+    },
+    {
+      "article": "26.1",
+      "summary": "El 70 por ciento se compone en una sola conversión a `money`: la base sujeta se acota en `$0` y el producto por el 70 por ciento es la única operación sobre `money` de la cadena, sin encadenar dos productos o divisiones.",
+      "adr": "003"
+    },
+    {
+      "article": "26.2",
+      "summary": "El millón se prorratea con 365 días de denominador, que es el que el art. 29.1 de la misma Ley declara expresamente para el mismo concepto de «duración del período impositivo»; la proporción se acota en `[0, 1]` y los días se acotan en 0 con `Integer.max` para que el divisor nunca sea cero.",
+      "adr": "011"
+    },
+    {
+      "article": "26.3",
+      "summary": "La exención de las entidades de nueva creación alcanza solo al límite del primer párrafo del apartado 1, no al «en todo caso» del párrafo segundo: en los tres primeros períodos con base positiva el techo aplicable es el millón prorrateado y `offset_limit_applies` publica `false` porque la limitación del 70 por ciento no procede. Los períodos 1, 3 y 4 están fijados con tests.",
+      "adr": null
+    },
+    {
+      "article": "26.1, párrafo cuarto",
+      "summary": "«El límite previsto en este apartado no se aplicará» se refiere a todo el apartado uno, de modo que en el período de extinción el límite aplicable es el total pendiente y no hay techo. La excepción de la operación de reestructuración del Capítulo VII del Título VII viaja en el contrato de `period_is_entity_extinction`, porque el régimen fiscal especial no se modela en esta oleada.",
+      "adr": null
+    },
+    {
+      "article": "26.4",
+      "summary": "Las bases negativas no se compensan cuando concurren la adquisición posterior de la mayoría del capital (a), la participación previa inferior al 25 por ciento (b) y alguna circunstancia de la letra c): `applied_loss_offset` es `$0`, el límite aplicable es `$0` y el saldo devuelto es el de entrada. El módulo decide la no compensabilidad y no la cuantifica, sin repartirla entre ejercicios.",
+      "adr": null
+    },
+    {
+      "article": "26.1 y 26.5",
+      "summary": "Las bases de generación más antigua se compensan primero, sea cual sea el orden de la lista de entrada, y el saldo se devuelve por año en el orden del llamador con `$0.00` en el ejercicio totalmente consumido: es el único criterio que evita un resultado arbitrario y el que permite acreditar la antigüedad que el art. 26.5 exige.",
+      "adr": "011"
+    },
+    {
+      "article": "26.1",
+      "summary": "Suelo de `$0` en cada sumando por separado —cada base pendiente, la base sujeta al 70 por ciento, el importe compensado y el saldo de cada ejercicio— para que un importe fuera de dominio no reste del resto ni produzca un saldo negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "26.1, párrafo tercero",
+      "summary": "Las rentas de quitas y esperas quedan fuera de la base sujeta al 70 por ciento, y si superan a la base previa el resto se acota en `$0`: el módulo modela así la primera frase del párrafo, que es la que el contrato de `debt_waiver_income` declara.",
+      "adr": null
+    },
+    {
+      "article": "26.5",
+      "summary": "La prescripción de 10 años y la acreditación con la liquidación y la contabilidad se citan y no se calculan: son carga probatoria del contribuyente y no un cálculo de este scope. La antigüedad entra en `generation_tax_year`, que es lo que el llamador necesita para acreditarla.",
+      "adr": "011"
+    },
+    {
+      "article": "25",
+      "summary": "No se modela la reserva de capitalización: se transcribe porque el art. 26.1 la nombra, y su única consecuencia aquí es el contrato de `prior_taxable_base`, que es la base previa a esa reserva y a esta compensación.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "26.4.c)",
+      "summary": "La letra c) tiene cuatro circunstancias y la spec congelada solo aporta dos hechos: `entity_inactive_three_months_before_acquisition` (c.1.º) y `entity_is_asset_holding` (c.3.º). No hay entrada para la actividad diferente o adicional con cifra de negocios superior al 50 por ciento en los 2 años posteriores (c.2.º) ni para la baja en el índice de entidades (c.4.º), de modo que un llamador que acredite alguna de esas dos no tiene campo donde declararla y el módulo no la puede hacer valer. Cerrarlo exige añadir dos entradas al congelado; los umbrales «50 %» y «2 años» del backlog no son verificables con esta interfaz.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "26.1, párrafo tercero",
+      "summary": "La segunda frase del párrafo —«Las bases imponibles negativas que sean objeto de compensación con dichas rentas no se tendrán en consideración respecto del importe de 1 millón de euros»— no se puede expresar con un único límite aplicable: exigiría separar el importe compensado contra las rentas de quitas del compensado contra el resto de la base. El módulo modela solo la primera frase (las rentas de quitas fuera de la base sujeta al 70 por ciento). Con la interfaz congelada, la lectura alternativa —sumar a `applicable_offset_limit` el importe de las rentas de quitas— está a una línea de distancia.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "26.1",
+      "summary": "El límite aplicable es el mayor de los dos importes legales (ADR 011 §4) y no se acota por la base imponible previa: con base previa de `$0.00` y `$5,000,000.00` pendientes el módulo compensa `$1,000,000.00`, y la base resultante sería negativa. Ningún precepto del texto fijado resuelve el punto y el ADR 011 no lo trata; si el Auditor quiere el tope en la base previa es una condición más en `applied_loss_offset`, y el test `Test_Lis_Loss_Offset_Base_Previa_Cero` fija el comportamiento actual.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "26.3",
+      "summary": "`offset_limit_applies` exime el 70 por ciento cuando el ordinal de períodos con base positiva es 1, 2 o 3, sin mirar la base del período que se liquida: el contrato de `positive_base_periods_as_new_entity` declara que el período cuenta solo si su base previa es positiva, así que un llamador que envíe 0 (período sin base positiva) también queda exento. El resultado material del límite no cambia (el 70 por ciento de una base nula es `$0.00`), pero sí el valor de la salida booleana en ese supuesto.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lis/tests/test_lis_loss_offset.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lis/tests/test_lis_loss_offset.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 285.77
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_loss_offset.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 4.45
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 12.64
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.9
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.46
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-05 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.19
+    }
+  ]
+}
