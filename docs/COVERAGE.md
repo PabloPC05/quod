@@ -401,3 +401,23 @@ Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` 
 | W5-ISD-GA-04 | `Galicia_isd_new_business_and_fire_reductions` | `src/ccaa/2026/galicia/galicia_isd_new_business_and_fire_reductions.catala_en.md` | `pendiente` |
 | W5-ISD-GA-05 | `Galicia_isd_tariff` | `src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md` | `pendiente` |
 | W5-ISD-GA-06 | `Galicia_isd_multiplier_coefficient` | `src/ccaa/2026/galicia/galicia_isd_multiplier_coefficient.catala_en.md` | `pendiente` |
+
+## Oleada 4D — Ley de Sociedades de Capital, preceptos calculables (spec congelada, sin módulo)
+
+Los ocho módulos están congelados en `docs/wave4_backlog/lsc.json` (spec del Planner, huella de la
+`catala-metadata` `65d9b2b41fc2f7dfc38a3b61f8b7c33acdbbf5405b5c01c9d0fe6e170966200b`) y las decisiones
+de modelado, con la tabla «artículo LSC → norma fiscal con la que se encadena», en
+`docs/ADR/020-dudas-planner-lsc.md`. Solo entran los preceptos calculables con efecto directo en la
+carga fiscal (ADR 013 §3). Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el
+Integrador al cablear la tanda.
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W4-LSC-01 | `Lsc_minimum_capital` | `src/lsc/2026/lsc_minimum_capital.catala_en.md` | `pendiente` |
+| W4-LSC-02 | `Lsc_legal_reserve` | `src/lsc/2026/lsc_legal_reserve.catala_en.md` | `pendiente` |
+| W4-LSC-03 | `Lsc_dividend_distribution` | `src/lsc/2026/lsc_dividend_distribution.catala_en.md` | `pendiente` |
+| W4-LSC-04 | `Lsc_interim_dividend` | `src/lsc/2026/lsc_interim_dividend.catala_en.md` | `pendiente` |
+| W4-LSC-05 | `Lsc_director_remuneration` | `src/lsc/2026/lsc_director_remuneration.catala_en.md` | `pendiente` |
+| W4-LSC-06 | `Lsc_profit_sharing_remuneration` | `src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md` | `pendiente` |
+| W4-LSC-07 | `Lsc_own_shares` | `src/lsc/2026/lsc_own_shares.catala_en.md` | `pendiente` |
+| W4-LSC-08 | `Lsc_losses_and_dissolution` | `src/lsc/2026/lsc_losses_and_dissolution.catala_en.md` | `pendiente` |

@@ -1,0 +1,68 @@
+{
+  "ticket_id": "W4-LSC-08",
+  "role": "planner",
+  "module": "Lsc_losses_and_dissolution",
+  "thresholds_verified": [
+    "$0",
+    "1/2 del capital",
+    "2/3 del capital"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "327",
+      "summary": "La reducción obligatoria se modela solo para la sociedad anónima, con el umbral de las dos terceras partes del capital y el hecho de que haya transcurrido un ejercicio social sin recuperación.",
+      "adr": null
+    },
+    {
+      "article": "363.1.e)",
+      "summary": "La causa de disolución por pérdidas se modela con sus dos excepciones (capital aumentado o reducido en la medida suficiente y no procedencia del concurso) como hechos del llamador.",
+      "adr": null
+    },
+    {
+      "article": "327 y 363.1.e)",
+      "summary": "Las fracciones del texto se comparan multiplicando en `decimal` (×2 y ×3) en lugar de dividir, y el umbral se publica además en `money` con un solo redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "327",
+      "summary": "«Un ejercicio social sin haberse recuperado» no se deriva de fechas: entra como hecho booleano documentado, porque el texto fijado no define el ejercicio social ni `sources/` tiene norma contable.",
+      "adr": "020"
+    },
+    {
+      "article": "363.1.f)",
+      "summary": "La disolución por capital inferior al mínimo legal reutiliza el mínimo del art. 4 (W4-LSC-01) y la excepción del cumplimiento de una ley como hecho del llamador.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "nix develop --command clerk start",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core /tmp/lsc_scratch.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "scripts/fetch_norm.sh --verify",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

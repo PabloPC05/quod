@@ -1,0 +1,1756 @@
+{
+  "wave": "4",
+  "tax": "LSC",
+  "identifier": "lsc",
+  "source_norm": "LSC_1_2010",
+  "norm_ids": [
+    "LSC_1_2010",
+    "LIS_27_2014",
+    "LIRPF_35_2006"
+  ],
+  "source": {
+    "local_path": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md",
+    "boe_id": "BOE-A-2010-10544",
+    "commit": "71d07b76177e89a689b272407a8a08ec108cd77c",
+    "sha256": "69aaac37f3610071f461efe320e32fba1531b6ee68a1ec0145dbc00535e8c207",
+    "tax_year": 2026,
+    "title": "Real Decreto Legislativo 1/2010, de 2 de julio, por el que se aprueba el texto refundido de la Ley de Sociedades de Capital"
+  },
+  "planner_freeze": {
+    "catala_metadata": "declaration scope LscMinimumShareCapital:\n  # Art. 4.1 y 4.2: el capital social no podrá ser inferior a un euro en la sociedad de\n  # responsabilidad limitada ni a sesenta mil euros en la sociedad anónima.\n  input is_limited_liability_company content boolean\n  output minimum_share_capital content money\n\ndeclaration scope LscCapitalBelowLegalMinimum:\n  # Art. 5: no se autorizan escrituras de constitución ni de modificación del capital que lo\n  # dejen por debajo del mínimo legal, salvo que sea consecuencia del cumplimiento de una ley.\n  input subscribed_capital content money\n  input minimum_share_capital content money\n  input consequence_of_legal_compliance content boolean\n  output capital_below_legal_minimum content boolean\n\ndeclaration scope LscSubMinimumCapitalRules:\n  # Art. 4.1, párrafo segundo y letras: reglas aplicables mientras el capital de la sociedad de\n  # responsabilidad limitada no alcance la cifra de tres mil euros (reserva del veinte por\n  # ciento del beneficio hasta que reserva y capital sumen tres mil euros, y responsabilidad\n  # solidaria de los socios por la diferencia en caso de liquidación).\n  input is_limited_liability_company content boolean\n  input share_capital content money\n  input profit_of_the_year content money\n  input legal_reserve_balance content money\n  input equity_insufficient_to_meet_social_obligations content boolean\n  internal sub_minimum_capital_threshold content money\n  internal rules_apply content boolean\n  internal reserve_amount_missing_from_threshold content money\n  output sub_minimum_capital_rules_apply content boolean\n  output mandatory_reserve_endowment content money\n  output partners_solidary_liability_amount content money\n\ndeclaration scope LscLegalReserveEndowment:\n  # Art. 274.1: una cifra igual al diez por ciento del beneficio del ejercicio se destinará a la\n  # reserva legal hasta que esta alcance, al menos, el veinte por ciento del capital social.\n  input profit_of_the_year content money\n  input share_capital content money\n  input legal_reserve_balance content money\n  internal reserve_ceiling content money\n  internal reserve_amount_missing_from_ceiling content money\n  output legal_reserve_endowment content money\n  output legal_reserve_ceiling content money\n  output legal_reserve_reaches_ceiling content boolean\n\ndeclaration scope LscLegalReserveAvailability:\n  # Art. 274.2: la reserva legal, mientras no supere el límite del veinte por ciento del\n  # capital, solo podrá destinarse a la compensación de pérdidas cuando no existan otras\n  # reservas disponibles suficientes para ese fin.\n  input share_capital content money\n  input legal_reserve_balance content money\n  input available_reserves content money\n  input losses_to_be_offset content money\n  internal reserve_ceiling content money\n  internal available_reserves_shortfall content money\n  output legal_reserve_within_ceiling content boolean\n  output available_reserves_required content money\n  output legal_reserve_usable_for_losses content money\n\ndeclaration scope LscLegalReserveAfterCapitalReduction:\n  # Art. 326: para que la sociedad pueda repartir dividendos una vez reducido el capital será\n  # preciso que la reserva legal alcance el diez por ciento del nuevo capital.\n  input new_share_capital content money\n  input legal_reserve_balance content money\n  internal required_legal_reserve content money\n  output legal_reserve_required_after_reduction content money\n  output legal_reserve_condition_met content boolean\n\ndeclaration scope LscDividendDistributionLimit:\n  # Art. 273.2: sólo podrán repartirse dividendos con cargo al beneficio del ejercicio o a\n  # reservas de libre disposición si el valor del patrimonio neto no es, ni resulta ser a\n  # consecuencia del reparto, inferior al capital social; los beneficios imputados directamente\n  # al patrimonio neto no son distribuibles y las pérdidas de ejercicios anteriores se\n  # compensan con cargo al beneficio. El art. 274.1 entra en «las atenciones previstas por la\n  # ley» que hay que cubrir antes de repartir.\n  input profit_of_the_year content money\n  input freely_disposable_reserves content money\n  input legal_reserve_endowment content money\n  input net_assets content money\n  input share_capital content money\n  input prior_years_losses content money\n  input profit_directly_recognised_in_net_assets content money\n  internal profit_after_legal_reserve content money\n  internal distributable_reserves_and_profit content money\n  internal net_assets_room_for_distribution content money\n  output distributable_profit content money\n  output profit_applied_to_prior_years_losses content money\n  output net_assets_after_distribution content money\n\ndeclaration scope LscResearchAndDevelopmentDistributionLimit:\n  # Art. 273.3: se prohíbe toda distribución de beneficios a menos que el importe de las\n  # reservas disponibles sea, como mínimo, igual al importe de los gastos de investigación y\n  # desarrollo que figuren en el activo del balance.\n  input research_and_development_assets content money\n  input available_reserves content money\n  output available_reserves_required content money\n  output distribution_permitted content boolean\n\ndeclaration scope LscDividendDistribution:\n  # Art. 275.1 y 275.2: en la sociedad de responsabilidad limitada la distribución se hace en\n  # proporción a la participación en el capital social y en la anónima en proporción al capital\n  # desembolsado.\n  input distributed_amount content money\n  input is_limited_liability_company content boolean\n  input partner_share_in_share_capital content decimal\n  input partner_paid_in_share content decimal\n  internal partner_share content decimal\n  output partner_dividend content money\n\ndeclaration scope LscInterimDividendMaximum:\n  # Art. 277.b): la cantidad a distribuir a cuenta no podrá exceder de la cuantía de los\n  # resultados obtenidos desde el fin del último ejercicio, deducidas las pérdidas procedentes de\n  # ejercicios anteriores, las cantidades con las que deban dotarse las reservas obligatorias por\n  # ley o por disposición estatutaria y la estimación del impuesto a pagar sobre dichos\n  # resultados.\n  input results_since_last_financial_year_end content money\n  input prior_years_losses content money\n  input mandatory_reserve_endowment content money\n  input estimated_tax_payable content money\n  internal amounts_deductible_from_results content money\n  output interim_dividend_maximum content money\n\ndeclaration scope LscInterimDividendRequirement:\n  # Art. 277.a) y 277.b): la distribución a cuenta exige acuerdo de la junta general o de los\n  # administradores, estado contable de liquidez suficiente y no exceder el máximo del art. 277.b).\n  input interim_dividend_amount content money\n  input interim_dividend_maximum content money\n  input agreed_by_general_meeting_or_directors content boolean\n  input sufficient_liquidity_statement content boolean\n  internal excess_over_maximum content money\n  output interim_dividend_admissible content boolean\n  output interim_dividend_excess content money\n\ndeclaration enumeration LscDirectorRemunerationConcept:\n  # Art. 217.2, letras a) a g): conceptos retributivos que puede fijar el sistema de\n  # remuneración establecido en los estatutos.\n  -- FixedAllowance\n  -- AttendanceFees\n  -- ProfitParticipation\n  -- VariableRemunerationWithIndicators\n  -- SharesOrShareLinkedRemuneration\n  -- SeveranceIndemnities\n  -- SavingsOrPensionSchemes\n\ndeclaration structure LscDirectorRemunerationItem:\n  # Art. 217.2: retribución percibida por un administrador en su condición de tal, con el\n  # concepto del sistema de remuneración al que corresponde.\n  data concept content LscDirectorRemunerationConcept\n  data amount content money\n\ndeclaration scope LscDirectorRemunerationRegime:\n  # Art. 217.1: el cargo de administrador es gratuito, a menos que los estatutos sociales\n  # establezcan lo contrario determinando el sistema de remuneración.\n  input remuneration_system_set_in_bylaws content boolean\n  output office_is_gratuitous content boolean\n\ndeclaration scope LscDirectorRemunerationMaximum:\n  # Art. 217.3: el importe máximo de la remuneración anual del conjunto de los administradores en\n  # su condición de tales debe estar aprobado por la junta general y permanece vigente mientras\n  # no se apruebe su modificación.\n  input annual_maximum_approved_by_general_meeting content money\n  input directors_remuneration content list of LscDirectorRemunerationItem\n  internal total_remuneration_of_the_board content money\n  internal excess_over_approved_maximum content money\n  output total_annual_remuneration content money\n  output excess_remuneration content money\n  output remuneration_within_approved_maximum content boolean\n\ndeclaration scope LscExecutiveDirectorContract:\n  # Art. 249.3 y 249.4: el consejero delegado o con funciones ejecutivas necesita contrato\n  # aprobado por el consejo, y no puede percibir retribución alguna por funciones ejecutivas\n  # cuyas cantidades o conceptos no estén previstos en ese contrato.\n  input contract_approved_by_the_board content boolean\n  input executive_functions_remuneration content money\n  input amount_provided_in_contract content money\n  input all_concepts_provided_in_contract content boolean\n  internal non_contractual_amount content money\n  output payable_executive_remuneration content money\n  output non_contractual_remuneration content money\n\ndeclaration scope LscDirectorProfitSharingPercentage:\n  # Art. 218.1 y 218.2: los estatutos determinan la participación o el porcentaje máximo; en la\n  # sociedad de responsabilidad limitada el porcentaje máximo de participación en ningún caso\n  # podrá ser superior al diez por ciento de los beneficios repartibles entre los socios.\n  input is_limited_liability_company content boolean\n  input statutory_maximum_percentage content decimal\n  input general_meeting_percentage content decimal\n  internal applicable_percentage content decimal\n  output percentage_applicable content decimal\n  output statutory_maximum_exceeded content boolean\n\ndeclaration scope LscDirectorProfitSharingAmount:\n  # Art. 218.2 y 218.3: la participación se detrae de los beneficios repartibles entre los socios\n  # y, en la sociedad anónima, de los beneficios líquidos una vez cubiertas las atenciones de la\n  # reserva legal y de la estatutaria y reconocido a los accionistas un dividendo del cuatro por\n  # ciento del valor nominal de las acciones o el tipo más alto que los estatutos hayan\n  # establecido.\n  input is_limited_liability_company content boolean\n  input distributable_profit content money\n  input percentage_applicable content decimal\n  input legal_reserve_endowment content money\n  input statutory_reserve_endowment content money\n  input nominal_share_value content money\n  input statutory_preferential_dividend_percentage content decimal\n  internal priority_dividend_percentage content decimal\n  internal profit_available_for_sharing content money\n  output priority_dividend_amount content money\n  output profit_sharing_amount content money\n\ndeclaration scope LscShareBasedDirectorRemuneration:\n  # Art. 219: la entrega de acciones u opciones sobre acciones o la retribución referenciada al\n  # valor de las acciones debe preverse expresamente en los estatutos y su aplicación requiere\n  # acuerdo de la junta general, con el número máximo de acciones asignable en cada ejercicio.\n  input share_based_remuneration_set_in_bylaws content boolean\n  input general_meeting_agreement content boolean\n  input maximum_shares_agreed content integer\n  input shares_assigned_in_the_year content integer\n  internal shares_exceeding_agreed_maximum content integer\n  output share_based_remuneration_applicable content boolean\n  output shares_exceeding_agreement content integer\n\ndeclaration enumeration LscOwnSharesAcquisitionCase:\n  # Art. 140.1, letras a) a d): casos en que la sociedad de responsabilidad limitada puede\n  # adquirir sus propias participaciones o las participaciones o acciones de su sociedad\n  # dominante.\n  -- UniversalPatrimonyGratuitousTitleOrJudicialAward\n  -- CapitalReductionAgreementExecution\n  -- AcquisitionUnderArticle109_3\n  -- AuthorisedByGeneralMeetingAgainstProfitsOrFreeReserves\n\ndeclaration scope LscLimitedLiabilityOwnSharesAcquisition:\n  # Art. 140.1 y 140.2: fuera de los casos del precepto la adquisición es nula de pleno derecho;\n  # la letra d) exige además autorización de la junta, cargo a beneficios o reservas de libre\n  # disposición y que la adquisición tenga por objeto participaciones de un socio separado o\n  # excluido, afectadas por una cláusula restrictiva de la transmisión o adquiridas mortis causa.\n  input acquisition_case content LscOwnSharesAcquisitionCase\n  input authorised_by_general_meeting content boolean\n  input charged_to_profits_or_freely_disposable_reserves content boolean\n  input separated_excluded_or_restricted_shareholding content boolean\n  internal case_requirements_met content boolean\n  output acquisition_permitted content boolean\n  output acquisition_null content boolean\n\ndeclaration scope LscPublicLimitedOwnSharesLimit:\n  # Art. 146.1.b), párrafo segundo, y 146.2: el patrimonio neto, tal como lo define el precepto,\n  # no puede resultar inferior al capital social más las reservas legal o estatutariamente\n  # indisponibles, y el valor nominal de las acciones propias, sumado al de las que ya posea la\n  # sociedad y su grupo, no puede ser superior al veinte por ciento.\n  input equity_recognised_in_annual_accounts content money\n  input profit_directly_recognised_in_equity content money\n  input uncalled_subscribed_capital content money\n  input nominal_and_share_premium_recorded_as_liability content money\n  input share_capital content money\n  input legal_and_statutory_indisposable_reserves content money\n  input acquired_own_shares_nominal_value content money\n  input prior_own_shares_nominal_value content money\n  input group_own_shares_nominal_value content money\n  internal own_shares_percentage content decimal\n  internal net_assets_condition_met content boolean\n  output net_assets_for_acquisition content money\n  output own_shares_nominal_limit content money\n  output net_assets_condition_met_for_acquisition content boolean\n  output own_shares_acquisition_permitted content boolean\n\ndeclaration scope LscOwnSharesAuthorisationDuration:\n  # Art. 146.1.a): la autorización de la junta general debe fijar la duración y esta no podrá\n  # exceder de cinco años.\n  input authorisation_date content date\n  input acquisition_date content date\n  output authorisation_end_date content date\n  output acquisition_within_authorisation content boolean\n\ndeclaration scope LscOwnSharesIndisposableReserve:\n  # Art. 148.c): se establecerá en el patrimonio neto una reserva indisponible equivalente al\n  # importe de las participaciones o acciones de la sociedad dominante computado en el activo,\n  # que se mantiene en tanto no sean enajenadas.\n  input parent_shares_amount_in_assets content money\n  input shares_still_held content boolean\n  output indisposable_reserve_amount content money\n\ndeclaration scope LscMandatoryCapitalReduction:\n  # Art. 327: en la sociedad anónima la reducción del capital es obligatoria cuando las pérdidas\n  # han disminuido el patrimonio neto por debajo de las dos terceras partes de la cifra del\n  # capital y ha transcurrido un ejercicio social sin haberse recuperado el patrimonio neto.\n  input is_public_limited_company content boolean\n  input share_capital content money\n  input net_assets content money\n  input financial_year_elapsed_without_recovery content boolean\n  internal net_assets_below_two_thirds content boolean\n  output mandatory_reduction_threshold content money\n  output mandatory_capital_reduction_due content boolean\n\ndeclaration scope LscDissolutionByLosses:\n  # Art. 363.1.e): disolución por pérdidas que dejen reducido el patrimonio neto a una cantidad\n  # inferior a la mitad del capital social, a no ser que este se aumente o se reduzca en la\n  # medida suficiente, y siempre que no sea procedente solicitar la declaración de concurso.\n  input share_capital content money\n  input net_assets content money\n  input capital_modified_to_sufficient_amount content boolean\n  input insolvency_proceedings_applicable content boolean\n  internal net_assets_below_half content boolean\n  output dissolution_threshold content money\n  output dissolution_by_losses_due content boolean\n\ndeclaration scope LscDissolutionByCapitalBelowLegalMinimum:\n  # Art. 363.1.f): disolución por reducción del capital social por debajo del mínimo legal que no\n  # sea consecuencia del cumplimiento de una ley.\n  input share_capital content money\n  input minimum_share_capital content money\n  input consequence_of_legal_compliance content boolean\n  internal capital_below_legal_minimum content boolean\n  output dissolution_by_capital_below_minimum_due content boolean\n",
+    "catala_metadata_sha256": "65d9b2b41fc2f7dfc38a3b61f8b7c33acdbbf5405b5c01c9d0fe6e170966200b",
+    "module_order": [
+      "Lsc_minimum_capital",
+      "Lsc_legal_reserve",
+      "Lsc_dividend_distribution",
+      "Lsc_interim_dividend",
+      "Lsc_director_remuneration",
+      "Lsc_profit_sharing_remuneration",
+      "Lsc_own_shares",
+      "Lsc_losses_and_dissolution"
+    ],
+    "frozen_at": "2026-12-12",
+    "rule": "El Planner congela el texto de los bloques `catala-metadata` de los ocho módulos, en el orden de `module_order`, unidos por una línea en blanco y sin normalizar. La huella es el SHA-256 de esa cadena en UTF-8. Si un ticket declara su propia `catala_metadata`, la del ticket es la que se pega en el módulo y su huella la que acompaña al prompt."
+  },
+  "batch_order": {
+    "W4-LSC-A": "paralela: W4-LSC-01 a W4-LSC-08, archivos disjuntos. Los encadenamientos entre tickets del fragmento (arts. 274 → 273.2 → 218.2) son `input`s con el nombre del glosario, no `> Using` de otro módulo de la misma tanda (CATALA_1X_SPEC §7); los cierra el llamador."
+  },
+  "closing_interface": {
+    "wave": "4D",
+    "outputs": [
+      {
+        "scope": "LscMinimumShareCapital",
+        "name": "minimum_share_capital",
+        "type": "money"
+      },
+      {
+        "scope": "LscLegalReserveEndowment",
+        "name": "legal_reserve_endowment",
+        "type": "money"
+      },
+      {
+        "scope": "LscDividendDistributionLimit",
+        "name": "distributable_profit",
+        "type": "money"
+      },
+      {
+        "scope": "LscInterimDividendMaximum",
+        "name": "interim_dividend_maximum",
+        "type": "money"
+      },
+      {
+        "scope": "LscDirectorRemunerationRegime",
+        "name": "office_is_gratuitous",
+        "type": "boolean"
+      },
+      {
+        "scope": "LscDirectorRemunerationMaximum",
+        "name": "total_annual_remuneration",
+        "type": "money"
+      },
+      {
+        "scope": "LscExecutiveDirectorContract",
+        "name": "payable_executive_remuneration",
+        "type": "money"
+      },
+      {
+        "scope": "LscDirectorProfitSharingAmount",
+        "name": "profit_sharing_amount",
+        "type": "money"
+      },
+      {
+        "scope": "LscOwnSharesIndisposableReserve",
+        "name": "indisposable_reserve_amount",
+        "type": "money"
+      },
+      {
+        "scope": "LscMandatoryCapitalReduction",
+        "name": "mandatory_capital_reduction_due",
+        "type": "boolean"
+      },
+      {
+        "scope": "LscDissolutionByLosses",
+        "name": "dissolution_by_losses_due",
+        "type": "boolean"
+      }
+    ],
+    "consumers": [
+      "Oleada 4B, W4-IS-03 (`LisNonDeductibleExpenses`, art. 15.a) y art. 15.e), párrafo cuarto, LIS): la calificación fiscal de la retribución del administrador es de ese módulo —el párrafo cuarto de la letra e) excluye expresamente de las liberalidades «las retribuciones a los administradores por el desempeño de funciones de alta dirección, u otras funciones derivadas de un contrato de carácter laboral con la entidad»—; este fragmento publica el importe y los hechos (`office_is_gratuitous`, `total_annual_remuneration`, `profit_sharing_amount`, `payable_executive_remuneration`) y no la calificación.",
+      "Oleada 4B, W4-IS-07 (`LisTaxableBase`, art. 10.3 LIS): el resultado contable parte de las magnitudes que este fragmento no calcula (patrimonio neto, reservas, beneficio del ejercicio) y `distributable_profit` y la dotación de la reserva legal son asignaciones del resultado, no correcciones extracontables: el llamador las convierte en entradas de `tax_adjustments` solo cuando el art. 15 lo manda.",
+      "Oleada 1, art. 25.1.a) LIRPF: el dividendo que reparte la sociedad es rendimiento del capital mobiliario del socio; el importe por socio lo publica `LscDividendDistribution.partner_dividend` y no se recalcula en el IRPF.",
+      "Oleada 1, art. 17.2.e) LIRPF: la retribución del administrador por su condición de tal es rendimiento del trabajo, con el importe que publica este fragmento.",
+      "Oleada 7 (`engine/`): la comparación nómina frente a dividendo de una sociedad limitada necesita el máximo distribuible (art. 273.2), la dotación de la reserva legal (art. 274.1), el límite de la remuneración del art. 217.3 y el de la participación en beneficios del art. 218.2.",
+      "W4-LSC-08 → Oleada 1, arts. 33 y 37 LIRPF: la disolución por pérdidas del art. 363.1.e) es el supuesto en que el socio liquida su participación; el módulo publica la obligación y la ganancia o pérdida patrimonial la calcula `Capital_gains_rules`."
+    ]
+  },
+  "conventions": [
+    "**Redondeo único (ADR 003 §3.d).** Toda magnitud compuesta por más de una operación se arrastra en `decimal` y se convierte a `money` una sola vez, en el último paso; los porcentajes de la LSC (10, 20 por ciento y el cuatro por ciento del art. 218.3) son fracciones `decimal` en [0, 1].",
+    "**Las comparaciones con porcentajes y fracciones se hacen en `decimal`** (ADR 003 §3.a): el veinte por ciento del art. 274.1, el diez por ciento del art. 218.2, el veinte por ciento del art. 146.2 y las fracciones de la mitad y las dos terceras partes de los arts. 327 y 363.1.e) se comparan sin pasar por `money`.",
+    "**Las fracciones del texto no se dividen.** «La mitad» y «las dos terceras partes» se comparan multiplicando en `decimal` (`x * 2 < capital`, `x * 3 < capital * 2`), para que el límite no dependa de un redondeo intermedio (ADR 003 §3.c.3).",
+    "**Prohibido ocultar conflictos (AGENTS.md §1.2).** Las excepciones de los arts. 5, 140.1.d), 273.2, 274.2, 277, 326, 327 y 363.1.e) y f) se modelan con `label` y `exception` encadenadas en el orden del precepto.",
+    "**Las magnitudes contables son del llamador.** El resultado del ejercicio, el patrimonio neto, las reservas y los gastos de investigación y desarrollo del activo no se calculan aquí: el Código de Comercio y el PGC no están fijados en `sources/` (ADR 003 §4.2).",
+    "**Prerrequisito del llamador.** Un dato fuera de dominio (capital social cero cuando el cálculo lo usa como denominador, importes negativos donde la ley no los admite, fechas de autorización posteriores a la adquisición) es error de quien llama: el scope no lo corrige ni inventa un resultado (ADR 003 §4.4)."
+  ],
+  "incompatibilities": [],
+  "global_caps": [],
+  "open_doubts": [
+    {
+      "id": "D-1",
+      "article": "LSC 145 y 146 frente a 509.1",
+      "summary": "La instrucción de la tanda citaba «límites del 10 %/20 %» para la autocartera, pero en las sociedades no cotizadas los arts. 145.1 y 146.2 solo fijan el veinte por ciento: el diez por ciento es el límite del art. 509.1, propio de las sociedades cotizadas.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/020-dudas-planner-lsc.md §3: se modela el veinte por ciento del art. 146.2 y el diez por ciento de las sociedades cotizadas queda fuera por el ADR 013 §1."
+    },
+    {
+      "id": "D-2",
+      "article": "LSC 273.4",
+      "summary": "La instrucción pedía modelar «la reserva por fondo de comercio si está en el texto vigente»: el apartado 4 del art. 273 está suprimido por la disposición final 4.12 de la Ley 22/2015, con efectos 17-6-2016 y para los ejercicios iniciados desde el 1-1-2016, y solo sobrevive como redacción anterior en la nota del BOE.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/020-dudas-planner-lsc.md §2: no se modela la reserva por fondo de comercio y el módulo cita la supresión."
+    },
+    {
+      "id": "D-3",
+      "article": "LSC 4.1 y 4 bis",
+      "summary": "El régimen de formación sucesiva del art. 4 bis está suprimido (art. 2.2 de la Ley 18/2022), pero el párrafo segundo y la letra c) del art. 4.1 conservan las reglas de la sociedad limitada con capital inferior a tres mil euros. Hay que decidir si esas reglas se modelan o se arrastran con el artículo suprimido.",
+      "severity": "media",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/020-dudas-planner-lsc.md §4: se modelan las reglas vigentes del art. 4.1 y se cita el art. 4 bis como suprimido."
+    },
+    {
+      "id": "D-4",
+      "article": "LSC 327",
+      "summary": "«Hubiere transcurrido un ejercicio social sin haberse recuperado el patrimonio neto» no dice desde qué fecha se cuenta ni con qué calendario; el ejercicio social no está definido en el texto fijado y `sources/` no tiene norma contable.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/020-dudas-planner-lsc.md §6: entra como hecho booleano del llamador (ADR 003 §4.2) y el módulo documenta el contrato."
+    },
+    {
+      "id": "D-5",
+      "article": "LSC 148.c) y 142.2",
+      "summary": "El art. 148.c) califica de indisponible la reserva por participaciones o acciones de la sociedad dominante; la reserva por participaciones propias de la sociedad limitada (art. 142.2) es «equivalente» pero el texto no la llama indisponible, y el art. 146 no la menciona.",
+      "severity": "baja",
+      "needs_adr": false,
+      "resolution": "Resuelta en docs/ADR/020-dudas-planner-lsc.md §11: se modela solo la reserva indisponible del art. 148.c) y la del art. 142.2 se cita como fuera del ticket, sin calificarla."
+    }
+  ],
+  "decisions": [
+    {
+      "article": "LSC 273.2 y 274.1",
+      "summary": "La aplicación del resultado se modela como cadena: la dotación de la reserva legal (art. 274.1) es una atención previa del art. 273.2 y el máximo distribuible se calcula después, con el patrimonio neto y las pérdidas de ejercicios anteriores.",
+      "adr": "020"
+    },
+    {
+      "article": "LSC 218.2 y 218.3",
+      "summary": "«Beneficios repartibles entre los socios» se toma del máximo distribuible del art. 273.2 y no del resultado contable; en la sociedad anónima la participación se detrae después de la reserva legal, de la estatutaria y del dividendo del cuatro por ciento del valor nominal.",
+      "adr": "020"
+    },
+    {
+      "article": "LSC 327 y 363.1.e)",
+      "summary": "Las fracciones del texto se comparan multiplicando en `decimal` (×2, ×3) para no desplazar el umbral, y el umbral se publica además en `money` con un solo redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "LSC 146.1.b)",
+      "summary": "El patrimonio neto del precepto se calcula con sus dos minoraciones y dos incrementos propios en lugar de recibirse ya calculado, porque el texto los define y son magnitudes contables simples.",
+      "adr": "020"
+    },
+    {
+      "article": "LSC 217.3 y 249.4",
+      "summary": "El módulo publica importes y hechos (máximo aprobado por la junta, retribución por conceptos, retribución contractual y no contractual) pero no decide su deducibilidad en el Impuesto sobre Sociedades, que es de W4-IS-03 (art. 15.a) y 15.e) LIS).",
+      "adr": "020"
+    }
+  ],
+  "out_of_scope": [
+    "Gobierno corporativo, deberes de los administradores, impugnación de acuerdos, procedimientos registrales y mayorías (arts. 193 a 208, 209 a 251 y 249.1 y 249.2): `no_computacional`.",
+    "Modificaciones estructurales (transformación, fusión y escisión) y operaciones societarias del libro segundo: fuera de la oleada por el ADR 013 §3.",
+    "Sociedades cotizadas (título XIV, arts. 495 a 542), incluido el diez por ciento de autocartera del art. 509.1: fuera por el ADR 013 §1.",
+    "Enajenación y amortización de las participaciones propias (arts. 141 y 145) y aceptación en garantía (art. 149): son plazos y prohibiciones de procedimiento, no magnitudes de la carga fiscal.",
+    "Restitución de dividendos (art. 278), depósito y publicidad de cuentas (arts. 279 y siguientes) y cuentas anuales: sin importe calculable propio.",
+    "El cálculo de las magnitudes contables (resultado del ejercicio, patrimonio neto, reservas, gastos de investigación y desarrollo del activo): el Código de Comercio y el Plan General de Contabilidad no están fijados en `sources/`."
+  ],
+  "tickets": [
+    {
+      "id": "W4-LSC-01",
+      "wave": "4",
+      "batch": "W4-LSC-A",
+      "depends_on": [],
+      "title": "Capital social mínimo y reglas del capital inferior a tres mil euros",
+      "module_name": "Lsc_minimum_capital",
+      "module_header": "> Module Lsc_minimum_capital\n> Using Fiscal_types",
+      "target_file": "src/lsc/2026/lsc_minimum_capital.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_minimum_capital.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_minimum_capital_oracle.catala_en.md",
+      "articles": [
+        "LSC 4",
+        "LSC 5"
+      ],
+      "source_lines": {
+        "capital_social_minimo_art_4": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:163-177",
+        "prohibicion_capital_inferior_art_5": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:189-199"
+      },
+      "scopes": [
+        "LscMinimumShareCapital",
+        "LscCapitalBelowLegalMinimum",
+        "LscSubMinimumCapitalRules"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$1.00",
+        "$3,000.00",
+        "$60,000.00",
+        "20 %"
+      ],
+      "threshold_articles": {
+        "$1.00": "art. 4.1 «El capital de la sociedad de responsabilidad limitada no podrá ser inferior a un euro»",
+        "$3,000.00": "art. 4.1, párrafo segundo «Mientras el capital … no alcance la cifra de tres mil euros» y letra c) «la diferencia entre el importe de tres mil euros y la cifra del capital suscrito»",
+        "$60,000.00": "art. 4.2 «El capital social de la sociedad anónima no podrá ser inferior a sesenta mil euros»",
+        "20 %": "art. 4.1 «Deberá destinarse a la reserva legal una cifra al menos igual al 20 por ciento del beneficio»",
+        "$0": "art. 4.1, letra c): capital suscrito igual o superior a tres mil euros, diferencia nula"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LscMinimumShareCapital",
+          "name": "minimum_share_capital",
+          "type": "money"
+        },
+        {
+          "scope": "LscCapitalBelowLegalMinimum",
+          "name": "capital_below_legal_minimum",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscSubMinimumCapitalRules",
+          "name": "sub_minimum_capital_rules_apply",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscSubMinimumCapitalRules",
+          "name": "mandatory_reserve_endowment",
+          "type": "money"
+        },
+        {
+          "scope": "LscSubMinimumCapitalRules",
+          "name": "partners_solidary_liability_amount",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LscMinimumShareCapital",
+          "name": "is_limited_liability_company",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Tipo social: la sociedad de responsabilidad limitada se rige por el art. 4.1 y la anónima por el art. 4.2. El tipo social lo declara el llamador; la LSC no lo deduce de ningún dato económico."
+        },
+        {
+          "scope": "LscCapitalBelowLegalMinimum",
+          "name": "subscribed_capital",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cifra de capital suscrito que figura en la escritura de constitución o de modificación (art. 5)."
+        },
+        {
+          "scope": "LscCapitalBelowLegalMinimum",
+          "name": "minimum_share_capital",
+          "type": "money",
+          "from": "W4-LSC-01",
+          "from_scope": "LscMinimumShareCapital",
+          "from_name": "minimum_share_capital",
+          "status": "pending",
+          "note": "Capital mínimo legal del art. 4, que publica `LscMinimumShareCapital.minimum_share_capital`."
+        },
+        {
+          "scope": "LscCapitalBelowLegalMinimum",
+          "name": "consequence_of_legal_compliance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: el art. 5 exceptúa la reducción que sea «consecuencia del cumplimiento de una ley»."
+        },
+        {
+          "scope": "LscSubMinimumCapitalRules",
+          "name": "is_limited_liability_company",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Tipo social (art. 4.1)."
+        },
+        {
+          "scope": "LscSubMinimumCapitalRules",
+          "name": "share_capital",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cifra de capital social del balance (art. 4.1, párrafo segundo)."
+        },
+        {
+          "scope": "LscSubMinimumCapitalRules",
+          "name": "profit_of_the_year",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Beneficio del ejercicio: magnitud contable del llamador (el Código de Comercio y el PGC no están fijados en `sources/`)."
+        },
+        {
+          "scope": "LscSubMinimumCapitalRules",
+          "name": "legal_reserve_balance",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Saldo de la reserva legal a la fecha del acuerdo de aplicación del resultado."
+        },
+        {
+          "scope": "LscSubMinimumCapitalRules",
+          "name": "equity_insufficient_to_meet_social_obligations",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: el art. 4.1, letra c), exige que «el patrimonio de la sociedad fuera insuficiente para atender el pago de las obligaciones sociales» en la liquidación."
+        }
+      ],
+      "rounding_notes": [
+        "La dotación del art. 4.1 es un producto único (`beneficio * 20 %`) en `money`, y el tope hasta tres mil euros es una resta exacta de `money`; no hay cadena de dos operaciones que redondear.",
+        "La responsabilidad del art. 4.1, letra c), es una diferencia entre dos importes legales (tres mil euros menos el capital suscrito): un solo paso, sin producto ni división."
+      ],
+      "notes": [
+        "El art. 4.1 fija dos mínimos distintos (un euro y sesenta mil euros) y un régimen intermedio para la sociedad de responsabilidad limitada cuyo capital no alcanza tres mil euros; el módulo publica el mínimo aplicable en `LscMinimumShareCapital` y el régimen intermedio en `LscSubMinimumCapitalRules`.",
+        "El art. 4 bis («Sociedades en régimen de formación sucesiva») está **suprimido** por el art. 2.2 de la Ley 18/2022: no se modela y el módulo cita la supresión. Las reglas que sobreviven de ese régimen son las del párrafo segundo del art. 4.1, que se modelan aquí.",
+        "El art. 5 es una prohibición con una excepción («salvo que sea consecuencia del cumplimiento de una ley»), que entra como hecho del llamador; el módulo no califica la escritura, solo dice si la cifra queda por debajo del mínimo."
+      ],
+      "catala_metadata": "declaration scope LscMinimumShareCapital:\n  # Art. 4.1 y 4.2: el capital social no podrá ser inferior a un euro en la sociedad de\n  # responsabilidad limitada ni a sesenta mil euros en la sociedad anónima.\n  input is_limited_liability_company content boolean\n  output minimum_share_capital content money\n\ndeclaration scope LscCapitalBelowLegalMinimum:\n  # Art. 5: no se autorizan escrituras de constitución ni de modificación del capital que lo\n  # dejen por debajo del mínimo legal, salvo que sea consecuencia del cumplimiento de una ley.\n  input subscribed_capital content money\n  input minimum_share_capital content money\n  input consequence_of_legal_compliance content boolean\n  output capital_below_legal_minimum content boolean\n\ndeclaration scope LscSubMinimumCapitalRules:\n  # Art. 4.1, párrafo segundo y letras: reglas aplicables mientras el capital de la sociedad de\n  # responsabilidad limitada no alcance la cifra de tres mil euros (reserva del veinte por\n  # ciento del beneficio hasta que reserva y capital sumen tres mil euros, y responsabilidad\n  # solidaria de los socios por la diferencia en caso de liquidación).\n  input is_limited_liability_company content boolean\n  input share_capital content money\n  input profit_of_the_year content money\n  input legal_reserve_balance content money\n  input equity_insufficient_to_meet_social_obligations content boolean\n  internal sub_minimum_capital_threshold content money\n  internal rules_apply content boolean\n  internal reserve_amount_missing_from_threshold content money\n  output sub_minimum_capital_rules_apply content boolean\n  output mandatory_reserve_endowment content money\n  output partners_solidary_liability_amount content money\n",
+      "catala_metadata_sha256": "06a25c1a88a3ebca39ec4f8edcca1e21ae57bcf6f42531242ded142df49c8079"
+    },
+    {
+      "id": "W4-LSC-02",
+      "wave": "4",
+      "batch": "W4-LSC-A",
+      "depends_on": [],
+      "title": "Reserva legal: dotación, disponibilidad y condición tras la reducción de capital",
+      "module_name": "Lsc_legal_reserve",
+      "module_header": "> Module Lsc_legal_reserve\n> Using Fiscal_types",
+      "target_file": "src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_legal_reserve.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_legal_reserve_oracle.catala_en.md",
+      "articles": [
+        "LSC 274",
+        "LSC 326"
+      ],
+      "source_lines": {
+        "reserva_legal_art_274": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:3147-3152",
+        "condicion_reparto_tras_reduccion_art_326": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:3545-3548"
+      },
+      "scopes": [
+        "LscLegalReserveEndowment",
+        "LscLegalReserveAvailability",
+        "LscLegalReserveAfterCapitalReduction"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "10 %",
+        "20 %"
+      ],
+      "threshold_articles": {
+        "10 %": "art. 274.1 «una cifra igual al diez por ciento del beneficio del ejercicio»; art. 326 «la reserva legal alcance el diez por ciento del nuevo capital»",
+        "20 %": "art. 274.1 «hasta que esta alcance, al menos, el veinte por ciento del capital social» y art. 274.2 «mientras no supere el límite indicado»",
+        "$0": "art. 274.1 con la reserva legal ya en el veinte por ciento (dotación nula) y art. 274.2 con reservas disponibles suficientes (uso de la reserva legal nulo)"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LscLegalReserveEndowment",
+          "name": "legal_reserve_endowment",
+          "type": "money"
+        },
+        {
+          "scope": "LscLegalReserveEndowment",
+          "name": "legal_reserve_ceiling",
+          "type": "money"
+        },
+        {
+          "scope": "LscLegalReserveEndowment",
+          "name": "legal_reserve_reaches_ceiling",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscLegalReserveAvailability",
+          "name": "legal_reserve_within_ceiling",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscLegalReserveAvailability",
+          "name": "available_reserves_required",
+          "type": "money"
+        },
+        {
+          "scope": "LscLegalReserveAvailability",
+          "name": "legal_reserve_usable_for_losses",
+          "type": "money"
+        },
+        {
+          "scope": "LscLegalReserveAfterCapitalReduction",
+          "name": "legal_reserve_required_after_reduction",
+          "type": "money"
+        },
+        {
+          "scope": "LscLegalReserveAfterCapitalReduction",
+          "name": "legal_reserve_condition_met",
+          "type": "boolean"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LscLegalReserveEndowment",
+          "name": "profit_of_the_year",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Beneficio del ejercicio del balance aprobado (art. 273.1)."
+        },
+        {
+          "scope": "LscLegalReserveEndowment",
+          "name": "share_capital",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cifra de capital social a la fecha del acuerdo (art. 274.1)."
+        },
+        {
+          "scope": "LscLegalReserveEndowment",
+          "name": "legal_reserve_balance",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Saldo de la reserva legal antes de la dotación del ejercicio (art. 274.1)."
+        },
+        {
+          "scope": "LscLegalReserveAvailability",
+          "name": "share_capital",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cifra de capital social (art. 274.1, límite del veinte por ciento)."
+        },
+        {
+          "scope": "LscLegalReserveAvailability",
+          "name": "legal_reserve_balance",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Saldo de la reserva legal (art. 274.2)."
+        },
+        {
+          "scope": "LscLegalReserveAvailability",
+          "name": "available_reserves",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Reservas de libre disposición distintas de la legal, con su saldo contable (art. 274.2)."
+        },
+        {
+          "scope": "LscLegalReserveAvailability",
+          "name": "losses_to_be_offset",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Pérdidas a compensar con cargo a reservas (art. 274.2)."
+        },
+        {
+          "scope": "LscLegalReserveAfterCapitalReduction",
+          "name": "new_share_capital",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cifra de capital ya reducida (art. 326)."
+        },
+        {
+          "scope": "LscLegalReserveAfterCapitalReduction",
+          "name": "legal_reserve_balance",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Saldo de la reserva legal tras la reducción (art. 326)."
+        }
+      ],
+      "rounding_notes": [
+        "El techo del art. 274.1 (`capital * 20 %`) y la dotación (`beneficio * 10 %`) son dos productos independientes de `money` sobre una base legal; el límite de la dotación es un `Money.min` del producto y de la parte que falta para el techo, que es una resta exacta.",
+        "Si el beneficio del ejercicio es negativo no hay cifra que destinar: la dotación es `$0` y el signo del resultado se conserva como pérdida (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "El art. 274 se modela en dos scopes porque tiene dos efectos distintos: la dotación del apartado 1 y la disponibilidad del apartado 2, que solo permite aplicar la reserva legal a compensar pérdidas cuando no hay otras reservas disponibles suficientes.",
+        "El art. 326 es el tercer límite de la reserva legal (diez por ciento del nuevo capital tras una reducción) y condiciona el reparto de dividendos; se encadena con el art. 273.2 por el llamador.",
+        "La dotación que publica este módulo es la entrada `legal_reserve_endowment` de W4-LSC-03 (art. 273.2) y la `mandatory_reserve_endowment` de W4-LSC-04 (art. 277.b))."
+      ],
+      "catala_metadata": "declaration scope LscLegalReserveEndowment:\n  # Art. 274.1: una cifra igual al diez por ciento del beneficio del ejercicio se destinará a la\n  # reserva legal hasta que esta alcance, al menos, el veinte por ciento del capital social.\n  input profit_of_the_year content money\n  input share_capital content money\n  input legal_reserve_balance content money\n  internal reserve_ceiling content money\n  internal reserve_amount_missing_from_ceiling content money\n  output legal_reserve_endowment content money\n  output legal_reserve_ceiling content money\n  output legal_reserve_reaches_ceiling content boolean\n\ndeclaration scope LscLegalReserveAvailability:\n  # Art. 274.2: la reserva legal, mientras no supere el límite del veinte por ciento del\n  # capital, solo podrá destinarse a la compensación de pérdidas cuando no existan otras\n  # reservas disponibles suficientes para ese fin.\n  input share_capital content money\n  input legal_reserve_balance content money\n  input available_reserves content money\n  input losses_to_be_offset content money\n  internal reserve_ceiling content money\n  internal available_reserves_shortfall content money\n  output legal_reserve_within_ceiling content boolean\n  output available_reserves_required content money\n  output legal_reserve_usable_for_losses content money\n\ndeclaration scope LscLegalReserveAfterCapitalReduction:\n  # Art. 326: para que la sociedad pueda repartir dividendos una vez reducido el capital será\n  # preciso que la reserva legal alcance el diez por ciento del nuevo capital.\n  input new_share_capital content money\n  input legal_reserve_balance content money\n  internal required_legal_reserve content money\n  output legal_reserve_required_after_reduction content money\n  output legal_reserve_condition_met content boolean\n",
+      "catala_metadata_sha256": "db474e4e1e1883a4de7d134e08ca531336d1ac43c20ec9f2cdcfc9d9e83aff6f"
+    },
+    {
+      "id": "W4-LSC-03",
+      "wave": "4",
+      "batch": "W4-LSC-A",
+      "depends_on": [],
+      "title": "Límites al reparto de dividendos y prorrata de la distribución",
+      "module_name": "Lsc_dividend_distribution",
+      "module_header": "> Module Lsc_dividend_distribution\n> Using Fiscal_types",
+      "target_file": "src/lsc/2026/lsc_dividend_distribution.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_dividend_distribution.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_dividend_distribution_oracle.catala_en.md",
+      "articles": [
+        "LSC 273",
+        "LSC 275"
+      ],
+      "source_lines": {
+        "aplicacion_del_resultado_art_273": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:3125-3146",
+        "distribucion_de_dividendos_art_275": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:3153-3158"
+      },
+      "scopes": [
+        "LscDividendDistributionLimit",
+        "LscResearchAndDevelopmentDistributionLimit",
+        "LscDividendDistribution"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "0 %",
+        "100 %"
+      ],
+      "threshold_articles": {
+        "$0": "art. 273.2 «si el valor del patrimonio neto no es o … no resulta ser inferior al capital social» (sin holgura el reparto admisible es nulo) y art. 273.3 (reservas disponibles iguales a los gastos de investigación y desarrollo)",
+        "0 %": "art. 275.1 y 275.2: socio o accionista sin participación en el capital ni capital desembolsado",
+        "100 %": "art. 275.1 y 275.2: socio único o accionista que ha desembolsado todo el capital"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LscDividendDistributionLimit",
+          "name": "distributable_profit",
+          "type": "money"
+        },
+        {
+          "scope": "LscDividendDistributionLimit",
+          "name": "profit_applied_to_prior_years_losses",
+          "type": "money"
+        },
+        {
+          "scope": "LscDividendDistributionLimit",
+          "name": "net_assets_after_distribution",
+          "type": "money"
+        },
+        {
+          "scope": "LscResearchAndDevelopmentDistributionLimit",
+          "name": "available_reserves_required",
+          "type": "money"
+        },
+        {
+          "scope": "LscResearchAndDevelopmentDistributionLimit",
+          "name": "distribution_permitted",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscDividendDistribution",
+          "name": "partner_dividend",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LscDividendDistributionLimit",
+          "name": "profit_of_the_year",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Beneficio del ejercicio del balance aprobado (art. 273.1 y 273.2)."
+        },
+        {
+          "scope": "LscDividendDistributionLimit",
+          "name": "freely_disposable_reserves",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Reservas de libre disposición del balance (art. 273.2)."
+        },
+        {
+          "scope": "LscDividendDistributionLimit",
+          "name": "legal_reserve_endowment",
+          "type": "money",
+          "from": "W4-LSC-02",
+          "from_scope": "LscLegalReserveEndowment",
+          "from_name": "legal_reserve_endowment",
+          "status": "pending",
+          "note": "Dotación obligatoria de la reserva legal, que es una de «las atenciones previstas por la ley» del art. 273.2 y que publica `LscLegalReserveEndowment.legal_reserve_endowment` (W4-LSC-02)."
+        },
+        {
+          "scope": "LscDividendDistributionLimit",
+          "name": "net_assets",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor del patrimonio neto según el balance aprobado (art. 273.2). Es una magnitud contable del llamador: el Código de Comercio y el PGC no están fijados en `sources/`."
+        },
+        {
+          "scope": "LscDividendDistributionLimit",
+          "name": "share_capital",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cifra de capital social (art. 273.2)."
+        },
+        {
+          "scope": "LscDividendDistributionLimit",
+          "name": "prior_years_losses",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Pérdidas de ejercicios anteriores pendientes de compensación (art. 273.2, párrafo segundo)."
+        },
+        {
+          "scope": "LscDividendDistributionLimit",
+          "name": "profit_directly_recognised_in_net_assets",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«Beneficios imputados directamente al patrimonio neto», que el art. 273.2 declara no distribuibles."
+        },
+        {
+          "scope": "LscResearchAndDevelopmentDistributionLimit",
+          "name": "research_and_development_assets",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Saldo de «los gastos de investigación y desarrollo que figuren en el activo del balance» (art. 273.3). Magnitud contable del llamador."
+        },
+        {
+          "scope": "LscResearchAndDevelopmentDistributionLimit",
+          "name": "available_reserves",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Reservas disponibles del balance (art. 273.3)."
+        },
+        {
+          "scope": "LscDividendDistribution",
+          "name": "distributed_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Importe acordado a repartir (art. 275)."
+        },
+        {
+          "scope": "LscDividendDistribution",
+          "name": "is_limited_liability_company",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Tipo social: art. 275.1 frente a art. 275.2."
+        },
+        {
+          "scope": "LscDividendDistribution",
+          "name": "partner_share_in_share_capital",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Participación del socio en el capital social (art. 275.1), como fracción."
+        },
+        {
+          "scope": "LscDividendDistribution",
+          "name": "partner_paid_in_share",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Proporción del capital desembolsado por el accionista (art. 275.2), como fracción."
+        }
+      ],
+      "rounding_notes": [
+        "La comparación del art. 273.2 («no es o no resulta ser inferior») se hace en `money` entre importes legales: patrimonio neto, capital social y reparto proyectado son tres cifras del balance, no un producto.",
+        "El reparto del art. 275 es un producto único (`importe acordado * participación`), con la participación arrastrada en `decimal` y un solo redondeo al céntimo.",
+        "La prueba del art. 273.3 compara en `money` dos importes legales (reservas disponibles y gastos de investigación y desarrollo del activo): no hay porcentaje que convertir."
+      ],
+      "notes": [
+        "El art. 273.4 está **suprimido** por la disposición final 4.12 de la Ley 22/2015, con efectos 17-6-2016 y para los ejercicios iniciados desde el 1-1-2016: no hay reserva por fondo de comercio en el texto vigente, así que no se modela. La redacción anterior se cita como nota excluida en el ADR 020 §2.",
+        "El art. 273.2 prohíbe distribuir «los beneficios imputados directamente al patrimonio neto» y obliga a destinar el beneficio a compensar las pérdidas de ejercicios anteriores cuando el patrimonio neto quede por debajo del capital: las dos reglas son cálculos y se publican en `profit_applied_to_prior_years_losses` y en el máximo distribuible.",
+        "El módulo recibe la dotación de la reserva legal del art. 274.1 (W4-LSC-02) porque es una de «las atenciones previstas por la ley» del art. 273.2; no la recalcula.",
+        "La restitución de dividendos del art. 278 es una obligación del socio, no un cálculo del reparto: fuera del alcance y documentada en el ADR 020 §1."
+      ],
+      "catala_metadata": "declaration scope LscDividendDistributionLimit:\n  # Art. 273.2: sólo podrán repartirse dividendos con cargo al beneficio del ejercicio o a\n  # reservas de libre disposición si el valor del patrimonio neto no es, ni resulta ser a\n  # consecuencia del reparto, inferior al capital social; los beneficios imputados directamente\n  # al patrimonio neto no son distribuibles y las pérdidas de ejercicios anteriores se\n  # compensan con cargo al beneficio. El art. 274.1 entra en «las atenciones previstas por la\n  # ley» que hay que cubrir antes de repartir.\n  input profit_of_the_year content money\n  input freely_disposable_reserves content money\n  input legal_reserve_endowment content money\n  input net_assets content money\n  input share_capital content money\n  input prior_years_losses content money\n  input profit_directly_recognised_in_net_assets content money\n  internal profit_after_legal_reserve content money\n  internal distributable_reserves_and_profit content money\n  internal net_assets_room_for_distribution content money\n  output distributable_profit content money\n  output profit_applied_to_prior_years_losses content money\n  output net_assets_after_distribution content money\n\ndeclaration scope LscResearchAndDevelopmentDistributionLimit:\n  # Art. 273.3: se prohíbe toda distribución de beneficios a menos que el importe de las\n  # reservas disponibles sea, como mínimo, igual al importe de los gastos de investigación y\n  # desarrollo que figuren en el activo del balance.\n  input research_and_development_assets content money\n  input available_reserves content money\n  output available_reserves_required content money\n  output distribution_permitted content boolean\n\ndeclaration scope LscDividendDistribution:\n  # Art. 275.1 y 275.2: en la sociedad de responsabilidad limitada la distribución se hace en\n  # proporción a la participación en el capital social y en la anónima en proporción al capital\n  # desembolsado.\n  input distributed_amount content money\n  input is_limited_liability_company content boolean\n  input partner_share_in_share_capital content decimal\n  input partner_paid_in_share content decimal\n  internal partner_share content decimal\n  output partner_dividend content money\n",
+      "catala_metadata_sha256": "ba3a5afc3f09a85cf92c7152e963611119da286ebd4806ba451f3a307099d5d1"
+    },
+    {
+      "id": "W4-LSC-04",
+      "wave": "4",
+      "batch": "W4-LSC-A",
+      "depends_on": [],
+      "title": "Cantidades a cuenta de dividendos",
+      "module_name": "Lsc_interim_dividend",
+      "module_header": "> Module Lsc_interim_dividend\n> Using Fiscal_types",
+      "target_file": "src/lsc/2026/lsc_interim_dividend.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_interim_dividend.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_interim_dividend_oracle.catala_en.md",
+      "articles": [
+        "LSC 277"
+      ],
+      "source_lines": {
+        "cantidades_a_cuenta_art_277": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:3171-3178"
+      },
+      "scopes": [
+        "LscInterimDividendMaximum",
+        "LscInterimDividendRequirement"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "$0.01"
+      ],
+      "threshold_articles": {
+        "$0": "art. 277.b): cantidad a cuenta nula o igual al máximo distribuible (sin exceso)",
+        "$0.01": "art. 277.b) «no podrá exceder de la cuantía de los resultados obtenidos»: el exceso de un céntimo ya incumple el límite"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LscInterimDividendMaximum",
+          "name": "interim_dividend_maximum",
+          "type": "money"
+        },
+        {
+          "scope": "LscInterimDividendRequirement",
+          "name": "interim_dividend_admissible",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscInterimDividendRequirement",
+          "name": "interim_dividend_excess",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LscInterimDividendMaximum",
+          "name": "results_since_last_financial_year_end",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«Resultados obtenidos desde el fin del último ejercicio» (art. 277.b))."
+        },
+        {
+          "scope": "LscInterimDividendMaximum",
+          "name": "prior_years_losses",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«Pérdidas procedentes de ejercicios anteriores» (art. 277.b))."
+        },
+        {
+          "scope": "LscInterimDividendMaximum",
+          "name": "mandatory_reserve_endowment",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«Cantidades con las que deban dotarse las reservas obligatorias por ley o por disposición estatutaria» (art. 277.b)); la dotación de la reserva legal la publica W4-LSC-02."
+        },
+        {
+          "scope": "LscInterimDividendMaximum",
+          "name": "estimated_tax_payable",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«La estimación del impuesto a pagar sobre dichos resultados» (art. 277.b)). El cálculo del impuesto es del llamador: encadena con la base imponible y el tipo de la Oleada 4B."
+        },
+        {
+          "scope": "LscInterimDividendRequirement",
+          "name": "interim_dividend_amount",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cantidad a cuenta que se propone distribuir (art. 277)."
+        },
+        {
+          "scope": "LscInterimDividendRequirement",
+          "name": "interim_dividend_maximum",
+          "type": "money",
+          "from": "W4-LSC-04",
+          "from_scope": "LscInterimDividendMaximum",
+          "from_name": "interim_dividend_maximum",
+          "status": "pending",
+          "note": "Máximo del art. 277.b), que publica `LscInterimDividendMaximum.interim_dividend_maximum`."
+        },
+        {
+          "scope": "LscInterimDividendRequirement",
+          "name": "agreed_by_general_meeting_or_directors",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: el art. 277 exige que la distribución «sólo podrá acordarse por la junta general o por los administradores»."
+        },
+        {
+          "scope": "LscInterimDividendRequirement",
+          "name": "sufficient_liquidity_statement",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: el art. 277.a) exige un estado contable que ponga de manifiesto que existe liquidez suficiente."
+        }
+      ],
+      "rounding_notes": [
+        "El máximo del art. 277.b) es una resta encadenada de cuatro importes legales (resultados, pérdidas, dotaciones y estimación del impuesto) y se arrastra en `money`: no hay producto ni división que redondear.",
+        "El exceso se calcula como `Money.max of $0, (importe - máximo)` para que la salida no sea negativa cuando la cantidad a cuenta respeta el límite (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "El art. 277.a) es un requisito documental (estado contable de liquidez) y entra como hecho del llamador; el módulo no lo presume ni lo sustituye por una prueba de tesorería.",
+        "La «estimación del impuesto a pagar sobre dichos resultados» es del llamador: encadena con la base imponible y el tipo de la Oleada 4B y aquí no se recalcula.",
+        "Las dotaciones a reservas obligatorias del art. 277.b) son la reserva legal del art. 274.1 (W4-LSC-02) más las estatutarias, que fija el llamador."
+      ],
+      "catala_metadata": "declaration scope LscInterimDividendMaximum:\n  # Art. 277.b): la cantidad a distribuir a cuenta no podrá exceder de la cuantía de los\n  # resultados obtenidos desde el fin del último ejercicio, deducidas las pérdidas procedentes de\n  # ejercicios anteriores, las cantidades con las que deban dotarse las reservas obligatorias por\n  # ley o por disposición estatutaria y la estimación del impuesto a pagar sobre dichos\n  # resultados.\n  input results_since_last_financial_year_end content money\n  input prior_years_losses content money\n  input mandatory_reserve_endowment content money\n  input estimated_tax_payable content money\n  internal amounts_deductible_from_results content money\n  output interim_dividend_maximum content money\n\ndeclaration scope LscInterimDividendRequirement:\n  # Art. 277.a) y 277.b): la distribución a cuenta exige acuerdo de la junta general o de los\n  # administradores, estado contable de liquidez suficiente y no exceder el máximo del art. 277.b).\n  input interim_dividend_amount content money\n  input interim_dividend_maximum content money\n  input agreed_by_general_meeting_or_directors content boolean\n  input sufficient_liquidity_statement content boolean\n  internal excess_over_maximum content money\n  output interim_dividend_admissible content boolean\n  output interim_dividend_excess content money\n",
+      "catala_metadata_sha256": "55b3fc10da2d23664696a571f0a8c837d9270bdc4f227326d7943d41215496fc"
+    },
+    {
+      "id": "W4-LSC-05",
+      "wave": "4",
+      "batch": "W4-LSC-A",
+      "depends_on": [],
+      "title": "Carácter gratuito del cargo, límite de la remuneración anual y contrato del consejero ejecutivo",
+      "module_name": "Lsc_director_remuneration",
+      "module_header": "> Module Lsc_director_remuneration\n> Using Fiscal_types",
+      "target_file": "src/lsc/2026/lsc_director_remuneration.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_director_remuneration.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_director_remuneration_oracle.catala_en.md",
+      "articles": [
+        "LSC 217",
+        "LSC 249"
+      ],
+      "source_lines": {
+        "remuneracion_administradores_art_217": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:2275-2302",
+        "delegacion_facultades_art_249": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:2613-2626"
+      },
+      "scopes": [
+        "LscDirectorRemunerationRegime",
+        "LscDirectorRemunerationMaximum",
+        "LscExecutiveDirectorContract"
+      ],
+      "boundary_thresholds": [
+        "$0"
+      ],
+      "threshold_articles": {
+        "$0": "art. 217.1 «El cargo de administrador es gratuito, a menos que los estatutos …» y art. 249.4 «El consejero no podrá percibir retribución alguna por el desempeño de funciones ejecutivas cuyas cantidades o conceptos no estén previstos en ese contrato»"
+      },
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LscDirectorRemunerationRegime",
+          "name": "office_is_gratuitous",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscDirectorRemunerationMaximum",
+          "name": "total_annual_remuneration",
+          "type": "money"
+        },
+        {
+          "scope": "LscDirectorRemunerationMaximum",
+          "name": "excess_remuneration",
+          "type": "money"
+        },
+        {
+          "scope": "LscDirectorRemunerationMaximum",
+          "name": "remuneration_within_approved_maximum",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscExecutiveDirectorContract",
+          "name": "payable_executive_remuneration",
+          "type": "money"
+        },
+        {
+          "scope": "LscExecutiveDirectorContract",
+          "name": "non_contractual_remuneration",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LscDirectorRemunerationRegime",
+          "name": "remuneration_system_set_in_bylaws",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: si los estatutos establecen lo contrario del carácter gratuito «determinando el sistema de remuneración» (art. 217.1)."
+        },
+        {
+          "scope": "LscDirectorRemunerationMaximum",
+          "name": "annual_maximum_approved_by_general_meeting",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«El importe máximo de la remuneración anual del conjunto de los administradores en su condición de tales … aprobado por la junta general» (art. 217.3), vigente mientras no se modifique."
+        },
+        {
+          "scope": "LscDirectorRemunerationMaximum",
+          "name": "directors_remuneration",
+          "type": "list of LscDirectorRemunerationItem",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Retribuciones devengadas por cada administrador en su condición de tal, con el concepto del art. 217.2 al que corresponden."
+        },
+        {
+          "scope": "LscExecutiveDirectorContract",
+          "name": "contract_approved_by_the_board",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: el contrato del art. 249.3 debe aprobarse previamente por el consejo con el voto favorable de las dos terceras partes de sus miembros."
+        },
+        {
+          "scope": "LscExecutiveDirectorContract",
+          "name": "executive_functions_remuneration",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Retribución devengada por el desempeño de funciones ejecutivas (art. 249.4)."
+        },
+        {
+          "scope": "LscExecutiveDirectorContract",
+          "name": "amount_provided_in_contract",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cuantía detallada en el contrato del art. 249.4."
+        },
+        {
+          "scope": "LscExecutiveDirectorContract",
+          "name": "all_concepts_provided_in_contract",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: si todos los conceptos retributivos devengados están previstos en el contrato (art. 249.4, párrafo primero)."
+        }
+      ],
+      "rounding_notes": [
+        "La remuneración del conjunto de administradores es una suma exacta de `money` sobre la lista de conceptos del art. 217.2: no hay producto ni división.",
+        "El exceso sobre el máximo aprobado y la retribución no contractual del art. 249.4 son restas acotadas en `$0` (ADR 003 §4.1)."
+      ],
+      "notes": [
+        "El art. 217.2 se modela como enumeración de los siete conceptos de las letras a) a g) y una lista de importes por concepto: el módulo no elige el sistema de remuneración, solo clasifica lo que el llamador aporta.",
+        "El art. 217.4 (proporción razonable con la importancia de la sociedad y los estándares de mercado) no es calculable: es un juicio y queda fuera, documentado en el ADR 020 §1.",
+        "Del art. 249 solo entran los apartados 3 y 4: el contrato del consejero ejecutivo y la regla de que no se percibe retribución por funciones ejecutivas no previstas en él. Los apartados 1 y 2 (delegación y mayorías de dos tercios) son procedimiento y no se modelan (ADR 020 §9).",
+        "Este módulo no decide la deducibilidad en el Impuesto sobre Sociedades: publica el importe pagado y los hechos que el art. 15.a) y el art. 15.e), párrafo cuarto, de la LIS necesitan (W4-IS-03)."
+      ],
+      "catala_metadata": "declaration enumeration LscDirectorRemunerationConcept:\n  # Art. 217.2, letras a) a g): conceptos retributivos que puede fijar el sistema de\n  # remuneración establecido en los estatutos.\n  -- FixedAllowance\n  -- AttendanceFees\n  -- ProfitParticipation\n  -- VariableRemunerationWithIndicators\n  -- SharesOrShareLinkedRemuneration\n  -- SeveranceIndemnities\n  -- SavingsOrPensionSchemes\n\ndeclaration structure LscDirectorRemunerationItem:\n  # Art. 217.2: retribución percibida por un administrador en su condición de tal, con el\n  # concepto del sistema de remuneración al que corresponde.\n  data concept content LscDirectorRemunerationConcept\n  data amount content money\n\ndeclaration scope LscDirectorRemunerationRegime:\n  # Art. 217.1: el cargo de administrador es gratuito, a menos que los estatutos sociales\n  # establezcan lo contrario determinando el sistema de remuneración.\n  input remuneration_system_set_in_bylaws content boolean\n  output office_is_gratuitous content boolean\n\ndeclaration scope LscDirectorRemunerationMaximum:\n  # Art. 217.3: el importe máximo de la remuneración anual del conjunto de los administradores en\n  # su condición de tales debe estar aprobado por la junta general y permanece vigente mientras\n  # no se apruebe su modificación.\n  input annual_maximum_approved_by_general_meeting content money\n  input directors_remuneration content list of LscDirectorRemunerationItem\n  internal total_remuneration_of_the_board content money\n  internal excess_over_approved_maximum content money\n  output total_annual_remuneration content money\n  output excess_remuneration content money\n  output remuneration_within_approved_maximum content boolean\n\ndeclaration scope LscExecutiveDirectorContract:\n  # Art. 249.3 y 249.4: el consejero delegado o con funciones ejecutivas necesita contrato\n  # aprobado por el consejo, y no puede percibir retribución alguna por funciones ejecutivas\n  # cuyas cantidades o conceptos no estén previstos en ese contrato.\n  input contract_approved_by_the_board content boolean\n  input executive_functions_remuneration content money\n  input amount_provided_in_contract content money\n  input all_concepts_provided_in_contract content boolean\n  internal non_contractual_amount content money\n  output payable_executive_remuneration content money\n  output non_contractual_remuneration content money\n",
+      "catala_metadata_sha256": "ecc77e5773c6fdbe7b0101bda6107b2fced2ab19249078374239120c06ccccb2"
+    },
+    {
+      "id": "W4-LSC-06",
+      "wave": "4",
+      "batch": "W4-LSC-A",
+      "depends_on": [],
+      "title": "Remuneración de los administradores mediante participación en beneficios y en acciones",
+      "module_name": "Lsc_profit_sharing_remuneration",
+      "module_header": "> Module Lsc_profit_sharing_remuneration\n> Using Fiscal_types",
+      "target_file": "src/lsc/2026/lsc_profit_sharing_remuneration.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_profit_sharing_remuneration.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_profit_sharing_remuneration_oracle.catala_en.md",
+      "articles": [
+        "LSC 218",
+        "LSC 219"
+      ],
+      "source_lines": {
+        "participacion_en_beneficios_art_218": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:2303-2312",
+        "remuneracion_vinculada_acciones_art_219": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:2313-2320"
+      },
+      "scopes": [
+        "LscDirectorProfitSharingPercentage",
+        "LscDirectorProfitSharingAmount",
+        "LscShareBasedDirectorRemuneration"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "10 %",
+        "4 %"
+      ],
+      "threshold_articles": {
+        "10 %": "art. 218.2 «el porcentaje máximo de participación en ningún caso podrá ser superior al diez por ciento de los beneficios repartibles entre los socios»",
+        "4 %": "art. 218.3 «un dividendo del cuatro por ciento del valor nominal de las acciones o el tipo más alto que los estatutos hayan establecido»",
+        "$0": "art. 218.3 con beneficio líquido nulo tras cubrir las reservas (participación nula) y art. 219 con cero acciones asignadas en el ejercicio"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LscDirectorProfitSharingPercentage",
+          "name": "percentage_applicable",
+          "type": "decimal"
+        },
+        {
+          "scope": "LscDirectorProfitSharingPercentage",
+          "name": "statutory_maximum_exceeded",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscDirectorProfitSharingAmount",
+          "name": "priority_dividend_amount",
+          "type": "money"
+        },
+        {
+          "scope": "LscDirectorProfitSharingAmount",
+          "name": "profit_sharing_amount",
+          "type": "money"
+        },
+        {
+          "scope": "LscShareBasedDirectorRemuneration",
+          "name": "share_based_remuneration_applicable",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscShareBasedDirectorRemuneration",
+          "name": "shares_exceeding_agreement",
+          "type": "integer"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LscDirectorProfitSharingPercentage",
+          "name": "is_limited_liability_company",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Tipo social: art. 218.2 frente a art. 218.3."
+        },
+        {
+          "scope": "LscDirectorProfitSharingPercentage",
+          "name": "statutory_maximum_percentage",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«La participación o el porcentaje máximo» fijado por los estatutos (art. 218.1), como fracción."
+        },
+        {
+          "scope": "LscDirectorProfitSharingPercentage",
+          "name": "general_meeting_percentage",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Porcentaje aplicable que determina la junta general dentro del máximo estatutario (art. 218.1)."
+        },
+        {
+          "scope": "LscDirectorProfitSharingAmount",
+          "name": "is_limited_liability_company",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Tipo social (art. 218.2 y 218.3)."
+        },
+        {
+          "scope": "LscDirectorProfitSharingAmount",
+          "name": "distributable_profit",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«Beneficios repartibles entre los socios» (art. 218.2), que son los que admite el art. 273.2 y publica `LscDividendDistributionLimit.distributable_profit` (W4-LSC-03)."
+        },
+        {
+          "scope": "LscDirectorProfitSharingAmount",
+          "name": "percentage_applicable",
+          "type": "decimal",
+          "from": "W4-LSC-06",
+          "from_scope": "LscDirectorProfitSharingPercentage",
+          "from_name": "percentage_applicable",
+          "status": "pending",
+          "note": "Porcentaje aplicable, que publica `LscDirectorProfitSharingPercentage.percentage_applicable`."
+        },
+        {
+          "scope": "LscDirectorProfitSharingAmount",
+          "name": "legal_reserve_endowment",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Atención de la reserva legal del art. 218.3, que es la dotación del art. 274.1 (W4-LSC-02)."
+        },
+        {
+          "scope": "LscDirectorProfitSharingAmount",
+          "name": "statutory_reserve_endowment",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Atención de la reserva estatutaria del art. 218.3, que fija el llamador."
+        },
+        {
+          "scope": "LscDirectorProfitSharingAmount",
+          "name": "nominal_share_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor nominal de las acciones sobre el que se calcula el dividendo del cuatro por ciento del art. 218.3."
+        },
+        {
+          "scope": "LscDirectorProfitSharingAmount",
+          "name": "statutory_preferential_dividend_percentage",
+          "type": "decimal",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«El tipo más alto que los estatutos hayan establecido» para el dividendo preferente del art. 218.3, como fracción."
+        },
+        {
+          "scope": "LscShareBasedDirectorRemuneration",
+          "name": "share_based_remuneration_set_in_bylaws",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: previsión expresa en los estatutos (art. 219.1)."
+        },
+        {
+          "scope": "LscShareBasedDirectorRemuneration",
+          "name": "general_meeting_agreement",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: acuerdo de la junta general de accionistas (art. 219.1)."
+        },
+        {
+          "scope": "LscShareBasedDirectorRemuneration",
+          "name": "maximum_shares_agreed",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«El número máximo de acciones que se podrán asignar en cada ejercicio» (art. 219.2)."
+        },
+        {
+          "scope": "LscShareBasedDirectorRemuneration",
+          "name": "shares_assigned_in_the_year",
+          "type": "integer",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Acciones asignadas en el ejercicio por este sistema (art. 219.2)."
+        }
+      ],
+      "rounding_notes": [
+        "El porcentaje aplicable del art. 218.1 y 218.2 se compone en `decimal` y el tope del diez por ciento se compara en `decimal` (ADR 003 §3.a), para no desplazar el umbral un céntimo.",
+        "La participación del art. 218.2 y el dividendo preferente del art. 218.3 son dos productos independientes sobre bases legales distintas (`beneficios repartibles` y `valor nominal`), cada uno con un solo redondeo."
+      ],
+      "notes": [
+        "El art. 218.2 limita la participación en la sociedad de responsabilidad limitada al diez por ciento de los beneficios repartibles; el art. 218.3 ordena, en la anónima, cubrir la reserva legal, la estatutaria y el dividendo del cuatro por ciento del valor nominal antes de detraer la participación.",
+        "«Beneficios repartibles entre los socios» se toma del máximo distribuible del art. 273.2 (W4-LSC-03) y no del resultado contable: es la única lectura que respeta los límites del art. 273 y del art. 274.",
+        "El art. 219 es un requisito de previsión estatutaria y acuerdo de la junta con un número máximo de acciones: el módulo publica si el sistema es aplicable y cuántas acciones exceden del acuerdo, no el valor de mercado de las acciones."
+      ],
+      "catala_metadata": "declaration scope LscDirectorProfitSharingPercentage:\n  # Art. 218.1 y 218.2: los estatutos determinan la participación o el porcentaje máximo; en la\n  # sociedad de responsabilidad limitada el porcentaje máximo de participación en ningún caso\n  # podrá ser superior al diez por ciento de los beneficios repartibles entre los socios.\n  input is_limited_liability_company content boolean\n  input statutory_maximum_percentage content decimal\n  input general_meeting_percentage content decimal\n  internal applicable_percentage content decimal\n  output percentage_applicable content decimal\n  output statutory_maximum_exceeded content boolean\n\ndeclaration scope LscDirectorProfitSharingAmount:\n  # Art. 218.2 y 218.3: la participación se detrae de los beneficios repartibles entre los socios\n  # y, en la sociedad anónima, de los beneficios líquidos una vez cubiertas las atenciones de la\n  # reserva legal y de la estatutaria y reconocido a los accionistas un dividendo del cuatro por\n  # ciento del valor nominal de las acciones o el tipo más alto que los estatutos hayan\n  # establecido.\n  input is_limited_liability_company content boolean\n  input distributable_profit content money\n  input percentage_applicable content decimal\n  input legal_reserve_endowment content money\n  input statutory_reserve_endowment content money\n  input nominal_share_value content money\n  input statutory_preferential_dividend_percentage content decimal\n  internal priority_dividend_percentage content decimal\n  internal profit_available_for_sharing content money\n  output priority_dividend_amount content money\n  output profit_sharing_amount content money\n\ndeclaration scope LscShareBasedDirectorRemuneration:\n  # Art. 219: la entrega de acciones u opciones sobre acciones o la retribución referenciada al\n  # valor de las acciones debe preverse expresamente en los estatutos y su aplicación requiere\n  # acuerdo de la junta general, con el número máximo de acciones asignable en cada ejercicio.\n  input share_based_remuneration_set_in_bylaws content boolean\n  input general_meeting_agreement content boolean\n  input maximum_shares_agreed content integer\n  input shares_assigned_in_the_year content integer\n  internal shares_exceeding_agreed_maximum content integer\n  output share_based_remuneration_applicable content boolean\n  output shares_exceeding_agreement content integer\n",
+      "catala_metadata_sha256": "9f42eb13f494415d4b9d4d2b6dd9e6c34c777b88fc29f8ca6be83cc928f9609a"
+    },
+    {
+      "id": "W4-LSC-07",
+      "wave": "4",
+      "batch": "W4-LSC-A",
+      "depends_on": [],
+      "title": "Autocartera: supuestos de la sociedad limitada, límite del veinte por ciento, plazo de la autorización y reserva indisponible",
+      "module_name": "Lsc_own_shares",
+      "module_header": "> Module Lsc_own_shares\n> Using Fiscal_types",
+      "target_file": "src/lsc/2026/lsc_own_shares.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_own_shares.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_own_shares_oracle.catala_en.md",
+      "articles": [
+        "LSC 140",
+        "LSC 146",
+        "LSC 148"
+      ],
+      "source_lines": {
+        "adquisiciones_derivativas_sl_art_140": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:1497-1512",
+        "adquisiciones_derivativas_condicionadas_art_146": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:1561-1580",
+        "regimen_acciones_propias_art_148": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:1585-1608"
+      },
+      "scopes": [
+        "LscLimitedLiabilityOwnSharesAcquisition",
+        "LscPublicLimitedOwnSharesLimit",
+        "LscOwnSharesAuthorisationDuration",
+        "LscOwnSharesIndisposableReserve"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "20 %",
+        "5 años"
+      ],
+      "threshold_articles": {
+        "20 %": "art. 146.2 «El valor nominal de las acciones adquiridas … no podrá ser superior al veinte por ciento»",
+        "5 años": "art. 146.1.a) «la duración de la autorización, que no podrá exceder de cinco años»",
+        "$0": "art. 146.1.b) «no produzca el efecto de que el patrimonio neto resulte inferior al importe del capital social más las reservas legal o estatutariamente indisponibles» (sin holgura la adquisición no cabe) y art. 148.c) con importe computado en el activo nulo"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "boundary_dates"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "share_capital"
+      ],
+      "produces": [
+        {
+          "scope": "LscLimitedLiabilityOwnSharesAcquisition",
+          "name": "acquisition_permitted",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscLimitedLiabilityOwnSharesAcquisition",
+          "name": "acquisition_null",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscPublicLimitedOwnSharesLimit",
+          "name": "net_assets_for_acquisition",
+          "type": "money"
+        },
+        {
+          "scope": "LscPublicLimitedOwnSharesLimit",
+          "name": "own_shares_nominal_limit",
+          "type": "money"
+        },
+        {
+          "scope": "LscPublicLimitedOwnSharesLimit",
+          "name": "net_assets_condition_met_for_acquisition",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscPublicLimitedOwnSharesLimit",
+          "name": "own_shares_acquisition_permitted",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscOwnSharesAuthorisationDuration",
+          "name": "authorisation_end_date",
+          "type": "date"
+        },
+        {
+          "scope": "LscOwnSharesAuthorisationDuration",
+          "name": "acquisition_within_authorisation",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscOwnSharesIndisposableReserve",
+          "name": "indisposable_reserve_amount",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LscLimitedLiabilityOwnSharesAcquisition",
+          "name": "acquisition_case",
+          "type": "LscOwnSharesAcquisitionCase",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Supuesto de adquisición del art. 140.1, con los constructores de la enumeración."
+        },
+        {
+          "scope": "LscLimitedLiabilityOwnSharesAcquisition",
+          "name": "authorised_by_general_meeting",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: la letra d) del art. 140.1 exige autorización de la junta general."
+        },
+        {
+          "scope": "LscLimitedLiabilityOwnSharesAcquisition",
+          "name": "charged_to_profits_or_freely_disposable_reserves",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: la letra d) exige que la adquisición «se efectúe con cargo a beneficios o reservas de libre disposición»."
+        },
+        {
+          "scope": "LscLimitedLiabilityOwnSharesAcquisition",
+          "name": "separated_excluded_or_restricted_shareholding",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: la letra d) exige que la adquisición tenga por objeto participaciones de un socio separado o excluido, afectadas por una cláusula restrictiva de la transmisión o adquiridas mortis causa."
+        },
+        {
+          "scope": "LscPublicLimitedOwnSharesLimit",
+          "name": "equity_recognised_in_annual_accounts",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«El importe que se califique como patrimonio neto conforme a los criterios para confeccionar las cuentas anuales» (art. 146.1.b), párrafo segundo). Magnitud contable del llamador."
+        },
+        {
+          "scope": "LscPublicLimitedOwnSharesLimit",
+          "name": "profit_directly_recognised_in_equity",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«El importe de los beneficios imputados directamente» al patrimonio neto, que el art. 146.1.b) manda minorar."
+        },
+        {
+          "scope": "LscPublicLimitedOwnSharesLimit",
+          "name": "uncalled_subscribed_capital",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«El importe del capital social suscrito no exigido», que el art. 146.1.b) manda incrementar."
+        },
+        {
+          "scope": "LscPublicLimitedOwnSharesLimit",
+          "name": "nominal_and_share_premium_recorded_as_liability",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«El importe del nominal y de las primas de emisión del capital social suscrito que esté registrado contablemente como pasivo», que el art. 146.1.b) manda incrementar."
+        },
+        {
+          "scope": "LscPublicLimitedOwnSharesLimit",
+          "name": "share_capital",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cifra de capital social (art. 146.1.b) y 146.2)."
+        },
+        {
+          "scope": "LscPublicLimitedOwnSharesLimit",
+          "name": "legal_and_statutory_indisposable_reserves",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«Las reservas legal o estatutariamente indisponibles» del art. 146.1.b)."
+        },
+        {
+          "scope": "LscPublicLimitedOwnSharesLimit",
+          "name": "acquired_own_shares_nominal_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor nominal de las acciones o participaciones que se pretende adquirir (art. 146.2)."
+        },
+        {
+          "scope": "LscPublicLimitedOwnSharesLimit",
+          "name": "prior_own_shares_nominal_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor nominal de las que ya posea la sociedad adquirente y sus filiales, adquiridas directa o indirectamente (art. 146.2)."
+        },
+        {
+          "scope": "LscPublicLimitedOwnSharesLimit",
+          "name": "group_own_shares_nominal_value",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Valor nominal de las que posea, en su caso, la sociedad dominante y sus filiales (art. 146.2)."
+        },
+        {
+          "scope": "LscOwnSharesAuthorisationDuration",
+          "name": "authorisation_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha del acuerdo de la junta general que autoriza la adquisición (art. 146.1.a))."
+        },
+        {
+          "scope": "LscOwnSharesAuthorisationDuration",
+          "name": "acquisition_date",
+          "type": "date",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Fecha de la adquisición proyectada (art. 146.1.a))."
+        },
+        {
+          "scope": "LscOwnSharesIndisposableReserve",
+          "name": "parent_shares_amount_in_assets",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "«El importe de las participaciones o acciones de la sociedad dominante computado en el activo» (art. 148.c))."
+        },
+        {
+          "scope": "LscOwnSharesIndisposableReserve",
+          "name": "shares_still_held",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: la reserva del art. 148.c) se mantiene en tanto las participaciones o acciones no sean enajenadas."
+        }
+      ],
+      "rounding_notes": [
+        "El porcentaje de autocartera del art. 146.2 se compone en `decimal` y se compara con el veinte por ciento en `decimal` (ADR 003 §3.a), porque `money * decimal` desplazaría el umbral un céntimo.",
+        "El vencimiento del plazo del art. 146.1.a) se calcula con `Date.add_round_down` sobre la fecha de la autorización, nunca con `+ 5 year` (ADR 003 §2.2).",
+        "La reserva del art. 148.c) es el importe computado en el activo, sin producto ni división: no hay redondeo que aplicar."
+      ],
+      "notes": [
+        "El art. 140.1 no fija un porcentaje: la sociedad de responsabilidad limitada solo puede adquirir en los cuatro supuestos de las letras a) a d) y fuera de ellos la adquisición es nula de pleno derecho (art. 140.2). Se modela como enumeración de supuestos más los hechos que exige la letra d).",
+        "El art. 146.1.b) define el patrimonio neto con dos minoraciones y dos incrementos propios: el módulo los aplica en lugar de recibir el patrimonio neto ya calculado.",
+        "El veinte por ciento del art. 146.2 es el único límite porcentual de la autocartera en las sociedades no cotizadas; el diez por ciento que cita la instrucción de la tanda es el art. 509.1, propio de las sociedades cotizadas y fuera del alcance del ADR 013 §1 (ADR 020 §3).",
+        "El art. 148.c) es el único precepto de la sección que califica la reserva de **indisponible** y lo hace para las participaciones o acciones de la sociedad dominante; la reserva por participaciones propias de la sociedad limitada es la del art. 142.2, que no usa ese adjetivo y queda fuera del ticket (ADR 020 §11)."
+      ],
+      "catala_metadata": "declaration enumeration LscOwnSharesAcquisitionCase:\n  # Art. 140.1, letras a) a d): casos en que la sociedad de responsabilidad limitada puede\n  # adquirir sus propias participaciones o las participaciones o acciones de su sociedad\n  # dominante.\n  -- UniversalPatrimonyGratuitousTitleOrJudicialAward\n  -- CapitalReductionAgreementExecution\n  -- AcquisitionUnderArticle109_3\n  -- AuthorisedByGeneralMeetingAgainstProfitsOrFreeReserves\n\ndeclaration scope LscLimitedLiabilityOwnSharesAcquisition:\n  # Art. 140.1 y 140.2: fuera de los casos del precepto la adquisición es nula de pleno derecho;\n  # la letra d) exige además autorización de la junta, cargo a beneficios o reservas de libre\n  # disposición y que la adquisición tenga por objeto participaciones de un socio separado o\n  # excluido, afectadas por una cláusula restrictiva de la transmisión o adquiridas mortis causa.\n  input acquisition_case content LscOwnSharesAcquisitionCase\n  input authorised_by_general_meeting content boolean\n  input charged_to_profits_or_freely_disposable_reserves content boolean\n  input separated_excluded_or_restricted_shareholding content boolean\n  internal case_requirements_met content boolean\n  output acquisition_permitted content boolean\n  output acquisition_null content boolean\n\ndeclaration scope LscPublicLimitedOwnSharesLimit:\n  # Art. 146.1.b), párrafo segundo, y 146.2: el patrimonio neto, tal como lo define el precepto,\n  # no puede resultar inferior al capital social más las reservas legal o estatutariamente\n  # indisponibles, y el valor nominal de las acciones propias, sumado al de las que ya posea la\n  # sociedad y su grupo, no puede ser superior al veinte por ciento.\n  input equity_recognised_in_annual_accounts content money\n  input profit_directly_recognised_in_equity content money\n  input uncalled_subscribed_capital content money\n  input nominal_and_share_premium_recorded_as_liability content money\n  input share_capital content money\n  input legal_and_statutory_indisposable_reserves content money\n  input acquired_own_shares_nominal_value content money\n  input prior_own_shares_nominal_value content money\n  input group_own_shares_nominal_value content money\n  internal own_shares_percentage content decimal\n  internal net_assets_condition_met content boolean\n  output net_assets_for_acquisition content money\n  output own_shares_nominal_limit content money\n  output net_assets_condition_met_for_acquisition content boolean\n  output own_shares_acquisition_permitted content boolean\n\ndeclaration scope LscOwnSharesAuthorisationDuration:\n  # Art. 146.1.a): la autorización de la junta general debe fijar la duración y esta no podrá\n  # exceder de cinco años.\n  input authorisation_date content date\n  input acquisition_date content date\n  output authorisation_end_date content date\n  output acquisition_within_authorisation content boolean\n\ndeclaration scope LscOwnSharesIndisposableReserve:\n  # Art. 148.c): se establecerá en el patrimonio neto una reserva indisponible equivalente al\n  # importe de las participaciones o acciones de la sociedad dominante computado en el activo,\n  # que se mantiene en tanto no sean enajenadas.\n  input parent_shares_amount_in_assets content money\n  input shares_still_held content boolean\n  output indisposable_reserve_amount content money\n",
+      "catala_metadata_sha256": "1013962e8f5fd69c125662a50a2ac31f2e07134d75c33b7ac3afe98f6c37ccc8"
+    },
+    {
+      "id": "W4-LSC-08",
+      "wave": "4",
+      "batch": "W4-LSC-A",
+      "depends_on": [],
+      "title": "Reducción obligatoria y disolución por pérdidas",
+      "module_name": "Lsc_losses_and_dissolution",
+      "module_header": "> Module Lsc_losses_and_dissolution\n> Using Fiscal_types",
+      "target_file": "src/lsc/2026/lsc_losses_and_dissolution.catala_en.md",
+      "test_file": "src/lsc/tests/test_lsc_losses_and_dissolution.catala_en.md",
+      "oracle_test_file": "src/lsc/tests/test_lsc_losses_and_dissolution_oracle.catala_en.md",
+      "articles": [
+        "LSC 327",
+        "LSC 363"
+      ],
+      "source_lines": {
+        "caracter_obligatorio_reduccion_art_327": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:3549-3554",
+        "causas_de_disolucion_art_363": "sources/lsc_1_2010/2026/BOE-A-2010-10544.md:3887-3910"
+      },
+      "scopes": [
+        "LscMandatoryCapitalReduction",
+        "LscDissolutionByLosses",
+        "LscDissolutionByCapitalBelowLegalMinimum"
+      ],
+      "boundary_thresholds": [
+        "$0",
+        "1/2 del capital",
+        "2/3 del capital"
+      ],
+      "threshold_articles": {
+        "1/2 del capital": "art. 363.1.e) «pérdidas que dejen reducido el patrimonio neto a una cantidad inferior a la mitad del capital social»",
+        "2/3 del capital": "art. 327 «cuando las pérdidas hayan disminuido su patrimonio neto por debajo de las dos terceras partes de la cifra del capital»",
+        "$0": "art. 363.1.e) y art. 327 con patrimonio neto nulo o negativo: se cumple el supuesto en los dos preceptos"
+      },
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "LscMandatoryCapitalReduction",
+          "name": "mandatory_reduction_threshold",
+          "type": "money"
+        },
+        {
+          "scope": "LscMandatoryCapitalReduction",
+          "name": "mandatory_capital_reduction_due",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscDissolutionByLosses",
+          "name": "dissolution_threshold",
+          "type": "money"
+        },
+        {
+          "scope": "LscDissolutionByLosses",
+          "name": "dissolution_by_losses_due",
+          "type": "boolean"
+        },
+        {
+          "scope": "LscDissolutionByCapitalBelowLegalMinimum",
+          "name": "dissolution_by_capital_below_minimum_due",
+          "type": "boolean"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LscMandatoryCapitalReduction",
+          "name": "is_public_limited_company",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Tipo social: el art. 327 se refiere a «la sociedad anónima»."
+        },
+        {
+          "scope": "LscMandatoryCapitalReduction",
+          "name": "share_capital",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cifra de capital social (art. 327)."
+        },
+        {
+          "scope": "LscMandatoryCapitalReduction",
+          "name": "net_assets",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Patrimonio neto del balance (art. 327)."
+        },
+        {
+          "scope": "LscMandatoryCapitalReduction",
+          "name": "financial_year_elapsed_without_recovery",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: «hubiere transcurrido un ejercicio social sin haberse recuperado el patrimonio neto» (art. 327). El cómputo del ejercicio social no está en `sources/` (ADR 003 §4.2)."
+        },
+        {
+          "scope": "LscDissolutionByLosses",
+          "name": "share_capital",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cifra de capital social (art. 363.1.e))."
+        },
+        {
+          "scope": "LscDissolutionByLosses",
+          "name": "net_assets",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Patrimonio neto del balance (art. 363.1.e))."
+        },
+        {
+          "scope": "LscDissolutionByLosses",
+          "name": "capital_modified_to_sufficient_amount",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: el art. 363.1.e) exceptúa el supuesto en que el capital «se aumente o se reduzca en la medida suficiente»."
+        },
+        {
+          "scope": "LscDissolutionByLosses",
+          "name": "insolvency_proceedings_applicable",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: el art. 363.1.e) exige que «no sea procedente solicitar la declaración de concurso»."
+        },
+        {
+          "scope": "LscDissolutionByCapitalBelowLegalMinimum",
+          "name": "share_capital",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Cifra de capital social (art. 363.1.f))."
+        },
+        {
+          "scope": "LscDissolutionByCapitalBelowLegalMinimum",
+          "name": "minimum_share_capital",
+          "type": "money",
+          "from": "W4-LSC-01",
+          "from_scope": "LscMinimumShareCapital",
+          "from_name": "minimum_share_capital",
+          "status": "pending",
+          "note": "Capital mínimo legal del art. 4, que publica `LscMinimumShareCapital.minimum_share_capital` (W4-LSC-01)."
+        },
+        {
+          "scope": "LscDissolutionByCapitalBelowLegalMinimum",
+          "name": "consequence_of_legal_compliance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Hecho del llamador: el art. 363.1.f) exceptúa la reducción «que no sea consecuencia del cumplimiento de una ley»."
+        }
+      ],
+      "rounding_notes": [
+        "Las dos fracciones del texto (la mitad y las dos terceras partes) no se dividen: la comparación se hace en `decimal` multiplicando (`patrimonio neto * 2 < capital` y `patrimonio neto * 3 < capital * 2`), que es la lectura exacta y no desplaza el umbral (ADR 003 §3.a y §3.c.3).",
+        "El umbral se publica además en `money` con un solo redondeo, para que el llamador vea la cifra legal sin recalcularla."
+      ],
+      "notes": [
+        "El art. 327 se aplica solo a la sociedad anónima y exige que haya transcurrido un ejercicio social sin recuperación: los dos hechos los aporta el llamador.",
+        "Del art. 363 solo entra la letra e), que es la causa calculable por pérdidas, y la letra f), que reutiliza el capital mínimo del art. 4 (W4-LSC-01). Las letras a) a d), g) y h) son hechos o remisiones sin importe y quedan fuera (ADR 020 §1).",
+        "El módulo publica la obligación, no el acuerdo: el art. 364 (mayorías) y los arts. 365 y siguientes (procedimiento) son `no_computacional`."
+      ],
+      "catala_metadata": "declaration scope LscMandatoryCapitalReduction:\n  # Art. 327: en la sociedad anónima la reducción del capital es obligatoria cuando las pérdidas\n  # han disminuido el patrimonio neto por debajo de las dos terceras partes de la cifra del\n  # capital y ha transcurrido un ejercicio social sin haberse recuperado el patrimonio neto.\n  input is_public_limited_company content boolean\n  input share_capital content money\n  input net_assets content money\n  input financial_year_elapsed_without_recovery content boolean\n  internal net_assets_below_two_thirds content boolean\n  output mandatory_reduction_threshold content money\n  output mandatory_capital_reduction_due content boolean\n\ndeclaration scope LscDissolutionByLosses:\n  # Art. 363.1.e): disolución por pérdidas que dejen reducido el patrimonio neto a una cantidad\n  # inferior a la mitad del capital social, a no ser que este se aumente o se reduzca en la\n  # medida suficiente, y siempre que no sea procedente solicitar la declaración de concurso.\n  input share_capital content money\n  input net_assets content money\n  input capital_modified_to_sufficient_amount content boolean\n  input insolvency_proceedings_applicable content boolean\n  internal net_assets_below_half content boolean\n  output dissolution_threshold content money\n  output dissolution_by_losses_due content boolean\n\ndeclaration scope LscDissolutionByCapitalBelowLegalMinimum:\n  # Art. 363.1.f): disolución por reducción del capital social por debajo del mínimo legal que no\n  # sea consecuencia del cumplimiento de una ley.\n  input share_capital content money\n  input minimum_share_capital content money\n  input consequence_of_legal_compliance content boolean\n  internal capital_below_legal_minimum content boolean\n  output dissolution_by_capital_below_minimum_due content boolean\n",
+      "catala_metadata_sha256": "a3d72e31e0a6e8f7529545ed6ffebb7a07b22232b1f039abd98aa7ca1edfd1be"
+    }
+  ]
+}
