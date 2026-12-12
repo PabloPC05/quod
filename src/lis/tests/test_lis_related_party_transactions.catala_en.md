@@ -530,13 +530,14 @@ declaration scope Test_W4IS04_Coder_Art17_Menos_Valor:
 
 scope Test_W4IS04_Coder_Art17_Menos_Valor:
   # Art. 17.5: la ley integra «la diferencia», no su exceso, así que una diferencia negativa es una
-  # renta negativa y el módulo no la acota en `$0` (ADR 003 §4.1).
+  # renta negativa y el módulo no la acota en `$0`: el suelo de ADR 003 §4.1 alcanza a las
+  # deducciones y a los importes que la ley no permite negativos (ADR 025 §1.6).
   definition result.market_value_of_element equals $100,000.00
   definition result.tax_value_of_element equals $150,000.00
   assertion result.integrated_income = -$50,000.00
 ```
 
-## 9. Art. 17.6, 17.7 y 17.10 — la reducción de capital y la prima de emisión
+## 9. Art. 17.6 y 17.10 — la reducción de capital con devolución de aportaciones
 
 ```catala
 #[test]
@@ -587,8 +588,9 @@ declaration scope Test_W4IS04_Coder_Art17_Reduccion_Exceso_De_Un_Centimo:
   output result scope Lis_related_party_transactions.LisCapitalReductionIncome
 
 scope Test_W4IS04_Coder_Art17_Reduccion_Exceso_De_Un_Centimo:
-  # Art. 17.7, que aplica «la misma regla» a la distribución de la prima de emisión, con un exceso
-  # de `$0.01`.
+  # Art. 17.6, párrafo primero: «el exceso del valor de mercado de los elementos recibidos sobre el
+  # valor fiscal de la participación» con un exceso de `$0.01`. La prima de emisión del párrafo
+  # segundo queda fuera del `scope` (ADR 025 §1.4).
   definition result.market_value_of_element_received equals $100.01
   definition result.tax_value_of_participation equals $100.00
   definition result.capital_reduction_returns_contributions equals true
@@ -596,6 +598,15 @@ scope Test_W4IS04_Coder_Art17_Reduccion_Exceso_De_Un_Centimo:
 ```
 
 ## 10. Art. 18.3 — la documentación específica y su contenido simplificado
+
+La documentación del art. 18.3 tiene tres estados y no dos (ADR 025 §1.1):
+`specific_documentation_required` es la exigibilidad de la documentación del párrafo primero
+—verdadera también cuando el contenido exigido es el simplificado— y
+`simplified_documentation_required` dice si el contenido exigido es el simplificado. Las dos salidas
+son `false` solo en los supuestos del párrafo cuarto que la interfaz recoge —el mismo grupo de
+consolidación fiscal y la contraprestación que no supera los 250.000 euros—; son `true` y `true`
+cuando la documentación se debe con el contenido simplificado del párrafo segundo y `true` y `false`
+cuando se debe con el contenido general.
 
 ```catala
 #[test]
@@ -605,7 +616,8 @@ declaration scope Test_W4IS04_Coder_Art18_Cifra_Negocios_Bajo_45_Millones:
 scope Test_W4IS04_Coder_Art18_Cifra_Negocios_Bajo_45_Millones:
   # Art. 18.3, párrafo segundo: «cuyo importe neto de la cifra de negocios … sea inferior a 45
   # millones de euros» da acceso al contenido simplificado, y la contraprestación supera los
-  # 250.000 euros, así que la documentación es exigible en su forma simplificada.
+  # 250.000 euros, así que la documentación es exigible y lo es en su forma simplificada
+  # (ADR 025 §1.1): el párrafo segundo reduce el contenido de «dicha documentación», no la exime.
   definition result.net_turnover_amount equals $44,999,999.99
   definition result.counterparty_transactions_amount equals $250,000.01
   definition result.transaction_is_business_transfer equals false
@@ -615,7 +627,7 @@ scope Test_W4IS04_Coder_Art18_Cifra_Negocios_Bajo_45_Millones:
   definition result.entity_and_counterparty_in_same_fiscal_group equals false
   definition result.objective_estimation_related_party_transaction equals false
   assertion result.simplified_documentation_required = true
-  assertion result.specific_documentation_required = false
+  assertion result.specific_documentation_required = true
 ```
 
 ```catala
@@ -702,8 +714,9 @@ declaration scope Test_W4IS04_Coder_Art18_Contraprestacion_250_Mas_Centimo:
   output result scope Lis_related_party_transactions.LisRelatedPartyDocumentation
 
 scope Test_W4IS04_Coder_Art18_Contraprestacion_250_Mas_Centimo:
-  # Art. 18.3.d): un céntimo por encima de 250.000 euros ya es «superar» el umbral y la
-  # documentación vuelve a ser exigible, aquí con contenido simplificado.
+  # Art. 18.3.d): un céntimo por encima de 250.000 euros ya es «superar» el umbral, así que la
+  # documentación del párrafo primero vuelve a ser exigible —aquí con el contenido simplificado del
+  # párrafo segundo, de modo que las dos salidas son verdaderas (ADR 025 §1.1)—.
   definition result.net_turnover_amount equals $1,000,000.00
   definition result.counterparty_transactions_amount equals $250,000.01
   definition result.transaction_is_business_transfer equals false
@@ -713,7 +726,7 @@ scope Test_W4IS04_Coder_Art18_Contraprestacion_250_Mas_Centimo:
   definition result.entity_and_counterparty_in_same_fiscal_group equals false
   definition result.objective_estimation_related_party_transaction equals false
   assertion result.simplified_documentation_required = true
-  assertion result.specific_documentation_required = false
+  assertion result.specific_documentation_required = true
 ```
 
 ```catala

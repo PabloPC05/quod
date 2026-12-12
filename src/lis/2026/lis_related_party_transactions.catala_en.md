@@ -61,30 +61,47 @@ Decisiones de modelado que el texto legal no cierra y que se aplican aquí:
    condición negativa del límite. La extinción por operación de reestructuración es un hecho del
    llamador: si la extinción deriva de una reestructuración, no marca
    `period_is_entity_extinction`.
-7. **Suelo `$0` solo donde la ley lo pone (ADR 003 §4.1).** El art. 16.1 acota el gasto deducible
-   y el remanente de límite, el art. 17.6 integra «el exceso» del valor de mercado sobre el valor
-   fiscal y el art. 18.11 reparte una diferencia que ya es no negativa; los cuatro llevan suelo
-   `$0`. El art. 17.5, en cambio, integra «la diferencia» sin acotarla: una diferencia negativa es
-   una renta negativa y el módulo la conserva para que el error de quien llama se vea.
-8. **Art. 17.10: la reducción que no devuelve aportaciones no genera renta.** La condición del
-   apartado 10 se aplica como excepción del art. 17.6, encadenada con `label`/`exception`, y
-   devuelve `$0.00`, que es lo que el precepto dice: «no determinará para los socios rentas,
-   positivas o negativas, integrables en la base imponible».
-9. **Art. 18.3: los dos umbrales y las cinco operaciones que nunca admiten contenido
-   simplificado.** El contenido simplificado alcanza a las entidades cuyo importe neto de la cifra
-   de negocios «sea inferior a 45 millones de euros» —estrictamente inferior— y el párrafo tercero
-   lo excluye para cinco clases de operaciones, que entran como hechos del llamador porque su
-   calificación no se deduce del texto. La documentación —específica o simplificada— no es exigible
-   a las operaciones del mismo grupo de consolidación fiscal ni «siempre que el importe de la
-   contraprestación del conjunto de operaciones no supere los 250.000 euros»: la exención se ancla
-   en el importe igual o menor y la exigencia empieza en el céntimo siguiente.
-10. **Art. 18.6: dónde es estricto el corte y dónde no.** La letra a) exige «más del 75 por ciento»
-    de los ingresos por actividades profesionales y la letra b) que la retribución de todos los
-    socios-profesionales «no sea inferior al 75 por ciento» del resultado previo; la letra c) 2.º
-    exige que la retribución de cada socio «no sea inferior a 1,5 veces el salario medio» de los
-    asalariados con funciones análogas y, «en ausencia de estos últimos», a «5 veces el Indicador
-    Público de Renta de Efectos Múltiples». Los dos primeros cortes se comparan en `decimal` y los
-    dos últimos en `money`; el IPREM y el salario medio son datos del llamador.
+7. **Suelo `$0` solo donde la ley lo pone (ADR 003 §4.1 y ADR 025 §1.6).** El art. 16.1 acota el
+   gasto deducible y el remanente de límite, el art. 17.6 integra «el exceso» del valor de mercado
+   sobre el valor fiscal y el art. 18.11 reparte una diferencia que ya es no negativa; los cuatro
+   llevan suelo `$0`. El art. 17.5, en cambio, integra «la diferencia» sin acotarla: el precepto
+   integra una diferencia y no una deducción, y el suelo de ADR 003 §4.1 alcanza a las deducciones
+   y a los importes que la ley no permite negativos, no a toda salida en `money`. Una diferencia
+   negativa es una renta negativa y el módulo la conserva para que el error de quien llama se vea.
+8. **Art. 17.6, párrafo primero, con el art. 17.10 dentro del `scope` (ADR 025 §1.4).** El `scope`
+   modela la reducción de capital con devolución de aportaciones —«el exceso del valor de mercado
+   de los elementos recibidos sobre el valor fiscal de la participación»— y aplica el apartado 10
+   como excepción encadenada con `label`/`exception`, devolviendo `$0.00`, que es lo que el precepto
+   dice: «no determinará para los socios rentas, positivas o negativas, integrables en la base
+   imponible». La distribución de beneficios del art. 17.7 y la prima de emisión del párrafo segundo
+   del art. 17.6 quedan **fuera del `scope`**: ningún hecho de la interfaz los distingue de la
+   reducción de aportaciones.
+9. **Art. 18.3: la documentación tiene tres estados, no dos (ADR 025 §1.1).**
+   `specific_documentation_required` es la exigibilidad de la documentación del párrafo primero —el
+   objeto que el precepto llama «la documentación específica»— y vale verdadero también cuando el
+   contenido exigido es el simplificado del párrafo segundo; solo es falso en los supuestos del
+   párrafo cuarto («La documentación específica no será exigible»). `simplified_documentation_required`
+   dice si el contenido exigido es el simplificado, de modo que las dos salidas no son excluyentes. El
+   contenido simplificado alcanza a la cifra de negocios «inferior a 45 millones de euros»
+   —estrictamente inferior; la de la persona o entidad vinculada que documenta, consolidada si
+   integra un grupo (ADR 025 §1.2)— y el párrafo tercero lo excluye para cinco clases de
+   operaciones, que entran como hechos del llamador porque su calificación no se deduce del texto.
+   De los cuatro supuestos del párrafo cuarto la interfaz recoge dos: el mismo grupo de
+   consolidación fiscal (letra a) y la contraprestación que «no supere los 250.000 euros» (letra
+   d). La exención se ancla en el importe igual o menor y la exigencia empieza en el céntimo
+   siguiente.
+10. **Art. 18.6: dónde es estricto el corte y dónde no, y qué queda en el llamador (ADR 025
+    §1.3).** La letra a) exige «más del 75 por ciento» de los ingresos por actividades profesionales
+    y la letra b) que la retribución de todos los socios-profesionales «no sea inferior al 75 por
+    ciento» del resultado previo; la letra c) 2.º exige que la retribución de cada socio «no sea
+    inferior a 1,5 veces el salario medio» de los asalariados con funciones análogas y, «en
+    ausencia de estos últimos», a «5 veces el Indicador Público de Renta de Efectos Múltiples». Los
+    dos primeros cortes se comparan en `decimal` y los dos últimos en `money`; el IPREM y el salario
+    medio son datos del llamador. Los dos requisitos **cualitativos** —los «medios materiales y
+    humanos adecuados» del segundo inciso de la letra a) y los criterios «por escrito» de la letra
+    c) 1.º— son precondiciones del llamador (ADR 003 §4.4): el `scope` publica el resultado de los
+    tres requisitos cuantitativos y se invoca una vez por socio, que es lo que significa el último
+    párrafo («no impedirá la aplicación … a los restantes socios-profesionales»).
 11. **Art. 18.11: qué publica cada salida.** La diferencia a favor del socio es, para la entidad,
     retribución de fondos propios en su totalidad (letra a): la parte que corresponde al
     porcentaje de participación es además «participación en beneficios para el socio» y el resto
@@ -92,8 +109,19 @@ Decisiones de modelado que el texto legal no cierra y que se aplican aquí:
     la entidad (letra b) es, en la parte del porcentaje, «aportación del socio o partícipe a los
     fondos propios», que aumenta el valor de adquisición de su participación y no es renta, y en el
     resto es «renta para la entidad, y de liberalidad para el socio o partícipe». El porcentaje de
-    participación se acota en `[0, 1]` (ADR 003 §3.e.2).
-12. **Fuera de este módulo, y documentado en el ADR 011 §6:** el art. 18.1 y 18.2 (definición de
+    participación se acota en `[0, 1]` (ADR 003 §3.e.2). **Convenio de signo (ADR 025 §1.5):**
+    `agreed_value` es la contraprestación que la entidad paga al socio y `market_value` el valor de
+    mercado de esa misma prestación, así que la diferencia es `agreed_value - market_value`,
+    positiva cuando está «a favor del socio o partícipe» (letra a) y negativa cuando está «a favor
+    de la entidad» (letra b). El precepto es simétrico y no fija convenio; se elige este porque la
+    operación se lee desde la entidad que declara, y sin él el signo de las cuatro salidas sería
+    indeterminado.
+12. **`net_financial_expenses` llega ya depurado (ADR 025 §1.7).** El art. 16.1 define los gastos
+    financieros netos «excluidos aquellos gastos no deducibles a que se refieren las letras g) y h)
+    del artículo 15 y el artículo 15 bis de esta ley»: son gastos no deducibles por su naturaleza,
+    los modela `Lis_non_deductible_expenses` (`W4-IS-03`) y el llamador los excluye antes de
+    invocar este `scope`. Volver a restarlos aquí sería una doble minoración del mismo importe.
+13. **Fuera de este módulo, y documentado en el ADR 011 §6:** el art. 18.1 y 18.2 (definición de
     vinculación y de grupo, que entran como hechos del llamador), el art. 18.4 y 18.5 (métodos de
     valoración: el valor de mercado llega ya determinado), el art. 18.7 (acuerdos de reparto de
     costes), el art. 18.8 (establecimientos permanentes), el art. 18.9 (acuerdos previos de
@@ -395,9 +423,12 @@ La `catala-metadata` congelada por el Planner (`docs/wave4_backlog/sociedades.js
   límite aplicable y las tres salidas del artículo (gasto deducible, gasto no deducible y remanente
   de límite del apartado 2).
 - `LisMarketValueIncome`: la diferencia del art. 17.5.
-- `LisCapitalReductionIncome`: el exceso del art. 17.6 y 17.7 con la exclusión del art. 17.10.
-- `LisRelatedPartyDocumentation`: los dos umbrales del art. 18.3 y su contenido simplificado.
-- `LisRelatedPartyProfessionalServices`: los tres requisitos del art. 18.6.
+- `LisCapitalReductionIncome`: el exceso del art. 17.6, párrafo primero, con la exclusión del
+  art. 17.10; el art. 17.7 y la prima de emisión quedan fuera (ADR 025 §1.4).
+- `LisRelatedPartyDocumentation`: los dos umbrales del art. 18.3, el contenido simplificado y la
+  exigibilidad de la documentación del párrafo primero, que no es su complementaria (ADR 025 §1.1).
+- `LisRelatedPartyProfessionalServices`: los tres requisitos cuantitativos del art. 18.6, socio a
+  socio, con los dos cualitativos como precondiciones del llamador (ADR 025 §1.3).
 - `LisRelatedPartyDifferenceAllocation`: el reparto de la diferencia del art. 18.11.
 
 ```catala-metadata
@@ -471,11 +502,13 @@ Contrato de las entradas que no vienen de `sources/`, y que el llamador entrega 
 
 | Entrada | Qué entrega el llamador |
 | :--- | :--- |
+| `net_financial_expenses` | Los gastos financieros netos del art. 16.1, párrafo segundo, ya depurados de los gastos no deducibles de las letras g) y h) del art. 15 y del art. 15 bis: el llamador aplica esa exclusión y este módulo no la repite (decisión 12 y ADR 025 §1.7). |
 | `operating_profit` | El beneficio operativo del art. 16.1, párrafo tercero: el resultado de explotación de la cuenta de pérdidas y ganancias eliminando la amortización del inmovilizado, la imputación de subvenciones de inmovilizado no financiero y otras, el deterioro y resultado por enajenaciones de inmovilizado, y adicionando los ingresos financieros de participaciones en instrumentos de patrimonio con un porcentaje de participación, directo o indirecto, de al menos el 5 por ciento, con las exclusiones del precepto (decisión 2). |
 | `tax_period_days` | Los días que dura el período impositivo (art. 16.4 y art. 27). Un período de 365 días o más no prorratea el millón (decisión 4). |
 | `acquisition_debt_at_most_70_percent_of_price` | Cierto si la adquisición de las participaciones se financió con deuda, como máximo, en el 70 por ciento del precio de adquisición: es el hecho que excluye el límite adicional del art. 16.5 (decisión 5). |
-| `market_value`, `agreed_value` | El valor de mercado que resulte de los métodos del art. 18.4 y el valor convenido por las partes (art. 18.11). |
-| `net_turnover_amount` | El importe neto de la cifra de negocios «definido en los términos establecidos en el artículo 101 de esta Ley» (art. 18.3, párrafo segundo). |
+| `agreed_value`, `market_value` | La contraprestación que la entidad paga al socio (`agreed_value`) y el valor de mercado de esa misma prestación, que resulte de los métodos del art. 18.4 (`market_value`): la diferencia es `agreed_value - market_value` y es positiva cuando está a favor del socio y negativa cuando está a favor de la entidad (decisión 11 y ADR 025 §1.5). |
+| `net_turnover_amount` | El importe neto de la cifra de negocios «definido en los términos establecidos en el artículo 101 de esta Ley» (art. 18.3, párrafo segundo): el de la persona o entidad vinculada que documenta —el declarante, o la consolidada si integra un grupo—, porque el RIS que fija la regla del grupo no está en `sources/` (ADR 025 §1.2). |
+| `partner_remuneration_amount` | La retribución del socio-profesional cuya presunción se decide: el `scope` se invoca una vez por socio, como permite el último párrafo del art. 18.6 (ADR 025 §1.3). |
 | `average_salary_of_comparable_employees`, `public_multiple_income_indicator` | «El salario medio de los asalariados de la entidad que cumplan funciones análogas a las de los socios profesionales» y «el Indicador Público de Renta de Efectos Múltiples» vigente (art. 18.6.c) 2.º). En `sources/` solo consta el IPREM de 2023 (Ley 31/2022, disposición adicional 90.ª: 7.200 euros anuales); el de 2026 no se deduce del texto fijado y entra como dato. |
 | `participation_percentage` | Porcentaje de participación del socio en la entidad; el módulo lo acota en `[0, 1]` (ADR 003 §3.e.2). |
 
@@ -566,25 +599,30 @@ scope LisMarketValueIncome:
   # Art. 17.5: «la entidad transmitente integrará en su base imponible la diferencia entre el valor
   # de mercado de los elementos transmitidos y su valor fiscal». Una sola resta sobre `money` y sin
   # suelo: el precepto integra «la diferencia», no su exceso, así que una diferencia negativa es una
-  # renta negativa y el módulo la conserva (decisión 7 y ADR 003 §4.1).
+  # renta negativa y el módulo la conserva. El suelo `$0` de ADR 003 §4.1 alcanza a las deducciones
+  # y a los importes que la ley no permite negativos, no a toda salida `money` (decisión 7 y
+  # ADR 025 §1.6).
   definition integrated_income equals
     market_value_of_element - tax_value_of_element
 ```
 
 ```catala
 scope LisCapitalReductionIncome:
-  # Art. 17.6: «En la reducción de capital con devolución de aportaciones se integrará en la base
-  # imponible de los socios el exceso del valor de mercado de los elementos recibidos sobre el
-  # valor fiscal de la participación», y el art. 17.7 aplica «la misma regla» a la distribución de
-  # la prima de emisión. «El exceso» es un importe no negativo: aquí sí hay suelo `$0`
-  # (ADR 003 §4.1).
+  # Art. 17.6, párrafo primero: «En la reducción de capital con devolución de aportaciones se
+  # integrará en la base imponible de los socios el exceso del valor de mercado de los elementos
+  # recibidos sobre el valor fiscal de la participación». «El exceso» es un importe no negativo:
+  # aquí sí hay suelo `$0` (ADR 003 §4.1). La distribución de beneficios del art. 17.7 y la prima
+  # de emisión del párrafo segundo del art. 17.6 no se modelan: ningún hecho de la interfaz las
+  # distingue de la reducción de aportaciones (decisión 8 y ADR 025 §1.4).
   label capital_reduction_excess_art_17_6
   definition integrated_income equals
     Money.max of $0, (market_value_of_element_received - tax_value_of_participation)
 
   # Art. 17.10: «La reducción de capital cuya finalidad sea diferente a la devolución de
   # aportaciones no determinará para los socios rentas, positivas o negativas, integrables en la
-  # base imponible». Excepción legal encadenada con `label`/`exception` (AGENTS.md §1.2).
+  # base imponible». El precepto nombra la finalidad por su diferencia con la devolución de
+  # aportaciones, así que la condición es literal y no un atajo para silenciar un `Conflict`: la
+  # excepción se encadena con `label`/`exception` (AGENTS.md §1.2 y ADR 025 §1.4).
   label non_contribution_capital_reduction_no_income_art_17_10
   exception capital_reduction_excess_art_17_6
   definition integrated_income
@@ -594,12 +632,15 @@ scope LisCapitalReductionIncome:
 
 ```catala
 scope LisRelatedPartyDocumentation:
-  # Art. 18.3, párrafo segundo: el contenido simplificado alcanza a las entidades vinculadas «cuyo
-  # importe neto de la cifra de negocios … sea inferior a 45 millones de euros» —estrictamente
-  # inferior— y el párrafo tercero lo excluye en cinco supuestos, que entran como hechos del
-  # llamador porque su calificación no se deduce de `sources/` (decisión 9): 1.º la estimación
+  # Art. 18.3, párrafo segundo: el contenido simplificado alcanza a «las personas o entidades
+  # vinculadas cuyo importe neto de la cifra de negocios … sea inferior a 45 millones de euros»
+  # —estrictamente inferior— y el párrafo tercero lo excluye en cinco supuestos, que entran como
+  # hechos del llamador porque su calificación no se deduce de `sources/`: 1.º la estimación
   # objetiva del IRPF, 2.º la transmisión de negocios, 3.º la transmisión de valores no admitidos a
   # negociación o admitidos en paraísos fiscales, 4.º los inmuebles y 5.º los activos intangibles.
+  # La cifra es la de la persona o entidad vinculada que documenta —la del declarante, o la
+  # consolidada si integra un grupo—: el RIS que fijaría la regla del grupo no está en `sources/`,
+  # así que el importe entra ya calificado (decisión 9 y ADR 025 §1.2).
   definition simplified_documentation_applicable equals
     net_turnover_amount < $45,000,000.00
     and not (objective_estimation_related_party_transaction
@@ -608,24 +649,28 @@ scope LisRelatedPartyDocumentation:
       or transaction_is_real_estate
       or transaction_is_intangible_asset)
 
-  # Art. 18.3, primer párrafo con la letra a) y la letra d): la documentación es exigible —en su
-  # contenido simplificado— salvo que las partes estén «en un mismo grupo de consolidación fiscal»
-  # o que «el importe de la contraprestación del conjunto de operaciones no supere los 250.000
-  # euros»: la exención alcanza al importe igual a 250.000 euros y la exigencia empieza en el
-  # céntimo siguiente.
-  definition simplified_documentation_required equals
-    simplified_documentation_applicable
-    and not (entity_and_counterparty_in_same_fiscal_group)
+  # Art. 18.3, párrafo primero: las entidades vinculadas «deberán mantener a disposición de la
+  # Administración tributaria … la documentación específica que se establezca reglamentariamente».
+  # La salida es la exigibilidad de esa documentación —el objeto que el precepto llama «la
+  # documentación específica»— y vale verdadero también cuando el contenido exigido es el
+  # simplificado del párrafo segundo, que no crea otra obligación ni exime de ninguna: dice que
+  # «dicha documentación tendrá un contenido simplificado» (ADR 025 §1.1). Solo es falso en los
+  # supuestos del párrafo cuarto, de los que la interfaz recoge la letra a) —«las operaciones
+  # realizadas entre entidades que se integren en un mismo grupo de consolidación fiscal»— y la
+  # letra d) —«siempre que el importe de la contraprestación del conjunto de operaciones no supere
+  # los 250.000 euros, de acuerdo con el valor de mercado»—: la exención alcanza al importe igual a
+  # 250.000 euros y la exigencia empieza en el céntimo siguiente.
+  definition specific_documentation_required equals
+    not (entity_and_counterparty_in_same_fiscal_group)
     and counterparty_transactions_amount > $250,000.00
 
-  # Art. 18.3, primer y segundo párrafos: fuera del contenido simplificado —por no ser inferior a 45
-  # millones o por incurrir en alguno de los cinco supuestos del párrafo tercero— la documentación
-  # específica sigue siendo exigible con su contenido general, y tampoco lo es en los dos supuestos
-  # de exención de la letra a) y la letra d).
-  definition specific_documentation_required equals
-    not (simplified_documentation_applicable)
-    and not (entity_and_counterparty_in_same_fiscal_group)
-    and counterparty_transactions_amount > $250,000.00
+  # Art. 18.3, párrafo segundo: «Dicha documentación tendrá un contenido simplificado» cuando la
+  # cifra de negocios es inferior a 45 millones y la operación no es una de las cinco del párrafo
+  # tercero. La salida dice si el contenido exigido es el simplificado, de modo que la documentación
+  # tiene que ser exigible: con la letra a) o la letra d) del párrafo cuarto no hay contenido que
+  # exigir y las dos salidas son falsas (ADR 025 §1.1).
+  definition simplified_documentation_required equals
+    simplified_documentation_applicable and specific_documentation_required
 ```
 
 ```catala
@@ -640,11 +685,13 @@ scope LisRelatedPartyProfessionalServices:
       average_salary_of_comparable_employees * 1.5
     else public_multiple_income_indicator * 5.0
 
-  # Art. 18.6: la presunción exige los tres requisitos a la vez. La letra a) pide «más del 75 por
-  # ciento de los ingresos de la entidad» —corte estricto—; la letra b) que la retribución de todos
-  # los socios-profesionales «no sea inferior al 75 por ciento del resultado previo» y la letra c)
-  # 2.º que la de cada socio «no sea inferior» al mínimo calculado —cortes no estrictos (decisión
-  # 10)—.
+  # Art. 18.6: la presunción exige los tres requisitos cuantitativos a la vez. La letra a) pide «más
+  # del 75 por ciento de los ingresos de la entidad» —corte estricto—; la letra b) que la retribución
+  # de todos los socios-profesionales «no sea inferior al 75 por ciento del resultado previo» y la
+  # letra c) 2.º que la de cada socio «no sea inferior» al mínimo calculado —cortes no estrictos
+  # (decisión 10)—. Los dos requisitos cualitativos —los «medios materiales y humanos adecuados» de
+  # la letra a) y los criterios «por escrito» de la letra c) 1.º— son precondiciones del llamador, y
+  # el último párrafo del apartado se sirve invocando este `scope` una vez por socio (ADR 025 §1.3).
   definition market_value_presumption_applicable equals
     professional_activity_income_share > 75%
     and partners_remuneration_over_prior_result >= 75%
@@ -653,9 +700,11 @@ scope LisRelatedPartyProfessionalServices:
 
 ```catala
 scope LisRelatedPartyDifferenceAllocation:
-  # Art. 18.11.a): la diferencia está «a favor del socio o partícipe» cuando el valor convenido
-  # supera el de mercado. El suelo `$0` separa las dos letras del apartado sin silenciar ninguna
-  # (ADR 003 §4.1).
+  # Art. 18.11: convenio de signo (ADR 025 §1.5). `agreed_value` es la contraprestación que la
+  # entidad paga al socio y `market_value` el de mercado de esa misma prestación, así que
+  # `agreed_value - market_value` positiva es la diferencia «a favor del socio o partícipe» (letra
+  # a) y negativa la «a favor de la entidad» (letra b). El suelo `$0` separa las dos letras del
+  # apartado sin silenciar ninguna (ADR 003 §4.1).
   definition difference_favouring_partner equals
     Money.max of $0, (agreed_value - market_value)
 

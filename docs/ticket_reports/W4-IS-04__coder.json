@@ -53,33 +53,48 @@
       "adr": "003"
     },
     {
+      "article": "16.1, párrafo segundo",
+      "summary": "`net_financial_expenses` llega ya depurado de los gastos no deducibles de las letras g) y h) del art. 15 y del art. 15 bis: son gastos no deducibles por su naturaleza, los modela `Lis_non_deductible_expenses` (W4-IS-03) y volver a restarlos aquí sería una doble minoración del mismo importe. El contrato se escribe al lado del campo.",
+      "adr": "025"
+    },
+    {
       "article": "17.5",
-      "summary": "`integrated_income` conserva el signo: el precepto integra «la diferencia entre el valor de mercado … y su valor fiscal», no su exceso, así que una diferencia negativa es una renta negativa y el módulo no la acota en `$0`.",
-      "adr": "003"
+      "summary": "`integrated_income` conserva el signo: el precepto integra «la diferencia entre el valor de mercado … y su valor fiscal», no su exceso, así que una diferencia negativa es una renta negativa y el módulo no la acota en `$0`. El suelo de ADR 003 §4.1 alcanza a las deducciones y a los importes que la ley no permite negativos, no a toda salida `money`.",
+      "adr": "025"
     },
     {
-      "article": "17.6, 17.7 y 17.10",
-      "summary": "El exceso del valor de mercado sobre el valor fiscal de la participación lleva suelo `$0` («el exceso» es no negativo) y la reducción de capital cuya finalidad no es devolver aportaciones se modela como excepción del art. 17.6 encadenada con `label`/`exception`, devolviendo `$0.00` como dice el apartado 10.",
-      "adr": null
+      "article": "17.6 y 17.10",
+      "summary": "El scope modela el párrafo primero del art. 17.6 —«el exceso del valor de mercado de los elementos recibidos sobre el valor fiscal de la participación», con suelo `$0` porque un exceso no puede ser negativo— y aplica el art. 17.10 como excepción encadenada con `label`/`exception`, devolviendo `$0.00`. La distribución de beneficios del art. 17.7 y la prima de emisión del párrafo segundo del art. 17.6 quedan fuera del scope: ningún hecho de la interfaz las distingue de la reducción de aportaciones.",
+      "adr": "025"
     },
     {
-      "article": "18.3",
-      "summary": "El contenido simplificado exige una cifra de negocios estrictamente inferior a 45 millones de euros y la ausencia de las cinco operaciones del párrafo tercero, que entran como hechos del llamador; la documentación no es exigible en el mismo grupo de consolidación fiscal (letra a) ni cuando la contraprestación «no supere los 250.000 euros» (letra d), de modo que la exigencia empieza en `$250,000.01`.",
-      "adr": null
+      "article": "18.3, párrafos primero a cuarto",
+      "summary": "La documentación tiene tres estados y no dos: `specific_documentation_required` es la exigibilidad de la documentación del párrafo primero —el objeto que el precepto llama «la documentación específica»— y vale verdadero también cuando el contenido exigido es el simplificado del párrafo segundo, que no crea otra obligación ni exime de ninguna; solo es falso en los supuestos del párrafo cuarto, de los que la interfaz recoge la letra a) (mismo grupo de consolidación fiscal) y la letra d) (contraprestación que «no supere los 250.000 euros»). `simplified_documentation_required` es la conjunción de la exigibilidad y del contenido simplificado, de modo que las dos salidas no son excluyentes.",
+      "adr": "025"
+    },
+    {
+      "article": "18.3, párrafo segundo y párrafo tercero",
+      "summary": "El contenido simplificado exige una cifra de negocios estrictamente inferior a 45 millones de euros —la de la persona o entidad vinculada que documenta, la del declarante o la consolidada si integra un grupo, porque el RIS que fija la regla del grupo no está en `sources/`— y la ausencia de las cinco operaciones del párrafo tercero, que entran como hechos del llamador. La exigencia empieza en `$250,000.01`.",
+      "adr": "025"
     },
     {
       "article": "18.6",
-      "summary": "Los cortes se toman como los escribe el precepto: estricto donde dice «más del 75 por ciento» (letra a) y no estricto donde dice «no sea inferior» (letras b y c 2.º), con el mínimo por socio a 1,5 veces el salario medio si hay asalariados comparables y a 5 veces el IPREM en su ausencia.",
-      "adr": null
+      "summary": "Los cortes se toman como los escribe el precepto: estricto donde dice «más del 75 por ciento» (letra a) y no estricto donde dice «no sea inferior» (letras b y c 2.º), con el mínimo por socio a 1,5 veces el salario medio si hay asalariados comparables y a 5 veces el IPREM en su ausencia. Los dos requisitos cualitativos —los «medios materiales y humanos adecuados» de la letra a) y los criterios por escrito de la letra c) 1.º— son precondiciones del llamador, y el scope se invoca una vez por socio, que es lo que significa el último párrafo del apartado.",
+      "adr": "025"
     },
     {
       "article": "18.11",
-      "summary": "La diferencia a favor del socio es retribución de fondos propios para la entidad en su totalidad y, para el socio, participación en beneficios en la parte del porcentaje de participación y utilidad percibida (art. 25.1.d LIRPF) en el resto; la diferencia a favor de la entidad es aportación a los fondos propios en la parte del porcentaje —no es renta y no se publica— y liberalidad para el socio en el resto. El porcentaje se acota en `[0, 1]`.",
-      "adr": "003"
+      "summary": "La diferencia a favor del socio es retribución de fondos propios para la entidad en su totalidad y, para el socio, participación en beneficios en la parte del porcentaje de participación y utilidad percibida (art. 25.1.d LIRPF) en el resto; la diferencia a favor de la entidad es aportación a los fondos propios en la parte del porcentaje —no es renta y no se publica— y liberalidad para el socio en el resto. Convenio de signo: `agreed_value` es la contraprestación que la entidad paga al socio y la diferencia es `agreed_value - market_value`, positiva cuando está a favor del socio y negativa cuando está a favor de la entidad. El porcentaje se acota en `[0, 1]`.",
+      "adr": "025"
     },
     {
       "article": "41 LIRPF",
       "summary": "La remisión del IRPF «al artículo 16 del texto refundido de la Ley del Impuesto sobre Sociedades» se lee por su contenido y no por su número: en la LIS vigente la valoración de operaciones vinculadas son los arts. 17 y 18, y el art. 16 es la limitación de gastos financieros. El módulo recibe el valor de mercado del llamador y publica la diferencia del art. 18.11 y su reparto.",
+      "adr": "011"
+    },
+    {
+      "article": "18.2 y 16.1, párrafo tercero",
+      "summary": "El 25 por ciento de participación que define la vinculación del art. 18.2 y el 5 por ciento de los dividendos que se adicionan al beneficio operativo no tienen superficie de cálculo en la spec congelada: la vinculación entra ya calificada y el beneficio operativo entra ya calculado, ambos fuera del alcance por ADR 011 §10 (ADR 025, «dudas del mismo lote que este ADR no reabre»). Por eso los dos umbrales no están en `thresholds_verified`.",
       "adr": "011"
     },
     {
@@ -89,12 +104,6 @@
     }
   ],
   "open_doubts": [
-    {
-      "article": "18.2 y 16.1",
-      "summary": "El 25 por ciento de participación del art. 18.2 —y el 5 por ciento del art. 16.1, párrafo tercero, para los dividendos que se adicionan al beneficio operativo— no tienen superficie de cálculo en la spec congelada: la vinculación entra ya calificada y el beneficio operativo entra ya calculado. Por eso los dos umbrales no están en `thresholds_verified`; si el Planner quiere que el módulo los aplique, hace falta una spec nueva con la participación como entrada.",
-      "severity": "baja",
-      "needs_adr": false
-    },
     {
       "article": "16.4",
       "summary": "El precepto no dice cómo se mide «el año» del prorrateo. Se toma 365 días; un período de 366 días —posible en un ejercicio que no coincida con el año natural y cruce un 29 de febrero— queda sin prorratear con esta lectura. Si la AEAT computa el año bisiesto como 366 días, la frontera se mueve un día.",
@@ -108,12 +117,6 @@
       "needs_adr": false
     },
     {
-      "article": "16.6.b)",
-      "summary": "La excepción del período de extinción tiene una salvedad —«salvo que la misma sea consecuencia de una operación de reestructuración»— que entra como hecho del llamador: si la extinción deriva de una reestructuración, el llamador no marca `period_is_entity_extinction`. El módulo no puede distinguirlo.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
       "article": "16.5",
       "summary": "`acquisition_debt_at_most_70_percent_of_price` es un input que no contribuye a ninguna salida y `clerk typecheck` emite el aviso «Unused variable» correspondiente. Es consecuencia de la decisión sobre el apartado 5, no un descuido; se deja el aviso visible en lugar de inventar un uso artificial del dato.",
       "severity": "baja",
@@ -124,32 +127,32 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lis/tests/test_lis_related_party_transactions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 146
+      "duration_seconds": 186
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_related_party_transactions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 5.1
+      "duration_seconds": 4.8
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 5.0
+      "duration_seconds": 11.2
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 1.2
+      "duration_seconds": 2.1
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 1.1
+      "duration_seconds": 1.6
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-04 --role coder",
       "status": "ok",
-      "duration_seconds": 0.4
+      "duration_seconds": 0.5
     }
   ]
 }
