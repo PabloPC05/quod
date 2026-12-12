@@ -88,12 +88,12 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lis/tests/test_lis_tax_rate.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 202
+      "duration_seconds": 101
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_tax_rate.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2
+      "duration_seconds": 4
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
@@ -113,7 +113,7 @@
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-06 --role coder",
       "status": "ok",
-      "duration_seconds": 0.2
+      "duration_seconds": 0.3
     }
   ]
 }
