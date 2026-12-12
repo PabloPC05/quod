@@ -64,44 +64,38 @@
       "summary": "La spec congelada describe `regional_deductions` como «las deducciones autonómicas del art. 32 que el contribuyente aplica» y, aparte, `patronage_and_heritage_deductions_total` como el subtotal de los apartados 14 y 15. Se ha leído que la lista no incluye los apartados 14 y 15 —si los incluyera, se restarían dos veces—, que es además el reparto de parámetros de `LaRiojaPatronageDeductionsLimit` (W2-LR-11: `other_regional_deductions` frente a `patronage_and_heritage_deductions`). Si el Integrador prefiere la lista completa, hay que retirar el campo del subtotal o documentar el descuento.",
       "severity": "baja",
       "needs_adr": false
-    },
-    {
-      "article": "Puertas globales — W2-LR-15 y W2-IB-11",
-      "summary": "`check_repo.py`, `check_contracts.py` y `check_boundaries.py` fallan en esta rama por defectos ya presentes en la base (`main` en a984cc71), no por este ticket: `check_repo.py` y `check_boundaries.py` acusan que `test_larioja_rural_and_disability_works_deductions.catala_en.md` no evidencia la clase `empty_and_singleton_list` que el fragmento de W2-LR-15 declara —su propio cierre lo documenta: el módulo no recorre ninguna lista— y `check_contracts.py` suma dos entradas de W2-IB-11 (`savings_tax_base` consumido como `output` de W1-14) y una de W2-LR-15 (`state_home_investment_deduction_base` no publicado por W1-16). Se comprobó en un worktree limpio de `HEAD` que la salida es idéntica sin estos ficheros. La evidencia de W2-LR-16 está cubierta: 175/175 tickets con las tres fronteras y 212/213 con sus clases de entrada, y el único hueco es el de W2-LR-15.",
-      "severity": "baja",
-      "needs_adr": false
     }
   ],
   "checks_run": [
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_larioja_tax_liability.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 217.22
+      "duration_seconds": 476.0
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_tax_liability.catala_en.md",
       "status": "ok",
-      "duration_seconds": 1.88
+      "duration_seconds": 2.0
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
-      "status": "fail",
-      "duration_seconds": 16.04
+      "status": "ok",
+      "duration_seconds": 6.0
     },
     {
       "command": "python3 scripts/check_contracts.py",
-      "status": "fail",
-      "duration_seconds": 2.14
+      "status": "ok",
+      "duration_seconds": 1.0
     },
     {
       "command": "python3 scripts/check_boundaries.py",
-      "status": "fail",
-      "duration_seconds": 2.34
+      "status": "ok",
+      "duration_seconds": 2.0
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-16 --role coder",
       "status": "ok",
-      "duration_seconds": 0.56
+      "duration_seconds": 1.0
     }
   ]
 }
