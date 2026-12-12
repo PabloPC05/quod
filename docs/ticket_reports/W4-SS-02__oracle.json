@@ -1,0 +1,121 @@
+{
+  "ticket_id": "W4-SS-02",
+  "role": "oracle",
+  "module": "Ss_contribution_quota",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "10 % de la tarifa de primas",
+    "20 % de la tarifa de primas",
+    "tipo de cotización por contingencia del llamador (0 % y 100 %)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "145.1",
+      "summary": "El tipo no está en sources/: el art. 145.1 lo remite a la Ley de Presupuestos Generales del Estado, así que entra como la lista contingency_rates del llamador y ningún escenario inventa una cifra legal. Lo que se prueba es la aritmética del precepto: cuota por contingencia y separación entre aportación empresarial y obrera.",
+      "adr": "003"
+    },
+    {
+      "article": "145.1",
+      "summary": "La aportación total es la suma de la empresarial y la obrera del mismo cálculo, no una segunda aplicación del tipo: los casos están elegidos con productos de céntimos exactos para que la suma de importes redondeados y el redondeo del total coincidan, y el único caso con fracción de céntimo lleva una sola contingencia.",
+      "adr": "003"
+    },
+    {
+      "article": "147.2.e) in fine y 19.4, párrafo segundo",
+      "summary": "La base de cada contingencia es contribution_base más overtime_remuneration solo cuando el tipo declara applies_to_overtime_remuneration, que es como el llamador marca AT y EP (art. 147.2.e) in fine) y desempleo (art. 19.4, párrafo segundo). Se prueba con el mismo par de entradas y el campo a false y a true: 472,00 / 94,00 frente a 590,00 / 117,50 sobre base de 2.000,00 y horas extraordinarias de 500,00.",
+      "adr": "016"
+    },
+    {
+      "article": "146.1",
+      "summary": "El tope del 10 y del 20 por ciento del art. 146.3 es proporcional al tipo de la tarifa, no un importe ni puntos porcentuales: se comprueba sobre cuatro tarifas del llamador (0 %, 1 %, 1,5 % y 5 %) para que un ajuste que sumara o restara puntos se delate.",
+      "adr": "003"
+    },
+    {
+      "article": "146.3",
+      "summary": "El texto fija el máximo del ajuste, no su cuantía: los escenarios aplican el tope (t × 0,90 con medios eficaces de prevención, t × 1,10 con incumplimiento y t × 1,20 con incumplimiento reiterado) y así queda declarado como duda en este cierre.",
+      "adr": null
+    },
+    {
+      "article": "146.3",
+      "summary": "Los dos supuestos del apartado se encadenan en el orden del precepto (reducción primero, aumento como excepción), de modo que con medios eficaces de prevención e incumplimiento a la vez prevalece el aumento: 0,05 × 1,10 = 0,055 y, con reiteración, 0,05 × 1,20 = 0,06. Se modela con label y exception, nunca con una condición negativa sobre la reducción.",
+      "adr": "003"
+    },
+    {
+      "article": "145.1 y 146.1",
+      "summary": "El tipo por contingencia y el tipo de la tarifa de primas son fracciones en [0, 1] (ADR 003 §3.e.2): sus fronteras son el 0 % (cuota nula) y el 100 % (cuota igual a la base), y esos dos puntos se prueban; una tarifa nula deja el ajuste en 0,0 por los dos topes.",
+      "adr": "003"
+    },
+    {
+      "article": "147.2.e) in fine",
+      "summary": "La evidencia de negative_money se da con un importe negativo literal en overtime_remuneration y una contingencia que no lo declara: si la contingencia no lleva horas extraordinarias, su cuantía y su signo no pueden mover la cuota, de modo que el valor esperado no depende de cómo el módulo trate un dato fuera de dominio.",
+      "adr": null
+    },
+    {
+      "article": "145.1",
+      "summary": "Una lista de tipos vacía da cuota nula en las tres salidas: la suma del art. 145.1 no tiene sumandos y el módulo no puede sustituir un tipo que la Ley de Presupuestos no le ha entregado. La lista de un solo elemento prueba el otro extremo del recorrido.",
+      "adr": null
+    },
+    {
+      "article": "146.2 y 146.4 y 145.2",
+      "summary": "Quedan fuera de los escenarios por la misma razón por la que el Planner los dejó fuera del módulo: los tipos adicionales del 146.2 entran agregados en el tariff_rate del llamador, el 146.4 llega ya elegido en contingency_rates (la lista de coeficientes reductores y el RD 1539/2003 no están en sources/) y el 145.2 lo aplica el llamador al construir la lista.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "146.3",
+      "summary": "El texto no cuantifica la reducción ni el aumento: solo dice que «no podrán exceder del 10 por ciento de los tipos de cotización, si bien el aumento podrá llegar hasta un 20 por ciento en caso de reiterado incumplimiento». El módulo no recibe del llamador la cuantía del ajuste, así que el único valor deducible del BOE es el tope, y los escenarios de este fichero lo aplican. Si el Planner quiere un ajuste distinto del máximo (por ejemplo, el que la empresa solicite dentro del tope), hace falta una entrada nueva —el importe o el porcentaje solicitado— y no se puede deducir del precepto.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "146.3",
+      "summary": "El precepto regula la reducción y el aumento como supuestos alternativos («La reducción y el aumento previstos en este apartado»), no prevé que concurran sobre la misma empresa. El escenario con las dos entradas activas espera que prevalezca el aumento (0,055 y, con reiteración, 0,06) porque la spec congelada encadena reducción y aumento en el orden del texto y el aumento es la excepción; el BOE no ordena esa prelación y la conclusión depende de la lectura del Planner.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "147.2.e) in fine",
+      "summary": "Una base de cotización negativa es un dato fuera de dominio del art. 148 y ADR 003 §4.4 dice que el scope no la corrige ni inventa un resultado: el fichero no fija qué debe devolver la cuota con contribution_base negativa ni con una base por contingencia que resulte negativa al sumarle horas extraordinarias negativas. Si el módulo recorta a $0 cada sumando (ADR 003 §4.1) y si recorta la base antes de sumar dan resultados distintos en ese supuesto, y ningún texto legal decide entre los dos.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "19.4, párrafo segundo",
+      "summary": "La base de la contingencia de desempleo es la de AT y EP, pero la interfaz no lo impone: el llamador debe marcar Unemployment con applies_to_overtime_remuneration igual que ProfessionalContingencies. Un llamador que marque solo AT y EP obtiene una cuota de desempleo calculada sobre la base sin horas extraordinarias y el módulo no puede detectarlo, porque el dato no está en su dominio.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-SS-02 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
