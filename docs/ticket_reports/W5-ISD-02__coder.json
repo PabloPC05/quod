@@ -1,0 +1,108 @@
+{
+  "ticket_id": "W5-ISD-02",
+  "role": "coder",
+  "module": "Isd_donation_taxpayer",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "5",
+      "summary": "El contribuyente de la donación es el donatario o el favorecido por la entrega (art. 5.b) y la obligación de pago se publica aparte: es la condición «cuando sean personas físicas» del art. 5, de modo que con una persona jurídica no hay contribuyente por este impuesto.",
+      "adr": "012"
+    },
+    {
+      "article": "4.1",
+      "summary": "La presunción del apartado 1 exige los dos hechos a la vez —disminución del patrimonio acreditada por la Administración e incremento del cónyuge, descendientes, herederos o legatarios dentro del plazo del art. 25— y se modela como una conjunción de las dos entradas, que llegan ya valoradas del llamador.",
+      "adr": null
+    },
+    {
+      "article": "4",
+      "summary": "La presunción es una salida propia y no una condición del hecho imponible: el art. 4 presume el título lucrativo y el sujeto pasivo sigue siendo el del art. 5.b), así que `presumption_of_lucrative_transmission` se publica aparte de `taxpayer_kind`.",
+      "adr": "012"
+    },
+    {
+      "article": "4.2",
+      "summary": "La excepción «a menos que se pruebe la previa existencia de bienes o medios suficientes del menor para realizarla y su aplicación a este fin» se aplica como condición explícita sobre el hecho probado (if-then-else), sin negar la condición de la regla general ni silenciar ningún conflicto.",
+      "adr": null
+    },
+    {
+      "article": "4.2",
+      "summary": "El sujeto pasivo de la presunción del art. 4.2 es el descendiente menor («a favor de éstos»): `taxpayer_kind` se define con `label`/`exception` encadenados, la regla del art. 5.b) como general y la del art. 4.2 como su excepción, nunca como hermana.",
+      "adr": "003"
+    },
+    {
+      "article": "4.2",
+      "summary": "`presumed_taxable_base` es `optional of money` y devuelve `Absent` cuando no se cumple ninguna presunción, en lugar de un `$0` que afirmaría una presunción de base nula; con presunción devuelve el valor de los bienes o derechos transmitidos.",
+      "adr": "012"
+    },
+    {
+      "article": "4.2",
+      "summary": "El valor transmitido no se acota a `$0`: el art. 4.2 no lo manda y el módulo conserva el signo, de modo que un importe negativo se publica tal cual y se documenta como dato fuera de dominio del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "4.3",
+      "summary": "El trámite de audiencia se publica como `presumption_duly_communicated` y no condiciona la cuota: sin presunción no hay nada que poner en conocimiento y la salida es `true`, porque el precepto se refiere a «las presunciones a que se refieren los números anteriores».",
+      "adr": "012"
+    },
+    {
+      "article": "25",
+      "summary": "El plazo de prescripción no se computa: el art. 25 se remite a los arts. 64 y siguientes de la Ley General Tributaria, que no está fijada en sources/, así que el hecho entra ya valorado en `related_party_wealth_increase_within_prescription`.",
+      "adr": "012"
+    },
+    {
+      "article": "4.2",
+      "summary": "No hay aritmética sobre `money`: el único importe es el valor transmitido, que llega ya calculado desde IsdDonationAssetValue.asset_value (W5-ISD-03) y se reenvía sin operación, de modo que el redondeo único no tiene nada que decidir aquí.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.1",
+      "summary": "El art. 4.1 presume la transmisión lucrativa pero no fija un importe propio («el incremento patrimonial correspondiente»), mientras que la nota del backlog ata `presumed_taxable_base` al «valor de los bienes o derechos transmitidos» del art. 4.2. Se ha resuelto publicando el valor transmitido cuando se cumple cualquiera de las dos presunciones, para no dejar sin cuantificar una presunción del apartado 1 que el llamador sí puede valorar; si el Planner quiere que el apartado 1 devuelva `Absent`, es un cambio de una línea en `presumed_taxable_base` y de sus casos, y conviene fijarlo en el ADR de la oleada.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/isd/tests/test_isd_donation_taxpayer.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 20
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/isd/tests/test_isd_donation_taxpayer.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 256.02
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_donation_taxpayer.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.35
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 8
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-02 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.37
+    }
+  ]
+}
