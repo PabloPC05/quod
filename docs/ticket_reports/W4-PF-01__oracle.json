@@ -1,0 +1,111 @@
+{
+  "ticket_id": "W4-PF-01",
+  "role": "oracle",
+  "module": "Pf_objective_estimation_installment",
+  "thresholds_verified": [
+    "4 %",
+    "3 %",
+    "2 %",
+    "$9,000.00",
+    "$10,000.00",
+    "$11,000.00",
+    "$12,000.00",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "110.1.b), párrafos primero y segundo",
+      "summary": "Los tres porcentajes se prueban como valores exactos por el número de personas asalariadas: 0 → 2 por ciento (Test_W4PF01_No_Workers_Two_Percent, $10,000.00 × 2 % = $200.00), 1 → 3 por ciento (Test_W4PF01_One_Worker_Three_Percent, $300.00) y 2 o más → 4 por ciento (Test_W4PF01_Two_Workers_Four_Percent, $400.00; Test_W4PF01_Ten_Workers_Four_Percent repite el 4 por ciento con diez personas porque el texto no fija ningún tramo por encima de dos).",
+      "adr": null
+    },
+    {
+      "article": "110.1.b), párrafo tercero",
+      "summary": "La regla del párrafo tercero («no pudiera determinarse ningún dato-base … el 2 por ciento del volumen de ventas o ingresos del trimestre») prevalece sobre el porcentaje por personal asalariado y cambia la base: con dos personas asalariadas, dato-base ausente y volumen de $5,000.00 el pago esperado es $100.00 y no los $400.00 que daría el 4 por ciento sobre el rendimiento neto (Test_W4PF01_No_Data_Base_Two_Workers). Es una excepción del propio precepto, no una negación de la regla general.",
+      "adr": null
+    },
+    {
+      "article": "110.2",
+      "summary": "La reducción «en un 60 por ciento» deja el 40 por ciento del tipo y se compone en decimal antes de tocar la base: 4 % × 40 % = 1,6 % → $10,000.00 × 1,6 % = $160.00 (Test_W4PF01_Ceuta_Four_Percent_Reduced); 2 % × 40 % = 0,8 % → $80.00 (Test_W4PF01_Ceuta_Two_Percent_Reduced). El 2 por ciento del párrafo tercero es también «un porcentaje del apartado anterior» y se reduce igual (Test_W4PF01_Ceuta_No_Data_Base_Reduced, $5,000.00 × 0,8 % = $40.00). Con dos operaciones encadenadas (4 % × 40 %) el producto va en decimal y hay una sola conversión al céntimo al final.",
+      "adr": "003"
+    },
+    {
+      "article": "110.4",
+      "summary": "«Porcentajes superiores a los indicados» es un máximo entre el tipo legal y el voluntario, no una sustitución: 6 % sobre el 4 por ciento da $600.00; un 4 por ciento igual se queda en $400.00; un 1 por ciento inferior no rebaja el legal y el pago sigue siendo $400.00 (Test_W4PF01_Voluntary_Six_Percent_Above, _Four_Percent_Equal, _One_Percent_Below).",
+      "adr": null
+    },
+    {
+      "article": "110.3.b).1.º",
+      "summary": "Las retenciones del trimestre se deducen de la cantidad resultante con dos topes del propio precepto: nunca más que esa cantidad (Test_W4PF01_Retentions_Equal_Amount: $400.00 − $400.00 = $0.00) y el exceso se publica para arrastrarlo (Test_W4PF01_Retentions_One_Cent_Above: $0.01; Test_W4PF01_Retentions_Far_Above: $600.00). Con retenciones de $150.00 el pago es $250.00 y con $0.01 de $399.99.",
+      "adr": null
+    },
+    {
+      "article": "110.3.c)",
+      "summary": "El cuadro se lee con los literales del BOE y el límite pertenece al tramo inferior («Igual o inferior a 9.000» incluye $9,000.00; la fila siguiente empieza en $9,000.01): $9,000.00 → 100 y $9,000.01 → 75, y lo mismo en 10.000, 11.000 y 12.000. Por encima de $12,000.00 no hay minoración ($12,000.01 → $400.00) porque el supuesto de hecho es «igual o inferior a 12.000 euros». Son los quince casos de §8 del fichero de tests.",
+      "adr": "003"
+    },
+    {
+      "article": "110.3.c), párrafo segundo",
+      "summary": "La minoración se mide contra «la cantidad resultante por aplicación de lo dispuesto en los apartados anteriores y en las letras a) y b) de este apartado», es decir después de las retenciones: con $400.00 de cuota y $350.00 de retenciones solo quedan $50.00, se deducen $50.00 y se arrastran $50.00 (Test_W4PF01_Minoracion_After_Retentions); con $20.00 de cuota y $100.00 de minoración se deducen $20.00 y se arrastran $80.00 (Test_W4PF01_Minoracion_Exceeds_Amount).",
+      "adr": null
+    },
+    {
+      "article": "111.1, párrafo segundo",
+      "summary": "El importe a ingresar tiene suelo en $0.00: un rendimiento neto de -$1,000.00 al 4 por ciento da -$40.00 de cantidad resultante y el pago esperado es $0.00, con declaración negativa; lo mismo con volumen de ventas de -$500.00 sin dato-base (Test_W4PF01_Negative_Net_Income y Test_W4PF01_Negative_Volume). El umbral $0 del backlog se prueba en $0.00 y $0.01 en la base (Test_W4PF01_Base_Zero, _Base_One_Cent) y en el volumen (Test_W4PF01_No_Data_Base_Volume_Zero, _One_Cent).",
+      "adr": null
+    },
+    {
+      "article": "110.1.b), 110.2 y 110.4",
+      "summary": "El redondeo es único: el porcentaje se arrastra en decimal y se aplica una sola vez sobre la base, con una única conversión al céntimo. El caso Test_W4PF01_Rounding_Half_Up ($1,000.50 × 3 % = $30.015 → $30.02) es un empate exacto que las dos convenciones habituales resuelven igual, de modo que no depende del backend.",
+      "adr": "003"
+    },
+    {
+      "article": "110.3.c), cuadro",
+      "summary": "El cuadro no es una escala con columna de «cuota íntegra»: son cuatro importes fijos (100, 75, 50, 25) cerrados por las dos columnas del texto. La comprobación de coherencia del fichero es que los tramos son contiguos sin hueco ni solape (9.000 | 9.000,01-10.000 | 10.000,01-11.000 | 11.000,01-12.000), que los importes decrecen y que no hay minoración por encima de 12.000.",
+      "adr": "003"
+    },
+    {
+      "article": "110.3.b).1.º y 110.3.c)",
+      "summary": "Las deducciones de las letras b) y c) se encadenan en ese orden y cada una lleva su propio exceso publicado (retentions_excess_carried_forward y prior_year_minoracion_carried_forward): el texto de la letra c) remite expresamente a las letras a) y b) del mismo apartado, de modo que no son alternativas. Todos los casos dejan las dos salidas afirmadas.",
+      "adr": null
+    },
+    {
+      "article": "110",
+      "summary": "Ningún caso usa `not` sobre una condición ajena: la única regla que desplaza a otra es la del párrafo tercero del art. 110.1.b) y se prueba por el resultado observable (base y tipo), sin exigir cómo se etiqueta internamente. El fichero no prueba la cadena de excepciones del art. 109.2 porque no pertenece a este ticket (ADR 017 §2 la sitúa en W1-18).",
+      "adr": "017"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "110.2 y 110.4",
+      "summary": "La spec congelada ordena los internos como statutory_percentage → percentage_after_ceuta_or_melilla_reduction → applicable_percentage, lo que compone el máximo del art. 110.4 sobre el tipo ya reducido; W1-18 (QuarterlyInstallmentsMod130) lo compone al revés (máximo primero y reducción después). Las dos lecturas solo discrepan cuando el porcentaje voluntario queda entre el tipo reducido y el tipo legal (4 % legal con Ceuta y Melilla, voluntario del 3 por ciento: 3 por ciento frente a 1,6 por ciento). Ningún test de este fichero fija un valor que dependa de esa elección —el caso con las dos entradas activas usa un voluntario del 1 por ciento, que las dos lecturas resuelven en 1,6 por ciento—, pero el ticket debe decidir cuál manda para que la auditoría no encuentre dos criterios en el mismo modelo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "110.1.b), párrafo tercero, primera frase",
+      "summary": "El párrafo tercero regula dos supuestos distintos: que falte alguno de los datos-base (se toma el del año inmediato anterior) y que no pueda determinarse ninguno (2 por ciento del volumen). La spec solo tiene objective_estimation_data_base_available, que cubre el segundo; el primero queda como decisión del llamador, que debe entregar objective_estimation_net_income ya calculado con los datos-base del año anterior. No se prueba ningún caso de dato-base parcial porque la interfaz no lo distingue, y conviene que el llamador lo documente.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-PF-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
