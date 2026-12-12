@@ -1,0 +1,119 @@
+{
+  "ticket_id": "W2-BI-22",
+  "role": "oracle",
+  "module": "Bizkaia_protected_assets_and_rent_deductions",
+  "thresholds_verified": [
+    "art. 85.1: deducción del 30 por 100 probada con 1.000,00 de aportación (300,00), frente al 20 % y al 35 % del art. 86",
+    "art. 85.1: límite anual máximo de 3.000 euros en 2.999,99 (u-0,01, aportación 9.999,97), 3.000,00 (u, aportación 10.000,00) y 3.000,01 antes del tope (u+0,01, aportación 10.000,03), acotado",
+    "art. 86.1: límite de deducción de 1.600 euros en 1.599,99 (alquiler 7.999,95), 1.600,00 (alquiler 8.000,00) y 1.600,01 antes del tope (alquiler 8.000,05), acotado",
+    "art. 86.2: límite de deducción de 2.800 euros en 2.799,99 (alquiler 7.999,97), 2.800,00 (alquiler 8.000,00) y 2.800,01 antes del tope (alquiler 8.000,03), acotado",
+    "art. 86.8: base liquidable general y del ahorro de 68.000,00 en 67.999,99, 68.000,00 y 68.000,01, cada base por separado",
+    "art. 86.2.c): umbral de 36 años probado en 35 (cumple, 35 %), 36 (no cumple, 20 %) y 37 años",
+    "art. 86.2.d): grado igual o superior al 65 % probado con AtLeast65 (cumple), Between33And65 y None (no cumplen)",
+    "art. 85.1 y art. 86.1: cero y un céntimo en las dos deducciones ($0.00 y $0.01 de entrada)"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "85.1",
+      "summary": "La deducción es min(30 % × aportaciones, 3.000 euros): el tope del art. 85.1 se aplica al importe de la deducción y no a la base, de modo que la aportación no se acota y con 20.000 euros de aportación se publican 3.000,00. Toda la cadena va en decimal con una sola conversión a money.",
+      "adr": "003"
+    },
+    {
+      "article": "85",
+      "summary": "El tope de 3.000 euros no se prorratea ni se multiplica: la metadata recibe un solo importe de aportaciones y un solo tope, como el artículo, que lo fija por contribuyente aportante.",
+      "adr": null
+    },
+    {
+      "article": "86.1 y 86.2",
+      "summary": "El art. 86.1 excluye a los colectivos del apartado 2, que pasan al 35 % con 2.800 euros de límite. Es la única prelación de los dos artículos y se prueba aislada con el mismo alquiler (8.000,00): 1.600,00 en el tramo general y 2.800,00 en el incrementado.",
+      "adr": null
+    },
+    {
+      "article": "86.2",
+      "summary": "Las letras a) a e) del apartado 2 son alternativas: pertenece al tramo incrementado quien cumpla cualquiera de ellas. La interfaz congelada expresa tres canales y este fichero los combina con or (el booleano para las letras a), b) y e); la edad inferior a 36 para la c), que es justo el umbral de la letra; y el grado igual o superior al 65 % para la d)).",
+      "adr": null
+    },
+    {
+      "article": "86.3",
+      "summary": "La base de la deducción es max(cantidades satisfechas − subvenciones exentas, 0), sin redondeo intermedio; la subvención se resta antes de aplicar el porcentaje y antes del reparto del art. 86.6.",
+      "adr": "003"
+    },
+    {
+      "article": "86.6",
+      "summary": "Se congela la lectura de D-15: el coeficiente se aplica a las cantidades satisfechas y cada contribuyente acota después con su límite íntegro. Con 20.000 euros al 50 % la deducción es 1.600,00 y no 800,00; el mismo contraste en el tramo del 35 % da 2.800,00 frente a 1.400,00.",
+      "adr": null
+    },
+    {
+      "article": "86.6",
+      "summary": "El coeficiente que prorratea se acota en [0, 1] antes de multiplicar: 1,50 se aplica como 1 (800,00 sobre 4.000 euros) y 0,00 deja la deducción en cero.",
+      "adr": "003"
+    },
+    {
+      "article": "86.8",
+      "summary": "El requisito se aplica a cada base por separado con <= 68.000 euros y no a su suma: 40.000 de base general más 40.000 de base del ahorro conservan la deducción, y 68.000,01 en cualquiera de las dos la deja en cero.",
+      "adr": null
+    },
+    {
+      "article": "85 y 86",
+      "summary": "Las dos deducciones tienen suelo en 0: una aportación o unas cantidades satisfechas negativas, y una base negativa por subvención superior al alquiler, publican 0,00 y no un importe que sume a la cuota.",
+      "adr": "003"
+    },
+    {
+      "article": "85 y 86",
+      "summary": "No hay escala autonómica en los arts. 85 y 86: son deducciones en cuota con importe fijo, sin tramos ni columna de cuota íntegra que cuadrar, y el table_verification del backlog no cita ningún cuadro para estos dos artículos.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "86.2",
+      "summary": "La catala-metadata congelada recibe tres canales del apartado 2 (belongs_to_an_increased_percentage_collective, taxpayer_age y disability_level) sin declarar cómo se combinan. Este fichero aplica la lectura literal —letras alternativas, luego or— y prueba cada canal en solitario: si el módulo se queda con el booleano, fallan Rent_Age_Thirty_Five y Rent_Disability_At_Least_65; si los combina con and, falla además Rent_Collective_Flag_Only. Falta que la spec o el ADR del territorio escriban la combinación; el texto legal no admite otra lectura que la disyunción, así que la duda es de contrato del llamador y no una contradicción con la Norma Foral.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "85.2",
+      "summary": "El art. 85.2 limita la deducción a las personas con parentesco hasta el cuarto grado, cónyuge o pareja de hecho, tutela, acogimiento o curatela, y su último párrafo excluye las aportaciones de la propia persona titular del patrimonio protegido. La metadata solo recibe contributions_to_protected_assets: sin campo para el vínculo ni para quién aportó, el oráculo no puede probar ni el requisito ni la exclusión. Es una precondición del llamador (ADR 003 §4.4) y este fichero no la prueba; si el Planner quiere cubrirla, hace falta una entrada nueva en la catala-metadata.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "86.7",
+      "summary": "La asimilación de los cánones o rentas sociales de cooperativas y asociaciones sin ánimo de lucro (con sus exclusiones por opción de compra, servicios hoteleros y Disposición adicional tercera de la Ley 3/2015) es una calificación del hecho que no tiene entrada: la metadata recibe un único importe de cantidades satisfechas. Queda como precondición del llamador y este fichero no la prueba.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "86.3 y 86.6",
+      "summary": "El texto no dice si la subvención del art. 86.3 se resta antes o después del coeficiente de reparto del art. 86.6. Este fichero resta primero (el art. 86.3 habla de «las cantidades satisfechas» y el 86.6 reparte «la deducción») y evita que ningún caso dependa de la elección: cuando el coeficiente no es 1 las subvenciones son cero y viceversa. No cambia ningún resultado de los cuarenta y cuatro casos.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "85.1 y 86",
+      "summary": "Un coeficiente, una subvención o una base liquidable negativos son datos imposibles del llamador y el texto no dice qué hacer con ellos; este fichero no los afirma. Solo se afirma el suelo en 0 de las dos deducciones y la acotación del coeficiente en [0, 1], que sí tienen respaldo en ADR 003 §4.1 y §3.e.2.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.23
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-22 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
