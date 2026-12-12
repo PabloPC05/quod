@@ -128,13 +128,14 @@ redefinen: se reutilizan tal cual. `accrual_date` reutiliza el término de `Fisc
 
 | Término BOE | Identificador Catala | Tipo | Artículo |
 | :--- | :--- | :--- | :--- |
-| Clase de gasto por provisión u otro gasto del art. 14 | `LisProvisionClass` | `enumeration` de 8 constructores | Art. 14.1 a 14.6 |
+| Clase de gasto por provisión u otro gasto del art. 14 | `LisProvisionClass` | `enumeration` de 9 constructores | Art. 14.1 a 14.6 |
 | Deducción de los gastos por provisiones | `LisProvisionDeduction` | `scope` | Art. 14.1 a 14.6 |
 | Límite de la provisión por garantías de reparación y revisión | `LisWarrantyProvisionLimit` | `scope` | Art. 14.9 |
 | Importe de la dotación del período | `provision_expense_amount` | `money` | Art. 14.1 |
 | Clase del gasto por provisión (entrada) | `provision_class` | `LisProvisionClass` | Art. 14.1 a 14.6 |
-| Contribuciones que cumplen los requisitos del art. 14.2 | `contributions_meet_article_14_2_requirements` | `boolean` | Art. 14.2, números 1.º a 3.º |
+| Contribuciones que cumplen los requisitos del art. 14.2 | `contributions_meet_article_14_2_requirements` | `boolean` | Art. 14.2, números 1.º a 3.º (y contribuciones de promotor y de planes de previsión social empresarial, que no los exigen) |
 | Plan medioambiental aceptado por la Administración tributaria | `environmental_plan_approved_by_tax_administration` | `boolean` | Art. 14.4 |
+| Reestructuración referida a obligaciones legales o contractuales, no meramente tácitas | `restructuring_refers_to_legal_or_contractual_obligations` | `boolean` | Art. 14.3.c) |
 | Instrumentos de patrimonio entregados a los empleados | `equity_instruments_delivered_to_employees` | `boolean` | Art. 14.6 |
 | El gasto por provisión es deducible en el período | `provision_is_deductible` | `boolean` | Art. 14.1 a 14.6 |
 | Gasto por provisión deducible | `deductible_provision_expense` | `money` | Art. 14.1 a 14.6 |
@@ -148,7 +149,10 @@ redefinen: se reutilizan tal cual. `accrual_date` reutiliza el término de `Fisc
 Constructores: `PensionPlanContingencyProvision` (art. 14.1), `LongTermEmployeeBenefit` (14.2),
 `ImplicitOrTacitObligationProvision` (14.3.a), `OnerousContractProvision` (14.3.b),
 `RestructuringProvision` (14.3.c), `SalesReturnRiskProvision` (14.3.d),
-`CashSettledShareBasedPaymentExpense` (14.3.e) y `EnvironmentalActionExpense` (14.4).
+`CashSettledShareBasedPaymentExpense` (14.3.e), `EquitySettledShareBasedPaymentExpense` (14.6) y
+`EnvironmentalActionExpense` (14.4). Las dos clases de pagos basados en instrumentos de patrimonio
+son gastos distintos, no dos lecturas del mismo: en efectivo (no deducible, art. 14.3.e) y
+mediante la entrega de los instrumentos (deducible cuando se produzca la entrega, art. 14.6).
 
 ## W4-IS-03 — `Lis_non_deductible_expenses` (art. 15)
 
