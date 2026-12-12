@@ -61,17 +61,22 @@
     },
     {
       "article": "27.2, letra a)",
-      "summary": "El plazo de seis meses «a contar desde el día siguiente» a la notificación se computa con add_round_down(notice, 6 month), que es el último día del plazo (ADR 003 §2.1 y §2.2): notificado el 2025-12-31 vence el 2026-06-30, y presentar ese día está dentro (Test_W6LGT02_Waiver_Six_Months_Exactly) mientras que el 2026-07-01 queda fuera (_Plus_One_Day). Frontera reproducida con 29 de febrero y con 31 de enero.",
+      "summary": "El plazo de seis meses «a contar desde el día siguiente» a la notificación se computa con add_round_down(notice, 6 month), que es el último día del plazo (ADR 003 §2.1 y §2.2; ADR 018 §9): notificado el 2025-12-31 vence el 2026-06-30, y presentar ese día está dentro (Test_W6LGT02_Waiver_Six_Months_Exactly) mientras que el 2026-07-01 queda fuera (_Plus_One_Day). Frontera reproducida con 29 de febrero y con 31 de enero.",
       "adr": "003"
     },
     {
       "article": "27.5, párrafo primero",
-      "summary": "La reducción es (recargo ingresado en plazo Y deuda ingresada en plazo) O aplazamiento o fraccionamiento con garantía de aval o certificado de seguro de caución: las tres condiciones concurrentes no acumulan reducción (Test_W6LGT02_Reduction_All_Three: 25 por ciento una sola vez). La segunda vía funciona sin ninguno de los dos ingresos previos (Test_W6LGT02_Reduction_Instalment_With_Guarantee).",
+      "summary": "La reducción del 25 por ciento exige el ingreso del recargo en el plazo del art. 62.2 abierto con la notificación de la liquidación «de dicho recargo» Y, además, el ingreso de la deuda tributaria al presentar o en su plazo del art. 62.2 O BIEN el cumplimiento de un aplazamiento o fraccionamiento de «dicha deuda» con garantía de aval o certificado de seguro de caución: es `A y (B o C)`, no `(A y B) o C`. La alternativa final se refiere a la deuda, junto al «al tiempo de su presentación o en el plazo del apartado 2 del artículo 62» que ya agota los tiempos de esa misma deuda, y el párrafo segundo exige la devolución de la reducción cuando faltan «los ingresos» en plural, «incluidos los correspondientes al acuerdo de aplazamiento». Si el aplazamiento dispensara del ingreso del recargo, el recargo quedaría sin ingresar y la reducción se conservaría igualmente. Casos: Test_W6LGT02_Reduction_Both_Payments (250.00 / 750.00), Test_W6LGT02_Reduction_Instalment_With_Guarantee (recargo ingresado + aplazamiento garantizado: 250.00 / 750.00), Test_W6LGT02_Reduction_Instalment_Without_Surcharge_Payment (solo aplazamiento garantizado: la reducción no procede, 0.00 / 1,000.00) y Test_W6LGT02_Reduction_All_Three (las tres a la vez no acumulan: 25 por ciento una sola vez).",
+      "adr": null
+    },
+    {
+      "article": "27.5, párrafo primero",
+      "summary": "El aplazamiento del art. 27.5 no es un booleano libre: el texto exige que la Administración lo haya concedido «con garantía de aval o certificado de seguro de caución» y que el obligado lo hubiera solicitado «al tiempo de presentar la autoliquidación extemporánea o con anterioridad a la finalización del plazo del apartado 2 del artículo 62». Esas dos condiciones entran en el hecho del llamador (instalment_granted_with_guarantee), que este fichero supone concurrente en los cuatro casos que lo usan.",
       "adr": null
     },
     {
       "article": "27.5, párrafos primero y segundo",
-      "summary": "La reducción es el producto único 25% × recargo y el importe reducido es la RESTA de dos importes legales, no un segundo producto del 75 por ciento (ADR 003 §3.c.2 y §3.d). Casos: 1,234.57 × 25% = 308.6425 → 308.64 y 1,234.57 − 308.64 = 925.93; 33.33 × 25% = 8.3325 → 8.33 y 33.33 − 8.33 = 25.00. Si no se realizan los ingresos en plazo, el párrafo segundo exige la reducción y el recargo queda íntegro: reducción 0.00 y recargo reducido = recargo (tres casos, uno por cada requisito incumplido).",
+      "summary": "La reducción es el producto único 25% × recargo y el importe reducido es la RESTA de dos importes legales, no un segundo producto del 75 por ciento (ADR 003 §3.c.2 y §3.d). Casos: 1,234.57 × 25% = 308.6425 → 308.64 y 1,234.57 − 308.64 = 925.93; 33.33 × 25% = 8.3325 → 8.33 y 33.33 − 8.33 = 25.00. Si no se realizan los ingresos en plazo, el párrafo segundo exige la reducción y el recargo queda íntegro: reducción 0.00 y recargo reducido = recargo (cuatro casos, uno por cada requisito incumplido).",
       "adr": "003"
     },
     {
@@ -81,6 +86,12 @@
     }
   ],
   "open_doubts": [
+    {
+      "article": "27.5, párrafo primero",
+      "summary": "Alcance del «o» final del art. 27.5. La lectura conjuntiva `recargo ingresado y (deuda ingresada o aplazamiento garantizado)` es la que aplican el fichero y el módulo, y es la que sostienen el referente «de dicha deuda» y el plural «los ingresos ... incluidos los correspondientes al acuerdo de aplazamiento» del párrafo segundo; la lectura disyuntiva `(recargo y deuda) o aplazamiento garantizado` también es gramaticalmente posible y cambiaría tres importes (250.00 y 750.00 pasarían a 0.00 y 1,000.00). La primera verificación ciega marcó justamente esos tres casos porque este fichero aplicaba la lectura disyuntiva: el error era del Oracle y está corregido en esta entrega (Test_W6LGT02_Reduction_Instalment_With_Guarantee, _Instalment_100 y _Rounds_Down_0_05 pasan a exigir el ingreso del recargo, y se añade Test_W6LGT02_Reduction_Instalment_Without_Surcharge_Payment para fijar la consecuencia de no ingresarlo). Queda como recomendación documental, no como bloqueo: ningún ADR fija la lectura y conviene congelarla en el ADR 018.",
+      "severity": "media",
+      "needs_adr": false
+    },
     {
       "article": "27.1 y 27.3",
       "summary": "La catala-metadata congelada declara enforcement_period_surcharges_also_chargeable sin decir si presupone que el recargo del art. 27 se exige. Este fichero fija la lectura literal del 27.3 (la exigencia simultánea se anuncia sobre «la liquidación ... derivada de la presentación extemporánea según lo dispuesto en el apartado anterior»), así que devuelve false cuando no hay recargo del 27 o cuando hubo ingreso o solicitud al presentar (Test_W6LGT02_Applicability_Prior_Requirement_Unpaid y _On_Time_Unpaid). Si el módulo publica solo la negación de paid_or_requested_deferral_at_presentation, los dos casos discrepan en el output; la duda se cierra diciendo si el booleano publica la compatibilidad del recargo o la del período ejecutivo en abstracto.",
@@ -94,9 +105,9 @@
       "needs_adr": false
     },
     {
-      "article": "27.2, párrafo tercero",
-      "summary": "«Una vez transcurridos 12 meses desde el término del plazo» admite dos lecturas: (a) el aniversario es el último día del plazo, de modo que el 15 por ciento entra el día después (lectura de este fichero, apoyada en la fila del ADR 003 §2.1 «período transcurrido superior al año» → G > add_round_down(F, 1 year)); (b) los 12 meses están transcurridos ya en el aniversario, de modo que el 15 por ciento entraría ese mismo día. Los tres casos de la frontera discriminan: en el aniversario este fichero espera 0.13 (escala con 12 meses completos) y no 0.15.",
-      "severity": "media",
+      "article": "27.2, párrafo primero",
+      "summary": "`complete_months_of_delay` (dato del llamador) y las dos fechas pueden contradecirse: el llamador puede enviar 13 meses completos con una presentación anterior al aniversario, o 12 meses con una presentación posterior. El único desacuerdo que el fichero resuelve es el de la rama del 15 por ciento (manda la fecha, ADR 018 §7); para el resto de la escala no hay caso discordante y el fichero no prueba ninguna prioridad. Si el módulo impone una prioridad, la spec debería declararla.",
+      "severity": "baja",
       "needs_adr": false
     },
     {
@@ -120,14 +131,14 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
       "status": "ok",
       "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 2.06
+      "duration_seconds": 0.57
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-02 --role oracle",
@@ -140,8 +151,13 @@
       "duration_seconds": null
     },
     {
-      "command": "clerk test (no ejecutado: no es criterio de entrega del Oracle y el módulo es un esqueleto sin lógica; el cruce lo hace la auditoría streaming, AGENTS.md §5.5)",
-      "status": "skipped",
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 79.14
+    },
+    {
+      "command": "worktree temporal con la rama wave-2c/W6-LGT-02/coder y clerk test --backend python|ocaml|c solo del fichero del Oracle: diagnóstico para enumerar qué casos divergían en la verificación ciega; ningún valor esperado se tomó de la salida. Los 14 fallos iniciales eran los tres casos de la lectura disyuntiva del art. 27.5 y, tras corregirlos, 64/64 en los tres backends (el backend java no está instalado: javac ausente)",
+      "status": "ok",
       "duration_seconds": null
     }
   ]

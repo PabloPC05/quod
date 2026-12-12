@@ -940,29 +940,37 @@ La estructura del párrafo primero del art. 27.5 es una conjunción con una alte
    **o** ingreso en los plazos del acuerdo de aplazamiento o fraccionamiento concedido con garantía de
    aval o certificado de seguro de caución —`instalment_granted_with_guarantee`—.
 
-Es decir: `(recargo ingresado en plazo y deuda ingresada en plazo) o aplazamiento garantizado`. Las
-tres condiciones a la vez cumplen la reducción, que se aplica una sola vez. El párrafo segundo explica
-por qué el output publica también `reduction_requirements_met`: si no se realizan los ingresos en
-plazo, «el importe de la reducción practicada ... se exigirá sin más requisito que la notificación al
-interesado», así que un requisito incumplido devuelve el recargo íntegro (`$0.00` de reducción y el
-recargo completo como importe reducido).
+Es decir: `recargo ingresado en plazo y (deuda ingresada en plazo o aplazamiento garantizado)`. La
+alternativa final del párrafo **no** dispensa del primer ingreso: el «o ... de **dicha deuda**» se
+refiere a la deuda tributaria y sustituye solo la vía de ingreso de esa deuda —junto al «al tiempo de
+su presentación o en el plazo del apartado 2 del artículo 62», que ya agota los tiempos de la misma
+deuda—, y el párrafo segundo exige la reducción cuando no se han realizado «**los ingresos**» en
+plural, «incluidos los correspondientes al acuerdo de aplazamiento o fraccionamiento», en los plazos
+previstos. Si el aplazamiento garantizado dispensara del ingreso del recargo, el recargo quedaría sin
+ingresar y la reducción se conservaría igualmente, que es justo lo que la reducción no puede premiar.
+Las tres condiciones a la vez cumplen la reducción, que se aplica una sola vez. El párrafo
+segundo explica por qué el output publica también `reduction_requirements_met`: si no se realizan los
+ingresos en plazo, «el importe de la reducción practicada ... se exigirá sin más requisito que la
+notificación al interesado», así que un requisito incumplido devuelve el recargo íntegro (`$0.00` de
+reducción y el recargo completo como importe reducido).
 
 Cálculo a mano (un solo producto del 25 por ciento y una resta de dos importes legales):
 
 | Caso | Recargo | Requisitos | `25% × recargo` exacto | Reducción | Recargo reducido |
 | :--- | ---: | :--- | ---: | ---: | ---: |
 | `Reduction_Both_Payments` | `$1,000.00` | `true`, `true`, `false` | `250.00` | `$250.00` | `$750.00` |
-| `Reduction_Instalment_With_Guarantee` | `$1,000.00` | `false`, `false`, `true` | `250.00` | `$250.00` | `$750.00` |
+| `Reduction_Instalment_With_Guarantee` | `$1,000.00` | `true`, `false`, `true` | `250.00` | `$250.00` | `$750.00` |
 | `Reduction_All_Three` | `$1,000.00` | `true`, `true`, `true` | `250.00` | `$250.00` | `$750.00` |
-| `Reduction_Instalment_100` | `$100.00` | `false`, `false`, `true` | `25.00` | `$25.00` | `$75.00` |
+| `Reduction_Instalment_100` | `$100.00` | `true`, `false`, `true` | `25.00` | `$25.00` | `$75.00` |
 | `Reduction_500` | `$500.00` | `true`, `true`, `false` | `125.00` | `$125.00` | `$375.00` |
 | `Reduction_No_Requirement_No_Payment` | `$1,000.00` | `false`, `false`, `false` | `0.00` | `$0.00` | `$1,000.00` |
 | `Reduction_Surcharge_Unpaid` | `$1,000.00` | `false`, `true`, `false` | `0.00` | `$0.00` | `$1,000.00` |
 | `Reduction_Tax_Debt_Unpaid` | `$1,000.00` | `true`, `false`, `false` | `0.00` | `$0.00` | `$1,000.00` |
+| `Reduction_Instalment_Without_Surcharge_Payment` | `$1,000.00` | `false`, `false`, `true` | `0.00` | `$0.00` | `$1,000.00` |
 | `Reduction_Rounds_1234_57` | `$1,234.57` | `true`, `true`, `false` | `308.6425` | `$308.64` | `$925.93` |
 | `Reduction_Rounds_33_33` | `$33.33` | `true`, `true`, `false` | `8.3325` | `$8.33` | `$25.00` |
 | `Reduction_Rounds_Up_0_03` | `$0.03` | `true`, `true`, `false` | `0.0075` | `$0.01` | `$0.02` |
-| `Reduction_Rounds_Down_0_05` | `$0.05` | `false`, `false`, `true` | `0.0125` | `$0.01` | `$0.04` |
+| `Reduction_Rounds_Down_0_05` | `$0.05` | `true`, `false`, `true` | `0.0125` | `$0.01` | `$0.04` |
 | `Reduction_One_Cent` | `$0.01` | `true`, `true`, `false` | `0.0025` | `$0.00` | `$0.01` |
 | `Reduction_Half_Cent` | `$0.02` | `true`, `true`, `false` | `0.005` | `$0.01` | `$0.01` |
 | `Reduction_Zero_Surcharge` | `$0.00` | `true`, `true`, `false` | `0.00` | `$0.00` | `$0.00` |
@@ -991,15 +999,34 @@ declaration scope Test_W6LGT02_Reduction_Instalment_With_Guarantee:
   output result scope Lgt_late_filing_surcharge.LgtLateFilingSurchargeReduction
 
 scope Test_W6LGT02_Reduction_Instalment_With_Guarantee:
-  # Art. 27.5, segunda vía: aplazamiento o fraccionamiento con garantía de aval o seguro de caución
-  # cumplido en sus plazos, sin ingreso previo del recargo ni de la deuda.
+  # Art. 27.5, segunda vía del segundo término: aplazamiento o fraccionamiento con garantía de aval o
+  # seguro de caución cumplido en sus plazos, que sustituye al ingreso de la deuda, con el recargo ya
+  # ingresado en el plazo del art. 62.2. 1,000.00 x 0.25 = 250.00 y 1,000.00 - 250.00 = 750.00.
   definition result.surcharge_amount equals $1,000.00
-  definition result.surcharge_paid_within_voluntary_period equals false
+  definition result.surcharge_paid_within_voluntary_period equals true
   definition result.tax_debt_paid_within_voluntary_period equals false
   definition result.instalment_granted_with_guarantee equals true
   assertion result.reduction_requirements_met = true
   assertion result.surcharge_reduction_amount = $250.00
   assertion result.reduced_surcharge_amount = $750.00
+
+#[test]
+declaration scope Test_W6LGT02_Reduction_Instalment_Without_Surcharge_Payment:
+  output result scope Lgt_late_filing_surcharge.LgtLateFilingSurchargeReduction
+
+scope Test_W6LGT02_Reduction_Instalment_Without_Surcharge_Payment:
+  # El aplazamiento garantizado de la deuda sustituye solo el ingreso de la deuda: el primer término
+  # del párrafo primero («el ingreso total del importe restante del recargo» en el plazo del art. 62.2
+  # abierto con la notificación de la liquidación de «dicho recargo») sigue sin cumplirse, y el
+  # párrafo segundo exige la reducción cuando faltan «los ingresos» en plural. Sin reducción:
+  # 0.00 de reducción y el recargo íntegro de 1,000.00.
+  definition result.surcharge_amount equals $1,000.00
+  definition result.surcharge_paid_within_voluntary_period equals false
+  definition result.tax_debt_paid_within_voluntary_period equals false
+  definition result.instalment_granted_with_guarantee equals true
+  assertion result.reduction_requirements_met = false
+  assertion result.surcharge_reduction_amount = $0.00
+  assertion result.reduced_surcharge_amount = $1,000.00
 
 #[test]
 declaration scope Test_W6LGT02_Reduction_All_Three:
@@ -1020,9 +1047,9 @@ declaration scope Test_W6LGT02_Reduction_Instalment_100:
   output result scope Lgt_late_filing_surcharge.LgtLateFilingSurchargeReduction
 
 scope Test_W6LGT02_Reduction_Instalment_100:
-  # 100.00 x 0.25 = 25.00 exactos por la vía del aplazamiento garantizado.
+  # 100.00 x 0.25 = 25.00 exactos por la vía del aplazamiento garantizado, con el recargo ingresado.
   definition result.surcharge_amount equals $100.00
-  definition result.surcharge_paid_within_voluntary_period equals false
+  definition result.surcharge_paid_within_voluntary_period equals true
   definition result.tax_debt_paid_within_voluntary_period equals false
   definition result.instalment_granted_with_guarantee equals true
   assertion result.reduction_requirements_met = true
@@ -1133,9 +1160,10 @@ declaration scope Test_W6LGT02_Reduction_Rounds_Down_0_05:
   output result scope Lgt_late_filing_surcharge.LgtLateFilingSurchargeReduction
 
 scope Test_W6LGT02_Reduction_Rounds_Down_0_05:
-  # 0.05 x 0.25 = 0.0125, menos de dos céntimos: la reducción es 0.01 y quedan 0.04.
+  # 0.05 x 0.25 = 0.0125, menos de dos céntimos: la reducción es 0.01 y quedan 0.04, por la vía del
+  # aplazamiento garantizado y con el recargo ingresado en plazo.
   definition result.surcharge_amount equals $0.05
-  definition result.surcharge_paid_within_voluntary_period equals false
+  definition result.surcharge_paid_within_voluntary_period equals true
   definition result.tax_debt_paid_within_voluntary_period equals false
   definition result.instalment_granted_with_guarantee equals true
   assertion result.reduction_requirements_met = true
