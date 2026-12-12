@@ -1,0 +1,102 @@
+{
+  "ticket_id": "B0-A",
+  "role": "auditor",
+  "module": "Capital_gains_rules",
+  "thresholds_verified": [
+    "$0",
+    "$99,999.99",
+    "$100,000.00",
+    "$100,000.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "37.1.b",
+      "summary": "La declaración de `CapitalGainOrLoss` del módulo es byte a byte el `planner_freeze.catala_metadata` de docs/bloque0_backlog.json y su SHA-256 es 2427d19a3c258a584243e96ca9bbc0145d379088e90d7534b385603549215933, el mismo que fija la spec: ni un campo añadido, retirado ni reordenado (verificado sin normalizar, extrayendo el bloque `catala-metadata` completo).",
+      "adr": null
+    },
+    {
+      "article": "37.1.b",
+      "summary": "La salida nueva cumple la semántica congelada: `Present content gross_transmission_value` solo con `is_transmission = true`, `transmission_title = Onerous` y `asset_kind = UnlistedSecurity`, con y sin `independent_parties_price_evidence`, y `Absent` en las cinco ramas restantes (valores admitidos, otros elementos, transmisión lucrativa y supuesto sin transmisión). El valor publicado es el bruto, es decir el mayor del importe real y del suelo, antes de restar los gastos y tributos del transmitente: Test_B0_Transmitter_Expenses_Not_Passed ($120,000.00 brutos frente a $118,000.00 netos) y su gemelo del Oracle lo fijan al céntimo.",
+      "adr": "010"
+    },
+    {
+      "article": "35.1.a",
+      "summary": "La salida no altera la ganancia del transmitente y el scope no la encadena: `acquirer_acquisition_amount` es un dato de salida y el llamador lo entrega como `acquisition_amount` del adquirente en su propio `CapitalGainOrLoss`. `capital_gain_or_loss` sigue saliendo de `transmission_value - acquisition_value` (art. 34.1.a) sin tocar la rama nueva, y los 37 casos lo confirman con el valor de ganancia intacto en todos.",
+      "adr": "010"
+    },
+    {
+      "article": "37.1.b",
+      "summary": "Sin atajos anti-conflicto: la rama nueva se modela con el par `label art_37_1_b_acquirer_acquisition_value` / `exception art_37_1_b_acquirer_not_applicable`, el mismo patrón que ya usan las ramas del art. 34.1.a/b, 35.2, 37.1.a y 37.1.b del módulo, y los dos nombres son los que exige la spec. Los bloques `catala` del módulo no contienen ni un `not ` ni un `!=`: ninguna condición negativa artificial silencia un `Conflict`.",
+      "adr": null
+    },
+    {
+      "article": "37.1.b",
+      "summary": "Texto legal literal: el párrafo quinto transcrito en src/lirpf/2026/capital_gains_rules.catala_en.md:97 es idéntico byte a byte a sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:1562, y los tres fragmentos entre comillas angulares del módulo son subcadenas literales del BOE (comprobado deshaciendo el corte de línea de los comentarios). `check_legal_text.py` cierra con 42 párrafos revisados y 0 avisos. La lista de «no modelados» pasa de «párrafo cuarto en adelante» a «los dos últimos párrafos de la letra», que es lo que dice el BOE: la letra b) tiene siete párrafos y, modelado el quinto, quedan fuera el sexto y el séptimo.",
+      "adr": null
+    },
+    {
+      "article": "37.1.b",
+      "summary": "Redondeo (ADR 003 §3.d): la salida nueva no introduce aritmética, solo republica un `internal` ya existente, así que no añade ningún redondeo. La única operación que se toca en la cadena sigue siendo `three_year_average_results / 20%` (una sola división sobre `money`, redondeo único y admisible por §3.c.2 porque la capitalización es ella misma la magnitud que la ley nombra); el caso del Oracle con $10,000.03 → $50,000.15 confirma que en céntimos el ×5 es exacto y que el céntimo llega entero al adquirente.",
+      "adr": "003"
+    },
+    {
+      "article": "37.1.b",
+      "summary": "Fronteras: los cuatro puntos `$0`, `$99,999.99`, `$100,000.00` y `$100,000.01` están en los dos ficheros de tests (Test_B0_Floor_Price_Zero/Below/At/Above del Coder y 3.1 a 3.4 del Oracle) sobre el suelo de control u = $100,000.00, y `negative_money` se cubre con promedio de resultados negativo en ambos (Test_B0_Negative_Average_Results y Test_Oracle_B0A_Negative_Average_Results). Contraste propio: reimplementadas las reglas de los arts. 34 a 37 en un modelo decimal independiente, las 74 aserciones (37 casos) de los dos ficheros coinciden con el valor deducido del texto (0 discrepancias).",
+      "adr": null
+    },
+    {
+      "article": "37.1.b",
+      "summary": "El caso que el Oracle dejó abierto (patrimonio neto y capitalización negativos a la vez) es determinable y no necesita cambio de código: el suelo solo actúa dentro de `Money.max of real_transmission_amount, transmission_value_floor`, de modo que un suelo negativo nunca rebaja el precio pactado sino que queda inerte. La máxima legal del párrafo tercero («no podrá ser inferior al mayor de los dos») se respeta tal cual.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "37.1.b",
+      "summary": "Cobertura de herramientas fuera del diff: `scripts/check_boundaries.py:64` (`BACKLOG_GLOB`) solo recorre `docs/WAVE*_BACKLOG.json`, así que `docs/bloque0_backlog.json` no lo valida ningún script (grep de `bloque0` en `scripts/`: cero referencias). Por eso el commit 7f7e90ad pudo congelar `boundary_thresholds` corruptos por una expansión de shell (`[\"/run/current-system/sw/bin/bash\", \"9,999.99\", \"00,000.00\", \"00,000.01\"]`) sin que nada fallara; solo los detectó el Oracle. Ya están corregidos en 2f8be1e4 (`docs/bloque0_backlog.json:35`) y aquí he verificado los cuatro puntos a mano, y el diff auditado no necesita ningún cambio: cerrar la duda exige ampliar el glob de `check_boundaries.py` a los backlogs de bloque, que es un cambio de herramienta, no de este ticket.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "37.1.b",
+      "summary": "El párrafo cuarto dice qué se computa como beneficio («los dividendos distribuidos y las asignaciones a reservas, excluidas las de regularización o de actualización de balances») y ni la spec congelada ni la descripción de `three_year_average_results` dicen si la entrada llega ya depurada así o como resultado contable del ejercicio. No cambia ningún resultado del scope —el módulo solo capitaliza el importe recibido—, pero conviene escribirlo en el contrato del llamador antes de que alguien pase el resultado contable sin depurar.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 - <<'PY' (comparación byte a byte de la declaración de `CapitalGainOrLoss` con planner_freeze.catala_metadata y SHA-256 de la cadena en UTF-8)",
+      "status": "ok",
+      "duration_seconds": 0.03
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2026/capital_gains_rules.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.94
+    },
+    {
+      "command": "python3 - <<'PY' (modelo decimal independiente de los arts. 34 a 37 contra las 74 aserciones de los dos ficheros de tests: 0 discrepancias) + búsqueda de `not `/`!=` en los bloques catala y de los cuatro puntos de frontera y de `-$` en los dos ficheros de tests",
+      "status": "ok",
+      "duration_seconds": 0.03
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret src/lirpf/tests/test_capital_gains_rules_b0.catala_en.md src/lirpf/tests/test_capital_gains_rules_b0_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
