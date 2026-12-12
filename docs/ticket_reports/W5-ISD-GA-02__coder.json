@@ -1,0 +1,126 @@
+{
+  "ticket_id": "W5-ISD-GA-02",
+  "role": "coder",
+  "module": "Galicia_isd_home_and_family_business_reductions",
+  "thresholds_verified": [
+    "$0",
+    "$60,000.00",
+    "$30,000.00",
+    "35 años",
+    "65 años",
+    "6 meses",
+    "1 año",
+    "2 años",
+    "5 años",
+    "95 %",
+    "99 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "Galicia 8.Tres.b)",
+      "summary": "El límite de 60.000 euros se comprueba sobre la suma de la donación que se liquida y las anteriores a la misma donataria, con `<=` («no podrá sobrepasar») y sin prorrateo: 60.000,00 euros dan derecho y 60.000,01 lo quitan entero.",
+      "adr": "012"
+    },
+    {
+      "article": "Galicia 8.Tres.a)",
+      "summary": "«Menor de 35 años» se traduce en `completed_age < 35` y la letra se escribe como la disyunción de sus dos ramas, cada una con su requisito propio (primera vivienda, o no ser titular de otra vivienda); la edad entra ya cumplida y la condición de víctima entra como hecho del llamador.",
+      "adr": "002"
+    },
+    {
+      "article": "Galicia 8.Tres.c)",
+      "summary": "«No podrá ser superior a 30.000 euros» es `<=` sobre la base del IRPF del donatario menos su mínimo personal y familiar, que aporta el llamador ya calculada: el módulo no reconstruye el período impositivo.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Tres.e)",
+      "summary": "El plazo de seis meses se computa con `Date.add_round_down` desde la primera donación y con la ventana «inicio excluido, final incluido».",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Tres.e), párrafo final",
+      "summary": "La donación posterior a la compra solo se admite cuando el llamador acredita precio aplazado o financiación ajena, y entonces el requisito del plazo no se exige sobre la primera fecha; sin fecha de adquisición no hay reducción, ni siquiera invocando esa financiación.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 8.Cuatro.a)",
+      "summary": "«Tenga 65 años o más» es `donor_completed_age >= 65`, alternativo con la incapacidad permanente absoluta o de gran invalidez, que no exige edad.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Cuatro",
+      "summary": "Las siete condiciones de las letras a) a g) se exigen a la vez —«siempre que concurran»— y ninguna se prorratea; los plazos de uno, dos y cinco años y la exención del art. 4.8 de la Ley 19/1991 entran como hechos acreditados del llamador porque esas normas no están fijadas en `sources/`.",
+      "adr": "012"
+    },
+    {
+      "article": "Galicia 8.Tres y 8.Cuatro",
+      "summary": "Las dos reducciones se modelan con una regla general de importe `$0` con su `label` y una única `exception` positiva, sin ninguna condición negativa en la regla general.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Tres y 8.Cuatro",
+      "summary": "Cada importe es un producto único sobre `money` (95 % y 99 %) acotado con `Money.max of $0, (…)`: un solo redondeo por magnitud legal y ninguna reducción negativa.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Galicia 8.Cuatro, párrafo cuarto",
+      "summary": "«En caso de que tan solo se tenga derecho parcial a la exención [...] también será de aplicación, en la misma proporción, esta reducción» exige un porcentaje de exención que la spec congelada no publica: solo declara el booleano `assets_covered_by_wealth_tax_business_exemption`, así que el módulo aplica el 99 % entero cuando el hecho llega acreditado. Para modelar la proporción haría falta una entrada nueva (`wealth_tax_exemption_percentage`) y una revisión del Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Galicia 8.Tres.e)",
+      "summary": "Con la ventana «inicio excluido, final incluido» del ADR 003 §2.1, la compra del mismo día de la donación no cumple el plazo de seis meses. La decisión está congelada por el Planner, pero si la AEAT computa el día de la donación como inicio del cómputo, cambiaría ese caso límite; se deja anotado para el contraste con el Manual práctico.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Galicia 8.Tres.a) y f)",
+      "summary": "La acreditación de la violencia de género se remite a la Ley 11/2007 gallega, que no está fijada en `sources/`: entra como hecho del llamador y su documentación no se modela. Lo mismo ocurre con la escritura pública de la letra d), que entra como booleano.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_galicia_isd_home_and_family_business_reductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 258.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_galicia_isd_home_and_family_business_reductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 345.67
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/galicia/galicia_isd_home_and_family_business_reductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.42
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 5.9
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.85
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-GA-02 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.22
+    }
+  ]
+}
