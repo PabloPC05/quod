@@ -38,8 +38,8 @@
       "adr": null
     },
     {
-      "article": "32.2, parrafos 2 a 5",
-      "summary": "Los requisitos de hecho entran como contrato del llamador y no se recalculan: residencia habitual en La Rioja a efectos fiscales, adquisicion, rehabilitacion o inicio de la construccion «a partir del 1 de enero de 2017», radicacion en un municipio del anexo I (casilla [1067]), caracter de vivienda habitual con los arts. 68.1.3.º de la Ley 35/2006 y 54 y 55 del Real Decreto 439/2007 en su redaccion a 31 de diciembre de 2012, y aumento del patrimonio comprobado del ultimo parrafo.",
+      "article": "32.2, parrafos 2 a 6",
+      "summary": "Los requisitos de hecho entran como contrato del llamador y no se recalculan: residencia habitual en La Rioja a efectos fiscales, adquisicion, rehabilitacion o inicio de la construccion «a partir del 1 de enero de 2017», radicacion en un municipio del anexo I (casilla [1067]), caracter de vivienda habitual con los arts. 68.1.3.º de la Ley 35/2006 y 54 y 55 del Real Decreto 439/2007 en su redaccion a 31 de diciembre de 2012, y aumento del patrimonio comprobado de los dos ultimos parrafos, con la regla de computo del parrafo sexto (no se computan los incrementos o disminuciones de valor de los elementos que al final del periodo sigan en el patrimonio del contribuyente ni el incremento obtenido por hechos imponibles sujetos al impuesto de sucesiones y donaciones).",
       "adr": "003"
     },
     {
@@ -51,6 +51,11 @@
       "article": "32.2",
       "summary": "El art. 32.2 no declara incompatibilidad con el art. 32.11 (inversion en vivienda habitual de los menores de 36 anos): el ADR 006 §12 las declara compatibles y el llamador entrega las mismas cantidades a los dos scopes. El modulo no recibe ni aplica ninguna exclusion, y la incompatibilidad que el Manual publica con la deduccion «para paliar la subida de intereses» solo alcanza a los ejercicios 2023 a 2025, asi que no se modela en 2026.",
       "adr": "006"
+    },
+    {
+      "article": "32.2",
+      "summary": "Correccion del hallazgo 1 del Blind Auditor: el bloque «Texto fijado del art. 32.2» copia ahora los seis parrafos de sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:463-474, incluido el de la linea 473 («A estos efectos, no se computaran los incrementos o disminuciones de valor...»), literal y en su sitio. No cambia el modelo: el parrafo describe como se calcula el aumento del patrimonio comprobado, que sigue siendo hecho acreditado por el llamador, asi que la interfaz congelada y los 17 casos de test no cambian.",
+      "adr": "003"
     }
   ],
   "open_doubts": [
@@ -63,39 +68,34 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_larioja_small_municipality_home_deduction.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 214.46
-    },
-    {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_larioja_small_municipality_home_deduction.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 59.03
+      "duration_seconds": 137.28
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_small_municipality_home_deduction.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.24
+      "duration_seconds": 0.55
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 0.93
+      "duration_seconds": 7.67
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.15
+      "duration_seconds": 0.99
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.11
+      "duration_seconds": 1.25
     },
     {
-      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-05 --role coder --base feat/wave2b-luffy",
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-05 --role coder",
       "status": "ok",
-      "duration_seconds": 0.13
+      "duration_seconds": 0.24
     }
   ]
 }

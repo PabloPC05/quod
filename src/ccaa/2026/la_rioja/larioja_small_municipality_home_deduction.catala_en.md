@@ -13,7 +13,7 @@ Texto literal copiado sin modificar de `sources/ccaa/2026/la_rioja/BOE-A-2017-13
 `CCAA_LA_RIOJA` del `sources/MANIFEST.json`, BOE-A-2017-13750, commit
 `6342b51e829deabc0e0147bf848b84ec08e7c152`, SHA-256
 `5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16`): líneas 463 a 474, es decir, el
-apartado 2 completo del art. 32 con sus cinco párrafos. No hay notas `<small>` de consolidación en
+apartado 2 completo del art. 32 con sus seis párrafos. No hay notas `<small>` de consolidación en
 este bloque, así que no se omite ninguna.
 
 Las remisiones del apartado 2 al art. 68.1.3.º de la Ley 35/2006 y a los arts. 54 y 55 del Real
@@ -41,6 +41,8 @@ Los conceptos de adquisición, construcción y rehabilitación de vivienda habit
 
 La aplicación de la deducción por inversión en vivienda, cualquiera que sea el contribuyente beneficiario de la medida, requerirá que el importe comprobado del patrimonio del contribuyente al finalizar el periodo de la imposición exceda del valor que arrojase su comprobación al comienzo del mismo al menos en la cuantía de las inversiones realizadas, sin computar los intereses y demás gastos de financiación.
 
+A estos efectos, no se computarán los incrementos o disminuciones de valor experimentados durante el periodo impositivo por los elementos patrimoniales que al final del mismo sigan formando parte del patrimonio del contribuyente ni tampoco el incremento patrimonial obtenido por hechos imponibles sujetos al impuesto de sucesiones y donaciones.
+
 ## Decisiones de modelado
 
 1. **La base máxima de 9.040 euros acota la base, no la deducción.** El último inciso del primer
@@ -59,8 +61,11 @@ La aplicación de la deducción por inversión en vivienda, cualquiera que sea e
    —«a partir del 1 de enero de 2017»—, la localización en un municipio del anexo I (el código de
    municipio de la casilla [1067] del Modelo 100), el carácter de vivienda habitual con los requisitos
    de los arts. 68.1.3.º de la Ley 35/2006 y 54 y 55 del Real Decreto 439/2007 en su redacción a
-   31 de diciembre de 2012 y el aumento del patrimonio comprobado del último párrafo no son magnitudes
-   que la norma calcule: el llamador los acredita. El *scope* no recibe la fecha de adquisición porque
+   31 de diciembre de 2012 y el aumento del patrimonio comprobado de los dos últimos párrafos —con su
+   regla de cómputo: no se computan los incrementos o disminuciones de valor de los elementos que al
+   final del periodo sigan en el patrimonio del contribuyente ni el incremento obtenido por hechos
+   imponibles sujetos al impuesto de sucesiones y donaciones— no son magnitudes que la norma calcule:
+   el llamador los acredita. El *scope* no recibe la fecha de adquisición porque
    la `catala-metadata` congelada no la declara y porque el artículo no fija ninguna consecuencia
    aritmética de esa fecha, solo el requisito de que la vivienda se haya adquirido a partir de ella.
 4. **Un solo redondeo, sobre `decimal` (ADR 003 §3.d.1).** El 5 por 100 se compone sobre `decimal` a
