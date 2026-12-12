@@ -1,0 +1,98 @@
+{
+  "ticket_id": "W5-ISD-03",
+  "role": "coder",
+  "module": "Isd_donation_taxable_base",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "9.2",
+      "summary": "El valor de mercado es un dato del llamador: el párrafo segundo del art. 9.2 lo define por su resultado («el precio más probable por el cual podría venderse, entre partes independientes, un bien libre de cargas») y el texto no fija reglas de valoración propias de la donación, así que el módulo no inventa ninguna.",
+      "adr": "003"
+    },
+    {
+      "article": "9.3",
+      "summary": "«Cuando no exista valor de referencia o este no pueda ser certificado» se modela con la ausencia del dato: `cadastral_reference_value` entra como `optional of money` y `reference_value_certifiable` exige bien inmueble y `Present`. El valor lo certifica la Dirección General del Catastro y no está en `sources/`.",
+      "adr": "012"
+    },
+    {
+      "article": "9.3",
+      "summary": "La regla general de `asset_value` es la del art. 9.2 (máximo entre valor de mercado y declarado), que es literalmente la del párrafo tercero del art. 9.3 para el inmueble sin valor de referencia certificable; los párrafos primero y segundo entran como excepción encadenada con `label`/`exception` del art. 9.2, sin condiciones negativas.",
+      "adr": "003"
+    },
+    {
+      "article": "16",
+      "summary": "La remisión del art. 16 a los requisitos del art. 12 se modela como hecho del llamador (`charges_meet_article_12_requirements`): lo remitido es el requisito de la carga, que disminuya realmente el valor de lo transmitido, no su cuantía.",
+      "adr": "012"
+    },
+    {
+      "article": "17",
+      "summary": "Las dos circunstancias del párrafo primero —derechos reales sobre los mismos bienes transmitidos y asunción fehaciente de la deuda— se exigen simultáneamente y ninguna se presume, porque el precepto dice «en el caso de que».",
+      "adr": null
+    },
+    {
+      "article": "17",
+      "summary": "El párrafo segundo no calcula la devolución que reconoce al adquirente: la porción de la cuota exige la cuota, así que el scope publica `non_deductible_debt_amount` (el importe de la deuda que no se ha podido minorar) y no inventa la devolución.",
+      "adr": "012"
+    },
+    {
+      "article": "9.1.b) y 17",
+      "summary": "Suelo de `$0` en cada minoración por separado (cargas deducibles, deudas deducibles e importe no deducible): el importe de una minoración nunca es negativo. La base imponible, en cambio, no se acota en `$0`: el art. 9.1.b) ordena una minoración y no dice que el resultado no pueda ser negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "9.2, 9.3, 16 y 17",
+      "summary": "No hay cadena en `decimal` que arrastrar: todas las magnitudes son importes legales que se comparan con `Money.max` o se restan, sin producto ni división, de modo que la conversión única a `money` del ADR 003 §3.d se cumple por construcción.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "9.3",
+      "summary": "Un valor de referencia presente y de importe $0.00 se toma como certificado (la excepción del art. 9.3 desplaza el valor de mercado) porque el módulo no corrige datos del llamador fuera de dominio. Si el integrador prefiere tratar el valor nulo como «no existe valor de referencia», el cambio se concentra en `reference_value_certifiable`.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/isd/tests/test_isd_donation_taxable_base.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/isd/tests/test_isd_donation_taxable_base.catala_en.md (una sola sesión de nix develop, dentro de scripts/clerk_slot.sh)",
+      "status": "ok",
+      "duration_seconds": 279.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_donation_taxable_base.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 6.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-03 --role coder",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
