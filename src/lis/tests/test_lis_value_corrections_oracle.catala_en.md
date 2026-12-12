@@ -171,9 +171,11 @@ b) Adicionalmente, en el caso de participaciones en el capital o en los fondos p
    «igual o superior a 5 años e inferior a 8 años» → 2; «igual o superior a 8 años» → 2,5 (ADR 003
    §1.1: «inferior a» es menor estricto y «igual o superior» incluye el valor exacto). El suelo del
    11 por ciento se aplica después de ponderar, y «los edificios, mobiliario y enseres no podrán
-   acogerse» deja el método inaplicable. El tipo se reproduce en la escala 0–100 que fijan las
-   `rounding_notes` del Planner («100 ÷ años × 1,5/2/2,5» y «no podrá ser inferior al 11 por
-   ciento»); la escala del campo queda como duda en el informe de cierre.
+   acogerse» deja el método inaplicable. El tipo se devuelve en **fracción** —37,5 % = 0,375, 11 % =
+   0,11—, como manda ADR 003 §3.e.2 («un tipo es una fracción en [0, 1]») y fijó la divergencia D-4
+   del mismo ADR: las `rounding_notes` del Planner describen la aritmética en porcentaje («100 ÷
+   años × 1,5/2/2,5» y «no podrá ser inferior al 11 por ciento»), cuyos resultados son exactos con
+   cuatro decimales de fracción, así que las dos lecturas solo difieren en la unidad del campo.
 3. **Art. 12.1.c)** — «la suma de dígitos se determinará en función del período»: `n × (n + 1) ÷ 2`.
    El primer año consume el dígito mayor, `n`, de modo que su cuota es `n ÷ (n(n+1)/2) = 2/(n+1)`,
    una fracción en `[0, 1]` (ADR 003 §3.e.2). Mismo veto para edificios, mobiliario y enseres.
@@ -190,8 +192,9 @@ b) Adicionalmente, en el caso de participaciones en el capital o en los fondos p
    concurso con la fase de liquidación abierta; la 3.º no cede nunca. En el cómputo del plazo de seis
    meses se aplica el art. 5.1 CC tal como lo fija ADR 003 §2.1: el plazo de meses se cuenta de fecha
    a fecha y vence el día del aniversario, de modo que ha transcurrido a partir del día siguiente al
-   aniversario (`accrual_date > due_date + 6 meses`). El día exacto del aniversario queda como duda
-   abierta en el informe de cierre.
+   aniversario (ADR 011 §11: `accrual_date > Date.add_round_down of due_date, 6 month`). El día
+   exacto del aniversario **no** cuenta como transcurrido: es la frontera que fijan los casos de
+   `|2025-07-15|`, `|2025-07-31|` y `|2024-08-29|`.
 7. **Art. 13.2** — son no deducibles: a) el deterioro del inmovilizado material, las inversiones
    inmobiliarias y el intangible, incluido el fondo de comercio; c) el de los valores representativos
    de deuda; y b) el de las participaciones, cuando **no** se cumpla el requisito del art. 21.1.a)
@@ -634,26 +637,14 @@ scope Test_Oracle_LIS_W4IS01_StraightLine_NonRound_12:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LIS_W4IS01_Constant_Years_1:
-  output result scope Lis_value_corrections.LisConstantPercentageDepreciation
-scope Test_Oracle_LIS_W4IS01_Constant_Years_1:
-  # Período de 1 año: «inferior a 5 años» → 1,5. 100 ÷ 1 = 100; 100 × 1,5 = 150,00 %.
-  definition result.amortisation_years equals 1
-  definition result.asset_is_building_furniture_or_fixtures equals false
-  assertion result.constant_percentage_applicable = true
-  assertion result.constant_amortisation_percentage = 150.0
-```
-
-```catala
-#[test]
 declaration scope Test_Oracle_LIS_W4IS01_Constant_Years_2:
   output result scope Lis_value_corrections.LisConstantPercentageDepreciation
 scope Test_Oracle_LIS_W4IS01_Constant_Years_2:
-  # 2 años: 100 ÷ 2 = 50; 50 × 1,5 = 75,00 %.
+  # 2 años: 100 ÷ 2 = 50; 50 × 1,5 = 75 % = 0,75 (el tipo se devuelve en fracción, ADR 003 §3.e.2).
   definition result.amortisation_years equals 2
   definition result.asset_is_building_furniture_or_fixtures equals false
   assertion result.constant_percentage_applicable = true
-  assertion result.constant_amortisation_percentage = 75.0
+  assertion result.constant_amortisation_percentage = 0.75
 ```
 
 ```catala
@@ -673,11 +664,11 @@ scope Test_Oracle_LIS_W4IS01_Constant_Years_3:
 declaration scope Test_Oracle_LIS_W4IS01_Constant_Years_4_Below_5:
   output result scope Lis_value_corrections.LisConstantPercentageDepreciation
 scope Test_Oracle_LIS_W4IS01_Constant_Years_4_Below_5:
-  # u − 1 del corte de 5 años: 4 años, «inferior a 5» → 1,5. 100 ÷ 4 = 25; 25 × 1,5 = 37,50 %.
+  # u − 1 del corte de 5 años: 4 años, «inferior a 5» → 1,5. 100 ÷ 4 = 25; 25 × 1,5 = 37,5 % = 0,375.
   definition result.amortisation_years equals 4
   definition result.asset_is_building_furniture_or_fixtures equals false
   assertion result.constant_percentage_applicable = true
-  assertion result.constant_amortisation_percentage = 37.5
+  assertion result.constant_amortisation_percentage = 0.375
 ```
 
 ```catala
@@ -686,11 +677,11 @@ declaration scope Test_Oracle_LIS_W4IS01_Constant_Years_5_Exact:
   output result scope Lis_value_corrections.LisConstantPercentageDepreciation
 scope Test_Oracle_LIS_W4IS01_Constant_Years_5_Exact:
   # u exacto del corte de 5 años: «igual o superior a 5 años e inferior a 8» → 2.
-  # 100 ÷ 5 = 20; 20 × 2 = 40,00 %.
+  # 100 ÷ 5 = 20; 20 × 2 = 40 % = 0,4.
   definition result.amortisation_years equals 5
   definition result.asset_is_building_furniture_or_fixtures equals false
   assertion result.constant_percentage_applicable = true
-  assertion result.constant_amortisation_percentage = 40.0
+  assertion result.constant_amortisation_percentage = 0.4
 ```
 
 ```catala
@@ -722,11 +713,12 @@ scope Test_Oracle_LIS_W4IS01_Constant_Years_7_Below_8:
 declaration scope Test_Oracle_LIS_W4IS01_Constant_Years_8_Exact:
   output result scope Lis_value_corrections.LisConstantPercentageDepreciation
 scope Test_Oracle_LIS_W4IS01_Constant_Years_8_Exact:
-  # u exacto del corte de 8 años: «igual o superior a 8» → 2,5. 100 ÷ 8 = 12,5; 12,5 × 2,5 = 31,25 %.
+  # u exacto del corte de 8 años: «igual o superior a 8» → 2,5. 100 ÷ 8 = 12,5; 12,5 × 2,5 = 31,25 % =
+  # 0,3125.
   definition result.amortisation_years equals 8
   definition result.asset_is_building_furniture_or_fixtures equals false
   assertion result.constant_percentage_applicable = true
-  assertion result.constant_amortisation_percentage = 31.25
+  assertion result.constant_amortisation_percentage = 0.3125
 ```
 
 ```catala
@@ -746,11 +738,11 @@ scope Test_Oracle_LIS_W4IS01_Constant_Years_9_Above_8:
 declaration scope Test_Oracle_LIS_W4IS01_Constant_Years_10:
   output result scope Lis_value_corrections.LisConstantPercentageDepreciation
 scope Test_Oracle_LIS_W4IS01_Constant_Years_10:
-  # 10 años: 100 ÷ 10 = 10; 10 × 2,5 = 25,00 %, por encima del suelo del 11 %.
+  # 10 años: 100 ÷ 10 = 10; 10 × 2,5 = 25 % = 0,25, por encima del suelo del 11 % = 0,11.
   definition result.amortisation_years equals 10
   definition result.asset_is_building_furniture_or_fixtures equals false
   assertion result.constant_percentage_applicable = true
-  assertion result.constant_amortisation_percentage = 25.0
+  assertion result.constant_amortisation_percentage = 0.25
 ```
 
 ```catala
@@ -758,11 +750,11 @@ scope Test_Oracle_LIS_W4IS01_Constant_Years_10:
 declaration scope Test_Oracle_LIS_W4IS01_Constant_Years_20_Above_Floor:
   output result scope Lis_value_corrections.LisConstantPercentageDepreciation
 scope Test_Oracle_LIS_W4IS01_Constant_Years_20_Above_Floor:
-  # 20 años: 100 ÷ 20 = 5; 5 × 2,5 = 12,50 %, todavía por encima del suelo del 11 %.
+  # 20 años: 100 ÷ 20 = 5; 5 × 2,5 = 12,5 % = 0,125, todavía por encima del suelo del 11 %.
   definition result.amortisation_years equals 20
   definition result.asset_is_building_furniture_or_fixtures equals false
   assertion result.constant_percentage_applicable = true
-  assertion result.constant_amortisation_percentage = 12.5
+  assertion result.constant_amortisation_percentage = 0.125
 ```
 
 ```catala
@@ -771,11 +763,11 @@ declaration scope Test_Oracle_LIS_W4IS01_Constant_Years_25_Floored_11:
   output result scope Lis_value_corrections.LisConstantPercentageDepreciation
 scope Test_Oracle_LIS_W4IS01_Constant_Years_25_Floored_11:
   # «El porcentaje constante no podrá ser inferior al 11 por ciento»: 25 años → 100 ÷ 25 = 4;
-  # 4 × 2,5 = 10,00 %, que sube al 11,00 %.
+  # 4 × 2,5 = 10 % = 0,10, que sube al 11 % = 0,11.
   definition result.amortisation_years equals 25
   definition result.asset_is_building_furniture_or_fixtures equals false
   assertion result.constant_percentage_applicable = true
-  assertion result.constant_amortisation_percentage = 11.0
+  assertion result.constant_amortisation_percentage = 0.11
 ```
 
 ```catala
@@ -783,11 +775,11 @@ scope Test_Oracle_LIS_W4IS01_Constant_Years_25_Floored_11:
 declaration scope Test_Oracle_LIS_W4IS01_Constant_Years_50_Floored_11:
   output result scope Lis_value_corrections.LisConstantPercentageDepreciation
 scope Test_Oracle_LIS_W4IS01_Constant_Years_50_Floored_11:
-  # 50 años: 100 ÷ 50 = 2; 2 × 2,5 = 5,00 % → suelo del 11,00 %.
+  # 50 años: 100 ÷ 50 = 2; 2 × 2,5 = 5 % = 0,05 → suelo del 11 % = 0,11.
   definition result.amortisation_years equals 50
   definition result.asset_is_building_furniture_or_fixtures equals false
   assertion result.constant_percentage_applicable = true
-  assertion result.constant_amortisation_percentage = 11.0
+  assertion result.constant_amortisation_percentage = 0.11
 ```
 
 ```catala
@@ -795,12 +787,12 @@ scope Test_Oracle_LIS_W4IS01_Constant_Years_50_Floored_11:
 declaration scope Test_Oracle_LIS_W4IS01_Constant_Years_100_Floored_11:
   output result scope Lis_value_corrections.LisConstantPercentageDepreciation
 scope Test_Oracle_LIS_W4IS01_Constant_Years_100_Floored_11:
-  # 100 años —el período máximo de la tabla del art. 12.1.a)—: 100 ÷ 100 = 1; 1 × 2,5 = 2,50 % →
-  # suelo del 11,00 %.
+  # 100 años —el período máximo de la tabla del art. 12.1.a)—: 100 ÷ 100 = 1; 1 × 2,5 = 2,5 % = 0,025 →
+  # suelo del 11 % = 0,11.
   definition result.amortisation_years equals 100
   definition result.asset_is_building_furniture_or_fixtures equals false
   assertion result.constant_percentage_applicable = true
-  assertion result.constant_amortisation_percentage = 11.0
+  assertion result.constant_amortisation_percentage = 0.11
 ```
 
 ```catala
@@ -809,7 +801,7 @@ declaration scope Test_Oracle_LIS_W4IS01_Constant_Building_10_Years:
   output result scope Lis_value_corrections.LisConstantPercentageDepreciation
 scope Test_Oracle_LIS_W4IS01_Constant_Building_10_Years:
   # «Los edificios, mobiliario y enseres no podrán acogerse a la amortización mediante porcentaje
-  # constante»: con 10 años el método quedaría en el 25 %, pero no es aplicable.
+  # constante»: con 10 años el método quedaría en el 25 % = 0,25, pero no es aplicable.
   definition result.amortisation_years equals 10
   definition result.asset_is_building_furniture_or_fixtures equals true
   assertion result.constant_percentage_applicable = false
@@ -832,11 +824,11 @@ declaration scope Test_Oracle_LIS_W4IS01_Constant_Years_0_Divisor_Safe:
   output result scope Lis_value_corrections.LisConstantPercentageDepreciation
 scope Test_Oracle_LIS_W4IS01_Constant_Years_0_Divisor_Safe:
   # zero_divisor: el divisor `amortisation_years` a 0 no puede romper el cociente. Blindaje con
-  # Integer.max of (n, 1) (ADR 003 §3.e): 100 ÷ 1 = 100; 100 × 1,5 = 150,00 %.
+  # Integer.max of (n, 1) (ADR 003 §3.e): 100 ÷ 1 = 100; 100 × 1,5 = 150 % = 1,5.
   definition result.amortisation_years equals 0
   definition result.asset_is_building_furniture_or_fixtures equals false
   assertion result.constant_percentage_applicable = true
-  assertion result.constant_amortisation_percentage = 150.0
+  assertion result.constant_amortisation_percentage = 1.5
 ```
 
 ## 6. Art. 12.1.c) — números dígitos
@@ -1373,11 +1365,12 @@ scope Test_Oracle_LIS_W4IS01_Credit_Month_End_Vencimiento:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_LIS_W4IS01_Credit_Month_End_Vencido_Plus_One:
+declaration scope Test_Oracle_LIS_W4IS01_Credit_Month_End_Expiry_Day:
   output result scope Lis_value_corrections.LisCreditImpairmentDeduction
-scope Test_Oracle_LIS_W4IS01_Credit_Month_End_Vencido_Plus_One:
-  # Mismo vencimiento en fin de mes: de 31 de enero a 31 de julio el plazo de seis meses ha
-  # transcurrido (de fecha a fecha, julio tiene día 31) → deducible.
+scope Test_Oracle_LIS_W4IS01_Credit_Month_End_Expiry_Day:
+  # Mismo vencimiento en fin de mes: 2025-01-31 + 6 meses = 2025-07-31 (julio tiene día 31, así que
+  # no hay recorte al último del mes). Ese día el plazo vence y todavía no ha transcurrido, porque
+  # «haya transcurrido» exige el día siguiente (ADR 011 §11: accrual_date > add_round_down 6 meses).
   definition result.impairment_loss_amount equals $10,000.00
   definition result.due_date equals |2025-01-31|
   definition result.accrual_date equals |2025-07-31|
@@ -1389,7 +1382,30 @@ scope Test_Oracle_LIS_W4IS01_Credit_Month_End_Vencido_Plus_One:
   definition result.credit_owed_by_related_party equals false
   definition result.related_party_liquidation_phase_opened equals false
   definition result.global_estimate_of_insolvency_risk equals false
+  assertion result.deductible_impairment_loss = $0.00
+  assertion result.non_deductible_impairment_loss = $10,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_LIS_W4IS01_Credit_Month_End_Day_After_Expiry:
+  output result scope Lis_value_corrections.LisCreditImpairmentDeduction
+scope Test_Oracle_LIS_W4IS01_Credit_Month_End_Day_After_Expiry:
+  # El día siguiente al vencimiento del fin de mes (2025-08-01 > 2025-07-31): el plazo ha
+  # transcurrido → deducible.
+  definition result.impairment_loss_amount equals $10,000.00
+  definition result.due_date equals |2025-01-31|
+  definition result.accrual_date equals |2025-08-01|
+  definition result.debtor_declared_in_insolvency_proceedings equals false
+  definition result.debtor_prosecuted_for_asset_concealment equals false
+  definition result.obligations_claimed_judicially_or_in_litigation equals false
+  definition result.credit_owed_by_public_law_entity equals false
+  definition result.credit_subject_to_arbitral_or_judicial_proceedings equals false
+  definition result.credit_owed_by_related_party equals false
+  definition result.related_party_liquidation_phase_opened equals false
+  definition result.global_estimate_of_insolvency_risk equals false
   assertion result.deductible_impairment_loss = $10,000.00
+  assertion result.non_deductible_impairment_loss = $0.00
 ```
 
 ```catala
@@ -1840,10 +1856,11 @@ scope Test_Oracle_LIS_W4IS01_Asset_Negative_Amount:
   `importe = valor × coeficiente`; más las fronteras de `$0` (`$0` y `$0.01`), un valor negativo y dos
   importes con fracción de céntimo para fijar el redondeo único.
 - **Art. 12.1.b):** los cortes de 5 y 8 años en `u − 1`, `u` y `u + 1` (4, 5, 7, 8 y 9 años; 6 años
-  añade el interior del tramo central), el suelo del 11 % (25, 50 y 100 años), el veto de edificios,
-  mobiliario y enseres y el divisor `amortisation_years` a 0. El 11 % exacto no es alcanzable con un
-  número entero de años (`100 × k ÷ n = 11` no tiene solución entera para k = 1,5, 2 ni 2,5), por eso
-  el suelo se prueba por exceso (12,5 %) y por defecto (10 %, 5 % y 2,5 %, todos al 11 %).
+  añade el interior del tramo central), el suelo del 11 % = 0,11 (25, 50 y 100 años), el veto de
+  edificios, mobiliario y enseres y el divisor `amortisation_years` a 0. El 11 % exacto no es
+  alcanzable con un número entero de años (`100 × k ÷ n = 11` no tiene solución entera para k = 1,5,
+  2 ni 2,5), por eso el suelo se prueba por exceso (12,5 % = 0,125) y por defecto (10 % = 0,10,
+  5 % = 0,05 y 2,5 % = 0,025, todos al 0,11).
 - **Art. 12.1.c):** la suma de dígitos y la cuota del primer año en 1, 3, 4, 9, 19 y 39 años, la
   aplicabilidad en 5 y 8 años, el veto de edificios y enseres y la suma cero.
 - **Art. 12.2:** la veinteava parte con importes redondos y con fracción de céntimo, `$0`, `$0.01` y un

@@ -25,89 +25,100 @@
     {
       "article": "12.1.a)",
       "adr": null,
-      "summary": "Las 33 filas con cifras de la tabla son los elementos amortizables; las siete filas de cabecera («Obra civil», «Centrales», «Edificios», «Instalaciones», «Elementos de transporte», «Mobiliario y enseres» y «Equipos electrónicos e informáticos. Sistemas y programas») no llevan coeficiente. La amortización lineal se compone en decimal (valor × coeficiente ÷ 100) y se convierte a money una sola vez, con suelo $0 (ADR 003 §3.c.1, §3.d y §4.1)."
+      "summary": "Las 33 filas con cifras de la tabla son los elementos amortizables; las siete filas de cabecera («Obra civil», «Centrales», «Edificios», «Instalaciones», «Elementos de transporte», «Mobiliario y enseres» y «Equipos electrónicos e informáticos. Sistemas y programas») no llevan coeficiente. La amortización lineal es valor × coeficiente (tipo en fracción, 2 % = 0,02), compuesta en decimal y convertida a money una sola vez, con suelo $0 (ADR 003 §3.c.1, §3.d, §3.e.2 y §4.1). Cada fila se prueba con un importe que da un valor redondo y las dos filas de coeficiente no entero (33 % y 12 %) se comprueban con $1,234.56: 1.234,56 × 0,33 = 407,4048 → 407,40 y 1.234,56 × 0,12 = 148,1472 → 148,15."
     },
     {
       "article": "12.1.b)",
       "adr": "003",
-      "summary": "El coeficiente lineal «obtenido a partir del período de amortización» es 100 ÷ años. Los tres cortes del texto son «inferior a 5 años» (1,5), «igual o superior a 5 años e inferior a 8 años» (2) e «igual o superior a 8 años» (2,5), de modo que 5 y 8 años caen en el tramo superior (ADR 003 §1.1). El suelo del 11 por ciento se aplica después de ponderar y los edificios, mobiliario y enseres quedan fuera del método con el booleano del contrato."
+      "summary": "El coeficiente lineal «obtenido a partir del período de amortización» es 100 ÷ años y se pondera por 1,5 («inferior a 5 años»), 2 («igual o superior a 5 años e inferior a 8») o 2,5 («igual o superior a 8»), con el valor exacto dentro del tramo superior (ADR 003 §1.1) y con el suelo del 11 por ciento aplicado después de ponderar. Cálculos: 4 años → 25 × 1,5 = 37,5 %; 5 → 20 × 2 = 40 %; 8 → 12,5 × 2,5 = 31,25 %; 10 → 25 %; 20 → 12,5 %; 25 → 0,10 < 0,11; 50 → 0,05 < 0,11; 100 → 0,025 < 0,11. El tipo se devuelve en fracción —0,375, 0,4, 0,3125, 0,25, 0,125 y 0,11—, como fijan ADR 003 §3.e.2 («un tipo es una fracción en [0, 1]») y su divergencia D-4; los cuatro decimales de fracción son exactos en todos los casos, de modo que no hay truncamiento que decidir."
     },
     {
       "article": "12.1.c)",
       "adr": null,
-      "summary": "La suma de dígitos es n × (n + 1) ÷ 2 y la cuota del primer año es n ÷ suma = 2/(n+1), una fracción en [0, 1] (ADR 003 §3.e.2). El veto de edificios, mobiliario y enseres es el mismo hecho del contrato que en la letra b)."
+      "summary": "«La suma de dígitos se determinará en función del período de amortización»: n × (n + 1) ÷ 2, y el primer año consume el dígito mayor, de modo que su cuota es n ÷ suma = 2 ÷ (n + 1), fracción en [0, 1]. Cálculos: 1 año → 1,0; 3 → 3/6 = 0,5; 4 → 4/10 = 0,4; 9 → 9/45 = 0,2; 19 → 19/190 = 0,1; 39 → 39/780 = 0,05. En 5 y 8 años la cuota no es decimal exacta (5/15 y 8/36), así que solo se afirma la aplicabilidad. Mismo veto de edificios, mobiliario y enseres que en la letra b), con el mismo hecho del contrato."
     },
     {
       "article": "12.2",
       "adr": "003",
-      "summary": "El límite anual de la veinteava parte es una única división por 20 (1/20 = 5 %) compuesta en decimal y convertida a money una vez (ADR 003 §3.c.1), con suelo $0, tanto para el intangible con vida útil no estimable como para el fondo de comercio, que es el contrato del scope."
+      "summary": "El límite anual de la veinteava parte es una única división por 20 (5 %), compuesta en decimal y convertida a money una vez (ADR 003 §3.c.1 y §3.d), con suelo $0. Cálculos: 100.000,00 → 5.000,00; 25.000,00 → 1.250,00 (el 5 % exacto); 20,00 → 1,00; 20,10 → 1,005 → 1,01 (mitad al alza del céntimo más próximo); 1.234,56 → 61,728 → 61,73; 0,01 → 0,0005 → 0,00."
     },
     {
       "article": "12.3.e)",
       "adr": "011",
-      "summary": "«Cuyo valor unitario no exceda de 300 euros» admite el valor exacto de 300,00 y excluye 300,01 (ADR 003 §1.1). El límite del período es 25.000 × días ÷ 365, con 365 como denominador fijo (ADR 011 §7), calculado en decimal y redondeado una sola vez a money; la salida es el menor entre la inversión y ese límite."
+      "summary": "Dos topes acumulativos: «cuyo valor unitario no exceda de 300 euros» admite 300,00 y excluye 300,01 (ADR 003 §1.1: «no exceda» es <=) y la inversión se corta en 25.000 × días ÷ 365, con 365 como denominador fijo (ADR 011 §7), calculado en decimal y redondeado una sola vez a money, con suelo $0. Cálculos: 73 días → 25.000 × 0,2 = 5.000,00; 182 días → 4.550.000 ÷ 365 = 12.465,753424… → 12.465,75; 365 días → 25.000,00 exacto; inversión de 25.000,01 → 25.000,00; valor unitario de 300,01 → 0,00."
     },
     {
       "article": "13.1.a)",
       "adr": "011",
-      "summary": "El plazo de seis meses se computa de fecha a fecha desde el vencimiento y ha transcurrido solo cuando el devengo es posterior al día del aniversario, accrual_date > Date.add_round_down of due_date, 6 month (ADR 011 §11). Los tests fijan el día anterior, el día exacto y el siguiente, con dos vencimientos en fin de mes y el 29 de febrero bisiesto."
+      "summary": "«Haya transcurrido el plazo de 6 meses desde el vencimiento» se computa de fecha a fecha (art. 5.1 CC y ADR 003 §2.1) y exige que el día del aniversario haya quedado atrás: accrual_date > Date.add_round_down of due_date, 6 month (ADR 011 §11). Cálculos con vencimiento el 2025-01-15: 2025-07-14 no deducible, 2025-07-15 no deducible (el plazo vence ese día), 2025-07-16 deducible; con vencimiento el 2025-01-31: 2025-06-30 no deducible, 2025-07-31 no deducible y 2025-08-01 deducible; con el 29 de febrero bisiesto |2024-02-29|: 2024-08-29 no deducible y 2024-08-30 deducible."
     },
     {
       "article": "13.1",
       "adr": null,
-      "summary": "La deducción exige que concurra alguna de las circunstancias a) a d) y que no opere ninguna de las exclusiones del párrafo final. La exclusión 1.º cede cuando el crédito público es objeto de un procedimiento arbitral o judicial sobre su existencia o cuantía; la 2.º cede si la vinculada está en concurso con la fase de liquidación abierta; la 3.º (estimaciones globales del riesgo) no cede nunca."
+      "summary": "La deducción exige que concurra alguna de las circunstancias a) a d) y que no opere ninguna de las tres exclusiones del párrafo final; cada circunstancia y cada exclusión tiene su caso. La exclusión 1.º cede cuando el crédito público es objeto de un procedimiento arbitral o judicial «que verse sobre su existencia o cuantía»; la 2.º cede si la vinculada está en concurso con la fase de liquidación abierta; la 3.º (estimaciones globales del riesgo) no cede nunca, ni con los seis meses transcurridos ni con el deudor en concurso. Las dos salidas reparten el importe sin solaparse: 10.000,00 se reparte entre deducible y no deducible, y en 0,00 y en un importe negativo las dos quedan en 0,00 (suelo $0, ADR 003 §4.1)."
     },
     {
       "article": "13.2",
       "adr": null,
-      "summary": "El deterioro de participaciones es deducible si se cumple el 5 por ciento del art. 21.1.a) o si, siendo la participada no residente, no se cumple el art. 21.1.b): la letra b) exige las dos condiciones a la vez para excluir. El deterioro del inmovilizado material, las inversiones inmobiliarias y el intangible (incluido el fondo de comercio) y el de los valores representativos de deuda no son deducibles en ningún caso."
+      "summary": "El deterioro de participaciones es deducible si se cumple el 5 por ciento del art. 21.1.a) o si, siendo la participada no residente, no se cumple el art. 21.1.b): la letra b) exige las dos condiciones a la vez para excluir. Se prueban las cuatro combinaciones (residente con y sin el 5 %; no residente con y sin el 10 %). El deterioro del inmovilizado material, las inversiones inmobiliarias y el intangible (incluido el fondo de comercio) y el de los valores representativos de deuda no son deducibles en ningún caso, aunque se cumplan los dos requisitos del art. 21.1."
     },
     {
       "article": "12 y 13",
-      "adr": null,
-      "summary": "La escala del Impuesto y la columna «cuota íntegra» no se ejercitan en este fichero: los arts. 12 y 13 no fijan tipos por tramos, y la escala del art. 29 es de otro ticket."
+      "adr": "003",
+      "summary": "La escala del Impuesto y la columna «cuota íntegra» del cuadro del BOE no se ejercitan en este fichero: los arts. 12 y 13 no fijan tipos por tramos y la escala del art. 29 es de otro ticket, así que no hay límite de tramo que asignar aquí (ADR 003 §1.2 no se aplica)."
+    },
+    {
+      "article": "12.1.b), 12.1.c), 12.2, 12.3.e), 13.1 y 13.2",
+      "adr": "003",
+      "summary": "Recalculo de la segunda entrega: el tipo del art. 12.1.b) pasa a fracción (0,375 en vez de 37,5; 0,11 en vez de 11,0…) porque ADR 003 §3.e.2 y su D-4 reservan la escala 0–100 a los campos llamados `…_percent`; se retira el caso de 1 año de período, que daría 150 % = 1,5, por encima del rango de un tipo y fuera de la tabla del art. 12.1.a) (período mínimo 4 años); y la frontera del plazo de seis meses se unifica en el día siguiente al aniversario (ADR 011 §11), con el caso |2025-07-31| corregido a no deducible y un caso nuevo en |2025-08-01|."
     }
   ],
   "open_doubts": [
     {
-      "article": "12.1.b)",
-      "summary": "La escala de `constant_amortisation_percentage` no está fijada en la spec congelada. Las `rounding_notes` del Planner escriben «100 ÷ años × 1,5/2/2,5» y el suelo «no podrá ser inferior al 11 por ciento», que es escala 0–100, mientras que ADR 003 §3.e.2 reserva esa escala a los campos llamados `…_percent` y hace fracción en [0, 1] de todo tipo. Los tests esperan escala 0–100 (37.5, 40.0, 31.25, 12.5, 11.0), que es la lectura del Planner; si la implementación devuelve fracción, fallan todos los casos del art. 12.1.b) y hay que enmendar ADR 003 §3.e.2 o renombrar el campo a `…_percent`.",
-      "severity": "media",
+      "article": "13.1.a)",
+      "summary": "El módulo cuenta como transcurrido el plazo de seis meses el propio día del aniversario del vencimiento: con vencimiento el 2025-01-15 devuelve deducible 10.000,00 (y no deducible 0,00) en el devengo del 2025-07-15; lo mismo con |2025-01-31| y devengo |2025-07-31| y con |2024-02-29| y devengo |2024-08-29|. El art. 5.1 CC hace vencer el plazo de meses el día del aniversario, de modo que «haya transcurrido» solo se cumple al día siguiente, y así lo fija ADR 011 §11 con accrual_date > Date.add_round_down of due_date, 6 month (mismo operador estricto que ADR 003 §2.1 para «el período transcurrido … sea superior al año»). Mis tres casos esperan no deducible en el día del aniversario y son los únicos que divergen del módulo; si la lectura correcta fuese la del módulo (>=), hay que enmendar ADR 011 §11 y ADR 003 §2.1 y reescribir los tres casos, no al contrario.",
+      "severity": "alta",
       "needs_adr": true
     },
     {
+      "article": "12.1.b)",
+      "summary": "La spec congelada no fija la unidad de `constant_amortisation_percentage`: sus `rounding_notes` escriben la aritmética en porcentaje («100 ÷ años × 1,5/2/2,5») y el campo no se llama `…_percent`, así que la unidad la resuelve ADR 003 §3.e.2 (fracción en [0, 1]). Conviene que la próxima congelación lo diga en el comentario del campo para que Planner y Oracle no vuelvan a divergir en la unidad; no hay contradicción con el BOE.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
       "article": "12.1.b) y 12.1.c)",
-      "summary": "El texto legal no define un período de amortización de 0 años ni una suma de dígitos nula: son datos fuera de dominio del llamador (ADR 003 §4.4). Los tests fijan lo que exige el blindaje del divisor con `Integer.max of (n, 1)` (ADR 003 §3.e): 150,0 % de porcentaje constante y 0,0 de cuota del primer año. Si el módulo prefiere devolver la inaplicabilidad del método en ese supuesto, el contrato del scope tiene que decirlo y los tests cambian con él.",
+      "summary": "El texto legal no define un período de amortización de 0 años ni una suma de dígitos nula: son datos fuera de dominio del llamador (ADR 003 §4.4). Los tests fijan lo que exige el blindaje del divisor con `Integer.max of (n, 1)` (ADR 003 §3.e): aplicabilidad del porcentaje constante y 1,5 de tipo resultante (0 años → 100 ÷ 1 = 100; 100 × 1,5 = 150 % = 1,5) y cuota del primer año 0,0 en números dígitos. Si el módulo prefiriese devolver la inaplicabilidad del método en ese supuesto, el contrato del scope tiene que decirlo y los tests cambian con él.",
       "severity": "media",
       "needs_adr": false
     },
     {
       "article": "12.3.e)",
-      "summary": "El módulo prorratea el límite de 25.000 euros con 365 días como denominador (ADR 011 §7), pero el texto solo manda prorratear «si el período impositivo tuviera una duración inferior a un año». Con un período de 366 días (año bisiesto) el prorrateo uniforme da 25.068,49 y la lectura literal del precepto da 25.000,00. Los tests no fijan ese punto: lo resuelve el módulo al documentar el contrato, y la auditoría debe comprobar que el comentario lo dice.",
+      "summary": "El prorrateo del límite de 25.000 euros usa 365 días como denominador (ADR 011 §7), pero el texto solo manda prorratear «si el período impositivo tuviera una duración inferior a un año». Con un período de 366 días (año bisiesto) el prorrateo uniforme daría 25.068,49 y la lectura literal del precepto 25.000,00. Los tests no fijan ese punto: lo resuelve el módulo al documentar el contrato y la auditoría debe comprobar que el comentario lo dice.",
       "severity": "baja",
       "needs_adr": false
     }
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
       "status": "ok",
-      "duration_seconds": 380
-    },
-    {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck src/lis/tests/test_lis_value_corrections_oracle.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 260
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 1.1
+      "duration_seconds": 1.8
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-01 --role oracle",
       "status": "ok",
-      "duration_seconds": 0.4
+      "duration_seconds": 0.5
+    },
+    {
+      "command": "clerk test --backend python (cruce ciego de los siete scopes, en un worktree de diagnóstico)",
+      "status": "fail",
+      "duration_seconds": null
     }
   ]
 }
