@@ -43,6 +43,11 @@ en §2 (`Fuera_De_Concejo_Familia_Numerosa_Cuarenta_Anos` → `$0.00` y
 `En_El_Concejo_Familia_Numerosa_Cuarenta_Anos` → `$1.000.00`), y el tercero —30 años fuera de concejo
 con el valor exactamente en `$250,000.00` → `$500.00`— es el caso `Valor_En_El_Umbral`.
 
+El reparto del art. 14 undecies.2 en gananciales se prueba en el caso
+`Gananciales_Acota_Antes_De_Repartir`: las cantidades que recibe el *scope* son las del vehículo
+completo y el tope del apartado 3 se aplica antes de repartir, de modo que un vehículo de 60.000,00
+euros da `$7,500.00` (3.750,00 por cónyuge) y no `$9,000.00` (ADR 007 §6).
+
 ## 1. Artículo 14 decies — porcentajes del 5 y del 10 por ciento (art. 14 decies.1 y .2)
 
 ```catala
@@ -673,6 +678,20 @@ declaration scope Test_W2AS14_Undecies_Base_Maxima_Absorbe_El_Producto:
 scope Test_W2AS14_Undecies_Base_Maxima_Absorbe_El_Producto:
   # Art. 14 undecies.3 visto desde arriba: 60.000,00 × 15 % serían 9.000,00 euros, pero la base se
   # acota en 50.000,00 y la deducción es de 7.500,00 euros.
+  definition result.vehicle_purchase_amount equals $60,000.00
+  definition result.public_aid_for_vehicle equals $0.00
+  definition result.acquisition_within_deduction_period equals true
+  assertion result.electric_vehicle_deduction = $7,500.00
+
+#[test]
+declaration scope Test_W2AS14_Undecies_Gananciales_Acota_Antes_De_Repartir:
+  output result scope Asturias_housing_and_vehicle_deductions.AsturiasElectricVehicleDeduction
+
+scope Test_W2AS14_Undecies_Gananciales_Acota_Antes_De_Repartir:
+  # Art. 14 undecies.2 y .3: en gananciales sin comprador identificado se reparte *la deducción*, no
+  # las cantidades, de modo que el tope de 50.000,00 euros se aplica una sola vez sobre la base entera
+  # (ADR 007 §6). Un vehículo de 60.000,00 euros da 15 % × min(50.000,00; 60.000,00) = 7.500,00 euros,
+  # 3.750,00 por cónyuge, y no 15 % × 30.000,00 = 4.500,00 a cada uno (9.000,00 por pareja).
   definition result.vehicle_purchase_amount equals $60,000.00
   definition result.public_aid_for_vehicle equals $0.00
   definition result.acquisition_within_deduction_period equals true

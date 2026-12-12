@@ -64,12 +64,26 @@ Decisiones de modelado que la letra de los dos artículos no cierra y que se apl
    adquisición del vehículo» y la base máxima es de 50.000 euros: el orden importa y es
    `min(50.000; max(0; cantidades − ayudas))`, no `max(0; min(50.000; cantidades) − ayudas)`. Una ayuda
    igual o superior a las cantidades deja la base en cero y la deducción en `$0`.
-8. **El prorrateo del art. 14 undecies.2 no se modela.** «En el supuesto de compraventa de vehículos
-   en régimen de gananciales, salvo que en el contrato se identifique claramente al comprador, la
-   deducción podrá prorratearse a partes iguales por ambos cónyuges aun cuando la factura se emita
-   únicamente a nombre de uno de ellos» es un reparto potestativo que el llamador resuelve entregando a
-   cada cónyuge su mitad de las cantidades satisfechas: la spec congelada no declara un campo de
-   prorrateo en este *scope* y añadirlo sería inventar una entrada.
+8. **El reparto del art. 14 undecies.2 se hace sobre la deducción ya calculada, nunca sobre las
+   cantidades, y por eso el *scope* no recibe ni devuelve una cuota por cónyuge.** «En el supuesto de
+   compraventa de vehículos en régimen de gananciales, salvo que en el contrato se identifique
+   claramente al comprador, la deducción podrá prorratearse a partes iguales por ambos cónyuges aun
+   cuando la factura se emita únicamente a nombre de uno de ellos» reparte *la deducción*, y el
+   apartado 3 fija el tope de 50.000 euros sobre «la base de la deducción» del vehículo: se acota
+   primero y se reparte después, como manda `docs/ADR/007-dudas-planner-oleada-2b-sur-oeste.md` §6 para
+   los apartados 3 y 4 del art. 14 de la certificación forestal. Por eso `vehicle_purchase_amount` y
+   `public_aid_for_vehicle` son las cantidades y las ayudas de la adquisición **del vehículo completo**,
+   sin repartir entre cónyuges, y el tope de los 50.000 euros se aplica una sola vez sobre esa base
+   entera. Si el matrimonio opta por el prorrateo potestativo del apartado 2, lo que se divide por
+   mitades es la deducción que devuelve el *scope* —o, lo que es lo mismo, la base ya acotada, porque
+   el porcentaje es lineal—; repartir las cantidades antes de acotar aplicaría el tope a cada mitad y
+   duplicaría el beneficio: un vehículo de 60.000,00 euros en gananciales sin comprador identificado da
+   15 % × min(50.000,00; 60.000,00) = 7.500,00 euros, **3.750,00 euros por cónyuge**, y no
+   15 % × 30.000,00 = 4.500,00 euros a cada uno (9.000,00 euros por pareja). El reparto es además
+   potestativo («podrá»), de modo que el *scope* devuelve la deducción de la adquisición; una cuota por
+   cónyuge exigiría recongelar la spec con un divisor al estilo de `taxpayers_sharing_deduction` del
+   art. 14 decies.5, y el tope se seguiría aplicando antes del reparto (duda D-AS-14 del cierre del
+   ticket).
 9. **El art. 14 undecies.5 es un hecho acreditado y el periodo impositivo también.** Que el vehículo
    no esté afecto a actividades económicas, que sea nuevo o kilómetro cero de las categorías del anexo
    I del Real Decreto 266/2021 (apartado 4) y que la adquisición caiga en los ejercicios 2022 a 2026
@@ -313,8 +327,11 @@ scope AsturiasElectricVehicleDeduction:
   # -- vehicle_purchase_amount: cantidades satisfechas en el período impositivo por la adquisición del
   #    vehículo eléctrico nuevo o kilómetro cero «enchufable» o de pila de combustible (art. 14
   #    undecies.1, con los ejercicios 2022 a 2026 de la redacción del art. 39.21 de la Ley 5/2025).
+  #    Son las cantidades del vehículo completo: en el supuesto de gananciales del apartado 2 el
+  #    llamador NO las reparte entre cónyuges antes de entregarlas, porque el tope de 50.000 euros del
+  #    apartado 3 se aplica una sola vez sobre la base entera (nota 8).
   # -- public_aid_for_vehicle: ayudas públicas percibidas para la adquisición del vehículo, que
-  #    reducen la base (art. 14 undecies.3).
+  #    reducen la base (art. 14 undecies.3), también sin repartir entre cónyuges (nota 8).
   # -- acquisition_within_deduction_period: el gasto se incurre en un ejercicio de los comprendidos en
   #    el apartado 1 y el vehículo no está afecto a actividades económicas (apartado 5); hechos
   #    acreditados del llamador (ADR 003 §4.2).
@@ -341,8 +358,9 @@ scope AsturiasElectricVehicleDeduction:
   # Art. 14 undecies.1: «una deducción del 15 por ciento de las cantidades satisfechas en el periodo
   # impositivo por la adquisición de los citados vehículos», sobre la base acotada del apartado 3. La
   # conversión a `money` es única y el importe se acota en `$0`, porque ninguna deducción en cuota
-  # puede ser negativa (ADR 003 §3.d.1 y §4.1). El reparto por mitades del apartado 2 lo resuelve el
-  # llamador y no se recibe (nota 8).
+  # puede ser negativa (ADR 003 §3.d.1 y §4.1). El prorrateo potestativo del apartado 2 se aplica
+  # sobre esta deducción ya acotada y la divide por mitades fuera del *scope* (nota 8): nunca se
+  # reparten las cantidades antes de acotar la base.
   label electric_vehicle_deduction_art_14_undecies
   exception no_right_to_electric_vehicle_deduction_art_14_undecies
   definition electric_vehicle_deduction

@@ -59,13 +59,13 @@
     },
     {
       "article": "14 decies.3 y .6 a .8",
-      "summary": "El mantenimiento del domicilio fiscal tres anos, la acreditacion documental por factura y las condiciones de familia numerosa y monoparental -esta por remision al art. 12- son hechos y acreditaciones del llamador; el scope recibe el hecho en enhanced_percentage_condition_met y las cantidades que dan derecho.",
+      "summary": "El mantenimiento del domicilio fiscal tres anos, la acreditacion documental por factura y las condiciones de familia numerosa y monoparental -esta por remision al art. 12- son hechos y acreditaciones del llamador; el scope recibe esos dos hechos del colectivo en taxpayer_up_to_35_years y large_or_single_parent_family_member (ADR 007 10) y las cantidades que dan derecho.",
       "adr": "003"
     },
     {
-      "article": "14 undecies.2, .4 y .5",
-      "summary": "El reparto potestativo por mitades entre conyuges en gananciales, las categorias del anexo I del Real Decreto 266/2021 y la exclusion de los vehiculos afectos a actividades economicas no se modelan: la spec congelada no declara entradas para ellos y el llamador entrega la mitad de las cantidades y el hecho del periodo en acquisition_within_deduction_period.",
-      "adr": "003"
+      "article": "14 undecies.2 y .3",
+      "summary": "Acotar antes de repartir (ADR 007 6; regla 2 de la red de seguridad de la 2C): en la compraventa en gananciales sin comprador identificado lo que el apartado 2 reparte es la deduccion, y el tope de 50.000 euros del apartado 3 se aplica sobre la base del vehiculo antes de cualquier reparto. Por eso vehicle_purchase_amount y public_aid_for_vehicle son las cantidades y las ayudas del vehiculo completo, sin repartir entre conyuges, y el prorrateo potestativo por mitades se aplica sobre la deduccion ya acotada, fuera del scope: un vehiculo de 60.000,00 euros da 15 % x min(50.000,00; 60.000,00) = $7,500.00 (3.750,00 por conyuge) y no $9,000.00 (4.500,00 a cada uno), que es lo que salia de entregar a cada conyuge su mitad de las cantidades antes de acotar. Las categorias del anexo I del Real Decreto 266/2021 y la exclusion de los vehiculos afectos a actividades economicas (apartados 4 y 5) siguen siendo hechos acreditados que entran en acquisition_within_deduction_period.",
+      "adr": "007"
     },
     {
       "article": "14 undecies.1",
@@ -76,6 +76,11 @@
       "article": "14 decies y 14 undecies",
       "summary": "Texto literal copiado de sources/ccaa/2026/asturias/BOE-A-2015-945.md:663-693 y :695-713 con check_legal_text.py --file en verde (19 parrafos revisados, 13 identicos byte a byte). Las diez notas <small> de consolidacion se transcriben sin el prefijo de cita del BOE porque > es la marca de codigo de Catala, igual que en src/lirpf/2026/state_deductions.catala_en.md.",
       "adr": null
+    },
+    {
+      "article": "14 undecies.2 (correccion de la auditoria)",
+      "summary": "La auditoria rechazo el contrato de las entradas del vehiculo: la nota 8 decia al llamador que entregara a cada conyuge su mitad de las cantidades satisfechas, con lo que el tope de 50.000 euros del apartado 3 recaia sobre cada mitad y la pareja deducia 9.000,00 euros por un vehiculo de 60.000,00. Se corrige el contrato y la nota -no la aritmetica, que ya era 15 % x min(50.000,00; max(0; cantidades - ayudas)) sobre lo que recibe el scope-: el llamador entrega los importes del vehiculo completo y divide despues la deduccion si ejerce el reparto potestativo del apartado 2. La funcion calculada no cambia, de modo que los tests ciegos del Oracle siguen en verde; se anade el caso Gananciales_Acota_Antes_De_Repartir (60.000,00 -> $7,500.00).",
+      "adr": "007"
     }
   ],
   "open_doubts": [
@@ -89,6 +94,12 @@
       "article": "14 decies.5",
       "summary": "El Manual practico de Renta 2025, en la ficha de la deduccion, dice que en declaracion conjunta la base maxima no puede exceder de 10.000 euros, mientras que el apartado 5 manda prorratear la base maxima entre los contribuyentes con derecho por los mismos bienes. El modelo sigue la letra del precepto -prorrateo por numero de contribuyentes con derecho- y no topa la declaracion conjunta en 10.000 euros por si sola; si la unidad familiar tuviera dos contribuyentes con derecho, cada uno toma su mitad. No hay cita que desempate las dos lecturas y la spec congelada solo aporta taxpayers_sharing_deduction.",
       "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 undecies.2",
+      "summary": "El reparto potestativo del apartado 2 queda fuera del scope: la spec congelada no declara divisor para el vehiculo y su salida es la deduccion de la adquisicion, que el llamador divide por mitades si el matrimonio opta por el reparto; el tope del apartado 3 se aplica antes, como manda ADR 007 6, de modo que un vehiculo de 60.000,00 euros da 7.500,00 en total y 3.750,00 por conyuge. Si el Planner prefiere una cuota por conyuge, como hacen La Rioja (larioja_vehicle_deductions) y Murcia (murcia_energy_and_electric_vehicle_deductions) con la misma clausula, hay que recongelar el scope con un divisor al estilo de taxpayers_sharing_deduction del art. 14 decies.5 y manteniendo el tope antes del reparto; el criterio juridico ya esta fijado en ADR 007 6.",
+      "severity": "media",
       "needs_adr": false
     }
   ],
@@ -137,6 +148,46 @@
       "command": "python3 scripts/cross_check_wave2.py W2-AS-14 --coder-branch review/W2-AS-14-coder --oracle-branch review/W2-AS-14-oracle --base main --json (rerun de la auditoria: fronteras del limite conjunto reescritas como literales $44,999.99, $45,000.00 y $45,000.01, cada una con la base del ahorro a cero, y el caso de suma de bases en Limite_Conjunto_Suma_De_Bases)",
       "status": "ok",
       "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_housing_and_vehicle_deductions.catala_en.md' (fix1: 44 casos, 0 fallidos, con el caso Gananciales_Acota_Antes_De_Repartir)",
+      "status": "ok",
+      "duration_seconds": 15.79
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_housing_and_vehicle_deductions.catala_en.md' (fix1: typecheck del proyecto y 44/44 casos del modulo)",
+      "status": "ok",
+      "duration_seconds": 65.66
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_housing_and_vehicle_deductions.catala_en.md (fix1: el texto legal no cambia, 19 parrafos revisados)",
+      "status": "ok",
+      "duration_seconds": 0.38
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures (fix1: 30 avisos heredados de condiciones negativas de otros modulos)",
+      "status": "ok",
+      "duration_seconds": 3.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py (fix1)",
+      "status": "ok",
+      "duration_seconds": 0.5
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (fix1: 176/176 tickets con las tres fronteras y las clases de entrada)",
+      "status": "ok",
+      "duration_seconds": 0.36
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-14 --role coder (fix1)",
+      "status": "ok",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict (fix1: la puerta de la tanda sobre los 523 informes, con la duda de severidad media del reparto del vehiculo)",
+      "status": "ok",
+      "duration_seconds": 0.35
     }
   ]
 }
