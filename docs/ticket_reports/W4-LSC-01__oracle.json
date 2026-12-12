@@ -1,0 +1,99 @@
+{
+  "ticket_id": "W4-LSC-01",
+  "role": "oracle",
+  "module": "Lsc_minimum_capital",
+  "thresholds_verified": [
+    "$0",
+    "$1.00",
+    "$3,000.00",
+    "$60,000.00",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "4.1 y 4.2",
+      "summary": "El mínimo legal se publica como importe y depende del tipo social: un euro para la sociedad de responsabilidad limitada (4.1) y sesenta mil euros para la anónima (4.2); ambos se prueban como valor exacto en LscMinimumShareCapital.",
+      "adr": null
+    },
+    {
+      "article": "5",
+      "summary": "«Inferior al legalmente establecido» y «por debajo de dicha cifra» son desigualdad estricta: la cifra igual al mínimo no queda por debajo y la salida es false en $1.00 y en $60,000.00, true un céntimo por debajo.",
+      "adr": null
+    },
+    {
+      "article": "5",
+      "summary": "La excepción «salvo que sea consecuencia del cumplimiento de una ley» entra como hecho booleano del llamador (la ley que la manda no está en sources/) y prevalece sobre la prohibición: con el hecho a true la salida es false aunque la cifra quede corta.",
+      "adr": "003"
+    },
+    {
+      "article": "4.1",
+      "summary": "El chapeau del párrafo segundo delimita sujeto (solo la limitada) y umbral (solo por debajo de tres mil euros): las dos reglas que le siguen —reserva del 20 por ciento y responsabilidad solidaria— solo se aplican con is_limited_liability_company a true y capital estrictamente menor que $3,000.00. Una anónima con dos mil euros de capital no entra en el régimen.",
+      "adr": "020"
+    },
+    {
+      "article": "4.1",
+      "summary": "La dotación del 20 por ciento tiene por tope lo que falta para que «dicha reserva junto con el capital social» alcance los tres mil euros, es decir $3,000.00 - (capital + reserva legal), nunca negativo; la dotación es el menor de ese tope y el 20 por ciento del beneficio.",
+      "adr": null
+    },
+    {
+      "article": "4.1",
+      "summary": "La responsabilidad solidaria es la diferencia entre $3,000.00 y el capital, con suelo $0 y condicionada al hecho de la liquidación con patrimonio insuficiente que aporta el llamador; sin ese hecho es $0.00.",
+      "adr": "003"
+    },
+    {
+      "article": "4.1",
+      "summary": "La dotación del 20 por ciento se calcula en decimal y se convierte a money una sola vez; los beneficios del fichero son múltiplos de cinco céntimos para que el 20 por ciento caiga exacto y el caso pruebe la regla y no la convención de redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "4.1",
+      "summary": "Un beneficio negativo no genera dotación: se espera $0.00, porque una cifra negativa no puede destinarse a la reserva legal y el resultado negativo no tiene encaje legal (mismo criterio que el ADR 003 §4.1 aplica a los importes acotados sin cita expresa).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.1",
+      "summary": "El tope de la dotación se ha deducido del texto como $3,000.00 - (capital + reserva legal), porque la ley dice «hasta que dicha reserva junto con el capital social alcance el importe de tres mil euros». La spec congela el internal reserve_amount_missing_from_threshold sin fijar si descuenta también el saldo de la reserva: si el módulo descuenta solo el capital, los tres casos de reserva de $999.99, $1,000.00 y $1,000.01 (test del §4.7) fallan y el hallazgo es del módulo, no del caso.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "4.1",
+      "summary": "Con beneficio negativo la spec no fija el signo de la dotación. El valor esperado de este fichero es $0.00 (no hay beneficio que destinar a la reserva legal); la lectura alternativa —arrastrar el signo y devolver -$200.00 con un beneficio de -$1,000.00— no se descarta por el texto y necesita una decisión del Planner o del Auditor antes de fusionar.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "5",
+      "summary": "El umbral $0 del backlog no es un mínimo legal de la LSC (son un euro y sesenta mil euros): los dos casos con minimum_share_capital a $0.00 prueban solo la desigualdad estricta en el extremo inferior y no un supuesto real de escritura.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src -I src/core -I src/lsc/2026 src/lsc/tests/test_lsc_minimum_capital_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
