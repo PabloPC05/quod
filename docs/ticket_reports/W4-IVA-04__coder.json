@@ -1,0 +1,108 @@
+{
+  "ticket_id": "W4-IVA-04",
+  "role": "coder",
+  "module": "Iva_tax_rate",
+  "thresholds_verified": [
+    "21 %",
+    "10 %",
+    "4 %",
+    "0 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "90.uno y 91.uno, 91.dos y 91.cuatro",
+      "summary": "El tipo se publica como fracción `decimal` en [0, 1] con los literales `21%`, `10%`, `4%` y `0%`, sin convertirlo nunca a `money`: es la regla de §3.e.2 y evita redondear un tipo a céntimos.",
+      "adr": "003"
+    },
+    {
+      "article": "90 y 91",
+      "summary": "La cuota devengada es un único producto sobre `money`, `$1.00 * (vat_rate * (decimal of taxable_base))`: el tipo y la base se componen en `decimal` y la conversión a `money` ocurre una sola vez, al cerrar la operación, para que no haya doble redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "91.uno, 91.dos y 91.cuatro",
+      "summary": "La clase de tipo entra del llamador (`operation_rate_class`) porque los apartados enumeran bienes y servicios con criterios cualitativos no calculables desde `sources/` («susceptibles de ser habitual e idóneamente utilizados para la nutrición humana o animal», «libros, periódicos y revistas», «un grado de discapacidad igual o superior al 33 por ciento»); el módulo solo aplica la fracción que el precepto asigna a cada clase.",
+      "adr": null
+    },
+    {
+      "article": "90.uno, 91 y arts. 7 y 20 a 25",
+      "summary": "`tax_rate_applies` es cierto solo para `SubjectAndNotExempt`: en las exentas de los arts. 20 a 25 y en las no sujetas del art. 7 no se devenga tipo, así que la fracción es `0%` y la cuota `$0.00`, mientras `applicable_rate_class` conserva la clase que declaró el llamador para no perder el dato del bien o del servicio.",
+      "adr": null
+    },
+    {
+      "article": "90.dos",
+      "summary": "`IvaTaxRate` e `IvaTaxAmount` reciben `accrual_date` porque «el tipo impositivo aplicable a cada operación será el vigente en el momento del devengo», pero no la comparan con ninguna entrada en vigor: `sources/` no fija ninguna para los tipos de 2026 y el art. 91 no trae escala temporal. Catala avisa de que la variable no se usa, igual que en otros módulos de la oleada.",
+      "adr": "014"
+    },
+    {
+      "article": "90 y 91",
+      "summary": "La cuota devengada conserva el signo: los arts. 90 y 91 no acotan el resultado a `$0`, y §4.1 solo admite el recorte donde la ley lo dice. Una base imponible negativa —dato fuera del dominio de los arts. 78 y 79— da cuota negativa y el error de quien llama se ve.",
+      "adr": "003"
+    },
+    {
+      "article": "91.tres",
+      "summary": "El apartado tres no añade tipo propio: extiende los del 10 y el 4 por ciento de los apartados uno.1 y dos.1 a las ejecuciones de obra que tengan por resultado inmediato esos bienes, y por eso no crea ninguna clase nueva en la enumeración: el llamador declara la clase del bien resultante.",
+      "adr": null
+    },
+    {
+      "article": "4, 5, 7 y 20 a 25",
+      "summary": "La sujeción y la exención entran calificadas en una enumeración de tres clases y el módulo publica las tres consecuencias (sujeto, exento y sujeto no exento) con definiciones totales sobre la enumeración. No se enumeran los 28 números del art. 20 y no hace falta `label`/`exception` porque no concurren dos reglas sobre la misma salida.",
+      "adr": "014"
+    },
+    {
+      "article": "91.cuatro",
+      "summary": "La condición de entidad sin fines lucrativos del art. 2 de la Ley 49/2002 y la afectación a fines de interés general de su art. 3 son hechos del llamador: el módulo recibe `ZeroRate` ya calificada y no comprueba la naturaleza de la entidad.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "90.dos",
+      "summary": "El módulo recibe `accrual_date` pero no la usa, y `clerk typecheck` emite un aviso de variable no usada en `IvaTaxRate` y en `IvaTaxAmount`. Cerrarlo exigiría que `sources/` fijara las entradas en vigor de los tipos de 2026, que hoy no están; si el Planner quiere que el módulo discrimine por fecha de devengo, hace falta una spec nueva con la tabla de vigencias.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "91.uno.2.º y 91.dos.1.6.º",
+      "summary": "Las dos notas «Téngase en cuenta» del artículo dicen que la redacción transcrita produce efectos el 1 de diciembre de 2026, de modo que dentro del ejercicio 2026 conviven la redacción anterior y la vigente y el módulo no las separa por fecha de devengo. No afecta a ningún importe de este ticket, porque las dos redacciones mantienen el 10 y el 4 por ciento y el cambio está en el ámbito de los bienes y servicios, que entra calificado por el llamador.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/iva/tests/test_iva_tax_rate.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 175
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_tax_rate.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 4.4
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 10.6
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.5
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.9
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVA-04 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.4
+    }
+  ]
+}
