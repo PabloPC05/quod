@@ -1,0 +1,95 @@
+{
+  "ticket_id": "W4-SS-03",
+  "role": "oracle",
+  "module": "Ss_reta_computable_income",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "7 %",
+    "3 %",
+    "90 días"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "308.1.c) regla 1.ª, párrafo tercero",
+      "summary": "En estimación directa el rendimiento computable es el rendimiento neto MÁS las cuotas de la Seguridad Social y aportaciones a mutualidades alternativas del titular: suma de dos importes en money, sin redondeo intermedio. Casos 1 a 4 del scope 1 (30.000,00 + 3.600,00 = 33.600,00; 0,00 + 3.600,00; 0,01 + 3.600,00 = 3.600,01).",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.c) regla 1.ª, párrafo cuarto",
+      "summary": "En estimación objetiva el rendimiento computable es el rendimiento neto previo, minorado SOLO en actividades agrícolas, forestales y ganaderas. net_income y las cuotas no intervienen en esta rama y se cargan con importes distintos (99.999,00 y 5.000,00) para que la exclusión quede probada: caso 7 da 12.345,67 y no 104.999,00.",
+      "adr": null
+    },
+    {
+      "article": "308.1.c) regla 1.ª",
+      "summary": "El signo de los rendimientos se conserva: la regla no acota nada a $0 y ADR 003 §4.1 reserva el recorte para donde la ley lo dice. Un rendimiento neto negativo (−5.000,00 + 1.500,00 = −3.500,00) y una minoración agraria mayor que el previo (1.000,00 − 1.500,00 = −500,00) se publican con su signo.",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.c) regla 2.ª",
+      "summary": "El 7 por ciento es la regla general y el 3 por ciento la excepción condicionada a las letras b) y e) del art. 305.2; el párrafo segundo exige únicamente «haber figurado noventa días en alta», de modo que 90 días ya dan el 3 por ciento y 89 días vuelven al 7 por ciento (casos 2, 3, 4 y 5 del scope 2).",
+      "adr": null
+    },
+    {
+      "article": "308.1.c) regla 2.ª y ADR 003 §3.d",
+      "summary": "La deducción es un único producto money × decimal (33.600,00 × 7 % = 2.352,000 → 2.352,00; 1.234.567,89 × 3 % = 37.037,0367 → 37.037,04) y el neto es una resta en money, con un solo redondeo al céntimo; los medios céntimos exactos suben alejándose de cero (0,50 × 3 % = 0,015 → 0,02).",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.c) regla 2.ª y ADR 003 §4.1",
+      "summary": "La deducción por gastos genéricos no puede ser negativa: con base negativa el importe se acota en $0 (−1.000,00 × 7 % = −70,00 → 0,00) y el neto conserva el signo de la base (−1.000,00).",
+      "adr": "003"
+    },
+    {
+      "article": "308.1.a) regla 1.ª y 308.1.c) regla 3.ª",
+      "summary": "El promedio mensual es una sola división con la cadena en decimal y una única conversión a money (12.345,67 ÷ 12 = 1.028,805833 → 1.028,81), con el divisor blindado por Integer.max of (meses, 1): con 0 meses y con −3 meses el divisor es 1 y el promedio es el anual íntegro.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 28.1 y 30.2.1.ª",
+      "summary": "El rendimiento neto del IRPF ya ha deducido las cuotas de la Seguridad Social y las aportaciones a mutualidades, por lo que el módulo las recibe como importe del llamador y las suma, sin resolver ningún punto fijo; el límite de la cuota máxima por contingencias comunes del art. 30.2.1.ª es consumidor de W4-SS-04 y no se prueba aquí.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "308.1.a) regla 1.ª frente a 308.1.c) regla 3.ª",
+      "summary": "La regla 1.ª del apartado a) habla del «promedio mensual de sus rendimientos netos anuales» (que sobre un año completo es el doceavo) y la regla 3.ª del apartado c) distribuye los rendimientos «en el período a regularizar», que puede ser menor de doce meses. La catala-metadata congelada resuelve las dos con un único divisor, months_of_the_regularised_period; no contradice el BOE y este Oracle la prueba así (casos 1, 5, 6 y 11 del scope 3), pero la auditoría debe saberlo al cruzar la rama del Coder.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "308.1.c) regla 2.ª, párrafo segundo",
+      "summary": "El texto dice que para el 3 por ciento «bastará con haber figurado noventa días en alta» y no dice qué tipo se aplica si no se alcanzan. Este Oracle aplica el 7 por ciento (el porcentaje que la propia regla escribe como principal y la lectura de la spec congelada): casos 3 y 5 del scope 2. Si la DGT precisara otra cosa, el caso y la spec tendrían que cambiar a la vez.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "LIRPF 30.2.1.ª",
+      "summary": "El artículo figura entre los del ticket pero no tiene scope propio: el límite de la cuota máxima por contingencias comunes es un dato que publica W4-SS-04 y que aún no consume ningún módulo del art. 30.2.1.ª LIRPF. No afecta a ningún importe de este fichero; se deja constancia para el cierre de la tanda.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-SS-03 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.75
+    }
+  ]
+}
