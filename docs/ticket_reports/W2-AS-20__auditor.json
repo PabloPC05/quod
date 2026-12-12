@@ -1,0 +1,117 @@
+{
+  "ticket_id": "W2-AS-20",
+  "role": "auditor",
+  "module": "Asturias_tax_liability",
+  "thresholds_verified": [
+    "50 % del art. 77.1.a) (mitades de $999.99, $1,000.00 y $1,000.01 sobre la cuota íntegra de $11,377.61)",
+    "$0.00 del art. 77.2 (cuota antes del suelo −$0.01, $0.00 y $0.01)",
+    "$0.00 del ajuste del art. 56.3 (−$0.01, $0.00 y $0.01)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "77.1.a)",
+      "summary": "La mitad del agregado del art. 68.2 a 68.5 se compone en `decimal` y se convierte a `money` una sola vez en la cuota líquida: no hay producto ni división encadenados sobre `money` ni ningún `internal` en `money` entre dos operaciones, y el medio céntimo se absorbe en el único redondeo ($0.01 × 50 % = 0.005 no minora; $0.03 × 50 % = 0.015 minora un céntimo). Los tres casos del Coder y C2/C3 del Oracle lo fijan.",
+      "adr": "003"
+    },
+    {
+      "article": "77.2",
+      "summary": "«El resultado de las operaciones a que se refiere el apartado anterior no podrá ser negativo» se modela con `label` y `exception` sobre la regla del apartado 1 y consecuencia `$0`: no hay ninguna condición negativa en el módulo (`check_legal_text.py` y `check_repo.py` no avisan de ningún `not` en este fichero). La condición se evalúa en `decimal` (`< 0.00`), la misma magnitud que el redondeo final, y los tres puntos −$0.01 / $0.00 / $0.01 están probados.",
+      "adr": null
+    },
+    {
+      "article": "77.1",
+      "summary": "Cada uno de los dos sumandos de la resta se acota en `$0` por separado —el agregado del art. 68 antes de aplicarle el 50 % y cada elemento de `regional_deductions`—, que es el suelo de §4.1 sobre cada sumando de una deducción. Que el acotado es por sumando y no sobre el total queda fijado por C4, D4 y D5 del Oracle y por el caso de deducciones negativas del Coder.",
+      "adr": "003"
+    },
+    {
+      "article": "56.3",
+      "summary": "El ajuste es `regional − state`, con su signo y sin recorte, que es exactamente lo que `Minimo_personal.TotalPersonalAndFamilyAllowance` (`src/lirpf/2026/minimo_personal.catala_en.md:92`) suma al mínimo estatal para devolver el autonómico. El precepto admite las dos direcciones («incrementados o disminuidos») y los dos sumandos son importes legales ya redondeados, de modo que la diferencia no encadena redondeos. A4 y A6 del Oracle fijan el signo negativo.",
+      "adr": "003"
+    },
+    {
+      "article": "73",
+      "summary": "Las dos cuotas del art. 73 llegan del sub-scope `Asturias_scale.AsturiasGrossTax` sin recalcularse y se publican por separado, que es lo que consume `Filing_obligation_and_modelo100.Modelo100StateReturn` (`src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md:291-293`); la cuota líquida se resta una sola vez sobre `gross_tax_scope.regional_gross_tax`, la suma de las dos.",
+      "adr": null
+    },
+    {
+      "article": "56.3, 73 y 77",
+      "summary": "Literalidad comprobada línea a línea, no solo con el script: las 69 líneas no vacías de los tres bloques `source_lines` (`sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2104-2110, 2620-2680 y 2700-2760`) están íntegras y byte a byte en el módulo, y las 55 líneas de los bloques legales existen todas en `sources/` con la única transformación declarada de las notas `<small>` a viñeta, que evita abrir directiva de módulo. `check_legal_text.py` da 35 párrafos idénticos y 0 avisos.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Vigencia: ninguno de los arts. 56.3, 73 y 77 figura entre los ocho preceptos que `sources/README.md` declara con redacción de efectos 1 de enero de 2027 (LIRPF arts. 24, 85, 101 y DA 61.ª; RIRPF arts. 85, 109, 110 y DT 22.ª), así que la redacción de `2026/` es la del ejercicio y el módulo no copia texto de 2027. El commit y el SHA-256 que cita en su cabecera coinciden con `sources/MANIFEST.json`.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Spec congelada intacta: el bloque `catala-metadata` del módulo es byte a byte el de `docs/wave2_backlog/asturias.json` (SHA-256 `6cec928d31003dcf4a94f49abe737e16e64cf9d94ec8e6ef9a2e961d434a212c`); las cuatro salidas, los ocho `input`, los tres `internal` y el sub-scope coinciden uno a uno y no hay declaración añadida ni retirada.",
+      "adr": null
+    },
+    {
+      "article": "76 y art. 2 del Decreto Legislativo 2/2014",
+      "summary": "Recalculé a mano los 23 casos de escala del Oracle (B2 a B19) y coinciden con la suma de los productos redondeados tramo a tramo: 70.000,00 → $11,377.61 frente a 11.377,62 de la columna del BOE, 90.000,00 → $15,877.61, 175.000,00 → $37,127.61, y 53.407,20 → $7,810.16, donde el modelo y el BOE coinciden. También los dos casos del art. 75 (450,00 + 1.426,50 − 178,20 = 1.698,30 en el Coder; 2.494,70 con el mínimo incrementado en 1.980,00 en B22) y los dos del reparto del mínimo del art. 56.2 (B20: 990,00 − 389,98 = 600,02; B21: 990,00 − 581,03 = 408,97).",
+      "adr": "007"
+    },
+    {
+      "article": "77.1.b)",
+      "summary": "`regional_deductions` entra como lista con las incompatibilidades del capítulo I del título I resueltas por el llamador y el *scope* solo suma el importe, sin elegir entre incompatibles; la lista vacía, la de un elemento y las negativas están probadas (D1, D2, D4, D5 y los casos de lista vacía y de deducciones negativas del Coder).",
+      "adr": "004"
+    },
+    {
+      "article": "75",
+      "summary": "Las anualidades por alimentos y el derecho de los hijos al mínimo por descendientes se enlazan tal cual al sub-scope, que es donde se dispara la especialidad; con anualidades y sin derecho al mínimo la cuota baja de $2,922.90 a $2,494.70 (B22 frente a B23) y el Coder prueba el mismo corte con base 20.000,00 ($1,698.30 frente a $2,072.35).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Tests que corren de verdad: 20 `#[test]` en el fichero del Coder y 44 en el del Oracle, y `clerk test` ejecuta exactamente 64 casos con 0 fallos. Ninguna aserción queda sin correr y las tres clases de entrada del ticket tienen evidencia (negativos en C4, D4, D5 y la base general negativa; bases a cero en los casos `zero_divisor`; lista vacía y de un elemento en D1 y D2).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "56.3 y contrato del sub-scope AsturiasGrossTax",
+      "summary": "Decisión 5 del módulo (`src/ccaa/2026/asturias/asturias_tax_liability.catala_en.md:305-309`): el cierre solo conoce la suma del mínimo autonómico, pero `Asturias_scale.AsturiasGrossTax` la recibe descompuesta en cuatro conceptos, así que el total entra por `regional_taxpayer_minimum` y `$0` por los mínimos por ascendientes, descendientes y discapacidad. Verifiqué que no cambia ningún resultado —`asturias_scale.catala_en.md:465-469` usa los cuatro solo para sumarlos y todo lo demás consume el total, que es el mismo al céntimo—, pero es un puente entre dos interfaces congeladas que discrepan y alinearlas es cambio de spec del Planner. Queda como duda de interfaz, no como divergencia: el módulo lo documenta y los 64 casos pasan.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD (base de verify-scope: 1966ed0c36193a7d58e05b3889ee5ab88071d7cc)",
+      "status": "ok",
+      "duration_seconds": 0.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_tax_liability.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.73
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.81
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 7.37
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_tax_liability.catala_en.md src/ccaa/tests/test_asturias_tax_liability_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 2.08
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-20 --role auditor --base 1966ed0c36193a7d58e05b3889ee5ab88071d7cc",
+      "status": "ok",
+      "duration_seconds": 0.31
+    }
+  ]
+}
