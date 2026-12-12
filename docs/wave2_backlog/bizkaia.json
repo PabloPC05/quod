@@ -1436,8 +1436,7 @@
         "$8,000.00"
       ],
       "edge_classes": [
-        "negative_money",
-        "empty_and_singleton_list"
+        "negative_money"
       ],
       "target_file": "src/ccaa/2026/bizkaia/bizkaia_business_direct_estimation.catala_en.md",
       "test_file": "src/ccaa/tests/test_bizkaia_business_direct_estimation.catala_en.md",
@@ -2364,8 +2363,7 @@
       "edge_classes": [
         "negative_money",
         "empty_and_singleton_list",
-        "zero_divisor",
-        "boundary_dates"
+        "zero_divisor"
       ],
       "zero_divisor_fields": [
         "ascendants_sharing_the_deduction"
@@ -2584,8 +2582,7 @@
       ],
       "edge_classes": [
         "negative_money",
-        "zero_divisor",
-        "boundary_dates"
+        "zero_divisor"
       ],
       "zero_divisor_fields": [
         "taxpayers_sharing_the_deduction",
