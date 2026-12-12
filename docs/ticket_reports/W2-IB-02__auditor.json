@@ -1,0 +1,123 @@
+{
+  "ticket_id": "W2-IB-02",
+  "role": "auditor",
+  "module": "BalearicIslands_minimum",
+  "thresholds_verified": [
+    "3 años",
+    "65 años",
+    "75 años"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "zero_divisor",
+    "boundary_dates",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "Illes Balears 2.a)",
+      "summary": "Mínimo del contribuyente en 5.550,00 euros, más 1.265,00 (1.150 × 1,10) desde 65 años cumplidos y más 1.540,00 (1.400 × 1,10) desde 75, acumulados porque el art. 57.2 LIRPF dice «adicionalmente»: 5.550 / 6.815 / 8.355, y el caso de control del ADR (nacido 15-03-1960, devengo 31-12-2026) da 6.815,00 y no 7.370,00. La enumeración cerrada del art. 2 («siguientes:») no incluye el mínimo general, así que no se aplica el 6.105,00 de la página balear del Manual.",
+      "adr": "007"
+    },
+    {
+      "article": "Illes Balears 2.b) y LIRPF 58.1-58.2",
+      "summary": "Por el segundo 2.970,00 (2.700 × 1,10), por el tercero 4.400,00 (4.000 × 1,10) y por el cuarto y siguientes 4.950,00 (4.500 × 1,10); el primero (2.400,00) y el aumento por menor de tres años (2.800,00) no están en la enumeración y conservan la cuantía estatal. Los importes y sus ordinales se contrastaron a mano: 5.370 / 9.770 / 14.720 / 19.670 y 8.170 con el segundo de dos años.",
+      "adr": null
+    },
+    {
+      "article": "Illes Balears 2.c) y LIRPF 59.1-59.2",
+      "summary": "Por cada ascendiente 1.265,00 (1.150 × 1,10) y 1.540,00 más (1.400 × 1,10) cuando alcanza los 75 años cumplidos: 1.265,00 / 2.805,00, y 4.070,00 con dos ascendientes de 70 y 76 años.",
+      "adr": null
+    },
+    {
+      "article": "Illes Balears 2.d) y LIRPF 60.1, 60.2 y 60.3",
+      "summary": "3.300,00 (3.000 × 1,10) para grado igual o superior al 33 % e inferior al 65 %, 9.900,00 (9.000 × 1,10) desde el 65 % y 3.300,00 más en concepto de gastos de asistencia. El aumento del párrafo segundo se concede tanto por necesitar ayuda de terceras personas o movilidad reducida como por acreditar el 65 % —«o un grado de discapacidad igual o superior al 65 por ciento»— en los dos apartados, de modo que el contribuyente del 65 % sin ayuda computa 13.200,00; las dos circunstancias concurrentes no lo duplican (la regla del 65 % es `exception` de la de asistencia y ambas dan 3.300,00). Ninguna condición se escribe en negativo y el filtro «personas con discapacidad» del art. 60.2 se hace con `disability_level != None`, que es el grado del 33 % del art. 60.3.",
+      "adr": null
+    },
+    {
+      "article": "LIRPF 61.4.ª",
+      "summary": "Descendiente fallecido 2.400,00 y ascendiente fallecido 1.150,00, sin el 10 % autonómico, porque el art. 61.4.ª sustituye la cuantía y el art. 2 no enumera esa cuantía; el mínimo por discapacidad de ese familiar se computa íntegro (3.300,00), porque el 61.4.ª solo alcanza a los arts. 58 y 59. Coincide con los tests del Coder y del Oracle (4.800,00; 2.400,00; 1.150,00; 575,00; 3.955,00; 3.300,00).",
+      "adr": "004"
+    },
+    {
+      "article": "LIRPF 61.1.ª",
+      "summary": "El prorrateo es por persona, con el `taxpayers_sharing_minimum` de cada descendiente y ascendiente, se arrastra en `decimal` (`internal … content decimal` en los dos `scope` que prorratean, listas de importes legales en `money`) y se convierte a `money` una sola vez con `$1.00 * (Decimal.sum …)`; no hay ningún producto ni división encadenados sobre `money`. El divisor se acota con `Integer.max of (…, 1)`, que absorbe el 0 y el negativo. Los tres casos de un solo redondeo (767,14; 843,33 / 361,43; 2.357,14 / 3.771,43) distinguen la cadena correcta de la que redondea por parte.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 61.3.ª, 12 y 13",
+      "summary": "La edad se calcula con `Fiscal_types.CompletedAge` y `reference_date = accrual_date` en los tres `scope` que la necesitan (contribuyente, descendientes y ascendientes), de modo que las circunstancias personales y familiares se miden a la fecha de devengo; los tests recorren el día anterior y el día del aniversario, el 29 de febrero recortado al 28 y los nacimientos de fin de mes.",
+      "adr": "001"
+    },
+    {
+      "article": "LIRPF 56.3",
+      "summary": "El mínimo personal y familiar autonómico es la suma de los cuatro componentes, todos ya redondeados, sin ninguna operación intermedia que redondear (6.815,00; 21.590,00; 40.345,00; frontera $0 / $0,01).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "La spec congelada está intacta: el bloque `catala-metadata` del módulo hashea sha256 fe20259bb7acdbe9dd2e4b1b65f3569a61983066d7731e40ad3516f17a1aab03, la misma huella que `docs/wave2_backlog/illes_balears.json`; los cinco `scope`, sus `input`, `internal` y `output` son los del Planner, sin adiciones ni cambios de tipo. El único `zero_divisor_fields` del ticket (`taxpayers_sharing_minimum`) es `data` de `Minimo_personal.Descendant` y `Minimo_personal.Ascendant` y está registrado en `FREEZE_INTERFACE_EXCEPTIONS` de `scripts/wire_wave2.py:137`, que es lo que `check_repo.py` avisa y no bloquea.",
+      "adr": null
+    },
+    {
+      "article": "Illes Balears 2",
+      "summary": "Literalidad: los siete párrafos del art. 2 (Sección 2.ª, rúbrica, entradilla y letras a) a d)) son byte a byte los de `sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:222-241`, comprobado también a mano línea por línea. Las tres notas `<small>` se omiten, y el módulo lo declara y da la razón (no son texto articulado y el `>` inicial es directiva para el léxico de Catala); su bloque es de 20 líneas y no hay párrafo del artículo fuera del extracto. `check_legal_text.py` informa de 0 avisos y ninguna condición negativa.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Los tests son reales y corren: 66 `#[test]` en el fichero del Coder y 83 en el del Oracle, todos dentro de bloques ```catala, y `clerk test --backend interpret` ejecuta 149/149 sin fallos. Los esperados del Oracle se dedujeron aquí otra vez del BOE (art. 2 y arts. 56.3 y 57 a 61 LIRPF) y coinciden uno a uno con los del fichero, incluidos los de la cadena de un solo redondeo y los del art. 61.4.ª.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Cableado en regla: los tres ficheros del ticket están en el target `ccaa_2026` de `clerk.toml` y `python3 scripts/wire_wave2.py illes_balears --check` sale en verde con los 15 tickets de la comunidad, la fila de COVERAGE y el índice de símbolos.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Integración de la tanda (HANDOFF_2C.md §4.10; red de seguridad de la Oleada 2B, regla 10)",
+      "summary": "El ticket está en `main` (merge d9b733bd de la rama del Coder en `integ/wave2b-dev`, y sus tres ficheros no tienen diff contra la base) pero no está integrado: `docs/WAVE2_BACKLOG.json` no contiene ninguna entrada W2-IB-02 (0 coincidencias; de illes_balears solo está W2-IB-11) y `docs/COVERAGE.md:209` sigue en `pendiente` —«| W2-IB-02 | `BalearicIslands_minimum` | `src/ccaa/2026/illes_balears/balearicislands_minimum.catala_en.md` | `pendiente` |»— mientras que `docs/SYMBOLS_INDEX.md:212` sí lista el módulo. Faltan por tanto dos de los tres ficheros del paso manual del Integrador: el alta en el backlog y el cambio de estado de la fila de COVERAGE a `auditado`; `generate_symbol_index.py` ya está aplicado.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.15
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_minimum.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.16
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.79
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 9.79
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_minimum.catala_en.md src/ccaa/tests/test_balearicislands_minimum_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 36.4
+    },
+    {
+      "command": "python3 scripts/wire_wave2.py illes_balears --check",
+      "status": "ok",
+      "duration_seconds": 1.18
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-02 --role auditor --base a7d56a08d9f64bded90e6ba15e50a232745ac6d6",
+      "status": "ok",
+      "duration_seconds": 0.35
+    }
+  ]
+}
