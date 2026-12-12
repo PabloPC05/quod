@@ -1,0 +1,101 @@
+{
+  "ticket_id": "W4-LSC-02",
+  "role": "coder",
+  "module": "Lsc_legal_reserve",
+  "thresholds_verified": [
+    "$0",
+    "10 %",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "274.1",
+      "summary": "El techo del veinte por ciento del capital social se calcula con un solo producto sobre `money` y se publica como importe legal; las comparaciones del art. 274.2 y la que decide si la reserva alcanza el techo son `money` contra `money` y por tanto exactas, sin convertir a `decimal` (ADR 003 §3.b). Un capital cuyo 20 % tenga fracción de céntimo no tiene techo legal posible y queda fuera de dominio del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "274.1",
+      "summary": "La dotación es el mínimo entre el diez por ciento del beneficio del ejercicio y lo que le falta a la reserva para el techo, con el suelo de `$0` aplicado por separado sobre el diez por ciento: un beneficio del ejercicio negativo no convierte la dotación en una minoración de la reserva.",
+      "adr": "003"
+    },
+    {
+      "article": "274.1",
+      "summary": "`legal_reserve_reaches_ceiling` mide la reserva legal después de la dotación del ejercicio, porque el precepto ordena destinar «hasta que esta alcance» el veinte por ciento y la pregunta legal es si con la dotación del ejercicio se llega al techo. El llamador que quiera el estado previo compara `legal_reserve_balance` con `legal_reserve_ceiling`.",
+      "adr": null
+    },
+    {
+      "article": "274.2",
+      "summary": "La reserva legal solo compensa pérdidas en la medida en que las demás reservas disponibles no bastan: el importe utilizable es el mínimo entre su saldo y el déficit de las otras reservas. Con reservas disponibles suficientes el importe es `$0`, sin sustituirlas.",
+      "adr": null
+    },
+    {
+      "article": "274.2",
+      "summary": "`legal_reserve_within_ceiling` se publica como estado y no recorta nada: el exceso de la reserva legal sobre el veinte por ciento no se separa en otra reserva (la ley no lo ordena) y se computa en el saldo que compensa pérdidas. El importe de pérdidas conserva su signo y no se acota a `$0` más allá del déficit.",
+      "adr": "003"
+    },
+    {
+      "article": "326",
+      "summary": "La condición del reparto se modela como el diez por ciento del nuevo capital y un booleano de comparación exacta `money` contra `money`; es un umbral autónomo del art. 274.1 aunque emplee el mismo porcentaje, porque opera sobre el capital ya reducido.",
+      "adr": "003"
+    },
+    {
+      "article": "274.1",
+      "summary": "Cada una de las tres cifras porcentuales del precepto (10 % del beneficio, 20 % del capital y 10 % del nuevo capital) es un único producto sobre `money`, de modo que redondea una sola vez al céntimo y no hay ningún intermedio que arrastrar en `decimal` (ADR 003 §3.c.2 y §3.d).",
+      "adr": "003"
+    },
+    {
+      "article": "274.1",
+      "summary": "La dotación del art. 274.1 se sitúa como primer eslabón de la cadena del art. 218.3 sin reordenar ni absorber la reserva estatutaria ni el dividendo preferente: el módulo publica la dotación y el techo, y el llamador los encadena con los demás eslabones (ADR 020 §8, W4-LSC-03).",
+      "adr": "020"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "274.2",
+      "summary": "El precepto no dice hasta dónde puede descender la reserva legal al compensar pérdidas una vez agotadas las demás reservas: no fija un suelo distinto de la reducción del propio saldo. El módulo acota el importe utilizable por el saldo y por el déficit y no inventa un mínimo, pero si el Planner quiere fijar un suelo legal hace falta un ADR.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "274.1",
+      "summary": "Un capital social cuyo veinte por ciento tenga fracción de céntimo (por ejemplo `$100,000.01`, con techo exacto `$20,000.002`) no admite un techo legal expresable en `money`. Se trata como dato fuera de dominio del llamador y no se corrige; conviene que el Planner confirme la precondición si algún caso de fuzzing la pone a prueba.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lsc/tests/test_lsc_legal_reserve.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 214
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_legal_reserve.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 3
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 8
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.97
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.46
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-02 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.34
+    }
+  ]
+}
