@@ -1,0 +1,146 @@
+{
+  "ticket_id": "W2-BI-13",
+  "role": "oracle",
+  "module": "Bizkaia_social_security_reductions",
+  "thresholds_verified": [
+    "$0.00",
+    "$0.01",
+    "$2,400.00",
+    "$4,000.00",
+    "$5,000.00",
+    "$8,000.00",
+    "$10,000.00",
+    "$24,250.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "71.1.a)",
+      "summary": "Las aportaciones propias del art. 70.1 se reducen con el tope de 5.000 euros de la letra a): min(individual_contributions, $5,000.00), probado en $4,999.99, $5,000.00 y $5,000.01. «para la suma de las aportaciones» es un tope de importe, no una puerta que se cierre en el valor exacto.",
+      "adr": null
+    },
+    {
+      "article": "71.1.b)",
+      "summary": "Las contribuciones empresariales imputadas se reducen con el tope de 8.000 euros de la letra b): min(employer_contributions, $8,000.00), probado en $7,999.99, $8,000.00 y $8,000.01. El límite es independiente del de la letra a) y no lo amplía el tope conjunto.",
+      "adr": null
+    },
+    {
+      "article": "71.1.c)",
+      "summary": "Las aportaciones del trabajador por cuenta propia o autónomo a sistemas de previsión social de empleo se reducen con el tope de 4.000 euros de la letra c): min(self_employed_employment_system_contributions, $4,000.00), probado en $3,999.99, $4,000.00 y $4,000.01.",
+      "adr": null
+    },
+    {
+      "article": "71.1.d)",
+      "summary": "El tope conjunto de 10.000 euros se aplica a la suma de las tres letras del apartado 1 y los sistemas de empleo lo consumen primero, como ordena el art. 71.4: 8.000,00 de contribuciones empresariales más 5.000,00 de aportaciones propias son 13.000,00 de derecho y 10.000,00 de reducción. Si el tope conjunto solo rigiera las letras b) y c), el orden de aplicación del art. 71.4 y la mención del «límite conjunto a que se refiere la letra d)» del art. 71.3, párrafo segundo, no decidirían nada.",
+      "adr": null
+    },
+    {
+      "article": "70.3",
+      "summary": "Las aportaciones a favor del cónyuge o pareja de hecho tienen su propio tope de 2.400 euros (probado en $2,399.99, $2,400.00 y $2,400.01) y se suman fuera de los límites del art. 71: «Con independencia de las reducciones realizadas de acuerdo con los límites a que se refiere el artículo siguiente». Caso que lo aísla: 10.000,00 del art. 71 + 2.400,00 del art. 70.3 = 12.400,00.",
+      "adr": null
+    },
+    {
+      "article": "71.3",
+      "summary": "El exceso de ejercicios anteriores no crea capacidad nueva: se reduce dentro de los mismos límites del art. 71.1 («respetando los respectivos límites»), incluido el conjunto de 10.000 euros, y compite con las aportaciones del ejercicio corriente. Probado con el exceso solo por debajo de todos los topes ($1.000,00 → $1.000,00) y con 8.000,00 de empleo más el exceso en $1,999.99, $2,000.00 y $2,000.01.",
+      "adr": null
+    },
+    {
+      "article": "72.1.a)",
+      "summary": "Las aportaciones de terceros a favor de la persona con discapacidad se reducen con 8.000 euros por cada persona aportante: min(disability_system_contributions_by_third_parties, $8,000.00), probado en $7,999.99, $8,000.00 y $8,000.01. El margen del conjunto de 24.250 euros no amplía este límite.",
+      "adr": null
+    },
+    {
+      "article": "72.1.b)",
+      "summary": "Las aportaciones de la propia persona con discapacidad se reducen con el tope de 24.250 euros y el conjunto por beneficiario también es de 24.250 euros, agotado primero por ella: propia 24.250,00 más terceros 8.000,00 dan 24.250,00, y 20.000,00 más 4.249,99 / 4.250,00 / 4.250,01 dan 24.249,99 / 24.250,00 / 24.250,00.",
+      "adr": null
+    },
+    {
+      "article": "72.1.a)",
+      "summary": "La reducción por discapacidad y la del art. 70 no se consumen entre sí: «Ello sin perjuicio de las aportaciones que puedan realizar a sus propios sistemas de previsión social, de acuerdo con los límites establecidos en el artículo 71». Con 5.000,00 de aportaciones propias, 8.000,00 de contribuciones y 24.250,00 a favor de la persona con discapacidad, social_security_reduction es 10.000,00 y disabled_person_reduction es 24.250,00.",
+      "adr": null
+    },
+    {
+      "article": "70.1",
+      "summary": "Toda reducción se acota en $0 sumando a sumando antes de sumar (ADR 003 §4.1): −1.000,00 de aportaciones propias junto a 8.000,00 de contribuciones empresariales dan 8.000,00, no 7.000,00. La clase negative_money se cubre en los cuatro sumandos del art. 71 y en el de terceros del art. 72.",
+      "adr": "003"
+    },
+    {
+      "article": "72",
+      "summary": "Este ticket no trae escala autonómica ni cuadro de «cuota íntegra»: los arts. 70 a 72 reducen la base imponible general y los cinco umbrales del backlog son topes de importe, no límites de tramo, así que la regla de ADR 003 §1.2 (el límite pertenece al tramo inferior) no tiene nada que acotar aquí. No hay, por tanto, columna del BOE que contrastar.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "71.1.d)",
+      "summary": "El alcance del tope conjunto de 10.000 euros admite dos lecturas: (a) acota la suma de las letras a), b) y c), que es la que esperan estos tests, y (b) acota solo las letras b) y c) y deja la letra a) fuera, con lo que el caso de la preferencia daría 13.000,00 en vez de 10.000,00 y Joint_Above_10000_01 daría 10.000,01. La spec congelada no lo dice y el artículo tampoco lo escribe con todas las letras; la duda se cierra con la lectura (a) por coherencia con el art. 71.4 y con el art. 71.3, párrafo segundo. Si el Coder implementó (b), la discrepancia cae en Test_Oracle_Bizkaia_W2BI13_Joint_Preference_Employment y en Test_Oracle_Bizkaia_W2BI13_Joint_Above_10000_01.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "70.3",
+      "summary": "La spec congelada da un único campo spouse_contributions, sin campo para la renta del cónyuge, y el art. 70.3 condiciona la reducción a que el cónyuge «no obtenga rentas a integrar en la base imponible general, o las obtenga en cuantía inferior a 8.000 euros anuales». Esa condición queda como precondición del llamador y no se puede probar desde la interfaz; los tests solo fijan el tope de 2.400 euros y su independencia respecto del art. 71. Conviene que el módulo documente la precondición en el comentario de contrato del campo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "71.3",
+      "summary": "El art. 71.3 distingue la procedencia del exceso (letras a), c), b) y límite conjunto de la letra d)) y manda respetar «los respectivos límites», pero la spec lo entrega en un único campo prior_years_excess sin esa procedencia. Los tests pinchan solo las combinaciones en las que cualquier reparto coincide (el exceso solo por debajo de todos los topes y el exceso frente al tope conjunto de 10.000 euros junto a 8.000,00 de empleo). Un exceso arrastrado de la letra a) de 8.000,00 sin aportaciones del ejercicio corriente no se prueba porque su resultado depende del reparto que el campo no puede expresar.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "70.5",
+      "summary": "Cuatro condiciones del precepto no llegan al scope porque la spec no les da campo: la situación de jubilación del art. 70.5 y del art. 71.3, la prestación en forma de capital del art. 70.6 y el requisito de proporcionalidad de las aportaciones propias del empresario individual del art. 71.1.b). Son precondiciones del llamador; al no tener campo no hay caso que las pruebe y el módulo debería citarlas en el comentario de contrato de sus entradas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "72.1",
+      "summary": "Los grados de discapacidad del 65 por 100 (física o sensorial) y del 33 por 100 (psíquica) y la curatela con facultades de representación son condiciones de acceso del art. 72.1 que la spec no expresa con ningún campo: el scope asume que las aportaciones que recibe ya son las del art. 72. Sus porcentajes no se prueban aquí porque no hay ninguna magnitud que comparar, y también quedan como precondición del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "72.2",
+      "summary": "El art. 72.2 permite reducir en los cinco ejercicios siguientes las aportaciones del art. 72.1.a) que no cupieron, y el art. 71.3 permite lo mismo con el exceso del art. 70.3, pero la spec solo tiene un campo de arrastre (prior_years_excess), que solo puede referirse al art. 71. Los arrastres del art. 72 y del art. 70.3 quedan fuera del scope; si el Planner quería cubrirlos, falta un campo por congelar.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "71.1.b)",
+      "summary": "El importe 8.000 euros aparece dos veces en el texto fijado con dos significados distintos: es el límite de la letra b) del art. 71.1 y es el umbral de rentas del cónyuge del art. 70.3. Los casos Employer_* de este fichero prueban el primero; ninguno prueba el segundo, que es precondición del llamador. Conviene que el backlog no los confunda al declarar boundary_thresholds de otros tickets.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-13 --role oracle --base 2e25b8d6",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test --module Bizkaia_social_security_reductions (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
