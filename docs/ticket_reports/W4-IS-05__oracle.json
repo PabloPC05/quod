@@ -27,33 +27,28 @@
       "adr": "011"
     },
     {
-      "article": "26.2",
-      "summary": "El millón se prorratea por 1.000.000 × días ÷ 365 (ADR 011 §7): 183 días → $501.369,86 (manda el 70 por ciento); 730 días → $2.000.000,00; 1 día → $2.739,73 (manda el millón prorrateado y quedan $2.260,27). Con 0 días el caso se elige para que las dos lecturas del blindaje del divisor den $1.400.000,00.",
+      "article": "26.1, párrafo primero",
+      "summary": "El 70 por ciento se calcula sobre la base previa a la reserva de capitalización del art. 25 y a la propia compensación, que es exactamente lo que entra por `prior_taxable_base`; la reducción del art. 25 no se modela en esta oleada y no se resta aquí.",
       "adr": "011"
     },
     {
-      "article": "26.1, párrafo primero",
-      "summary": "La compensación se hace «con las rentas positivas», así que el importe compensado se acota a la base imponible previa: con $500.000,00 de base previa y $2.000.000,00 pendientes se compensan $500.000,00 y no el millón del párrafo segundo, que dejaría la base en −$500.000,00. Es la duda D-1 del cierre.",
-      "adr": null
-    },
-    {
-      "article": "26.1, párrafo primero",
-      "summary": "Con base previa de $0,00 no hay renta positiva con la que compensar aunque el «en todo caso» dé techo: se compensa $0,00 y las bases siguen pendientes. Con base previa de $0,01 se compensa el céntimo entero (0,70 × 0,01 = 0,007 → $0.01).",
-      "adr": null
+      "article": "26.2",
+      "summary": "El millón se prorratea por 1.000.000 × días ÷ 365 (ADR 011 §7) y solo dentro del dominio legal del período impositivo (0 a 366 días, art. 27): 183 días con base previa de $700.000,00 da un millón de $501.369,86 que manda sobre 0,70 × = $490.000,00; los mismos 183 días con base de $800.000,00 dan 0,70 × = $560.000,00, que manda sobre el millón prorrateado. Los dos límites se cruzan en una base de $716.242,66.",
+      "adr": "011"
     },
     {
       "article": "26.3",
-      "summary": "El ordinal de períodos con base positiva de una entidad de nueva creación se prueba en 1, 2, 3 (sin límite: se compensan los $2.000.000,00 de la base entera) y en 4 (con límite: $1.400.000,00), y se añade el cruce en que la entidad no es de nueva creación con ordinal 2, donde el límite sí se aplica.",
+      "summary": "Corrección de la primera entrega: el apartado 3 levanta «el límite establecido en el primer párrafo del apartado 1», es decir solo el 70 por ciento; el «en todo caso … 1 millón de euros» del párrafo segundo sigue rigiendo, y el apartado 2 lo prorratea como límite propio. Con base previa de $2.000.000,00 y $2.000.000,00 pendientes se compensan por tanto $1.000.000,00 (y no la base entera) en el primero y en el tercer período con base positiva; en el cuarto vuelven los dos límites y se compensan $1.400.000,00.",
       "adr": null
     },
     {
       "article": "26.1, párrafo cuarto",
-      "summary": "En el período de extinción el límite no se aplica y se compensan los $2.000.000,00 pendientes; el caso en que concurre además el art. 26.3 fija que los dos supuestos que levantan el límite no pueden producir un `Conflict`, porque la consecuencia es la misma.",
+      "summary": "En el período de extinción «el límite previsto en este apartado» no se aplica y la remisión alcanza a los dos límites del apartado 1: se compensan los $2.000.000,00 pendientes, el doble de lo que deja el art. 26.3, que solo levanta el primero. El caso en que concurre además el art. 26.3 fija que los dos supuestos que levantan el límite no pueden producir un `Conflict`, porque la consecuencia es la misma.",
       "adr": null
     },
     {
       "article": "26.4",
-      "summary": "Las circunstancias del apartado son concurrentes: con las tres (adquisición posterior al cierre, participación inferior al 25 por ciento y una letra c) la compensación es $0,00 y las bases siguen pendientes íntegras; con la letra c) 3.º en lugar de la c) 1.º el resultado es el mismo; con la letra b) en falso (participación del 25,00 por ciento, que no es «inferior al 25 por ciento») o sin adquisición posterior al cierre rige el art. 26.1 y se compensan $1.400.000,00.",
+      "summary": "Las circunstancias del apartado son concurrentes: con las tres (adquisición posterior al cierre, participación inferior al 25 por ciento y una letra c) la compensación es $0.00 y las bases siguen pendientes íntegras; con la letra c) 3.º en lugar de la c) 1.º el resultado es el mismo; con la letra b) en falso (participación del 25,00 por ciento, que no es «inferior al 25 por ciento») o sin adquisición posterior al cierre rige el art. 26.1 y se compensan $1.400.000,00.",
       "adr": "003"
     },
     {
@@ -62,20 +57,49 @@
       "adr": null
     },
     {
-      "article": "26 (listas de bases pendientes)",
-      "summary": "La lista vacía devuelve $0,00 y una lista vacía; el pendiente por debajo del techo se compensa entero; la suma de dos ejercicios se comprueba con $300.000,00 + $200.000,00 = $500.000,00 frente a un techo de $7.000.000,00.",
+      "article": "26.1, párrafo primero",
+      "summary": "La compensación se hace «con las rentas positivas», así que el importe compensado se acota a la base imponible previa: con $500.000,00 de base previa y $2.000.000,00 pendientes se compensan $500.000,00 y no el millón del párrafo segundo, que dejaría la base del período en −$500.000,00 y haría nacer otra base negativa. Es la duda D-1 del cierre.",
       "adr": null
     },
     {
+      "article": "26 (listas de bases pendientes)",
+      "summary": "La lista vacía devuelve $0,00 y una lista vacía; el pendiente por debajo del techo se compensa entero; la suma de dos ejercicios se comprueba con $300.000,00 + $200.000,00 = $500.000,00 frente a un techo de $7.000.000,00; y el saldo por año se comprueba con listas de un solo elemento de saldo positivo o con la lista intacta cuando el art. 26.4 niega la compensación.",
+      "adr": "011"
+    },
+    {
       "article": "26 (internals y contrato)",
-      "summary": "Los cuatro `internal` de la spec no se leen desde un test de Catala: se prueban por sus consecuencias en `applied_loss_offset`. `offset_limit_applies` solo se asevera donde el régimen es inequívoco (verdadero cuando el límite recorta el pendiente, falso cuando el art. 26.3 o el párrafo cuarto lo levantan) y `remaining_negative_bases` solo con listas de un elemento de saldo positivo o intactas.",
+      "summary": "Los cuatro `internal` de la spec no se leen desde un test de Catala: se prueban por sus consecuencias en `applied_loss_offset`. `offset_limit_applies` solo se asevera donde el régimen es inequívoco (verdadero cuando un límite recorta el pendiente, falso en el período de extinción) y `remaining_negative_bases` solo con listas de un elemento de saldo positivo, la lista intacta o la lista vacía.",
       "adr": "003"
     }
   ],
   "open_doubts": [
     {
       "article": "26.1, párrafo primero",
-      "summary": "El texto compensa bases negativas «con las rentas positivas», de modo que el importe compensado no puede exceder la base imponible previa ni compensarse nada con una base previa nula o negativa; la lectura legal no está en duda. Lo que la `catala-metadata` congelada no fija es si el último paso de `applied_loss_offset` acota `applicable_offset_limit` a la base: los casos `Zero_Prior_Base_Keeps_Bases_Pending`, `Negative_Prior_Base` y `Offset_Capped_At_Positive_Base` aseveran la lectura literal del párrafo primero, y si el módulo compensa el techo sin acotarlo la base del período queda negativa. Es el cruce de la auditoría quien lo adjudica; conviene que el ADR 011 lo diga por escrito al cerrar.",
+      "summary": "El texto compensa bases negativas «con las rentas positivas», de modo que el importe compensado no puede exceder la base imponible previa ni compensarse nada con una base previa nula o negativa; la lectura legal no está en duda. Lo que la `catala-metadata` congelada no fija es si el último paso de `applied_loss_offset` acota el techo aplicable a la base: los casos `Zero_Prior_Base_Keeps_Bases_Pending`, `Negative_Prior_Base` y `Offset_Capped_At_Positive_Base` aseveran la lectura literal, y si el módulo compensa el techo sin acotarlo la base del período queda negativa y nace otra base negativa que el art. 26 obligaría a compensar después. Hace falta que el ADR 011 lo diga por escrito.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "26.3",
+      "summary": "El apartado 3 levanta «el límite establecido en el primer párrafo del apartado 1», no el millón del párrafo segundo, que el apartado 2 prorratea como límite propio. La nota del backlog del ticket dice «el límite no se aplica» sin distinguir los dos, y los casos `New_Entity_First_Positive_Period` y `New_Entity_Third_Positive_Period` aseveran $1.000.000,00 compensados (no la base entera). Si el módulo levanta los dos límites, la diferencia es de lectura y necesita ADR.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "26 (remaining_negative_bases)",
+      "summary": "La spec devuelve `remaining_negative_bases` sin fijar si un ejercicio cuyo saldo queda a cero sigue en la lista ni si el orden es el de entrada o el de generación; el ADR 011 §5 solo dice «el saldo por año». Las aserciones evitan las dos preguntas (listas de un elemento con saldo positivo, lista intacta cuando no se compensa nada y lista vacía), pero la forma de la salida tiene que quedar escrita antes de cruzar el fichero con la implementación.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "26 (offset_limit_applies)",
+      "summary": "El texto no distingue «no se aplica el límite» (párrafo cuarto del art. 26.1) de «el límite no llega a recortar» (pendiente por debajo del techo), y el art. 26.3 deja una exención a medias —cae el 70 por ciento y sigue el millón—. Los escenarios en que el pendiente ya cabe y los tres primeros períodos de una entidad de nueva creación no aseveran esta salida.",
+      "severity": "media",
+      "needs_adr": true
+    },
+    {
+      "article": "26.1, párrafo tercero",
+      "summary": "El párrafo tercero exime del límite las rentas de quita o espera y aparta del millón las bases compensadas con ellas, pero no reparte explícitamente el techo entre el tramo de quita y el tramo ordinario. Los dos casos del fichero eligen rentas de quita que agotan la base previa, de modo que el resultado coincide con cualquier reparto razonable; el reparto exacto cuando la limitación sí muerde en el tramo ordinario queda sin valor esperado.",
       "severity": "media",
       "needs_adr": false
     },
@@ -86,20 +110,8 @@
       "needs_adr": false
     },
     {
-      "article": "26.1, párrafo tercero",
-      "summary": "El párrafo tercero exime del límite las rentas de quita o espera y aparta del millón las bases compensadas con ellas, pero no reparte explícitamente el techo entre el tramo de quita y el tramo ordinario. Los dos casos del fichero eligen rentas de quita que agotan la base previa, de modo que el resultado coincide con cualquier reparto razonable; el reparto exacto cuando la limitación sí muerde en el tramo ordinario queda sin valor esperado.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "26 (remaining_negative_bases)",
-      "summary": "La spec devuelve `remaining_negative_bases` sin fijar si un ejercicio cuyo saldo queda a cero sigue en la lista ni si el orden es el de entrada o el de generación. Las aserciones evitan las dos preguntas a propósito (listas de un solo elemento con saldo positivo, o la lista intacta cuando no se compensa nada): conviene que el ADR 011 §5 diga la forma de la salida.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "26 (offset_limit_applies)",
-      "summary": "El texto no distingue «no se aplica el límite» (art. 26.3 y párrafo cuarto del art. 26.1) de «el límite no llega a recortar» (pendiente por debajo del techo). La salida se asevera solo en el primer sentido y en el caso en que el límite efectivamente recorta; los escenarios en que el pendiente ya cabe no la aseveran.",
+      "article": "26.2",
+      "summary": "`tax_period_days` no tiene cota superior en la spec y el art. 26.2 solo prorratea períodos «de duración inferior al año», mientras el art. 27 impide que un período impositivo pase de doce meses. La primera entrega probaba un período de 730 días con el millón prorrateado a $2.000.000,00; ese caso se ha retirado por no tener encaje legal y en su lugar se prueban los dos lados del cruce de los límites con 183 días. Si el llamador pudiera entregar períodos de más de un año, haría falta decidir si el millón se acota al millón entero.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -126,14 +138,14 @@
       "duration_seconds": 1
     },
     {
-      "command": "python3 scripts/collect_reports.py --strict",
+      "command": "check_money_boundaries y check_edge_classes de scripts/check_boundaries.py sobre W4-IS-05 aislado, con el fichero del Oracle como test_files (el módulo del Coder todavía no está en esta rama y el ticket se salta en la pasada global)",
       "status": "ok",
-      "duration_seconds": null
+      "duration_seconds": 1
     },
     {
-      "command": "python3 scripts/check_repo.py",
+      "command": "python3 scripts/check_legal_text.py",
       "status": "ok",
-      "duration_seconds": 180
+      "duration_seconds": 123
     }
   ]
 }

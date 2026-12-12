@@ -133,10 +133,15 @@ Estas partidas tampoco se tendrán en cuenta para determinar el mantenimiento de
 3. **El 70 por ciento se calcula sobre la base imponible previa a la reserva de capitalización del
    art. 25 y a la propia compensación.** Ese es el importe que entra por `prior_taxable_base`; el
    art. 25 no se modela en esta oleada y su reducción no se resta aquí.
-4. **El millón se prorratea por la duración del período (art. 26.2).** «Multiplicar 1 millón de
-   euros por la proporción existente entre la duración del período impositivo respecto del año», y
-   el año son 365 días (ADR 011 §7: es el único denominador que la Ley escribe, en el art. 29.1):
-   `1.000.000 × tax_period_days ÷ 365`. Con 365 días el millón vale $1,000,000.00 exactos.
+4. **El millón se prorratea por la duración del período (art. 26.2).** «Si el período impositivo
+   tuviera una duración inferior al año … multiplicar 1 millón de euros por la proporción existente
+   entre la duración del período impositivo respecto del año», y el año son 365 días (ADR 011 §7:
+   es el único denominador que la Ley escribe, en el art. 29.1): `1.000.000 × tax_period_days ÷ 365`.
+   Con 365 días el millón vale $1,000,000.00 exactos. El prorrateo se mide sobre un **período
+   impositivo**, que no puede exceder de doce meses (art. 27.1: coincide con el año natural, salvo
+   los supuestos de cambio de residencia y de transformación societaria del art. 27.2): el dominio
+   de `tax_period_days` es 0–366 y un período de 730 días no existe en el art. 26, de modo que este
+   fichero no le inventa un límite prorrateado.
 5. **Quitas y esperas (art. 26.1, párrafo tercero).** «La limitación … no resultará de aplicación en
    el importe de las rentas correspondientes a quitas o esperas»: el importe de
    `debt_waiver_income` se compensa sin el 70 por ciento y sin el millón, y las bases que se
@@ -146,16 +151,24 @@ Estas partidas tampoco se tendrán en cuenta para determinar el mantenimiento de
 6. **Art. 26.3: los tres primeros períodos con base positiva de una entidad de nueva creación.**
    «El límite establecido en el primer párrafo del apartado 1 … no resultará de aplicación … en los
    3 primeros períodos impositivos en que se genere una base imponible positiva previa a su
-   compensación». El ordinal entra por `positive_base_periods_as_new_entity` y el supuesto exige
-   además `entity_is_newly_created`: con ordinal 1, 2 o 3 de una entidad de nueva creación no hay
-   límite, con ordinal 4 sí, y una entidad que no es de nueva creación no se beneficia del
-   apartado por mucho que el ordinal sea pequeño.
+   compensación». La exención alcanza **solo al límite del primer párrafo**, el del 70 por ciento:
+   el «en todo caso … hasta el importe de 1 millón de euros» vive en el párrafo segundo, el apartado
+   3 no lo menciona y el apartado 2 lo toma como el límite que prorratea, así que el millón —y su
+   prorrateo— siguen rigiendo en esos tres períodos. El ordinal entra por
+   `positive_base_periods_as_new_entity` y el supuesto exige además `entity_is_newly_created`: con
+   ordinal 1, 2 o 3 de una entidad de nueva creación el techo es el millón, con ordinal 4 es el del
+   art. 26.1 completo, y una entidad que no es de nueva creación no se beneficia del apartado por
+   mucho que el ordinal sea pequeño.
 7. **Art. 26.1, párrafo cuarto: el período de extinción.** «El límite previsto en este apartado no
    se aplicará en el período impositivo en que se produzca la extinción de la entidad, salvo que la
    misma sea consecuencia de una operación de reestructuración» del Capítulo VII del Título VII. El
    llamador ya ha calificado la extinción con esa salvedad (`period_is_entity_extinction`), de modo
-   que el hecho verdadero levanta el límite. Los dos supuestos que lo levantan son independientes y
-   su concurrencia no crea conflicto, porque la consecuencia es la misma.
+   que el hecho verdadero levanta el límite. El párrafo dice «el límite previsto en este apartado» y
+   no «el del primer párrafo», así que la remisión alcanza a los dos límites del apartado 1: en el
+   período de extinción se compensan las bases pendientes enteras ($2,000,000.00 en el caso de este
+   fichero), el doble de lo que deja el art. 26.3, que solo levanta el primero. Los dos supuestos que
+   lo levantan son independientes y su concurrencia no crea conflicto, porque la consecuencia es la
+   misma: el techo desaparece.
 8. **Art. 26.4: la entidad adquirida.** «Cuando concurran las siguientes circunstancias» —la
    adquisición posterior al cierre, la participación del adquirente inferior al 25 por ciento y
    alguna de las letras c)— las bases de la entidad adquirida no se compensan en el período. El
@@ -188,15 +201,16 @@ mitad al alza), y después `min(total pendiente, mayor de los dos, base previa)`
 | 70 % exacto | 2.000.000,00 | 365 | 2.000.000,00 | 0,70 × = 1.400.000,00, mayor que el millón | 1.400.000,00 |
 | Millón como suelo | 1.000.000,00 | 365 | 1.500.000,00 | 0,70 × = 700.000,00, menor que el millón 1.000.000,00 | 1.000.000,00 |
 | 70 % sobre 10 millones | 10.000.000,00 | 365 | 20.000.000,00 | 0,70 × = 7.000.000,00, mayor que el millón | 7.000.000,00 |
-| Prorrateo 183 días | 1.000.000,00 | 183 | 900.000,00 | millón = 501.369,863 → 501.369,86, menor que 0,70 × = 700.000,00 | 700.000,00 |
-| Prorrateo 730 días | 2.000.000,00 | 730 | 1.800.000,00 | millón = 2.000.000,00, mayor que 0,70 × = 1.400.000,00 | 1.800.000,00 |
+| Prorrateo 183 días, base de un millón | 1.000.000,00 | 183 | 900.000,00 | millón = 501.369,863 → 501.369,86, menor que 0,70 × = 700.000,00 | 700.000,00 |
+| Prorrateo 183 días, manda el millón | 700.000,00 | 183 | 800.000,00 | millón = 501.369,86, mayor que 0,70 × = 490.000,00 | 501.369,86 |
+| Prorrateo 183 días, base de 800.000 | 800.000,00 | 183 | 800.000,00 | millón = 501.369,86, menor que 0,70 × = 560.000,00 | 560.000,00 |
 | Prorrateo 1 día | 3.000,00 | 1 | 5.000,00 | millón = 2.739,726 → 2.739,73, mayor que 0,70 × = 2.100,00 | 2.739,73 |
 | Prorrateo 0 días | 2.000.000,00 | 0 | 2.000.000,00 | millón = 0,00 frente a 0,70 × = 1.400.000,00 | 1.400.000,00 |
 | Base previa $0 | 0,00 | 365 | 1.000.000,00 | sin rentas positivas | 0,00 |
 | Base previa $0,01 | 0,01 | 365 | 0,01 | min(0,01; 1.000.000,00; 0,01) | 0,01 |
 | Base previa negativa | −1.000,00 | 365 | 1.000.000,00 | sin rentas positivas | 0,00 |
-| Nueva creación, ordinal 1 | 2.000.000,00 | 365 | 2.000.000,00 | límite no aplicable: min(2.000.000,00; 2.000.000,00) | 2.000.000,00 |
-| Nueva creación, ordinal 3 | 2.000.000,00 | 365 | 2.000.000,00 | ídem | 2.000.000,00 |
+| Nueva creación, ordinal 1 | 2.000.000,00 | 365 | 2.000.000,00 | sin el 70 %; manda el millón del párrafo segundo | 1.000.000,00 |
+| Nueva creación, ordinal 3 | 2.000.000,00 | 365 | 2.000.000,00 | ídem | 1.000.000,00 |
 | Nueva creación, ordinal 4 | 2.000.000,00 | 365 | 2.000.000,00 | 0,70 × = 1.400.000,00 | 1.400.000,00 |
 | No nueva creación, ordinal 2 | 2.000.000,00 | 365 | 2.000.000,00 | 0,70 × = 1.400.000,00 | 1.400.000,00 |
 | Extinción | 2.000.000,00 | 365 | 2.000.000,00 | límite no aplicable | 2.000.000,00 |
@@ -423,7 +437,12 @@ scope Test_Oracle_IS_W4IS05_Seventy_Percent_On_Ten_Million:
 ## 6. El prorrateo del millón por la duración del período (art. 26.2)
 
 El año son 365 días (ADR 011 §7) y el millón del párrafo segundo se multiplica por la proporción
-entre la duración del período y ese año.
+entre la duración del período y ese año. El art. 26.2 habla de períodos «de duración inferior al
+año», que es todo el dominio posible —el período impositivo no excede de doce meses (art. 27)—, así
+que los casos van de 0 a 365 días y ninguno inventa un período más largo que el año. Con medio año
+los dos límites se cruzan en una base previa de $716,242.66 (0,70 × 716.242,66 = 501.369,862 →
+$501,369.86, el millón prorrateado): por debajo del cruce manda el millón y por encima el
+porcentaje, que es lo que separan los dos casos siguientes.
 
 ```catala
 #[test]
@@ -460,21 +479,27 @@ scope Test_Oracle_IS_W4IS05_Prorated_Half_Year_183_Days:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_IS_W4IS05_Prorated_Two_Years_730_Days:
+declaration scope Test_Oracle_IS_W4IS05_Prorated_Half_Year_Million_Binds:
   output result scope Lis_loss_offset.LisLossOffset
 
-scope Test_Oracle_IS_W4IS05_Prorated_Two_Years_730_Days:
-  # Período de 730 días: 1.000.000 × 730 ÷ 365 = $2,000,000.00, que supera el 0,70 ×
-  # 2.000.000,00 = $1,400,000.00. Sin prorratear, el techo habría sido 1.400.000,00 y solo se
-  # compensarían 1.400.000,00. El pendiente (1.800.000,00) está por debajo de los dos, así que el
-  # caso mide el prorrateo y no el mayor de los dos importes.
-  definition result.prior_taxable_base equals $2,000,000.00
+scope Test_Oracle_IS_W4IS05_Prorated_Half_Year_Million_Binds:
+  # Medio año en que manda el millón prorrateado: 1.000.000 × 183 ÷ 365 = 501.369,863 → $501,369.86,
+  # por encima del 0,70 × 700.000,00 = $490,000.00. El pendiente (800.000,00) y la base previa
+  # (700.000,00) están holgados, así que el caso mide el prorrateo del párrafo segundo y no el
+  # máximo ni el recorte por la base. Los dos límites se cruzan en una base de 716.242,66
+  # (0,70 × 716.242,66 = 501.369,862 → 501.369,86, el millón prorrateado): por debajo manda el
+  # millón, por encima el porcentaje.
+  # -- prior_taxable_base: $700,000.00 (art. 26.1, párrafo primero: base previa a la reserva del art. 25 y a su compensación)
+  # -- pending_negative_bases: [2022: $800,000.00] (art. 26.1: bases de períodos anteriores)
+  # -- tax_period_days: 183 (art. 26.2 y ADR 011 §7: 1.000.000 × 183 ÷ 365)
+  # -- debt_waiver_income: $0.00 (art. 26.1, párrafo tercero: sin quitas ni esperas)
+  definition result.prior_taxable_base equals $700,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
       -- generation_tax_year: 2022
-      -- pending_amount: $1,800,000.00
+      -- pending_amount: $800,000.00
     }]
-  definition result.tax_period_days equals 730
+  definition result.tax_period_days equals 183
   definition result.entity_is_newly_created equals false
   definition result.positive_base_periods_as_new_entity equals 0
   definition result.period_is_entity_extinction equals false
@@ -483,7 +508,50 @@ scope Test_Oracle_IS_W4IS05_Prorated_Two_Years_730_Days:
   definition result.acquirer_prior_participation_below_25_percent equals false
   definition result.entity_inactive_three_months_before_acquisition equals false
   definition result.entity_is_asset_holding equals false
-  assertion result.applied_loss_offset = $1,800,000.00
+  assertion result.applied_loss_offset = $501,369.86
+  assertion result.offset_limit_applies = true
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2022
+      -- pending_amount: $298,630.14
+    }]
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_IS_W4IS05_Prorated_Half_Year_Seventy_Percent_Binds:
+  output result scope Lis_loss_offset.LisLossOffset
+
+scope Test_Oracle_IS_W4IS05_Prorated_Half_Year_Seventy_Percent_Binds:
+  # El mismo medio año con la base previa del otro lado del cruce: 0,70 × 800.000,00 =
+  # $560,000.00 supera el millón prorrateado de $501,369.86, que es el que da el otro caso con
+  # exactamente los mismos días y el mismo pendiente. Se compensan 560.000,00 y quedan 240.000,00.
+  # -- prior_taxable_base: $800,000.00 (art. 26.1, párrafo primero)
+  # -- pending_negative_bases: [2022: $800,000.00] (art. 26.1)
+  # -- tax_period_days: 183 (art. 26.2 y ADR 011 §7)
+  # -- debt_waiver_income: $0.00 (art. 26.1, párrafo tercero)
+  definition result.prior_taxable_base equals $800,000.00
+  definition result.pending_negative_bases equals [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2022
+      -- pending_amount: $800,000.00
+    }]
+  definition result.tax_period_days equals 183
+  definition result.entity_is_newly_created equals false
+  definition result.positive_base_periods_as_new_entity equals 0
+  definition result.period_is_entity_extinction equals false
+  definition result.debt_waiver_income equals $0.00
+  definition result.ownership_acquired_after_period_end equals false
+  definition result.acquirer_prior_participation_below_25_percent equals false
+  definition result.entity_inactive_three_months_before_acquisition equals false
+  definition result.entity_is_asset_holding equals false
+  assertion result.applied_loss_offset = $560,000.00
+  assertion result.offset_limit_applies = true
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2022
+      -- pending_amount: $240,000.00
+    }]
 ```
 
 ```catala
@@ -665,8 +733,11 @@ scope Test_Oracle_IS_W4IS05_Negative_Prior_Base:
 ## 8. Art. 26.3: entidades de nueva creación y los tres primeros períodos con base positiva
 
 El ordinal `positive_base_periods_as_new_entity` cuenta el período en que se genera la base
-positiva previa a su compensación. Los tres primeros no llevan límite; el cuarto ya lo lleva. Y el
-beneficio exige ser entidad de nueva creación del art. 29.1.
+positiva previa a su compensación. Los tres primeros pierden el límite del 70 por ciento —el del
+párrafo primero—, pero no el millón del párrafo segundo; el cuarto ya lleva los dos. Y el beneficio
+exige ser entidad de nueva creación del art. 29.1. El contraste con el período de extinción (§9) es
+el que separa las dos remisiones: el párrafo cuarto dice «el límite previsto en este apartado» y el
+apartado 3 dice «el límite establecido en el primer párrafo del apartado 1».
 
 ```catala
 #[test]
@@ -674,9 +745,15 @@ declaration scope Test_Oracle_IS_W4IS05_New_Entity_First_Positive_Period:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Oracle_IS_W4IS05_New_Entity_First_Positive_Period:
-  # Primer período con base positiva de una entidad de nueva creación (art. 26.3): el límite del
-  # párrafo primero no se aplica, así que se compensan los 2.000.000,00 pendientes contra la base
-  # previa entera, muy por encima del 0,70 × 2.000.000,00 = $1,400,000.00.
+  # Primer período con base positiva de una entidad de nueva creación (art. 26.3): no se aplica el
+  # límite del párrafo primero (0,70 × 2.000.000,00 = $1,400,000.00), pero sí el «en todo caso …
+  # hasta el importe de 1 millón de euros» del párrafo segundo, que el apartado 3 no deroga. Se
+  # compensan $1,000,000.00 y quedan otros $1,000,000.00 pendientes.
+  # -- prior_taxable_base: $2,000,000.00 (art. 26.1, párrafo primero)
+  # -- pending_negative_bases: [2022: $2,000,000.00] (art. 26.1)
+  # -- tax_period_days: 365 (art. 26.2 y ADR 011 §7)
+  # -- entity_is_newly_created / positive_base_periods_as_new_entity: true / 1 (art. 26.3 y art. 29.1)
+  # -- debt_waiver_income: $0.00 (art. 26.1, párrafo tercero)
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -692,8 +769,12 @@ scope Test_Oracle_IS_W4IS05_New_Entity_First_Positive_Period:
   definition result.acquirer_prior_participation_below_25_percent equals false
   definition result.entity_inactive_three_months_before_acquisition equals false
   definition result.entity_is_asset_holding equals false
-  assertion result.applied_loss_offset = $2,000,000.00
-  assertion result.offset_limit_applies = false
+  assertion result.applied_loss_offset = $1,000,000.00
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2022
+      -- pending_amount: $1,000,000.00
+    }]
 ```
 
 ```catala
@@ -702,8 +783,14 @@ declaration scope Test_Oracle_IS_W4IS05_New_Entity_Third_Positive_Period:
   output result scope Lis_loss_offset.LisLossOffset
 
 scope Test_Oracle_IS_W4IS05_New_Entity_Third_Positive_Period:
-  # Tercer período con base positiva: el último de los «3 primeros» del art. 26.3. Sigue sin
-  # límite y se compensa la base entera.
+  # Tercer período con base positiva: el último de los «3 primeros» del art. 26.3. Sigue sin el
+  # límite del párrafo primero y sigue con el del párrafo segundo, así que el resultado es el mismo
+  # millón que en el primer período: $1,000,000.00 compensados y $1,000,000.00 pendientes.
+  # -- prior_taxable_base: $2,000,000.00 (art. 26.1, párrafo primero)
+  # -- pending_negative_bases: [2022: $2,000,000.00] (art. 26.1)
+  # -- tax_period_days: 365 (art. 26.2 y ADR 011 §7)
+  # -- entity_is_newly_created / positive_base_periods_as_new_entity: true / 3 (art. 26.3 y art. 29.1)
+  # -- debt_waiver_income: $0.00 (art. 26.1, párrafo tercero)
   definition result.prior_taxable_base equals $2,000,000.00
   definition result.pending_negative_bases equals [
     Lis_loss_offset.LisNegativeBaseCarryforward {
@@ -719,8 +806,12 @@ scope Test_Oracle_IS_W4IS05_New_Entity_Third_Positive_Period:
   definition result.acquirer_prior_participation_below_25_percent equals false
   definition result.entity_inactive_three_months_before_acquisition equals false
   definition result.entity_is_asset_holding equals false
-  assertion result.applied_loss_offset = $2,000,000.00
-  assertion result.offset_limit_applies = false
+  assertion result.applied_loss_offset = $1,000,000.00
+  assertion result.remaining_negative_bases = [
+    Lis_loss_offset.LisNegativeBaseCarryforward {
+      -- generation_tax_year: 2022
+      -- pending_amount: $1,000,000.00
+    }]
 ```
 
 ```catala
@@ -1192,40 +1283,57 @@ llamador al contarlos.
 **Lo que no se puede aseverar.** Los cuatro `internal` de la spec (`total_pending_negative_bases`,
 `seventy_percent_limit`, `million_euro_limit`, `applicable_offset_limit`) no se leen desde un test de
 Catala: se prueban por sus consecuencias en `applied_loss_offset`. `offset_limit_applies` se asevera
-solo donde el régimen es inequívoco: verdadero cuando el límite recorta el pendiente, falso cuando el
-art. 26.3 o el párrafo cuarto del art. 26.1 lo levantan; en los casos en que el pendiente ya está por
-debajo del techo no se asevera, porque el texto no distingue «no se aplica el límite» de «el límite
-no llega a recortar» (duda D-3 del cierre). `remaining_negative_bases` se asevera con listas de un
+solo donde el régimen es inequívoco: verdadero cuando un límite del art. 26.1 recorta el pendiente y
+falso en el período de extinción, donde el párrafo cuarto levanta los dos. En los tres primeros
+períodos del art. 26.3 no se asevera —la exención es parcial: cae el 70 por ciento y sigue el
+millón— y en los casos en que el pendiente ya está por debajo del techo tampoco, porque el texto no
+distingue «no se aplica el límite» de «el límite no llega a recortar» (duda D-3 del cierre). `remaining_negative_bases` se asevera con listas de un
 solo elemento de saldo positivo o con la lista intacta, nunca con un saldo de cero, porque la spec no
 fija si un año consumido del todo sigue en la lista (duda D-4 del cierre).
 
 **Errores que esta red evita.** Un `clerk test` sobre este fichero no puede dar «0 fallos sobre cero
-casos»: los veintiocho escenarios llevan el atributo exacto `#[test]` dentro de un bloque `catala`.
+casos»: los veintinueve escenarios llevan el atributo exacto `#[test]` dentro de un bloque `catala`.
 Ningún `money` del fichero lleva tres decimales ni el literal `€`, y ningún importe intermedio se
 encadena: los dos límites se escriben ya redondeados porque son importes legales (ADR 003 §3.c.2).
 
 ## 14. Dudas abiertas del cierre
 
-- **D-1 (severidad media).** El art. 26.1 compensa «con las rentas positivas», de modo que el importe
-  compensado no puede exceder `prior_taxable_base` ni compensarse nada con una base previa nula o
-  negativa: la lectura legal no está en duda. Lo que la `catala-metadata` congelada no fija es si el
-  último paso acota `applicable_offset_limit` a la base. Los casos
+Las siete dudas de esta sección están también en
+`docs/ticket_reports/W4-IS-05__oracle.json`, con su severidad y su `needs_adr`.
+
+- **D-1 (severidad alta, `needs_adr`).** El art. 26.1 compensa «con las rentas positivas», de modo
+  que el importe compensado no puede exceder `prior_taxable_base` ni compensarse nada con una base
+  previa nula o negativa: la lectura legal no está en duda. Lo que la `catala-metadata` congelada no
+  fija es si el último paso acota el techo aplicable a la base. Los casos
   `Zero_Prior_Base_Keeps_Bases_Pending`, `Negative_Prior_Base` y `Offset_Capped_At_Positive_Base`
   aseveran la lectura literal; si el módulo compensa el techo sin acotarlo, la base del período queda
-  negativa y los tres casos lo dicen. Es el cruce de la auditoría quien lo adjudica.
-- **D-2 (severidad media).** Los umbrales del 25 por ciento, del 50 por ciento, de los 3 meses y de
-  los 2 años del art. 26.4 no se pueden probar en el módulo: llegan como hechos ya calificados y la
-  cifra de negocios ni siquiera entra. La frontera queda documentada aquí (§13), y quien llame al
-  `scope` tiene que aplicarla.
-- **D-3 (severidad baja).** El texto no distingue «no se aplica el límite» (art. 26.3 y párrafo
-  cuarto del art. 26.1) de «el límite no llega a recortar» (pendiente por debajo del techo). Los
-  casos en que el pendiente ya cabe no aseveran `offset_limit_applies`.
-- **D-4 (severidad media).** La spec devuelve `remaining_negative_bases` sin decir si un ejercicio
-  cuyo saldo queda a cero sigue en la lista ni si el orden es el de entrada o el de generación. Las
-  aserciones de este fichero evitan las dos preguntas: usan listas de un solo elemento con saldo
-  positivo o la lista intacta.
+  negativa —y nace otra base negativa que el propio art. 26 obligaría a compensar en el futuro, en un
+  bucle sin fin—. Hace falta que el ADR 011 lo diga por escrito.
+- **D-2 (severidad alta, `needs_adr`).** El art. 26.3 levanta «el límite establecido en el primer
+  párrafo del apartado 1», no el «en todo caso … 1 millón de euros» del párrafo segundo, que el
+  apartado 2 prorratea como límite propio. Los casos `New_Entity_First_Positive_Period` y
+  `New_Entity_Third_Positive_Period` aseveran por eso $1,000,000.00 compensados (y no la base entera).
+  La nota del backlog dice «el límite no se aplica» sin distinguir los dos, así que la diferencia
+  necesita ADR.
+- **D-3 (severidad media, `needs_adr`).** El texto no distingue «no se aplica el límite» (párrafo
+  cuarto del art. 26.1) de «el límite no llega a recortar» (pendiente por debajo del techo), y el
+  art. 26.3 deja una exención a medias. Los casos en que el pendiente ya cabe no aseveran
+  `offset_limit_applies`, y los tres primeros períodos de una entidad de nueva creación tampoco.
+- **D-4 (severidad alta, `needs_adr`).** La spec devuelve `remaining_negative_bases` sin decir si un
+  ejercicio cuyo saldo queda a cero sigue en la lista ni si el orden es el de entrada o el de
+  generación; el ADR 011 §5 solo dice «el saldo por año». Las aserciones de este fichero evitan las
+  dos preguntas —listas de un solo elemento con saldo positivo, la lista intacta cuando no se
+  compensa nada y la lista vacía—, pero la forma de la salida tiene que quedar escrita.
 - **D-5 (severidad media).** El párrafo tercero del art. 26.1 exime del límite las rentas de quita o
   espera y aparta del millón las bases compensadas con ellas, pero no reparte explícitamente el techo
   entre los dos tramos de renta. Los dos casos de §11 eligen rentas de quita que agotan la base
   previa, así que el resultado es el mismo con cualquier reparto razonable; el reparto exacto cuando
   la limitación sí muerde en el tramo ordinario queda sin aserción.
+- **D-6 (severidad media).** Los umbrales del 25 por ciento, del 50 por ciento, de los 3 meses y de
+  los 2 años del art. 26.4 no se pueden probar en el módulo: llegan como hechos ya calificados y la
+  cifra de negocios ni siquiera entra. La frontera queda documentada aquí (§13), y quien llame al
+  `scope` tiene que aplicarla.
+- **D-7 (severidad baja).** `tax_period_days` no tiene cota superior en la spec y el art. 26.2 solo
+  prorratea períodos «de duración inferior al año»; el art. 27 impide que un período impositivo pase
+  de doce meses. Este fichero no prueba ningún período de más de 366 días: el caso de 730 días que
+  traía la primera entrega se retiró por esa razón (§6).
