@@ -1,0 +1,64 @@
+{
+  "ticket_id": "W6-SAN-06",
+  "role": "planner",
+  "module": "Lgt_penalty_norm_conflict",
+  "thresholds_verified": [
+    "15 %",
+    "50 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "206 bis.1 y 206 bis.2",
+      "summary": "El tipo exige regularización por el art. 15 y una de las cuatro situaciones, más la igualdad sustancial con un criterio administrativo publicado antes del plazo; sin los dos hechos la infracción no existe.",
+      "adr": "019"
+    },
+    {
+      "article": "206 bis.3 y 206 bis.4",
+      "summary": "Clase grave siempre; los porcentajes son 50 por ciento para la cuantía no ingresada y la devuelta, y 15 o 50 por ciento según el tipo de partida, con 15 por ciento para la cantidad indebidamente solicitada.",
+      "adr": "019"
+    },
+    {
+      "article": "206 bis.5",
+      "summary": "Incompatibilidad con los arts. 191, 193, 194 y 195 publicada como salida constante; no se extiende al art. 192, que el texto no nombra.",
+      "adr": "019"
+    },
+    {
+      "article": "206 bis.6",
+      "summary": "Las reducciones del art. 188 se aplican, y el módulo publica `article_188_reductions_apply` para encadenar con W6-SAN-07.",
+      "adr": "019"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LGT 15.3",
+      "summary": "El art. 15.3 manda liquidar intereses de demora pero no menciona sanción; la única sanción del conflicto es la del art. 206 bis, y el módulo lo publica con `penalty_requires_article_206_bis`.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core /tmp/san/scratch/San_scratch.catala_en.md (bloque `catala-metadata` de Lgt_penalty_norm_conflict)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 - <<'PY' (comprobación de contrato: cada consumes es un input y cada produces un output de su scope en la `catala-metadata` congelada; huella de la metadata unida y por módulo; colisiones con docs/SYMBOLS_INDEX.md)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
