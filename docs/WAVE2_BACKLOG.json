@@ -23455,6 +23455,167 @@
       "scope_count": 1,
       "catala_metadata": "declaration scope AsturiasTaxLiability:\n  # Art. 56.3 LIRPF y arts. 2 bis a 2 quinquies del Decreto Legislativo 2/2014: el mínimo\n  # autonómico y el mínimo estatal antes de la modulación; su diferencia es el ajuste del\n  # art. 56.3 que consume `Minimo_personal.TotalPersonalAndFamilyAllowance` (W1-11).\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Arts. 50 y 56.2 LIRPF: bases liquidables general y del ahorro (W1-14).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas en\n  # los apartados 2, 3, 4 y 5 del artículo 68 de esta Ley». El otro 50 % ya lo resta el\n  # art. 67.1.b) a la cuota íntegra estatal (`State_deductions`, W1-16).\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: las deducciones autonómicas del capítulo I del título I del Decreto\n  # Legislativo 2/2014 que el contribuyente aplica, cada una ya con sus límites y resueltas\n  # por quien llama las incompatibilidades de los arts. 14 bis.7, 14 duodecies.5, 14\n  # septies.4 y 14 octies.5.\n  input regional_deductions content list of money\n  internal regional_half_of_article_68_deductions content decimal\n  internal regional_deductions_total content decimal\n  internal regional_net_tax_liability_before_floor content decimal\n  gross_tax_scope scope Asturias_scale.AsturiasGrossTax\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_net_tax_liability content money",
       "catala_metadata_sha256": "6cec928d31003dcf4a94f49abe737e16e64cf9d94ec8e6ef9a2e961d434a212c"
+    },
+    {
+      "id": "W2-IB-15",
+      "module_name": "BalearicIslands_tax_liability",
+      "title": "Cuota íntegra y cuota líquida autonómica del IRPF: cierre de la comunidad",
+      "articles": [
+        "LIRPF 73",
+        "LIRPF 77"
+      ],
+      "additional_articles": [
+        "LIRPF 56.3",
+        "LIRPF 74",
+        "LIRPF 76"
+      ],
+      "batch": "W2-B",
+      "source_lines": {
+        "cuota_integra": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2630-2633",
+        "cuota_liquida": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2704-2723"
+      },
+      "scopes": [
+        "BalearicIslandsTaxLiability"
+      ],
+      "boundary_thresholds": [
+        "$0"
+      ],
+      "threshold_articles": {
+        "$0": "art. 77.2 LIRPF y arts. 6 ter.1 y 6 quater.1: la cuota líquida autonómica no puede ser negativa (suelo del cierre)"
+      },
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "zero_divisor_fields": [],
+      "produces": [
+        {
+          "scope": "BalearicIslandsTaxLiability",
+          "name": "regional_allowance_adjustment",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsTaxLiability",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsTaxLiability",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsTaxLiability",
+          "name": "regional_net_tax_liability",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "BalearicIslandsTaxLiability",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-IB-02",
+          "from_scope": "BalearicIslandsPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "BalearicIslandsTaxLiability",
+          "name": "state_personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance"
+        },
+        {
+          "scope": "BalearicIslandsTaxLiability",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "BalearicIslandsTaxLiability",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "BalearicIslandsTaxLiability",
+          "name": "article_68_2_to_68_5_deductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 LIRPF: es `input` de StateNetTaxLiability (W1-16) y de Filing_obligation_and_modelo100 (W1-20) y ningún ticket lo publica; el llamador lo aporta calculado."
+        },
+        {
+          "scope": "BalearicIslandsTaxLiability",
+          "name": "regional_deductions",
+          "type": "list of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Agregación de las deducciones autonómicas de los tickets W2-IB-03 a W2-IB-14: cada una publica su importe y el llamador entrega la lista de las que aplica, con las incompatibilidades ya resueltas y las deducciones por nacimiento (art. 6 ter.7) y adopción (art. 6 quater.6) en primer lugar. La suma la hace este scope."
+        },
+        {
+          "scope": "BalearicIslandsTaxLiability",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (arts. 7.k y 75 LIRPF); también `input` de Filing_obligation_and_modelo100 (W1-20)."
+        },
+        {
+          "scope": "BalearicIslandsTaxLiability",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Dato del llamador (arts. 64 y 75 LIRPF)."
+        },
+        {
+          "scope": "BalearicIslandsTaxLiability",
+          "name": "gross_tax_scope",
+          "type": "money",
+          "from": "W2-IB-01",
+          "from_scope": "BalearicIslandsGrossTax",
+          "from_name": "regional_gross_tax",
+          "via": "subscope"
+        }
+      ],
+      "rounding_notes": [
+        "El ajuste del art. 56.3 es la diferencia entre el mínimo autonómico y el estatal, sin redondeo adicional: los dos son importes legales ya redondeados al céntimo (ADR 003 §3.c.2).",
+        "La mitad del art. 77.1.a) se calcula sobre el agregado del art. 68.2 a 68.5 con un solo producto y se redondea una vez (`agregado * 50 %`), como en `State_deductions` (W1-16), para que las dos capas den el mismo céntimo con un agregado impar (ADR 004 §9).",
+        "La cuota líquida se acota en `$0` (art. 77.2 LIRPF): es el único suelo que el texto fija en el cierre."
+      ],
+      "notes": [
+        "Este ticket es la tanda W2-B: se ejecuta después de fusionar W2-IB-01 a W2-IB-14 y es el único que encadena el módulo de la escala como subscope (`BalearicIslands_scale.BalearicIslandsGrossTax`), igual que hacen W2-AN-12 y W2-CT-13.",
+        "Art. 73 LIRPF: la cuota íntegra autonómica es la suma de las cuantías resultantes de aplicar los tipos del art. 74 a la base liquidable general y del art. 76 a la del ahorro; la calcula el subscope de la escala, no este módulo.",
+        "Art. 77.1.a) LIRPF: de la cuota íntegra autonómica se resta «El 50 por ciento del importe total de las deducciones previstas en los apartados 2, 3, 4 y 5 del artículo 68»; art. 77.1.b): se restan «Las deducciones establecidas por la Comunidad Autónoma en el ejercicio de sus competencias», que llegan como lista.",
+        "Orden de aplicación: los arts. 6 ter.7 y 6 quater.6 ordenan que las deducciones por nacimiento y adopción «se aplicará en primer lugar» cuando concurran con otras deducciones autonómicas, y el art. 6 ter.1 añade que «La aplicación de estas deducciones no puede dar como resultado una cuota líquida negativa». El llamador entrega `regional_deductions` en ese orden; el scope suma la lista y acota el resultado en `$0`, y no reordena nada por su cuenta.",
+        "El art. 6 ter.6 y el art. 6 quater.6 prevén que, si hay insuficiencia de cuota, el contribuyente pueda solicitar el abono del importe no deducido, que tiene la consideración de prestación pública (arts. 7.h) LIRPF y 6 ter.9): ese abono es un procedimiento administrativo y queda fuera del alcance del modelo (`out_of_scope`)."
+      ],
+      "ccaa": "illes_balears",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "depends_on": [],
+      "catala_metadata": "declaration scope BalearicIslandsTaxLiability:\n  # Art. 56.3 LIRPF y art. 2 del Decreto Legislativo 1/2014: el mínimo autonómico y el mínimo\n  # estatal antes de la modulación; su diferencia es el ajuste del art. 56.3.\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Arts. 50 y 56.2 LIRPF: bases liquidables general y del ahorro (W1-14).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas en los\n  # apartados 2, 3, 4 y 5 del artículo 68 de esta Ley». El otro 50 % lo resta el art. 67.1.b) a\n  # la cuota íntegra estatal (State_deductions, W1-16).\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas del capítulo I del título I del Decreto\n  # Legislativo 1/2014 que el contribuyente aplica, cada una con sus límites y con las\n  # incompatibilidades resueltas por quien llama. El orden lo fija el texto: las deducciones por\n  # nacimiento (art. 6 ter.7) y por adopción (art. 6 quater.6) se aplican en primer lugar.\n  input regional_deductions content list of money\n  # Art. 6 ter.1 y 6 quater.1: «La aplicación de estas deducciones no puede dar como resultado\n  # una cuota líquida negativa». Art. 77.2 LIRPF: la cuota líquida autonómica no puede ser\n  # negativa.\n  internal regional_half_of_article_68_deductions content money\n  internal regional_deductions_total content money\n  internal regional_net_tax_liability_before_floor content money\n  gross_tax_scope scope BalearicIslands_scale.BalearicIslandsGrossTax\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_net_tax_liability content money\n",
+      "catala_metadata_sha256": "077b5a7853d6503977980ac418565d3030f0e2b7a57e4ecc8e22c04d7fb1c961",
+      "scope_count": 1,
+      "module_header": "> Module BalearicIslands_tax_liability\n> Using Fiscal_types\n> Using BalearicIslands_scale",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_tax_liability_oracle.catala_en.md"
     }
   ]
 }
