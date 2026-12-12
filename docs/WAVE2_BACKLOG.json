@@ -23616,6 +23616,141 @@
       "target_file": "src/ccaa/2026/illes_balears/balearicislands_tax_liability.catala_en.md",
       "test_file": "src/ccaa/tests/test_balearicislands_tax_liability.catala_en.md",
       "oracle_test_file": "src/ccaa/tests/test_balearicislands_tax_liability_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-LR-16",
+      "ccaa": "la_rioja",
+      "wave": 2,
+      "batch": "W2-B",
+      "depends_on": [
+        "W2-LR-01",
+        "W2-LR-02",
+        "W2-LR-11"
+      ],
+      "module_name": "LaRioja_tax_liability",
+      "title": "Cuota líquida autonómica: mínimo autonómico, deducciones del art. 77 y suelo del art. 32.16 (LIRPF 56.3, 73 y 77)",
+      "articles": [
+        "LIRPF 56.3",
+        "LIRPF 73",
+        "LIRPF 77"
+      ],
+      "additional_articles": [
+        "La Rioja 32.16",
+        "LIRPF 67"
+      ],
+      "module_header": "> Module LaRioja_tax_liability\n> Using Fiscal_types",
+      "source_lines": {
+        "minimo_autonomico_56_3": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2056-2075",
+        "cuota_integra_73": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2470-2490",
+        "cuota_liquida_77": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2604-2640",
+        "suelo_32_16": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:737-742"
+      },
+      "scopes": [
+        "LaRiojaTaxLiability"
+      ],
+      "boundary_thresholds": [],
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/la_rioja/larioja_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_tax_liability_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "LaRiojaTaxLiability",
+          "name": "regional_allowance_adjustment",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaTaxLiability",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaTaxLiability",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaTaxLiability",
+          "name": "regional_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaTaxLiability",
+          "name": "regional_net_tax_liability",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "LaRiojaTaxLiability",
+          "name": "general_base_regional_gross_tax",
+          "type": "money",
+          "from": "W2-LR-01",
+          "from_scope": "LaRiojaGrossTax",
+          "from_name": "regional_general_gross_tax"
+        },
+        {
+          "scope": "LaRiojaTaxLiability",
+          "name": "savings_base_regional_gross_tax",
+          "type": "money",
+          "from": "W2-LR-01",
+          "from_scope": "LaRiojaGrossTax",
+          "from_name": "regional_savings_gross_tax"
+        },
+        {
+          "scope": "LaRiojaTaxLiability",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-LR-02",
+          "from_scope": "LaRiojaPersonalAndFamilyAllowance",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "LaRiojaTaxLiability",
+          "name": "state_personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance"
+        },
+        {
+          "scope": "LaRiojaTaxLiability",
+          "name": "article_68_2_to_68_5_deductions",
+          "type": "money",
+          "from": "W1-16",
+          "from_scope": "StateNetTaxLiability",
+          "from_name": null,
+          "status": "pending",
+          "note": "El art. 77.1.a) LIRPF resta el 50 % del importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68. W1-16 no publica ese agregado (solo las deducciones una a una y la cuota líquida estatal): el Integrador debe declararlo o el llamador entregarlo."
+        },
+        {
+          "scope": "LaRiojaTaxLiability",
+          "name": "patronage_and_heritage_deductions_total",
+          "type": "money",
+          "from": "W2-LR-11",
+          "from_scope": "LaRiojaPatronageDeductionsLimit",
+          "from_name": "patronage_and_heritage_deductions_total"
+        }
+      ],
+      "rounding_notes": [
+        "La mitad del art. 77.1.a) se lleva en `decimal` y entra en el único redondeo de la cuota líquida autonómica: con un agregado impar la suma de las dos mitades practicadas puede separarse un céntimo del importe legal y la invariante exigida es `|mitad estatal + mitad autonómica − mitad legal| <= 0,01` (ADR 004 §9).",
+        "Las deducciones autonómicas se suman en `decimal` y el suelo del art. 32.16 se aplica antes de convertir a `money`, una sola vez."
+      ],
+      "notes": [
+        "Interfaz de cierre: expone `regional_general_gross_tax`, `regional_savings_gross_tax`, `regional_gross_tax` y `regional_net_tax_liability`, que son los cuatro nombres que consumen `Filing_obligation_and_modelo100.Modelo100StateReturn` (W1-20) y el Integrador del art. 77.1.b) LIRPF, más `regional_allowance_adjustment`, que es el input homónimo de `Minimo_personal.TotalPersonalAndFamilyAllowance` (W1-11).",
+        "Art. 56.3 LIRPF: el mínimo autonómico se resta del estatal y esa diferencia es el ajuste que la Oleada 1 necesita; con La Rioja el ajuste es la diferencia del mínimo por discapacidad de descendientes del art. 31 bis, porque el resto de mínimos son los estatales.",
+        "Art. 77.1 LIRPF: la cuota líquida autonómica es la cuota íntegra autonómica menos el 50 % del importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 y menos «El importe de las deducciones establecidas por la Comunidad Autónoma en el ejercicio de las competencias previstas en la Ley 22/2009». Las deducciones llegan como lista ya resuelta por el llamador: las incompatibilidades y las elecciones del contribuyente se declaran en `incompatibilities` y no las adivina el cierre (ADR 004 §2).",
+        "Art. 32.16: «La cuota líquida autonómica no podrá arrojar un resultado negativo como consecuencia del resultado de las operaciones derivadas de la aplicación de las deducciones recogidas en los apartados 14 y 15 de este artículo». El subtotal de esas dos deducciones ya viene acotado por `LaRiojaPatronageDeductionsLimit` (W2-LR-11), y el cierre aplica el suelo en `$0` a la cuota líquida.",
+        "El art. 32.8 está anulado por la STC 63/2026 y no suma nada: ver `excluded_2027_notes` y `out_of_scope`."
+      ],
+      "catala_metadata": "declaration scope LaRiojaTaxLiability:\n  # Arts. 73 y 74.1 LIRPF: cuota íntegra autonómica de cada tipo de renta, que calcula\n  # LaRioja_scale (W2-LR-01).\n  input general_base_regional_gross_tax content money\n  input savings_base_regional_gross_tax content money\n  # Art. 56.3 LIRPF: mínimo personal y familiar autonómico y estatal, para el ajuste del art. 56.3.\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas en los\n  # apartados 2, 3, 4 y 5 del artículo 68».\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas del art. 32 de la Ley 10/2017 que el contribuyente\n  # aplica, cada una ya con sus límites y con las incompatibilidades resueltas por quien llama.\n  input regional_deductions content list of money\n  # Art. 32.16: la cuota líquida autonómica no puede resultar negativa por las deducciones de los\n  # apartados 14 y 15, que llegan ya acotadas por LaRiojaPatronageDeductionsLimit (W2-LR-11).\n  input patronage_and_heritage_deductions_total content money\n  internal half_of_article_68_2_to_68_5_deductions content decimal\n  internal regional_deductions_total content decimal\n  internal regional_net_tax_liability_before_floor content decimal\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money\n  output regional_net_tax_liability content money",
+      "catala_metadata_sha256": "6d8238003f4dd4aa948d72770b305b4dba6d743fc8e9c37c0fb352e338c4b97a",
+      "scope_count": 1
     }
   ]
 }
