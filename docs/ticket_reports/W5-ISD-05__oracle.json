@@ -1,0 +1,140 @@
+{
+  "ticket_id": "W5-ISD-05",
+  "role": "oracle",
+  "module": "Isd_state_tariff_and_tax",
+  "thresholds_verified": [
+    "$0",
+    "$7,993.46",
+    "$15,980.91",
+    "$23,968.36",
+    "$31,955.81",
+    "$39,943.26",
+    "$47,930.72",
+    "$55,918.17",
+    "$63,905.62",
+    "$71,893.07",
+    "$79,880.52",
+    "$119,757.67",
+    "$159,634.83",
+    "$239,389.13",
+    "$398,777.54",
+    "$797,555.08",
+    "$402,678.11",
+    "$2,007,380.43",
+    "$4,020,770.98",
+    "7,65 %",
+    "8,50 %",
+    "9,35 %",
+    "10,20 %",
+    "11,05 %",
+    "11,90 %",
+    "12,75 %",
+    "13,60 %",
+    "14,45 %",
+    "15,30 %",
+    "16,15 %",
+    "18,70 %",
+    "21,25 %",
+    "25,50 %",
+    "29,75 %",
+    "34,00 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "21.2",
+      "summary": "El límite de cada tramo pertenece al tramo inferior: en el importe exacto u la cuota es la de la columna «Cuota íntegra» de la fila que empieza en u y el céntimo de exceso aporta 0,01 x tipo < $0.005, así que u-0,01, u y u+0,01 dan la misma cuota en los dieciséis límites. ADR 003 §1.2.",
+      "adr": "003"
+    },
+    {
+      "article": "21.2",
+      "summary": "La cuota es la suma de las aportaciones de cada tramo redondeadas una sola vez al céntimo, no el redondeo de la suma exacta (redondeo por operación de money, ADR 003 §3.d). Los dieciséis límites dan exactamente la columna «Cuota íntegra» del BOE: 611,50 / 1.290,43 / 2.037,26 / 2.851,98 / 3.734,59 / 4.685,10 / 5.703,50 / 6.789,79 / 7.943,98 / 9.166,06 / 15.606,22 / 23.063,25 / 40.011,04 / 80.655,08 / 199.291,40.",
+      "adr": "003"
+    },
+    {
+      "article": "21.2, fila 7",
+      "summary": "La tabla del BOE tiene una incoherencia de un céntimo: 39.943,26 + 7.987,45 = 47.930,71 frente al límite publicado 47.930,72. Se transcribe tal cual (AGENTS.md §1.1) y los tres casos de frontera de 47.930,72 fijan la cuota de la fila 7, $4,685.10, en 47.930,71, 47.930,72 y 47.930,73.",
+      "adr": null
+    },
+    {
+      "article": "22.2",
+      "summary": "El art. 22.2 redacta los tramos con «De 0 a …» y «De más de …», así que el importe exacto del límite sigue en el tramo inferior: en 402.678,11, 2.007.380,43 y 4.020.770,98 el coeficiente es el del tramo que termina en ese importe y un céntimo por encima ya cambia de coeficiente. Estas fronteras sí discriminan, a diferencia de las del art. 21.2.",
+      "adr": "003"
+    },
+    {
+      "article": "22.2, párrafo final",
+      "summary": "La reducción del exceso se calcula como (cuota x C - cuota x C') - (patrimonio - techo del tramo que motiva C'), solo cuando la primera diferencia es estrictamente mayor que la segunda; en el primer tramo no hay coeficiente inmediato inferior y la reducción es $0.00. Se prueba con el «mayor que» al céntimo en los dos lados (4.020.770,99 con cuota íntegra 0,10 → sin reducción; 0,20 → reducción de 0,01) y con el resultado 105.000,01 y 220,02, que son el techo cuota(C') + diferencia de patrimonios.",
+      "adr": null
+    },
+    {
+      "article": "20.2.a) y 22.2",
+      "summary": "Los grupos I y II comparten columna en el art. 22.2 y se prueban por separado en los tramos 1, 2 y 4 para que el módulo no los distinga: mismo coeficiente 1,0000 / 1,0500 / 1,2000 en ambos. En el tramo 3 la columna compartida se prueba con el grupo I (1,1000) y el grupo IV con la reducción del exceso (2,2000 frente a 2,1000); el grupo III cubre su columna en los cuatro tramos. La enumeración IsdRelationshipGroup no se deduce en el scope: el grupo es un hecho de parentesco acreditado por el llamador (ADR 003 §4.2).",
+      "adr": null
+    },
+    {
+      "article": "22.1 y 22.2",
+      "summary": "La cuota con coeficiente es un solo producto money x decimal, que redondea el importe y no el tipo; la reducción del exceso y la cuota tributaria son restas de importes legales ya redondeados. Con eso, tax_with_multiplier = 80.655,08 x 1,2 = 96.786,10 (96.786,096) y tax_liability = 96.786,10 - 8.036,49 = 88.749,61 con patrimonio 4.020.800,00.",
+      "adr": "003"
+    },
+    {
+      "article": "21.3",
+      "summary": "La cadena de excepciones del art. 21.3 se prueba con la escala autonómica aprobada y aplicable a la vez que cada supuesto (obligación real de contribuir, donación de bienes inmuebles en el extranjero, sujeto pasivo o causante no residentes): cada uno por separado hace prevalecer la tarifa estatal, nunca anidado en una negación de la regla general.",
+      "adr": null
+    },
+    {
+      "article": "21.2 y 22.2",
+      "summary": "Las dos condiciones de entrada de cada apartado («no hubiese aprobado» / «no resultase aplicable») se prueban de forma independiente: basta una sola de las dos para que rija la tabla estatal.",
+      "adr": null
+    },
+    {
+      "article": "22.3",
+      "summary": "El patrimonio preexistente entra como dato del llamador ya valorado con las reglas del Impuesto sobre el Patrimonio, sin la donación anterior y con los bienes del cónyuge incluidos: el módulo no reconstruye el Impuesto sobre el Patrimonio (ADR 012 §8).",
+      "adr": "012"
+    },
+    {
+      "article": "clases de borde del ticket",
+      "summary": "negative_money se acredita con taxable_base = -$100.00 (gross_tax $0.00, porque la base liquidable no puede ser negativa) y con preexisting_wealth = -$0.01 (cae en la fila «De 0 a 402.678,11», única abierta por abajo). empty_and_singleton_list se acredita sobre Fiscal_math.ProgressiveScale, el scale_scope que declara el módulo: lista vacía → $0.00 y lista de un solo tramo sin amplitud → 1.000,00 x 7,65 % = $76.50. El ticket no declara divisores y ninguno de los dos scopes divide.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "21.1 y 21.2",
+      "summary": "La spec congelada expone gross_tax como única salida de importe de IsdStateTariff y state_tariff_applies como internal, sin tabla autonómica de entrada: cuando la Comunidad ha aprobado la escala y su normativa resulta aplicable, el texto legal no permite obtener la cuota íntegra con este scope (sería la de la escala autonómica). El módulo solo puede aplicar la tabla del art. 21.2, pero la spec no dice si gross_tax debe publicarse igualmente o quedar a $0. Ningún caso del fichero afirma gross_tax en ese supuesto: solo se prueban los tres supuestos del art. 21.3 y las dos condiciones del art. 21.2, donde la tarifa estatal rige sin discusión. Falta que la spec fije el valor (o que se declare explícitamente que gross_tax es siempre la aplicación de la tabla estatal y state_tariff_applies la señal para el integrador).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "22.1 y 22.2",
+      "summary": "Mismo problema en IsdMultiplierCoefficient: con regional_coefficients_approved y regional_regulation_applicable a true, el coeficiente aplicable es el autonómico y la spec no tiene entrada para su tabla, así que multiplier_coefficient, tax_with_multiplier, excess_reduction y tax_liability quedan indeterminados. Los casos del fichero solo fijan la tabla estatal (una o ninguna de las dos condiciones activa).",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "22.4",
+      "summary": "El art. 22.4 manda aplicar el coeficiente del apartado 2 en la obligación real de contribuir y en los casos de inmueble en el extranjero o de sujeto pasivo o causante no residentes, igual que el art. 21.3 con la tarifa. IsdStateTariff recibió las tres entradas del art. 21.3, pero IsdMultiplierCoefficient no tiene ninguna equivalente: el llamador solo puede reproducir el art. 22.4 pasando regional_coefficients_approved = false, lo que mezcla un hecho del sujeto pasivo con una condición de competencia normativa. Si se quiere modelar el art. 22.4 de forma explícita hay que ampliar la interfaz congelada.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-05 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.61
+    }
+  ]
+}
