@@ -1,0 +1,118 @@
+{
+  "ticket_id": "W5-ISD-03",
+  "role": "oracle",
+  "module": "Isd_donation_taxable_base",
+  "thresholds_verified": [
+    "$0",
+    "$0.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "9.2",
+      "summary": "El art. 9.2 empieza con una cláusula de desplazamiento («salvo que resulte de aplicación alguna de las reglas contenidas en los siguientes apartados de este artículo o en los artículos siguientes»), así que la regla del valor de mercado y la del valor de referencia del art. 9.3 no conviven: para un bien inmueble con valor de referencia certificable la base es el de referencia aunque el de mercado sea mayor. Caso Test_W5ISD03_Real_Estate_Reference_200000_Absent: mercado 500.000,00 y referencia 200.000,00 → 200.000,00; un modelo que tomara el mayor de los dos devolvería 500.000,00 y es la lectura del párrafo tercero del 9.3, no la del primero.",
+      "adr": null
+    },
+    {
+      "article": "9.2 y 9.3",
+      "summary": "«Superior» es estrictamente mayor en los dos preceptos: con el declarado igual al de mercado (o al de referencia) la base sigue siendo la del BOE, y solo un céntimo por encima la desplaza. Casos Test_W5ISD03_Asset_Market_250000_Declared_Equal / _Declared_Plus_001 y Test_W5ISD03_Real_Estate_Reference_200000_Declared_Equal / _Declared_Plus_001: 250.000,00 → 250.000,00 y 250.000,01 → 250.000,01; 200.000,00 → 200.000,00 y 200.000,01 → 200.000,01.",
+      "adr": null
+    },
+    {
+      "article": "9.3, párrafo tercero",
+      "summary": "«Será la mayor de las siguientes magnitudes: el valor declarado por los interesados o el valor de mercado» es un máximo de dos magnitudes, no una preferencia por el declarado: mercado 300.000,00 y declarado 250.000,00 → 300.000,00; mercado 300.000,00 y declarado 300.000,01 → 300.000,01. Sin valor declarado la única magnitud comparable es el de mercado y el máximo es él (Test_W5ISD03_No_Reference_Market_Only_Magnitude: mercado 300.000,00 sin declarado → 300.000,00).",
+      "adr": null
+    },
+    {
+      "article": "9.2 y 9.3",
+      "summary": "Un valor declarado negativo nunca es superior a un valor de mercado o de referencia positivo, así que la base se queda en la magnitud del BOE y no en el declarado: mercado 100.000,00 con declarado -1.000,00 → 100.000,00; referencia 150.000,00 con declarado -0,01 → 150.000,00; sin referencia, mercado 150.000,00 con declarado -25.000,00 → 150.000,00 (el máximo tampoco lo elige). Es la evidencia de la clase negative_money en este scope y el importe negativo se trata como error del llamador (ADR 003 §4.4), no como magnitud a sanear.",
+      "adr": "003"
+    },
+    {
+      "article": "16 y 12",
+      "summary": "El art. 16 remite a los requisitos del art. 12 y no prorratea: si la carga no los reúne —porque es obligación personal del adquirente o porque, como la hipoteca o la prenda, no disminuye el valor de lo transmitido— no se deduce en ninguna cuantía (carga 1.000,00 sin requisitos → 0,00; con requisitos → 1.000,00). El juicio del art. 12 entra como booleano del llamador y el scope no publica la carga no deducible, porque el único importe que el texto manda devolver es el de la deuda del art. 17.",
+      "adr": null
+    },
+    {
+      "article": "17",
+      "summary": "El párrafo primero exige las dos condiciones a la vez —derecho real sobre los mismos bienes transmitidos **y** asunción fehaciente del pago—, así que basta que falle una para que la deuda no se deduzca: 5.000,00 con las dos → 5.000,00 deducibles; sin asumir → 0,00 y 5.000,00 de importe afectado; sin garantía real → 0,00 y 5.000,00; sin ninguna de las dos → 0,00 y 5.000,00. Los tests fijan la identidad deducible + no deducible = importe de la deuda.",
+      "adr": null
+    },
+    {
+      "article": "9.1.b)",
+      "summary": "La base imponible es una resta de dos pasos sobre magnitudes ya cuantificadas (valor − cargas − deudas), sin producto ni división: no hay cadena que arrastrar en decimal ni segunda conversión a money (ADR 003 §3.c.2 y §3.d). Caso 200.000,00 − 10.000,00 − 5.000,00 = 185.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "9.1.b)",
+      "summary": "El precepto ordena una minoración y no pone suelo en 0, así que una base negativa es el resultado correcto cuando las cargas y deudas deducibles superan el valor: 100.000,00 − 80.000,00 − 30.000,00 = -10.000,00, y 0,00 − 0,01 = -0,01. Acotar en 0 donde la ley no lo manda ocultaría el error del llamador (ADR 003 §4.1 y §4.4); son las cuatro pruebas de la base negativa de la sección 3.1 y de la sección 4.",
+      "adr": "003"
+    },
+    {
+      "article": "9, 12, 16 y 17",
+      "summary": "Ninguno de los cuatro preceptos usa excepciones legales encadenadas: sus reglas son condicionales completos y no hay ningún label que haga prevalecer un supuesto sobre otro, así que este fichero no prueba cadena de excepciones. Tampoco hay tabla de tramos ni cuota íntegra (la tarifa es de otro ticket) ni umbrales en años o porcentajes: el único umbral del backlog es $0 y se prueba en $0.00 y $0.01 en los tres scopes.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "17, párrafo primero",
+      "summary": "La spec congela non_deductible_debt_amount con el comentario del párrafo segundo (el caso en que el adquirente no asume la deuda y nace el derecho a la devolución), pero el importe de la deuda tampoco es deducible cuando falta la garantía real del párrafo primero. Los tests esperan que el importe afectado sea el de la deuda en los dos supuestos (Test_W5ISD03_Debts_Not_Secured_Not_Deductible: 5.000,00 → deducible 0,00 e importe afectado 5.000,00); si la implementación devuelve 0,00 cuando falta la garantía, la discrepancia es de lectura del alcance del output y se cierra diciendo si publica «el importe no deducible» o «el importe con derecho a devolución».",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "9.3",
+      "summary": "La spec declara reference_value_certifiable como internal y no dice de qué depende, así que ningún test puede fijarlo: los casos de este fichero asumen que «certificable» equivale a que cadastral_reference_value esté presente y que su ausencia es el supuesto de «no exista valor de referencia o este no pueda ser certificado». Si la implementación deriva la certificabilidad de otra cosa, todos los casos del art. 9.3 fallan por la interfaz y no por el cálculo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "9.3, párrafo primero",
+      "summary": "Un valor de referencia certificado de 0,00 no es ninguno de los dos supuestos del párrafo tercero («no exista» o «no pueda ser certificado»), así que la base esperada es el de referencia, 0,00, y no el de mercado de 500.000,00 (Test_W5ISD03_Real_Estate_Reference_Zero_Absent). La lectura es literal, pero el caso es artificial: si la implementación trata un cero certificado como inexistente, el hallazgo es de la spec, que no distingue magnitud nula de magnitud ausente.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "9.1.b)",
+      "summary": "La catala-metadata congelada no dice si la base imponible se acota en 0; solo las rounding_notes del fragmento lo resuelven a favor de no acotar. Los cuatro casos de base negativa de este fichero fijan esa lectura (100.000,00 − 80.000,00 − 30.000,00 = -10.000,00). Si el módulo acota en 0,00, el hallazgo es de la spec congelada, que debería llevar la regla en la metadata y no en una nota del backlog.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "9.2 y 9.3",
+      "summary": "Queda sin cerrar si el valor declarado superior al de mercado limita también la base de un inmueble con valor de referencia (el párrafo primero del 9.2 lo enuncia como regla general y el 9.3 como regla del inmueble). Los tests aplican el 9.3 sin combinarlo con el 9.2: con referencia 200.000,00 y declarado 200.000,01 la base es 200.000,01, y con referencia 500.000,00 y declarado 400.000,00 la base es 500.000,00 aunque el declarado supere al de mercado.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c \"clerk typecheck --build-dir=<mktemp -d> src/isd/tests/test_isd_donation_taxable_base_oracle.catala_en.md\"",
+      "status": "ok",
+      "duration_seconds": 84.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.87
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-03 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk test (no ejecutado: el brief del Oracle no lo usa como criterio de entrega y el módulo es un esqueleto sin lógica, AGENTS.md §5.5)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
