@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 70 |
 | Enumeraciones | 80 |
 | Variantes de enumeración | 395 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7255 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7256 |
 
 ## 1. Resumen por módulo
 
@@ -4010,7 +4010,7 @@ Dependencias: `Fiscal_math`, `Isd_state_tariff_and_tax`
 
 - entradas: `donation_formalized_in_public_deed` (boolean), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup), `taxable_base` (money)
 - internos: `donation_scale` (list of Fiscal_math.ScaleBracket), `general_scale` (list of Fiscal_math.ScaleBracket), `groups_iii_and_iv_scale` (list of Fiscal_math.ScaleBracket)
-- sub-scopes: —
+- sub-scopes: `scale_scope` (scope `Fiscal_math.ProgressiveScale`)
 - salidas: `applicable_scale` (list of Fiscal_math.ScaleBracket), `gross_tax` (money)
 
 ### `Galicia_market_and_project_deductions` — `src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md`
