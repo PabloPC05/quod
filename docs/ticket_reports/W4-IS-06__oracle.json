@@ -8,11 +8,11 @@
     "$49,999.99",
     "$50,000.00",
     "$50,000.01",
+    "$100,000.00",
     "$136.99",
     "$24,657.53",
     "$24,794.52",
     "$49,863.01",
-    "$50,136.99",
     "$999,999.99",
     "$1,000,000.00",
     "$1,000,000.01",
@@ -47,8 +47,13 @@
     },
     {
       "article": "29.1 y DT 44.ª.2.a) párrafo 2",
-      "summary": "El primer tramo se prorratea con 50.000 × días ÷ 365, en decimal y con un solo redondeo al céntimo al construir el tramo (ADR 003 §3.d): 364 días → 18.200.000 ÷ 365 = 49.863,0136986… → $49,863.01; 366 → 50.136,9863013… → $50,136.99; 180 → 24.657,5342465… → $24,657.53; 181 → 24.794,5205479… → $24,794.52; 1 → 136,9863013… → $136.99; 0 → $0.00; 365 → 50.000,00 exacto. El «o la base imponible del período impositivo cuando esta fuera inferior» no exige una entrada de base: si la base no llega al límite, todo el exceso cae en el primer tramo y el segundo aporta cero.",
+      "summary": "El primer tramo se prorratea con 50.000 × días ÷ 365, en decimal y con un solo redondeo al céntimo al construir el tramo (ADR 003 §3.d), pero sólo bajo la condición que abre el párrafo: «Cuando el período impositivo tenga una duración inferior al año» (`sources/lis_27_2014/2026/BOE-A-2014-12328.md:4924`). Cálculo a mano: 364 días → 18.200.000 ÷ 365 = 49.863,0136986… → $49,863.01; 180 → 9.000.000 ÷ 365 = 24.657,5342465… → $24,657.53; 181 → 9.050.000 ÷ 365 = 24.794,5205479… → $24,794.52; 1 → 50.000 ÷ 365 = 136,9863013… → $136.99; 0 → $0.00. Con 365 o 366 días el período dura el año entero (art. 27.1 lo hace coincidir con el ejercicio económico y el art. 27.3 le pone el techo de 12 meses, `:1518` y `:1534`), así que la proporción no se aplica y el primer tramo se queda en $50,000.00. El «o la base imponible del período impositivo cuando esta fuera inferior» no exige una entrada de base: si la base no llega al límite, todo el exceso cae en el primer tramo y el segundo aporta cero.",
       "adr": "003"
+    },
+    {
+      "article": "29.1",
+      "summary": "Corrección de mi propio cálculo tras el reintento: el caso del período de 366 días esperaba $50,136.99 (50.000 × 366 ÷ 365 = 50.136,9863…), y esa cifra aplicaba la proporción fuera de su condición legal —366 días es un año bisiesto completo, no un período «de duración inferior al año»—. El valor deducido del texto es $50,000.00, que es el que ahora se afirma (misma lista que el período de 365 días). Los «15 fallidos de 28» del cruce ciego no eran quince divergencias: los tres backends compilados abortan el fichero en la primera aserción que falla y los escenarios posteriores se cuentan como fallidos sin haberse ejecutado (el mismo artefacto documentado en el ADR 025 §2.6), de modo que el fallo real era uno solo, el escenario decimocuarto del fichero, que es justo este.",
+      "adr": "025"
     },
     {
       "article": "29.1",
@@ -78,15 +83,15 @@
   ],
   "open_doubts": [
     {
-      "article": "29.1 y DT 44.ª.2.a)",
-      "summary": "La prelación entre la escala de micropymes y el 23 % del art. 101 para una entidad con cifra de negocios inferior a 1 millón no se resuelve en el texto con una frase explícita: cada párrafo se remite al otro con «salvo/excepto si … deban tributar a un tipo diferente del general». El Oracle exige la escala (19 y 21 por ciento) porque es la regla especial y porque la lectura contraria anularía el apartado a) de la DT 44.ª.2; si la implementación resuelve a favor del 23 %, el cruce ciego lo mostrará en todos los casos de cifra inferior a 1 millón. Cerrarlo no exige un ADR: basta la nota del Planner en el fragmento.",
+      "article": "29.1 párrafo 2 y DT 44.ª.2.a) párrafo 2",
+      "summary": "La nota de redondeo de la spec congelada dice que «el tramo de 50.000 euros se prorratea en decimal (50.000 × días ÷ 365) y se redondea una sola vez al construir el ScaleBracket», sin repetir la condición que el BOE pone al párrafo («Cuando el período impositivo tenga una duración inferior al año», `:4924`). No contradice el BOE —la nota no afirma que la proporción se aplique a un año completo— pero se lee sin condición y un Coder podría prorratear un período de 366 días, que daría $50,136.99, un límite por encima de los 50.000 euros que el precepto no autoriza. El Oracle exige $50,000.00 para 365 y para 366 días, y así lo fija el fichero de tests. Basta con que el Planner añada la condición a la nota: no exige ADR.",
       "severity": "media",
       "needs_adr": false
     },
     {
-      "article": "29.1 párrafo 2 y DT 44.ª.2.a) párrafo 2",
-      "summary": "El precepto divide entre 365 días siempre, sin excepción para el año bisiesto, de modo que un período de 366 días da un primer límite de $50,136.99 (por encima de los 50.000 euros). El Oracle lo exige así porque es la lectura literal de «el número de días del período impositivo entre 365 días»; conviene que la auditoría confirme que no se corrige a 366.",
-      "severity": "baja",
+      "article": "29.1 y DT 44.ª.2.a)",
+      "summary": "La prelación entre la escala de micropymes y el 23 % del art. 101 para una entidad con cifra de negocios inferior a 1 millón no se resuelve en el texto con una frase explícita: cada párrafo se remite al otro con «salvo/excepto si … deban tributar a un tipo diferente del general». El Oracle exige la escala (19 y 21 por ciento) porque es la regla especial y porque la lectura contraria anularía el apartado a) de la DT 44.ª.2; si la implementación resolviera a favor del 23 %, el cruce ciego lo mostrará en todos los casos de cifra inferior a 1 millón. Cerrarlo no exige un ADR: basta la nota del Planner en el fragmento.",
+      "severity": "media",
       "needs_adr": false
     },
     {
@@ -105,7 +110,7 @@
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 1.44
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-06 --role oracle",

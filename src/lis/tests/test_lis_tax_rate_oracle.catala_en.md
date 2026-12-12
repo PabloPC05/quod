@@ -37,9 +37,11 @@ Texto de la escala de 2026, copiado literalmente de la DT 44.ª.2.a)
 (`sources/lis_27_2014/2026/BOE-A-2014-12328.md:4916-4928`): «i) Por la parte de base imponible
 comprendida entre 0 y 50.000 euros, al tipo del 19 por ciento.» y «ii) Por la parte de base
 imponible restante, al tipo del 21 por ciento.». El prorrateo del primer tramo es el del párrafo
-siguiente: «la parte de la base imponible que tributará al tipo del 19 por ciento será la resultante
-de aplicar a 50.000 euros la proporción en la que se hallen el número de días del período impositivo
-entre 365 días, o la base imponible del período impositivo cuando esta fuera inferior.».
+siguiente: «Cuando el período impositivo tenga una duración inferior al año, la parte de la base
+imponible que tributará al tipo del 19 por ciento será la resultante de aplicar a 50.000 euros la
+proporción en la que se hallen el número de días del período impositivo entre 365 días, o la base
+imponible del período impositivo cuando esta fuera inferior.» —con la condición de la primera
+oración, que es la que §5 aplica—.
 
 Dos consecuencias que fijan los valores esperados:
 
@@ -54,6 +56,8 @@ Dos consecuencias que fijan los valores esperados:
 - **El prorrateo se calcula en `decimal` y se redondea una sola vez**, al construir el tramo, que es
   `money` (ADR 003 §3.d y §3.e): el primer límite es el redondeo al céntimo de
   `50.000 × días ÷ 365`, y ese mismo importe es la amplitud del primer tramo y el suelo del segundo.
+  La proporción sólo rige «cuando el período impositivo tenga una duración inferior al año»: si el
+  período dura el año entero, el primer tramo se queda en `$50,000.00` (§5).
 
 ## 2. Contraste de la escala de 2026 con la aritmética de tramos
 
@@ -125,9 +129,10 @@ scope Test_Lis_Tax_Rate_Oracle_Scale_Cuota_100_000_00:
 ## 3. La escala de 2026 en un período de duración igual al año
 
 `net_turnover_previous_period = $0.00` es una cifra de negocios «inferior a 1 millón de euros»
-(art. 29.1 y DT 44.ª.2.a)) y `tax_period_days = 365` hace que la proporción del prorrateo sea
-`365 ÷ 365 = 1`, de modo que el primer límite es `50.000 × 365 ÷ 365 = 50.000,00` exacto. La entidad
-no es patrimonial (no le alcanza el último párrafo del art. 29.1), no es de nueva creación y cumple
+(art. 29.1 y DT 44.ª.2.a)) y `tax_period_days = 365` es un período que ya dura el año entero, así que
+el párrafo del prorrateo no llega a aplicarse (§5) y el primer límite se queda en los 50.000 euros,
+que es el mismo importe que daría la proporción `50.000 × 365 ÷ 365`. La entidad no es patrimonial
+(no le alcanza el último párrafo del art. 29.1), no es de nueva creación y cumple
 el art. 101 (0 < 10 millones, art. 101.1). El resultado son dos tramos: `$0.00` con amplitud
 `$50,000.00` al 19 por ciento y `$50,000.00` sin techo al 21 por ciento. `single_tax_rate_applies` es
 `false` porque el tipo que se aplica es la escala y no un tipo único.
@@ -287,29 +292,42 @@ scope Test_Lis_Tax_Rate_Oracle_Turnover_10_000_000_01:
 ## 5. El prorrateo del primer tramo: los 365 días
 
 El párrafo segundo del art. 29.1 y el de la DT 44.ª.2.a) fijan el primer límite como
-`50.000 × días ÷ 365`, «o la base imponible del período impositivo cuando esta fuera inferior». Ese
-«o» no añade ninguna entrada al módulo: si la base es inferior al límite prorrateado, todo el exceso
-cae dentro del primer tramo y el segundo aporta cero, que es exactamente lo que hace
-`Fiscal_math.ProgressiveScale` con la lista que devuelve el módulo. El divisor 365 es constante
-(no hay división por una entrada del llamador).
+`50.000 × días ÷ 365`, «o la base imponible del período impositivo cuando esta fuera inferior», pero
+**sólo cuando el período impositivo tenga una duración inferior al año**: «Cuando el período
+impositivo tenga una duración inferior al año, la parte de la base imponible que tributará al tipo
+del 19 por ciento será la resultante de aplicar a 50.000 euros la proporción en la que se hallen el
+número de días del período impositivo entre 365 días, o la base imponible del período impositivo
+cuando esta fuera inferior.» (`sources/lis_27_2014/2026/BOE-A-2014-12328.md:4924`). La condición es
+del precepto, no del intérprete, y el art. 27 la hace operativa: el período «coincidirá con el
+ejercicio económico de la entidad» (`:1518`) y «no excederá de 12 meses» (`:1534`). Un ejercicio
+económico que empieza el 1 de enero de un año bisiesto y acaba el 31 de diciembre tiene 366 días y
+sigue siendo un año entero: no es un período «de duración inferior al año», no hay proporción que
+aplicar y el tramo del 19 por ciento se queda en los 50.000 euros. Prorratearlo daría 50.136,99
+euros, un límite por encima de los 50.000 que el precepto no autoriza.
+
+Ese «o la base imponible del período impositivo cuando esta fuera inferior» no añade ninguna entrada
+al módulo: si la base es inferior al límite prorrateado, todo el exceso cae dentro del primer tramo y
+el segundo aporta cero, que es exactamente lo que hace `Fiscal_math.ProgressiveScale` con la lista
+que devuelve el módulo. El divisor 365 es constante (no hay división por una entrada del llamador).
 
 Cálculo a mano del primer límite `50.000 × días ÷ 365`, redondeado una sola vez al céntimo
 (ADR 003 §3.d):
 
-| Caso | Días | Producto | Cociente exacto | Primer límite |
+| Caso | Días | ¿Período inferior al año? | Producto y cociente exacto | Primer límite |
 | :--- | :--- | :--- | :--- | :--- |
-| 5.1 | 364 | 18.200.000 | 49.863,0136986… | $49,863.01 |
-| 5.2 | 366 | 18.300.000 | 50.136,9863013… | $50,136.99 |
-| 5.3 | 180 | 9.000.000 | 24.657,5342465… | $24,657.53 |
-| 5.4 | 181 | 9.050.000 | 24.794,5205479… | $24,794.52 |
-| 5.5 | 1 | 50.000 | 136,9863013… | $136.99 |
-| 5.6 | 0 | 0 | 0 | $0.00 |
+| 5.1 | 364 | sí | 18.200.000 ÷ 365 = 49.863,0136986… | $49,863.01 |
+| 5.2 | 366 | **no**: año bisiesto completo, de 12 meses | la proporción no se aplica | $50,000.00 |
+| 5.3 | 180 | sí | 9.000.000 ÷ 365 = 24.657,5342465… | $24,657.53 |
+| 5.4 | 181 | sí | 9.050.000 ÷ 365 = 24.794,5205479… | $24,794.52 |
+| 5.5 | 1 | sí | 50.000 ÷ 365 = 136,9863013… | $136.99 |
+| 5.6 | 0 | sí (0 < 365) | 0 ÷ 365 = 0 | $0.00 |
 
-Notas de los casos extremos. **366 días** es un período de año bisiesto completo: el precepto divide
-entre 365 aunque el período tenga 366, y por eso el límite prorrateado supera los 50.000 euros
-(50.136,99). **0 días** no es un período impositivo posible (el art. 27 exige un período) y el caso
-sólo comprueba que el módulo no divide por cero ni devuelve un tramo negativo: el producto es cero y
-el límite es `$0.00`.
+Notas de los casos extremos. **366 días** es el borde superior del umbral de los 365 días: el período
+dura el año entero (art. 27.1 y 27.3) y por eso el primer tramo vale los 50.000 euros, no los
+50.136,99 que daría la proporción. Es justo el valor que separa el prorrateo que el párrafo autoriza
+(364 días) del que no autoriza. **0 días** no es un período impositivo posible (el art. 27 exige un
+período) y el caso sólo comprueba que el módulo no divide por cero ni devuelve un tramo negativo: la
+proporción es cero y el límite es `$0.00`.
 
 ```catala
 #[test]
@@ -344,8 +362,8 @@ scope Test_Lis_Tax_Rate_Oracle_Prorate_366_Days:
   assertion result.scale_applies = true
   assertion result.single_tax_rate_applies = false
   assertion result.applicable_scale = [
-    Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Present content $50,136.99 -- applicable_rate: 19% };
-    Fiscal_math.ScaleBracket { -- bracket_floor: $50,136.99 -- bracket_width: Absent -- applicable_rate: 21% }
+    Fiscal_math.ScaleBracket { -- bracket_floor: $0.00 -- bracket_width: Present content $50,000.00 -- applicable_rate: 19% };
+    Fiscal_math.ScaleBracket { -- bracket_floor: $50,000.00 -- bracket_width: Absent -- applicable_rate: 21% }
   ]
 
 #[test]
