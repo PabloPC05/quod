@@ -130,7 +130,8 @@ A estos efectos, se computarán las cantidades satisfechas por otras entidades q
    la retribución a los administradores por funciones de alta dirección o por contrato laboral, que la letra deja
    fuera de su ámbito. La retribución que sí es de fondos propios entra con la clase `OwnFundsRemuneration` y es
    no deducible por la letra a), con independencia de ese hecho. La calificación de las cifras que publica el
-   régimen de la LSC es, por tanto, de este módulo y no de `W4-IS-20`.
+   régimen de la LSC es, por tanto, de este módulo y no de `W4-LSC-05` (`LscDirectorRemunerationMaximum` y
+   `LscExecutiveDirectorContract`, que solo publican los importes y los hechos).
 5. **Letra l): la disminución se deduce hasta el incremento previo integrado en la base.** «salvo que, con
    carácter previo, se haya integrado en la base imponible, en su caso, un incremento de valor correspondiente a
    valores homogéneos del mismo importe» deja dos lecturas: exigir la igualdad exacta de importes o admitir la

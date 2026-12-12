@@ -86,34 +86,34 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lis/tests/test_lis_non_deductible_expenses.catala_en.md' (typecheck global en verde; 33/33 tests del módulo; incluye 294 s de espera de plaza del flock)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck > /dev/null && clerk test --backend interpret src/lis/tests/test_lis_non_deductible_expenses.catala_en.md' (typecheck global en verde; ALL TESTS PASSED, 33/33 interpretados; 570 s de espera de plaza del flock incluidos)",
       "status": "ok",
-      "duration_seconds": 401.0
+      "duration_seconds": 673.0
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_non_deductible_expenses.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.07
+      "duration_seconds": 2.17
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 3.6
+      "duration_seconds": 4.86
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 1.4
+      "duration_seconds": 0.86
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.57
+      "duration_seconds": 0.86
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-03 --role coder",
       "status": "ok",
-      "duration_seconds": 0.28
+      "duration_seconds": 0.18
     }
   ]
 }
