@@ -1,0 +1,84 @@
+{
+  "ticket_id": "W4-IVA-04",
+  "role": "oracle",
+  "module": "Iva_tax_rate",
+  "thresholds_verified": [
+    "$0",
+    "21 %",
+    "10 %",
+    "4 %",
+    "0 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "90.uno, 91.uno, 91.dos y 91.cuatro",
+      "summary": "Los cuatro porcentajes se prueban como fracción decimal (`21%`, `10%`, `4%`, `0%`) y nunca como importe, porque el tipo no se convierte a `money` (ADR 003 §3.e.2); la cuota es un único producto `money × decimal` con un solo redondeo al céntimo, mitad al alza (ADR 003 §3.c.1 y §3.d.1).",
+      "adr": "003"
+    },
+    {
+      "article": "90.dos",
+      "summary": "El tipo se prueba invariable en las fechas de devengo de 2026 (2026-11-30, 2026-12-01 y 2026-12-31) y en el 29 de febrero bisiesto: la nota de consolidación con efectos 1 de diciembre de 2026 reescribe los apartados uno.2.º, uno.10.º, dos.1.6.º y dos.6.º del art. 91 —listas de bienes y servicios— y no toca ningún porcentaje.",
+      "adr": "014"
+    },
+    {
+      "article": "4.uno, 7 y 20.uno",
+      "summary": "La tabla de verdad de `IvaTaxableEvent` se deduce de los tres preceptos: `is_subject_to_tax` es verdadero salvo en `NotSubject`; `is_exempt_from_tax` solo en `Exempt`; `is_taxable_operation` solo en `SubjectAndNotExempt`. Una operación no sujeta no puede estar exenta, porque la exención del art. 20.uno dispensa de un tributo que el art. 4.uno ya devenga y el art. 7 la deja fuera del hecho imponible.",
+      "adr": null
+    },
+    {
+      "article": "90 y 91",
+      "summary": "El ticket no tiene escala: ni tramos, ni límites, ni columna «cuota íntegra» que contrastar con el BOE, porque el art. 90 asigna un porcentaje único y el art. 91, porcentajes por clase de operación. La comprobación del ADR 003 §1.2 queda sin objeto y se razona en el §6 del fichero de tests para que el Auditor no la eche en falta.",
+      "adr": "003"
+    },
+    {
+      "article": "90.uno y 91",
+      "summary": "Las fronteras que el BOE sí crea se prueban en céntimos de base imponible: el umbral `$0` en `$0.00` y `$0.01`, y el paso de $0.00 a $0.01 de cuota en el par que lo cruza con cada tipo (21 % en $0.02 y $0.03; 10 % en $0.04 y $0.06; 4 % en $0.12 y $0.13). No se aserta ninguna base cuya cuota caiga justo en medio céntimo, porque el empate lo resuelve el redondeo nativo de `money` y no el BOE.",
+      "adr": "003"
+    },
+    {
+      "article": "80",
+      "summary": "La clase `negative_money` se cubre con bases negativas de rectificación: −1.000,00 al 21 % da −210,00 y −100,00 al 10 % da −10,00, mientras que −50,00 al 0 % da 0,00. Es un único producto por caso, sin dos operaciones encadenadas sobre `money`.",
+      "adr": "003"
+    },
+    {
+      "article": "20.uno y 7",
+      "summary": "`IvaTaxAmount` publica $0.00 cuando la operación está exenta o no sujeta: la base existe, pero sin tipo aplicable no hay cuota devengada. Es la consecuencia en dinero de `tax_rate_applies = false`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "90.uno, 91.uno, 91.dos, 91.cuatro y la spec congelada",
+      "summary": "La spec congela `output applicable_rate_class content IvaTaxRateClass` y `output applicable_tax_rate content decimal` sin ningún valor de ausencia y no dice qué publican cuando `tax_rate_applies` es falso (operación exenta del art. 20.uno o no sujeta del art. 7). El Oracle aserta solo `tax_rate_applies = false` en esos dos casos y deja los otros dos campos sin aserto, porque el texto legal no permite deducir si el módulo repite el tipo de la clase o lo anula. Falta que el Planner fije la lectura: o el tipo se publica siempre —es una tabla de lookup del art. 90 y del art. 91— o la spec necesita un `optional of decimal` para el caso sin tipo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "7 y 20.uno",
+      "summary": "La spec no fija el valor de `is_exempt_from_tax` en la clase `NotSubject`. El Oracle lo aserta `false` porque el art. 20.uno declara exentas operaciones que el art. 4.uno ya hace nacer sujetas y el art. 7 sitúa estas otras fuera del hecho imponible, de modo que no hay tributo del que dispensar. Si el módulo publica `true`, el hallazgo es de la spec congelada y se escala con este cierre.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVA-04 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
