@@ -1,0 +1,67 @@
+{
+  "ticket_id": "W4-SS-01",
+  "role": "planner",
+  "module": "Ss_general_regime_contribution_base",
+  "thresholds_verified": [
+    "$0",
+    "12 meses",
+    "un sexto",
+    "tope máximo de la base de cotización (parámetro del llamador)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "LGSS 147.1",
+      "summary": "La base parte de la mayor de la remuneración a la que se tiene derecho y la efectivamente percibida, con `Money.max`, porque el precepto escribe «o la que efectivamente perciba de ser esta superior».",
+      "adr": null
+    },
+    {
+      "article": "LGSS 147.2.e)",
+      "summary": "La base no es única: las horas extraordinarias se publican como magnitud separada y cada tipo de contingencia declara si las computa, en lugar de excluirlas con una condición negativa sobre la base general.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 148.3 y 19.2",
+      "summary": "El tope mínimo se modela con dos ramas: la cuantía de la LPGE cuando llega y el salario mínimo incrementado en un sexto cuando no, con `label` y `exception` para la cláusula «salvo disposición expresa en contrario».",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 148.1",
+      "summary": "El tope máximo entra como parámetro del llamador porque lo fija la Ley de Presupuestos Generales del Estado, que no está en sources/.",
+      "adr": "016"
+    },
+    {
+      "article": "LGSS 147.1, párrafo segundo",
+      "summary": "El prorrateo a doce meses es una única división compuesta en `decimal` y convertida a `money` una sola vez (ADR 003 §3.c.1).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LGSS 148.3 y 19.2",
+      "summary": "La cláusula «salvo disposición expresa en contrario» del art. 19.2 no dice cuándo concurre: el llamador decide aportando o no la cuantía de la LPGE, y el criterio de la LPGE de 2026 no está en sources/.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core sobre la catala-metadata congelada de la oleada (Catala 1.3.2, fichero temporal fuera del repo)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
