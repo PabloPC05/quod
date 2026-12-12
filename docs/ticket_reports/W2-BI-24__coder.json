@@ -1,0 +1,141 @@
+{
+  "ticket_id": "W2-BI-24",
+  "role": "coder",
+  "module": "Bizkaia_business_investment_deductions",
+  "thresholds_verified": [
+    "$1,200.00",
+    "$1,800.00",
+    "$6,000.00",
+    "$9,000.00",
+    "$750.00",
+    "10 %",
+    "15 %",
+    "25 %",
+    "30 %",
+    "35 %",
+    "40 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "89.1 y 89.3",
+      "summary": "El apartado 1 y el apartado 3 del art. 89 comparten los dos tipos —10 por 100 y 15 por 100 si es mujer— y solo cambian el límite anual: 1.200 y 1.800 euros frente a 6.000 y 9.000. El contrato congelado trae una sola base y el booleano `financed_by_basque_public_funds`, así que el booleano selecciona el régimen de límites y el llamador entrega en `cash_paid_for_shares` las cantidades del supuesto que aplica (duda abierta 1).",
+      "adr": null
+    },
+    {
+      "article": "89.1, 89.3, 90.1, 90.2 y 90 bis.1",
+      "summary": "Los tipos entran como porcentaje literal (10%, 15%, 25%, 30%, 35% y 40%) y se arrastran en `decimal`: el producto del tipo por una base en `money` se queda en decimal y se convierte a `money` una sola vez, de modo que el céntimo se decide en la conversión final y no antes.",
+      "adr": "003"
+    },
+    {
+      "article": "89.1, 89.3 y 90 bis.2",
+      "summary": "Los límites anuales se aplican con `Decimal.min` sobre la misma cadena decimal del producto, no sobre un importe ya convertido a `money`: 1.200, 1.800, 6.000, 9.000 y 750 euros no tienen fracción de céntimo, así que no hace falta redondear el producto antes de acotarlo.",
+      "adr": "003"
+    },
+    {
+      "article": "89, 90 y 90 bis",
+      "summary": "Un solo redondeo por resultado legal: cada deducción se compone entera en `decimal` (tipo × base, acotada en su límite) y se convierte a `money` una única vez con `$1.00 * (…)`; no hay ningún `internal … content money` entre dos operaciones.",
+      "adr": "003"
+    },
+    {
+      "article": "90.3",
+      "summary": "La base del art. 90 es el valor de adquisición de las participaciones adquiridas menos el de las que impliquen una participación en el capital superior al 25 por 100, que el llamador cuantifica en `shares_over_25_percent_of_capital` porque el porcentaje se computa sobre el capital de la entidad y el contrato congelado no lo recibe. La resta es exacta en `money` y se acota en `$0` (duda abierta 2).",
+      "adr": null
+    },
+    {
+      "article": "89, 90 y 90 bis",
+      "summary": "Suelo `$0` en toda deducción y en la base del art. 90: una deducción en cuota es una minoración y nunca es negativa, y una base negativa o unas participaciones excluidas mayores que la inversión son datos fuera de dominio del llamador que se acotan en cero en lugar de propagar el signo. Es la clase de entrada `negative_money` del ticket, con un caso por scope.",
+      "adr": "003"
+    },
+    {
+      "article": "90 bis.1, párrafo segundo",
+      "summary": "Las cantidades depositadas en entidades de crédito en cuentas destinadas a la adquisición de participaciones llegan por el mismo campo que las satisfechas directamente: el precepto da «idéntica deducción» por las dos vías, que son alternativas y comparten el 15 por 100 y el límite de 750 euros del apartado 2.",
+      "adr": null
+    },
+    {
+      "article": "90.7",
+      "summary": "El tope del 20 por 100 de la base liquidable no se modela aquí: limita la cantidad máxima deducible en el período en conjunto, no el importe de esta deducción, y el contrato congelado no recibe la base liquidable. Lo aplica el ticket de cierre que agregue las deducciones (nota 2 del backlog, `global_caps`; duda abierta 3).",
+      "adr": null
+    },
+    {
+      "article": "89.2, 90.1, 90.4, 90.5, 90.6 y 90 bis.3",
+      "summary": "Los requisitos, plazos de mantenimiento, supuestos de exclusión y certificaciones son hechos acreditados del llamador: el módulo solo recibe cantidades que ya los cumplen y no reconstruye los porcentajes ni los plazos, que el contrato congelado no expone. Los ingresos de lo indebido con intereses de demora son obligaciones de reintegro, no magnitudes de la deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "89, 90 y 90 bis",
+      "summary": "Sin `label` ni `exception`: los tres scopes tienen una única regla de cálculo y ninguna hipótesis alternativa que pueda concurrir sobre la misma salida, porque los supuestos se resuelven con los booleanos de la interfaz (mujer, financiación con Fondos públicos, empresa innovadora o de economía plateada). No hay condición negativa que silencie un `Conflict`.",
+      "adr": null
+    },
+    {
+      "article": "89, 90 y 90 bis",
+      "summary": "Ningún apartado de los ADR menciona estos artículos. El texto se copia del consolidado foral fijado en `sources/` con su SHA-256 y las convenciones aplicadas son las transversales del ADR 003 (§3.d, §4.1, §4.2 y §4.4).",
+      "adr": "008"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "89.1 y 89.3",
+      "summary": "La `catala-metadata` congelada tiene una sola base (`cash_paid_for_shares`) y un booleano, pero el backlog avisa de que los apartados 1 y 3 «son bases distintas, no porcentajes alternativos sobre la misma base»: un contribuyente puede invertir a la vez con medios propios y con préstamos de Fondos de las Administraciones Públicas vascas y acumular los dos límites. El módulo resuelve un supuesto por invocación (el booleano elige el régimen de límites), que es exacto en dominio y determinista, pero no puede sumar los dos supuestos en una sola salida. Cerrarlo exige que el Planner recongele el scope con dos bases separadas y el tope conjunto que corresponda.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "90.3",
+      "summary": "El umbral del 25 por 100 del capital no se puede comprobar dentro del módulo: se computa sobre «la totalidad de las acciones o participaciones poseídas» por la persona contribuyente y sus vinculadas, y el contrato congelado no recibe ni el capital de la entidad ni las participaciones poseídas, solo el valor de adquisición que el llamador deja fuera de la base. Si el Integrador quiere el 25 por 100 dentro del cálculo, hace falta un input con el capital y la participación previa.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "90.7",
+      "summary": "El umbral del 20 por 100 de la base liquidable que declara el backlog no es una frontera de este módulo: el contrato congelado no recibe la base liquidable, así que el límite vive en `global_caps` y lo aplica el ticket de cierre. Queda sin test en este fichero y se documenta en la prosa del módulo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "89.2.f), 90.8 y 90 bis.3",
+      "summary": "El incumplimiento del plazo de mantenimiento de cinco años obliga a ingresar lo deducido con intereses de demora, sumándolo a la cuota diferencial del período del incumplimiento. Es una obligación de reintegro, no una magnitud de la deducción del ejercicio, y el contrato no recibe ni las fechas de adquisición ni el ejercicio del incumplimiento: queda fuera del módulo por contrato y sin test propio.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_bizkaia_business_investment_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 140.7
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.5
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_bizkaia_business_investment_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 223.1
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 7.3
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-24 --role coder --base 0d10a0e2",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
