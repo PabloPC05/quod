@@ -1,0 +1,63 @@
+{
+  "ticket_id": "W4-PF-04",
+  "role": "planner",
+  "module": "Pf_farming_forestry_and_objective_withholding",
+  "thresholds_verified": [
+    "2 %",
+    "1 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "RIRPF 95.4, 95.5 y 95.6",
+      "adr": "017",
+      "summary": "Los tipos del 1 y del 2 por ciento no se reconstruyen: se consumen de `Withholdings.FixedWithholdings.withholding_rate` (W1-18) con la clase que coincide con `activity_class`, de modo que el corte entre engorde de porcino o avicultura y «restantes casos» lo fija la clase de la enumeración y no una comparación de importes."
+    },
+    {
+      "article": "RIRPF 95.4, párrafo segundo, y 95.5",
+      "adr": "017",
+      "summary": "La exclusión de las subvenciones corrientes y de capital y de las indemnizaciones alcanza a los arts. 95.4 y 95.5 y no al art. 95.6, que no la menciona: la base se obtiene con dos restas de importes legales en `money`."
+    },
+    {
+      "article": "RIRPF 95.6.2.º",
+      "adr": "017",
+      "summary": "La tabla de diecinueve epígrafes del IAE se transcribe literalmente en el módulo y no genera enumeración: no lleva ninguna cifra con la que calcular y la clasificación de la actividad es un hecho del pagador."
+    },
+    {
+      "article": "RIRPF 95.6.3.º",
+      "adr": null,
+      "summary": "La no retención por la comunicación de que el rendimiento se determina por estimación directa se modela como excepción etiquetada sobre la regla del art. 95.6.1.º, con la condición positiva de la comunicación."
+    },
+    {
+      "article": "RIRPF 95.4, párrafos tercero a quinto",
+      "adr": "017",
+      "summary": "Qué es actividad agrícola o ganadera se cita y se deja como hecho del llamador: las Tarifas del IAE que separan la transformación no están en `sources/`."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "diff de las dos copias fijadas del RIRPF (sources/lirpf_35_2006/2026/BOE-A-2007-6820.md y pre2027/BOE-A-2007-6820.pre2027-42269705b9fe.md) para fijar la redacción vigente en 2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "grep de los identificadores nuevos contra docs/SYMBOLS_INDEX.md (sin colisiones)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c 'hashlib.sha256(<catala_metadata UTF-8>)' sobre la metadata del ticket y sobre planner_freeze",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command catala typecheck /tmp/pftc/Pf_scratch.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "ticket_id": "W4-PF-02",
+  "role": "planner",
+  "module": "Pf_urban_lease_withholding",
+  "thresholds_verified": [
+    "19 %",
+    "$900.00",
+    "60 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "RIRPF 75.2.a)",
+      "adr": null,
+      "summary": "La renta está sujeta «independientemente de su calificación» y el precepto extiende las referencias al arrendamiento al subarrendamiento, de modo que un solo scope cubre vivienda, local y plaza de garaje sin recibir ninguna clase de renta."
+    },
+    {
+      "article": "RIRPF 100",
+      "adr": "017",
+      "summary": "La base son «todos los conceptos que se satisfagan al arrendador, excluido el Impuesto sobre el Valor Añadido» y entra como una sola entrada ya depurada (`lease_consideration_excluding_vat`): no se enumera qué conceptos la componen ni se resta un IVA ya incluido."
+    },
+    {
+      "article": "RIRPF 100 y 101.8 LIRPF",
+      "adr": "017",
+      "summary": "El 19 por ciento y su reducción del 60 por ciento en Ceuta y Melilla se consumen de `Withholdings.FixedWithholdings.withholding_rate` (W1-18) y no se reconstruyen aquí: la reducción se aplica en el módulo que calcula el porcentaje y una sola vez."
+    },
+    {
+      "article": "RIRPF 75.3.g)",
+      "adr": null,
+      "summary": "Las tres exclusiones se declaran como una sola condición positiva (`retention_excluded`) encadenada con `label`/`exception`, porque pueden concurrir a la vez, la ley no las jerarquiza y dos excepciones hermanas lanzarían `Conflict` en Catala 1.3.2."
+    },
+    {
+      "article": "RIRPF 75.3.g).2.º",
+      "adr": "003",
+      "summary": "«No superen los 900 euros anuales» se traduce como `<= $900` y se compara `money` con `money`; los 900 euros y los 60 por ciento de Ceuta y Melilla son las fronteras del ticket."
+    },
+    {
+      "article": "RIRPF 75.3.g).3.º",
+      "adr": "017",
+      "summary": "La comprobación de que la cuota del grupo 861 del IAE no sea cero exige las Tarifas del IAE, que no están en `sources/`: entra como hecho del pagador."
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "diff de las dos copias fijadas del RIRPF (sources/lirpf_35_2006/2026/BOE-A-2007-6820.md y pre2027/BOE-A-2007-6820.pre2027-42269705b9fe.md) para fijar la redacción vigente en 2026",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "grep de los identificadores nuevos contra docs/SYMBOLS_INDEX.md (sin colisiones)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c 'hashlib.sha256(<catala_metadata UTF-8>)' sobre la metadata del ticket y sobre planner_freeze",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command catala typecheck /tmp/pftc/Pf_scratch.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
