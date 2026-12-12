@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
-"""Cableado común de un fragmento de la Oleada 2 (`docs/wave2_backlog/<ccaa>.json`).
+"""Cableado común de un fragmento del Planner con la spec congelada (cualquier oleada).
 
 Durante la Oleada 2A el Integrador hizo a mano, comunidad por comunidad, la misma tarea
 repetitiva después de congelar el Planner. En la 2B son 13 comunidades, así que este script la
-automatiza: lo que hace, en este orden, sobre el fragmento de **una** comunidad,
+automatiza. Desde el ADR 013 lo mismo vale para las specs estatales (`docs/wave4_backlog/*.json`,
+`docs/wave5_backlog/*.json`, `docs/wave6_backlog/*.json`): el fragmento se localiza por
+`scripts/backlog_fragments.py`, así que el slug es la `ccaa` (Oleada 2) o el `identifier`
+(`sociedades`, `isd_donaciones`, …) y el área del módulo sale de su `target_file`.
+
+Lo que hace, en este orden, sobre el fragmento de **un** slug,
 
 1. **Valida el fragmento antes de escribir nada.** Cada ticket trae su `catala-metadata`
    congelada (propia o del `planner_freeze` del fragmento) con su `catala_metadata_sha256`; si la
    huella no casa con el texto, el fragmento se rechaza: el Coder y el Oracle escribirían contra
    dos lecturas distintas de la misma norma (`AGENTS.md` §5.1).
 2. **Comprueba que el nombre de fichero casa con el módulo.** Catala localiza el módulo por el
-   nombre del fichero (`src/ccaa/2026/<ccaa>/<modulo_en_minusculas>.catala_en.md`), así que un
-   `> Module` que no case con el tallo produce un módulo que el compilador no encuentra.
+   nombre del fichero (`src/ccaa/2026/<ccaa>/<modulo_en_minusculas>.catala_en.md` o, en las
+   oleadas estatales, el `target_file` declarado por el ticket), así que un `> Module` que no case
+   con el tallo produce un módulo que el compilador no encuentra.
 3. **Comprueba que los tests no chocan con los de otra comunidad.** `src/ccaa/tests/` es un
    directorio plano: `test_<modulo>.catala_en.md` de una comunidad y de otra serían el mismo
    fichero.
@@ -19,17 +25,30 @@ automatiza: lo que hace, en este orden, sobre el fragmento de **una** comunidad,
    de sub-*scope* van comentadas, las declara el Coder) y los dos ficheros de tests, el del Coder
    y el del Oracle, con su `> Using` del módulo. Un fichero que ya existe **no se toca**: así el
    cableado se puede repetir mientras los agentes trabajan sin pisar su trabajo.
-5. **Registra los módulos en el target `ccaa_2026` de `clerk.toml`** (sin duplicar ni reordenar los
-   que ya estaban) y **añade la fila `pendiente` de cada ticket a `docs/COVERAGE.md`**.
+5. **Registra los módulos en el target de `clerk.toml` que les toca** (`clerk_target_for`, por el
+   área de su `target_file`: `ccaa_2026`, `lis_2026`, `isd_2026`, …; si el target no existe se
+   crea con su `tests` y se añade a `default_targets`), sin duplicar ni reordenar los que ya
+   estaban, y **añade la fila `pendiente` de cada ticket a `docs/COVERAGE.md`** (solo si falta).
 6. **Regenera `docs/SYMBOLS_INDEX.md`** con `generate_symbol_index.py`.
+
+Los módulos de una oleada estatal pueden `> Using` módulos de otro target (`Fiscal_types`, la
+escala estatal del IRPF, …): `clerk` resuelve los `> Using` contra los `include_dirs` del proyecto,
+no contra el target, así que un módulo de `lis_2026` ve `Fiscal_types` sin declararlo.
 
 Antes de escribir nada comprueba también que el fragmento esté **completo al congelar** (red de
 seguridad de la 2B, `HANDOFF_2C.md` §4.5 y §4.8; `freeze_interface_problems`): cada
 `produces[].scope` declarado en la `catala-metadata` del ticket, cada `zero_divisor_fields` un
-campo de su interfaz y ningún `consumes` `via: subscope` con `from_name`; y que cada `id` lleve la
-sigla de su territorio (`W2-<sigla>-NN`, `orchestrate_wave2.TICKET_PREFIXES`). Los fragmentos ya
-congelados que lo incumplen están en `FREEZE_INTERFACE_EXCEPTIONS`, con su ticket, para que no
-amparen entradas nuevas.
+campo de su interfaz y ningún `consumes` `via: subscope` con `from_name`; y que, en los fragmentos
+de la Oleada 2, cada `id` lleve la sigla de su territorio (`W2-<sigla>-NN`,
+`orchestrate_wave2.TICKET_PREFIXES`). Los fragmentos ya congelados que lo incumplen están en
+`FREEZE_INTERFACE_EXCEPTIONS`, con su ticket, para que no amparen entradas nuevas.
+
+**Oleadas estatales (ADR 013).** `docs/wave4_backlog/*.json` y `docs/wave5_backlog/*.json` no
+tienen `ccaa`: su slug es el `identifier` (`sociedades`, `isd_donaciones`) y su nombre de fichero
+es el `target_file` que declara cada ticket (`src/lis/2026/…`, `src/isd/2026/…`, y
+`src/ccaa/2026/galicia/…` en los tickets autonómicos del ISD), con los tests en
+`src/<área>/tests/`. Ahí no hay sigla de territorio que exigir y el target de `clerk.toml` sale
+del área, no de una tabla.
 
 **Territorios forales (Oleada 2C).** Navarra, Bizkaia, Gipuzkoa y Álava se cablean con este mismo
 script y en el **mismo target `ccaa_2026`**: sus módulos viven en `src/ccaa/2026/<territorio>/` y
@@ -41,12 +60,16 @@ común sin moverlos—, y el target ya está en `default_targets`, en el cruce
 «Oleada 2C — <territorio> (régimen foral…)», para que la matriz distinga la ley foral completa de
 un tramo autonómico.
 
-`docs/WAVE2_BACKLOG.json` **no se toca nunca**: es la fusión del Integrador y solo admite tickets
-auditados.
+`docs/WAVE2_BACKLOG.json` (y su homónimo de cada oleada) **no se toca nunca**: es la fusión del
+Integrador y solo admite tickets auditados.
 
 Uso:
-    python3 scripts/wire_wave2.py <ccaa>            # cablea (idempotente)
-    python3 scripts/wire_wave2.py <ccaa> --check    # no escribe y falla si algo no está cableado
+    python3 scripts/wire_wave2.py <slug>            # cablea (idempotente)
+    python3 scripts/wire_wave2.py <slug> --check    # no escribe y falla si algo no está cableado
+
+El `<slug>` es la `ccaa` en la Oleada 2 y el `identifier` en las estatales (`sociedades`,
+`isd_donaciones`, …): lo resuelve `scripts/backlog_fragments.py`, que es la única fuente de verdad
+de dónde vive cada fragmento.
 
 Código de salida: 1 si el fragmento no existe, si un ticket no está congelado, si la huella no
 casa, si un nombre de fichero no casa con su módulo, si hay un choque de nombres entre
@@ -58,6 +81,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -68,15 +92,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import backlog_fragments  # noqa: E402  (fragmentos de todas las oleadas)
 import generate_symbol_index  # noqa: E402  (hermano del script, no un paquete)
 import orchestrate_wave2  # noqa: E402  (territorios, siglas y forales de la Oleada 2)
 
 ROOT = Path(__file__).resolve().parents[1]
 
-FRAGMENT_DIR = "docs/wave2_backlog"
+FRAGMENT_DIR = "docs/wave2_backlog"  # por defecto del helper cuando un slug no tiene fragmento
 COVERAGE_PATH = "docs/COVERAGE.md"
 CLERK_PATH = "clerk.toml"
-TARGET_NAME = "ccaa_2026"
+TARGET_NAME = "ccaa_2026"  # target de la Oleada 2 y de sus territorios forales
+CLERK_BACKENDS = ("ocaml", "python", "c")
 CCAA_SRC_DIR = "src/ccaa/2026"
 TESTS_DIR = "src/ccaa/tests"
 MODULE_SUFFIX = ".catala_en.md"
@@ -140,6 +166,10 @@ FREEZE_INTERFACE_EXCEPTIONS: frozenset[tuple[str, str, str]] = frozenset(
         ("W2-LR-02", "zero_divisor_fields", "taxpayers_sharing_minimum"),
         ("W2-IB-15", "subscope_from_name", "gross_tax_scope"),
         ("W2-M-01", "subscope_from_name", "savings_scale_source"),
+        # Oleadas estatales: el Planner congeló `sum_of_digits` como `internal` del método de los
+        # números dígitos, así que no hay campo que el llamador pueda proteger de la división por
+        # cero (misma clase de hueco que W2-LR-14). Se corrige al recongelar el fragmento.
+        ("W4-IS-01", "zero_divisor_fields", "sum_of_digits"),
     }
 )
 
@@ -150,12 +180,37 @@ FREEZE_INTERFACE_EXCEPTIONS: frozenset[tuple[str, str, str]] = frozenset(
 
 
 def fragment_path(root: Path, ccaa: str) -> Path:
-    """Ruta del fragmento del Planner para una comunidad."""
+    """Ruta del fragmento del Planner de un slug (cualquier oleada), o la de la Oleada 2."""
+    try:
+        found = backlog_fragments.find_fragment(root, ccaa)
+    except (OSError, json.JSONDecodeError):
+        found = None
+    if found is not None:
+        return found
     return root / FRAGMENT_DIR / f"{ccaa}.json"
 
 
+def fragment_rel_of(root: Path, ccaa: str) -> str:
+    """Ruta relativa (posix) del fragmento de un slug, para los mensajes."""
+    try:
+        return backlog_fragments.fragment_rel(root, ccaa)
+    except (OSError, json.JSONDecodeError):
+        return f"{FRAGMENT_DIR}/{ccaa}.json"
+
+
+def fragment_wave_of(fragment: dict, path: Path) -> str:
+    """Oleada del fragmento como texto (`"2"`, `"4"`, `"5"`, …)."""
+    return backlog_fragments.fragment_wave(fragment, path)
+
+
+def territory_slug(fragment: dict) -> str:
+    """`ccaa` del fragmento si es de la Oleada 2 (tiene comunidad), o `""`."""
+    value = fragment.get("ccaa")
+    return value if isinstance(value, str) else ""
+
+
 def load_fragment(root: Path, ccaa: str) -> dict:
-    """Fragmento del Planner de una comunidad, ya parseado."""
+    """Fragmento del Planner de un slug, ya parseado."""
     return json.loads(fragment_path(root, ccaa).read_text(encoding="utf-8"))
 
 
@@ -341,7 +396,7 @@ def expected_target(ccaa: str, module_name: str) -> str:
 
 
 def expected_tests(module_name: str) -> tuple[str, str]:
-    """(`test_file` del Coder, `oracle_test_file` del Oracle) de un módulo."""
+    """(`test_file` del Coder, `oracle_test_file` del Oracle) de un módulo de la Oleada 2."""
     stem = module_stem(module_name)
     return (
         f"{TESTS_DIR}/test_{stem}{MODULE_SUFFIX}",
@@ -349,7 +404,31 @@ def expected_tests(module_name: str) -> tuple[str, str]:
     )
 
 
-def name_problems(ticket: dict, ccaa: str) -> list[str]:
+def ticket_target(ticket: dict, ccaa: str, fragment: dict | None = None) -> str:
+    """`target_file` que el cableado usa para el módulo del ticket.
+
+    En la Oleada 2 lo dicta el nombre del módulo dentro de su comunidad; en las oleadas
+    estatales lo declara el ticket (`src/lis/2026/…`, `src/isd/2026/…`, …) y aquí solo se
+    comprueba su forma.
+    """
+    module = str(ticket.get("module_name") or "").strip()
+    if fragment is None or territory_slug(fragment):
+        return expected_target(ccaa, module)
+    return str(ticket.get("target_file") or "").strip()
+
+
+def ticket_tests(ticket: dict, fragment: dict | None = None) -> tuple[str, str]:
+    """(`test_file` del Coder, `oracle_test_file` del Oracle) del ticket."""
+    module = str(ticket.get("module_name") or "").strip()
+    if fragment is None or territory_slug(fragment):
+        return expected_tests(module)
+    return (
+        str(ticket.get("test_file") or "").strip(),
+        str(ticket.get("oracle_test_file") or "").strip(),
+    )
+
+
+def name_problems(ticket: dict, ccaa: str, fragment: dict | None = None) -> list[str]:
     """El ticket tiene que declarar los ficheros que su módulo exige, y solo esos."""
     module = str(ticket.get("module_name") or "").strip()
     if not module:
@@ -358,25 +437,29 @@ def name_problems(ticket: dict, ccaa: str) -> list[str]:
         return [f"el `module_name` '{module}' no es un identificador de módulo Catala"]
 
     problems: list[str] = []
-    expected_module = expected_target(ccaa, module)
-    declared_module = str(ticket.get("target_file") or "").strip()
-    if declared_module != expected_module:
-        problems.append(
-            f"`target_file` declara '{declared_module}' y el módulo `{module}` vive en "
-            f"'{expected_module}' (Catala localiza el módulo por el nombre del fichero)"
-        )
+    stem = module_stem(module)
+    if fragment is None or territory_slug(fragment):
+        expected_module = expected_target(ccaa, module)
+        declared_module = str(ticket.get("target_file") or "").strip()
+        if declared_module != expected_module:
+            problems.append(
+                f"`target_file` declara '{declared_module}' y el módulo `{module}` vive en "
+                f"'{expected_module}' (Catala localiza el módulo por el nombre del fichero)"
+            )
 
-    expected_coder, expected_oracle = expected_tests(module)
-    declared_coder = str(ticket.get("test_file") or "").strip()
-    declared_oracle = str(ticket.get("oracle_test_file") or "").strip()
-    if declared_coder != expected_coder:
-        problems.append(
-            f"`test_file` declara '{declared_coder}' y se espera '{expected_coder}'"
-        )
-    if declared_oracle != expected_oracle:
-        problems.append(
-            f"`oracle_test_file` declara '{declared_oracle}' y se espera '{expected_oracle}'"
-        )
+        expected_coder, expected_oracle = expected_tests(module)
+        declared_coder = str(ticket.get("test_file") or "").strip()
+        declared_oracle = str(ticket.get("oracle_test_file") or "").strip()
+        if declared_coder != expected_coder:
+            problems.append(
+                f"`test_file` declara '{declared_coder}' y se espera '{expected_coder}'"
+            )
+        if declared_oracle != expected_oracle:
+            problems.append(
+                f"`oracle_test_file` declara '{declared_oracle}' y se espera '{expected_oracle}'"
+            )
+    else:
+        problems.extend(state_path_problems(ticket, module, stem))
 
     header = str(ticket.get("module_header") or "")
     header_module = MODULE_RE.search(header)
@@ -384,6 +467,50 @@ def name_problems(ticket: dict, ccaa: str) -> list[str]:
         problems.append(
             f"`module_header` declara `> Module {header_module.group(1)}` y el ticket "
             f"`module_name` '{module}'"
+        )
+    return problems
+
+
+def state_path_problems(ticket: dict, module: str, stem: str) -> list[str]:
+    """Ficheros de un ticket estatal: `target_file` y tests con el tallo del módulo bajo `src/`.
+
+    Aquí los directorios no los fija una tabla: el módulo vive donde declara su `target_file` y los
+    tests en `src/<área>/tests/` (puede ser el directorio plano de `src/ccaa/tests/`, como en los
+    tickets gallegos del ISD). Lo que sí tiene que cuadrar es el nombre: Catala localiza el módulo
+    por el tallo del fichero y el `> Using` del test también.
+    """
+    problems: list[str] = []
+    parts = [
+        ("target_file", str(ticket.get("target_file") or "").strip(), f"{stem}{MODULE_SUFFIX}"),
+        ("test_file", str(ticket.get("test_file") or "").strip(), f"test_{stem}{MODULE_SUFFIX}"),
+        (
+            "oracle_test_file",
+            str(ticket.get("oracle_test_file") or "").strip(),
+            f"test_{stem}_oracle{MODULE_SUFFIX}",
+        ),
+    ]
+    for key, declared, expected_name in parts:
+        if not declared:
+            problems.append(f"el ticket no declara `{key}`")
+            continue
+        path = Path(declared)
+        if len(path.parts) < 3 or path.parts[0] != "src":
+            problems.append(
+                f"`{key}` declara '{declared}' y tiene que vivir bajo "
+                f"'src/<área>/…' (el target de clerk.toml sale de ahí)"
+            )
+            continue
+        if path.name != expected_name:
+            problems.append(
+                f"`{key}` declara '{declared}' y el módulo `{module}` exige '{expected_name}' "
+                "(Catala localiza el módulo por el nombre del fichero)"
+            )
+    coder = str(ticket.get("test_file") or "").strip()
+    oracle = str(ticket.get("oracle_test_file") or "").strip()
+    if coder and oracle and Path(coder).parent != Path(oracle).parent:
+        problems.append(
+            f"`test_file` ('{coder}') y `oracle_test_file` ('{oracle}') tienen que estar en el "
+            "mismo directorio: es el `tests` de un único target"
         )
     return problems
 
@@ -471,9 +598,16 @@ def module_header(ticket: dict) -> str:
     return "\n".join([f"> Module {ticket.get('module_name')}", *(f"> Using {name}" for name in using)])
 
 
-def module_skeleton(ticket: dict, fragment: dict, ccaa: str) -> str:
-    """Esqueleto del módulo: cabecera, la spec congelada y las líneas de sub-*scope* aparcadas."""
+def module_skeleton(
+    ticket: dict, fragment: dict, ccaa: str, fragment_rel: str = ""
+) -> str:
+    """Esqueleto del módulo: cabecera, la spec congelada y las líneas de sub-*scope* aparcadas.
+
+    `fragment_rel` es la ruta del fragmento que el esqueleto cita (la resuelve `wire()` con el
+    helper); sin ella se usa la de la Oleada 2.
+    """
     module = str(ticket["module_name"])
+    fragment_rel = fragment_rel or f"{FRAGMENT_DIR}/{ccaa}.json"
     ticket_id = str(ticket.get("id"))
     metadata, commented = comment_subscopes(frozen_metadata(ticket, fragment))
     title = str(ticket.get("title") or module)
@@ -497,7 +631,7 @@ def module_skeleton(ticket: dict, fragment: dict, ccaa: str) -> str:
         f"# {ticket_id} — {title}\n"
         "\n"
         "Esqueleto creado por `scripts/wire_wave2.py` con la `catala-metadata` congelada por el Planner\n"
-        f"(`{FRAGMENT_DIR}/{ccaa}.json`, ticket `{ticket_id}`; artículos: {articles}). La implementación, el\n"
+        f"(`{fragment_rel}`, ticket `{ticket_id}`; artículos: {articles}). La implementación, el\n"
         "texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se\n"
         "modifica sin pasar por el Planner.\n"
         "\n"
@@ -574,6 +708,65 @@ def add_modules(clerk_text: str, modules: list[str], target: str = TARGET_NAME) 
     return clerk_text[:start] + new_block + clerk_text[end:]
 
 
+def target_area(target: str) -> str:
+    """Área de `src/` que corresponde a un target de `clerk.toml` (`lis_2026` → `lis`)."""
+    return target[: -len("_2026")] if target.endswith("_2026") else target
+
+
+def create_target(clerk_text: str, target: str, modules: list[str]) -> str:
+    """Añade un `[[target]]` nuevo a `clerk.toml` y lo registra en `default_targets`.
+
+    Un target por área (`lis_2026`, `isd_2026`, …) con sus módulos, el directorio de tests del área
+    y los tres backends, como los de la Oleada 1. El target se añade a `default_targets` del
+    `[project]` para que `clerk typecheck` sin argumentos lo compile.
+    """
+    text = clerk_text if clerk_text.endswith("\n") else clerk_text + "\n"
+    rendered = ", ".join(json.dumps(module) for module in modules)
+    block = (
+        "\n[[target]]\n"
+        f'name = "{target}"\n'
+        f"modules = [{rendered}]\n"
+        f'tests = ["src/{target_area(target)}/tests/"]\n'
+        f"backends = [{', '.join(json.dumps(backend) for backend in CLERK_BACKENDS)}]\n"
+    )
+    text += block
+    return add_default_target(text, target)
+
+
+def add_default_target(clerk_text: str, target: str) -> str:
+    """`clerk.toml` con `target` dentro de la lista `default_targets` del `[project]`."""
+    project = re.search(r"^\[project\]\s*$", clerk_text, re.MULTILINE)
+    if project is None:
+        raise ValueError("clerk.toml no declara la sección [project]")
+    # La sección acaba en el siguiente encabezado (`^[`, sin comerse el blanco de delante).
+    end = re.search(r"^\[", clerk_text[project.end() :], re.MULTILINE)
+    stop = project.end() + (end.start() if end else len(clerk_text) - project.end())
+    section = clerk_text[project.end() : stop]
+    match = re.search(
+        r"^(?P<indent>[ \t]*)default_targets\s*=\s*\[(?P<body>.*?)\][ \t]*$",
+        section,
+        re.MULTILINE | re.DOTALL,
+    )
+    if match is None:
+        rendered = "default_targets = [" + json.dumps(target) + "]"
+        section = section.rstrip("\n") + "\n" + rendered + "\n"
+        return clerk_text[: project.end()] + section + clerk_text[stop:]
+    current = json.loads(f"[{match.group('body')}]")
+    if target in current:
+        return clerk_text
+    updated = list(current) + [target]
+    rendered = "default_targets = [" + ", ".join(json.dumps(name) for name in updated) + "]"
+    new_section = section[: match.start()] + match.group("indent") + rendered + section[match.end() :]
+    return clerk_text[: project.end()] + new_section + clerk_text[stop:]
+
+
+def register_modules(clerk_text: str, target: str, modules: list[str]) -> str:
+    """Módulos del área en su target: lo crea si falta y, si ya está, añade los que falten."""
+    if target_block_span(clerk_text, target) is None:
+        return create_target(clerk_text, target, modules)
+    return add_modules(clerk_text, modules, target)
+
+
 # --------------------------------------------------------------------------------------------
 # docs/COVERAGE.md
 # --------------------------------------------------------------------------------------------
@@ -593,26 +786,30 @@ def coverage_has_row(coverage_text: str, ticket: dict) -> bool:
     return bool(re.search(rf"^\|\s*{ticket_id}\s*\|", coverage_text, re.MULTILINE))
 
 
-def coverage_heading(ccaa: str) -> str:
-    """Encabezado de la sección de `docs/COVERAGE.md` de un territorio.
+def coverage_heading(ccaa: str, wave: str = "") -> str:
+    """Encabezado de la sección de `docs/COVERAGE.md` de un fragmento.
 
     Los forales (Oleada 2C) llevan su propia etiqueta: su fragmento es la ley foral completa, no un
-    tramo autonómico de la LIRPF, y la matriz tiene que distinguirlo de un vistazo.
+    tramo autonómico de la LIRPF, y la matriz tiene que distinguirlo de un vistazo. Las oleadas
+    estatales (`wave` 4, 5, 6, …) llevan el número de su oleada y el slug del fragmento
+    (`sociedades`, `isd_donaciones`).
     """
     if orchestrate_wave2.is_foral(ccaa):
         return f"## Oleada 2C — {ccaa} (régimen foral: esqueletos con la spec congelada del Planner)"
+    if wave and wave != "2":
+        return f"## Oleada {wave} — {ccaa} (esqueletos con la spec congelada del Planner)"
     return f"## Oleada 2 — {ccaa} (esqueletos con la spec congelada del Planner)"
 
 
-def add_coverage_rows(coverage_text: str, ccaa: str, tickets: list[dict]) -> str:
-    """Añade al final las filas que falten, en una sección propia de la comunidad."""
+def add_coverage_rows(coverage_text: str, ccaa: str, tickets: list[dict], wave: str = "") -> str:
+    """Añade al final las filas que falten, en una sección propia del fragmento."""
     pending = [ticket for ticket in tickets if not coverage_has_row(coverage_text, ticket)]
     if not pending:
         return coverage_text
     text = coverage_text if coverage_text.endswith("\n") else coverage_text + "\n"
     lines = [
         "",
-        coverage_heading(ccaa),
+        coverage_heading(ccaa, wave),
         "",
         "| Ticket | Módulo Catala | Archivo | Estado |",
         "| :--- | :--- | :--- | :--- |",
@@ -629,21 +826,22 @@ def add_coverage_rows(coverage_text: str, ccaa: str, tickets: list[dict]) -> str
 def ticket_problems(root: Path, ccaa: str, ticket: dict, fragment: dict) -> list[str]:
     """Todo lo que falta para que este ticket esté cableado en el repo."""
     problems = [f"{problem}" for problem in freeze_problems(ticket, fragment)]
-    problems.extend(name_problems(ticket, ccaa))
+    problems.extend(name_problems(ticket, ccaa, fragment))
     if problems:
         return problems
 
     module = str(ticket["module_name"])
-    target = root / expected_target(ccaa, module)
+    target_rel = ticket_target(ticket, ccaa, fragment)
+    target = root / target_rel
     if not target.is_file():
-        return [f"falta el esqueleto del módulo {expected_target(ccaa, module)}"]
+        return [f"falta el esqueleto del módulo {target_rel}"]
     text = target.read_text(encoding="utf-8")
     declared = MODULE_RE.search(text)
     if declared is None:
-        problems.append(f"{expected_target(ccaa, module)} no declara la cabecera `> Module {module}`")
+        problems.append(f"{target_rel} no declara la cabecera `> Module {module}`")
     elif declared.group(1) != module:
         problems.append(
-            f"{expected_target(ccaa, module)} declara `> Module {declared.group(1)}` y el ticket "
+            f"{target_rel} declara `> Module {declared.group(1)}` y el ticket "
             f"`{module}` (Catala localiza el módulo por el nombre del fichero)"
         )
 
@@ -651,20 +849,19 @@ def ticket_problems(root: Path, ccaa: str, ticket: dict, fragment: dict) -> list
     for kind, name in DECL_RE.findall(frozen):
         if not re.search(rf"declaration\s+{kind}\s+{re.escape(name)}\s*:", text):
             problems.append(
-                f"{expected_target(ccaa, module)} ha perdido la declaración `{kind} {name}` de la "
+                f"{target_rel} ha perdido la declaración `{kind} {name}` de la "
                 "spec congelada: la `catala-metadata` no se modifica sin pasar por el Planner"
             )
     for kind, name in FIELD_RE.findall(frozen):
         if not re.search(rf"^\s*{kind}\s+{re.escape(name)}\s+content", text, re.MULTILINE):
             problems.append(
-                f"{expected_target(ccaa, module)} ha perdido el campo `{kind} {name}` de la spec "
+                f"{target_rel} ha perdido el campo `{kind} {name}` de la spec "
                 "congelada: la `catala-metadata` no se modifica sin pasar por el Planner"
             )
 
-    for key in ("test_file", "oracle_test_file"):
-        rel = expected_tests(module)[0 if key == "test_file" else 1]
+    for rel in ticket_tests(ticket, fragment):
         path = root / rel
-        if not path.is_file():
+        if not rel or not path.is_file():
             problems.append(f"falta el fichero de tests {rel}")
             continue
         using = USING_RE.search(path.read_text(encoding="utf-8"))
@@ -673,8 +870,11 @@ def ticket_problems(root: Path, ccaa: str, ticket: dict, fragment: dict) -> list
         elif using.group(1) != module:
             problems.append(f"{rel} declara `> Using {using.group(1)}` en vez de `{module}`")
 
-    if module not in registered_modules(root):
-        problems.append(f"el módulo `{module}` no está registrado en el target {TARGET_NAME} de clerk.toml")
+    target_name = backlog_fragments.clerk_target_for(target_rel)
+    if module not in registered_modules(root, target_name):
+        problems.append(
+            f"el módulo `{module}` no está registrado en el target {target_name} de clerk.toml"
+        )
 
     coverage = root / COVERAGE_PATH
     coverage_text = coverage.read_text(encoding="utf-8") if coverage.is_file() else ""
@@ -686,12 +886,14 @@ def ticket_problems(root: Path, ccaa: str, ticket: dict, fragment: dict) -> list
 def fragment_problems(root: Path, ccaa: str, fragment: dict) -> list[str]:
     """Problemas del fragmento entero: tickets, choques de nombre y del directorio de tests."""
     tickets = tickets_of(fragment)
+    rel = fragment_rel_of(root, ccaa)
     if not tickets:
-        return [f"{FRAGMENT_DIR}/{ccaa}.json no declara ningún ticket"]
-    if str(fragment.get("ccaa") or "") != ccaa:
+        return [f"{rel} no declara ningún ticket"]
+    slug = backlog_fragments.fragment_slug(fragment, fragment_path(root, ccaa))
+    if slug != ccaa:
+        declared = "`ccaa`" if fragment.get("ccaa") else "`identifier`"
         return [
-            f"{FRAGMENT_DIR}/{ccaa}.json declara `ccaa` '{fragment.get('ccaa')}': no es el fragmento "
-            f"de '{ccaa}'"
+            f"{rel} declara {declared} '{slug}': no es el fragmento de '{ccaa}'"
         ]
 
     entries = [(ccaa, ticket) for ticket in tickets]
@@ -703,14 +905,14 @@ def fragment_problems(root: Path, ccaa: str, fragment: dict) -> list[str]:
             errors.append("hay un ticket sin `id`")
             continue
         if ticket_id in seen:
-            errors.append(f"el ticket {ticket_id} está repetido en {FRAGMENT_DIR}/{ccaa}.json")
+            errors.append(f"el ticket {ticket_id} está repetido en {rel}")
         seen.add(ticket_id)
 
     errors.extend(collisions(entries + other_entries(root, ccaa)))
     errors.extend(existing_test_problems(root, entries))
     for ticket in tickets:
         problems = [f"[{ccaa}] {problem}" for problem in freeze_problems(ticket, fragment)]
-        problems.extend(name_problems(ticket, ccaa))
+        problems.extend(name_problems(ticket, ccaa, fragment))
         problems.extend(ticket_id_problems(ticket, ccaa))
         problems.extend(freeze_interface_problems(ticket, fragment)[0])
         if problems:
@@ -719,48 +921,76 @@ def fragment_problems(root: Path, ccaa: str, fragment: dict) -> list[str]:
 
 
 def other_entries(root: Path, ccaa: str) -> list[tuple[str, dict]]:
-    """Tickets de las demás comunidades, para detectar choques de nombre entre ellas y esta."""
+    """Tickets de los demás fragmentos: los tests de `src/ccaa/tests/` son de todos.
+
+    Se recorren **todos** los fragmentos del Planner (Oleadas 2, 4, 5, 6, …) por el helper: un
+    módulo gallego del ISD y un módulo del IRPF gallego comparten `src/ccaa/tests/` y no pueden
+    llamarse igual.
+    """
     entries: list[tuple[str, dict]] = []
-    directory = root / FRAGMENT_DIR
-    if not directory.is_dir():
-        return entries
-    for path in sorted(directory.glob("*.json")):
-        if path.stem == ccaa:
-            continue
+    try:
+        paths = backlog_fragments.fragment_paths(root)
+    except (OSError, json.JSONDecodeError):
+        paths = []
+    for path in paths:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
-        entries.extend((path.stem, ticket) for ticket in tickets_of(data))
+        slug = backlog_fragments.fragment_slug(data, path)
+        if slug == ccaa:
+            continue
+        entries.extend((slug, ticket) for ticket in tickets_of(data))
     return entries
 
 
+def modules_by_target(tickets: list[dict], ccaa: str, fragment: dict) -> dict[str, list[str]]:
+    """Módulos del fragmento agrupados por el target de `clerk.toml` que les toca."""
+    grouped: dict[str, list[str]] = {}
+    for ticket in tickets:
+        target = backlog_fragments.clerk_target_for(ticket_target(ticket, ccaa, fragment))
+        grouped.setdefault(target, []).append(str(ticket["module_name"]))
+    return grouped
+
+
 def wire(root: Path, ccaa: str) -> tuple[list[str], list[str]]:
-    """(acciones de escritura, errores) del cableado completo de una comunidad."""
+    """(acciones de escritura, errores) del cableado completo de un fragmento."""
     fragment = load_fragment(root, ccaa)
     problems = fragment_problems(root, ccaa, fragment)
     if problems:
         return [], problems
     tickets = tickets_of(fragment)
+    fragment_rel = fragment_rel_of(root, ccaa)
+    wave = fragment_wave_of(fragment, fragment_path(root, ccaa))
 
     # `clerk.toml` se valida antes de escribir nada: un target ausente no puede dejar el repo a
     # medias, con esqueletos creados y sin registrar.
     clerk_path = root / CLERK_PATH
     clerk_text = clerk_path.read_text(encoding="utf-8")
-    modules = [str(ticket["module_name"]) for ticket in tickets]
+    grouped = modules_by_target(tickets, ccaa, fragment)
     try:
-        updated_clerk = add_modules(clerk_text, modules)
+        updated_clerk = clerk_text
+        for target, modules in grouped.items():
+            updated_clerk = register_modules(updated_clerk, target, modules)
     except ValueError as error:
-        return [], [str(error)]
+        return [], [f"revisa {CLERK_PATH}: {error}"]
 
     actions: list[str] = []
+    # El `tests` de cada área tiene que existir: un target con un `tests` que no está no compila
+    # los tests de su carpeta.
+    for target in grouped:
+        directory = root / "src" / target_area(target) / "tests"
+        if not directory.is_dir():
+            directory.mkdir(parents=True, exist_ok=True)
+            actions.append(f"creado src/{target_area(target)}/tests/")
+
     for ticket in tickets:
         module = str(ticket["module_name"])
-        target = expected_target(ccaa, module)
+        coder_test, oracle_test = ticket_tests(ticket, fragment)
         for rel, text in (
-            (target, module_skeleton(ticket, fragment, ccaa)),
-            (expected_tests(module)[0], test_skeleton(ticket, role="coder")),
-            (expected_tests(module)[1], test_skeleton(ticket, role="oracle")),
+            (ticket_target(ticket, ccaa, fragment), module_skeleton(ticket, fragment, ccaa, fragment_rel)),
+            (coder_test, test_skeleton(ticket, role="coder")),
+            (oracle_test, test_skeleton(ticket, role="oracle")),
         ):
             path = root / rel
             if path.is_file():
@@ -771,12 +1001,19 @@ def wire(root: Path, ccaa: str) -> tuple[list[str], list[str]]:
 
     if updated_clerk != clerk_text:
         clerk_path.write_text(updated_clerk, encoding="utf-8", newline="\n")
-        added = [module for module in modules if module not in registered_modules_from(clerk_text)]
-        actions.append(f"registrado en el target {TARGET_NAME} de {CLERK_PATH}: {', '.join(added)}")
+        for target, modules in grouped.items():
+            created = target_block_span(clerk_text, target) is None
+            added = [module for module in modules if module not in registered_modules_from(clerk_text, target)]
+            if created:
+                actions.append(
+                    f"creado el target {target} de {CLERK_PATH} en `default_targets`: {', '.join(modules)}"
+                )
+            elif added:
+                actions.append(f"registrado en el target {target} de {CLERK_PATH}: {', '.join(added)}")
 
     coverage_path = root / COVERAGE_PATH
     coverage_text = coverage_path.read_text(encoding="utf-8") if coverage_path.is_file() else ""
-    updated_coverage = add_coverage_rows(coverage_text, ccaa, tickets)
+    updated_coverage = add_coverage_rows(coverage_text, ccaa, tickets, wave)
     if updated_coverage != coverage_text:
         coverage_path.parent.mkdir(parents=True, exist_ok=True)
         coverage_path.write_text(updated_coverage, encoding="utf-8", newline="\n")
@@ -826,8 +1063,8 @@ def cmd_wire(args: argparse.Namespace) -> int:
     path = fragment_path(args.root, ccaa)
     if not path.is_file():
         print(
-            f"No hay fragmento para la comunidad '{ccaa}': el Planner debe escribir "
-            f"{FRAGMENT_DIR}/{ccaa}.json",
+            f"No hay fragmento para '{ccaa}': el Planner debe escribir "
+            f"{FRAGMENT_DIR}/{ccaa}.json (o su docs/wave<N>_backlog/<slug>.json)",
             file=sys.stderr,
         )
         return 1
@@ -835,14 +1072,15 @@ def cmd_wire(args: argparse.Namespace) -> int:
     if args.check:
         problems = check(args.root, ccaa)
         if problems:
-            print(f"ERROR [{ccaa}]: el cableado de la Oleada 2 está incompleto:", file=sys.stderr)
+            print(f"ERROR [{ccaa}]: el cableado del fragmento está incompleto:", file=sys.stderr)
             for problem in problems:
                 print(f"  - {problem}", file=sys.stderr)
             return 1
         fragment = load_fragment(args.root, ccaa)
+        targets = ", ".join(modules_by_target(tickets_of(fragment), ccaa, fragment))
         print(
             f"wire_wave2.py OK: {len(tickets_of(fragment))} tickets de '{ccaa}' cableados "
-            f"(módulos, tests, target {TARGET_NAME}, {COVERAGE_PATH} e índice de símbolos)."
+            f"(módulos, tests, target(s) {targets}, {COVERAGE_PATH} e índice de símbolos)."
         )
         return 0
 
@@ -863,7 +1101,10 @@ def cmd_wire(args: argparse.Namespace) -> int:
             f"wire_wave2.py OK: {len(tickets_of(fragment))} tickets de '{ccaa}' cableados "
             f"({len(actions)} cambios)."
         )
-    print(f"Nota: {FRAGMENT_DIR}/ y docs/WAVE2_BACKLOG.json quedan como estaban (solo entran tickets auditados).")
+    print(
+        f"Nota: {fragment_rel_of(args.root, ccaa)} y la fusión de su oleada quedan como estaban "
+        "(solo entran tickets auditados)."
+    )
     return 0
 
 
@@ -901,8 +1142,9 @@ def cmd_typecheck(args: argparse.Namespace) -> int:
     """
     root = args.root.resolve()
     source = fragment_path(root, args.ccaa)
+    rel = source.relative_to(root).as_posix() if source.is_relative_to(root) else f"{FRAGMENT_DIR}/{args.ccaa}.json"
     if not source.is_file():
-        print(f"No hay fragmento {FRAGMENT_DIR}/{args.ccaa}.json", file=sys.stderr)
+        print(f"No hay fragmento {rel}", file=sys.stderr)
         return 1
     scratch = Path(tempfile.mkdtemp(prefix=f"wire-typecheck-{args.ccaa}-"))
     worktree = scratch / "wt"
@@ -914,7 +1156,8 @@ def cmd_typecheck(args: argparse.Namespace) -> int:
         if added.returncode != 0:
             print(f"git worktree add falló: {added.stderr.strip()}", file=sys.stderr)
             return 1
-        shutil.copy2(source, fragment_path(worktree, args.ccaa))
+        (worktree / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, worktree / rel)
         wired = subprocess.run(
             [sys.executable, "scripts/wire_wave2.py", args.ccaa],
             cwd=worktree, capture_output=True, text=True,
@@ -922,7 +1165,7 @@ def cmd_typecheck(args: argparse.Namespace) -> int:
         if wired.returncode != 0:
             print("El fragmento no se puede cablear:\n" + (wired.stdout + wired.stderr).strip())
             return 1
-        env = {key: value for key, value in __import__("os").environ.items() if key != "LD_LIBRARY_PATH"}
+        env = {key: value for key, value in os.environ.items() if key != "LD_LIBRARY_PATH"}
         checked = subprocess.run(list(TYPECHECK_COMMAND), cwd=worktree, capture_output=True, text=True, env=env)
         if checked.returncode != 0:
             print(

@@ -126,6 +126,7 @@ from typing import Callable, Iterable, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import backlog_fragments  # noqa: E402  (fragmentos de todas las oleadas)
 import check_repo  # noqa: E402  (hermano del script, no un paquete)
 import collect_reports  # noqa: E402
 import orchestrate_wave2  # noqa: E402
@@ -522,28 +523,48 @@ class Discovery:
 
 
 def fragment_paths(root: Path = ROOT) -> list[Path]:
-    """Fragmentos del Planner: un `docs/wave2_backlog/<ccaa>.json` por comunidad (sin el esquema)."""
-    directory = root / BACKLOG_FRAGMENT_DIR
-    if not directory.is_dir():
+    """Fragmentos del Planner de todas las oleadas, sin sus esquemas.
+
+    Los localiza `scripts/backlog_fragments.py`: `docs/wave2_backlog/<ccaa>.json` en la Oleada 2 y
+    `docs/wave4_backlog/<slug>.json`, `docs/wave5_backlog/<slug>.json`, … en las estatales, donde el
+    nombre del fragmento es su `identifier` (`sociedades`, `isd_donaciones`).
+    """
+    try:
+        return backlog_fragments.fragment_paths(root)
+    except (OSError, json.JSONDecodeError):
         return []
-    return [
-        path
-        for path in sorted(directory.glob("*.json"))
-        if path.is_file() and path.name != "schema.json"
-    ]
+
+
+def backlog_slug(backlog: dict) -> str:
+    """Slug de un backlog cargado: su `ccaa` (Oleada 2), su `identifier` o el nombre del fichero."""
+    for key in ("ccaa", "identifier"):
+        value = backlog.get(key)
+        if isinstance(value, str) and value:
+            return value
+    path = str(backlog.get("path") or "")
+    return Path(path).stem if path else ""
 
 
 def aggregated_ticket_ids(root: Path = ROOT) -> set[str]:
-    """Ids de la fusión `docs/WAVE2_BACKLOG.json`, que es la que mantiene el Integrador."""
-    path = root / AGGREGATED_BACKLOG
-    if not path.is_file():
-        return set()
-    data = json.loads(path.read_text(encoding="utf-8"))
-    return {
-        str(ticket.get("id"))
-        for ticket in data.get("tickets") or []
-        if isinstance(ticket, dict) and ticket.get("id")
-    }
+    """Ids de las fusiones `docs/WAVE<N>_BACKLOG.json`, que son las que mantiene el Integrador.
+
+    Cada oleada tiene la suya (`WAVE2_BACKLOG.json`, `WAVE4_BACKLOG.json`, …); se leen todas las que
+    existan y una oleada sin fusión todavía no aporta ningún integrado.
+    """
+    ids: set[str] = set()
+    for path in sorted((root / "docs").glob("WAVE*_BACKLOG.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        ids |= {
+            str(ticket.get("id"))
+            for ticket in data.get("tickets") or []
+            if isinstance(ticket, dict) and ticket.get("id")
+        }
+    return ids
 
 
 def is_integrated(root: Path, ticket: dict, aggregated: set[str]) -> bool:
@@ -577,7 +598,7 @@ def build_ticket(raw: dict, backlog: dict) -> Ticket:
         articles = []
     return Ticket(
         id=str(raw.get("id") or ""),
-        ccaa=str(backlog.get("ccaa") or raw.get("ccaa") or ""),
+        ccaa=str(backlog.get("ccaa") or raw.get("ccaa") or backlog_slug(backlog)),
         batch=str(raw.get("batch") or ""),
         module_name=str(raw.get("module_name") or ""),
         target_file=str(raw.get("target_file") or ""),
@@ -604,7 +625,7 @@ def discover(root: Path = ROOT) -> Discovery:
     paths = fragment_paths(root)
     if not paths:
         discovery.problems.append(
-            "no hay fragmentos del Planner en docs/wave2_backlog/*.json: no hay cola que llenar"
+            "no hay fragmentos del Planner en docs/wave*_backlog/*.json: no hay cola que llenar"
         )
         return discovery
 
@@ -663,7 +684,7 @@ def ccaa_selection_problems(
         unknown = sorted({slug for slug in slugs if slug and slug not in available})
         if unknown:
             problems.append(
-                f"{option} con comunidades que no están en docs/wave2_backlog/*.json: "
+                f"{option} con comunidades que no están en docs/wave*_backlog/*.json: "
                 + ", ".join(unknown)
                 + (f". Disponibles: {', '.join(available)}" if available else ". No hay ninguna")
             )

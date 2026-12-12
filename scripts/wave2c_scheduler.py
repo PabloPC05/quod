@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
-"""Scheduler de **tareas** de la Oleada 2C en `dev-machine` (`run_wave2_queue.py tasks …`).
+"""Scheduler de **tareas** para todas las oleadas con spec congelada (`run_wave2_queue.py tasks …`).
 
-La cola por tickets (`run_wave2_queue.py run`) reserva dos agentes por ticket y espera a que los
-dos terminen: con 9 agentes DeepSeek eso deja huecos cada vez que un rol acaba antes que el otro.
-Aquí la unidad es la **tarea** (un rol de un ticket, un Planner, un auditor, un fuzz), y el
-scheduler mantiene exactamente `--max-workers` agentes vivos:
+Nació en la Oleada 2C (`dev-machine`, Navarra y Bizkaia) y desde el ADR 013 sirve también a las
+oleadas estatales (`sociedades`, `isd_donaciones`, IVA, cotizaciones, LSC, LGT, …): el motor es el
+mismo y lo único que cambia es de dónde salen las tareas y a qué rama se integran. La cola por
+tickets (`run_wave2_queue.py run`) reserva dos agentes por ticket y espera a que los dos terminen:
+con 9 agentes DeepSeek eso deja huecos cada vez que un rol acaba antes que el otro. Aquí la unidad
+es la **tarea** (un rol de un ticket, un Planner, un auditor, un fuzz), y el scheduler mantiene
+exactamente `--max-workers` agentes vivos:
 
 - **Cola priorizada sin barreras.** En cuanto se libera un slot entra la siguiente tarea `READY`
   de menor `priority` (desempate FIFO por `seq`). P0 = `F0` (Planner) y `rebase_only`; P1 = `F1`
-  de Navarra; P2 = `F1` de Bizkaia (rellena lo que Navarra no ocupa, por puro orden de prioridad);
-  P3 = `F2`/`F3` (auditor y fuzz diferencial, se crean solos al fusionarse su `F1`); P4 = backfill.
-- **Fichero de tareas vivo** (`_target/wave_2c_dev.json`): se relee en cada ciclo y toda escritura
-  es leer-modificar-escribir bajo `flock` y `os.replace`, así que Opus puede `tasks add`/`approve`
-  en caliente sin pisar al scheduler.
+  (por defecto, o el `slug=N` que fije `--priority`); P3 = `F2`/`F3` (auditor y fuzz diferencial,
+  se crean solos al fusionarse su `F1`); P4 = backfill.
+- **Fichero de tareas vivo** (`_target/wave_state_dev.json`): se relee en cada ciclo y toda
+  escritura es leer-modificar-escribir bajo `flock` y `os.replace`, así que Opus puede
+  `tasks add`/`tasks seed`/`tasks approve` en caliente sin pisar al scheduler. La cola de la 2C
+  se sigue arrancando con `--tasks-file _target/wave_2c_dev.json`.
 - **Lanzamiento sin bloquear**: `t3 thread start <worktree-del-pool> -` sin `--wait`; el estado se
   sondea con `t3 thread show <id> --json`. Eso permite `TASK_TIMEOUT_SEC` (900 s) e
   `IDLE_TIMEOUT_SEC` (240 s sin actividad en el hilo ni en el worktree). `t3` v0.1.15 no tiene
@@ -21,8 +25,9 @@ scheduler mantiene exactamente `--max-workers` agentes vivos:
   falta).
 - **Backoff por tarea** ante 429 / rate limit (`RATE_LIMIT_RE`): la tarea vuelve a `READY` con
   `not_before`, nunca hay pausa global.
-- **Pool de 14 worktrees persistentes** (`wt-2c-01`..`wt-2c-14` en `<repo>/../quod-pool/`),
-  desacoplado de los slots. Cada worktree se registra una vez como proyecto de T3
+- **Pool de 14 worktrees persistentes** (`wt-st-01`..`wt-st-14` en `<repo>/../quod-pool/`;
+  `--pool-prefix wt-2c-` recupera el pool de la 2C), desacoplado de los slots. Cada worktree se
+  registra una vez como proyecto de T3
   (`tasks pool init` → `t3 project add <ruta> --title quod-pool-NN`) y el hilo se lanza con
   `t3 thread start <ruta> -` **sin** `--worktree`. Fallback: `--pool-mode t3-worktree` lanza con
   `--worktree <base> --branch <rama>` (como la cola por tickets) y el pool es lógico (14 plazas).
@@ -32,13 +37,21 @@ scheduler mantiene exactamente `--max-workers` agentes vivos:
   (`clerk typecheck` global) → fast-forward del target → `integrate_wave2.py` +
   `generate_symbol_index.py` (y `wire_wave2.py` tras un Planner) con su commit.
 - **Estados**: `BLOCKED` → `READY` → `RUNNING` → `VERIFYING` → (`REVIEW_OPUS`, solo Planner) →
-  `MERGING` → `MERGED`; `ESCALATED` (con `_target/wave2c_escalations/<tarea>.diff` y `.err`).
-- **`_target/wave2c_status.json`**: resumen compacto reescrito en cada ciclo; es lo único que lee el
-  orquestador.
+  `MERGING` → `MERGED`; `ESCALATED` (con `_target/wave_state_escalations/<tarea>.diff` y `.err`).
+- **`_target/wave_state_status.json`**: resumen compacto reescrito en cada ciclo; es lo único que
+  lee el orquestador.
+- **`tasks seed <slug> [<slug> …]`**: siembra en caliente las tareas `F1` (Coder + Oracle) de cada
+  ticket del fragmento que no esté `auditado`/`validado_aeat` en `docs/COVERAGE.md`, con las
+  mismas dependencias que la expansión de un Planner aprobado y sin duplicar ninguna.
+
+Multi-oleada sin cambiar el motor: el target de integración de una tarea es la rama base (`main`)
+salvo que la tarea diga otra (`--target-for slug=rama` en la expansión y `--target` en `tasks add`),
+la prioridad `F1` es 1 salvo que `--priority slug=N` diga otra, y el slug de una tarea puede ser
+cualquier fragmento de `docs/backlog_fragments.py`, no solo los territorios de la 2C.
 
 Reglas de la Oleada 2 que este módulo hereda sin tocarlas: el Oracle nunca recibe nada del Coder
 (`oracle_feedback` + `assert_oracle_isolation`), la puerta de archivos por rol es `verify-scope`, y
-Gipuzkoa y Álava son de `luffy`: cualquier tarea suya se rechaza.
+Gipuzkoa y Álava son de `luffy`: cualquier tarea suya se rechaza salvo `--allow-slugs`.
 """
 
 from __future__ import annotations
@@ -55,10 +68,11 @@ import threading
 import time
 from dataclasses import dataclass, field, fields
 from pathlib import Path
-from typing import Callable, Iterable, Sequence
+from typing import Callable, Collection, Iterable, Mapping, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import backlog_fragments  # noqa: E402  (fragmentos de todas las oleadas)
 import orchestrate_wave2  # noqa: E402
 import run_wave2_queue as rq  # noqa: E402
 
@@ -68,12 +82,15 @@ ROOT = rq.ROOT
 # Constantes (todas sobreescribibles por flag)
 # --------------------------------------------------------------------------------------------
 
-TASKS_FILE = rq.TARGET_DIR / "wave_2c_dev.json"
-STATUS_FILE = rq.TARGET_DIR / "wave2c_status.json"
-POOL_FILE = rq.TARGET_DIR / "wave2c_pool.json"
-SCHEDULER_LOCK = rq.TARGET_DIR / "wave2c_scheduler.lock"
-ESCALATION_DIR = rq.TARGET_DIR / "wave2c_escalations"
-FUZZ_DIR = rq.TARGET_DIR / "wave2c_fuzz"
+# Nombres por defecto de la cola multi-oleada. La de la 2C sigue disponible con
+# `--tasks-file _target/wave_2c_dev.json --status-file _target/wave2c_status.json
+# --pool-prefix wt-2c-`; sus escaladas eran `_target/wave2c_escalations/`.
+TASKS_FILE = rq.TARGET_DIR / "wave_state_dev.json"
+STATUS_FILE = rq.TARGET_DIR / "wave_state_status.json"
+POOL_FILE = rq.TARGET_DIR / "wave_state_pool.json"
+SCHEDULER_LOCK = rq.TARGET_DIR / "wave_state_scheduler.lock"
+ESCALATION_DIR = rq.TARGET_DIR / "wave_state_escalations"
+FUZZ_DIR = rq.TARGET_DIR / "wave_state_fuzz"
 
 STAGGER_SEC = 4.0
 TASK_TIMEOUT_SEC = 1800.0
@@ -95,7 +112,8 @@ AUDIT_FIX_HEADER = (
     "target deben seguir en verde. Hallazgos:\n\n"
 )
 POOL_EXTRA_LIMIT = 6  # reposiciones por cuarentena por encima de las 14 plazas
-POOL_PREFIX = "wt-2c-"
+POOL_PREFIX = "wt-st-"  # `--pool-prefix wt-2c-` recupera el pool de la Oleada 2C
+POOL_PREFIX_2C = "wt-2c-"
 POOL_PROJECT_PREFIX = "quod-pool-"
 POOL_MODES = ("project", "t3-worktree")
 # `git clean -fdx` respeta lo que acelera la compilación (caché de `clerk` y del devShell).
@@ -117,18 +135,26 @@ STATES = (
 ACTIVE_STATES = ("RUNNING", "VERIFYING", "MERGING")
 
 # Reparto de territorios de la 2C (`docs/WAVE2C_DUAL_OPUS.md` §1): dev-machine lleva Navarra y
-# Bizkaia; Gipuzkoa y Álava son de `luffy` y aquí no entran nunca.
+# Bizkaia; Gipuzkoa y Álava son de `luffy` y aquí no entran nunca (salvo `--allow-slugs`).
 FOREIGN_CCAA = {"gipuzkoa": "luffy", "alava": "luffy"}
 FOREIGN_TICKET_PREFIXES = ("W2-SS-", "W2-VI-")
-TERRITORY_BRANCHES = {"navarra": "wave-2c/navarra", "bizkaia": "wave-2c/bizkaia"}
-F1_PRIORITY = {"navarra": 1, "bizkaia": 2}
+# Prioridad de las tareas `F1`: 1 para todos los slugs y `--priority slug=N` (repetible) la cambia.
+DEFAULT_F1_PRIORITY = 1
+# Estados de `docs/COVERAGE.md` que dan un ticket por cerrado: `tasks seed` no los siembra.
+COVERAGE_DONE_STATES = ("auditado", "validado_aeat")
 # Ficheros compartidos que un agente de F1 no puede tocar nunca: los regenera el merge_worker.
 F1_FORBIDDEN_FILES = (
     "clerk.toml",
     "docs/COVERAGE.md",
     "docs/SYMBOLS_INDEX.md",
     "docs/WAVE2_BACKLOG.json",
+    "docs/WAVE4_BACKLOG.json",
+    "docs/WAVE5_BACKLOG.json",
+    "docs/WAVE6_BACKLOG.json",
     "docs/wave2_backlog/",
+    "docs/wave4_backlog/",
+    "docs/wave5_backlog/",
+    "docs/wave6_backlog/",
 )
 
 # Plaza de compilación compartida de la máquina (`scripts/clerk_slot.sh`, `QUOD_CLERK_SLOTS`).
@@ -224,19 +250,23 @@ class Task:
         return self.kind == "agent"
 
 
-def foreign_reason(task: Task) -> str:
-    """Motivo por el que la tarea es de otro territorio (vacío si es de esta máquina)."""
-    if task.ccaa in FOREIGN_CCAA:
+def foreign_reason(task: Task, allowed: Collection[str] = ()) -> str:
+    """Motivo por el que la tarea es de otro territorio (vacío si es de esta máquina).
+
+    `allowed` es `--allow-slugs`: una lista de slugs que esta máquina sí lanza aunque sean de otro
+    territorio (los tests y las máquinas de repuesto lo usan).
+    """
+    if task.ccaa in FOREIGN_CCAA and task.ccaa not in set(allowed):
         return f"`{task.ccaa}` es territorio de `{FOREIGN_CCAA[task.ccaa]}`: dev-machine no la lanza"
-    if any(task.ticket.startswith(prefix) for prefix in FOREIGN_TICKET_PREFIXES):
+    if any(task.ticket.startswith(prefix) for prefix in FOREIGN_TICKET_PREFIXES) and not allowed:
         return f"`{task.ticket}` es de Gipuzkoa/Álava (territorio de `luffy`)"
     return ""
 
 
-def task_problems(task: Task) -> list[str]:
+def task_problems(task: Task, allowed: Collection[str] = ()) -> list[str]:
     """Lo que hace inválida una tarea (se marca `ESCALATED` y no se lanza nunca)."""
     problems: list[str] = []
-    reason = foreign_reason(task)
+    reason = foreign_reason(task, allowed)
     if reason:
         problems.append(reason)
     if task.kind not in KINDS:
@@ -551,13 +581,20 @@ class WorktreePool:
         state_path: Path | None = None,
         base: str = rq.BASE_BRANCH,
         mode: str = "project",
+        prefix: str = POOL_PREFIX,
     ):
         self.root = root
         self.pool_dir = pool_dir
         self.size = size
+        self.prefix = prefix
         self.run = rq.executor(run)
         self.t3 = tuple(t3)
         self.state_path = state_path or root / POOL_FILE
+        if self.prefix != POOL_PREFIX and state_path is None:
+            # Un prefijo propio es otro pool: no puede compartir el inventario del de por defecto.
+            self.state_path = root / POOL_FILE.with_name(
+                POOL_FILE.stem + f"_{self.prefix.strip('-')}.json"
+            )
         self.base = base
         self.mode = mode
         self._lock = threading.RLock()
@@ -582,7 +619,7 @@ class WorktreePool:
         os.replace(temporary, self.state_path)
 
     def name_of(self, index: int) -> str:
-        return f"{POOL_PREFIX}{index:02d}"
+        return f"{self.prefix}{index:02d}"
 
     def path_of(self, name: str) -> Path:
         return self.pool_dir / name
@@ -602,7 +639,7 @@ class WorktreePool:
                 problems.append(f"{name}: `git worktree add` falló: {one_line(added.output)}")
                 return problems
         if self.mode == "project" and not entry.get("registered"):
-            number = name[len(POOL_PREFIX):]
+            number = name[len(self.prefix):]
             result = self.run(
                 [*self.t3, "project", "add", str(path), "--title", f"{POOL_PROJECT_PREFIX}{number}"],
                 self.root,
@@ -764,9 +801,23 @@ def audit_findings(cwd: Path, ticket_id: str) -> tuple[list[str], list[str]]:
 
 
 def find_ticket(root: Path, ticket_id: str) -> tuple[dict, dict]:
+    """(ticket, backlog) de un id, en cualquier fragmento con spec congelada.
+
+    Se pregunta primero a `orchestrate_wave2` (prompts y `verify-scope` leen de ahí) y, si no lo
+    conoce, se busca en todos los fragmentos del helper: un ticket estatal (`W4-IS-01`,
+    `W5-ISD-GA-05`) tiene que funcionar igual que uno de la Oleada 2.
+    """
     found = orchestrate_wave2.find_ticket(root, ticket_id)
     if found is None:
-        raise RuntimeError(f"{ticket_id}: no está en docs/wave2_backlog/*.json de {root}")
+        located = backlog_fragments.find_ticket(root, ticket_id)
+        if located is not None:
+            ticket, data, path = located
+            found = (
+                ticket,
+                orchestrate_wave2.wrap_backlog(data, path.relative_to(root).as_posix()),
+            )
+    if found is None:
+        raise RuntimeError(f"{ticket_id}: no está en docs/wave*_backlog/*.json de {root}")
     return found
 
 
@@ -1302,45 +1353,100 @@ class GitMerger:
 # --------------------------------------------------------------------------------------------
 
 
-def target_for(ccaa: str, phase: str, base: str) -> str:
+def target_for(
+    ccaa: str, phase: str, base: str, targets: Mapping[str, str] | None = None
+) -> str:
+    """Rama de integración de una tarea: la base (`main`) salvo que el slug tenga otra fijada.
+
+    En la Oleada 2C cada territorio tenía la suya (`wave-2c/navarra`, `wave-2c/bizkaia`) y el
+    backfill (`P4`) iba siempre a la base; ahora la tabla la pone quien arranca la cola con
+    `--target-for slug=rama`, y las oleadas estatales integran directamente en `main`.
+    """
     if phase == "P4":
         return base
-    return TERRITORY_BRANCHES.get(ccaa, base)
+    return (targets or {}).get(ccaa, base)
 
 
-def expand_planner(root: Path, planner: Task, existing: Sequence[Task], base: str) -> list[Task]:
+def parse_assignments(values: Sequence[str], *, flag: str) -> dict[str, str]:
+    """`--priority slug=N` / `--target-for slug=rama` (repetible) → `{slug: valor}`."""
+    assignments: dict[str, str] = {}
+    for item in values or []:
+        match = re.fullmatch(r"([^=:]+)[=:](.+)", str(item).strip())
+        if not match:
+            raise ValueError(f"{flag} '{item}' no es SLUG=VALOR")
+        assignments[match.group(1).strip()] = match.group(2).strip()
+    return assignments
+
+
+def priorities_of(values: Sequence[str]) -> dict[str, int]:
+    """`--priority slug=N` → `{slug: N}` (un N que no sea entero es un error de argumentos)."""
+    priorities: dict[str, int] = {}
+    for slug, value in parse_assignments(values, flag="--priority").items():
+        try:
+            priorities[slug] = int(value)
+        except ValueError:
+            raise ValueError(f"--priority {slug}={value}: '{value}' no es un número") from None
+    return priorities
+
+
+def expand_planner(
+    root: Path,
+    planner: Task,
+    existing: Sequence[Task],
+    base: str,
+    *,
+    priorities: Mapping[str, int] | None = None,
+    targets: Mapping[str, str] | None = None,
+    skip_tickets: Collection[str] = (),
+    allowed: Collection[str] = (),
+) -> list[Task]:
     """Tareas F1 (Coder + Oracle por ticket) del fragmento recién fusionado del Planner.
+
+    Es la única fuente de tareas `F1`: la llama el `merge_worker` al fusionar un Planner aprobado y
+    `tasks seed` para sembrar en caliente la cola de un fragmento ya congelado (ahí `skip_tickets`
+    deja fuera los tickets que `docs/COVERAGE.md` ya da por `auditado`/`validado_aeat`).
 
     `files_owned` sale de `orchestrate_wave2.allowed_files` (el contrato de `verify-scope`) y tiene
     que ser disjunto entre todas las tareas; ninguna puede tocar `clerk.toml` ni los índices.
+    `priorities`/`targets` son `--priority slug=N` y `--target-for slug=rama`.
     """
     ccaa = planner.ccaa
     if planner.phase == REFREEZE_PHASE:
         return []  # recongelado acotado: sus tareas de Coder/Oracle/auditor las crea Opus a mano
-    if ccaa in FOREIGN_CCAA:
-        raise ValueError(foreign_reason(planner))
-    path = root / "docs" / "wave2_backlog" / f"{ccaa}.json"
+    reason = foreign_reason(planner, allowed)
+    if reason:
+        raise ValueError(reason)
+    rel = backlog_fragments.fragment_rel(root, ccaa)
+    path = root / rel
     if not path.is_file():
-        raise ValueError(f"no hay fragmento {path.relative_to(root)} tras fusionar el Planner")
+        raise ValueError(f"no hay fragmento {rel} en {root}")
     data = json.loads(path.read_text(encoding="utf-8"))
-    backlog = orchestrate_wave2.wrap_backlog(data, path.relative_to(root).as_posix())
+    backlog = orchestrate_wave2.wrap_backlog(data, rel)
     tickets = [ticket for ticket in backlog["tickets"] if isinstance(ticket, dict) and ticket.get("id")]
     closing = str((data.get("closing_interface") or {}).get("ticket") or "")
     ids = [str(ticket["id"]) for ticket in tickets]
     taken = {task.id for task in existing}
-    priority = F1_PRIORITY.get(ccaa, 4)
-    phase = "F1" if ccaa in F1_PRIORITY else "P4"
-    target = target_for(ccaa, phase, base)
+    skipped = set(skip_tickets)
+    priority = (priorities or {}).get(ccaa, DEFAULT_F1_PRIORITY)
+    phase = "F1"
+    target = target_for(ccaa, phase, base, targets)
     owners: dict[str, str] = {}
     created: list[Task] = []
     for ticket in tickets:
         ticket_id = str(ticket["id"])
+        if ticket_id in skipped:
+            continue
         if any(ticket_id.startswith(prefix) for prefix in FOREIGN_TICKET_PREFIXES):
             raise ValueError(f"{ticket_id}: ticket de Gipuzkoa/Álava en el fragmento de {ccaa}")
         # Solo dependencias de este fragmento: las de fuera ya están en el target (o no son tareas).
-        deps = [str(dep) for dep in ticket.get("depends_on") or [] if dep and str(dep) in ids]
+        # Una dependencia que ya está auditada no bloquea (no va a tener tareas en esta cola).
+        deps = [
+            str(dep)
+            for dep in ticket.get("depends_on") or []
+            if dep and str(dep) in ids and str(dep) not in skipped
+        ]
         if ticket_id == closing:
-            deps += [other for other in ids if other != ticket_id]
+            deps += [other for other in ids if other != ticket_id and other not in skipped]
         depends = [f"{dep}:{role}" for dep in dict.fromkeys(deps) for role in ("coder", "oracle")]
         for role in ("coder", "oracle"):
             task_id = f"{ticket_id}:{role}"
@@ -1356,13 +1462,37 @@ def expand_planner(root: Path, planner: Task, existing: Sequence[Task], base: st
             task = Task(
                 id=task_id, kind="agent", role=role, ticket=ticket_id, ccaa=ccaa, phase=phase,
                 priority=priority, depends_on=depends, files_owned=owned, target_branch=target,
-                state="BLOCKED", branch=f"wave-2c/{ticket_id}/{role}",
+                # Con dependencias dentro del fragmento, `BLOCKED` hasta que se fusionen.
+                state="BLOCKED" if depends else "READY",
+                branch=f"wave-2c/{ticket_id}/{role}",
             )
-            problems = task_problems(task)
+            problems = task_problems(task, allowed)
             if problems:
                 raise ValueError(f"{task_id}: " + "; ".join(problems))
             created.append(task)
     return created
+
+
+def covered_tickets(root: Path) -> set[str]:
+    """Tickets que `docs/COVERAGE.md` da por cerrados (`auditado` o `validado_aeat`).
+
+    `tasks seed` no siembra tareas para lo que ya está auditado: la cola trabaja lo que falta, no lo
+    que el Integrador ya cerró.
+    """
+    path = root / "docs" / "COVERAGE.md"
+    if not path.is_file():
+        return set()
+    covered: set[str] = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+        ticket_id, state = cells[0], cells[-1].strip("`").strip()
+        if ticket_id and ticket_id.upper() != "TICKET" and state in COVERAGE_DONE_STATES:
+            covered.add(ticket_id)
+    return covered
 
 
 def followups_for(unit: MergeUnit, existing: Sequence[Task]) -> list[Task]:
@@ -1459,6 +1589,9 @@ class Scheduler:
         log: Callable[[str], None] = print,
         pid: int | None = None,
         planner_check: Callable[[Task], list[str]] | None = None,
+        priorities: Mapping[str, int] | None = None,
+        targets: Mapping[str, str] | None = None,
+        allow_slugs: Collection[str] = (),
     ):
         if max_workers < 1 or max_workers > rq.MAX_WORKERS_LIMIT:
             raise ValueError(f"--max-workers fuera de rango: {max_workers} (1 a {rq.MAX_WORKERS_LIMIT})")
@@ -1489,6 +1622,9 @@ class Scheduler:
         self.sleep = sleep
         self.status_path = status_path or root / STATUS_FILE
         self.escalation_dir = escalation_dir or root / ESCALATION_DIR
+        self.priorities = dict(priorities or {})
+        self.targets = dict(targets or {})
+        self.allow_slugs = tuple(allow_slugs or ())
         self.log = log
         self.pid = pid if pid is not None else os.getpid()
         self.last_launch = -1e18
@@ -1587,7 +1723,7 @@ class Scheduler:
         for task in tasks:
             if task.state in ("ESCALATED", "MERGED"):
                 continue
-            problems = task_problems(task)
+            problems = task_problems(task, self.allow_slugs)
             if problems:
                 self.escalate(task, "; ".join(problems))
 
@@ -1754,7 +1890,7 @@ class Scheduler:
 
     def planner_problems(self, task: Task) -> list[str]:
         """Comprobación mecánica del fragmento del Planner antes de que llegue a Opus."""
-        path = f"docs/wave2_backlog/{task.ccaa}.json"
+        path = backlog_fragments.fragment_rel(self.root, task.ccaa)
         shown = self.run(["git", "show", f"{task.branch}:{path}"], self.root, None)
         if shown.returncode != 0:
             return [f"el Planner no dejó `{path}` en `{task.branch}`"]
@@ -1934,7 +2070,11 @@ class Scheduler:
         expansion_error = ""
         if result.status == "merged" and unit.tasks[0].role == "planner":
             try:
-                expansion = expand_planner(self.pool.path_of(slot), unit.tasks[0], self.store.load(), self.base)
+                expansion = expand_planner(
+                    self.pool.path_of(slot), unit.tasks[0], self.store.load(), self.base,
+                    priorities=self.priorities, targets=self.targets,
+                    allowed=self.allow_slugs,
+                )
             except (ValueError, OSError, json.JSONDecodeError) as error:
                 expansion_error = str(error)
         self.pool.release(slot)
@@ -2232,13 +2372,29 @@ def tasks_path(args: argparse.Namespace) -> Path:
     return path if path.is_absolute() else args.root / path
 
 
+def status_path_of(args: argparse.Namespace) -> Path:
+    """`_target/wave_state_status.json`, o el que pida `--status-file`."""
+    path = Path(getattr(args, "status_file", None) or STATUS_FILE)
+    return path if path.is_absolute() else args.root / path
+
+
 def make_pool(args: argparse.Namespace, run: rq.Run | None = None) -> WorktreePool:
     pool_dir = Path(args.pool_dir) if getattr(args, "pool_dir", None) else default_pool_dir(args.root, run)
     return WorktreePool(
         args.root, pool_dir, size=getattr(args, "pool_size", POOL_SIZE), run=run,
         t3=tuple(getattr(args, "t3", None) or ("t3",)), base=args.base,
         mode=getattr(args, "pool_mode", "project"),
+        prefix=getattr(args, "pool_prefix", None) or POOL_PREFIX,
     )
+
+
+def make_task_options(args: argparse.Namespace) -> dict:
+    """`--priority` y `--target-for` (repetibles) ya validados como tabla por slug."""
+    return {
+        "priorities": priorities_of(getattr(args, "priority", None) or []),
+        "targets": parse_assignments(getattr(args, "target_for", None) or [], flag="--target-for"),
+        "allowed": tuple(getattr(args, "allow_slugs", None) or ()),
+    }
 
 
 def make_task_from_args(args: argparse.Namespace, tasks: _TaskList) -> list[Task]:
@@ -2249,30 +2405,33 @@ def make_task_from_args(args: argparse.Namespace, tasks: _TaskList) -> list[Task
             created.append(Task.from_dict(item))
     elif args.planner:
         ccaa = args.planner
+        options = make_task_options(args)
         created.append(
             Task(
                 id=f"F0-{ccaa}:planner", kind="agent", role="planner", ccaa=ccaa, phase="F0",
-                priority=0, files_owned=[f"docs/wave2_backlog/{ccaa}.json"],
-                target_branch=args.target or target_for(ccaa, "F0", args.base), state="READY",
+                priority=0,
+                files_owned=[backlog_fragments.fragment_rel(getattr(args, "root", ROOT), ccaa)],
+                target_branch=args.target or target_for(ccaa, "F0", args.base, options["targets"]),
+                state="READY",
                 # Fuera de `wave-2c/<ccaa>/…`: `wave-2c/<ccaa>` es la rama de territorio y git no
                 # admite una rama que cuelgue de otra.
                 branch=f"wave-2c/F0-{ccaa}/planner",
             )
         )
     elif args.ticket:
-        found = orchestrate_wave2.find_ticket(args.root, args.ticket)
-        if found is None:
-            raise ValueError(f"{args.ticket}: no está en docs/wave2_backlog/*.json")
+        found = find_ticket(args.root, args.ticket)
         ticket, backlog = found
-        ccaa = str(backlog.get("ccaa") or "")
+        ccaa = str(backlog.get("ccaa") or rq.backlog_slug(backlog))
         phase = args.phase or "P4"
+        options = make_task_options(args)
         for role in args.roles:
             owned = orchestrate_wave2.allowed_files(ticket, backlog, role)
             created.append(
                 Task(
                     id=f"{args.ticket}:{role}", kind="agent", role=role, ticket=args.ticket,
                     ccaa=ccaa, phase=phase, priority=4 if phase == "P4" else 3,
-                    files_owned=owned, target_branch=args.target or target_for(ccaa, phase, args.base),
+                    files_owned=owned,
+                    target_branch=args.target or target_for(ccaa, phase, args.base, options["targets"]),
                     state="READY", branch=f"wave-2c/{args.ticket}/{role}",
                     depends_on=list(args.depends_on or []),
                 )
@@ -2284,10 +2443,40 @@ def make_task_from_args(args: argparse.Namespace, tasks: _TaskList) -> list[Task
             task.priority = args.priority
         if task.state == "BLOCKED" and not task.depends_on:
             task.state = "READY"
-        problems = task_problems(task)
+        problems = task_problems(task, getattr(args, "allow_slugs", None) or ())
         if problems:
             raise ValueError(f"{task.id}: " + "; ".join(problems))
     return created
+
+
+def seed_slug(
+    root: Path, slug: str, tasks: Sequence[Task], base: str, options: dict
+) -> tuple[list[Task], list[str]]:
+    """(tareas `F1` que faltan del fragmento, tickets ya cerrados que se han dejado fuera).
+
+    Es la expansión de un Planner aprobado (`expand_planner`) sin Planner de por medio: los tickets
+    que `docs/COVERAGE.md` ya da por `auditado`/`validado_aeat` no se siembran, las dependencias
+    del fragmento se respetan (`depends_on` → `BLOCKED` hasta que se fusione la dependencia) y lo
+    que ya está en el fichero de tareas no se duplica.
+    """
+    rel = backlog_fragments.fragment_rel(root, slug)
+    path = root / rel
+    if not path.is_file():
+        raise ValueError(f"no hay fragmento {rel} en {root}")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    ids = {
+        str(ticket.get("id"))
+        for ticket in data.get("tickets") or []
+        if isinstance(ticket, dict) and ticket.get("id")
+    }
+    skipped = sorted(ids & covered_tickets(root))
+    planner = Task(id=f"seed-{slug}", role="planner", ccaa=slug, phase="F0")
+    created = expand_planner(
+        root, planner, tasks, base,
+        priorities=options["priorities"], targets=options["targets"],
+        skip_tickets=skipped, allowed=options["allowed"],
+    )
+    return created, skipped
 
 
 def cmd_tasks(args: argparse.Namespace) -> int:
@@ -2303,6 +2492,42 @@ def cmd_tasks(args: argparse.Namespace) -> int:
             print(f"ERROR: {error}", file=sys.stderr)
             return 2
         print("añadidas: " + ", ".join(task.id for task in created))
+        return 0
+    if action == "seed":
+        try:
+            options = make_task_options(args)
+        except ValueError as error:
+            print(f"ERROR: {error}", file=sys.stderr)
+            return 2
+        seeded: dict[str, tuple[int, list[str]]] = {}
+        errors: list[str] = []
+        # Una sola edición del fichero vivo: o entran todos los slugs o no entra ninguno, y el
+        # scheduler que está corriendo no ve un estado a medias.
+        with store.edit() as tasks:
+            for slug in args.slugs:
+                try:
+                    created, skipped = seed_slug(args.root, slug, tasks, args.base, options)
+                except (ValueError, OSError, json.JSONDecodeError) as error:
+                    errors.append(f"{slug}: {error}")
+                    continue
+                for task in created:
+                    tasks.add(task)
+                seeded[slug] = (len(created), skipped)
+        for error in errors:
+            print(f"ERROR: {error}", file=sys.stderr)
+        if errors:
+            return 2
+        for slug, (count, skipped) in seeded.items():
+            print(
+                f"{slug}: {count} tarea(s) nuevas"
+                + (f"; ya cerradas en docs/COVERAGE.md: {', '.join(skipped)}" if skipped else "")
+            )
+        total = sum(count for count, _skipped in seeded.values())
+        print(
+            f"tasks seed: {total} tarea(s) en {tasks_path(args)}"
+            if total
+            else f"tasks seed: nada que sembrar, {tasks_path(args)} ya estaba al día"
+        )
         return 0
     if action in ("approve", "retry"):
         with store.edit() as tasks:
@@ -2359,9 +2584,12 @@ def cmd_tasks(args: argparse.Namespace) -> int:
         print(f"pool en {pool.pool_dir}: {len(pool.names())}/{pool.size} listos" + (f"; nuevos/registrados: {', '.join(done)}" if done else ""))
         return 1 if problems else 0
     if action == "status":
-        path = args.root / STATUS_FILE
+        path = status_path_of(args)
         tasks = store.load()
-        scheduler = Scheduler(args.root, store, make_pool(args), runner=None, max_workers=args.max_workers, log=lambda _m: None)
+        scheduler = Scheduler(
+            args.root, store, make_pool(args), runner=None, max_workers=args.max_workers,
+            status_path=path, log=lambda _m: None,
+        )
         payload = scheduler.status_payload(tasks)
         if path.is_file():
             payload["status_file_updated_at"] = json.loads(path.read_text(encoding="utf-8")).get("updated_at")
@@ -2383,11 +2611,15 @@ def cmd_tasks(args: argparse.Namespace) -> int:
             args.root, pool, base=args.base, env=lambda: holder["env"],
             auto_push=getattr(args, "auto_push", False),
         )
+        options = make_task_options(args)
         scheduler = Scheduler(
             args.root, store, pool, runner=runner, merger=merger, max_workers=args.max_workers,
             base=args.base, stagger=args.stagger, task_timeout=args.task_timeout,
             idle_timeout=args.idle_timeout, max_retries=args.task_max_retries,
             thinking_policy=args.thinking_policy, pool_mode=args.pool_mode,
+            status_path=status_path_of(args), escalation_dir=args.root / ESCALATION_DIR,
+            priorities=options["priorities"], targets=options["targets"],
+            allow_slugs=options["allowed"],
         )
         try:
             with scheduler_lock(args.root):
@@ -2404,7 +2636,10 @@ def cmd_tasks(args: argparse.Namespace) -> int:
         escalated = [task.id for task in snapshot if task.state == "ESCALATED"]
         print(json.dumps(scheduler.status_payload(snapshot), ensure_ascii=False))
         return 1 if escalated else 0
-    print("ERROR: falta la acción: tasks run|status|add|approve|retry|import-legacy|pool init", file=sys.stderr)
+    print(
+        "ERROR: falta la acción: tasks run|status|add|seed|approve|retry|import-legacy|pool init",
+        file=sys.stderr,
+    )
     return 2
 
 
@@ -2419,13 +2654,26 @@ def add_tasks_parser(sub: argparse._SubParsersAction) -> None:
 
     def common(parser: argparse.ArgumentParser) -> None:
         parser.add_argument("--tasks-file", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        parser.add_argument("--status-file", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
         parser.add_argument("--max-workers", type=int, default=argparse.SUPPRESS,
                             help="agentes concurrentes exactos (9 → 9 agentes)")
         parser.add_argument("--pool-dir", default=None, help="directorio del pool (por defecto <repo>/../quod-pool)")
         parser.add_argument("--pool-size", type=int, default=POOL_SIZE, help=f"worktrees del pool (por defecto {POOL_SIZE})")
+        parser.add_argument("--pool-prefix", default=POOL_PREFIX,
+                            help=f"prefijo de los worktrees del pool ({POOL_PREFIX}; `{POOL_PREFIX_2C}` es el de la 2C)")
         parser.add_argument("--pool-mode", choices=POOL_MODES, default="project",
                             help="`project` (worktrees del pool como proyectos de T3) o el fallback `t3-worktree`")
         parser.add_argument("--t3", nargs="+", default=["t3"], help=argparse.SUPPRESS)
+        parser.add_argument("--priority", action="append", default=[], metavar="SLUG=N",
+                            help="prioridad de las tareas F1 de un fragmento (repetible; por defecto "
+                                 f"{DEFAULT_F1_PRIORITY})")
+        parser.add_argument("--target-for", action="append", default=[], metavar="SLUG=RAMA",
+                            help="rama de integración de un fragmento (repetible; por defecto la base)")
+        parser.add_argument("--allow-slugs", nargs="*", default=[],
+                            help="slugs de otro territorio que esta máquina sí lanza (por defecto ninguno)")
+
+    p_tasks.add_argument("--status-file", default=str(STATUS_FILE),
+                         help=f"fichero de estado (por defecto {STATUS_FILE})")
 
     p_run = actions.add_parser("run", help="arranca el scheduler (requiere --confirm)")
     common(p_run)
@@ -2454,6 +2702,10 @@ def add_tasks_parser(sub: argparse._SubParsersAction) -> None:
     p_add.add_argument("--target", default="", help="target_branch (por defecto según fase y comunidad)")
     p_add.add_argument("--depends-on", nargs="*", default=[])
     p_add.add_argument("--json", default="", help="tarea(s) completas en JSON")
+
+    p_seed = actions.add_parser("seed", help="siembra en caliente las tareas F1 de un fragmento")
+    common(p_seed)
+    p_seed.add_argument("slugs", nargs="+", help="slugs de los fragmentos (sociedades, isd_donaciones, …)")
 
     for name, text in (("approve", "aprueba un Planner en REVIEW_OPUS"), ("retry", "devuelve una tarea a READY")):
         parser = actions.add_parser(name, help=text)
