@@ -66,8 +66,8 @@
   },
   "batch_order": {
     "W2-A": "paralela y primera: rendimientos, bases y reglas generales — W2-NA-01 a W2-NA-24 (hecho imponible, exentas, valoración, ámbito personal, base imponible, trabajo, capital, actividades, variaciones patrimoniales, atribución e imputaciones), archivos disjuntos",
-    "W2-B": "paralela y posterior al merge de W2-A: bases liquidables, escala, mínimos y deducciones — W2-NA-25 a W2-NA-37 (reducciones, escalas, art. 62 completo, disposiciones que crean deducciones en 2026 y límites del art. 64), salvo W2-NA-36, que va en W2-C",
-    "W2-C": "serial y posterior al merge de W2-B: cierre de la cuota, prorrateo del período y régimen de la declaración — W2-NA-38 a W2-NA-45 más W2-NA-36 (cuota líquida y diferencial, doble imposición, pensiones, deducciones de la cuota diferencial, unidad familiar, conjunta, período impositivo e imputación, y la deducción de la DT 13, que consume el prorrateo del art. 78)"
+    "W2-B": "paralela y posterior al merge de W2-A: bases liquidables, escala, mínimos y deducciones — W2-NA-25 a W2-NA-37 (reducciones, escalas, art. 62 completo, disposiciones que crean deducciones en 2026 y límites del art. 64), salvo W2-NA-36 y W2-NA-37, que van en W2-C porque consumen el prorrateo del art. 78 y la deducción de la DT 13, respectivamente",
+    "W2-C": "serial y posterior al merge de W2-B: cierre de la cuota, prorrateo del período y régimen de la declaración — W2-NA-38 a W2-NA-45 más W2-NA-36 y W2-NA-37 (cuota líquida y diferencial, doble imposición, pensiones, deducciones de la cuota diferencial, unidad familiar, conjunta, período impositivo e imputación, la deducción de la DT 13, que consume el prorrateo del art. 78, y los límites comunes del art. 64, que consumen las deducciones de la DT 13 y de los arts. 62 y 68)"
   },
   "closing_interface": {
     "ticket": "W2-NA-38",
@@ -4126,7 +4126,7 @@
       "source_lines": {
         "art_64": "sources/ccaa/2026/navarra/BON-n-2008-90013.md:2620-2650"
       },
-      "batch": "W2-B",
+      "batch": "W2-C",
       "depends_on": [
         "W2-NA-25",
         "W2-NA-27",
@@ -4701,6 +4701,7 @@
     "W2-NA-36 (DT 13) consume el prorrateo del art. 78 que publica W2-NA-45: va en el lote W2-C para que `depends_on` y `batch` no se contradigan, y así se anota en `batch_order`.",
     "Cada ticket lleva `module_header` con su `> Module` y solo los `> Using` que su `catala-metadata` necesita. Sin él, `wire_wave2.py` crea el esqueleto con `> Using Fiscal_types` y los módulos que usan `Fiscal_math.ProgressiveScale` (W2-NA-26 y W2-NA-28) no compilan.",
     "Se retiran los sub-scopes que cruzaban de módulo sin cualificar (`W2-NA-38` y `W2-NA-44`): la magnitud entra ya calculada por `input`, que es lo que enlaza su `consumes`, y la spec no declara las entradas del sub-scope ajeno.",
-    "Se retiran las dos clases de entrada que la spec congelada no puede ejercitar (`empty_and_singleton_list` en W2-NA-26, `negative_money` en W2-NA-43), por el mismo criterio con el que se retiraron las de la revisión anterior."
+    "Se retiran las dos clases de entrada que la spec congelada no puede ejercitar (`empty_and_singleton_list` en W2-NA-26, `negative_money` en W2-NA-43), por el mismo criterio con el que se retiraron las de la revisión anterior.",
+    "W2-NA-37 (límites del art. 64) pasa del lote W2-B al W2-C: consume `assisted_relative_deduction` de W2-NA-36, que ya estaba en W2-C por consumir el prorrateo del art. 78 de W2-NA-45, y un ticket no puede arrancar en un lote anterior al de su dependencia. `batch_order` lo refleja. El contenido legal y la congelación no cambian."
   ]
 }
