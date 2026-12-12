@@ -1,0 +1,111 @@
+{
+  "ticket_id": "W2-AS-08",
+  "role": "auditor",
+  "module": "Asturias_birth_and_adoption_deductions",
+  "thresholds_verified": [
+    "$35,000.00",
+    "$45,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "9, 10 y 14 quáter",
+      "summary": "Literalidad: los diez párrafos legales del módulo existen byte a byte en sources/ccaa/2026/asturias/BOE-A-2015-945.md (arts. 9 en :355-363, art. 10 en :365-373, art. 14 quáter en :493-507). Comprobado con diff línea a línea además de check_legal_text.py: las nueve líneas numeradas son idénticas carácter a carácter y el «4\\. **(Suprimido)**» del art. 14 quáter.4 también (el script no lo compara porque no llega a 60 caracteres). No hay resumen ni paráfrasis en el cuerpo legal, y las rúbricas «## Artículo …» reproducen la del BOE. El fichero está consolidado a 2026-01-01 y MANIFEST.json no declara instantánea pre2027 de Asturias, así que no hay riesgo de redacción 2027.",
+      "adr": null
+    },
+    {
+      "article": "9.1, 10.1 y 14 quáter.1",
+      "summary": "Cuantías fijas por hijo (1.500, 1.000 y 300 euros) escritas como importes legales en `money` y multiplicadas por un contador `integer` que llega ya depurado por el llamador: la convivencia del menor (arts. 9.1, 10.3, 14 quáter.1) y el momento de la adopción por inscripción o resolución (arts. 9.2 y 10.2) no están en sources/ y entran resueltos, que es lo que fija la spec congelada. El art. 10 se aplica por hijo y no por parto («una deducción de 1.000 euros por hijo nacido o adoptado»), y ningún scope de los arts. 9 y 10 recibe bases imponibles porque ninguno de los dos artículos tiene límite de base.",
+      "adr": "003"
+    },
+    {
+      "article": "9.3, 10.3 y 14 quáter.2",
+      "summary": "El prorrateo «por partes iguales» se modela como `internal sharing_share content decimal` igual a `1 ÷ max(n, 1)` y se multiplica al final, de modo que la cadena (cuantía × hijos ÷ contribuyentes) se arrastra en `decimal` y se convierte a `money` una sola vez: el módulo tiene exactamente un producto sobre `money` por scope, no hay ningún `internal … content money` intermedio y las fracciones quedan en `[0, 1]`. El caso que separa las dos cadenas (2 hijos ÷ 7 contribuyentes = 428,57, frente a 428,58 si se redondeara por hijo) está en el fichero del Oracle y pasa.",
+      "adr": "003"
+    },
+    {
+      "article": "14 quáter.3",
+      "summary": "«cuya base imponible no resulte superior a 35.000 euros en tributación individual ni a 45.000 euros en tributación conjunta» se traduce a `general_tax_base + savings_tax_base <= $35,000.00` con `filing_mode = Individual` y `<= $45,000.00` en el resto, en `money` y sin conversiones: «no resulte superior» es `<=` y el importe exacto del umbral da derecho, con el céntimo siguiente fuera (35.000,00 y 45.000,00 conceden 600,00; 35.000,01 y 45.000,01 dan 0,00 en los dos ficheros de tests). La base imponible es la suma de las dos bases, como publica el contrato congelado con dos entradas separadas.",
+      "adr": "003"
+    },
+    {
+      "article": "14 quáter.4",
+      "summary": "El apartado 4 está suprimido: se transcribe literal («4\\. **(Suprimido)**») y no se modela ningún tope adicional por declaración ni por hijo, que es lo que el texto consolidado dice. No se añade ninguna condición que el precepto no contenga.",
+      "adr": "003"
+    },
+    {
+      "article": "9, 10 y 14 quáter",
+      "summary": "Ningún atajo anti-conflicto: los tres scopes usan una regla base etiquetada de importe `$0` (sin hijos o sin derecho) y la concesión como `exception` encadenada de la anterior bajo condición positiva (`>= 1`, `residence_in_depopulation_risk_council and income_limit_met and …`). check_legal_text.py no emite ningún aviso de `not` en este módulo y check_repo.py tampoco: no hay condiciones negativas, ni excepciones hermanas, y no se silencia ningún `Conflict`. El suelo `$0` se aplica con `Money.max` al importe entero de la deducción (ADR 003 §4.1), no a cada sumando, porque las tres deducciones son un único producto sin sumandos.",
+      "adr": "003"
+    },
+    {
+      "article": "9, 10 y 14 quáter",
+      "summary": "Spec congelada intacta: el bloque ```catala-metadata del módulo es idéntico byte a byte al `catala_metadata` de W2-AS-08 en docs/wave2_backlog/asturias.json (sha256 recalculado 6e29158a711b2c466ecf10ad924da74b7380dfa72f345a71bba761a902aaedec, el declarado). Tres scopes, diez `input`, tres `internal` (`sharing_share` en decimal en los tres y `income_limit_met` en boolean) y tres `output`; ningún nombre ni tipo cambiado, y `wire_wave2.py asturias --check` en verde.",
+      "adr": null
+    },
+    {
+      "article": "10.3 y 14 quáter.2",
+      "summary": "Devengo: «Las anteriores circunstancias se entenderán referidas a la fecha de devengo del impuesto» no genera ninguna fecha de corte dentro del módulo. El contrato congelado no recibe ni fechas ni edades (`CompletedAge` no aparece), la convivencia y la residencia llegan como hechos del llamador y el módulo no compara ninguna fecha, así que la clase `boundary_dates` no aplica y no falta ningún test de frontera temporal.",
+      "adr": "003"
+    },
+    {
+      "article": "9, 10 y 14 quáter",
+      "summary": "Tests: 95 casos con el atributo exacto `#[test]` dentro de bloques ```catala (33 del Coder y 62 del Oracle) y 95/95 en verde con `clerk test --backend interpret`, de modo que ejecutan de verdad. Cada frontera del ticket lleva sus tres literales ($34,999.99 / $35,000.00 / $35,000.01 en individual y $44,999.99 / $45,000.00 / $45,000.01 en conjunta) y la de `$0` sus dos puntos ($0.00 y $0.01); las dos clases de entrada del ticket están cubiertas (divisor a 0 en los tres scopes y bases imponibles negativas en el art. 14 quáter). Los cuarenta y siete valores esperados que he recalculado a mano desde el BOE coinciden con los de los dos ficheros, incluidos los dos redondeos que discriminan la cadena (214,29; 428,57; 333,33; 46,88; 9,38).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "9.3, 10.3 y 14 quáter.2",
+      "summary": "Frase inexacta en src/ccaa/2026/asturias/asturias_birth_and_adoption_deductions.catala_en.md:89 (repetida en src/ccaa/tests/test_asturias_birth_and_adoption_deductions.catala_en.md:134): «El módulo no inventa un resultado para el cero» describe mal lo que hace el código, porque el `Integer.max of (taxpayers_sharing_deduction, 1)` sí construye un resultado para ese valor fuera de dominio (con 0 contribuyentes publica la cuantía íntegra, 1.500,00 / 1.000,00 / 300,00 × hijos). El blindaje es el de siempre en la Oleada 2 y los tests lo esperan así, de modo que el cálculo no cambia; lo que sobra es la frase. El BOE no regula ese caso: «la deducción se prorrateará por partes iguales en la declaración de cada uno de ellos». Se corregiría reescribiendo el comentario para decir que el divisor se blinda a 1 por convención (ADR 003 §3.e.2) y que el cero no es un supuesto regulado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "9.3 y 10.3",
+      "summary": "El fichero del Coder presenta como discriminantes del redondeo único dos casos que no lo son: src/ccaa/tests/test_asturias_birth_and_adoption_deductions.catala_en.md:30-31 y :201-202 afirman que «1.000 ÷ 3 = 333,33 y no 333,34», pero 1.000,00 ÷ 3 da 333,33 tanto con una sola conversión a `money` como repartiendo un importe ya redondeado, y el caso de :104-107 (1.500 ÷ 7 con un solo hijo) tampoco separa las dos cadenas porque no hay nada que multiplicar después. El único caso que las separa es del Oracle (`Two_Children_Seven_Taxpayers`, 2 × 1.500,00 ÷ 7 = 428,57 frente a 214,29 × 2 = 428,58) y el módulo lo pasa, así que no hay defecto de cálculo: el hueco es que el fichero del Coder no contiene ningún caso que discrimine la cadena de «la deducción se prorrateará por partes iguales» frente al redondeo por hijo. Se cerraría añadiendo al fichero del Coder el mismo tipo de caso (varios hijos y un divisor periódico) y ajustando las dos frases.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.03
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_birth_and_adoption_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.5
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 20.67
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_birth_and_adoption_deductions.catala_en.md src/ccaa/tests/test_asturias_birth_and_adoption_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 91.01
+    },
+    {
+      "command": "python3 scripts/wire_wave2.py asturias --check",
+      "status": "ok",
+      "duration_seconds": 3.48
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-08 --role auditor --base 6a2aed9b573f2963965903bc778876f65e3b8f15",
+      "status": "ok",
+      "duration_seconds": 0.57
+    }
+  ]
+}
