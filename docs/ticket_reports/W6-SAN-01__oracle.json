@@ -1,0 +1,119 @@
+{
+  "ticket_id": "W6-SAN-01",
+  "role": "oracle",
+  "module": "Lgt_qualification_abuse_and_simulation",
+  "thresholds_verified": [
+    "`true`/`false` de la desviación entre forma declarada y naturaleza jurídica (art. 13)",
+    "`true`/`false` de la evitación del hecho imponible o de la minoración de la base o de la deuda (art. 15.1)",
+    "`true`/`false` de la artificiosidad notoria y de la ausencia de efectos relevantes (art. 15.1.a y b)",
+    "`true`/`false` del informe previo favorable de la Comisión consultiva (art. 15.2)",
+    "`true`/`false` de la existencia de simulación y de la sujeción del acto efectivamente realizado (art. 16.1 y 16.3)"
+  ],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "13",
+      "summary": "Las tres consecuencias del art. 13 son constantes y no admiten excepción: `taxation_follows_legal_nature` = `true`, `declared_denomination_is_binding` = `false` y `validity_defects_are_disregarded` = `true` se afirman en las cuatro combinaciones de entradas, incluidas las que llevan `validity_defects_affecting_the_act` = `true`, porque el precepto manda «prescindiendo de los defectos que pudieran afectar a su validez».",
+      "adr": null
+    },
+    {
+      "article": "13",
+      "summary": "`applicable_taxation_regime` sigue a la discrepancia entre forma declarada y naturaleza jurídica y a nada más: `DeclaredForm` cuando coinciden (Q1, Q3) y `LegalNatureRequalification` cuando discrepan (Q2, Q4). La validez defectuosa no cambia el régimen, y con discrepancia más defecto tampoco se rehabilita la forma declarada.",
+      "adr": null
+    },
+    {
+      "article": "15.1",
+      "summary": "El supuesto es disyuntivo y las circunstancias son acumulativas: `conflict_in_norm_application_declared` exige `(taxable_event_avoided_totally_or_partially or tax_base_or_tax_debt_reduced) and acts_notoriously_artificial_or_improper and no_relevant_effects_distinct_from_tax_saving and advisory_committee_favourable_report`. Se prueban las dos ramas por separado (C5 evitación, C6 minoración), la conjunción de las dos (C7) y la falta de cada pieza: sin rama del supuesto (C10), sin circunstancia a) (C8) y sin circunstancia b) (C9).",
+      "adr": null
+    },
+    {
+      "article": "15.2",
+      "summary": "El informe previo favorable de la Comisión consultiva del art. 159 condiciona la declaración, no el supuesto: con supuesto y las dos circunstancias pero sin informe (C4) el conflicto no se declara. Se modela como parte de la conjunción de la salida declarada y no del interno `conflict_requirements_met`, que es coherente con el texto («para que … pueda declarar … será necesario»).",
+      "adr": null
+    },
+    {
+      "article": "15.3",
+      "summary": "Las tres consecuencias del art. 15.3 se afirman solo en los casos con conflicto declarado (C5, C6, C7): régimen `UsualOrProperActs` («se exigirá el tributo aplicando la norma que hubiera correspondido a los actos o negocios usuales o propios»), `tax_charged_under_usual_or_proper_acts` y `late_payment_interest_liquidated` («y se liquidarán intereses de demora»). El apartado 3 habla de «las liquidaciones que se realicen como resultado de lo dispuesto en este artículo», así que sin declaración no hay ninguna de las tres.",
+      "adr": null
+    },
+    {
+      "article": "15.3",
+      "summary": "`penalty_requires_article_206_bis` se afirma `true` en los diez casos, con y sin conflicto: el art. 15.3 no menciona sanción alguna, de modo que la única vía sancionadora es el art. 206 bis, que modela W6-SAN-06 y no este ticket. Es una salida constante y se comprueba como tal.",
+      "adr": null
+    },
+    {
+      "article": "16.1",
+      "summary": "`taxable_event_is_actually_performed_act` sigue a `simulation_exists` y no a la sujeción del acto real: el art. 16.1 es condicional («En los actos o negocios en los que exista simulación … el hecho imponible gravado será el efectivamente realizado por las partes») y la calificación se produce aunque después no haya cuota que regularizar (S3 = `true` con `actually_performed_act_covered_by_taxable_event` = `false`).",
+      "adr": null
+    },
+    {
+      "article": "16.3",
+      "summary": "`late_payment_interest_liquidated` y `penalty_proceeds` valen `true` solo cuando concurren las dos entradas (S4): el art. 16.3 exige «la regularización que proceda como consecuencia de la existencia de simulación», lo que pide simulación declarada (S1, S2 → `false` aunque el acto real quede bajo el hecho imponible) y acto real sujeto al tributo (S3 → `false`).",
+      "adr": null
+    },
+    {
+      "article": "13, 15, 16",
+      "summary": "Los tres artículos no contienen ningún `label` ni ninguna cadena de `exception`: la LGT no hace prevalecer aquí un precepto sobre otro. Lo único que se parece a una prelación es el informe previo del art. 15.2, que condiciona la declaración y se prueba en C4, C9 y C10; no se escribe ningún caso de cadena de excepciones porque no hay ninguna que probar.",
+      "adr": null
+    },
+    {
+      "article": "13, 15, 16",
+      "summary": "El módulo no tiene importes, listas ni fechas: sus entradas y salidas son booleanos y el constructor `LgtTaxationRegime`. Por eso el fichero no lleva literales `$`, `[]` ni fechas, y las fronteras de sus `boundary_thresholds` (todas booleanas) se prueban con los dos literales `true` y `false` de cada condición. `check_boundaries.py` no puede exigir `u - 0.01`/`u`/`u + 0.01` sobre un umbral que no es un importe, y `edge_classes` del ticket está vacío.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "15.3",
+      "summary": "La spec congelada no dice qué `applicable_taxation_regime` devuelve `LgtNormConflictApplication` cuando el conflicto NO se declara: el art. 15.3 solo describe el régimen de las liquidaciones que se realizan como resultado del artículo, y el texto no fija la regla del caso contrario. El Oracle afirma `UsualOrProperActs` solo en C5, C6 y C7 y deja esa salida sin aserción en los otros siete casos para no inventar una regla que el BOE no da. Falta que el Planner decida (probablemente `DeclaredForm`, por coherencia con el art. 13) y recongele el comentario de la salida.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "16.1",
+      "summary": "La spec congelada tampoco fija `applicable_taxation_regime` en `LgtSimulation` cuando no hay simulación (S1 y S2) ni cuando hay simulación pero el acto efectivamente realizado no queda bajo el hecho imponible (S3). El Oracle afirma solo el caso del art. 16.1 aplicado con acto sujeto (S4 = `ActuallyPerformedAct`). Falta la decisión del Planner para cerrar la salida en las tres ramas restantes.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15.1",
+      "summary": "El art. 15.1 evita «total o parcialmente» la realización del hecho imponible, y la spec lo colapsa en el booleano `taxable_event_avoided_totally_or_partially`: la evitación parcial y la total producen el mismo resultado y el modelo no las distingue. Es coherente con el precepto (las iguala a efectos de supuesto), pero conviene dejarlo escrito para que la auditoría no lo lea como una pérdida de información recuperable.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "16.3",
+      "summary": "`penalty_proceeds` afirma que la sanción «procede», no su importe: el «en su caso» del art. 16.3 remite a la graduación de los arts. 183 y siguientes, que no son de este ticket (ADR 019). Los casos S1 a S4 no prueban ni el importe ni las reducciones de la sanción, y la auditoría no debe leerlos en ese sentido.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "15.1, 15.2",
+      "summary": "`conflict_requirements_met` es `internal`, así que el Oracle no puede aseverar la pieza intermedia: la conjunción del supuesto y de las circunstancias se prueba solo a través de `conflict_in_norm_application_declared`, que la mezcla con el informe del art. 15.2. Los casos C4 y C10 separan las dos piezas por resultado (mismas entradas de supuesto y circunstancias, distinto informe), pero una inversión interna en la conjunción no sería visible desde fuera del módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.07
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-SAN-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lgt/tests/test_lgt_qualification_abuse_and_simulation_oracle.catala_en.md",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
