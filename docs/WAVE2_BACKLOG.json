@@ -24003,6 +24003,80 @@
       "batch": "W2-A",
       "depends_on": [],
       "module_header": "> Module Navarre_taxable_event"
+    },
+    {
+      "id": "W2-NA-02",
+      "ccaa": "navarra",
+      "wave": 2,
+      "title": "Rentas exentas: supuestos con límite cuantitativo y total exento (art. 7)",
+      "module_name": "Navarre_exempt_income",
+      "target_file": "src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_exempt_income.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_exempt_income_oracle.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 7"
+      ],
+      "scopes": [
+        "NavarreCappedExemptions",
+        "NavarreExemptIncome"
+      ],
+      "using_modules": [],
+      "produces": [
+        {
+          "scope": "NavarreCappedExemptions",
+          "name": "exempt_dismissal_indemnity",
+          "type": "money"
+        },
+        {
+          "scope": "NavarreCappedExemptions",
+          "name": "exempt_foreign_work_income",
+          "type": "money"
+        },
+        {
+          "scope": "NavarreCappedExemptions",
+          "name": "exempt_invention_reward_income",
+          "type": "money"
+        },
+        {
+          "scope": "NavarreCappedExemptions",
+          "name": "exempt_share_purchase_income",
+          "type": "money"
+        },
+        {
+          "scope": "NavarreCappedExemptions",
+          "name": "exempt_agricultural_aids",
+          "type": "money"
+        },
+        {
+          "scope": "NavarreExemptIncome",
+          "name": "exempt_income_total",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "boundary_thresholds": [
+        "$180,000.00",
+        "$60,000.00",
+        "$30,000.00",
+        "$20,000.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Umbrales en la forma del contribuyente: `$180,000.00` (art. 7.c), `$60,000.00` (art. 7.n), `$30,000.00` (art. 7.w) y `$20,000.00` (art. 7.x y las dos ayudas del art. 7.z, que la ley califica de «máximo y conjunto»).",
+        "Los supuestos con cifra externa (la prestación máxima de la Seguridad Social del art. 7.a) y k), el IPREM) no se inventan: entran como `input` del llamador ya resueltos, y el art. 7.a) se documenta en la duda D-1 del fragmento.",
+        "Art. 7.c): el límite de 180.000 euros se mide sobre la indemnización exenta, no sobre la satisfecha; la parte obligatoria la aporta el llamador como `legally_mandatory_dismissal_indemnity`."
+      ],
+      "catala_metadata": "declaration scope NavarreCappedExemptions:\n  # Art. 7.c): indemnización por despido o cese, con exención máxima de 180.000 euros.\n  input dismissal_indemnity content money\n  input legally_mandatory_dismissal_indemnity content money\n  # Art. 7.n): rendimientos de trabajos realizados en el extranjero, 60.000 euros anuales.\n  input foreign_work_income content money\n  # Art. 7.w): premio a la invención, 30.000 euros por cada invención.\n  input invention_reward_income content money\n  # Art. 7.x): rendimientos destinados a adquirir participaciones de la empresa, 20.000 euros.\n  input share_purchase_income content money\n  # Art. 7.z).1.º: ayudas FEAGA y FEADER, 20.000 euros; 7.z).2.º: transformación de flotas.\n  input feaga_feader_aid content money\n  input fleet_conversion_aid content money\n  output exempt_dismissal_indemnity content money\n  output exempt_foreign_work_income content money\n  output exempt_invention_reward_income content money\n  output exempt_share_purchase_income content money\n  output exempt_agricultural_aids content money\n\ndeclaration scope NavarreExemptIncome:\n  # Art. 7.a) a 7.z): rentas exentas sin límite propio en el texto (prestaciones por\n  # incapacidad, becas, anualidades por alimentos, ayudas públicas, etc.).\n  input uncapped_exempt_income content money\n  # Art. 7.c), 7.n), 7.w), 7.x) y 7.z): las que sí llevan límite.\n  input capped_exempt_income content money\n  output exempt_income_total content money\n",
+      "catala_metadata_sha256": "bada3856618d10d2a71efba66d6b0e157886d675597c81d89496ce025f67cc4b",
+      "source_lines": {
+        "art_7": "sources/ccaa/2026/navarra/BON-n-2008-90013.md:271-467"
+      },
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_header": "> Module Navarre_exempt_income"
     }
   ]
 }
