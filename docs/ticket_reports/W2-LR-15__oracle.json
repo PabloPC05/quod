@@ -1,0 +1,128 @@
+{
+  "ticket_id": "W2-LR-15",
+  "role": "oracle",
+  "module": "LaRioja_rural_and_disability_works_deductions",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$450.76",
+    "$9,039.99",
+    "$9,040.00",
+    "$9,040.01",
+    "$5,634.00",
+    "$5,634.50",
+    "$5,635.00",
+    "$8,999.99",
+    "$9,000.00",
+    "$9,000.01",
+    "$6,040.00",
+    "$6,041.00",
+    "$6,041.01",
+    "$8,999.90",
+    "8 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "DT 1.ª c) con DT 2.ª 2",
+      "summary": "La letra c) se deduce del texto como max($0.00, min(8 % × min(amounts_invested, max($0.00, 9.040,00 − state_home_investment_deduction_base)), 450,76)): el 8 % va sobre las cantidades invertidas, el tope anual de 450,76 euros recorta la deducción y la base de la DT 2.ª 2 recorta la cantidad. §2, §3, §4 y §5 fijan los 27 casos con el cálculo escrito al lado; el tope se alcanza en 5.634,50 invertidos (5.634,50 × 0,08 = 450,76 exactos) y con 50.000,00 la deducción sigue siendo $450.76.",
+      "adr": "003"
+    },
+    {
+      "article": "DT 1.ª d).1.º con DT 2.ª 3",
+      "summary": "La letra d) se deduce como max($0.00, 15 % × min(amounts_satisfied, max($0.00, 9.040,00 − transitional_rehabilitation_deduction_base))): la base máxima es conjunta con la rehabilitación de la letra a), no se minora en la base estatal y lo que la letra a) ya consumió lo pierde la d). §9.1 lo fija con la base consumida a 5.000,00 (15 % × 4.040,00 = 606,00), a 6.040,00 (15 % × 3.000,00 = 450,00) y a 8.999,90 (15 % × 40,10 = 6,015 → $6.02).",
+      "adr": "003"
+    },
+    {
+      "article": "DT 2.ª 2 y DT 2.ª 3",
+      "summary": "Las dos letras no comparten base y el fichero lo prueba por separado: la c) resta la base estatal de la DT 18.ª LIRPF de los 9.040 euros (§5) y la d) resta la base de rehabilitación ya consumida (§9). Por eso la misma cifra del BOE —9.040 euros— aparece como cuatro umbrales distintos: cantidad invertida (§4), base estatal (§5), cantidad satisfecha en obras (§8) y base conjunta consumida (§9.2), cada uno con sus tres puntos u − 0,01 / u / u + 0,01.",
+      "adr": null
+    },
+    {
+      "article": "DT 1.ª c) y d), ADR 003 §4.1",
+      "summary": "Suelo en $0 en las dos deducciones y en las dos restas de base: §6.1 y §10.1 prueban que una cantidad invertida o satisfecha negativa (−$1,234.56) devuelve $0.00 y no un importe negativo, y §5.2 y §9.2 prueban que cuando la base ya consumida supera 9.040,00 la base disponible se queda en 0,00 en vez de volverse negativa ($9,040.01 → $0.00 en los dos scopes).",
+      "adr": "003"
+    },
+    {
+      "article": "DT 1.ª c) y d), redondeo",
+      "summary": "Un solo redondeo al céntimo más próximo, mitad al alza (ADR 003 §3.c.1 y §3.d.1). Los dos únicos casos de medio céntimo exacto del fichero son 15 % × 0,10 = 0,015 → $0.02 (§7.4) y 15 % × 40,10 = 6,015 → $6.02 (§9.1): truncar daría $0.01 y $6.01. Con el 8 % no existe importe de dos decimales que caiga en medio céntimo (0,08 × b en céntimos solo vale k + 0,5 con b de cuatro decimales), y el redondeo de ese tipo se fija con $0.06 → $0.00, $0.07 → $0.01, $1,234.56 → $98.76 y $1,234.57 → $98.77.",
+      "adr": "003"
+    },
+    {
+      "article": "DT 1.ª c) y d)",
+      "summary": "No hay cadena de excepciones `label` / `exception` que probar: cada letra tiene un único tipo (8 % y 15 %) y no hay dos supuestos que puedan concurrir sobre la misma magnitud. El reparto con la letra a) no es una incompatibilidad sino una base común minorada (DT 2.ª 3), y se prueba en §9. Escribir aquí una excepción hermana o una condición negativa sería el atajo que prohíbe AGENTS.md §1.2.",
+      "adr": null
+    },
+    {
+      "article": "DT 1.ª c) y d), ADR 003 §1.2",
+      "summary": "No hay escala autonómica ni columna «cuota íntegra» del BOE que contrastar: el ticket no es un tramo de escala sino una deducción «a aplicar sobre la cuota íntegra autonómica» (encabezamiento de la DT 1.ª y de la DT 2.ª), así que el límite perteneciente al tramo inferior no tiene aquí tabla sobre la que decidir; la escala riojana es el ticket LaRioja_scale. Tampoco hay divisores ni reparto entre cotitulares en ninguna de las dos interfaces.",
+      "adr": null
+    },
+    {
+      "article": "DT 1.ª c).2.º, d).2.º y d).3.º y DT 2.ª 1 y 4",
+      "summary": "Los requisitos que el texto impone al contribuyente —residencia fiscal en La Rioja (ADR 006 §14), municipio del anexo II distinto del de la vivienda habitual, segunda residencia, adquisición o cantidades satisfechas antes del 1 de enero de 2013, obras terminadas antes del 1 de enero de 2017 o en el plazo de cuatro años, deducción practicada en un periodo devengado antes de esa fecha con la salvedad del art. 68.1.2.º, condición de persona con discapacidad del art. 72.1 RIRPF, informe técnico del órgano competente y comprobación patrimonial— son hechos del llamador: ninguna de las dos interfaces los declara y ningún caso del fichero los simula.",
+      "adr": "006"
+    },
+    {
+      "article": "DT 1.ª c) y d), clases de borde",
+      "summary": "`negative_money` se cubre con cuatro importes negativos literales (−$1,234.56 como cantidad en §6.1 y §10.1, −$1,000.00 como base consumida en §6.2 y §10.2). `empty_and_singleton_list` está declarada por el backlog pero no tiene extremo que ejercer: la `catala-metadata` congelada de este módulo no declara ninguna entrada de tipo lista, así que ni `[]` ni `[$0.00]` tienen campo donde entrar; la nota del caso §6.1 lo deja escrito, la puerta de `check_boundaries.py` queda cubierta con esa nota y la duda se eleva en `open_doubts`. `zero_divisor` y `boundary_dates` no las declara el ticket y ninguna de las dos interfaces divide por nada ni recibe fechas.",
+      "adr": null
+    },
+    {
+      "article": "DT 1.ª c) y d), control negativo de la puerta",
+      "summary": "Se añadió temporalmente un test con `definition result.nonexistent_oracle_probe_field equals $1.00` al final del fichero y `clerk typecheck` falló con «nonexistent_oracle_probe_field: unknown identifier for a variable of scope LaRioja_rural_and_disability_works_deductions.LaRiojaRuralSecondHomeDeduction» apuntando a `src/ccaa/tests/test_larioja_rural_and_disability_works_deductions_oracle.catala_en.md:902` (STATUS=123): el verde no es un falso positivo por omisión y el fichero se compila contra la `catala-metadata` congelada. La sonda se retiró y el typecheck volvió a verde.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "DT 1.ª c) y d), `edge_classes` del backlog",
+      "summary": "El backlog declara `empty_and_singleton_list` para un módulo cuya interfaz congelada no tiene ninguna entrada de tipo lista: la clase no se puede ejercer y su evidencia queda en una nota del fichero. Conviene corregir `docs/wave2_backlog/la_rioja.json` para que la próxima oleada no declare clases que la interfaz no puede representar (el ticket hermano W2-LR-14 tiene el problema simétrico: declara `zero_divisor_fields: [taxpayers_sharing_deduction]` para un campo que no existe).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "DT 2.ª 2, segunda frase",
+      "summary": "La DT 2.ª 2 ordena que «en la consideración de la base de la deducción no se tendrá en cuenta lo que corresponda, en su caso, por las obras e instalaciones de adecuación efectuadas por las personas con discapacidad». La spec congelada recibe `state_home_investment_deduction_base` desde W1-16 sin decirlo en el contrato del campo: el ajuste entra ya hecho en ese importe y este módulo no lo puede verificar. Falta que el contrato de W1-16 o el del llamador lo documente, o el día que llegue una base estatal que incluya las obras la letra c) quedará infravalorada sin que ningún test lo detecte.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "DT 1.ª c) y d)",
+      "summary": "La spec congelada no dice qué hacer con una entrada fuera de dominio negativa más allá del suelo de ADR 003 §4.1: §6.2 y §10.2 aseveran solo la deducción ($80.00 y $150.00) porque las dos lecturas posibles de la resta de base —literal, 9.040,00 − (−1.000,00) = 10.040,00, o acotada en los 9.040,00 que el precepto fija como máximo— dan el mismo importe con cantidades por debajo de 9.040,00 pero difieren si la cantidad invertida supera esa cifra. Si se quiere cerrar, hace falta un ADR que decida si `maximum_base` se acota también por arriba en 9.040,00.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "DT 2.ª 3",
+      "summary": "«La base máxima anual conjunta de las deducciones por rehabilitación de vivienda habitual y por obras de adecuación … se establece en 9.040 euros» admite dos lecturas: (a) 9.040 menos lo que consumió la letra a), que es la de la spec congelada y la de este fichero, o (b) 9.040 para cada una con el requisito de que la suma de las dos deducciones no pase de esa base. La (a) es la única que respeta la palabra «conjunta» y la que el Manual de Renta 2025 publica para la letra d) («La base máxima de esta deducción conjuntamente con la de rehabilitación de vivienda habitual se establece en 9.040 euros»), pero el contraste con Renta WEB sigue pendiente.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (sonda negativa retirada; el fallo esperado de la sonda está documentado en `decisions`)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-15 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
