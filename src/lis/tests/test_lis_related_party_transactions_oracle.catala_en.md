@@ -126,14 +126,21 @@ b) Cuando la diferencia fuese a favor de la entidad, la parte de la diferencia q
 14. **Art. 18.6 — el mínimo por socio es un producto único.** 1,5 × $30,000.01 = 45.000,015 →
     **$45,000.02** (mitad al alza, ADR 003 §3.d), y el mínimo con el IPREM es 5 × $7,200.00 =
     **$36,000.00**. Un salario medio de $0.00 no revienta el cálculo: el mínimo es $0.00.
-15. **Art. 18.11 — el reparto es una diferencia con dos direcciones y dos tramos.** La diferencia que
-    favorece al socio (valor convenido por encima del de mercado) se parte en «la parte … que se
-    corresponda con el porcentaje de participación» —retribución de fondos propios para la entidad y
-    participación en beneficios para el socio, el mismo importe para los dos— y el resto, que es
-    utilidad percibida por el socio. La diferencia que favorece a la entidad se parte igual, pero el
-    tramo del porcentaje es una aportación (que no tiene salida) y el resto es liberalidad para el
-    socio. El tramo del porcentaje es un producto único y el otro tramo suma con él la diferencia
-    exacta.
+15. **Art. 18.11 — el reparto es una diferencia con dos direcciones y tres naturalezas.** La letra
+    a) (diferencia a favor del socio, esto es, valor convenido por encima del de mercado) dice dos
+    cosas sobre la entidad y dos sobre el socio. Para **la entidad** las dos partes de la diferencia
+    son «retribución de fondos propios»: la que «se corresponda con el porcentaje de participación»
+    lo es de forma expresa y la que no se corresponde con aquel porcentaje «tendrá para la entidad la
+    consideración de retribución de fondos propios» también. Para **el socio** el porcentaje sí
+    separa: la parte proporcional es «participación en beneficios» y el resto «utilidad percibida …
+    por la condición de socio». La letra b) (diferencia a favor de la entidad) invierte las
+    naturalezas: la parte proporcional es una «aportación del socio … a los fondos propios» —que no
+    tiene salida en este scope— y el resto es «renta para la entidad» y «liberalidad para el socio».
+    De ahí el resultado que se asevera: con la diferencia a favor del socio,
+    `own_funds_remuneration_amount` es la **diferencia entera** y el porcentaje solo reparte el lado
+    del socio; con la diferencia a favor de la entidad, `own_funds_remuneration_amount` es $0.00 y
+    `partner_liberality_amount` es el resto. El tramo del porcentaje es un producto único y el otro
+    tramo suma con él la diferencia exacta, sin un segundo redondeo.
 
 ### 2.1 Los `internal` no son aseverables
 
@@ -654,6 +661,17 @@ scope Test_Oracle_LIS_W4IS04_17_10_No_Income:
 Cifra de negocios de $10,000,000.00 y contraprestación de $1,000,000.00 salvo donde se diga otra
 cosa: por debajo de los 45 millones (contenido simplificado procedente) y por encima de los 250.000
 euros (documentación exigible).
+
+**Qué significa aquí cada salida.** `specific_documentation_required` se asevera como «la
+documentación del párrafo primero es exigible»: la obligación nace de ese párrafo, y el contenido
+simplificado del párrafo segundo no la levanta, sino que cambia el *contenido* de «dicha
+documentación», que es la misma. Por eso, cuando la cifra de negocios queda por debajo de los 45
+millones, las dos salidas son verdaderas a la vez. La lectura alternativa —reservar
+`specific_documentation_required` para el contenido no simplificado, de modo que las dos salidas se
+excluyan— no la sostiene el texto: solo los cuatro supuestos del párrafo cuarto hacen que la
+documentación «no sea exigible». La duda queda abierta en el cierre del ticket con `needs_adr`,
+porque afecta a la definición de la salida y no a ningún importe: cambia solo el valor esperado de
+`specific_documentation_required` en los dos escenarios con contenido simplificado.
 
 ### 6.1 La frontera de los 45 millones (contenido simplificado)
 
@@ -1257,6 +1275,12 @@ y **convenido por debajo de mercado es una diferencia a favor de la entidad** (l
 porcentaje de participación del 25 por ciento, el tramo del porcentaje es la cuarta parte de la
 diferencia y el resto las tres cuartas partes.
 
+El porcentaje reparte **solo el lado del socio**. Para la entidad, la letra a) califica la diferencia
+entera como retribución de fondos propios —el inciso del porcentaje y el del resto—, así que
+`own_funds_remuneration_amount` es la diferencia completa; en la letra b), en cambio, la parte
+proporcional es una aportación a los fondos propios (sin salida) y la otra es renta de la entidad, de
+modo que `own_funds_remuneration_amount` vale $0.00 y lo que se asevera es la liberalidad del socio.
+
 ```catala
 #[test]
 declaration scope Test_Oracle_LIS_W4IS04_18_11_Favouring_Partner_Quarter:
@@ -1264,13 +1288,14 @@ declaration scope Test_Oracle_LIS_W4IS04_18_11_Favouring_Partner_Quarter:
 
 scope Test_Oracle_LIS_W4IS04_18_11_Favouring_Partner_Quarter:
   # Diferencia a favor del socio de 150.000,00 − 100.000,00 = 50.000,00 y participación del 25 por
-  # ciento. Tramo del porcentaje: 50.000,00 × 0,25 = 12.500,00, que es a la vez «retribución de
-  # fondos propios para la entidad» y «participación en beneficios para el socio». Resto:
-  # 50.000,00 − 12.500,00 = 37.500,00, utilidad percibida por el socio. No hay liberalidad.
+  # ciento. Para la entidad la diferencia entera es «retribución de fondos propios» (art. 18.11.a,
+  # los dos incisos), así que own_funds_remuneration_amount = 50.000,00. El porcentaje solo reparte
+  # el lado del socio: tramo proporcional 50.000,00 × 0,25 = 12.500,00 «participación en beneficios»
+  # y resto 50.000,00 − 12.500,00 = 37.500,00 «utilidad percibida». No hay liberalidad.
   definition result.agreed_value equals $150,000.00
   definition result.market_value equals $100,000.00
   definition result.participation_percentage equals 0.25
-  assertion result.own_funds_remuneration_amount = $12,500.00
+  assertion result.own_funds_remuneration_amount = $50,000.00
   assertion result.partner_profit_distribution_amount = $12,500.00
   assertion result.partner_income_amount = $37,500.00
   assertion result.partner_liberality_amount = $0.00
@@ -1284,8 +1309,8 @@ declaration scope Test_Oracle_LIS_W4IS04_18_11_Favouring_Entity_Quarter:
 scope Test_Oracle_LIS_W4IS04_18_11_Favouring_Entity_Quarter:
   # La misma diferencia de 50.000,00 pero a favor de la entidad: convenido 100.000,00 y mercado
   # 150.000,00. El tramo del 25 por ciento (12.500,00) es una aportación del socio a los fondos
-  # propios y no tiene salida; el resto, 50.000,00 × 0,75 = 37.500,00, es liberalidad para el socio.
-  # Nada es utilidad ni retribución de fondos propios.
+  # propios y no tiene salida en este scope; el resto, 50.000,00 × 0,75 = 37.500,00, es renta para la
+  # entidad y liberalidad para el socio. Nada es utilidad del socio ni retribución de fondos propios.
   definition result.agreed_value equals $100,000.00
   definition result.market_value equals $150,000.00
   definition result.participation_percentage equals 0.25
@@ -1319,13 +1344,16 @@ declaration scope Test_Oracle_LIS_W4IS04_18_11_One_Cent_Favouring_Partner:
   output result scope Lis_related_party_transactions.LisRelatedPartyDifferenceAllocation
 
 scope Test_Oracle_LIS_W4IS04_18_11_One_Cent_Favouring_Partner:
-  # La diferencia mínima, un céntimo a favor del socio: 100.000,01 − 100.000,00 = 0,01.
-  # Tramo del porcentaje: 0,01 × 0,25 = 0,0025 → $0.00; resto: 0,01 × 0,75 = 0,0075 → $0.01.
-  # Los dos tramos suman la diferencia exacta.
+  # La diferencia mínima, un céntimo a favor del socio: 100.000,01 − 100.000,00 = 0,01. Para la
+  # entidad el céntimo entero es retribución de fondos propios, de modo que
+  # own_funds_remuneration_amount es $0.01. Tramo del porcentaje del socio:
+  # 0,01 × 0,25 = 0,0025 → $0.00 de participación en
+  # beneficios; resto: 0,01 − 0,00 = 0,01 de utilidad percibida. Los dos tramos suman la diferencia
+  # exacta porque el resto se obtiene por sustracción, no por un segundo producto.
   definition result.agreed_value equals $100,000.01
   definition result.market_value equals $100,000.00
   definition result.participation_percentage equals 0.25
-  assertion result.own_funds_remuneration_amount = $0.00
+  assertion result.own_funds_remuneration_amount = $0.01
   assertion result.partner_profit_distribution_amount = $0.00
   assertion result.partner_income_amount = $0.01
   assertion result.partner_liberality_amount = $0.00
@@ -1356,12 +1384,13 @@ declaration scope Test_Oracle_LIS_W4IS04_18_11_Zero_Percentage:
 
 scope Test_Oracle_LIS_W4IS04_18_11_Zero_Percentage:
   # Porcentaje de participación 0: no hay «parte … que se corresponda con el porcentaje», así que
-  # los dos tramos del porcentaje valen $0.00 y toda la diferencia de 50.000,00 es utilidad
-  # percibida por el socio (letra a).
+  # la participación en beneficios del socio vale $0.00 y toda la diferencia de 50.000,00 es
+  # utilidad percibida por el socio (letra a). Para la entidad nada cambia con el porcentaje: los
+  # dos incisos de la letra a) califican toda la diferencia como retribución de fondos propios.
   definition result.agreed_value equals $150,000.00
   definition result.market_value equals $100,000.00
   definition result.participation_percentage equals 0.0
-  assertion result.own_funds_remuneration_amount = $0.00
+  assertion result.own_funds_remuneration_amount = $50,000.00
   assertion result.partner_profit_distribution_amount = $0.00
   assertion result.partner_income_amount = $50,000.00
   assertion result.partner_liberality_amount = $0.00

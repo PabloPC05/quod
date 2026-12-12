@@ -74,7 +74,7 @@
     },
     {
       "article": "18.3",
-      "summary": "La obligación de documentar y el contenido simplificado son dos salidas independientes, como en el glosario: specific_documentation_required responde al párrafo primero y cuarto (exenciones del grupo de consolidación fiscal y de los $250,000.00) y simplified_documentation_required al párrafo segundo con sus cinco exclusiones. Por eso con cifra de negocios de $10,000,000.00 y contraprestación de $1,000,000.00 se esperan las dos en verdadero.",
+      "summary": "La obligación de documentar y el contenido simplificado son dos salidas independientes, como en el glosario: specific_documentation_required responde al párrafo primero y cuarto (exenciones del grupo de consolidación fiscal y de los $250,000.00) y simplified_documentation_required al párrafo segundo con sus cinco exclusiones. Por eso con cifra de negocios de $10,000,000.00 y contraprestación de $1,000,000.00 se esperan las dos en verdadero. Ver la duda abierta sobre el significado literal de specific_documentation_required: la lectura de estos tests es la del texto, no la de la exclusión mutua con simplified_documentation_required.",
       "adr": null
     },
     {
@@ -104,17 +104,17 @@
     },
     {
       "article": "18.11",
-      "summary": "Convenio de signo: el valor convenido es lo que la entidad paga al socio, así que convenido por encima de mercado es diferencia a favor del socio (letra a) y por debajo es diferencia a favor de la entidad (letra b). Con un 25 por ciento de participación, el tramo del porcentaje de $50,000.00 es $12,500.00 y el resto $37,500.00.",
+      "summary": "Convenio de signo: el valor convenido es lo que la entidad paga al socio, así que convenido por encima de mercado es diferencia a favor del socio (letra a) y por debajo es diferencia a favor de la entidad (letra b). Con un 25 por ciento de participación, el tramo del porcentaje de una diferencia de $50,000.00 es $12,500.00 y el resto $37,500.00.",
       "adr": null
     },
     {
       "article": "18.11.a)",
-      "summary": "own_funds_remuneration_amount y partner_profit_distribution_amount son el mismo importe: el texto describe con una sola cifra dos calificaciones distintas, «retribución de fondos propios para la entidad» y «participación en beneficios para el socio».",
+      "summary": "La letra a) califica la diferencia ENTERA como retribución de fondos propios para la entidad, en sus dos incisos: el del porcentaje («se considerará como retribución de fondos propios para la entidad y como participación en beneficios para el socio») y el del resto («tendrá para la entidad la consideración de retribución de fondos propios y para el socio o partícipe de utilidad percibida»). Por eso own_funds_remuneration_amount es la diferencia completa —$50,000.00 con una participación del 25 por ciento, no $12,500.00— y el porcentaje solo reparte el lado del socio: $12,500.00 de participación en beneficios y $37,500.00 de utilidad percibida. En la letra b) la parte proporcional es una aportación a los fondos propios, sin salida en el scope, y el resto es renta de la entidad y liberalidad del socio.",
       "adr": null
     },
     {
       "article": "18.11",
-      "summary": "Los porcentajes de participación 0 y 1 (los dos extremos de la fracción, ADR 003 §3.e.2) se prueban sin clamp: con 0 toda la diferencia es utilidad percibida por el socio y con 1 toda es retribución de fondos propios y participación en beneficios.",
+      "summary": "Los porcentajes de participación 0 y 1 (los dos extremos de la fracción, ADR 003 §3.e.2) se prueban sin clamp y no alteran el lado de la entidad: con 0 el tramo proporcional vale $0.00, la diferencia entera ($50,000.00) es utilidad percibida por el socio y own_funds_remuneration_amount sigue siendo $50,000.00; con 1 el tramo proporcional absorbe la diferencia ($50,000.00 de retribución de fondos propios y de participación en beneficios) y no queda utilidad.",
       "adr": "003"
     },
     {
@@ -152,6 +152,12 @@
       "summary": "El art. 16.1 define los gastos financieros netos excluyendo «aquellos gastos no deducibles a que se refieren las letras g) y h) del artículo 15 y el artículo 15 bis», y la entrada net_financial_expenses no distingue si el llamador ya aplicó esa exclusión. Los tests suponen que el dato llega ya depurado, porque el art. 15 está modelado en otro módulo de la oleada (W4-IS-03); el contrato debería decirlo al lado del campo.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "18.3",
+      "summary": "La spec declara dos salidas —simplified_documentation_required y specific_documentation_required— sin fijar si se excluyen, y de esa definición dependen dos escenarios. Estos tests aseveran specific_documentation_required como «la documentación del párrafo primero del art. 18.3 es exigible», de modo que con cifra de negocios inferior a 45 millones las dos salidas son verdaderas a la vez ($45,000,000.00 − 0,01 y $250,000.00 + 0,01). El texto sostiene esa lectura: la obligación del párrafo primero recae sobre «la documentación específica» y el párrafo segundo solo añade que «dicha documentación tendrá un contenido simplificado», y únicamente los cuatro supuestos del párrafo cuarto hacen que la documentación «no sea exigible». La lectura alternativa reserva la salida para el contenido no simplificado y la deja falsa en esos dos casos. Hace falta que un ADR fije el significado de la salida; hasta entonces el cruce con el módulo dará esos dos casos en rojo y el resto del fichero en verde.",
+      "severity": "alta",
+      "needs_adr": true
     }
   ],
   "checks_run": [
@@ -174,6 +180,11 @@
       "command": "control negativo del typecheck: definition result.campo_del_control_negativo_que_no_existe equals $1.00 en el primer caso y clerk typecheck otra vez",
       "status": "ok",
       "duration_seconds": null
+    },
+    {
+      "command": "cruce diagnóstico con el módulo del Coder, que NO es la puerta de entrega de este rol (AGENTS.md §5.2: el cruce lo hace la auditoría streaming): en un worktree temporal sobre wave-2c/W4-IS-04/coder (HEAD 2fe5ff38), clerk test --backend interpret src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md devuelve 63 de 65 escenarios en verde; los 2 en rojo son exactamente los dos escenarios de specific_documentation_required con contenido simplificado que recoge la duda abierta del art. 18.3",
+      "status": "skipped",
+      "duration_seconds": 402
     }
   ]
 }
