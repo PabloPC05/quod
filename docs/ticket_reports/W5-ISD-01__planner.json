@@ -29,6 +29,31 @@
       "article": "ISD 3.1.b y 3.2",
       "summary": "El hecho imponible y la exclusión de las personas jurídicas viven en un scope propio (`IsdDonationTaxableEvent`), separado de la calificación civil.",
       "adr": null
+    },
+    {
+      "article": "ISD 3.1.b), cláusula residual",
+      "summary": "`IsdTransferNature` gana la variante `OtherGratuitousInterVivos` para «cualquier otro negocio jurídico a título gratuito, «intervivos»»: la entrega gratuita a la que le falta la liberalidad o la aceptación sigue sujeta al ISD, sin renta del perceptor (art. 6.4 LIRPF) y con ganancia del donante (arts. 33.1, 34.1.a y 36 LIRPF), de modo que el `scope` es total (ADR 024 §1).",
+      "adr": "024"
+    },
+    {
+      "article": "CC 619, segunda parte",
+      "summary": "La donación modal es `LucrativeInterVivos` y no `RemuneratoryInterVivos` —el texto no menciona mérito ni servicio—; sin aceptación acreditada no hay donación y la entrega cae en la cláusula residual del art. 3.1.b) (ADR 024 §2).",
+      "adr": "024"
+    },
+    {
+      "article": "CC 618, 622 y 623",
+      "summary": "`donee_acceptance_proven` es requisito de toda donación, también de las dos ramas del art. 619 CC: el precepto dice «Es también donación» y los arts. 622 y 623 someten las remuneratorias al título, que se perfecciona con la aceptación; sin ella la entrega gratuita sigue sujeta por la cláusula residual (ADR 024 §3).",
+      "adr": "024"
+    },
+    {
+      "article": "CC 619, primera parte frente a ISD 3.1.b)",
+      "summary": "Con deuda exigible y contraprestación onerosa a la vez prevalece `PayableServicePayment` por especialidad del art. 619 CC y porque es la única lectura que mantiene alcanzable esa rama; las tres consecuencias tributarias son idénticas en las dos naturalezas (ADR 024 §4).",
+      "adr": "024"
+    },
+    {
+      "article": "ISD 3.2, segundo inciso",
+      "summary": "`subject_to_corporate_income_tax` alcanza solo a los incrementos sujetos al ISD del art. 3.1: es `false` en `PayableServicePayment` y en `OnerousTransmission` aunque el perceptor sea persona jurídica, y el ISD y el IS nunca coexisten sobre el mismo incremento (ADR 024 §5).",
+      "adr": "024"
     }
   ],
   "open_doubts": [
@@ -52,7 +77,7 @@
       "duration_seconds": null
     },
     {
-      "command": "catala typecheck -I src/core -I <dir temporal> sobre la catala-metadata del módulo (Catala 1.3.2, fichero fuera del repo)",
+      "command": "catala typecheck -I src/core -I <directorio de la stdlib de Catala 1.3.2> <fichero temporal> (Catala 1.3.2, `> Module Isd_scratch` y la metadata recongelada dentro de una valla ```catala-metadata```, fichero fuera del repo: typecheck en verde)",
       "status": "ok",
       "duration_seconds": null
     },
@@ -63,6 +88,16 @@
     },
     {
       "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core -I <directorio de la stdlib de Catala 1.3.2> <fichero temporal> (Catala 1.3.2, `> Module Isd_scratch` y la metadata recongelada dentro de una valla ```catala-metadata```, fichero fuera del repo: typecheck en verde)",
+      "status": "ok",
+      "duration_seconds": 41
+    },
+    {
+      "command": "python3 scripts/check_repo.py && python3 scripts/collect_reports.py --strict",
       "status": "ok",
       "duration_seconds": null
     }
