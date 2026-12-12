@@ -280,7 +280,9 @@ class BackoffTest(SchedulerTestCase):
     def test_reintento_que_no_mueve_la_rama_no_es_entrega(self) -> None:
         branch = "wave-2c/W2-NA-01/coder"
         self.git.delivered.add(branch)  # ya tenía commits del intento anterior
-        self.add(self.coder("W2-NA-01", attempts=1, feedback="corrige x"))
+        coder = self.coder("W2-NA-01", attempts=1, feedback="corrige x")
+        coder.rejected_head = f"{branch}@d"  # lo que el merge_worker rechazó (cruce en rojo)
+        self.add(coder)
         scheduler = self.make()
         scheduler.cycle()
         task = self.task("W2-NA-01:coder")
@@ -295,6 +297,20 @@ class BackoffTest(SchedulerTestCase):
         thread = self.task("W2-NA-01:coder").thread_id
         self.git.heads[branch] = "nuevo-sha"
         self.runner.script[thread] = [ws.ThreadStatus(state="done")]
+        scheduler.cycle()
+        self.assertEqual(self.task("W2-NA-01:coder").state, "VERIFYING")
+
+    def test_reintento_tras_timeout_con_entrega_previa_es_entrega(self) -> None:
+        # El intento anterior commiteó y luego agotó el tiempo: esa entrega nunca pasó por el
+        # merge_worker, así que el reintento que solo la verifica (sin commits nuevos) entrega.
+        branch = "wave-2c/W2-NA-01/coder"
+        self.git.delivered.add(branch)
+        self.add(self.coder("W2-NA-01", attempts=1))
+        scheduler = self.make()
+        scheduler.cycle()
+        task = self.task("W2-NA-01:coder")
+        self.assertEqual(task.launch_head, "")
+        self.runner.script[task.thread_id] = [ws.ThreadStatus(state="done")]
         scheduler.cycle()
         self.assertEqual(self.task("W2-NA-01:coder").state, "VERIFYING")
 

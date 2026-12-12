@@ -223,7 +223,11 @@ class Task:
     activity_ts: float = 0.0
     activity_sig: str = ""
     pool_slot: str = ""
-    launch_head: str = ""  # sha de la rama al lanzar: un reintento que no la mueve no entrega
+    launch_head: str = ""  # sha que un reintento tiene que mover para contar como entrega nueva
+    # sha de la rama que el merge_worker rechazó (cruce en rojo): volver a fusionarlo sin cambios
+    # solo gastaría otro intento. Una entrega que nunca llegó al merge (timeout, hilo cortado) no
+    # deja `rejected_head` y cuenta aunque el reintento no haga commits nuevos.
+    rejected_head: str = ""
     history: list[str] = field(default_factory=list)
 
     def note(self, message: str, clock: Callable[[], float] = time.time) -> None:
@@ -1969,7 +1973,7 @@ class Scheduler:
                 self.fail(task, error)
                 return False
             cwd = self.pool.path_of(slot)
-            task.launch_head = self.branch_head(task.branch)
+            task.launch_head = task.rejected_head
         else:
             # Fallback: el worktree lo crea T3 (`--worktree <base> --branch <rama>`); el pool es
             # lógico (14 plazas) y un worktree físico del pool solo sirve para leer el target.
@@ -2165,6 +2169,7 @@ class Scheduler:
                     task.state = "VERIFYING"
                     continue
                 task.feedback = message
+                task.rejected_head = self.branch_head(task.branch) if task.branch else ""
                 self.fail(task, result.error or "cruce en rojo")
             return
         for task in members:
