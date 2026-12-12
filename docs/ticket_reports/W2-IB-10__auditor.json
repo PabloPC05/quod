@@ -1,0 +1,126 @@
+{
+  "ticket_id": "W2-IB-10",
+  "role": "auditor",
+  "module": "BalearicIslands_disability_and_ela_deductions",
+  "thresholds_verified": [
+    "$33,000.00",
+    "$52,800.00",
+    "$84,480.00",
+    "$3,500.00",
+    "33 %",
+    "65 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "6.1",
+      "summary": "Las tres cuantías del art. 6.1 (88,00 / 165,00 / 165,00) se leen de la naturaleza y el grado: `DisabilityLevel` no lleva porcentaje, así que `Between33And65` y `AtLeast65` son los dos cortes del texto y `None` el grado que no llega al 33 %; la letra c) da los mismos 165,00 a la psíquica en los dos tramos. Son importes legales fijos y la suma por `Money.sum` no redondea nada.",
+      "adr": "003"
+    },
+    {
+      "article": "6.2",
+      "summary": "No hay prorrateo: «cada uno tiene derecho a aplicarse íntegramente la deducción». El scope no recibe número de contribuyentes ni divisor y cada uno entra con su propia lista de miembros, igual que el art. 6 quinquies.",
+      "adr": "006"
+    },
+    {
+      "article": "6.3",
+      "summary": "Dos umbrales, uno por modalidad (33.000,00 individual y 52.800,00 conjunta), con «no supere» leído como `<=` y medidos sobre la suma de las bases general y del ahorro, que se conserva con su signo y no se recorta.",
+      "adr": "003"
+    },
+    {
+      "article": "6 sexties.1",
+      "summary": "El cien por cien del gasto es el gasto mismo acotado en `$0` y en el tope: la interna `deductible_expenses` se arrastra en `decimal` y `$1.00 * deductible_expenses` es el único producto sobre `money`, con un solo redondeo a céntimos.",
+      "adr": "003"
+    },
+    {
+      "article": "6 sexties.2",
+      "summary": "El precepto invierte el orden de las modalidades respecto del art. 6.3: 84.480,00 en conjunta y 52.800,00 en individual, también `<=` y sobre la suma de bases.",
+      "adr": "003"
+    },
+    {
+      "article": "6 sexties.4",
+      "summary": "La base la depura el llamador (primas de seguros de salud y gastos sin causa de la ELA) y la compatibilidad con el art. 6 quinquies se resuelve fuera del módulo: el scope no suma ni excluye la otra deducción.",
+      "adr": "004"
+    },
+    {
+      "article": "6 sexties.1",
+      "summary": "El tope de 3.500,00 euros es un límite conjunto por sujeto y llega ya repartido por el llamador; el módulo aplica el tope sobre la parte recibida sin volver a dividirla, y el contrato congelado no declara `zero_divisor_fields`.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "La `catala-metadata` del módulo es byte a byte la congelada por el Planner (`docs/wave2_backlog/illes_balears.json`): huella 02e20c1d3a06ba3e18703a539b8e0471d3ed389ed5b076e98cf73f6934397aa4 recalculada, con los dos scopes, cinco `input`, tres `internal` y dos `output` sin cambios.",
+      "adr": null
+    },
+    {
+      "article": "6 y 6 sexties",
+      "summary": "Ningún requisito se expresa con `not` en `under condition`: regla base de importe `$0` con `label` propio y la concesión como `exception` bajo condición positiva; `check_legal_text.py` no emite ningún aviso de condición negativa en el módulo.",
+      "adr": null
+    },
+    {
+      "article": "6.1",
+      "summary": "Un elemento por persona, contribuyente incluido, con su naturaleza y su grado: un grado `None` aporta `$0.00` y una lista vacía también, sin regla aparte (clase `empty_and_singleton_list` probada con lista vacía y con listas de un elemento).",
+      "adr": null
+    },
+    {
+      "article": "6 sexties.1",
+      "summary": "El texto literal de los dos artículos está copiado sin cambios: las 18 líneas de cuerpo de `sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:600-621` y `:792-807` aparecen byte a byte en el módulo; solo se omiten las cinco notas `<small>` de consolidación, que no son articulado.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "6 sexties.1",
+      "summary": "El perímetro temporal del gasto queda sin documentar: el texto exige el cien por cien de «los gastos satisfechos durante el ejercicio» y `ela_expenses` es un `money` sin fecha ni período; la decisión 10 del módulo (`src/ccaa/2026/illes_balears/balearicislands_disability_and_ela_deductions.catala_en.md:146-157`) documenta la depuración de la causa y de los sujetos, pero no la del ejercicio. Cerrarlo es una frase en el comentario del `input`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6 y 6 sexties",
+      "summary": "La nota de procedencia cita una fecha que ninguna de sus dos fuentes dice: `src/ccaa/2026/illes_balears/balearicislands_disability_and_ela_deductions.catala_en.md:24` afirma que «`sources/README.md` confirma que el fichero está consolidado a 2026-01-01», mientras la tabla del propio README (línea 266) fija la consolidación de Illes Balears en 2026-06-14 (Ley 4/2026 y Decreto-ley 1/2026), que es también el `source_effective_date` del `MANIFEST`. No afecta al texto transcrito, que es el vigente.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "6.3",
+      "summary": "Comentario que describe otro supuesto que el declarado en `src/ccaa/tests/test_balearicislands_disability_and_ela_deductions_oracle.catala_en.md:287`: justifica el 0,00 «aunque tenga tres miembros», pero el caso declara dos (`AtLeast65` física o sensorial y `AtLeast65` psíquica, 330,00 euros de cuantía legal) frente a los 33.000,01 de suma de bases. El valor esperado es correcto; el comentario no.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_disability_and_ela_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.35
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.42
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 11.58
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_disability_and_ela_deductions.catala_en.md src/ccaa/tests/test_balearicislands_disability_and_ela_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 8.57
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-10 --role auditor --base d52de3c0405e36ede2a27028e57e763a95156fda",
+      "status": "ok",
+      "duration_seconds": 0.49
+    }
+  ]
+}
