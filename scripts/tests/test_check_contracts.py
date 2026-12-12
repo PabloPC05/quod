@@ -252,6 +252,123 @@ class MultiWaveTest(unittest.TestCase):
         self.assertEqual(cc.main([]), 0)
 
 
+class FragmentosYBloque0Test(unittest.TestCase):
+    """Los contratos de los fragmentos de todas las oleadas y del bloque 0 también se leen.
+
+    Tres reglas nuevas: el módulo que aún no está implementado deja el contrato en `pending` (el
+    backlog va por delante del código), el mismo ticket declarado por su fusión y por su fragmento
+    es una sola declaración, y el ticket que solo vive en un fragmento de la Oleada 2 —cuya fusión
+    todavía no lo recoge— es un borrador: sus desajustes son avisos con su TODO, no errores.
+    """
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def write(self, relative: str, payload: object) -> None:
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+
+    def build(self) -> None:
+        """Repo mínimo: un productor implementado y un consumidor implementado."""
+        (self.root / "src" / "lirpf" / "2026").mkdir(parents=True, exist_ok=True)
+        (self.root / "src" / "lirpf" / "2026" / "liquidacion.catala_en.md").write_text(
+            PRODUCER_MODULE, encoding="utf-8"
+        )
+        (self.root / "src" / "ccaa" / "2026" / "galicia").mkdir(parents=True, exist_ok=True)
+        (self.root / "src" / "ccaa" / "2026" / "galicia" / "tramo.catala_en.md").write_text(
+            CONSUMER_MODULE, encoding="utf-8"
+        )
+
+    def fragment_ticket(self, **extra) -> dict:
+        """Ticket de una oleada estatal: su módulo no existe en `src/`."""
+        ticket = {
+            "id": "W5-ISD-01",
+            "module_name": "Mod_isd",
+            "target_file": "src/isd/2026/isd_modulo.catala_en.md",
+            "produces": [{"scope": "Liquidacion", "name": "general_taxable_base", "type": "money"}],
+            "consumes": [],
+        }
+        ticket.update(extra)
+        return ticket
+
+    def test_el_modulo_sin_implementar_queda_pending(self) -> None:
+        self.build()
+        self.write("docs/WAVE1_BACKLOG.json", {"tickets": [producer_ticket()]})
+        self.write(
+            "docs/wave5_backlog/isd_donaciones.json",
+            {"wave": "5", "identifier": "isd_donaciones", "tickets": [self.fragment_ticket()]},
+        )
+        report = cc.run(self.root)
+        self.assertEqual(report.errors, [])
+        self.assertEqual(len(report.pending), 1, report.pending)
+        self.assertIn("aún no está implementado", report.pending[0]["message"])
+
+    def test_el_mismo_ticket_en_su_fusion_y_su_fragmento_no_es_duplicado(self) -> None:
+        self.build()
+        ticket = producer_ticket()
+        self.write("docs/WAVE1_BACKLOG.json", {"tickets": [ticket]})
+        self.write("docs/WAVE2_BACKLOG.json", {"tickets": [consumer_ticket()]})
+        self.write(
+            "docs/wave2_backlog/galicia.json", {"ccaa": "galicia", "tickets": [consumer_ticket()]}
+        )
+        report = cc.run(self.root)
+        self.assertEqual(report.errors, [])
+        self.assertEqual(report.stats["backlogs"], 3)
+
+    def test_un_borrador_de_fragmento_sin_fusionar_avisa_sin_bloquear(self) -> None:
+        self.build()
+        # El consumidor solo vive en el fragmento: la fusión de la 2 no lo recoge todavía, así que
+        # su `from` a un ticket inexistente es un desajuste del Planner, no una rotura del código.
+        self.write(
+            "docs/wave2_backlog/galicia.json",
+            {"ccaa": "galicia", "tickets": [consumer_ticket(consumes=[dict(consumer_ticket()["consumes"][0], **{"from": "W2-XX-99"})])]},
+        )
+        report = cc.run(self.root)
+        self.assertEqual(report.errors, [])
+        self.assertEqual(len(report.warnings), 1, report.warnings)
+        self.assertIn("W2-XX-99", report.warnings[0]["message"])
+
+    def test_el_mismo_id_con_otro_modulo_sigue_siendo_duplicado(self) -> None:
+        self.build()
+        self.write("docs/WAVE1_BACKLOG.json", {"tickets": [producer_ticket()]})
+        self.write(
+            "docs/wave2_backlog/galicia.json",
+            {
+                "ccaa": "galicia",
+                "tickets": [consumer_ticket(ticket_id="W1-01", module_name="Mod_autonomico")],
+            },
+        )
+        report = cc.run(self.root)
+        self.assertEqual(len(report.errors), 1, report.errors)
+        self.assertIn("ticket duplicado", report.errors[0]["message"])
+
+    def test_lee_el_bloque_0(self) -> None:
+        self.build()
+        self.write("docs/WAVE1_BACKLOG.json", {"tickets": [producer_ticket()]})
+        # El bloque 0 enmienda un módulo ya implementado: su contrato se comprueba de verdad.
+        self.write(
+            "docs/bloque0_backlog.json",
+            {
+                "wave": "1",
+                "tickets": [
+                    producer_ticket(
+                        ticket_id="B0-A",
+                        produces=[{"scope": "Liquidacion", "name": "inexistente", "type": "money"}],
+                    )
+                ],
+            },
+        )
+        report = cc.run(self.root)
+        self.assertEqual(len(report.errors), 1, report.errors)
+        self.assertIn("B0-A", report.errors[0]["ticket"])
+        self.assertIn("no declara `inexistente`", report.errors[0]["message"])
+
+
 class BacklogContratosTest(unittest.TestCase):
     """Guardas sobre el fichero real: forma del contrato y coherencia con el código."""
 

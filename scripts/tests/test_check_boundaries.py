@@ -551,11 +551,136 @@ class EdgeClassesTest(TemporaryRepoTest):
         self.assertIn("zero_divisor_fields", errors[0])
 
 
+def write_fragment(root: Path, relative: str, payload: dict) -> None:
+    """Fragmento del Planner en su directorio de oleada."""
+    path = root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+
+FRAGMENT_MODULE = "src/lis/2026/lis_modulo.catala_en.md"
+FRAGMENT_TESTS = "src/lis/tests/test_lis_modulo.catala_en.md"
+IMPLEMENTED_FRAGMENT_MODULE = """\
+> Module Lis_modulo
+
+```catala
+scope Lis_modulo:
+  definition deduction equals $0.00
+```
+"""
+
+
+class FragmentosDeTodasLasOleadasTest(TemporaryRepoTest):
+    """Los fragmentos del Planner y el bloque 0 también se leen, sin bloquear lo no implementado.
+
+    Antes de `ADR 013` los controles solo miraban `docs/WAVE*_BACKLOG.json`: un fragmento de la
+    Oleada 4 con umbrales y clases de entrada declarados no lo comprobaba nadie.
+    """
+
+    def test_lee_el_fragmento_de_una_oleada_estatal(self) -> None:
+        write_fragment(
+            self.root,
+            "docs/wave4_backlog/sociedades.json",
+            {
+                "wave": "4",
+                "identifier": "sociedades",
+                "tickets": [
+                    {
+                        "id": "W4-IS-01",
+                        "target_file": FRAGMENT_MODULE,
+                        "test_file": FRAGMENT_TESTS,
+                        "boundary_thresholds": ["$300.00"],
+                        "edge_classes": ["negative_money"],
+                        "edge_classes_strict": True,
+                    }
+                ],
+            },
+        )
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1, warnings)
+        self.assertIn("docs/wave4_backlog/sociedades.json", warnings[0])
+        self.assertIn("W4-IS-01", warnings[0])
+        self.assertIn("sin módulo implementado", warnings[0])
+
+    def test_con_el_modulo_implementado_el_hueco_vuelve_a_bloquear(self) -> None:
+        write_fragment(
+            self.root,
+            "docs/wave4_backlog/sociedades.json",
+            {
+                "wave": "4",
+                "identifier": "sociedades",
+                "tickets": [
+                    {
+                        "id": "W4-IS-01",
+                        "target_file": FRAGMENT_MODULE,
+                        "test_file": FRAGMENT_TESTS,
+                        "edge_classes": ["negative_money"],
+                        "edge_classes_strict": True,
+                    }
+                ],
+            },
+        )
+        write_test_file(self.root, FRAGMENT_MODULE, IMPLEMENTED_FRAGMENT_MODULE)
+        write_test_file(self.root, FRAGMENT_TESTS, "```catala\nequals $0\n```\n")
+        errors, _warnings = check_boundaries.run(self.root)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("negative_money", errors[0])
+        self.assertIn("docs/wave4_backlog/sociedades.json:W4-IS-01", errors[0])
+
+    def test_el_ticket_de_la_fusion_y_su_fragmento_se_diagnostican_una_vez(self) -> None:
+        ticket = edge_ticket(
+            edge_classes=["negative_money"],
+            edge_classes_strict=True,
+            target_file=FRAGMENT_MODULE,
+        )
+        write_backlog(self.root, "WAVE2_BACKLOG.json", [ticket])
+        write_fragment(
+            self.root, "docs/wave2_backlog/madrid.json", {"ccaa": "madrid", "tickets": [ticket]}
+        )
+        write_test_file(self.root, FRAGMENT_MODULE, IMPLEMENTED_FRAGMENT_MODULE)
+        write_test_file(self.root, CODER_TEST_FILE, "```catala\nequals $0\n```\n")
+        errors, _warnings = check_boundaries.run(self.root)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("docs/WAVE2_BACKLOG.json:T-02", errors[0])
+
+    def test_lee_el_bloque_0(self) -> None:
+        (self.root / "docs").mkdir(parents=True, exist_ok=True)
+        (self.root / "docs" / "bloque0_backlog.json").write_text(
+            json.dumps({"wave": "1", "tickets": [money_ticket(ticket_id="B0-A")]}),
+            encoding="utf-8",
+        )
+        write_test_file(self.root, CODER_TEST_FILE, "equals $12,450.00\n")
+        errors, warnings = check_boundaries.run(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1, warnings)
+        self.assertIn("docs/bloque0_backlog.json:B0-A", warnings[0])
+
+
 class RepositorioActualTest(unittest.TestCase):
     def test_el_repositorio_actual_esta_en_verde(self) -> None:
-        errors, warnings = check_boundaries.run(REPO_ROOT)
+        errors, _warnings = check_boundaries.run(REPO_ROOT)
         self.assertEqual(errors, [])
-        self.assertEqual(warnings, [], "docs/WAVE*_BACKLOG.json debe seguir en 0 errores y 0 avisos")
+
+    def test_los_avisos_del_repositorio_son_solo_de_lo_que_va_por_delante_del_codigo(self) -> None:
+        """Un ticket implementado no puede tener huecos: los avisos son del backlog sin código.
+
+        El repositorio tiene fragmentos de oleadas que aún no se han implementado (4, 5 y 6) y el
+        bloque 0, así que hay avisos: lo que no puede haber es evidencia ausente en un ticket que
+        ya tiene su módulo, que es lo que bloquea (`edge_classes_strict`).
+        """
+        _errors, warnings = check_boundaries.run(REPO_ROOT)
+        for warning in warnings:
+            with self.subTest(warning=warning):
+                # Un ticket implementado no puede tener huecos: lo que queda son los fragmentos
+                # cuyo módulo aún no existe y las fronteras del bloque 0.
+                self.assertTrue(
+                    "sin módulo implementado" in warning
+                    or "fronteras incompletas" in warning
+                    or "no existe el fichero de tests" in warning,
+                    warning,
+                )
+                self.assertNotIn("sin evidencia de las clases de entrada", warning)
 
 
 

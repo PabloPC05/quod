@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Fronteras de los umbrales y clases de entrada obligatorias de los backlogs de Quod.
 
-Recorre todos los backlogs ``docs/WAVE*_BACKLOG.json`` (hoy ``docs/WAVE1_BACKLOG.json``; la
-Oleada 2 añadirá el suyo) y, por cada ticket, comprueba dos cosas independientes.
+Recorre todo lo que declara tickets —las fusiones de oleada ``docs/WAVE*_BACKLOG.json``, los
+fragmentos del Planner de todas las oleadas (``docs/wave2_backlog/``, ``docs/wave4_backlog/``,
+``docs/wave5_backlog/``, ``docs/wave6_backlog/``) y ``docs/bloque0_backlog.json``, todo por
+``backlog_fragments.py``, que es la única fuente de verdad sobre dónde están— y, por cada ticket,
+comprueba dos cosas independientes. Un ticket que vive a la vez en su fragmento y en la fusión se
+diagnostica una sola vez (índice por ``id``).
 
 **1. Fronteras de los umbrales en dinero** (``docs/PLAN.md`` §3.E, punto 6). Por cada ticket
 con umbrales en dinero (``$…``), comprueba que sus ficheros de tests contienen los tres puntos
@@ -35,8 +39,15 @@ declarar ``edge_classes`` con las clases cerradas de esta lista; cualquier otro 
 Una falta de ``edge_classes`` es **ERROR** si el ticket declara ``edge_classes_strict: true``
 (estándar de la Oleada 2) y **WARNING** en caso contrario, para que un backlog en construcción
 pueda adoptar la regla sin bloquear la tanda. Un ticket sin ``edge_classes`` no se comprueba, y
-si no aparece ningún ``docs/WAVE*_BACKLOG.json`` la comprobación es un **ERROR**: sin backlog no
-hay nada que verificar.
+si no aparece ningún fichero de tickets la comprobación es un **ERROR**: sin backlog no hay nada
+que verificar.
+
+**Tickets que van por delante del código.** Un ticket cuyo ``target_file`` todavía no existe o es
+un esqueleto sin código Catala no se comprueba: no puede llevar umbrales ni clases en unos tests
+que aún no existen. Se resume en un solo aviso por fragmento, con sus tickets, y el día que el
+módulo se implementa vuelve a exigirse. Eso es lo que permite leer los fragmentos del Planner de
+las oleadas 4, 5 y 6 —y los esqueletos que el cableado deja en la 2— sin bloquear la CI por un
+backlog que va por delante del código (``ADR 013``).
 
 **Ficheros de tests:** ``test_file`` (una ruta) se mantiene por compatibilidad con
 ``docs/WAVE1_BACKLOG.json`` y ``test_files`` (lista) permite separar los tests del Coder y los
@@ -58,6 +69,10 @@ import re
 import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import backlog_fragments  # noqa: E402  (hermano del script, no un paquete)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -172,11 +187,45 @@ def test_file_amounts(path: Path) -> set[int]:
 
 
 def backlog_paths(root: Path) -> list[Path]:
-    """Todos los backlogs de oleada del repo, en orden estable."""
-    docs = root / "docs"
-    if not docs.is_dir():
-        return []
-    return sorted(path for path in docs.glob(BACKLOG_GLOB) if path.is_file())
+    """Todo fichero que declara tickets: fusiones, fragmentos de todas las oleadas y bloque 0.
+
+    Sin `backlog_fragments` los fragmentos de las oleadas 4, 5 y 6 y el bloque 0 quedaban sin
+    comprobar: declaraban umbrales y clases de entrada y nadie los miraba (`ADR 013`).
+    """
+    return backlog_fragments.ticket_source_paths(root)
+
+
+def module_has_code(text: str) -> bool:
+    """El módulo tiene un bloque ```` ```catala ```` con código efectivo.
+
+    Es la misma regla que la puerta de cierres de `check_repo.has_effective_catala`: la
+    `catala-metadata` congelada no es código y el esqueleto que escribe el cableado no
+    implementa nada. Se repite aquí, en seis líneas, para no invertir el orden de los módulos
+    (`check_repo` importa este, no al revés).
+    """
+    for block in CATALA_FENCE_RE.findall(text):
+        for line in block.splitlines():
+            stripped = line.strip()
+            if stripped and not stripped.startswith("#"):
+                return True
+    return False
+
+
+def pending_backlog(root: Path, ticket: dict) -> bool:
+    """El ticket todavía no tiene módulo implementado: el backlog va por delante del código.
+
+    Un ticket sin implementar no puede llevar sus umbrales ni sus clases de entrada en unos tests
+    que todavía no existen, así que no se comprueba: se resume en un aviso por fragmento y vuelve
+    a exigirse el día que el módulo se implementa. Un ticket sin `target_file` de módulo —los
+    backlogs de fase, los que solo tocan `sources/`— se sigue exigiendo como antes.
+    """
+    target = ticket.get("target_file")
+    if not isinstance(target, str) or not target.strip().startswith("src/"):
+        return False
+    path = root / target.strip()
+    if not path.is_file():
+        return True
+    return not module_has_code(path.read_text(encoding="utf-8"))
 
 
 def money_thresholds(ticket: dict) -> list[str]:
@@ -362,7 +411,19 @@ def check_edge_classes(
     return True
 
 
-def check_backlog(root: Path, path: Path, errors: list[str], warnings: list[str], stats: dict) -> None:
+def check_backlog(
+    root: Path,
+    path: Path,
+    errors: list[str],
+    warnings: list[str],
+    stats: dict,
+    seen: set[str],
+) -> None:
+    """Comprueba los tickets de un fichero; `seen` evita diagnosticar dos veces el mismo ticket.
+
+    Un ticket vive a la vez en su fragmento del Planner y en la fusión de su oleada: sin el
+    índice por `id`, cada hueco saldría dos veces.
+    """
     rel = path.relative_to(root).as_posix()
     try:
         backlog = json.loads(path.read_text(encoding="utf-8"))
@@ -373,9 +434,22 @@ def check_backlog(root: Path, path: Path, errors: list[str], warnings: list[str]
         errors.append(f"{rel} no declara la lista 'tickets'")
         return
 
+    pending: list[str] = []
     for ticket in backlog["tickets"]:
         if not isinstance(ticket, dict):
             errors.append(f"{rel}: entrada de 'tickets' que no es un objeto JSON")
+            continue
+        ticket_id = str(ticket.get("id") or "")
+        if ticket_id and ticket_id in seen:
+            continue
+        if ticket_id:
+            seen.add(ticket_id)
+        if pending_backlog(root, ticket):
+            # Sin módulo no hay tests donde buscar la evidencia: el hueco lo informa
+            # `check_repo.check_backlogs` (el fichero de tests declarado aún no existe) y aquí se
+            # resume para que se vea que el fragmento se ha leído.
+            pending.append(ticket_id or "?")
+            stats["tickets_sin_modulo"] += 1
             continue
         where = f"{rel}:{ticket.get('id', '?')}"
         if money_thresholds(ticket):
@@ -386,12 +460,19 @@ def check_backlog(root: Path, path: Path, errors: list[str], warnings: list[str]
             stats["tickets_con_edge_classes"] += 1
             if check_edge_classes(ticket, where, root, errors, warnings):
                 stats["tickets_edge_classes_completas"] += 1
+    if pending:
+        warnings.append(
+            f"{rel}: {len(pending)} ticket(s) sin módulo implementado en src/, así que sus "
+            f"umbrales y clases de entrada todavía no se pueden exigir (el backlog va por delante "
+            f"del código): {', '.join(pending)}"
+        )
 
 
 def check_boundaries(root: Path, errors: list[str], warnings: list[str], *, stats: dict | None = None) -> None:
     started = time.perf_counter()
     counters = {
         "backlogs": 0,
+        "tickets_sin_modulo": 0,
         "tickets_con_umbrales": 0,
         "tickets_fronteras_completas": 0,
         "tickets_con_edge_classes": 0,
@@ -410,8 +491,9 @@ def check_boundaries(root: Path, errors: list[str], warnings: list[str], *, stat
         return
 
     counters["backlogs"] = len(paths)
+    seen: set[str] = set()
     for path in paths:
-        check_backlog(root, path, errors, warnings, counters)
+        check_backlog(root, path, errors, warnings, counters, seen)
 
     if stats is not None:
         stats.update(counters)
@@ -442,8 +524,9 @@ def main(argv: list[str] | None = None) -> int:
         f"{stats.get('tickets_fronteras_completas', 0)}/"
         f"{stats.get('tickets_con_umbrales', 0)} tickets con las tres fronteras cubiertas, "
         f"{stats.get('tickets_edge_classes_completas', 0)}/"
-        f"{stats.get('tickets_con_edge_classes', 0)} tickets con sus clases de entrada cubiertas "
-        f"en {stats.get('backlogs', 0)} backlog(s) "
+        f"{stats.get('tickets_con_edge_classes', 0)} tickets con sus clases de entrada cubiertas, "
+        f"{stats.get('tickets_sin_modulo', 0)} sin módulo todavía, "
+        f"en {stats.get('backlogs', 0)} fichero(s) de tickets "
         f"({stats.get('segundos_fronteras', 0.0):.2f}s)."
     )
     return 1 if errors else 0

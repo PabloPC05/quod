@@ -12,10 +12,15 @@ olvidarse de ellas:
 - `collect_reports.py --strict`: los cierres de `docs/ticket_reports/` validan y ninguno deja
   una duda que exija ADR, una duda de gravedad alta o una comprobación en rojo.
 
-Los backlogs se leen todos (`docs/WAVE*_BACKLOG.json`): la Oleada 1 y la Oleada 2 tienen el
-mismo contrato de forma. Cada ticket declara sus ficheros de tests con `test_file` (una ruta),
-`test_files` (lista) o el par de la Oleada 2 `test_file` + `oracle_test_file`, y ninguno de
-ellos puede repetirse entre tickets ni confundirse con el del Oracle.
+Los backlogs se leen **todos**: las fusiones (`docs/WAVE*_BACKLOG.json`), los fragmentos del
+Planner de todas las oleadas (`docs/wave2_backlog/`, `docs/wave4_backlog/`,
+`docs/wave5_backlog/`, `docs/wave6_backlog/`, vía `backlog_fragments`) y el bloque 0
+(`docs/bloque0_backlog.json`). Cada ticket declara sus ficheros de tests con `test_file` (una
+ruta), `test_files` (lista) o el par de la Oleada 2 `test_file` + `oracle_test_file`, y ninguno de
+ellos puede repetirse entre tickets ni confundirse con el del Oracle. La única repetición
+amparada es la del bloque 0, que enmienda el módulo de W1-08 en vez de crear uno nuevo (lo dice su
+`note`): repite módulo y ficheros solo con el ticket que enmienda y solo sobre su mismo
+`target_file`.
 
 Desde el ADR 007 §17 hay además una puerta de marcadores sobre **todos** los
 `src/**/tests/test_*.catala_en.md`, declarados en un backlog o no: un fichero de tests que no
@@ -28,12 +33,24 @@ delante del código, igual que en la puerta de cierres de la Oleada 2.
 Los fragmentos del Planner (`docs/wave2_backlog/*.json`) tienen además su propio esquema,
 `docs/wave2_backlog/schema.json`: fija el contrato de `AGENTS.md` §5 y las relaciones entre
 deducciones que ningún ticket puede ver por separado (`incompatibilities` y `global_caps`,
-obligatorias aunque estén vacías). La validación reutiliza `collect_reports.validate`, el
-validador propio del repo, que no depende de `jsonschema`. Contra la `catala-metadata` congelada
-de cada ticket se comprueba además el contrato de nombres: cada `consumes[].name` tiene que ser un
-`input`/`context` de su `scope` y cada `produces[].name` un `output`, para que un Planner no
-congele `general_tax_base` donde la escala declara `general_taxable_base` y la errata no llegue
-hasta `check_contracts.py`, ya con el ticket integrado.
+obligatorias aunque estén vacías). Los fragmentos de las oleadas estatales —la 4, la 5 y la 6—
+tienen el suyo, `docs/wave_backlog_schema.json`: el mismo contrato por ticket sin las claves de la
+territorial (`ccaa`, `incompatibilities`, `global_caps`). La validación reutiliza
+`collect_reports.validate`, el validador propio del repo, que no depende de `jsonschema`. Con
+cada fragmento se comprueba además, en código, lo que un esquema de este subconjunto no puede:
+que su `wave` coincide con la del directorio que lo aloja, que en las oleadas sin cableado propio
+el SHA-256 declarado en `planner_freeze.catala_metadata_sha256` (y en el `catala_metadata_sha256`
+de cada ticket) es el de su texto congelado —la Oleada 2 lo comprueba al cablear—, y que cada
+`target_file` vive bajo `src/<área>/2026/` y cada test bajo `src/<área>/tests/`. Contra la `catala-metadata` congelada de cada ticket se comprueba también el
+contrato de nombres: cada `consumes[].name` tiene que ser un `input`/`context` de su `scope` y cada
+`produces[].name` un `output`, para que un Planner no congele `general_tax_base` donde la escala
+declara `general_taxable_base` y la errata no llegue hasta `check_contracts.py`, ya con el ticket
+integrado.
+
+Los fragmentos del Planner de la Oleada 2 pasan además por la red de seguridad del cableado
+(`check_fragment_freeze_interface`, compartida con `wire_wave2.py`): esa comprobación sí es de la
+territorial, porque su `id` lleva la sigla de la comunidad y sus ficheros viven en
+`src/ccaa/2026/<ccaa>/`.
 
 Desde la Oleada 2 hay además una puerta de cierre por ticket: **todo ticket cuyo `target_file`
 ya contiene un bloque ```` ```catala ```` con código efectivo** (un esqueleto con la
@@ -54,10 +71,12 @@ import re
 import sys
 import tomllib
 from pathlib import Path
+from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import check_boundaries  # noqa: E402  (hermano del script, no un paquete)
+import backlog_fragments  # noqa: E402  (hermano del script, no un paquete)
+import check_boundaries  # noqa: E402
 import check_legal_text  # noqa: E402
 import collect_reports  # noqa: E402
 import generate_symbol_index  # noqa: E402
@@ -65,9 +84,15 @@ import wire_wave2  # noqa: E402  (comprobación del fragmento al congelar, compa
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = ROOT / "src"
-BACKLOG_GLOB = "WAVE*_BACKLOG.json"
-WAVE2_FRAGMENTS_DIR_NAME = Path("docs") / "wave2_backlog"
-WAVE2_FRAGMENT_SCHEMA_FILE_NAME = "schema.json"
+# Dónde están los backlogs y los fragmentos lo dice `backlog_fragments`: aquí no se repite el glob.
+BACKLOG_GLOB = backlog_fragments.BACKLOG_GLOB
+WAVE2 = "2"
+WAVE2_FRAGMENT_SCHEMA_REL = Path("docs") / "wave2_backlog" / "schema.json"
+# Esquema de los fragmentos estatales (oleadas ≠ 2). Los de la Oleada 2 siguen con el suyo, que
+# exige las claves de la territorial (`ccaa`, `incompatibilities`, `global_caps`, …).
+WAVE_BACKLOG_SCHEMA_REL = Path("docs") / "wave_backlog_schema.json"
+# Ejercicio de los módulos del backlog: `src/<área>/2026/`.
+BACKLOG_TAX_YEAR = "2026"
 
 MODULE_RE = re.compile(r"^>\s*Module\s+([A-Za-z0-9_]+)\s*$", re.MULTILINE)
 DECL_RE = re.compile(
@@ -253,17 +278,58 @@ def declared_target_files(ticket: dict) -> list[str]:
     return list(dict.fromkeys(declared))
 
 
+class Declaration(NamedTuple):
+    """Dónde se declara un módulo, un test o un `target_file`, y de qué ticket."""
+
+    ticket_id: str
+    backlog: str
+    target_file: str
+    from_bloque0: bool
+
+
+# `docs/bloque0_backlog.json` no crea módulos: enmienda el de un ticket de la Oleada 1, así que sus
+# dos tickets repiten el módulo, el `target_file` y los tests del ticket que enmiendan (lo dice su
+# `note`). Se admite esa repetición solo entre las partes de la enmienda y solo sobre el mismo
+# `target_file`; cualquier otro módulo o fichero repetido sigue siendo una colisión.
+BLOQUE0_AMENDED_TICKETS = frozenset({"W1-08"})
+
+
+def bloque0_amendment_allowed(current: Declaration, previous: Declaration) -> bool:
+    """La repetición de módulo o fichero es la enmienda documentada del bloque 0.
+
+    Las dos declaraciones tienen que ser partes de la enmienda —un ticket del bloque 0 o el
+    ticket enmendado— y declarar el mismo `target_file`: el módulo que el bloque 0 enmienda, no
+    uno nuevo.
+    """
+    parties = (current, previous)
+    if not any(one.from_bloque0 for one in parties):
+        return False
+    if not all(one.from_bloque0 or one.ticket_id in BLOQUE0_AMENDED_TICKETS for one in parties):
+        return False
+    return bool(current.target_file) and current.target_file == previous.target_file
+
+
 def check_backlogs(root: Path, errors: list[str], warnings: list[str]) -> None:
-    """Forma de todos los `docs/WAVE*_BACKLOG.json`: sin colisiones y con sus tests declarados."""
-    paths = sorted(path for path in (root / "docs").glob(BACKLOG_GLOB) if path.is_file())
+    """Forma de todo lo que declara tickets y colisiones de módulo, test y `target_file`.
+
+    Se recorren las fusiones de oleada, los fragmentos del Planner de todas las oleadas y el
+    bloque 0: un módulo, un test o un `target_file` no puede ser de dos tickets, viva cada uno
+    donde viva. La misma declaración repetida con el mismo `id` (la fusión y su fragmento) no es
+    una colisión: es el mismo ticket leído dos veces.
+    """
+    paths = backlog_fragments.ticket_source_paths(root)
     if not paths:
         errors.append(
             f"Falta docs/{BACKLOG_GLOB}: sin backlog de oleada no hay tickets que verificar"
         )
         return
 
-    seen_files: dict[str, str] = {}
-    seen_modules: dict[str, str] = {}
+    bloque0 = backlog_fragments.bloque0_path(root)
+    seen_files: dict[str, Declaration] = {}
+    seen_modules: dict[str, Declaration] = {}
+    excused: list[str] = []
+    warned_missing: set[str] = set()
+
     for path in paths:
         rel = path.relative_to(root).as_posix()
         try:
@@ -280,6 +346,13 @@ def check_backlogs(root: Path, errors: list[str], warnings: list[str]) -> None:
                 errors.append(f"{rel}: entrada de 'tickets' que no es un objeto JSON")
                 continue
             tid = str(ticket.get("id", "?"))
+            targets = declared_target_files(ticket)
+            declaration = Declaration(
+                ticket_id=tid,
+                backlog=rel,
+                target_file=targets[0] if targets else "",
+                from_bloque0=path == bloque0,
+            )
             coder = ticket.get("test_file")
             oracle = ticket.get("oracle_test_file")
             if isinstance(coder, str) and coder and coder == oracle:
@@ -289,27 +362,52 @@ def check_backlogs(root: Path, errors: list[str], warnings: list[str]) -> None:
                 )
             for declared in declared_target_files(ticket) + declared_test_files(ticket):
                 previous = seen_files.get(declared)
-                if previous is not None and previous != tid:
-                    errors.append(
-                        f"Colisión de fichero en {rel} ({tid}): {declared} ya es de {previous}"
-                    )
-                else:
-                    seen_files[declared] = tid
-            for declared in declared_test_files(ticket):
-                if not (root / declared).is_file():
-                    warnings.append(
-                        f"{rel} ({tid}): declara el fichero de tests {declared}, que aún no existe "
-                        "(el backlog puede ir por delante del código)"
-                    )
+                if previous is None:
+                    seen_files[declared] = declaration
+                elif previous.ticket_id != tid:
+                    if bloque0_amendment_allowed(declaration, previous):
+                        excused.append(f"{declared} ({previous.ticket_id} / {tid})")
+                    else:
+                        errors.append(
+                            f"Colisión de fichero en {rel} ({tid}): {declared} ya es de "
+                            f"{previous.ticket_id} ({previous.backlog})"
+                        )
+            missing = [
+                declared
+                for declared in declared_test_files(ticket)
+                if not (root / declared).is_file()
+            ]
+            if missing and tid not in warned_missing:
+                warned_missing.add(tid)
+                warnings.append(
+                    f"{rel} ({tid}): declara los ficheros de tests {', '.join(missing)}, que aún "
+                    "no existen (el backlog puede ir por delante del código)"
+                )
             module = ticket.get("module_name")
             if isinstance(module, str) and module:
                 previous = seen_modules.get(module)
-                if previous is not None and previous != tid:
-                    errors.append(
-                        f"Colisión de módulo en {rel} ({tid}): {module} ya es de {previous}"
-                    )
-                else:
-                    seen_modules[module] = tid
+                if previous is None:
+                    seen_modules[module] = declaration
+                elif previous.ticket_id != tid:
+                    if bloque0_amendment_allowed(declaration, previous):
+                        excused.append(f"módulo {module} ({previous.ticket_id} / {tid})")
+                    else:
+                        errors.append(
+                            f"Colisión de módulo en {rel} ({tid}): {module} ya es de "
+                            f"{previous.ticket_id} ({previous.backlog})"
+                        )
+
+    if excused:
+        bloque0_rel = (
+            bloque0.relative_to(root).as_posix()
+            if bloque0 is not None
+            else backlog_fragments.BLOQUE0_FILE.as_posix()
+        )
+        warnings.append(
+            f"{bloque0_rel}: {len(excused)} repeticiones de módulo y ficheros amparadas por la "
+            f"enmienda del bloque 0 (enmienda el módulo de W1-08 y no crea uno nuevo; ver su campo "
+            f"'note'): {', '.join(dict.fromkeys(excused))}"
+        )
 
 
 def metadata_scope_index(text: str) -> tuple[dict[str, dict[str, str]], dict[str, dict[str, str]]]:
@@ -466,49 +564,138 @@ def check_fragment_contract_names(
                     errors.append(problem)
 
 
-def check_wave2_fragments(root: Path, errors: list[str], warnings: list[str]) -> None:
-    """Todo fragmento del Planner de `docs/wave2_backlog/` valida contra su esquema.
+def fragment_schema_rel(wave: str) -> Path:
+    """Esquema del fragmento: el de la Oleada 2 es el de la territorial, el resto el estatal."""
+    return WAVE2_FRAGMENT_SCHEMA_REL if wave == WAVE2 else WAVE_BACKLOG_SCHEMA_REL
 
-    `schema.json` fija el contrato de `AGENTS.md` §5 —la spec congelada, los tickets y sus
-    salidas— y las relaciones entre deducciones que ningún ticket ve por separado:
-    `incompatibilities` y `global_caps` son obligatorias, aunque estén vacías, porque el
-    cierre de la comunidad (art. 77.1.b LIRPF) suma todas las deducciones del fragmento. Un
-    fragmento que no las declara deja al Integrador sumando dos incompatibles.
+
+def load_fragment_schema(
+    root: Path, schema_rel: Path, errors: list[str], cache: dict[Path, dict | None]
+) -> dict | None:
+    """Esquema del fragmento ya cargado; si falta o no es JSON, un solo ERROR por esquema."""
+    if schema_rel in cache:
+        return cache[schema_rel]
+    cache[schema_rel] = None
+    rel = schema_rel.as_posix()
+    path = root / schema_rel
+    if not path.is_file():
+        errors.append(
+            f"falta {rel}: sin el esquema del fragmento no se puede validar ningún fragmento "
+            "del Planner que lo use"
+        )
+        return None
+    try:
+        schema = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        errors.append(f"{rel} no es JSON válido: {exc}")
+        return None
+    if not isinstance(schema, dict):
+        errors.append(f"{rel} no es un objeto JSON: un esquema declara sus claves")
+        return None
+    cache[schema_rel] = schema
+    return schema
+
+
+def fragment_wave_problems(fragment: dict, path: Path) -> list[str]:
+    """La oleada que declara el fragmento es la de su directorio (`wave4_backlog` → 4)."""
+    declared = str(fragment.get("wave") if fragment.get("wave") is not None else "")
+    directory = backlog_fragments.wave_of_dir(path)
+    if declared == directory:
+        return []
+    return [
+        f"'wave' declara '{declared}' y el fragmento vive en '{path.parent.name}', que es la "
+        f"oleada '{directory}': el esquema que lo valida y la cola que lo recorre salen del "
+        "directorio, así que la oleada declarada tiene que coincidir"
+    ]
+
+
+def frozen_sha_problem(label: str, metadata: object, declared: object) -> str | None:
+    """La huella declarada de una spec congelada es el SHA-256 de su texto."""
+    if not isinstance(metadata, str) or not metadata.strip() or not isinstance(declared, str):
+        return None
+    actual = backlog_fragments.digest(metadata)
+    if declared == actual:
+        return None
+    return (
+        f"{label}: 'catala_metadata_sha256' declara {declared} y el SHA-256 de su texto congelado "
+        f"es {actual}: vuelve a congelarla con el Planner"
+    )
+
+
+def fragment_freeze_sha_problems(fragment: dict) -> list[str]:
+    """Huella de la spec del fragmento y la de cada ticket que la congela por su cuenta."""
+    problems: list[str] = []
+    freeze = fragment.get("planner_freeze")
+    if isinstance(freeze, dict):
+        problem = frozen_sha_problem(
+            "'planner_freeze'", freeze.get("catala_metadata"), freeze.get("catala_metadata_sha256")
+        )
+        if problem is not None:
+            problems.append(problem)
+    for ticket in fragment.get("tickets") or []:
+        if not isinstance(ticket, dict) or "catala_metadata" not in ticket:
+            continue
+        problem = frozen_sha_problem(
+            f"({ticket.get('id') or '?'})",
+            ticket.get("catala_metadata"),
+            ticket.get("catala_metadata_sha256"),
+        )
+        if problem is not None:
+            problems.append(problem)
+    return problems
+
+
+def ticket_file_problems(ticket: dict) -> list[str]:
+    """`target_file` bajo `src/<área>/2026/` y los tests del ticket bajo `src/<área>/tests/`.
+
+    El área de los tests es la del módulo: un test de `src/lis/tests/` no prueba un módulo de
+    `src/ccaa/`, y `clerk.toml` solo recoge los tests del directorio de su target.
+    """
+    target = str(ticket.get("target_file") or "").strip()
+    if not target:
+        return []
+    parts = Path(target).parts
+    if len(parts) < 4 or parts[0] != "src" or parts[2] != BACKLOG_TAX_YEAR:
+        return [
+            f"`target_file` '{target}' no vive bajo src/<área>/{BACKLOG_TAX_YEAR}/: el módulo de "
+            "un ticket se declara en el directorio de su área y de su ejercicio"
+        ]
+    tests_dir = backlog_fragments.tests_dir_for(target)
+    return [
+        f"declara el fichero de tests '{declared}' fuera de {tests_dir}: los tests del ticket "
+        f"viven en el directorio de tests del área de su módulo"
+        for declared in declared_test_files(ticket)
+        if not declared.startswith(tests_dir)
+    ]
+
+
+def check_planner_fragments(root: Path, errors: list[str], warnings: list[str]) -> None:
+    """Todo fragmento del Planner valida contra su esquema y su spec congelada es coherente.
+
+    Los fragmentos de la Oleada 2 validan contra `docs/wave2_backlog/schema.json`, que fija el
+    contrato de `AGENTS.md` §5 —la spec congelada, los tickets y sus salidas— y las relaciones
+    entre deducciones que ningún ticket ve por separado: `incompatibilities` y `global_caps` son
+    obligatorias, aunque estén vacías, porque el cierre de la comunidad (art. 77.1.b LIRPF) suma
+    todas las deducciones del fragmento. Los de las oleadas estatales (4, 5, 6) validan contra
+    `docs/wave_backlog_schema.json`, el mismo contrato por ticket sin las claves de la
+    territorial.
 
     Se reutiliza `collect_reports.validate` en lugar de duplicar un validador: el repo no
-    depende de `jsonschema`. El propio `schema.json` no se valida contra sí mismo.
-
-    Además del esquema se comprueba el contrato de nombres de cada ticket contra su
-    `catala-metadata` congelada (`check_fragment_contract_names`): un `consumes` que cita un
-    nombre que el scope no declara se ve aquí, al congelar, y no con el ticket ya integrado.
+    depende de `jsonschema`. Ni `schema.json` ni `wave_backlog_schema.json` se validan contra sí
+    mismos. Además del esquema se comprueba, en código, lo que este subconjunto no alcanza: la
+    oleada declarada frente a la del directorio, los directorios de cada `target_file` y de sus
+    tests y —en las oleadas sin cableado propio— el SHA-256 de la spec congelada del fragmento y
+    de cada ticket que la congela por su cuenta. Y el contrato de nombres de cada ticket contra su `catala-metadata` congelada
+    (`check_fragment_contract_names`): un `consumes` que cita un nombre que el scope no declara se
+    ve aquí, al congelar, y no con el ticket ya integrado. La red de seguridad del cableado
+    (`check_fragment_freeze_interface`) se queda en la Oleada 2: su `id` y sus ficheros son los de
+    la territorial.
     """
-    directory = root / WAVE2_FRAGMENTS_DIR_NAME
-    fragments = (
-        sorted(
-            path
-            for path in directory.glob("*.json")
-            if path.is_file() and path.name != WAVE2_FRAGMENT_SCHEMA_FILE_NAME
-        )
-        if directory.is_dir()
-        else []
-    )
+    fragments = backlog_fragments.fragment_paths(root)
     if not fragments:
         return
 
-    schema_rel = (WAVE2_FRAGMENTS_DIR_NAME / WAVE2_FRAGMENT_SCHEMA_FILE_NAME).as_posix()
-    schema_path = root / schema_rel
-    if not schema_path.is_file():
-        errors.append(
-            f"falta {schema_rel}: sin el esquema del fragmento no se puede validar ningún "
-            f"fragmento del Planner de la Oleada 2"
-        )
-        return
-    try:
-        schema = json.loads(schema_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        errors.append(f"{schema_rel} no es JSON válido: {exc}")
-        return
-
+    schemas: dict[Path, dict | None] = {}
     for path in fragments:
         rel = path.relative_to(root).as_posix()
         try:
@@ -516,10 +703,28 @@ def check_wave2_fragments(root: Path, errors: list[str], warnings: list[str]) ->
         except json.JSONDecodeError as exc:
             errors.append(f"{rel} no es JSON válido: {exc}")
             continue
-        errors.extend(f"{rel}: {issue}" for issue in collect_reports.validate(fragment, schema))
-        if isinstance(fragment, dict):
-            check_fragment_contract_names(rel, fragment, errors, warnings)
+        if not isinstance(fragment, dict):
+            errors.append(f"{rel} no es un objeto JSON: un fragmento del Planner declara sus claves")
+            continue
+
+        wave = backlog_fragments.fragment_wave(fragment, path)
+        schema = load_fragment_schema(root, fragment_schema_rel(wave), errors, schemas)
+        if schema is not None:
+            errors.extend(f"{rel}: {issue}" for issue in collect_reports.validate(fragment, schema))
+        errors.extend(f"{rel}: {problem}" for problem in fragment_wave_problems(fragment, path))
+        for ticket in fragment.get("tickets") or []:
+            if not isinstance(ticket, dict):
+                continue
+            where = f"{rel} ({ticket.get('id') or '?'})"
+            errors.extend(f"{where}: {problem}" for problem in ticket_file_problems(ticket))
+        check_fragment_contract_names(rel, fragment, errors, warnings)
+        if wave == WAVE2:
+            # La huella de la Oleada 2 la comprueba el cableado (`wire_wave2.freeze_problems`) y
+            # su red de seguridad al congelar; aquí se comprueba la de las oleadas que no tienen
+            # cableado propio, que hasta ahora no la miraba nadie.
             check_fragment_freeze_interface(rel, fragment, errors, warnings)
+        else:
+            errors.extend(f"{rel}: {problem}" for problem in fragment_freeze_sha_problems(fragment))
 
 
 def check_fragment_freeze_interface(
@@ -741,13 +946,8 @@ def implemented_target_files(root: Path, ticket: dict) -> list[str]:
 
 
 def wave_backlog_paths(root: Path) -> list[Path]:
-    """Backlogs a recorrer: la fusión de cada oleada y los fragmentos del Planner de la 2."""
-    docs = root / "docs"
-    paths = sorted(path for path in docs.glob(BACKLOG_GLOB) if path.is_file())
-    fragments = docs / "wave2_backlog"
-    if fragments.is_dir():
-        paths.extend(sorted(path for path in fragments.glob("*.json") if path.is_file()))
-    return paths
+    """Todo lo que declara tickets: las fusiones, los fragmentos de cada oleada y el bloque 0."""
+    return backlog_fragments.ticket_source_paths(root)
 
 
 def is_wave2_ticket(backlog: dict, ticket: dict) -> bool:
@@ -886,7 +1086,7 @@ def main(argv: list[str] | None = None) -> int:
     check_catala_modules_and_duplicates(errors)
     check_test_markers(ROOT, errors)
     check_backlogs(ROOT, errors, warnings)
-    check_wave2_fragments(ROOT, errors, warnings)
+    check_planner_fragments(ROOT, errors, warnings)
     if not args.skip_wave2_closures:
         check_wave2_closures(ROOT, errors, warnings)
     if not args.skip_symbol_index:
