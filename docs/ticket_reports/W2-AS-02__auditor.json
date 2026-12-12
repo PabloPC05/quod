@@ -1,0 +1,124 @@
+{
+  "ticket_id": "W2-AS-02",
+  "role": "auditor",
+  "module": "Asturias_taxpayer_and_ascendants_minimum",
+  "thresholds_verified": [
+    "65 años",
+    "75 años"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "boundary_dates",
+    "zero_divisor",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "Asturias 2 bis.1 y 2 bis.2",
+      "summary": "Los dos párrafos del art. 2 bis y los tres del art. 2 quater están copiados byte a byte del extracto fijado de `sources/ccaa/2026/asturias/BOE-A-2015-945.md:195-201` y `:223-231`: `check_legal_text.py` revisa 11 párrafos, encuentra los 5 legales idénticos y no emite ningún aviso. No hay resumen ni paráfrasis, y las dos notas `<small>` de consolidación se excluyen como en el resto de los módulos autonómicos.",
+      "adr": null
+    },
+    {
+      "article": "Asturias 2 bis.1 y 2 bis.2",
+      "summary": "Las cuantías son las del BOE —6.105, 1.265 y 1.540 euros— y el aumento de 75 años es acumulativo («se aumentará adicionalmente»): 6.105 + 1.265 + 1.540 = 8.910,00 en el tramo de 75 o más. Sustituyen a las del art. 57 LIRPF en el gravamen autonómico (art. 56.3 LIRPF), y `Minimo_personal` conserva los mínimos estatales.",
+      "adr": "003"
+    },
+    {
+      "article": "Asturias 2 quater.1 y 2 quater.2",
+      "summary": "1.265 euros por ascendiente y 1.540 más cuando es mayor de 75 (1.265 + 1.540 = 2.805,00). Los requisitos de derecho —edad o discapacidad «cualquiera que sea su edad», convivencia y rentas no superiores a 8.000 euros— no se revalidan porque así lo congela la spec (precondición del llamador); el scope solo sustituye los importes del art. 59 LIRPF. El aumento es por persona y se aplica dentro del recorrido, sin etiqueta por elemento (Catala 1.3.2 no la admite), como en `Minimo_personal` nota 8 y en `MadridAscendantsAllowance`.",
+      "adr": "003"
+    },
+    {
+      "article": "Asturias 2 bis.2 y 2 quater.2 (arts. 61.3.ª y 61.5.ª LIRPF)",
+      "summary": "«Edad superior a 65/75 años» y «mayor de 65/75 años» se aplican como `completed_age >= N` —65 y 75 años cumplidos entran en el supuesto— con `Fiscal_types.CompletedAge` y `reference_date = accrual_date`, es decir a la fecha de devengo (art. 12.2 y 61.3.ª LIRPF). El llamador aporta fechas, no edades.",
+      "adr": "002"
+    },
+    {
+      "article": "Asturias 2 bis.2",
+      "summary": "Las dos reglas que sustituyen el importe del contribuyente usan `label`/`exception` encadenadas en el orden del texto (general → 65 años → 75 años) y ninguna es hermana de otra; no hay ningún `not` en el módulo (`check_repo.py` no emite aviso de condición negativa para este fichero), así que no se silencia ningún `Conflict`.",
+      "adr": "003"
+    },
+    {
+      "article": "Arts. 61.1.ª y 61.4.ª LIRPF",
+      "summary": "El prorrateo del art. 61.1.ª es por persona (`taxpayers_sharing_minimum` de cada `Minimo_personal.Ascendant`), divide la cuantía del ascendiente con su aumento incluido y no alcanza al mínimo del contribuyente, que no se prorratea. El divisor se acota con `Integer.max of (…, 1)`, la misma precondición documentada en `Minimo_personal` nota 3, de modo que un valor fuera de contrato no divide por cero.",
+      "adr": "004"
+    },
+    {
+      "article": "Art. 61.4.ª LIRPF (ascendiente fallecido)",
+      "summary": "Por el ascendiente fallecido computa la cuantía del art. 61.4.ª —1.150 euros anuales, prorrateados por el art. 61.1.ª— y no los 1.265 del art. 2 quater ni su aumento de 1.540, porque el Decreto Legislativo 2/2014 no fija cuantía asturiana propia para el fallecimiento. La sustitución es por persona y se aplica con condición positiva explícita (`death_date != Absent`) dentro de una `exception` encadenada, no con un `not`.",
+      "adr": "004"
+    },
+    {
+      "article": "Arts. 61.1.ª y 61.4.ª LIRPF",
+      "summary": "Un solo redondeo: `amount_per_ascendant` es `internal … list of decimal`, la lista se suma con `Decimal.sum` y la conversión a `money` ocurre una vez (`$1.00 * (Decimal.sum of …)`). No hay `internal … content money` entre dos operaciones ni productos o divisiones encadenados sobre `money`, y ningún truncamiento a céntimos. Los tests discriminan las dos cadenas: 2 × (1.265 ÷ 3) da 843,33 y no 843,34, y 1.265/3 + 2.805/3 + 1.265/3 da 1.778,33.",
+      "adr": "003"
+    },
+    {
+      "article": "Spec congelada (huella 7e15f78b…)",
+      "summary": "Los dos bloques `catala-metadata` del módulo son idénticos carácter a carácter a la `catala_metadata` del backlog: SHA-256 de los bloques unidos por línea en blanco = `7e15f78b867b228fd1878c3601262ac6989ec97d29510ebcc02f4039083eeb34`. Los dos `scope`, los seis `input`/`internal` y los dos `output` son los congelados; los `produces` declaran scopes de la metadata y el ticket no declara `zero_divisor_fields`. Nada se ha recongelado por el camino.",
+      "adr": null
+    },
+    {
+      "article": "Asturias 2 bis y 2 quater (tests)",
+      "summary": "Cada umbral de edad tiene sus tres literales en los dos artículos —64, 65 y 66 años en el contribuyente y en el ascendiente, más 74, 75 y 76— y las fronteras de fecha, con el día anterior, el mismo día del aniversario, fin de mes y el 29 de febrero recortado al 28 en año no bisiesto. `empty_and_singleton_list` se prueba con `[]` y con un solo ascendiente en los dos ficheros; `zero_divisor` con divisor 0 (Coder y Oracle) y −3 (Oracle); `negative_money` con rentas literales negativas (Oracle). Todos los casos llevan el atributo exacto `#[test]` (27 y 46, uno por declaración y por aserción) y `clerk test --backend interpret` ejecuta los 73 y los pasa. El Oracle incluye `zero_divisor` y `negative_money`, que el backlog no declara: clases de la lista cerrada probadas de más, no de menos.",
+      "adr": "002"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Asturias 2 bis y 2 quater (encabezado del módulo, líneas 7-9)",
+      "summary": "El módulo identifica mal la norma de la que copia: dice «Decreto Legislativo 2/2014, de 22 de octubre, por el que se aprueba el Texto Refundido de las Leyes de Ordenación del Territorio y Urbanismo del Principado de Asturias», cuando el título fijado —`sources/ccaa/2026/asturias/BOE-A-2015-945.md`, `sources/MANIFEST.json` (`CCAA_ASTURIAS`) y `docs/wave2_backlog/asturias.json` (`source.title`)— es «Decreto Legislativo 2/2014, de 22 de octubre, por el que se aprueba el texto refundido de las disposiciones legales del Principado de Asturias en materia de tributos cedidos por el Estado». El texto refundido de ordenación del territorio y urbanismo es otro decreto legislativo. Es la única aparición de ese título en `src/`, y el módulo hermano del mismo decreto (`src/ccaa/2026/asturias/asturias_descendants_minimum.catala_en.md:8`) lo cita bien. No cambia ningún resultado ni afecta a ningún párrafo legal —los cinco están byte a byte correctos—, pero sitúa la fuente del ticket en la norma equivocada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Art. 61.3.ª y 61.4.ª LIRPF (`internal ascendant_ages`, líneas 165-170)",
+      "summary": "`ascendant_ages` —y la edad de cada elemento— se calcula siempre con `reference_date: accrual_date`, también para el ascendiente fallecido antes del devengo, mientras que `Minimo_personal` nota 4 («la edad de una persona fallecida se computa a la fecha de fallecimiento, no a la de devengo») y el módulo hermano ya auditado `madrid_taxpayer_and_ascendants_minimum.catala_en.md:136-146` usan `death_date` como referencia. En este módulo no cambia ningún importe, porque el fallecido computa por la cuantía plana de 1.150 euros del art. 61.4.ª y ninguna rama consulta su edad; el interno congelado queda, sin embargo, con un valor que no es el que la convención del repo asigna a una persona fallecida, y el compilador lo señala además como no usado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Asturias 2 bis.1 (`output regional_taxpayer_minimum`, línea 94)",
+      "summary": "El nombre congelado `regional_taxpayer_minimum` no es el término canónico de `docs/GLOSSARY.md` para «mínimo del contribuyente con las cuantías autonómicas», que es `regional_taxpayer_personal_allowance` (glosario, líneas 1116 y 1310; lo usan `Madrid_taxpayer_and_ascendants_minimum` y `Catalonia_minimum`), y no figura en el glosario ni tiene propuesta en `docs/glossary_proposals/`. No es del Coder: viene de la `catala-metadata` congelada por el Planner, con su huella, y solo se corrige recongelando (y la integración de la tanda lo consume ya con ese nombre en `AsturiasGrossTax`).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD (base de `verify-scope`: ea175803465ce9d95bf57e4e0030672e20efe8f3)",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_taxpayer_and_ascendants_minimum.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.9
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 13.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend interpret src/ccaa/tests/test_asturias_taxpayer_and_ascendants_minimum.catala_en.md src/ccaa/tests/test_asturias_taxpayer_and_ascendants_minimum_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 7.6
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok",
+      "duration_seconds": 247.4
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-02 --role auditor --base ea175803465ce9d95bf57e4e0030672e20efe8f3",
+      "status": "ok",
+      "duration_seconds": 1.0
+    }
+  ]
+}
