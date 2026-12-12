@@ -1,0 +1,134 @@
+{
+  "ticket_id": "W2-BI-24",
+  "role": "oracle",
+  "module": "Bizkaia_business_investment_deductions",
+  "thresholds_verified": [
+    "10%",
+    "15%",
+    "25%",
+    "30%",
+    "35%",
+    "40%",
+    "20%",
+    "$1,200.00",
+    "$1,800.00",
+    "$6,000.00",
+    "$9,000.00",
+    "$750.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "89.1",
+      "summary": "La deducción del apartado 1 es D = max(0, min(tipo x cash_paid_for_shares, tope)), con tipo 10 % y tope 1.200,00, y tipo 15 % con tope 1.800,00 si taxpayer_is_woman: el texto da las dos parejas en la misma frase («del 10 por 100, con un límite anual máximo de 1.200 euros y del 15 por 100, con el límite de 1.800 euros si son mujeres»), de modo que el 15 % no se suma al 10 %.",
+      "adr": "003"
+    },
+    {
+      "article": "89.3",
+      "summary": "El apartado 3 es una base distinta con sus propios topes (10 % con 6.000,00 y 15 % con 9.000,00 si son mujeres) para «las cantidades … provenientes de préstamos de Fondos constituidos por las Administraciones Públicas vascas»: financiado por esos préstamos sustituye tipo-y-tope, no acumula. Se prueba con 6.000,00 de base dando 600,00 en los dos apartados y con 60.000,00 dando 6.000,00 solo en el 3.",
+      "adr": null
+    },
+    {
+      "article": "89.1 y 89.3",
+      "summary": "Cada tope en dinero se prueba en su punto exacto traduciendo la frontera a la base: 12.000,00 al 10 % da 1.200,00; 12.000,00 al 15 % da 1.800,00; 60.000,00 al 10 % da 6.000,00; 60.000,00 al 15 % da 9.000,00; 5.000,00 al 15 % da 750,00. Los tres puntos son 11.999,90 / 12.000,00 / 12.000,10; 11.999,93 / 12.000,00 / 12.000,07; 59.999,90 / 60.000,00 / 60.000,10; 59.999,93 / 60.000,00 / 60.000,07 y 4.999,93 / 5.000,00 / 5.000,07, con los literales $u-0.01, $u y $u+0.01 presentes en el fichero.",
+      "adr": "003"
+    },
+    {
+      "article": "89, 90 y 90 bis",
+      "summary": "Un solo redondeo al céntimo más próximo con la mitad al alza sobre la cadena en decimal (ADR 003 §3.d): cinco casos discriminan el redondeo del truncamiento con un producto de medio céntimo exacto (10.000,05 x 10 % = 1.000,005 -> 1.000,01; 10.000,10 x 15 % = 1.500,015 -> 1.500,02; 100.000,00 con la exclusión al 25 % da 2.500,005 -> 2.500,01; 10.000,00 - 2.857,10 al 35 % da 2.500,015 -> 2.500,02; 1.000,10 x 15 % = 150,015 -> 150,02).",
+      "adr": "003"
+    },
+    {
+      "article": "90.3",
+      "summary": "La base es adquisición menos el valor de adquisición de las participaciones que impliquen más del 25 por 100 del capital, acotada en 0 (ADR 003 §4.1): 100.000,00 - 100.000,00 = 0,00; 100.000,00 - 99.999,99 = 0,01, que al 25 % da 0,00; 100.000,00 - 100.000,01 deja -0,01, que el suelo lleva a 0,00; 50.000,00 - 20.000,00 = 30.000,00, que al 25 % da 7.500,00 y al 40 % da 12.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "90.1 y 90.2",
+      "summary": "Los cuatro tipos de los apartados 1 y 2 se eligen con taxpayer_is_woman e innovative_or_silver_economy_company sobre la misma base: 25 % (10.000,00 -> 2.500,00), 30 % mujer (-> 3.000,00), 35 % innovadora o economía plateada (-> 3.500,00) y 40 % mujer e innovadora (-> 4.000,00). El art. 90 no fija tope propio de la deducción en su apartado 1 ni 2.",
+      "adr": null
+    },
+    {
+      "article": "90.7",
+      "summary": "El tope del 20 por 100 de la base liquidable no llega a la metadata congelada (el backlog lo sitúa en global_caps): el caso de 20.000,00 al 40 % devuelve 8.000,00 sin recorte, que es lo que la interfaz congelada promete. Queda anotado como límite de cobertura, no como divergencia con el texto.",
+      "adr": "004"
+    },
+    {
+      "article": "90 bis.1 y 90 bis.2",
+      "summary": "D = max(0, min(0,15 x amounts_paid_for_fund_units, 750,00)): 5.000,00 da exactamente 750,00 («no podrá superar la cantidad de 750 euros anuales» admite el igual), 5.000,07 da 750,0105 y el tope lo deja en 750,00, y 10.000,00 da 1.500,00 -> 750,00.",
+      "adr": null
+    },
+    {
+      "article": "89, 90 y 90 bis",
+      "summary": "Un importe negativo literal no produce una deducción negativa: ocho casos con -1.000,00, -25.000,00, -5.000,00 y -0,01 devuelven $0.00 en los tres scopes (clase negative_money). Un importe satisfecho negativo es dato fuera de dominio del llamador.",
+      "adr": "003"
+    },
+    {
+      "article": "89.4, 90.9 y 90 bis.5",
+      "summary": "Las tres deducciones son opciones que se ejercitan con la presentación de la declaración (art. 105 en los arts. 90.9 y 90 bis.5; art. 117.4 de la Norma Foral General Tributaria en el 89.4): el llamador entrega $0 en la que no se ejercite y no hay ningún label ni exception que probar en este ticket.",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "90.3",
+      "summary": "La metadata congelada recibe la exclusión del 25 por 100 ya convertida en un importe (shares_over_25_percent_of_capital), de modo que la frontera del porcentaje de capital no es observable desde el scope. Además el texto admite dos lecturas —restar del valor de adquisición solo el de las participaciones que excedan del 25 por 100, o excluir la inversión entera cuando la participación resultante supera el 25 por 100—, y este fichero prueba la primera (resta). Si la auditoría o el Planner leen la segunda, cambian todos los casos con exclusión parcial.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "90.7",
+      "summary": "El tope conjunto del 20 por 100 de la base liquidable no está en el scope: el módulo puede devolver una deducción superior al límite legal y el recorte queda entero en global_caps, sin que ninguna prueba de este fichero lo verifique. Conviene que el cierre de la comunidad (Bizkaia_settlement) lo aplique y lo pruebe.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "89.1 y 89.3",
+      "summary": "Una sola entrada de dinero (cash_paid_for_shares) cubre las dos bases del art. 89: un contribuyente que en el mismo período satisfaga cantidades propias y cantidades procedentes de préstamos de Fondos de las Administraciones Públicas vascas no se puede representar, porque la interfaz congelada elige el apartado con un booleano y aplica un único tope. Si ese supuesto es real, hacen falta dos importes o dos deducciones separadas.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "89.2 y 90.4 a 90.6",
+      "summary": "Los requisitos que condicionan las deducciones (valores no admitidos a negociación, consideración de micro, pequeña o mediana empresa, oferta en igualdad de condiciones a todos los trabajadores, 5 por 100 de participación familiar, permanencia de cinco años en el art. 89 y superior a cinco en el art. 90, forma societaria y certificación de la entidad) no llegan a la metadata congelada: ningún booleano de requisitos. El módulo aplicará la deducción a cualquier llamador que la pida; esta cobertura no se puede probar desde el scope y el llamador tiene que acreditarlos.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "90 bis.1",
+      "summary": "El art. 90 bis.1 permite la deducción tanto por la adquisición de participaciones en los Fondos como por «las cantidades que se depositen en entidades de crédito, en cuentas destinadas a la adquisición de participaciones en dichos fondos», y la metadata las junta en una sola entrada (amounts_paid_for_fund_units). La suma es correcta pero el módulo no puede distinguir los dos supuestos ni comprobar el requisito del art. 4 de la Norma Foral 02/2018, que queda en el llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "89.1.f y 90 bis.3",
+      "summary": "Los plazos de mantenimiento (cinco años en el art. 89.1.f y en el art. 90 bis.3, más de cinco años en el art. 90.4.b) traen consecuencias de ingreso con intereses de demora y la excepción de fallecimiento del art. 90 bis.3, párrafo segundo. Ninguna llega a la interfaz congelada: no hay fecha de adquisición ni de incumplimiento que probar, ni clase boundary_dates que evidenciar en este ticket.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-24 --role oracle --base 0d10a0e2",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 (recálculo independiente de los 77 casos con Decimal y redondeo mitad al alza desde la regla deducida del texto: 77 de 77, 0 divergencias)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
