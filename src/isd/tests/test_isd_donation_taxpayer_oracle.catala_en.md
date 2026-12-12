@@ -185,6 +185,9 @@ scope Test_W5ISD02_Oracle_Art4_1_No_Decrease_Recorded:
   definition result.transferred_assets_and_rights_value equals $100,000.00
   assertion result.presumption_of_lucrative_transmission = false
   assertion result.presumed_taxable_base = Absent
+  # Falta la presunción, no la donación: el donatario sigue siendo persona física y el art. 5.b)
+  # le obliga al pago de la donación declarada del art. 3.1.b).
+  assertion result.obligation_to_pay_tax = true
 ```
 
 ```catala
@@ -193,7 +196,9 @@ declaration scope Test_W5ISD02_Oracle_Art4_1_Neither:
   output result scope Isd_donation_taxpayer.IsdDonationTaxpayer
 scope Test_W5ISD02_Oracle_Art4_1_Neither:
   # Art. 4.1 sin ninguno de sus dos hechos: caso base de la conjunción, que es la donación
-  # declarada del art. 3.1.b) y no la presunta.
+  # declarada del art. 3.1.b) y no la presunta. Los hechos son los mismos que en el primer caso
+  # del art. 5, así que la obligación de pago y la clase tienen que salir iguales: es el control
+  # de que la falta de presunción no altera al contribuyente del art. 5.b).
   definition result.recipient_is_physical_person equals true
   definition result.wealth_decrease_recorded_by_administration equals false
   definition result.related_party_wealth_increase_within_prescription equals false
@@ -204,6 +209,7 @@ scope Test_W5ISD02_Oracle_Art4_1_Neither:
   assertion result.presumption_of_lucrative_transmission = false
   assertion result.presumed_taxable_base = Absent
   assertion result.taxpayer_kind = DoneeOrFavouredParty
+  assertion result.obligation_to_pay_tax = true
 ```
 
 ## 3. Artículo 4.2 — adquisición onerosa del ascendiente en nombre del menor
@@ -240,7 +246,12 @@ scope Test_W5ISD02_Oracle_Art4_2_Rebutted_By_Minor_Means:
   # Art. 4.2, excepción del propio precepto: «a menos que se pruebe la previa existencia de
   # bienes o medios suficientes del menor para realizarla y su aplicación a este fin». Probada
   # la excepción no hay presunción, no hay base presumida y la clase vuelve a la del art. 5.b);
-  # la adquisición onerosa queda como estaba, sin transmisión lucrativa que gravar.
+  # la adquisición onerosa queda como estaba, sin transmisión lucrativa que gravar. Este caso no
+  # asevera `obligation_to_pay_tax` a propósito: rebatida la presunción no hay donación a la que
+  # anudar el art. 5.b), pero la `catala-metadata` congelada no tiene ninguna entrada que afirme
+  # o niegue la existencia de la donación, así que la obligación en este vértice es una duda
+  # abierta del Planner (la del art. 4.2 rebatido, en el cierre JSON) y no un valor deducible sin
+  # inventar la interfaz.
   definition result.recipient_is_physical_person equals true
   definition result.wealth_decrease_recorded_by_administration equals false
   definition result.related_party_wealth_increase_within_prescription equals false
@@ -436,3 +447,9 @@ scope Test_W5ISD02_Oracle_Value_Zero_Without_Presumption:
   General Tributaria», que no está en `sources/`; entra ya valorado en
   `related_party_wealth_increase_within_prescription` (ADR 012 §4.5) y por eso el único caso que
   se prueba es su ausencia (caso «Outside_Prescription»).
+- **`obligation_to_pay_tax`:** se asevera en todos los casos en que los hechos describen una
+  donación o una adquisición onerosa ya calificada (persona física destinataria ⇒ obligación, por
+  el art. 5.b); se asevera `false` en los dos casos de destinatario que no es persona física. La
+  única excepción es el caso del art. 4.2 rebatido, donde los hechos excluyen la transmisión
+  lucrativa pero la interfaz congelada no permite afirmarlo: queda como duda abierta del Planner
+  en el cierre JSON, no como valor silenciado.

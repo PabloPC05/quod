@@ -80,6 +80,12 @@
       "summary": "Riesgo de divergencia con el Coder en el signo del valor transmitido: si el módulo acota el importe a $0 por la regla del suelo de las deducciones, los casos `Value_Negative` fallarán. La lectura que sostiene este fichero es ADR 003 §4.1 (no se acota donde la ley no lo dice), porque la presunción no es una deducción; el contraste queda para la auditoría en streaming.",
       "severity": "media",
       "needs_adr": false
+    },
+    {
+      "article": "ISD 4.2 y 5.b)",
+      "summary": "Cuando se prueba la excepción del art. 4.2 («bienes o medios suficientes del menor [...] y su aplicación a este fin») no hay transmisión lucrativa y el art. 5.b) no tiene donatario al que obligar, así que la obligación de pago debería ser falsa; pero la `catala-metadata` congelada no tiene ninguna entrada que afirme o niegue la existencia de la donación, de modo que `obligation_to_pay_tax` no se puede derivar en ese vértice sin decidir antes si la falta de presunción equivale a falta de donación. Este fichero no asevera la obligación en el caso «Rebutted_By_Minor_Means» y lo deja señalado aquí: falta que el Planner o un ADR fijen la lectura.",
+      "severity": "media",
+      "needs_adr": false
     }
   ],
   "checks_run": [
@@ -91,7 +97,7 @@
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.68
+      "duration_seconds": 0.8
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-02 --role oracle",
@@ -99,9 +105,14 @@
       "duration_seconds": null
     },
     {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 85.0
+    },
+    {
       "command": "python3 scripts/collect_reports.py --strict",
       "status": "ok",
-      "duration_seconds": 1.35
+      "duration_seconds": 0.3
     }
   ]
 }
