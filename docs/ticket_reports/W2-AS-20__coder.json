@@ -51,6 +51,12 @@
   ],
   "open_doubts": [
     {
+      "article": "77.2 y 50 % del art. 77.1.a)",
+      "summary": "Puerta de fronteras de la tanda en rojo por un ticket ajeno: `python3 scripts/check_boundaries.py` sale con código 1 y su único error es `docs/WAVE2_BACKLOG.json:W2-LR-15: sin evidencia de las clases de entrada empty_and_singleton_list`, con el resumen «175/175 tickets con las tres fronteras cubiertas, 212/213 tickets con sus clases de entrada cubiertas»; `check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures` reproduce ese mismo error como único contenido de «ERRORES DE VERIFICACIÓN EN QUOD». Ninguno de los dos nombra a W2-AS-20: sus tres clases están cubiertas (`-$1,000.00` y `-$500.00`, bases a `$0.00` y lista `[]` con `[$300.00]`) y `scripts/check_boundaries.py` aplicado a este ticket devuelve `True` sin errores ni avisos. La causa es de W2-LR-15 y no se puede arreglar desde aquí (AGENTS.md §5.8 y `verify-scope --role coder` acotan mis cambios a mi módulo, mi test y este cierre): su módulo `LaRioja_rural_and_disability_works_deductions` no declara ninguna entrada `list of`, así que la clase `empty_and_singleton_list` que congela el Planner es inalcanzable en su fichero de tests, mientras que su fichero del Oracle sí contiene `[]` y la comprobación por ticket de `cross_check_wave2.py` —que suma `test_file` y `oracle_test_file`— da verde. Las tres salidas posibles son del Planner o del Integrador: declarar `test_files` con el fichero del Oracle en `docs/wave2_backlog/la_rioja.json`, retirar `empty_and_singleton_list` de ese ticket, o hacer que `scripts/check_boundaries.py` lea también `oracle_test_file` como ya hace `boundary_gaps`. El cruce ciego de W2-AS-20 no está en rojo: el verificador solo llega a la puerta de fronteras cuando el cruce de las dos ramas ya dio verde.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
       "article": "56.3 y arts. 2 bis a 2 quinquies",
       "summary": "Las dos interfaces congeladas no encajan entre sí: W2-AS-20 recibe el mínimo autonómico sumado y `Asturias_scale.AsturiasGrossTax` (W2-AS-01) lo recibe descompuesto en los cuatro conceptos. El cierre lo puentea con el total en el mínimo del contribuyente y $0 en los otros tres, lo que deja las cuatro salidas idénticas, pero alinear las dos specs —los cuatro mínimos como entradas del cierre— es un cambio de spec del Planner; hasta entonces el puente queda documentado y probado (la suma se conserva al céntimo porque el sub-scope solo usa la suma).",
       "severity": "media",
@@ -71,29 +77,14 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_tax_liability.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 116.69
-    },
-    {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_asturias_tax_liability.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 108.0
+      "duration_seconds": 171.85
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_tax_liability.catala_en.md",
       "status": "ok",
-      "duration_seconds": 1.25
-    },
-    {
-      "command": "python3 scripts/check_contracts.py",
-      "status": "ok",
-      "duration_seconds": 1.11
-    },
-    {
-      "command": "python3 scripts/check_boundaries.py",
-      "status": "ok",
-      "duration_seconds": 0.76
+      "duration_seconds": 0.6
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-20 --role coder",
@@ -101,9 +92,9 @@
       "duration_seconds": 0.15
     },
     {
-      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "command": "python3 -c \"import json,sys;sys.path.insert(0,'scripts');import check_boundaries as cb;from pathlib import Path;t=[x for x in json.load(open('docs/wave2_backlog/asturias.json'))['tickets'] if x['id']=='W2-AS-20'][0];e=[];w=[];print(cb.check_edge_classes(t,'W2-AS-20',Path('.'),e,w),e,w)\"",
       "status": "ok",
-      "duration_seconds": 3.4
+      "duration_seconds": 0.2
     }
   ]
 }
