@@ -1,0 +1,136 @@
+{
+  "ticket_id": "W2-AS-11",
+  "role": "auditor",
+  "module": "Asturias_school_materials_deduction",
+  "thresholds_verified": [
+    "$26,000.00",
+    "$37,000.00",
+    "$6,500.00",
+    "$10,000.00",
+    "$12,000.00",
+    "$20,000.00",
+    "$50.00",
+    "$37.50",
+    "$25.00",
+    "$100.00",
+    "$75.00",
+    "$150.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "14 ter.1",
+      "summary": "Los 33 párrafos del bloque legal del módulo son idénticos byte a byte a sources/ccaa/2026/asturias/BOE-A-2015-945.md líneas 459-491, incluidos los espacios finos U+2002 de las seis viñetas de las letras a) y b); check_legal_text.py da 0 avisos. La única decoración añadida es el marcador de lista «- » de las tres notas de consolidación, convención que usan otros módulos fusionados (p. ej. src/lirpf/2026/state_deductions.catala_en.md).",
+      "adr": null
+    },
+    {
+      "article": "14 ter.1.a) y 14 ter.1.b)",
+      "summary": "La tabla de topes se elige por filing_mode y se cierra con «<=» sobre money: letra a) conjuntas (12.000/20.000/37.000 → 100/75/50) y letra b) individuales (6.500/10.000/26.000 → 50/37,50/25), sin extrapolar un par al otro. Probado en u-0,01, u y u+0,01 en los seis umbrales de tramo y en los seis topes.",
+      "adr": "003"
+    },
+    {
+      "article": "14 ter.2",
+      "summary": "El umbral de acceso se mide sobre la suma de la base imponible general y de la del ahorro, que es la magnitud que nombra el propio precepto, con «<=» porque el texto dice «no resulte superior»; 26.000,00 en individual y 37.000,00 en conjunta conservan el derecho y el céntimo siguiente lo retira por completo, sin dejar el tramo inferior. Casos de frontera en los dos ficheros y en la variante de bases repartidas.",
+      "adr": "003"
+    },
+    {
+      "article": "14 ter.1.c)",
+      "summary": "La letra c) es el límite de la unidad con título de familia numerosa —150,00 en conjunta y 75,00 en individual— y no un recorte acumulable al cuadro; el alcance «por cada hijo» lo confirma el Manual de Renta 2025 de la AEAT, que la spec congelada cita y que he comprobado en su página de la deducción («Los importes máximos de 150 euros y 75 euros están referidos a cada uno de los hijos que originen el derecho a la deducción»). El apartado 2 sigue rigiendo también aquí.",
+      "adr": null
+    },
+    {
+      "article": "14 ter.4 y 14 ter.3",
+      "summary": "El orden literal es tope por descendiente, minoración de la beca de ese descendiente, suma y solo después reparto «por partes iguales» del importe ya acotado: se acota primero y se prorratea después, y el prorrateo no toca el límite. Los casos Beca_Por_Descendiente (100,00 y no 50,00) y Sharing_Three_Cap_First_33_33 (33,33 y no 100,00) discriminan las lecturas contrarias.",
+      "adr": "007"
+    },
+    {
+      "article": "14 ter.3",
+      "summary": "El divisor se blinda con Integer.max of (n, 1) y la fracción de reparto se acota en [0, 1] con Decimal.min/Decimal.max, de modo que 0, -2 o una lista vacía no producen división por cero ni elevan la deducción; sharing_share es decimal y no hay ningún money intermedio.",
+      "adr": "003"
+    },
+    {
+      "article": "14 ter.1, 14 ter.3 y 14 ter.4",
+      "summary": "Toda la cadena —min(gasto, tope) por descendiente, resta de la beca, suma de los descendientes y prorrateo— se arrastra en decimal y se convierte a money una sola vez en el cierre con `$1.00 * (…)`: no hay producto ni división encadenados sobre money ni ningún `internal … content money`. El redondeo final es al céntimo más próximo con la mitad al alza, que es la regla del ADR 003 §3.d (0,005 → 0,01 en Sharing_Half_Cent_Half_Up_0_01); el truncamiento del ADR 003 §3.e solo alcanza al art. 80.2 LIRPF y no a este precepto.",
+      "adr": "003"
+    },
+    {
+      "article": "14 ter.1 y 14 ter.4",
+      "summary": "Cada sumando se acota en 0,00 por separado y el total vuelve a acotarse en $0, con lo que un gasto negativo o una beca superior a la deducción aportan cero en vez de restar de los demás descendientes; probado en $0 y $0,01 y con gastos y bases negativas.",
+      "adr": "003"
+    },
+    {
+      "article": "14 ter.2",
+      "summary": "La concesión es una regla base de importe cero con excepción positiva bajo `income_limit_met` y no aparece ningún `not` en `under condition`: no hay condición negativa que silencie un Conflict ni excepciones hermanas, y check_repo.py no avisa de este módulo. El precepto tampoco tiene dos supuestos que puedan concurrir, porque a) y b) se reparten por modalidad y c) no compite con el cuadro.",
+      "adr": null
+    },
+    {
+      "article": "14 ter.1.c)",
+      "summary": "El art. 14 ter no computa edades ni plazos, así que no procede CompletedAge, reference_date ni la clase boundary_dates: la única referencia temporal es «a fecha de devengo del impuesto» y llega resuelta como hecho del llamador en large_family_title, tal como documenta el contrato congelado.",
+      "adr": "003"
+    },
+    {
+      "article": "14 ter",
+      "summary": "La catala-metadata del módulo es idéntica byte a byte a la del backlog (docs/wave2_backlog/asturias.json, ticket W2-AS-11) y su SHA-256 es b9a88af33cfb718d7ce18062dfc3e141ade8a65819ccb448717944033cce9760: ningún input, output, internal ni sub-scope se ha tocado, y el único scope producido está declarado en produces.",
+      "adr": null
+    },
+    {
+      "article": "14 ter",
+      "summary": "Los 150 casos (58 del Coder y 92 del Oracle) llevan el atributo exacto `#[test]` dentro de bloque catala y pasan en clerk test con el backend interpret. He recalculado los 150 esperados por separado desde el BOE —tabla por modalidad, acotado por descendiente, beca por descendiente, suelo en 0 y un solo redondeo mitad al alza— y los 150 coinciden con lo asertado, así que los valores del Oracle no dependen de la salida del módulo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 ter.1.a) y 14 ter.1.b)",
+      "summary": "La cita que el fichero del Oracle presenta como literal en src/ccaa/tests/test_asturias_school_materials_deduction_oracle.catala_en.md:26,28,30,34,36,38 no es byte a byte la del BOE: escribe U+0020 tras la raya, donde sources/ccaa/2026/asturias/BOE-A-2015-945.md:465 (y sus cinco líneas hermanas) trae U+2013 U+2002 («– Hasta 12 000,00 euros: 100 euros por descendiente.»). Es una diferencia de espaciado en un fichero de tests, que check_legal_text.py excluye por diseño, no altera ninguna cifra esperada y no afecta al módulo, pero la sección se rotula «cita literal» y no lo es; basta con reponer el espacio fino o quitar la afirmación de literalidad.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_school_materials_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.85
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 4.18
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 25.93
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 3.46
+    },
+    {
+      "command": "python3 scripts/wire_wave2.py --check asturias",
+      "status": "ok",
+      "duration_seconds": 0.96
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_school_materials_deduction.catala_en.md src/ccaa/tests/test_asturias_school_materials_deduction_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 20.59
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-11 --role auditor --base 34b57138ef52ae34570fdb36c1e3cf05740168b5",
+      "status": "ok",
+      "duration_seconds": 0.8
+    }
+  ]
+}
