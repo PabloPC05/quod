@@ -17,6 +17,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -919,3 +920,20 @@ class ClerkErrorsTest(unittest.TestCase):
             '- src/a.catala_en.md:35.12-39: Variable name "x" already used\n'
             '- src/b.catala_en.md:40.34-56: Unknown type "T": no declaration',
         )
+
+
+class PlannerPromptTest(unittest.TestCase):
+    """El prompt del Planner lleva el encargo (`brief`) y el feedback de los reintentos."""
+
+    def test_brief_y_feedback(self) -> None:
+        task = ws.Task(id="R-la_rioja:planner", role="planner", ccaa="la_rioja", phase=ws.REFREEZE_PHASE,
+                       brief="Recongela W2-LR-13 (ADR 009 §6).", feedback="- f.md:1.1: Unknown type")
+        with mock.patch.object(ws.orchestrate_wave2, "build_planner_prompt", return_value="BASE"), \
+             mock.patch.object(ws, "known_ccaa", return_value={"la_rioja"}):
+            prompt = ws.build_prompt(Path("."), task, None)
+        self.assertIn("ADR 009 §6", prompt)
+        self.assertIn("Unknown type", prompt)
+
+    def test_recongelado_no_expande(self) -> None:
+        task = ws.Task(id="R-la_rioja:planner", role="planner", ccaa="la_rioja", phase=ws.REFREEZE_PHASE)
+        self.assertEqual(ws.expand_planner(Path("/nonexistent"), task, [], "main"), [])

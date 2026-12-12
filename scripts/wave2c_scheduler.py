@@ -840,7 +840,18 @@ def build_prompt(root: Path, task: Task, worktree: Path | None) -> str:
                 "forales): el Planner no se puede lanzar"
             )
         body = orchestrate_wave2.build_planner_prompt(root, task.ccaa)
-        return body + task_footer(task, worktree)
+        prompt = body + task_footer(task, worktree)
+        if task.brief.strip():
+            prompt += (
+                "\n## Encargo de Opus: recongelado acotado\n\n"
+                "El fragmento ya existe y está congelado. **Solo** enmiendas los tickets que cita este "
+                "encargo (su `catala-metadata`, su `catala_metadata_sha256` y lo que dependa de ellos: "
+                "`consumes`, `produces`, umbrales, `edge_classes`); el resto del fragmento queda byte a "
+                "byte como está.\n\n" + task.brief + "\n"
+            )
+        if task.feedback:
+            prompt += "\n## Reintento: lo que falló en la verificación\n\n" + task.feedback
+        return prompt
     ticket, backlog = find_ticket(root, task.ticket)
     if task.role == "coder":
         body = orchestrate_wave2.build_coder_prompt(root, ticket, backlog)
@@ -1301,6 +1312,8 @@ def expand_planner(root: Path, planner: Task, existing: Sequence[Task], base: st
     que ser disjunto entre todas las tareas; ninguna puede tocar `clerk.toml` ni los índices.
     """
     ccaa = planner.ccaa
+    if planner.phase == REFREEZE_PHASE:
+        return []  # recongelado acotado: sus tareas de Coder/Oracle/auditor las crea Opus a mano
     if ccaa in FOREIGN_CCAA:
         raise ValueError(foreign_reason(planner))
     path = root / "docs" / "wave2_backlog" / f"{ccaa}.json"
@@ -1388,6 +1401,8 @@ def clerk_errors(text: str, limit: int = CLERK_ERROR_LIMIT) -> str:
 
     return wire_wave2.clerk_errors(text, limit)
 
+
+REFREEZE_PHASE = "REFREEZE"  # Planner que solo enmienda tickets ya congelados: no expande a F1
 
 AGENT_COMMANDS = frozenset({"vibe-acp", "vibe", "claude", "codex"})
 
