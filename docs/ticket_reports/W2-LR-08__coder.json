@@ -38,8 +38,13 @@
     },
     {
       "article": "La Rioja 32.13",
-      "summary": "El reparto entre titulares de la factura y entre cónyuges en gananciales alcanza a la vez al importe y al límite de 50,00 euros por vehículo, así que la fracción multiplica el mínimo ya formado y se lleva en `decimal` hasta la conversión única. La fracción se acota en `[0, 1]` y los dos divisores se acotan a 1 con `Integer.max` antes de dividir.",
+      "summary": "El reparto entre titulares de la factura y entre cónyuges en gananciales alcanza a la vez al importe y al límite de 50,00 euros por vehículo, así que la fracción multiplica el mínimo ya formado y se lleva en `decimal` hasta la conversión única. La fracción se acota en `[0, 1]`.",
       "adr": "003"
+    },
+    {
+      "article": "La Rioja 32.13",
+      "summary": "`invoice_holders` y `taxpayers_sharing_deduction` describen el mismo reparto entre las mismas personas y no se multiplican: la fracción es `1 ÷ max(titulares; declarantes; 1)`, con el divisor acotado a 1 con `Decimal.max` antes de dividir. Caso de control del ADR 009 §5: bicicleta de 400,00 euros, límite de 50,00 y dos cónyuges en gananciales que son a la vez los dos titulares de la factura dan 25,00 euros por cónyuge y no 12,50.",
+      "adr": "009"
     },
     {
       "article": "La Rioja 32.13",
@@ -64,32 +69,32 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_larioja_vehicle_deductions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 226.0
+      "duration_seconds": 119.75
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.24
+      "duration_seconds": 0.33
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 0.83
+      "duration_seconds": 4.66
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.16
+      "duration_seconds": 0.63
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.15
+      "duration_seconds": 0.41
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-08 --role coder --base feat/wave2b-luffy",
       "status": "ok",
-      "duration_seconds": 0.34
+      "duration_seconds": 0.17
     }
   ]
 }

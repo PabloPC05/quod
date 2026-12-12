@@ -92,9 +92,11 @@ aquí:
 4. **El reparto del art. 32.13 alcanza al importe y al límite del vehículo a la vez.** El texto
    prorratea «el importe satisfecho y el límite máximo de deducción por vehículo», así que la
    fracción multiplica el mínimo ya formado —`min(15 % × importe; 50,00)`— y se lleva en `decimal`
-   hasta la conversión única a `money` (ADR 003 §3.d.1). La fracción se acota en `[0, 1]` y sus dos
-   divisores se acotan a 1 antes de dividir, porque titulares y declarantes son una precondición
-   del llamador y un cero o un negativo no pueden llegar al denominador (ADR 003 §3.e.2 y §4.4).
+   hasta la conversión única a `money` (ADR 003 §3.d.1). Titulares de la factura y declarantes que
+   comparten la deducción son el mismo reparto entre las mismas personas, así que no se acumulan:
+   la fracción es `1 ÷ max(titulares; declarantes; 1)` (ADR 009 §5), se acota en `[0, 1]` y el
+   divisor se acota a 1, porque las dos entradas son una precondición del llamador y un cero o un
+   negativo no pueden llegar al denominador (ADR 003 §3.e.2 y §4.4).
 5. **El tope de dos vehículos por unidad familiar no es un tope de la declaración.** El art. 32.13
    lo fija para la unidad familiar, no para la autoliquidación, así que la lista de bicicletas
    llega con las dos como máximo por cuenta del llamador y el *scope* no recorta la lista.
@@ -246,10 +248,12 @@ scope LaRiojaBicycleDeduction:
   # cónyuges en gananciales que presenten declaraciones individuales. El reparto alcanza al importe
   # y al límite a la vez, así que la fracción multiplica el mínimo ya formado —`min(15 % ×
   # importe; 50,00)`— y todo se arrastra en `decimal` hasta la conversión única a `money` (ADR 003
-  # §3.d.1; decisión 4). La fracción se lleva a `[0, 1]` y los dos divisores se acotan a 1, porque
-  # titulares y declarantes son una precondición del llamador y un cero o un negativo no pueden
-  # llegar al denominador (ADR 003 §3.e.2 y §4.4). Un importe negativo está fuera de dominio: el
-  # sumando se acota en cero (ADR 003 §4.1).
+  # §3.d.1; decisión 4). `invoice_holders` y `taxpayers_sharing_deduction` describen el mismo
+  # reparto entre las mismas personas, así que no se multiplican: la fracción es `1 ÷
+  # max(titulares; declarantes; 1)` (ADR 009 §5). Se acota en `[0, 1]` y el divisor se acota a 1,
+  # porque titulares y declarantes son una precondición del llamador y un cero o un negativo no
+  # pueden llegar al denominador (ADR 003 §3.e.2 y §4.4). Un importe negativo está fuera de
+  # dominio: el sumando se acota en cero (ADR 003 §4.1).
   definition bicycle_amounts equals
     map each bicycle among bicycles to
       (Decimal.max of 0.0,
@@ -258,8 +262,9 @@ scope LaRiojaBicycleDeduction:
              50.00))
          * (Decimal.max of 0.00,
             (Decimal.min of 1.00,
-              (1.0 / ((decimal of (Integer.max of (invoice_holders, 1)))
-                      * (decimal of (Integer.max of (taxpayers_sharing_deduction, 1)))))))))
+              (1.0 / (Decimal.max of 1.0,
+                 (Decimal.max of ((decimal of invoice_holders),
+                    (decimal of taxpayers_sharing_deduction)))))))))
 
   # Art. 32.13: sin bicicletas adquiridas y justificadas con factura no hay deducción. Es la regla
   # general del `scope`; el derecho entra como su única `exception`, con condición positiva

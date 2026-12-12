@@ -22,16 +22,17 @@ sola conversión a `money` por declaración (ADR 003 §3.d.1):
   la declaración computa algún vehículo de las letras a) a h) y 225,00 euros si todos son del
   apartado i), y donde no computan los vehículos de más de 50.000,00 euros ni, con la deducción
   estatal vigente, los de las categorías que la disposición adicional tercera exceptúa.
-- art. 32.13: `Σ min(15 % × importe; 50,00) × (1 ÷ (titulares × declarantes))`, con la fracción
-  acotada en `[0, 1]`.
+- art. 32.13: `Σ min(15 % × importe; 50,00) × (1 ÷ max(titulares; declarantes; 1))`, con la
+  fracción acotada en `[0, 1]`. Los dos repartos del artículo son el mismo reparto entre las mismas
+  personas y no se multiplican (ADR 009 §5).
 
 Las tres clases de entrada del ticket se cubren así:
 
 - `negative_money`: un importe de adquisición negativo en cada uno de los dos *scope*. Es un dato
   fuera de dominio del llamador: el sumando se acota en cero y no resta de ningún otro vehículo
   (ADR 003 §4.1).
-- `zero_divisor`: `invoice_holders` y `taxpayers_sharing_deduction` valen 0 por separado, fuera de
-  la precondición «>= 1» de la spec congelada. Los dos divisores se acotan a 1 antes de dividir y
+- `zero_divisor`: `invoice_holders` y `taxpayers_sharing_deduction` valen 0 por separado y a la vez,
+  fuera de la precondición «>= 1» de la spec congelada. El divisor se acota a 1 antes de dividir y
   el límite entero recae sobre el contribuyente en lugar de llevar el cero al denominador (ADR 003
   §3.e.2 y §4.4).
 - `empty_and_singleton_list`: la lista vacía y la lista de un solo elemento en los dos *scope*.
@@ -479,19 +480,39 @@ scope Test_W2LR08_3213_Prorrateo_Entre_Dos_Conyuges:
 
 ```catala
 #[test]
-declaration scope Test_W2LR08_3213_Prorrateo_De_Dos_Titulares_Y_Dos_Conyuges:
+declaration scope Test_W2LR08_3213_Prorrateo_Unico_Entre_Dos_Conyuges:
   output result scope LaRioja_vehicle_deductions.LaRiojaBicycleDeduction
 
-scope Test_W2LR08_3213_Prorrateo_De_Dos_Titulares_Y_Dos_Conyuges:
-  # Los dos repartos se acumulan sobre el límite ya formado: 50,00 euros entre cuatro partes dan
-  # 12,50 euros (ADR 003 §3.e.2).
+scope Test_W2LR08_3213_Prorrateo_Unico_Entre_Dos_Conyuges:
+  # Caso de control del ADR 009 §5: bicicleta de 400,00 euros con el límite de 50,00 y dos cónyuges
+  # en gananciales que son a la vez los dos titulares de la factura y los dos declarantes. Los dos
+  # campos describen el mismo reparto entre las mismas personas y no se multiplican: la fracción es
+  # `1 ÷ max(2; 2; 1)` y la deducción es 25,00 euros por cónyuge (no 12,50).
   definition result.bicycles equals
     [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase {
        -- acquisition_amount: $400.00
      }]
   definition result.invoice_holders equals 2
   definition result.taxpayers_sharing_deduction equals 2
-  assertion result.bicycle_deduction = $12.50
+  assertion result.bicycle_deduction = $25.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2LR08_3213_Prorrateo_El_Mayor_De_Los_Dos_Manda:
+  output result scope LaRioja_vehicle_deductions.LaRiojaBicycleDeduction
+
+scope Test_W2LR08_3213_Prorrateo_El_Mayor_De_Los_Dos_Manda:
+  # ADR 009 §5: la fracción es `1 ÷ max(titulares; declarantes; 1)`, así que con tres titulares de
+  # la factura y dos declarantes el reparto es entre tres partes: 30,00 euros de deducción dan
+  # 10,00 euros por contribuyente.
+  definition result.bicycles equals
+    [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase {
+       -- acquisition_amount: $200.00
+     }]
+  definition result.invoice_holders equals 3
+  definition result.taxpayers_sharing_deduction equals 2
+  assertion result.bicycle_deduction = $10.00
 ```
 
 ```catala
@@ -553,8 +574,8 @@ declaration scope Test_W2LR08_3213_Divisores_Cero_Los_Dos:
   output result scope LaRioja_vehicle_deductions.LaRiojaBicycleDeduction
 
 scope Test_W2LR08_3213_Divisores_Cero_Los_Dos:
-  # Clase `zero_divisor` en los dos divisores a la vez: los dos se acotan a 1 y la deducción queda
-  # en el límite entero de 50,00 euros (ADR 003 §4.4).
+  # Clase `zero_divisor` en los dos campos a la vez: el divisor acotado `max(0; 0; 1)` vale 1 y la
+  # deducción queda en el límite entero de 50,00 euros (ADR 003 §4.4 y ADR 009 §5).
   definition result.bicycles equals
     [LaRioja_vehicle_deductions.LaRiojaBicyclePurchase {
        -- acquisition_amount: $400.00
