@@ -1,0 +1,106 @@
+{
+  "ticket_id": "W2-BI-09",
+  "role": "oracle",
+  "module": "Bizkaia_capital_gains",
+  "thresholds_verified": [
+    "art. 45.3: importe real de enajenación igual al valor normal de mercado (100.000,00 frente a 100.000,00), un céntimo por debajo (100.000,00 frente a 100.000,01) y un céntimo por encima (100.000,01 frente a 100.000,00)",
+    "art. 45.1: cero del valor de adquisición en 0,00 y en 0,01, y amortización igual al valor de adquisición bruto",
+    "art. 44.1.a): ganancia o pérdida en $0.00, $0.01 y -$0.01",
+    "art. 45.2: coeficientes de actualización 1.00, 1.0100, 1.10, 0.95 y 0.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "45.1",
+      "summary": "El valor de adquisición es la suma del importe real, los gastos y tributos inherentes (sin intereses) y las mejoras, minorada en las amortizaciones computando la amortización mínima: real_acquisition_amount + acquisition_expenses_and_taxes + improvements_and_investments - accumulated_depreciation, en money y sin redondeo intermedio.",
+      "adr": "003"
+    },
+    {
+      "article": "45.2",
+      "summary": "La actualización del art. 45.2 forma parte del valor de adquisición publicado: acquisition_value es el valor ya actualizado. El coeficiente de adquisición se aplica a los importes de las letras a) y b) del art. 45.1 y el de amortización a las amortizaciones, que se restan. Toda la cadena va en decimal y se convierte a money una sola vez (ADR 003 §3.d.1 y §3.c.3).",
+      "adr": "003"
+    },
+    {
+      "article": "45.3",
+      "summary": "El valor de transmisión es el importe real satisfecho menos los gastos y tributos soportados por el transmitente, y el importe real se sustituye por el valor normal de mercado cuando le es inferior: transmission_value = Money.max of (real_transmission_amount, normal_market_value) - transmission_expenses_and_taxes. La igualdad no activa la sustitución porque el texto dice «inferior».",
+      "adr": "003"
+    },
+    {
+      "article": "46",
+      "summary": "En la adquisición lucrativa el importe real es el del Impuesto sobre Sucesiones y Donaciones, que llega por lucrative_acquisition_value, y el resto del art. 45 se aplica sin cambios (gastos, mejoras, amortizaciones y actualización). Cada caso entrega cero en el canal que no procede, de modo que la suma de los dos canales reproduce el artículo con las dos lecturas posibles del módulo.",
+      "adr": null
+    },
+    {
+      "article": "44.1.a)",
+      "summary": "La ganancia o pérdida es la diferencia entre el valor de transmisión y el de adquisición, y conserva el signo: una pérdida patrimonial no se acota en $0 porque el art. 43 la compensa después.",
+      "adr": "003"
+    },
+    {
+      "article": "45.1",
+      "summary": "El valor de adquisición puede resultar negativo (amortización superior al bruto, o coeficiente de adquisición cero con amortización positiva) y el texto no lo acota: se publica con signo, siguiendo la regla de no acotar donde la ley no lo manda.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "46",
+      "summary": "El art. 46 es condicional («Cuando la adquisición o la transmisión hubiere sido a título lucrativo») y la catala-metadata congelada no tiene entrada que declare el título: recibe dos canales de importe real, real_acquisition_amount y lucrative_acquisition_value. Los casos entregan cero en el canal que no procede, convención que no está escrita en la spec; un llamador que envíe los dos importes a la vez obtendría un valor de adquisición distinto según que el módulo sume o sustituya. Falta que el Planner o un ADR fijen la convención.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "45.2",
+      "summary": "El art. 45.2.a) aplica el coeficiente atendiendo al año en que se satisfizo cada importe del art. 45.1 a) y b) y el 45.2.b) atendiendo al año de la amortización, pero la interfaz congelada tiene un único updating_coefficient_for_acquisition y un único updating_coefficient_for_depreciation: solo se puede representar el caso en que el importe real, los gastos y las mejoras se satisficieron en el mismo año. Un inmueble adquirido en un ejercicio y mejorado en otro no tiene dónde llevar su segundo coeficiente. Queda como duda del contrato del llamador, no como contradiccion de la spec con el BOE: si el Planner quiere cubrir el caso de las mejoras de otro ejercicio, hay que recongelar la `catala-metadata` con un coeficiente por año.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "45.1",
+      "summary": "El art. 45.1 minora el valor de adquisición en las amortizaciones practicadas sin decir que el resultado no pueda ser negativo, y el 45.2.b) resta la amortización actualizada aunque el importe actualizado sea cero. Los casos Depreciation_Above_Gross (-$2,000.00), Update_Coefficient_Zero (-$2,100.00) y Update_Single_Rounding (-$212,100.30) publican un valor negativo por ADR 003 §4.1; si la práctica foral lo acotara en cero, la ganancia cambiaría en tres casos.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "45.1.b)",
+      "summary": "El art. 45.1.b) excluye los intereses y el segundo párrafo computa «en todo caso» la amortización mínima, pero la interfaz recibe acquisition_expenses_and_taxes y accumulated_depreciation ya resueltos: el módulo no puede comprobar ninguna de las dos cosas y ambas quedan como contrato del llamador.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "44.1.b) y 44.2",
+      "summary": "El art. 44.1.b) (valor de mercado en los demás supuestos) no se puede seleccionar porque la interfaz no recibe el supuesto, y el art. 44.2 (distinguir la parte del valor de enajenación de cada componente) no tiene entrada propia: real_transmission_amount llega como total. Ninguna de las dos omisiones cambia las salidas mientras el llamador envíe el total ya sumado, pero el desglose del art. 44.2 condiciona el del art. 45.2.a) cuando las mejoras tienen año propio.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "46, párrafos segundo y tercero",
+      "summary": "La subrogación en la posición del donante y el valor de adquisición «a efectos de futuras transmisiones» del art. 46 no tienen entrada de fechas ni de título sucesorio en la interfaz; se prueban solo por valor, con el importe del Impuesto sobre Sucesiones y Donaciones en el canal lucrativo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-09 --role oracle --base 2e25b8d6",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.5
+    },
+    {
+      "command": "clerk test (no ejecutado: el ticket corre en paralelo al Coder sobre un esqueleto sin lógica, el cruce lo hace la auditoría streaming)",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
