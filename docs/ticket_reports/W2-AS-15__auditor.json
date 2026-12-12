@@ -1,0 +1,117 @@
+{
+  "ticket_id": "W2-AS-15",
+  "role": "auditor",
+  "module": "Asturias_emancipation_and_vital_expenses_deductions",
+  "thresholds_verified": [
+    "$1,000.00",
+    "$35,000.00",
+    "$45,000.00",
+    "$28,000.00",
+    "$2,000.00",
+    "$1,500.00",
+    "25 años",
+    "26 años",
+    "30 años",
+    "35 años",
+    "36 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "Asturias 14 terdecies.1",
+      "summary": "El techo de 1.000 euros se modela como min(gastos, tope) con suelo $0, no como cuantía fija. «una deducción de hasta 1.000 euros» es un techo: los tests lo prueban desde los dos lados (999,99 se deduce entero; 1.000,01 se acota en 1.000,00) y por debajo (800,00 y 750,25 dan el importe satisfecho). Un solo Money.min sobre céntimos exactos, sin producto ni división y sin ningún `internal … content money` intermedio entre dos operaciones.",
+      "adr": "003"
+    },
+    {
+      "article": "Asturias 14 terdecies.4",
+      "summary": "«no resulte superior a 35.000 euros en tributación individual ni a 45.000 euros en tributación conjunta» se traduce en `<=` sobre la suma de las dos bases, con el umbral elegido por filing_mode. Las dos modalidades tienen sus tres fronteras en los dos ficheros de test (34.999,99 / 35.000,00 / 35.000,01 y 44.999,99 / 45.000,00 / 45.000,01) y además se prueba la exclusividad por modalidad en los dos sentidos: 40.000,00 en individual da $0,00 y 30.000,01 en conjunta da $1.000,00. Fiscal_types.FilingMode solo declara Individual y Joint, así que el `if … then … else` es exhaustivo.",
+      "adr": "003"
+    },
+    {
+      "article": "Asturias 14 terdecies.2 y .3",
+      "summary": "La pérdida del derecho por retorno al hogar familiar antes de tres años y la exigencia de que sea la primera emancipación son hechos que el período no puede computar y la catala-metadata congelada no recibe: no hay campo donde hacerlos fallar y el módulo los documenta como precondiciones del llamador en la nota 9, sin inventar un supuesto regulado ni enmascararlo.",
+      "adr": "003"
+    },
+    {
+      "article": "Asturias 14 sexdecies.1",
+      "summary": "El umbral de 28.000 euros es único por declaración y se mide sobre general_tax_base + savings_tax_base con `<=`; el scope no recibe filing_mode y no se añade un par 35.000/45.000 que el precepto no fija. Los tres casos de control del ADR se reproducen al céntimo en los dos ficheros de test: 26.000,00 + 2.000,00 = 28.000,00 → $1.500,00; 26.000,01 + 2.000,00 → $0,00; 40.000,00 agregados en conjunta → $0,00.",
+      "adr": "007"
+    },
+    {
+      "article": "Asturias 14 sexdecies.2",
+      "summary": "La escalera `<= 25 → $2.000`, `<= 30 → $1.500`, `<= 35 → $1.000`, `else $0` cierra por los dos extremos cada tramo de años enteros y resuelve el solape del año 30 a favor del tramo de mayor cuantía, que es también el tramo inferior al que la regla 3 del ADR 003 asignaría el límite. Las fronteras 25/26 y 30/31 están probadas en los dos ficheros (17, 24, 25, 26, 29, 30, 31, 35 y 36 años).",
+      "adr": "003"
+    },
+    {
+      "article": "Asturias 14 terdecies.1 y 14 sexdecies.1",
+      "summary": "La condición de edad se mide con la edad cumplida que entrega el llamador —taxpayer_age_at_emancipation en un scope y youngest_completed_age_in_period en el otro—, tal como los congela la catala-metadata, y el contrato de cada input dice en el módulo con qué fecha de referencia se calcula con Fiscal_types.CompletedAge, que es lo que el ADR 003 §1.3 exige cuando la edad entra como input y no como fecha. «de hasta N años» es `<= N`: 35 entra y 36 queda fuera en los dos scopes.",
+      "adr": "003"
+    },
+    {
+      "article": "Asturias 14 terdecies y 14 sexdecies",
+      "summary": "Ninguna deducción puede ser negativa: las dos salidas van envueltas en Money.max of $0, (Money.min of …) y los tests lo prueban con gastos de -$1,000.00, -$500.00, -$300.00 y -$0.01. Una base imponible negativa, en cambio, se conserva con su signo y no anula la deducción (-$1.000,00 y -$2.000,00 siguen cumpliendo el umbral), que es la distinción del ADR 003 §4.1 entre base y deducción.",
+      "adr": "003"
+    },
+    {
+      "article": "Asturias 14 terdecies y 14 sexdecies",
+      "summary": "Las dos deducciones se modelan con una regla base de $0 y la concesión como `exception` bajo condición positiva. No hay ningún `not` en `under condition` en las 247 líneas del módulo, ni excepciones hermanas que pudieran chocar: check_legal_text.py no emite ningún aviso de condición negativa para este fichero y check_repo.py tampoco.",
+      "adr": null
+    },
+    {
+      "article": "Asturias 14 terdecies y 14 sexdecies",
+      "summary": "El texto legal de los dos artículos está copiado literalmente de sources/ccaa/2026/asturias/BOE-A-2015-945.md (líneas 737-749 y 765-791): comparado línea a línea, la única diferencia es el prefijo `- ` de las dos notas de consolidación del BOE, que es la convención que ya usan 59 notas de los módulos asturianos y que check_legal_text.py trata como cita literal. Los 14 párrafos revisados dan 0 avisos y ningún párrafo queda aceptado solo por similitud.",
+      "adr": null
+    },
+    {
+      "article": "Asturias 14 terdecies y 14 sexdecies",
+      "summary": "Las declaraciones del módulo son exactamente las de la catala-metadata congelada: el bloque de los dos scopes, normalizado, tiene SHA-256 133e7b8c6c5d2f59f5d4c96b1e93663c87d0f046c3dfc6c1441c29ee146918f9, la huella declarada por el Planner, y no hay ningún input, output ni sub-scope añadido, quitado o renombrado.",
+      "adr": null
+    },
+    {
+      "article": "Asturias 14 terdecies y 14 sexdecies",
+      "summary": "Los dos ficheros de test llevan el atributo exacto `#[test]` dentro de un bloque ```catala (41 y 70 casos, sin ninguna variante `##[test]`, `#[Test]` ni `# [test]`) y `clerk test --backend interpret` ejecuta los 111 casos con 0 fallos, de modo que las fronteras no son solo texto: corren.",
+      "adr": "007"
+    },
+    {
+      "article": "Asturias 14 terdecies y 14 sexdecies",
+      "summary": "Los tests del Oracle no dependen de la salida del módulo: cada caso lleva la aritmética escrita al lado y los valores se deducen del BOE con las dos únicas fórmulas del precepto, min(gastos, tope) con suelo $0. Los 70 esperados del Oracle coinciden con los 41 del Coder en todas las fronteras compartidas, sin ninguna discrepancia que ocultar.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_emancipation_and_vital_expenses_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.98
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.06
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 15.29
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_emancipation_and_vital_expenses_deductions.catala_en.md src/ccaa/tests/test_asturias_emancipation_and_vital_expenses_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 7.05
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-15 --role auditor --base a15c0062e2ebc3b758ddc03c0fa87b4bad16f598",
+      "status": "ok",
+      "duration_seconds": 1.17
+    }
+  ]
+}
