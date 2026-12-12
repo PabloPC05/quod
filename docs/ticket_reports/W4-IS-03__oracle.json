@@ -1,0 +1,130 @@
+{
+  "ticket_id": "W4-IS-03",
+  "role": "oracle",
+  "module": "Lis_non_deductible_expenses",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$1,000,000.00",
+    "1%"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "15, letras a), b), c), d), e) sin excepciones, f), k), m) y n)",
+      "summary": "Doce escenarios, uno por constructor de la enumeración congelada que no abre excepción (la letra j) está derogada), con un único gasto y todos los hechos a false: deducible $0.00 y no deducible el importe íntegro. Cálculo a mano: 10.000,00 (a), 25.000,00 (b), 1.500,00 (c), 750,00 (d), 2.000,00 (e sin hechos), 3.300,00 (f), 4.400,00 (g sin prueba), 5.500,00 (h sin acreditación), 6.600,00 (k), 7.700,00 (l sin incremento previo), 8.800,00 (m) y 9.900,00 (n). El deducible se queda en el suelo $0.00 de cada sumando.",
+      "adr": "003"
+    },
+    {
+      "article": "15.e), párrafos 2 y 4",
+      "summary": "Las excepciones que sacan el gasto de la letra e) son deducibles enteras y no pasan por el límite del 1 por ciento: usos y costumbres con el personal $500,00 -> deducible $500.00 y no deducible $0.00; promoción de ventas $750,00 -> $750.00 y $0.00; correlación con los ingresos $1.234,56 -> $1,234.56 y $0.00; retribución de alta dirección $80.000,00 -> $80,000.00 y $0.00 (párrafo 4). Cuatro escenarios.",
+      "adr": null
+    },
+    {
+      "article": "15.e), párrafo 3, y 15.i) 1.º",
+      "summary": "Fronteras del límite del 1 por ciento con una cifra de negocios de $100,000.00 (límite $1,000.00 exactos): atención de $999.99 -> deducible $999.99 y no deducible $0.00; $1,000.00 (igual al límite, cabe entera) -> $1,000.00 y $0.00; $1,000.01 -> $1,000.00 y $0.01; $0.01 -> $0.01 y $0.00; $0.00 -> $0.00 y $0.00; $5,000.00 -> $1,000.00 y $4,000.00. El límite es del conjunto del período: dos atenciones de $800,00 suman $1,600.00 -> deducible $1,000.00 y no deducible $600.00. Cifra de negocios $0,00 -> límite $0.00 y atención de $1,000.00 no deducible entera.",
+      "adr": null
+    },
+    {
+      "article": "15.e), párrafo 3 (redondeo único)",
+      "summary": "El 1 por ciento se compone en `decimal` y se convierte a `money` una sola vez, al céntimo más próximo y mitad al alza: cifra de negocios $12,345.50 -> 123,4550 -> límite $123.46 (truncar daría $123.45) y una atención de $1,000.00 deja deducible $123.46 y no deducible $876.54; cifra de negocios $123,456.78 -> 1.234,5678 -> límite $1,234.57 y una atención de $2,000.00 deja $1,234.57 y $765.43.",
+      "adr": "003"
+    },
+    {
+      "article": "15.a) frente a 15.e), párrafo 4",
+      "summary": "La retribución de fondos propios no queda rescatada por el hecho de alta dirección: clase `OwnFundsRemuneration` con `is_high_management_director_remuneration` a true y $90.000,00 -> deducible $0.00 y no deducible $90,000.00, porque el párrafo 4 solo exceptúa de la letra e) y el art. 15.a) es no deducible «con independencia de su consideración contable». La calificación es del llamador (ADR 020 §7).",
+      "adr": "020"
+    },
+    {
+      "article": "15 (período heterogéneo)",
+      "summary": "Un período con multa de $300,00, atención a cliente de $1.500,00 (límite $1,000.00) y gasto correlacionado de $200,00: deducible 1.000,00 + 200,00 = $1,200.00 y no deducible 300,00 + 500,00 = $800.00; la suma 1.200,00 + 800,00 = 2.000,00 cierra con los importes de entrada. El suelo $0 se aplica a cada sumando y no al total.",
+      "adr": "003"
+    },
+    {
+      "article": "15.g)",
+      "summary": "La excepción de prueba de la letra g) es un hecho del llamador: con `effective_transaction_proven` a true un gasto de $3.000,00 es deducible entero ($3,000.00 y $0.00); sin prueba, el céntimo de la frontera de $0, $0.01, es no deducible en su totalidad ($0.00 y $0.01).",
+      "adr": "011"
+    },
+    {
+      "article": "15.h)",
+      "summary": "La acreditación de motivos económicos válidos de la letra h) es también un hecho: con `valid_economic_reasons_proven` a true, $45.678,90 -> deducible $45,678.90 y $0.00; sin acreditación, $0.00 y $45,678.90.",
+      "adr": "011"
+    },
+    {
+      "article": "15.l)",
+      "summary": "La disminución de valor razonable es no deducible salvo incremento previo integrado en la base: con `prior_increase_in_taxable_base` a $0.00, una disminución de $5.000,00 deja $0.00 y $5,000.00; con incremento previo de $5.000,00 (mismo importe) deja $5,000.00 y $0.00; con $7.500,00 (superior) deja $5,000.00 y $0.00.",
+      "adr": null
+    },
+    {
+      "article": "15.i), en LisSeverancePaymentDeduction",
+      "summary": "El umbral es «para cada perceptor» el mayor de 1 millón de euros y del importe obligatorio del Estatuto. Con importe del Estatuto de $500,000.00 (umbral $1,000,000.00): indemnización $999,999.99 -> deducible $999,999.99 y $0.00; $1,000,000.00 -> $1,000,000.00 y $0.00; $1,000,000.01 -> $1,000,000.00 y $0.01; $2,500,000.00 -> $1,000,000.00 y $1,500,000.00. Con importe del Estatuto de $999,999.99 (no supera el millón, umbral $1,000,000.00) y $2,000,000.00 -> $1,000,000.00 y $1,000,000.00. Con Estatuto de $1,000,000.00 y pago de $1,500,000.00 -> $1,000,000.00 y $500,000.00. Con Estatuto de $1,000,000.01 (umbral del Estatuto) y pago de $1,500,000.00 -> $1,000,000.01 y $499,999.99. Con Estatuto de $1,500,000.00 y pago de $1,200,000.00 -> $1,200,000.00 y $0.00; y con $1,500,000.01 -> $1,500,000.00 y $0.01. Con Estatuto de $0,00 el umbral es el millón y un pago de $500,000.00 deja $500,000.00 y $0.00. Ocho escenarios, con la frontera del millón probada por los dos lados del máximo.",
+      "adr": "003"
+    },
+    {
+      "article": "15.i), límite por perceptor",
+      "summary": "El límite se aplica a cada elemento de la lista: umbral $1,000,000.00 con perceptores de $2.000.000,00 y $300.000,00 -> deducible 1.000.000,00 + 300.000,00 = $1,300,000.00 y no deducible $1,000,000.00; y con los tres bordes $999.999,99, $1.000.000,00 y $1.000.000,01 -> deducible 999.999,99 + 1.000.000,00 + 1.000.000,00 = $2,999,999.99 y no deducible $0.01.",
+      "adr": null
+    },
+    {
+      "article": "15, listas e importes negativos (edge_classes del ticket)",
+      "summary": "Lista vacía de gastos (con cifra de negocios positiva y con $0,00) -> $0.00 y $0.00; lista de un solo gasto no deducible de $0.01 -> $0.00 y $0.01; lista de un solo gasto deducible de $0.01 -> $0.01 y $0.00. En LisSeverancePaymentDeduction: lista vacía -> $0.00 y $0.00; un perceptor con $0.00 -> $0.00 y $0.00; con $0.01 -> $0.01 y $0.00. Importes negativos (-$1.500,00 en una multa, -$0,01 en fondos propios, -$500,00 en una atención y -$1.000,00 en una indemnización): solo se aserta el suelo $0.00 del deducible.",
+      "adr": "003"
+    },
+    {
+      "article": "15 (sin escala ni cuota íntegra)",
+      "summary": "El art. 15 es una relación de gastos y su único porcentaje es el 1 por ciento de la cifra de negocios: no hay tramos ni cuota íntegra acumulada que reconciliar contra el cuadro del BOE, de modo que la comprobación de ADR 003 §1.2 es vacía en este ticket y queda razonada en el fichero para que el Auditor no la eche en falta.",
+      "adr": "003"
+    },
+    {
+      "article": "15 (intermedios no asertables)",
+      "summary": "Los cuatro `internal` de la spec congelada (`customer_entertainment_limit`, `customer_entertainment_deductible_amount`, `deductible_amount_by_item` y `deductible_threshold_per_recipient`) no son salidas declaradas y un test de Catala no puede asertarlos ni definirlos: el límite del 1 por ciento, el del millón y el del Estatuto se prueban por la salida, con el producto o el máximo escrito al lado de cada aserción.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "15.i) dentro de LisNonDeductibleExpenses",
+      "summary": "La spec congelada incluye `SeverancePayments` en la enumeración de gastos no deducibles, pero el límite «para cada perceptor» de la letra i) necesita el importe obligatorio del Estatuto, que no es entrada de `LisNonDeductibleExpenses`, y la spec no dice si la clase llega ya deducible (el límite se aplicaría solo en `LisSeverancePaymentDeduction`) o ya no deducible (y entonces el importe se restaría dos veces al cruzar los dos scopes). El Oracle deja el ítem montado sin aserción y aserta el resto de clases. Falta que el Planner fije la lectura.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15.e), párrafos 2 y 3",
+      "summary": "Cuando `is_customer_or_supplier_entertainment` y `is_correlated_with_income` son true a la vez, el párrafo 2 saca la atención de la letra e) (deducible entera) y el párrafo 3 se la devuelve con el límite del 1 por ciento: el texto legal no fija precedencia y la spec congelada tampoco. El Oracle deja el caso montado sin aserción; la diferencia entre las dos lecturas es el importe que excede el límite.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15.l)",
+      "summary": "«un incremento de valor correspondiente a valores homogéneos del mismo importe» admite dos lecturas: la excepción exige que el incremento previo sea exactamente igual a la disminución, o bien cubre la disminución hasta el importe integrado. La spec congela un único `prior_increase_in_taxable_base content money` por ítem y no fija la regla. El Oracle aserta el incremento nulo ($0,00 de $5.000,00: no deducible) y el incremento igual o superior ($5.000,00 y $7.500,00: deducible entero, que es la lectura «hasta lo integrado») y deja sin aserción el caso en que el incremento previo es menor que la disminución (incremento de $0,01 sobre una disminución de $5.000,00), que es donde las dos lecturas dan resultados distintos y donde la exacta aun sería defendible.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "15 (importes negativos)",
+      "summary": "El art. 15 no dice qué es un gasto de importe negativo. El suelo $0.00 del deducible está fijado en ADR 003 §4.1 y el Oracle lo aserta, pero no aserta el signo de `non_deductible_expenses` en esos casos: caben el importe negativo tal cual y el suelo $0.00. Afecta solo a entradas que la ley no contempla, y por eso se deja documentado en vez de congelar una regla que la spec no tiene.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-03 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
