@@ -1,0 +1,120 @@
+{
+  "ticket_id": "W2-AS-16",
+  "role": "auditor",
+  "module": "Asturias_subsidy_and_celiac_deductions",
+  "thresholds_verified": [
+    "$35,000.00",
+    "$45,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "14 quaterdecies",
+      "summary": "La deducción es un único producto del tipo medio por la ayuda integrada: `subsidy_integrated_in_general_base * applicable_rate` sobre `money`, con un solo redondeo al céntimo y sin ningún `internal … content money` entre dos operaciones. El tipo llega ya calculado como `decimal`, así que el módulo no reconstruye el art. 74.2 ni encadena redondeos (regla 1 de la red de seguridad).",
+      "adr": "003"
+    },
+    {
+      "article": "14 quaterdecies",
+      "summary": "El plural «los tipos medios de gravamen» se lee como genérico: se aplica solo el tipo medio general autonómico del art. 74.2 LIRPF y no se suma el estatal, porque la deducción minora la cuota íntegra autonómica (art. 77.1.b) LIRPF) y el art. 2 no aprueba escala para la base del ahorro. Es la lectura fijada para el art. 612-13 de Cataluña y la que congela la `catala-metadata` del ticket.",
+      "adr": "005"
+    },
+    {
+      "article": "14 quaterdecies",
+      "summary": "El tipo medio `Absent` da `$0`: `Asturias_scale` lo devuelve solo cuando la base liquidable general es cero, y entonces no hay cuota autonómica sobre la que la ayuda haya tributado. El cramado en `[0, 1]` del `internal applicable_rate` es inocuo dentro del dominio y evita que un valor fuera de contrato produzca una minoración mayor que la ayuda.",
+      "adr": "003"
+    },
+    {
+      "article": "14 novodecies.5",
+      "summary": "Dos umbrales, uno por modalidad (35.000,00 en individual y 45.000,00 en conjunta), leídos como `<=` sobre la suma de las bases imponibles general y del ahorro, conservando el signo de cada base. El precepto fija un tope por modalidad, así que no se sustituyen por un umbral único, y el de 45.000 no se extiende a la individual.",
+      "adr": "003"
+    },
+    {
+      "article": "14 novodecies.1",
+      "summary": "100 euros fijos por cada miembro de la unidad familiar diagnosticado, sin tope legal por declaración: los casos de 5 y 8 miembros ($500.00 y $800.00) descartan cualquier máximo inventado. El diagnóstico acreditado y la composición de la unidad familiar del apartado 2 los entrega el llamador ya calificados.",
+      "adr": "003"
+    },
+    {
+      "article": "14 novodecies.3",
+      "summary": "El prorrateo reparte el importe (100 × miembros) por partes iguales y no un límite: el único «importe máximo» del artículo es el de 100 euros por miembro, así que el tope y el reparto coinciden y no hay orden que invertir (regla 2 de la red de seguridad). La parte se compone en `decimal` y se convierte a `money` una sola vez: 200 ÷ 3 da $66.67, no el $66.66 del atajo de pre-redondear la fracción.",
+      "adr": "003"
+    },
+    {
+      "article": "14 novodecies.1 y .5",
+      "summary": "Ningún requisito se expresa con `not` en `under condition`: regla base de importe `$0` con `label` propio y la concesión como única `exception` bajo condición positiva `income_limit_met and (celiac_family_members > 0)`. `check_legal_text.py` no emite ningún aviso de condición negativa para este módulo y su único `not` es el de la prosa que explica que no lo hay.",
+      "adr": null
+    },
+    {
+      "article": "14 novodecies.1",
+      "summary": "Los dos divisores están blindados sin cambiar el contrato congelado: `Integer.max of (taxpayers_sharing_deduction, 1)` evita la división por cero y `Integer.max of (celiac_family_members, 0)` acota el contador; el suelo `Money.max of $0` cierra la deducción por abajo. La clase `zero_divisor` se prueba con 0 y con −3 y la clase `negative_money` con miembros negativos, ayuda negativa y base general negativa.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Ninguno de los dos artículos fija edad, fecha de corte ni período: no hay `CompletedAge` ni campo de fecha en la interfaz, `boundary_dates` no aplica y las circunstancias personales y familiares llegan ya medidas a la fecha de devengo como hechos del llamador. La regla 4 de la red de seguridad se cumple por ausencia de magnitud temporal, no por omisión.",
+      "adr": "001"
+    },
+    {
+      "article": null,
+      "summary": "La `catala-metadata` del módulo es byte a byte la congelada por el Planner en `docs/wave2_backlog/asturias.json`: sha256 crudo `e8b08b1a517ae9d024ed006fb8f2cf1f35e2f6f4bf30f70cede192f051e70680`, idéntico al `catala_metadata_sha256` del ticket, con dos scopes, ocho `input`, tres `internal` y dos `output` sin cambios. El `consumes` de `regional_general_average_tax_rate` encaja con `AsturiasGeneralScale`, que la publica como `optional of decimal` en `[0, 1]`.",
+      "adr": null
+    },
+    {
+      "article": "14 quaterdecies y 14 novodecies",
+      "summary": "El texto legal está copiado sin cambios: las 21 líneas de cuerpo de `sources/ccaa/2026/asturias/BOE-A-2015-945.md:751-755` y `:827-845` aparecen byte a byte en el módulo, y las tres que no aparecen son las dos notas `<small>` de consolidación y el encabezado `### CAPÍTULO II` del precepto siguiente, que no son articulado. `check_legal_text.py --file` cierra con 0 avisos.",
+      "adr": null
+    },
+    {
+      "article": "14 quaterdecies y 14 novodecies",
+      "summary": "Los 94 tests corren de verdad: 26 del Coder y 68 del Oracle, todos con el atributo exacto `#[test]` dentro de bloque ```catala```, y `clerk test --backend interpret` da 0 fallos sobre 94 casos. Los dos umbrales llevan sus tres literales `u − 0,01`, `u` y `u + 0,01` (comprobados también con la base partida entre las dos columnas) y `$0` se prueba en `$0.00` y en `$0.01`; `check_boundaries.py` queda en verde con 176/176 tickets.",
+      "adr": null
+    },
+    {
+      "article": "14 quaterdecies y 14 novodecies",
+      "summary": "Los esperados del Oracle no proceden del módulo: los recalculé con aritmética exacta desde el BOE (72 comprobaciones, incluidos el medio céntimo al alza, los siete tipos de la escala del art. 2, el reparto de 200 ÷ 3 y 300 ÷ 7 y las dos fronteras de cada umbral) y coinciden todos. El redondeo al céntimo más próximo alejándose de cero es el de `money` que fija el núcleo, no un truncamiento elegido por el módulo.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 quaterdecies",
+      "summary": "El comentario de `src/ccaa/tests/test_asturias_subsidy_and_celiac_deductions.catala_en.md:82-83` afirma que «el tipo medio general autonómico de una base liquidable general de 70.000,00 euros es 0,1625 (11.377,61 de cuota entre 70.000,00, art. 74.2 LIRPF, ADR 007 §5)», pero 11.377,61 es la cuota de la escala antes de la minoración del art. 74.1.2.º LIRPF, que `src/ccaa/2026/asturias/asturias_scale.catala_en.md:413-418` sí resta: con el mínimo del art. 2 bis («El mínimo del contribuyente será, con carácter general, de 6.105 euros anuales», `sources/ccaa/2026/asturias/BOE-A-2015-945.md:197`) el tipo es 0,1547, que es el que usa la tabla de §2 del Oracle para la misma base. El valor esperado del caso no cambia porque el tipo es una entrada, pero los dos ficheros de test describen de forma distinta la misma magnitud; cerrarlo es una frase en el comentario que diga que 0,1625 es el tipo con mínimo autonómico $0 del caso de control de W2-AS-01.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_subsidy_and_celiac_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.08
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 3.13
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 16.58
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_subsidy_and_celiac_deductions.catala_en.md src/ccaa/tests/test_asturias_subsidy_and_celiac_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 3.77
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-16 --role auditor --base a9ae5255dfb19b143e0084c4ca34c7a4b3eaa4fa",
+      "status": "ok",
+      "duration_seconds": 0.3
+    }
+  ]
+}
