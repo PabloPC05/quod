@@ -1,0 +1,145 @@
+{
+  "ticket_id": "W2-AS-18",
+  "role": "auditor",
+  "module": "Asturias_work_accident_descendants_deduction",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "14 septendecies",
+      "summary": "El texto legal está copiado sin cambios: el encabezado `###### Artículo 14 septendecies…` y los apartados 1 y 2 son idénticos byte a byte a `sources/ccaa/2026/asturias/BOE-A-2015-945.md:793`, `:795` y `:797`, comparados programáticamente y no a ojo. La prosa propia del módulo no se disfraza de cita legal y no aparece redacción de 2027.",
+      "adr": null
+    },
+    {
+      "article": "14 septendecies.1",
+      "summary": "La cuantía es un importe legal de 1.000,00 euros en `money` multiplicado por un contador entero, y el producto cae siempre en céntimos exactos: hay una sola operación sobre `money`, sin importe intermedio ni `internal … content money`, así que no hay redondeo que decidir ni truncamiento que aplicar. Coincide con el patrón ya fusionado de `asturias_selfemployment_and_transport_deductions.catala_en.md:218`.",
+      "adr": "003"
+    },
+    {
+      "article": "14 septendecies.1",
+      "summary": "El supuesto de hecho —«se haya producido el fallecimiento del otro progenitor como consecuencia de un accidente laboral»— entra como `boolean` ya calificado por el llamador y se exige conjuntamente con al menos un descendiente con derecho. Sin ese hecho la deducción es `$0.00` aunque haya descendientes, que es lo que separan los casos con `false` del Coder (0, 1 y −2 descendientes) y los de la sección 3.1 del Oracle (0, 1, 3 y 10).",
+      "adr": null
+    },
+    {
+      "article": "14 septendecies.1",
+      "summary": "No hay umbral de base imponible ni prorrateo que modelar: el precepto no menciona bases ni tributación individual o conjunta, a diferencia del art. 11.1, párrafo segundo, y del art. 14.4 de la misma norma. `boundary_thresholds` vacío y la ausencia de bases y de número de contribuyentes en el contrato son coherentes con el texto; añadirlos habría inventado una condición que el artículo no tiene.",
+      "adr": "007"
+    },
+    {
+      "article": "14 septendecies.2",
+      "summary": "«Hasta la fecha en que el descendiente deje de generar el derecho» es el ámbito temporal del cómputo, no una fecha del contrato: el llamador entrega el contador ya medido a la fecha de devengo y el scope no recibe ninguna fecha ni edad, de modo que no hay corte de fecha que probar y la clase `boundary_dates` no es de este ticket, como tampoco `CompletedAge`.",
+      "adr": "003"
+    },
+    {
+      "article": "14 septendecies",
+      "summary": "Ningún requisito se expresa con `not`: hay una regla base de importe `$0` con `label` propio y la concesión como `exception` encadenada bajo condición positiva, sin excepciones hermanas ni condición negativa que silencie un `Conflict`. `check_legal_text.py` y `check_repo.py` no emiten ningún aviso de condición negativa en este módulo, y el precepto tiene un solo supuesto de hecho, así que no hay prelación de excepciones que modelar.",
+      "adr": "003"
+    },
+    {
+      "article": "14 septendecies.1",
+      "summary": "El suelo `$0` de toda deducción en cuota está en la propia salida con `Money.max of $0, (…)` y la clase `negative_money` se prueba por el único camino posible, un contador fuera de dominio: el Coder prueba −1 y −2 y el Oracle −1, −3 y −2, todos con el valor exacto `$0.00` y la cota `> -$0.01`.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "La `catala-metadata` del módulo es byte a byte la congelada por el Planner (`docs/wave2_backlog/asturias.json`, ticket `W2-AS-18`): huella 41068e051e4b87204bb293064ad61a2651cf4feb9c3d3af222249dc1a5fe192a recalculada sobre el bloque del módulo, con los dos `input` (`entitled_descendants` entero y `other_parent_death_by_work_accident` booleano) y el `output` `work_accident_descendants_deduction` `money` sin cambios, un solo scope y sin sub-scopes. `> Module` y `> Using Fiscal_types` coinciden con el `module_header` del backlog y las tres rutas con `target_file`, `test_file` y `oracle_test_file`.",
+      "adr": null
+    },
+    {
+      "article": "14 septendecies",
+      "summary": "Los tests son reales y corren: 8 casos con el atributo exacto `#[test]` en el fichero del Coder y 19 en el del Oracle, y `clerk test --backend interpret` sobre los dos ficheros da 27 pasados y 0 fallidos, no un «0 fallos» sobre cero casos. Los esperados se deducen del BOE: `1.000,00 × N` con el fallecimiento accidental y `0,00` sin él, sin tope agregado porque el precepto no lo fija.",
+      "adr": "007"
+    },
+    {
+      "article": null,
+      "summary": "El ticket está integrado en la base y el registro cuadra: aparece en `docs/WAVE2_BACKLOG.json`, su fila de `docs/COVERAGE.md` lo lista como `auditado`, el módulo está en el target `ccaa_2026` de `clerk.toml`, `generate_symbol_index.py --check` da el índice por bueno y `wire_wave2.py asturias --check` valida los 20 tickets cableados de la comunidad, con `produces[].scope` declarado y sin `zero_divisor_fields`.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 septendecies.1",
+      "summary": "`src/ccaa/2026/asturias/asturias_work_accident_descendants_deduction.catala_en.md:15` afirma que la redacción del apartado 39.7 de la Ley 8/2024 rige «(efectos 1 de enero de 2026)», pero la nota fijada del artículo (`sources/ccaa/2026/asturias/BOE-A-2015-945.md:799`) dice solo «Se añade por el 39.7 de la Ley 8/2024, de 27 de diciembre»: en todo el fichero la única marca de efectos es `:917`, «Se modifica el apartado 1 y, con efectos de 1 de enero de 2026, se añade el 4 por el 39.9 y 14», que alcanza a otros apartados y no a éste. Ningún otro módulo de Asturias afirma esa fecha para la Ley 8/2024, el Manual práctico de Renta 2025 ya describe la deducción (lo que apunta a efectos 2025, no 2026) y ADR 003 §4.2 prohíbe inventar fechas. No cambia ningún resultado —para el período 2026 la deducción se aplica con cualquiera de las dos fechas— y se cierra borrando el paréntesis de la nota de procedencia, sin tocar el texto legal ni el modelo.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 septendecies",
+      "summary": "`src/ccaa/2026/asturias/asturias_work_accident_descendants_deduction.catala_en.md:17` justifica la omisión de la nota de consolidación diciendo que se omite «como en el resto de módulos autonómicos», y el hecho es falso en esta comunidad: `asturias_rent_deductions.catala_en.md:223` y `:265`, `asturias_emancipation_and_vital_expenses_deductions.catala_en.md:155` (el 39.6, la nota hermana inmediata, BOE-A-2015-945:791), `asturias_childcare_deductions.catala_en.md:285` y `asturias_housing_and_vehicle_deductions.catala_en.md:171` y `:298` transcriben esa misma nota `<small>` de la Ley 8/2024. La omisión en sí es legítima —`check_legal_text.py` descarta las notas `>`/`<small>` del texto legal y otros módulos también las omiten—, así que el defecto es solo la generalización: basta suprimirla o citar los módulos que sí la incluyen.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 septendecies.1",
+      "summary": "Las dos defensas del contador en `src/ccaa/2026/asturias/asturias_work_accident_descendants_deduction.catala_en.md:114-117` son inertes: la condición `entitled_descendants >= 1` ya excluye todo conteo no positivo, la cuantía es positiva y el suelo `Money.max of $0, (…)` de `:116` no llega a actuar nunca, de modo que `Integer.max of (entitled_descendants, 0)` de `:117` no cambia nada. El BOE no acota el contador («Los contribuyentes con descendientes que generen derecho a la aplicación del mínimo por descendientes…») y ADR 003 §4.4 deja el dato fuera de dominio al llamador, así que los comentarios de `:57-60` y `:108-110` atribuyen a `Integer.max` la cobertura de la clase `negative_money` que en realidad da la condición, y la nota 3 afirma a la vez que el módulo «acota el contador» y que no corrige el dato. Ningún resultado cambia; se cierra dejando una sola defensa y ajustando el comentario.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 septendecies.1",
+      "summary": "`src/ccaa/tests/test_asturias_work_accident_descendants_deduction.catala_en.md:68-69` cita entrecomillado «por cada uno de los citados descendientes que generen derecho», y esa frase no existe en el BOE: `sources/ccaa/2026/asturias/BOE-A-2015-945.md:795` dice «Los contribuyentes con descendientes que generen derecho a la aplicación del mínimo por descendientes…, podrán aplicar una deducción de 1.000 euros por cada uno de los citados descendientes…», de modo que la cita empalma dos tramos distintos y describe un requisito que el precepto no formula así. Es un comentario de test y no el texto legal del módulo (que sí es literal), y no altera ningún caso; se cierra poniendo la cita partida o sin comillas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 septendecies.1",
+      "summary": "`src/ccaa/tests/test_asturias_work_accident_descendants_deduction_oracle.catala_en.md:107` llama «el único umbral del ticket» al importe fijo de 1.000,00 euros, pero el ticket declara `boundary_thresholds` vacío: el BOE solo dice «podrán aplicar una deducción de 1.000 euros por cada uno de los citados descendientes», sin umbral de comparación, y la tripleta que el fichero escribe en su lugar (0, 1 y 2 descendientes) es una convención sobre el contador, no un umbral del texto. No cambia ningún resultado —los casos 0/1/2 existen y `check_boundaries.py` queda en verde— y se cierra con una frase del comentario: el importe es una cuantía legal, no un corte.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_work_accident_descendants_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.68
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py",
+      "status": "ok",
+      "duration_seconds": 99.4
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.79
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 7.84
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_work_accident_descendants_deduction.catala_en.md src/ccaa/tests/test_asturias_work_accident_descendants_deduction_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 102.38
+    },
+    {
+      "command": "python3 scripts/wire_wave2.py asturias --check",
+      "status": "ok",
+      "duration_seconds": 0.81
+    },
+    {
+      "command": "python3 scripts/generate_symbol_index.py --check",
+      "status": "ok",
+      "duration_seconds": 0.7
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py",
+      "status": "skipped",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.71
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-18 --role auditor --base a9ae5255dfb19b143e0084c4ca34c7a4b3eaa4fa",
+      "status": "ok",
+      "duration_seconds": 0.18
+    }
+  ]
+}
