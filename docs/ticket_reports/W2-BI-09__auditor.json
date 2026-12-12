@@ -1,0 +1,147 @@
+{
+  "ticket_id": "W2-BI-09",
+  "role": "auditor",
+  "module": "Bizkaia_capital_gains",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "44.1.a)",
+      "summary": "El importe es «la diferencia entre los valores de adquisición, actualizado cuando proceda de conformidad con lo dispuesto en el artículo siguiente, y transmisión de los elementos patrimoniales», es decir transmisión menos adquisición ya actualizada: `capital_gain_or_loss = transmission_value - acquisition_value` (src/ccaa/2026/bizkaia/bizkaia_capital_gains.catala_en.md:173). El sentido de la resta se ve en Test_W2BI09_Gain_Exactly_Zero, Test_Oracle_Bizkaia_W2BI09_Gain_One_Cent_Positive y Test_Oracle_Bizkaia_W2BI09_Gain_One_Cent_Negative; los tres pasan.",
+      "adr": null
+    },
+    {
+      "article": "45.1",
+      "summary": "«El valor de adquisición estará formado por la suma de» a) el importe real y b) las inversiones y mejoras más los gastos y tributos inherentes, excluidos los intereses: se suman en `money` sin producto ni división y el agregado es él mismo un importe que la letra nombra, de modo que la suma no añade redondeo (bizkaia_capital_gains.catala_en.md:159; ADR 003 §3.c.2). El párrafo segundo «Este valor se minorará [...] en el importe de las amortizaciones [...] computándose, en todo caso, la amortización mínima» se modela restando `accumulated_depreciation`, que llega del llamador porque la tabla del Impuesto sobre Sociedades no está fijada en sources/ (ADR 003 §4.2); la mínima incluida queda como contrato del llamador y así se documenta en la nota 3.",
+      "adr": "003"
+    },
+    {
+      "article": "45.2",
+      "summary": "El apartado 2 aplica los coeficientes «a) Sobre los importes a que se refieren las letras a) y b) del apartado anterior» y «b) Sobre las amortizaciones», y el módulo compone `(suma × updating_coefficient_for_acquisition) − (accumulated_depreciation × updating_coefficient_for_depreciation)`. Toda la cadena va en `decimal` y se convierte a `money` una sola vez con `$1.00 * (...)`: no hay ningún `internal ... content money` entre dos operaciones ni dos productos encadenados sobre `money`, que es el redondeo único que exige ADR 003 §3.d.1 y §3.c.3. Test_Oracle_Bizkaia_W2BI09_Update_Single_Rounding discrimina las dos cadenas ($212,100.30 en una sola conversión frente a $212,100.31 con dos).",
+      "adr": "003"
+    },
+    {
+      "article": "45.3",
+      "summary": "«Por importe real del valor de enajenación se tomará el efectivamente satisfecho, siempre que no resulte inferior al normal de mercado, en cuyo caso prevalecerá éste» es una prevalencia del mayor, y se modela con `Money.max of real_transmission_amount, normal_market_value` seguido de la deducción de los gastos del párrafo primero, con el max entre paréntesis como avisa ADR 003 §3.b sobre la precedencia. No hay ninguna condición negativa (`under condition ... not (...)`), ni `label`, ni `exception` en el módulo: el grep no devuelve ocurrencias y check_repo.py no emite aviso para este fichero (AGENTS.md §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "46",
+      "summary": "«Cuando la adquisición o la transmisión hubiere sido a título lucrativo se aplicarán las reglas del artículo anterior, tomando por importe real de los valores respectivos aquellos que resulten de la aplicación de las normas del Impuesto sobre Sucesiones y Donaciones»: el valor del ISyD entra por `lucrative_acquisition_value` y el resto del art. 45 se aplica sin cambios, actualización incluida. Los casos Lucrative_Acquisition, Lucrative_Acquisition_Expenses_Improvements, Lucrative_Acquisition_Updated y Lucrative_Acquisition_Depreciated recorren las cuatro piezas y sus cuatro cuentas coinciden con la mía a mano.",
+      "adr": null
+    },
+    {
+      "article": "44.1.b)",
+      "summary": "«En los demás supuestos, el valor de mercado de los elementos patrimoniales» se alcanza sin discriminador: con los importes de adquisición y el real de enajenación a $0, `transmission_value` publica el valor de mercado y la ganancia coincide con él (Test_W2BI09_Demas_Supuestos_Valor_De_Mercado, $12,000.00). La regla no añade suelo ni condición negativa; la colisión de papeles de `normal_market_value` queda anotada como duda.",
+      "adr": null
+    },
+    {
+      "article": "44 y 45",
+      "summary": "Ningún importe se acota en $0, y aquí la ley no lo manda: el valor de adquisición, el de transmisión y la ganancia o pérdida conservan el signo porque la pérdida patrimonial la compensan después los arts. 43 y 65 (ADR 003 §4.1, «fuera de esos casos el signo se conserva y se ve»). La regla de las deducciones en cuota de ese mismo apartado no alcanza a estos artículos, que no contienen deducción alguna. Lo fijan -$30,000.00, -$2,000.00, -$212,100.30 y -$0.01 en los dos ficheros de test.",
+      "adr": "003"
+    },
+    {
+      "article": "44, 45 y 46",
+      "summary": "Texto literal: los 15 párrafos legales del módulo son byte a byte los de sources/ccaa/2026/bizkaia/NF-13-2013.md:1263-1299 y check_legal_text.py lo confirma (0 avisos, sin líneas de la redacción 2027). Las tres únicas discrepancias de línea son los epígrafes «Artículo 44/45/46», que en el módulo van como encabezado markdown `## `. Sin resumen ni paráfrasis (AGENTS.md §1.1 y §5.10).",
+      "adr": "008"
+    },
+    {
+      "article": "44, 45 y 46",
+      "summary": "Spec congelada intacta: el bloque `catala-metadata` del módulo (bizkaia_capital_gains.catala_en.md:122-142) coincide carácter a carácter con el `catala_metadata` del ticket W2-BI-09 de docs/wave2_backlog/bizkaia.json, cuya huella recalculada es 994dcaf9f14b1a0f75c7b7d22d374fed86fa95ce3c78fb665263e0c24f1c0de2. Mismos 10 inputs, mismos 3 outputs, sin sub-scopes ni `produces` fuera de la metadata (regla 5 de la red: check_repo.py en verde).",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Devengo: el módulo no tiene entradas de fecha, edad ni circunstancia personal o familiar, así que no hay magnitud que anclar al devengo ni edad que medir con `CompletedAge`. Los años de los coeficientes del art. 45.2 y las fechas de adquisición de la subrogación del art. 46 los resuelve el llamador, que es lo que manda ADR 003 §4.2 para lo que no está en sources/.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Tests: 12 bloques `#[test]` en src/ccaa/tests/test_bizkaia_capital_gains.catala_en.md y 32 en el del Oracle, todos con el atributo exacto `#[test]` dentro de un bloque ```catala (ninguna variante `##[test]` ni `#[Test]`), y `clerk test --backend interpret` ejecuta 44 de 44 sin fallos, de modo que los casos corren de verdad (regla 6 de la red). El ticket no declara `boundary_thresholds` ni `zero_divisor_fields`, y check_boundaries.py queda en verde con la clase `negative_money` cubierta: cinco importes negativos literales en el Oracle y uno en el test del Coder.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Los esperados del Oracle son correctos por aritmética independiente: recalculé a mano las 32 filas de su tabla y las doce del Coder (productos, restas y la conversión única del céntimo) sin discrepancia con lo que afirman sus aserciones, incluidas las tres cuentas con fracción de céntimo y la de coeficiente cero.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "46",
+      "summary": "El art. 46 sustituye el importe real: «se aplicarán las reglas del artículo anterior, tomando por importe real de los valores respectivos aquellos que resulten de la aplicación de las normas del Impuesto sobre Sucesiones y Donaciones». La metadata congelada da dos canales (real_acquisition_amount y lucrative_acquisition_value) y ningún discriminador del título, y el módulo los suma (bizkaia_capital_gains.catala_en.md:159). Un llamador que envíe los dos importes a la vez obtiene un valor de adquisición que la letra no sostiene, porque el precepto sustituye y no acumula; el contrato —dejar en $0 el canal que no procede— está escrito en la nota 1 del módulo y en el §1.1 del Oracle, pero no lo impone la interfaz. Cerrarlo exige que el Planner recompile el fragmento con un discriminador del título o con la semántica de sustitución declarada.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "45.2",
+      "summary": "El apartado 2 ordena aplicar los coeficientes «atendiendo al año en que se hayan satisfecho» los importes de las letras a) y b) y «atendiendo al año al que correspondan» las amortizaciones, y la metadata congelada solo trae un `updating_coefficient_for_acquisition` y un `updating_coefficient_for_depreciation` (bizkaia_capital_gains.catala_en.md:134-135). Un inmueble adquirido en un ejercicio y mejorado en otro —o amortizado a lo largo de varios— necesita un coeficiente por año y aquí no hay dónde ponerlo: el módulo solo puede representar el caso en que cada lado se satisfizo en un único año. Es una limitación del fragmento congelado, no del Coder ni del Oracle, y la decide el Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "44.1.b)",
+      "summary": "`normal_market_value` hace dos papeles legales incompatibles: es el límite del art. 45.3 («siempre que no resulte inferior al normal de mercado, en cuyo caso prevalecerá éste») y sería además el importe mismo del art. 44.1.b) («en los demás supuestos, el valor de mercado de los elementos patrimoniales»). Con la interfaz congelada, el art. 44.1.b) solo sale bien si el llamador pone a cero toda la adquisición, que es lo que hacen el test del Coder y la nota 8 del módulo; un llamador que use el valor de mercado como límite del art. 45.3 y mantenga importes de adquisición obtiene la regla del 44.1.a), no la del 44.1.b). Falta un discriminador del supuesto en la metadata.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "44.2",
+      "summary": "«Si se hubiesen efectuado mejoras en los elementos patrimoniales transmitidos, se distinguirá la parte del valor de enajenación que corresponda a cada componente del mismo»: el módulo recibe un único `real_transmission_amount` y una única `improvements_and_investments`, de modo que el desglose del valor de enajenación entre elemento y mejoras es del llamador y no se ve en la salida. No cambia las tres salidas si el llamador envía los totales, pero sí condiciona el art. 45.2.a) cuando las mejoras tienen año propio, como se cruza con la duda anterior.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "45.1.b)",
+      "summary": "«excluidos los intereses» y «computándose, en todo caso, la amortización mínima» no se pueden comprobar desde el módulo: `acquisition_expenses_and_taxes` y `accumulated_depreciation` llegan ya resueltos y ninguna salida permite distinguir si el llamador dejó fuera los intereses o si computó la mínima cuando la practicada era menor. Queda como contrato del llamador (ADR 003 §4.2), documentado en la nota 3 del módulo y en el §6.4 del Oracle.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "46",
+      "summary": "Los párrafos segundo y tercero del art. 46 («el donatario se subrogará, respecto de los valores y fechas de adquisición de dichos bienes, en la posición del donante») fijan valores y fechas de adquisición para transmisiones futuras, y este `scope` no tiene entradas de fecha: la subrogación se prueba solo por su valor, a través de `lucrative_acquisition_value` (Lucrative_Transmission). El caso de la letra b) del apartado 2 del art. 41 —donatario que transmite antes del fallecimiento del donante— no se puede representar con la interfaz congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "44 y 45",
+      "summary": "El módulo deja ver valores fuera de dominio en lugar de acotarlos: `transmission_value` puede quedar negativo cuando los gastos del transmitente superan el importe de la enajenación (Test_W2BI09_Gastos_De_Transmision_Mayores_Que_El_Valor, -$1,000.00) y `acquisition_value` también cuando la amortización supera los importes de adquisición. Lo sostengo conforme a ADR 003 §4.1 —la regla del suelo es de las deducciones en cuota, y aquí no hay ninguna—, pero conviene que el ADR del territorio lo diga para el art. 45.3, porque es el punto donde un revisor futuro dudaría.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_capital_gains.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.52
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.63
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.59
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_bizkaia_capital_gains.catala_en.md src/ccaa/tests/test_bizkaia_capital_gains_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 201.51
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-09 --role auditor --base 0d10a0e2fbbeff3ad245771ec6022dca23b36791",
+      "status": "ok",
+      "duration_seconds": 0.32
+    }
+  ]
+}
