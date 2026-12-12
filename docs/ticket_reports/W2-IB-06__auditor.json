@@ -1,0 +1,121 @@
+{
+  "ticket_id": "W2-IB-06",
+  "role": "auditor",
+  "module": "BalearicIslands_subsidy_average_rate_deductions",
+  "thresholds_verified": [
+    "$0",
+    "100 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "3 ter, 3 quinquies y 3 sexties",
+      "summary": "Los tres scopes son un solo producto del tipo medio de gravamen por el importe de la ayuda integrado en la base liquidable: ninguno de los tres artículos fija porcentaje propio, tope en euros ni límite de renta, y por eso la deducción no tiene escalas ni umbrales propios más allá del $0 y del 100 % del tipo.",
+      "adr": null
+    },
+    {
+      "article": "3 ter",
+      "summary": "El tipo medio entra como `optional of decimal` y su rama `Absent` da deducción `$0.00` en vez de un tipo inventado (base liquidable general <= $0: ADR 003 §3.e.4 y ADR 006 §17); es la rama que congelan la `catala-metadata` y las `rounding_notes` del ticket, y está probada en los tres scopes con dos casos cada uno.",
+      "adr": "003"
+    },
+    {
+      "article": "3 ter",
+      "summary": "Redondeo único (ADR 003 §3.d.1): el producto se compone en `decimal` —`decimal of` sobre el `money` de entrada, sin pérdida— y se convierte a `money` una sola vez; el suelo `$0` de ADR 003 §4.1 se aplica con `Money.max` sobre el resultado ya redondeado, no sobre la entrada. No hay ningún `internal … content money` entre dos operaciones.",
+      "adr": "003"
+    },
+    {
+      "article": "3 quinquies.2",
+      "summary": "Con `includes_business_income` la base de la deducción es el rendimiento neto reducido por la parte proporcional que corresponde a la ayuda (`subsidy_share_of_gross_income`, acotada en [0,1]), y no el importe integrado en la base general, que solo se usa en el apartado 1; `total_gross_income` es el denominador declarado en `zero_divisor_fields` y a `$0` la parte proporcional es 0 sin dividir por cero.",
+      "adr": "003"
+    },
+    {
+      "article": "3 ter",
+      "summary": "«El tipo mediano de gravamen» del texto fijado se modela como tipo medio: la lectura del Manual de la AEAT está congelada por el Planner (D-IB-12 en `docs/wave2_backlog/illes_balears.json`) y la `catala-metadata` solo declara `regional_general_average_tax_rate`; el párrafo del BOE se transcribe literal, sin retocar la palabra del texto.",
+      "adr": null
+    },
+    {
+      "article": "3 quinquies y 3 sexties",
+      "summary": "Los hechos que cualifican la ayuda (declaración del Consejo de Ministros como zona afectada grave, origen autonómico, «durante el año 2026», periodo 1950-1985, «a partir del ejercicio fiscal de 2023») no son entradas de la interfaz congelada porque el importe llega ya determinado (ADR 003 §4.2); no hay fechas ni edades que medir a la fecha de devengo, así que no proceden `CompletedAge` ni `boundary_dates`.",
+      "adr": "003"
+    },
+    {
+      "article": "3 ter",
+      "summary": "La fracción del tipo se acota en [0,1] antes de multiplicar (ADR 003 §3.e.2); la cota es inerte porque la escala del art. 1 solo publica tipos positivos menores que la unidad, y fija la frontera del 100 %: un tipo de 1,01 no deduce más que el importe íntegro de la ayuda.",
+      "adr": "003"
+    },
+    {
+      "article": "3 quinquies.2",
+      "summary": "No hay condición negativa ni `label`/`exception`: el apartado 2 precisa al apartado 1 («En este caso, el importe de la deducción será…») en lugar de excluirlo, y el módulo resuelve la bifurcación con un `if includes_business_income`. Sin `not` en el módulo ni aviso de conflicto silenciado.",
+      "adr": null
+    },
+    {
+      "article": "3 ter, 3 quinquies y 3 sexties",
+      "summary": "Spec congelada intacta: el bloque `catala-metadata` del módulo es idéntico al del backlog y su SHA-256 es `f983817baa1f108040ca2992ba0598942fd5742b13dc3198678d7341eb06d43f`, el declarado en el ticket; los tres scopes declaran exactamente las 10 entradas, 5 internos y 3 salidas congelados, sin campo añadido ni cambiado.",
+      "adr": null
+    },
+    {
+      "article": "3 ter, 3 quinquies y 3 sexties",
+      "summary": "Los seis párrafos normativos son idénticos byte a byte a `sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md` líneas 310-317, 338-349 y 350-355; las notas `<small>` de consolidación y la redacción de 2027 quedan fuera, no reescritas, y `check_legal_text.py --file` cierra con 13 párrafos revisados, 6 idénticos byte a byte y 0 avisos.",
+      "adr": null
+    },
+    {
+      "article": "3 ter, 3 quinquies y 3 sexties",
+      "summary": "Los 72 casos de los dos ficheros ejecutan con `#[test]` real y pasan (28 del Coder y 44 del Oracle, 75 aserciones). Rederivé las 75 desde el texto fijado con aritmética decimal independiente del módulo y coinciden al céntimo, incluida la mitad de céntimo al alza y la cadena de un solo redondeo de `Oriente_Economica_Un_Solo_Redondeo` ($13.15 y no $13.16).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "3 ter (epígrafe)",
+      "summary": "El epígrafe del artículo no es literal: el módulo escribe «## Artículo 3 ter. Deducción por determinadas subvenciones y ayudas otorgadas por razón de una declaración de zona afectada gravemente por una emergencia de protección civil» (línea 140, sin punto final y con el espacio ancho U+2003 de «3 ter.» normalizado a espacio normal), mientras el BOE dice «Artículo 3 ter. Deducción por determinadas subvenciones y ayudas otorgadas por razón de una declaración de zona afectada gravemente por una emergencia de protección civil.» (sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:310). Los tres epígrafes (`## Artículo …`, líneas 140, 170 y 219) omiten el punto final; los seis párrafos normativos sí son idénticos byte a byte y check_legal_text.py da 0 avisos, y la convención del repo convive con 404 encabezados `## Artículo` sin punto frente a 355 con él (los módulos hermanos ya auditados, como `balearicislands_rent_deductions`, resuelven el literal con un `######` aparte). No cambia ningún importe; queda anotado para que el Coder decida si restituye el `######` literal.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3 ter y 3 quinquies (orden de los casos de test)",
+      "summary": "El fichero del Coder atribuye dos casos al artículo equivocado en su índice: `Test_W2IB06_Art3Ter_Redondeo_Fraccion` (línea 130) prueba el art. 3 ter pero está bajo el encabezado de la sección del art. 3 quinquies (línea 120), y `Test_W2IB06_Art3Quinquies_Rendimiento_Neto_Negativo` (línea 281) prueba el art. 3 quinquies pero está bajo el del art. 3 sexties (línea 277). Los dos casos ejecutan y sus esperados son correctos, de modo que es un defecto de índice y no de cobertura.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD (# base = a7d56a08d9f64bded90e6ba15e50a232745ac6d6)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_subsidy_average_rate_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.26
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.96
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 17.55
+    },
+    {
+      "command": "python3 scripts/wire_wave2.py illes_balears --check",
+      "status": "ok",
+      "duration_seconds": 2.08
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_subsidy_average_rate_deductions.catala_en.md src/ccaa/tests/test_balearicislands_subsidy_average_rate_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 12.37
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-06 --role auditor --base a7d56a08d9f64bded90e6ba15e50a232745ac6d6",
+      "status": "ok",
+      "duration_seconds": 1.35
+    }
+  ]
+}
