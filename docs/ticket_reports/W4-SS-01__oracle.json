@@ -1,0 +1,126 @@
+{
+  "ticket_id": "W4-SS-01",
+  "role": "oracle",
+  "module": "Ss_general_regime_contribution_base",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "12 meses",
+    "un sexto",
+    "$1,543.50 (tope mínimo del art. 19.2 para un salario de $1,323.00)",
+    "$4,909.50 (tope máximo de la base de cotización, parámetro del llamador)"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "147.1, párrafo primero",
+      "summary": "La remuneración mensual es el mayor de la debida y la efectivamente percibida («o la que efectivamente perciba de ser esta superior»): 2.000 / 2.250 da 2.250 y 2.000 / 1.800 da 2.000. Se prueba con las dos direcciones porque el precepto solo desplaza la base cuando lo percibido es superior.",
+      "adr": null
+    },
+    {
+      "article": "147.1, párrafo segundo",
+      "summary": "El prorrateo suma primero las percepciones de vencimiento superior al mensual y divide después por el literal 12: 12.000 / 12 = 1.000 y (6.000 + 6.000) / 12 = 1.000. El caso de las dos percepciones de 1,00 fija el redondeo único: (1,00 + 1,00) / 12 = 0,16666... = $0.17, mientras que prorratear cada percepción por separado daría 0,08 + 0,08 = 0,16.",
+      "adr": "003"
+    },
+    {
+      "article": "147.2",
+      "summary": "Solo se minora lo que el llamador aporta como concepto excluido, con las cinco letras de la enumeración congelada. El escenario con las cinco a la vez comprueba que se restan todas: 2.100 + 300 - (120 + 180 + 300 + 60 + 240) = 1.500,00.",
+      "adr": null
+    },
+    {
+      "article": "147.2.e)",
+      "summary": "Las horas extraordinarias salen de la base general y se publican aparte: con 2.000 de remuneración y 250 de horas extraordinarias, monthly_computable_remuneration = 1.750,00 y overtime_remuneration = 250,00. Es la lectura de ADR 016 §5 y la razón por la que el escenario afirma las dos magnitudes y no una.",
+      "adr": "016"
+    },
+    {
+      "article": "147.2 y 148.3",
+      "summary": "La base computable no puede ser negativa: 1.000 de remuneración con 1.500 de horas extraordinarias excluidas deja $0.00, y no -500, porque bajo el tope mínimo del art. 148.3 no cabe una base negativa. El suelo se aplica también a cada sumando de la deducción: -$50.00 aportado como gasto de locomoción cuenta $0.00 y la base es 1.800,00 y no 1.850,00.",
+      "adr": "003"
+    },
+    {
+      "article": "148.3 y 19.2",
+      "summary": "El tope mínimo tiene dos ramas decididas por la presencia del dato, no por su importe: con cuantía de la LPGE (Present) se aplica esa cuantía aunque sea menor que la fórmula (1.500,00 frente a 1.543,50) y aunque sea igual (1.543,50); sin ella (Absent) rige salario x 7/6. El reparto es el de ADR 016 §4.",
+      "adr": "016"
+    },
+    {
+      "article": "19.2",
+      "summary": "El incremento de un sexto se calcula en decimal con un solo redondeo: 1.323,00 x 7 / 6 = 1.543,50 exactos; 1.000,00 x 7 / 6 = 1.166,666... = $1.166,67; y la frontera del salario en u - $0.01 y u + $0.01 lleva el tope mínimo a 1.543,49 y 1.543,51.",
+      "adr": "003"
+    },
+    {
+      "article": "148.1 y 148.2",
+      "summary": "El tope máximo es parámetro del llamador y se prueba en $4,909.49, $4,909.50 y $4,909.51: por debajo pasa la remuneración, en el importe exacto el resultado es el mismo con tope o sin él y por encima la base se recorta. El escenario de pluriempleo (art. 148.2) aplica el mismo tope a la base agregada de dos empleos (6.000,00 -> 4.909,50).",
+      "adr": "016"
+    },
+    {
+      "article": "148.3",
+      "summary": "El tope mínimo también se prueba con sus tres literales: 1.543,49 sube a 1.543,50, 1.543,50 se queda en 1.543,50 y 1.543,51 pasa entera. En los dos empates (u del mínimo y u del máximo) el escenario afirma solo el importe, porque el BOE no dice nada del booleano cuando el tope no cambia la base.",
+      "adr": null
+    },
+    {
+      "article": "147.1, párrafos tercero y cuarto",
+      "summary": "La liquidación de vacaciones es días x retribución diaria «sin prorrateo alguno» (22 x 100,00 = 2.200,00 aunque los días alcancen el mes siguiente) y se recorta con el tope máximo multiplicado por los meses afectados: 90 días x 109,10 = 9.819,00 = 2 x 4.909,50 no se recorta, y 90 x 109,11 = 9.819,90 sí.",
+      "adr": null
+    },
+    {
+      "article": "escala y cuota íntegra",
+      "summary": "Este módulo no tiene escala de impuesto: no hay tramos ni columna «cuota íntegra» del BOE que cerrar. Los únicos límites son los topes del art. 148 y la frontera del sexto del art. 19.2, y los tres se prueban en u - $0.01, u y u + $0.01.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "147.2.b)",
+      "summary": "El art. 147.2.b) no excluye cualquier asignación de manutención y estancia, sino solo «en la cuantía y con el alcance previstos en la normativa estatal reguladora del Impuesto sobre la Renta de las Personas Físicas», es decir con los límites y el requisito de desplazamiento del art. 17.1.a) LIRPF y de los arts. 8 y 9 RIRPF, que no están en sources/. El scope resta el importe que entrega el llamador, así que la depuración previa (importe exento frente a exceso) es una obligación del llamador que la interfaz no puede comprobar: si llega el importe bruto, el módulo minora de más y la base sale baja.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "147.1, párrafo tercero",
+      "summary": "El precepto dice que la liquidación comprende «los días de duración de las vacaciones, aun cuando alcancen también el siguiente mes natural», y el tope se aplica al «mes o meses que resulten afectados». La interfaz congelada recibe affected_months como entero del llamador y no puede derivarlo de los días ni de una fecha de extinción, así que el reparto de los días entre meses es un hecho que el llamador declara y no se comprueba. Un caso con 22 días y 2 meses solo prueba el producto del tope.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "147.1, párrafo segundo, y 147.2",
+      "summary": "Una percepción no mensual de signo negativo (devolución de una paga ya abonada) y un concepto excluido negativo no tienen el mismo tratamiento en el texto: el suelo de ADR 003 §4.1 se predica de toda deducción y de cada sumando, y el fichero lo aplica a las exclusiones (-$50.00 cuenta $0.00), pero la lista non_monthly_remunerations es un sumando de la remuneración y no una deducción. No se ha escrito ningún caso que fije su signo para no inventar una regla que el BOE no da: si el Auditor quiere cerrarlo, la respuesta es una frase en la spec (o en el ADR 003 §4.1) sobre el signo de esa lista, y hasta entonces un importe negativo del llamador es dato fuera de contrato.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core -I src/lgss/2026 src/lgss/tests/test_ss_general_regime_contribution_base_oracle.catala_en.md",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.62
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-SS-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
