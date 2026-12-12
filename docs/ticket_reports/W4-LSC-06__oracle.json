@@ -1,0 +1,118 @@
+{
+  "ticket_id": "W4-LSC-06",
+  "role": "oracle",
+  "module": "Lsc_profit_sharing_remuneration",
+  "thresholds_verified": [
+    "10 %",
+    "4 %",
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "218.2",
+      "summary": "`statutory_maximum_exceeded` es la infracción del tope legal del art. 218.2, no el exceso de la junta sobre el máximo estatutario: se compara el máximo estatutario con el diez por ciento y solo en la sociedad limitada, porque el art. 218 no fija tope a la anónima. Probado en §2.2 (9.99 %, 10 % y 10.01 % de máximo estatutario) y §2.3.",
+      "adr": null
+    },
+    {
+      "article": "218.1",
+      "summary": "`percentage_applicable = min(general_meeting_percentage, techo efectivo)`, con techo efectivo `min(statutory_maximum_percentage, 10 %)` en la sociedad limitada y el máximo estatutario en la anónima, porque la junta determina el porcentaje «dentro del máximo establecido en los estatutos».",
+      "adr": null
+    },
+    {
+      "article": "218.1",
+      "summary": "Los porcentajes se entregan y se comparan como fracción en `decimal` (10 % y 4 %), de modo que la frontera del diez por ciento no se desplaza un céntimo al pasar por `money`.",
+      "adr": "003 §3.a"
+    },
+    {
+      "article": "218.2",
+      "summary": "El porcentaje aplicable se acota en `[0, 1]`: un máximo estatutario del 120 % se queda en 100 % y un porcentaje de junta negativo en 0 %, sin que eso active la marca del art. 218.2.",
+      "adr": "003 §3.e.2"
+    },
+    {
+      "article": "218.3",
+      "summary": "`priority_dividend_percentage = max(4 %, statutory_preferential_dividend_percentage)`: «el cuatro por ciento del valor nominal de las acciones o el tipo más alto que los estatutos hayan establecido». Probado con 0 %, 3 %, 4 %, 5 % y 6 % de tipo estatutario.",
+      "adr": null
+    },
+    {
+      "article": "218.3",
+      "summary": "`priority_dividend_amount = nominal_share_value × priority_dividend_percentage` es un solo producto `money * decimal`, con un único redondeo al céntimo alejándose de cero ($1,234.56 × 4 % = $49.38).",
+      "adr": "003 §3.d"
+    },
+    {
+      "article": "218.3",
+      "summary": "El art. 218.3 empieza «En la sociedad anónima»: en la limitada no hay dividendo preferente del cuatro por ciento ni atención previa de las reservas dentro de este artículo, así que el disponible es el beneficio repartible del art. 218.2 y la participación es su porcentaje (probado en §3.3 con reservas y tipo estatutario presentes y descartados).",
+      "adr": null
+    },
+    {
+      "article": "218.3",
+      "summary": "`profit_available_for_sharing = max($0, beneficios líquidos − reserva legal − reserva estatutaria − dividendo preferente)`, con suelo `$0` en la deducción: el dividendo ya reconocido conserva su importe y la participación cae a `$0.00` cuando las atenciones lo agotan o lo superan.",
+      "adr": "003 §4.1"
+    },
+    {
+      "article": "218.2",
+      "summary": "Un beneficio repartible negativo conserva su signo hasta el suelo `$0` (nunca valor absoluto): `-$1,000.00` da `$0.00` de participación en la limitada y en la anónima (§3.6).",
+      "adr": "023 §2"
+    },
+    {
+      "article": "218.3",
+      "summary": "`profit_available_for_sharing` y `priority_dividend_amount` son importes legales que la ley nombra (los «beneficios líquidos» tras las atenciones y el «dividendo del cuatro por ciento»), por lo que su arrastre en `money` no es un redondeo doble de artefacto; la participación y el dividendo son cada uno un único producto.",
+      "adr": "003 §3.c.2"
+    },
+    {
+      "article": "219.1",
+      "summary": "`share_based_remuneration_applicable` exige las dos condiciones acumulativas del precepto —previsión expresa en los estatutos y acuerdo de la junta general—, así que falla si falta cualquiera de las dos (§4).",
+      "adr": null
+    },
+    {
+      "article": "219.2",
+      "summary": "`shares_exceeding_agreement = max(0, shares_assigned_in_the_year − maximum_shares_agreed)`: agotar el máximo no es excederlo (1,000 de 1,000 da 0) y un céntimo del umbral en acciones es una acción (1,001 da 1); el suelo 0 cubre el caso de asignar menos que el máximo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "218.2",
+      "summary": "La spec congela `statutory_maximum_exceeded` sin decir qué máximo se compara. Este Oracle lo lee como el máximo estatutario frente al tope legal del diez por ciento, y por eso lo deja en `false` fuera de la sociedad limitada; la lectura alternativa —junta general por encima del máximo estatutario— invertiría los casos de §2.1 y §2.3. Si el Coder tomó esa otra lectura, el cruce lo mostrará y hará falta fijar el significado en la spec, no cambiar los casos.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "218.3",
+      "summary": "La spec entrega a `LscDirectorProfitSharingAmount` la reserva legal, la estatutaria y el valor nominal en las dos formas sociales, sin campo que distinga la anónima de la limitada más allá de `is_limited_liability_company`. La lectura de este Oracle es que en la limitada esos tres datos no se usan porque el art. 218.3 empieza «En la sociedad anónima»; conviene que la spec lo diga expresamente.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "218.1",
+      "summary": "El art. 218.1 admite dos configuraciones estatutarias —«la participación o el porcentaje máximo»— y la spec solo modela la segunda (`statutory_maximum_percentage` más `general_meeting_percentage`). Cuando los estatutos fijan directamente la participación, el llamador tiene que rellenar las dos entradas con el mismo valor; falta un campo o una nota en la spec que lo documente.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "219.1",
+      "summary": "El art. 219.1 se refiere a la sociedad anónima y el alcance `LscShareBasedDirectorRemuneration` no recibe el tipo social, así que el módulo aplica el test de aplicabilidad a cualquier forma social. Es inocuo si el llamador solo lo invoca en anónimas, pero la spec no lo restringe.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.66
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-06 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
