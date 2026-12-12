@@ -3,8 +3,9 @@
 Filas nuevas que introduce la Oleada 5B, en el formato de `docs/GLOSSARY.md` (término BOE |
 identificador Catala | artículo). Los nombres de los once `scope`, de sus entradas, internos y salidas
 son los de la `catala-metadata` congelada por el Planner en `docs/wave5_backlog/isd_donaciones.json`
-(huella `28129507c1ea800a2f723a81540e952af81599702e810d493b31fc513b07d147`); las decisiones de lectura
-están en `docs/ADR/012-dudas-planner-isd-donaciones.md`.
+(huella `97dba0f7963e978285513dcc421084ed964e98ad4b3a570e542169cd7a58e89b` de la recongelación del
+ADR 024); las decisiones de lectura están en `docs/ADR/012-dudas-planner-isd-donaciones.md` y
+`docs/ADR/024-dudas-oracle-isd-donaciones.md`.
 
 Los términos de `docs/GLOSSARY.md` que se **reutilizan sin redefinir**: `TaxPeriod` y su
 `accrual_date` (arts. 12 y 13 LIRPF, usados como fecha de devengo de la donación),
@@ -17,7 +18,7 @@ donatario), `ProgressiveScale`/`ScaleBracket`/`bracket_floor`/`bracket_width`/`a
 
 | Término BOE | Identificador Catala | Tipo | Artículo |
 | :--- | :--- | :--- | :--- |
-| Naturaleza de la entrega: donación, donación remuneratoria, pago de deuda exigible, transmisión onerosa, título sucesorio o seguro | `IsdTransferNature` | `enumeration` (`LucrativeInterVivos`, `RemuneratoryInterVivos`, `PayableServicePayment`, `OnerousTransmission`, `SuccessionOrLifeInsurance`) | CC 618 y 619; ISD 3.1 |
+| Naturaleza de la entrega: donación, donación remuneratoria, entrega gratuita que no es donación, pago de deuda exigible, transmisión onerosa, título sucesorio o seguro | `IsdTransferNature` | `enumeration` (`LucrativeInterVivos`, `RemuneratoryInterVivos`, `OtherGratuitousInterVivos`, `PayableServicePayment`, `OnerousTransmission`, `SuccessionOrLifeInsurance`) | CC 618 y 619; ISD 3.1.a) a 3.1.c) |
 | Grupo de parentesco del contribuyente (grupos I a IV) | `IsdRelationshipGroup` | `enumeration` (`GroupI`, `GroupII`, `GroupIII`, `GroupIV`) | ISD 20.2 y 22.1; Galicia 6.dos y 9 |
 | Sujeto pasivo de la donación: donatario o favorecido, o descendiente menor de la presunción del art. 4.2 | `IsdDonationTaxpayerKind` | `enumeration` (`DoneeOrFavouredParty`, `MinorDescendantUnderArticle4Two`) | ISD 4.2 y 5.b) |
 | Origen de una reducción de la base liquidable: estatal, propia de la Comunidad o mejora de una estatal | `IsdReductionOrigin` | `enumeration` (`State`, `RegionalOwn`, `RegionalImprovementOfStateReduction`) | ISD 20.1; Ley 22/2009 48.1.a) |
@@ -28,7 +29,7 @@ donatario), `ProgressiveScale`/`ScaleBracket`/`bracket_floor`/`bracket_width`/`a
 | Término BOE | Identificador Catala | Artículo |
 | :--- | :--- | :--- |
 | Acto de liberalidad acreditado | `liberality_proven` | CC 618 |
-| Aceptación del donatario acreditada | `donee_acceptance_proven` | CC 618 |
+| Aceptación del donatario acreditada | `donee_acceptance_proven` | CC 618, 622 y 623 |
 | Méritos o servicios prestados al donante | `merit_or_service_rendered_to_donor` | CC 619 |
 | Los servicios prestados constituyen deuda exigible | `service_constitutes_payable_debt` | CC 619 |
 | Gravamen impuesto al donatario inferior al valor de lo donado | `donee_bears_charge_below_value` | CC 619 |
