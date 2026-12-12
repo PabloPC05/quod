@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 70 |
 | Enumeraciones | 80 |
 | Variantes de enumeración | 395 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7256 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7257 |
 
 ## 1. Resumen por módulo
 
@@ -3970,7 +3970,7 @@ Dependencias: `Isd_state_tariff_and_tax`
 
 - entradas: `gross_tax` (money), `preexisting_wealth` (money), `relationship_group` (Isd_state_tariff_and_tax.IsdRelationshipGroup)
 - internos: —
-- sub-scopes: —
+- sub-scopes: `coefficient_scope` (scope `GaliciaIsdMultiplierCoefficient`)
 - salidas: `multiplier_coefficient` (decimal), `tax_liability` (money)
 
 **`GaliciaIsdMultiplierCoefficient`**
