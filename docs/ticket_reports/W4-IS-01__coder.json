@@ -1,0 +1,148 @@
+{
+  "ticket_id": "W4-IS-01",
+  "role": "coder",
+  "module": "Lis_value_corrections",
+  "thresholds_verified": [
+    "$0",
+    "$300.00",
+    "$25,000.00",
+    "5 años",
+    "8 años",
+    "11 %",
+    "5 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "12.1.a)",
+      "summary": "La tabla de coeficientes se transcribe como dos `match` sobre `LisDepreciationAssetClass`, uno por columna (coeficiente lineal máximo y período de años máximo), en el orden del BOE. Las filas de cabecera de la tabla (Obra civil, Centrales, Edificios, Instalaciones, Elementos de transporte, Mobiliario y enseres, Equipos electrónicos) no tienen coeficiente ni período y no generan rama: no son elementos amortizables.",
+      "adr": null
+    },
+    {
+      "article": "12.1.a)",
+      "summary": "La amortización lineal máxima es un solo producto sobre `decimal` del valor del elemento por el coeficiente de la tabla, con el suelo `0` y una única conversión a `money`, de modo que no hay dos redondeos encadenados.",
+      "adr": "003"
+    },
+    {
+      "article": "12.1.b)",
+      "summary": "El coeficiente lineal de la ponderación se obtiene del período recibido como `1 / período` («coeficiente de amortización lineal obtenido a partir del período de amortización»), con el divisor blindado con `Integer.max of (amortisation_years, 1)` porque un período de cero años no es un supuesto regulado.",
+      "adr": "003"
+    },
+    {
+      "article": "12.1.b)",
+      "summary": "Los tres tramos de ponderación son `1,5` por debajo de 5 años, `2` desde 5 y por debajo de 8, y `2,5` desde 8; «inferior» se traduce a `<` y «igual o superior» a `>=`. El porcentaje constante se acota por abajo con el 11 por ciento que fija el propio precepto y no se acota por arriba, porque la ley no fija techo al porcentaje constante.",
+      "adr": "003"
+    },
+    {
+      "article": "12.1.b) y 12.1.c)",
+      "summary": "La exclusión «Los edificios, mobiliario y enseres no podrán acogerse» es una sola entrada booleana (`asset_is_building_furniture_or_fixtures`) que el contrato congelado da a los dos `scope`; el resultado es la no aplicabilidad del método, con la negación escrita `not (…)`.",
+      "adr": null
+    },
+    {
+      "article": "12.1.c)",
+      "summary": "La suma de dígitos es `n × (n + 1) / 2` y la cuota del primer ejercicio es `n / suma`, acotada en `[0, 1]`, con `0` para un período no positivo. La suma se calcula en `decimal` y se trunca a entero, que es exacto porque el producto de dos enteros consecutivos es par.",
+      "adr": "003"
+    },
+    {
+      "article": "12.2",
+      "summary": "El límite anual del inmovilizado intangible y del fondo de comercio es la veinteava parte del importe (`5%`), en una sola cadena `decimal` con suelo `0` y una única conversión a `money`. El `scope` no distingue el intangible con vida útil estimable del fondo de comercio porque el contrato congelado entrega un solo importe.",
+      "adr": "003"
+    },
+    {
+      "article": "12.3.e)",
+      "summary": "La libertad de amortización exige que el valor unitario «no exceda de 300 euros» (`<=`, ADR 003 §1.1) y se corta con el tope de 25.000 euros del período, prorrateado por `días / 365` y acotado en `[0, 1]`: el divisor es la constante de 365 días del precepto, no un dato del llamador, así que no necesita blindaje y un período de cero días deja el tope en `$0`. El importe deducible es el menor entre lo invertido y el tope, con suelo `0`.",
+      "adr": "003"
+    },
+    {
+      "article": "13.1",
+      "summary": "Las cuatro circunstancias del apartado concurren de forma alternativa («concurra alguna de las siguientes circunstancias»): `circumstance_concurring` es la disyunción de las letras a) a d).",
+      "adr": null
+    },
+    {
+      "article": "13.1.a)",
+      "summary": "«Haya transcurrido el plazo de 6 meses desde el vencimiento» se computa con `Date.add_round_down of due_date, 6 month`, que recorta al último día del mes cuando el día equivalente no existe, y el plazo se entiende transcurrido cuando la fecha de devengo es igual o posterior al vencimiento del plazo.",
+      "adr": "001"
+    },
+    {
+      "article": "13.1",
+      "summary": "La regla general del `scope` es el `$0` (sin circunstancia no hay deducción), la circunstancia concurrente abre la deducción del importe íntegro y las tres exclusiones del párrafo final —entidad de derecho público, entidad vinculada, estimación global del riesgo— la cierran con un tercer `label` que es `exception` del segundo: es una cadena en el orden de prelación del texto y no dos `exception` hermanas, que lanzarían `Conflict` cuando concurrieran.",
+      "adr": null
+    },
+    {
+      "article": "13.1",
+      "summary": "Los «excepto» y «salvo» de los ordinales 1.º y 2.º del párrafo final se escriben con `and not (…)` sobre el hecho que salva la exclusión, porque la negación es literal del BOE y no un atajo para silenciar un conflicto.",
+      "adr": null
+    },
+    {
+      "article": "13.1 y 13.2",
+      "summary": "El importe no deducible es la diferencia entre el importe de la pérdida y la parte deducible, con suelo `0` en cada sumando por separado: un importe negativo del llamador no genera ni pérdidas deducibles ni no deducibles positivas.",
+      "adr": "003"
+    },
+    {
+      "article": "13.2",
+      "summary": "El apartado 2 invierte la regla general del apartado 1: la pérdida es deducible salvo que concurra alguna de las letras a), b) o c), así que la regla base del `scope` es la deducción íntegra y la exclusión es una sola `exception` con la disyunción de las tres letras.",
+      "adr": null
+    },
+    {
+      "article": "13.2.b)",
+      "summary": "La letra b) se modela literalmente: exige el incumplimiento del requisito del art. 21.1.a) (1.ª) y, cuando la participación es en una entidad no residente, el cumplimiento del requisito del art. 21.1.b) (2.ª, que el texto enuncia en positivo: «se cumpla»).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "13.2.b), 2.ª",
+      "summary": "El ordinal 2.ª pide que, en las participaciones en entidades no residentes, «se cumpla el requisito establecido en la letra b) del apartado 1 del artículo 21», es decir lo contrario de lo que la lógica de la exclusión sugeriría (el incumplimiento). El módulo sigue la letra del BOE y trata el cumplimiento del art. 21.1.b) como condición de la no deducibilidad; si el Planner lee que la redacción es un error del texto consolidado, el cambio es de una sola condición y debe decidirse antes de la auditoría.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12.3.e)",
+      "summary": "El contrato congelado entrega un solo `new_asset_unit_value` y un solo `investment_in_new_assets` para una libertad de amortización que la ley predica de un conjunto de elementos nuevos (cada uno con su valor unitario). El llamador resuelve previamente qué elementos cumplen el límite de 300 euros y suma su inversión; si la oleada quiere el desglose por elemento, el contrato tendría que cambiar en el Planner.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "12.1.b)",
+      "summary": "El porcentaje constante no lleva techo: la ley solo fija el suelo del 11 por ciento, de modo que un período de un año con ponderación 1,5 da un 150 por ciento. Se aplica literalmente, sin acotar en `[0, 1]`, porque el precepto no acota y el porcentaje se aplica sobre el valor pendiente de cada ejercicio, no sobre una magnitud que se prorratee.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lis/tests/test_lis_value_corrections.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 230
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lis/2026/lis_value_corrections.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 4.63
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 5.82
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.48
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.28
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-01 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.4
+    }
+  ]
+}
