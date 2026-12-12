@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5480 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5482 |
 
 ## 1. Resumen por módulo
 
@@ -3182,14 +3182,14 @@ Dependencias: `Fiscal_types`
 
 **`ValenciaDisabledHomeAcquisitionDeduction`**
 
-- entradas: `acquisition_amount_excluding_interest` (money), `deduction_amount_coefficient` (decimal), `disability_level` (Fiscal_types.DisabilityLevel), `general_income_limit_met` (boolean), `wealth_increase_covers_investment` (boolean)
+- entradas: `acquisition_amount_excluding_interest` (money), `deduction_amount_coefficient` (decimal), `disability_level` (Fiscal_types.DisabilityLevel), `general_income_limit_met` (boolean), `permanent_intellectual_or_mental_disability` (boolean), `wealth_increase_covers_investment` (boolean)
 - internos: —
 - sub-scopes: —
 - salidas: `disabled_home_acquisition_deduction` (money)
 
 **`ValenciaPublicAidHomeDeduction`**
 
-- entradas: `imputation_years` (integer), `public_aid_amount` (money), `regional_general_average_tax_rate` (optional of decimal), `urban_rehabilitation_area_aid` (boolean)
+- entradas: `imputation_years` (integer), `public_aid_amount` (money), `regional_general_average_tax_rate` (optional of decimal), `urban_rehabilitation_area_aid` (boolean), `wealth_increase_covers_investment` (boolean)
 - internos: `deductible_aid_amount` (decimal)
 - sub-scopes: —
 - salidas: `public_aid_home_deduction` (money)

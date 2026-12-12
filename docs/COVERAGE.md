@@ -141,7 +141,7 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-CV-07 | `Valencia_disabled_and_ascendants_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_disabled_and_ascendants_deductions.catala_en.md` | `auditado` |
 | W2-CV-08 | `Valencia_household_employee_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_household_employee_deduction.catala_en.md` | `auditado` |
 | W2-CV-09 | `Valencia_rental_income_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_rental_income_deduction.catala_en.md` | `auditado` |
-| W2-CV-10 | `Valencia_home_acquisition_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md` | `pendiente` |
+| W2-CV-10 | `Valencia_home_acquisition_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md` | `auditado` |
 | W2-CV-11 | `Valencia_home_lease_deductions` | `src/ccaa/2026/comunitat_valenciana/valencia_home_lease_deductions.catala_en.md` | `auditado` |
 | W2-CV-12 | `Valencia_energy_installation_deduction` | `src/ccaa/2026/comunitat_valenciana/valencia_energy_installation_deduction.catala_en.md` | `auditado` |
 | W2-CV-13 | `Valencia_ecological_and_heritage_donations` | `src/ccaa/2026/comunitat_valenciana/valencia_ecological_and_heritage_donations.catala_en.md` | `auditado` |

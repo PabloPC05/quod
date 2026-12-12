@@ -24024,6 +24024,127 @@
       "catala_metadata": "declaration enumeration LaRiojaElectricVehicleCategory:\n  # Art. 32.7.1: categorías definidas en la Directiva 2007/46/CE y en el Reglamento (UE)\n  # 168/2013.\n  -- PassengerCarM1\n  -- LightTruckN1\n  -- MopedL1e\n  -- TricycleL2e\n  -- LightQuadricycleL6e\n  -- HeavyQuadricycleL7e\n  -- MotorcycleL3e\n  -- TricycleL5e\n  -- PowerAssistedBicycle\n\ndeclaration structure LaRiojaElectricVehiclePurchase:\n  # Art. 32.7.1 y 32.7.2.d): «una deducción del 15 % del importe de aquellas», con el requisito «Vehículos\n  # cuyo importe de adquisición no supere los 50.000 euros».\n  data acquisition_amount content money\n  data category content LaRiojaElectricVehicleCategory\n\ndeclaration structure LaRiojaBicyclePurchase:\n  # Art. 32.13: «Las adquisiciones de bicicletas de pedaleo no asistido darán derecho a practicar una deducción del 15 % del importe de aquellas, con un límite máximo de 50 euros por vehículo y, a su vez, de 2 vehículos por unidad familiar».\n  data acquisition_amount content money\n\ndeclaration scope LaRiojaElectricVehicleDeduction:\n  # Art. 32.7.1: «una deducción del 15 % del importe de aquellas». El llamador entrega un solo\n  # vehículo por contribuyente y en el período en que se matricula («cada contribuyente solo\n  # podrá aplicar la deducción por un vehículo por periodo impositivo»).\n  input purchases content list of LaRiojaElectricVehiclePurchase\n  # Disposición adicional tercera: la deducción del art. 32.7 «no será de aplicación en tanto esté\n  # vigente la deducción por la adquisición de vehículos eléctricos “enchufables” y de pila de\n  # combustible y puntos de recarga, prevista en la disposición adicional quincuagésima octava de\n  # la Ley 35/2006», salvo «los vehículos comprendidos en los párrafos b), c), d), i) del\n  # apartado 1».\n  input state_electric_vehicle_deduction_in_force content boolean\n  # Un importe por vehículo en `decimal`, con el tope por declaración: 300 euros si hay algún\n  # vehículo de las letras a) a h) y 225 euros si todos son bicicletas del apartado i)\n  # (ADR 006 §11).\n  internal purchase_amounts content list of decimal\n  internal maximum_deduction content money\n  output electric_vehicle_deduction content money\n\ndeclaration scope LaRiojaBicycleDeduction:\n  # Art. 32.13: el 15 % con «un límite máximo de 50 euros por vehículo».\n  input bicycles content list of LaRiojaBicyclePurchase\n  # «Cuando haya más de un titular de la factura, el importe satisfecho y el límite máximo de\n  # deducción por vehículo se prorrateará entre ellos» (Manual de Renta 2025). Precondición: >= 1.\n  input invoice_holders content integer\n  # «En el caso de matrimonios en régimen de gananciales que presenten declaraciones individuales,\n  # se prorrateará el importe de las deducciones por partes iguales». Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  internal bicycle_amounts content list of decimal\n  output bicycle_deduction content money",
       "catala_metadata_sha256": "13285aa2128930fdb52af385559211197b6ea56b39d86b5d17bcf42e48834523",
       "scope_count": 2
+    },
+    {
+      "id": "W2-CV-10",
+      "ccaa": "comunitat_valenciana",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Valencia_home_acquisition_deductions",
+      "title": "Deducciones por adquisición de vivienda habitual: jóvenes, personas con discapacidad y ayudas públicas (art. 4.Uno.k, l, m)",
+      "articles": [
+        "Valencia 4.Uno.k",
+        "Valencia 4.Uno.l",
+        "Valencia 4.Uno.m"
+      ],
+      "additional_articles": [
+        "Valencia 4.Cuatro",
+        "Valencia 4.Cinco",
+        "Valencia 4.Dos"
+      ],
+      "module_header": "> Module Valencia_home_acquisition_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "jovenes_primera_adquisicion": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:420-424",
+        "discapacidad_adquisicion": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:426-430",
+        "ayudas_publicas": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md:432-438"
+      },
+      "scopes": [
+        "ValenciaYoungFirstHomeDeduction",
+        "ValenciaDisabledHomeAcquisitionDeduction",
+        "ValenciaPublicAidHomeDeduction"
+      ],
+      "boundary_thresholds": [
+        "35 años",
+        "5 %",
+        "65 %",
+        "33 %"
+      ],
+      "fixed_amounts": [
+        "$112.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/comunitat_valenciana/valencia_home_acquisition_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_valencia_home_acquisition_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_valencia_home_acquisition_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "ValenciaYoungFirstHomeDeduction",
+          "name": "young_first_home_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaDisabledHomeAcquisitionDeduction",
+          "name": "disabled_home_acquisition_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "ValenciaPublicAidHomeDeduction",
+          "name": "public_aid_home_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "ValenciaYoungFirstHomeDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaYoungFirstHomeDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        },
+        {
+          "scope": "ValenciaDisabledHomeAcquisitionDeduction",
+          "name": "general_income_limit_met",
+          "type": "boolean",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "general_income_limit_met"
+        },
+        {
+          "scope": "ValenciaDisabledHomeAcquisitionDeduction",
+          "name": "deduction_amount_coefficient",
+          "type": "decimal",
+          "from": "W2-CV-03",
+          "from_scope": "ValenciaDeductionsIncomeLimits",
+          "from_name": "deduction_amount_coefficient"
+        },
+        {
+          "scope": "ValenciaPublicAidHomeDeduction",
+          "name": "regional_general_average_tax_rate",
+          "type": "optional of decimal",
+          "from": "W2-CV-01",
+          "from_scope": "ValenciaGeneralScale",
+          "from_name": "regional_general_average_tax_rate"
+        }
+      ],
+      "rounding_notes": [
+        "k) y l) aplican el 5 % sobre cantidades ya excluidos los intereses: el producto va en `decimal` y se redondea una sola vez (ADR 003 §3.d.1).",
+        "m) es un tipo medio de gravamen aplicado a la ayuda pública, con el reparto por ejercicios en `decimal`: un único redondeo final, porque encadenar el del tipo y el del reparto daría un céntimo distinto (ADR 003 §3.d.2)."
+      ],
+      "notes": [
+        "Las tres letras son las tres formas de deducir la adquisición o rehabilitación de la vivienda habitual y comparten la exclusión de los intereses y el requisito de patrimonio del art. 4.Dos; por eso van juntas.",
+        "La letra m) no lleva límite de base liquidable (no está en la lista del apartado cuatro) y tiene DOS cuantías alternativas: 112 euros por contribuyente o el tipo medio de gravamen general autonómico aplicado a la ayuda, esta segunda solo en el ámbito de la rehabilitación edificatoria y regeneración urbana. El scope elige por el hecho `urban_rehabilitation_area_aid`, no por el importe.",
+        "«En ningún caso podrán ser beneficiarios de esta deducción los contribuyentes que se hubieran aplicado por dichas cantidades ... alguna de las deducciones contempladas en las letras k y l de este mismo apartado»: la incompatibilidad se declara en `incompatibilities` del fragmento y el scope no la resuelve.",
+        "La letra k) exige «edad igual o inferior a 35 años a la fecha de devengo del impuesto»: el llamador entrega la edad cumplida a esa fecha (ADR 002)."
+      ],
+      "catala_metadata": "declaration scope ValenciaYoungFirstHomeDeduction:\n  # Art. 4.Uno.k): «el 5 % de las cantidades satisfechas durante el período impositivo por la\n  # primera adquisición de vivienda que constituya o vaya a constituir la residencia habitual del\n  # contribuyente, excepción hecha de la parte de las mismas correspondiente a intereses».\n  input taxpayer_age content integer\n  input acquisition_amount_excluding_interest content money\n  input general_income_limit_met content boolean\n  input deduction_amount_coefficient content decimal\n  # Art. 4.Dos: requisito de incremento del patrimonio comprobado.\n  input wealth_increase_covers_investment content boolean\n  output young_first_home_deduction content money\n\ndeclaration scope ValenciaDisabledHomeAcquisitionDeduction:\n  # Art. 4.Uno.l): el mismo 5 % «por personas con un grado de discapacidad igual o superior al\n  # 65 %; o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o\n  # superior al 33 %», con la misma exclusión de los intereses.\n  input disability_level content Fiscal_types.DisabilityLevel\n  # «o un grado de discapacidad intelectual o mental reconocido de manera permanente igual o\n  # superior al 33 %»: `Fiscal_types.DisabilityLevel` no distingue la naturaleza del grado, así\n  # que la banda `Between33And65` solo da derecho si este dato es verdadero; con `AtLeast65` no\n  # importa (ADR 009 §9, mismo criterio que ADR 005 §19 para la letra h).\n  input permanent_intellectual_or_mental_disability content boolean\n  input acquisition_amount_excluding_interest content money\n  input general_income_limit_met content boolean\n  input deduction_amount_coefficient content decimal\n  input wealth_increase_covers_investment content boolean\n  output disabled_home_acquisition_deduction content money\n\ndeclaration scope ValenciaPublicAidHomeDeduction:\n  # Art. 4.Uno.m): «112 euros por cada contribuyente» o «La cantidad que resulte de aplicar el\n  # tipo medio de gravamen general autonómico sobre la cuantía de la ayuda pública» en el ámbito\n  # de la rehabilitación edificatoria y la regeneración y renovación urbanas.\n  input public_aid_amount content money\n  input urban_rehabilitation_area_aid content boolean\n  # Tipo medio de gravamen general autonómico que publica Valencia_scale (art. 4.Uno.m).\n  input regional_general_average_tax_rate content optional of decimal\n  # «En el caso de que ... dichas ayudas se imputen como ingreso ... en varios ejercicios, el\n  # importe de la deducción se prorrateará entre los ejercicios en que se produzca tal\n  # imputación». Precondición: >= 1.\n  input imputation_years content integer\n  # Art. 4.Dos: «La aplicación de las deducciones recogidas en las letras j, k, l, m y o del\n  # apartado uno precedente requerirá que el importe comprobado del patrimonio del contribuyente\n  # al finalizar el periodo impositivo exceda del valor que arrojase su comprobación al comienzo\n  # del mismo en, al menos, la cuantía de las inversiones realizadas»: la letra m) está\n  # enumerada y sin el requisito la deducción es 0 (ADR 009 §9).\n  input wealth_increase_covers_investment content boolean\n  internal deductible_aid_amount content decimal\n  output public_aid_home_deduction content money\n",
+      "catala_metadata_sha256": "314091509bcfb36aa32162103b16b17a02c2f8e2acb9f6e66ec4d4443df30618",
+      "zero_divisor_fields": [
+        "imputation_years"
+      ]
     }
   ]
 }
