@@ -1,0 +1,103 @@
+{
+  "ticket_id": "W2-BI-14",
+  "role": "oracle",
+  "module": "Bizkaia_family_unit",
+  "thresholds_verified": [
+    "$4,896.00",
+    "$235.00",
+    "$35,000.00",
+    "$1,530.00",
+    "$1,955.00",
+    "$36,000.00",
+    "36 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "73",
+      "summary": "La reducción es un importe fijo de $4,896.00 «por declaración» (art. 73) y no se multiplica por los miembros ni se prorratea por días: el art. 99.2, párrafo primero, prohíbe la elevación o multiplicación y el art. 98.3, párrafo final, excluye expresamente la reducción proporcional. Sin la opción por la conjunta la salida vale $0.00.",
+      "adr": null
+    },
+    {
+      "article": "98.1.D",
+      "summary": "El umbral de 235 euros al mes por descendiente se lee «igual o inferior», de modo que $235.00 acredita el mantenimiento exclusivo y $235.01 vuelve a la presunción de doble mantenimiento del párrafo segundo, salvo la prueba en contrario del párrafo cuarto que el llamador entrega en maintenance_borne_exclusively_by_one_parent.",
+      "adr": "003"
+    },
+    {
+      "article": "98.1.C",
+      "summary": "La letra C) prevalece sobre el requisito económico de la letra D) («no se tendrá en cuenta la dependencia económica»): con la modalidad ExclusiveCustodyAttributedByGenderViolence hay unidad familiar aunque la anualidad supere 235 euros y el mantenimiento exclusivo no esté acreditado. Se prueba como excepción, sin ninguna condición negativa artificial.",
+      "adr": null
+    },
+    {
+      "article": "98.2",
+      "summary": "member_of_a_single_family_unit se interpreta como la pertenencia a una única unidad familiar: siempre true en las modalidades A), B) y C) del art. 98.1, y en la letra D) true solo si el mantenimiento es exclusivo o si la anualidad no supera 235 euros con custodia exclusiva. Es la única lectura que hace operativo el apartado 1.D en el contrato congelado.",
+      "adr": null
+    },
+    {
+      "article": "99.2.e",
+      "summary": "En conjunta se duplican solo los límites de los arts. 87.2 y 87.4 ($3,060.00 y $3,910.00) y no el 36.000 del art. 87.3, que «se aplicará individualmente por cada contribuyente»: el límite vitalicio de la declaración sigue en $36,000.00 y no en $72,000.00.",
+      "adr": null
+    },
+    {
+      "article": "99.2.d",
+      "summary": "El límite de renta de la deducción por edad en tributación conjunta es $35,000.00 ($35,000.00 incluido, por «igual o inferior») y no se duplica; se prueba en los tres puntos de base ($34,999.99, $35,000.00 y $35,000.01).",
+      "adr": "003"
+    },
+    {
+      "article": "87.4",
+      "summary": "El límite anual de $1,955.00 frente a $1,530.00 se decide con el umbral de edad del art. 87.4 («edad inferior a 36 años»): 35 años da $1,955.00 y 36 años da $1,530.00, con el valor exacto del umbral en el lado que niega el incremento.",
+      "adr": "002"
+    },
+    {
+      "article": null,
+      "summary": "Los internal del contrato congelado (monthly_alimony_threshold_met) no se aseveran: clerk typecheck los rechaza por no ser salidas declaradas del scope, así que el umbral de 235 euros se fija por la salida member_of_a_single_family_unit.",
+      "adr": "007"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "99.2.d",
+      "summary": "La spec congelada declara la salida age_deduction_income_limit pero el texto fijado del ticket solo determina su valor en tributación conjunta (35.000 euros). El art. 99.2.d rige únicamente «en la tributación conjunta», y el límite en individual lo pone el art. 83 (20.000 euros de deducción íntegra y 30.000 de fin de la escala de minoración), que es de otro ticket: mis escenarios en individual no aseveran esa salida. Falta que el Planner fije el valor en individual (30.000,00 o el que proceda) para poder cubrirlo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "99.2.d",
+      "summary": "age_deduction_income_limit puede leerse como el umbral exportado (35.000,00, la lectura de mis casos) o como el resultado de comparar la base con él (0,00 cuando la base supera 35.000,00). La spec congela el nombre «limit» y un importe, no un booleano, y sus tres salidas son umbrales, así que aserto la primera lectura; el caso Age_Limit_35000_01 es el que discrimina y el que fallará si el módulo compara.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "98.1.D",
+      "summary": "El nombre member_of_a_single_family_unit sugiere el invariante del art. 98.2 («nadie podrá formar parte de dos unidades familiares») pero el contrato no recibe ningún dato de pertenencia; la única lectura operativa es la determinación de la unidad de la letra D). Conviene renombrarlo (p. ej. family_unit_determined) o documentar la lectura en la spec congelada.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "98.3",
+      "summary": "El art. 98.3 regula el fallecimiento de un miembro durante el año (opción por la conjunta incluyendo las rentas de la persona fallecida y no reducción proporcional), pero el contrato congelado no tiene ninguna entrada que represente ese hecho: la regla queda probada solo por su cara negativa (la fecha de la declaración no prorratea los 4.896,00).",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-14 --role oracle --base 2e25b8d6",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
