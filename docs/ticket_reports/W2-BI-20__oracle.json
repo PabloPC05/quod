@@ -1,0 +1,103 @@
+{
+  "ticket_id": "W2-BI-20",
+  "role": "oracle",
+  "module": "Bizkaia_age_deduction",
+  "thresholds_verified": [
+    "$20,000.00",
+    "$19,999.99",
+    "$20,000.01",
+    "$30,000.00",
+    "$29,999.99",
+    "$30,000.01",
+    "$393.00",
+    "$392.99",
+    "$393.01",
+    "$714.00",
+    "$713.99",
+    "$714.01",
+    "$200.00",
+    "$199.99",
+    "$200.01",
+    "$0.00",
+    "$0.01",
+    "65 años",
+    "64 años",
+    "66 años",
+    "75 años",
+    "74 años",
+    "76 años",
+    "0.0393",
+    "0.0714",
+    "0.0200"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "83.1",
+      "summary": "«Por cada contribuyente de edad superior a 65 años … 393 euros» y «una edad superior a 75 años … 714 euros» se modelan `taxpayer_age >= 65` y `>= 75`: el valor exacto de la edad entra y lo separan los casos de 64/65/66 y 74/75/76 años con la misma base.",
+      "adr": "002"
+    },
+    {
+      "article": "83.1, párrafo segundo, y 83.3",
+      "summary": "El apartado del 75 prevalece sobre el del 65 («la deducción a que se refiere el párrafo anterior será de 714 euros»), porque quien tiene 80 años es mayor de 65 y de 75 a la vez. Se prueba como cadena de excepciones, no como suma ni como `not`: con base 25.000,00 y edades 66, 75, 76 y 80 los resultados son 196,50 y 357,00 según la rama, y nunca 553,50.",
+      "adr": "003"
+    },
+    {
+      "article": "83.1 y 83 quinquies.1",
+      "summary": "«Base imponible igual o inferior a 20.000 euros» es `<= 20.000,00` (el valor exacto entra) y los apartados 2 y 3 exigen «superior a 20.000 e inferior a 30.000», de modo que 20.000,00 cobra la cuantía íntegra y 20.000,01 abre la minoración. Se prueban los tres literales con los tres sujetos.",
+      "adr": "003"
+    },
+    {
+      "article": "83.2, 83.3 y 83 quinquies.2",
+      "summary": "La deducción es cuantía − coeficiente × (base − 20.000,00), con la cadena entera en `decimal` y una sola conversión a `money` al final: 20.000,01 da 392,999607 → 393,00, 26.666,67 con 65 años da 130,999869 → 131,00 y con 76 años 237,999762 → 238,00. Truncar daría 392,99, 130,99 y 237,99; redondear dos veces aparta del céntimo.",
+      "adr": "003"
+    },
+    {
+      "article": "83.2, 83.3 y 83 quinquies.2",
+      "summary": "Los tres coeficientes son la cuantía dividida por 10.000 (0,0393 × 10.000 = 393; 0,0714 × 10.000 = 714; 0,0200 × 10.000 = 200), de modo que la fórmula se anula exactamente en la base de 30.000,00 y los tramos cierran sin salto: 29.999,99, 30.000,00 y 30.000,01 dan 0,00 en los tres sujetos.",
+      "adr": null
+    },
+    {
+      "article": "83.4 y 83 quinquies.3",
+      "summary": "La base imponible del artículo es la suma de la general y del ahorro (arts. 65 y 66), con la general negativa computada cero y minorada en la reducción del art. 69; no es la base liquidable y no se recompone en el módulo: entra resuelta en `tax_base`, que es la única entrada de importe del contrato congelado.",
+      "adr": null
+    },
+    {
+      "article": "83 y 83 quinquies",
+      "summary": "Toda deducción en cuota se acota en `$0` en la deducción y nunca en la base (ADR 003 §4.1): por encima de 30.000,01 la fórmula da un importe negativo que la salida acota en 0,00, y una base negativa fuera de dominio (−1.234,56) sigue la rama «≤ 20.000,00» y paga la cuantía íntegra en lugar de recortarse.",
+      "adr": "003"
+    },
+    {
+      "article": "83 quinquies.1 y .4",
+      "summary": "El hecho subjetivo es la puerta: con `widow_or_widower = false` la deducción es 0,00 aunque la base sea mínima. La incompatibilidad del apartado 4 vive fuera de los dos scopes (la elección entre deducciones incompatibles entra como dato del llamador), así que este fichero prueba los dos scopes por separado y no la elección.",
+      "adr": "004"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "83 quinquies.4",
+      "summary": "La nota del ticket dice que la incompatibilidad con el art. 83 «así se declara en `incompatibilities`», pero el fragmento de `docs/wave2_backlog/bizkaia.json` no trae esa clave y la `catala-metadata` congelada no tiene ninguna entrada que la transporte. No cambia el resultado de ninguno de los dos scopes, pero el cierre que sume las dos deducciones (W2-BI-29) tiene que aplicarla en el llamador o el contribuyente viudo mayor de 65 acumulará las dos cuantías.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.53
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-20 --role oracle --base 2e25b8d6",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
