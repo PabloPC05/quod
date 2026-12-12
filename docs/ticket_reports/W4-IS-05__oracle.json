@@ -1,0 +1,139 @@
+{
+  "ticket_id": "W4-IS-05",
+  "role": "oracle",
+  "module": "Lis_loss_offset",
+  "thresholds_verified": [
+    "$0",
+    "$1,000,000.00",
+    "70 %",
+    "25 %",
+    "50 %",
+    "3 meses",
+    "2 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "26.1, párrafo segundo",
+      "summary": "La frontera del millón se prueba en los tres literales que produce el 70 por ciento de la base previa: 0,70 × 1.428.571,42 = 999.999,994 → $999,999.99; 0,70 × 1.428.571,43 = 1.000.000,001 → $1.000.000,00; 0,70 × 1.428.571,44 = 1.000.000,008 → $1.000.000,01. Los tres se redondean al céntimo más próximo (mitad al alza) y el tercero delata un truncamiento.",
+      "adr": "003"
+    },
+    {
+      "article": "26.1, párrafos primero y segundo",
+      "summary": "El techo es el mayor de los dos importes (ADR 011 §4): con base previa de $1.000.000,00 el 70 por ciento son $700.000,00 y se compensa el millón entero; con $2.000.000,00 el 70 por ciento ($1.400.000,00) manda sobre el millón.",
+      "adr": "011"
+    },
+    {
+      "article": "26.2",
+      "summary": "El millón se prorratea por 1.000.000 × días ÷ 365 (ADR 011 §7): 183 días → $501.369,86 (manda el 70 por ciento); 730 días → $2.000.000,00; 1 día → $2.739,73 (manda el millón prorrateado y quedan $2.260,27). Con 0 días el caso se elige para que las dos lecturas del blindaje del divisor den $1.400.000,00.",
+      "adr": "011"
+    },
+    {
+      "article": "26.1, párrafo primero",
+      "summary": "La compensación se hace «con las rentas positivas», así que el importe compensado se acota a la base imponible previa: con $500.000,00 de base previa y $2.000.000,00 pendientes se compensan $500.000,00 y no el millón del párrafo segundo, que dejaría la base en −$500.000,00. Es la duda D-1 del cierre.",
+      "adr": null
+    },
+    {
+      "article": "26.1, párrafo primero",
+      "summary": "Con base previa de $0,00 no hay renta positiva con la que compensar aunque el «en todo caso» dé techo: se compensa $0,00 y las bases siguen pendientes. Con base previa de $0,01 se compensa el céntimo entero (0,70 × 0,01 = 0,007 → $0.01).",
+      "adr": null
+    },
+    {
+      "article": "26.3",
+      "summary": "El ordinal de períodos con base positiva de una entidad de nueva creación se prueba en 1, 2, 3 (sin límite: se compensan los $2.000.000,00 de la base entera) y en 4 (con límite: $1.400.000,00), y se añade el cruce en que la entidad no es de nueva creación con ordinal 2, donde el límite sí se aplica.",
+      "adr": null
+    },
+    {
+      "article": "26.1, párrafo cuarto",
+      "summary": "En el período de extinción el límite no se aplica y se compensan los $2.000.000,00 pendientes; el caso en que concurre además el art. 26.3 fija que los dos supuestos que levantan el límite no pueden producir un `Conflict`, porque la consecuencia es la misma.",
+      "adr": null
+    },
+    {
+      "article": "26.4",
+      "summary": "Las circunstancias del apartado son concurrentes: con las tres (adquisición posterior al cierre, participación inferior al 25 por ciento y una letra c) la compensación es $0,00 y las bases siguen pendientes íntegras; con la letra c) 3.º en lugar de la c) 1.º el resultado es el mismo; con la letra b) en falso (participación del 25,00 por ciento, que no es «inferior al 25 por ciento») o sin adquisición posterior al cierre rige el art. 26.1 y se compensan $1.400.000,00.",
+      "adr": "003"
+    },
+    {
+      "article": "26.1, párrafo tercero",
+      "summary": "Las rentas de quita o espera se compensan sin la limitación: con $2.000.000,00 de base previa íntegramente de quita se compensan $2.000.000,00 y no $1.400.000,00; y con $1.000.000,00 de quita más $200.000,00 de renta ordinaria se compensa la base entera ($1.200.000,00), porque las bases compensadas con la quita no consumen el millón. Es la duda D-5 del cierre.",
+      "adr": null
+    },
+    {
+      "article": "26 (listas de bases pendientes)",
+      "summary": "La lista vacía devuelve $0,00 y una lista vacía; el pendiente por debajo del techo se compensa entero; la suma de dos ejercicios se comprueba con $300.000,00 + $200.000,00 = $500.000,00 frente a un techo de $7.000.000,00.",
+      "adr": null
+    },
+    {
+      "article": "26 (internals y contrato)",
+      "summary": "Los cuatro `internal` de la spec no se leen desde un test de Catala: se prueban por sus consecuencias en `applied_loss_offset`. `offset_limit_applies` solo se asevera donde el régimen es inequívoco (verdadero cuando el límite recorta el pendiente, falso cuando el art. 26.3 o el párrafo cuarto lo levantan) y `remaining_negative_bases` solo con listas de un elemento de saldo positivo o intactas.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "26.1, párrafo primero",
+      "summary": "El texto compensa bases negativas «con las rentas positivas», de modo que el importe compensado no puede exceder la base imponible previa ni compensarse nada con una base previa nula o negativa; la lectura legal no está en duda. Lo que la `catala-metadata` congelada no fija es si el último paso de `applied_loss_offset` acota `applicable_offset_limit` a la base: los casos `Zero_Prior_Base_Keeps_Bases_Pending`, `Negative_Prior_Base` y `Offset_Capped_At_Positive_Base` aseveran la lectura literal del párrafo primero, y si el módulo compensa el techo sin acotarlo la base del período queda negativa. Es el cruce de la auditoría quien lo adjudica; conviene que el ADR 011 lo diga por escrito al cerrar.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "26.4 b, c) 1.º y c) 2.º",
+      "summary": "Los umbrales del 25 por ciento, del 50 por ciento, de los 3 meses y de los 2 años no se pueden probar en el módulo: entran como hechos ya calificados por el llamador (`acquirer_prior_participation_below_25_percent`, `entity_inactive_three_months_before_acquisition`) y no hay entrada para la cifra de negocios ni para los 2 años posteriores. La frontera queda documentada en el fichero de tests (24,99 % cumple «inferior al 25 por ciento», 25,00 % no; 49,99 % no cumple «superior al 50 por ciento», 50,01 % sí) y la aplica quien llama.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "26.1, párrafo tercero",
+      "summary": "El párrafo tercero exime del límite las rentas de quita o espera y aparta del millón las bases compensadas con ellas, pero no reparte explícitamente el techo entre el tramo de quita y el tramo ordinario. Los dos casos del fichero eligen rentas de quita que agotan la base previa, de modo que el resultado coincide con cualquier reparto razonable; el reparto exacto cuando la limitación sí muerde en el tramo ordinario queda sin valor esperado.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "26 (remaining_negative_bases)",
+      "summary": "La spec devuelve `remaining_negative_bases` sin fijar si un ejercicio cuyo saldo queda a cero sigue en la lista ni si el orden es el de entrada o el de generación. Las aserciones evitan las dos preguntas a propósito (listas de un solo elemento con saldo positivo, o la lista intacta cuando no se compensa nada): conviene que el ADR 011 §5 diga la forma de la salida.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "26 (offset_limit_applies)",
+      "summary": "El texto no distingue «no se aplica el límite» (art. 26.3 y párrafo cuarto del art. 26.1) de «el límite no llega a recortar» (pendiente por debajo del techo). La salida se asevera solo en el primer sentido y en el caso en que el límite efectivamente recorta; los escenarios en que el pendiente ya cabe no la aseveran.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command bash -c 'catala typecheck -I src/core -I src/lis/2026 src/lis/tests/test_lis_loss_offset_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-05 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": 180
+    }
+  ]
+}
