@@ -111,6 +111,12 @@
       "summary": "El porcentaje constante no lleva techo: la ley solo fija el suelo del 11 por ciento, de modo que un período de un año con ponderación 1,5 da un 150 por ciento. Se aplica literalmente, sin acotar en `[0, 1]`, porque el precepto no acota y el porcentaje se aplica sobre el valor pendiente de cada ejercicio, no sobre una magnitud que se prorratee.",
       "severity": "baja",
       "needs_adr": false
+    },
+    {
+      "article": "12.1.a)",
+      "summary": "El contrato congelado declara `internal maximum_amortisation_years` (la columna «Periodo de años máximo» de la tabla) pero ningún `output` de `LisStraightLineDepreciation` lo consume: la amortización lineal máxima solo aplica el coeficiente al valor del elemento, y el período llega por `input` a los scopes de porcentaje constante y números dígitos. `clerk typecheck` avisa de la variable sin uso, y el aviso es del contrato y no del código: la columna se transcribe fila por fila para que la tabla quede completa, pero queda inerte. Si la oleada quiere que el período de la tabla llegue al llamador, el cambio es de contrato y lo decide el Planner.",
+      "severity": "baja",
+      "needs_adr": false
     }
   ],
   "checks_run": [
