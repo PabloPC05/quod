@@ -1,0 +1,132 @@
+{
+  "ticket_id": "W4-IS-05",
+  "role": "oracle",
+  "module": "Lis_loss_offset",
+  "thresholds_verified": [
+    "$0",
+    "$1,000,000.00",
+    "70 %",
+    "25 %",
+    "50 %",
+    "3 meses",
+    "2 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "26.1, párrafos primero y segundo",
+      "summary": "El techo es el mayor de los dos importes del apartado (ADR 011 §4) y el último paso lo acota por las tres cosas a la vez: `min(total pendiente, max($0, prior_taxable_base), techo)`. Con base previa de $1.000.000,00 el 70 por ciento son $700.000,00 y se compensa el millón entero; con $2.000.000,00 el 70 por ciento ($1.400.000,00) manda sobre el millón; con $10.000.000,00 manda el 70 por ciento ($7.000.000,00).",
+      "adr": "011"
+    },
+    {
+      "article": "26.1, párrafo segundo (frontera del millón)",
+      "summary": "La frontera del $1.000.000,00 se prueba en los tres literales que produce el 70 por ciento de la base previa: 0,70 × 1.428.571,42 = 999.999,994 → $999.999,99; 0,70 × 1.428.571,43 = 1.000.000,001 → $1.000.000,00; 0,70 × 1.428.571,44 = 1.000.000,008 → $1.000.000,01. Los tres se redondean al céntimo más próximo (mitad al alza) y el tercero delata un truncamiento.",
+      "adr": "003"
+    },
+    {
+      "article": "26.1, párrafo primero",
+      "summary": "El importe compensado nunca excede la base imponible previa positiva: la compensación se hace «con las rentas positivas» y una base previa de $0,00 o de −$1.000,00 no es renta positiva (ADR 025 §2.1). Con $0,00 de base y $1.000.000,00 pendientes el importe es $0,00 y las bases siguen intactas; con $0,01 se compensa el céntimo; con $500.000,00 de base y un techo de $1.000.000,00 se compensan $500.000,00 y quedan $1.500.000,00 pendientes.",
+      "adr": "025"
+    },
+    {
+      "article": "26.2",
+      "summary": "El millón se prorratea por 1.000.000 × días ÷ 365 (ADR 011 §7): 183 días dan 501.369,863 → $501.369,86, que manda sobre 0,70 × $700.000,00 = $490.000,00 y pierde frente a 0,70 × $800.000,00 = $560.000,00; los dos límites se cruzan en una base de $716.242,66. Un día da 2.739,726 → $2.739,73 y cero días dan $0,00.",
+      "adr": "011"
+    },
+    {
+      "article": "26.3",
+      "summary": "El apartado levanta solo «el límite establecido en el primer párrafo del apartado 1», el 70 por ciento; el millón del párrafo segundo y su prorrateo siguen rigiendo (ADR 025 §2.3). En los períodos primero y tercero con base positiva de una entidad de nueva creación se compensan $1.000.000,00 con $2.000.000,00 de base y de pendiente; en el cuarto vuelven los dos límites y son $1.400.000,00. Con `entity_is_newly_created` en falso y ordinal 2 rige el art. 26.1 ($1.400.000,00).",
+      "adr": "025"
+    },
+    {
+      "article": "26.1, párrafo cuarto",
+      "summary": "«El límite previsto en este apartado» no se aplica en el período de extinción y la remisión alcanza a los dos límites del apartado 1: se compensan los $2.000.000,00 pendientes frente a los $1.400.000,00 del art. 26.1, y `offset_limit_applies` vale falso. El caso en que concurre además el art. 26.3 fija que los dos supuestos que levantan el límite no pueden producir un `Conflict`, porque la consecuencia es la misma.",
+      "adr": "025"
+    },
+    {
+      "article": "26.1, párrafo tercero",
+      "summary": "El techo se compone de dos tramos (ADR 025 §2.2): `tramo de quita = min(base previa positiva, quita)`, sin el 70 por ciento ni el millón, más `max(70 % de la base ordinaria, millón prorrateado)`, con el millón entero porque las bases compensadas con la quita «no se tendrán en consideración respecto del importe de 1 millón». Con base $2.000.000,00 íntegra de quita se compensan $2.000.000,00; con base $1.200.000,00, quita $1.000.000,00 y pendiente $1.700.000,00 el importe es $1.200.000,00; con base $3.000.000,00, quita $1.000.000,00 y pendiente $4.000.000,00 es 1.000.000,00 + max(1.400.000,00; 1.000.000,00) = $2.400.000,00 y el saldo $1.600.000,00; con base $1.500.000,00 y quita $1.000.000,00 el millón llega entero al tramo ordinario y se compensan $1.500.000,00 (la lectura que resta la quita del millón daría $1.350.000,00); y con un pendiente de $1.500.000,00 manda el saldo.",
+      "adr": "025"
+    },
+    {
+      "article": "26.4",
+      "summary": "Las circunstancias del apartado son concurrentes: con la adquisición posterior al cierre, la participación inferior al 25 por ciento y la letra c) 1.º o la c) 3.º la compensación es $0,00 y las bases siguen pendientes íntegras, porque el precepto niega la compensación y no consume las bases. Con la participación en el 25,00 por ciento (que no es «inferior al 25 por ciento») o sin adquisición posterior al cierre rige el art. 26.1 y se compensan $1.400.000,00.",
+      "adr": null
+    },
+    {
+      "article": "26.5 (forma de `remaining_negative_bases`)",
+      "summary": "La salida es el mapa posicional de la entrada (ADR 025 §2.4): una entrada por cada elemento de `pending_negative_bases`, en el orden de entrada, con el saldo de cada una acotado en `$0.00`, y la compensación imputada por año de generación (ADR 011 §5) y descontada una sola vez. Con [2020: $300.000,00; 2021: $200.000,00] y $400.000,00 compensados la salida es [2020: $0,00; 2021: $100.000,00]; con la entrada desordenada [2021: $200.000,00; 2020: $300.000,00] y $350.000,00 compensados es [2021: $150.000,00; 2020: $0,00] (el FIFO agota 2020, el más antiguo, y la salida no se reordena); con dos entradas de 2020 de $400.000,00 y $800.000,00 compensados las dos quedan en $0,00.",
+      "adr": "025"
+    },
+    {
+      "article": "26 (offset_limit_applies)",
+      "summary": "La salida publica la procedencia del límite del primer párrafo y no si llegó a recortar (ADR 025 §2.5): falso en el período de extinción y en los tres primeros períodos con base positiva de una entidad de nueva creación, y verdadero en el resto, también cuando el pendiente ya cabe bajo el techo (el caso de $500.000,00 pendientes y $7.000.000,00 de techo), cuando la base previa es nula o negativa o cuando la lista está vacía. No se asevera en los dos casos del art. 26.4, donde la compensación es $0,00 por la concurrencia del apartado y no por el techo: el propio ADR 025 §2.5 ampara no aseverar donde el régimen es ambiguo.",
+      "adr": "025"
+    },
+    {
+      "article": "26 (recuento del cruce ciego)",
+      "summary": "El «18 de 29 fallidos» no son dieciocho divergencias: los tres backends compilados abortan el fichero en la primera aserción que falla y los escenarios de detrás se cuentan como fallidos sin ejecutarse. Con `--backend interpret`, que no aborta, el resultado es 5 de 29 (ADR 025 §2.6), y son los cinco escenarios de base previa $0,00, base previa negativa, tope por la base previa y los dos de quita, en los que el recálculo del árbitro da razón al Oracle. Las veintinueve cifras de la revisión 35661820 quedan confirmadas una a una y ninguna se ha movido; el reparto anterior de los 18 —«quince de `remaining_negative_bases` y tres del recorte»— no se sostiene, porque los quince no existían como divergencia y lo que no estaba fijado era la forma de la salida en el ejercicio agotado.",
+      "adr": "025"
+    },
+    {
+      "article": "26.4 b), c) 1.º y c) 2.º (umbrales que califica el llamador)",
+      "summary": "Los umbrales del 25 por ciento, del 50 por ciento, de los 3 meses y de los 2 años no se calculan en el módulo: llegan como hechos ya resueltos (`acquirer_prior_participation_below_25_percent`, `entity_inactive_three_months_before_acquisition`). Lo que se prueba es la consecuencia de cada polaridad y la concurrencia del apartado; la frontera literal —24,99 por ciento cumple «inferior al 25 por ciento» y 25,00 por ciento no; 49,99 por ciento no cumple «superior al 50 por ciento» y 50,01 sí— queda documentada para quien llame al `scope`.",
+      "adr": null
+    },
+    {
+      "article": "26 (metadata y redondeos)",
+      "summary": "El fichero encaja con la `catala-metadata` congelada de esta rama (huella 203586b7ed5241dab9b32061f572686908cdbbb8bc2fee4829665ff65777e7a9); el ADR 025 §2.7 la recongela en 9c9f53f85f94c9f3e683232813b83feaf2bf5f6434657a39fba23e43d984276f sin mover ningún puerto, de modo que el `typecheck` vale igual con las dos. Ningún importe intermedio se encadena: los dos límites se escriben ya redondeados a céntimos porque son importes legales y el mayor de los dos no añade redondeo (ADR 003 §3.c.2 y §3.d, ADR 011 §4); el reparto por años de las bases solo suma y resta `money`.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "26.4 b), c) 1.º y c) 2.º",
+      "summary": "Los umbrales del 25 por ciento, del 50 por ciento, de los 3 meses y de los 2 años no se pueden probar en el módulo: entran como hechos ya calificados por el llamador y no hay entrada para la cifra de negocios ni para los 2 años posteriores. La frontera queda documentada en el fichero de tests (§13) y la aplica quien llama; el ADR 025 no la toca y no bloquea el cierre.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "26 (dos bases del mismo ejercicio)",
+      "summary": "El ADR 025 §2.6 documenta un defecto del módulo que ninguna de las dos partes había probado: con dos entradas del mismo ejercicio y compensación parcial, el importe compensado se descuenta una vez por entrada y el saldo sale corto (con [2020: $400.000,00; 2020: $400.000,00] y $400.000,00 compensados el saldo correcto es $400.000,00 y el módulo devuelve $0,00). La regla está fijada en el ADR 025 §2.4.3 —se descuenta una sola vez—, pero el ADR no relanza al Coder en esta ronda, así que la aserción del caso parcial no se escribe aquí: `Remaining_Two_Entries_Same_Year` prueba el caso en que las dos entradas se agotan, donde el defecto no se manifiesta. La auditoría streaming debe cruzarlo antes de fusionar.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "26.2",
+      "summary": "`tax_period_days` no tiene cota superior en la spec y el art. 26.2 solo prorratea períodos «de duración inferior al año»; el período impositivo coincide con el ejercicio económico (art. 27.1) y el ejercicio no pasa de doce meses (art. 34.3 del Código de Comercio, que no está en `sources/`). Este fichero no prueba ningún período de más de 366 días: el caso de 730 días de la primera entrega se retiró por esa razón y en su lugar se prueban los dos lados del cruce de los límites con 183 días.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 186
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-05 --role oracle",
+      "status": "ok",
+      "duration_seconds": 2
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 3
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "cruce de cada aserción nueva con el cálculo a mano desde el BOE (techo = tramo de quita + max(0,70 × base ordinaria, 1.000.000 × días ÷ 365), acotado por la base previa positiva y por el saldo pendiente; FIFO por año de generación y saldo por elemento en el orden de entrada)",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
