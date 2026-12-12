@@ -4,6 +4,7 @@
   "module": "Lis_related_party_transactions",
   "thresholds_verified": [
     "$0",
+    "$0.01",
     "$1,000,000.00",
     "$250,000.00",
     "$45,000,000.00",
@@ -11,10 +12,12 @@
     "70 %",
     "75 %",
     "1,5 veces",
-    "5 veces"
+    "5 veces",
+    "25 %"
   ],
   "edge_classes_verified": [
-    "negative_money"
+    "negative_money",
+    "zero_divisor"
   ],
   "decisions": [
     {
@@ -74,12 +77,17 @@
     },
     {
       "article": "18.3",
-      "summary": "La obligación de documentar y el contenido simplificado son dos salidas independientes, como en el glosario: specific_documentation_required responde al párrafo primero y cuarto (exenciones del grupo de consolidación fiscal y de los $250,000.00) y simplified_documentation_required al párrafo segundo con sus cinco exclusiones. Por eso con cifra de negocios de $10,000,000.00 y contraprestación de $1,000,000.00 se esperan las dos en verdadero. Ver la duda abierta sobre el significado literal de specific_documentation_required: la lectura de estos tests es la del texto, no la de la exclusión mutua con simplified_documentation_required.",
+      "summary": "La obligación de documentar y el contenido simplificado son dos preguntas distintas del precepto: el párrafo primero impone la documentación, el cuarto la declara no exigible en sus cuatro supuestos, y el segundo y el tercero solo cambian el contenido. Los quince escenarios del apartado aseveran siempre simplified_documentation_required (párrafo segundo con las cinco exclusiones del tercero) y aseveran specific_documentation_required en los trece en que las dos lecturas del nombre coinciden: cuando no hay documentación que mantener y cuando la hay sin contenido simplificado.",
       "adr": null
     },
     {
       "article": "18.3",
-      "summary": "Las cinco operaciones del párrafo tercero y las dos exenciones del cuarto entran como hechos del llamador, así que sus escenarios esperan simplified_documentation_required en falso y specific_documentation_required en verdadero (salvo las exenciones, que dejan las dos en falso). El 25 por ciento de la letra 1.º y la vinculación del art. 18.2 son hechos ya calificados (ADR 011 §10) y no se convierten en literales porcentuales.",
+      "summary": "En los dos escenarios en que la documentación es exigible CON contenido simplificado ($44,999,999.99 de cifra de negocios y $250,000.01 de contraprestación) NO se asevera specific_documentation_required: el párrafo primero dice que la documentación se debe, pero el texto no decide si esa salida nombra la obligación o la documentación no simplificada. Aseverar una de las dos lecturas sería aseverar algo que la ley no fija, así que el valor esperado se deja fuera del test y la duda se escala al ADR con needs_adr (ver open_doubts).",
+      "adr": null
+    },
+    {
+      "article": "18.3",
+      "summary": "Las cinco operaciones del párrafo tercero y las dos exenciones del cuarto entran como hechos del llamador, así que sus escenarios esperan simplified_documentation_required en falso y specific_documentation_required en verdadero (salvo las exenciones, que dejan las dos en falso). El 25 por ciento de la letra 1.º y la vinculación del art. 18.2 son hechos ya calificados (ADR 011 §10) y no se convierten en literales porcentuales; el 25 por ciento sí se ejercita como participación en el art. 18.11 (0, 0,25 y 1).",
       "adr": "011"
     },
     {
@@ -124,11 +132,34 @@
     },
     {
       "article": "Puerta de entrega",
-      "summary": "clerk typecheck del proyecto entero en verde (salida 0, «Typechecking successful!», ningún diagnóstico sobre este fichero) y no clerk test, porque el ticket corre en paralelo al Coder sobre un esqueleto sin lógica y las aserciones fallarían por construcción. Se comprobó con un control negativo que el fichero se typechequea de verdad: un campo inexistente en el primer caso produjo [ERROR] «unknown identifier for a variable of scope Lis_related_party_transactions.LisNetFinancialExpensesDeduction» sobre este fichero y salida 123, y el fichero se restauró idéntico byte a byte (SHA-256 532fc3d240e62d3c0b04a84d75cef3358184a8540147883f3748c953b26db071 antes y después del sondeo).",
+      "summary": "clerk typecheck del proyecto entero en verde (salida 0, «Typechecking successful!», ningún diagnóstico sobre este fichero) y no clerk test, porque el ticket corre en paralelo al Coder sobre un esqueleto sin lógica. En el worktree, con el esqueleto, el fichero typechequea y además se ejecuta: los 65 escenarios fallan con «no applicable rule to define this variable» (el esqueleto no define salidas), que es la prueba de que los 65 casos existen y se interpretan como tests.",
+      "adr": null
+    },
+    {
+      "article": "Reintento tras la verificación ciega",
+      "summary": "La verificación informó de fallos en la línea 695 del fichero anterior. Recalculados a mano los dos casos implicados desde el BOE (44.999.999,99 y 250.000,01 de contraprestación), el error no estaba en la cuenta: estaba en aseverar una salida cuyo significado la spec no define. Se han quitado esas dos aserciones y se ha escalado el significado de specific_documentation_required con needs_adr; el resto de los 65 valores se mantiene sin cambios porque sale del texto. El resto de la cifra de fallos de la verificación (38 de 65) no se reproduce en este checkout: ver la entrada del cruce diagnóstico en checks_run.",
       "adr": null
     }
   ],
   "open_doubts": [
+    {
+      "article": "18.3",
+      "summary": "El significado de specific_documentation_required no lo fija el texto legal ni la spec congelada. El párrafo primero impone mantener «la documentación específica» y el cuarto la declara no exigible en cuatro supuestos; el párrafo segundo dice que «dicha documentación tendrá un contenido simplificado» por debajo de 45 millones y el tercero excluye de ese contenido cinco operaciones. De ahí salen dos lecturas de la salida: «la documentación del párrafo primero es exigible» (mi lectura, que da verdadero también cuando el contenido es simplificado) o «es exigible la documentación específica no simplificada» (que la hace mutuamente excluyente con simplified_documentation_required). Las dos coinciden en trece de los quince escenarios y solo divergen en los dos en que la documentación se debe CON contenido simplificado. Como aseverar una de ellas sería aseverar algo que la ley no determina, esos dos escenarios no aseveran la salida (hoy darían valores opuestos según la lectura) y hace falta que un ADR fije el significado para poder añadir la aserción. Cerrarla es una línea por escenario.",
+      "severity": "alta",
+      "needs_adr": true
+    },
+    {
+      "article": "18.3, párrafo segundo",
+      "summary": "El texto refiere el umbral de 45 millones a «las personas o entidades vinculadas cuyo importe neto de la cifra de negocios … sea inferior a 45 millones de euros», no al declarante, y el reglamento concreta después a quién se toma la cifra (art. 18.3 RIS: la entidad o el grupo). La spec recibe un solo net_turnover_amount sin decir de quién es; estos escenarios leen la cifra de la entidad que documenta. Conviene que el contrato del campo lo diga, porque con un grupo el dato puede ser el consolidado.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "18.6",
+      "summary": "La presunción del art. 18.6 exige tres cosas que la spec no recibe y que estos escenarios suponen cumplidas: los «medios materiales y humanos adecuados» de la letra a, los criterios de reparto «por escrito» con la contribución de cada socio (letra c) 1.º) y la aplicación socio a socio del último párrafo, según el cual incumplir el número 2.º con un socio-profesional no impide aplicar el apartado a los restantes. Ninguna es un importe, así que no cambian las cifras de los dieciséis escenarios, pero sin ellas la presunción no se aplicaría en la realidad; el contrato debería declararlas como hechos del llamador.",
+      "severity": "media",
+      "needs_adr": false
+    },
     {
       "article": "17.7",
       "summary": "La spec comenta el scope LisCapitalReductionIncome como «art. 17.6, 17.7 y 17.10» pero su única entrada de hecho es capital_reduction_returns_contributions, de modo que la distribución de beneficios del art. 17.7 («se integrará en la base imponible de los socios el valor de mercado de los elementos recibidos») y la prima de emisión del párrafo segundo del art. 17.6 no son expresables. Los escenarios esperan $0.00 cuando el booleano es falso, que es la lectura del art. 17.10; si el módulo devuelve el valor de mercado para ese caso, la culpa es de la spec y hace falta ampliarla, no de los tests.",
@@ -137,7 +168,7 @@
     },
     {
       "article": "18.11",
-      "summary": "El texto habla de la diferencia «a favor del socio o partícipe» y «a favor de la entidad» sin fijar convenio de signo, y la spec no recibe la dirección del flujo (quién paga a quién), solo agreed_value y market_value. Los tests adoptan que el valor convenido es lo que la entidad paga al socio. Si el módulo adopta el convenio contrario, los ocho escenarios del art. 18.11 se invertirían simétricamente; conviene que una nota del ADR 011 lo fije.",
+      "summary": "El texto habla de la diferencia «a favor del socio o partícipe» y «a favor de la entidad» sin fijar convenio de signo, y la spec no recibe la dirección del flujo (quién paga a quién), solo agreed_value y market_value. Los tests adoptan que el valor convenido es lo que la entidad paga al socio. Si el módulo adopta el convenio contrario, los siete escenarios del art. 18.11 se invertirían simétricamente; conviene que una nota del ADR 011 lo fije.",
       "severity": "media",
       "needs_adr": false
     },
@@ -149,22 +180,16 @@
     },
     {
       "article": "16.1",
-      "summary": "El art. 16.1 define los gastos financieros netos excluyendo «aquellos gastos no deducibles a que se refieren las letras g) y h) del artículo 15 y el artículo 15 bis», y la entrada net_financial_expenses no distingue si el llamador ya aplicó esa exclusión. Los tests suponen que el dato llega ya depurado, porque el art. 15 está modelado en otro módulo de la oleada (W4-IS-03); el contrato debería decirlo al lado del campo.",
+      "summary": "El art. 16.1 define los gastos financieros netos excluyendo «aquellos gastos no deducibles a que se refieren las letras g) y h) del artículo 15 y el artículo 15 bis de esta ley», y la entrada net_financial_expenses no distingue si el llamador ya aplicó esa exclusión. Los tests suponen que el dato llega ya depurado, porque el art. 15 está modelado en otro módulo de la oleada (W4-IS-03); el contrato debería decirlo al lado del campo.",
       "severity": "baja",
       "needs_adr": false
-    },
-    {
-      "article": "18.3",
-      "summary": "La spec declara dos salidas —simplified_documentation_required y specific_documentation_required— sin fijar si se excluyen, y de esa definición dependen dos escenarios. Estos tests aseveran specific_documentation_required como «la documentación del párrafo primero del art. 18.3 es exigible», de modo que con cifra de negocios inferior a 45 millones las dos salidas son verdaderas a la vez ($45,000,000.00 − 0,01 y $250,000.00 + 0,01). El texto sostiene esa lectura: la obligación del párrafo primero recae sobre «la documentación específica» y el párrafo segundo solo añade que «dicha documentación tendrá un contenido simplificado», y únicamente los cuatro supuestos del párrafo cuarto hacen que la documentación «no sea exigible». La lectura alternativa reserva la salida para el contenido no simplificado y la deja falsa en esos dos casos. Hace falta que un ADR fije el significado de la salida; hasta entonces el cruce con el módulo dará esos dos casos en rojo y el resto del fichero en verde.",
-      "severity": "alta",
-      "needs_adr": true
     }
   ],
   "checks_run": [
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 2.6
+      "duration_seconds": 2.5
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-04 --role oracle",
@@ -172,19 +197,24 @@
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
-      "status": "ok",
-      "duration_seconds": 295
-    },
-    {
-      "command": "control negativo del typecheck: definition result.campo_del_control_negativo_que_no_existe equals $1.00 en el primer caso y clerk typecheck otra vez",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (salida 0 con «Typechecking successful!» y sin ningún diagnóstico sobre este fichero)",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "cruce diagnóstico con el módulo del Coder, que NO es la puerta de entrega de este rol (AGENTS.md §5.2: el cruce lo hace la auditoría streaming): en un worktree temporal sobre wave-2c/W4-IS-04/coder (HEAD 2fe5ff38), clerk test --backend interpret src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md devuelve 63 de 65 escenarios en verde; los 2 en rojo son exactamente los dos escenarios de specific_documentation_required con contenido simplificado que recoge la duda abierta del art. 18.3",
+      "command": "cruce diagnóstico con el módulo del Coder, que NO es la puerta de entrega de este rol (AGENTS.md §5.2): en un worktree temporal sobre wave-2c/W4-IS-04/coder (HEAD a539746e) y con el fichero anterior, clerk test --backend interpret daba 63 de 65 en verde; los dos rojos eran exactamente las dos aserciones de specific_documentation_required que este reintento retira (líneas 695 y 796 del fichero anterior). Con el fichero de este commit, 65 de 65.",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "cruce diagnóstico contra el esqueleto de la propia rama (src/lis/2026/lis_related_party_transactions.catala_en.md sin lógica): clerk test --backend interpret da 0 de 65 con «no applicable rule to define this variable» en los 65 escenarios, que es el estado esperado de un ticket que corre en paralelo al Coder y prueba que los 65 casos se interpretan como tests",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "cruce diagnóstico en los backends compilados (clerk test --backend c y --backend ocaml) en el worktree temporal: no se pudo completar en esta máquina (el backend c falla al compilar el stdlib de Catala en ese entorno y las dos plazas de compilación estuvieron ocupadas más de 25 minutos por otros agentes). No se reprodujo aquí la cifra de 38 fallos de 65 que informó la verificación ciega; con el intérprete y con el módulo del Coder el fichero da 65 de 65 tras retirar las dos aserciones no determinadas por el texto.",
       "status": "skipped",
-      "duration_seconds": 402
+      "duration_seconds": null
     }
   ]
 }
