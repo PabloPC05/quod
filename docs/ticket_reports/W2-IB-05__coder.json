@@ -90,12 +90,17 @@
       "article": "4 quater.3",
       "summary": "La compatibilidad con el art. 4 quater.1 y la incompatibilidad con el art. 4 quater.2 las resuelve el llamador, como en el resto de la oleada: los tres scopes del art. 4 quater se calculan por separado, ninguno consulta el resultado de otro y el módulo no introduce condiciones cruzadas que la letra no prevé.",
       "adr": null
+    },
+    {
+      "article": "4 quater.1, 4 quater.2, 4 quater.3 y 4 sexties.1",
+      "summary": "Cada tope y cada límite de base imponible se prueba además con el literal del propio umbral como importe de la base —`$440.01`, `$1,500.01`, `$1,800.01`, `$800.01`, `$1,999.99`, `$2,000.00`, `$2,000.01`, `$500.01` y `$33,000.00`—, porque el tope topa la deducción y no la base: el céntimo superior solo puede aparecer como dato de entrada. Cuando esa base tiene fracción de medio céntimo, la conversión única a `money` sigue el comportamiento nativo del importe, céntimo más próximo con la mitad al alza (ADR 003 §3.d.2): 50 % de 1.500,01 son 750,01, y 50 % de 2.000,01 son 1.000,01, que el máximo por vivienda vuelve a recortar a 800,00.",
+      "adr": "003"
     }
   ],
   "open_doubts": [
     {
       "article": "4 quater.3",
-      "summary": "El tope de 2.000 euros «por contribuyente» no puede morder nunca con la interfaz congelada: el máximo por vivienda es 800 × días ÷ 365 acotado en `[0, 1]`, que con cualquier periodo impositivo se queda en 800,00 euros como mucho, muy por debajo de 2.000. El módulo aplica la cota en la cadena y los tests la fijan en su frontera (1.999,99 / 2.000,00 / 2.000,01 de base), pero solo se alcanzaría si el llamador entrega en `net_rental_income` el rendimiento agregado de varias viviendas, y entonces la parte proporcional por vivienda necesitaría el número de viviendas, que la spec no recibe. Falta fijar el contrato de agregación de varias viviendas.",
+      "summary": "El tope de 2.000 euros «por contribuyente» no puede morder nunca con la interfaz congelada: el máximo por vivienda es 800 × días ÷ 365 acotado en `[0, 1]`, que con cualquier periodo impositivo se queda en 800,00 euros como mucho, muy por debajo de 2.000. El módulo aplica la cota en la cadena y los tests la fijan con los literales $1.999,99, $2.000,00 y $2.000,01 de rendimiento neto, pero solo se alcanzaría si el llamador entrega en `net_rental_income` el rendimiento agregado de varias viviendas, y entonces la parte proporcional por vivienda necesitaría el número de viviendas, que la spec no recibe. Falta fijar el contrato de agregación de varias viviendas.",
       "severity": "media",
       "needs_adr": false
     },
@@ -114,39 +119,39 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions.catala_en.md'",
-      "status": "ok",
-      "duration_seconds": 60.0
-    },
-    {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 104.6
+      "duration_seconds": 73.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 4.0
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 0.41
+      "duration_seconds": 0.31
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 4.27
+      "duration_seconds": 3.28
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 0.74
+      "duration_seconds": 0.55
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.62
+      "duration_seconds": 0.4
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-IB-05 --role coder",
       "status": "ok",
-      "duration_seconds": 0.15
+      "duration_seconds": 0.13
     }
   ]
 }

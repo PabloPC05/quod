@@ -7,8 +7,12 @@
 Los umbrales en dinero de los dos artículos se prueban en `u-0.01`, `u` y `u+0.01`: los topes de
 440, 1.500, 1.800, 800, 2.000 y 500 euros, el límite de base imponible de 52.800 y 84.480 euros
 del art. 4 quater.4 y el de 33.000 euros del art. 4 sexties.3, y las cuatro bases de la deducción
-en `$0` y `$0.01`. Los porcentajes del 75 %, 50 % y 40 % no son umbrales monetarios sino el tipo
-aplicable: se fijan en su valor exacto, y la frontera se mide en la base sobre la que actúan.
+en `$0` y `$0.01`. Cada uno de esos nueve umbrales aparece además escrito con su literal
+(`$440.01`, `$1,500.01`, `$1,800.01`, `$800.01`, `$1,999.99`, `$2,000.00`, `$2,000.01`, `$500.01` y
+`$33,000.00`) en un caso propio, de modo que la frontera se fija con el importe legal tal cual y no
+solo con la base que lo alcanza. Los porcentajes del 75 %, 50 % y 40 % no son umbrales monetarios
+sino el tipo aplicable: se fijan en su valor exacto, y la frontera se mide en la base sobre la que
+actúan.
 
 Los importes esperados están calculados a mano desde el texto de los dos artículos, sin ejecutar el
 módulo. La cadena es `min(75 % × primas; 440)`, `min(50 % × gastos; 1.500 o 1.800)`,
@@ -107,6 +111,20 @@ scope Test_W2IB05_1_Primas_Tope_Mas_Un_Centimo:
   definition result.savings_tax_base equals $5,000
   definition result.filing_mode equals Individual
   assertion result.landlord_insurance_premium_deduction = $440.00
+```
+```catala
+#[test]
+declaration scope Test_W2IB05_1_Primas_Base_Del_Tope_Mas_Un_Centimo:
+  output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsLandlordInsurancePremiumDeduction
+scope Test_W2IB05_1_Primas_Base_Del_Tope_Mas_Un_Centimo:
+  # Primas de $440.01, un céntimo por encima del máximo de 440 euros del apartado 1: el 75 % son
+  # 330,0075, que la conversión única lleva a 330,01 y todavía no alcanzan el tope.
+  definition result.insurance_premiums_paid equals $440.01
+  definition result.requirements_met equals true
+  definition result.general_tax_base equals $20,000
+  definition result.savings_tax_base equals $5,000
+  definition result.filing_mode equals Individual
+  assertion result.landlord_insurance_premium_deduction = $330.01
 ```
 ```catala
 #[test]
@@ -301,6 +319,22 @@ scope Test_W2IB05_2_Gastos_Tope_Mas_Un_Centimo:
 ```
 ```catala
 #[test]
+declaration scope Test_W2IB05_2_Gastos_Base_Del_Tope_Mas_Un_Centimo:
+  output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsLandlordExpensesDeduction
+scope Test_W2IB05_2_Gastos_Base_Del_Tope_Mas_Un_Centimo:
+  # Gastos de $1,500.01, un céntimo por encima del tope del apartado 2: el 50 % son 750,005, que la
+  # conversión única lleva al céntimo más próximo, mitad al alza (ADR 003 §3.d.2), así que el tope
+  # todavía no actúa.
+  definition result.expenses_paid equals $1,500.01
+  definition result.rented_to_public_administration equals false
+  definition result.requirements_met equals true
+  definition result.general_tax_base equals $20,000
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  assertion result.landlord_expenses_deduction = $750.01
+```
+```catala
+#[test]
 declaration scope Test_W2IB05_2_Gastos_Administracion_Tope_Menos_Un_Centimo:
   output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsLandlordExpensesDeduction
 scope Test_W2IB05_2_Gastos_Administracion_Tope_Menos_Un_Centimo:
@@ -341,6 +375,22 @@ scope Test_W2IB05_2_Gastos_Administracion_Tope_Mas_Un_Centimo:
   definition result.savings_tax_base equals $0
   definition result.filing_mode equals Individual
   assertion result.landlord_expenses_deduction = $1,800.00
+```
+```catala
+#[test]
+declaration scope Test_W2IB05_2_Gastos_Administracion_Base_Del_Tope_Mas_Un_Centimo:
+  output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsLandlordExpensesDeduction
+scope Test_W2IB05_2_Gastos_Administracion_Base_Del_Tope_Mas_Un_Centimo:
+  # Gastos de $1,800.01, un céntimo por encima del tope incrementado del párrafo final del
+  # apartado 2: el 50 % son 900,005, que la conversión única lleva a 900,01 (mitad al alza,
+  # ADR 003 §3.d.2), todavía por debajo de los 1.800,00 del tope.
+  definition result.expenses_paid equals $1,800.01
+  definition result.rented_to_public_administration equals true
+  definition result.requirements_met equals true
+  definition result.general_tax_base equals $20,000
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  assertion result.landlord_expenses_deduction = $900.01
 ```
 ```catala
 #[test]
@@ -530,6 +580,22 @@ scope Test_W2IB05_3_Renovacion_Tope_Vivienda_Mas_Un_Centimo:
 ```
 ```catala
 #[test]
+declaration scope Test_W2IB05_3_Renovacion_Base_Del_Maximo_Mas_Un_Centimo:
+  output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsLeaseRenewalDeduction
+scope Test_W2IB05_3_Renovacion_Base_Del_Maximo_Mas_Un_Centimo:
+  # Rendimiento neto de $800.01, un céntimo por encima del máximo anual por vivienda: el 50 % son
+  # 400,005, que la conversión única lleva a 400,01, mitad al alza (ADR 003 §3.d.2), sin llegar al
+  # máximo proporcional de un periodo completo.
+  definition result.net_rental_income equals $800.01
+  definition result.period_days equals 365
+  definition result.requirements_met equals true
+  definition result.general_tax_base equals $20,000
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  assertion result.lease_renewal_deduction = $400.01
+```
+```catala
+#[test]
 declaration scope Test_W2IB05_3_Renovacion_Parte_Proporcional_Medio_Periodo:
   output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsLeaseRenewalDeduction
 scope Test_W2IB05_3_Renovacion_Parte_Proporcional_Medio_Periodo:
@@ -621,10 +687,10 @@ scope Test_W2IB05_3_Renovacion_Divisor_Un_Dia:
 declaration scope Test_W2IB05_3_Renovacion_Tope_Contribuyente_Menos_Un_Centimo:
   output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsLeaseRenewalDeduction
 scope Test_W2IB05_3_Renovacion_Tope_Contribuyente_Menos_Un_Centimo:
-  # El 50 % de 3.999,98 euros son 1.999,99: por debajo de los 2.000,00 por contribuyente, aunque el
-  # máximo por vivienda de un periodo completo (800,00) ya lo recorta antes (frontera 1.999,99 /
-  # 2.000,00 / 2.000,01).
-  definition result.net_rental_income equals $3,999.98
+  # Rendimiento neto de $1,999.99, un céntimo por debajo del tope de $2,000.00 por contribuyente:
+  # el 50 % son 999,995 y el máximo por vivienda de un periodo completo (800,00) lo recorta antes de
+  # la conversión única a `money`.
+  definition result.net_rental_income equals $1,999.99
   definition result.period_days equals 365
   definition result.requirements_met equals true
   definition result.general_tax_base equals $20,000
@@ -637,9 +703,10 @@ scope Test_W2IB05_3_Renovacion_Tope_Contribuyente_Menos_Un_Centimo:
 declaration scope Test_W2IB05_3_Renovacion_Tope_Contribuyente_Exacto:
   output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsLeaseRenewalDeduction
 scope Test_W2IB05_3_Renovacion_Tope_Contribuyente_Exacto:
-  # El 50 % de 4.000,00 euros son 2.000,00 exactos, el tope por contribuyente, que con una sola
-  # vivienda y el periodo completo sigue cediendo ante el máximo de 800,00 por vivienda.
-  definition result.net_rental_income equals $4,000
+  # Rendimiento neto de $2,000.00 exactos, el tope por contribuyente: el 50 % son 1.000,00 y la
+  # deducción se queda en el máximo por vivienda de 800,00, que es el único de los dos topes que
+  # puede morder con una sola vivienda y el periodo impositivo completo.
+  definition result.net_rental_income equals $2,000.00
   definition result.period_days equals 365
   definition result.requirements_met equals true
   definition result.general_tax_base equals $20,000
@@ -652,9 +719,10 @@ scope Test_W2IB05_3_Renovacion_Tope_Contribuyente_Exacto:
 declaration scope Test_W2IB05_3_Renovacion_Tope_Contribuyente_Mas_Un_Centimo:
   output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsLeaseRenewalDeduction
 scope Test_W2IB05_3_Renovacion_Tope_Contribuyente_Mas_Un_Centimo:
-  # El 50 % de 4.000,02 euros son 2.000,01: por encima de los 2.000,00 por contribuyente, y aun así
-  # la deducción se queda en el máximo por vivienda de 800,00.
-  definition result.net_rental_income equals $4,000.02
+  # Rendimiento neto de $2,000.01, un céntimo por encima del tope por contribuyente: el 50 % son
+  # 1.000,005 y el máximo por vivienda de 800,00 vuelve a recortarlos antes de la conversión única a
+  # `money`, de modo que ninguno de los dos topes por contribuyente llega a morder.
+  definition result.net_rental_income equals $2,000.01
   definition result.period_days equals 365
   definition result.requirements_met equals true
   definition result.general_tax_base equals $20,000
@@ -825,6 +893,19 @@ scope Test_W2IB05_4_Ocupada_Tope_Mas_Un_Centimo:
 ```
 ```catala
 #[test]
+declaration scope Test_W2IB05_4_Ocupada_Base_Del_Limite_Mas_Un_Centimo:
+  output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsIllegallyOccupiedHomeDeduction
+scope Test_W2IB05_4_Ocupada_Base_Del_Limite_Mas_Un_Centimo:
+  # Gastos de $500.01, un céntimo por encima del límite del art. 4 sexties.1: el 40 % son 200,004,
+  # que la conversión única lleva a 200,00, así que el límite no llega a actuar.
+  definition result.deductible_expenses equals $500.01
+  definition result.general_tax_base equals $20,000
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
+  assertion result.illegally_occupied_home_deduction = $200.00
+```
+```catala
+#[test]
 declaration scope Test_W2IB05_4_Ocupada_Renta_Individual_Menos_Un_Centimo:
   output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsIllegallyOccupiedHomeDeduction
 scope Test_W2IB05_4_Ocupada_Renta_Individual_Menos_Un_Centimo:
@@ -845,6 +926,19 @@ scope Test_W2IB05_4_Ocupada_Renta_Individual_Exacta:
   definition result.savings_tax_base equals $3,000
   definition result.filing_mode equals Individual
   # «No puede superar» es `<=`: una base imponible total de exactamente 33.000,00 euros sí deduce.
+  assertion result.illegally_occupied_home_deduction = $400.00
+```
+```catala
+#[test]
+declaration scope Test_W2IB05_4_Ocupada_Renta_Individual_Limite_Literal:
+  output result scope BalearicIslands_landlord_and_occupied_home_deductions.BalearicIslandsIllegallyOccupiedHomeDeduction
+scope Test_W2IB05_4_Ocupada_Renta_Individual_Limite_Literal:
+  # La base imponible general sola, con $33,000.00 exactos y la base del ahorro en cero, agota el
+  # límite individual del art. 4 sexties.3 sin superarlo: la deducción del 40 % de 1.000,00 procede.
+  definition result.deductible_expenses equals $1,000
+  definition result.general_tax_base equals $33,000.00
+  definition result.savings_tax_base equals $0
+  definition result.filing_mode equals Individual
   assertion result.illegally_occupied_home_deduction = $400.00
 ```
 ```catala
