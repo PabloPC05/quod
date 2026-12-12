@@ -3645,8 +3645,7 @@
         "$15,000.00"
       ],
       "edge_classes": [
-        "negative_money",
-        "boundary_dates"
+        "negative_money"
       ],
       "edge_classes_strict": true,
       "notes": [
@@ -4434,8 +4433,7 @@
       "boundary_thresholds": [],
       "edge_classes": [
         "negative_money",
-        "boundary_dates",
-        "empty_and_singleton_list"
+        "boundary_dates"
       ],
       "edge_classes_strict": true,
       "zero_divisor_fields": [
