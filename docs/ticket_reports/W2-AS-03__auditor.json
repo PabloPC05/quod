@@ -1,0 +1,116 @@
+{
+  "ticket_id": "W2-AS-03",
+  "role": "auditor",
+  "module": "Asturias_descendants_minimum",
+  "thresholds_verified": [
+    "3 años"
+  ],
+  "edge_classes_verified": [
+    "empty_and_singleton_list",
+    "boundary_dates",
+    "zero_divisor",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "Asturias 2 ter.1",
+      "summary": "Las cuatro cuantías del art. 2 ter.1 se sustituyen sin tocar el hecho generador: 2.640 / 2.970 / 4.400 / 4.950 euros por el primero, segundo, tercero y cuarto y siguientes, frente a los 2.400 / 2.700 / 4.000 / 4.500 del art. 58.1 LIRPF. Aritmética comprobada a mano con 1, 2, 3, 4, 5 y 6 descendientes: 2.640,00 / 5.610,00 / 10.010,00 / 14.960,00 / 19.910,00 / 24.860,00; «cuarto y siguientes» no tiene techo. El ordinal lo fija el orden de la lista, único criterio posible porque ni el art. 2 ter ni el art. 61 lo establecen (nota 2 de `Minimo_personal`), y el módulo no reordena ni refiltra: `amount_per_descendant` lee `position` del `List.sequence` sobre la lista que llega.",
+      "adr": null
+    },
+    {
+      "article": "Asturias 2 ter.2, párrafo primero",
+      "summary": "«Menor de 3 años» se modela con `Fiscal_types.CompletedAge` y `age < 3`, con `reference_date` = fecha de devengo (art. 61.3.ª): el día del tercer cumpleaños ya no hay aumento y el día anterior sí. El módulo aplica 3.080 euros —no los 2.800 del art. 58.2 LIRPF— sumados una sola vez por descendiente a la cuantía de su ordinal. Frontera probada en 0, 2 (u-1), 3 (u) y 4 (u+1) años, en el par 30-12 / 31-12 del mismo nacimiento, en fin de mes (30-06) y con el 29 de febrero recortado al 28 en año no bisiesto, que es la convención de `CompletedAge` (ADR 003 §2.2).",
+      "adr": "003"
+    },
+    {
+      "article": "Asturias 2 ter.2, párrafo segundo",
+      "summary": "El aumento por adopción o acogimiento se practica «con independencia de la edad del menor» en el período de la inscripción o resolución y los dos siguientes, y el módulo lo recibe como el hecho `Minimo_personal.Descendant.adoption_or_foster_care_increase_period` (ventana de ADR 004 §5) en una condición positiva, `age < 3 or d.adoption_or_foster_care_increase_period`. No duplica el aumento de un menor de tres años (adoptado de 1 año: 5.720,00 y no 8.800,00) y el par de tests con la misma edad dentro y fuera de la ventana (5.720,00 frente a 2.640,00) discrimina la regla.",
+      "adr": "004"
+    },
+    {
+      "article": "LIRPF 61.4.ª",
+      "summary": "Por el descendiente fallecido la cuantía es 2.400 euros anuales, que sustituye a la del ordinal del art. 2 ter y también al aumento del apartado 2, porque el precepto fija «la cuantía» de esa persona y el art. 2 ter no fija cuantía asturiana propia de fallecimiento (ADR 004 §4, con el precedente de `Minimo_personal`, `Andalucia_minimum` y `Madrid_descendants_minimum`, comprobados en el repo). El fallecido conserva su ordinal y no renumera la lista (2.640,00 + 2.400,00 = 5.040,00), y el 2.400 se prorratea por el art. 61.1.ª (2.400,00 / 2 = 1.200,00). La condición se escribe en positivo, `d.death_date != Absent`, sin ningún `not` y sin `label`/`exception`, que Catala 1.3.2 no admite por elemento de lista (nota 8 de `Minimo_personal`).",
+      "adr": "004"
+    },
+    {
+      "article": "LIRPF 61.3.ª y 61.4.ª (edad)",
+      "summary": "La edad de cada descendiente se calcula con `Fiscal_types.CompletedAge` tomando como referencia la fecha de devengo, que entra como `accrual_date` según la spec congelada. La única rama que usa otra referencia es la del descendiente fallecido, cuya edad se computa a la fecha de fallecimiento (nota 4 de `Minimo_personal`), y comprobé que esa rama no lee la edad —`if d.death_date != Absent then $0` en `increase_per_descendant` y 2.400 en `amount_per_descendant`—, así que no cambia ningún resultado y no se inventa un aniversario posterior a la muerte.",
+      "adr": "001"
+    },
+    {
+      "article": "LIRPF 61.1.ª",
+      "summary": "El prorrateo es por persona, sobre `taxpayers_sharing_minimum` de cada descendiente, y toda la cadena —cuantía, aumento, división y suma— se arrastra en `decimal` con una sola conversión a `money` en el último paso, `$1.00 * (Decimal.sum of amount_per_descendant + Decimal.sum of increase_per_descendant)`, el mismo idioma que `Minimo_personal`, `Andalucia_minimum` y `Madrid_descendants_minimum` (ADR 003 §3.c.1 y §3.d.1). No hay ningún `internal … content money` intermedio ni producto o división encadenados sobre `money`. El caso de 4 descendientes con 4 cotitulares discrimina: 14.960,00 / 4 = 3.740,00, frente a 3.741,00 de redondear cada parte; y el de 7, 1, 1 y 7 cotitulares da 8.454,29 y no 8.454,28.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 61.1.ª y Asturias 2 ter.2",
+      "summary": "El aumento del art. 2 ter.2 se prorratea junto con la cuantía, como parte del mínimo «a que se refiere el apartado 1»: (2.640,00 + 3.080,00) / 2 = 2.860,00, no 2.640,00 / 2 + 3.080,00 = 4.400,00. Es la lectura literal de «su importe se prorrateará» y la que fija el test del Oracle `Sharing_Under_Three`.",
+      "adr": "003"
+    },
+    {
+      "article": "LIRPF 61.1.ª (divisor)",
+      "summary": "El divisor se acota con `Integer.max of (d.taxpayers_sharing_minimum, 1)` para que un 0 o un negativo fuera de contrato no divida por cero, que es la precondición del llamador documentada en la nota 3 de `Minimo_personal` y en ADR 003 §4.4. Probado con 0 (2.640,00) y con -3 (2.640,00): ninguna de las dos entradas invierte el signo del mínimo.",
+      "adr": "003"
+    },
+    {
+      "article": "Asturias 2 ter.1 (precondiciones)",
+      "summary": "El `scope` no reabre los filtros del art. 2 ter.1 (menor de 25 años o discapacidad, convivencia, rentas no superiores a 8.000 euros) ni el del art. 61.2.ª: la lista llega depurada por `Minimo_personal.AllowanceGeneratingDescendants` y el módulo solo sustituye cuantías, como fija la spec. Revisé las 66 entradas de descendiente de los dos ficheros de tests y ninguna incumple la precondición: la única de 25 años o más es la del adulto de 30 años con discapacidad, que el artículo admite «cualquiera que sea su edad».",
+      "adr": "003"
+    },
+    {
+      "article": "Planner spec congelada",
+      "summary": "El bloque `catala-metadata` del módulo es idéntico byte a byte a `catala_metadata` del ticket W2-AS-03 de `docs/wave2_backlog/asturias.json` (huella 418afc028f5d31dd8926260267ab4bf2747127ba1819f31251369cb57890c77c, recalculada y coincidente; la única diferencia es el salto de línea final del bloque, que no forma parte del texto congelado). Las cinco declaraciones —dos `input`, tres `internal` y el `output`— y el nombre del `scope` están sin tocar, y el único `scope` del fichero es el del ticket.",
+      "adr": null
+    },
+    {
+      "article": "Asturias 2 ter.1 y 2 ter.2 (literalidad)",
+      "summary": "Los 15 párrafos legales del módulo son idénticos byte a byte al texto fijado: 8 del art. 2 ter (`sources/ccaa/2026/asturias/BOE-A-2015-945.md:205-217`, con la nota de la Ley 3/2025 copiada como viñeta para no introducir una directiva `>` en el `.catala_en.md`) y 7 del art. 61 LIRPF (`sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2206-2218`). Lo comprobé comparando línea a línea contra `sources/`, además de `check_legal_text.py`, que informa de 16 párrafos revisados, 11 idénticos byte a byte, 0 errores y 0 avisos (su recuento descarta, por `MIN_PARAGRAPH_CHARS` = 60 y por las marcas `<small>`, las cuatro líneas cortas de las cuantías —«2.640 euros anuales por el primero.» y sus tres hermanas— y las notas de consolidación, que yo sí comparé); ninguna línea de la redacción con efectos 2027 aparece en el módulo.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "LIRPF 61.1.ª y 61.4.ª (cita de líneas del texto fijado)",
+      "summary": "En `src/ccaa/tests/test_asturias_descendants_minimum_oracle.catala_en.md:40` el epígrafe del texto fijado cita `sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2220` y `:2222` para las normas 1.ª y 4.ª del art. 61, pero esas líneas son notas de consolidación («Se modifica por el art. 1.37 de la Ley 26/2014, de 27 de noviembre»). La norma 1.ª está en `:2208` («Cuando dos o más contribuyentes tengan derecho a la aplicación del mínimo por descendientes, ascendientes o discapacidad, respecto de los mismos ascendientes o descendientes, su importe se prorrateará entre ellos por partes iguales») y la 4.ª en `:2216` («en caso de fallecimiento de un descendiente o ascendiente que genere el derecho al mínimo por descendientes o ascendientes, la cuantía será de 2.400 euros anuales»). El texto transcrito es correcto y los 39 casos del Oracle se deducen bien del BOE —los recalculé uno a uno desde el art. 2 ter y las normas 1.ª y 4.ª del art. 61, con 0 discrepancias—, así que el defecto es solo de referencia y no cambia ningún resultado; las citas del art. 2 ter (`:205`, `:207`, `:209`, `:211`, `:213`, `:215`, `:217`) sí son exactas.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.01
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_descendants_minimum.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 4.18
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.24
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 23.6
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_descendants_minimum.catala_en.md src/ccaa/tests/test_asturias_descendants_minimum_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 38.92
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-03 --role auditor --base ea175803465ce9d95bf57e4e0030672e20efe8f3",
+      "status": "ok",
+      "duration_seconds": 1.32
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 1.89
+    }
+  ]
+}
