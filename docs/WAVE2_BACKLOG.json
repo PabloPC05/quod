@@ -23308,6 +23308,153 @@
       "catala_metadata": "declaration scope LaRiojaRuralSecondHomeDeduction:\n  # Disposición transitoria primera c) de la Ley 10/2017: «podrán deducir el 8 % de las cantidades\n  # invertidas durante el ejercicio para tal fin, con el límite anual de 450,76 euros. De esta\n  # deducción solo podrá beneficiarse una única vivienda distinta de la habitual por\n  # contribuyente».\n  input amounts_invested content money\n  # Disposición transitoria segunda 2: «La base máxima anual de las deducciones autonómicas para\n  # adquisición de vivienda y de segunda vivienda en el medio rural, reguladas en las letras b) y\n  # c) de la disposición transitoria primera, vendrá constituida por el importe resultante de\n  # minorar la cantidad de 9.040 euros en aquellas cantidades que constituyan para el\n  # contribuyente la base de la deducción por inversión en vivienda habitual contemplada en la\n  # disposición transitoria decimoctava de la Ley 35/2006».\n  input state_home_investment_deduction_base content money\n  internal maximum_base content money\n  internal deduction_base content money\n  output rural_second_home_deduction content money\n\ndeclaration scope LaRiojaDisabilityHomeWorksDeduction:\n  # Disposición transitoria primera d): «Las personas con discapacidad con residencia habitual ...\n  # podrán deducir el 15 % de las cantidades satisfechas en obras de adecuación de aquella\n  # vivienda que, radicando en la Comunidad Autónoma de La Rioja, constituya o vaya a constituir\n  # su residencia habitual».\n  input amounts_satisfied content money\n  # Disposición transitoria segunda 3: «La base máxima anual conjunta de las deducciones por\n  # rehabilitación de vivienda habitual y por obras de adecuación de vivienda habitual para\n  # personas con discapacidad, reguladas en las letras a) y d) de la disposición transitoria\n  # primera, se establece en 9.040 euros»: base ya consumida por la letra a) (W2-LR-14).\n  input transitional_rehabilitation_deduction_base content money\n  internal maximum_base content money\n  internal deduction_base content money\n  output disability_home_works_deduction content money",
       "catala_metadata_sha256": "5b97abd21b77ff8dfc1448ddb767fb92b6d8000e21645ca6e6657c2b18a4071b",
       "scope_count": 2
+    },
+    {
+      "id": "W2-AS-20",
+      "batch": "W2-C",
+      "depends_on": [
+        "W2-AS-01"
+      ],
+      "ccaa": "asturias",
+      "wave": 2,
+      "title": "Cierre de la comunidad: cuota líquida autonómica y ajuste del mínimo (LIRPF 56.3, 73 y 77)",
+      "module_name": "Asturias_tax_liability",
+      "articles": [
+        "LIRPF 56.3",
+        "LIRPF 73",
+        "LIRPF 77"
+      ],
+      "module_header": "> Module Asturias_tax_liability\n> Using Fiscal_types\n> Using Asturias_scale",
+      "source_lines": {
+        "cuota_integra_autonomica_art_73": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2620-2680",
+        "cuota_liquida_autonomica_art_77": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2700-2760",
+        "minimo_art_56_3": "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2104-2110"
+      },
+      "scopes": [
+        "AsturiasTaxLiability"
+      ],
+      "boundary_thresholds": [
+        "50 %"
+      ],
+      "threshold_articles": {
+        "50 %": "art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas en los apartados 2, 3, 4 y 5 del artículo 68»"
+      },
+      "fixed_amounts": [],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "produces": [
+        {
+          "scope": "AsturiasTaxLiability",
+          "name": "regional_allowance_adjustment",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasTaxLiability",
+          "name": "regional_general_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasTaxLiability",
+          "name": "regional_savings_gross_tax",
+          "type": "money"
+        },
+        {
+          "scope": "AsturiasTaxLiability",
+          "name": "regional_net_tax_liability",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "AsturiasTaxLiability",
+          "name": "general_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "AsturiasTaxLiability",
+          "name": "savings_taxable_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "AsturiasTaxLiability",
+          "name": "regional_personal_and_family_allowance",
+          "type": "money",
+          "from": "W2-AS-01",
+          "from_scope": "AsturiasGrossTax",
+          "from_name": "regional_personal_and_family_allowance"
+        },
+        {
+          "scope": "AsturiasTaxLiability",
+          "name": "state_personal_and_family_allowance",
+          "type": "money",
+          "from": "W1-11",
+          "from_scope": "TotalPersonalAndFamilyAllowance",
+          "from_name": "state_personal_and_family_allowance"
+        },
+        {
+          "scope": "AsturiasTaxLiability",
+          "name": "article_68_2_to_68_5_deductions",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Importe total de las deducciones de los apartados 2 a 5 del art. 68 LIRPF, que publica `State_deductions` (W1-16) como `article_68_2_to_68_5_deductions`."
+        },
+        {
+          "scope": "AsturiasTaxLiability",
+          "name": "regional_deductions",
+          "type": "list of money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Una entrada por deducción autonómica aplicada, cada una ya con sus límites. El llamador entrega $0 en las que no aplique y resuelve las incompatibilidades de los arts. 14 bis.7, 14 duodecies.5, 14 septies.4 y 14 octies.5 (ADR 004 §2)."
+        },
+        {
+          "scope": "AsturiasTaxLiability",
+          "name": "food_annuities_to_children",
+          "type": "money",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Anualidades por alimentos a favor de los hijos (art. 7.k LIRPF), que el subscope de escala consume."
+        },
+        {
+          "scope": "AsturiasTaxLiability",
+          "name": "children_entitled_to_descendants_allowance",
+          "type": "boolean",
+          "from": null,
+          "from_scope": null,
+          "from_name": null,
+          "status": "pending",
+          "note": "Derecho de los hijos al mínimo por descendientes (art. 58 LIRPF), que el subscope de escala consume para el art. 75."
+        }
+      ],
+      "notes": [
+        "El cierre de la comunidad reproduce el de `GaliciaTaxLiability` (W2-GA-15): consume `Asturias_scale.AsturiasGrossTax` como subscope, resta el 50 por ciento de las deducciones estatales de los apartados 2 a 5 del art. 68 (art. 77.1.a LIRPF) y el total de las deducciones autonómicas (art. 77.1.b LIRPF), y publica las cuatro salidas que consumen `Filing_obligation_and_modelo100.Modelo100StateReturn` (W1-20) y `Minimo_personal.TotalPersonalAndFamilyAllowance` (W1-11).",
+        "La mitad del art. 77.1.a) se calcula aquí sobre el agregado que recibe, con un solo redondeo, exactamente como `State_deductions` calcula la suya para el art. 67.1.b): las dos capas dan el mismo céntimo porque comparten tipo y fórmula, y la invariante de ADR 004 §9 se mantiene porque la cadena va en `decimal` y se convierte una sola vez.",
+        "`regional_net_tax_liability` se acota en $0 (ADR 003 §4.1): la cuota líquida autonómica no puede ser negativa aunque las deducciones superen la cuota íntegra.",
+        "El ajuste del mínimo del art. 56.3 es la diferencia entre el mínimo autonómico y el estatal antes de la modulación, tal como lo publica `Minimo_personal.TotalPersonalAndFamilyAllowance`: no se recalcula aquí, se publica para que el llamador lo aplique una sola vez.",
+        "`regional_deductions` es una lista y no una suma cerrada a propósito: la suma de las deducciones incompatibles la resuelve el llamador entregando $0 en las que no aplique, y el scope documenta esa precondición en lugar de elegir por él (AGENTS.md §1.2)."
+      ],
+      "target_file": "src/ccaa/2026/asturias/asturias_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_asturias_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_asturias_tax_liability_oracle.catala_en.md",
+      "scope_count": 1,
+      "catala_metadata": "declaration scope AsturiasTaxLiability:\n  # Art. 56.3 LIRPF y arts. 2 bis a 2 quinquies del Decreto Legislativo 2/2014: el mínimo\n  # autonómico y el mínimo estatal antes de la modulación; su diferencia es el ajuste del\n  # art. 56.3 que consume `Minimo_personal.TotalPersonalAndFamilyAllowance` (W1-11).\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Arts. 50 y 56.2 LIRPF: bases liquidables general y del ahorro (W1-14).\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 75 LIRPF: anualidades por alimentos a favor de los hijos (art. 7.k).\n  input food_annuities_to_children content money\n  input children_entitled_to_descendants_allowance content boolean\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas en\n  # los apartados 2, 3, 4 y 5 del artículo 68 de esta Ley». El otro 50 % ya lo resta el\n  # art. 67.1.b) a la cuota íntegra estatal (`State_deductions`, W1-16).\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: las deducciones autonómicas del capítulo I del título I del Decreto\n  # Legislativo 2/2014 que el contribuyente aplica, cada una ya con sus límites y resueltas\n  # por quien llama las incompatibilidades de los arts. 14 bis.7, 14 duodecies.5, 14\n  # septies.4 y 14 octies.5.\n  input regional_deductions content list of money\n  internal regional_half_of_article_68_deductions content decimal\n  internal regional_deductions_total content decimal\n  internal regional_net_tax_liability_before_floor content decimal\n  gross_tax_scope scope Asturias_scale.AsturiasGrossTax\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_net_tax_liability content money",
+      "catala_metadata_sha256": "6cec928d31003dcf4a94f49abe737e16e64cf9d94ec8e6ef9a2e961d434a212c"
     }
   ]
 }

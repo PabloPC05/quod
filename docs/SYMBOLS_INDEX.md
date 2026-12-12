@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5478 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5479 |
 
 ## 1. Resumen por módulo
 
@@ -1209,7 +1209,7 @@ Dependencias: `Asturias_scale`, `Fiscal_types`
 
 - entradas: `article_68_2_to_68_5_deductions` (money), `children_entitled_to_descendants_allowance` (boolean), `food_annuities_to_children` (money), `general_taxable_base` (money), `regional_deductions` (list of money), `regional_personal_and_family_allowance` (money), `savings_taxable_base` (money), `state_personal_and_family_allowance` (money)
 - internos: `regional_deductions_total` (decimal), `regional_half_of_article_68_deductions` (decimal), `regional_net_tax_liability_before_floor` (decimal)
-- sub-scopes: —
+- sub-scopes: `gross_tax_scope` (scope `Asturias_scale.AsturiasGrossTax`)
 - salidas: `regional_allowance_adjustment` (money), `regional_general_gross_tax` (money), `regional_net_tax_liability` (money), `regional_savings_gross_tax` (money)
 
 ### `Asturias_taxpayer_and_ascendants_minimum` — `src/ccaa/2026/asturias/asturias_taxpayer_and_ascendants_minimum.catala_en.md`
