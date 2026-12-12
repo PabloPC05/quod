@@ -1,0 +1,84 @@
+{
+  "ticket_id": "W6-LGT-04",
+  "role": "oracle",
+  "module": "Lgt_voluntary_period_deadlines",
+  "thresholds_verified": [
+    "día uno",
+    "día 15",
+    "día 16",
+    "día 20",
+    "día cinco",
+    "último día del mes"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "62.1",
+      "adr": "018",
+      "summary": "El art. 62.1 no fija plazo: el escenario recibe la fecha que fija la normativa de cada tributo en tax_deadline_date y solo aplica el traslado del RGR 11.2. Los 11 escenarios del scope LgtSelfAssessmentDeadline prueban hábil, sábado, inhábil declarado, sábado e inhábil a la vez, fecha de traslado copiada literal, domingo declarado y no declarado, fin de mes y los dos 29 de febrero bisiestos (2024 y 2028)."
+    },
+    {
+      "article": "62.2",
+      "adr": null,
+      "summary": "La partición del art. 62.2 es por el día de la notificación y los tramos son excluyentes: días uno a 15 → día 20 del mes posterior; días 16 al último del mes → día cinco del segundo mes posterior. La frontera 15/16 se prueba con los literales 15 y 16 del mismo enero de 2026 y first_half_of_month_notification distingue la rama aplicada."
+    },
+    {
+      "article": "62.2",
+      "adr": null,
+      "summary": "El «último día del mes» del tramo b) es el del mes de la notificación: se prueban los cuatro largos posibles del mes, 31 (2026-01-31), 30 (2026-06-30), 28 (2026-02-28, no bisiesto) y 29 (2024-02-29 y 2028-02-29, bisiestos)."
+    },
+    {
+      "article": "62.2 y RGR 11.2",
+      "adr": null,
+      "summary": "El traslado del segundo inciso de cada letra se aplica al vencimiento calculado y no a la fecha de notificación: por eso hay escenarios con notificación en sábado (2026-01-31, 2026-05-16, 2026-08-15) cuyo resultado no se traslada por esa causa, y escenarios cuyo día 20 o día 5 cae en sábado o domingo y sí se traslada."
+    },
+    {
+      "article": "62.2 a) y b)",
+      "adr": null,
+      "summary": "Los umbrales del ticket son días del calendario, no importes: la frontera u-0.01/u/u+0.01 se traduce a día anterior, el día y el día siguiente, y el contrato no tiene money, decimal, listas ni divisores, así que no hay redondeos ni suelo $0 que probar (solo se declara boundary_dates)."
+    },
+    {
+      "article": "62.2 y 62.3",
+      "adr": null,
+      "summary": "El art. 62.3 (deudas de notificación colectiva y periódica) está transcrito en el fichero solo para dejar constancia de que queda fuera de la interfaz congelada: ningún scope del ticket lo consume y ningún escenario lo ejerce."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "RGR 11.2 y arts. 62.1 y 62.2",
+      "summary": "El RGR 11.2 traslada el vencimiento cuando coincide con «un sábado o un día inhábil», pero la interfaz congelada solo deja que el módulo deduzca el sábado (deadline_falls_on_saturday): el domingo y el resto de inhábiles dependen de que el llamador marque deadline_is_statutory_holiday, nombre que habla de «festivo» y no de «día inhábil». Dos escenarios documentan el contrato tal como está congelado y devuelven la fecha sin trasladar (domingo 2026-04-19 en el art. 62.1 y domingo 2026-09-20 en el art. 62.2); el riesgo es de nombre y de contrato del llamador, no de contradicción con el BOE.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "RGR 11.2",
+      "summary": "next_business_day_date es una fecha que aporta el llamador y el módulo no valida: si llega la misma fecha del vencimiento o una anterior, el resultado sale sin trasladar o hacia atrás y el contrato no tiene entrada para detectarlo. No hay ningún escenario que lo pruebe porque no tiene valor legal que deducir; queda como duda documental para el Auditor.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-04 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.65
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
