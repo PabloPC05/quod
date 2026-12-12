@@ -1,0 +1,121 @@
+{
+  "ticket_id": "W4-IS-02",
+  "role": "oracle",
+  "module": "Lis_provisions",
+  "thresholds_verified": [
+    "$0",
+    "0 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "14.1 a 14.6 (el reparto del gasto)",
+      "adr": "023",
+      "summary": "Los dos scopes publican una magnitud de la base imponible, no una deducción en cuota: `deductible_provision_expense` es la dotación entera con su signo cuando el gasto es deducible y `$0.00` cuando no, y `non_deductible_provision_expense` es la resta exacta, de modo que las dos suman siempre la dotación y ninguna se acota en `$0` por separado (ADR 023 §2.1). El art. 14 no contiene cláusula de no negatividad y una dotación negativa es una reversión que el art. 11.5 (:422) manda no integrar. Casos: -1.234,56 en clase deducible da -1.234,56 / 0,00; en clase no deducible, 0,00 / -1.234,56; con -0,01, -0,01 / 0,00 y 0,00 / -0,01."
+    },
+    {
+      "article": "14.1",
+      "adr": "023",
+      "summary": "`PensionPlanContingencyProvision` no es deducible en el período de la dotación: «No serán deducibles los gastos por provisiones y fondos internos para la cobertura de contingencias idénticas o análogas a las que son objeto del Texto Refundido de la Ley de Regulación de los Planes y Fondos de Pensiones» (:620), y la única excepción del apartado es temporal (:622), que el scope no modela porque califica el gasto del período. Se prueba con `contributions_meet_article_14_2_requirements` en `true` y en `false`: 12.000,00 → 0,00 / 12.000,00 en los dos, porque el booleano es el título de deducibilidad del apartado 2 y no del 1."
+    },
+    {
+      "article": "14.2",
+      "adr": "023",
+      "summary": "`LongTermEmployeeBenefit` es no deducible por la regla general («No serán deducibles los gastos relativos a retribuciones a largo plazo al personal mediante sistemas de aportación definida o prestación definida») y deducible entero por la excepción («No obstante, serán deducibles las contribuciones de los promotores… así como las realizadas a planes de previsión social empresarial» y «Serán igualmente deducibles las contribuciones para la cobertura de contingencias análogas», con los números 1.º a 3.º). `contributions_meet_article_14_2_requirements = false` → 0,00 / 12.000,00; `true` → 12.000,00 / 0,00."
+    },
+    {
+      "article": "14.3.a) y 14.3.b)",
+      "adr": null,
+      "summary": "`ImplicitOrTacitObligationProvision` (:638, «los derivados de obligaciones implícitas o tácitas») y `OnerousContractProvision` (:640, «los concernientes a los costes de cumplimiento de contratos que excedan a los beneficios económicos que se esperan recibir de los mismos») son no deducibles sin excepción: ninguna de las dos letras tiene cláusula de escape, así que el reparto es 0,00 / 12.000,00 en los dos casos."
+    },
+    {
+      "article": "14.3.c)",
+      "adr": "023",
+      "summary": "La letra c) contiene una excepción expresa —«Los derivados de reestructuraciones, excepto si se refieren a obligaciones legales o contractuales y no meramente tácitas» (:642)—: con `restructuring_refers_to_legal_or_contractual_obligations = true` el gasto queda fuera del apartado 3 y la dotación entera es deducible (12.000,00 / 0,00); con `false` es la clase no deducible que nombra (0,00 / 12.000,00). Sin la entrada, el módulo declararía no deducible el supuesto que el precepto exceptúa (ADR 023 §5)."
+    },
+    {
+      "article": "14.3.d)",
+      "adr": null,
+      "summary": "`SalesReturnRiskProvision` es el supuesto de :644 («Los relativos al riesgo de devoluciones de ventas»), no deducible y sin excepción, y no la clase del párrafo segundo del art. 14.9 (que es un techo y no una clase). Reparto 0,00 / 12.000,00."
+    },
+    {
+      "article": "14.3.e) y 14.6",
+      "adr": "023",
+      "summary": "Los dos pagos basados en instrumentos de patrimonio son gastos distintos: el satisfecho en efectivo (:646) es no deducible en toda circunstancia —el apartado 3.e) no tiene excepción, así que se prueba con `equity_instruments_delivered_to_employees = true` y sigue dando 0,00 / 12.000,00— y el satisfecho mediante la entrega (:652) es deducible «cuando se produzca esta entrega»: con `false`, 0,00 / 12.000,00; con `true`, 12.000,00 / 0,00 (ADR 023 §3)."
+    },
+    {
+      "article": "14.4",
+      "adr": null,
+      "summary": "Los gastos medioambientales son deducibles «cuando se correspondan a un plan formulado por el contribuyente y aceptado por la Administración tributaria» (:648): con el plan aceptado, 12.000,00 / 0,00; sin él, 0,00 / 12.000,00. La misma clase con dotación -1.234,56 prueba que la deducibilidad no acota el signo."
+    },
+    {
+      "article": "14.9 (la proporción y el techo)",
+      "adr": "023",
+      "summary": "El porcentaje es un solo cociente entre dos agregados de tres períodos —«la proporción en que se hubieran hallado los gastos… en el período impositivo y en los dos anteriores en relación a las ventas con garantías realizadas en dichos períodos impositivos» (:662)— y el techo es ventas con garantías vivas × esa proporción, compuesto en `decimal` con un único redondeo al céntimo, mitad al alza. Los trece valores, a mano: 12.000 ÷ 400.000 = 0,03 → 30.000,00; 10.000 ÷ 300.000 = 1/30 → 33.333,33; 1.234,56 × 0,03 = 37,0368 → 37,04; 10,00 × 0,0005 = 0,005 → 0,01; 9,98 × 0,0005 = 0,004990 → 0,00; 10,02 × 0,0005 = 0,005010 → 0,01; 0,00 × 0,03 = 0,00; 0,01 × 0,5 = 0,005 → 0,01; 0,01 × 0,03 = 0,0003 → 0,00; 0 ÷ 400.000 = 0 → 0,00; 40 ÷ 400.000 = 0,0001 → 100,00; 0,00 × 0 = 0,00; 1.000.000 × 0,03 = 30.000,00. Los dos casos del medio céntimo discriminan el modo de redondeo y el par 30.000,00 / 33.333,33 discrimina el cociente único de una proporción redondeada antes de aplicarla."
+    },
+    {
+      "article": "14.9 (los límites del cociente y del saldo)",
+      "adr": "023",
+      "summary": "La proporción no se acota en `[0, 1]`: el precepto no pone techo al porcentaje y el cociente no prorratea ningún importe entre sujetos, así que 500.000 ÷ 400.000 = 1,25 da un techo de 1.250.000,00. El techo sí se acota en `$0.00` (`Money.max of $0, (…)`) porque es un «saldo de la provisión» y un saldo negativo no es un saldo: con gastos de garantías de -12.000,00 o ventas vivas de -1.000,00 el cociente sale negativo y la salida es 0,00 (ADR 023 §1.3)."
+    },
+    {
+      "article": "14.9 con divisor cero",
+      "adr": "023",
+      "summary": "Sin ventas con garantías en el período ni en los dos anteriores no hay «porcentaje determinado por la proporción»: `warranty_expense_ratio` vale 0 % y `maximum_warranty_provision_balance` $0.00, sin pasar ninguna de las dos a `optional` (ADR 023 §6). Es el umbral `0 %` del ticket y su consecuencia en dinero es el umbral `$0`. Se prueba con ventas vivas de 1.000.000,00 y gastos de 12.000,00 (la rama que un `Integer.max of (n, 1)` sin condición convertiría en 12.000.000,00) y con ventas vivas de 0,01 y gastos de 0,00."
+    },
+    {
+      "article": "Cobertura del ticket",
+      "adr": null,
+      "summary": "Cuarenta escenarios, todos `#[test]` dentro de bloques `catala`: veintidós de `LisProvisionDeduction` —los cuatro del umbral `$0` en `$0.00` y `$0.01` con clase deducible y no deducible, las nueve clases del art. 14.1 a 14.6 con sus booleanos en los dos sentidos y las cuatro del importe negativo en -1.234,56 y -0,01— y dieciocho de `LisWarrantyProvisionLimit` —los trece valores del techo, los dos del divisor cero, los dos del importe negativo, el del cociente superior al 100 por ciento y el del denominador negativo—. Los dos umbrales del ticket ($0 y 0 %) y las dos clases de entrada (negative_money y zero_divisor) quedan cubiertos."
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14.1, párrafo segundo",
+      "summary": "El párrafo segundo declara estos gastos «fiscalmente deducibles en el período impositivo en que se abonen las prestaciones» (:622) y la interfaz congelada no tiene ninguna entrada que exprese ese hecho: `PensionPlanContingencyProvision` con cualquier combinación de los tres booleanos devuelve siempre no deducible, de modo que la vía que ADR 023 (último apartado: «el llamador lo invoca otra vez en el período en que se abone la prestación») da por disponible no existe. Ningún valor de mi fichero depende de la duda —aserto la calificación del período de la dotación, que es no deducible—, pero el llamador no puede obtener la deducción del período de abono con este contrato: se cierra con una entrada nueva (p. ej. un booleano del abono de las prestaciones en el período) o con una decisión expresa de que lo resuelve el módulo de base imponible.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "14.2, contribuciones de promotor y de planes de previsión social empresarial",
+      "summary": "El apartado 2 declara deducibles las contribuciones de los promotores de planes de pensiones y las realizadas a planes de previsión social empresarial, que no son provisiones ni retribuciones a largo plazo no deducibles, y la enumeración congelada no tiene constructor propio para ellas: el llamador tiene que declararlas como `LongTermEmployeeBenefit` con `contributions_meet_article_14_2_requirements = true`, y de ahí que ese booleano no altere a `PensionPlanContingencyProvision` (art. 14.1). La lectura es coherente con ADR 023 §4 y con `docs/glossary_proposals/W4-IS.md` (§ `W4-IS-02`: `PensionPlanContingencyProvision` = art. 14.1, `LongTermEmployeeBenefit` = 14.2), pero conviene dejarla escrita en el comentario del constructor para que el llamador no use la clase del apartado 1 para una contribución deducible.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c \"catala typecheck -I src/core -I $TMPD $TMPD/test_lis_provisions_oracle.catala_en.md\" (con $TMPD de `mktemp -d` conteniendo un `Lis_provisions.catala_en.md` con `> Module Lis_provisions`, `> Using Fiscal_types` y la `catala-metadata` congelada del ticket dentro de su valla)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck … control.catala_en.md (control negativo: el mismo fichero con `live_sales_with_warranty` sustituido por `live_sales_typo`; debe fallar)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-02 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
