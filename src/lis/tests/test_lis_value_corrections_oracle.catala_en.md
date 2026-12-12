@@ -194,7 +194,9 @@ b) Adicionalmente, en el caso de participaciones en el capital o en los fondos p
    a fecha y vence el día del aniversario, de modo que ha transcurrido a partir del día siguiente al
    aniversario (ADR 011 §11: `accrual_date > Date.add_round_down of due_date, 6 month`). El día
    exacto del aniversario **no** cuenta como transcurrido: es la frontera que fijan los casos de
-   `|2025-07-15|`, `|2025-07-31|` y `|2024-08-29|`.
+   `|2025-07-15|`, `|2025-07-31|` y `|2024-08-29|`. Y cuando en el mes de vencimiento no existe el
+   día equivalente al del vencimiento, el plazo vence el último día de ese mes (art. 5.1 CC y
+   ADR 003 §2.2), de modo que `|2025-08-31|` vence el `|2026-02-28|` y no el 31 de febrero.
 7. **Art. 13.2** — son no deducibles: a) el deterioro del inmovilizado material, las inversiones
    inmobiliarias y el intangible, incluido el fondo de comercio; c) el de los valores representativos
    de deuda; y b) el de las participaciones, cuando **no** se cumpla el requisito del art. 21.1.a)
@@ -1410,6 +1412,52 @@ scope Test_Oracle_LIS_W4IS01_Credit_Month_End_Day_After_Expiry:
 
 ```catala
 #[test]
+declaration scope Test_Oracle_LIS_W4IS01_Credit_Month_End_Clipped_Expiry_Day:
+  output result scope Lis_value_corrections.LisCreditImpairmentDeduction
+scope Test_Oracle_LIS_W4IS01_Credit_Month_End_Clipped_Expiry_Day:
+  # boundary_dates: vencimiento el último día de agosto (|2025-08-31|). En febrero no existe el día
+  # 31, así que el art. 5.1 CC hace vencer el plazo el último día del mes, |2026-02-28| (2026 no es
+  # bisiesto; ADR 003 §2.2: Date.add_round_down of |2025-08-31|, 6 month). Ese día el plazo vence y
+  # todavía no ha transcurrido → no deducible (ADR 011 §11).
+  definition result.impairment_loss_amount equals $10,000.00
+  definition result.due_date equals |2025-08-31|
+  definition result.accrual_date equals |2026-02-28|
+  definition result.debtor_declared_in_insolvency_proceedings equals false
+  definition result.debtor_prosecuted_for_asset_concealment equals false
+  definition result.obligations_claimed_judicially_or_in_litigation equals false
+  definition result.credit_owed_by_public_law_entity equals false
+  definition result.credit_subject_to_arbitral_or_judicial_proceedings equals false
+  definition result.credit_owed_by_related_party equals false
+  definition result.related_party_liquidation_phase_opened equals false
+  definition result.global_estimate_of_insolvency_risk equals false
+  assertion result.deductible_impairment_loss = $0.00
+  assertion result.non_deductible_impairment_loss = $10,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_LIS_W4IS01_Credit_Month_End_Clipped_Day_After:
+  output result scope Lis_value_corrections.LisCreditImpairmentDeduction
+scope Test_Oracle_LIS_W4IS01_Credit_Month_End_Clipped_Day_After:
+  # El día siguiente al vencimiento recortado al último de febrero (|2026-03-01| > |2026-02-28|): el
+  # plazo ha transcurrido → deducible.
+  definition result.impairment_loss_amount equals $10,000.00
+  definition result.due_date equals |2025-08-31|
+  definition result.accrual_date equals |2026-03-01|
+  definition result.debtor_declared_in_insolvency_proceedings equals false
+  definition result.debtor_prosecuted_for_asset_concealment equals false
+  definition result.obligations_claimed_judicially_or_in_litigation equals false
+  definition result.credit_owed_by_public_law_entity equals false
+  definition result.credit_subject_to_arbitral_or_judicial_proceedings equals false
+  definition result.credit_owed_by_related_party equals false
+  definition result.related_party_liquidation_phase_opened equals false
+  definition result.global_estimate_of_insolvency_risk equals false
+  assertion result.deductible_impairment_loss = $10,000.00
+  assertion result.non_deductible_impairment_loss = $0.00
+```
+
+```catala
+#[test]
 declaration scope Test_Oracle_LIS_W4IS01_Credit_Insolvency_Proceedings:
   output result scope Lis_value_corrections.LisCreditImpairmentDeduction
 scope Test_Oracle_LIS_W4IS01_Credit_Insolvency_Proceedings:
@@ -1870,8 +1918,9 @@ scope Test_Oracle_LIS_W4IS01_Asset_Negative_Amount:
   a 12.465,75); `tax_period_days` a 0 y una inversión negativa.
 - **Art. 13.1:** las cuatro circunstancias por separado, las tres exclusiones y las dos excepciones
   del texto; el plazo de seis meses en `u − 1`, `u` y `u + 1` días con dos fechas de fin de mes
-  (`|2025-01-31|`, `|2025-06-30|`, `|2025-07-31|`) y el 29 de febrero bisiesto (`|2024-02-29|`,
-  `|2024-08-29|`, `|2024-08-30|`); `$0`, `$0.01` y un importe negativo.
+  (`|2025-01-31|`, `|2025-06-30|`, `|2025-07-31|`), el 29 de febrero bisiesto (`|2024-02-29|`,
+  `|2024-08-29|`, `|2024-08-30|`) y el vencimiento en fin de mes que se recorta al último día de
+  febrero (`|2025-08-31|` → `|2026-02-28|`, `|2026-03-01|`); `$0`, `$0.01` y un importe negativo.
 - **Art. 13.2:** las tres letras, la doble condición de la letra b) en sus combinaciones de
   participación (residente y no residente, con y sin el 5 % y el 10 %), `$0`, `$0.01` y un importe
   negativo.

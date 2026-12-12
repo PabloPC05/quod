@@ -30,7 +30,7 @@
     {
       "article": "12.1.b)",
       "adr": "003",
-      "summary": "El coeficiente lineal «obtenido a partir del período de amortización» es 100 ÷ años y se pondera por 1,5 («inferior a 5 años»), 2 («igual o superior a 5 años e inferior a 8») o 2,5 («igual o superior a 8»), con el valor exacto dentro del tramo superior (ADR 003 §1.1) y con el suelo del 11 por ciento aplicado después de ponderar. Cálculos: 4 años → 25 × 1,5 = 37,5 %; 5 → 20 × 2 = 40 %; 8 → 12,5 × 2,5 = 31,25 %; 10 → 25 %; 20 → 12,5 %; 25 → 0,10 < 0,11; 50 → 0,05 < 0,11; 100 → 0,025 < 0,11. El tipo se devuelve en fracción —0,375, 0,4, 0,3125, 0,25, 0,125 y 0,11—, como fijan ADR 003 §3.e.2 («un tipo es una fracción en [0, 1]») y su divergencia D-4; los cuatro decimales de fracción son exactos en todos los casos, de modo que no hay truncamiento que decidir."
+      "summary": "El coeficiente lineal «obtenido a partir del período de amortización» es 100 ÷ años y se pondera por 1,5 («inferior a 5 años»), 2 («igual o superior a 5 años e inferior a 8») o 2,5 («igual o superior a 8»), con el valor exacto dentro del tramo superior (ADR 003 §1.1) y con el suelo del 11 por ciento aplicado después de ponderar. Cálculos: 4 años → 25 × 1,5 = 37,5 %; 5 → 20 × 2 = 40 %; 8 → 12,5 × 2,5 = 31,25 %; 10 → 25 %; 20 → 12,5 %; 25 → 0,10 < 0,11; 50 → 0,05 < 0,11; 100 → 0,025 < 0,11. El tipo se devuelve en fracción —0,375, 0,4, 0,3125, 0,25, 0,125 y 0,11—, como fijan ADR 003 §3.e.2 («un tipo es una fracción en [0, 1]») y su divergencia D-4; los cuatro decimales de fracción son exactos en todos los casos, de modo que no hay truncamiento que decidir. La re-verificación confirma la unidad: el módulo devuelve la fracción y los 16 casos de este scope pasan con ella."
     },
     {
       "article": "12.1.c)",
@@ -50,7 +50,7 @@
     {
       "article": "13.1.a)",
       "adr": "011",
-      "summary": "«Haya transcurrido el plazo de 6 meses desde el vencimiento» se computa de fecha a fecha (art. 5.1 CC y ADR 003 §2.1) y exige que el día del aniversario haya quedado atrás: accrual_date > Date.add_round_down of due_date, 6 month (ADR 011 §11). Cálculos con vencimiento el 2025-01-15: 2025-07-14 no deducible, 2025-07-15 no deducible (el plazo vence ese día), 2025-07-16 deducible; con vencimiento el 2025-01-31: 2025-06-30 no deducible, 2025-07-31 no deducible y 2025-08-01 deducible; con el 29 de febrero bisiesto |2024-02-29|: 2024-08-29 no deducible y 2024-08-30 deducible."
+      "summary": "«Haya transcurrido el plazo de 6 meses desde el vencimiento» se computa de fecha a fecha (art. 5.1 CC y ADR 003 §2.1) y exige que el día del aniversario haya quedado atrás: accrual_date > Date.add_round_down of due_date, 6 month (ADR 011 §11). Cálculos con vencimiento el 2025-01-15: 2025-07-14 no deducible, 2025-07-15 no deducible (el plazo vence ese día), 2025-07-16 deducible; con vencimiento el 2025-01-31: 2025-06-30 no deducible, 2025-07-31 no deducible y 2025-08-01 deducible; con el 29 de febrero bisiesto |2024-02-29|: 2024-08-29 no deducible y 2024-08-30 deducible; con vencimiento el último día de agosto |2025-08-31|, en el que no existe día equivalente en febrero: 2026-02-28 no deducible (art. 5.1 CC, último párrafo, y ADR 003 §2.2) y 2026-03-01 deducible."
     },
     {
       "article": "13.1",
@@ -71,26 +71,24 @@
       "article": "12.1.b), 12.1.c), 12.2, 12.3.e), 13.1 y 13.2",
       "adr": "003",
       "summary": "Recalculo de la segunda entrega: el tipo del art. 12.1.b) pasa a fracción (0,375 en vez de 37,5; 0,11 en vez de 11,0…) porque ADR 003 §3.e.2 y su D-4 reservan la escala 0–100 a los campos llamados `…_percent`; se retira el caso de 1 año de período, que daría 150 % = 1,5, por encima del rango de un tipo y fuera de la tabla del art. 12.1.a) (período mínimo 4 años); y la frontera del plazo de seis meses se unifica en el día siguiente al aniversario (ADR 011 §11), con el caso |2025-07-31| corregido a no deducible y un caso nuevo en |2025-08-01|."
+    },
+    {
+      "article": "12 y 13 (re-verificación de la tercera entrega)",
+      "adr": "011",
+      "summary": "La verificación ciega informó de «29 fallidos de 117» en los tres backends compilados y señaló la línea 1278.3. Reproducido el cruce con la implementación que corre el mismo módulo, el resultado es otro: con el backend interpret pasan 114 casos y fallan los 3 del día del aniversario del plazo de seis meses (líneas 1278, 1341 y 1385), que es el único desacuerdo real. Los backends compilados abortan el programa de pruebas en la primera aserción fallida —el suceso de la línea 1278—, de modo que solo ejecutan 88 de los 117 casos y los 29 restantes se cuentan como fallidos sin haberse ejecutado (117 − 88 = 29): 1 divergencia real más 28 casos que nunca corrieron. No es un error de cálculo del Oracle y no se adapta ninguna cifra a la implementación; lo único que cambia en esta entrega es que el fichero pasa a 119 casos, porque se añaden los dos del vencimiento en fin de mes recortado al último día de febrero (|2025-08-31| → |2026-02-28| y |2026-03-01|), frontera del art. 5.1 CC que faltaba. Con el fichero definitivo, interpret deja 115 en verde y fallan 4, todos por la misma regla: los cuatro casos del día del aniversario, el recortado incluido. El caso del día siguiente al vencimiento recortado (|2026-03-01|) pasa, lo que confirma que el módulo sí recorta al último día de febrero con Date.add_round_down y que la única diferencia es el operador de la igualdad."
+    },
+    {
+      "article": "12.1.b) y 12.1.c) (dudas cerradas)",
+      "adr": "003",
+      "summary": "Las dos dudas documentales de la entrega anterior quedan cerradas con la re-verificación: el módulo devuelve la fracción del art. 12.1.b) (los 16 casos del scope, incluidos 0,375, 0,3125 y el suelo de 0,11, pasan) y blinda el divisor de 0 años como piden los casos (aplicable con 1,5 en el porcentaje constante y cuota 0,0 del primer año en números dígitos). No hace falta ADR ni recongelación para ninguna de las dos."
     }
   ],
   "open_doubts": [
     {
       "article": "13.1.a)",
-      "summary": "El módulo cuenta como transcurrido el plazo de seis meses el propio día del aniversario del vencimiento: con vencimiento el 2025-01-15 devuelve deducible 10.000,00 (y no deducible 0,00) en el devengo del 2025-07-15; lo mismo con |2025-01-31| y devengo |2025-07-31| y con |2024-02-29| y devengo |2024-08-29|. El art. 5.1 CC hace vencer el plazo de meses el día del aniversario, de modo que «haya transcurrido» solo se cumple al día siguiente, y así lo fija ADR 011 §11 con accrual_date > Date.add_round_down of due_date, 6 month (mismo operador estricto que ADR 003 §2.1 para «el período transcurrido … sea superior al año»). Mis tres casos esperan no deducible en el día del aniversario y son los únicos que divergen del módulo; si la lectura correcta fuese la del módulo (>=), hay que enmendar ADR 011 §11 y ADR 003 §2.1 y reescribir los tres casos, no al contrario.",
+      "summary": "El módulo cuenta como transcurrido el plazo de seis meses el propio día del aniversario del vencimiento: con vencimiento el 2025-01-15 devuelve deducible 10.000,00 (y no deducible 0,00) en el devengo del 2025-07-15; lo mismo con |2025-01-31| y devengo |2025-07-31|, con |2024-02-29| y devengo |2024-08-29| y con el vencimiento recortado |2025-08-31| → |2026-02-28|. El art. 5.1 CC hace vencer el plazo de meses el día del aniversario (o el último del mes si el día equivalente no existe), de modo que «haya transcurrido» solo se cumple al día siguiente, y así lo fija ADR 011 §11 con accrual_date > Date.add_round_down of due_date, 6 month (mismo operador estricto que ADR 003 §2.1 para «el período transcurrido … sea superior al año» y mismo criterio de recorte de ADR 003 §2.2). Mis cinco casos esperan no deducible en el día del aniversario y son los únicos que divergen del módulo; si la lectura correcta fuese la del módulo (>=), hay que enmendar ADR 011 §11 y ADR 003 §2.1 y reescribir los cinco casos, no al contrario. Ojo al diagnosticar el cruce: en los backends compilados esta única divergencia aparece como 29 fallidos de 117 porque el programa de pruebas se detiene en la primera aserción fallida.",
       "severity": "alta",
       "needs_adr": true
-    },
-    {
-      "article": "12.1.b)",
-      "summary": "La spec congelada no fija la unidad de `constant_amortisation_percentage`: sus `rounding_notes` escriben la aritmética en porcentaje («100 ÷ años × 1,5/2/2,5») y el campo no se llama `…_percent`, así que la unidad la resuelve ADR 003 §3.e.2 (fracción en [0, 1]). Conviene que la próxima congelación lo diga en el comentario del campo para que Planner y Oracle no vuelvan a divergir en la unidad; no hay contradicción con el BOE.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
-      "article": "12.1.b) y 12.1.c)",
-      "summary": "El texto legal no define un período de amortización de 0 años ni una suma de dígitos nula: son datos fuera de dominio del llamador (ADR 003 §4.4). Los tests fijan lo que exige el blindaje del divisor con `Integer.max of (n, 1)` (ADR 003 §3.e): aplicabilidad del porcentaje constante y 1,5 de tipo resultante (0 años → 100 ÷ 1 = 100; 100 × 1,5 = 150 % = 1,5) y cuota del primer año 0,0 en números dígitos. Si el módulo prefiriese devolver la inaplicabilidad del método en ese supuesto, el contrato del scope tiene que decirlo y los tests cambian con él.",
-      "severity": "media",
-      "needs_adr": false
     },
     {
       "article": "12.3.e)",
@@ -101,14 +99,14 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
       "duration_seconds": null
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 1.8
+      "duration_seconds": 2.95
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-01 --role oracle",
@@ -116,7 +114,7 @@
       "duration_seconds": 0.5
     },
     {
-      "command": "clerk test --backend python (cruce ciego de los siete scopes, en un worktree de diagnóstico)",
+      "command": "clerk test --backend interpret|python src/lis/tests/test_lis_value_corrections_oracle.catala_en.md (diagnóstico en un worktree aparte con el módulo implementado: 4 fallidos de 119 en interpret, los cuatro del día del aniversario del plazo; en python se ejecutan 88 casos y el programa aborta en la primera aserción fallida, por eso cuenta 29 sobre los 117 de la entrega verificada)",
       "status": "fail",
       "duration_seconds": null
     }
