@@ -23948,6 +23948,61 @@
       "target_file": "src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
       "test_file": "src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
       "oracle_test_file": "src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-NA-01",
+      "ccaa": "navarra",
+      "wave": 2,
+      "title": "Hecho imponible, clasificación de la renta y rentas no sujetas (arts. 5 y 6)",
+      "module_name": "Navarre_taxable_event",
+      "target_file": "src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_taxable_event.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_taxable_event_oracle.catala_en.md",
+      "articles": [
+        "CCAA_NAVARRA 5",
+        "CCAA_NAVARRA 6"
+      ],
+      "scopes": [
+        "NavarreTaxableEvent"
+      ],
+      "using_modules": [],
+      "produces": [
+        {
+          "scope": "NavarreTaxableEvent",
+          "name": "income_item_is_taxable",
+          "type": "boolean"
+        },
+        {
+          "scope": "NavarreTaxableEvent",
+          "name": "taxable_income_amount",
+          "type": "money"
+        },
+        {
+          "scope": "NavarreTaxableEvent",
+          "name": "non_subject_income_amount",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "boundary_thresholds": [],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "notes": [
+        "Art. 5.2 enumera los componentes de la renta; la enumeración `NavarreIncomeClass` va declarada en la `catala-metadata` congelada de este ticket con un constructor por letra (`EmploymentIncome`, `CapitalIncome`, `BusinessIncome`, `CapitalVariation`, `AttributedIncome`), y el Coder la reproduce sin cambios.",
+        "El art. 6 es una exclusión lógica: la renta sujeta al Impuesto sobre Sucesiones y Donaciones no entra en la base del IRPF, y la decide el llamador con el booleano.",
+        "`NavarreIncomeClass` viaja como `input` porque el art. 5 clasifica la renta antes de repartirla entre la parte general (art. 53) y la especial del ahorro (art. 54)."
+      ],
+      "catala_metadata": "declaration enumeration NavarreIncomeClass:\n  # Art. 5.2: los cinco componentes de la renta del sujeto pasivo.\n  -- EmploymentIncome\n  -- CapitalIncome\n  -- BusinessIncome\n  -- CapitalVariation\n  -- AttributedIncome\n\ndeclaration scope NavarreTaxableEvent:\n  # Art. 5.1: la renta se clasifica por su origen o fuente en los cinco componentes del\n  # hecho imponible (trabajo, capital, actividades, variaciones patrimoniales y\n  # atribuciones e imputaciones de renta).\n  input income_item_amount content money\n  input income_item_class content NavarreIncomeClass\n  # Art. 6: no está sujeta la renta que lo esté al Impuesto sobre Sucesiones y Donaciones.\n  input income_item_subject_to_inheritance_tax content boolean\n  output income_item_is_taxable content boolean\n  output taxable_income_amount content money\n  output non_subject_income_amount content money\n",
+      "catala_metadata_sha256": "dd890db846c610a3a3b30746edad3da0503d9be71a8862eb9c5386cc35de3966",
+      "source_lines": {
+        "art_5": "sources/ccaa/2026/navarra/BON-n-2008-90013.md:249-265",
+        "art_6": "sources/ccaa/2026/navarra/BON-n-2008-90013.md:267-269"
+      },
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_header": "> Module Navarre_taxable_event"
     }
   ]
 }
