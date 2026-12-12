@@ -74,6 +74,11 @@
       "adr": "003"
     },
     {
+      "article": "15 (texto literal)",
+      "summary": "El extracto fijado del art. 15 se reproduce byte a byte contra `sources/lis_27_2014/2026/BOE-A-2014-12328.md` líneas 668-720, incluidos los dos párrafos que cierran las letras g) («Las normas sobre transparencia fiscal internacional…») e i) («A estos efectos, se computarán…») y el énfasis de `j) **(Derogada)**`; las ocho notas de consolidación se copian sin el `>` inicial, que en un `.catala_en.md` es directiva de módulo.",
+      "adr": null
+    },
+    {
       "article": "15 (sin escala ni cuota íntegra)",
       "summary": "El art. 15 es una relación de gastos y su único porcentaje es el 1 por ciento de la cifra de negocios: no hay tramos ni cuota íntegra acumulada que reconciliar contra el cuadro del BOE, de modo que la comprobación de ADR 003 §1.2 es vacía en este ticket y queda razonada en el fichero para que el Auditor no la eche en falta.",
       "adr": "003"
@@ -112,7 +117,7 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -c 'clerk typecheck'",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
       "duration_seconds": null
     },

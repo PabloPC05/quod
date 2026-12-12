@@ -60,6 +60,8 @@ f) Los gastos de actuaciones contrarias al ordenamiento jurídico.
 
 g) Los gastos de servicios correspondientes a operaciones realizadas, directa o indirectamente, con personas o entidades residentes en países o territorios calificados como paraísos fiscales, o que se paguen a través de personas o entidades residentes en estos, excepto que el contribuyente pruebe que el gasto devengado responde a una operación o transacción efectivamente realizada.
 
+Las normas sobre transparencia fiscal internacional no se aplicarán en relación con las rentas correspondientes a los gastos calificados como fiscalmente no deducibles.
+
 h) Los gastos financieros devengados en el período impositivo, derivados de deudas con entidades del grupo según los criterios establecidos en el artículo 42 del Código de Comercio, con independencia de la residencia y de la obligación de formular cuentas anuales consolidadas, destinadas a la adquisición, a otras entidades del grupo, de participaciones en el capital o fondos propios de cualquier tipo de entidades, o a la realización de aportaciones en el capital o fondos propios de otras entidades del grupo, salvo que el contribuyente acredite que existen motivos económicos válidos para la realización de dichas operaciones.
 
 i) Los gastos derivados de la extinción de la relación laboral, común o especial, o de la relación mercantil a que se refiere el artículo 17.2.e) de la Ley 35/2006, de 28 de noviembre, del Impuesto sobre la Renta de las Personas Físicas y de modificación parcial de las leyes de los Impuestos sobre Sociedades, sobre la Renta de no Residentes y sobre el Patrimonio, o de ambas, aun cuando se satisfagan en varios períodos impositivos, que excedan, para cada perceptor, del mayor de los siguientes importes:
@@ -68,7 +70,9 @@ i) Los gastos derivados de la extinción de la relación laboral, común o espec
 
 2.º El importe establecido con carácter obligatorio en el Estatuto de los Trabajadores, en su normativa de desarrollo o, en su caso, en la normativa reguladora de la ejecución de sentencias, sin que pueda considerarse como tal la establecida en virtud de convenio, pacto o contrato. No obstante, en los supuestos de despidos colectivos realizados de conformidad con lo dispuesto en el artículo 51 del Estatuto de los Trabajadores, o producidos por las causas previstas en la letra c) del artículo 52 del citado Estatuto, siempre que, en ambos casos, se deban a causas económicas, técnicas, organizativas, de producción o por fuerza mayor, será el importe establecido con carácter obligatorio en el mencionado Estatuto para el despido improcedente.
 
-j) (Derogada)
+A estos efectos, se computarán las cantidades satisfechas por otras entidades que formen parte de un mismo grupo de sociedades en las que concurran las circunstancias previstas en el artículo 42 del Código de Comercio, con independencia de su residencia y de la obligación de formular cuentas anuales consolidadas.
+
+j) **(Derogada)**
 
 k) Las pérdidas por deterioro de los valores representativos de la participación en el capital o en los fondos propios de entidades respecto de la que se de alguna de las siguientes circunstancias:
 
@@ -1648,9 +1652,9 @@ denominador nulo no rompe el cálculo.
 
 ## 10. Dudas abiertas que estos casos no asertan
 
-Cuatro entradas se dejan montadas sin aserción porque la spec congelada no fija la regla y el texto
-legal admite más de una lectura; van al `open_doubts` del cierre JSON
-(`docs/ticket_reports/W4-IS-03__oracle.json`), no a un caso ajustado:
+Tres entradas se dejan montadas sin aserción —y una cuarta asertada solo en su suelo— porque la spec
+congelada no fija la regla y el texto legal admite más de una lectura; van al `open_doubts` del cierre
+JSON (`docs/ticket_reports/W4-IS-03__oracle.json`), no a un caso ajustado:
 
 1. `SeverancePayments` dentro de `LisNonDeductibleExpenses` (§2): el límite del art. 15.i) necesita
    el importe obligatorio del Estatuto, que no es entrada del *scope*.
