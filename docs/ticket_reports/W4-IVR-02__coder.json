@@ -78,34 +78,39 @@
   ],
   "checks_run": [
     {
-      "command": "clerk typecheck && clerk test --backend interpret src/iva/tests/test_iva_simplified_settlement.catala_en.md",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/iva/tests/test_iva_simplified_settlement.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 613.0
+      "duration_seconds": 271.0
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/iva/2026/iva_simplified_settlement.catala_en.md",
       "status": "ok",
-      "duration_seconds": 2.7
+      "duration_seconds": 4.8
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 9.6
+      "duration_seconds": 9.0
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 1.1
+      "duration_seconds": 2.4
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 1.2
+      "duration_seconds": 1.8
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IVR-02 --role coder",
       "status": "ok",
-      "duration_seconds": 0.16
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.3
     }
   ]
 }
