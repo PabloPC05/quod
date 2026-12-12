@@ -4,6 +4,7 @@
   "module": "Galicia_isd_agrarian_and_forest_reductions",
   "thresholds_verified": [
     "$0",
+    "$0.01",
     "99 %",
     "1 año",
     "2 años",
@@ -81,6 +82,11 @@
     },
     {
       "article": "8.Cinco, 8.Siete y 8.Nueve",
+      "summary": "El umbral del 99 % se prueba en el céntimo de la reducción resultante y con los tres literales en los tres `scope`: `$98.99`, `$99.00` y `$99.01` salen del mismo valor de 100 euros movido un céntimo, porque el tipo no es una entrada del contrato congelado y la única frontera movible es el céntimo del importe. En el art. 8.Nueve la base es `reduction_eligible_value`, de modo que el trío mide el producto sobre la base ya minorada.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Cinco, 8.Siete y 8.Nueve",
       "summary": "Las notas de consolidación del BOE y el texto copiado no llevan ningún `>` inicial: solo la primera línea del módulo es una directiva (`> Module`) y el `typecheck` global del proyecto queda en verde.",
       "adr": null
     }
@@ -109,32 +115,32 @@
     {
       "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_galicia_isd_agrarian_and_forest_reductions.catala_en.md'",
       "status": "ok",
-      "duration_seconds": 181
+      "duration_seconds": 470
     },
     {
       "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md",
       "status": "ok",
-      "duration_seconds": 1
+      "duration_seconds": 0.55
     },
     {
       "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
       "status": "ok",
-      "duration_seconds": 12
+      "duration_seconds": 4.72
     },
     {
       "command": "python3 scripts/check_contracts.py",
       "status": "ok",
-      "duration_seconds": 2
+      "duration_seconds": 1.06
     },
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 2
+      "duration_seconds": 1.75
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-GA-03 --role coder",
       "status": "ok",
-      "duration_seconds": 0.4
+      "duration_seconds": 0.21
     }
   ]
 }

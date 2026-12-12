@@ -402,6 +402,19 @@ scope Test_W5GA03_Siete_Valor_Negativo:
 ```
 ```catala
 #[test]
+declaration scope Test_W5GA03_Siete_Noventa_Y_Nueve_Por_Ciento_Frontera_Baja:
+  output result scope Galicia_isd_agrarian_and_forest_reductions.GaliciaIsdForestLandReduction
+scope Test_W5GA03_Siete_Noventa_Y_Nueve_Por_Ciento_Frontera_Baja:
+  definition result.forest_plots_value equals $99.99
+  definition result.plots_in_forest_owners_joint_management_association equals true
+  definition result.association_certificate_provided equals true
+  definition result.ownership_kept_for_remaining_commitment_term equals true
+  # El 99 % de 99,99 son 98,9901 y la conversión única al céntimo más próximo da 98,99: el valor un
+  # céntimo por debajo de los 100,00 que producen la reducción redonda de 99,00.
+  assertion result.forest_land_reduction = $98.99
+```
+```catala
+#[test]
 declaration scope Test_W5GA03_Siete_Noventa_Y_Nueve_Por_Ciento_Exacto:
   output result scope Galicia_isd_agrarian_and_forest_reductions.GaliciaIsdForestLandReduction
 scope Test_W5GA03_Siete_Noventa_Y_Nueve_Por_Ciento_Exacto:
@@ -411,6 +424,19 @@ scope Test_W5GA03_Siete_Noventa_Y_Nueve_Por_Ciento_Exacto:
   definition result.ownership_kept_for_remaining_commitment_term equals true
   # El 99 % del art. 8.Siete en su valor exacto: 99 % de 100,00 son 99,00.
   assertion result.forest_land_reduction = $99.00
+```
+```catala
+#[test]
+declaration scope Test_W5GA03_Siete_Noventa_Y_Nueve_Por_Ciento_Frontera_Alta:
+  output result scope Galicia_isd_agrarian_and_forest_reductions.GaliciaIsdForestLandReduction
+scope Test_W5GA03_Siete_Noventa_Y_Nueve_Por_Ciento_Frontera_Alta:
+  definition result.forest_plots_value equals $100.01
+  definition result.plots_in_forest_owners_joint_management_association equals true
+  definition result.association_certificate_provided equals true
+  definition result.ownership_kept_for_remaining_commitment_term equals true
+  # El 99 % de 100,01 son 99,0099, que redondea a 99,01: el valor un céntimo por encima de los
+  # 100,00.
+  assertion result.forest_land_reduction = $99.01
 ```
 ```catala
 #[test]
@@ -655,6 +681,23 @@ scope Test_W5GA03_Nueve_Valor_Negativo:
 ```
 ```catala
 #[test]
+declaration scope Test_W5GA03_Nueve_Noventa_Y_Nueve_Por_Ciento_Frontera_Baja:
+  output result scope Galicia_isd_agrarian_and_forest_reductions.GaliciaIsdRuralLandReduction
+scope Test_W5GA03_Nueve_Noventa_Y_Nueve_Por_Ciento_Frontera_Baja:
+  definition result.rural_plots_value equals $99.99
+  definition result.donee_relationship_within_allowed_degrees equals true
+  definition result.acquisition_formalized_in_public_deed equals true
+  definition result.plots_not_abandoned_or_abandonment_reverted_within_one_year equals true
+  definition result.plots_kept_out_of_abandonment_five_years equals true
+  definition result.construction_on_rural_land_value equals $0.00
+  definition result.construction_affect_to_operating_exploitation equals false
+  definition result.construction_incorporated_to_land_management_instruments equals false
+  # El 99 % de 99,99 son 98,9901 y la conversión única al céntimo más próximo da 98,99: el valor un
+  # céntimo por debajo de los 100,00 que producen la reducción redonda de 99,00.
+  assertion result.rural_land_reduction = $98.99
+```
+```catala
+#[test]
 declaration scope Test_W5GA03_Nueve_Noventa_Y_Nueve_Por_Ciento_Exacto:
   output result scope Galicia_isd_agrarian_and_forest_reductions.GaliciaIsdRuralLandReduction
 scope Test_W5GA03_Nueve_Noventa_Y_Nueve_Por_Ciento_Exacto:
@@ -668,6 +711,23 @@ scope Test_W5GA03_Nueve_Noventa_Y_Nueve_Por_Ciento_Exacto:
   definition result.construction_incorporated_to_land_management_instruments equals false
   # El 99 % del art. 8.Nueve en su valor exacto: 99 % de 100,00 son 99,00.
   assertion result.rural_land_reduction = $99.00
+```
+```catala
+#[test]
+declaration scope Test_W5GA03_Nueve_Noventa_Y_Nueve_Por_Ciento_Frontera_Alta:
+  output result scope Galicia_isd_agrarian_and_forest_reductions.GaliciaIsdRuralLandReduction
+scope Test_W5GA03_Nueve_Noventa_Y_Nueve_Por_Ciento_Frontera_Alta:
+  definition result.rural_plots_value equals $100.01
+  definition result.donee_relationship_within_allowed_degrees equals true
+  definition result.acquisition_formalized_in_public_deed equals true
+  definition result.plots_not_abandoned_or_abandonment_reverted_within_one_year equals true
+  definition result.plots_kept_out_of_abandonment_five_years equals true
+  definition result.construction_on_rural_land_value equals $0.00
+  definition result.construction_affect_to_operating_exploitation equals false
+  definition result.construction_incorporated_to_land_management_instruments equals false
+  # El 99 % de 100,01 son 99,0099, que redondea a 99,01: el valor un céntimo por encima de los
+  # 100,00.
+  assertion result.rural_land_reduction = $99.01
 ```
 ```catala
 #[test]
