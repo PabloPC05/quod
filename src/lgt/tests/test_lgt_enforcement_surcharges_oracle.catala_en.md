@@ -320,10 +320,13 @@ scope Test_Oracle_Lgt_W6LGT03_Surcharge_Mutual_Assistance_Residual_Branch:
 ## 5. Frontera del umbral $0: sin deuda no ingresada no hay recargo
 
 El art. 28.1 ancla el recargo en «la totalidad de la deuda no ingresada en período voluntario»: con
-cero de deuda no hay magnitud sobre la que devengar. En estos cuatro casos se fija el importe —el
-único resultado que el texto determina con certeza— y se deja sin aseverar la tipificación, porque
-la spec congelada no dice si una base nula es `NoEnforcementSurcharge` o el tipo del supuesto con
-importe cero; la duda queda abierta en el cierre del ticket (severidad media).
+cero de deuda no hay magnitud sobre la que devengar. En los tres casos de base nula se fija el
+importe —el único resultado que el texto determina con certeza— y se deja sin aseverar la
+tipificación, porque la spec congelada no dice si una base nula es `NoEnforcementSurcharge` o el
+tipo del supuesto con importe cero; la duda queda abierta en el cierre del ticket (severidad
+media). El cuarto caso es el importe negativo literal: el art. 28 no acota nada a cero, así que la
+base conserva su signo y el recargo se calcula sobre ella con el mismo producto, sin sanearla
+(ADR 003 §4.1 y ADR 023 §2).
 
 ```catala
 #[test]
@@ -366,17 +369,18 @@ scope Test_Oracle_Lgt_W6LGT03_Surcharge_Zero_Base_Residual_Branch:
 
 ```catala
 #[test]
-declaration scope Test_Oracle_Lgt_W6LGT03_Surcharge_Negative_Base_No_Surcharge:
+declaration scope Test_Oracle_Lgt_W6LGT03_Surcharge_Negative_Base_Conserves_Sign:
   output result scope Lgt_enforcement_surcharges.LgtEnforcementSurcharge
-scope Test_Oracle_Lgt_W6LGT03_Surcharge_Negative_Base_No_Surcharge:
-  # Importe negativo literal: una deuda no ingresada negativa no es una magnitud del art. 28.1, así
-  # que no hay recargo que devengar y el importe no puede salir negativo (ADR 003 §4.1: suelo $0 en
-  # cada base). 20 % x -1.234,56 = -246,91 sería el resultado de multiplicar sin sanear la base.
+scope Test_Oracle_Lgt_W6LGT03_Surcharge_Negative_Base_Conserves_Sign:
+  # Importe negativo literal: el art. 28 no tiene cláusula de no negatividad —no dice «no podrá ser
+  # negativo» ni «sin que pueda resultar negativa»—, así que la base conserva su signo (ADR 003
+  # §4.1: solo se acota a $0 donde la ley lo dice; ADR 023 §2) y el recargo sale con él. 20 % x
+  # -1.234,56 = -246,912 → -246,91 al céntimo más próximo, en un solo producto (ADR 003 §3.d).
   definition result.mutual_assistance_debt equals false
   definition result.unpaid_in_voluntary_period_amount equals -$1,234.56
   definition result.paid_before_enforcement_notice equals false
   definition result.paid_before_reduced_enforcement_deadline equals false
-  assertion result.enforcement_surcharge_amount = $0.00
+  assertion result.enforcement_surcharge_amount = -$246.91
 ```
 
 ## 6. Art. 28.5 y RGR 72 — compatibilidad con los intereses de demora y base sin el recargo

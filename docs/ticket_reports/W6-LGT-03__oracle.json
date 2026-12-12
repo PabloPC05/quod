@@ -70,8 +70,8 @@
     },
     {
       "article": "28.1",
-      "summary": "Una deuda no ingresada negativa no es una magnitud del art. 28.1: no hay recargo que devengar y el importe no puede salir negativo (ADR 003 §4.1, suelo $0 en cada base). Caso Test_..._Surcharge_Negative_Base_No_Surcharge con -$1.234,56 → 0,00; multiplicar sin sanear la base daría -246,91. Es la evidencia de un importe negativo literal del fichero.",
-      "adr": "003"
+      "summary": "Un importe negativo literal de deuda no ingresada conserva su signo: el art. 28 no tiene cláusula de no negatividad —no dice «no podrá ser negativo» ni «sin que pueda resultar negativa»—, así que ADR 003 §4.1 no autoriza acotarlo en $0 y la base llega al producto tal cual (ADR 023 §2). Caso Test_..._Surcharge_Negative_Base_Conserves_Sign con -$1.234,56: 20 % x -1.234,56 = -246,912 → -246,91 en un solo producto. Es la evidencia de importe negativo literal del fichero. Un recargo no es una deducción en cuota, que es el único supuesto en el que el suelo $0 de ADR 003 §4.1 está mandado.",
+      "adr": "003, 023"
     },
     {
       "article": "28",
@@ -82,7 +82,7 @@
   "open_doubts": [
     {
       "article": "28.1",
-      "summary": "La spec congelada no fija qué tipo publica el scope cuando la deuda no ingresada es cero o negativa: la enumeración describe NoEnforcementSurcharge como el supuesto de asistencia mutua (nota del ticket: «el cuarto constructor»), mientras que el umbral $0 del backlog dice que «sin deuda no ingresada no hay recargo». Los tres casos de base 0,00 y el de base -1.234,56 aseveran solo enforcement_surcharge_amount = 0,00 —lo único que el texto determina con certeza— y dejan la tipificación sin probar hasta que se cierre la lectura. Si el Coder devuelve Executive/ReducedEnforcement/OrdinaryEnforcement con importe 0,00, el cruce no debe contarlo como fallo: es esta duda.",
+      "summary": "La spec congelada no fija qué tipo publica el scope cuando la deuda no ingresada es cero: la enumeración describe NoEnforcementSurcharge como el supuesto de asistencia mutua (nota del ticket: «el cuarto constructor»), mientras que el umbral $0 del backlog dice que «sin deuda no ingresada no hay recargo». Los tres casos de base 0,00 aseveran solo enforcement_surcharge_amount = 0,00 —lo único que el texto determina con certeza— y dejan la tipificación sin probar hasta que se cierre la lectura. Si el Coder devuelve Executive/ReducedEnforcement/OrdinaryEnforcement con importe 0,00, el cruce no debe contarlo como fallo: es esta duda. La base negativa no entra aquí: conserva su signo (ADR 003 §4.1 y ADR 023 §2) y su caso asevera -$246.91.",
       "severity": "media",
       "needs_adr": false
     },
@@ -108,7 +108,12 @@
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 0.71
+      "duration_seconds": 0.54
+    },
+    {
+      "command": "python3 scripts/cross_check_wave2.py W6-LGT-03 --coder-branch wave-2c/W6-LGT-03/coder --oracle-branch wave-2c/W6-LGT-03/oracle --json",
+      "status": "ok",
+      "duration_seconds": null
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W6-LGT-03 --role oracle",
