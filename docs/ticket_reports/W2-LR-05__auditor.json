@@ -1,0 +1,141 @@
+{
+  "ticket_id": "W2-LR-05",
+  "role": "auditor",
+  "module": "LaRioja_small_municipality_home_deduction",
+  "thresholds_verified": [
+    "$9,040.00",
+    "$452.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "32.2",
+      "summary": "Literalidad: los seis párrafos del apartado (sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:463-474) están copiados byte a byte en el módulo y en el fichero del Oracle, sin resumen ni paráfrasis. check_legal_text.py revisa 11 párrafos del módulo, 6 idénticos al BOE y 0 avisos; el bloque no tiene notas <small> de consolidación, así que no se omite ninguna.",
+      "adr": null
+    },
+    {
+      "article": "32.2",
+      "summary": "«La base máxima de esta deducción será de 9.040 euros» acota la base y el 5 % se aplica después sobre la base ya acotada; «con el límite máximo de 452 euros por declaración» acota el resultado. Se implementa con `Money.min` en `deduction_base` y `Money.min` final. Las dos cotas son la misma al céntimo (5 % × 9.040,00 = 452,00), como resolvió el ADR: el tope se aplica a la base y el porcentaje después.",
+      "adr": "006"
+    },
+    {
+      "article": "32.2",
+      "summary": "Redondeo único: el tipo se compone en `decimal` (`5% * (decimal of deduction_base)`) y la conversión a `money` es una sola, en el producto final. `maximum_base` y `deduction_base` son importes legales que solo se comparan con `Money.min`/`Money.max`, así que no redondean y no hay producto ni división encadenados sobre `money` ni `internal … content money` entre dos operaciones. El caso 1.000,10 → 50,01 fija la mitad al alza.",
+      "adr": "003"
+    },
+    {
+      "article": "32.2",
+      "summary": "Suelo en `$0` en la base (`Money.max of $0`) y otra vez en la salida, como manda la regla de las deducciones en cuota: los tres importes negativos (−0,01, −1.234,56 y −20.000,00) devuelven $0,00 y no un importe que aumente la cuota.",
+      "adr": "003"
+    },
+    {
+      "article": "32.2",
+      "summary": "Sin prorrateo entre contribuyentes y sin divisor: el precepto dice «por declaración» y no contiene cláusula de reparto como la del art. 32.3 («el importe de las cantidades abonadas y el límite máximo a deducir se prorrateará por partes iguales entre los progenitores»). El *scope* recibe la cantidad ya atribuida y devuelve el tope íntegro; no hay `taxpayers_sharing_deduction` ni fracción que acotar en `[0, 1]`.",
+      "adr": null
+    },
+    {
+      "article": "32.2",
+      "summary": "Compatibilidad con el art. 32.11: el *scope* devuelve solo su deducción, no resta ni reparte nada con el 15 % de los menores de 36 años, que es otro *scope*. Los dos casos de control de la mitad del 32.2 (7.000,00 → $350.00 y 10.000,00 → $452.00) están en el fichero del Oracle.",
+      "adr": "006"
+    },
+    {
+      "article": "32.2",
+      "summary": "Sin `label`/`exception` y sin condición negativa: el artículo no retira la deducción una vez acreditados los hechos, el *scope* no tiene ninguna regla condicional y check_repo.py no emite ningún aviso de `under condition … not (…)` en este módulo (los 30 avisos de condición negativa son de otros módulos). Tampoco se le añade el límite de renta del art. 32.3, que el apartado 2 no tiene.",
+      "adr": "003"
+    },
+    {
+      "article": "32.2",
+      "summary": "Spec congelada intacta: el bloque ```catala-metadata del módulo es idéntico byte a byte al `catala_metadata` del ticket W2-LR-05 de docs/wave2_backlog/la_rioja.json y su SHA-256 es e7798ab82d35250896233a2b05154256c5eed8a6c96090ce088af016197ddeaf, la huella del ticket: un solo *scope*, un `input`, dos `internal` y un `output`, sin sub-scopes.",
+      "adr": null
+    },
+    {
+      "article": "32.2",
+      "summary": "Devengo: el apartado no mide ninguna circunstancia personal o familiar ni la edad, así que no procede `CompletedAge` ni `reference_date = TaxPeriod.accrual_date`. El único corte temporal, «a partir del 1 de enero de 2017», es un hecho del llamador porque la metadata congelada no declara entrada de fecha y el texto no le asocia ninguna consecuencia aritmética; el contrato lo dice al lado del `input`.",
+      "adr": null
+    },
+    {
+      "article": "32.2",
+      "summary": "Los 41 valores esperados de los dos ficheros (17 del Coder y 24 del Oracle) los recalculé a mano desde el texto fijado —base acotada en 9.040,00, 5 %, redondeo al céntimo mitad al alza, suelo en 0 y sin tope de 452 alcanzable— y los 41 coinciden; ninguno se deduce de la salida del módulo.",
+      "adr": null
+    },
+    {
+      "article": "32.2",
+      "summary": "Tests que corren de verdad: los dos ficheros usan el atributo exacto `#[test]` dentro de bloques ```catala``` (17 + 24, ningún `##[test]`, `#[Test]` ni `# [test]`) y `clerk test --backend interpret` con los dos ficheros da 41/41 en verde y 0 fallos en 17,22 s.",
+      "adr": "007"
+    },
+    {
+      "article": "32.2",
+      "summary": "Fronteras y clases: el umbral $9.040,00 lleva sus tres literales en los dos ficheros ($9.039,99, $9.040,00 y $9.040,01, más $9.039,80 y $9.039,79 para ver el céntimo por dentro), check_boundaries.py queda en verde (177/177 tickets con las tres fronteras y 217/217 con sus clases) y `negative_money` tiene tres importes negativos literales.",
+      "adr": null
+    },
+    {
+      "article": "CCAA_LA_RIOJA",
+      "summary": "Cableado e integración: el `produces` publica el *scope* declarado en la metadata, no hay `consumes` ni `zero_divisor_fields`, `wire_wave2.py la_rioja --check` pasa en verde y el ticket está integrado en docs/WAVE2_BACKLOG.json, docs/COVERAGE.md (fila en `auditado`) y docs/SYMBOLS_INDEX.md por el commit de integración f7903a13.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "32.2",
+      "summary": "src/ccaa/tests/test_larioja_small_municipality_home_deduction_oracle.catala_en.md:77 y :434 — el umbral «a partir del 1 de enero de 2017» (BOE-A-2017-13750, línea 465) queda sin test de frontera: la `catala-metadata` congelada no recibe fecha, el ticket no declara la clase `boundary_dates` y los dos ficheros de tests lo documentan en prosa. No es corregible desde el Coder —una entrada de fecha exige recongelar la spec— y no altera ningún resultado: los 41 casos siguen siendo válidos. Solo hay que decidir si el Planner recongela la entrada; no es criterio jurídico.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "32.2",
+      "summary": "src/ccaa/tests/test_larioja_small_municipality_home_deduction.catala_en.md:109 — el nombre del caso (`Test_W2LR05_Coder_Tope_Umbral_Menos_Un_Centimo`) y su comentario dicen «un céntimo por debajo del tope de 452,00» para 9.000,00 euros, cuyo 5 % son 450,00, dos euros por debajo del límite del BOE («con el límite máximo de 452 euros por declaración»). El valor esperado ($450.00) es correcto; lo que miente es la etiqueta, y con ella la impresión de que este fichero cubre la frontera ±0,01 de los 452 euros, que aquí no se cubre (sí en el fichero del Oracle, §7).",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "32.2",
+      "summary": "src/ccaa/tests/test_larioja_small_municipality_home_deduction.catala_en.md:133 — «la base acotada da 452,001 euros al 5 por 100» es aritméticamente falso con la lectura que el propio módulo implementa: con 9.040,02 euros la base acotada por «La base máxima de esta deducción será de 9.040 euros» es 9.040,00 y su 5 % son 452,0000 exactos; el 452,001 sale de la cantidad sin acotar, que el módulo no usa. El valor esperado ($452.00) es correcto y el caso no falla; el comentario describe un supuesto que el módulo no produce.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/la_rioja/larioja_small_municipality_home_deduction.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.6
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.69
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 3.75
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_larioja_small_municipality_home_deduction.catala_en.md src/ccaa/tests/test_larioja_small_municipality_home_deduction_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 17.22
+    },
+    {
+      "command": "python3 scripts/wire_wave2.py la_rioja --check",
+      "status": "ok",
+      "duration_seconds": 0.5
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-LR-05 --role auditor --base f7903a136cc217f802bb4f9f76eee2490bc3e7df",
+      "status": "ok",
+      "duration_seconds": 0.12
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.68
+    }
+  ]
+}
