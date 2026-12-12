@@ -1,0 +1,106 @@
+{
+  "ticket_id": "W5-ISD-GA-01",
+  "role": "oracle",
+  "module": "Galicia_isd_donation_reduction_rules",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "8.Dos.2",
+      "summary": "La base de la reducción es max($0.00, valor del bien − cargas y gravámenes del art. 12 − parte proporcional de las deudas del art. 17). No hay producto ni división, así que no hay cadena que arrastrar en decimal y cada esperado es exacto al céntimo: un caso que difiera en un céntimo solo puede venir de un redondeo intermedio indebido.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Dos.2",
+      "summary": "El suelo $0 se aplica una sola vez, al resultado de la resta de los tres importes, y no a cada sumando. Los tres operandos son importes legales ya cuantificados por el llamador; el que puede quedar sin sentido es el resultado, porque una base liquidable negativa no existe en la Ley 29/1987.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Uno",
+      "summary": "La incompatibilidad con las reducciones de la Ley 29/1987 y de leyes especiales se activa solo cuando están «establecidas en consideración a la naturaleza del bien objeto de aquellas»: es el caso del art. 20.6 del ISD (empresa familiar y participaciones) y no el de las reducciones estatales por parentesco del art. 20.2.a). El hecho entra como state_reduction_based_on_asset_nature, tal como lo congeló el Planner.",
+      "adr": "012"
+    },
+    {
+      "article": "8.Dos.1 y 23.Uno",
+      "summary": "La solicitud del obligado y la renuncia son la misma puerta: el art. 8.Dos.1 remite al art. 23 y el art. 23.Uno dice que la ausencia de solicitud «se entenderá como una renuncia». Un solo booleano, reduction_requested_by_taxpayer, cubre las dos caras y los cuatro escenarios de las dos puertas los separan.",
+      "adr": null
+    },
+    {
+      "article": "8.Dos.2",
+      "summary": "La «parte proporcional» de las deudas no se prorratea dentro del scope: el texto no da clave de reparto y el importe entra ya prorrateado y ya comprobado contra la base imponible individual («siempre que estos últimos se hubieran tenido en cuenta»). Un $0.00 en proportional_deductible_debts_amount significa «no hay deudas deducibles o no se computaron».",
+      "adr": "012"
+    },
+    {
+      "article": "8.Uno",
+      "summary": "La incompatibilidad «entre sí» de las reducciones gallegas no la resuelve el módulo: el texto no fija prelación y el scope publica una sola disponibilidad para todo el artículo. La elección entre las reducciones del art. 8 queda en el llamador.",
+      "adr": "012"
+    },
+    {
+      "article": "8.Dos.2",
+      "summary": "La base del art. 8.Dos.2 es una definición geométrica y se publica aunque las reducciones no estén disponibles: el apartado 2 es una norma común que fija la base de cualquier reducción del artículo y no dice que desaparezca cuando no se puede aplicar. Los casos 20 y 21 fijan esa separación entre las dos salidas.",
+      "adr": null
+    },
+    {
+      "article": "8.Dos.2",
+      "summary": "Frontera del umbral $0: el punto u − 0.01 de un umbral de cero sería -$0.01, que no es una base liquidable; el umbral se prueba en $0.00 y $0.01 y el lado negativo se prueba con un resultado negativo real ($1,000.00 de valor menos $1,000.01 de cargas), que es la convención que documenta scripts/check_boundaries.py.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Dos.2",
+      "summary": "Deducir un importe negativo lo suma: con cargas de -$500.00 la base pasa de $10,000.00 a $10,500.00, y con deudas de -$2,000.00 de $10,000.00 a $12,000.00. El suelo del ADR 003 §4.1 recorta el resultado, no prohíbe que los operandos sean negativos, y el texto no autoriza recortar el signo de los sumandos.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "8.Dos.1 y 8.Uno",
+      "summary": "La interfaz congelada no dice si regional_reductions_available debe apagarse cuando la base es $0.00. El fichero aplica la lectura literal: la disponibilidad depende solo de las dos puertas jurídicas —la incompatibilidad del art. 8.Uno y la solicitud del art. 8.Dos.1—, y ni el apartado Uno ni el Dos.1 la condicionan al importe, de modo que el caso 20 espera true con base $0.00. Si el módulo la apaga con base nula, el hallazgo es de interfaz y no del texto legal, y el escenario que hay que corregir es el 20.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "8.Dos.3 y 23.Dos",
+      "summary": "El art. 8.Dos.3 prohíbe al causahabiente los actos de disposición y las operaciones societarias que aminoren sustancialmente el valor de adquisición, y el art. 23.Dos obliga a ingresar la parte dejada de ingresar con intereses de demora si se incumple un requisito posterior al devengo. La interfaz congelada no tiene entrada para ese requisito ni para su incumplimiento: el scope publica la disponibilidad en el devengo y no puede representar la pérdida sobrevenida del beneficio ni la autoliquidación complementaria.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "8.Uno",
+      "summary": "regional_reductions_available es un solo booleano para las siete reducciones del art. 8, pero cada una tiene requisitos propios y el art. 8.Uno las declara incompatibles «entre sí»: la salida no puede expresar «el contribuyente elige la del apartado Tres» frente a «elige la del apartado Cuatro». Si la auditoría espera una disponibilidad por reducción, la interfaz congelada se queda corta y hace falta que el Planner añada una salida por reducción.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "8.Uno",
+      "summary": "El art. 8.Uno extiende la incompatibilidad a «las consideradas en leyes especiales en relación con este impuesto», y el booleano congelado no distingue la Ley 29/1987 de una ley especial: el llamador tiene que agregar las dos fuentes en un único hecho. Un caso con una reducción de ley especial basada en la naturaleza del bien y una estatal del mismo tipo se comportan igual en este módulo, lo que puede ocultar un error de la capa que las cuantifica.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": 205.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-GA-01 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.95
+    },
+    {
+      "command": "clerk test",
+      "status": "skipped",
+      "duration_seconds": null
+    }
+  ]
+}
