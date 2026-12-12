@@ -16,7 +16,10 @@ l) (líneas 426-430) y m) (líneas 432-438)**, con el apartado **Dos** (línea 7
 patrimonio y el párrafo primero del apartado **Cuatro** (línea 812) como límite de base liquidable,
 que llegan resueltos al *scope*. La interfaz que se prueba es la `catala-metadata` congelada por el
 Planner en `docs/wave2_backlog/comunitat_valenciana.json`, con huella
-`5ba92699b898130720ab3006e8d39c5631fda88f0c22bb419a68d3858e4c86e6`.
+`314091509bcfb36aa32162103b16b17a02c2f8e2acb9f6e66ec4d4443df30618`, la que resulta del recongelado
+que ordena **ADR 009 §9** (`docs/ADR/009-dudas-auditoria-oleada-2c.md`): añade
+`permanent_intellectual_or_mental_disability` a la letra l) y `wealth_increase_covers_investment` a la
+letra m), y con ella los casos de este fichero se han rehecho a mano desde el BOE y el ADR.
 
 ## 0. Texto de partida (cita literal)
 
@@ -95,23 +98,28 @@ Dos. La aplicación de las deducciones recogidas en las letras j, k, l, m y o de
    fichero; lo que sí se fija aquí es que el tipo se aplica como fracción, sin volver a dividir por
    100 (casos `M_Rate_Twenty_Percent` y `M_Rate_Ten_And_Half`: `$1,000.00` al 20 % son `$200.00`, no
    `$20.00`).
-9. **La naturaleza y la permanencia del grado del 4.Uno.l) son precondición del llamador.** La
+9. **La naturaleza y la permanencia del grado del 4.Uno.l) ya tienen entrada** (ADR 009 §9). La
    segunda rama de la letra l) pide tres hechos —grado `>= 33 %`, «intelectual o mental» y
-   «reconocido de manera permanente»— y `Fiscal_types.DisabilityLevel` solo lleva el primero. Los
-   otros dos no son deducibles de ninguna entrada y no se pueden suponer en contra del
-   contribuyente: el scope recibe el tramo `Between33And65` ya acreditado como intelectual o
-   mental permanente (ADR 003 §4.4, que manda documentar las precondiciones y no enmascararlas,
-   igual que la convención 3 hace con el coeficiente del 4.Cinco fuera de `[0, 1]`). Por eso el caso
-   `L_Between33And65_Threshold` fija `$500.00` y la exclusión del grado físico del 33 % al 65 %
-   queda como hueco de la interfaz, no como cifra deducible (§7.1).
+   «reconocido de manera permanente»—; `Fiscal_types.DisabilityLevel` solo lleva el primero y el
+   recongelado añade `permanent_intellectual_or_mental_disability` para los otros dos, con el mismo
+   criterio que ADR 005 §19 aplicó a la letra h). La condición del tramo `Between33And65` es
+   conjuntiva: da derecho solo con el booleano a `true` (`L_Between33And65_Threshold`, `$500.00`) y
+   queda excluida con `false` (`L_Between33And65_Physical_Excluded`, `$0.00`). En `AtLeast65` el
+   booleano es irrelevante, porque las dos ramas del precepto son alternativas
+   (`L_AtLeast65_Nature_Irrelevant`, `$500.00` con el booleano a `false`).
+10. **El requisito de patrimonio del 4.Dos alcanza también a la letra m)** (ADR 009 §9). El apartado
+   Dos enumera «las letras j, k, l, m y o», y el recongelado da a
+   `ValenciaPublicAidHomeDeduction` la entrada `wealth_increase_covers_investment`: con `false` la
+   deducción es `$0.00` en las dos cuantías de la letra m) (`M_Wealth_Increase_Not_Covered_Fixed` y
+   `M_Wealth_Increase_Not_Covered_Rate`), no solo en la fija.
 
 ## 2. Aritmética a mano de las tres letras
 
 | Letra | Fórmula deducida del texto | Requisitos que la spec entrega resueltos |
 | :--- | :--- | :--- |
 | 4.Uno.k) | `suelo0(5 % × cantidades_sin_intereses × coef)` si `edad <= 35` | `general_income_limit_met` (4.Cuatro), `wealth_increase_covers_investment` (4.Dos) |
-| 4.Uno.l) | `suelo0(5 % × cantidades_sin_intereses × coef)` si el grado es `>= 65 %`, o si consta un «grado de discapacidad intelectual o mental reconocido de manera permanente» `>= 33 %` (el tramo del grado es lo único que llega; la naturaleza y la permanencia son precondición del llamador, §7.1) | `general_income_limit_met` (4.Cuatro), `wealth_increase_covers_investment` (4.Dos) |
-| 4.Uno.m) | `suelo0(112 / ejercicios)` fuera del ámbito urbano; `suelo0(tipo × ayuda / ejercicios)` dentro | ninguno: el 4.Uno.m) no está en la lista de límites del apartado cuatro, y el 4.Dos no tiene entrada en la spec (duda del cierre) |
+| 4.Uno.l) | `suelo0(5 % × cantidades_sin_intereses × coef)` si el grado es `>= 65 %`, o si consta un «grado de discapacidad intelectual o mental reconocido de manera permanente» `>= 33 %` (`Between33And65` **y** `permanent_intellectual_or_mental_disability`, ADR 009 §9) | `general_income_limit_met` (4.Cuatro), `wealth_increase_covers_investment` (4.Dos) |
+| 4.Uno.m) | `suelo0(112 / ejercicios)` fuera del ámbito urbano; `suelo0(tipo × ayuda / ejercicios)` dentro, y `$0.00` en las dos si el 4.Dos no se cumple | `wealth_increase_covers_investment` (4.Dos, ADR 009 §9); el 4.Uno.m) no está en la lista de límites del apartado cuatro |
 
 Comprobaciones aritméticas de referencia, todas a mano:
 
@@ -127,9 +135,10 @@ Comprobaciones aritméticas de referencia, todas a mano:
 | :--- | :--- | :--- | :--- | :--- |
 | **35 años** (4.Uno.k) | `edad <= 35` | 34 → deduce | 35 → deduce | 36 → `$0.00` |
 | **5 %** (4.Uno.k y l) | producto en `decimal` | `$0.09` → `$0.00` | `$0.10` → `$0.01` | `$0.11` → `$0.01` |
-| **65 %** (4.Uno.l) | `AtLeast65` | `None` → `$0.00` | `AtLeast65` → `$500.00` | — (el enum no tiene más grados) |
-| **33 %** (4.Uno.l) | `Between33And65` con el grado «intelectual o mental permanente» acreditado | `None` → `$0.00` | `Between33And65` → `$500.00` | `AtLeast65` → `$500.00` |
+| **65 %** (4.Uno.l) | `AtLeast65`; el booleano de la naturaleza no restringe esta rama | `None` → `$0.00` | `AtLeast65` → `$500.00` | `AtLeast65` con el booleano a `false` → `$500.00` |
+| **33 %** (4.Uno.l) | `Between33And65` **y** `permanent_intellectual_or_mental_disability` (ADR 009 §9) | `None` → `$0.00`; `Between33And65` con el booleano a `false` → `$0.00` | `Between33And65` con el booleano a `true` → `$500.00` | `AtLeast65` → `$500.00` |
 | **$112.00** (4.Uno.m) | cuantía fija, no depende de la ayuda | `$111.99` → `$112.00` | `$112.00` → `$112.00` | `$112.01` → `$112.00` |
+| **4.Dos** (letra m) | `wealth_increase_covers_investment` | `false` → `$0.00` (fija y tipo) | `true` → la cuantía que proceda | — (booleano) |
 | **$0** (suelo de la deducción) | ADR 003 §4.1 | `$0.00` → `$0.00` | `$0.01` → `$0.00` (5 %) | `$0.10` → `$0.01` |
 | **1 ejercicio** (4.Uno.m, prorrateo) | divisor blindado | 0 → como 1 ejercicio | 1 → importe íntegro | 2 → mitad |
 | **coeficiente** (4.Cinco.1.a) | fracción `[0, 1]`; el tope legal es 1 | `0.0` → `$0.00` | `0.5` → mitad | `1.0` → 5 % íntegro (`$61.73`) |
@@ -439,6 +448,7 @@ scope Test_Oracle_Valencia_W2CV10_L_AtLeast65:
   # u del umbral «grado de discapacidad igual o superior al 65 %»: `AtLeast65` lo cumple.
   # 10.000,00 x 0,05 x 1 = 500,00.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $10,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -454,6 +464,7 @@ scope Test_Oracle_Valencia_W2CV10_L_None_Grade:
   # Por debajo del 33 % no hay grado reconocido: la letra l) no se aplica -> $0.00, aunque
   # la cantidad y los demás requisitos sean los del caso anterior.
   definition result.disability_level equals None
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $10,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -467,20 +478,57 @@ declaration scope Test_Oracle_Valencia_W2CV10_L_Between33And65_Threshold:
   output result scope Valencia_home_acquisition_deductions.ValenciaDisabledHomeAcquisitionDeduction
 scope Test_Oracle_Valencia_W2CV10_L_Between33And65_Threshold:
   # u del umbral «33 %» de la letra l): la segunda rama pide «un grado de discapacidad
-  # intelectual o mental reconocido de manera permanente igual o superior al 33 %», y con el
-  # grado en su valor exacto —33 %, no más— el precepto concede el 5 %:
+  # intelectual o mental reconocido de manera permanente igual o superior al 33 %». Con el
+  # grado en su valor exacto (33 %, no más) y la naturaleza y la permanencia acreditadas por
+  # el llamador en `permanent_intellectual_or_mental_disability`, el precepto concede el 5 %:
   # 10.000,00 x 0,05 = 500,00; x 1,0 = 500,00.
-  # De los tres hechos que exige esa rama (cuantía del grado, naturaleza intelectual o mental
-  # y permanencia), la interfaz congelada solo recibe el tramo: los otros dos son hechos del
-  # contribuyente y por tanto precondición del llamador, que pasa `Between33And65` cuando
-  # constan (ADR 003 §4.4: las precondiciones se documentan, no se enmascaran). Afirmar $0.00
-  # para este tramo obligaría al scope a inventar que el grado no es intelectual ni permanente,
-  # que es justo lo que §4.4 prohíbe. `None` (abajo) y `AtLeast65` (arriba) cierran las tres
-  # fronteras del umbral.
-  # Lo que la interfaz no puede probar es la exclusión: un grado del 33 % meramente físico
-  # cobra la deducción igual, y el recongelado con el booleano de la naturaleza del grado que
-  # ADR 005 §19 hizo en la letra h) no llegó a este ticket (§7.1, duda `needs_adr: true`).
+  # La rama acumula tres hechos: cuantía del grado, «intelectual o mental» y «de manera
+  # permanente». El tramo `Between33And65` solo aporta el primero, así que el recongelado de
+  # ADR 009 §9 añade el booleano que acredita los otros dos (mismo criterio que ADR 005 §19
+  # para la letra h). `None` (abajo y arriba en la tabla) cierra la frontera inferior y
+  # `AtLeast65` la superior; el caso hermano con el booleano a `false` prueba la exclusión.
   definition result.disability_level equals Between33And65
+  definition result.permanent_intellectual_or_mental_disability equals true
+  definition result.acquisition_amount_excluding_interest equals $10,000.00
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  definition result.wealth_increase_covers_investment equals true
+  assertion result.disabled_home_acquisition_deduction = $500.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Valencia_W2CV10_L_Between33And65_Physical_Excluded:
+  output result scope Valencia_home_acquisition_deductions.ValenciaDisabledHomeAcquisitionDeduction
+scope Test_Oracle_Valencia_W2CV10_L_Between33And65_Physical_Excluded:
+  # La exclusión que el texto hace y que el booleano recongelado (ADR 009 §9) ya permite
+  # probar: entre el 33 % y el 65 % la letra l) solo alcanza al «grado de discapacidad
+  # intelectual o mental reconocido de manera permanente». Un grado del 33 % que no consta
+  # con esa naturaleza y permanencia (un 40 % físico, el caso que ADR 005 §19 describe) no
+  # da derecho: `permanent_intellectual_or_mental_disability` a `false` -> $0.00, aunque la
+  # cantidad y los demás requisitos sean los del caso hermano.
+  definition result.disability_level equals Between33And65
+  definition result.permanent_intellectual_or_mental_disability equals false
+  definition result.acquisition_amount_excluding_interest equals $10,000.00
+  definition result.general_income_limit_met equals true
+  definition result.deduction_amount_coefficient equals 1.0
+  definition result.wealth_increase_covers_investment equals true
+  assertion result.disabled_home_acquisition_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Valencia_W2CV10_L_AtLeast65_Nature_Irrelevant:
+  output result scope Valencia_home_acquisition_deductions.ValenciaDisabledHomeAcquisitionDeduction
+scope Test_Oracle_Valencia_W2CV10_L_AtLeast65_Nature_Irrelevant:
+  # La primera rama del precepto es alternativa e independiente —«con un grado de discapacidad
+  # igual o superior al 65 %; o un grado ... intelectual o mental ... igual o superior al 33 %»—
+  # así que a partir del 65 % el booleano de la naturaleza no puede restringir nada: con el
+  # grado en `AtLeast65` y el booleano a `false` la deducción sigue siendo el 5 %,
+  # 10.000,00 x 0,05 = $500.00. Un scope que exigiera el booleano en las dos ramas daría
+  # aquí $0.00 y este caso lo detecta.
+  definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals false
   definition result.acquisition_amount_excluding_interest equals $10,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -497,6 +545,7 @@ declaration scope Test_Oracle_Valencia_W2CV10_L_Amount_Zero:
 scope Test_Oracle_Valencia_W2CV10_L_Amount_Zero:
   # Suelo del importe: 0,00 x 0,05 = 0,00 -> $0.00.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $0.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -511,6 +560,7 @@ declaration scope Test_Oracle_Valencia_W2CV10_L_First_Cent_Below:
 scope Test_Oracle_Valencia_W2CV10_L_First_Cent_Below:
   # u - 0,01 del primer céntimo de deducción: 0,09 x 0,05 = 0,0045 -> $0.00.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $0.09
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -525,6 +575,7 @@ declaration scope Test_Oracle_Valencia_W2CV10_L_First_Cent_Exact:
 scope Test_Oracle_Valencia_W2CV10_L_First_Cent_Exact:
   # u del primer céntimo: 0,10 x 0,05 = 0,005, mitad al alza -> $0.01.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $0.10
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -539,6 +590,7 @@ declaration scope Test_Oracle_Valencia_W2CV10_L_First_Cent_Above:
 scope Test_Oracle_Valencia_W2CV10_L_First_Cent_Above:
   # u + 0,01: 0,11 x 0,05 = 0,0055 -> $0.01.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $0.11
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -556,6 +608,7 @@ scope Test_Oracle_Valencia_W2CV10_L_Single_Rounding_Coefficient_Half:
   # Un solo redondeo (ADR 003 §3.d.1): 1.234,56 x 0,05 = 61,7280; x 0,5 = 30,8640 -> $30.86.
   # El encadenado daría 61,73 x 0,5 = 30,865 -> $30.87.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $1,234.56
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 0.5
@@ -572,6 +625,7 @@ scope Test_Oracle_Valencia_W2CV10_L_Coefficient_One_Legal_Maximum:
   # a 27.000): 1.234,56 x 0,05 = 61,7280; x 1 = 61,7280 -> $61.73. Un coeficiente mayor que 1 no
   # es un supuesto de la ley y el scope no lo corrige (ADR 003 §4.4).
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $1,234.56
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -587,6 +641,7 @@ scope Test_Oracle_Valencia_W2CV10_L_Coefficient_Negative_Floor:
   # Coeficiente acotado en 0 por abajo (ADR 003 §3.e.2) y suelo de la deducción
   # (ADR 003 §4.1): 500,00 x (-0,5) = -250,00 -> $0.00.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $10,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals -0.5
@@ -601,6 +656,7 @@ declaration scope Test_Oracle_Valencia_W2CV10_L_Coefficient_Zero:
 scope Test_Oracle_Valencia_W2CV10_L_Coefficient_Zero:
   # Suelo del escalón de minoración: 500,00 x 0 = $0.00.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $10,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 0.0
@@ -615,6 +671,7 @@ declaration scope Test_Oracle_Valencia_W2CV10_L_Income_Limit_Not_Met:
 scope Test_Oracle_Valencia_W2CV10_L_Income_Limit_Not_Met:
   # Segundo párrafo de la letra l): sobrepasado el límite del 4.Cuatro no hay deducción.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $10,000.00
   definition result.general_income_limit_met equals false
   definition result.deduction_amount_coefficient equals 1.0
@@ -630,6 +687,7 @@ scope Test_Oracle_Valencia_W2CV10_L_Wealth_Increase_Not_Covered:
   # 4.Dos: sin el incremento de patrimonio que cubre la inversión, la letra l) no se
   # aplica -> $0.00.
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals $10,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -646,6 +704,7 @@ declaration scope Test_Oracle_Valencia_W2CV10_L_Amount_Negative:
 scope Test_Oracle_Valencia_W2CV10_L_Amount_Negative:
   # negative_money: -2.000,00 x 0,05 = -100,00 -> suelo $0.00 (ADR 003 §4.1).
   definition result.disability_level equals AtLeast65
+  definition result.permanent_intellectual_or_mental_disability equals true
   definition result.acquisition_amount_excluding_interest equals -$2,000.00
   definition result.general_income_limit_met equals true
   definition result.deduction_amount_coefficient equals 1.0
@@ -654,6 +713,42 @@ scope Test_Oracle_Valencia_W2CV10_L_Amount_Negative:
 ```
 
 ## 6. Escenarios — ValenciaPublicAidHomeDeduction (art. 4.Uno.m)
+
+### 6.0 El requisito de patrimonio del 4.Dos, que ahora alcanza a la letra m)
+
+```catala
+#[test]
+declaration scope Test_Oracle_Valencia_W2CV10_M_Wealth_Increase_Not_Covered_Fixed:
+  output result scope Valencia_home_acquisition_deductions.ValenciaPublicAidHomeDeduction
+scope Test_Oracle_Valencia_W2CV10_M_Wealth_Increase_Not_Covered_Fixed:
+  # Art. 4.Dos: «La aplicación de las deducciones recogidas en las letras j, k, l, m y o del
+  # apartado uno precedente requerirá que el importe comprobado del patrimonio ... exceda ...
+  # en, al menos, la cuantía de las inversiones realizadas». La letra m) está enumerada, así
+  # que sin ese incremento no hay cuantía de las dos, ni la fija: 0,00 en lugar de 112,00
+  # (ADR 009 §9, que recongela la entrada en este scope).
+  definition result.public_aid_amount equals $1,000.00
+  definition result.urban_rehabilitation_area_aid equals false
+  definition result.regional_general_average_tax_rate equals Absent
+  definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals false
+  assertion result.public_aid_home_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Oracle_Valencia_W2CV10_M_Wealth_Increase_Not_Covered_Rate:
+  output result scope Valencia_home_acquisition_deductions.ValenciaPublicAidHomeDeduction
+scope Test_Oracle_Valencia_W2CV10_M_Wealth_Increase_Not_Covered_Rate:
+  # El 4.Dos niega también la segunda cuantía: en el ámbito urbano, con tipo 0,20 sobre 1.000,00
+  # de ayuda el texto daría 200,00, pero sin el incremento de patrimonio la letra m) no se
+  # aplica -> $0.00. El requisito es del precepto y no de una de las dos cuantías.
+  definition result.public_aid_amount equals $1,000.00
+  definition result.urban_rehabilitation_area_aid equals true
+  definition result.regional_general_average_tax_rate equals Present content 0.2
+  definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals false
+  assertion result.public_aid_home_deduction = $0.00
+```
 
 ### 6.1 La cuantía fija de 112 euros y su prorrateo por ejercicios
 
@@ -669,6 +764,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Fixed_112:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Absent
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $112.00
 ```
 
@@ -684,6 +780,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Fixed_112_Aid_111_99:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Absent
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $112.00
 ```
 
@@ -698,6 +795,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Fixed_112_Aid_112_00:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Absent
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $112.00
 ```
 
@@ -711,6 +809,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Fixed_112_Aid_112_01:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Absent
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $112.00
 ```
 
@@ -725,6 +824,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Fixed_112_Two_Years:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Absent
   definition result.imputation_years equals 2
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $56.00
 ```
 
@@ -739,6 +839,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Fixed_112_Three_Years:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Absent
   definition result.imputation_years equals 3
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $37.33
 ```
 
@@ -754,6 +855,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Fixed_112_Zero_Years_Guard:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Absent
   definition result.imputation_years equals 0
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $112.00
 ```
 
@@ -769,6 +871,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Fixed_112_Ignores_Rate:
   definition result.urban_rehabilitation_area_aid equals false
   definition result.regional_general_average_tax_rate equals Present content 0.2
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $112.00
 ```
 
@@ -786,6 +889,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Rate_Twenty_Percent:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 0.2
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $200.00
 ```
 
@@ -800,6 +904,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Rate_Ten_And_Half:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 0.1050
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $129.63
 ```
 
@@ -813,6 +918,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Aid_Zero:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 0.2
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $0.00
 ```
 
@@ -826,6 +932,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Aid_One_Cent:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 0.2
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $0.00
 ```
 
@@ -840,6 +947,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Rate_Zero:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 0.0
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $0.00
 ```
 
@@ -855,6 +963,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Rate_Absent:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Absent
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $0.00
 ```
 
@@ -871,6 +980,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Rate_One_Legal_Maximum:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 1.0
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $100.00
 ```
 
@@ -883,11 +993,12 @@ scope Test_Oracle_Valencia_W2CV10_M_Rate_Prorate_Four_Years:
   # y un intermedio en `decimal` (`deductible_aid_amount`), y su nota de redondeo pide el
   # reparto en esa misma cadena (ADR 003 §3.d.2): 0,20 x 1.000,00 / 4 = 50,00.
   # El texto literal coloca la frase del prorrateo dentro del primer guion (los 112 euros),
-  # así que la lectura estrictamente literal daría 200,00; duda abierta del cierre (§7.2).
+  # así que la lectura estrictamente literal daría 200,00; duda abierta del cierre (§7, punto 1).
   definition result.public_aid_amount equals $1,000.00
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 0.2
   definition result.imputation_years equals 4
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $50.00
 ```
 
@@ -902,6 +1013,7 @@ scope Test_Oracle_Valencia_W2CV10_M_Rate_Zero_Years_Guard:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 0.2
   definition result.imputation_years equals 0
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $200.00
 ```
 
@@ -915,44 +1027,38 @@ scope Test_Oracle_Valencia_W2CV10_M_Aid_Negative:
   definition result.urban_rehabilitation_area_aid equals true
   definition result.regional_general_average_tax_rate equals Present content 0.2
   definition result.imputation_years equals 1
+  definition result.wealth_increase_covers_investment equals true
   assertion result.public_aid_home_deduction = $0.00
 ```
 
 ## 7. Lo que este fichero no puede probar y lo que se escala
 
-1. **La exclusión del grado físico del 33 % de la letra l) no es expresable con la interfaz
-   congelada** (duda de severidad alta). El texto solo admite, entre el 33 % y el 65 %, «un grado
-   de discapacidad intelectual o mental reconocido de manera permanente igual o superior al 33 %»,
-   y `Fiscal_types.DisabilityLevel` lleva la cuantía del grado pero no su naturaleza ni su
-   permanencia. ADR 005 §19 cerró el mismo defecto en la letra h) recongelando su *scope* con
-   `permanent_intellectual_or_mental_disability`; aquí no se recongeló. El caso
-   `L_Between33And65_Threshold` fija lo que sí es deducible del BOE con el tramo acreditado
-   ($500.00, convención 9) y deja sin poder probarse la exclusión: un grado del 33 % meramente
-   físico cobra la deducción igual, y ningún test de este fichero puede detectarlo mientras el
-   Planner no añada el booleano.
-2. **El 4.Dos no tiene entrada en `ValenciaPublicAidHomeDeduction`** (duda de severidad alta). El
-   apartado Dos enumera «las letras j, k, l, m y o» como sujetas al requisito de incremento del
-   patrimonio comprobado, pero la interfaz congelada solo recibe
-   `wealth_increase_covers_investment` en k) y en l). El `scope` de m) no puede, por tanto,
-   negar la deducción cuando el patrimonio no cubre la inversión, y este fichero no lo prueba.
-3. **El prorrateo del segundo guion de m)** (duda de severidad media): la frase «el importe de la
+Las dos dudas de interfaz que este fichero escaló en su primera entrega las cerró **ADR 009 §9**, que
+recongeló la `catala-metadata` con los dos booleanos que faltaban. Con la huella
+`314091509bcfb36aa32162103b16b17a02c2f8e2acb9f6e66ec4d4443df30618` la exclusión del grado físico
+del 33 % ya se prueba (`L_Between33And65_Physical_Excluded`) y el 4.Dos ya niega la letra m) en sus
+dos cuantías (`M_Wealth_Increase_Not_Covered_Fixed` y `…_Rate`), así que ninguna de las dos queda
+como hueco de la interfaz. Lo que sigue abierto es lo que el BOE deja al llamador o a una lectura
+administrativa:
+
+1. **El prorrateo del segundo guion de m)** (duda de severidad media): la frase «el importe de la
    deducción se prorrateará entre los ejercicios en que se produzca tal imputación» está dentro del
    guion de los 112 euros. El caso `M_Rate_Prorate_Four_Years` fija la lectura de la spec (un solo
    `imputation_years` y una única cadena en `decimal`); la lectura estrictamente literal, que no
    prorratea la rama del tipo medio, no se prueba.
-4. **La ayuda pública de importe cero en la rama de 112 euros** no se prueba: el texto exige que el
+2. **La ayuda pública de importe cero en la rama de 112 euros** no se prueba: el texto exige que el
    contribuyente «haya efectivamente destinado ... cantidades procedentes de una subvención» y la
    interfaz no tiene el booleano que lo declare, así que ni `$112.00` ni `$0.00` se deducen solo del
    importe. Los casos de frontera de la cuantía fija usan una ayuda positiva.
-5. **Los hechos que la letra remite al llamador** —que la vivienda sea la habitual y que la
+3. **Los hechos que la letra remite al llamador** —que la vivienda sea la habitual y que la
    adquisición sea la primera (k), o que la subvención la conceda la Generalitat con cargo a su
    presupuesto o al del Estado (m)— no tienen entrada en la spec congelada (ADR 003 §4.2). Se
    documentan en el cierre JSON, no se prueban aquí. La incompatibilidad de m) con k) y l) tampoco
    es de este `scope`: la declara el fragmento del backlog en `incompatibilities`.
-6. **La escala del art. 2** no se transcribe aquí: el tipo medio llega resuelto de
+4. **La escala del art. 2** no se transcribe aquí: el tipo medio llega resuelto de
    `Valencia_scale` (`W2-CV-01`). Lo que se prueba es que se aplica como fracción, sin dividir por
    100 ni volver a redondear.
-7. **Un coeficiente del 4.Cinco mayor que 1 y un tipo medio mayor que 1 no se prueban** porque no
+5. **Un coeficiente del 4.Cinco mayor que 1 y un tipo medio mayor que 1 no se prueban** porque no
    son supuestos de la ley —la fórmula del 4.Cinco.1.a) solo produce fracciones de 0 a 1 y un tipo
    medio de gravamen no supera el 100 %— y ADR 003 §4.4 manda no enmascarar los datos fuera de
    dominio: el *scope* no los corrige ni inventa un resultado. El fichero prueba el tope del dominio

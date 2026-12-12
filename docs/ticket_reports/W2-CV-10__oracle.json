@@ -4,21 +4,23 @@
   "module": "Valencia_home_acquisition_deductions",
   "thresholds_verified": [
     "35 años (art. 4.Uno.k: «edad igual o inferior a 35 años»)",
-    "34 años (frontier u - 1)",
-    "36 años (frontier u + 1)",
+    "34 años (frontera u - 1)",
+    "36 años (frontera u + 1)",
     "5 % (art. 4.Uno.k y l)",
-    "$0.09 de base al 5 % (frontier inferior del primer céntimo)",
+    "$0.09 de base al 5 % (frontera inferior del primer céntimo)",
     "$0.10 de base al 5 % (primer céntimo de deducción exacto)",
-    "$0.11 de base al 5 % (frontier superior del primer céntimo)",
+    "$0.11 de base al 5 % (frontera superior del primer céntimo)",
     "65 % de grado de discapacidad (AtLeast65)",
-    "33 % de grado de discapacidad (Between33And65, con el grado intelectual o mental permanente acreditado por el llamador)",
+    "33 % de grado de discapacidad (Between33And65 con permanent_intellectual_or_mental_disability a true, ADR 009 §9)",
+    "33 % de grado de discapacidad sin la naturaleza ni la permanencia (Between33And65 con el booleano a false: excluido)",
     "$112.00 (art. 4.Uno.m, cuantía fija por contribuyente)",
-    "$111.99 y $112.01 (frontiers de la cuantía fija, que no depende de la ayuda)",
+    "$111.99 y $112.01 (fronteras de la cuantía fija, que no depende de la ayuda)",
     "1 ejercicio de imputación (112 / 1 = $112.00)",
     "2 ejercicios de imputación (112 / 2 = $56.00)",
     "3 ejercicios de imputación (112 / 3 = $37.33)",
     "4 ejercicios de imputación en la rama del tipo medio ($50.00)",
     "0 ejercicios de imputación (divisor blindado con Integer.max of (n, 1))",
+    "art. 4.Dos con wealth_increase_covers_investment a false en la letra m) (ambas cuantías a $0.00)",
     "coeficiente del art. 4.Cinco en 1,0 (tope del dominio legal) / 0,75 / 0,5 / 0,0 / -0,5 acotado en 0 (ADR 003 §4.1)",
     "tipo medio de gravamen general autonómico 1,0 (tope del dominio legal) / 0,2000 / 0,1050 / 0,0000 / Absent",
     "$0.00 de base de la deducción en las tres letras"
@@ -50,8 +52,13 @@
     },
     {
       "article": "4.Uno.l), grado del 33 %",
-      "summary": "La segunda rama de la letra l) exige tres hechos —grado >= 33 %, «intelectual o mental» y «reconocido de manera permanente»— y la interfaz congelada solo lleva el primero. Los otros dos son hechos del contribuyente que el llamador acredita al pasar `Between33And65`; el scope no puede suponerlos en contra del contribuyente ni inventar un grado que no es intelectual ni permanente, que es lo que ADR 003 §4.4 prohíbe al tratar las precondiciones como del llamador. Con el tramo acreditado la letra l) concede el 5 %: 10.000,00 × 0,05 × 1,0 = $500.00 (caso L_Between33And65_Threshold). Recalculado a mano en esta revisión y sin mirar la implementación.",
-      "adr": "003"
+      "summary": "La segunda rama acumula tres hechos: grado >= 33 %, «intelectual o mental» y «reconocido de manera permanente». Con el recongelado de ADR 009 §9 la interfaz recibe `permanent_intellectual_or_mental_disability`, así que el tramo `Between33And65` da derecho solo con el booleano a true: 10.000,00 × 0,05 × 1,0 = $500.00 (L_Between33And65_Threshold), y con el booleano a false la deducción es $0.00 (L_Between33And65_Physical_Excluded, el 40 % físico que el texto excluye).",
+      "adr": "009"
+    },
+    {
+      "article": "4.Uno.l), grado del 65 %",
+      "summary": "Las dos ramas del precepto son alternativas («con un grado ... igual o superior al 65 %; o un grado ... intelectual o mental ... igual o superior al 33 %»), de modo que a partir del 65 % el booleano de la naturaleza no puede restringir nada: `AtLeast65` con el booleano a false sigue dando $500.00 (L_AtLeast65_Nature_Irrelevant). Un scope que exigiera el booleano en las dos ramas daría $0.00 y ese caso lo detecta.",
+      "adr": "009"
     },
     {
       "article": "4.Uno.k) y l)",
@@ -85,33 +92,21 @@
     },
     {
       "article": "4.Uno.m)",
-      "summary": "El número de ejercicios de imputación es un divisor y se blinda con Integer.max of (n, 1): con 0 ejercicios se aplica el reparto de un solo ejercicio ($112.00 en la cuantía fija y $200.00 en la rama del tipo), porque el 0 es un dato fuera de dominio del llamador (ADR 003 §4.4).",
+      "summary": "El número de ejercicios de imputación es un divisor y se blinda con Integer.max of (n, 1): con 0 ejercicios se aplica el reparto de un solo ejercicio ($112.00 en la cuantía fija y $200.00 en la rama del tipo), porque el 0 es un dato fuera de dominio del llamador (ADR 003 §4.4). Es el único divisor del ticket (`zero_divisor_fields`).",
       "adr": "003"
     },
     {
       "article": "4.Uno.m)",
-      "summary": "La letra m) no está en la lista de límites del párrafo primero del apartado cuatro, así que el scope no recibe `general_income_limit_met`: la enumeración de la línea 812 solo alcanza «el segundo párrafo de las letras k) y l)». Lo que sí recibe es el tipo medio ya calculado por Valencia_scale (ADR 003 §4.2). El ticket no contiene escala autonómica, de modo que no hay columna «cuota íntegra» que contrastar.",
+      "summary": "La letra m) no está en la lista de límites del párrafo primero del apartado cuatro, así que el scope no recibe `general_income_limit_met`; lo que sí recibe es el tipo medio ya calculado por Valencia_scale (ADR 003 §4.2). El ticket no contiene escala autonómica, de modo que no hay columna «cuota íntegra» que contrastar.",
       "adr": "003"
     },
     {
       "article": "4.Dos",
-      "summary": "El requisito de incremento del patrimonio comprobado llega resuelto en `wealth_increase_covers_investment` para k) y l), y con `false` el importe es $0.00 en las dos letras.",
-      "adr": null
+      "summary": "El apartado Dos enumera «las letras j, k, l, m y o»: el requisito de incremento del patrimonio comprobado llega en `wealth_increase_covers_investment` a las tres letras, y con false el importe es $0.00 en k), en l) y en m). En m) niega las dos cuantías: la fija (M_Wealth_Increase_Not_Covered_Fixed, $0.00 en lugar de $112.00) y la del tipo medio (M_Wealth_Increase_Not_Covered_Rate, $0.00 en lugar de 0,20 × 1.000,00 = $200.00), según el recongelado de ADR 009 §9.",
+      "adr": "009"
     }
   ],
   "open_doubts": [
-    {
-      "article": "4.Uno.l), grado del 33 %",
-      "summary": "Art. 4.Uno.l), grado del 33 %. La segunda rama del precepto exige tres hechos acumulativos: grado >= 33 %, naturaleza «intelectual o mental» y reconocimiento «de manera permanente». La interfaz congelada solo recibe `Fiscal_types.DisabilityLevel` (`None | Between33And65 | AtLeast65`), que no distingue ninguno de los tres, y el recongelado que ADR 005 §19 hizo para la letra h) (`permanent_intellectual_or_mental_disability`) no se aplicó aquí: un grado del 33 % meramente físico —el que el propio ADR 005 §19 describe como excluido por el texto— cobra la deducción igual que el intelectual permanente. La cifra del caso acreditado sí se deduce del BOE y este fichero la fija en $500.00 (L_Between33And65_Threshold, 10.000,00 × 0,05 × 1,0), pero la exclusión no es expresable y ningún test puede detectarla mientras el Planner no añada el booleano. La `catala-metadata` sigue siendo la de la huella `5ba92699b898130720ab3006e8d39c5631fda88f0c22bb419a68d3858e4c86e6`, verificada de nuevo en esta revisión. Mientras no se recongele, `scripts/check_repo.py` no puede quedar en verde por esta duda.",
-      "severity": "alta",
-      "needs_adr": true
-    },
-    {
-      "article": "4.Dos (letra m)",
-      "summary": "El apartado Dos sujeta al requisito de incremento del patrimonio comprobado «las deducciones recogidas en las letras j, k, l, m y o», pero la interfaz congelada solo entrega `wealth_increase_covers_investment` a k) y a l): `ValenciaPublicAidHomeDeduction` no puede negar la deducción cuando el patrimonio no cubre la inversión, y sus casos no lo prueban. Falta recongelar la entrada (o dejar escrito en el fragmento que el llamador la aplica antes) y ningún test de este fichero puede detectarlo. Mientras no se recongele, `scripts/check_repo.py` no puede quedar en verde por esta duda.",
-      "severity": "alta",
-      "needs_adr": true
-    },
     {
       "article": "4.Uno.m), segundo guion",
       "summary": "La frase «el importe de la deducción se prorrateará entre los ejercicios en que se produzca tal imputación» está dentro del guion de los 112 euros, no en el del tipo medio. La spec congelada da un único `imputation_years` al scope y un intermedio `deductible_aid_amount` en `decimal`, y su nota de redondeo pide el reparto en esa misma cadena, así que el fichero fija 0,20 × 1.000,00 / 4 = $50.00 (test M_Rate_Prorate_Four_Years). La lectura estrictamente literal de la rama del tipo medio no prorratearía y daría $200.00, salvo que la ayuda que llega sea ya la imputada al ejercicio, en cuyo caso las dos lecturas coinciden. No es una contradicción con el BOE sino una elección de modelado que la spec ya tomó; se deja escrita para que el cierre de la oleada la confirme con Renta WEB.",
@@ -133,14 +128,14 @@
   ],
   "checks_run": [
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (proyecto entero: exit 0, Typechecking successful, sin errores nuevos; mis 50 scopes encajan con la catala-metadata congelada. Re-ejecutado en la revisión r2-r2-r2 sobre el árbol limpio: los 17 WARNING del proyecto son de Aragon y Asturias, ninguno de este fichero)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (proyecto entero: exit 0; los 54 scopes del fichero encajan con la catala-metadata recongelada por ADR 009 §9, huella 314091509bcfb36aa32162103b16b17a02c2f8e2acb9f6e66ec4d4443df30618, incluidas las dos entradas nuevas `permanent_intellectual_or_mental_disability` y `wealth_increase_covers_investment` en la letra m); los WARNING de la salida son de otros tickets (La Rioja, Madrid))",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "python3 scripts/check_boundaries.py (175/175 tickets con sus tres fronteras y W2-CV-10 con sus clases de entrada; el único ERROR del script es W2-LR-15, de otro ticket)",
+      "command": "python3 scripts/check_boundaries.py (179/179 tickets con las tres fronteras cubiertas y 219/219 con sus clases de entrada, W2-CV-10 incluido: $111.99/$112.00/$112.01, $0.09/$0.10/$0.11, las tres edades 34/35/36, negative_money y zero_divisor sobre imputation_years)",
       "status": "ok",
-      "duration_seconds": 2.04
+      "duration_seconds": 0.36
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-CV-10 --role oracle (cambios acotados a src/ccaa/tests/test_valencia_home_acquisition_deductions_oracle.catala_en.md y docs/ticket_reports/W2-CV-10__oracle.json)",
@@ -148,8 +143,13 @@
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= python3 scripts/cross_check_wave2.py W2-CV-10 --coder-branch wave2/W2-CV-10/coder --oracle-branch wave2/W2-CV-10/oracle-r2-r2-r2 --json (cruce ciego en worktree desechable: CRUCE EN VERDE; Oracle 50/50 en c, 50/50 en ocaml y 50/50 en python, Coder 34/34 en los tres; typecheck, contrato del fichero y fronteras sin problemas)",
+      "command": "python3 scripts/check_legal_text.py (7141 párrafos revisados, 4890 idénticos byte a byte al BOE; las citas de 4.Uno.k, l, m y del 4.Dos de este fichero sin desviaciones)",
       "status": "ok",
+      "duration_seconds": 56.8
+    },
+    {
+      "command": "clerk test (NO ejecutado: la puerta del rol es `clerk typecheck` en verde y el cruce de estos casos contra la implementación lo hace la auditoría streaming al juntar las dos ramas)",
+      "status": "skipped",
       "duration_seconds": null
     }
   ]
