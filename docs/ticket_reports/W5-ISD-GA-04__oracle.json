@@ -1,0 +1,127 @@
+{
+  "ticket_id": "W5-ISD-GA-04",
+  "role": "oracle",
+  "module": "Galicia_isd_new_business_and_fire_reductions",
+  "thresholds_verified": [
+    "$0",
+    "$30,000.00",
+    "$118,750.00",
+    "$237,500.00",
+    "$250,000.00",
+    "$4,000.00",
+    "$402,678.11",
+    "33 %",
+    "95 %",
+    "100 %",
+    "6 meses",
+    "12 meses",
+    "4 años",
+    "2025-07-28",
+    "2026-06-30"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "Galicia 8.Ocho.1",
+      "summary": "El límite de 118.750 euros (237.500 con discapacidad) es un tope de la reducción, no de la base: la base que lo agota es 125.000,00 (250.000,00 con discapacidad). Se prueba con la base exacta y su céntimo anterior y posterior, con la reducción esperada a $118,749.99, $118,750.00 y $118,750.00.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Ocho.1, párrafo segundo",
+      "summary": "El límite es único y acumulado por donataria: la donación actual solo consume 118.750,00 menos la reducción ya aplicada, que es el 95 % de las donaciones previas. Donaciones previas de 100.000,00 con una donación de 25.000,00 dan $23,750.00; la lectura que restara el importe donado (18.750,00) queda descartada por el escenario Previous_Partial_Remaining.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Ocho.2.a)",
+      "summary": "«No podrá ser superior a 30.000» y «no podrá superar 250.000» son `<=` (ADR 003 §1.1): el importe exacto del umbral sigue cumpliendo y solo el céntimo superior anula la reducción.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Diez",
+      "summary": "La reducción del 100 % es el mínimo de tres importes legales sin prorrateo: importe donado, daño no cubierto (daño menos ayudas y seguros) y 250.000 menos las reducciones previas; los tres topes se prueban por separado y juntos (cuatro escenarios de la sección 16).",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Diez, párrafo segundo",
+      "summary": "La ventana «entre el 28 de julio de 2025 y el 30 de junio de 2026, ambos inclusive» se prueba con los dos extremos incluidos y con el día anterior y posterior; fuera de la ventana la reducción es $0.00, no un importe modulado.",
+      "adr": null
+    },
+    {
+      "article": "Galicia 8.Diez.b)",
+      "summary": "«No podrá exceder los 402.678,11 euros» es `<=` y el umbral tiene céntimos publicados: se prueba en 402.678,10, 402.678,11 y 402.678,12.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Diez.c)",
+      "summary": "El daño no cubierto se acota en $0 por abajo (ADR 003 §4.1): con ayudas que igualan o superan el daño la reducción es $0.00 y no un importe a devolver.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Ocho.1 y 8.Diez",
+      "summary": "Los importes de las bases del 95 % se eligen con céntimos múltiplos de veinte para que el producto sea exacto al céntimo y el valor esperado no dependa del modo de redondeo; donde el céntimo no es exacto (125.000,01 y 250.000,01) el tope hace que redondeo y truncamiento den el mismo resultado.",
+      "adr": "003"
+    },
+    {
+      "article": "Galicia 8.Ocho.2.b) a f) y 8.Diez.f) y g)",
+      "summary": "Los seis requisitos del art. 8.Ocho.2 y la forma y el plazo del art. 8.Diez se prueban por su lado booleano: un escenario por requisito incumplido, con la reducción esperada a $0.00.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Galicia 8.Diez.f)",
+      "summary": "El umbral de 4.000 euros de la escritura pública no es observable a través de la interfaz congelada, que reduce la letra a un booleano del llamador. Los tres literales (3.999,99, 4.000,00 y 4.000,01) se prueban con la escritura formalizada, de modo que la frontera queda documentada sin deducir si el módulo exime de escritura por debajo del umbral.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Galicia 8.Ocho.2.c)",
+      "summary": "El plazo de seis meses y la exclusión de las donaciones de dinero posteriores a la constitución —con la excepción del pago aplazado o la financiación ajena de los cuarenta y dos meses anteriores— viajan en un solo booleano del llamador: si el llamador acredita el plazo pero la donación es posterior a la constitución, el módulo no puede negar la reducción que el texto niega.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "Galicia 8.Diez.d), e) y h)",
+      "summary": "La baja definitiva del vehículo, el medio de pago y la documentación a disposición de la Administración no tienen entrada en el scope congelado, así que no se prueban: un llamador podría aplicarlas sin acreditarlas y el módulo no lo detectaría.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Galicia 8.Ocho.1, párrafo segundo",
+      "summary": "La entrada se llama `previous_donations_to_same_donee_amount` (importes donados), pero el límite acota reducciones. La lectura aplicada es la de las notas de redondeo del Planner: reducción ya aplicada = 95 % de la donación previa. Si el Coder la interpreta como reducciones ya practicadas con otro porcentaje, el escenario Previous_Partial_Remaining lo pone de manifiesto.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Galicia 8.Ocho y 8.Diez (salida `applies`)",
+      "summary": "La spec no dice si `applies` exige una reducción positiva o solo el cumplimiento de los requisitos. Los escenarios asertan `applies` únicamente donde las dos lecturas coinciden (tope agotado, donación nula con el límite intacto) o donde la reducción es positiva; en los casos de tope que anula el importe se asevera solo la cuantía.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck src/ccaa/tests/test_galicia_isd_new_business_and_fire_reductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-GA-04 --role oracle",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
