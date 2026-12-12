@@ -370,3 +370,37 @@ Nota (2026-12-10, tras la Fase II): `auditado` = texto literal verificado contra
 | W2-LR-14 | `LaRioja_transitional_home_deductions` | `src/ccaa/2026/la_rioja/larioja_transitional_home_deductions.catala_en.md` | `pendiente` |
 | W2-LR-15 | `LaRioja_rural_and_disability_works_deductions` | `src/ccaa/2026/la_rioja/larioja_rural_and_disability_works_deductions.catala_en.md` | `auditado` |
 | W2-LR-16 | `LaRioja_tax_liability` | `src/ccaa/2026/la_rioja/larioja_tax_liability.catala_en.md` | `auditado` |
+
+## Oleada 2C — bizkaia (régimen foral: esqueletos con la spec congelada del Planner)
+
+| Ticket | Módulo Catala | Archivo | Estado |
+| :--- | :--- | :--- | :--- |
+| W2-BI-01 | `Bizkaia_residence` | `src/ccaa/2026/bizkaia/bizkaia_residence.catala_en.md` | `pendiente` |
+| W2-BI-02 | `Bizkaia_exempt_income` | `src/ccaa/2026/bizkaia/bizkaia_exempt_income.catala_en.md` | `pendiente` |
+| W2-BI-03 | `Bizkaia_employment_income` | `src/ccaa/2026/bizkaia/bizkaia_employment_income.catala_en.md` | `pendiente` |
+| W2-BI-04 | `Bizkaia_employment_net` | `src/ccaa/2026/bizkaia/bizkaia_employment_net.catala_en.md` | `pendiente` |
+| W2-BI-05 | `Bizkaia_business_income` | `src/ccaa/2026/bizkaia/bizkaia_business_income.catala_en.md` | `pendiente` |
+| W2-BI-06 | `Bizkaia_business_direct_estimation` | `src/ccaa/2026/bizkaia/bizkaia_business_direct_estimation.catala_en.md` | `pendiente` |
+| W2-BI-07 | `Bizkaia_real_estate_income` | `src/ccaa/2026/bizkaia/bizkaia_real_estate_income.catala_en.md` | `pendiente` |
+| W2-BI-08 | `Bizkaia_savings_capital_income` | `src/ccaa/2026/bizkaia/bizkaia_savings_capital_income.catala_en.md` | `pendiente` |
+| W2-BI-09 | `Bizkaia_capital_gains` | `src/ccaa/2026/bizkaia/bizkaia_capital_gains.catala_en.md` | `pendiente` |
+| W2-BI-10 | `Bizkaia_capital_gains_exemptions` | `src/ccaa/2026/bizkaia/bizkaia_capital_gains_exemptions.catala_en.md` | `pendiente` |
+| W2-BI-11 | `Bizkaia_benefit_in_kind` | `src/ccaa/2026/bizkaia/bizkaia_benefit_in_kind.catala_en.md` | `pendiente` |
+| W2-BI-12 | `Bizkaia_income_integration` | `src/ccaa/2026/bizkaia/bizkaia_income_integration.catala_en.md` | `pendiente` |
+| W2-BI-13 | `Bizkaia_social_security_reductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_reductions.catala_en.md` | `pendiente` |
+| W2-BI-14 | `Bizkaia_family_unit` | `src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md` | `pendiente` |
+| W2-BI-15 | `Bizkaia_taxable_base` | `src/ccaa/2026/bizkaia/bizkaia_taxable_base.catala_en.md` | `pendiente` |
+| W2-BI-16 | `Bizkaia_scale` | `src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md` | `pendiente` |
+| W2-BI-17 | `Bizkaia_tax_liability` | `src/ccaa/2026/bizkaia/bizkaia_tax_liability.catala_en.md` | `pendiente` |
+| W2-BI-18 | `Bizkaia_descendants_deduction` | `src/ccaa/2026/bizkaia/bizkaia_descendants_deduction.catala_en.md` | `pendiente` |
+| W2-BI-19 | `Bizkaia_ascendants_and_disability_deduction` | `src/ccaa/2026/bizkaia/bizkaia_ascendants_and_disability_deduction.catala_en.md` | `pendiente` |
+| W2-BI-20 | `Bizkaia_age_deduction` | `src/ccaa/2026/bizkaia/bizkaia_age_deduction.catala_en.md` | `pendiente` |
+| W2-BI-21 | `Bizkaia_care_deductions` | `src/ccaa/2026/bizkaia/bizkaia_care_deductions.catala_en.md` | `pendiente` |
+| W2-BI-22 | `Bizkaia_protected_assets_and_rent_deductions` | `src/ccaa/2026/bizkaia/bizkaia_protected_assets_and_rent_deductions.catala_en.md` | `pendiente` |
+| W2-BI-23 | `Bizkaia_housing_deductions` | `src/ccaa/2026/bizkaia/bizkaia_housing_deductions.catala_en.md` | `pendiente` |
+| W2-BI-24 | `Bizkaia_business_investment_deductions` | `src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md` | `pendiente` |
+| W2-BI-25 | `Bizkaia_social_security_deductions` | `src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md` | `pendiente` |
+| W2-BI-26 | `Bizkaia_energy_and_vehicle_deductions` | `src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md` | `pendiente` |
+| W2-BI-27 | `Bizkaia_double_taxation_and_dues_deductions` | `src/ccaa/2026/bizkaia/bizkaia_double_taxation_and_dues_deductions.catala_en.md` | `pendiente` |
+| W2-BI-28 | `Bizkaia_deduction_carryforward` | `src/ccaa/2026/bizkaia/bizkaia_deduction_carryforward.catala_en.md` | `pendiente` |
+| W2-BI-29 | `Bizkaia_settlement` | `src/ccaa/2026/bizkaia/bizkaia_settlement.catala_en.md` | `pendiente` |
