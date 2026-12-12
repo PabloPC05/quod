@@ -135,6 +135,8 @@ F1_FORBIDDEN_FILES = (
 SMOKE_COMMAND = ("nix", "develop", "--command", "scripts/clerk_slot.sh", "clerk", "typecheck")
 FUZZ_SHELL = (
     "python3 scripts/generate_ccaa_fuzzing.py --ccaa {ccaa} --module {module} --out {out} && "
+    # Sin `_target/python` el puente salta todos los tests y pytest sale con 5 (nada ejecutado).
+    "LD_LIBRARY_PATH= scripts/clerk_slot.sh clerk build >/dev/null && "
     "QUOD_FUZZ_PROFILE=fast PYTHONPATH=tests/fuzzing python3 -m pytest {out} -q -n auto"
 )
 
@@ -1255,8 +1257,9 @@ class GitMerger:
         (cwd / FUZZ_DIR).mkdir(parents=True, exist_ok=True)
         result = self.run(["nix", "develop", "--command", "bash", "-c", command], cwd, None, self.env())
         if result.returncode != 0:
-            tail = (result.output.strip().splitlines() or ["sin salida"])[-1]
-            return MergeResult("escalate", f"fuzz diferencial en rojo: {tail[:200]}")
+            lines = [line for line in result.output.splitlines() if line.strip()] or ["sin salida"]
+            tail = " | ".join(lines[-3:])
+            return MergeResult("escalate", f"fuzz diferencial en rojo (código {result.returncode}): {tail[-400:]}")
         return MergeResult("merged", merged_sha=self.head(cwd))
 
     def _finish(

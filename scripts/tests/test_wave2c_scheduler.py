@@ -906,6 +906,15 @@ class PlannerGateTest(SchedulerTestCase):
         self.assertEqual(task.attempts, 1)
 
 
+class FuzzShellTest(unittest.TestCase):
+    def test_compila_python_antes_de_pytest(self):
+        shell = ws.FUZZ_SHELL
+        self.assertIn("clerk build", shell)
+        self.assertLess(shell.index("clerk build"), shell.index("pytest"))
+        self.assertIn("QUOD_FUZZ_PROFILE=fast", shell)
+        self.assertIn("-n auto", shell)
+
+
 class ClerkErrorsTest(unittest.TestCase):
     def test_compacta_las_cajas_de_clerk(self) -> None:
         text = (

@@ -130,7 +130,6 @@ FREEZE_INTERFACE_EXCEPTIONS: frozenset[tuple[str, str, str]] = frozenset(
         ("W2-CV-06", "zero_divisor_fields", "taxpayers_sharing"),
         ("W2-CV-07", "zero_divisor_fields", "taxpayers_sharing"),
         ("W2-CV-08", "zero_divisor_fields", "taxpayers_sharing"),
-        ("W2-CV-10", "zero_divisor_fields", "imputation_year"),
         ("W2-CV-11", "zero_divisor_fields", "taxpayers_sharing"),
         ("W2-CV-16", "zero_divisor_fields", "taxpayers_sharing"),
         ("W2-CV-17", "zero_divisor_fields", "ownership"),
@@ -140,7 +139,6 @@ FREEZE_INTERFACE_EXCEPTIONS: frozenset[tuple[str, str, str]] = frozenset(
         ("W2-IB-02", "zero_divisor_fields", "taxpayers_sharing_minimum"),
         ("W2-IB-11", "zero_divisor_fields", "days_under_six_content"),
         ("W2-LR-02", "zero_divisor_fields", "taxpayers_sharing_minimum"),
-        ("W2-LR-14", "zero_divisor_fields", "taxpayers_sharing_deduction"),
         ("W2-IB-15", "subscope_from_name", "gross_tax_scope"),
         ("W2-M-01", "subscope_from_name", "savings_scale_source"),
     }
