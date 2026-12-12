@@ -1,0 +1,147 @@
+{
+  "ticket_id": "W2-BI-14",
+  "role": "coder",
+  "module": "Bizkaia_family_unit",
+  "thresholds_verified": [
+    "$0",
+    "$4,896.00",
+    "$235.00",
+    "$35,000.00",
+    "$1,530.00",
+    "$1,955.00",
+    "$36,000.00"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "98.1.D",
+      "summary": "El umbral de 235 euros al mes por descendiente es «igual o inferior», no «inferior»: la comparacion es <= (ADR 003 1.1), de modo que 235,00 euros exactos acreditan el mantenimiento economico exclusivo en la custodia exclusiva y 235,01 no. Los tests prueban 234,99, 235,00 y 235,01.",
+      "adr": "003"
+    },
+    {
+      "article": "98.1.C",
+      "summary": "La modalidad de custodia o patria potestad exclusiva atribuida por violencia domestica o de genero no depende del mantenimiento economico: el parrafo final de la letra manda que «no se tendra en cuenta la dependencia economica a que se refiere la letra D) siguiente», asi que la pertenencia a la unidad familiar no pasa por el umbral de 235 euros.",
+      "adr": null
+    },
+    {
+      "article": "98.1 y 98.2",
+      "summary": "`member_of_a_single_family_unit` se modela como regla general de valor falso con cuatro `exception` encadenadas, una por modalidad de la letra 1 del art. 98.1 y con condicion positiva (AGENTS.md 1.2): ninguna condicion niega a otra regla ni silencia un `Conflict`. La modalidad de la letra D es la unica que exige ademas el mantenimiento economico exclusivo.",
+      "adr": null
+    },
+    {
+      "article": "98.1.D",
+      "summary": "La acreditacion del mantenimiento exclusivo por el llamador y el umbral de 235 euros son dos vias alternativas e independientes: el parrafo cuarto dice «en todo caso» para el umbral de la custodia exclusiva y los parrafos quinto y sexto admiten otros medios de prueba, de modo que la acreditacion vale aunque la anualidad supere los 235 euros y el umbral vale aunque el llamador no acredite nada.",
+      "adr": null
+    },
+    {
+      "article": "73",
+      "summary": "La reduccion se condiciona solo a la opcion por la tributacion conjunta, que es el unico supuesto que el precepto enuncia; el resultado de la comprobacion del art. 98.2 se publica aparte en `member_of_a_single_family_unit` para que el llamador lo use donde la ley lo exige, en lugar de anular aqui la reduccion con una condicion negativa.",
+      "adr": null
+    },
+    {
+      "article": "73 y 99.2",
+      "summary": "Una sola cuantia por declaracion: 4.896,00 euros con cualquier modalidad y en cualquier composicion de la unidad familiar, porque el art. 73 reduce «en el importe de 4.896 euros anuales por declaracion» y el parrafo primero del art. 99.2 prohibe elevar o multiplicar los importes en funcion del numero de miembros.",
+      "adr": null
+    },
+    {
+      "article": "98.3",
+      "summary": "La reduccion no se prorratea por la fecha: el apartado 3 determina los miembros a la situacion existente a 31 de diciembre y su parrafo segundo excluye expresamente la reduccion proporcional de la reduccion por tributacion conjunta en el ano del fallecimiento. `declaration_date` se recibe y se documenta, y el importe devuelto es el anual completo.",
+      "adr": null
+    },
+    {
+      "article": "99.2",
+      "summary": "Los limites del parrafo primero y de la letra d) se aplican en identica cuantia en las dos modalidades: `age_deduction_income_limit` vale 35.000,00 euros en la declaracion individual y en la conjunta, y no se duplica, porque la letra d) no figura entre las excepciones del ultimo inciso de la letra e).",
+      "adr": null
+    },
+    {
+      "article": "99.2.e y 87.4",
+      "summary": "El limite anual de la deduccion por vivienda habitual es 1.530,00 euros (art. 87.2) y 1.955,00 euros para el contribuyente con «una edad inferior a 36 anos» (art. 87.4.b). «Inferior a» es < (ADR 003 1.1) y la edad se cuenta en anos cumplidos (ADR 002): 35 anos entran en la especialidad y 36 ya no.",
+      "adr": "002"
+    },
+    {
+      "article": "99.2.e",
+      "summary": "La duplicacion de la declaracion conjunta se calcula en `decimal` y se convierte a `money` una sola vez, con `$1.00 * (2.0 * 1955.00)` y `$1.00 * (2.0 * 1530.00)` —3.910,00 y 3.060,00 euros— en lugar de literales que la norma no escribe (ADR 003 3.d).",
+      "adr": "003"
+    },
+    {
+      "article": "99.2.e",
+      "summary": "La cifra de 36.000 euros del art. 87.3 no se duplica: el primer inciso de la letra e) la aplica «individualmente por cada contribuyente» y el ultimo inciso duplica unicamente «la deduccion maxima anual a que se refieren los apartados 2 y 4 del articulo 87», de modo que el limite global por contribuyente es 36.000,00 euros en las dos modalidades.",
+      "adr": null
+    },
+    {
+      "article": "73, 98 y 99",
+      "summary": "Clases de entrada del ticket cubiertas: `boundary_dates` con las fechas de situacion |2026-12-31|, |2026-06-30| y |2028-02-29| del art. 98.3, y `negative_money` por los dos lados —una anualidad por alimentos negativa que sigue cumpliendo el umbral sin recortarse (ADR 003 4.1) y una base imponible negativa que deja intactas las tres cifras del art. 99.2.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "La `catala-metadata` congelada declara dos entradas que los arts. 73, 98 y 99 no parametrizan —`declaration_date` y `tax_base`— y `clerk` avisa de las dos como «Unused variable». El modulo las recibe y las documenta como contrato del llamador, sin ramificar por ellas, porque consumirlas obligaria a inventar una regla que el texto no escribe; la duda queda abierta en `open_doubts`.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "`verify-scope` se ejecuta con `--base wave-2c/bizkaia`, la rama de la que se corto este worktree. Con el base por defecto (`main`) la puerta atribuye a este ticket toda la integracion de la Oleada 2C de Bizkaia que ya estaba fusionada en `wave-2c/bizkaia`; con el base real, los cambios quedan acotados al modulo, al test y a este cierre.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "73, 98 y 99",
+      "summary": "La `catala-metadata` congelada declara `declaration_date` (art. 98.3) y `tax_base` (art. 99.2.d) y ninguna de las cinco salidas puede consumirlas sin inventar una regla: el limite de la letra d) es una cifra del texto y la base es el dato contra el que el llamador la compara, y la fecha solo documenta la situacion que el art. 98.3 manda tomar. `clerk` las avisa como «Unused variable». Falta que el Planner confirme si el catalogo de entradas debe mantener esas dos entradas como contrato del llamador o retirarlas.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "73",
+      "summary": "El art. 73 exige que se opte por la tributacion conjunta «de conformidad con lo dispuesto en el articulo 98». El modulo condiciona la reduccion solo a la opcion y publica por separado la pertenencia a una sola unidad familiar (`member_of_a_single_family_unit`), de modo que el llamador decide si la opcion era valida. Queda abierto si la reduccion debe anularse cuando la comprobacion del art. 98.2 da falso; el texto no lo ordena y anularla habria exigido una condicion negativa sobre la opcion.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "99.2.e",
+      "summary": "La letra e) duplica «dichos limites» remitiendo a las cantidades de 1.530 y 1.955 euros de los apartados 2 y 4 del art. 87 y, en la frase anterior, aplica la cifra de 36.000 euros del apartado 3 «individualmente por cada contribuyente». El modulo no duplica los 36.000 euros porque el inciso de la duplicacion solo alcanza a la deduccion maxima anual; falta un caso de Renta WEB de declaracion conjunta que lo confirme al centimo.",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_bizkaia_family_unit.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 144.03
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_bizkaia_family_unit.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 399.75
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.12
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 9.81
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.87
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.44
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-14 --role coder --base wave-2c/bizkaia",
+      "status": "ok",
+      "duration_seconds": 0.16
+    }
+  ]
+}
