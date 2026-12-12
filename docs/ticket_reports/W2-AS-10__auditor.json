@@ -1,0 +1,125 @@
+{
+  "ticket_id": "W2-AS-10",
+  "role": "auditor",
+  "module": "Asturias_childcare_deductions",
+  "thresholds_verified": [
+    "$26,000.00",
+    "$37,000.00",
+    "$35,000.00",
+    "$45,000.00",
+    "$500.00",
+    "$1,000.00",
+    "15 %",
+    "30 %",
+    "3 años",
+    "26 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "14 bis y 14 duodecies",
+      "summary": "Texto legal literal: las 23 líneas legales del módulo (encabezados, apartados y notas de consolidación) coinciden byte a byte con sources/ccaa/2026/asturias/BOE-A-2015-945.md:435-457 y :715-735; comprobado además con una comparación línea a línea propia y con check_legal_text.py (27 párrafos, 13 idénticos byte a byte, 0 avisos, ninguna línea de la redacción 2027).",
+      "adr": null
+    },
+    {
+      "article": "14 bis.1 a 14 bis.6",
+      "summary": "Redondeo único: el porcentaje, el tope, los meses, las ayudas y el prorrateo se componen en decimal (deduction_percentage, maximum_per_descendant, sharing_share y amount_per_descendant son decimal o list of decimal, sin ningún internal content money) y la conversión a money se hace una sola vez con $1.00 * (…) en la consecuencia de cada scope. Verificado con los dos casos que discriminan el doble redondeo (Oracle §7: 2 × 185,1855 = 370,371 → $370.37; §11: 150,00 ÷ 7 = 21,428571… → $21.43).",
+      "adr": "003"
+    },
+    {
+      "article": "14 bis.6",
+      "summary": "Acotar primero y prorratear después: el tope por descendiente y la minoración por ayudas se aplican antes de dividir por taxpayers_sharing_deduction, porque lo que el precepto reparte es «el importe de la deducción». Los casos Test_W2AS10_Art14bis6_Acotar_Antes_De_Prorratear (500,00 ÷ 2 = $250.00 y no 600,00) y Test_W2AS10_Oracle_Art14bis_Two_Descendants_Two_Taxpayers (800,00 ÷ 2 = $400.00) discriminan la lectura contraria.",
+      "adr": "007"
+    },
+    {
+      "article": "14 bis.4 y 14 bis.5",
+      "summary": "Suelo en $0 por sumando: el Decimal.max de 0.0 se aplica dentro del map, de modo que el exceso de ayudas de un descendiente no resta de los demás (Test_W2AS10_Art14bis5_Ayuda_Solo_En_Su_Descendiente y Test_W2AS10_Oracle_Art14bis_Aid_Floor_Is_Per_Descendant, ambos $150.00). Los meses de qualifying_months y de descendant_qualifying_months se acotan en [0, 12] antes de dividir por 12, de modo que la fracción que prorratea queda en [0, 1] y un recuento negativo aporta $0.",
+      "adr": "003"
+    },
+    {
+      "article": "14 bis.6 y 14 duodecies.4",
+      "summary": "Divisor a salvo de cero: sharing_share es 1.0 / (decimal of (Integer.max of (taxpayers_sharing_deduction, 1))) en los dos scopes, y la clase zero_divisor la prueban cuatro casos (Taxpayers a 0 y negativo en cada scope) que devuelven la deducción íntegra.",
+      "adr": "003"
+    },
+    {
+      "article": "14 bis.3 y 14 duodecies.2",
+      "summary": "«No resulte superior» modelado como <= sobre la suma de las bases general y del ahorro, con las dos fronteras superiores a un céntimo de distancia: 26.000,00 / 37.000,00 / 35.000,00 / 45.000,00 dan derecho y u + 0,01 lo retira, en los dos scopes y en las dos modalidades de tributación.",
+      "adr": "003"
+    },
+    {
+      "article": "14 bis.2 y 14 bis.3",
+      "summary": "Escalón de concejos coherente con el texto: el booleano residence_in_depopulation_risk_council cambia a la vez el tipo (30 %), el tope por descendiente (1.000,00) y los dos límites de base imponible, que «serán de 35.000 … y 45.000» (sustituyen, no se suman a los 26.000 / 37.000). Test_W2AS10_Oracle_Art14bis_Depopulation_Income_Limit_Raised lo fija con una base de 30.000,00 en individual, que sin concejo no tendría derecho y con él sí.",
+      "adr": null
+    },
+    {
+      "article": "14 bis.3 y 14 duodecies.2",
+      "summary": "Sin hacks anti-conflicto: las dos salidas se modelan con regla base de $0 etiquetada (no_right_to_childcare_deduction_art_14_bis_3 y no_right_to_descendant_care_deduction_art_14_duodecies_2) y una excepción positiva `under condition income_limit_met`; el módulo no contiene ningún `not` y check_legal_text.py no emite avisos por condición negativa en este fichero.",
+      "adr": null
+    },
+    {
+      "article": "14 bis.7 y 14 duodecies.5",
+      "summary": "La incompatibilidad entre las dos deducciones queda fuera de los scopes y no se silencia: la catala-metadata congelada no recibe ninguna entrada que la exprese, la declara el fragmento del Planner en `incompatibilities` con chooser: contribuyente y el llamador entrega $0 en la que no aplique. Los dos casos de Oracle §13 verifican que cada scope publica su importe íntegro sin Conflict.",
+      "adr": "004"
+    },
+    {
+      "article": "14 bis y 14 duodecies",
+      "summary": "Spec congelada intacta: el bloque ```catala-metadata del módulo es idéntico byte a byte al `catala_metadata` del ticket W2-AS-10 de docs/wave2_backlog/asturias.json y su sha256 es 481becbcf68389f7b518351bd3a01621c5069e48348be38bf50828bfaebc4b54, la huella declarada. Los dos `produces` de la spec existen como output de sus scopes y no hay ninguna declaración añadida ni suprimida.",
+      "adr": null
+    },
+    {
+      "article": "14 bis y 14 duodecies",
+      "summary": "Tests que corren de verdad: 53 bloques ```catala con el atributo exacto #[test] en el fichero del Coder y 78 en el del Oracle, y `clerk test --backend interpret` ejecuta los 131 casos con 0 fallos. Los valores esperados del Oracle que discriminan una lectura (tope por descendiente, orden tope/minoración, prorrateo por meses del tope, redondeo único, prorrateo entre contribuyentes) los recalculé a mano desde el BOE y coinciden.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "14 bis.1, 14 bis.4, 14 duodecies.1 y 14 duodecies.3",
+      "summary": "src/ccaa/2026/asturias/asturias_childcare_deductions.catala_en.md:239-247 y :333-337: las edades de corte del texto («con el límite de 500 euros anuales por cada descendiente que no supere la citada edad», «en el período impositivo en el que el menor cumpla los tres años», «hasta que el descendiente cumpla los 26 años de edad», «el período impositivo en el que el descendiente cumpla veintiséis años») no se miden dentro del módulo: no hay entrada de edad, ni de fecha de nacimiento, ni TaxPeriod.accrual_date, y el cumplimiento de los requisitos llega ya contado en qualifying_months y descendant_qualifying_months. La consecuencia es que la comprobación de la edad a la fecha de devengo (art. 61.3.ª LIRPF, ADR 001 §4 y ADR 002) queda entera en el llamador y el modelo no puede exhibirla; la catala-metadata congelada no declara ninguna entrada con la que hacerlo, así que el Coder no podía resolverlo sin cambiar la spec (ADR 003 §4.2 ampara el hecho del llamador). No requiere corrección del módulo: si el Planner quiere el anclaje temporal dentro del cálculo, hay que recongelar la interfaz con una entrada de edad o de fecha de nacimiento.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "14 bis.5",
+      "summary": "src/ccaa/tests/test_asturias_childcare_deductions.catala_en.md:34 afirma que la clase negative_money se cubre «con una ayuda percibida negativa», pero ningún caso de los dos ficheros pasa un regional_aid_for_same_care negativo: la clase se cubre con el gasto negativo, los meses negativos y las bases imponibles negativas, no con la ayuda. La frase se queda sin el caso que anuncia. No hay divergencia con el BOE («deberá minorarse … en la cantidad correspondiente a las ayudas percibidas»), porque una ayuda negativa es un hecho imposible del llamador, pero conviene corregir la enumeración del encabezado para que el testigo no prometa una cobertura que no existe.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_childcare_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.9
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.7
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 19.2
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_childcare_deductions.catala_en.md src/ccaa/tests/test_asturias_childcare_deductions_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 11.5
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-10 --role auditor --base 5567f520aecae5457a17953e3df9571f60eed15b",
+      "status": "ok",
+      "duration_seconds": 0.5
+    }
+  ]
+}
