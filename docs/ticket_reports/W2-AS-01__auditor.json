@@ -1,0 +1,142 @@
+{
+  "ticket_id": "W2-AS-01",
+  "role": "auditor",
+  "module": "Asturias_scale",
+  "thresholds_verified": [
+    "$0",
+    "$12,450.00",
+    "$5,257.20",
+    "$17,707.20",
+    "$15,300.00",
+    "$33,007.20",
+    "$20,400.00",
+    "$53,407.20",
+    "$16,592.80",
+    "$70,000.00",
+    "$20,000.00",
+    "$90,000.00",
+    "$85,000.00",
+    "$175,000.00",
+    "$6,000.00",
+    "$50,000.00",
+    "$200,000.00",
+    "$300,000.00",
+    "$44,000.00",
+    "$150,000.00",
+    "$100,000.00",
+    "9,00 %",
+    "12,00 %",
+    "14,00 %",
+    "19,20 %",
+    "21,50 %",
+    "22,50 %",
+    "25,00 %",
+    "26,00 %",
+    "9,5 %",
+    "10,5 %",
+    "11,5 %",
+    "13,5 %",
+    "15 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "Asturias 2",
+      "summary": "La tabla del art. 2 se transcribe byte a byte desde sources/ccaa/2026/asturias/BOE-A-2015-945.md:172-190, con el espacio fino y el guion largo del BOE, y se codifica en regional_general_scale como 8 tramos con bracket_floor = «Base liquidable – Hasta euros» y bracket_width = «Resto base liquidable» («En adelante» = Absent), comprobados uno a uno contra las 34 filas y tipos del backlog: 0/12.450/17.707,20/33.007,20/53.407,20/70.000/90.000/175.000 con 9,00/12,00/14,00/19,20/21,50/22,50/25,00/26,00 %. Es la redacción del art. único.1 de la Ley 3/2025 (efectos 1-1-2026), no la de 2027: check_legal_text.py da 0 avisos y 0 líneas imputadas a la redacción 2027 en este módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "76.1.º",
+      "summary": "La escala del ahorro se transcribe byte a byte de sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:2679-2697 (incluida la fila «0 | 0 | 6.000 | 9,5», que no aparece en el extracto del prompt pero sí en la norma fijada) y se codifica con los cinco tramos del art. 76.1.º; es la escala estatal y no la asturiana porque el art. 2 del Decreto Legislativo 2/2014 solo fija la escala de la base general, extremo que confirma el propio encabezado de la Sección 1.ª del texto fijado («Escala autonómica aplicable a la base liquidable general»).",
+      "adr": null
+    },
+    {
+      "article": "74.1.1.º y 74.1.2.º",
+      "summary": "La cuota es literalmente la escala aplicada a toda la base (base_scale) menos la escala aplicada a la parte de la base correspondiente al mínimo (minimum_scale), sin simplificar a escala(base − mínimo). Los dos sumandos son importes de escala ya redondeados al céntimo por Fiscal_math.ProgressiveScale, de modo que la resta es exacta y no hay cadena en decimal ni ningún internal money entre dos operaciones (regla 1 de la red 2B).",
+      "adr": "003"
+    },
+    {
+      "article": "75",
+      "summary": "La especialidad se modela como exception encadenada sobre la regla del art. 74.1 con label (food_annuities_specialty_art_75), no como condición negativa sobre la regla general: la única negación del módulo es la del propio texto del art. 75 («sin derecho a la aplicación por estos últimos del mínimo por descendientes previsto en el artículo 58») y vive en la definición art_75_applies, no en un «under condition». La cláusula «sin que pueda resultar negativa como consecuencia de tal minoración» se aplica con Money.max of $0 sobre el resultado, y el mínimo se incrementa en 1.980,00 € anuales y se recorta a la base igual que en StateGeneralScale (art. 64 LIRPF).",
+      "adr": "003"
+    },
+    {
+      "article": "74.2",
+      "summary": "El tipo medio se devuelve como fracción en [0, 1] con Decimal.round_to_decimal (…, 4) —los dos decimales del porcentaje—, exactamente el patrón de State_gross_tax.StateGeneralScale y de ADR 003 §3.e.2, y con Absent cuando la base liquidable general no es positiva (ADR 003 §3.e.4); el cociente se hace en decimal y no encadena redondeos de money. Es la clase de entrada zero_divisor del ticket.",
+      "adr": "003"
+    },
+    {
+      "article": "56.2",
+      "summary": "Los tres párrafos se modelan como una regla con label y una exception (párrafo segundo) más el suelo Money.max of $0 para la base general negativa, con el párrafo tercero como caso de base general nula; la parte del mínimo en la base del ahorro usa el doble flanco Money.max of ($0, Money.min of …) que exige ADR 003 §4.1. Sin condiciones negativas y sin excepciones hermanas.",
+      "adr": "003"
+    },
+    {
+      "article": "56.3 y 73",
+      "summary": "AsturiasGrossTax suma los cuatro mínimos autonómicos que publican W2-AS-02, W2-AS-03 y W2-AS-04 (art. 56.3 LIRPF, la misma suma que hace el precepto con los estatales) y la cuota íntegra es la suma de las dos cuotas de escala del art. 73, que no lleva cláusula de no negatividad y no se le añade ninguna; publica además la cuota de cada tipo de renta, que es lo que el art. 80.2 LIRPF necesita.",
+      "adr": "003"
+    },
+    {
+      "article": "Asturias 2",
+      "summary": "Redondeo de la escala: la columna «Cuota íntegra» no se guarda en ScaleBracket y se contrasta en los tests límite a límite; la cuota del modelo es la suma de los productos ya redondeados tramo a tramo, y la divergencia de un céntimo en 70.000,00 / 90.000,00 / 175.000,00 (11.377,61 frente a 11.377,62, etc.) es la que el ADR 007 §5 fija para toda la oleada, con el caso de control de 70.000,00 → $11,377.61 esperado y obtenido. Coincide al céntimo con el BOE hasta 53.407,20 ($7,810.16).",
+      "adr": "007"
+    },
+    {
+      "article": null,
+      "summary": "Spec congelada intacta: el bloque catala-metadata del módulo es idéntico al de docs/wave2_backlog/asturias.json (SHA-256 b2e4351041a8d74a211ef20dd6050ae1d3c574108fddc83d42851dd696701598, verificado sin normalizar) y las cuatro declaraciones de scope del código definen exactamente los miembros y los 10 sub-scope congelados, sin añadir ni retirar ninguno: los 11 produces y los 10 consumes del backlog siguen siendo válidos.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Los 188 tests de los dos ficheros corren de verdad (clerk test --backend interpret: 0 fallos, 188/188, exit 0) con el atributo exacto #[test] dentro de bloques ```catala: 97 en el fichero del Coder y 91 en el del Oracle, sin marcadores alternativos y sin nombres de scope repetidos. Cada umbral de dinero del backlog lleva sus tres literales ($0 en $0 y $0.01) en los dos ficheros por separado, y check_boundaries.py y check_repo.py quedan en verde.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Contraste independiente de los esperados: reconstruidas las dos tablas del BOE y las reglas de los arts. 56.2, 73, 74, 75 y 76 en un modelo propio, las 298 aserciones de los dos ficheros de tests coinciden con el valor deducido del texto legal (0 discrepancias), tanto en las cuotas como en los tipos medios y en los casos del art. 75 (aplica, no aplica por anualidades iguales o superiores a la base, no aplica por derecho al mínimo por descendientes, y suelo a $0,00).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Asturias 2",
+      "summary": "Frase incompleta en la prosa del módulo, src/ccaa/2026/asturias/asturias_scale.catala_en.md:63: «(11.377,61 en la base de 70.000,00 y en la de 175.000,00, frente a los 11.377,62 y 37.127,62 de la columna)» solo da un importe del modelo donde la columna del BOE da dos, y leído literalmente afirma que en la base de 175.000,00 la cuota es 11.377,61 cuando el módulo, sus tests y la tabla del art. 2 dan 37.127,61. No cambia ningún resultado ni ningún texto legal —es comentario del módulo, no párrafo del BOE—, pero conviene que se lea «11.377,61 … y 37.127,61 …» para que la divergencia de un céntimo del ADR 007 §5 quede descrita con sus dos importes.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD (base de verify-scope: f65312570c473a04232f189d5872facec830bd8d)",
+      "status": "ok",
+      "duration_seconds": 0.05
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/asturias/asturias_scale.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.84
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 7.04
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 21.47
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_asturias_scale.catala_en.md src/ccaa/tests/test_asturias_scale_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 12.06
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-AS-01 --role auditor --base f65312570c473a04232f189d5872facec830bd8d",
+      "status": "ok",
+      "duration_seconds": 1.35
+    }
+  ]
+}
