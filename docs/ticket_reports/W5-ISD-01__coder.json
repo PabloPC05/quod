@@ -1,0 +1,109 @@
+{
+  "ticket_id": "W5-ISD-01",
+  "role": "coder",
+  "module": "Isd_transfer_and_taxable_event",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "3.1.b)",
+      "summary": "La letra b) no grava solo la donación: la entrega gratuita «inter vivos» que no llega a ser donación de los arts. 618 o 619 CC porque el llamador no acredita la liberalidad o la aceptación publica `OtherGratuitousInterVivos`, y el scope es total. Sin ese constructor la enumeración no tendría rama para el segundo supuesto del precepto.",
+      "adr": "024"
+    },
+    {
+      "article": "3.1.b)",
+      "summary": "Orden de calificación literal del ADR 024 §6: título sucesorio o seguro sobre la vida, deuda exigible del art. 619 CC, contraprestación onerosa, donación remuneratoria, donación lucrativa y cláusula residual. Se implementa como cadena de `if`/`else if` y no con `label`/`exception` porque las seis filas son mutuamente excluyentes por construcción y una excepción hermana lanzaría `Conflict`.",
+      "adr": "024"
+    },
+    {
+      "article": "619",
+      "summary": "«Siempre que no constituyan deudas exigibles» se aplica sobre la entrada positiva `service_constitutes_payable_debt`; es la única condición negativa del módulo y es literal del precepto, no un atajo para silenciar un `Conflict`.",
+      "adr": "024"
+    },
+    {
+      "article": "619",
+      "summary": "La deuda exigible manda sobre la contraprestación onerosa: con `merit_or_service_rendered_to_donor` y `service_constitutes_payable_debt` afirmados, `transfer_nature` es `PayableServicePayment` aunque `onerous_consideration_paid` sea `true`, por especialidad del supuesto y para no dejar muerta la entrada del art. 619.",
+      "adr": "024"
+    },
+    {
+      "article": "619",
+      "summary": "Las dos ramas del art. 619 no son la misma figura: méritos o servicios con deuda no exigible publican `RemuneratoryInterVivos`, y el gravamen inferior al valor de lo donado publica `LucrativeInterVivos`, porque el texto de la segunda parte no menciona mérito ni servicio alguno y el gravamen minora la base, no la naturaleza.",
+      "adr": "024"
+    },
+    {
+      "article": "618, 622 y 623",
+      "summary": "`donee_acceptance_proven` se lee en las tres ramas de donación y no solo en la del art. 618: el art. 619 dice «Es también donación» y el art. 623 perfecciona la donación —cualquiera— con la aceptación. Sin aceptación la entrega gratuita no es donación y vuelve a la cláusula residual del art. 3.1.b).",
+      "adr": "024"
+    },
+    {
+      "article": "618",
+      "summary": "La liberalidad, la aceptación, los méritos, el carácter exigible de la deuda y el gravamen entran como hechos booleanos del llamador: son pruebas, no operaciones aritméticas, y el `scope` no las presume.",
+      "adr": "003"
+    },
+    {
+      "article": "6.4 LIRPF",
+      "summary": "`donee_income_subject_to_personal_income_tax` es la negación exacta de `subject_to_inheritance_and_gift_tax`: el precepto excluye la renta que ya está sujeta al ISD, de modo que el pago de una deuda exigible y la contraprestación onerosa son rendimiento del perceptor en el IRPF.",
+      "adr": "012"
+    },
+    {
+      "article": "33.1, 33.3.b), 33.3.c), 34.1.a) y 36 LIRPF",
+      "summary": "La ganancia del donante se publica como hecho y no como importe: `true` en las tres naturalezas gratuitas, salvo cuando `assets_covered_by_article_20_6` afirma la donación del art. 20.6 ISD (art. 33.3.c) LIRPF); `false` en la adquisición por causa de muerte (art. 33.3.b), en la entrega onerosa y en el pago de una deuda exigible, que son rendimientos.",
+      "adr": "012"
+    },
+    {
+      "article": "3.2",
+      "summary": "La remisión del art. 3.2 alcanza solo a los incrementos del número anterior: `subject_to_corporate_income_tax` es `true` únicamente en las cuatro naturalezas del art. 3.1 con perceptor persona jurídica, y `false` en la entrega onerosa y en el pago de una deuda exigible aunque el perceptor sea persona jurídica.",
+      "adr": "024"
+    },
+    {
+      "article": "3",
+      "summary": "El ticket no calcula ningún importe: las dos cadenas en `decimal` y la conversión única a `money` del ADR 003 §3.d no tienen nada que arrastrar, porque todas las salidas son booleanos o una enumeración.",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "3.1 y 3.2",
+      "summary": "`IsdTransferClassification` publica la sujeción al ISD sin la exclusión del art. 3.2, porque el dato del perceptor (`recipient_is_legal_person`) solo entra en `IsdDonationTaxableEvent`. Un consumidor posterior que lea únicamente la primera salida concluiría que una donación a una persona jurídica está sujeta al ISD; el contrato de la tanda lo obliga a encadenar los dos scopes, y así se documenta en el módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "clerk test --backend interpret src/isd/tests/test_isd_transfer_and_taxable_event.catala_en.md (iteración, dentro de scripts/clerk_slot.sh)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "clerk typecheck && clerk test --backend interpret src/isd/tests/test_isd_transfer_and_taxable_event.catala_en.md (una sola sesión de nix develop, dentro de scripts/clerk_slot.sh)",
+      "status": "ok",
+      "duration_seconds": 162.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 5.5
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.8
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.8
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-01 --role coder",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
