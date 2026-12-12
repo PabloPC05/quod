@@ -1,0 +1,105 @@
+{
+  "ticket_id": "W4-LSC-07",
+  "role": "coder",
+  "module": "Lsc_own_shares",
+  "thresholds_verified": [
+    "$0",
+    "20 %",
+    "5 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "140.1",
+      "summary": "El supuesto de adquisición entra como enumeración de cuatro constructores (`LscOwnSharesAcquisitionCase`). Las letras a), b) y c) se agotan en el supuesto y la letra d) exige además los tres hechos del llamador (autorización de la junta, cargo a beneficios o reservas de libre disposición y participación de socio separado o excluido, restringida o adquirida mortis causa); los tres se acumulan con `and` en una sola condición.",
+      "adr": null
+    },
+    {
+      "article": "140.2",
+      "summary": "«Las adquisiciones realizadas fuera de estos casos serán nulas de pleno derecho»: `acquisition_null` es el complemento exacto de `acquisition_permitted`. No hay conflicto de definiciones que silenciar ni excepciones que encadenar, así que no se usa `label`/`exception` ni una condición negativa artificial.",
+      "adr": null
+    },
+    {
+      "article": "146.1.b)",
+      "summary": "El patrimonio neto no se recibe calculado: el párrafo segundo lo define con una minoración (beneficios imputados directamente al patrimonio neto) y dos incrementos (capital social suscrito no exigido y nominal y primas de emisión registrados como pasivo), y el *scope* los aplica sobre los importes legales que aporta el llamador. Es una suma de `money` sin producto ni división, de modo que no hay redondeo intermedio ni cadena que arrastrar en `decimal`.",
+      "adr": "003"
+    },
+    {
+      "article": "146.1.b)",
+      "summary": "La condición del patrimonio neto se cumple con igualdad: el precepto prohíbe que resulte «inferior» a la suma del capital social y las reservas legal o estatutariamente indisponibles, y por eso la comparación es `>=`. El umbral `$0` es la diferencia nula entre patrimonio neto y esa suma.",
+      "adr": null
+    },
+    {
+      "article": "146.1.b)",
+      "summary": "Ni el patrimonio neto ni sus cuatro componentes se acotan en `$0`: es una base contable y no una deducción en cuota, y un importe negativo conserva su signo. Acotarlo escondería al llamador un patrimonio neto negativo que el precepto no neutraliza.",
+      "adr": "023"
+    },
+    {
+      "article": "146.2",
+      "summary": "El porcentaje de autocartera se compone y se compara en `decimal` (nominal agregado dividido por el capital social frente a `0.2`), no multiplicando `money` por un decimal, que redondearía a céntimos antes de comparar y desplazaría el umbral.",
+      "adr": "003"
+    },
+    {
+      "article": "146.2",
+      "summary": "El límite del veinte por ciento se publica en `money` porque es un importe legal: un solo producto sobre `decimal` y una sola conversión a `money`, sin encadenar dos operaciones sobre importes.",
+      "adr": "003"
+    },
+    {
+      "article": "146.2",
+      "summary": "`own_shares_acquisition_permitted` combina las dos únicas condiciones que el artículo encomienda a estos dos apartados: el patrimonio neto del art. 146.1.b) y el límite del veinte por ciento del art. 146.2. El requisito de autorización de la junta del art. 146.1.a) se publica en su propio *scope* (`LscOwnSharesAuthorisationDuration`) y no se duplica aquí.",
+      "adr": null
+    },
+    {
+      "article": "146.1.a)",
+      "summary": "El vencimiento de la autorización se calcula con `Date.add_round_down of authorisation_date, 5 year` y no con una suma de años del calendario: cuando el día equivalente no existe en el año de vencimiento, el plazo vence el último día del mes (art. 5.1 del Código Civil, ADR 001).",
+      "adr": "003"
+    },
+    {
+      "article": "146.1.a)",
+      "summary": "`acquisition_within_authorisation` comprueba el intervalo cerrado entre el acuerdo de la junta y su vencimiento: una adquisición anterior al acuerdo no está autorizada por él (la letra a) exige que la adquisición «haya sido autorizada mediante acuerdo de la junta general») y una posterior al vencimiento excede la duración máxima.",
+      "adr": null
+    },
+    {
+      "article": "148.c)",
+      "summary": "La reserva indisponible es exactamente el importe de las participaciones o acciones de la sociedad dominante computado en el activo: sin producto ni división, conserva su signo por ser un componente del patrimonio neto y no una deducción en cuota, y queda en `$0` cuando el llamador declara que ya se enajenaron, porque la reserva se mantiene en tanto no se enajenen.",
+      "adr": "023"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lsc/tests/test_lsc_own_shares.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 218
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_own_shares.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 5
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-07 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
