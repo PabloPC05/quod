@@ -2,13 +2,137 @@
 
 # W5-ISD-03 — Base imponible de la donación: valor de los bienes, valor de referencia de los inmuebles, cargas y deudas deducibles
 
-Esqueleto creado por `scripts/wire_wave2.py` con la `catala-metadata` congelada por el Planner
-(`docs/wave5_backlog/isd_donaciones.json`, ticket `W5-ISD-03`; artículos: ISD 9, ISD 16, ISD 17). La implementación, el
-texto literal del BOE y los tests los escriben el Coder y el Oracle; la `catala-metadata` no se
-modifica sin pasar por el Planner.
+Determina la base imponible del Impuesto sobre Sucesiones y Donaciones en las donaciones y
+demás transmisiones lucrativas «inter vivos» equiparables: qué valor se toma para los bienes y
+derechos (apartados 2 y 3 del art. 9 de la Ley 29/1987), qué cargas son deducibles (art. 16, con
+los requisitos del art. 12) y qué deudas lo son (art. 17), y el valor neto que resulta de minorar
+el primero por las segundas (art. 9.1.b).
 
-La `catala-metadata` congelada no lleva sub-scopes: el Coder la pega **completa y sin
-cambios** (huella `450a6a729683a65edc43a3b70e8f0025c9054c345124b4ca3d599050da30e116`) al implementar el bloque `catala`.
+## Alcance del módulo
+
+- `IsdDonationAssetValue` — valor de los bienes y derechos adquiridos: el de mercado del art. 9.2,
+  el declarado por los interesados cuando es superior a aquel y, para los inmuebles, el valor de
+  referencia del catastro del art. 9.3 (arts. 9.2 y 9.3).
+- `IsdDonationDeductibleAmounts` — cargas deducibles del art. 16 con los requisitos del art. 12,
+  deudas deducibles del art. 17 y el importe de la deuda no deducible del párrafo segundo del
+  art. 17.
+- `IsdDonationTaxableBase` — el valor neto del art. 9.1.b): el valor de los bienes y derechos
+  minorado por las cargas y deudas que fueren deducibles.
+
+*Preceptos del bloque que **no** se modelan aquí:*
+
+- Art. 9.1.a) y 9.1.c): la base de las transmisiones «mortis causa» y la de los seguros sobre la
+  vida no son la base de la donación.
+- Art. 9.4 y 9.5: la impugnación del valor de referencia y el informe de la Dirección General del
+  Catastro son actuaciones administrativas, no reglas de cuantificación de la base.
+- Art. 18: la comprobación de valores es potestad de la Administración y el módulo no la anticipa.
+- Art. 13: sus deudas deducibles son las de las adquisiciones «mortis causa», que este ticket no
+  cubre.
+
+## 1. Base imponible de la donación (art. 9.1.b)
+
+###### Artículo 9. Base imponible.
+
+1\. Constituye la base imponible del impuesto:
+
+a) En las transmisiones «mortis causa», el valor neto de la adquisición individual de cada causahabiente, entendiéndose como tal el valor de los bienes y derechos minorado por las cargas y deudas que fueren deducibles.
+
+b) En las donaciones y demás transmisiones lucrativas ''inter vivos'' equiparables, el valor neto de los bienes y derechos adquiridos, entendiéndose como tal el valor de los bienes y derechos minorado por las cargas y deudas que fueren deducibles.
+
+- **Modelado.** `IsdDonationTaxableBase` recibe el valor de los bienes y derechos ya determinado
+  por `IsdDonationAssetValue` y las dos minoraciones ya cuantificadas por
+  `IsdDonationDeductibleAmounts`, y publica el valor neto del párrafo b).
+- La cadena de este módulo es exactamente la del precepto: valor (arts. 9.2 y 9.3) menos cargas
+  (art. 16) menos deudas (art. 17).
+
+## 2. Valor de mercado (art. 9.2)
+
+2\. A efectos de este impuesto, salvo que resulte de aplicación alguna de las reglas contenidas en los siguientes apartados de este artículo o en los artículos siguientes, se considerará valor de los bienes y derechos su valor de mercado. No obstante, si el valor declarado por los interesados es superior al valor de mercado, esa magnitud se tomará como base imponible.
+
+Se entenderá por valor de mercado el precio más probable por el cual podría venderse, entre partes independientes, un bien libre de cargas.
+
+- **Modelado.** `IsdDonationAssetValue.market_value` es un dato del llamador: el texto define el
+  valor de mercado por su resultado («el precio más probable por el cual podría venderse, entre
+  partes independientes, un bien libre de cargas») y no fija reglas de valoración propias de la
+  donación; el módulo no inventa ninguna (ADR 003 §4.2, ADR 012 §5).
+- El párrafo primero da la regla general —valor de mercado— y su segunda frase la excepción del
+  valor declarado superior, que `asset_value` resuelve con un máximo entre las dos magnitudes.
+- `declared_value` entra como `optional of money`: `Absent` cuando el interesado no ha declarado
+  valor. Las dos ramas se modelan explícitamente (ADR 003 §4.2).
+
+## 3. Valor de referencia de los bienes inmuebles (art. 9.3)
+
+3\. En el caso de los bienes inmuebles, su valor será el valor de referencia previsto en la normativa reguladora del catastro inmobiliario, a la fecha de devengo del impuesto.
+
+No obstante, si el valor del bien inmueble declarado por los interesados es superior a su valor de referencia, se tomará aquel como base imponible.
+
+Cuando no exista valor de referencia o este no pueda ser certificado por la Dirección General del Catastro, la base imponible, sin perjuicio de la comprobación administrativa, será la mayor de las siguientes magnitudes: el valor declarado por los interesados o el valor de mercado.
+
+- **Modelado.** El art. 9.3 solo alcanza a los bienes inmuebles, así que
+  `reference_value_certifiable` exige a la vez `assets_are_real_estate` y que
+  `cadastral_reference_value` venga `Present`: el párrafo tercero llama «no exista valor de
+  referencia o este no pueda ser certificado» a lo que el llamador entrega como ausencia del dato.
+  Lo certifica la Dirección General del Catastro y no está en `sources/` (ADR 003 §4.2).
+- La tercera rama del precepto —el inmueble sin valor de referencia certificable— es un máximo
+  entre el valor declarado y el de mercado, y coincide con la regla general del art. 9.2
+  justamente porque la remisión es «la mayor de las siguientes magnitudes».
+
+## 4. Cargas deducibles (art. 16, con los requisitos del art. 12)
+
+###### Artículo 12. Cargas deducibles.
+
+Del valor de los bienes, únicamente serán deducibles las cargas o gravámenes de naturaleza perpetua, temporal o redimibles que aparezcan directamente establecidos sobre los mismos y disminuyan realmente su capital o valor, como los censos y las pensiones, sin que merezcan tal consideración las cargas que constituyan obligación personal del adquirente ni las que, como las hipotecas y las prendas, no suponen disminución del valor de lo transmitido, sin perjuicio, en su caso, de que las deudas que garanticen puedan ser deducidas si concurren los requisitos establecidos en el artículo siguiente.
+
+###### Artículo 16. Cargas deducibles.
+
+En las donaciones y demás transmisiones lucrativas "inter vivos" equiparables, del valor de los bienes y derechos adquiridos se deducirán las cargas que reúnan los requisitos establecidos en el artículo 12 de esta Ley.
+
+- **Modelado.** El art. 16 remite a los requisitos del art. 12, que está redactado para las
+  adquisiciones «mortis causa»: lo remitido es el requisito de la carga —que aparezca
+  directamente establecida sobre los bienes y disminuya realmente su valor—, no su cuantía, y ese
+  requisito entra como hecho del llamador (`charges_meet_article_12_requirements`, ADR 012 §5).
+- `charges_amount` es el importe de las cargas que gravan los bienes donados, acreditado por el
+  llamador.
+
+## 5. Deudas deducibles (art. 17)
+
+###### Artículo 17. Deudas deducibles.
+
+Del valor de los bienes donados o adquiridos por otro título lucrativo «inter vivos» equiparable, sólo serán deducibles las deudas que estuviesen garantizadas con derechos reales que recaigan sobre los mismos bienes transmitidos, en el caso de que el adquirente haya asumido fehacientemente la obligación de pagar la deuda garantizada.
+
+Si no asumiese fehacientemente esta obligación no será deducible el importe de la deuda, sin perjuicio del derecho del adquirente a la devolución de la porción de la cuota tributaria correspondiente a dicho importe, si acreditase fehacientemente el pago de la deuda por su cuenta dentro del plazo de prescripción del impuesto. Reglamentariamente se regulará la forma de practicar la devolución.
+
+- **Modelado.** El párrafo primero exige a la vez las dos circunstancias —derechos reales sobre los
+  mismos bienes transmitidos y asunción fehaciente de la deuda por el adquirente— y las dos entran
+  como hechos del llamador. El párrafo segundo no calcula la devolución que reconoce al adquirente:
+  la porción de la cuota exige la cuota, así que el módulo publica `non_deductible_debt_amount` y
+  el importe afectado lo usa el módulo que liquida el impuesto (ADR 012 §5).
+
+## 6. Contrato de las entradas
+
+`IsdDonationAssetValue`
+
+- `market_value` — valor de mercado de los bienes y derechos donados (art. 9.2, párrafo segundo).
+- `declared_value` — valor declarado por los interesados; `Absent` si no lo hay (arts. 9.2 y 9.3).
+- `assets_are_real_estate` — el bien donado es inmueble (art. 9.3); la naturaleza del bien es un
+  hecho del llamador.
+- `cadastral_reference_value` — valor de referencia del catastro inmobiliario a la fecha de
+  devengo; `Absent` cuando no exista o no pueda certificarse (art. 9.3).
+
+`IsdDonationDeductibleAmounts`
+
+- `charges_amount` — importe de las cargas que gravan los bienes donados (art. 16).
+- `charges_meet_article_12_requirements` — la carga reúne los requisitos del art. 12.
+- `debts_amount` — importe de las deudas que gravan los bienes donados (art. 17).
+- `debts_secured_by_real_rights_on_donated_assets` — la deuda está garantizada con derechos reales
+  que recaen sobre los mismos bienes transmitidos (art. 17, párrafo primero).
+- `donee_feasibly_assumed_debt_payment` — el adquirente ha asumido fehacientemente la obligación de
+  pagar la deuda garantizada (art. 17, párrafo primero).
+
+`IsdDonationTaxableBase`
+
+- `asset_value`, `deductible_charges` y `deductible_debts` — las tres salidas de los dos *scope*
+  anteriores, en el orden del art. 9.1.b).
 
 ```catala-metadata
 # Art. 9.1.b) de la Ley 29/1987 (base imponible de la donación), con las reglas de valoración
@@ -58,4 +182,93 @@ declaration scope IsdDonationTaxableBase:
   # Art. 9.1.b) ISD: «el valor neto de los bienes y derechos adquiridos, entendiéndose como tal
   # el valor de los bienes y derechos minorado por las cargas y deudas que fueren deducibles».
   output taxable_base content money
+```
+
+```catala
+scope IsdDonationAssetValue:
+  # Art. 9.3, párrafos primero y tercero: el valor de referencia sustituye al de mercado
+  # en los bienes inmuebles cuando existe y la Dirección General del Catastro puede
+  # certificarlo. La ausencia del dato es como el llamador declara las dos cosas que el
+  # precepto llama «no exista valor de referencia o este no pueda ser certificado».
+  definition reference_value_certifiable equals
+    assets_are_real_estate and
+      (match cadastral_reference_value with pattern
+       -- Absent: false
+       -- Present content value: true)
+
+  # Art. 9.2: «se considerará valor de los bienes y derechos su valor de mercado. No
+  # obstante, si el valor declarado por los interesados es superior al valor de mercado,
+  # esa magnitud se tomará como base imponible». Es también la regla del párrafo tercero
+  # del art. 9.3 para el inmueble sin valor de referencia certificable, porque el
+  # precepto ordena allí «la mayor de las siguientes magnitudes: el valor declarado por
+  # los interesados o el valor de mercado».
+  label art_9_2_valor_de_mercado
+  definition asset_value equals
+    match declared_value with pattern
+    -- Absent: market_value
+    -- Present content declared: Money.max of market_value, declared
+
+  # Art. 9.3: «En el caso de los bienes inmuebles, su valor será el valor de referencia
+  # previsto en la normativa reguladora del catastro inmobiliario» y, si «el valor del
+  # bien inmueble declarado por los interesados es superior a su valor de referencia, se
+  # tomará aquel como base imponible».
+  label art_9_3_valor_de_referencia
+  exception art_9_2_valor_de_mercado
+  definition asset_value
+  under condition reference_value_certifiable
+  consequence equals
+    match cadastral_reference_value with pattern
+    -- Absent: market_value
+    -- Present content reference:
+      match declared_value with pattern
+      -- Absent: reference
+      -- Present content declared: Money.max of reference, declared
+```
+
+El `Absent` del segundo `match` de `art_9_3_valor_de_referencia` es inalcanzable: la excepción
+solo se aplica con `reference_value_certifiable` cierto, que ya exige `Present`. Está escrito para
+que las dos ramas del opcional queden explícitas y el patrón no oculte ninguna (ADR 003 §4.2).
+
+```catala
+scope IsdDonationDeductibleAmounts:
+  # Art. 16: «del valor de los bienes y derechos adquiridos se deducirán las cargas que
+  # reúnan los requisitos establecidos en el artículo 12». El requisito es un hecho del
+  # llamador; la cuantía de la carga es la que acredita. El importe de la minoración nunca
+  # es negativo (ADR 003 §4.1).
+  definition deductible_charges equals
+    if charges_meet_article_12_requirements
+    then Money.max of $0, charges_amount
+    else $0
+
+  # Art. 17, párrafo primero: «sólo serán deducibles las deudas que estuviesen
+  # garantizadas con derechos reales que recaigan sobre los mismos bienes transmitidos, en
+  # el caso de que el adquirente haya asumido fehacientemente la obligación de pagar la
+  # deuda garantizada». Las dos circunstancias se exigen a la vez y ninguna se presume.
+  definition deductible_debts equals
+    if debts_secured_by_real_rights_on_donated_assets and donee_feasibly_assumed_debt_payment
+    then Money.max of $0, debts_amount
+    else $0
+
+  # Art. 17, párrafo segundo: «Si no asumiese fehacientemente esta obligación no será
+  # deducible el importe de la deuda, sin perjuicio del derecho del adquirente a la
+  # devolución de la porción de la cuota tributaria correspondiente a dicho importe». El
+  # importe no deducible es el de la deuda que no se ha podido minorar, también cuando la
+  # deuda no está garantizada con derechos reales sobre los bienes transmitidos.
+  definition non_deductible_debt_amount equals
+    Money.max of $0, (debts_amount - deductible_debts)
+```
+
+```catala
+scope IsdDonationTaxableBase:
+  # Art. 9.1.b): «el valor neto de los bienes y derechos adquiridos, entendiéndose como
+  # tal el valor de los bienes y derechos minorado por las cargas y deudas que fueren
+  # deducibles». Cada minoración se acota en `$0` por separado (ADR 003 §4.1): una carga o
+  # una deuda negativa no puede aumentar el valor neto.
+  definition net_value equals
+    asset_value - (Money.max of $0, deductible_charges) - (Money.max of $0, deductible_debts)
+
+  # El art. 9.1.b) no dice que el valor neto no pueda resultar negativo: unas cargas y
+  # deudas que superan el valor de lo donado son un error del llamador y el signo se
+  # conserva, sin acotar la base en `$0` donde la ley no lo manda (ADR 003 §4.1 y §4.4).
+  definition taxable_base equals net_value
 ```
