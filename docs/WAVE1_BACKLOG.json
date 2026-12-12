@@ -1285,6 +1285,11 @@
           "scope": "PrimaryResidenceTransitionalDeduction",
           "name": "primary_residence_transitional_deduction",
           "type": "money"
+        },
+        {
+          "scope": "PrimaryResidenceTransitionalDeduction",
+          "name": "primary_residence_transitional_deduction_base",
+          "type": "money"
         }
       ],
       "consumes": [
