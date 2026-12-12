@@ -934,6 +934,11 @@ class PlannerPromptTest(unittest.TestCase):
         self.assertIn("ADR 009 §6", prompt)
         self.assertIn("Unknown type", prompt)
 
+    def test_fase_refreeze_es_valida(self) -> None:
+        task = ws.Task(id="R-la_rioja:planner", role="planner", ccaa="la_rioja", phase=ws.REFREEZE_PHASE,
+                       branch="wave-2c/R-la_rioja/planner", state="READY")
+        self.assertFalse([p for p in ws.task_problems(task) if "fase" in p])
+
     def test_recongelado_no_expande(self) -> None:
         task = ws.Task(id="R-la_rioja:planner", role="planner", ccaa="la_rioja", phase=ws.REFREEZE_PHASE)
         self.assertEqual(ws.expand_planner(Path("/nonexistent"), task, [], "main"), [])

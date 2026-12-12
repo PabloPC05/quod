@@ -103,7 +103,7 @@ CLEAN_KEEP = ("_build", "_target/nix-bin", ".direnv", "result")
 
 KINDS = ("agent", "cross_check", "mechanical")
 ROLES = ("planner", "coder", "oracle", "auditor", "fuzz", "rebase", "general")
-PHASES = ("F0", "F1", "F2", "F3", "P4")
+PHASES = ("F0", "F1", "F2", "F3", "P4", "REFREEZE")
 STATES = (
     "BLOCKED",
     "READY",
