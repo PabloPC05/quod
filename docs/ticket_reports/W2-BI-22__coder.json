@@ -1,0 +1,136 @@
+{
+  "ticket_id": "W2-BI-22",
+  "role": "coder",
+  "module": "Bizkaia_protected_assets_and_rent_deductions",
+  "thresholds_verified": [
+    "30 %",
+    "$3,000.00",
+    "20 %",
+    "35 %",
+    "$1,600.00",
+    "$2,800.00",
+    "$68,000.00",
+    "36 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "85.1",
+      "summary": "La deducción es el 30 por 100 de las aportaciones con el límite anual máximo de 3.000 euros: `Money.min of $3,000.00, (...)`. El límite es por contribuyente aportante y el artículo no lo prorratea, así que se aplica entero a la aportación de cada declarante.",
+      "adr": "003"
+    },
+    {
+      "article": "85.1",
+      "summary": "Un solo redondeo: el 30 por 100 se compone en `decimal` sobre la aportación y se convierte a `money` una única vez; el tope y el suelo son importes legales en `money` y no encadenan productos (ADR 003 §3.d.1). El resultado se acota en `$0`, como toda deducción (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "85.2",
+      "summary": "Los títulos del apartado 2 —parentesco en línea directa o colateral hasta el cuarto grado, cónyuge o pareja de hecho, tutela, acogimiento o curatela con facultades de representación— y la exclusión del párrafo final (las aportaciones de la propia persona titular del patrimonio protegido) son precondiciones del llamador: la interfaz congelada no los transporta y el *scope* no los comprueba.",
+      "adr": "003"
+    },
+    {
+      "article": "85.3",
+      "summary": "Las aportaciones no dinerarias llegan valoradas por el llamador con el art. 21 de la Norma Foral 4/2019, que no está en `sources/`; `contributions_to_protected_assets` es el importe ya determinado.",
+      "adr": "003"
+    },
+    {
+      "article": "85.4",
+      "summary": "La exención en el Impuesto sobre Sucesiones y Donaciones de las adquisiciones que correspondan a las aportaciones no es una magnitud del Impuesto sobre la Renta: no se modela.",
+      "adr": null
+    },
+    {
+      "article": "86.2",
+      "summary": "El requisito del porcentaje incrementado es una disyunción de las cinco letras del apartado 2. La pertenencia a los colectivos que el llamador acredita —familia numerosa, unidades familiares B) y C) del art. 98.1, dependencia y víctimas de violencia doméstica o de género— llega en `belongs_to_an_increased_percentage_collective`, y el *scope* resuelve las dos letras con campo propio: «una edad inferior a 36 años» es `taxpayer_age < 36` y «un grado igual o superior al 65 %» es `DisabilityLevel.AtLeast65`. Se unen con `or`, nunca con excepciones hermanas.",
+      "adr": null
+    },
+    {
+      "article": "86.1 y 86.2",
+      "summary": "El porcentaje y el límite dependen del mismo colectivo: 20 por ciento con 1.600 euros anuales y 35 por ciento con 2.800 euros anuales, resueltos en una única condición común para que no puedan cruzarse.",
+      "adr": null
+    },
+    {
+      "article": "86.3",
+      "summary": "Las subvenciones exentas se restan de las cantidades satisfechas antes de aplicar el porcentaje, y la base neta se acota en `$0` para que una subvención que supera el alquiler no genere una deducción negativa (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "86.8",
+      "summary": "El requisito de base liquidable general y del ahorro «iguales o inferiores a 68.000 euros» es `<=` en las dos bases por separado (ADR 003 §1.1): el umbral exacto conserva el derecho y un céntimo más lo quita. Sin el requisito no hay deducción, así que la regla general vale `$0` y una `exception` encadena el cálculo completo (AGENTS.md §1.2).",
+      "adr": "003"
+    },
+    {
+      "article": "86.6",
+      "summary": "El coeficiente de reparto se aplica a las cantidades satisfechas y cada contribuyente acota después con su límite íntegro de 1.600 o 2.800 euros: «el porcentaje y el límite [...] según corresponda a cada uno de ellos». Es la lectura congelada por la spec (duda D-15) y hay un caso que la distingue de prorratear el tope (20.000,00 satisfechos al 50 por ciento dan 1.600,00, no 800,00).",
+      "adr": null
+    },
+    {
+      "article": "86.6",
+      "summary": "El coeficiente de reparto se acota en `[0, 1]` con `Decimal.max`/`Decimal.min` para que una fracción fuera de dominio del llamador no multiplique el importe legal (ADR 003 §3.e.2).",
+      "adr": "003"
+    },
+    {
+      "article": "86.5 y 86.7",
+      "summary": "La tributación conjunta del apartado 5 y los cánones o rentas sociales del apartado 7 no tienen campo propio: el llamador entrega el booleano de colectivo ya agregado —sin multiplicar el límite por el número de miembros— y las rentas asimiladas dentro de `amounts_paid_for_rent`.",
+      "adr": "003"
+    },
+    {
+      "article": "86.4",
+      "summary": "`taxpayer_age` es la edad cumplida a la fecha de devengo del Impuesto, que es la situación que manda el apartado 4 (art. 61.3.ª LIRPF y ADR 002); el *scope* recibe el entero y no calcula edades.",
+      "adr": "002"
+    },
+    {
+      "article": "86",
+      "summary": "Un solo redondeo por deducción: base neta, porcentaje y coeficiente de reparto se componen enteros en `decimal` y se convierten a `money` una única vez con `$1.00 * …`; el tope y el suelo son importes legales en `money` y ningún intermedio es un `internal content money` (ADR 003 §3.d.1).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "86.6",
+      "summary": "El precepto dice que «la deducción se prorrateará entre ellos» y a la vez que cada contribuyente la practica «con el porcentaje y el límite establecidos en el párrafo primero de los apartados 1 y 2 [...] según corresponda a cada uno de ellos». Se aplica la lectura congelada: el coeficiente se aplica a las cantidades satisfechas y el límite de 1.600 o 2.800 euros se aplica íntegro en cada declaración. Es la duda D-15 del Planner y queda pendiente del ADR del territorio: si el ADR fija que el límite se prorratea, cambian el caso de 20.000,00 euros al 50 por ciento y la nota 8 del módulo, sin tocar la interfaz.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "86.2",
+      "summary": "La letra d) del apartado 2 exige «un grado igual o superior al 65 %» O «alguno de los grados de dependencia» del Real Decreto 174/2011, y la interfaz congelada solo transporta `disability_level`. Quien tenga reconocida una situación de dependencia sin grado de discapacidad del 65 % no puede expresarse con el contrato actual: el llamador debe entregar el booleano agregado `belongs_to_an_increased_percentage_collective`, que sí lo cubre. No se pierde el supuesto, pero el requisito no se puede reconstruir desde `disability_level` solo; si el Auditor quiere una entrada propia, hace falta recongelado.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_bizkaia_protected_assets_and_rent_deductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 137.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_protected_assets_and_rent_deductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.7
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 6.9
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.9
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.9
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-22 --role coder --base 0d10a0e2",
+      "status": "ok",
+      "duration_seconds": 0.2
+    }
+  ]
+}
