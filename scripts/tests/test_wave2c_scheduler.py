@@ -753,3 +753,36 @@ class GitMergerTest(RealGitTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GeneralRoleTest(unittest.TestCase):
+    """Rol `general`: tarea de mantenimiento P4 sin ticket, con `brief` y contrato por `files_owned`."""
+
+    def test_prompt_lleva_el_brief_y_sus_ficheros(self):
+        task = ws.Task(id="p4-x", role="general", brief="Haz X.", files_owned=["docs/GLOSSARY.md"], state="READY")
+        self.assertEqual(ws.task_problems(task), [])
+        prompt = ws.build_prompt(Path("."), task, Path("/tmp/wt"))
+        self.assertIn("Haz X.", prompt)
+        self.assertIn("docs/GLOSSARY.md", prompt)
+
+    def test_sin_brief_falla(self):
+        with self.assertRaises(RuntimeError):
+            ws.build_prompt(Path("."), ws.Task(id="p4-y", role="general"), None)
+
+    def test_scope_por_files_owned_con_glob(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            def git(*argv):
+                subprocess.run(["git", *argv], cwd=repo, check=True, capture_output=True)
+            git("init", "-q", "-b", "main")
+            git("config", "user.email", "t@example.invalid"); git("config", "user.name", "t")
+            (repo / "a.txt").write_text("a\n"); git("add", "."); git("commit", "-qm", "base")
+            git("switch", "-qc", "p4")
+            (repo / "tests" / "fuzzing").mkdir(parents=True)
+            (repo / "tests" / "fuzzing" / "t.py").write_text("x\n")
+            git("add", "."); git("commit", "-qm", "ok")
+            merger = ws.GitMerger(repo, pool=None, log=lambda _m: None)
+            task = ws.Task(id="p4-z", role="general", branch="p4", files_owned=["tests/fuzzing/**"])
+            self.assertEqual(merger.general_scope(repo, task, "main"), "")
+            (repo / "a.txt").write_text("b\n"); git("commit", "-qam", "fuera")
+            self.assertIn("a.txt", merger.general_scope(repo, task, "main"))

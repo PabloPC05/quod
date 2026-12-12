@@ -46,6 +46,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import copy
+import fnmatch
 import json
 import os
 import re
@@ -75,8 +76,8 @@ ESCALATION_DIR = rq.TARGET_DIR / "wave2c_escalations"
 FUZZ_DIR = rq.TARGET_DIR / "wave2c_fuzz"
 
 STAGGER_SEC = 4.0
-TASK_TIMEOUT_SEC = 900.0
-IDLE_TIMEOUT_SEC = 240.0
+TASK_TIMEOUT_SEC = 1800.0
+IDLE_TIMEOUT_SEC = 300.0
 MAX_RETRIES = 2
 TICK_SEC = 1.0
 POLL_SEC = 10.0
@@ -93,7 +94,7 @@ POOL_MODES = ("project", "t3-worktree")
 CLEAN_KEEP = ("_build", "_target/nix-bin", ".direnv", "result")
 
 KINDS = ("agent", "cross_check", "mechanical")
-ROLES = ("planner", "coder", "oracle", "auditor", "fuzz", "rebase")
+ROLES = ("planner", "coder", "oracle", "auditor", "fuzz", "rebase", "general")
 PHASES = ("F0", "F1", "F2", "F3", "P4")
 STATES = (
     "BLOCKED",
@@ -178,6 +179,7 @@ class Task:
     seq: int = 0
     approved: bool = False
     oracle_branch: str = ""  # solo `cross_check`: la rama del Oracle a cruzar con `branch`
+    brief: str = ""  # solo rol `general`: el encargo, sin ticket del backlog (P4 de mantenimiento)
     feedback: str = ""
     not_before: float = 0.0
     rate_limit_hits: int = 0
@@ -785,6 +787,17 @@ def build_prompt(root: Path, task: Task, worktree: Path | None) -> str:
     """
     if task.rebase_only or task.role == "rebase":
         return rebase_prompt(task, worktree or root)
+    if task.role == "general":
+        if not task.brief.strip():
+            raise RuntimeError("una tarea `general` necesita `brief`")
+        prompt = (
+            f"# {task.id} — tarea de mantenimiento de quod\n\n"
+            "Lee antes `AGENTS.md` (=CLAUDE.md). Respeta sus principios innegociables.\n\n"
+            f"## Encargo\n\n{task.brief}\n" + task_footer(task, worktree)
+        )
+        if task.feedback:
+            prompt += "\n## Reintento: lo que falló en la verificación\n\n" + task.feedback
+        return prompt
     if task.role == "planner":
         if task.ccaa not in known_ccaa():
             raise RuntimeError(
@@ -1016,6 +1029,11 @@ class GitMerger:
             return MergeResult("rebase_failed", "; ".join(errors), failed=failed)
 
         # 2. verify-scope de cada rol, siempre con `--base` (HANDOFF §4.9).
+        if first.role == "general":
+            problem = self.general_scope(cwd, first, target)
+            if problem:
+                return MergeResult("verify_failed", problem, feedback={first.id: problem})
+            return self._single(unit, cwd, target, old, None)
         try:
             ticket = self._ticket(cwd, unit) if first.role != "planner" else None
         except RuntimeError as error:
@@ -1039,6 +1057,19 @@ class GitMerger:
             task = first
             return MergeResult("verify_failed", scope_errors[task.role], feedback={task.id: scope_errors[task.role]})
         return self._single(unit, cwd, target, old, ticket)
+
+    def general_scope(self, cwd: Path, task: Task, target: str) -> str:
+        """Contrato de una tarea `general`: solo sus `files_owned` (admiten `dir/**`)."""
+        changed = self.git(cwd, "diff", "--name-only", f"{target}...{task.branch}")
+        if changed.returncode != 0:
+            return f"no se pudo calcular el diff de `{task.branch}`: {one_line(changed.output)}"
+        outside = [
+            path for path in changed.stdout.split()
+            if not any(fnmatch.fnmatch(path, pattern) for pattern in task.files_owned)
+        ]
+        if outside:
+            return "fuera de files_owned: " + ", ".join(outside[:8])
+        return ""
 
     def _ticket(self, cwd: Path, unit: MergeUnit) -> rq.Ticket:
         raw, backlog = find_ticket(cwd, unit.tasks[0].ticket)
@@ -1176,7 +1207,7 @@ class GitMerger:
                     "merged", f"post-merge `{' '.join(step)}` falló: {one_line(result.output)}",
                     merged_sha=new,
                 )
-        label = ", ".join(task.ticket or task.ccaa for task in unit.tasks[:1])
+        label = ", ".join(task.ticket or task.ccaa or task.id for task in unit.tasks[:1])
         if self.commit_all(cwd, f"integra {label} (merge_worker de la Oleada 2C)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"):
             after = self.head(cwd)
             ok, error = self.advance_target(target, after, new)
