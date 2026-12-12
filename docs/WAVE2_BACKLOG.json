@@ -23808,6 +23808,146 @@
       "catala_metadata": "declaration scope LaRiojaSmallMunicipalityHomeDeduction:\n  # Art. 32.2 de la Ley 10/2017: «Los contribuyentes con residencia habitual, a efectos\n  # fiscales, en la Comunidad Autónoma de La Rioja que hubieran adquirido, rehabilitado o\n  # iniciado la construcción de su vivienda habitual a partir del 1 de enero de 2017 en los\n  # pequeños municipios que se detallan en el anexo I de esta ley podrán deducir el 5 % de las\n  # cantidades satisfechas para ello en el presente ejercicio, con el límite máximo de 452 euros\n  # por declaración. La base máxima de esta deducción será de 9.040 euros».\n  # Cantidades satisfechas en el ejercicio, ya atribuidas y no subvencionadas. Los requisitos de\n  # residencia, municipio del anexo I, fecha de adquisición, concepto de vivienda habitual y\n  # aumento del patrimonio comprobado son hechos del llamador.\n  input amounts_satisfied content money\n  internal maximum_base content money\n  internal deduction_base content money\n  output small_municipality_home_deduction content money",
       "catala_metadata_sha256": "e7798ab82d35250896233a2b05154256c5eed8a6c96090ce088af016197ddeaf",
       "scope_count": 1
+    },
+    {
+      "id": "W2-IB-05",
+      "module_name": "BalearicIslands_landlord_and_occupied_home_deductions",
+      "title": "Deducciones del arrendador de vivienda permanente y por gastos de vivienda ocupada ilegalmente o con lanzamiento suspendido",
+      "articles": [
+        "Illes Balears 4 quater",
+        "Illes Balears 4 sexties"
+      ],
+      "source_lines": {
+        "arrendador": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:424-457",
+        "vivienda_ocupada": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md:482-503"
+      },
+      "scopes": [
+        "BalearicIslandsLandlordInsurancePremiumDeduction",
+        "BalearicIslandsLandlordExpensesDeduction",
+        "BalearicIslandsLeaseRenewalDeduction",
+        "BalearicIslandsIllegallyOccupiedHomeDeduction"
+      ],
+      "boundary_thresholds": [
+        "$440.00",
+        "$1,500.00",
+        "$1,800.00",
+        "$800.00",
+        "$2,000.00",
+        "$500.00",
+        "$52,800.00",
+        "$84,480.00",
+        "$33,000.00",
+        "75 %",
+        "50 %",
+        "40 %",
+        "15 euros mensuales por metro cuadrado",
+        "dos ejercicios",
+        "seis meses",
+        "un año",
+        "365 días"
+      ],
+      "threshold_articles": {
+        "$440.00": "art. 4 quater.1: «con un máximo de 440 euros anuales»",
+        "$1,500.00": "art. 4 quater.2: «con un máximo de 1.500 euros»",
+        "$1,800.00": "art. 4 quater.2, párrafo final: «se tiene que incrementar hasta los 1.800 euros» cuando se arrienda a la Administración autonómica",
+        "$800.00": "art. 4 quater.3: «con un máximo anual de 800 euros o la parte proporcional correspondiente al periodo impositivo por vivienda»",
+        "$2,000.00": "art. 4 quater.3: «y de 2.000 euros por contribuyente»",
+        "$500.00": "art. 4 sexties.1: «con el límite de 500 euros»; el Manual de la AEAT precisa que es «500 euros por declaración»",
+        "$52,800.00": "art. 4 quater.4: límite de renta de 52.800 euros en tributación individual; art. 4 sexties.3: 52.800 en conjunta",
+        "$84,480.00": "art. 4 quater.4: límite de renta de 84.480 euros en tributación conjunta",
+        "$33,000.00": "art. 4 sexties.3: «33.000 euros en el caso de tributación individual»",
+        "75 %": "art. 4 quater.1: porcentaje de las primas de seguros",
+        "50 %": "art. 4 quater.2 y 4 quater.3: porcentaje de los gastos y del rendimiento neto",
+        "40 %": "art. 4 sexties.1: porcentaje de los gastos de la vivienda ocupada",
+        "15 euros mensuales por metro cuadrado": "art. 4 quater.2.b): «la renta del arrendamiento para cada arrendatario no sea superior a 15 euros mensuales por metro cuadrado de superficie útil»",
+        "dos ejercicios": "art. 4 quater.2.a): la vivienda no puede haberse arrendado en los dos ejercicios anteriores",
+        "seis meses": "art. 4 quater.3: nuevos arrendamientos antes del transcurso de seis meses desde la finalización del anterior",
+        "un año": "art. 4 quater.1.a) y 4 quater.2: duración inicial del contrato igual o superior a un año",
+        "365 días": "art. 4 quater.3: la «parte proporcional correspondiente al periodo impositivo» del tope de 800 euros (art. 5.1 del Código Civil, ADR 003 §2.1)"
+      },
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor"
+      ],
+      "zero_divisor_fields": [
+        "period_days"
+      ],
+      "produces": [
+        {
+          "scope": "BalearicIslandsLandlordInsurancePremiumDeduction",
+          "name": "landlord_insurance_premium_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsLandlordExpensesDeduction",
+          "name": "landlord_expenses_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsLeaseRenewalDeduction",
+          "name": "lease_renewal_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BalearicIslandsIllegallyOccupiedHomeDeduction",
+          "name": "illegally_occupied_home_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [
+        {
+          "scope": "BalearicIslandsLandlordInsurancePremiumDeduction",
+          "name": "general_tax_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "general_taxable_base"
+        },
+        {
+          "scope": "BalearicIslandsLandlordInsurancePremiumDeduction",
+          "name": "savings_tax_base",
+          "type": "money",
+          "from": "W1-14",
+          "from_scope": "TaxableBases",
+          "from_name": "savings_taxable_base"
+        },
+        {
+          "scope": "BalearicIslandsLeaseRenewalDeduction",
+          "name": "net_rental_income",
+          "type": "money",
+          "from": "W1-04",
+          "from_scope": "NetRealEstateIncome",
+          "from_name": "net_real_estate_income",
+          "status": "pending",
+          "note": "Rendimiento neto del capital inmobiliario del art. 23 LIRPF (W1-04); en la tanda paralela entra como dato del llamador."
+        }
+      ],
+      "rounding_notes": [
+        "Art. 4 quater.1 y .2: el porcentaje y los topes (440, 1.500 y 1.800 euros) se componen en `decimal` y se convierten a `money` una sola vez (ADR 003 §3.d.1).",
+        "Art. 4 quater.3: el 50 % del rendimiento neto se multiplica por la parte proporcional del periodo —`decimal` del cociente de `period_days` entre 365— y por el tope por vivienda o el de 2.000 euros por contribuyente, en una sola cadena; el cociente se protege con `Integer.max of 1, period_days`.",
+        "Art. 4 sexties: el 40 % y el tope de 500 euros por declaración se arrastran en `decimal` y se convierten a `money` una sola vez.",
+        "Toda deducción se acota en `$0` (ADR 003 §4.1): un gasto o un rendimiento negativo del llamador no puede producir una deducción negativa."
+      ],
+      "notes": [
+        "Art. 4 quater.1: 75 % de las primas de seguros que cubran el impago de rentas, con un máximo de 440 euros anuales, compatible con la del apartado 2.",
+        "Art. 4 quater.2: 50 % de los gastos de seguros de daños, conservación y reparación, comunidad, tributos, formalización y certificados de eficiencia energética, con un máximo de 1.500 euros y de 1.800 si se arrienda a la Administración autonómica o a su sector público instrumental; aplicable por una sola vez y con los requisitos adicionales de las letras a) a c). El Manual de la AEAT («... Primas de seguros», https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/arrendamiento-bienes-inmuebles-primas-seguros.html, y «... Otros gastos», https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/arrendamiento-bienes-inmuebles-otros-gastos.html) confirma los dos importes y explica que «el límite de 1.500 euros anuales» es del ejercicio, no por vivienda: «Para la aplicación del límite incrementado, en caso de que el contribuyente arriende más de una vivienda resulta suficiente con que cumpla el requisito respecto de una de tales viviendas».",
+        "Art. 4 quater.3: 50 % del rendimiento neto, con un máximo de 800 euros o la parte proporcional por vivienda y de 2.000 euros por contribuyente, «aplicable por una sola vez» y «con carácter compatible con la deducción del apartado 1 e incompatible con la deducción del apartado 2». La incompatibilidad con el apartado 2 se declara en `incompatibilities` del fragmento: la elección es del contribuyente (ADR 004 §2).",
+        "Art. 4 quater.4, añadido por la disposición final 67.3 de la Ley 4/2026: las tres deducciones exigen «el arrendamiento de la totalidad de la vivienda en un único contrato» y que «la base imponible total del contribuyente no supere el importe de 84.480 euros en el caso de tributación conjunta y de 52.800 euros en el caso de tributación individual». El Manual de la AEAT, actualizado a 17/marzo/2026, ya publica estas dos cifras.",
+        "Art. 4 sexties: 40 % de los gastos de la vivienda ocupada ilegalmente o con lanzamiento suspendido, con el límite de 500 euros. El Manual de la AEAT (https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/compensar-gastos-derivados-vivienda-ocupada-ilegalmente.html) lo concreta: «Se establece un límite máximo de la deducción de 500 euros por declaración» y «Los gastos anteriores serán deducibles por los importes proporcionales al tiempo que haya estado el inmueble ocupado ilegalmente o durante la suspensión del lanzamiento»: el tope es de la declaración y la parte proporcional la entrega el llamador.",
+        "El art. 4 sexties.1 exige, en el caso de suspensión del lanzamiento, que el arrendador «tenga derecho a deducir ... la deuda del arrendatario en concepto de saldo de dudoso cobro»: hecho acreditado del llamador."
+      ],
+      "ccaa": "illes_balears",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "batch": "W2-A",
+      "depends_on": [],
+      "catala_metadata": "declaration scope BalearicIslandsLandlordInsurancePremiumDeduction:\n  # Art. 4 quater.1: «el 75 % de los gastos satisfechos ... en concepto de primas de seguros\n  # que cubran total o parcialmente el impago de las rentas ..., con un máximo de 440 euros\n  # anuales».\n  input insurance_premiums_paid content money\n  # Art. 4 quater.1, letras a) a c): contrato inicial de un año o más, fianza depositada en el\n  # Instituto Balear de la Vivienda y rendimiento declarado como capital inmobiliario.\n  input requirements_met content boolean\n  # Art. 4 quater.4: «la base imponible total del contribuyente no supere el importe de 84.480\n  # euros en el caso de tributación conjunta y de 52.800 euros en el caso de tributación\n  # individual».\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal deductible_expenses content decimal\n  output landlord_insurance_premium_deduction content money\n\ndeclaration scope BalearicIslandsLandlordExpensesDeduction:\n  # Art. 4 quater.2: «el 50 % de los gastos satisfechos ... en concepto de primas de seguros de\n  # daños, de gastos de conservación y reparación y, si procede, del resto de gastos inherentes\n  # a la comunidad de propietarios, de gastos tributarios, de gastos vinculados a la\n  # formalización de los contratos de arrendamiento y de gastos para obtener certificados de\n  # eficiencia energética ..., con un máximo de 1.500 euros» y de 1.800 cuando se arrienda a la\n  # Administración de la comunidad autónoma o a su sector público instrumental.\n  input expenses_paid content money\n  input rented_to_public_administration content boolean\n  # Art. 4 quater.2, letras a) a c): vivienda no arrendada en los dos ejercicios anteriores,\n  # renta no superior a 15 euros mensuales por metro cuadrado de superficie útil y gastos\n  # satisfechos en el mismo periodo impositivo.\n  input requirements_met content boolean\n  # Art. 4 quater.4: límite de renta común a los tres apartados.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal deductible_expenses content decimal\n  output landlord_expenses_deduction content money\n\ndeclaration scope BalearicIslandsLeaseRenewalDeduction:\n  # Art. 4 quater.3: «equivalente al 50 % del rendimiento neto, con un máximo anual de 800\n  # euros o la parte proporcional correspondiente al periodo impositivo por vivienda y de 2.000\n  # euros por contribuyente», en los casos de renovación temporal de arrendamientos o de\n  # nuevos arrendamientos antes de seis meses desde la finalización del anterior sin\n  # incremento de renta superior al índice de referencia.\n  input net_rental_income content money\n  # Días del periodo impositivo del contribuyente, para la «parte proporcional» del tope de 800\n  # euros (art. 4 quater.3 y art. 5.1 del Código Civil: 365 días).\n  input period_days content integer\n  input requirements_met content boolean\n  # Art. 4 quater.4: límite de renta común a los tres apartados.\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal per_dwelling_cap content decimal\n  internal deductible_income content decimal\n  output lease_renewal_deduction content money\n\ndeclaration scope BalearicIslandsIllegallyOccupiedHomeDeduction:\n  # Art. 4 sexties.1: «una deducción del 40%, con el límite de 500 euros, de los gastos\n  # satisfechos por el contribuyente propietario de un inmueble ocupado ilegalmente o sobre el\n  # que se haya suspendido el lanzamiento».\n  # Art. 4 sexties.2: IBI, tasa de residuos sólidos urbanos, suministros, gastos ordinarios de\n  # comunidad, conservación y mantenimiento y gastos de procedimientos judiciales de\n  # recuperación de la posesión; el llamador entrega la parte proporcional al tiempo en que el\n  # inmueble estuvo en esa situación (Manual de la AEAT, «gastos ... por los importes\n  # proporcionales al tiempo»).\n  input deductible_expenses content money\n  # Art. 4 sexties.3: «la base imponible total del contribuyente no puede superar el importe de\n  # 33.000 euros en el caso de tributación individual, ni el importe de 52.800 euros en el caso\n  # de tributación conjunta».\n  input general_tax_base content money\n  input savings_tax_base content money\n  input filing_mode content Fiscal_types.FilingMode\n  internal income_limit_met content boolean\n  internal deductible_expenses_share content decimal\n  output illegally_occupied_home_deduction content money\n",
+      "catala_metadata_sha256": "2d09fa4edcb1e34ef0fb63298ac4a96cdf9d8b5a0a957269b9454ccb8222afec",
+      "scope_count": 4,
+      "module_header": "> Module BalearicIslands_landlord_and_occupied_home_deductions\n> Using Fiscal_types",
+      "target_file": "src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions_oracle.catala_en.md"
     }
   ]
 }
