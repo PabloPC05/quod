@@ -23948,6 +23948,63 @@
       "target_file": "src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
       "test_file": "src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
       "oracle_test_file": "src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-BI-09",
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "Bizkaia_capital_gains",
+      "title": "Ganancias y pérdidas patrimoniales: norma general y transmisiones onerosas y lucrativas (arts. 44, 45 y 46)",
+      "articles": [
+        "Bizkaia 44",
+        "Bizkaia 45",
+        "Bizkaia 46"
+      ],
+      "source_lines": {
+        "importe_44": "sources/ccaa/2026/bizkaia/NF-13-2013.md:1263-1271",
+        "onerosa_45": "sources/ccaa/2026/bizkaia/NF-13-2013.md:1273-1291",
+        "lucrativa_46": "sources/ccaa/2026/bizkaia/NF-13-2013.md:1293-1299"
+      },
+      "scopes": [
+        "BizkaiaCapitalGainOrLoss"
+      ],
+      "boundary_thresholds": [],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_capital_gains.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_capital_gains.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_capital_gains_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "BizkaiaCapitalGainOrLoss",
+          "name": "capital_gain_or_loss",
+          "type": "money"
+        },
+        {
+          "scope": "BizkaiaCapitalGainOrLoss",
+          "name": "transmission_value",
+          "type": "money"
+        },
+        {
+          "scope": "BizkaiaCapitalGainOrLoss",
+          "name": "acquisition_value",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "notes": [
+        "Art. 45.2 actualiza los importes con «los coeficientes que se aprueben reglamentariamente»: el Decreto Foral que los aprueba para 2026 no está fijado en sources/ y entra como coeficiente del llamador (duda D-7). Los coeficientes se aplican por año de satisfacción y por año de la amortización.",
+        "La ganancia o pérdida conserva el signo (ADR 003 §4.1): una pérdida patrimonial no se acota en $0 porque el art. 43 y el art. 65 la compensan después.",
+        "Art. 45.1: se computa «en todo caso, la amortización mínima»; el importe de la amortización es un dato del llamador porque la tabla de coeficientes del Impuesto sobre Sociedades no está fijada en sources/."
+      ],
+      "ccaa": "bizkaia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "fixed_amounts": [],
+      "catala_metadata": "declaration scope BizkaiaCapitalGainOrLoss:\n  # Art. 44.1.a) y art. 45: importe real de adquisición y de transmisión, gastos y tributos\n  # inherentes (excluidos los intereses) y amortizaciones, computando la amortización mínima.\n  input real_acquisition_amount content money\n  input acquisition_expenses_and_taxes content money\n  input improvements_and_investments content money\n  input accumulated_depreciation content money\n  input real_transmission_amount content money\n  input transmission_expenses_and_taxes content money\n  input normal_market_value content money\n  # Art. 45.2: coeficientes de actualización aprobados reglamentariamente, por año.\n  input updating_coefficient_for_acquisition content decimal\n  input updating_coefficient_for_depreciation content decimal\n  # Art. 46: los valores de las transmisiones lucrativas son los del Impuesto sobre Sucesiones\n  # y Donaciones, que el llamador aporta ya calculados.\n  input lucrative_acquisition_value content money\n  output acquisition_value content money\n  output transmission_value content money\n  output capital_gain_or_loss content money",
+      "catala_metadata_sha256": "994dcaf9f14b1a0f75c7b7d22d374fed86fa95ce3c78fb665263e0c24f1c0de2",
+      "module_header": "> Module Bizkaia_capital_gains\n> Using Fiscal_types"
     }
   ]
 }
