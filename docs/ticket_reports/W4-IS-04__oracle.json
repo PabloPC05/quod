@@ -57,8 +57,8 @@
     },
     {
       "article": "17.5",
-      "summary": "La diferencia del art. 17.5 se espera con signo: $150,000.00 − $100,000.00 = $50,000.00, $0.00 con valores iguales y −$0.01 y −$20,000.00 cuando el valor de mercado es inferior al fiscal. El texto integra «la diferencia», no una deducción, así que el suelo $0 de ADR 003 §4.1 no la alcanza.",
-      "adr": "003"
+      "summary": "La diferencia del art. 17.5 se espera con signo: $150,000.00 − $100,000.00 = $50,000.00, $0.00 con valores iguales y −$0.01 y −$20,000.00 cuando el valor de mercado es inferior al fiscal. El texto integra «la diferencia», no una deducción, así que el suelo $0 de ADR 003 §4.1 no la alcanza (ADR 025 §1.6 lo cierra expresamente, en contraste con el «exceso» del art. 17.6, que sí se acota en $0.00).",
+      "adr": "025"
     },
     {
       "article": "17.6",
@@ -77,13 +77,33 @@
     },
     {
       "article": "18.3",
-      "summary": "La obligación de documentar y el contenido simplificado son dos preguntas distintas del precepto: el párrafo primero impone la documentación, el cuarto la declara no exigible en sus cuatro supuestos, y el segundo y el tercero solo cambian el contenido. Los quince escenarios del apartado aseveran siempre simplified_documentation_required (párrafo segundo con las cinco exclusiones del tercero) y aseveran specific_documentation_required en los trece en que las dos lecturas del nombre coinciden: cuando no hay documentación que mantener y cuando la hay sin contenido simplificado.",
-      "adr": null
+      "summary": "La obligación de documentar y el contenido simplificado son dos preguntas distintas del precepto, y ADR 025 §1.1 fija qué salida recoge cada una: specific_documentation_required es la exigibilidad de la documentación del párrafo primero —la que el precepto llama «la documentación específica»— y vale verdadero también cuando el contenido exigido es el simplificado; simplified_documentation_required es el contenido del párrafo segundo con las cinco exclusiones del tercero. El art. 18.3 tiene tres estados y no dos: supuesto del párrafo cuarto → las dos falsas; exigible con el contenido del párrafo segundo → las dos verdaderas; exigible con el contenido general → específica verdadera y simplificada falsa. Los quince escenarios del apartado aseveran por tanto las dos salidas, y los trece que ya lo hacían no cambian de valor.",
+      "adr": "025"
     },
     {
       "article": "18.3",
-      "summary": "En los dos escenarios en que la documentación es exigible CON contenido simplificado ($44,999,999.99 de cifra de negocios y $250,000.01 de contraprestación) NO se asevera specific_documentation_required: el párrafo primero dice que la documentación se debe, pero el texto no decide si esa salida nombra la obligación o la documentación no simplificada. Aseverar una de las dos lecturas sería aseverar algo que la ley no fija, así que el valor esperado se deja fuera del test y la duda se escala al ADR con needs_adr (ver open_doubts).",
-      "adr": null
+      "summary": "Los dos escenarios en que la documentación es exigible CON contenido simplificado —$44,999,999.99 de cifra de negocios y $250,000.01 de contraprestación— aseveran specific_documentation_required = verdadero, como ordena ADR 025 §1.1: el párrafo segundo no exime de documentar («Dicha documentación tendrá un contenido simplificado»: la misma documentación con menos contenido), y el único párrafo que la declara no exigible es el cuarto; el tercero solo niega el contenido simplificado. Son las dos aserciones que la entrega anterior había retirado para no aseverar una lectura no determinada, y que este reintento repone: todas se deducen del texto, no de una ejecución.",
+      "adr": "025"
+    },
+    {
+      "article": "18.3",
+      "adr": "025",
+      "summary": "La cifra de negocios de los 45 millones es la de «las personas o entidades vinculadas» que documentan: la del declarante y, si integra un grupo, la consolidada que aporte el llamador (ADR 025 §1.2). Qué cifra se toma con grupo lo difiere el precepto al reglamento (RIS, que no está en sources/, ADR 011 §9), así que no cambia ninguna cifra del módulo: los quince escenarios leen la cifra de la entidad que documenta ($10,000,000.00, $44,999,999.99, $45,000,000.00, $45,000,000.01 y $50,000,000.00)."
+    },
+    {
+      "article": "18.6",
+      "adr": "025",
+      "summary": "Los dos requisitos cualitativos del art. 18.6 —«los medios materiales y humanos adecuados para el desarrollo de la actividad» de la letra a) y los criterios «por escrito» de la letra c) 1.º— son precondiciones del llamador (ADR 003 §4.4 y ADR 025 §1.3): quien invoca el scope afirma que concurren, y no se convierten en entradas porque no son importes ni cambian ninguna cifra. El último párrafo (el incumplimiento del número 2.º respecto de un socio no impide aplicar el apartado a los restantes) no necesita campo: el scope ya es de un socio y el llamador lo invoca una vez por socio. La salida publica los tres requisitos cuantitativos: 0,80 de ingresos profesionales > 0,75; 0,80 de retribuciones ≥ 0,75 del resultado previo; y $50,000.00 ≥ 1,5 × $30,000.00 = $45,000.00 o, sin asalariados análogos, ≥ 5 × $7,200.00 = $36,000.00."
+    },
+    {
+      "article": "17.6 y 17.10",
+      "adr": "025",
+      "summary": "El scope modela el párrafo primero del art. 17.6 con la exclusión del art. 17.10 (ADR 025 §1.4); la distribución de beneficios del art. 17.7 y la prima de emisión del párrafo segundo del 17.6 quedan fuera porque ningún hecho de la interfaz los distingue de la reducción de aportaciones. Los escenarios con el booleano en falso esperan $0.00 aunque el valor de mercado supere al fiscal en $50,000.00: es la lectura del 17.10 («no determinará para los socios rentas, positivas o negativas»), no un suelo, y por eso el caso afirma la ausencia de renta y no una diferencia negativa."
+    },
+    {
+      "article": "16.1",
+      "adr": "025",
+      "summary": "net_financial_expenses llega ya depurado de los gastos no deducibles de las letras g) y h) del art. 15 y del art. 15 bis, como exige la definición del apartado (ADR 025 §1.7): el llamador los resta en el módulo del art. 15 y volver a minorarlos aquí sería una doble reducción del mismo importe. Nada cambia en la interfaz ni en ninguna cifra de los catorce escenarios del art. 16."
     },
     {
       "article": "18.3",
@@ -112,8 +132,8 @@
     },
     {
       "article": "18.11",
-      "summary": "Convenio de signo: el valor convenido es lo que la entidad paga al socio, así que convenido por encima de mercado es diferencia a favor del socio (letra a) y por debajo es diferencia a favor de la entidad (letra b). Con un 25 por ciento de participación, el tramo del porcentaje de una diferencia de $50,000.00 es $12,500.00 y el resto $37,500.00.",
-      "adr": null
+      "summary": "Convenio de signo: el valor convenido es lo que la entidad paga al socio, así que convenido por encima de mercado es diferencia a favor del socio (letra a) y por debajo es diferencia a favor de la entidad (letra b). Con un 25 por ciento de participación, el tramo del porcentaje de una diferencia de $50,000.00 es $12,500.00 y el resto $37,500.00. ADR 025 §1.5 lo fija como convenio de interfaz de la spec —y no como lectura del precepto, que es simétrico—, porque sin él el signo de los cuatro importes de salida es indeterminado; la operación se lee desde la entidad que declara.",
+      "adr": "025"
     },
     {
       "article": "18.11.a)",
@@ -132,55 +152,19 @@
     },
     {
       "article": "Puerta de entrega",
-      "summary": "clerk typecheck del proyecto entero en verde (salida 0, «Typechecking successful!», ningún diagnóstico sobre este fichero) y no clerk test, porque el ticket corre en paralelo al Coder sobre un esqueleto sin lógica. En el worktree, con el esqueleto, el fichero typechequea y además se ejecuta: los 65 escenarios fallan con «no applicable rule to define this variable» (el esqueleto no define salidas), que es la prueba de que los 65 casos existen y se interpretan como tests.",
+      "summary": "clerk typecheck del proyecto entero en verde (salida 0, «Typechecking successful!» y ningún diagnóstico sobre este fichero), que es la puerta del rol: prueba que los 65 tests encajan con la catala-metadata congelada. No se ejecuta clerk test como criterio de entrega porque el ticket corre en paralelo al Coder sobre un esqueleto sin lógica y las aserciones fallarían por construcción; el cruce contra la implementación lo hace la auditoría streaming al unir las dos ramas.",
       "adr": null
     },
     {
-      "article": "Reintento tras la verificación ciega",
-      "summary": "La verificación informó de fallos en la línea 695 del fichero anterior. Recalculados a mano los dos casos implicados desde el BOE (44.999.999,99 y 250.000,01 de contraprestación), el error no estaba en la cuenta: estaba en aseverar una salida cuyo significado la spec no define. Se han quitado esas dos aserciones y se ha escalado el significado de specific_documentation_required con needs_adr; el resto de los 65 valores se mantiene sin cambios porque sale del texto. El resto de la cifra de fallos de la verificación (38 de 65) no se reproduce en este checkout: ver la entrada del cruce diagnóstico en checks_run.",
-      "adr": null
+      "article": "Reintento tras ADR 025",
+      "adr": "025",
+      "summary": "Esta entrega repone las dos aserciones de specific_documentation_required que la anterior había retirado ($44,999,999.99 de cifra de negocios y $250,000.01 de contraprestación, las dos con valor verdadero, ADR 025 §1.1) y cierra las siete dudas del cierre anterior con las lecturas del ADR: no cambia ningún otro valor esperado porque ninguno dependía de las seis dudas restantes. Los 65 escenarios se recalculan desde el BOE con las mismas entradas y las mismas cuentas."
     }
   ],
   "open_doubts": [
     {
-      "article": "18.3",
-      "summary": "El significado de specific_documentation_required no lo fija el texto legal ni la spec congelada. El párrafo primero impone mantener «la documentación específica» y el cuarto la declara no exigible en cuatro supuestos; el párrafo segundo dice que «dicha documentación tendrá un contenido simplificado» por debajo de 45 millones y el tercero excluye de ese contenido cinco operaciones. De ahí salen dos lecturas de la salida: «la documentación del párrafo primero es exigible» (mi lectura, que da verdadero también cuando el contenido es simplificado) o «es exigible la documentación específica no simplificada» (que la hace mutuamente excluyente con simplified_documentation_required). Las dos coinciden en trece de los quince escenarios y solo divergen en los dos en que la documentación se debe CON contenido simplificado. Como aseverar una de ellas sería aseverar algo que la ley no determina, esos dos escenarios no aseveran la salida (hoy darían valores opuestos según la lectura) y hace falta que un ADR fije el significado para poder añadir la aserción. Cerrarla es una línea por escenario.",
-      "severity": "alta",
-      "needs_adr": true
-    },
-    {
-      "article": "18.3, párrafo segundo",
-      "summary": "El texto refiere el umbral de 45 millones a «las personas o entidades vinculadas cuyo importe neto de la cifra de negocios … sea inferior a 45 millones de euros», no al declarante, y el reglamento concreta después a quién se toma la cifra (art. 18.3 RIS: la entidad o el grupo). La spec recibe un solo net_turnover_amount sin decir de quién es; estos escenarios leen la cifra de la entidad que documenta. Conviene que el contrato del campo lo diga, porque con un grupo el dato puede ser el consolidado.",
-      "severity": "baja",
-      "needs_adr": false
-    },
-    {
-      "article": "18.6",
-      "summary": "La presunción del art. 18.6 exige tres cosas que la spec no recibe y que estos escenarios suponen cumplidas: los «medios materiales y humanos adecuados» de la letra a, los criterios de reparto «por escrito» con la contribución de cada socio (letra c) 1.º) y la aplicación socio a socio del último párrafo, según el cual incumplir el número 2.º con un socio-profesional no impide aplicar el apartado a los restantes. Ninguna es un importe, así que no cambian las cifras de los dieciséis escenarios, pero sin ellas la presunción no se aplicaría en la realidad; el contrato debería declararlas como hechos del llamador.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "17.7",
-      "summary": "La spec comenta el scope LisCapitalReductionIncome como «art. 17.6, 17.7 y 17.10» pero su única entrada de hecho es capital_reduction_returns_contributions, de modo que la distribución de beneficios del art. 17.7 («se integrará en la base imponible de los socios el valor de mercado de los elementos recibidos») y la prima de emisión del párrafo segundo del art. 17.6 no son expresables. Los escenarios esperan $0.00 cuando el booleano es falso, que es la lectura del art. 17.10; si el módulo devuelve el valor de mercado para ese caso, la culpa es de la spec y hace falta ampliarla, no de los tests.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "18.11",
-      "summary": "El texto habla de la diferencia «a favor del socio o partícipe» y «a favor de la entidad» sin fijar convenio de signo, y la spec no recibe la dirección del flujo (quién paga a quién), solo agreed_value y market_value. Los tests adoptan que el valor convenido es lo que la entidad paga al socio. Si el módulo adopta el convenio contrario, los siete escenarios del art. 18.11 se invertirían simétricamente; conviene que una nota del ADR 011 lo fije.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "17.5",
-      "summary": "El suelo $0 de ADR 003 §4.1 está escrito para deducciones e importes que la ley no permite negativos, y los tests esperan la diferencia del art. 17.5 con signo (−$0.01 y −$20,000.00). Si el módulo aplica el suelo por defecto a toda salida money, esos dos casos fallan y el ADR debe decir expresamente si una integración en la base imponible puede ser negativa. No hay contradicción con el BOE: la duda es de convención.",
-      "severity": "media",
-      "needs_adr": false
-    },
-    {
-      "article": "16.1",
-      "summary": "El art. 16.1 define los gastos financieros netos excluyendo «aquellos gastos no deducibles a que se refieren las letras g) y h) del artículo 15 y el artículo 15 bis de esta ley», y la entrada net_financial_expenses no distingue si el llamador ya aplicó esa exclusión. Los tests suponen que el dato llega ya depurado, porque el art. 15 está modelado en otro módulo de la oleada (W4-IS-03); el contrato debería decirlo al lado del campo.",
+      "article": "18.3 y metadata del ticket",
+      "summary": "ADR 025 §1.8 declara la catala-metadata de W4-IS-04 recongelada de 206f9c2e… a 637171cf… con los comentarios que fijan el contrato (el significado de las dos salidas del art. 18.3, §1.1), pero en main el texto congelado de docs/wave4_backlog/sociedades.json sigue siendo el de 206f9c2e… y planner_freeze sigue en 64dcccf7… en vez del ff91ea38… que el commit del ADR anuncia: la recongelación no está materializada en el fragmento. No afecta a ningún puerto ni a ningún valor de estos tests —por eso el fichero tipa— pero mientras no se corrija, el comentario que debía impedir que la duda del significado vuelva a nacer no está en la metadata que leen Coder y Oracle, y el SHA del fragmento contradice al ADR.",
       "severity": "baja",
       "needs_adr": false
     }
@@ -189,7 +173,7 @@
     {
       "command": "python3 scripts/check_boundaries.py",
       "status": "ok",
-      "duration_seconds": 2.5
+      "duration_seconds": 0.94
     },
     {
       "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-04 --role oracle",
@@ -197,22 +181,17 @@
       "duration_seconds": null
     },
     {
-      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck' (salida 0 con «Typechecking successful!» y sin ningún diagnóstico sobre este fichero)",
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "cruce diagnóstico con el módulo del Coder, que NO es la puerta de entrega de este rol (AGENTS.md §5.2): en un worktree temporal sobre wave-2c/W4-IS-04/coder (HEAD a539746e) y con el fichero anterior, clerk test --backend interpret daba 63 de 65 en verde; los dos rojos eran exactamente las dos aserciones de specific_documentation_required que este reintento retira (líneas 695 y 796 del fichero anterior). Con el fichero de este commit, 65 de 65.",
+      "command": "grep '^>' src/lis/tests/test_lis_related_party_transactions_oracle.catala_en.md: la única línea que empieza por '>' es la directiva '> Using Lis_related_party_transactions'; grep -c '^#[test]' da 65 y no hay ninguna variante mal escrita (#[Test], ##[test], # [test])",
       "status": "ok",
       "duration_seconds": null
     },
     {
-      "command": "cruce diagnóstico contra el esqueleto de la propia rama (src/lis/2026/lis_related_party_transactions.catala_en.md sin lógica): clerk test --backend interpret da 0 de 65 con «no applicable rule to define this variable» en los 65 escenarios, que es el estado esperado de un ticket que corre en paralelo al Coder y prueba que los 65 casos se interpretan como tests",
-      "status": "ok",
-      "duration_seconds": null
-    },
-    {
-      "command": "cruce diagnóstico en los backends compilados (clerk test --backend c y --backend ocaml) en el worktree temporal: no se pudo completar en esta máquina (el backend c falla al compilar el stdlib de Catala en ese entorno y las dos plazas de compilación estuvieron ocupadas más de 25 minutos por otros agentes). No se reprodujo aquí la cifra de 38 fallos de 65 que informó la verificación ciega; con el intérprete y con el módulo del Coder el fichero da 65 de 65 tras retirar las dos aserciones no determinadas por el texto.",
+      "command": "clerk test --backend interpret (no es la puerta del rol, AGENTS.md §5.2): no se ejecuta contra el esqueleto de la rama porque sin lógica las 65 aserciones fallan por construcción; el cruce con el módulo del Coder lo hace la auditoría streaming al unir las dos ramas",
       "status": "skipped",
       "duration_seconds": null
     }

@@ -4,7 +4,10 @@
 
 Escenarios independientes de los arts. 16, 17 y 18 de la LIS 27/2014, calculados a mano desde el
 texto fijado y la `catala-metadata` congelada (huella
-`206f9c2e7775b169aa21dc5a3f3f6f6ef26867c5d875da6c1deabf669ac43324`). Este fichero prueba el
+`206f9c2e7775b169aa21dc5a3f3f6f6ef26867c5d875da6c1deabf669ac43324`, recongelada por
+`docs/ADR/025-arbitraje-sociedades-is04-is05.md` §1.8 en
+`637171cfdf9377887f937089e8e6e33fcf9c1218c124d8112bcfe3ef5b60a0d4`: ningún puerto cambia, solo
+los comentarios que fijan el contrato). Este fichero prueba el
 contrato de los seis `scopes` con lo que la ley manda, no con la implementación del Coder: si un
 caso falla, el hallazgo es del módulo o de la spec, y se escala con el cierre JSON.
 
@@ -73,7 +76,10 @@ b) Cuando la diferencia fuese a favor de la entidad, la parte de la diferencia q
    euros». ADR 011 §4 cierra la lectura: el máximo de los dos, no la suma. Los dos importes son
    legales y ya están redondeados, de modo que el máximo no añade redondeo (ADR 003 §3.c.2). Se
    prueba el techo del 30 por ciento, el del millón y el caso en que el millón salva un beneficio
-   operativo nulo.
+   operativo nulo. `net_financial_expenses` llega **ya depurado** de los gastos no deducibles de
+   las letras g) y h) del art. 15 y del art. 15 bis, como exige la definición del apartado: el
+   llamador los resta en el módulo del art. 15 y volver a restarlos aquí sería una doble
+   minoración (ADR 025 §1.7).
 2. **Art. 16.1 — el 30 por ciento se redondea una sola vez.** Es un producto único sobre `money`: con
    un beneficio operativo de $3,333,333.33 el 30 por ciento exacto es 999.999,999 y se convierte en
    **$1,000,000.00** al céntimo más próximo, mitad al alza (ADR 003 §3.d).
@@ -101,7 +107,8 @@ b) Cuando la diferencia fuese a favor de la entidad, la parte de la diferencia q
    imponible **la diferencia** entre el valor de mercado de los elementos transmitidos y su valor
    fiscal». No es una deducción, así que el suelo $0 de ADR 003 §4.1 no la alcanza: si el valor de
    mercado es inferior al fiscal, la diferencia negativa se integra (es una pérdida). Se prueba en
-   −$0.01 y en −$20,000.00.
+   −$0.01 y en −$20,000.00. ADR 025 §1.6 lo cierra expresamente y contrasta con el art. 17.6, que
+   integra «el exceso» y por eso sí se acota en $0.00.
 9. **Art. 17.6 — «el exceso» sí tiene suelo.** El texto integra «el exceso del valor de mercado de los
    elementos recibidos sobre el valor fiscal de la participación»: si el valor de mercado no supera al
    fiscal no hay exceso y la renta es $0.00, no un importe negativo.
@@ -117,7 +124,16 @@ b) Cuando la diferencia fuese a favor de la entidad, la parte de la diferencia q
     contenido simplificado» para las entidades pequeñas. Son dos preguntas independientes: si la
     documentación es exigible (párrafo primero y cuarto, con las exenciones del grupo de consolidación
     y de los 250.000 euros) y si su contenido es simplificado (párrafo segundo, con las cinco
-    operaciones que nunca lo admiten).
+    operaciones que nunca lo admiten). ADR 025 §1.1 fija qué salida recoge cada pregunta:
+    `specific_documentation_required` es la exigibilidad de la documentación del párrafo primero
+    —la que el precepto llama «la documentación específica»— y vale **verdadero también cuando el
+    contenido exigido es el simplificado**; es el párrafo cuarto, y solo él, el que la declara no
+    exigible, mientras que el tercero únicamente niega el contenido simplificado. La oposición
+    «específica / simplificada» no está en el texto: el párrafo segundo habla de «un contenido
+    simplificado» de *dicha* documentación. El art. 18.3 tiene tres estados y no dos:
+    (i) supuesto del párrafo cuarto → las dos salidas falsas; (ii) exigible con el contenido del
+    párrafo segundo → las dos verdaderas; (iii) exigible con el contenido general → específica
+    verdadera y simplificada falsa.
 13. **Art. 18.6 — dos cortes estrictos y dos no estrictos.** «más del 75 por ciento de los ingresos»
     (a) es estricto: 0,75 exacto no cumple. «no sea inferior al 75 por ciento del resultado previo» (b)
     no lo es: 0,75 exacto sí cumple. Y en c) 2.º, «no sea inferior a 1,5 veces el salario medio» y «no
@@ -585,6 +601,14 @@ scope Test_Oracle_LIS_W4IS04_17_5_Negative_Difference:
 
 ## 5. Scope `LisCapitalReductionIncome` — arts. 17.6 y 17.10
 
+El `scope` modela el **párrafo primero del art. 17.6 con la exclusión del art. 17.10** (ADR 025
+§1.4): con `capital_reduction_returns_contributions` verdadero integra «el exceso del valor de
+mercado de los elementos recibidos sobre el valor fiscal de la participación» y con falso aplica
+«no determinará para los socios rentas, positivas o negativas». La distribución de beneficios del
+art. 17.7 y la prima de emisión del párrafo segundo del 17.6 quedan **fuera** del `scope`: ningún
+hecho de la interfaz los distingue de la reducción de aportaciones, y el llamador los resuelve donde
+corresponda.
+
 ```catala
 #[test]
 declaration scope Test_Oracle_LIS_W4IS04_17_6_Excess_Of_Market_Value:
@@ -662,33 +686,39 @@ Cifra de negocios de $10,000,000.00 y contraprestación de $1,000,000.00 salvo d
 cosa: por debajo de los 45 millones (contenido simplificado procedente) y por encima de los 250.000
 euros (documentación exigible).
 
-**Qué fija el texto y qué no.** El art. 18.3 contiene dos preguntas distintas. La primera es si la
-documentación es exigible: nace del párrafo primero («deberán mantener a disposición de la
-Administración tributaria … la documentación específica») y solo se levanta en los cuatro supuestos
-del párrafo cuarto, que son los del grupo de consolidación fiscal y los 250.000 euros. La segunda es
-cuál es su contenido: el párrafo segundo dice que «dicha documentación tendrá un contenido
-simplificado» por debajo de 45 millones y el párrafo tercero excluye de ese contenido cinco clases de
-operaciones. La primera pregunta la decide la ley; la segunda también.
+**Qué fija el texto y qué salida recoge cada cosa.** El art. 18.3 contiene dos preguntas distintas.
+La primera es si la documentación es exigible: nace del párrafo primero («deberán mantener a
+disposición de la Administración tributaria … la documentación específica») y solo se levanta en los
+cuatro supuestos del párrafo cuarto, que son los del grupo de consolidación fiscal y los 250.000
+euros. La segunda es cuál es su contenido: el párrafo segundo dice que «dicha documentación tendrá un
+contenido simplificado» por debajo de 45 millones y el párrafo tercero excluye de ese contenido cinco
+clases de operaciones. Las dos preguntas las decide la ley, y ADR 025 §1.1 decide cuál de las dos
+salidas recoge la primera: `specific_documentation_required` es la exigibilidad de la documentación
+del párrafo primero —el objeto que el precepto llama «la documentación específica»— y vale
+**verdadero también cuando el contenido exigido es el simplificado**. No es el complementario de
+`simplified_documentation_required`; el art. 18.3 tiene tres estados:
 
-Lo que el texto **no** decide es cuál de las dos salidas de la spec recoge la primera pregunta:
-`specific_documentation_required` puede leerse como «la documentación del párrafo primero es
-exigible» —mi lectura, que es la que usan los trece escenarios de este apartado en que las dos
-lecturas coinciden— o como «es exigible la documentación específica *no simplificada*», que es la
-lectura que hace las dos salidas mutuamente excluyentes. Las dos lecturas dan el mismo valor en trece
-de los quince escenarios: coinciden cuando no hay documentación que mantener (letra d) y cuando la
-hay sin contenido simplificado (por encima de 45 millones o por una de las cinco operaciones del
-párrafo tercero). Solo divergen en los dos escenarios en que la documentación es exigible **con**
-contenido simplificado —`Turnover_Minus_One_Cent` y `Transactions_250K_Plus_One_Cent`—, y ahí la ley
-fija la obligación pero no el significado de la salida. Como aseverar una de las dos lecturas sería
-aseverar algo que el texto no determina, en esos dos escenarios se asevera solo
-`simplified_documentation_required` (que el párrafo segundo sí fija) y el significado de
-`specific_documentation_required` se escala al ADR con `needs_adr` en el cierre del ticket. En cuanto
-un ADR lo fije, basta añadir una línea a cada uno de los dos escenarios.
+| Situación | `specific_documentation_required` | `simplified_documentation_required` |
+| :--- | :---: | :---: |
+| Un supuesto del párrafo cuarto («no será exigible») | falso | falso |
+| Exigible con el contenido del párrafo segundo | verdadero | verdadero |
+| Exigible con el contenido general (cifra ≥ 45 M € o una de las cinco operaciones del párrafo tercero) | verdadero | falso |
 
-Una precisión sobre el sujeto de la cifra de negocios: el párrafo segundo la refiere a «las personas
-o entidades vinculadas cuyo importe neto de la cifra de negocios … sea inferior a 45 millones de
-euros», no expresamente al declarante. El campo `net_turnover_amount` no distingue de quién es, y
-estos escenarios leen la cifra de la entidad que documenta. Queda anotado como duda de contrato.
+El fundamento está en el texto: el párrafo primero **nombra la obligación**; el párrafo segundo no
+crea otra ni exime de ninguna («**Dicha** documentación tendrá un contenido simplificado»); y el
+único lugar donde la Ley dice que la documentación no se debe es el párrafo cuarto, mientras que el
+tercero no exime de documentar, sino que **niega el contenido simplificado** («En ningún caso, el
+contenido simplificado de la documentación resultará de aplicación»), de modo que una operación
+excluida sigue debiendo la documentación completa. La lectura mutuamente excluyente tendría que
+sostener que la Ley reduce el contenido de algo que no se debe. De ahí que los quince escenarios de
+este apartado aseveren **las dos salidas**: son las dos preguntas del precepto.
+
+Sobre el sujeto de la cifra de negocios: el párrafo segundo la refiere a «las personas o entidades
+vinculadas cuyo importe neto de la cifra de negocios … sea inferior a 45 millones de euros», no
+expresamente al declarante. ADR 025 §1.2 lo cierra: es la cifra de la persona o entidad que
+documenta —el declarante— y, si integra un grupo, la consolidada que el llamador aporte; qué cifra
+se toma con grupo lo difiere el precepto al reglamento (RIS, que no está en `sources/`, ADR 011 §9).
+Estos escenarios leen la cifra de la entidad que documenta.
 
 ### 6.1 La frontera de los 45 millones (contenido simplificado)
 
@@ -699,9 +729,9 @@ declaration scope Test_Oracle_LIS_W4IS04_18_3_Turnover_Minus_One_Cent:
 
 scope Test_Oracle_LIS_W4IS04_18_3_Turnover_Minus_One_Cent:
   # u − 0,01: 44.999.999,99 es «inferior a 45 millones de euros», así que la documentación es
-  # exigible con contenido simplificado. Se asevera el contenido (párrafo segundo) y no la salida de
-  # exigibilidad: el texto fija que la documentación se debe, pero no cuál de las dos lecturas de
-  # specific_documentation_required recoge esa obligación (§6 y duda del cierre con needs_adr).
+  # exigible con el contenido del párrafo segundo: las dos salidas valen verdadero, porque
+  # specific_documentation_required es la exigibilidad del párrafo primero y el párrafo segundo no
+  # exime de documentar, solo reduce el contenido (ADR 025 §1.1).
   definition result.net_turnover_amount equals $44,999,999.99
   definition result.counterparty_transactions_amount equals $1,000,000.00
   definition result.transaction_is_business_transfer equals false
@@ -711,6 +741,7 @@ scope Test_Oracle_LIS_W4IS04_18_3_Turnover_Minus_One_Cent:
   definition result.entity_and_counterparty_in_same_fiscal_group equals false
   definition result.objective_estimation_related_party_transaction equals false
   assertion result.simplified_documentation_required = true
+  assertion result.specific_documentation_required = true
 ```
 
 ```catala
@@ -801,9 +832,9 @@ declaration scope Test_Oracle_LIS_W4IS04_18_3_Transactions_250K_Plus_One_Cent:
 
 scope Test_Oracle_LIS_W4IS04_18_3_Transactions_250K_Plus_One_Cent:
   # u + 0,01: 250.000,01 sí supera el umbral, la exención de la letra d) no se aplica y, con una
-  # cifra de negocios de 10 millones, el contenido exigible es el simplificado. Se asevera el
-  # contenido y no la salida de exigibilidad: la documentación se debe (párrafo primero, sin
-  # exención del cuarto), pero el significado de la salida no lo fija el texto (§6).
+  # cifra de negocios de 10 millones, el contenido exigible es el simplificado. La documentación se
+  # debe por el párrafo primero y su contenido es el del segundo, así que las dos salidas valen
+  # verdadero: el párrafo segundo no exime de documentar (ADR 025 §1.1).
   definition result.net_turnover_amount equals $10,000,000.00
   definition result.counterparty_transactions_amount equals $250,000.01
   definition result.transaction_is_business_transfer equals false
@@ -813,6 +844,7 @@ scope Test_Oracle_LIS_W4IS04_18_3_Transactions_250K_Plus_One_Cent:
   definition result.entity_and_counterparty_in_same_fiscal_group equals false
   definition result.objective_estimation_related_party_transaction equals false
   assertion result.simplified_documentation_required = true
+  assertion result.specific_documentation_required = true
 ```
 
 ```catala
@@ -1005,14 +1037,17 @@ Base: 0,80 de ingresos por actividades profesionales, 0,80 de retribuciones sobr
 previo, salario medio de $30,000.00, asalariados análogos existentes, IPREM de $7,200.00 (la única
 cuantía que consta en `sources/`, la de 2023, ADR 011 §9) y una retribución de $50,000.00 por socio.
 
-**Tres hechos que el texto exige y la spec no recibe**, y que estos escenarios suponen cumplidos:
-que la entidad cuente con «los medios materiales y humanos adecuados para el desarrollo de la
-actividad» (letra a, segundo inciso); que los criterios de reparto «consten por escrito» con la
-contribución de cada socio (letra c) 1.º); y que la retribución se juzgue **socio a socio**, porque
-el último párrafo dice que el incumplimiento del número 2.º «en relación con alguno de los
-socio-profesionales» no impide aplicar el apartado a los restantes. Ninguno de los tres es un
-importe, así que no cambian ninguna cifra de este apartado, pero sin ellos la presunción no se
-aplicaría en la realidad: quedan anotados como duda de contrato en el cierre del ticket.
+**Dos precondiciones del llamador y una invocación socio a socio.** El art. 18.6 exige tres cosas
+que la spec no recibe, y ADR 025 §1.3 decide cómo se tratan: que la entidad cuente con «los medios
+materiales y humanos adecuados para el desarrollo de la actividad» (letra a, segundo inciso) y que
+los criterios de reparto «consten por escrito» con la contribución de cada socio (letra c) 1.º) son
+**precondiciones del llamador** (ADR 003 §4.4) —quien invoca el `scope` afirma que concurren—, porque
+no son importes y ninguna cifra de este apartado depende de ellos; y el último párrafo —el
+incumplimiento del número 2.º «en relación con alguno de los socio-profesionales» no impide aplicar
+el apartado a los restantes— no necesita campo, porque el `scope` ya es de un socio (recibe
+`partner_remuneration_amount`) y el llamador lo invoca una vez por socio. La salida publica, por
+tanto, los tres requisitos **cuantitativos**: el 75 por ciento de los ingresos, el 75 por ciento del
+resultado previo y 1,5 veces el salario medio o 5 veces el IPREM.
 
 ### 7.1 La letra a: «más del 75 por ciento» de los ingresos (corte estricto)
 
@@ -1299,7 +1334,10 @@ scope Test_Oracle_LIS_W4IS04_18_6_Zero_Iprem_Without_Comparable_Employees:
 
 Convenio de signo que se usa en todo el apartado: el valor convenido es lo que la entidad paga al
 socio, de modo que **convenido por encima de mercado es una diferencia a favor del socio** (letra a)
-y **convenido por debajo de mercado es una diferencia a favor de la entidad** (letra b). Con un
+y **convenido por debajo de mercado es una diferencia a favor de la entidad** (letra b). ADR 025
+§1.5 lo fija como convenio de interfaz: la diferencia es `agreed_value − market_value`, positiva a
+favor del socio y negativa a favor de la entidad, porque sin él los cuatro importes de salida son
+indeterminados y el precepto es simétrico. Con un
 porcentaje de participación del 25 por ciento, el tramo del porcentaje es la cuarta parte de la
 diferencia y el resto las tres cuartas partes.
 
