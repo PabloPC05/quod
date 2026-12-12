@@ -128,6 +128,65 @@ def build_repo(root: Path) -> None:
     (backlog / "schema.json").write_text(json.dumps({"title": "esquema"}), encoding="utf-8")
 
 
+# Fragmento estatal (Oleada 4): módulo en `src/lis/2026/`, normas por id y sin `ccaa`.
+LIS_TEST = """> Module Lis_value_corrections
+
+# Módulo de prueba
+
+```catala-metadata
+declaration scope LisStraightLineDepreciation:
+  input asset_value content money
+  input asset_class content LisDepreciationAssetClass
+  output maximum_linear_depreciation content money
+  output annual_depreciation_deduction content money
+
+declaration enumeration LisDepreciationAssetClass:
+  -- Furniture
+  -- Machinery
+```
+
+## Implementación
+
+```catala
+scope LisStraightLineDepreciation:
+  definition maximum_linear_depreciation equals
+    asset_value * 0.10
+  definition annual_depreciation_deduction equals
+    $0
+```
+"""
+
+STATE_BACKLOG = {
+    "wave": "4",
+    "tax": "IS",
+    "identifier": "sociedades",
+    "source_norm": "LIS_27_2014",
+    "norm_ids": ["LIS_27_2014"],
+    "tickets": [
+        {
+            "id": "W4-IS-01",
+            "module_name": "Lis_value_corrections",
+            "target_file": "src/lis/2026/lis_value_corrections.catala_en.md",
+            "test_file": "src/lis/tests/test_lis_value_corrections.catala_en.md",
+            "oracle_test_file": "src/lis/tests/test_lis_value_corrections_oracle.catala_en.md",
+            "boundary_thresholds": ["$0", "$300.00", "11 %"],
+            "edge_classes": ["negative_money", "zero_divisor"],
+        }
+    ],
+}
+
+
+def build_state_repo(root: Path) -> None:
+    """Repo mínimo con un módulo estatal y su fragmento en `docs/wave4_backlog/`."""
+    build_repo(root)
+    module = root / "src" / "lis" / "2026" / "lis_value_corrections.catala_en.md"
+    module.parent.mkdir(parents=True, exist_ok=True)
+    module.write_text(LIS_TEST, encoding="utf-8")
+    directory = root / "docs" / "wave4_backlog"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "sociedades.json").write_text(json.dumps(STATE_BACKLOG), encoding="utf-8")
+
+
 class ThresholdParsingTest(unittest.TestCase):
     """Los umbrales del Planner vienen en los dos formatos: importes ingleses y tipos españoles."""
 
@@ -351,6 +410,116 @@ class RepositorioActualTest(unittest.TestCase):
         modulos = set(generate_ccaa_fuzzing.generate(REPO_ROOT)[1]["modulos"])
         self.assertIn("Galicia_scale", modulos)
         self.assertIn("Madrid_regional_gross_tax", modulos)
+
+
+class FragmentoEstatalTest(unittest.TestCase):
+    """Un fragmento estatal (`sociedades`) se fuzzea con el mismo generador y otro paquete."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        build_state_repo(self.root)
+        self.source, self.summary = generate_ccaa_fuzzing.generate(self.root, ccaa=["sociedades"])
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_el_fragmento_estatal_se_detecta_por_su_nombre(self) -> None:
+        fragment = generate_ccaa_fuzzing.state_fragment(self.root, "sociedades")
+        assert fragment is not None
+        self.assertEqual(fragment["slug"], "sociedades")
+        self.assertEqual(generate_ccaa_fuzzing.state_package(fragment), "lis_2026")
+        # Una comunidad de la Oleada 2 no es un fragmento estatal, y un nombre suelto tampoco.
+        self.assertIsNone(generate_ccaa_fuzzing.state_fragment(self.root, "galicia"))
+        self.assertIsNone(generate_ccaa_fuzzing.state_fragment(self.root, "narnia"))
+
+    def test_localiza_el_modulo_por_el_target_file_del_ticket(self) -> None:
+        self.assertEqual(self.summary["modulos"], ["Lis_value_corrections"])
+        self.assertIn("def test_lis_value_corrections_lis_straight_line_depreciation(inputs):", self.source)
+
+    def test_el_fichero_importa_el_paquete_del_area(self) -> None:
+        self.assertIn(
+            "Lis_value_corrections = _state_module('lis_2026', 'Lis_value_corrections')",
+            self.source,
+        )
+        self.assertIn("def _state_module(package, name):", self.source)
+        self.assertNotIn("_bridge.ccaa_module", self.source)
+        compile(self.source, "<generado>", "exec")
+
+    def test_las_fronteras_del_ticket_se_saltan_con_mensaje(self) -> None:
+        self.assertIn("LIS_VALUE_CORRECTIONS_MONEY = ()", self.source)
+        self.assertIn("LIS_VALUE_CORRECTIONS_RATES = ()", self.source)
+        self.assertTrue(
+            any("fronteras del ticket omitidas" in skip for skip in self.summary["omitidos"]),
+            self.summary["omitidos"],
+        )
+
+    def test_genera_los_invariantes_genericos_y_no_la_invariante_de_conflicto(self) -> None:
+        self.assertIn("invariantes genéricos del ticket estatal", self.source)
+        self.assertIn("assert int(result.annual_depreciation_deduction) >= 0", self.source)
+        self.assertNotIn("`ConflictError`» del ticket", self.source)
+
+    def test_un_scope_autonomico_se_omite_con_su_motivo(self) -> None:
+        module = self.root / "src" / "lis" / "2026" / "lis_value_corrections.catala_en.md"
+        module.write_text(
+            LIS_TEST.replace(
+                "declaration scope LisStraightLineDepreciation:",
+                "declaration scope RegionalScale:",
+            ).replace(
+                "scope LisStraightLineDepreciation:",
+                "scope RegionalScale:",
+            ),
+            encoding="utf-8",
+        )
+        _source, summary = generate_ccaa_fuzzing.generate(self.root, ccaa=["sociedades"])
+        self.assertTrue(
+            any("RegionalScale" in skip and "autonómica" in skip for skip in summary["omitidos"]),
+            summary["omitidos"],
+        )
+
+    def test_el_backlog_estatal_se_lee_con_el_mismo_parser(self) -> None:
+        boundaries = generate_ccaa_fuzzing.load_backlog(self.root)
+        self.assertEqual(boundaries["Lis_value_corrections"].money_cents, (0, 30_000))
+        self.assertEqual(boundaries["Lis_value_corrections"].rates, ((11, 100),))
+        self.assertIn("zero_divisor", boundaries["Lis_value_corrections"].edge_classes)
+
+    def test_no_se_mezclan_comunidades_y_fragmentos_estatales(self) -> None:
+        with self.assertRaises(ValueError) as error:
+            generate_ccaa_fuzzing.generate(self.root, ccaa=["galicia", "sociedades"])
+        self.assertIn("mezclar", str(error.exception))
+
+    def test_el_cli_genera_el_fichero_de_una_comunidad_intacto(self) -> None:
+        out = self.root / "generated" / "test_galicia.py"
+        with contextlib.redirect_stderr(io.StringIO()):
+            code = generate_ccaa_fuzzing.main(
+                ["--root", str(self.root), "--ccaa", "galicia", "--out", str(out)]
+            )
+        self.assertEqual(code, 0)
+        texto = out.read_text(encoding="utf-8")
+        self.assertIn("Galicia_test = _bridge.ccaa_module('Galicia_test')", texto)
+        self.assertNotIn("_state_module", texto)
+
+    def test_el_cli_genera_el_fichero_del_fragmento_estatal(self) -> None:
+        out = self.root / "generated" / "test_lis.py"
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            code = generate_ccaa_fuzzing.main(
+                ["--root", str(self.root), "--ccaa", "sociedades", "--out", str(out)]
+            )
+        self.assertEqual(code, 0, err.getvalue())
+        self.assertIn("_state_module('lis_2026'", out.read_text(encoding="utf-8"))
+
+    def test_el_cli_lista_los_scopes_del_fragmento_estatal(self) -> None:
+        lineas = "\n".join(generate_ccaa_fuzzing.list_modules(self.root, ccaa=["sociedades"]))
+        self.assertIn("Lis_value_corrections.LisStraightLineDepreciation", lineas)
+        self.assertIn("asset_class: LisDepreciationAssetClass", lineas)
+
+    def test_sin_modulos_el_fragmento_estatal_falla_como_una_comunidad(self) -> None:
+        (self.root / "src" / "lis" / "2026" / "lis_value_corrections.catala_en.md").unlink()
+        with contextlib.redirect_stderr(io.StringIO()):
+            code = generate_ccaa_fuzzing.main(
+                ["--root", str(self.root), "--ccaa", "sociedades", "--out", str(self.root / "x.py")]
+            )
+        self.assertEqual(code, 1)
 
 
 if __name__ == "__main__":

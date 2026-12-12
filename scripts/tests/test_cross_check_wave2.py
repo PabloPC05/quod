@@ -1,5 +1,8 @@
 """Tests de `scripts/cross_check_wave2.py` (cruce ciego Coder × Oracle de la Oleada 2).
 
+Desde el ADR 013 el cruce también corre sobre un ticket de un fragmento estatal
+(`docs/wave4_backlog/sociedades.json`), con los dos ficheros que declara ese ticket.
+
 No se invoca Catala ni `git` de verdad: se inyecta el ejecutor de comandos, que además crea el
 worktree temporal en un directorio de verdad para comprobar que el cruce lee su fichero del Oracle
 y que **siempre** lo limpia, también cuando algo falla.
@@ -708,6 +711,115 @@ class CliTest(TemporaryRepoTest):
         self.assertIn("Aserciones fallidas:", output)
         self.assertIn("this assertion doesn't hold", output)
         self.assertIn("CRUCE EN ROJO", output)
+
+# --------------------------------------------------------------------------------------------
+# Ticket de un fragmento estatal (`docs/wave4_backlog/sociedades.json`)
+# --------------------------------------------------------------------------------------------
+
+STATE_TICKET_ID = "W4-IS-01"
+STATE_MODULE = "Lis_value_corrections"
+STATE_CODER_FILE = "src/lis/tests/test_lis_value_corrections.catala_en.md"
+STATE_ORACLE_FILE = "src/lis/tests/test_lis_value_corrections_oracle.catala_en.md"
+STATE_MODULE_FILE = "src/lis/2026/lis_value_corrections.catala_en.md"
+
+STATE_ORACLE_OK = f"""> Using {STATE_MODULE}
+
+# Tests (Oracle) — {STATE_TICKET_ID}
+
+```catala
+#[test]
+declaration scope Test_Lis_Maximum_0_00:
+  output result scope {STATE_MODULE}.LisStraightLineDepreciation
+```
+"""
+
+
+def build_state_repo(root: Path) -> None:
+    """Repo sintético con el ticket en el fragmento estatal (no en la fusión de la Oleada 2)."""
+    ticket = {
+        "id": STATE_TICKET_ID,
+        "wave": "4",
+        "module_name": STATE_MODULE,
+        "target_file": STATE_MODULE_FILE,
+        "test_file": STATE_CODER_FILE,
+        "oracle_test_file": STATE_ORACLE_FILE,
+        "articles": ["LIS 12"],
+        "edge_classes_strict": True,
+    }
+    fragment = {
+        "wave": "4",
+        "tax": "IS",
+        "identifier": "sociedades",
+        "source_norm": "LIS_27_2014",
+        "norm_ids": ["LIS_27_2014"],
+        "tickets": [ticket],
+    }
+    directory = root / "docs" / "wave4_backlog"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "sociedades.json").write_text(json.dumps(fragment), encoding="utf-8")
+    (root / STATE_MODULE_FILE).parent.mkdir(parents=True, exist_ok=True)
+    (root / STATE_MODULE_FILE).write_text(
+        f"> Module {STATE_MODULE}\n\n{CODER_SENTINEL}\n", encoding="utf-8"
+    )
+
+
+class TicketEstatalTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        build_state_repo(self.root)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_el_ticket_se_localiza_en_el_fragmento_estatal(self) -> None:
+        ticket, backlog = cc.resolve_ticket(self.root, STATE_TICKET_ID)
+        self.assertEqual(ticket["module_name"], STATE_MODULE)
+        self.assertEqual(backlog["path"], "docs/wave4_backlog/sociedades.json")
+        self.assertEqual(backlog["ccaa"], "sociedades")
+
+    def test_la_fusion_de_la_oleada_2_sigue_valiendo_como_respaldo(self) -> None:
+        """Un ticket registrado solo en `docs/WAVE2_BACKLOG.json` se sigue resolviendo."""
+        ticket = {
+            "id": TICKET_ID,
+            "ccaa": "galicia",
+            "module_name": MODULE,
+            "target_file": CODER_MODULE_FILE,
+            "test_file": CODER_FILE,
+            "oracle_test_file": ORACLE_FILE,
+            "articles": ["Galicia 4"],
+            "edge_classes_strict": True,
+        }
+        (self.root / "docs" / "WAVE2_BACKLOG.json").write_text(
+            json.dumps({"wave": 2, "tickets": [ticket]}), encoding="utf-8"
+        )
+        found, backlog = cc.resolve_ticket(self.root, TICKET_ID)
+        self.assertEqual(found["module_name"], MODULE)
+        self.assertEqual(backlog["path"], "docs/WAVE2_BACKLOG.json")
+
+    def test_un_ticket_desconocido_es_un_error_de_negocio(self) -> None:
+        with self.assertRaises(LookupError) as error:
+            cc.resolve_ticket(self.root, "W4-IS-99")
+        self.assertIn("wave4_backlog", str(error.exception))
+
+    def test_corre_clerk_test_de_los_dos_ficheros_del_ticket_estatal(self) -> None:
+        executor = FakeExecutor(files={STATE_ORACLE_FILE: STATE_ORACLE_OK})
+        report = cc.cross_check(self.root, STATE_TICKET_ID, "t3/coder", "t3/oracle", run=executor)
+        self.assertEqual(report["ticket"], STATE_TICKET_ID)
+        self.assertTrue(report["ok"], report["problems"])
+        probados = {
+            argv[-1]
+            for argv in executor.argv_list
+            if argv and argv[0] == "nix" and "test" in argv
+        }
+        self.assertEqual(probados, {STATE_CODER_FILE, STATE_ORACLE_FILE})
+        # El código del Coder no se filtra al informe del cruce.
+        self.assertNotIn(CODER_SENTINEL, cc.render_report(report))
+
+    def test_el_fichero_del_oracle_de_un_ticket_estatal_lleva_su_marca(self) -> None:
+        executor = FakeExecutor(files={STATE_ORACLE_FILE: STATE_ORACLE_OK})
+        report = cc.cross_check(self.root, STATE_TICKET_ID, "t3/coder", "t3/oracle", run=executor)
+        self.assertEqual(report["contract_problems"], [])
 
 
 if __name__ == "__main__":

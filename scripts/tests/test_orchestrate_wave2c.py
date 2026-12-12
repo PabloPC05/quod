@@ -38,6 +38,53 @@ class TemporaryRepoTest(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
 
+
+class SafetyNetForStateTicketsTest(TemporaryRepoTest):
+    """Un ticket estatal recibe la red de seguridad y la ceguera de siempre, sin texto de forales."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        base.build_state_repo(self.root)
+
+    def ticket(self) -> tuple[dict, dict]:
+        found = ow.find_ticket(self.root, "W4-IS-01")
+        assert found is not None
+        return found
+
+    def test_el_coder_y_el_oracle_reciben_solo_sus_reglas(self) -> None:
+        ticket, backlog = self.ticket()
+        coder = ow.build_coder_prompt(self.root, ticket, backlog)
+        oracle = ow.build_oracle_prompt(self.root, ticket, backlog)
+        for prompt in (coder, oracle):
+            self.assertIn("Red de seguridad de la Oleada 2B", prompt)
+            self.assertIn("solo las reglas que tocan a tu rol", prompt)
+        self.assertNotIn(base.STATE_TARGET_FILE, oracle)
+        self.assertNotIn(base.STATE_CODER_TEST_FILE, oracle)
+        self.assertIn("No leas ni abras el módulo del Coder", oracle)
+
+    def test_el_auditor_de_un_ticket_estatal_lleva_las_diez_reglas(self) -> None:
+        target = self.root / base.STATE_TARGET_FILE
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("> Module Lis_value_corrections\n", encoding="utf-8")
+        base.git(self.root, "init", "--quiet", "-b", "main")
+        base.git(self.root, "add", "-A")
+        base.git(self.root, "commit", "--quiet", "-m", "base")
+        ticket, backlog = self.ticket()
+        prompt = ow.build_auditor_prompt(self.root, ticket, backlog, base="main")
+        self.assertIn("Red de seguridad de la Oleada 2B", prompt)
+        self.assertIn("las diez reglas", prompt)
+        for rule in ow.SAFETY_NET_RULES:
+            self.assertIn(rule["title"], prompt)
+
+    def test_el_prompt_estatal_no_hereda_el_texto_de_los_forales(self) -> None:
+        ticket, backlog = self.ticket()
+        for prompt in (
+            ow.build_coder_prompt(self.root, ticket, backlog),
+            ow.build_oracle_prompt(self.root, ticket, backlog),
+        ):
+            for ajeno in ("norma foral", "ley foral", "ForalTerritory", "ADR_2C_"):
+                self.assertNotIn(ajeno, prompt)
+
     def tearDown(self) -> None:
         self._tmp.cleanup()
 

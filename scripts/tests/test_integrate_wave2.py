@@ -125,6 +125,55 @@ class IntegrateTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertTrue(any("wire_wave2" in problem for problem in report.problems))
 
+    def test_un_fragmento_estatal_es_un_no_op_explicito(self) -> None:
+        """`docs/wave4_backlog/` es su propia fuente de verdad: no se funde en la Oleada 2."""
+        state = {
+            "wave": "4",
+            "tax": "IS",
+            "identifier": "sociedades",
+            "source_norm": "LIS_27_2014",
+            "tickets": [
+                {
+                    "id": "W4-IS-01",
+                    "wave": "4",
+                    "module_name": "Lis_value_corrections",
+                    "target_file": "src/lis/2026/lis_value_corrections.catala_en.md",
+                    "test_file": "src/lis/tests/test_lis_value_corrections.catala_en.md",
+                    "oracle_test_file": "src/lis/tests/test_lis_value_corrections_oracle.catala_en.md",
+                }
+            ],
+        }
+        directory = self.root / "docs" / "wave4_backlog"
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "sociedades.json").write_text(json.dumps(state), encoding="utf-8")
+
+        code, report = iw.integrate(self.root, ["W4-IS-01"])
+        self.assertEqual((code, report.no_op, report.problems), (0, ["W4-IS-01"], []))
+        self.assertEqual(report.registered, [])
+        self.assertEqual(self.aggregated(), [], "los tickets estatales no entran en la fusión")
+        self.assertIn("`pendiente` |", self.coverage(), "tampoco se marca `auditado`")
+        self.assertEqual(iw.integrate(self.root, ["W4-IS-01"], check=True)[0], 0)
+
+    def test_el_cierre_de_un_fragmento_estatal_por_ccaa_es_un_no_op(self) -> None:
+        state = {
+            "wave": "5",
+            "tax": "ISD",
+            "identifier": "isd_donaciones",
+            "source_norm": "ISD_29_1987",
+            "tickets": [{"id": "W5-ISD-01", "wave": "5", "module_name": "Isd_transfer_and_taxable_event"}],
+        }
+        directory = self.root / "docs" / "wave5_backlog"
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "isd_donaciones.json").write_text(json.dumps(state), encoding="utf-8")
+        code, report = iw.integrate(self.root, [], ccaa="isd_donaciones")
+        self.assertEqual((code, report.no_op), (0, ["W5-ISD-01"]))
+        self.assertEqual(self.aggregated(), [])
+
+    def test_un_fragmento_que_no_existe_sigue_siendo_un_error(self) -> None:
+        code, report = iw.integrate(self.root, [], ccaa="narnia")
+        self.assertEqual(code, 1)
+        self.assertTrue(any("narnia" in problem for problem in report.problems))
+
     def test_cli_exige_tickets_o_ccaa(self) -> None:
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(iw.main(["--root", str(self.root)]), 2)
