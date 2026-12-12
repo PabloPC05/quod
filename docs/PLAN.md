@@ -24,8 +24,8 @@ El orden combina **dependencias técnicas** (de abajo arriba, evitando duplicar 
 
 > **Reorientación del 2026-12-12 (ADR 013).** Se deja de abarcar todas las comunidades autónomas:
 > - Las 15 de régimen común se mantienen como están.
-> - La 2C sigue congelada y la capa gallega del ISD sale de la cola.
-> - No se abren capas autonómicas nuevas.
+> - La 2C sigue congelada.
+> - **Alcance autonómico fijado en Galicia y Madrid** para todo impuesto cedido (ISD, IP, ITPAJD): la 5B lleva la capa gallega y una capa de Madrid (ADR 013 §1 bis); ninguna otra comunidad recibe capas nuevas.
 >
 > Orden vigente:
 > 1. **4C** IVA.

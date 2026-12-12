@@ -30,12 +30,19 @@ los impuestos y cargas estatales que cruzan las palancas de una pyme o de un aut
   y se mantienen. No se abren capas autonómicas nuevas en ninguna oleada.
 - **Forales.** La 2C sigue congelada sin fecha de reanudación. Las ramas `wave-2c/navarra` y
   `wave-2c/bizkaia` se conservan sin integrar. Gipuzkoa y Álava no se empiezan.
-- **Capa gallega del ISD.** Los tickets `W5-ISD-GA-01` a `W5-ISD-GA-06` de la 5B conservan su spec
-  congelada, pero salen de la cola de implementación. Si la 5B se implementa, se implementa la
-  parte estatal.
+- **Capa gallega del ISD.** ~~Los tickets `W5-ISD-GA-01` a `W5-ISD-GA-06` salen de la cola.~~
+  Enmendado el mismo día (§1 bis): vuelven a la cola junto con la parte estatal.
 - **IVA, cotizaciones, LGT y LSC** son normas estatales: sus oleadas no tienen capa autonómica.
   Lo que una comunidad pudiera fijar (recargos sobre tributos cedidos, por ejemplo) queda fuera de
   alcance.
+
+### 1 bis. Enmienda (2026-12-12): alcance autonómico fijado en Galicia y Madrid
+
+Para todo impuesto cedido (ISD, IP, ITPAJD cuando lleguen) solo se modelan **Galicia y Madrid**;
+el resto de comunidades queda congelado en el estado de `main` y no recibe capas nuevas. En la 5B
+entran a la cola los `W5-ISD-GA-*` y una capa nueva de Madrid (`docs/wave5_backlog/isd_donaciones_madrid.json`,
+tickets `W5-ISD-MD-*`, ADR 021), sobre el Decreto Legislativo 1/2010 de la Comunidad de Madrid ya
+fijado (`CCAA_MADRID`, cap. III).
 
 ### 2. Orden nuevo
 
