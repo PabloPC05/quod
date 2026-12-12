@@ -13,7 +13,9 @@ cambios** (huella `566a33498b577ef3ec77d8dd9108eba721e45cbb8ce787edcb6c5c93d18a8
 
 ```catala-metadata
 declaration enumeration LisProvisionClass:
-  # Art. 14.1 a 14.6: clases de gastos por provisiones y otros gastos del art. 14.
+  # Art. 14.1 a 14.6: clases de gastos por provisiones y otros gastos del art. 14. Los dos pagos
+  # basados en instrumentos de patrimonio van separados: satisfecho en efectivo (art. 14.3.e) y
+  # satisfecho mediante la entrega de los instrumentos (art. 14.6).
   -- PensionPlanContingencyProvision
   -- LongTermEmployeeBenefit
   -- ImplicitOrTacitObligationProvision
@@ -21,16 +23,23 @@ declaration enumeration LisProvisionClass:
   -- RestructuringProvision
   -- SalesReturnRiskProvision
   -- CashSettledShareBasedPaymentExpense
+  -- EquitySettledShareBasedPaymentExpense
   -- EnvironmentalActionExpense
 
 declaration scope LisProvisionDeduction:
   # Art. 14.1 a 14.6: deducibilidad de los gastos por provisiones y de los pagos con instrumentos
-  # de patrimonio.
+  # de patrimonio. `contributions_meet_article_14_2_requirements` es verdadero si concurre
+  # cualquiera de los títulos del art. 14.2: contribución de promotor de plan de pensiones o a
+  # plan de previsión social empresarial, o contingencia análoga con los requisitos 1.º a 3.º.
+  # `restructuring_refers_to_legal_or_contractual_obligations` es la excepción del art. 14.3.c).
+  # El reparto entre la parte deducible y la no deducible conserva el signo de la dotación: el
+  # art. 14 no acota ningún importe a cero (ADR 023 §2).
   input provision_expense_amount content money
   input provision_class content LisProvisionClass
   input contributions_meet_article_14_2_requirements content boolean
   input environmental_plan_approved_by_tax_administration content boolean
   input equity_instruments_delivered_to_employees content boolean
+  input restructuring_refers_to_legal_or_contractual_obligations content boolean
   internal provision_is_deductible content boolean
   output deductible_provision_expense content money
   output non_deductible_provision_expense content money

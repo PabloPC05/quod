@@ -14,8 +14,8 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Scopes | 775 |
 | Estructuras | 70 |
 | Enumeraciones | 80 |
-| Variantes de enumeración | 393 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7253 |
+| Variantes de enumeración | 394 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 7254 |
 
 ## 1. Resumen por módulo
 
@@ -8317,7 +8317,7 @@ Dependencias: `Fiscal_types`
 
 **`LisProvisionDeduction`**
 
-- entradas: `contributions_meet_article_14_2_requirements` (boolean), `environmental_plan_approved_by_tax_administration` (boolean), `equity_instruments_delivered_to_employees` (boolean), `provision_class` (LisProvisionClass), `provision_expense_amount` (money)
+- entradas: `contributions_meet_article_14_2_requirements` (boolean), `environmental_plan_approved_by_tax_administration` (boolean), `equity_instruments_delivered_to_employees` (boolean), `provision_class` (LisProvisionClass), `provision_expense_amount` (money), `restructuring_refers_to_legal_or_contractual_obligations` (boolean)
 - internos: `provision_is_deductible` (boolean)
 - sub-scopes: —
 - salidas: `deductible_provision_expense` (money), `non_deductible_provision_expense` (money)
@@ -8333,7 +8333,7 @@ Dependencias: `Fiscal_types`
 
 **`LisProvisionClass`**
 
-- variantes: `PensionPlanContingencyProvision`, `LongTermEmployeeBenefit`, `ImplicitOrTacitObligationProvision`, `OnerousContractProvision`, `RestructuringProvision`, `SalesReturnRiskProvision`, `CashSettledShareBasedPaymentExpense`, `EnvironmentalActionExpense`
+- variantes: `PensionPlanContingencyProvision`, `LongTermEmployeeBenefit`, `ImplicitOrTacitObligationProvision`, `OnerousContractProvision`, `RestructuringProvision`, `SalesReturnRiskProvision`, `CashSettledShareBasedPaymentExpense`, `EquitySettledShareBasedPaymentExpense`, `EnvironmentalActionExpense`
 
 ### `Lis_related_party_transactions` — `src/lis/2026/lis_related_party_transactions.catala_en.md`
 
