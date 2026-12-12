@@ -15,13 +15,17 @@ que la cola, los controles y el cableado no repitan cada uno su propio `glob`.
 - `find_fragment(root, slug)`: la ruta del fragmento con ese nombre, o `None`.
 - `clerk_target_for(target_file)`: el target de `clerk.toml` de un módulo, por su área
   (`src/ccaa/…` → `ccaa_2026`, `src/lis/2026/…` → `lis_2026`, `src/lirpf/…` → `lirpf_2026`).
-
-`docs/bloque0_backlog.json` no es un fragmento de oleada (enmienda un módulo de la Oleada 1) y no
-entra aquí.
+- `backlog_paths(root)`: las fusiones de oleada (`docs/WAVE*_BACKLOG.json`).
+- `bloque0_path(root)`: `docs/bloque0_backlog.json`, que no es un fragmento de oleada (enmienda
+  un módulo de la Oleada 1) pero declara tickets y por eso entra en los controles de tickets.
+- `ticket_source_paths(root)`: todo fichero que declara tickets —fusiones, fragmentos de todas
+  las oleadas y bloque 0—, en el orden en que los recorren los controles.
+- `digest(text)`: el SHA-256 con el que se declara una spec congelada.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -36,6 +40,9 @@ FRAGMENT_DIRS = (
     Path("docs") / "wave6_backlog",
 )
 SCHEMA_NAMES = frozenset({"schema.json"})
+# Fusiones de oleada y el bloque 0, que no vive en un directorio de fragmentos.
+BACKLOG_GLOB = "WAVE*_BACKLOG.json"
+BLOQUE0_FILE = Path("docs") / "bloque0_backlog.json"
 
 
 def fragment_dirs(root: Path = ROOT) -> list[Path]:
@@ -62,6 +69,42 @@ def wave_of_dir(path: Path) -> str:
     if name.startswith("wave") and name.endswith("_backlog"):
         return name[len("wave") : -len("_backlog")]
     return ""
+
+
+def backlog_paths(root: Path = ROOT) -> list[Path]:
+    """Fusiones de oleada del repo (`docs/WAVE*_BACKLOG.json`), en orden estable."""
+    docs = root / "docs"
+    if not docs.is_dir():
+        return []
+    return sorted(path for path in docs.glob(BACKLOG_GLOB) if path.is_file())
+
+
+def bloque0_path(root: Path = ROOT) -> Path | None:
+    """Ruta de `docs/bloque0_backlog.json`, o `None` si el repo no lo tiene.
+
+    No es un fragmento de oleada: enmienda el módulo de un ticket de la Oleada 1 (lo dice su
+    campo `note`), así que no lo recorre `fragment_paths` pero sí declara tickets.
+    """
+    path = root / BLOQUE0_FILE
+    return path if path.is_file() else None
+
+
+def ticket_source_paths(root: Path = ROOT) -> list[Path]:
+    """Todo fichero que declara tickets: fusiones, fragmentos de todas las oleadas y bloque 0.
+
+    Las fusiones van primero y el bloque 0 al final: cuando un ticket vive a la vez en su fusión
+    y en su fragmento, la primera declaración es la que manda en un índice por `id`.
+    """
+    paths = backlog_paths(root) + fragment_paths(root)
+    bloque0 = bloque0_path(root)
+    if bloque0 is not None:
+        paths.append(bloque0)
+    return paths
+
+
+def digest(text: str) -> str:
+    """SHA-256 de un texto congelado, con la forma en que se declara en el backlog."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def fragment_slug(data: dict, path: Path) -> str:

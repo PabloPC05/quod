@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quod.local/schemas/wave_backlog_fragment.json",
+  "title": "Fragmento del Planner de una oleada estatal",
+  "description": "Esquema del fragmento del Planner de una oleada estatal (docs/wave4_backlog/<identifier>.json, docs/wave5_backlog/<identifier>.json, docs/wave6_backlog/<identifier>.json), ADR 013. Es el mismo contrato por ticket que el de la Oleada 2 (docs/wave2_backlog/schema.json) sin las claves de la territorial: un fragmento estatal declara su `wave`, su `identifier`, la norma de la que sale y la spec congelada, y sus tickets declaran sus ficheros, sus artículos, sus umbrales, sus clases de entrada y su contrato de interfaz. Lo valida scripts/check_repo.py con el validador de scripts/collect_reports.py, sin dependencias externas, y además comprueba en código la huella SHA-256 de la spec congelada y que cada fichero vive en el directorio de su área (src/<área>/2026/ y src/<área>/tests/). Las claves de contexto del Planner (`source`, `conventions`, `open_doubts`, `decisions`, `out_of_scope`, `incompatibilities`, `global_caps`, …) no se prohíben ni se validan aquí: el esquema fija el contrato, no el cuaderno de trabajo.",
+  "type": "object",
+  "required": [
+    "wave",
+    "identifier",
+    "source_norm",
+    "norm_ids",
+    "planner_freeze",
+    "tickets"
+  ],
+  "properties": {
+    "wave": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "Oleada del fragmento, como texto: tiene que coincidir con el directorio que lo aloja (docs/wave4_backlog → \"4\"). check_repo.py lo comprueba además en código."
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Nombre del fragmento: el del fichero, sin extensión (sociedades, isd_donaciones). Es lo que los controles llaman `slug` del fragmento."
+    },
+    "tax": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Impuesto del fragmento (IS, ISD, IRPF): el bloque homogéneo del que salen sus tickets."
+    },
+    "source_norm": {
+      "type": "string",
+      "minLength": 1,
+      "description": "`id` de la norma en sources/MANIFEST.json (LIS_27_2014, ISD_29_1987): el texto fijado contra el que se leyó el fragmento."
+    },
+    "norm_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Todas las normas que el fragmento cita, la principal primero.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "planner_freeze": {
+      "type": "object",
+      "description": "Spec congelada de los scopes del fragmento y su huella: sin ella no se emite el prompt de un ticket (AGENTS.md §5.1).",
+      "required": ["catala_metadata", "catala_metadata_sha256"],
+      "additionalProperties": true,
+      "properties": {
+        "catala_metadata": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Texto exacto de la `catala-metadata` de los scopes del fragmento, tal como se copia a los módulos."
+        },
+        "catala_metadata_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 de `catala_metadata`, en minúsculas y sin prefijo. check_repo.py comprueba que coincide con el texto congelado: una spec recongelada a mano dejaría la huella mintiendo."
+        }
+      }
+    },
+    "tickets": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Tickets atómicos del fragmento: de 1 a 3 artículos de un bloque homogéneo (AGENTS.md §5.3).",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "module_name",
+          "target_file",
+          "test_file",
+          "oracle_test_file",
+          "articles",
+          "boundary_thresholds",
+          "edge_classes",
+          "edge_classes_strict",
+          "produces",
+          "consumes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^W[0-9]+-[A-Z]{1,4}(-[A-Z]{1,3})?-[0-9]{2}$",
+            "description": "`W<oleada>-<sigla>-NN` (W4-IS-01, W5-ISD-GA-01), único en todos los fragmentos y backlogs."
+          },
+          "wave": {
+            "type": ["string", "integer"],
+            "description": "Oleada del ticket; se omite cuando el fragmento ya la declara. Se admite como texto o como número: los fragmentos vivos no coinciden en la forma (la 4 la escribe como texto y la 5 como número) y la oleada que manda es la del fragmento."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Título del ticket para el prompt de los agentes."
+          },
+          "module_name": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9_]*$",
+            "description": "Nombre del módulo, el de su línea `> Module` (Lis_taxable_base)."
+          },
+          "target_file": {
+            "type": "string",
+            "pattern": "^src/[a-z0-9_]+/2026/.+\\.catala_en\\.md$",
+            "description": "Módulo Catala que implementa el ticket, dentro de src/<área>/2026/: el directorio del área y del ejercicio, nunca el de los tests."
+          },
+          "test_file": {
+            "type": "string",
+            "pattern": "^src/[a-z0-9_]+/tests/.+\\.catala_en\\.md$",
+            "description": "Tests de frontera del Coder, en src/<área>/tests/."
+          },
+          "oracle_test_file": {
+            "type": "string",
+            "pattern": "^src/[a-z0-9_]+/tests/.+\\.catala_en\\.md$",
+            "description": "Tests del Oracle, en src/<área>/tests/. El Coder no lo escribe ni lo lee (AGENTS.md §5.2) y no puede coincidir con `test_file`."
+          },
+          "articles": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "description": "Los 1 a 3 artículos del ticket. Más de tres rompe el bloque homogéneo (AGENTS.md §5.3).",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "boundary_thresholds": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Umbrales del texto que se prueban en las fronteras de cada uno, con el importe o el tipo tal como figuran en el BOE (\"$300.00\", \"11 %\").",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "edge_classes": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Clases de entrada obligatorias del ticket. La lista es cerrada y coincide con EDGE_CLASSES de scripts/check_boundaries.py. Puede ir vacía si el ticket no tiene ninguna clase aplicable.",
+            "items": {
+              "type": "string",
+              "enum": ["negative_money", "zero_divisor", "empty_and_singleton_list", "boundary_dates"]
+            }
+          },
+          "edge_classes_strict": {
+            "type": "boolean",
+            "const": true,
+            "description": "`true` obligatorio: las clases de `edge_classes` son un mínimo exigible, no una sugerencia (AGENTS.md §5.1)."
+          },
+          "zero_divisor_fields": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Campos que el módulo usa como divisor y que el llamador debe proteger. Se omite cuando el ticket no divide por ninguna entrada.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "scopes": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "description": "Scopes que crea el ticket, en el orden en que aparecen en la spec congelada.",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Za-z0-9_]*$"
+            }
+          },
+          "produces": {
+            "type": "array",
+            "description": "Contrato de salida del ticket (formato de docs/WAVE1_BACKLOG.json): lo que el Integrador puede consumir de él.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scope", "name", "type"],
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Za-z0-9_]*$"
+                },
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Tipo Catala de la salida (money, decimal, list of Fiscal_math.ScaleBracket)."
+                }
+              }
+            }
+          },
+          "consumes": {
+            "type": "array",
+            "description": "Contrato de entrada del ticket: qué sale de otra oleada o de otro ticket de la misma y con qué nombre.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scope", "name", "type", "from"],
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Za-z0-9_]*$"
+                },
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Tipo Catala de la entrada (money, decimal, boolean, list of …)."
+                },
+                "from": {
+                  "type": ["string", "null"],
+                  "minLength": 1,
+                  "description": "Ticket o módulo que lo publica (W1-14, W5-ISD-04); null mientras el productor es un hueco documentado que aún no existe."
+                },
+                "from_scope": {
+                  "type": ["string", "null"],
+                  "description": "Scope que lo publica; null si el productor aún no existe."
+                },
+                "from_name": {
+                  "type": ["string", "null"],
+                  "description": "Nombre de la salida en el productor; null si el productor aún no existe."
+                },
+                "via": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Cómo llega cuando no es una entrada directa (subscope, inline)."
+                },
+                "status": {
+                  "type": ["string", "null"],
+                  "minLength": 1,
+                  "description": "Estado del enlace mientras el productor no está implementado (mismatch, pending); null cuando el productor ya está declarado y no hay hueco que registrar."
+                },
+                "note": {
+                  "type": ["string", "null"],
+                  "minLength": 1,
+                  "description": "Aclaración del enlace para el Integrador; null cuando el enlace no necesita explicación."
+                }
+              }
+            }
+          },
+          "notes": {
+            "type": "array",
+            "description": "Notas de lectura del Planner y de la auditoría, una por hallazgo.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "catala_metadata": {
+            "type": "string",
+            "minLength": 1,
+            "description": "`catala-metadata` congelada del ticket: los scopes, sus entradas y salidas. El Coder y el Oracle la reciben idéntica (AGENTS.md §5.1)."
+          },
+          "catala_metadata_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 de `catala_metadata`, en minúsculas y sin prefijo; se recongela con su ADR cuando cambia la spec."
+          }
+        }
+      }
+    }
+  }
+}

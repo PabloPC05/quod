@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Comprobador de los contratos de interfaz `produces` / `consumes` de los backlogs.
 
-Lee **todos** los backlogs de oleada (`docs/WAVE*_BACKLOG.json`: `docs/WAVE1_BACKLOG.json` de la
-Oleada 1 y `docs/WAVE2_BACKLOG.json` de la territorial) y el código real de
-`src/**/*.catala_en.md`. De los bloques ```catala-metadata``` extrae las declaraciones de cada
-`scope` (`input`, `internal` y `output`, con tipo y línea) y los subscopes
+Lee **todo lo que declara tickets** —las fusiones de oleada (`docs/WAVE*_BACKLOG.json`), los
+fragmentos del Planner de todas las oleadas (`docs/wave2_backlog/`, `docs/wave4_backlog/`,
+`docs/wave5_backlog/`, `docs/wave6_backlog/`) y `docs/bloque0_backlog.json`, todo por
+`backlog_fragments.py`— y el código real de `src/**/*.catala_en.md`. De los bloques
+```catala-metadata``` extrae las declaraciones de cada `scope` (`input`, `internal` y `output`,
+con tipo y línea) y los subscopes
 (`nombre scope Modulo.Scope`); de los bloques ```catala``` extrae las aplicaciones en línea
 (`output of Modulo.Scope`). Con eso verifica:
 
@@ -24,11 +26,24 @@ Oleada 1 y `docs/WAVE2_BACKLOG.json` de la territorial) y el código real de
     cuando el único desajuste es el nombre del input).
 
 El productor de un `consumes` puede estar en **otro** backlog (un módulo autonómico que consume
-la base liquidable general de la Oleada 1): los tickets de todos los backlogs se resuelven en un
-solo índice, y un `id` repetido entre backlogs es un error.
+la base liquidable general de la Oleada 1): los tickets de todos los ficheros se resuelven en un
+solo índice. Un `id` repetido es un error **salvo** que las dos declaraciones sean el mismo
+ticket —su fusión y su fragmento del Planner—, que es el caso normal desde que un ticket vive en
+los dos sitios.
 
 Un `consumes` con `from`, `from_scope` y `from_name` a null documenta un dato que
 ningún ticket publica; se admite solo si la entrada está marcada.
+
+Dos huecos son **pendientes**, no rotos, porque el backlog va por delante del código (`ADR 013`):
+
+- el ticket cuyo `target_file` todavía no existe en `src/` (los fragmentos de las Oleadas 4, 5 y
+  6, y los esqueletos que el cableado deja en la 2): su contrato se registra como pendiente;
+- el `consumes` cuyo productor está congelado pero su módulo aún no se ha escrito.
+
+Y un ticket que **solo** declara un fragmento de la Oleada 2, sin que su fusión
+(`docs/WAVE2_BACKLOG.json`, que es el contrato de registro de la territorial) lo recoja todavía,
+es un borrador del Planner: sus desajustes salen como aviso con su TODO en vez de bloquear, y el
+mismo desajuste bloquea en cuanto el Integrador lo fusiona.
 
 Los tipos se comparan tras quitar el calificador de módulo (`Joint_filing.X` y `X`
 son el mismo tipo), porque Catala admite las dos formas.
@@ -37,8 +52,8 @@ Uso:
     python3 scripts/check_contracts.py            # informe legible
     python3 scripts/check_contracts.py --json     # informe en JSON
 
-Código de salida: 1 solo si hay errores no registrados como `mismatch`/`pending` o si no hay
-ningún backlog de oleada en `docs/`.
+Código de salida: 1 solo si hay errores no registrados como `mismatch`/`pending`/aviso o si no
+hay ningún fichero de tickets en `docs/`.
 """
 
 from __future__ import annotations
@@ -48,6 +63,10 @@ import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import backlog_fragments  # noqa: E402  (hermano del script, no un paquete)
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = ROOT / "src"
@@ -179,11 +198,12 @@ def load_modules(root: Path = ROOT) -> dict[str, ModuleInfo]:
 
 
 def backlog_paths(root: Path = ROOT) -> list[Path]:
-    """Todos los backlogs de oleada del repo, en orden estable."""
-    docs = root / "docs"
-    if not docs.is_dir():
-        return []
-    return sorted(path for path in docs.glob(BACKLOG_GLOB) if path.is_file())
+    """Todo fichero que declara tickets: fusiones, fragmentos de todas las oleadas y bloque 0.
+
+    Sin `backlog_fragments` los contratos de los fragmentos de las oleadas 4, 5 y 6 y los del
+    bloque 0 quedaban sin comprobar (`ADR 013`).
+    """
+    return backlog_fragments.ticket_source_paths(root)
 
 
 def load_backlogs(root: Path = ROOT) -> list[tuple[str, dict]]:
@@ -213,19 +233,36 @@ def _origin(entry: dict) -> str:
 
 
 def planner_fragment_ticket_ids(root: Path) -> frozenset[str]:
-    """Ids de los tickets de los fragmentos del Planner (`docs/wave2_backlog/*.json`)."""
+    """Ids de los tickets de los fragmentos del Planner de todas las oleadas."""
     ids: set[str] = set()
-    fragments = root / "docs" / "wave2_backlog"
-    if fragments.is_dir():
-        for path in sorted(fragments.glob("*.json")):
-            try:
-                data = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                continue
-            for ticket in data.get("tickets", []) if isinstance(data, dict) else []:
-                if isinstance(ticket, dict) and ticket.get("id"):
-                    ids.add(str(ticket["id"]))
+    for path in backlog_fragments.fragment_paths(root):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        for ticket in data.get("tickets", []) if isinstance(data, dict) else []:
+            if isinstance(ticket, dict) and ticket.get("id"):
+                ids.add(str(ticket["id"]))
     return frozenset(ids)
+
+
+def pending_ticket(root: Path, ticket: dict) -> bool:
+    """El ticket declara su módulo y ese módulo todavía no está implementado en `src/`.
+
+    Es el caso de los fragmentos de las oleadas 4, 5 y 6 —y de los esqueletos que el cableado
+    deja en la 2—: el backlog va por delante del código, así que su contrato no se puede
+    comprobar todavía y se registra como pendiente, no como roto.
+    """
+    target = ticket.get("target_file")
+    if not isinstance(target, str) or not target.strip().startswith("src/"):
+        return False
+    return not (root / target.strip()).is_file()
+
+
+def same_ticket(one: dict, other: dict) -> bool:
+    """Las dos declaraciones describen el mismo ticket: su fusión y su fragmento del Planner."""
+    keys = ("module_name", "target_file", "test_file", "oracle_test_file")
+    return all(str(one.get(key) or "") == str(other.get(key) or "") for key in keys)
 
 
 class Report:
@@ -235,12 +272,26 @@ class Report:
 
     def __init__(self) -> None:
         self.errors: list[dict] = []
+        self.warnings: list[dict] = []
         self.mismatches: list[dict] = []
         self.pending: list[dict] = []
         self.stats = {"modules": 0, "tickets": 0, "produces": 0, "consumes": 0}
 
-    def error(self, ticket: str, message: str, location: str | None) -> None:
-        self.errors.append({"ticket": ticket, "message": message, "location": location})
+    def error(
+        self, ticket: str, message: str, location: str | None, *, soft: bool = False
+    ) -> None:
+        """Un problema del contrato: bloquea, salvo que la declaración sea un borrador.
+
+        `soft` es para el ticket que solo vive en un fragmento de la Oleada 2 y que la fusión
+        todavía no recoge: el contrato de la 2 que manda es el de `docs/WAVE2_BACKLOG.json`, así
+        que el desajuste del fragmento se informa con su TODO y el día que el Integrador lo
+        fusione el mismo desajuste bloquea.
+        """
+        record = {"ticket": ticket, "message": message, "location": location}
+        if soft:
+            self.warnings.append(record)
+            return
+        self.errors.append(record)
 
     def marked(
         self, status: str, ticket: str, headline: str, problems: list[str], location: str | None
@@ -264,6 +315,8 @@ class Report:
         problems: list[str],
         location: str | None,
         note: str | None,
+        *,
+        soft: bool = False,
     ) -> None:
         """Convierte los problemas de una entrada en error o en registro marcado."""
         if status in MARKED_STATUSES:
@@ -277,7 +330,7 @@ class Report:
         if not problems:
             return
         for problem in problems:
-            self.error(ticket, f"{headline}: {problem}", location)
+            self.error(ticket, f"{headline}: {problem}", location, soft=soft)
 
 
 def _entry_status(entry: dict) -> str | None:
@@ -285,7 +338,7 @@ def _entry_status(entry: dict) -> str | None:
     return status if isinstance(status, str) and status in MARKED_STATUSES else None
 
 
-def check_produces(report: Report, ticket: dict, module: ModuleInfo) -> None:
+def check_produces(report: Report, ticket: dict, module: ModuleInfo, *, soft: bool = False) -> None:
     ticket_id = ticket["id"]
     for entry in ticket.get("produces") or []:
         report.stats["produces"] += 1
@@ -314,11 +367,17 @@ def check_produces(report: Report, ticket: dict, module: ModuleInfo) -> None:
                     problems.append(
                         f"el código declara `{normalize_type(actual)}` y el contrato `{expected}`"
                     )
-        report.settle(status, ticket_id, headline, problems, location, note)
+        report.settle(status, ticket_id, headline, problems, location, note, soft=soft)
 
 
 def check_consumes(
-    report: Report, backlog: dict, modules: dict[str, ModuleInfo], ticket: dict, module: ModuleInfo
+    report: Report,
+    backlog: dict,
+    modules: dict[str, ModuleInfo],
+    ticket: dict,
+    module: ModuleInfo,
+    *,
+    soft: bool = False,
 ) -> None:
     ticket_id = ticket["id"]
     for entry in ticket.get("consumes") or []:
@@ -334,7 +393,7 @@ def check_consumes(
         consumer_location = module.rel()
         if not scope or not name or not expected:
             problems.append("entrada incompleta: faltan scope, name o type")
-            report.settle(status, ticket_id, headline, problems, consumer_location, note)
+            report.settle(status, ticket_id, headline, problems, consumer_location, note, soft=soft)
             continue
         if via not in ("input", "subscope", "inline"):
             problems.append(f"`via` desconocida: `{via}`")
@@ -346,12 +405,14 @@ def check_consumes(
                 module, scope_info, entry, expected, via
             )
             problems.extend(via_problems)
-        producer = _resolve_producer(report, backlog, modules, ticket_id, module, entry)
+        producer = _resolve_producer(
+            report, backlog, modules, ticket_id, module, entry, soft=soft
+        )
         if producer is not None:
             problems.extend(_check_producer_side(producer[0], producer[1], entry, expected))
         elif entry.get("from") is None:
             problems.append("`from` es null: ningún ticket publica ese dato")
-        report.settle(status, ticket_id, headline, problems, consumer_location, note)
+        report.settle(status, ticket_id, headline, problems, consumer_location, note, soft=soft)
 
 
 def _resolve_producer(
@@ -361,6 +422,8 @@ def _resolve_producer(
     ticket_id: str,
     module: ModuleInfo,
     entry: dict,
+    *,
+    soft: bool = False,
 ) -> tuple[dict, ModuleInfo] | None:
     """(ticket, módulo) del productor citado en `from`, o None si no hay productor."""
     from_ticket = entry.get("from")
@@ -382,16 +445,31 @@ def _resolve_producer(
             # se registra, no bloquea.
             report.marked(status, ticket_id, f"consumes {_describe(entry)}", [problem], module.rel())
         else:
-            report.error(ticket_id, f"consumes {_describe(entry)}: {problem}", module.rel())
+            report.error(
+                ticket_id, f"consumes {_describe(entry)}: {problem}", module.rel(), soft=soft
+            )
         return None
     if producer_ticket.get("id") == ticket_id:
         return producer_ticket, module
     producer_module = modules.get(str(producer_ticket.get("module_name") or ""))
     if producer_module is None:
+        frozen = from_ticket in planner_fragment_ticket_ids(report.root)
+        if frozen or pending_ticket(report.root, producer_ticket):
+            # El productor está congelado en su fragmento (o su módulo aún no se ha escrito) pero
+            # no está integrado: el contrato está pendiente, no roto.
+            report.marked(
+                "pending",
+                ticket_id,
+                f"consumes {_describe(entry)}",
+                [f"el productor `{from_ticket}` está congelado pero aún no integrado"],
+                module.rel(),
+            )
+            return None
         report.error(
             ticket_id,
             f"consumes {_describe(entry)}: el productor `{from_ticket}` no tiene módulo analizable",
             module.rel(),
+            soft=soft,
         )
         return None
     return producer_ticket, producer_module
@@ -514,6 +592,10 @@ def run(root: Path = ROOT) -> Report:
         for ticket in backlog.get("tickets", []):
             ticket_id = str(ticket.get("id"))
             if ticket_id in tickets:
+                # El mismo ticket lo declaran su fusión y su fragmento del Planner: es una sola
+                # declaración leída dos veces. Si no coinciden, uno de los dos está desfasado.
+                if same_ticket(ticket, tickets[ticket_id]):
+                    continue
                 report.error(
                     ticket_id,
                     f"ticket duplicado: ya está en {origin[ticket_id]} y se repite en {name}",
@@ -523,11 +605,42 @@ def run(root: Path = ROOT) -> Report:
             tickets[ticket_id] = ticket
             origin[ticket_id] = name
 
+    # Un ticket que solo declara un fragmento de la Oleada 2 y que su fusión todavía no recoge es
+    # un borrador del Planner: el contrato de la 2 que manda es `docs/WAVE2_BACKLOG.json`, así que
+    # sus desajustes se informan con su TODO en vez de bloquear.
+    fusion = {
+        path.relative_to(root).as_posix() for path in backlog_fragments.backlog_paths(root)
+    }
+    draft = {
+        path.relative_to(root).as_posix()
+        for path in backlog_fragments.fragment_paths(root, waves={"2"})
+    }
+    integrated = {
+        str(ticket.get("id"))
+        for name, backlog in backlogs
+        if name in fusion
+        for ticket in backlog.get("tickets", [])
+        if isinstance(ticket, dict)
+    }
+
     merged = {"tickets": list(tickets.values())}
     for ticket_id, ticket in tickets.items():
         module, has_contract = _module_of(ticket, modules)
         if module is None:
-            if ticket.get("produces") or ticket.get("consumes"):
+            if not (ticket.get("produces") or ticket.get("consumes")):
+                continue
+            if pending_ticket(root, ticket):
+                report.marked(
+                    "pending",
+                    ticket_id,
+                    "contrato sin comprobar",
+                    [
+                        f"el módulo `{ticket.get('module_name')}` de {origin[ticket_id]} aún no "
+                        "está implementado: el backlog va por delante del código"
+                    ],
+                    None,
+                )
+            else:
                 report.error(
                     ticket_id, "declara contrato pero no tiene `module_name` analizable", None
                 )
@@ -536,8 +649,9 @@ def run(root: Path = ROOT) -> Report:
         if not has_contract:
             report.error(ticket_id, f"sin listas `produces`/`consumes` en {origin[ticket_id]}", module.rel())
             continue
-        check_produces(report, ticket, module)
-        check_consumes(report, merged, modules, ticket, module)
+        soft = origin[ticket_id] in draft and ticket_id not in integrated
+        check_produces(report, ticket, module, soft=soft)
+        check_consumes(report, merged, modules, ticket, module, soft=soft)
     return report
 
 
@@ -551,7 +665,7 @@ def _module_of(ticket: dict, modules: dict[str, ModuleInfo]) -> tuple[ModuleInfo
 
 def print_human(report: Report) -> None:
     stats = report.stats
-    print("Contratos de interfaz (docs/WAVE*_BACKLOG.json) — comprobación mecánica")
+    print("Contratos de interfaz (backlogs, fragmentos del Planner y bloque 0) — comprobación mecánica")
     print(
         f"  backlogs: {stats.get('backlogs', 0)} · módulos: {stats['modules']} · "
         f"tickets con módulo: {stats['tickets']} · "
@@ -568,6 +682,11 @@ def print_human(report: Report) -> None:
             print(f"  - [{record['ticket']}] {record['message']}{location}")
         print()
 
+    dump(
+        "AVISOS con TODO (borradores: la fusión de la Oleada 2 no recoge el ticket; no bloquean "
+        "hasta que el Integrador lo fusione)",
+        report.warnings,
+    )
     dump("ERRORES", report.errors)
     dump("MISMATCH registrados (no bloquean)", report.mismatches)
     dump("PENDING registrados (no bloquean)", report.pending)
@@ -577,13 +696,15 @@ def print_human(report: Report) -> None:
     else:
         print(
             "check_contracts.py OK: contratos coherentes con el código "
-            f"({len(report.mismatches)} mismatch y {len(report.pending)} pending registrados)."
+            f"({len(report.mismatches)} mismatch, {len(report.pending)} pending y "
+            f"{len(report.warnings)} avisos de fragmentos sin fusionar registrados)."
         )
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Comprueba los contratos produces/consumes de docs/WAVE*_BACKLOG.json contra src/."
+        description="Comprueba los contratos produces/consumes de los backlogs, los fragmentos "
+        "del Planner y el bloque 0 contra src/."
     )
     parser.add_argument("--json", action="store_true", help="informe en JSON")
     parser.add_argument("--root", type=Path, default=ROOT, help="raíz del repo (por defecto, este checkout)")
@@ -600,6 +721,7 @@ def main(argv: list[str] | None = None) -> int:
                 {
                     "ok": not report.errors,
                     "errors": report.errors,
+                    "warnings": report.warnings,
                     "mismatches": report.mismatches,
                     "pending": report.pending,
                     "summary": report.stats,
