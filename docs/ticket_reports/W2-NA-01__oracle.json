@@ -1,0 +1,71 @@
+{
+  "ticket_id": "W2-NA-01",
+  "role": "oracle",
+  "module": "Navarre_taxable_event",
+  "thresholds_verified": [],
+  "edge_classes_verified": ["negative_money"],
+  "decisions": [
+    {
+      "article": "6",
+      "summary": "La no sujeción del art. 6 se prueba como negación limpia de la entrada booleana `income_item_subject_to_inheritance_tax`: `income_item_is_taxable` es `false` si y solo si la renta está sujeta al ISD, sin `label`, sin `exception` y sin ningún `not (…)` suelto, porque aquí no hay dos reglas del módulo en conflicto (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "5 y 6",
+      "summary": "El importe se reparte en dos salidas complementarias: `taxable_income_amount` y `non_subject_income_amount` suman exactamente `income_item_amount` y la rama que no aplica vale `$0.00`. Se comprueba en los dieciséis casos, incluidos `$0.00` y los negativos.",
+      "adr": null
+    },
+    {
+      "article": "5.2.d",
+      "summary": "Un importe negativo es renta con signo (art. 5.2.d, «incrementos y disminuciones de patrimonio») y la salida no se acota en `$0`: el suelo de ADR 003 §4.1 es de las deducciones y de cada sumando de deducción, no de los componentes de la renta del hecho imponible. Los casos 14 a 16 exigen `-$2,500.50`, `-$0.01` y `-$1,234.56` en la salida.",
+      "adr": "003"
+    },
+    {
+      "article": "5.2",
+      "summary": "La clase `NavarreIncomeClass` ordena la renta por su origen o fuente (art. 5.1) pero no gradúa la sujeción ni el importe: las cinco letras del art. 5.2 dan el mismo resultado con el mismo importe (casos 9 a 13), que es lo que exige la enumeración cerrada de la spec congelada.",
+      "adr": null
+    },
+    {
+      "article": "5.1",
+      "summary": "El párrafo segundo del art. 5.1 («cualquiera que sea, en su caso, el régimen económico del matrimonio») no se prueba con ningún caso: la `catala-metadata` congelada no tiene entrada de régimen matrimonial, así que el módulo no puede reclasificar el importe por esa circunstancia. La individualización entre cónyuges es de los arts. 10 y 11 (W2-NA-04).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "5.2.d",
+      "summary": "La spec congelada no dice si `taxable_income_amount` y `non_subject_income_amount` acotan el importe en `$0` cuando el ítem de renta es negativo. Mi lectura del BOE es que no: el art. 5.2.d incluye las «disminuciones de patrimonio» y ADR 003 §4.1 acota las deducciones, no la renta. Si la implementación aplica un suelo en `$0`, los casos 14 a 16 fallarán y el hallazgo hay que llevarlo al Coder, no enmendarlo aquí.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "6",
+      "summary": "La no sujeción se decide con un booleano del llamador (`income_item_subject_to_inheritance_tax`): el módulo no puede comprobar el hecho habilitante, que es que la renta esté efectivamente sujeta al Impuesto sobre Sucesiones y Donaciones. Queda abierto si el Planner quiso una entrada con el hecho ya calificado (lo que es) o una marca nominal; solo afecta a la trazabilidad del dato, no a la aritmética.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "5.2",
+      "summary": "`income_item_class` es `input`, así que el módulo no deduce la clasificación del art. 5.2 sino que la recibe; los tests solo pueden acreditar que las cinco clases reciben el mismo tratamiento. No hay contradicción con el BOE (el art. 5.1 manda clasificar por el origen o fuente, y quién clasifica es el llamador), pero conviene confirmar que ningún consumidor de la Oleada 1 espera la clasificación derivada dentro del módulo.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-NA-01 --role oracle --base wave-2c/navarra",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
