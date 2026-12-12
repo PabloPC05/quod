@@ -86,6 +86,14 @@ RATE_LIMIT_BACKOFF_MAX = 600.0
 MERGE_RETRY_SEC = 60.0
 
 POOL_SIZE = 14
+# Rondas de corrección automática que puede pedir un auditor antes de escalar a Opus.
+MAX_AUDIT_FIX_ROUNDS = 2
+AUDIT_FIX_HEADER = (
+    "El Blind Auditor ha rechazado el módulo de este ticket, que ya está en el target. Corrige SOLO "
+    "lo que señala (sin tocar el texto legal fijado salvo para completarlo literalmente desde "
+    "`sources/`, y con el redondeo único de ADR 003 §3.d); los tests del Oracle que ya están en el "
+    "target deben seguir en verde. Hallazgos:\n\n"
+)
 POOL_EXTRA_LIMIT = 6  # reposiciones por cuarentena por encima de las 14 plazas
 POOL_PREFIX = "wt-2c-"
 POOL_PROJECT_PREFIX = "quod-pool-"
@@ -726,6 +734,33 @@ class WorktreePool:
 # --------------------------------------------------------------------------------------------
 
 
+def audit_findings(cwd: Path, ticket_id: str) -> tuple[list[str], list[str]]:
+    """(dudas que piden ADR, hallazgos corregibles) del cierre del auditor en `cwd`.
+
+    Corregible = duda de severidad `alta` sin `needs_adr`, o una comprobación en `fail`: vuelve al
+    Coder en el acto (AGENTS.md §5.7). Lo que pide ADR lo decide Opus.
+    """
+    path = cwd / orchestrate_wave2.report_path(ticket_id, "auditor")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return [], []
+    adr: list[str] = []
+    fixable: list[str] = []
+    for doubt in data.get("open_doubts") or []:
+        if not isinstance(doubt, dict):
+            continue
+        line = f"- [{doubt.get('severity', '?')}] {doubt.get('article', '')}: {doubt.get('summary', '')}"
+        if doubt.get("needs_adr"):
+            adr.append(line)
+        elif doubt.get("severity") == "alta":
+            fixable.append(line)
+    for check in data.get("checks_run") or []:
+        if isinstance(check, dict) and check.get("status") == "fail":
+            fixable.append(f"- [check en fail] {check.get('command', '')}: {check.get('detail', check.get('output', ''))}")
+    return adr, fixable
+
+
 def find_ticket(root: Path, ticket_id: str) -> tuple[dict, dict]:
     found = orchestrate_wave2.find_ticket(root, ticket_id)
     if found is None:
@@ -867,7 +902,7 @@ class MergeUnit:
 
 @dataclass
 class MergeResult:
-    status: str  # merged | rebase_failed | verify_failed | escalate | retry
+    status: str  # merged | rebase_failed | verify_failed | audit_fix | escalate | retry
     error: str = ""
     feedback: dict[str, str] = field(default_factory=dict)  # task id → mensaje de reintento
     failed: list[str] = field(default_factory=list)  # tareas que no rebasaron
@@ -938,9 +973,11 @@ class GitMerger:
         cross: Callable[..., dict | None] | None = None,
         closure: Callable[[Path, rq.Ticket], list[str]] | None = None,
         log: Callable[[str], None] = print,
+        auto_push: bool = False,
     ):
         self.root = root
         self.pool = pool
+        self.auto_push = auto_push
         self.base = base
         self.run = rq.executor(run)
         self.env = env
@@ -1085,6 +1122,9 @@ class GitMerger:
             report = self.cross(
                 cwd, ticket, coder.branch, oracle.branch, base=target, env=self.env()
             )
+        elif not scope_errors and coder and ticket.oracle_test_file and (cwd / ticket.oracle_test_file).exists():
+            # Corrección del Coder (auditoría) con el Oracle ya en el target: se cruza contra él.
+            report = self.cross(cwd, ticket, coder.branch, target, base=target, env=self.env())
         elif not scope_errors:
             # Ticket de un solo rol (backfill): no hay cruce, solo las puertas de abajo.
             report = {"ok": True}
@@ -1107,11 +1147,12 @@ class GitMerger:
         closure = self.closure(cwd, ticket)
         if closure:
             return MergeResult("escalate", "el cierre pide ADR o deja una comprobación en rojo: " + closure[0])
-        gate = self._gates(cwd)
-        if gate:
-            verdict = rq.Verdict(shared=[gate])
-            return MergeResult("verify_failed", gate, feedback=self._feedback(ticket, unit, verdict))
-        return self._finish(unit, cwd, target, old, post=[("scripts/integrate_wave2.py", unit.tasks[0].ticket)])
+        return self._finish(
+            unit, cwd, target, old, post=[("scripts/integrate_wave2.py", unit.tasks[0].ticket)],
+            on_gate=lambda gate: MergeResult(
+                "verify_failed", gate, feedback=self._feedback(ticket, unit, rq.Verdict(shared=[gate]))
+            ),
+        )
 
     def _feedback(self, ticket: rq.Ticket, unit: MergeUnit, verdict: rq.Verdict) -> dict[str, str]:
         feedback: dict[str, str] = {}
@@ -1128,9 +1169,19 @@ class GitMerger:
         return feedback
 
     def _gates(self, cwd: Path) -> str:
+        """Puertas del target ya integrado (fronteras, contratos y typecheck global).
+
+        Se corren **después** de `integrate_wave2.py`: antes el ticket aún no está en
+        `WAVE2_BACKLOG.json` y ni `check_boundaries` ni `check_contracts` lo miran (así entró en
+        `main` W2-LR-15 sin la clase `empty_and_singleton_list`).
+        """
         boundaries = self.script(cwd, "scripts/check_boundaries.py")
         if boundaries.returncode != 0:
             return "`check_boundaries.py` en rojo: " + one_line(boundaries.output)
+        contracts = self.script(cwd, "scripts/check_contracts.py")
+        if contracts.returncode != 0:
+            errors = [line.strip() for line in (contracts.output or "").splitlines() if line.strip().startswith("- [")]
+            return "`check_contracts.py` en rojo: " + one_line("; ".join(errors[:3]) or contracts.output)
         smoke = self.run(list(SMOKE_COMMAND), cwd, None, self.env())
         if smoke.returncode != 0:
             return "smoke `clerk typecheck` global en rojo: " + one_line(smoke.stderr or smoke.output)
@@ -1146,15 +1197,20 @@ class GitMerger:
         if task.role == "auditor" and ticket is not None:
             reasons = self.closure(cwd, ticket)
             if reasons:
+                adr, fixable = audit_findings(cwd, ticket.id)
+                if fixable and not adr:
+                    return MergeResult(
+                        "audit_fix", "el auditor rechaza: " + reasons[0],
+                        feedback={task.id: "\n".join(fixable)},
+                    )
                 return MergeResult("escalate", "el auditor rechaza: " + reasons[0])
         post: list[tuple[str, ...]] = []
         if task.role == "planner":
             post = [("scripts/wire_wave2.py", task.ccaa)]
-        else:
-            gate = self._gates(cwd)
-            if gate:
-                return MergeResult("verify_failed", gate, feedback={task.id: gate})
-        return self._finish(unit, cwd, target, old, post=post)
+        return self._finish(
+            unit, cwd, target, old, post=post,
+            on_gate=lambda gate: MergeResult("verify_failed", gate, feedback={task.id: gate}),
+        )
 
     def _cross_only(self, unit, cwd, target, old) -> MergeResult:
         task = unit.tasks[0]
@@ -1169,10 +1225,10 @@ class GitMerger:
             if merged.returncode != 0:
                 self.git(cwd, "merge", "--abort")
                 return MergeResult("escalate", f"la fusión de `{branch}` falló: {one_line(merged.output)}")
-        gate = self._gates(cwd)
-        if gate:
-            return MergeResult("escalate", gate)
-        return self._finish(unit, cwd, target, old, post=[("scripts/integrate_wave2.py", task.ticket)])
+        return self._finish(
+            unit, cwd, target, old, post=[("scripts/integrate_wave2.py", task.ticket)],
+            on_gate=lambda gate: MergeResult("escalate", gate),
+        )
 
     def _mechanical(self, unit, cwd, target) -> MergeResult:
         task = unit.tasks[0]
@@ -1192,29 +1248,39 @@ class GitMerger:
             return MergeResult("escalate", f"fuzz diferencial en rojo: {tail[:200]}")
         return MergeResult("merged", merged_sha=self.head(cwd))
 
-    def _finish(self, unit, cwd, target, old, *, post: list[tuple[str, ...]]) -> MergeResult:
+    def _finish(
+        self, unit, cwd, target, old, *, post: list[tuple[str, ...]],
+        on_gate: Callable[[str], "MergeResult"] | None = None,
+    ) -> MergeResult:
+        """Integra en el worktree, pasa las puertas sobre el resultado y solo entonces avanza el target.
+
+        Orden: `post` (integración / cableado) + índice de símbolos → puertas (`_gates`) → un único
+        commit → fast-forward del target → push. Si algo falla, el target no se mueve: nunca queda
+        en rojo por una integración posterior a las puertas.
+        """
+        for step in [*post, ("scripts/generate_symbol_index.py",)]:
+            result = self.script(cwd, *step)
+            if result.returncode != 0:
+                return MergeResult("escalate", f"integración `{' '.join(step)}` falló: {one_line(result.output)}")
+        gate = self._gates(cwd)
+        if gate:
+            return on_gate(gate) if on_gate else MergeResult("escalate", gate)
+        label = ", ".join(task.ticket or task.ccaa or task.id for task in unit.tasks[:1])
+        self.commit_all(cwd, f"integra {label} (merge_worker de la Oleada 2C)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
         new = self.head(cwd)
         ok, error = self.advance_target(target, new, old)
         if not ok:
             return MergeResult("retry", error)
-        # Post-merge: integración y regeneración, con su commit en el target.
-        # Un fallo aquí no deshace la fusión (el target ya avanzó): se devuelve `merged` con el
-        # error, que queda en `last_error` y en `post_merge_errors` del status para Opus.
-        for step in [*post, ("scripts/generate_symbol_index.py",)]:
-            result = self.script(cwd, *step)
-            if result.returncode != 0:
-                return MergeResult(
-                    "merged", f"post-merge `{' '.join(step)}` falló: {one_line(result.output)}",
-                    merged_sha=new,
-                )
-        label = ", ".join(task.ticket or task.ccaa or task.id for task in unit.tasks[:1])
-        if self.commit_all(cwd, f"integra {label} (merge_worker de la Oleada 2C)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"):
-            after = self.head(cwd)
-            ok, error = self.advance_target(target, after, new)
-            if not ok:
-                return MergeResult("merged", f"post-merge: la integración no avanzó el target: {error}", merged_sha=new)
-            new = after
+        self.push(target)
         return MergeResult("merged", merged_sha=new)
+
+    def push(self, target: str) -> None:
+        """`--auto-push`: respalda el target en `origin` tras cada fusión (un fallo no deshace nada)."""
+        if not self.auto_push:
+            return
+        pushed = self.git(self.root, "push", "--quiet", "origin", target)
+        if pushed.returncode != 0:
+            self.log(f"merge_worker: push de `{target}` falló (se reintenta en la próxima fusión): {one_line(pushed.output)}")
 
 
 # --------------------------------------------------------------------------------------------
@@ -1311,6 +1377,26 @@ def followups_for(unit: MergeUnit, existing: Sequence[Task]) -> list[Task]:
 # --------------------------------------------------------------------------------------------
 
 
+
+AGENT_COMMANDS = frozenset({"vibe-acp", "vibe", "claude", "codex"})
+
+
+def processes_in(path: Path) -> list[str]:
+    """`comm` de los procesos cuyo cwd está dentro de `path` (Linux, vía `/proc`)."""
+    try:
+        root = str(path.resolve())
+    except OSError:
+        return []
+    found: list[str] = []
+    for proc in Path("/proc").glob("[0-9]*"):
+        try:
+            cwd = os.readlink(proc / "cwd")
+            if cwd == root or cwd.startswith(root + os.sep):
+                found.append((proc / "comm").read_text(encoding="utf-8").strip())
+        except OSError:
+            continue
+    return found
+
 class Scheduler:
     """Bucle de slots por agente + `merge_worker` secuencial sobre el fichero de tareas."""
 
@@ -1327,6 +1413,7 @@ class Scheduler:
         stagger: float = STAGGER_SEC,
         task_timeout: float = TASK_TIMEOUT_SEC,
         idle_timeout: float = IDLE_TIMEOUT_SEC,
+        processes: Callable[[Path], list[str]] | None = None,
         max_retries: int = MAX_RETRIES,
         tick: float = TICK_SEC,
         poll: float = POLL_SEC,
@@ -1342,6 +1429,7 @@ class Scheduler:
         escalation_dir: Path | None = None,
         log: Callable[[str], None] = print,
         pid: int | None = None,
+        planner_check: Callable[[Task], list[str]] | None = None,
     ):
         if max_workers < 1 or max_workers > rq.MAX_WORKERS_LIMIT:
             raise ValueError(f"--max-workers fuera de rango: {max_workers} (1 a {rq.MAX_WORKERS_LIMIT})")
@@ -1350,6 +1438,7 @@ class Scheduler:
         self.root = root
         self.store = store
         self.pool = pool
+        self.planner_check = planner_check or self.planner_problems
         self.runner = runner
         self.merger = merger
         self.max_workers = max_workers
@@ -1357,6 +1446,7 @@ class Scheduler:
         self.stagger = stagger
         self.task_timeout = task_timeout
         self.idle_timeout = idle_timeout
+        self.processes = processes or processes_in
         self.max_retries = max_retries
         self.tick = tick
         self.poll_every = poll
@@ -1538,6 +1628,16 @@ class Scheduler:
 
     # -- agentes ------------------------------------------------------------------------------
 
+    def worktree_jobs(self, task: Task) -> list[str]:
+        """Procesos vivos con el cwd dentro del worktree, salvo el propio agente.
+
+        `clerk test`, `pytest` o un `nix develop` largo solo escriben en `_build/` (ignorado por
+        git) o en ningún sitio: sin esto el hilo parece parado y el `idle` lo escala en falso.
+        """
+        if not task.worktree:
+            return []
+        return [job for job in self.processes(Path(task.worktree)) if job not in AGENT_COMMANDS]
+
     def worktree_signature(self, task: Task) -> str:
         if not task.worktree or not Path(task.worktree).is_dir():
             return ""
@@ -1578,6 +1678,8 @@ class Scheduler:
             if signature != task.activity_sig:
                 task.activity_sig = signature
                 task.activity_ts = now
+            elif status.busy and self.worktree_jobs(task):
+                task.activity_ts = now
             if status.busy or status.state == "unknown":
                 if now - task.started_ts > self.task_timeout:
                     self.timeout(task, f"timeout: {self.task_timeout:g}s sin terminar")
@@ -1604,14 +1706,39 @@ class Scheduler:
             task.feedback = ""
             task.rebase_only = False
             if task.role == "planner" and not task.approved:
+                problems = self.planner_check(task)
+                if problems:
+                    task.feedback = (
+                        "La validación automática del fragmento (`wire_wave2.fragment_problems`) está en "
+                        "rojo; corrígelo antes de la revisión de Opus:\n- " + "\n- ".join(problems[:25])
+                    )
+                    self.fail(task, f"fragmento con {len(problems)} problema(s): {problems[0]}")
+                    return
                 task.state = "REVIEW_OPUS"
-                self.note(task, "Planner entregado: espera `tasks approve`")
+                self.note(task, "Planner entregado y fragmento validado: espera `tasks approve`")
             else:
                 task.state = "VERIFYING"
                 self.note(task, f"entregado en `{task.branch}`: VERIFYING")
             return
         detail = status.error or f"el hilo terminó ({status.state}) sin commits en `{task.branch}`"
         self.fail(task, detail)
+
+    def planner_problems(self, task: Task) -> list[str]:
+        """Comprobación mecánica del fragmento del Planner antes de que llegue a Opus."""
+        path = f"docs/wave2_backlog/{task.ccaa}.json"
+        shown = self.run(["git", "show", f"{task.branch}:{path}"], self.root, None)
+        if shown.returncode != 0:
+            return [f"el Planner no dejó `{path}` en `{task.branch}`"]
+        try:
+            fragment = json.loads(shown.stdout or "")
+        except json.JSONDecodeError as error:
+            return [f"`{path}` no es JSON válido: {error}"]
+        import wire_wave2
+
+        try:
+            return list(wire_wave2.fragment_problems(self.root, task.ccaa, fragment))
+        except Exception as error:  # noqa: BLE001  (un fragmento roto no tumba el ciclo)
+            return [f"`wire_wave2.fragment_problems` falló: {error}"]
 
     def _release_agent(self, task: Task, *, commit: bool) -> None:
         """Rescata lo que el agente dejó sin commitear y devuelve su worktree al pool."""
@@ -1832,6 +1959,35 @@ class Scheduler:
                     self.note(task, "rebase fallido: READY con priority 0 y rebase_only")
                 else:
                     task.state = "VERIFYING"
+            return
+        if result.status == "audit_fix":
+            for task in members:
+                rounds = sum(1 for other in tasks if other.id.startswith(f"{task.ticket}:fix"))
+                if rounds >= MAX_AUDIT_FIX_ROUNDS:
+                    self.escalate(task, f"el auditor sigue rechazando tras {rounds} corrección(es): {result.error}")
+                    continue
+                try:
+                    raw, backlog = find_ticket(self.root, task.ticket)
+                except RuntimeError as error:
+                    self.escalate(task, str(error))
+                    continue
+                n = rounds + 1
+                fix = Task(
+                    id=f"{task.ticket}:fix{n}", kind="agent", role="coder", ticket=task.ticket,
+                    ccaa=task.ccaa, phase=task.phase, priority=task.priority,
+                    files_owned=orchestrate_wave2.allowed_files(raw, backlog, "coder"),
+                    target_branch=task.target_branch, state="READY",
+                    branch=f"wave-2c/{task.ticket}/fix{n}",
+                    feedback=AUDIT_FIX_HEADER + result.feedback.get(task.id, result.error),
+                )
+                tasks.add(fix)
+                task.state = "BLOCKED"
+                task.depends_on = [fix.id]
+                task.branch = f"wave-2c/{task.ticket}/auditor-r{n + 1}"
+                task.attempts = 0
+                task.feedback = ""
+                task.last_error = one_line(result.error, 300)
+                self.note(task, f"rechazo corregible: {fix.id} al Coder; reauditoría en `{task.branch}` al fusionarse")
             return
         if result.status == "verify_failed":
             for task in members:
@@ -2194,7 +2350,10 @@ def cmd_tasks(args: argparse.Namespace) -> int:
         pool = make_pool(args)
         nix = rq.NixEnvironment(args.root, enabled=args.cache_nix_env)
         holder: dict[str, dict | None] = {"env": None}
-        merger = GitMerger(args.root, pool, base=args.base, env=lambda: holder["env"])
+        merger = GitMerger(
+            args.root, pool, base=args.base, env=lambda: holder["env"],
+            auto_push=getattr(args, "auto_push", False),
+        )
         scheduler = Scheduler(
             args.root, store, pool, runner=runner, merger=merger, max_workers=args.max_workers,
             base=args.base, stagger=args.stagger, task_timeout=args.task_timeout,
@@ -2243,6 +2402,7 @@ def add_tasks_parser(sub: argparse._SubParsersAction) -> None:
     common(p_run)
     p_run.add_argument("--confirm", action="store_true")
     p_run.add_argument("--watch", action="store_true", help="no termina al vaciarse la cola")
+    p_run.add_argument("--auto-push", action="store_true", help="`git push origin <target>` tras cada fusión")
     p_run.add_argument("--runner", choices=("t3", "mock"), default="t3")
     p_run.add_argument("--provider", default=rq.T3_PROVIDER)
     p_run.add_argument("--model", default=rq.T3_MODEL)

@@ -100,6 +100,7 @@ class SchedulerTestCase(unittest.TestCase):
             runner=self.runner, merger=None, max_workers=9, stagger=0.0, tick=1.0, poll=0.0,
             run=self.git, prompt=lambda root, task, worktree: f"prompt de {task.id}",
             clock=self.clock, sleep=self.clock.sleep, log=self.logs.append, pid=4242,
+            planner_check=lambda task: [],
         )
         defaults.update(kwargs)
         return ws.Scheduler(self.root, self.store, self.pool, **defaults)
@@ -223,6 +224,20 @@ class TimeoutTest(SchedulerTestCase):
         self.assertEqual(task.state, "ESCALATED")
         self.assertIn("idle", task.last_error)
         self.assertEqual(len(self.pool.quarantined()), 1)
+
+    def test_idle_no_escala_si_hay_un_proceso_en_el_worktree(self) -> None:
+        self.add(self.coder("W2-NA-01"))
+        jobs = {"now": ["vibe-acp", "clerk"]}
+        scheduler = self.make(task_timeout=10_000.0, idle_timeout=60.0, processes=lambda path: jobs["now"])
+        scheduler.cycle()
+        for _ in range(4):
+            self.clock.sleep(40.0)
+            scheduler.cycle()
+        self.assertEqual(self.task("W2-NA-01:coder").state, "RUNNING")
+        jobs["now"] = ["vibe-acp"]
+        self.clock.sleep(61.0)
+        scheduler.cycle()
+        self.assertEqual(self.task("W2-NA-01:coder").state, "ESCALATED")
 
     def test_pool_repone_si_la_cuarentena_lo_agota(self) -> None:
         for name in self.pool.names():
@@ -731,6 +746,26 @@ class GitMergerTest(RealGitTestCase):
         self.assertIn("scripts/check_boundaries.py", ran)
         self.assertIn("scripts/integrate_wave2.py", ran)
         self.assertIn("scripts/generate_symbol_index.py", ran)
+        self.assertIn("scripts/check_contracts.py", ran)
+        self.assertLess(ran.index("scripts/integrate_wave2.py"), ran.index("scripts/check_boundaries.py"))
+        self.assertLess(ran.index("scripts/integrate_wave2.py"), ran.index("scripts/check_contracts.py"))
+
+    def test_puerta_roja_tras_integrar_no_mueve_el_target(self) -> None:
+        self.branch("wave-2c/W2-NA-01/coder", self.ticket["target_file"], "código\n")
+        self.branch("wave-2c/W2-NA-01/oracle", self.ticket["oracle_test_file"], "oracle\n")
+        before = git(self.root, "rev-parse", "main")
+        inner = self.merger.run
+
+        def run(argv, cwd, stdin=None, env=None):
+            if list(argv)[1:2] == ["scripts/check_contracts.py"]:
+                return CR(1, "- [W2-NA-01] consume X.y que no produce nadie")
+            return inner(argv, cwd, stdin, env)
+
+        self.merger.run = run
+        result = self.merger.merge(self.unit(), "wt-2c-01")
+        self.assertEqual(result.status, "verify_failed")
+        self.assertIn("check_contracts", result.error)
+        self.assertEqual(git(self.root, "rev-parse", "main"), before)
 
     def test_rebase_en_conflicto(self) -> None:
         self.branch("wave-2c/W2-NA-01/coder", self.ticket["target_file"], "código del coder\n")
@@ -798,3 +833,73 @@ class PlannerBranchNamespaceTest(unittest.TestCase):
         (task,) = ws.make_task_from_args(args, ws._TaskList([], 0))
         territory = ws.target_for("navarra", "F0", "main")
         self.assertFalse(task.branch.startswith(territory + "/"), task.branch)
+
+
+class AuditFixLoopTest(SchedulerTestCase):
+    """Rechazo corregible del auditor → tarea de corrección del Coder → reauditoría (§5.7)."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        path = self.root / "docs" / "wave2_backlog" / "navarra.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(fragment_payload("navarra", [ticket_payload("W2-NA-01", "Navarre_scale", "navarra")])), encoding="utf-8")
+
+    def auditor(self, **kwargs) -> ws.Task:
+        values = dict(id="W2-NA-01:auditor", role="auditor", ticket="W2-NA-01", ccaa="navarra",
+                      phase="F2", priority=3, state="VERIFYING", target_branch="wave-2c/navarra",
+                      branch="wave-2c/W2-NA-01/auditor",
+                      files_owned=["docs/ticket_reports/W2-NA-01__auditor.json"])
+        values.update(kwargs)
+        return ws.Task(**values)
+
+    def test_rechazo_corregible_crea_fix_y_reauditoria(self) -> None:
+        self.add(self.auditor())
+        result = ws.MergeResult("audit_fix", "el auditor rechaza: duda alta",
+                                feedback={"W2-NA-01:auditor": "- [alta] art. 1: redondeo doble"})
+        scheduler = self.make(merger=FakeMerger([result]))
+        self.assertTrue(scheduler.merge_step())
+        fix, auditor = self.task("W2-NA-01:fix1"), self.task("W2-NA-01:auditor")
+        self.assertEqual((fix.role, fix.state, fix.target_branch), ("coder", "READY", "wave-2c/navarra"))
+        self.assertIn("redondeo doble", fix.feedback)
+        self.assertNotIn("docs/ticket_reports/W2-NA-01__oracle.json", fix.files_owned)
+        self.assertEqual((auditor.state, auditor.depends_on), ("BLOCKED", ["W2-NA-01:fix1"]))
+        self.assertEqual(auditor.branch, "wave-2c/W2-NA-01/auditor-r2")
+
+    def test_tope_de_rondas_escala(self) -> None:
+        self.add(self.auditor(), self.coder("W2-NA-01", id="W2-NA-01:fix1", state="MERGED"),
+                 self.coder("W2-NA-01", id="W2-NA-01:fix2", state="MERGED"))
+        result = ws.MergeResult("audit_fix", "el auditor rechaza", feedback={"W2-NA-01:auditor": "- x"})
+        scheduler = self.make(merger=FakeMerger([result]))
+        scheduler.merge_step()
+        self.assertEqual(self.task("W2-NA-01:auditor").state, "ESCALATED")
+
+    def test_audit_findings_separa_adr_de_corregibles(self) -> None:
+        report = self.root / "docs" / "ticket_reports" / "W2-NA-01__auditor.json"
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(json.dumps({"open_doubts": [
+            {"article": "1", "severity": "alta", "needs_adr": False, "summary": "texto incompleto"},
+            {"article": "2", "severity": "media", "needs_adr": True, "summary": "lectura dudosa"},
+            {"article": "3", "severity": "baja", "needs_adr": False, "summary": "estilo"},
+        ], "checks_run": [{"command": "clerk test", "status": "fail"}]}), encoding="utf-8")
+        adr, fixable = ws.audit_findings(self.root, "W2-NA-01")
+        self.assertEqual(len(adr), 1)
+        self.assertEqual(len(fixable), 2)
+        self.assertIn("texto incompleto", fixable[0])
+
+
+class PlannerGateTest(SchedulerTestCase):
+    def test_fragmento_en_rojo_vuelve_al_planner(self) -> None:
+        planner = ws.Task(id="F0-navarra:planner", role="planner", ccaa="navarra", phase="F0",
+                          priority=0, state="READY", target_branch="wave-2c/navarra",
+                          branch="wave-2c/F0-navarra/planner")
+        self.add(planner)
+        scheduler = self.make(planner_check=lambda task: ["W2-NA-01: sin catala_metadata_sha256"])
+        scheduler.cycle()
+        thread = self.task(planner.id).thread_id
+        self.git.delivered.add(planner.branch)
+        self.runner.script[thread] = [ws.ThreadStatus(state="done")]
+        scheduler.cycle()
+        task = self.task(planner.id)
+        self.assertNotEqual(task.state, "REVIEW_OPUS")
+        self.assertIn("catala_metadata_sha256", task.feedback)
+        self.assertEqual(task.attempts, 1)
