@@ -24210,6 +24210,72 @@
       "catala_metadata": "declaration scope BizkaiaAgeDeduction:\n  # Art. 83.1 a 83.3: 393 euros desde 65 años y 714 desde 75, con la minoración lineal entre\n  # 20.000 y 30.000 euros de base imponible del art. 83.4.\n  input taxpayer_age content integer\n  input tax_base content money\n  output age_deduction content money\n\ndeclaration scope BizkaiaWidowhoodDeduction:\n  # Art. 83 quinquies: 200 euros con la misma minoración lineal, base imponible del apartado 3.\n  input widow_or_widower content boolean\n  input tax_base content money\n  output widowhood_deduction content money",
       "catala_metadata_sha256": "a79788afa419b75dde6c6009b05f110bac7fa74e4b51d967961b247d3e3cc548",
       "module_header": "> Module Bizkaia_age_deduction\n> Using Fiscal_types"
+    },
+    {
+      "id": "W2-BI-22",
+      "batch": "W2-C",
+      "depends_on": [],
+      "module_name": "Bizkaia_protected_assets_and_rent_deductions",
+      "title": "Deducción por aportaciones al patrimonio protegido y por alquiler de vivienda habitual (arts. 85 y 86)",
+      "articles": [
+        "Bizkaia 85",
+        "Bizkaia 86"
+      ],
+      "source_lines": {
+        "patrimonio_85": "sources/ccaa/2026/bizkaia/NF-13-2013.md:2418-2436",
+        "alquiler_86": "sources/ccaa/2026/bizkaia/NF-13-2013.md:2438-2468"
+      },
+      "scopes": [
+        "BizkaiaProtectedAssetsDeduction",
+        "BizkaiaPrimaryResidenceRentDeduction"
+      ],
+      "boundary_thresholds": [
+        "30 %",
+        "$3,000.00",
+        "20 %",
+        "35 %",
+        "$1,600.00",
+        "$2,800.00",
+        "$68,000.00",
+        "36 años"
+      ],
+      "fixed_amounts": [
+        "$3,000.00",
+        "$1,600.00",
+        "$2,800.00",
+        "$68,000.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_protected_assets_and_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_protected_assets_and_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_protected_assets_and_rent_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "BizkaiaProtectedAssetsDeduction",
+          "name": "protected_assets_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "BizkaiaPrimaryResidenceRentDeduction",
+          "name": "rent_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "notes": [
+        "Art. 85: 30 % de las aportaciones al patrimonio protegido con el límite anual máximo de 3.000 euros; el límite es por contribuyente aportante y el artículo no lo prorratea.",
+        "Art. 86: 20 % con límite de 1.600 euros y 35 % con límite de 2.800 para los colectivos del apartado 2 (familia numerosa, unidades familiares B) y C) del art. 98.1, menores de 36 años, discapacidad del 65 % o dependencia, y víctimas de violencia doméstica o de género). El apartado 3 resta las subvenciones exentas y el apartado 8 exige base liquidable general y del ahorro iguales o inferiores a 68.000 euros: ese límite es común a las dos deducciones de vivienda y se declara en `global_caps`.",
+        "Art. 86.5: en tributación conjunta, si alguna persona con derecho cumple los requisitos del apartado 2, «se aplicará el porcentaje y límite previsto en dicho apartado»; el artículo no multiplica el límite por el número de miembros (art. 99.2). Art. 86.6: el prorrateo por decisión judicial se hace «en la proporción que corresponda» con el porcentaje y el límite de cada uno.",
+        "Art. 86.6: aunque el precepto diga que «la deducción se prorrateará entre ellos», añade que cada contribuyente la practica «con el porcentaje y el límite establecidos en el párrafo primero de los apartados 1 y 2 de este artículo según corresponda a cada uno de ellos». Se congela la lectura literal: el coeficiente se aplica a las cantidades satisfechas y el límite de 1.600 o 2.800 euros se aplica íntegro en cada declaración. Es la excepción de la red de seguridad 2 —no se prorratea el límite, solo se reparte la deducción— y la duda D-15 la deja abierta para el ADR del territorio."
+      ],
+      "ccaa": "bizkaia",
+      "wave": 2,
+      "edge_classes_strict": true,
+      "catala_metadata": "declaration scope BizkaiaProtectedAssetsDeduction:\n  # Art. 85: 30 % de las aportaciones al patrimonio protegido de la persona con discapacidad,\n  # con el límite anual máximo de 3.000 euros.\n  input contributions_to_protected_assets content money\n  output protected_assets_deduction content money\n\ndeclaration scope BizkaiaPrimaryResidenceRentDeduction:\n  # Art. 86: 20 % con 1.600 euros de límite, o 35 % con 2.800 para los colectivos del apartado 2,\n  # con el requisito de base liquidable del apartado 8 y la resta de subvenciones del apartado 3.\n  # Art. 86.6: lo que se reparte es la deducción, pero el precepto mantiene «el porcentaje y el\n  # límite ... según corresponda a cada uno de ellos»: el coeficiente se aplica a las cantidades\n  # satisfechas y cada contribuyente acota después con su límite íntegro (duda D-15).\n  input amounts_paid_for_rent content money\n  input exempt_subsidies_for_rent content money\n  input belongs_to_an_increased_percentage_collective content boolean\n  input taxpayer_age content integer\n  input disability_level content Fiscal_types.DisabilityLevel\n  input general_taxable_base content money\n  input savings_taxable_base content money\n  # Art. 86.6: proporción de las cantidades satisfechas que corresponde a cada contribuyente.\n  input judicially_shared_proration_coefficient content decimal\n  output rent_deduction content money",
+      "catala_metadata_sha256": "551e31d684d59fc02f4bbcbd51fd15a3ab33c888c4ca31b89a96309ebda84fd9",
+      "module_header": "> Module Bizkaia_protected_assets_and_rent_deductions\n> Using Fiscal_types"
     }
   ]
 }
