@@ -1,0 +1,62 @@
+{
+  "ticket_id": "W4-IVA-12",
+  "role": "planner",
+  "module": "Iva_investment_goods_delivery",
+  "thresholds_verified": [
+    "$0"
+  ],
+  "edge_classes_verified": [
+    "boundary_dates",
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "110.uno.1.º",
+      "summary": "La deducción complementaria se limita con `Money.min` a la cuota devengada por la entrega del bien.",
+      "adr": null
+    },
+    {
+      "article": "110.uno.2.º",
+      "summary": "Si la entrega es exenta o no sujeta, la regularización es un ingreso complementario, salvo las entregas que originan el derecho.",
+      "adr": null
+    },
+    {
+      "article": "110.dos y 110.tres",
+      "summary": "La regularización se practica aunque antes no hubiera prorrata y también si el bien se transmite antes de su utilización.",
+      "adr": null
+    },
+    {
+      "article": "110.cuatro",
+      "summary": "La exclusión de las operaciones del art. 7.1.º se modela como scope propio.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Iva_investment_goods_delivery>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los catorce módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c \"hashlib.sha256(<catala_metadata>).hexdigest() == catala_metadata_sha256\"",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

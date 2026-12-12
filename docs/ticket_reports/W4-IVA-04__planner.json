@@ -1,0 +1,65 @@
+{
+  "ticket_id": "W4-IVA-04",
+  "role": "planner",
+  "module": "Iva_tax_rate",
+  "thresholds_verified": [
+    "$0",
+    "21 %",
+    "10 %",
+    "4 %",
+    "0 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "90.uno y 91",
+      "summary": "Los tipos del 21, 10, 4 y 0 por ciento se publican como enumeración de cuatro clases; las listas de bienes y servicios del art. 91 no se enumeran porque son cualitativas.",
+      "adr": "014"
+    },
+    {
+      "article": "90.dos",
+      "summary": "El scope recibe la fecha de devengo porque el tipo aplicable es el vigente en ese momento, aunque en 2026 no haya cambio de tipos.",
+      "adr": "014"
+    },
+    {
+      "article": "91 y RIVA 71",
+      "summary": "Los tres apartados del art. 91 modificados con efectos 1 de diciembre de 2026 y las menciones del RIVA art. 71 al régimen anual de 2027 no tocan los porcentajes ni el periodo ni el plazo que el fragmento calcula.",
+      "adr": "014"
+    },
+    {
+      "article": "arts. 4 a 25",
+      "summary": "La sujeción y la exención entran como enumeración de tres clases calificadas por el llamador; el catálogo del art. 20 no se enumera.",
+      "adr": "014"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Iva_tax_rate>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los catorce módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c \"hashlib.sha256(<catala_metadata>).hexdigest() == catala_metadata_sha256\"",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

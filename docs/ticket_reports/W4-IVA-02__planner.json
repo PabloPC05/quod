@@ -1,0 +1,68 @@
+{
+  "ticket_id": "W4-IVA-02",
+  "role": "planner",
+  "module": "Iva_base_special_rules",
+  "thresholds_verified": [
+    "$0",
+    "0"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "zero_divisor"
+  ],
+  "decisions": [
+    {
+      "article": "79.uno",
+      "summary": "Las tres reglas de la contraprestación no dineraria se encadenan con `label` y `exception`: importe acordado, importes de los apartados tres y cuatro si no se acredita, y suma con la parte dineraria si es superior.",
+      "adr": null
+    },
+    {
+      "article": "79.dos",
+      "summary": "La proporción se compone en `decimal` sobre los valores de mercado y se aplica una sola vez al precio único; la accesoriedad de la prestación entra como booleano.",
+      "adr": "003"
+    },
+    {
+      "article": "79.tres y 79.cuatro",
+      "summary": "Las tres reglas del autoconsumo de bienes y el coste de prestación de los servicios se modelan como una enumeración de clase con una sola magnitud de salida.",
+      "adr": null
+    },
+    {
+      "article": "79.cinco",
+      "summary": "La regla del valor normal de mercado exige vinculación y una de las tres condiciones de las letras a), b) y c), que se publican por separado para poder probarlas una a una.",
+      "adr": null
+    },
+    {
+      "article": "79.doce",
+      "summary": "Las bases especiales reciben la contraprestación ya ajustada en los términos de los apartados dos y tres del art. 78.",
+      "adr": "014"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Iva_base_special_rules>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los catorce módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c \"hashlib.sha256(<catala_metadata>).hexdigest() == catala_metadata_sha256\"",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}

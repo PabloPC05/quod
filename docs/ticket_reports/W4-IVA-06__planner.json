@@ -1,0 +1,63 @@
+{
+  "ticket_id": "W4-IVA-06",
+  "role": "planner",
+  "module": "Iva_deduction_limits",
+  "thresholds_verified": [
+    "0 %",
+    "50 %",
+    "100 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "95.uno y 95.dos",
+      "summary": "Los cinco supuestos de no afectación se modelan como enumeración y su consecuencia es una cuota deducible nula, no un reparto.",
+      "adr": null
+    },
+    {
+      "article": "95.tres",
+      "summary": "La presunción del 50 por 100 y los seis supuestos del 100 por 100 se publican como grado de utilización con marca de regularización.",
+      "adr": null
+    },
+    {
+      "article": "96.uno",
+      "summary": "Las cinco clases de gastos no deducibles se modelan como enumeración; el número 2.º está suprimido y no genera constructor.",
+      "adr": null
+    },
+    {
+      "article": "96.uno.6.º",
+      "summary": "La excepción de los gastos fiscalmente deducibles en el IRPF o en el Impuesto sobre Sociedades entra como booleano del llamador.",
+      "adr": "014"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "catala typecheck -I src/core <catala-metadata de Iva_deduction_limits>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata de los catorce módulos>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c \"hashlib.sha256(<catala_metadata>).hexdigest() == catala_metadata_sha256\"",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_repo.py",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": null
+    }
+  ]
+}
