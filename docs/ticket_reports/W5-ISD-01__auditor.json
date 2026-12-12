@@ -1,0 +1,130 @@
+{
+  "ticket_id": "W5-ISD-01",
+  "role": "auditor",
+  "module": "Isd_transfer_and_taxable_event",
+  "thresholds_verified": [],
+  "edge_classes_verified": [],
+  "decisions": [
+    {
+      "article": "3.1.b)",
+      "summary": "El enumerado `IsdTransferNature` publica seis naturalezas y la cláusula residual del art. 3.1.b) tiene constructor propio: «b) La adquisición de bienes y derechos por donación o cualquier otro negocio jurídico a título gratuito, «intervivos»». La entrega gratuita a la que el llamador no le acredita la liberalidad o la aceptación sale como `OtherGratuitousInterVivos` y no como donación del Código Civil, que es lo que el texto permite afirmar (ADR 024 §1). Verificado en los tests `Art618_Sin_Aceptacion`, `Sin_Liberalidad_Con_Aceptacion` y `Sin_Ningun_Hecho_Acreditado` del Oracle y en `Test_IsdTransferClassification_ResidualGratuitousWithoutLiberalityOrAcceptance` del Coder.",
+      "adr": "024"
+    },
+    {
+      "article": "3.2",
+      "summary": "La exclusión de las personas jurídicas se modela como hecho del perceptor y con la remisión limitada a los incrementos del número anterior: «2\\. Los incrementos de patrimonio a que se refiere el número anterior, obtenidos por personas jurídicas, no están sujetos a este impuesto y se someterán al Impuesto sobre Sociedades». `subject_to_corporate_income_tax` es `false` en `PayableServicePayment` y `OnerousTransmission` aunque el perceptor sea persona jurídica, porque el art. 3.2 no alcanza a las entregas que el art. 3.1 no grava (ADR 024 §5). Cubierto por los doce escenarios de §8 del Oracle y por los siete casos de §2 del Coder, en las dos naturalezas del adquirente.",
+      "adr": "024"
+    },
+    {
+      "article": "618 CC",
+      "summary": "La donación exige liberalidad y aceptación acreditadas por el llamador: «La donación es un acto de liberalidad por el cual una persona dispone gratuitamente de una cosa en favor de otra, que la acepta». Las dos entran como `input` booleanos y el scope no las presume; la disposición gratuita es el presupuesto del art. 3.1.b) y no una entrada propia (ADR 012 §1, ADR 003 §4.2 y §4.4). Verificado en `Art618_Liberalidad_Con_Aceptacion` y en los dos casos de falta de un hecho.",
+      "adr": "012"
+    },
+    {
+      "article": "619 CC",
+      "summary": "Las dos ramas del art. 619 CC se separan como manda el texto: los méritos o servicios que no son deuda exigible publican `RemuneratoryInterVivos` y el gravamen inferior al valor de lo donado publica `LucrativeInterVivos`, porque «o aquella en que se impone al donatario un gravamen inferior al valor de lo donado» no menciona mérito ni servicio y el gravamen minora la base por los arts. 9.1.b) (sources/isd_29_1987/2026/BOE-A-1987-28141.md:198: «En las donaciones y demás transmisiones lucrativas ''inter vivos'' equiparables, el valor neto de los bienes y derechos adquiridos, entendiéndose como tal el valor de los bienes y derechos minorado por las cargas y deudas que fueren deducibles») y 16 (:286: «del valor de los bienes y derechos adquiridos se deducirán las cargas»), no la naturaleza (ADR 024 §2). Verificado en `Art619_Meritos_Sin_Deuda_Exigible`, `Art619_Gravamen_Inferior_Con_Aceptacion` y `Art619_Gravamen_Con_Liberalidad`.",
+      "adr": "024"
+    },
+    {
+      "article": "619 CC y 622 y 623 CC",
+      "summary": "La aceptación se lee en las tres ramas de donación: el art. 623 CC (sources/aux/2026/BOE-A-1889-4763.md:6558) perfecciona la donación «desde que el donante conoce la aceptación del donatario» y el art. 622 CC (:6554) somete las remuneratorias a las disposiciones del título. Sin aceptación, la entrega gratuita vuelve a la cláusula residual del art. 3.1.b) y sigue sujeta (ADR 024 §3). Verificado en `Art619_Meritos_Sin_Aceptacion`, `Art619_Gravamen_Sin_Aceptacion` y `Art618_Sin_Aceptacion`.",
+      "adr": "024"
+    },
+    {
+      "article": "619 CC, «siempre que no constituyan deudas exigibles»",
+      "summary": "La única condición negativa del módulo sobre hechos civiles es literal del precepto y se aplica sobre la entrada positiva `service_constitutes_payable_debt`; no hay ningún `under condition … not (…)` ni ninguna `exception` hermana que silencie un `Conflict` (el módulo no declara condiciones ni excepciones: resuelve con `if`/`else` y `match` totales). Las otras tres clases de negación del código son también literales del BOE: `assets_covered_by_article_20_6` reproduce «c) Con ocasión de las transmisiones lucrativas de empresas o participaciones a las que se refiere el apartado 6 del artículo 20 de la Ley 29/1987» (sources/lirpf_35_2006/2026/BOE-A-2006-20764.md:1432); `recipient_is_legal_person` reproduce «no están sujetos a este impuesto» del art. 3.2; y `subject_to_inheritance_and_gift_tax` reproduce «No estará sujeta a este impuesto la renta que se encuentre sujeta al Impuesto sobre Sucesiones y Donaciones» del art. 6.4. `check_repo.py` no emite ningún aviso de condición negativa para este módulo.",
+      "adr": "012"
+    },
+    {
+      "article": "619 CC y 3.1.b)",
+      "summary": "El orden de calificación del módulo, su tabla de §7 y la tabla del Oracle son la tabla del ADR 024 §6, fila a fila, incluida la prelación de la deuda exigible sobre la contraprestación onerosa (ADR 024 §4) y la especialidad de la donación remuneratoria sobre la del art. 618 cuando el llamador afirma las dos. Lo comprobé con un modelo independiente del código sobre las 128 combinaciones de los siete booleanos que decide la calificación: cero discrepancias con la tabla congelada, y las 61 expectativas de los dos ficheros de test coinciden con el modelo (0 desajustes).",
+      "adr": "024"
+    },
+    {
+      "article": "6.4 LIRPF",
+      "summary": "`donee_income_subject_to_personal_income_tax` es la negación exacta de la sujeción al ISD, como manda «4\\. No estará sujeta a este impuesto la renta que se encuentre sujeta al Impuesto sobre Sucesiones y Donaciones»: el pago de una deuda exigible y la contraprestación onerosa no se amparan en la exclusión y son renta del perceptor (ADR 012 §2). Verificado en `Art619_Deuda_Exigible`, `Contraprestacion_Onerosa` y sus contrarios.",
+      "adr": "012"
+    },
+    {
+      "article": "33.1, 34.1.a) y 36 LIRPF",
+      "summary": "La ganancia del donante se publica sí/no y no se calcula: existe en las tres naturalezas gratuitas —«1\\. Son ganancias y pérdidas patrimoniales las variaciones en el valor del patrimonio del contribuyente que se pongan de manifiesto con ocasión de cualquier alteración en la composición de aquél» y «Cuando la adquisición o la transmisión hubiera sido a título lucrativo se aplicarán las reglas del artículo anterior, tomando por importe real de los valores respectivos aquéllos que resulten de la aplicación de las normas del Impuesto sobre Sucesiones y Donaciones»— y desaparece por el art. 33.3.b) en el título sucesorio, por no ser transmisión lucrativa en el pago de un servicio o en la entrega onerosa, y por el art. 33.3.c) cuando el llamador afirma `assets_covered_by_article_20_6`, hecho que publica W5-ISD-04 (ADR 012 §2). Verificado en los cuatro casos del ADR 012 §2 y en las variantes con `W` del Oracle.",
+      "adr": "012"
+    },
+    {
+      "article": null,
+      "summary": "Literalidad: las 18 líneas legales del módulo (epígrafes y párrafos de ISD 3.1 a), b) y c), ISD 3.2, CC 618, CC 619, LIRPF 6.4, 33.1 y 36) son idénticas byte a byte a sources/, comprobadas línea a línea contra los tres ficheros fijados además de con `check_legal_text.py` (0 avisos, 9 párrafos con coincidencia exacta). Los tres bloques ```text``` del Oracle también son byte a byte. Ningún párrafo es resumen, paráfrasis ni redacción de 2027.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Spec congelada intacta: el bloque ```catala-metadata``` del módulo es idéntico byte a byte a la `catala_metadata` del backlog y su SHA-256 es a7bea0816b0b6229015d8ab67e91d73f90755755f853211b310b121517dee387, la huella que declara el ticket; no hay ningún `input`, `output`, sub-scope ni constructor añadido, quitado o renombrado. `produces` cubre los seis outputs definidos y `consumes` las diez entradas, todas declaradas en la metadata; `zero_divisor_fields` está vacío y no hay `consumes` con `via: subscope`.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Redondeo y devengo: el módulo no maneja ni un solo importe, así que no hay producto ni división encadenados sobre `money`, ni `internal … content money` entre dos operaciones, ni prorrateo que acotar (ADR 003 §3 y §4.1); tampoco mide edades ni circunstancias personales, de modo que `CompletedAge` con `reference_date = TaxPeriod.accrual_date` (ADR 001) no tiene punto de aplicación. `boundary_thresholds` y `edge_classes` están vacíos en el backlog y `check_boundaries.py` queda en verde.",
+      "adr": "003"
+    },
+    {
+      "article": null,
+      "summary": "Tests: 61 casos con `#[test]` real dentro de bloque ```catala``` (20 del Coder y 41 del Oracle, sin ninguna variante mal escrita), y `clerk test --backend interpret` da 61/61 en verde y 0 fallos, así que no hay «0 fallos sobre cero casos». Las expectativas del Oracle se deducen del BOE y de la tabla del ADR 024 §6, no de la salida del módulo: las recalculé a mano una a una —las seis filas de calificación, la tabla de consecuencias de §1.2, los doce escenarios del art. 3.2 en las dos naturalezas del adquirente y los dos encadenados de §9— y coinciden con el módulo.",
+      "adr": null
+    },
+    {
+      "article": null,
+      "summary": "Red de seguridad de la Oleada 2B, las diez reglas: (1) redondeo único, no aplica porque no hay importes; (2) no hay prorrateo; (3) no hay tope ni prorrateo que acotar en alcance; (4) no hay requisito de discapacidad intelectual o mental; (5) `produces` y `zero_divisor_fields` conformes y `check_repo.py` en verde, con la huella de la metadata igual a la declarada; (6) `#[test]` ejecutados, 61/61; (7) `boundary_thresholds` vacío y `check_boundaries.py` en verde; (8) sin `consumes` con `via: subscope`; (9) `verify-scope` corrido con `--base f4154586a3f9a8a5c99080dfadf84cb3de543ee6`, el commit del arranque; (10) el ticket está fusionado en `main` y `docs/SYMBOLS_INDEX.md` ya publica los tres símbolos del módulo (`IsdDonationTaxableEvent`, `IsdTransferClassification` e `IsdTransferNature`, líneas 9184, 9201 y 9202), pero la sección de la Oleada 5B de `docs/COVERAGE.md` sigue sin actualizar (ver la duda abierta).",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "n/a en el texto (integración de la Oleada 5B)",
+      "summary": "La sección de la Oleada 5B de `docs/COVERAGE.md:387-389` quedó sin actualizar tras la fusión del ticket: afirma «Los once módulos están congelados en `docs/wave5_backlog/isd_donaciones.json` (spec del Planner, huella `97dba0f7963e978285513dcc421084ed964e98ad4b3a570e542169cd7a58e89b` de la recongelación del ADR 024)» y «Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda», cuando el fichero `src/isd/2026/isd_transfer_and_taxable_event.catala_en.md` existe y `clerk.toml:28` ya cablea `Isd_transfer_and_taxable_event` en el target `isd_2026`, y la huella que declaran el ticket y el módulo es `a7bea0816b0b6229015d8ab67e91d73f90755755f853211b310b121517dee387`. La fila del ticket (`docs/COVERAGE.md:393`) sigue en `pendiente`, que es el estado correcto antes de esta auditoría. Es la regla 10 de la red de la 2B (HANDOFF_2C §4.10) y no afecta a ningún resultado del módulo, pero deja la matriz describiendo un estado que ya no es el del repositorio; la corrección es del Integrador y no pide criterio jurídico.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "3.1.c)",
+      "summary": "La letra c) del art. 3.1 lleva una excepción propia que el módulo no modela: «c) La percepción de cantidades por los beneficiarios de contratos de seguros sobre la vida, cuando el contratante sea persona distinta del beneficiario, salvo los supuestos expresamente regulados en el artículo 16.2, a), de la Ley del Impuesto sobre la Renta de las Personas Físicas y otras Normas Tributarias.» (sources/isd_29_1987/2026/BOE-A-1987-28141.md:128). La entrada congelada `title_is_succession_or_life_insurance` no distingue el seguro acogido a ese «salvo» —que no tributa por el ISD— y la fila 1 de la tabla de §7 le da `subject_to_inheritance_and_gift_tax = true` a toda la rama (`match transfer_nature with pattern … -- SuccessionOrLifeInsurance: true`, src/isd/2026/isd_transfer_and_taxable_event.catala_en.md:223). No es una divergencia del Coder: la spec congelada declara la rama fuera de la Oleada 5B, el ADR 012 §1 (precisión 3) y el ADR 024 §1 fijan ese valor, y el módulo lo documenta en «Alcance del módulo» y en §7; pero un consumidor que lea el booleano para un seguro del art. 16.2.a) obtendrá una sujeción que el texto no sostiene. La congelación ya decidió el valor para este ticket, así que no pide ADR aquí: lo que queda abierto —si la rama publica consecuencias o solo la naturaleza, y con qué hecho del llamador— lo decide el Planner en el ticket que modele el art. 3.1.c).",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "git rev-parse HEAD (base para verify-scope)",
+      "status": "ok",
+      "duration_seconds": 0.1
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_transfer_and_taxable_event.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 5.15
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 2.15
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 20.94
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/isd/tests/test_isd_transfer_and_taxable_event.catala_en.md src/isd/tests/test_isd_transfer_and_taxable_event_oracle.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 200.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-01 --role auditor --base f4154586a3f9a8a5c99080dfadf84cb3de543ee6",
+      "status": "ok",
+      "duration_seconds": 0.56
+    },
+    {
+      "command": "python3 scripts/collect_reports.py --strict",
+      "status": "ok",
+      "duration_seconds": 0.76
+    }
+  ]
+}
