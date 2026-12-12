@@ -23751,6 +23751,63 @@
       "catala_metadata": "declaration scope LaRiojaTaxLiability:\n  # Arts. 73 y 74.1 LIRPF: cuota íntegra autonómica de cada tipo de renta, que calcula\n  # LaRioja_scale (W2-LR-01).\n  input general_base_regional_gross_tax content money\n  input savings_base_regional_gross_tax content money\n  # Art. 56.3 LIRPF: mínimo personal y familiar autonómico y estatal, para el ajuste del art. 56.3.\n  input regional_personal_and_family_allowance content money\n  input state_personal_and_family_allowance content money\n  # Art. 77.1.a) LIRPF: «El 50 por ciento del importe total de las deducciones previstas en los\n  # apartados 2, 3, 4 y 5 del artículo 68».\n  input article_68_2_to_68_5_deductions content money\n  # Art. 77.1.b) LIRPF: deducciones autonómicas del art. 32 de la Ley 10/2017 que el contribuyente\n  # aplica, cada una ya con sus límites y con las incompatibilidades resueltas por quien llama.\n  input regional_deductions content list of money\n  # Art. 32.16: la cuota líquida autonómica no puede resultar negativa por las deducciones de los\n  # apartados 14 y 15, que llegan ya acotadas por LaRiojaPatronageDeductionsLimit (W2-LR-11).\n  input patronage_and_heritage_deductions_total content money\n  internal half_of_article_68_2_to_68_5_deductions content decimal\n  internal regional_deductions_total content decimal\n  internal regional_net_tax_liability_before_floor content decimal\n  output regional_allowance_adjustment content money\n  output regional_general_gross_tax content money\n  output regional_savings_gross_tax content money\n  output regional_gross_tax content money\n  output regional_net_tax_liability content money",
       "catala_metadata_sha256": "6d8238003f4dd4aa948d72770b305b4dba6d743fc8e9c37c0fb352e338c4b97a",
       "scope_count": 1
+    },
+    {
+      "id": "W2-LR-05",
+      "ccaa": "la_rioja",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "LaRioja_small_municipality_home_deduction",
+      "title": "Deducción por adquisición, construcción o rehabilitación de vivienda habitual en pequeños municipios (art. 32.2)",
+      "articles": [
+        "La Rioja 32.2"
+      ],
+      "additional_articles": [
+        "LIRPF 68.1.3.º (redacción a 31-12-2012)",
+        "RIRPF 54 y 55 (redacción a 31-12-2012)"
+      ],
+      "module_header": "> Module LaRioja_small_municipality_home_deduction\n> Using Fiscal_types",
+      "source_lines": {
+        "vivienda_pequenos_municipios": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:463-474"
+      },
+      "scopes": [
+        "LaRiojaSmallMunicipalityHomeDeduction"
+      ],
+      "boundary_thresholds": [
+        "$9,040.00",
+        "1 de enero de 2017"
+      ],
+      "fixed_amounts": [
+        "$452.00"
+      ],
+      "edge_classes": [
+        "negative_money"
+      ],
+      "edge_classes_strict": true,
+      "target_file": "src/ccaa/2026/la_rioja/larioja_small_municipality_home_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_small_municipality_home_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_small_municipality_home_deduction_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "LaRiojaSmallMunicipalityHomeDeduction",
+          "name": "small_municipality_home_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "`min(5 % × base, 452,00)`: el porcentaje se aplica sobre la base ya acotada en 9.040 euros y el producto se redondea una sola vez al céntimo (ADR 003 §3.d.1); el tope de 452 euros es un importe legal en `money`."
+      ],
+      "notes": [
+        "Copia literal del art. 32.2: «podrán deducir el 5 % de las cantidades satisfechas para ello en el presente ejercicio, con el límite máximo de 452 euros por declaración. La base máxima de esta deducción será de 9.040 euros».",
+        "El Manual de Renta 2025 confirma los dos topes con el mismo alcance que el texto: «El límite máximo de deducción aplicable es de 452 euros por declaración» y «La base máxima anual de esta deducción será de 9.040 euros». No hay límite de renta en este apartado y no se le añade el del art. 32.3.",
+        "Requisitos que el módulo **no** recalcula y que entran como hechos del llamador: residencia habitual en La Rioja, adquisición, rehabilitación o inicio de la construcción «a partir del 1 de enero de 2017», que la vivienda sea la habitual con los requisitos del art. 68.1.3.º LIRPF y del art. 54 RIRPF en su redacción a 31-12-2012, que radique en un municipio del anexo I (el código de municipio de la casilla [1067] lo aporta el llamador) y el requisito patrimonial: «requerirá que el importe comprobado del patrimonio del contribuyente al finalizar el periodo de la imposición exceda del valor que arrojase su comprobación al comienzo del mismo al menos en la cuantía de las inversiones realizadas».",
+        "La incompatibilidad que el Manual publica para esta deducción es con la deducción «Para paliar la subida de intereses de préstamos destinados a la financiación de la vivienda habitual» (disposición adicional segunda), que solo se aplica «Durante los ejercicios 2023, 2024 y 2025»: no alcanza al ejercicio 2026 y por eso no hay entrada de `incompatibilities`. Ver `out_of_scope` y la duda D-3."
+      ],
+      "catala_metadata": "declaration scope LaRiojaSmallMunicipalityHomeDeduction:\n  # Art. 32.2 de la Ley 10/2017: «Los contribuyentes con residencia habitual, a efectos\n  # fiscales, en la Comunidad Autónoma de La Rioja que hubieran adquirido, rehabilitado o\n  # iniciado la construcción de su vivienda habitual a partir del 1 de enero de 2017 en los\n  # pequeños municipios que se detallan en el anexo I de esta ley podrán deducir el 5 % de las\n  # cantidades satisfechas para ello en el presente ejercicio, con el límite máximo de 452 euros\n  # por declaración. La base máxima de esta deducción será de 9.040 euros».\n  # Cantidades satisfechas en el ejercicio, ya atribuidas y no subvencionadas. Los requisitos de\n  # residencia, municipio del anexo I, fecha de adquisición, concepto de vivienda habitual y\n  # aumento del patrimonio comprobado son hechos del llamador.\n  input amounts_satisfied content money\n  internal maximum_base content money\n  internal deduction_base content money\n  output small_municipality_home_deduction content money",
+      "catala_metadata_sha256": "e7798ab82d35250896233a2b05154256c5eed8a6c96090ce088af016197ddeaf",
+      "scope_count": 1
     }
   ]
 }
