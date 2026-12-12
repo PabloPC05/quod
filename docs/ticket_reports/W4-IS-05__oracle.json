@@ -70,12 +70,17 @@
       "article": "26 (internals y contrato)",
       "summary": "Los cuatro `internal` de la spec no se leen desde un test de Catala: se prueban por sus consecuencias en `applied_loss_offset`. `offset_limit_applies` solo se asevera donde el régimen es inequívoco (verdadero cuando un límite recorta el pendiente, falso en el período de extinción) y `remaining_negative_bases` solo con listas de un elemento de saldo positivo, la lista intacta o la lista vacía.",
       "adr": "003"
+    },
+    {
+      "article": "26 (revisión tras la verificación ciega)",
+      "summary": "La verificación ciega informó de 18 casos de 29 que no cuadran. Los 29 se han recalculado otra vez a mano desde el texto fijado —0,70 × base previa redondeada al céntimo una sola vez, 1.000.000 × días ÷ 365, el mayor de los dos y el recorte por la base previa— y ningún valor esperado ha cambiado: se comprobó además con un validador propio que cruza cada aserción del fichero con esa fórmula y da 29 de 29. Los 18 se reparten en dos divergencias: quince casos que solo discrepan en `remaining_negative_bases` (duda D-4) y tres que dependen del recorte del techo por la base previa (duda D-1, línea 656 de la revisión verificada). No se ha adaptado ninguna cifra a la implementación.",
+      "adr": null
     }
   ],
   "open_doubts": [
     {
       "article": "26.1, párrafo primero",
-      "summary": "El texto compensa bases negativas «con las rentas positivas», de modo que el importe compensado no puede exceder la base imponible previa ni compensarse nada con una base previa nula o negativa; la lectura legal no está en duda. Lo que la `catala-metadata` congelada no fija es si el último paso de `applied_loss_offset` acota el techo aplicable a la base: los casos `Zero_Prior_Base_Keeps_Bases_Pending`, `Negative_Prior_Base` y `Offset_Capped_At_Positive_Base` aseveran la lectura literal, y si el módulo compensa el techo sin acotarlo la base del período queda negativa y nace otra base negativa que el art. 26 obligaría a compensar después. Hace falta que el ADR 011 lo diga por escrito.",
+      "summary": "El texto compensa bases negativas «con las rentas positivas», de modo que el importe compensado no puede exceder la base imponible previa ni compensarse nada con una base previa nula o negativa; la lectura legal no está en duda. Lo que la `catala-metadata` congelada no fija es si el último paso de `applied_loss_offset` acota el techo aplicable a la base: los casos `Zero_Prior_Base_Keeps_Bases_Pending`, `Negative_Prior_Base` y `Offset_Capped_At_Positive_Base` aseveran la lectura literal, y si el módulo compensa el techo sin acotarlo la base del período queda negativa y nace otra base negativa que el art. 26 obligaría a compensar después. La verificación ciega confirma que este es uno de los dos ejes de la discrepancia: falla la aserción de la línea 656 de la revisión verificada, que es `Zero_Prior_Base_Keeps_Bases_Pending` (base previa de $0.00). Hace falta que el ADR 011 lo diga por escrito antes de cruzar las dos ramas.",
       "severity": "alta",
       "needs_adr": true
     },
@@ -87,7 +92,7 @@
     },
     {
       "article": "26 (remaining_negative_bases)",
-      "summary": "La spec devuelve `remaining_negative_bases` sin fijar si un ejercicio cuyo saldo queda a cero sigue en la lista ni si el orden es el de entrada o el de generación; el ADR 011 §5 solo dice «el saldo por año». Las aserciones evitan las dos preguntas (listas de un elemento con saldo positivo, lista intacta cuando no se compensa nada y lista vacía), pero la forma de la salida tiene que quedar escrita antes de cruzar el fichero con la implementación.",
+      "summary": "La spec devuelve `remaining_negative_bases` sin fijar si un ejercicio cuyo saldo queda a cero sigue en la lista ni si el orden es el de entrada o el de generación; el ADR 011 §5 solo dice «el saldo por año». Las aserciones evitan las dos preguntas (listas de un elemento con saldo positivo, lista intacta cuando no se compensa nada y lista vacía), pero la forma de la salida tiene que quedar escrita antes de cruzar el fichero con la implementación. La verificación ciega apunta a que aquí está la divergencia de más peso: quince de los veintinueve casos solo discrepan en esta salida, y en todos ellos el fichero asevera el saldo (pendiente menos compensado) del único año de la lista —$600,000.00 de $2,000,000.00 con $1,400,000.00 compensados, o $298,630.14 de $800,000.00 con $501,369.86 compensados—, que es exactamente lo que el ADR fija. Hay que escribir si el saldo se descuenta por año en la salida y qué pasa con un año que queda a cero.",
       "severity": "alta",
       "needs_adr": true
     },
@@ -146,6 +151,36 @@
       "command": "python3 scripts/check_legal_text.py",
       "status": "ok",
       "duration_seconds": 123
+    },
+    {
+      "command": "verificación ciega de src/lis/tests/test_lis_loss_offset_oracle.catala_en.md contra la implementación del módulo (backend c, ocaml y python): 18 fallidos de 29, con la aserción de la línea 656 (base previa de $0.00) como muestra",
+      "status": "fail",
+      "duration_seconds": null
+    },
+    {
+      "command": "validador propio en un directorio temporal fuera del worktree (mktemp -d): recalcula los 29 casos desde el texto (0,70 × base, 1.000.000 × días ÷ 365, el mayor de los dos, recorte por la base previa y FIFO) y los cruza con las aserciones del fichero",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c clerk typecheck (segunda pasada, tras la revisión del 2026-12-12)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-IS-05 --role oracle (segunda pasada)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py (segunda pasada)",
+      "status": "ok",
+      "duration_seconds": 1
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py (segunda pasada, tras la revisión del 2026-12-12)",
+      "status": "ok",
+      "duration_seconds": 130
     }
   ]
 }

@@ -13,6 +13,18 @@ más de dos decimales. Los intermedios (el 70 por ciento de la base previa y el 
 se escriben aquí ya redondeados a céntimos, que es como los publica el contrato del `scope`: son
 dos importes legales, y el mayor de los dos no añade redondeo (ADR 003 §3.c.2 y ADR 011 §4).
 
+**Revisión tras la verificación ciega.** La verificación informó de 18 casos de 29 que no cuadran
+contra la implementación. Los 29 se han recalculado otra vez a mano desde el texto fijado —cada
+aserción tiene su producto en la tabla de §3 y en el comentario del caso— y **ningún valor esperado
+ha cambiado**: los 18 se reparten en dos divergencias, no en 18 errores del fichero.
+Quince de ellos solo discrepan en `remaining_negative_bases`, que el ADR 011 §5 fija como «el saldo
+por año» (pendiente menos compensado, en el año de generación); los tres restantes —el que la
+verificación cita en la línea 656 es el de base previa `$0.00`,
+`Test_Oracle_IS_W4IS05_Zero_Prior_Base_Keeps_Bases_Pending`— dependen de si el techo aplicable se
+recorta por la base previa, que es la duda D-1. Las dos se escalan en el cierre
+(`docs/ticket_reports/W4-IS-05__oracle.json`, dudas D-1 y D-4) y no se ha tocado ninguna cifra para
+hacerlas coincidir con lo que devuelve el módulo (`AGENTS.md` §5.2).
+
 ## 1. Texto legal de referencia
 
 `sources/lis_27_2014/2026/BOE-A-2014-12328.md`, líneas 1478–1490 (norma `LIS_27_2014`,
@@ -138,10 +150,11 @@ Estas partidas tampoco se tendrán en cuenta para determinar el mantenimiento de
    entre la duración del período impositivo respecto del año», y el año son 365 días (ADR 011 §7:
    es el único denominador que la Ley escribe, en el art. 29.1): `1.000.000 × tax_period_days ÷ 365`.
    Con 365 días el millón vale $1,000,000.00 exactos. El prorrateo se mide sobre un **período
-   impositivo**, que no puede exceder de doce meses (art. 27.1: coincide con el año natural, salvo
-   los supuestos de cambio de residencia y de transformación societaria del art. 27.2): el dominio
-   de `tax_period_days` es 0–366 y un período de 730 días no existe en el art. 26, de modo que este
-   fichero no le inventa un límite prorrateado.
+   impositivo**, y el art. 27.1 lo hace coincidir con el ejercicio económico de la entidad, que el
+   art. 34.3 del Código de Comercio —no fijado en `sources/`— limita a doce meses; el art. 27.2 lo
+   cierra además en la extinción, en el cambio de residencia y en la transformación societaria. Por
+   eso el dominio útil de `tax_period_days` aquí es 0–366 y un período de 730 días no tiene encaje
+   en el art. 26: este fichero no le inventa un límite prorrateado.
 5. **Quitas y esperas (art. 26.1, párrafo tercero).** «La limitación … no resultará de aplicación en
    el importe de las rentas correspondientes a quitas o esperas»: el importe de
    `debt_waiver_income` se compensa sin el 70 por ciento y sin el millón, y las bases que se
@@ -438,11 +451,11 @@ scope Test_Oracle_IS_W4IS05_Seventy_Percent_On_Ten_Million:
 
 El año son 365 días (ADR 011 §7) y el millón del párrafo segundo se multiplica por la proporción
 entre la duración del período y ese año. El art. 26.2 habla de períodos «de duración inferior al
-año», que es todo el dominio posible —el período impositivo no excede de doce meses (art. 27)—, así
-que los casos van de 0 a 365 días y ninguno inventa un período más largo que el año. Con medio año
-los dos límites se cruzan en una base previa de $716,242.66 (0,70 × 716.242,66 = 501.369,862 →
-$501,369.86, el millón prorrateado): por debajo del cruce manda el millón y por encima el
-porcentaje, que es lo que separan los dos casos siguientes.
+año»; el período impositivo coincide con el ejercicio económico (art. 27.1) y el ejercicio no pasa de
+doce meses, así que los casos van de 0 a 365 días y ninguno inventa un período más largo que el año.
+Con medio año los dos límites se cruzan en una base previa de $716,242.66 (0,70 × 716.242,66 =
+501.369,862 → $501,369.86, el millón prorrateado): por debajo del cruce manda el millón y por encima
+el porcentaje, que es lo que separan los dos casos siguientes.
 
 ```catala
 #[test]
@@ -1308,7 +1321,9 @@ Las siete dudas de esta sección están también en
   `Zero_Prior_Base_Keeps_Bases_Pending`, `Negative_Prior_Base` y `Offset_Capped_At_Positive_Base`
   aseveran la lectura literal; si el módulo compensa el techo sin acotarlo, la base del período queda
   negativa —y nace otra base negativa que el propio art. 26 obligaría a compensar en el futuro, en un
-  bucle sin fin—. Hace falta que el ADR 011 lo diga por escrito.
+  bucle sin fin—. La verificación ciega confirma que este es el eje de la discrepancia: falla el
+  caso de base previa `$0.00` (línea 656 de la revisión verificada), que es el primero de los tres.
+  Hace falta que el ADR 011 lo diga por escrito.
 - **D-2 (severidad alta, `needs_adr`).** El art. 26.3 levanta «el límite establecido en el primer
   párrafo del apartado 1», no el «en todo caso … 1 millón de euros» del párrafo segundo, que el
   apartado 2 prorratea como límite propio. Los casos `New_Entity_First_Positive_Period` y
@@ -1323,7 +1338,11 @@ Las siete dudas de esta sección están también en
   ejercicio cuyo saldo queda a cero sigue en la lista ni si el orden es el de entrada o el de
   generación; el ADR 011 §5 solo dice «el saldo por año». Las aserciones de este fichero evitan las
   dos preguntas —listas de un solo elemento con saldo positivo, la lista intacta cuando no se
-  compensa nada y la lista vacía—, pero la forma de la salida tiene que quedar escrita.
+  compensa nada y la lista vacía—, pero la forma de la salida tiene que quedar escrita. La
+  verificación ciega apunta a que aquí está la divergencia de más peso: quince de los veintinueve
+  casos solo discrepan en esta salida, y en todos ellos el fichero asevera el saldo (pendiente menos
+  compensado) del único año de la lista, que es lo que el ADR fija. Antes de cruzar las dos ramas hay
+  que escribir si el saldo se descuenta por año y qué pasa con un año que queda a cero.
 - **D-5 (severidad media).** El párrafo tercero del art. 26.1 exime del límite las rentas de quita o
   espera y aparta del millón las bases compensadas con ellas, pero no reparte explícitamente el techo
   entre los dos tramos de renta. Los dos casos de §11 eligen rentas de quita que agotan la base
@@ -1334,6 +1353,7 @@ Las siete dudas de esta sección están también en
   cifra de negocios ni siquiera entra. La frontera queda documentada aquí (§13), y quien llame al
   `scope` tiene que aplicarla.
 - **D-7 (severidad baja).** `tax_period_days` no tiene cota superior en la spec y el art. 26.2 solo
-  prorratea períodos «de duración inferior al año»; el art. 27 impide que un período impositivo pase
-  de doce meses. Este fichero no prueba ningún período de más de 366 días: el caso de 730 días que
-  traía la primera entrega se retiró por esa razón (§6).
+  prorratea períodos «de duración inferior al año»; el período impositivo coincide con el ejercicio
+  económico (art. 27.1) y el ejercicio no pasa de doce meses (art. 34.3 del Código de Comercio, que
+  no está en `sources/`). Este fichero no prueba ningún período de más de 366 días: el caso de 730
+  días que traía la primera entrega se retiró por esa razón (§6).
