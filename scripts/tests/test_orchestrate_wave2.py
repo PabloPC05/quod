@@ -1046,6 +1046,276 @@ class ContratoDelTicketTest(unittest.TestCase):
             for ticket in backlog["tickets"]:
                 self.assertEqual(ow.freeze_problems(ticket, backlog), [], ticket["id"])
 
+# --------------------------------------------------------------------------------------------
+# Specs estatales (`docs/wave4_backlog/`, `docs/wave5_backlog/`, `docs/wave6_backlog/`)
+# --------------------------------------------------------------------------------------------
+
+STATE_NORM_PATH = "sources/lis_27_2014/2026/BOE-A-2014-12328.md"
+STATE_SECOND_NORM_PATH = "sources/lirpf_35_2006/2026/BOE-A-2006-20764.md"
+STATE_TARGET_FILE = "src/lis/2026/lis_value_corrections.catala_en.md"
+STATE_CODER_TEST_FILE = "src/lis/tests/test_lis_value_corrections.catala_en.md"
+STATE_ORACLE_TEST_FILE = "src/lis/tests/test_lis_value_corrections_oracle.catala_en.md"
+
+
+def state_ticket_payload(**overrides: object) -> dict:
+    """Ticket de una spec estatal: sin `ccaa`, con sus artículos de la norma estatal."""
+    ticket = {
+        "id": "W4-IS-01",
+        "wave": "4",
+        "module_name": "Lis_value_corrections",
+        "articles": ["LIS 12", "LIS 13"],
+        "target_file": STATE_TARGET_FILE,
+        "test_file": STATE_CODER_TEST_FILE,
+        "oracle_test_file": STATE_ORACLE_TEST_FILE,
+        "scopes": ["LisStraightLineDepreciation"],
+        "boundary_thresholds": ["$0", "$300.00"],
+        "edge_classes": ["zero_divisor", "boundary_dates"],
+        "edge_classes_strict": True,
+        "catala_metadata_sha256": ow.digest(FROZEN_METADATA),
+    }
+    ticket.update(overrides)
+    return ticket
+
+
+def state_backlog_payload(**overrides: object) -> dict:
+    """Fragmento estatal: `identifier` en vez de `ccaa` y las normas por id del MANIFEST."""
+    backlog = {
+        "wave": "4",
+        "tax": "IS",
+        "identifier": "sociedades",
+        "source_norm": "LIS_27_2014",
+        "norm_ids": ["LIS_27_2014", "LIRPF_35_2006"],
+        "source": {"local_path": STATE_NORM_PATH, "boe_id": "BOE-A-2014-12328", "commit": "c" * 40},
+        "planner_freeze": {
+            "catala_metadata": FROZEN_METADATA,
+            "catala_metadata_sha256": ow.digest(FROZEN_METADATA),
+        },
+        "tickets": [state_ticket_payload()],
+    }
+    backlog.update(overrides)
+    return backlog
+
+
+def build_state_repo(root: Path, *, fragments: dict[str, dict] | None = None) -> None:
+    """Repo sintético con normas estatales en el MANIFEST y un fragmento de la Oleada 4."""
+    for path, text in ((STATE_NORM_PATH, "# LIS\n"), (STATE_SECOND_NORM_PATH, "# LIRPF\n")):
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(text, encoding="utf-8")
+    norms = [
+        {
+            "id": "LIS_27_2014",
+            "boe_id": "BOE-A-2014-12328",
+            "commit": "c" * 40,
+            "local_path": STATE_NORM_PATH,
+        },
+        {
+            "id": "LIRPF_35_2006",
+            "boe_id": "BOE-A-2006-20764",
+            "commit": "d" * 40,
+            "local_path": STATE_SECOND_NORM_PATH,
+        },
+    ]
+    (root / "sources").mkdir(parents=True, exist_ok=True)
+    (root / "sources" / "MANIFEST.json").write_text(json.dumps({"norms": norms}), encoding="utf-8")
+    for name, payload in (fragments or {"sociedades.json": state_backlog_payload()}).items():
+        directory = root / "docs" / "wave4_backlog"
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / name).write_text(json.dumps(payload), encoding="utf-8")
+
+
+class FragmentoEstatalTest(TemporaryRepoTest):
+    """La cola lee un fragmento estatal con el mismo código que los de la Oleada 2."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        build_state_repo(self.root)
+
+    def test_el_fragmento_estatal_se_carga_con_su_identifier(self) -> None:
+        backlogs = ow.load_wave2(self.root)
+        self.assertEqual([backlog["ccaa"] for backlog in backlogs], ["sociedades"])
+        self.assertEqual(backlogs[0]["path"], "docs/wave4_backlog/sociedades.json")
+        self.assertEqual(str(backlogs[0]["wave"]), "4")
+        self.assertEqual(backlogs[0]["tax"], "IS")
+
+    def test_find_ticket_llega_a_los_tickets_estatales(self) -> None:
+        found = ow.find_ticket(self.root, "W4-IS-01")
+        assert found is not None
+        self.assertEqual(found[0]["module_name"], "Lis_value_corrections")
+        self.assertEqual(found[1]["ccaa"], "sociedades")
+        self.assertIsNone(ow.find_ticket(self.root, "W2-GA-01"))
+
+    def test_la_congelacion_se_exige_igual_que_en_la_oleada_2(self) -> None:
+        found = ow.find_ticket(self.root, "W4-IS-01")
+        assert found is not None
+        self.assertEqual(ow.freeze_problems(*found), [])
+
+    def test_un_fragmento_estatal_sin_congelar_no_lanza_el_coder(self) -> None:
+        (self.root / "docs" / "wave4_backlog" / "sociedades.json").write_text(
+            json.dumps(state_backlog_payload(planner_freeze={}, tickets=[state_ticket_payload(catala_metadata_sha256=None)])),
+            encoding="utf-8",
+        )
+        self.assertEqual(ow.main(["--root", str(self.root), "prompt-coder", "W4-IS-01"]), 1)
+        self.assertEqual(ow.main(["--root", str(self.root), "prompt-oracle", "W4-IS-01"]), 1)
+
+    def test_las_rutas_de_la_norma_salen_del_manifest_y_no_de_una_comunidad(self) -> None:
+        found = ow.find_ticket(self.root, "W4-IS-01")
+        assert found is not None
+        ticket, backlog = found
+        line, norm_id = ow.norm_references_for_ticket(self.root, ticket, backlog)
+        self.assertEqual(norm_id, "LIS_27_2014")
+        self.assertIn(STATE_NORM_PATH, line)
+        self.assertIn(STATE_SECOND_NORM_PATH, line)
+        self.assertIn("LIRPF_35_2006", line)
+
+    def test_el_prompt_del_coder_habla_de_la_norma_y_no_de_una_comunidad(self) -> None:
+        found = ow.find_ticket(self.root, "W4-IS-01")
+        assert found is not None
+        prompt = ow.build_coder_prompt(self.root, *found)
+        self.assertIn("Proyecto Quod: Oleada 4 (impuesto `IS`), rol **Catala Coder**.", prompt)
+        self.assertIn("Ticket `W4-IS-01` — norma `LIS_27_2014` — artículos: LIS 12, LIS 13.", prompt)
+        self.assertIn(STATE_NORM_PATH, prompt)
+        self.assertIn("Norma fijada (el único texto admisible)", prompt)
+        self.assertNotIn("comunidad `", prompt)
+        for path in (STATE_TARGET_FILE, STATE_CODER_TEST_FILE):
+            self.assertIn(path, prompt)
+
+    def test_el_prompt_del_oracle_es_el_mismo_y_sigue_ciego(self) -> None:
+        found = ow.find_ticket(self.root, "W4-IS-01")
+        assert found is not None
+        ticket, backlog = found
+        prompt = ow.build_oracle_prompt(self.root, ticket, backlog)
+        self.assertIn("rol **Test & Oracle**", prompt)
+        self.assertIn(STATE_NORM_PATH, prompt)
+        self.assertIn(STATE_ORACLE_TEST_FILE, prompt)
+        self.assertIn("Los tramos de la escala del impuesto", prompt)
+        self.assertNotIn("escala autonómica", prompt)
+        self.assertNotIn(STATE_CODER_TEST_FILE, prompt)
+        self.assertNotIn(STATE_TARGET_FILE, prompt)
+
+    def test_allowed_files_salen_del_ticket_y_no_de_src_ccaa(self) -> None:
+        found = ow.find_ticket(self.root, "W4-IS-01")
+        assert found is not None
+        ticket, backlog = found
+        self.assertEqual(
+            ow.allowed_files(ticket, backlog, "coder"),
+            [
+                STATE_TARGET_FILE,
+                STATE_CODER_TEST_FILE,
+                "docs/ticket_reports/W4-IS-01__coder.json",
+                "docs/glossary_proposals/W4-IS-01.md",
+            ],
+        )
+        self.assertEqual(
+            ow.allowed_files(ticket, backlog, "oracle"),
+            [STATE_ORACLE_TEST_FILE, "docs/ticket_reports/W4-IS-01__oracle.json"],
+        )
+        self.assertEqual(
+            ow.allowed_files(ticket, backlog, "auditor"),
+            ["docs/ticket_reports/W4-IS-01__auditor.json"],
+        )
+
+    def test_verify_scope_del_planner_admite_el_nombre_del_fragmento(self) -> None:
+        fragment = self.root / "docs" / "wave4_backlog" / "sociedades.json"
+        git(self.root, "init", "--quiet")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "--quiet", "-m", "base")
+        fragment.write_text(json.dumps(state_backlog_payload(tax="IS")), encoding="utf-8")
+        self.assertEqual(
+            ow.main(
+                ["--root", str(self.root), "verify-scope", "sociedades", "--role", "planner", "--base", "HEAD"]
+            ),
+            0,
+        )
+        (self.root / STATE_TARGET_FILE).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / STATE_TARGET_FILE).write_text("> Module Lis_value_corrections\n", encoding="utf-8")
+        self.assertEqual(
+            ow.main(
+                ["--root", str(self.root), "verify-scope", "sociedades", "--role", "planner", "--base", "HEAD"]
+            ),
+            1,
+        )
+
+    def test_el_auditor_de_un_ticket_estatal_usa_la_norma_para_el_devengo(self) -> None:
+        (self.root / STATE_TARGET_FILE).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / STATE_TARGET_FILE).write_text("> Module Lis_value_corrections\n", encoding="utf-8")
+        git(self.root, "init", "--quiet", "-b", "main")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "--quiet", "-m", "base")
+        git(self.root, "checkout", "--quiet", "-b", "wave4/W4-IS-01/coder")
+        (self.root / STATE_TARGET_FILE).write_text(
+            "> Module Lis_value_corrections\n\nLINEA_NUEVA\n", encoding="utf-8"
+        )
+        found = ow.find_ticket(self.root, "W4-IS-01")
+        assert found is not None
+        prompt = ow.build_auditor_prompt(self.root, *found, base="main")
+        self.assertIn("Proyecto Quod: Oleada 4, rol **Blind Auditor**", prompt)
+        self.assertIn("Ticket `W4-IS-01` — norma `LIS_27_2014`", prompt)
+        self.assertIn("+LINEA_NUEVA", prompt)
+        self.assertIn("no los arts. 12 y 13 LIRPF", prompt)
+        self.assertIn(STATE_NORM_PATH, prompt)
+        self.assertNotIn("territorio `", prompt)
+
+    def test_el_prompt_de_la_oleada_2_sigue_hablando_de_su_comunidad(self) -> None:
+        """Con los dos tipos de fragmento en el mismo repo, el texto de la Oleada 2 no cambia."""
+        build_repo(self.root, backlog=backlog_payload())
+        found = ow.find_ticket(self.root, "W2-GA-01")
+        assert found is not None
+        ticket, backlog = found
+        self.assertIn(
+            "Ticket `W2-GA-01` — comunidad `galicia`",
+            ow.build_coder_prompt(self.root, ticket, backlog),
+        )
+        self.assertIn("escala autonómica", ow.build_oracle_prompt(self.root, ticket, backlog))
+        # Y las etiquetas del Auditor son las de siempre: oleada 2, territorio y norma autonómica.
+        scope = ow.prompt_scope(self.root, ticket, backlog)
+        self.assertEqual(scope["wave"], "Oleada 2")
+        self.assertEqual(scope["auditor_subject"], "territorio `galicia`")
+        self.assertEqual(scope["norm_label"], "Norma fijada de la comunidad")
+
+
+class FragmentosEstatalesDelRepoRealTest(unittest.TestCase):
+    """Los fragmentos estatales del repo se leen y sus prompts citan la norma fijada real."""
+
+    CASOS = {
+        "W4-IS-01": "sources/lis_27_2014/2026/BOE-A-2014-12328.md",
+        "W5-ISD-01": "sources/isd_29_1987/2026/BOE-A-1987-28141.md",
+    }
+
+    def test_los_fragmentos_estatales_estan_congelados(self) -> None:
+        for ticket_id in self.CASOS:
+            found = ow.find_ticket(ow.ROOT, ticket_id)
+            assert found is not None, ticket_id
+            self.assertEqual(ow.freeze_problems(*found), [], ticket_id)
+
+    def test_backlog_paths_cubre_todas_las_oleadas(self) -> None:
+        paths = [path.relative_to(ow.ROOT).as_posix() for path in ow.backlog_paths(ow.ROOT)]
+        self.assertIn("docs/wave2_backlog/galicia.json", paths)
+        self.assertIn("docs/wave4_backlog/sociedades.json", paths)
+        self.assertIn("docs/wave5_backlog/isd_donaciones.json", paths)
+        self.assertNotIn("docs/wave2_backlog/schema.json", paths)
+
+    def test_los_prompts_citan_la_norma_fijada_de_cada_fragmento(self) -> None:
+        for ticket_id, norm_path in self.CASOS.items():
+            found = ow.find_ticket(ow.ROOT, ticket_id)
+            assert found is not None, ticket_id
+            ticket, backlog = found
+            for prompt in (
+                ow.build_coder_prompt(ow.ROOT, ticket, backlog),
+                ow.build_oracle_prompt(ow.ROOT, ticket, backlog),
+            ):
+                self.assertIn(norm_path, prompt, ticket_id)
+                self.assertIn(f"Ticket `{ticket_id}` — norma `", prompt, ticket_id)
+                self.assertNotIn("comunidad `", prompt, ticket_id)
+
+    def test_el_cli_saca_los_prompts_de_los_dos_tickets_estatales(self) -> None:
+        for ticket_id in self.CASOS:
+            for role in ("coder", "oracle"):
+                self.assertEqual(ow.main(["--root", str(ow.ROOT), f"prompt-{role}", ticket_id]), 0)
+
+    def test_el_cli_sigue_sacando_el_prompt_de_un_ticket_de_la_oleada_2(self) -> None:
+        self.assertEqual(ow.main(["--root", str(ow.ROOT), "prompt-coder", "W2-GA-01"]), 0)
+        self.assertEqual(ow.main(["--root", str(ow.ROOT), "prompt-oracle", "W2-GA-01"]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -38,6 +38,14 @@ El orquestador **exige la `catala-metadata` congelada antes de lanzar** al Coder
 sin ella los dos escribirían contra dos lecturas distintas de la norma. `verify-scope` cierra
 el contrato de archivos por rol y es la puerta de la auditoría *streaming* por rama.
 
+Desde el ADR 013 la misma cola implementa las **specs estatales** (`docs/wave4_backlog/*.json`,
+`docs/wave5_backlog/*.json`, `docs/wave6_backlog/*.json`), que tienen la misma forma por ticket pero
+no declaran `ccaa`: se llaman por su `identifier` (`sociedades`, `isd_donaciones`) y su fuente legal
+son los ids de `sources/MANIFEST.json` que fijan en `source_norm`/`norm_ids`, no una comunidad. Los
+prompts son los mismos; donde un ticket autonómico dice «comunidad» y «norma fijada de la
+comunidad», un ticket estatal dice la norma del fragmento. Los fragmentos y sus nombres los resuelve
+`scripts/backlog_fragments.py`: aquí no se repite ningún `glob` ni se asume `src/ccaa`.
+
 Los prompts del Coder y del Oracle no mandan leer siete documentos enteros (2.978 líneas): llevan
 incrustado el **extracto exacto del BOE** que el ticket tiene fijado en `source_lines`
 (`extract_boe_excerpts`, con techo de 450 líneas y las redacciones de 2027 solo citadas como
@@ -70,11 +78,18 @@ import textwrap
 import unicodedata
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import backlog_fragments  # noqa: E402  (hermano del script, no un paquete)
+
 ROOT = Path(__file__).resolve().parents[1]
 
-# El backlog de la Oleada 2 vive en `docs/wave2_backlog/<ccaa>.json` (un fragmento por comunidad,
-# el que escribe el Planner) y en `docs/WAVE2_BACKLOG.json` (la fusión que mantiene el Integrador y
-# que leen `check_repo.py` y `check_boundaries.py`).
+# Los tickets viven en los fragmentos del Planner (`docs/wave2_backlog/<ccaa>.json` para las
+# comunidades, `docs/wave4_backlog/sociedades.json`, `docs/wave5_backlog/isd_donaciones.json`, …
+# para las specs estatales) y en `docs/WAVE2_BACKLOG.json`, la fusión que mantiene el Integrador y
+# que leen `check_repo.py` y `check_boundaries.py`. Dónde está cada fragmento y cómo se llama lo
+# sabe `scripts/backlog_fragments.py`; aquí no se repite ningún `glob`.
+AGGREGATED_BACKLOG = Path("docs") / "WAVE2_BACKLOG.json"
 
 # Las 15 comunidades de régimen común de `docs/GLOSSARY.md` (§ CommonRegimeAutonomousCommunity),
 # con el slug con el que se nombran las carpetas de `sources/ccaa/2026/`. Las 4 forales y las 2
@@ -261,14 +276,18 @@ PLANNER_TRAPS: dict[str, tuple[str, ...]] = {
 
 
 def backlog_paths(root: Path = ROOT) -> list[Path]:
-    """El backlog agregado de la Oleada 2 y sus fragmentos por CCAA, en orden estable."""
+    """Todos los backlogs que la cola sabe leer, en orden estable.
+
+    Primero la fusión del Integrador (de ahí salen los tickets de la Oleada 2 ya registrados) y
+    detrás los fragmentos del Planner de **todas** las oleadas con spec congelada, en el orden que
+    fija `scripts/backlog_fragments.py`: los de la Oleada 2 primero —para que nada que ya dependía
+    de su orden cambie— y después los estatales (`docs/wave4_backlog/`, `docs/wave5_backlog/`, …).
+    """
     paths: list[Path] = []
-    aggregated = root / "docs" / "WAVE2_BACKLOG.json"
+    aggregated = root / AGGREGATED_BACKLOG
     if aggregated.is_file():
         paths.append(aggregated)
-    fragments = root / "docs" / "wave2_backlog"
-    if fragments.is_dir():
-        paths.extend(sorted(fragments.glob("*.json")))
+    paths.extend(backlog_fragments.fragment_paths(root))
     return paths
 
 
@@ -289,18 +308,58 @@ def norm_for_ccaa(root: Path, ccaa: str) -> dict | None:
     return None
 
 
+def norms_for_backlog(root: Path, backlog: dict) -> list[dict]:
+    """Normas fijadas que modela un fragmento estatal, en el orden de su `source_norm`/`norm_ids`.
+
+    Los fragmentos estatales no tienen `ccaa`: la fuente legal son los ids del
+    `sources/MANIFEST.json` que declaran. Si el MANIFEST de este checkout no tiene una entrada, se
+    cae al `source` que el propio fragmento congela (`local_path`, `boe_id`, `commit`) para que el
+    prompt siga citando la ruta fijada en vez de dejarla vacía.
+    """
+    manifest = load_manifest(root)
+    primary = str(backlog.get("source_norm") or "")
+    declared = [primary, *(str(norm) for norm in backlog.get("norm_ids") or [])]
+    norms: list[dict] = []
+    for norm_id in dict.fromkeys(norm_id for norm_id in declared if norm_id):
+        norm = manifest.get(norm_id)
+        if norm is not None:
+            norms.append(norm)
+            continue
+        source = backlog.get("source") or {}
+        if norm_id == primary and source.get("local_path"):
+            norms.append({"id": norm_id, **source})
+    return norms
+
+
 def wrap_backlog(data: dict, path: str) -> dict:
-    """Forma cargada de un fragmento: ruta, `ccaa`, `freeze` normalizado y sus tickets."""
+    """Forma cargada de un fragmento: ruta, nombre, `freeze` normalizado y sus tickets.
+
+    El nombre va en `ccaa` por herencia de la Oleada 2, pero un fragmento estatal no declara
+    `ccaa`: se llama por su `identifier` (`sociedades`, `isd_donaciones`), que es lo que devuelve
+    `backlog_fragments.fragment_slug`. La fusión del Integrador no es un fragmento y se queda sin
+    nombre propio.
+    """
+    rel = Path(path)
+    is_fragment = rel != AGGREGATED_BACKLOG
+    slug = data.get("ccaa")
+    if not slug and is_fragment:
+        slug = backlog_fragments.fragment_slug(data, rel)
     return {
         "path": path,
-        "ccaa": data.get("ccaa"),
+        "ccaa": slug,
+        "wave": backlog_fragments.fragment_wave(data, rel) or data.get("wave"),
+        "tax": data.get("tax"),
+        "identifier": data.get("identifier"),
+        "source_norm": data.get("source_norm"),
+        "norm_ids": [str(norm) for norm in data.get("norm_ids") or []],
+        "source": data.get("source") or {},
         "freeze": data.get("planner_freeze") or {},
         "tickets": [ticket for ticket in data.get("tickets") or [] if isinstance(ticket, dict)],
     }
 
 
 def load_wave2(root: Path = ROOT) -> list[dict]:
-    """Backlogs de la Oleada 2 ya cargados, en orden estable de ruta."""
+    """Backlogs de todas las oleadas ya cargados, en orden estable de ruta."""
     loaded: list[dict] = []
     for path in backlog_paths(root):
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -451,19 +510,83 @@ def changed_files(root: Path, base: str) -> list[str]:
 # --------------------------------------------------------------------------------------------
 
 
+def norm_reference_line(norm: dict) -> str:
+    """Ruta y procedencia de una entrada del MANIFEST, como la citan los prompts."""
+    if norm.get("source_kind") == "foral_official_pdf":
+        return (
+            f"{norm['local_path']} (texto derivado del PDF oficial `{norm.get('original_path', '')}`, "
+            f"SHA-256 {str(norm.get('original_sha256', ''))[:12]}…, consolidado a "
+            f"{norm.get('consolidated_as_of', '?')}; ADR 008)"
+        )
+    return f"{norm['local_path']} ({norm.get('boe_id', '')}, commit {norm.get('commit', '')})"
+
+
 def norm_references(root: Path, ccaa: str) -> tuple[str, str]:
     """(ruta fijada de la norma, id del MANIFEST) de una comunidad, o ("", "") si no está."""
     norm = norm_for_ccaa(root, ccaa)
     if norm is None:
         return "", ""
-    if norm.get("source_kind") == "foral_official_pdf":
-        return (
-            f"{norm['local_path']} (texto derivado del PDF oficial `{norm.get('original_path', '')}`, "
-            f"SHA-256 {str(norm.get('original_sha256', ''))[:12]}…, consolidado a "
-            f"{norm.get('consolidated_as_of', '?')}; ADR 008)",
-            str(norm["id"]),
-        )
-    return f"{norm['local_path']} ({norm.get('boe_id', '')}, commit {norm['commit']})", str(norm["id"])
+    return norm_reference_line(norm), str(norm["id"])
+
+
+def territory_slug(ticket: dict, backlog: dict) -> str:
+    """Slug de territorio de la Oleada 2 del ticket, o `""` si el ticket es de una norma estatal."""
+    ccaa = str(ticket.get("ccaa") or backlog.get("ccaa") or "")
+    return ccaa if ccaa in WAVE2_TERRITORIES else ""
+
+
+def norm_references_for_ticket(root: Path, ticket: dict, backlog: dict) -> tuple[str, str]:
+    """(línea con las normas fijadas del ticket, id de la principal).
+
+    Un ticket de la Oleada 2 modela la norma autonómica de su comunidad (la del MANIFEST con ese
+    `ccaa`). Uno de las oleadas estatales no tiene comunidad: sus normas son las que el fragmento
+    declara en `source_norm`/`norm_ids` (ids de `sources/MANIFEST.json`). Rara vez es una sola —el
+    ISD modela la Ley 29/1987 con el Código Civil y la norma de financiación autonómica— y el
+    prompt las cita todas, porque todas son texto admisible del ticket.
+    """
+    ccaa = territory_slug(ticket, backlog)
+    if ccaa:
+        return norm_references(root, ccaa)
+    norms = norms_for_backlog(root, backlog)
+    if not norms:
+        return "", str(backlog.get("source_norm") or "")
+    line = "; ".join(f"{norm_reference_line(norm)} [{norm['id']}]" for norm in norms)
+    return line, str(norms[0]["id"])
+
+
+def prompt_scope(root: Path, ticket: dict, backlog: dict) -> dict:
+    """Cómo nombra el prompt al ticket: oleada, sujeto y norma fijada.
+
+    Los prompts son los mismos para las dos clases de ticket: lo único que cambia es cómo se
+    nombra al sujeto. Un ticket de la Oleada 2 es de una **comunidad** y su norma es la ley
+    autonómica; uno de las oleadas estatales (`docs/wave4_backlog/`, `docs/wave5_backlog/`, …) es
+    de una **norma estatal** y su fragmento no tiene `ccaa`.
+    """
+    ccaa = territory_slug(ticket, backlog)
+    norm_line, norm_id = norm_references_for_ticket(root, ticket, backlog)
+    if ccaa:
+        return {
+            "wave": "Oleada 2",
+            "wave_detail": "Oleada 2 (capa territorial del IRPF)",
+            "subject": f"comunidad `{ccaa}`",
+            "auditor_subject": f"territorio `{ccaa}`",
+            "norm_label": "Norma fijada de la comunidad",
+            "norm_line": norm_line,
+            "norm_id": norm_id,
+        }
+    wave = str(backlog.get("wave") or "")
+    tax = str(backlog.get("tax") or "")
+    headline = f"Oleada {wave}" if wave else "Oleada"
+    subject = f"norma `{norm_id or backlog.get('ccaa') or backlog.get('identifier') or ''}`"
+    return {
+        "wave": headline,
+        "wave_detail": f"{headline} (impuesto `{tax}`)" if tax else headline,
+        "subject": subject,
+        "auditor_subject": subject,
+        "norm_label": "Norma fijada",
+        "norm_line": norm_line,
+        "norm_id": norm_id,
+    }
 
 
 def foral_pdf_warnings(root: Path, ccaa: str) -> str:
@@ -874,9 +997,13 @@ def _fence_for(text: str) -> str:
     return fence
 
 
-def render_boe_excerpts(excerpts: dict, norm_line: str = "") -> str:
-    """Sección del prompt con el texto literal del BOE ya resuelto."""
-    norm = f"Norma fijada de la comunidad (el único texto admisible): `{norm_line}`.\n" if norm_line else ""
+def render_boe_excerpts(excerpts: dict, norm_line: str = "", norm_label: str = "Norma fijada de la comunidad") -> str:
+    """Sección del prompt con el texto literal del BOE ya resuelto.
+
+    `norm_label` es cómo se nombra la fuente: «de la comunidad» en la Oleada 2 y «Norma fijada» a
+    secas en los tickets estatales, que no tienen comunidad.
+    """
+    norm = f"{norm_label} (el único texto admisible): `{norm_line}`.\n" if norm_line else ""
     if excerpts["blocks"]:
         count = (
             f"Son {excerpts['total_lines']} líneas exactas de `sources/`, sacadas de los `source_lines`\n"
@@ -1037,7 +1164,11 @@ def _article_needles(article: str) -> list[str]:
 
 
 def _relevance_needles(ticket: dict, backlog: dict) -> tuple[list[str], list[str], list[str]]:
-    """(agujas del ticket, agujas de sus artículos, agujas de su comunidad) para filtrar los ADR."""
+    """(agujas del ticket, agujas de sus artículos, agujas de su comunidad) para filtrar los ADR.
+
+    Un ticket estatal no tiene comunidad (`territory_slug` devuelve `""`): se filtra solo por su
+    `id`, que es lo que un ADR cita cuando habla de él.
+    """
     ticket_needles: list[str] = []
     ticket_id = str(ticket.get("id") or "")
     if ticket_id:
@@ -1045,7 +1176,7 @@ def _relevance_needles(ticket: dict, backlog: dict) -> tuple[list[str], list[str
     article_needles: list[str] = []
     for article in ticket.get("articles") or []:
         article_needles.extend(_article_needles(article))
-    ccaa = str(ticket.get("ccaa") or backlog.get("ccaa") or "")
+    ccaa = territory_slug(ticket, backlog)
     ccaa_needles = [_fold(ccaa)] if ccaa else []
     return (
         [needle for needle in ticket_needles if needle],
@@ -1432,20 +1563,19 @@ no escribes el ADR del territorio (lo redacta el Opus de esta máquina con tus d
 
 def build_coder_prompt(root: Path, ticket: dict, backlog: dict) -> str:
     ticket_id = str(ticket["id"])
-    ccaa = str(ticket.get("ccaa") or backlog.get("ccaa") or "")
-    norm_line, _norm_id = norm_references(root, ccaa)
+    scope = prompt_scope(root, ticket, backlog)
     metadata = catala_metadata_of(ticket, backlog).strip()
-    scopes = "\n".join(f"- {scope}" for scope in ticket.get("scopes") or []) or "- (los de la spec)"
+    scopes = "\n".join(f"- {scope_name}" for scope_name in ticket.get("scopes") or []) or "- (los de la spec)"
     thresholds = ", ".join(str(t) for t in ticket.get("boundary_thresholds") or []) or "(no aplica)"
     articles = ", ".join(str(a) for a in ticket.get("articles") or [])
     target_file = str(ticket.get("target_file") or "")
     test_file = str(ticket.get("test_file") or "")
-    return f"""Proyecto Quod: Oleada 2 (capa territorial del IRPF), rol **Catala Coder**.
-Ticket `{ticket_id}` — comunidad `{ccaa}` — artículos: {articles}.
+    return f"""Proyecto Quod: {scope['wave_detail']}, rol **Catala Coder**.
+Ticket `{ticket_id}` — {scope['subject']} — artículos: {articles}.
 
 {CHEATSHEET}
 {render_safety_net("coder")}
-{render_boe_excerpts(extract_boe_excerpts(root, ticket), norm_line)}
+{render_boe_excerpts(extract_boe_excerpts(root, ticket), scope['norm_line'], scope['norm_label'])}
 ## Spec congelada por el Planner (no la cambies)
 
 Esta es la `catala-metadata` congelada del ticket, con su huella
@@ -1518,15 +1648,16 @@ Commits en español en la rama del worktree; sin push ni PR."""
 
 def build_oracle_prompt(root: Path, ticket: dict, backlog: dict) -> str:
     ticket_id = str(ticket["id"])
-    ccaa = str(ticket.get("ccaa") or backlog.get("ccaa") or "")
-    norm_line, _norm_id = norm_references(root, ccaa)
+    scope = prompt_scope(root, ticket, backlog)
     metadata = catala_metadata_of(ticket, backlog).strip()
     articles = ", ".join(str(a) for a in ticket.get("articles") or [])
     thresholds = ", ".join(str(t) for t in ticket.get("boundary_thresholds") or []) or "(no aplica)"
     edges = ", ".join(str(e) for e in ticket.get("edge_classes") or []) or "(no declaradas)"
     oracle_test_file = str(ticket.get("oracle_test_file") or "")
-    return f"""Proyecto Quod: Oleada 2 (capa territorial del IRPF), rol **Test & Oracle**.
-Ticket `{ticket_id}` — comunidad `{ccaa}` — artículos: {articles} — módulo `{ticket.get('module_name')}`.
+    # La escala autonómica es de la Oleada 2; un ticket estatal tiene la escala de su impuesto.
+    scale = "escala autonómica" if scope["subject"].startswith("comunidad") else "escala del impuesto"
+    return f"""Proyecto Quod: {scope['wave_detail']}, rol **Test & Oracle**.
+Ticket `{ticket_id}` — {scope['subject']} — artículos: {articles} — módulo `{ticket.get('module_name')}`.
 
 Eres el Oracle ciego de este ticket. **No leas ni abras el módulo del Coder ni sus tests**: no
 forman parte de tu material y no se te dan sus rutas a propósito. Tu valor es que tus casos se
@@ -1535,7 +1666,7 @@ que el módulo o la spec están mal, y se escala con el cierre JSON.
 
 {CHEATSHEET}
 {render_safety_net("oracle")}
-{render_boe_excerpts(extract_boe_excerpts(root, ticket), norm_line)}
+{render_boe_excerpts(extract_boe_excerpts(root, ticket), scope['norm_line'], scope['norm_label'])}
 ## Spec congelada por el Planner (material de trabajo, no la edites)
 
 Huella `{ticket.get('catala_metadata_sha256') or backlog.get('freeze', {}).get('catala_metadata_sha256')}`.
@@ -1557,7 +1688,7 @@ Cubre, como mínimo:
 - Las clases de entrada declaradas: {edges}. Cada clase necesita su evidencia: un importe
   negativo literal, un divisor a `$0`/`0`, una lista vacía y otra de un solo elemento, y una fecha
   de fin de mes o un 29 de febrero bisiesto.
-- Los tramos de la escala autonómica en sus límites (el límite pertenece al tramo inferior,
+- Los tramos de la {scale} en sus límites (el límite pertenece al tramo inferior,
   ADR 003 §1.2) y la coherencia de la columna «cuota íntegra» del cuadro del BOE.
 - La cadena de excepciones: cada `label` que el texto haga prevalecer sobre otro.
 
@@ -1717,7 +1848,7 @@ def build_auditor_prompt(root: Path, ticket_raw: dict, backlog: dict, base: str 
     ticket = ticket_raw
     ticket_id = str(ticket["id"])
     ccaa = str(ticket.get("ccaa") or backlog.get("ccaa") or "")
-    norm_line, _norm_id = norm_references(root, ccaa)
+    scope = prompt_scope(root, ticket, backlog)
     metadata = catala_metadata_of(ticket, backlog).strip()
     sha = ticket.get("catala_metadata_sha256") or backlog.get("freeze", {}).get("catala_metadata_sha256")
     articles = ", ".join(str(a) for a in ticket.get("articles") or [])
@@ -1732,12 +1863,19 @@ def build_auditor_prompt(root: Path, ticket_raw: dict, backlog: dict, base: str 
             "el artículo de devengo y período impositivo de la **norma foral** fijada (no los arts. 12\n"
             "  y 13 LIRPF, que no rigen aquí)"
         )
-    else:
+    elif territory_slug(ticket, backlog):
         adr_target = "un ADR nuevo o una enmienda en `docs/ADR/` (lo redacta el Integrador)"
         accrual = "los arts. 12 y 13 LIRPF (31 de diciembre o fecha de fallecimiento) y el art. 61.3.ª"
+    else:
+        # Ticket estatal: el devengo es el de su norma fijada, no el de la LIRPF.
+        adr_target = "un ADR nuevo o una enmienda en `docs/ADR/` (lo redacta el Integrador)"
+        accrual = (
+            f"el precepto de devengo y período impositivo de la norma fijada (`{scope['norm_id']}`),"
+            " no los arts. 12 y 13 LIRPF"
+        )
     diff = ticket_diff(root, ticket, base)
-    return f"""Proyecto Quod: Oleada 2, rol **Blind Auditor** (rol 3 de `AGENTS.md` §2).
-Ticket `{ticket_id}` — territorio `{ccaa}` — artículos: {articles} — módulo `{module}`.
+    return f"""Proyecto Quod: {scope['wave']}, rol **Blind Auditor** (rol 3 de `AGENTS.md` §2).
+Ticket `{ticket_id}` — {scope['auditor_subject']} — artículos: {articles} — módulo `{module}`.
 
 Eres el auditor ciego de este ticket. Tu material es **solo** lo que va abajo: el diff de los
 ficheros del ticket contra `{base}`, el texto literal fijado de sus artículos y la spec congelada.
@@ -1771,7 +1909,7 @@ No corriges nada: rechazas ante cualquier divergencia o atajo prohibido y devuel
 
 {render_safety_net("auditor")}
 {render_ticket_diff(diff)}
-{render_boe_excerpts(extract_boe_excerpts(root, ticket), norm_line)}
+{render_boe_excerpts(extract_boe_excerpts(root, ticket), scope['norm_line'], scope['norm_label'])}
 ## Spec congelada por el Planner (no se edita)
 
 ```catala-metadata
@@ -1824,8 +1962,8 @@ def cmd_list(args: argparse.Namespace) -> int:
     backlogs = load_wave2(args.root)
     if not backlogs:
         print(
-            "No hay backlog de Oleada 2: el Planner aún no ha escrito ningún "
-            "docs/wave2_backlog/<ccaa>.json",
+            "No hay backlog: el Planner aún no ha escrito ningún fragmento "
+            "(docs/wave2_backlog/<ccaa>.json, docs/wave4_backlog/, …)",
             file=sys.stderr,
         )
         return 1
@@ -1845,7 +1983,7 @@ def cmd_list(args: argparse.Namespace) -> int:
                 f"{articles} | {state}"
             )
     if not total:
-        print(f"Sin tickets para la comunidad '{args.ccaa}'", file=sys.stderr)
+        print(f"Sin tickets para '{args.ccaa}'", file=sys.stderr)
         return 1
     return 0
 
@@ -1878,8 +2016,9 @@ def _resolve(args: argparse.Namespace, *, role: str) -> tuple[dict, dict] | None
     found = find_ticket(args.root, args.ticket_id)
     if found is None:
         print(
-            f"Ticket no encontrado en la Oleada 2: {args.ticket_id}. "
-            "El Planner tiene que escribirlo en docs/wave2_backlog/<ccaa>.json",
+            f"Ticket no encontrado: {args.ticket_id}. El Planner tiene que escribirlo en su "
+            "fragmento de docs/wave2_backlog/<ccaa>.json o de docs/wave4_backlog/, "
+            "docs/wave5_backlog/ …",
             file=sys.stderr,
         )
         return None
@@ -1947,15 +2086,19 @@ def cmd_verify_scope(args: argparse.Namespace) -> int:
         print(f"Rol desconocido: '{role}'. Roles: {', '.join(ROLES)}", file=sys.stderr)
         return 1
 
-    if role == "planner" and args.ticket_id in WAVE2_TERRITORIES:
+    if role == "planner" and (
+        args.ticket_id in WAVE2_TERRITORIES
+        or backlog_fragments.find_fragment(args.root, args.ticket_id) is not None
+    ):
+        # Un territorio de la Oleada 2 se nombra por su slug (`galicia`, `navarra`) y un fragmento
+        # estatal por su nombre (`sociedades`, `isd_donaciones`): en los dos casos el Planner solo
+        # puede escribir su fragmento.
         ccaa = args.ticket_id
-        # El Planner escribe el fragmento de su comunidad; el backlog agregado puede
-        # regenerarse al fusionarlos, así que también cuenta como suyo.
         backlogs = [backlog for backlog in load_wave2(args.root) if backlog.get("ccaa") == ccaa]
         if not backlogs:
             print(
-                f"No hay fragmento para la comunidad '{ccaa}': "
-                f"el Planner debe escribir docs/wave2_backlog/{ccaa}.json",
+                f"No hay fragmento para '{ccaa}': el Planner debe escribir "
+                f"{backlog_fragments.fragment_rel(args.root, ccaa)}",
                 file=sys.stderr,
             )
             return 1
@@ -1964,7 +2107,7 @@ def cmd_verify_scope(args: argparse.Namespace) -> int:
     else:
         found = find_ticket(args.root, args.ticket_id)
         if found is None:
-            print(f"Ticket no encontrado en la Oleada 2: {args.ticket_id}", file=sys.stderr)
+            print(f"Ticket no encontrado: {args.ticket_id}", file=sys.stderr)
             return 1
         ticket, backlog = found
         allowed = allowed_files(ticket, backlog, role)
@@ -1997,8 +2140,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_list = sub.add_parser("list", help="Lista los tickets de la Oleada 2 y su estado de congelación")
-    p_list.add_argument("--ccaa", help="Filtrar por comunidad (slug de sources/ccaa/2026/)")
+    p_list = sub.add_parser(
+        "list", help="Lista los tickets de todos los fragmentos y su estado de congelación"
+    )
+    p_list.add_argument(
+        "--ccaa",
+        help="Filtrar por fragmento: comunidad (slug de sources/ccaa/2026/) o nombre de un "
+        "fragmento estatal (sociedades, isd_donaciones)",
+    )
     p_list.set_defaults(func=cmd_list)
 
     p_planner = sub.add_parser(
@@ -2010,7 +2159,9 @@ def main(argv: list[str] | None = None) -> int:
     p_planner.set_defaults(func=cmd_prompt_planner)
 
     p_coder = sub.add_parser("prompt-coder", help="Prompt del Coder de un ticket con la spec congelada")
-    p_coder.add_argument("ticket_id", help="Ticket del fragmento (p. ej. W2-GA-01)")
+    p_coder.add_argument(
+        "ticket_id", help="Ticket del fragmento (p. ej. W2-GA-01, W4-IS-01, W5-ISD-01)"
+    )
     p_coder.set_defaults(func=cmd_prompt_coder)
 
     p_oracle = sub.add_parser("prompt-oracle", help="Prompt del Oracle ciego de un ticket")

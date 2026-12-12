@@ -25,6 +25,11 @@ Un ticket solo se registra si su módulo tiene código efectivo y los cierres JS
 Oracle valen (las mismas puertas de `check_repo.py`). Con `--ccaa`, si uno solo de los tickets de la
 comunidad no las pasa, no se registra ninguno. Es idempotente: la segunda pasada no cambia nada.
 
+**Los fragmentos estatales no se funden aquí.** `docs/wave4_backlog/`, `docs/wave5_backlog/` y
+`docs/wave6_backlog/` son su propia fuente de verdad (`docs/WAVE2_BACKLOG.json` es la fusión de la
+Oleada 2 y solo de la Oleada 2), así que un ticket de esas oleadas es un no-op explícito: se informa
+y se sale con 0, sin tocar la fusión ni `docs/COVERAGE.md`.
+
 Código de salida: 0 si todo quedó (o ya estaba) registrado; 1 si algún ticket no se puede registrar
 o, con `--check`, si hay algo por registrar; 2 si los argumentos no son válidos.
 """
@@ -41,6 +46,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import backlog_fragments  # noqa: E402  (hermano del script, no un paquete)
 import check_repo  # noqa: E402  (hermano del script, no un paquete)
 import orchestrate_wave2  # noqa: E402
 
@@ -65,6 +71,8 @@ class Integration:
     replaced: list[str] = field(default_factory=list)
     coverage: list[str] = field(default_factory=list)
     already: list[str] = field(default_factory=list)
+    # Tickets de fragmentos de oleada ≠ 2: no se funden en `docs/WAVE2_BACKLOG.json` (no-op).
+    no_op: list[str] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
 
     @property
@@ -73,14 +81,42 @@ class Integration:
 
 
 def fragment_tickets(root: Path) -> dict[str, tuple[dict, dict]]:
-    """Ticket → (ticket, backlog) de todos los fragmentos del Planner."""
+    """Ticket → (ticket, backlog) de los fragmentos de la Oleada 2."""
     found: dict[str, tuple[dict, dict]] = {}
     for backlog in orchestrate_wave2.load_wave2(root):
-        if not str(backlog.get("path", "")).startswith("docs/wave2_backlog/"):
+        if not is_wave2_fragment(backlog):
             continue
         for ticket in backlog.get("tickets") or []:
             if isinstance(ticket, dict) and ticket.get("id"):
                 found.setdefault(str(ticket["id"]), (ticket, backlog))
+    return found
+
+
+def fragment_wave(backlog: dict) -> str:
+    """Oleada del fragmento (`2`, `4`, `5`…), o `""` si el backlog no es un fragmento."""
+    return backlog_fragments.wave_of_dir(Path(str(backlog.get("path", ""))))
+
+
+def is_wave2_fragment(backlog: dict) -> bool:
+    """Si el backlog es un fragmento de la Oleada 2 (y no la fusión ni un fragmento estatal)."""
+    return fragment_wave(backlog) == "2"
+
+
+def state_tickets(root: Path) -> dict[str, dict]:
+    """Ticket → backlog de los fragmentos estatales (oleada ≠ 2), que no se funden en WAVE2.
+
+    `docs/wave4_backlog/`, `docs/wave5_backlog/` y `docs/wave6_backlog/` son su propia fuente de
+    verdad: registrarlos en `docs/WAVE2_BACKLOG.json` mezclaría dos oleadas en una fusión que
+    `check_repo.py` y `check_boundaries.py` leen como Oleada 2. Por eso el registro es un no-op.
+    """
+    found: dict[str, dict] = {}
+    for backlog in orchestrate_wave2.load_wave2(root):
+        wave = fragment_wave(backlog)
+        if not wave or wave == "2":
+            continue
+        for ticket in backlog.get("tickets") or []:
+            if isinstance(ticket, dict) and ticket.get("id"):
+                found.setdefault(str(ticket["id"]), backlog)
     return found
 
 
@@ -122,8 +158,13 @@ def plan_integration(
     coverage_path = root / COVERAGE
     coverage = coverage_path.read_text(encoding="utf-8") if coverage_path.is_file() else ""
 
+    state = state_tickets(root)
     selected: list[dict] = []
     for ticket_id in ticket_ids:
+        if ticket_id in state:
+            # Fragmento estatal: su fuente de verdad es el fragmento, no esta fusión.
+            report.no_op.append(ticket_id)
+            continue
         if ticket_id not in fragments:
             report.problems.append(f"{ticket_id}: no está en ningún docs/wave2_backlog/*.json")
             continue
@@ -176,10 +217,22 @@ def write_integration(root: Path, aggregated: dict, coverage: str) -> None:
 
 
 def ccaa_ticket_ids(root: Path, ccaa: str) -> list[str]:
-    """Tickets del fragmento de la comunidad, en el orden del Planner."""
-    return [
+    """Tickets del fragmento con ese nombre, en el orden del Planner.
+
+    El nombre es el `ccaa` de la Oleada 2 (`galicia`) o el `identifier` de un fragmento estatal
+    (`sociedades`); en el segundo caso el registro será un no-op, pero tiene que informarlo en vez
+    de decir que el fragmento no existe.
+    """
+    ids = [
         ticket_id
         for ticket_id, (_ticket, backlog) in fragment_tickets(root).items()
+        if backlog.get("ccaa") == ccaa
+    ]
+    if ids:
+        return ids
+    return [
+        ticket_id
+        for ticket_id, backlog in state_tickets(root).items()
         if backlog.get("ccaa") == ccaa
     ]
 
@@ -192,7 +245,7 @@ def integrate(
     ids = list(dict.fromkeys(ticket_ids + (ccaa_ticket_ids(root, ccaa) if ccaa else [])))
     report, aggregated, coverage = plan_integration(root, ids, all_or_nothing=all_or_nothing)
     if ccaa and not ids:
-        report.problems.append(f"no hay fragmento con tickets para la comunidad '{ccaa}'")
+        report.problems.append(f"no hay fragmento con tickets para '{ccaa}'")
     if report.problems:
         return 1, report
     if check:
@@ -222,6 +275,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{AGGREGATED_BACKLOG.as_posix()}: recongelados ({verb}): {', '.join(report.replaced)}")
     if report.coverage:
         print(f"{COVERAGE.as_posix()}: `{REGISTERED_STATE}` ({verb}): {', '.join(report.coverage)}")
+    if report.no_op:
+        print(
+            f"{AGGREGATED_BACKLOG.as_posix()}: no-op: {', '.join(report.no_op)} son de un fragmento "
+            "de oleada ≠ 2 (docs/wave4_backlog/, docs/wave5_backlog/ …), que es su propia fuente de "
+            "verdad; no se funden en la Oleada 2"
+        )
     if report.already and not report.problems:
         print(f"ya registrados: {', '.join(report.already)}")
     return code

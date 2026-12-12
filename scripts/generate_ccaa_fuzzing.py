@@ -43,9 +43,18 @@ Solo se generan los *scope* **implementados**: un módulo que únicamente tiene 
 porque su backend solo lanza `NoValue` —no hay ley que comprobar— y se informa como omitido.
 `--include-skeletons` los incluye igualmente.
 
+Desde el ADR 013 las specs estatales se implementan con la misma cola, así que `--ccaa` acepta
+también el nombre de un fragmento estatal (`docs/wave4_backlog/sociedades.json` → `sociedades`,
+`docs/wave5_backlog/isd_donaciones.json` → `isd_donaciones`). Ahí el módulo se localiza por el
+`target_file` de su ticket y el fichero generado importa el paquete del área (`lis_2026`,
+`isd_2026`, …) en vez de `ccaa_2026`. Lo que es intrínsecamente autonómico —la escala regional y
+las fronteras del ticket— se salta con un mensaje y, para un fragmento estatal, solo se generan los
+invariantes genéricos.
+
 Uso:
 
     python3 scripts/generate_ccaa_fuzzing.py --ccaa galicia --out /tmp/test_galicia.py
+    python3 scripts/generate_ccaa_fuzzing.py --ccaa sociedades --out /tmp/test_lis.py
     python3 scripts/generate_ccaa_fuzzing.py --list            # módulos, scopes y tipos
     python3 scripts/generate_ccaa_fuzzing.py --help
 
@@ -71,12 +80,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import backlog_fragments  # noqa: E402  (hermano del script, no un paquete)
 import generate_symbol_index  # noqa: E402  (hermano del script, no un paquete)
 
 ROOT = Path(__file__).resolve().parents[1]
 CCAA_DIR = "src/ccaa/2026/"
-BACKLOG_DIR = Path("docs") / "wave2_backlog"
+CCAA_PACKAGE = "ccaa_2026"
 BACKLOG_SCHEMA = "schema.json"
+
+# Piezas intrínsecamente autonómicas de este generador. En un fragmento estatal se saltan con
+# mensaje: la escala regional y sus fronteras no existen fuera de la capa territorial.
+REGIONAL_SCOPE_HINTS = ("regional", "autonomic", "autonoma", "comunidad")
 
 # Bloques de implementación (nunca `catala-metadata`) y secciones de cada *scope* dentro
 # de ellos: un *scope* sin `definition`, `rule`, `exception` ni `label` es un esqueleto que
@@ -270,14 +284,15 @@ def parse_rate_threshold(text: str) -> tuple[int, int] | None:
 
 
 def load_backlog(root: Path) -> dict[str, Boundaries]:
-    """Fronteras y `edge_classes` por módulo, leídas de los fragmentos del Planner."""
+    """Fronteras y `edge_classes` por módulo, leídas de los fragmentos del Planner.
+
+    Los fragmentos los localiza `scripts/backlog_fragments.py`, así que entran los de la Oleada 2 y
+    los estatales (`docs/wave4_backlog/`, `docs/wave5_backlog/`, …) con el mismo código.
+    """
     money: dict[str, set[int]] = {}
     rates: dict[str, set[tuple[int, int]]] = {}
     edges: dict[str, set[str]] = {}
-    directory = root / BACKLOG_DIR
-    if not directory.is_dir():
-        return {}
-    for path in sorted(directory.glob("*.json")):
+    for path in backlog_fragments.fragment_paths(root):
         if path.name == BACKLOG_SCHEMA:
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -303,6 +318,61 @@ def load_backlog(root: Path) -> dict[str, Boundaries]:
         )
         for module_name in sorted(set(money) | set(rates) | set(edges))
     }
+
+
+# --------------------------------------------------------------------------- #
+# Fragmentos estatales (`docs/wave4_backlog/`, `docs/wave5_backlog/`, …)
+# --------------------------------------------------------------------------- #
+
+
+def state_fragment(root: Path, slug: str) -> dict | None:
+    """Fragmento estatal con ese nombre, o `None` si `slug` no es uno de ellos.
+
+    Un fragmento estatal es un fragmento (no la fusión) de una oleada posterior a la 2: no declara
+    `ccaa` y su nombre es su `identifier` (`sociedades`, `isd_donaciones`). La Oleada 2 se sigue
+    resolviendo por el directorio `src/ccaa/2026/<slug>/`, como siempre.
+    """
+    path = backlog_fragments.find_fragment(root, slug)
+    if path is None:
+        return None
+    if backlog_fragments.wave_of_dir(path) in ("", "2"):
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("ccaa"):
+        return None
+    return {"path": path, "data": data, "slug": slug}
+
+
+def state_package(fragment: dict) -> str:
+    """Paquete de `clerk` del fragmento estatal (`src/lis/2026/…` → `lis_2026`)."""
+    for ticket in fragment["data"].get("tickets") or []:
+        target = str(ticket.get("target_file") or "")
+        if target:
+            return backlog_fragments.clerk_target_for(target)
+    raise ValueError(f"el fragmento '{fragment['slug']}' no declara ningún `target_file`")
+
+
+def state_modules(registry: Registry, fragment: dict) -> list:
+    """Módulos del fragmento estatal, localizados por el `target_file` de cada ticket.
+
+    `src/` todavía puede no tener el módulo (el ticket no ha llegado a la cola): se omite sin ruido,
+    igual que un módulo de comunidad que aún no existe.
+    """
+    modules: dict[str, object] = {}
+    for ticket in fragment["data"].get("tickets") or []:
+        name = str(ticket.get("module_name") or "")
+        target = str(ticket.get("target_file") or "")
+        module = registry.module(name)
+        if module is None or (target and module.path != target):
+            continue
+        modules.setdefault(name, module)
+    return list(modules.values())
+
+
+def regional_scope(name: str) -> bool:
+    """Si el nombre del *scope* delata una pieza intrínsecamente autonómica (escala regional…)."""
+    folded = name.lower()
+    return any(hint in folded for hint in REGIONAL_SCOPE_HINTS)
 
 
 # --------------------------------------------------------------------------- #
@@ -356,11 +426,17 @@ class Generator:
         *,
         accrual_year: int = 2026,
         include_skeletons: bool = False,
+        package: str = CCAA_PACKAGE,
+        state: bool = False,
     ):
         self.registry = registry
         self.boundaries = boundaries
         self.accrual_year = accrual_year
         self.include_skeletons = include_skeletons
+        # Paquete de `clerk` del que salen los módulos del fichero (`ccaa_2026` o el del área) y
+        # perfil estatal: sin fronteras del ticket ni piezas autonómicas.
+        self.package = package
+        self.state = state
         self.helpers: dict[str, str] = {}
         self.imported: set[str] = set()
         self.skipped: list[str] = []
@@ -483,9 +559,17 @@ class Generator:
         return function
 
     def render_module(self, module, implemented: set[str] | None = None) -> list[str]:
-        """Bloque de constantes y tests de un módulo de `ccaa_2026`."""
+        """Bloque de constantes y tests de un módulo del paquete pedido."""
         self.implemented[module.name] = set() if implemented is None else implemented
         boundaries = self.boundaries.get(module.name, Boundaries())
+        if self.state and (boundaries.money_cents or boundaries.rates):
+            # Las `boundary_thresholds` de un ticket estatal no son fronteras de la capa
+            # autonómica: el perfil estatal genera solo los invariantes genéricos.
+            self.skipped.append(
+                f"{module.name}: fronteras del ticket omitidas (fragmento estatal: "
+                "`boundary_thresholds` no son fronteras de la capa autonómica)"
+            )
+            boundaries = Boundaries(edge_classes=boundaries.edge_classes)
         upper = snake(module.name).upper()
         lines = [
             f"# --------------------------------------------------------------------------- #",
@@ -505,6 +589,12 @@ class Generator:
             if implemented is not None and scope.name not in implemented:
                 self.skipped.append(
                     f"{module.name}.{scope.name}: esqueleto sin implementar (solo `catala-metadata`)"
+                )
+                continue
+            if self.state and regional_scope(scope.name):
+                self.skipped.append(
+                    f"{module.name}.{scope.name}: omitido en un fragmento estatal (escala o regla "
+                    "intrínsecamente autonómica)"
                 )
                 continue
             try:
@@ -530,16 +620,28 @@ class Generator:
                 continue
             if any(output.name.endswith(suffix) for suffix in NON_NEGATIVE_SUFFIXES):
                 assertions.append(f"    assert int(result.{output.name}) >= 0")
-        docstring = (
-            f'    """`{scope.name}`: ninguna deducción, cuota ni mínimo negativo.\n\n'
-            f"    Un `Conflict`, un `DivisionByZero` o un `NoValue` no se capturan: hacen fallar\n"
-            f"    el test con el contraejemplo encogido, que es la invariante «cero\n"
-            f'    `ConflictError`» del ticket.\n    """\n'
-            if assertions
-            else f'    """`{scope.name}`: el *scope* se evalúa sin `Conflict`, `DivisionByZero` ni `NoValue`.\n\n'
-            f'    No publica ninguna salida monetaria acotada por nombre, así que la única\n'
-            f'    invariante es que la evaluación no lance el runtime.\n    """\n'
-        )
+        if self.state:
+            # Perfil estatal: solo los invariantes genéricos. La invariante de `Conflict` y las
+            # fronteras del ticket son de la capa autonómica y no se generan aquí.
+            docstring = (
+                f'    """`{scope.name}`: invariantes genéricos del ticket estatal.\n\n'
+                f"    El *scope* se evalúa con las estrategias de siempre y sus salidas monetarias no\n"
+                f"    son negativas. Las fronteras del ticket y la invariante «cero `ConflictError`»\n"
+                f'    son de la capa autonómica y no se generan en un fragmento estatal.\n    """\n'
+            )
+        elif assertions:
+            docstring = (
+                f'    """`{scope.name}`: ninguna deducción, cuota ni mínimo negativo.\n\n'
+                f"    Un `Conflict`, un `DivisionByZero` o un `NoValue` no se capturan: hacen fallar\n"
+                f"    el test con el contraejemplo encogido, que es la invariante «cero\n"
+                f'    `ConflictError`» del ticket.\n    """\n'
+            )
+        else:
+            docstring = (
+                f'    """`{scope.name}`: el *scope* se evalúa sin `Conflict`, `DivisionByZero` ni `NoValue`.\n\n'
+                f'    No publica ninguna salida monetaria acotada por nombre, así que la única\n'
+                f'    invariante es que la evaluación no lance el runtime.\n    """\n'
+            )
         call = f"{module.name}.{snake(scope.name)}(inputs)"
         body = [*notes, *assertions]
         lines = [
@@ -561,16 +663,25 @@ class Generator:
 
     # -- fichero ----------------------------------------------------------- #
 
+    def import_line(self, name: str) -> str:
+        """Línea que deja un módulo importable en el fichero generado.
+
+        `_bridge` solo conoce los paquetes de las Oleadas 1 y 2, así que un módulo estatal (y los
+        compartidos de su área) se importa de su propio paquete.
+        """
+        if self.package == CCAA_PACKAGE:
+            return f"{name} = _bridge.ccaa_module({name!r})"
+        return f"{name} = _state_module({self.package!r}, {name!r})"
+
     def render(self, modules: list, implemented: dict[str, set[str]] | None = None) -> str:
         implemented = implemented or {}
         blocks = [
             self.render_module(module, implemented.get(module.name, set())) for module in modules
         ]
-        imports = "\n".join(
-            f"{name} = _bridge.ccaa_module({name!r})" for name in sorted(self.imported)
-        )
+        imports = "\n".join(self.import_line(name) for name in sorted(self.imported))
         header = HEADER.format(
             imports=imports,
+            state_helper=STATE_MODULE_HELPER if self.package != CCAA_PACKAGE else "",
             accrual_year=self.accrual_year,
             dates=_tuple_of_dates(_dates(self.accrual_year)),
             integer_thresholds=_tuple(INTEGER_THRESHOLDS),
@@ -617,6 +728,16 @@ def _rates_tuple(rates: tuple[tuple[int, int], ...]) -> str:
 def _tuple_of_dates(dates: tuple[tuple[int, int, int], ...]) -> str:
     return _wrap([f"Date(({year}, {month}, {day}))" for year, month, day in dates])
 
+
+# Se emite solo en un fichero de un fragmento estatal: `_bridge` no conoce esos paquetes.
+STATE_MODULE_HELPER = '''def _state_module(package, name):
+    """Módulo de un paquete de `clerk` distinto de `ccaa_2026` (`lis_2026`, `isd_2026`, …)."""
+    import importlib
+
+    return importlib.import_module(f"{package}.{name}")
+
+
+'''
 
 HEADER = '''"""Fuzzing automático de la capa autonómica de Quod — **generado, no editar a mano**.
 
@@ -668,7 +789,7 @@ _bridge.bootstrap()
 
 from catala_runtime import Array, Bool, Date, Decimal, Integer, Money, Option, Unit  # noqa: E402
 
-{imports}
+{state_helper}{imports}
 
 # Perfil de Hypothesis: los mismos tres de `tests/fuzzing/conftest.py`, aplicados aquí para
 # que el fichero generado corra también fuera de `tests/fuzzing/` (donde no hay conftest).
@@ -801,6 +922,24 @@ def implemented_scopes(root: Path, module) -> set[str]:
     return implemented
 
 
+def requested_fragments(root: Path, ccaa: list[str] | None) -> tuple[list[str], list[dict]]:
+    """Separa los slugs pedidos en comunidades de la Oleada 2 y fragmentos estatales.
+
+    Devuelve `(slugs de comunidad, fragmentos estatales)`. Un slug que no es ni una comunidad ni un
+    fragmento estatal se queda como comunidad a propósito: el filtro por directorio no encuentra
+    nada y el CLI informa de que no hay módulos, que es lo que ya hacía.
+    """
+    territories: list[str] = []
+    fragments: list[dict] = []
+    for slug in ccaa or []:
+        fragment = state_fragment(root, str(slug))
+        if fragment is None:
+            territories.append(str(slug))
+        else:
+            fragments.append(fragment)
+    return territories, fragments
+
+
 def generate(
     root: Path = ROOT,
     *,
@@ -813,22 +952,49 @@ def generate(
     Los módulos que solo tienen la `catala-metadata` congelada (esqueleto de
     `wire_wave2.py`) se omiten salvo que `include_skeletons` sea cierto: fuzzearlos solo
     reporta `NoValue` porque no hay implementación que comprobar.
+
+    Un `ccaa` puede ser también el nombre de un fragmento estatal (`sociedades`,
+    `isd_donaciones`): entonces los módulos salen del `target_file` de sus tickets y el fichero
+    generado importa el paquete de su área. Mezclar comunidades y fragmentos estatales en un mismo
+    fichero no tiene sentido (cada uno tiene su paquete), así que es un `ValueError`.
     """
     registry = Registry.build(root)
     boundaries = load_backlog(root)
+    territories, fragments = requested_fragments(root, ccaa)
+    if territories and fragments:
+        raise ValueError(
+            "no se pueden mezclar comunidades de la Oleada 2 y fragmentos estatales en un mismo "
+            f"fichero ({', '.join(territories)} + {', '.join(f['slug'] for f in fragments)}): "
+            "cada uno va a su paquete de `clerk`"
+        )
     selected = []
     skeletons: list[str] = []
-    for module in sorted(ccaa_modules(root, registry), key=lambda item: item.path):
-        community = module.path[len(CCAA_DIR) :].split("/")[0]
-        if ccaa and community not in ccaa:
-            continue
-        if modules and module.name not in modules:
-            continue
-        if not include_skeletons and not implemented_scopes(root, module):
-            skeletons.append(module.name)
-            continue
-        selected.append(module)
-    generator = Generator(registry, boundaries, include_skeletons=include_skeletons)
+    if fragments:
+        for module in state_modules(registry, fragments[0]):
+            if modules and module.name not in modules:
+                continue
+            if not include_skeletons and not implemented_scopes(root, module):
+                skeletons.append(module.name)
+                continue
+            selected.append(module)
+    else:
+        for module in sorted(ccaa_modules(root, registry), key=lambda item: item.path):
+            community = module.path[len(CCAA_DIR) :].split("/")[0]
+            if ccaa and community not in territories:
+                continue
+            if modules and module.name not in modules:
+                continue
+            if not include_skeletons and not implemented_scopes(root, module):
+                skeletons.append(module.name)
+                continue
+            selected.append(module)
+    generator = Generator(
+        registry,
+        boundaries,
+        include_skeletons=include_skeletons,
+        package=state_package(fragments[0]) if fragments else CCAA_PACKAGE,
+        state=bool(fragments),
+    )
     implemented = {module.name: implemented_scopes(root, module) for module in selected}
     source = generator.render(selected, implemented)
     summary = {
@@ -846,10 +1012,16 @@ def generate(
 def list_modules(root: Path = ROOT, *, ccaa: list[str] | None = None) -> list[str]:
     """Una línea por *scope* implementado, con sus entradas y salidas."""
     registry = Registry.build(root)
+    territories, fragments = requested_fragments(root, ccaa)
+    candidates = (
+        state_modules(registry, fragments[0])
+        if fragments
+        else sorted(ccaa_modules(root, registry), key=lambda item: item.path)
+    )
     lines: list[str] = []
-    for module in sorted(ccaa_modules(root, registry), key=lambda item: item.path):
+    for module in candidates:
         community = module.path[len(CCAA_DIR) :].split("/")[0]
-        if ccaa and community not in ccaa:
+        if not fragments and ccaa and community not in territories:
             continue
         for scope in module.scopes:
             inputs = ", ".join(f"{item.name}: {item.type}" for item in scope.inputs) or "—"
@@ -866,7 +1038,10 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         default=None,
         metavar="SLUG",
-        help="comunidad a generar (repetible; por defecto, todas las implementadas)",
+        help=(
+            "comunidad a generar o nombre de un fragmento estatal (`sociedades`, `isd_donaciones`); "
+            "repetible, y por defecto todas las implementadas"
+        ),
     )
     parser.add_argument(
         "--module",
@@ -892,12 +1067,16 @@ def main(argv: list[str] | None = None) -> int:
             print(line)
         return 0
 
-    source, summary = generate(
-        args.root,
-        ccaa=args.ccaa,
-        modules=args.module,
-        include_skeletons=args.include_skeletons,
-    )
+    try:
+        source, summary = generate(
+            args.root,
+            ccaa=args.ccaa,
+            modules=args.module,
+            include_skeletons=args.include_skeletons,
+        )
+    except ValueError as error:
+        print(f"ERROR - {error}", file=sys.stderr)
+        return 1
     if not summary["modulos_total"]:
         print("ERROR - no hay módulos que generar con el filtro pedido", file=sys.stderr)
         return 1

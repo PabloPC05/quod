@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cruce ciego Coder × Oracle de un ticket de la Oleada 2 sobre un worktree desechable.
+"""Cruce ciego Coder × Oracle de un ticket del Planner sobre un worktree desechable.
 
 En la Oleada 2A el Integrador juntaba a mano las dos ramas de cada ticket, corría `clerk` y
 apuntaba a mano quién fallaba. Con 13 comunidades en la 2B eso no escala, así que este script lo
@@ -9,8 +9,11 @@ números, porque el valor del Oracle es que sus casos se deducen del BOE y no de
 
 Qué hace, en este orden:
 
-1. Localiza el ticket en `docs/WAVE2_BACKLOG.json` y en los fragmentos del Planner
-   (`docs/wave2_backlog/*.json`).
+1. Localiza el ticket en cualquier fragmento del Planner (`docs/wave2_backlog/<ccaa>.json`,
+   `docs/wave4_backlog/sociedades.json`, `docs/wave5_backlog/isd_donaciones.json`, …) con
+   `scripts/backlog_fragments.py` y, si no está en ninguno, en la fusión del Integrador
+   (`docs/WAVE2_BACKLOG.json`). El cruce es el mismo para un ticket autonómico y para uno estatal:
+   corre los dos ficheros que declara el ticket (`test_file` del Coder y `oracle_test_file`).
 2. Crea un directorio temporal con `mktemp -d` y dentro un `git worktree add --detach` sobre la
    base (`main` por defecto). **Nunca usa un fichero ni un directorio fijo de `/tmp`**: otros
    agentes trabajan en paralelo y se pisarían.
@@ -53,6 +56,7 @@ from typing import Callable, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import backlog_fragments  # noqa: E402  (hermano del script, no un paquete)
 import check_boundaries  # noqa: E402  (hermano del script, no un paquete)
 import orchestrate_wave2  # noqa: E402  (hermano del script, no un paquete)
 
@@ -115,12 +119,23 @@ def executor(run: Runner | None) -> Runner:
 
 
 def resolve_ticket(root: Path, ticket_id: str) -> tuple[dict, dict]:
-    """(ticket, backlog) del ticket, o un error de negocio si no existe."""
+    """(ticket, backlog) del ticket de cualquier fragmento, o un error de negocio si no existe.
+
+    El fragmento es la fuente de verdad, así que se busca primero ahí con el helper
+    (`backlog_fragments.find_ticket`, que recorre todas las oleadas). Solo si el ticket no está en
+    ningún fragmento se cae a `orchestrate_wave2.find_ticket`, que además lee la fusión del
+    Integrador: hay tickets de la Oleada 2 registrados en `docs/WAVE2_BACKLOG.json` cuyo fragmento
+    ya no los repite.
+    """
+    found = backlog_fragments.find_ticket(root, ticket_id)
+    if found is not None:
+        ticket, data, path = found
+        return ticket, orchestrate_wave2.wrap_backlog(data, path.relative_to(root).as_posix())
     found = orchestrate_wave2.find_ticket(root, ticket_id)
     if found is None:
         raise LookupError(
-            f"Ticket no encontrado en la Oleada 2: {ticket_id} "
-            "(el Planner tiene que escribirlo en docs/wave2_backlog/<ccaa>.json)"
+            f"Ticket no encontrado: {ticket_id} (el Planner tiene que escribirlo en su fragmento "
+            "de docs/wave2_backlog/<ccaa>.json o de docs/wave4_backlog/, docs/wave5_backlog/ …)"
         )
     return found
 
