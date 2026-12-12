@@ -23948,6 +23948,82 @@
       "target_file": "src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
       "test_file": "src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions.catala_en.md",
       "oracle_test_file": "src/ccaa/tests/test_balearicislands_landlord_and_occupied_home_deductions_oracle.catala_en.md"
+    },
+    {
+      "id": "W2-LR-08",
+      "ccaa": "la_rioja",
+      "wave": 2,
+      "batch": "W2-A",
+      "depends_on": [],
+      "module_name": "LaRioja_vehicle_deductions",
+      "title": "Deducciones por adquisición de vehículos eléctricos nuevos y de bicicletas de pedaleo no asistido (art. 32.7 y 32.13)",
+      "articles": [
+        "La Rioja 32.7",
+        "La Rioja 32.13"
+      ],
+      "additional_articles": [
+        "La Rioja DA 3.ª",
+        "LIRPF DA 58.ª"
+      ],
+      "module_header": "> Module LaRioja_vehicle_deductions\n> Using Fiscal_types",
+      "source_lines": {
+        "vehiculos_electricos": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:521-566",
+        "bicicletas": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:669-674",
+        "incompatibilidad_estatal": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md:1779-1786"
+      },
+      "scopes": [
+        "LaRiojaElectricVehicleDeduction",
+        "LaRiojaBicycleDeduction"
+      ],
+      "boundary_thresholds": [
+        "$50,000.00"
+      ],
+      "fixed_amounts": [
+        "$300.00",
+        "$225.00",
+        "$50.00"
+      ],
+      "edge_classes": [
+        "negative_money",
+        "zero_divisor",
+        "empty_and_singleton_list"
+      ],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [
+        "invoice_holders",
+        "taxpayers_sharing_deduction"
+      ],
+      "target_file": "src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_vehicle_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_vehicle_deductions_oracle.catala_en.md",
+      "produces": [
+        {
+          "scope": "LaRiojaElectricVehicleDeduction",
+          "name": "electric_vehicle_deduction",
+          "type": "money"
+        },
+        {
+          "scope": "LaRiojaBicycleDeduction",
+          "name": "bicycle_deduction",
+          "type": "money"
+        }
+      ],
+      "consumes": [],
+      "rounding_notes": [
+        "El 15 % se aplica sobre el importe de adquisición y el producto se redondea una sola vez; el tope por declaración (300 o 225 euros) y el de 50 euros por bicicleta son importes legales en `money` (ADR 003 §3.d.1).",
+        "El prorrateo de la bicicleta entre titulares de la factura y entre cónyuges en gananciales se arrastra en `decimal` sobre el importe y sobre el límite a la vez y se convierte una sola vez."
+      ],
+      "notes": [
+        "Art. 32.7.1: «Las adquisiciones de vehículos eléctricos nuevos darán derecho a practicar una deducción del 15 % del importe de aquellas», con las nueve categorías (M1, N1, L1e, L2e, L6e, L7e, L3e, L5e y bicicletas de pedaleo asistido) y los requisitos del apartado 2, entre ellos «Vehículos cuyo importe de adquisición no supere los 50.000 euros» y «Vehículos no afectos a actividades profesionales o empresariales del adquiriente».",
+        "Límite: «El importe máximo deducible por declaración será de 300 euros para los vehículos detallados en el punto 1, apartados a) a h); y de 225 euros para los del apartado i)», y el Manual de Renta 2025 añade el caso mixto: «Cuando cada uno de los cónyuges haya adquirido un vehículo de diferente categoría (bicicletas de pedaleo asistido por motor eléctrico y resto) el importe máximo deducible en la declaración conjunta no podrá superar 300 euros». Se congela el tope por declaración de la categoría del vehículo (300 euros si hay algún vehículo de las letras a) a h), 225 si todos son del apartado i)), y el caso de dos bicicletas en conjunta, que ni el texto ni el Manual resuelven, se resuelve en el ADR 006 §11 con el tope de 225 euros de la categoría del apartado i).",
+        "«cada contribuyente solo podrá aplicar la deducción por un vehículo por periodo impositivo, debiendo imputarse en aquel en el que se formalice su matriculación»: la lista de compras llega con un solo vehículo por contribuyente (precondición del llamador, ADR 003 §4.4).",
+        "Disposición adicional tercera: «Con efectos desde el 1 de enero de 2024 la deducción prevista en el artículo 32.7 de esta ley, excepto para los vehículos comprendidos en los párrafos b), c), d), i) del apartado 1, no será de aplicación en tanto esté vigente la deducción por la adquisición de vehículos eléctricos “enchufables” y de pila de combustible y puntos de recarga, prevista en la disposición adicional quincuagésima octava de la Ley 35/2006». La deducción estatal está vigente en 2026 (la DA 58.ª LIRPF alcanza las adquisiciones realizadas «hasta el 31 de diciembre de 2026»), así que en 2026 la deducción riojana solo se aplica a las categorías N1, L1e, L2e y bicicletas de pedaleo asistido; el resto de categorías queda excluido mientras el llamador declare vigente la deducción estatal.",
+        "Art. 32.13: «Las adquisiciones de bicicletas de pedaleo no asistido darán derecho a practicar una deducción del 15 % del importe de aquellas, con un límite máximo de 50 euros por vehículo y, a su vez, de 2 vehículos por unidad familiar. En el caso de matrimonios en régimen de gananciales que presenten declaraciones individuales, se prorrateará el importe de las deducciones por partes iguales». El Manual de Renta 2025 añade que «Cuando haya más de un titular de la factura, el importe satisfecho y el límite máximo de deducción por vehículo se prorrateará entre ellos», y que en gananciales «aunque solo uno de los cónyuges sea titular de la factura tanto el límite de la deducción (50 euros) como el importe satisfecho se atribuirá a ambos cónyuges por partes iguales».",
+        "El tope de 2 vehículos por unidad familiar es de la unidad familiar y no de la declaración: va en `global_caps` con los dos vehículos en la lista de bicicletas como precondición del llamador."
+      ],
+      "catala_metadata": "declaration enumeration LaRiojaElectricVehicleCategory:\n  # Art. 32.7.1: categorías definidas en la Directiva 2007/46/CE y en el Reglamento (UE)\n  # 168/2013.\n  -- PassengerCarM1\n  -- LightTruckN1\n  -- MopedL1e\n  -- TricycleL2e\n  -- LightQuadricycleL6e\n  -- HeavyQuadricycleL7e\n  -- MotorcycleL3e\n  -- TricycleL5e\n  -- PowerAssistedBicycle\n\ndeclaration structure LaRiojaElectricVehiclePurchase:\n  # Art. 32.7.1 y 32.7.2.d): «una deducción del 15 % del importe de aquellas», con el requisito «Vehículos\n  # cuyo importe de adquisición no supere los 50.000 euros».\n  data acquisition_amount content money\n  data category content LaRiojaElectricVehicleCategory\n\ndeclaration structure LaRiojaBicyclePurchase:\n  # Art. 32.13: «Las adquisiciones de bicicletas de pedaleo no asistido darán derecho a practicar una deducción del 15 % del importe de aquellas, con un límite máximo de 50 euros por vehículo y, a su vez, de 2 vehículos por unidad familiar».\n  data acquisition_amount content money\n\ndeclaration scope LaRiojaElectricVehicleDeduction:\n  # Art. 32.7.1: «una deducción del 15 % del importe de aquellas». El llamador entrega un solo\n  # vehículo por contribuyente y en el período en que se matricula («cada contribuyente solo\n  # podrá aplicar la deducción por un vehículo por periodo impositivo»).\n  input purchases content list of LaRiojaElectricVehiclePurchase\n  # Disposición adicional tercera: la deducción del art. 32.7 «no será de aplicación en tanto esté\n  # vigente la deducción por la adquisición de vehículos eléctricos “enchufables” y de pila de\n  # combustible y puntos de recarga, prevista en la disposición adicional quincuagésima octava de\n  # la Ley 35/2006», salvo «los vehículos comprendidos en los párrafos b), c), d), i) del\n  # apartado 1».\n  input state_electric_vehicle_deduction_in_force content boolean\n  # Un importe por vehículo en `decimal`, con el tope por declaración: 300 euros si hay algún\n  # vehículo de las letras a) a h) y 225 euros si todos son bicicletas del apartado i)\n  # (ADR 006 §11).\n  internal purchase_amounts content list of decimal\n  internal maximum_deduction content money\n  output electric_vehicle_deduction content money\n\ndeclaration scope LaRiojaBicycleDeduction:\n  # Art. 32.13: el 15 % con «un límite máximo de 50 euros por vehículo».\n  input bicycles content list of LaRiojaBicyclePurchase\n  # «Cuando haya más de un titular de la factura, el importe satisfecho y el límite máximo de\n  # deducción por vehículo se prorrateará entre ellos» (Manual de Renta 2025). Precondición: >= 1.\n  input invoice_holders content integer\n  # «En el caso de matrimonios en régimen de gananciales que presenten declaraciones individuales,\n  # se prorrateará el importe de las deducciones por partes iguales». Precondición: >= 1.\n  input taxpayers_sharing_deduction content integer\n  internal bicycle_amounts content list of decimal\n  output bicycle_deduction content money",
+      "catala_metadata_sha256": "13285aa2128930fdb52af385559211197b6ea56b39d86b5d17bcf42e48834523",
+      "scope_count": 2
     }
   ]
 }
