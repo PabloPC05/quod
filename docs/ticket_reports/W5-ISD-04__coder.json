@@ -1,0 +1,122 @@
+{
+  "ticket_id": "W5-ISD-04",
+  "role": "coder",
+  "module": "Isd_donation_reductions",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "95%",
+    "65 años",
+    "64 años",
+    "66 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "empty_and_singleton_list"
+  ],
+  "decisions": [
+    {
+      "article": "20.6",
+      "summary": "Las cuatro condiciones del apartado concurren copulativamente («siempre que concurran las condiciones siguientes») y la letra a) es disyuntiva por dentro: basta la edad o la incapacidad permanente absoluta o de gran invalidez. La conjunción se publica en el `internal` `conditions_met` que fija la spec congelada y `family_business_reduction_applies` lo devuelve sin recomputarlo.",
+      "adr": null
+    },
+    {
+      "article": "20.6.a)",
+      "summary": "La edad entra ya calculada en años cumplidos con `Fiscal_types.CompletedAge` a la fecha de la donación, así que «sesenta y cinco o más años» es `donor_completed_age >= 65`. Se prueba en 64, 65 y 66: el 65 ya cumple porque el texto dice «sesenta y cinco o más», no «más de sesenta y cinco».",
+      "adr": "002"
+    },
+    {
+      "article": "20.6 y 20.7",
+      "summary": "Cada reducción es un solo producto `valor * 95%` sobre `money`, que redondea una única vez al céntimo: no hay ningún intermedio en `decimal` porque no hay cociente ni producto encadenado, y la cadena de la base liquidable son solo sumas y restas de importes legales, exactas en `money`. Los tests fijan el redondeo con `$1,000.01 → $950.01` y `$1,000.02 → $950.02`.",
+      "adr": "003"
+    },
+    {
+      "article": "20 y 20.6 y 20.7",
+      "summary": "Suelo de `$0` en cada reducción, en cada sumando de las dos listas y en la base liquidable: un importe negativo del llamador no puede engordar la base ni producir una reducción negativa. Se prueba con un valor de adquisición de -$1,234.56, con una reducción de -$5,000.00 y con una base imponible de -$1,234.56 (clase `negative_money`).",
+      "adr": "003"
+    },
+    {
+      "article": "20.7",
+      "summary": "El apartado 7 se remite a «las condiciones señaladas en sus letras a) y c)», de modo que la letra b) —el cese en las funciones de dirección y en sus remuneraciones— no se exige al patrimonio histórico: el `scope` no la recibe siquiera. Se añaden los dos requisitos propios del apartado: el parentesco del donatario y la integración de los bienes en el Patrimonio Histórico.",
+      "adr": null
+    },
+    {
+      "article": "20.6.c) y 20.7",
+      "summary": "El plazo de diez años no se computa: la spec congelada recibe su cumplimiento ya valorado en `donee_keeps_assets_and_wealth_tax_exemption` y no lleva ninguna fecha, así que la frontera de los diez años se prueba por los dos lados de ese booleano y no con literales de fecha. El umbral no figura por eso en `thresholds_verified`.",
+      "adr": "003"
+    },
+    {
+      "article": "20.6 y 20.7",
+      "summary": "La exención del apartado octavo del art. 4 de la Ley 19/1991 y los apartados uno, dos y tres del mismo artículo no están fijados en `sources/`: entran como booleanos del llamador (`assets_covered_by_wealth_tax_business_exemption` y `assets_covered_by_historical_heritage_protection`) en lugar de reconstruirse.",
+      "adr": "012"
+    },
+    {
+      "article": "20.1",
+      "summary": "Las reducciones se aplican en el orden que enumera el precepto: primero las del Estado y después las de la Comunidad. El `internal` `taxable_base_after_state_reductions` publica el paso intermedio porque es la magnitud sobre la que el art. 48.1.a) de la Ley 22/2009 hace operar la sustitución, y cada reducción aplicada se limita a la parte positiva de la base que encuentra.",
+      "adr": null
+    },
+    {
+      "article": "48.1.a) de la Ley 22/2009",
+      "summary": "La mejora autonómica sustituye a la reducción estatal en vez de sumarse: el importe estatal sustituido se resta del total estatal antes de aplicarlo y la reducción autonómica se aplica entera. La sustitución se reconoce por la presencia de `replaced_state_reduction_amount` —el texto obliga a la Comunidad a especificar si la reducción es propia o una mejora—, sin cruzar por `reduction_origin`, y solo opera cuando la normativa autonómica resulta aplicable.",
+      "adr": null
+    },
+    {
+      "article": "20.5",
+      "summary": "Si la Comunidad no ha regulado reducciones o su normativa no resulta aplicable, `regional_reductions_apply` es falso y solo se desactivan las autonómicas: las estatales de los apartados 6 y 7 siguen aplicándose porque el propio apartado 5 las salva («salvo lo dispuesto en los siguientes apartados»). Se prueba en las dos causas por separado y con una mejora autonómica en la lista.",
+      "adr": null
+    },
+    {
+      "article": "disposición final primera",
+      "summary": "La disposición final primera (desmembraciones, usufructo y nuda propiedad) queda fuera del alcance del ticket, como el art. 20.5 advierte al salvarla, y las reducciones estatales que no se modelan en la oleada llegan compuestas por el llamador dentro de `state_reductions`: ningún `scope` del fragmento publica esa lista completa.",
+      "adr": null
+    },
+    {
+      "article": "20.6, párrafo último y 20.7, párrafos segundo y último",
+      "summary": "El pago de lo dejado de ingresar con intereses de demora por incumplir los requisitos y la donación pura, simple e irrevocable a una Administración pública que no vulnera el deber de mantenimiento no son importes de la base: se citan en las notas del módulo y no se modelan.",
+      "adr": null
+    },
+    {
+      "article": "20",
+      "summary": "El módulo no divide por ninguna magnitud: no hay base, denominador, período ni cotitulares, así que no se blindó ningún divisor y la clase `zero_divisor` no aplica a este ticket (tampoco la declara el backlog).",
+      "adr": "003"
+    }
+  ],
+  "open_doubts": [],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/isd/tests/test_isd_donation_reductions.catala_en.md' (iteración)",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/isd/tests/test_isd_donation_reductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 194.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/isd/2026/isd_donation_reductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 2.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 5.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.4
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 0.7
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-04 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.3
+    }
+  ]
+}
