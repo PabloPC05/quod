@@ -94,15 +94,16 @@ def write_synthetic_repo(
     modules: str = "",
     coverage: str = COVERAGE_TEMPLATE,
     aggregated: dict | None = None,
+    fragment_dir: str = "wave2_backlog",
 ) -> None:
     """Repo sintético: `clerk.toml`, cobertura, fragmento del Planner y, si toca, la fusión."""
-    (root / "docs" / "wave2_backlog").mkdir(parents=True, exist_ok=True)
+    (root / "docs" / fragment_dir).mkdir(parents=True, exist_ok=True)
     (root / "clerk.toml").write_text(CLERK_TEMPLATE.format(modules=modules), encoding="utf-8")
     (root / "docs" / "COVERAGE.md").write_text(coverage, encoding="utf-8")
     if aggregated is not None:
         (root / "docs" / "WAVE2_BACKLOG.json").write_text(json.dumps(aggregated), encoding="utf-8")
     for name, payload in (fragments or {}).items():
-        (root / "docs" / "wave2_backlog" / f"{name}.json").write_text(
+        (root / "docs" / fragment_dir / f"{name}.json").write_text(
             json.dumps(payload), encoding="utf-8"
         )
 
@@ -326,9 +327,19 @@ class ClerkTest(TemporaryRepoTest):
         clerk = (self.root / "clerk.toml").read_text(encoding="utf-8")
         self.assertIn('name = "lirpf_2026"\nmodules = ["Fiscal_types"]', clerk)
 
-    def test_sin_target_ccaa_2026_el_cableado_falla_sin_escribir_nada(self) -> None:
+    def test_un_target_que_falta_se_crea(self) -> None:
         write_synthetic_repo(self.root, fragments={"galicia": fragment_payload()})
         (self.root / "clerk.toml").write_text('[project]\nname = "quod"\n', encoding="utf-8")
+        self.assertEqual(self.quiet(["galicia"]), 0)
+        self.assertTrue((self.root / "src/ccaa/2026/galicia/galicia_scale.catala_en.md").is_file())
+        clerk = (self.root / "clerk.toml").read_text(encoding="utf-8")
+        self.assertIn('name = "ccaa_2026"', clerk)
+        self.assertIn('tests = ["src/ccaa/tests/"]', clerk)
+        self.assertIn('default_targets = ["ccaa_2026"]', clerk)
+
+    def test_sin_seccion_project_el_cableado_falla_sin_escribir_nada(self) -> None:
+        write_synthetic_repo(self.root, fragments={"galicia": fragment_payload()})
+        (self.root / "clerk.toml").write_text("", encoding="utf-8")
         self.assertEqual(self.quiet(["galicia"]), 1)
         self.assertFalse((self.root / "src/ccaa/2026/galicia/galicia_scale.catala_en.md").exists())
 
@@ -537,6 +548,218 @@ class ForalTest(TemporaryRepoTest):
         self.assertEqual(self.quiet(["navarra"]), 1)
 
 
+STATE_METADATA = """declaration scope LisProvisions:
+  input doubtful_debt_amount content money
+  output deductible_provision content money
+"""
+
+
+def state_ticket(
+    *,
+    ticket_id: str = "W4-IS-02",
+    module: str = "Lis_provisions",
+    area: str = "lis",
+    year: str = "2026",
+    **overrides: object,
+) -> dict:
+    """Ticket de una oleada estatal: sin `ccaa` y con sus ficheros declarados tal cual."""
+    stem = module.lower()
+    ticket = {
+        "id": ticket_id,
+        "wave": "4",
+        "batch": "W4-A",
+        "depends_on": [],
+        "module_name": module,
+        "title": "Provisiones deducibles",
+        "articles": ["LIS 14"],
+        "module_header": f"> Module {module}\n> Using Fiscal_types",
+        "target_file": f"src/{area}/{year}/{stem}.catala_en.md",
+        "test_file": f"src/{area}/tests/test_{stem}.catala_en.md",
+        "oracle_test_file": f"src/{area}/tests/test_{stem}_oracle.catala_en.md",
+        "catala_metadata": STATE_METADATA,
+        "catala_metadata_sha256": ww.digest(STATE_METADATA),
+    }
+    ticket.update(overrides)
+    return ticket
+
+
+def state_fragment(
+    identifier: str = "sociedades", tickets: list[dict] | None = None, wave: str = "4"
+) -> dict:
+    return {
+        "wave": wave,
+        "tax": "IS",
+        "identifier": identifier,
+        "source_norm": "LIS_27_2014",
+        "planner_freeze": {"catala_metadata": STATE_METADATA},
+        "tickets": tickets if tickets is not None else [state_ticket()],
+    }
+
+
+class OleadasEstatalesTest(TemporaryRepoTest):
+    """Oleadas 4/5/6: sin `ccaa`, con los ficheros declarados y un target nuevo por área."""
+
+    def test_sociedades_crea_su_target_y_su_directorio_de_tests(self) -> None:
+        write_synthetic_repo(
+            self.root,
+            fragments={"sociedades": state_fragment()},
+            coverage="",
+            fragment_dir="wave4_backlog",
+        )
+        self.assertEqual(self.quiet(["sociedades"]), 0)
+        self.assertTrue((self.root / "src/lis/2026/lis_provisions.catala_en.md").is_file())
+        self.assertTrue((self.root / "src/lis/tests/test_lis_provisions.catala_en.md").is_file())
+        self.assertTrue(
+            (self.root / "src/lis/tests/test_lis_provisions_oracle.catala_en.md").is_file()
+        )
+        clerk = (self.root / "clerk.toml").read_text(encoding="utf-8")
+        self.assertIn('name = "lis_2026"', clerk)
+        self.assertIn('modules = ["Lis_provisions"]', clerk)
+        self.assertIn('tests = ["src/lis/tests/"]', clerk)
+        self.assertIn('backends = ["ocaml", "python", "c"]', clerk)
+        self.assertIn('default_targets = ["ccaa_2026", "lis_2026"]', clerk)
+        self.assertEqual(ww.registered_modules(self.root, "lis_2026"), ["Lis_provisions"])
+        # El target de la Oleada 2 no se toca si el fragmento no tiene módulos ahí.
+        self.assertEqual(ww.registered_modules(self.root, "ccaa_2026"), [])
+
+    def test_un_fragmento_estatal_reparte_sus_modulos_entre_targets(self) -> None:
+        tickets = [
+            state_ticket(ticket_id="W5-ISD-01", module="Isd_transfer", area="isd", year="2026"),
+            state_ticket(
+                ticket_id="W5-ISD-GA-01",
+                module="Galicia_isd_tariff",
+                area="ccaa",
+                year="2026/galicia",
+            ),
+        ]
+        write_synthetic_repo(
+            self.root,
+            fragments={"isd_donaciones": state_fragment("isd_donaciones", tickets, wave="5")},
+            coverage="",
+            fragment_dir="wave5_backlog",
+        )
+        self.assertEqual(self.quiet(["isd_donaciones"]), 0)
+        self.assertEqual(ww.registered_modules(self.root, "isd_2026"), ["Isd_transfer"])
+        self.assertEqual(ww.registered_modules(self.root, "ccaa_2026"), ["Galicia_isd_tariff"])
+        self.assertTrue((self.root / "src/ccaa/2026/galicia/galicia_isd_tariff.catala_en.md").is_file())
+        self.assertTrue((self.root / "src/ccaa/tests/test_galicia_isd_tariff_oracle.catala_en.md").is_file())
+        self.assertEqual(self.quiet(["isd_donaciones", "--check"]), 0)
+
+    def test_el_encabezado_de_cobertura_lleva_la_oleada(self) -> None:
+        write_synthetic_repo(
+            self.root,
+            fragments={"sociedades": state_fragment()},
+            coverage=COVERAGE_TEMPLATE,
+            fragment_dir="wave4_backlog",
+        )
+        self.assertEqual(self.quiet(["sociedades"]), 0)
+        coverage = (self.root / "docs/COVERAGE.md").read_text(encoding="utf-8")
+        self.assertIn("## Oleada 4 — sociedades (esqueletos con la spec congelada del Planner)", coverage)
+        self.assertIn(
+            "| W4-IS-02 | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` | `pendiente` |",
+            coverage,
+        )
+        self.assertEqual(
+            ww.coverage_heading("sociedades", "4"),
+            "## Oleada 4 — sociedades (esqueletos con la spec congelada del Planner)",
+        )
+
+    def test_no_duplica_las_filas_que_la_cobertura_ya_tiene(self) -> None:
+        coverage = COVERAGE_TEMPLATE + (
+            "\n## Oleada 4B — Impuesto sobre Sociedades (spec congelada, sin módulo)\n\n"
+            "| Ticket | Módulo Catala | Archivo | Estado |\n"
+            "| :--- | :--- | :--- | :--- |\n"
+            "| W4-IS-02 | `Lis_provisions` | `src/lis/2026/lis_provisions.catala_en.md` | `pendiente` |\n"
+        )
+        write_synthetic_repo(
+            self.root,
+            fragments={"sociedades": state_fragment()},
+            coverage=coverage,
+            fragment_dir="wave4_backlog",
+        )
+        self.assertEqual(self.quiet(["sociedades"]), 0)
+        self.assertEqual((self.root / "docs/COVERAGE.md").read_text(encoding="utf-8"), coverage)
+
+    def test_un_target_file_que_no_casa_con_el_modulo_se_rechaza(self) -> None:
+        ticket = state_ticket(target_file="src/lis/2026/otra_cosa.catala_en.md")
+        write_synthetic_repo(
+            self.root,
+            fragments={"sociedades": state_fragment(tickets=[ticket])},
+            coverage="",
+            fragment_dir="wave4_backlog",
+        )
+        self.assertEqual(self.quiet(["sociedades"]), 1)
+        self.assertFalse((self.root / "src/lis/2026/otra_cosa.catala_en.md").exists())
+
+    def test_un_module_fuera_de_src_se_rechaza(self) -> None:
+        ticket = state_ticket(target_file="lib/lis_provisions.catala_en.md")
+        write_synthetic_repo(
+            self.root,
+            fragments={"sociedades": state_fragment(tickets=[ticket])},
+            coverage="",
+            fragment_dir="wave4_backlog",
+        )
+        self.assertEqual(self.quiet(["sociedades"]), 1)
+
+    def test_los_dos_tests_tienen_que_compartir_directorio(self) -> None:
+        ticket = state_ticket(oracle_test_file="src/otro/tests/test_lis_provisions_oracle.catala_en.md")
+        write_synthetic_repo(
+            self.root,
+            fragments={"sociedades": state_fragment(tickets=[ticket])},
+            coverage="",
+            fragment_dir="wave4_backlog",
+        )
+        self.assertEqual(self.quiet(["sociedades"]), 1)
+
+    def test_el_cableado_estatal_es_idempotente(self) -> None:
+        write_synthetic_repo(
+            self.root,
+            fragments={"sociedades": state_fragment()},
+            coverage="",
+            fragment_dir="wave4_backlog",
+        )
+        self.assertEqual(self.quiet(["sociedades"]), 0)
+        paths = [
+            "src/lis/2026/lis_provisions.catala_en.md",
+            "src/lis/tests/test_lis_provisions.catala_en.md",
+            "clerk.toml",
+            "docs/COVERAGE.md",
+            "docs/SYMBOLS_INDEX.md",
+        ]
+        before = {path: (self.root / path).read_bytes() for path in paths}
+        self.assertEqual(self.quiet(["sociedades"]), 0)
+        self.assertEqual(before, {path: (self.root / path).read_bytes() for path in paths})
+
+    def test_el_esqueleto_cita_su_fragmento_y_no_el_de_la_oleada_2(self) -> None:
+        write_synthetic_repo(
+            self.root,
+            fragments={"sociedades": state_fragment()},
+            coverage="",
+            fragment_dir="wave4_backlog",
+        )
+        self.assertEqual(self.quiet(["sociedades"]), 0)
+        text = (self.root / "src/lis/2026/lis_provisions.catala_en.md").read_text(encoding="utf-8")
+        self.assertIn("docs/wave4_backlog/sociedades.json", text)
+        self.assertNotIn("docs/wave2_backlog/", text)
+        self.assertIn("```catala-metadata\n", text)
+
+    def test_el_fragmento_real_de_sociedades_esta_completo_al_congelar(self) -> None:
+        path = ww.ROOT / "docs" / "wave4_backlog" / "sociedades.json"
+        fragment = json.loads(path.read_text(encoding="utf-8"))
+        for ticket in ww.tickets_of(fragment):
+            self.assertEqual(ww.freeze_problems(ticket, fragment), [], ticket["id"])
+            self.assertEqual(ww.name_problems(ticket, "sociedades", fragment), [], ticket["id"])
+            self.assertEqual(ww.freeze_interface_problems(ticket, fragment)[0], [], ticket["id"])
+
+    def test_el_fragmento_real_de_isd_donaciones_esta_completo_al_congelar(self) -> None:
+        path = ww.ROOT / "docs" / "wave5_backlog" / "isd_donaciones.json"
+        fragment = json.loads(path.read_text(encoding="utf-8"))
+        for ticket in ww.tickets_of(fragment):
+            self.assertEqual(ww.freeze_problems(ticket, fragment), [], ticket["id"])
+            self.assertEqual(ww.name_problems(ticket, "isd_donaciones", fragment), [], ticket["id"])
+            self.assertEqual(ww.freeze_interface_problems(ticket, fragment)[0], [], ticket["id"])
+
+
 class CommentSubscopesTest(unittest.TestCase):
     def test_solo_aparca_las_lineas_de_subscope(self) -> None:
         text, commented = ww.comment_subscopes(FROZEN_METADATA)
@@ -569,9 +792,7 @@ class RepoRealTest(unittest.TestCase):
     def test_las_excepciones_de_interfaz_siguen_vivas(self) -> None:
         """Cada excepción ampara un hueco que existe: al recongelar el ticket, sale de la lista."""
         found: set[tuple[str, str, str]] = set()
-        for path in sorted((ww.ROOT / "docs/wave2_backlog").glob("*.json")):
-            if path.name == "schema.json":
-                continue
+        for path in ww.backlog_fragments.fragment_paths(ww.ROOT):
             fragment = json.loads(path.read_text(encoding="utf-8"))
             for ticket in ww.tickets_of(fragment):
                 found.update(key for key, _ in ww.freeze_interface_findings(ticket, fragment))

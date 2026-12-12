@@ -97,12 +97,54 @@ def fragment_payload(ccaa: str, tickets: list[dict], *, closing: str = "") -> di
     return payload
 
 
+def state_ticket_payload(
+    ticket_id: str,
+    module: str,
+    fragment: str,
+    *,
+    area: str = "lis",
+    depends_on: list[str] | None = None,
+    wave: str = "4",
+) -> dict:
+    """Ticket de una oleada estatal: sin `ccaa`, con su `target_file` bajo `src/<área>/`."""
+    metadata = frozen_metadata(module)
+    stem = module.lower()
+    payload = ticket_payload(ticket_id, module, fragment, depends_on=depends_on)
+    payload.update(
+        {
+            "wave": wave,
+            "batch": f"W{wave}-A",
+            "target_file": f"src/{area}/2026/{stem}.catala_en.md",
+            "test_file": f"src/{area}/tests/test_{stem}.catala_en.md",
+            "oracle_test_file": f"src/{area}/tests/test_{stem}_oracle.catala_en.md",
+            "catala_metadata": metadata,
+            "catala_metadata_sha256": _digest(metadata),
+            "edge_classes_strict": True,
+        }
+    )
+    payload.pop("ccaa", None)
+    return payload
+
+
+def state_fragment_payload(
+    identifier: str, tickets: list[dict], *, wave: str = "4", closing: str = ""
+) -> dict:
+    """Fragmento de una oleada estatal: su nombre es el `identifier`, no la `ccaa`."""
+    payload = fragment_payload(identifier, tickets, closing=closing)
+    payload["wave"] = wave
+    payload["identifier"] = identifier
+    payload.pop("ccaa", None)
+    payload["planner_freeze"] = {}
+    return payload
+
+
 def build_repo(
     root: Path,
     fragments: dict[str, dict],
     *,
     integrated: set[str] | None = None,
     skeletons: set[str] | None = None,
+    fragment_dir: str = str(rq.BACKLOG_FRAGMENT_DIR),
 ) -> None:
     """Repo sintético: MANIFEST, fragmentos, fusión y módulos (integrados o esqueletos)."""
     (root / "sources" / "ccaa" / "2026").mkdir(parents=True, exist_ok=True)
@@ -123,10 +165,10 @@ def build_repo(
     (root / "sources" / "MANIFEST.json").write_text(
         json.dumps({"norms": norms}, ensure_ascii=False), encoding="utf-8"
     )
-    (root / rq.BACKLOG_FRAGMENT_DIR).mkdir(parents=True, exist_ok=True)
+    (root / fragment_dir).mkdir(parents=True, exist_ok=True)
     aggregated: list[dict] = []
     for ccaa, fragment in fragments.items():
-        (root / rq.BACKLOG_FRAGMENT_DIR / f"{ccaa}.json").write_text(
+        (root / fragment_dir / f"{ccaa}.json").write_text(
             json.dumps(fragment, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         aggregated.extend(
@@ -401,6 +443,85 @@ class QueueTestCase(unittest.TestCase):
                 ),
             }
         )
+
+
+class OleadasEstatalesTest(QueueTestCase):
+    """La cola descubre también las oleadas 4/5/6: su nombre es el `identifier`, no la `ccaa`."""
+
+    def state_repo(self, identifier: str = "sociedades", tickets: list[dict] | None = None) -> None:
+        tickets = tickets or [
+            state_ticket_payload("W4-IS-01", "Lis_value_corrections", identifier),
+            state_ticket_payload(
+                "W4-IS-07",
+                "Lis_taxable_base",
+                identifier,
+                depends_on=["W4-IS-01"],
+            ),
+        ]
+        self.repo(
+            {identifier: state_fragment_payload(identifier, tickets)},
+            fragment_dir="docs/wave4_backlog",
+        )
+
+    def test_descubre_los_tickets_de_una_oleada_estatal(self) -> None:
+        self.state_repo()
+        discovery = rq.discover(self.root)
+        self.assertEqual(sorted(discovery.tickets), ["W4-IS-01", "W4-IS-07"])
+        ticket = discovery.tickets["W4-IS-01"]
+        self.assertEqual(ticket.ccaa, "sociedades")
+        self.assertEqual(ticket.target_file, "src/lis/2026/lis_value_corrections.catala_en.md")
+        self.assertIn("sociedades", discovery.ccaa_order())
+        self.assertEqual(rq.discover(self.root).not_frozen, {})
+
+    def test_el_dag_del_fragmento_estatal_se_respeta(self) -> None:
+        self.state_repo()
+        plan = rq.plan_of(rq.discover(self.root))
+        statuses = {row.ticket.id: row.status for row in plan.rows}
+        self.assertEqual(statuses["W4-IS-01"], "READY")
+        self.assertEqual(statuses["W4-IS-07"], "PENDING")
+        order = [ticket.id for ticket in rq.resolve_order(rq.discover(self.root))]
+        self.assertEqual(order, ["W4-IS-01", "W4-IS-07"])
+
+    def test_convive_con_los_fragmentos_de_la_oleada_2(self) -> None:
+        self.repo({CCAA: fragment_payload(CCAA, [ticket_payload("W2-GA-01", "Galicia_scale")])})
+        (self.root / "docs" / "wave5_backlog").mkdir(parents=True, exist_ok=True)
+        ticket = state_ticket_payload("W5-ISD-01", "Isd_transfer", "isd_donaciones", area="isd", wave="5")
+        (self.root / "docs" / "wave5_backlog" / "isd_donaciones.json").write_text(
+            json.dumps(state_fragment_payload("isd_donaciones", [ticket], wave="5"), ensure_ascii=False),
+            encoding="utf-8",
+        )
+        discovery = rq.discover(self.root)
+        self.assertEqual(sorted(discovery.tickets), ["W2-GA-01", "W5-ISD-01"])
+        self.assertEqual(discovery.tickets["W5-ISD-01"].ccaa, "isd_donaciones")
+        self.assertEqual(discovery.tickets["W2-GA-01"].ccaa, CCAA)
+
+    def test_un_ticket_integrado_de_la_fusion_de_su_oleada_no_vuelve_a_la_cola(self) -> None:
+        self.state_repo()
+        # La fusión de la Oleada 4 es la que mantiene el Integrador para esa oleada.
+        aggregated = {
+            "wave": 4,
+            "tickets": [state_ticket_payload("W4-IS-01", "Lis_value_corrections", "sociedades")],
+        }
+        (self.root / "docs" / "WAVE4_BACKLOG.json").write_text(
+            json.dumps(aggregated, ensure_ascii=False), encoding="utf-8"
+        )
+        implemented = self.root / "src/lis/2026/lis_value_corrections.catala_en.md"
+        implemented.write_text(
+            "# Lis_value_corrections\n\n```catala\ndeclaration scope Item:\n  output x content money\n```\n",
+            encoding="utf-8",
+        )
+        discovery = rq.discover(self.root)
+        self.assertIn("W4-IS-01", discovery.integrated)
+        statuses = {row.ticket.id: row.status for row in rq.plan_of(discovery).rows}
+        self.assertEqual(statuses["W4-IS-01"], "INTEGRATED")
+        self.assertEqual(statuses["W4-IS-07"], "READY")
+
+    def test_las_fragmentos_de_todas_las_oleadas_salen_del_helper(self) -> None:
+        self.state_repo()
+        paths = [path.relative_to(self.root).as_posix() for path in rq.fragment_paths(self.root)]
+        self.assertEqual(paths, ["docs/wave4_backlog/sociedades.json"])
+        self.assertEqual(rq.backlog_slug({"identifier": "isd_donaciones"}), "isd_donaciones")
+        self.assertEqual(rq.backlog_slug({"path": "docs/wave6_backlog/iva.json"}), "iva")
 
 
 class DagTest(QueueTestCase):

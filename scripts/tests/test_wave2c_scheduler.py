@@ -25,7 +25,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import run_wave2_queue as rq  # noqa: E402
 import wave2c_scheduler as ws  # noqa: E402
-from test_run_wave2_queue import build_repo, fragment_payload, ticket_payload  # noqa: E402
+from test_run_wave2_queue import (  # noqa: E402
+    build_repo,
+    fragment_payload,
+    state_fragment_payload,
+    state_ticket_payload,
+    ticket_payload,
+)
 
 CR = rq.CommandResult
 
@@ -243,8 +249,8 @@ class TimeoutTest(SchedulerTestCase):
     def test_pool_repone_si_la_cuarentena_lo_agota(self) -> None:
         for name in self.pool.names():
             self.pool.quarantine(name, "hilo-colgado", "x")
-        self.assertEqual(self.pool.acquire(set()), "wt-2c-15")
-        self.assertIn("wt-2c-15", self.pool.names())
+        self.assertEqual(self.pool.acquire(set()), f"{ws.POOL_PREFIX}15")
+        self.assertIn(f"{ws.POOL_PREFIX}15", self.pool.names())
 
 
 class BackoffTest(SchedulerTestCase):
@@ -482,7 +488,8 @@ class PlannerTest(SchedulerTestCase):
         created = {task.id: task for task in self.store.load() if task.phase == "F1"}
         self.assertEqual(len(created), 6)
         coder = created["W2-NA-01:coder"]
-        self.assertEqual((coder.priority, coder.target_branch, coder.state), (1, "wave-2c/navarra", "BLOCKED"))
+        # Sin dependencias dentro del fragmento, la tarea nace lista; la rama es la base.
+        self.assertEqual((coder.priority, coder.target_branch, coder.state), (1, "main", "READY"))
         owned = [path for task in created.values() for path in task.files_owned]
         self.assertEqual(len(owned), len(set(owned)), "files_owned disjuntos")
         self.assertFalse(any(path.startswith(("clerk.toml", "docs/COVERAGE")) for path in owned))
@@ -585,6 +592,218 @@ class StatusTest(SchedulerTestCase):
         self.assertLess(len(json.dumps(data)), 2000)
 
 
+class SeedTest(SchedulerTestCase):
+    """`tasks seed`: siembra en caliente las tareas F1 de un fragmento ya congelado."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        tickets = [
+            state_ticket_payload("W4-IS-01", "Lis_value_corrections", "sociedades"),
+            state_ticket_payload(
+                "W4-IS-07", "Lis_taxable_base", "sociedades", depends_on=["W4-IS-01"]
+            ),
+            state_ticket_payload(
+                "W4-IS-08", "Lis_instalment_payment", "sociedades", depends_on=["W4-IS-07"]
+            ),
+        ]
+        build_repo(
+            self.root,
+            {"sociedades": state_fragment_payload("sociedades", tickets)},
+            fragment_dir="docs/wave4_backlog",
+        )
+        self.coverage(
+            "| W4-IS-01 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | `pendiente` |\n"
+            "| W4-IS-07 | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | `pendiente` |\n"
+            "| W4-IS-08 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | `pendiente` |\n"
+        )
+
+    def coverage(self, rows: str) -> None:
+        path = self.root / "docs" / "COVERAGE.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            "# Matriz de cobertura normativa\n\n| Ticket | Módulo Catala | Archivo | Estado |\n"
+            "| :--- | :--- | :--- | :--- |\n" + rows,
+            encoding="utf-8",
+        )
+
+    def seed(self, *argv: str) -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = rq.main(["--root", str(self.root), "tasks", "seed", *argv])
+        return code, out.getvalue(), err.getvalue()
+
+    def test_siembra_coder_y_oracle_por_ticket_con_sus_dependencias(self) -> None:
+        code, out, err = self.seed("sociedades")
+        self.assertEqual(code, 0, err)
+        tasks = {task.id: task for task in self.store.load()}
+        self.assertEqual(len(tasks), 6)
+        self.assertIn("6 tarea(s)", out)
+        first = tasks["W4-IS-01:coder"]
+        self.assertEqual(
+            (first.role, first.phase, first.priority, first.state, first.target_branch),
+            ("coder", "F1", 1, "READY", "main"),
+        )
+        self.assertEqual(first.ticket, "W4-IS-01")
+        self.assertEqual(first.ccaa, "sociedades")
+        self.assertEqual(
+            first.files_owned,
+            [
+                "src/lis/2026/lis_value_corrections.catala_en.md",
+                "src/lis/tests/test_lis_value_corrections.catala_en.md",
+                "docs/ticket_reports/W4-IS-01__coder.json",
+                "docs/glossary_proposals/W4-IS-01.md",
+            ],
+        )
+        second = tasks["W4-IS-07:oracle"]
+        self.assertEqual(second.state, "BLOCKED")
+        self.assertEqual(
+            sorted(second.depends_on), ["W4-IS-01:coder", "W4-IS-01:oracle"]
+        )
+        self.assertEqual(tasks["W4-IS-08:coder"].state, "BLOCKED")
+
+    def test_dos_pasadas_no_duplican_nada(self) -> None:
+        self.assertEqual(self.seed("sociedades")[0], 0)
+        before = (self.root / ws.TASKS_FILE).read_bytes()
+        code, out, _err = self.seed("sociedades")
+        self.assertEqual(code, 0)
+        self.assertIn("nada que sembrar", out)
+        self.assertEqual((self.root / ws.TASKS_FILE).read_bytes(), before)
+
+    def test_no_siembra_lo_que_la_cobertura_ya_da_por_auditado(self) -> None:
+        self.coverage(
+            "| W4-IS-01 | `Lis_value_corrections` | `src/lis/2026/lis_value_corrections.catala_en.md` | `auditado` |\n"
+            "| W4-IS-07 | `Lis_taxable_base` | `src/lis/2026/lis_taxable_base.catala_en.md` | `validado_aeat` |\n"
+            "| W4-IS-08 | `Lis_instalment_payment` | `src/lis/2026/lis_instalment_payment.catala_en.md` | `pendiente` |\n"
+        )
+        code, out, err = self.seed("sociedades")
+        self.assertEqual(code, 0, err)
+        ids = {task.id for task in self.store.load()}
+        self.assertEqual(ids, {"W4-IS-08:coder", "W4-IS-08:oracle"})
+        self.assertIn("W4-IS-01", out)
+        # La dependencia auditada no bloquea la tarea que sí queda pendiente.
+        pending = [task for task in self.store.load() if task.id == "W4-IS-08:coder"][0]
+        self.assertEqual(pending.depends_on, [])
+        self.assertEqual(pending.state, "READY")
+
+    def test_prioridad_y_rama_de_integracion_por_flag(self) -> None:
+        code, _out, err = self.seed(
+            "sociedades",
+            "--priority",
+            "sociedades=3",
+            "--target-for",
+            "sociedades=wave-4/sociedades",
+        )
+        self.assertEqual(code, 0, err)
+        task = [item for item in self.store.load() if item.id == "W4-IS-01:coder"][0]
+        self.assertEqual((task.priority, task.target_branch), (3, "wave-4/sociedades"))
+
+    def test_una_prioridad_que_no_es_numero_es_un_error_de_argumentos(self) -> None:
+        code, _out, err = self.seed("sociedades", "--priority", "sociedades=alta")
+        self.assertEqual(code, 2)
+        self.assertIn("no es un número", err)
+        self.assertEqual(self.store.load(), [])
+
+    def test_un_slug_sin_fragmento_falla_sin_sembrar_nada(self) -> None:
+        code, _out, err = self.seed("sociedades", "iva")
+        self.assertEqual(code, 1 if code == 1 else 2)
+        self.assertIn("iva", err)
+
+    def test_se_siembra_en_caliente_con_el_scheduler_vivo(self) -> None:
+        scheduler = self.make(max_workers=2)
+        scheduler.cycle()
+        self.assertEqual(self.store.load(), [])
+        code, _out, err = self.seed("sociedades")
+        self.assertEqual(code, 0, err)
+        snapshot = self.cycles(scheduler, 2)
+        running = sorted(task.id for task in snapshot if task.state == "RUNNING")
+        self.assertEqual(running, ["W4-IS-01:coder", "W4-IS-01:oracle"])
+        blocked = [task.id for task in snapshot if task.state == "BLOCKED"]
+        self.assertEqual(len(blocked), 4)
+
+    def test_el_fragmento_de_otro_territorio_se_rechaza_sin_allow_slugs(self) -> None:
+        tickets = [state_ticket_payload("W4-IS-01", "Lis_value_corrections", "gipuzkoa")]
+        build_repo(
+            self.root,
+            {"gipuzkoa": state_fragment_payload("gipuzkoa", tickets)},
+            fragment_dir="docs/wave4_backlog",
+        )
+        code, _out, err = self.seed("gipuzkoa")
+        self.assertEqual(code, 2)
+        self.assertIn("luffy", err)
+        self.assertEqual(self.store.load(), [])
+        code, _out, err = self.seed("gipuzkoa", "--allow-slugs", "gipuzkoa")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(self.store.load()), 2)
+
+
+class MultiOleadaTest(SchedulerTestCase):
+    """El motor ya no lleva cableado ningún territorio: target, prioridad y pool son flags."""
+
+    def test_el_target_de_integracion_por_defecto_es_la_base(self) -> None:
+        self.assertEqual(ws.target_for("sociedades", "F1", "main"), "main")
+        self.assertEqual(ws.target_for("navarra", "F1", "main"), "main")
+        self.assertEqual(ws.target_for("navarra", "P4", "main"), "main")
+        self.assertEqual(
+            ws.target_for("navarra", "F1", "main", {"navarra": "wave-2c/navarra"}),
+            "wave-2c/navarra",
+        )
+
+    def test_prioridad_f1_por_defecto_y_por_slug(self) -> None:
+        self.assertEqual(ws.DEFAULT_F1_PRIORITY, 1)
+        self.assertEqual(ws.priorities_of([]), {})
+        self.assertEqual(ws.priorities_of(["sociedades=2", "iva=3"]), {"sociedades": 2, "iva": 3})
+        with self.assertRaises(ValueError):
+            ws.priorities_of(["sociedades"])
+        with self.assertRaises(ValueError):
+            ws.priorities_of(["sociedades=alta"])
+
+    def test_prefijo_del_pool_por_flag(self) -> None:
+        args = rq.build_parser().parse_args(
+            ["tasks", "pool", "init", "--pool-prefix", ws.POOL_PREFIX_2C]
+        )
+        self.assertEqual(args.pool_prefix, ws.POOL_PREFIX_2C)
+        pool = ws.WorktreePool(
+            self.root, self.root / "otro-pool", size=2, run=self.git, t3=("t3-falso",),
+            mode="t3-worktree", prefix=ws.POOL_PREFIX_2C,
+        )
+        pool.init()
+        self.assertEqual(pool.names(), [f"{ws.POOL_PREFIX_2C}01", f"{ws.POOL_PREFIX_2C}02"])
+        self.assertEqual(pool.prefix, ws.POOL_PREFIX_2C)
+
+    def test_los_fragmentos_del_planner_estan_prohibidos_para_f1(self) -> None:
+        for path in (
+            "docs/wave4_backlog/",
+            "docs/wave5_backlog/",
+            "docs/wave6_backlog/",
+            "docs/WAVE4_BACKLOG.json",
+        ):
+            task = self.coder("W4-IS-01", ccaa="sociedades", files_owned=[path])
+            self.assertTrue(
+                any(path in problem for problem in ws.task_problems(task)),
+                f"{path} debería estar prohibido para F1",
+            )
+
+    def test_allow_slugs_levanta_el_rechazo_de_otro_territorio(self) -> None:
+        task = ws.Task(id="x:planner", role="planner", ccaa="gipuzkoa", phase="F0", priority=0)
+        self.assertTrue(ws.task_problems(task))
+        self.assertEqual(ws.task_problems(task, ["gipuzkoa"]), [])
+
+    def test_las_tareas_sembradas_de_un_fragmento_estatal_llegan_al_merge(self) -> None:
+        self.git.delivered |= {
+            "wave-2c/W4-IS-01/coder",
+            "wave-2c/W4-IS-01/oracle",
+        }
+        self.add(
+            self.coder("W4-IS-01", ccaa="sociedades", state="VERIFYING", target_branch="main"),
+            self.coder(
+                "W4-IS-01", id="W4-IS-01:oracle", role="oracle", ccaa="sociedades",
+                state="VERIFYING", target_branch="main", branch="wave-2c/W4-IS-01/oracle",
+            ),
+        )
+        units = ws.mergeable_units(self.store.load())
+        self.assertEqual([unit.key for unit in units], ["W4-IS-01@main"])
+
+
 class LegacyTest(SchedulerTestCase):
     def test_import_legacy_rescata_cross_checking_con_rama_buena(self) -> None:
         build_repo(self.root, {"comunitat_valenciana": fragment_payload(
@@ -676,7 +895,9 @@ class PoolTest(RealGitTestCase):
         fake.chmod(0o755)
         pool = ws.WorktreePool(self.root, self.base / "quod-pool", size=3, t3=(str(fake),))
         done, problems = pool.init()
-        self.assertEqual((done, problems), (["wt-2c-01", "wt-2c-02", "wt-2c-03"], []))
+        self.assertEqual(
+            (done, problems), ([f"{ws.POOL_PREFIX}01", f"{ws.POOL_PREFIX}02", f"{ws.POOL_PREFIX}03"], [])
+        )
         lines = log.read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(lines), 3)
         self.assertIn("project add", lines[0])
@@ -684,14 +905,15 @@ class PoolTest(RealGitTestCase):
         done, problems = pool.init()
         self.assertEqual((done, problems), ([], []))
         self.assertEqual(len(log.read_text(encoding="utf-8").splitlines()), 3, "no registra dos veces")
-        self.assertEqual(pool.names(), ["wt-2c-01", "wt-2c-02", "wt-2c-03"])
+        names = [f"{ws.POOL_PREFIX}{index:02d}" for index in (1, 2, 3)]
+        self.assertEqual(pool.names(), names)
         # Asignar echa la rama desde el target; devolver deja el worktree desacoplado y limpio.
-        ok, error = pool.assign("wt-2c-01", "wave-2c/W2-NA-01/coder", "main")
+        ok, error = pool.assign(names[0], "wave-2c/W2-NA-01/coder", "main")
         self.assertTrue(ok, error)
-        path = pool.path_of("wt-2c-01")
+        path = pool.path_of(names[0])
         self.assertEqual(git(path, "branch", "--show-current"), "wave-2c/W2-NA-01/coder")
         (path / "basura.txt").write_text("x", encoding="utf-8")
-        pool.release("wt-2c-01")
+        pool.release(names[0])
         self.assertEqual(git(path, "branch", "--show-current"), "")
         self.assertFalse((path / "basura.txt").exists())
 
@@ -726,6 +948,10 @@ class GitMergerTest(RealGitTestCase):
         git(self.root, "commit", "-q", "-am", f"entrega {name}")
         git(self.root, "switch", "-q", "main")
 
+    def slot(self) -> str:
+        """La primera plaza del pool de este checkout (`wt-st-01` por defecto)."""
+        return self.pool.names()[0]
+
     def unit(self) -> ws.MergeUnit:
         tasks = [
             ws.Task(id="W2-NA-01:coder", role="coder", ticket="W2-NA-01", ccaa="navarra",
@@ -739,7 +965,7 @@ class GitMergerTest(RealGitTestCase):
         self.branch("wave-2c/W2-NA-01/coder", self.ticket["target_file"], "código\n")
         self.branch("wave-2c/W2-NA-01/oracle", self.ticket["oracle_test_file"], "oracle\n")
         before = git(self.root, "rev-parse", "main")
-        result = self.merger.merge(self.unit(), "wt-2c-01")
+        result = self.merger.merge(self.unit(), self.slot())
         self.assertEqual(result.status, "merged", result.error)
         self.assertNotEqual(git(self.root, "rev-parse", "main"), before)
         self.assertEqual((self.root / self.ticket["target_file"]).read_text(encoding="utf-8"), "código\n")
@@ -763,7 +989,7 @@ class GitMergerTest(RealGitTestCase):
             return inner(argv, cwd, stdin, env)
 
         self.merger.run = run
-        result = self.merger.merge(self.unit(), "wt-2c-01")
+        result = self.merger.merge(self.unit(), self.slot())
         self.assertEqual(result.status, "verify_failed")
         self.assertIn("check_contracts", result.error)
         self.assertEqual(git(self.root, "rev-parse", "main"), before)
@@ -773,7 +999,7 @@ class GitMergerTest(RealGitTestCase):
         self.branch("wave-2c/W2-NA-01/oracle", self.ticket["oracle_test_file"], "oracle\n")
         (self.root / self.ticket["target_file"]).write_text("otra cosa en main\n", encoding="utf-8")
         git(self.root, "commit", "-q", "-am", "main se mueve")
-        result = self.merger.merge(self.unit(), "wt-2c-01")
+        result = self.merger.merge(self.unit(), self.slot())
         self.assertEqual(result.status, "rebase_failed")
         self.assertEqual(result.failed, ["W2-NA-01:coder"])
 
