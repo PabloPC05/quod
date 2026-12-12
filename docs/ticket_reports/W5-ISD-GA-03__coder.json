@@ -1,0 +1,146 @@
+{
+  "ticket_id": "W5-ISD-GA-03",
+  "role": "coder",
+  "module": "Galicia_isd_agrarian_and_forest_reductions",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "99 %",
+    "1 año",
+    "2 años",
+    "5 años"
+  ],
+  "edge_classes_verified": [
+    "negative_money",
+    "boundary_dates"
+  ],
+  "decisions": [
+    {
+      "article": "8.Dos",
+      "summary": "La `catala-metadata` congelada por el Planner se pega completa y sin cambios (huella `d474e020047346e008a940edf8c8648fa0733aec6cac3d8578d55fc42559b7c2`): no lleva sub-scopes y sus tres `scope` son los que implementa el módulo. El texto literal de los apartados Dos, Cinco, Siete y Nueve se copia byte a byte desde `sources/ccaa/2026/galicia/BOE-A-2011-18161.md`, incluidos los `1\\.`, `2\\.` y `3\\.` escapados del apartado Dos y las cursivas `*inter vivos*` del Cinco.",
+      "adr": null
+    },
+    {
+      "article": "8.Cinco, 8.Siete y 8.Nueve",
+      "summary": "Cada reducción es un único producto sobre un importe legal (`valor * 99%`), de modo que el céntimo se redondea una sola vez (ADR 003 §3.c.2 y §3.d.1) y el 99 % no se redondea antes de aplicarse (ADR 003 §3.e.2). No hay ninguna cadena de dos productos o divisiones sobre `money`, que es la regla que fija el propio `rounding_notes` del ticket.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Nueve",
+      "summary": "La base de la reducción del párrafo quinto es una resta de dos importes legales en `money` —valor de las fincas menos valor de la construcción excluida—, exacta (ADR 003 §3.b), y el producto único del 99 % se hace sobre ese resultado, con lo que sigue habiendo un solo redondeo.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Cinco, 8.Siete y 8.Nueve",
+      "summary": "Toda reducción es una minoración: un valor de adquisición negativo está fuera de dominio y no puede devolver un importe negativo que aumente la base, así que las tres salidas se acotan con `Money.max of ($0, ...)`. En el art. 8.Nueve el suelo se aplica además en la base (`reduction_eligible_value`), y por eso el producto posterior no puede ser negativo (ADR 003 §4.1).",
+      "adr": "003"
+    },
+    {
+      "article": "8.Cinco y 8.Nueve",
+      "summary": "Las reglas de importe se encadenan con `label` y `exception`: primero la regla de cierre (sin derecho a la reducción, `$0`) con su `label`, y después la del apartado como su `exception`, en el orden de prelación del texto. No hay ninguna condición negativa en la regla general y el `typecheck` no informa de ningún `Conflict` (AGENTS.md §1.2 y ADR 003 §4.3).",
+      "adr": "003"
+    },
+    {
+      "article": "8.Dos.2",
+      "summary": "El valor sobre el que se aplica el porcentaje llega neto de «las cargas y gravámenes» del art. 12 de la Ley 29/1987 y de «la parte proporcional del importe de las deudas» del art. 17: esa minoración pertenece a la base imponible individual del causahabiente y la aporta el llamador ya resuelta, así que el módulo no la reconstruye (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "8.Dos.1 y 8.Dos.3",
+      "summary": "El requisito procedimental —«no se aplicarán de oficio, habiendo de solicitarse por el sujeto pasivo/contribuyente»— y la prohibición de «actos de disposición u operaciones societarias que [...] puedan dar lugar a una aminoración sustancial del valor de adquisición» son precondiciones del llamador: el `scope` resuelve el supuesto de hecho de cada apartado y no los modela.",
+      "adr": null
+    },
+    {
+      "article": "8.Cinco.a)",
+      "summary": "«65 o más años» se escribe `donor_completed_age >= 65` sobre la edad cumplida y es disyuntivo con la incapacidad permanente absoluta o gran invalidez, tal como redacta la letra a) (ADR 002 y ADR 003 §1.3); se prueba en 64, 65 y 67 años y con la vía de la incapacidad.",
+      "adr": "002"
+    },
+    {
+      "article": "8.Cinco.d) y e), 8.Siete y 8.Nueve.c) y d)",
+      "summary": "Los plazos («cinco años siguientes al devengo», «periodo superior a los dos años anteriores», «plazo de un año» y el «plazo, contenido en los estatutos sociales, que reste para el cumplimiento del compromiso») llegan como hechos del llamador ya depurados (ADR 003 §4.2): por eso el módulo no tiene ninguna entrada de tipo `date` y el art. 8.Siete, que no fija plazo propio, se modela igual que los apartados que sí lo fijan.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Nueve, párrafo quinto",
+      "summary": "La reducción «no se extenderá» al valor de la construcción no afecta a una explotación agraria en funcionamiento ni al suelo sobre el que se asienta, salvo incorporación a los instrumentos de la Ley 11/2021: `reduction_eligible_value` resta ese valor de la base de la reducción —de modo que esa parte permanece en la base liquidable, como el texto ordena— y no lo resta cuando la construcción está afecta o incorporada, en cuyo caso «la reducción sí comprenderá» su valor.",
+      "adr": null
+    },
+    {
+      "article": "8.Nueve, párrafo sexto",
+      "summary": "La autoliquidación complementaria del adquirente cuando el plazo de un año se agota sin la incorporación no se modela: es una obligación posterior al devengo y el módulo liquida el devengo, como fija la nota del Planner.",
+      "adr": null
+    },
+    {
+      "article": "8.Uno",
+      "summary": "Las reducciones del artículo son incompatibles entre sí y con las de la Ley 29/1987, pero el apartado Uno no forma parte del texto fijado del ticket: cada `scope` resuelve su supuesto de hecho y la elección entre reducciones propias y estatales es del llamador, que no suma unas y otras.",
+      "adr": null
+    },
+    {
+      "article": "Clases de entrada",
+      "summary": "`negative_money` se cubre con un valor negativo en los tres `scope`, que el suelo en `$0` deja en una reducción de cero. `boundary_dates` se cubre con la fecha de devengo de fin de mes `|2026-12-31|` documentada en el caso del art. 8.Nueve.c), que fija el vencimiento del plazo de un año en `|2027-12-31|`; el módulo no tiene entradas de fecha, así que la clase se acredita en el comentario del caso y no en un `definition`.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Cinco, 8.Siete y 8.Nueve",
+      "summary": "El umbral del 99 % se prueba en el céntimo de la reducción resultante y con los tres literales en los tres `scope`: `$98.99`, `$99.00` y `$99.01` salen del mismo valor de 100 euros movido un céntimo, porque el tipo no es una entrada del contrato congelado y la única frontera movible es el céntimo del importe. En el art. 8.Nueve la base es `reduction_eligible_value`, de modo que el trío mide el producto sobre la base ya minorada.",
+      "adr": "003"
+    },
+    {
+      "article": "8.Cinco, 8.Siete y 8.Nueve",
+      "summary": "Las notas de consolidación del BOE y el texto copiado no llevan ningún `>` inicial: solo la primera línea del módulo es una directiva (`> Module`) y el `typecheck` global del proyecto queda en verde.",
+      "adr": null
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "Umbrales del backlog: 4 años",
+      "summary": "El backlog declara el umbral «4 años» apoyado en «art. 8.Nueve y art. 8.Cinco.d)», pero ninguno de los apartados del art. 8 que modela el ticket fija un plazo de cuatro años: el Cinco.d) fija cinco y el Nueve.c) y el cuarto párrafo del Nueve fijan uno. La `catala-metadata` congelada no tiene ningún campo de cuatro años, así que no hay nada que probar en `u-0.01`, `u` y `u+0.01`; el umbral parece heredado de otro ticket. Si el Planner confirma que existe un plazo de cuatro años en el ámbito gallego del ISD, hace falta una entrada nueva en la spec.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "Umbrales «1 año», «2 años» y «5 años»",
+      "summary": "Los tres plazos se prueban por su lado cumplido y su lado incumplido —el llamador entrega el hecho ya depurado, ADR 003 §4.2— y no en `u-0.01`, `u` y `u+0.01`, porque el contrato congelado no recibe ninguna fecha ni duración: no hay forma de mover un día el umbral desde el módulo. La frontera real la fija la capa que acredita las fechas. Se deja escrito en el comentario de cada caso qué lado del umbral representa.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "8.Siete",
+      "summary": "El art. 8.Siete condiciona la reducción a que se mantenga la propiedad durante «el plazo, contenido en los estatutos sociales, que reste para el cumplimiento del compromiso de la agrupación»: el módulo recibe ese dato como booleano (`ownership_kept_for_remaining_commitment_term`) y no puede comprobar el plazo estatutario. Si el Planner quiere publicar el plazo, hace falta un campo nuevo en la `catala-metadata`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_galicia_isd_agrarian_and_forest_reductions.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 470
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/galicia/galicia_isd_agrarian_and_forest_reductions.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 0.55
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.72
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 1.06
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.75
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W5-ISD-GA-03 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.21
+    }
+  ]
+}
