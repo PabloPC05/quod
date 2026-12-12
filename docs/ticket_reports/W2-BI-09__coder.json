@@ -1,0 +1,140 @@
+{
+  "ticket_id": "W2-BI-09",
+  "role": "coder",
+  "module": "Bizkaia_capital_gains",
+  "thresholds_verified": [],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "45.1",
+      "summary": "El valor de adquisición es la suma de las letras a) y b) del art. 45.1 —importe real, inversiones y mejoras, y gastos y tributos inherentes excluidos los intereses— minorada en las amortizaciones reglamentariamente practicadas del párrafo segundo. La suma se queda en `money` porque es ella misma un importe legal que el precepto nombra y su aritmética es exacta a dos decimales.",
+      "adr": "003"
+    },
+    {
+      "article": "45.2",
+      "summary": "Los coeficientes de actualización llegan como `decimal` del llamador, uno para los importes de las letras a) y b) y otro para las amortizaciones, porque el Decreto Foral que los aprueba no está en `sources/`. Un coeficiente de 1.0 modela el supuesto en que no procede actualización y uno cero o negativo es un dato fuera de dominio (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "45.2",
+      "summary": "Un solo redondeo por resultado legal: la actualización encadena dos coeficientes sobre dos magnitudes distintas, así que toda la cadena se compone en `decimal` y se convierte a `money` una única vez con `$1.00 * …`. El test de media milésima (1.000,00 × 1,000005) fija que el céntimo se decide en esa conversión y no antes.",
+      "adr": "003"
+    },
+    {
+      "article": "45.3",
+      "summary": "El valor de transmisión es el importe real efectivamente satisfecho, salvo que resulte inferior al normal de mercado, en cuyo caso prevalece éste: la prevalencia se modela con `Money.max of real_transmission_amount, normal_market_value` y no con una condición excluyente, y de ese importe ya resuelto se deducen después los gastos y tributos del transmitente del art. 45.3, párrafo primero.",
+      "adr": "003"
+    },
+    {
+      "article": "46",
+      "summary": "El valor del Impuesto sobre Sucesiones y Donaciones sustituye al importe real de la adquisición cuando el título es lucrativo y el llamador lo aporta ya calculado en `lucrative_acquisition_value`, dejando el precio del art. 45.1.a) en `$0`. La `catala-metadata` congelada no lleva discriminador del título, así que el *scope* suma los dos importes reales, que son excluyentes (duda abierta 1).",
+      "adr": null
+    },
+    {
+      "article": "44.1.b)",
+      "summary": "Los «demás supuestos» en que el importe es el valor de mercado de los elementos patrimoniales se alcanzan sin discriminador con los importes de adquisición a `$0`: la regla del art. 44.1.a) devuelve entonces exactamente el valor normal de mercado. Hay un test que lo fija.",
+      "adr": null
+    },
+    {
+      "article": "44.1.a)",
+      "summary": "La ganancia o pérdida es el valor de transmisión menos el de adquisición, con el signo de la pérdida conservado: el art. 43 la compensa con las ganancias del ejercicio y el art. 65 la arrastra a los cuatro siguientes, de modo que acotarla en `$0` aquí falsearía esas compensaciones. Nada se acota en `$0` en este módulo.",
+      "adr": "003"
+    },
+    {
+      "article": "44.2",
+      "summary": "El reparto del valor de enajenación entre los componentes del elemento —mejoras y resto— no añade un importe: el *scope* recibe el coste de las inversiones y mejoras del componente por el art. 45.1.b) y el valor de enajenación que a ese componente corresponde, y el reparto es del llamador (ADR 003 §4.2).",
+      "adr": "003"
+    },
+    {
+      "article": "45.1, párrafo segundo",
+      "summary": "La amortización llega calculada por el llamador, con la amortización mínima ya computada, porque la tabla de coeficientes del Impuesto sobre Sociedades a la que remite «reglamentariamente» no está fijada en `sources/`; el *scope* solo aplica el coeficiente del art. 45.2.b). Una amortización superior a los importes de adquisición deja el valor negativo y así se ve, sin enmascarar (ADR 003 §4.4).",
+      "adr": "003"
+    },
+    {
+      "article": "44, 45 y 46",
+      "summary": "Sin `label` ni `exception`: los tres artículos tienen una sola regla de cálculo cada uno y ninguna hipótesis alternativa que pueda concurrir sobre la misma salida, así que no hay excepciones que encadenar ni condición negativa que silencie un `Conflict` (AGENTS.md §1.2).",
+      "adr": null
+    },
+    {
+      "article": "44, 45 y 46",
+      "summary": "Ningún apartado de los ADR menciona estos artículos. La fuente es el texto consolidado oficial de la Diputación Foral de Bizkaia fijado en `sources/` con su SHA-256, y las convenciones aplicadas son las transversales del ADR 003.",
+      "adr": "008"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "45.1.a) y 46",
+      "summary": "La `catala-metadata` congelada no lleva discriminador del título de la adquisición: recibe a la vez `real_acquisition_amount` (art. 45.1.a) y `lucrative_acquisition_value` (art. 46), que la ley trata como alternativas, y el módulo los suma con la precondición de que el llamador deje en `$0` el que no aplica. El resultado es exacto en las dos ramas en dominio (precio con el valor del ISD a cero, y valor del ISD con el precio a cero) y solo diverge si un llamador entrega los dos importes a la vez, que es un dato fuera de dominio (ADR 003 §4.4). Cerrarlo del todo exige que el Planner recongele el scope con un discriminador del título o que documente la exclusividad en el comentario de los dos campos; no requiere un ADR nuevo.",
+      "severity": "media",
+      "needs_adr": false
+    },
+    {
+      "article": "44.1.b)",
+      "summary": "El supuesto de los «demás» en que el importe es el valor de mercado no tiene booleano en la interfaz congelada que lo separe de una transmisión: el módulo lo alcanza con los importes de adquisición a `$0` (test `Test_W2BI09_Demas_Supuestos_Valor_De_Mercado`). Si el Planner quiere el caso explícito, hace falta un input que declare la existencia de transmisión, como el `is_transmission` del `CapitalGainOrLoss` de la Oleada 1.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "46, párrafos segundo y tercero",
+      "summary": "La subrogación en la posición del donante —valores y fechas de adquisición— y el valor del momento de la entrega en las adquisiciones lucrativas por título sucesorio con eficacia de presente determinan cuál es el «importe real» de la adquisición y la fecha desde la que actualiza el art. 45.2, no un cálculo nuevo: el módulo recibe el importe ya resuelto en `lucrative_acquisition_value` y el coeficiente del año que corresponda. Queda documentado como contrato del llamador y sin test propio porque la interfaz congelada no expone la fecha de adquisición.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "45.2",
+      "summary": "Los coeficientes de actualización del Decreto Foral vigente en 2026 no están fijados en `sources/` (duda D-7 del Planner), igual que la tabla de amortizaciones del Impuesto sobre Sociedades. Entran como `decimal` del llamador. Si el Integrador quiere el cálculo cerrado dentro del módulo, hace falta fijar la norma foral que los aprueba en `sources/MANIFEST.json`.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "scripts/check_boundaries.py",
+      "summary": "La fusión `docs/WAVE2_BACKLOG.json` que lee `check_boundaries.py` todavía no incluye W2-BI-09, así que la ejecución sobre el checkout no verifica mecánicamente este ticket (no declara umbrales en dinero; su única clase es `negative_money`). La cobertura se comprobó además con `python3 scripts/check_boundaries.py --root <directorio propio de mktemp -d>` sobre un backlog de una sola entrada construido desde `docs/wave2_backlog/bizkaia.json`, con el resultado registrado en `checks_run`.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/ccaa/tests/test_bizkaia_capital_gains.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/ccaa/2026/bizkaia/bizkaia_capital_gains.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/ccaa/tests/test_bizkaia_capital_gains.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 412.0
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.0
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.3
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.0
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W2-BI-09 --role coder --base 2e25b8d6",
+      "status": "ok",
+      "duration_seconds": 0.2
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py --root <mktemp -d con src/ enlazado y un WAVE2_BACKLOG.json de una sola entrada construido desde docs/wave2_backlog/bizkaia.json>",
+      "status": "ok",
+      "duration_seconds": 1.0
+    }
+  ]
+}
