@@ -424,7 +424,7 @@ Integrador al cablear la tanda.
 
 ## Oleada 4C — IVA, núcleo (spec congelada, sin módulo)
 
-Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (spec del Planner, huella `9e6fe92d0babd8939acd0e6ff4960791f42552710b77779bcfbd7cbc78b72624`) y las decisiones de modelado en `docs/ADR/014-dudas-planner-iva-nucleo.md`. Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda.
+Los catorce módulos están congelados en `docs/wave4_backlog/iva_nucleo.json` (spec del Planner, huella `f3bc8e3e52e7b3d71fff654d8838449515034a40544496eeac0ffe7c64e7f931` de la recongelación del ADR 022) y las decisiones de modelado en `docs/ADR/014-dudas-planner-iva-nucleo.md` y `docs/ADR/022-dudas-oracle-iva-nucleo.md`. Todavía no hay fichero en `src/` ni entrada en `clerk.toml`: los crea el Integrador al cablear la tanda.
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |

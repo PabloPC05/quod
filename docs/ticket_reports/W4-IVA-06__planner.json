@@ -30,6 +30,21 @@
       "article": "96.uno.6.º",
       "summary": "La excepción de los gastos fiscalmente deducibles en el IRPF o en el Impuesto sobre Sociedades entra como booleano del llamador.",
       "adr": "014"
+    },
+    {
+      "article": "95.dos.5.º",
+      "summary": "Las dos excepciones del número 5.º —alojamiento gratuito en los locales o instalaciones de la empresa del personal encargado de la vigilancia y seguridad de los mismos y servicios económicos y socio-culturales del personal al servicio de la actividad— entran como los booleanos `free_lodging_for_surveillance_and_security_staff` y `economic_and_socio_cultural_services_for_staff`, y devuelven el bien a la regla general del 95.uno con `deductible_share` = 1 (ADR 022 §2.1).",
+      "adr": "022"
+    },
+    {
+      "article": "95.uno y 95.dos",
+      "summary": "`non_affectation_class` pasa a `optional of IvaNonAffectationClass`: su ausencia significa que no concurre ninguna de las cinco causas enumeradas, tanto si el bien está afecto directa y exclusivamente (95.uno) como si la no afectación responde a una causa no enumerada que el «entre otros» del precepto admite (ADR 022 §2.2).",
+      "adr": "022"
+    },
+    {
+      "article": "95.tres.3.ª",
+      "summary": "`applied_business_use_share` es la fracción aplicada inicialmente —grado previsible de la regla 1.ª o presunción del 50 o del 100 por 100 de la regla 2.ª— y no el grado efectivo, que solo se compara con ella para decidir `regularisation_required`; la regularización es del ticket W4-IVA-11 (ADR 022 §2.3).",
+      "adr": "022"
     }
   ],
   "open_doubts": [],
@@ -46,6 +61,26 @@
     },
     {
       "command": "python3 -c \"hashlib.sha256(<catala_metadata>).hexdigest() == catala_metadata_sha256\"",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <catala-metadata recongelada de Iva_deduction_limits, dentro de una valla ```catala-metadata de un fichero temporal fuera del repo>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "catala typecheck -I src/core <planner_freeze.catala_metadata recongelada de los catorce módulos unidos por una línea en blanco, en un módulo Iva_scratch fuera del repo>",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "control negativo del anterior: un tipo inexistente dentro de la valla falla y fuera de ella pasa, así que el typecheck no termina en verde sin leer las declaraciones",
+      "status": "ok",
+      "duration_seconds": null
+    },
+    {
+      "command": "python3 -c \"hashlib.sha256(<catala_metadata del ticket>).hexdigest() == catala_metadata_sha256 y la unión de module_order coincide con planner_freeze.catala_metadata\"",
       "status": "ok",
       "duration_seconds": null
     },
