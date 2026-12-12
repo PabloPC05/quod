@@ -6,8 +6,8 @@ exactamente el identificador inglés de esta tabla o de `docs/SYMBOLS_INDEX.md`.
 El glosario tiene **dos destinos** desde `F3-05`, y conviene no confundirlos:
 
 1. **Aquí, a mano,** solo lo que no se puede deducir del código: los tipos transversales (§1 y
-   §2), los términos compartidos entre módulos o entre contratos `produces`/`consumes` (§4 y §5)
-   y las **decisiones y notas de interpretación** de cada módulo (§6). Un término nuevo se
+   §2), los términos compartidos entre módulos o entre contratos `produces`/`consumes` (§4, §5 y
+   §7) y las **decisiones y notas de interpretación** de cada módulo (§6 y §8). Un término nuevo se
    propone en `docs/glossary_proposals/<ticket>.md` y lo incorpora el Integrador.
 2. **En `docs/SYMBOLS_INDEX.md`, autogenerado,** el inventario completo de símbolos de `src/`
    (scopes, estructuras, enumeraciones, campos y variantes, con su tipo y su fichero). Se
@@ -16,7 +16,7 @@ El glosario tiene **dos destinos** desde `F3-05`, y conviene no confundirlos:
    aquí, porque nadie más lo consume y ya está indexado.
 
 La tabla de §5 se refresca al cerrar cada tanda leyendo `src/` (identificadores que aparecen en
-más de un módulo o en un contrato del backlog).
+más de un módulo o en un contrato del backlog); la de §7 hace lo mismo para la capa autonómica.
 
 ## Tipos transversales (`Fiscal_types`)
 
@@ -147,9 +147,9 @@ locales de cada módulo, que no necesitan glosario porque nadie más los consume
 | `abatement_amount` | `Capital_gains_exemptions` | Importe de la reducción por abatimiento | DT 9.ª, regla 1.ª, letras c) a e) |
 | `abroad_general_scale` | `State_gross_tax` | — | — |
 | `abroad_savings_scale` | `State_gross_tax` | — | — |
-| `acquisition_value` | `Capital_gains_rules`, `Employment_gross` | Precio, contraprestación o valor de la adquisición | Art. 43.1.1.º a), párrafo 3.º |
+| `acquisition_value` | `Capital_gains_rules`, `Employment_gross`, `Madrid_investment_deductions` | Precio, contraprestación o valor de la adquisición | Art. 43.1.1.º a), párrafo 3.º; CCAA_MADRID 17 bis.1 (valor de adquisición de los elementos patrimoniales) |
 | `article_68_1_and_68_6_deductions` | `Filing_obligation_and_modelo100`, `State_deductions` | Deducciones de los apartados 1 y 6 del art. 68 | Art. 67.1.a) |
-| `article_68_2_to_68_5_deductions` | `Filing_obligation_and_modelo100`, `State_deductions` | Importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 | Art. 67.1.b) |
+| `article_68_2_to_68_5_deductions` | `Filing_obligation_and_modelo100`, `State_deductions`, `<CCAA>_tax_liability` (Oleada 2) | Importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 | Art. 67.1.b) y 77.1.a) |
 | `article_91_and_92_deductions` | `Filing_obligation_and_modelo100` | Deducciones de los arts. 91.10 y 92.4 | LIRPF 79 b) |
 | `Ascendant` | `Differential_deductions`, `Minimo_personal` | Ascendiente | Arts. 59.1 y 60.2 |
 | `base_scale` | `State_gross_tax` | — | — |
@@ -160,19 +160,19 @@ locales de cada módulo, que no necesitan glosario porque nadie más los consume
 | `capital_gain_or_loss` | `Capital_gains_rules` | Importe de la ganancia o pérdida patrimonial | `money` |
 | `cfc_imputed_income` | `Filing_obligation_and_modelo100`, `Imputed_income`, `Tax_bases_integration` | renta imputable por transparencia fiscal internacional | 91 |
 | `children` | `Differential_deductions`, `Joint_filing` | Hijos del contribuyente a 31 de diciembre | Arts. 82.1 y 82.3 |
-| `children_entitled_to_descendants_allowance` | `Filing_obligation_and_modelo100`, `State_gross_tax`, `Withholdings` | Derecho de los hijos a la aplicación del mínimo por descendientes del artículo 58 | Arts. 64 y 58 |
+| `children_entitled_to_descendants_allowance` | `Filing_obligation_and_modelo100`, `Galicia_scale`, `Madrid_regional_gross_tax`, `State_gross_tax`, `Withholdings` | Derecho de los hijos a la aplicación del mínimo por descendientes del artículo 58 | Arts. 64, 75 y 58 |
 | `company_collective_dependency_premium_reduction` | `Tax_base_reductions` | Reducción de las primas a seguros colectivos de dependencia satisfechas por la empresa, con el límite propio de 5.000 euros anuales | Arts. 51.5 y 52.1, último párrafo |
 | `compensatory_pension_and_alimony_reduction` | `Filing_obligation_and_modelo100`, `Tax_base_reductions` | Reducciones del art. 55 (pensiones compensatorias y anualidades por alimentos) | Art. 55 |
 | `computed_capital_gain_or_loss` | `Capital_gains_rules` | Pérdida patrimonial computada en el período | `money` |
 | `corporate_transparency_imputed_income` | `Filing_obligation_and_modelo100`, `Tax_bases_integration` | Imputación de rentas del Capítulo II del Título VII del texto refundido de la Ley del Impuesto sobre Sociedades | Art. 45 |
-| `deductible_expenses` | `Movable_capital_income`, `Real_estate_income` | — | — |
+| `deductible_expenses` | `BalearicIslands_landlord_and_occupied_home_deductions`, `Movable_capital_income`, `Real_estate_income` | Gastos deducibles del rendimiento o de la deducción en que se declaran | El del precepto que los enumera en cada módulo |
 | `deferred_capital_loss` | `Capital_gains_rules` | Pérdida patrimonial pendiente de integrar (con signo negativo) | `money` |
 | `Descendant` | `Differential_deductions`, `Minimo_personal` | Descendiente (hijo o persona asimilada por tutela o acogimiento) | Arts. 58.1 y 60.2 |
 | `direct_business_net_income` | `Business_direct_estimation` | Rendimiento neto de actividades económicas | LIRPF 28.1 |
 | `direct_estimation_modality` | `Business_direct_estimation` | Modalidad de estimación directa aplicable al contribuyente | LIRPF 30.1 |
-| `disability_level` | `Business_objective_and_reductions`, `Differential_deductions`, `Employment_net`, `Minimo_personal` | Grado de discapacidad del contribuyente | Art. 19.2.f) LIRPF |
+| `disability_level` | `Business_objective_and_reductions`, `Differential_deductions`, `Employment_net`, `Madrid_foster_care_deductions`, `Minimo_personal` | Grado de discapacidad acreditado (del contribuyente, del ascendiente, del descendiente o de la persona acogida) | Arts. 19.2.f), 58.1, 59.1 y 60.3 LIRPF; CCAA_MADRID 7.1 |
 | `disability_plan_reduction` | `Filing_obligation_and_modelo100`, `Tax_base_reductions` | Reducciones del art. 53 (sistemas constituidos a favor de personas con discapacidad) | Art. 53 |
-| `donations_deduction` | `State_deductions` | Deducciones por donativos y otras aportaciones | Art. 68.3 |
+| `donations_deduction` | `Cantabria_donations_deduction`, `Madrid_donations_deduction`, `State_deductions` | Deducción por donativos y otras aportaciones | Art. 68.3 LIRPF (estatal); CCAA_CANTABRIA y CCAA_MADRID 9 (autonómicas) |
 | `economic_activity_net_income_for_period` | `Withholdings` | Rendimiento neto del período | Art. 110.1.a) RIRPF |
 | `effective_rate_limit` | `Differential_deductions` | Resultado de aplicar el tipo medio efectivo de gravamen a la parte de base liquidable gravada en el extranjero | Art. 80.1 b) |
 | `electric_vehicle_and_charging_point_deduction` | `Filing_obligation_and_modelo100`, `State_deductions` | Deducción por adquisición de vehículos eléctricos y por instalación de puntos de recarga | DA 58.ª |
@@ -186,7 +186,7 @@ locales de cada módulo, que no necesitan glosario porque nadie más los consume
 | `family_unit_modality` | `Filing_obligation_and_modelo100`, `Joint_filing`, `Tax_base_reductions` | — | — |
 | `filing_mode` | `Filing_obligation_and_modelo100`, `Joint_filing`, `Tax_base_reductions` | Modalidad de tributación resultante (individual o conjunta) | Arts. 83.1 y 83.2 |
 | `filing_obligation` | `Filing_obligation_and_modelo100` | Obligación de presentar declaración | LIRPF 96 |
-| `food_annuities_to_children` | `Filing_obligation_and_modelo100`, `State_gross_tax` | Anualidades por alimentos a favor de los hijos previstas en la letra k) del artículo 7 | Arts. 64 y 7.k |
+| `food_annuities_to_children` | `Filing_obligation_and_modelo100`, `Galicia_scale`, `Madrid_regional_gross_tax`, `State_gross_tax` | Anualidades por alimentos a favor de los hijos previstas en la letra k) del artículo 7 | Arts. 64, 75 y 7.k |
 | `foreign_income` | `Differential_deductions` | Rentas obtenidas y gravadas en el extranjero | Art. 80.1 LIRPF |
 | `foreign_income_general` | `Filing_obligation_and_modelo100` | — | — |
 | `foreign_income_savings` | `Filing_obligation_and_modelo100` | — | — |
@@ -239,11 +239,11 @@ locales de cada módulo, que no necesitan glosario porque nadie más los consume
 | `protected_patrimony_reduction` | `Filing_obligation_and_modelo100`, `Tax_base_reductions` | Reducciones del art. 54 (aportaciones a patrimonios protegidos) | Art. 54 |
 | `reduction_applied_to_savings_base` | `Joint_filing`, `Tax_base_reductions` | Importe del remanente aplicado a la base imponible del ahorro | Art. 84.2.3.º y 4.º |
 | `regime_applies_in_tax_period` | `Beckham_regime` | El régimen se aplica en el período impositivo | Arts. 93.1 y 115 RIRPF |
-| `regional_general_gross_tax` | `Filing_obligation_and_modelo100` | — | — |
-| `regional_net_tax_liability` | `Filing_obligation_and_modelo100` | — | — |
-| `regional_savings_gross_tax` | `Filing_obligation_and_modelo100` | — | — |
-| `requirements_met` | `Differential_deductions`, `Exemptions_and_accrual` | Requisitos de la letra correspondiente cumplidos | Art. 81 bis.1 |
-| `requirements_not_met` | `Differential_deductions`, `Exemptions_and_accrual` | Requisitos de la letra correspondiente no cumplidos | Art. 81 bis.1 |
+| `regional_general_gross_tax` | `Filing_obligation_and_modelo100`, `<CCAA>_scale` y `<CCAA>_tax_liability` (Oleada 2) | Cuota de la escala autonómica general sobre la base liquidable general | Arts. 74 y 75 LIRPF |
+| `regional_net_tax_liability` | `Filing_obligation_and_modelo100`, `<CCAA>_tax_liability` (Oleada 2) | Cuota líquida autonómica | Art. 77 |
+| `regional_savings_gross_tax` | `Filing_obligation_and_modelo100`, `<CCAA>_scale` y `<CCAA>_tax_liability` (Oleada 2) | Cuota de la escala autonómica del ahorro sobre la base liquidable del ahorro | Art. 76 LIRPF |
+| `requirements_met` | `BalearicIslands_landlord_and_occupied_home_deductions`, `Differential_deductions`, `Exemptions_and_accrual`, `Extremadura_care_deductions`, `Madrid_investment_deductions`, `Murcia_household_care_deductions` | Requisitos del precepto o de la letra correspondiente cumplidos (booleano genérico) | Art. 81 bis.1 en `Differential_deductions`; el del precepto en los demás módulos |
+| `requirements_not_met` | `Differential_deductions`, `Exemptions_and_accrual` | Requisitos de la letra correspondiente no cumplidos (booleano genérico) | Art. 81 bis.1 |
 | `savings_base_gross_tax` | `State_gross_tax` | Cuota de la escala del ahorro sobre la base liquidable del ahorro | Art. 66.1 |
 | `savings_capital_gain_or_loss` | `Filing_obligation_and_modelo100`, `Tax_bases_integration` | Saldo de las ganancias y pérdidas patrimoniales puestas de manifiesto con ocasión de transmisiones de elementos patrimoniales | Art. 46.b) y art. 49.1.b) |
 | `savings_gross_tax` | `Filing_obligation_and_modelo100` | — | — |
@@ -257,11 +257,11 @@ locales de cada módulo, que no necesitan glosario porque nadie más los consume
 | `state_gross_tax_scope` | `Filing_obligation_and_modelo100` | — | — |
 | `state_net_tax_liability` | `Filing_obligation_and_modelo100`, `State_deductions` | Cuota líquida estatal | Art. 67 |
 | `state_net_tax_liability_after_additional_state_deductions` | `State_deductions` | Cuota líquida estatal después de las deducciones de la DA 50.ª y de la DA 58.ª | Art. 67, DA 50.ª.6 y DA 58.ª.5 |
-| `state_personal_and_family_allowance` | `Filing_obligation_and_modelo100`, `Minimo_personal`, `State_gross_tax` | Mínimo personal y familiar antes de la modulación autonómica | Art. 56.3 |
+| `state_personal_and_family_allowance` | `Filing_obligation_and_modelo100`, `Minimo_personal`, `State_gross_tax`, `<CCAA>_minimum` y `<CCAA>_tax_liability` (Oleada 2) | Mínimo personal y familiar antes de la modulación autonómica | Art. 56.3 |
 | `state_savings_scale` | `State_gross_tax` | — | — |
 | `tax_haven_iic_imputed_income` | `Filing_obligation_and_modelo100`, `Tax_bases_integration` | Imputación de rentas por instituciones de inversión colectiva constituidas en paraísos fiscales | Art. 95 |
 | `taxable_base` | `Beckham_regime`, `Differential_deductions` | Base liquidable del tipo de renta de que se trate | Art. 80.2 |
-| `taxpayer_age` | `Capital_gains_exemptions`, `Capital_gains_rules`, `Minimo_personal` | Edad cumplida del contribuyente en la fecha de la transmisión | `integer` |
+| `taxpayer_age` | `Andalucia_housing_deductions`, `Capital_gains_exemptions`, `Capital_gains_rules`, `Catalonia_minimum`, `Madrid_ascendants_and_selfemployment_deductions`, `Madrid_housing_lease_deductions`, `Madrid_taxpayer_and_ascendants_minimum`, `Madrid_vacant_and_depopulation_housing_deductions`, `Minimo_personal` | Edad cumplida del contribuyente en la fecha de referencia del precepto (la de devengo, salvo los arts. 33.4.b y 38.3, que usan la de la transmisión) | `integer`, calculado con `Fiscal_types.CompletedAge` (arts. 33.4.b, 38.3, 57.2 y 61.3.ª LIRPF) |
 | `total_gross_tax` | `Differential_deductions`, `Filing_obligation_and_modelo100` | Cuota íntegra total (estatal + autonómica, general + ahorro) | Art. 80.2 LIRPF; salida también de `Modelo100StateReturn` |
 | `total_net_tax_liability` | `Filing_obligation_and_modelo100` | Cuota líquida total del Impuesto (suma de las cuotas líquidas estatal y autonómica) | LIRPF 79 |
 | `total_personal_and_family_allowance` | `Minimo_personal` | Mínimo personal y familiar con la modulación autonómica | Art. 56.3 |
@@ -1072,3 +1072,991 @@ _Sin identificadores compartidos con otros módulos: el inventario completo de e
 5. **Colisión potencial.** `FilingObligation.total_gross_income` es el importe conjunto de rentas que exige el párrafo «En ningún caso» del art. 96.2, no la suma de rendimientos íntegros de los módulos de rentas, que se agregaría en las bases imponibles. Si la Oleada 2 necesita un total de rendimientos íntegros, debe usar otro identificador (`aggregate_gross_income` o similar) para no atribuir a este nombre dos magnitudes distintas.
 
 6. **`gross_employment_income` se reutiliza.** Ya existe en el glosario con el art. 17 LIRPF; aquí es el importe del ejercicio a efectos del umbral del art. 96.2.a) y no un rendimiento íntegro recalculado. Mismo nombre y mismo concepto: no se propone una fila nueva.
+
+## 7. Términos compartidos entre módulos (Oleada 2)
+
+Identificadores de la capa autonómica y foral (`src/ccaa/2026/<slug>/`) que aparecen en **más de un
+módulo** de la Oleada 2 o que forman parte de un contrato `produces`/`consumes` de
+`docs/wave2_backlog/<slug>.json`, y que no figuran ya en §1, §2 ni §5. Se incorporan al fusionar las
+propuestas de `docs/glossary_proposals/W2-*.md` en la consolidación P4 de la Oleada 2; las decisiones
+de cada módulo y los términos del BOE que no se modelan están en §8.
+
+En la columna de módulos, `<CCAA>_scale`, `<CCAA>_minimum` y `<CCAA>_tax_liability` son las tres
+piezas que repiten las quince comunidades de régimen común (p. ej. `Galicia_scale`,
+`Catalonia_minimum` y `CastileAndLeon_tax_liability`): no se enumeran comunidad a comunidad. Un campo
+que solo vive dentro de un *scope* y las etiquetas de regla de un módulo no necesitan fila aquí —los
+indexa `docs/SYMBOLS_INDEX.md`—, salvo que encierren una decisión, y entonces están en §8.
+
+| Identificador | Módulos | Término BOE / AEAT | Artículo, tipo o nota |
+| :--- | :--- | :--- | :--- |
+| `allowance_generating_ascendants` | `Madrid_disability_minimum`, `Madrid_taxpayer_and_ascendants_minimum` (y `Minimo_personal.AllowanceGeneratingAscendants`, W1-11) | Ascendientes con derecho al mínimo por ascendientes, ya depurados por la Oleada 1 | Arts. 59.1, 61.2.ª y 61.5.ª LIRPF; `list of Ascendant` |
+| `allowance_generating_descendants` | `Madrid_disability_minimum` (y `Minimo_personal.AllowanceGeneratingDescendants`, W1-11) | Descendientes con derecho al mínimo por descendientes, ya depurados por la Oleada 1 | Arts. 58.1, 61.2.ª y 61.5.ª LIRPF; `list of Descendant` |
+| `article_4_income_limit_met` | `Madrid_birth_and_adoption_deductions` (consume), `Madrid_deduction_limits` (produce) | Base imponible del contribuyente dentro del límite de la deducción del art. 4 | CCAA_MADRID 18.1, párrafo segundo; `boolean` |
+| `articles_6_7_8_income_limit_met` | `Madrid_deduction_limits` (produce), `Madrid_foster_care_deductions`, `Madrid_housing_lease_deductions` | Base imponible del contribuyente dentro del límite de las deducciones de los arts. 6, 7 y 8 | CCAA_MADRID 18.1, párrafo primero; `boolean` |
+| `articles_10_to_13_bis_income_limit_met` | `Madrid_deduction_limits` (produce), `Madrid_education_deductions`, `Madrid_vacant_and_depopulation_housing_deductions` | Base imponible dentro del límite de las deducciones de los arts. 10 a 13 bis (30.930 euros por miembro) | CCAA_MADRID 18.2; `boolean` |
+| `birth_or_adoption_deduction` | `CastileLaMancha_birth_and_family_deductions`, `Catalonia_birth_and_foster_deductions`, `Galicia_birth_deduction`, `Madrid_birth_and_adoption_deductions` | Deducción autonómica por nacimiento o adopción de hijos | CCAA_CASTILLA_LA_MANCHA 1; CCAA_CATALUNA 612-1.1; CCAA_GALICIA 5.Dos; CCAA_MADRID 4 |
+| `donations_base_limit` | `Madrid_deduction_limits` (produce), `Madrid_donations_deduction` (consume) | Tope de la base de la deducción por donativos: el 10 por 100 de la base liquidable general más ahorro, acotado en cero | CCAA_MADRID 18.3; `money` (euros de tope, no porcentaje) |
+| `family_unit_income_limit_met` | `Madrid_deduction_limits` (produce), `Madrid_birth_and_adoption_deductions`, `Madrid_housing_lease_deductions` | Suma de las bases imponibles de la unidad familiar dentro del límite de 61.860 euros | CCAA_MADRID 18.1, párrafo tercero; `boolean` |
+| `family_unit_members` | `Madrid_deduction_limits` | Número de miembros computables de la unidad familiar (entero ≥ 1; el contribuyente computa como uno) | CCAA_MADRID 18.2; `integer` |
+| `family_unit_tax_bases_sum` | `Madrid_deduction_limits`, `Murcia_household_care_deductions` | Suma de las bases imponibles general y del ahorro de todos los miembros de la unidad familiar de la que el contribuyente pueda formar parte, cada miembro una sola vez | CCAA_MADRID 18.1 y 18.2; CCAA_MURCIA 1.Once.2.b); `money` |
+| `foster_care_deduction` | `Catalonia_birth_and_foster_deductions`, `Galicia_family_deductions` | Deducción autonómica por acogimiento familiar de menores | CCAA_CATALUNA 612-1.2; CCAA_GALICIA 5.Cuatro |
+| `household_employee_contributions` | `Madrid_education_deductions`, `Murcia_household_care_deductions`, `Valencia_household_employee_deduction` | Cuotas ingresadas por el Sistema Especial de Empleados del Hogar del Régimen General de la Seguridad Social | CCAA_MADRID 11 bis; CCAA_MURCIA 1.Once; CCAA_COMUNITAT_VALENCIANA 4.Uno.i); variantes de nombre en §8 |
+| `income_limit_met` | `Andalucia_housing_deductions`, `BalearicIslands_landlord_and_occupied_home_deductions`, `BalearicIslands_selfemployment_and_hard_to_fill_deductions`, `CastileLaMancha_birth_and_family_deductions`, `Murcia_household_care_deductions` | Cumplimiento del límite de base imponible o de renta que fija el precepto de cada módulo | `boolean`; el umbral y el precepto son de cada módulo |
+| `large_family_deduction` | `CastileLaMancha_birth_and_family_deductions`, `Galicia_family_deductions` | Deducción autonómica por familia numerosa | CCAA_CASTILLA_LA_MANCHA 2; CCAA_GALICIA 5.Tres.2 |
+| `large_family_special_category` | `CastileLaMancha_birth_and_family_deductions`, `Galicia_family_deductions` | Título de familia numerosa de categoría especial (frente a la general) | CCAA_CASTILLA_LA_MANCHA 2.1.b); CCAA_GALICIA 5.Tres.2.a); `boolean` |
+| `large_family_title` | `CastileLaMancha_birth_and_family_deductions`, `Galicia_family_deductions` | Título de familia numerosa vigente a la fecha de devengo (Ley 40/2003, fuera de `sources/`) | CCAA_CASTILLA_LA_MANCHA 2.1; CCAA_GALICIA 5.Tres.2; `boolean` |
+| `municipality_population` | `Galicia_birth_deduction`, `Madrid_vacant_and_depopulation_housing_deductions` | Población del municipio de residencia, en habitantes (en Madrid, la del INE a 1 de enero del ejercicio anterior al del devengo) | CCAA_GALICIA 5.Dos.1, último párrafo; CCAA_MADRID 10 bis.1; `integer` |
+| `ownership_share` | `Cantabria_vacant_dwelling_deduction` y las demás deducciones de vivienda arrendada de la Oleada 2 (en `Madrid_vacant_and_depopulation_housing_deductions` el nombre de la spec es `property_ownership_share`) | Porcentaje de participación del contribuyente en la propiedad del inmueble, en plena propiedad o en usufructo, acotado en [0, 1] | CCAA_CANTABRIA 2.17.3; `decimal` |
+| `period_days` | `BalearicIslands_landlord_and_occupied_home_deductions`, `BalearicIslands_selfemployment_and_hard_to_fill_deductions` y los módulos de la Comunitat Valenciana | Días del período impositivo del contribuyente, para la «parte proporcional correspondiente al periodo impositivo» de los máximos por vivienda y por isla | Art. 12 LIRPF; `integer` (divisor blindado con `Integer.max of (period_days, 1)`) |
+| `proration_share` | `CastileLaMancha_birth_and_family_deductions` | Proporción del prorrateo del mínimo por descendientes aplicable a la deducción | CCAA_CASTILLA_LA_MANCHA 13.4, párrafo segundo, con art. 61.1.ª LIRPF; `decimal` |
+| `regional_allowance_adjustment` | `CastileAndLeon_tax_liability`, `Madrid_regional_settlement` | Ajuste del mínimo personal y familiar por los importes aprobados por la Comunidad Autónoma (diferencia entre el mínimo autonómico y el estatal antes de la modulación) | Art. 56.3 LIRPF; `money` |
+| `regional_ascendants_allowance` | `Madrid_taxpayer_and_ascendants_minimum` | Mínimo por ascendientes con las cuantías autonómicas | CCAA_MADRID 2 ter a) y b) |
+| `regional_disability_allowance` | `Madrid_disability_minimum` | Mínimo por discapacidad con las cuantías autonómicas (contribuyente, ascendientes y descendientes) | CCAA_MADRID 2 quater a) a d) |
+| `regional_personal_and_family_allowance` | `Catalonia_minimum` (salida) y los cierres autonómicos que la consumen | Mínimo personal y familiar autonómico: suma de los cuatro mínimos con las cuantías que aprueba la comunidad | Arts. 56.3 y 57 a 60 LIRPF |
+| `regional_taxpayer_personal_allowance` | `Catalonia_minimum`, `Madrid_taxpayer_and_ascendants_minimum` | Mínimo del contribuyente con las cuantías autonómicas | CCAA_CATALUNA 611-2; CCAA_MADRID 2 a) y b) |
+| `sharing_share` | `Galicia_birth_deduction`, `Galicia_family_deductions` (y `Andalucia_family_deductions`, W2-AN-05, pendiente en §8) | Fracción de la deducción que corresponde a cada contribuyente, en `decimal` | Reparto por partes iguales del art. 61.1.ª LIRPF o del precepto de la deducción |
+| `single_parent_family` | `CastileLaMancha_birth_and_family_deductions`, `Catalonia_birth_and_foster_deductions`, `Valencia_household_employee_deduction` | Condición de familia monoparental a la fecha de devengo | CCAA_CASTILLA_LA_MANCHA 2 bis.1 a 3; CCAA_CATALUNA 612-1.1.c); CCAA_COMUNITAT_VALENCIANA 4.Uno.i); `boolean` |
+| `single_parent_family_deduction` | `CastileLaMancha_birth_and_family_deductions` (y `Andalucia_family_deductions`, W2-AN-05, pendiente en §8) | Deducción autonómica por familia monoparental | CCAA_CASTILLA_LA_MANCHA 2 bis.1; CCAA_ANDALUCIA 13 |
+| `state_ascendants_allowance`, `state_descendants_allowance`, `state_disability_allowance` | `Catalonia_minimum` (entradas) | Importe estatal del mínimo de cada clase que el llamador entrega al mínimo autonómico, ya depurado y prorrateado | Arts. 56.3, 58, 59 y 60 LIRPF; salidas de `Minimo_personal` (W1-11) con el prefijo `state_` |
+| `taxpayer_birth_date` | `Andalucia_housing_deductions`, `Catalonia_minimum` | Fecha de nacimiento del contribuyente, para calcular la edad a la fecha de devengo | Art. 61.3.ª LIRPF; `date` |
+| `taxpayers_sharing_deduction` | `Catalonia_widowhood_and_celiac_deductions`, `Extremadura_care_deductions`, `Galicia_family_deductions`, `Madrid_ascendants_and_selfemployment_deductions`, `Madrid_birth_and_adoption_deductions`, `Madrid_education_deductions`, `Madrid_foster_care_deductions`, `Valencia_household_employee_deduction` | Contribuyentes con derecho a la deducción respecto de la misma persona o el mismo hecho, entre los que el importe se prorratea por partes iguales | Art. 61.1.ª LIRPF y el precepto de cada deducción; `integer` |
+
+### 7.1 Nombres genéricos con varias sedes
+
+La Oleada 2 repite en módulos distintos nombres que solo coinciden en el tipo, porque cada precepto
+los define para su propia magnitud. No son términos canónicos de un concepto legal único: **no se
+reutilizan fuera de su módulo** sin comprobar el precepto y, si un ticket nuevo necesita la misma
+magnitud, el Planner debe cualificarlo en la `catala-metadata` congelada (AGENTS.md §5.1).
+
+| Identificador | Tipo | Qué es en cada módulo | Riesgo |
+| :--- | :--- | :--- | :--- |
+| `coefficient` | `decimal` | Porcentaje de la deducción: 6 % y 15 % en Andalucía (arts. 9 y 10), 15 % en Galicia (art. 5.Veinticinco), 20 % en Murcia (1.Once) | Cada *scope* tiene el suyo; el mismo nombre con tres porcentajes distintos |
+| `deduction_amount` | `decimal` | Producto del porcentaje y de la base, arrastrado en `decimal` hasta el único redondeo (ADR 003 §3.d): Cantabria 2.17, Illes Balears 7 ter, Madrid arts. 7 bis, 8, 8 bis, 8 ter, 9, 11 bis y 17 | Es el nombre genérico de «lo que se deduce antes de redondear»; no hay término del BOE detrás |
+| `income_limit_met` | `boolean` | Cumplimiento del umbral de renta del precepto de cada módulo | El umbral cambia en cada comunidad y a veces en cada artículo de la misma comunidad |
+| `maximum_deduction` | `money` | Límite de la **deducción** (no de la base): 1.200 y 1.500 euros en Andalucía (art. 10.1 y 10.2), 105 euros en Galicia (art. 5.Veinticinco.1), 400 euros en Murcia (1.Once) | Se confunde con `maximum_deduction_base`, que es el tope de la base |
+| `maximum_deduction_base` | `money` | Tope de la **base** de la deducción: 9.040 euros en Andalucía (art. 9.3); en `PrimaryResidenceTransitionalDeduction` (W1-16), la base máxima del art. 68.1.1.º (100.000 euros) | Dos cuantías y dos leyes detrás del mismo nombre; citar siempre el precepto |
+| `total_amount` | `money` | Importe total de la deducción antes del reparto: 250 euros por persona celiaca en Cataluña (art. 612-15.1) | No es `total_amount_obtained` (importe obtenido en la transmisión, W1-09) ni `total_gross_tax` |
+
+### 7.2 Colisión detectada y no incorporada: `base_amount`
+
+`docs/glossary_proposals/W2-AN-05.md` propone `base_amount` como «cuantía base de la deducción por
+familia monoparental (100 euros)» —`internal` de `Andalucia_family_deductions`, con `$100.00` y
+`$200.00` según la categoría— y lo da por reutilizado del glosario. **No es el mismo término** que
+`base_amount` de §2 (`Fiscal_math.ProgressiveScale`: base sobre la que se aplica la escala, `money`
+que entra en `progressive_scale`), de modo que la fila habría dejado dos definiciones incompatibles
+en el mismo documento.
+
+La propuesta **queda sin consolidar** en `docs/glossary_proposals/W2-AN-05.md` junto con sus demás
+filas, y el módulo sigue usando el nombre que fijó su `catala-metadata` congelada: renombrarlo exige
+recongelar la spec (AGENTS.md §5.1) y no es de esta tarea. El mismo nombre, con el mismo significado
+de «cuantía de la deducción», aparece ya en `CastileAndLeon_large_family_deduction`,
+`CastileAndLeon_multiple_birth_and_adoption_expenses_deductions` y
+`Extremadura_employment_and_widowhood_deductions`: el Planner debe decidir si se cualifica en toda la
+capa autonómica antes de que otro ticket lo confunda con la base de una escala.
+
+## 8. Decisiones y notas por módulo (Oleada 2)
+
+Incorporadas desde `docs/glossary_proposals/W2-*.md` en la consolidación P4 de la Oleada 2. Cada
+apartado conserva lo que un agente necesita saber y no cabe en un nombre: decisiones de modelado,
+prelaciones entre `label`/`exception`, colisiones posibles y términos del BOE que no se modelan, con
+su motivo y el ADR que lo sostiene (`docs/ADR/003-convenciones-de-modelado.md` §2.3, §3 y §4). La
+columna de oficio de cada identificador (entrada, salida o `internal`) y las etiquetas de regla están
+en el módulo y en `docs/SYMBOLS_INDEX.md`; aquí solo se repiten las que encierran una decisión.
+
+`docs/glossary_proposals/W2-AN-05.md` no está incorporada: ver la colisión de `base_amount` en §7.2.
+
+### Andalucia_housing_deductions (W2-AN-03) — `src/ccaa/2026/andalucia/andalucia_housing_deductions.catala_en.md`
+
+Ley 5/2021 (Andalucía), arts. 9 y 10: deducción por inversión en vivienda habitual (protegida y de
+menores de 35 años) y por el alquiler de la vivienda habitual. Dos `scope`:
+`AndaluciaPrimaryResidenceInvestmentDeduction` y `AndaluciaPrimaryResidenceRentDeduction`.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Cantidades satisfechas en el período por la adquisición o rehabilitación de la vivienda habitual | `housing_investment_amounts` | CCAA_ANDALUCIA 9.1 y 9.3 |
+| Vivienda con la calificación de protegida conforme a la normativa andaluza | `protected_housing` | CCAA_ANDALUCIA 9.1.a) |
+| Condición de «menor de 35 años» del adquirente | `age_requirement_met` | CCAA_ANDALUCIA 9.1.b) |
+| Base máxima de la deducción por inversión en vivienda habitual | `maximum_deduction_base` | CCAA_ANDALUCIA 9.3; ver §7.1 |
+| Deducción autonómica por inversión en vivienda habitual protegida y por personas jóvenes | `primary_residence_investment_deduction` | CCAA_ANDALUCIA 9 |
+| Cantidades satisfechas en el período por el alquiler de la vivienda habitual | `rent_deduction_base` | CCAA_ANDALUCIA 10.1 y 10.2 |
+| Condición de víctima de violencia doméstica | `victim_of_domestic_violence` | CCAA_ANDALUCIA 10.1 y 6 |
+| Condición de víctima del terrorismo o persona afectada | `victim_of_terrorism_or_affected_person` | CCAA_ANDALUCIA 10.1 y 7 |
+| NIF del arrendador identificado en la autoliquidación | `landlord_tax_identification_number_provided` | CCAA_ANDALUCIA 10.1.b) |
+| Grado de discapacidad del contribuyente | `taxpayer_disability_level` | CCAA_ANDALUCIA 10.2; art. 60.3 LIRPF |
+| Concurrencia de alguna situación subjetiva del art. 10 | `subjective_requirement_met` | CCAA_ANDALUCIA 10.1, 10.2 y 10.3 |
+| Límite máximo de la deducción por alquiler | `maximum_deduction` | CCAA_ANDALUCIA 10.1 y 10.2; ver §7.1 |
+| Deducción autonómica por las cantidades invertidas en el alquiler de vivienda habitual | `primary_residence_rent_deduction` | CCAA_ANDALUCIA 10 |
+
+Notas:
+
+1. `general_tax_base`, `savings_tax_base`, `filing_mode`, `accrual_date`, `taxpayer_age` y
+   `taxpayer_birth_date` son del glosario (§5 y §7) y se consumen con su nombre.
+2. `coefficient` no es un término compartido: la spec congelada repite el nombre en los dos `scope`
+   y cada uno lo define con su porcentaje (6 % y 15 %). Ver §7.1.
+3. `maximum_deduction_base` (cota de la **base**, art. 9.3) y `maximum_deduction` (cota del
+   **importe deducible**, art. 10.1 y 10.2) son identificadores distintos a propósito: en el art. 9.3
+   el tope se aplica antes del producto y en el art. 10 después.
+4. Etiquetas de regla locales: `no_right_to_primary_residence_investment_deduction_art_9`,
+   `primary_residence_investment_deduction_art_9`,
+   `no_right_to_primary_residence_rent_deduction_art_10` y
+   `primary_residence_rent_deduction_art_10`.
+5. No se modelan: «vivienda habitual» (art. 2) y «rehabilitación» (art. 9.6), que el art. 2 remite a
+   la normativa estatal vigente a 31-12-2012 y llegan como cantidades ya depuradas; los supuestos de
+   nulidad, divorcio o separación (art. 9.4) y la adquisición habiendo disfrutado de la deducción por
+   vivienda anterior o con reinversión exenta (art. 9.5), hechos del llamador; el tramo autonómico de
+   la deducción estatal de vivienda habitual, porque el art. 78 LIRPF está suprimido desde 1-1-2013
+   (W2-AN-01); el concepto de persona con discapacidad del art. 60.3 LIRPF, que llega como
+   `Fiscal_types.DisabilityLevel`; la acreditación documental de los arts. 6 y 7.2, que entra como
+   booleano ya depurado; y el reparto entre declarantes de una misma vivienda (art. 10.4), que hace el
+   llamador sobre los pagos (ADR 005 §3).
+
+### Cantabria_vacant_dwelling_deduction (W2-CB-13) — `src/ccaa/2026/cantabria/cantabria_vacant_dwelling_deduction.catala_en.md`
+
+Decreto Legislativo 62/2008 (Cantabria), art. 2.17: deducción por el arrendamiento de viviendas
+vacías. `scope` `CantabriaVacantDwellingRentalDeduction` y estructura `CantabriaVacantDwellingLease`.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Porcentaje de participación del contribuyente en la propiedad del inmueble arrendado, en plena propiedad o en usufructo, acotado en [0, 1] | `ownership_share` | Art. 2.17.3 |
+| Inmueble vacío arrendado que devenga la deducción: el llamador solo entrega los que cumplen la vacancia del apartado 1 y los requisitos del apartado 4 | `qualifying_vacant_dwellings` | Art. 2.17.1 y 2.17.4 |
+| Importe de la deducción por inmueble prorrateado por la participación y sumado, arrastrado en `decimal` hasta la conversión única a `money` | `deduction_amount` | Art. 2.17.1 y 2.17.3; ver §7.1 |
+| Deducción por el arrendamiento de viviendas vacías | `vacant_dwelling_rental_deduction` | Art. 2.17 |
+
+Notas:
+
+1. `ownership_share` es el mismo dato que usan las demás deducciones de vivienda arrendada de la
+   Oleada 2 con otro nombre en la spec (`property_ownership_share` en Madrid): conviene una sola fila,
+   la de §7, y no una por comunidad.
+2. `CantabriaVacantDwellingLease` lleva el prefijo de la comunidad a propósito: describe inmuebles
+   vacíos con menos campos que las estructuras equivalentes de Galicia y Madrid (aquí solo la fracción
+   de propiedad; allí también el número de viviendas y el precio de la renta), así que no se fusionan.
+
+### CastileAndLeon_tax_liability (W2-CL-15) — `src/ccaa/2026/castilla_y_leon/castileandleon_tax_liability.catala_en.md`
+
+Cierre de la comunidad de Castilla y León: cuota líquida autonómica y modulación del mínimo personal y
+familiar del Decreto Legislativo 1/2013. `scope` `CastileAndLeonTaxLiability`.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Importe de las deducciones establecidas por la Comunidad Autónoma en el ejercicio de las competencias de la Ley 22/2009 | `regional_deductions` | LIRPF 77.1.b) |
+| Ajuste del mínimo personal y familiar por los importes aprobados por la Comunidad Autónoma | `regional_allowance_adjustment` | LIRPF 56.3; §7 |
+| El 50 por ciento del importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 | `regional_half_of_article_68_deductions` | LIRPF 77.1.a) |
+| Suma de los importes de las deducciones autonómicas que el contribuyente aplica | `regional_deductions_total` | LIRPF 77.1.b) |
+| Cuota íntegra autonómica menos las dos minoraciones del art. 77.1, antes del suelo del apartado 2 | `regional_net_tax_liability_before_floor` | LIRPF 77.1 y 77.2 |
+
+Ampliaciones aplicadas en §5: `article_68_2_to_68_5_deductions` añade el art. 77.1.a) como segundo
+destino; `regional_general_gross_tax`, `regional_savings_gross_tax` y `regional_net_tax_liability`
+suman los módulos de cierre y escala autonómicos; `regional_net_tax_liability` deja de estar en «—»
+(cuota líquida autonómica, art. 77); `state_personal_and_family_allowance` añade el módulo, porque el
+art. 56.3 lo compara con el mínimo autonómico y no lo modula.
+
+Notas: no se modelan los «límites y requisitos de situación patrimonial» de los arts. 69 y 70 a los que
+remite el art. 77.1.a) —operan sobre la base de cada deducción y los aplica el *scope* que la calcula—,
+ni las deducciones concretas del capítulo I del título I (arts. 3 a 9 y las del art. 2.1), que suman
+otros tickets (W2-CL-03 a W2-CL-14), ni las cuantías del mínimo autonómico del art. 1 bis, que llegan
+ya sumadas de `CastileAndLeonPersonalAndFamilyAllowance` (W2-CL-02), ni las escalas del art. 1 y de
+los arts. 74 y 76 LIRPF, que aplica `CastileAndLeon_scale`.
+
+### CastileLaMancha_birth_and_family_deductions (W2-CM-02) — `src/ccaa/2026/castilla_la_mancha/castilelamancha_birth_and_family_deductions.catala_en.md`
+
+Decreto Legislativo 1/2013 (Castilla-La Mancha), arts. 1, 2 y 2 bis: deducciones por nacimiento o
+adopción, por familia numerosa y por familia monoparental. Tres `scope`:
+`CastileLaManchaBirthOrAdoptionDeduction`, `CastileLaManchaLargeFamilyDeduction` y
+`CastileLaManchaSingleParentFamilyDeduction`.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Hijos de cada parto o adopción del período impositivo (un elemento por parto, ya depurado por el derecho al mínimo por descendientes) | `children_per_birth` | CCAA_CASTILLA_LA_MANCHA 1, con arts. 58 y 61 LIRPF |
+| Deducción por nacimiento o adopción de hijos | `birth_or_adoption_deduction` | CCAA_CASTILLA_LA_MANCHA 1; §7 |
+| Cuantía del art. 1 por el conjunto de los partos o adopciones, antes del prorrateo | `amount_per_birth` | CCAA_CASTILLA_LA_MANCHA 1.a) a c) |
+| Deducción del art. 1 ya sujeta al límite del art. 13.2, antes del prorrateo | `birth_deduction_before_sharing` | CCAA_CASTILLA_LA_MANCHA 1 y 13.2 |
+| Título de familia numerosa reconocido a la fecha de devengo (Ley 40/2003) | `large_family_title` | CCAA_CASTILLA_LA_MANCHA 2.1; §7 |
+| Categoría especial de familia numerosa (frente a la general) | `large_family_special_category` | CCAA_CASTILLA_LA_MANCHA 2.1.b); §7 |
+| Cónyuge o descendiente con grado de discapacidad igual o superior al 65 por 100 que genera el mínimo por discapacidad | `family_member_with_disability_at_least_65` | CCAA_CASTILLA_LA_MANCHA 2.2, con arts. 60 y 61 LIRPF |
+| Cuantía del art. 2 según la categoría y el grado de discapacidad | `large_family_amount` | CCAA_CASTILLA_LA_MANCHA 2.1 y 2.2 |
+| Deducción por familia numerosa | `large_family_deduction` | CCAA_CASTILLA_LA_MANCHA 2; §7 |
+| Condición de familia monoparental a la fecha de devengo en el sentido del art. 2 bis.2 y sin la exclusión del art. 2 bis.3 | `single_parent_family` | CCAA_CASTILLA_LA_MANCHA 2 bis.1 a 3; §7 |
+| Cuantía de la deducción por familia monoparental | `single_parent_amount` | CCAA_CASTILLA_LA_MANCHA 2 bis.1 |
+| Deducción por familia monoparental | `single_parent_family_deduction` | CCAA_CASTILLA_LA_MANCHA 2 bis.1; §7 |
+| Proporción del prorrateo del mínimo por descendientes aplicable a la deducción | `proration_share` | CCAA_CASTILLA_LA_MANCHA 13.4, párrafo segundo, con art. 61.1.ª LIRPF; §7 |
+
+Etiquetas de regla locales: `birth_deduction_over_income_limit_art_13_2`,
+`birth_deduction_within_income_limit_art_13_2`, `general_category_amount_art_2_1_a`,
+`special_category_amount_art_2_1_b`, `disability_general_category_amount_art_2_2`,
+`disability_special_category_amount_art_2_2`,
+`large_family_deduction_over_income_limit_or_without_title_art_13_2`, `large_family_deduction_art_2`,
+`single_parent_family_deduction_not_applicable_art_2_bis_2` y
+`single_parent_family_deduction_art_2_bis_1`.
+
+No se modelan: los requisitos del mínimo por descendientes y por discapacidad (arts. 58, 60 y 61
+LIRPF), que entrega depurados la Oleada 1 y el llamador (AGENTS.md §1.3 y ADR 003 §4.4); la categoría
+general o especial de familia numerosa (arts. 2 y 3 de la Ley 40/2003), que es un título acreditado y
+cuya ley no está en `sources/`; el grado de discapacidad y su reconocimiento, que entra como booleano
+ya resuelto contra el 65 por 100 (ADR 003 §4.2); el cómputo de la proporción del prorrateo (art. 61.1.ª
+LIRPF), que llega resuelto en `proration_share`; las medidas de apoyo para el ejercicio de la capacidad
+jurídica y los hijos que viven independientes (art. 2 bis.2), condiciones que acredita el llamador; la
+sentencia firme por homicidio doloso (art. 2 bis.3), que el llamador entrega como
+`single_parent_family = false`; y las incompatibilidades del art. 13.3 con los arts. 9 ter y 9 quater,
+que se resuelven en el llamador (las de los arts. 1, 2 y 2 bis entre sí no existen en el texto).
+
+### Catalonia_minimum (W2-CT-02) — `src/ccaa/2026/cataluna/catalonia_minimum.catala_en.md`
+
+Mínimo personal y familiar del gravamen autonómico catalán (art. 611-2): Cataluña solo aprueba la
+cuantía general del contribuyente, de modo que los demás mínimos llegan depurados de la Oleada 1.
+`scope` `CataloniaTaxpayerAllowance` y `CataloniaPersonalAndFamilyAllowance`.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Mínimo del contribuyente con la cuantía general autonómica | `regional_taxpayer_personal_allowance` | CCAA_CATALUNA 611-2 y arts. 56.3 y 57.2 LIRPF; §7 |
+| Cuantía general del mínimo del contribuyente que aprueba la Comunidad | `regional_general_taxpayer_allowance` | CCAA_CATALUNA 611-2 |
+| Aumento del mínimo por edad a la fecha de devengo | `taxpayer_age_increase` | Arts. 57.2 y 61.3.ª LIRPF (ADR 002 y ADR 004 §4) |
+| Mínimo personal y familiar autonómico (suma de los cuatro mínimos) | `regional_personal_and_family_allowance` | Arts. 56.3 y 57 a 60 LIRPF; §7 |
+| Mínimos estatales de descendientes, ascendientes y discapacidad, ya depurados y prorrateados | `state_descendants_allowance`, `state_ascendants_allowance`, `state_disability_allowance` | Arts. 56.3, 58, 59 y 60 LIRPF; §7 |
+
+Notas:
+
+1. El prefijo `state_` distingue el importe estatal que entrega el llamador del autonómico que calcula
+   el módulo con la única cuantía que Cataluña aprueba: son las salidas `descendants_allowance`,
+   `ascendants_allowance` y `disability_allowance` de `Minimo_personal` (W1-11) renombradas por el
+   `consumes` del backlog de Cataluña.
+2. Etiquetas de regla locales: `no_age_increase_art_57_2`, `over_65_increase_art_57_2` y
+   `over_75_additional_increase_art_57_2`.
+3. No se modelan los requisitos de derecho a los mínimos (arts. 58 a 61.2.ª a 61.5.ª LIRPF), que ya
+   aplica `Minimo_personal`; la sustitución de la cuantía del descendiente o ascendiente fallecido
+   (art. 61.4.ª), que Cataluña no aprueba con cuantía propia (ADR 004 §4); el prorrateo del art. 61.1.ª,
+   que no alcanza al mínimo del contribuyente; y el ajuste del mínimo autonómico sobre el estatal
+   (arts. 56.2 y 56.3), que es la salida `regional_allowance_adjustment` del cierre W2-CT-13.
+
+### Catalonia_birth_and_foster_deductions (W2-CT-03) — `src/ccaa/2026/cataluna/catalonia_birth_and_foster_deductions.catala_en.md`
+
+Deducción catalana del art. 612-1 por nacimiento o adopción de un hijo y por acogimiento familiar.
+`filing_mode` es del glosario (arts. 83.1 y 83.2 LIRPF) y el tipo es `Fiscal_types.FilingMode`.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Progenitor o progenitora de una familia monoparental | `single_parent_family` | CCAA_CATALUNA 612-1.1.c); §7 |
+| Hijos e hijas nacidos o adoptados en el período impositivo | `children_born_or_adopted_in_period` | CCAA_CATALUNA 612-1.1 y 612-1.2 |
+| Menores en acogimiento familiar no adoptados en el período impositivo | `fostered_minors_not_adopted_in_period` | CCAA_CATALUNA 612-1.2 y 612-1.3 |
+| Cuantía en la declaración conjunta de los progenitores (300 euros) | `joint_declaration_amount` | CCAA_CATALUNA 612-1.1.a) |
+| Cuantía de cada progenitor en la declaración individual (150 euros) | `individual_declaration_amount` | CCAA_CATALUNA 612-1.1.b) |
+| Cuantía en la declaración del progenitor de una familia monoparental (300 euros) | `single_parent_family_amount` | CCAA_CATALUNA 612-1.1.c) |
+| Cuantía del apartado 1 aplicable a cada hijo o menor acogido | `amount_per_child` | CCAA_CATALUNA 612-1.1 y 612-1.2 |
+| Número de hijos e hijas que generan la deducción del apartado 1 | `children_generating_deduction` | CCAA_CATALUNA 612-1.1 |
+| Deducción por nacimiento o adopción de un hijo o de una hija | `birth_or_adoption_deduction` | CCAA_CATALUNA 612-1.1; §7 |
+| Deducción por acogimiento familiar de personas menores de edad | `foster_care_deduction` | CCAA_CATALUNA 612-1.2; §7 |
+
+Etiquetas de regla locales: `joint_declaration_art_612_1_1_a`, `individual_declaration_art_612_1_1_b`
+y `single_parent_family_art_612_1_1_c`.
+
+No se modelan: la incompatibilidad entre la deducción por adopción y la de acogimiento (art. 612-1.3),
+que no deja elección al contribuyente y entra en el contrato de
+`fostered_minors_not_adopted_in_period` (ADR 004 §2); el acogimiento acordado conforme a la Ley 14/2010,
+que es un requisito de acreditación documental (ADR 003 §4.2 y §4.4); la identidad del progenitor que
+declara en la individual, porque la letra b) ya reparte los 300 euros de la conjunta en 150 por
+progenitor; y los límites de base imponible o de renta, que el art. 612-1 no fija.
+
+### Catalonia_widowhood_and_celiac_deductions (W2-CT-04) — `src/ccaa/2026/cataluna/catalonia_widowhood_and_celiac_deductions.catala_en.md`
+
+Deducción catalana por viudedad (art. 612-2) y por enfermedad celiaca (art. 612-15). Las dos solo
+comparten la cuota íntegra autonómica: no hay incompatibilidad ni límite común.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Ejercicios transcurridos desde el ejercicio en que el contribuyente queda viudo (0 en ese ejercicio) | `years_since_widowhood` | CCAA_CATALUNA 612-2.1 |
+| Descendientes a cargo que computan a efectos del mínimo por descendientes y mantienen los requisitos | `dependent_descendants_computing_for_allowance` | CCAA_CATALUNA 612-2.2 |
+| Ejercicio dentro de la ventana de la deducción por viudedad (el de la viudedad y los dos posteriores) | `deduction_applies` | CCAA_CATALUNA 612-2.1 y 612-2.2 |
+| Cuantía general de la deducción por viudedad (150 euros) | `general_amount` | CCAA_CATALUNA 612-2.1 |
+| Cuantía con descendientes a cargo (300 euros) | `with_dependent_descendants_amount` | CCAA_CATALUNA 612-2.2 |
+| Deducción para los contribuyentes que queden viudos | `widowhood_deduction` | CCAA_CATALUNA 612-2.1 y 612-2.2 |
+| Artículo 612-15 en vigor (condición de la disposición final 8.2 de la Ley 11/2026) | `celiac_deduction_in_force` | CCAA_CATALUNA 612-15 (nota de vigencia) |
+| Personas integrantes de la unidad familiar del art. 612-15.2 con enfermedad celiaca diagnosticada | `celiac_family_members` | CCAA_CATALUNA 612-15.1 y 612-15.2 |
+| Contribuyentes con derecho a la deducción por razón de una misma persona | `taxpayers_sharing_deduction` | CCAA_CATALUNA 612-15.3; §7 |
+| Importe total de la deducción por celiaquía antes del reparto (250 euros por persona) | `total_amount` | CCAA_CATALUNA 612-15.1; ver §7.1 |
+| Parte de la deducción por celiaquía que corresponde a cada contribuyente, arrastrada en `decimal` | `prorated_amount` | CCAA_CATALUNA 612-15.3 |
+| Deducción por enfermedad celiaca | `celiac_deduction` | CCAA_CATALUNA 612-15.1 y 612-15.3 |
+
+Etiquetas de regla locales: `outside_widowhood_window_art_612_2_1`, `general_amount_art_612_2_1`,
+`dependent_descendants_art_612_2_2`, `celiac_deduction_not_in_force_ley_11_2026_df_8_2` y
+`celiac_deduction_art_612_15_1`.
+
+Notas:
+
+1. `total_amount` es un nombre genérico (§7.1): no es `total_amount_obtained` (W1-09). Si el Planner
+   prefiere un nombre propio para esta magnitud, el cambio afecta solo a este módulo y a sus tests.
+2. No se modelan el mantenimiento de los requisitos de los descendientes (art. 612-2.2), que el
+   llamador entrega resuelto en `dependent_descendants_computing_for_allowance`; la unidad familiar a
+   los efectos exclusivos de la deducción por celiaquía (art. 612-15.2), que entra contada en
+   `celiac_family_members`; el certificado médico del art. 612-15.4, requisito documental; el sistema
+   específico de ayudas de la disposición final 8.2 de la Ley 11/2026, que no está en `sources/` y
+   entra como el booleano `celiac_deduction_in_force` (ADR 005 §10); y los límites de base imponible o
+   de renta, que ninguno de los dos artículos fija.
+
+### Valencia_household_employee_deduction (W2-CV-08) — `src/ccaa/2026/comunitat_valenciana/valencia_household_employee_deduction.catala_en.md`
+
+Ley 13/1997 (Comunitat Valenciana), art. 4.Uno.i): deducción por contratar personal del Sistema
+Especial de Empleados del Hogar.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Cuotas satisfechas por las cotizaciones del personal del Sistema Especial de Empleados del Hogar | `household_employee_contributions` | CCAA COMUNITAT VALENCIANA 4.Uno.i), párrafo primero; §7 |
+| Personas de edad menor de cinco años a cargo que generan el mínimo por descendientes | `dependent_minors_under_five` | CCAA COMUNITAT VALENCIANA 4.Uno.i).a), primer guion |
+| Personas ascendientes a cargo que generan el mínimo por ascendientes | `dependent_ascendants` | CCAA COMUNITAT VALENCIANA 4.Uno.i).a), segundo guion |
+| Condición de familia monoparental reconocida por el Decreto 19/2018 | `single_parent_family` | CCAA COMUNITAT VALENCIANA 4.Uno.i), párrafo tercero; §7 |
+| Contribuyente que desarrolla actividades por cuenta propia o ajena con rendimientos del trabajo o de actividades económicas | `taxpayer_works_for_third_parties` | CCAA COMUNITAT VALENCIANA 4.Uno.i).b) |
+| Cumplimiento del límite de base liquidable general más ahorro del apartado cuatro | `general_income_limit_met` | CCAA COMUNITAT VALENCIANA 4.Cuatro, párrafo primero (remitido por 4.Uno.i), párrafo sexto) |
+| Porcentaje del art. 4.Cinco que minora el importe o límite de la deducción | `deduction_amount_coefficient` | CCAA COMUNITAT VALENCIANA 4.Cinco.1 |
+| Número de contribuyentes con derecho a la deducción entre los que se reparte | `taxpayers_sharing_deduction` | CCAA COMUNITAT VALENCIANA 4.Uno.i), párrafo quinto; §7 |
+| Tramo de límite que corresponde a los descendientes (0, 660 o 1.100 euros) | `descendants_limit` | CCAA COMUNITAT VALENCIANA 4.Uno.i), párrafo tercero |
+| Tramo de límite que corresponde a los ascendientes (0, 330 o 550 euros) | `ascendants_limit` | CCAA COMUNITAT VALENCIANA 4.Uno.i), párrafo cuarto |
+| Límite de la deducción (suma de tramos, por el coeficiente y prorrateado) | `deduction_limit` | CCAA COMUNITAT VALENCIANA 4.Uno.i), párrafos tercero a quinto |
+| Deducción autonómica por contratar personal del Sistema Especial de Empleados del Hogar | `household_employee_deduction` | CCAA COMUNITAT VALENCIANA 4.Uno.i) |
+
+Etiquetas de regla en el módulo: `requirements_of_article_4_uno_i_not_met` y
+`deduction_limited_by_contributions_art_4_uno_i` (la primera como `label` y `exception` de la segunda).
+La propuesta de la tanda la citaba como `activity_requirement_art_4_uno_i_b`: ese nombre no existe en
+la `catala-metadata` congelada y aquí se recoge el que el módulo declara.
+
+### Extremadura_care_deductions (W2-EX-04) — `src/ccaa/2026/extremadura/extremadura_care_deductions.catala_en.md`
+
+Deducción extremeña por cuidado de familiares con discapacidad (art. 5) y por cuidado de hijos menores
+de hasta 14 años (art. 6). Estructura `ExtremaduraDisabledRelative`.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Ascendiente o descendiente con discapacidad con sus requisitos acreditados; el grado del 65 % o la incapacitación judicial o curatela abren la vía del art. 5.1 | `ExtremaduraDisabledRelative` (`disabled_relatives`) | Art. 5.1 |
+| Renta general y del ahorro del familiar con discapacidad, incluidas las exentas, comparada con el doble del IPREM | `relative_income` | Art. 5.1.c) |
+| Doble del indicador público de renta de efectos múltiples del ejercicio; el IPREM no está en `sources/` y entra como dato del llamador | `double_iprem` | Art. 5.1.c) |
+| Contribuyentes con derecho a la deducción respecto de una misma persona con discapacidad, entre los que el importe se prorratea por partes iguales | `taxpayers_sharing_deduction` | Art. 5.1.a); §7 |
+| Ayuda a la dependencia reconocida por los servicios sociales y no percibida efectivamente a 31 de diciembre | `dependency_assistance_pending_payment` | Art. 5.2 |
+| Deducción por cuidado de familiares con discapacidad | `disabled_relative_care_deduction` | Arts. 5.1 y 5.2 |
+| Cantidades satisfechas por el contribuyente por el cuidado de hijos menores de hasta 14 años | `child_care_expenses` | Art. 6.1 |
+| Suma de las cantidades satisfechas por toda la unidad de convivencia por el mismo cuidado; prorratea el tope de 400 euros | `family_unit_child_care_expenses` | Art. 6.1 y Manual práctico de Renta 2025 |
+| Deducción por cuidado de hijos menores de hasta 14 años | `child_care_deduction` | Art. 6.1 |
+| Supresión del límite de bases imponibles en municipios y entidades locales menores de 3.000 habitantes | `article_12_bis_applies` | Art. 12 bis |
+
+Notas:
+
+1. `requirements_met` se reutiliza con su nombre de §5: aquí recoge las letras a) a e) del art. 6.1 y no
+   se propone de nuevo.
+2. `cohabitation_at_least_half_period` es específico del art. 5.1.a): el nombre no describe solo la
+   mitad del período, sino la convivencia ininterrumpida con el familiar con discapacidad y la
+   acreditación de la letra d). Si el Planner prefiere el nombre compartido
+   (`cohabited_at_least_half_period`, que usa `Valencia_disabled_and_ascendants_deductions`), es un
+   cambio de la `catala-metadata` congelada.
+
+### Galicia_birth_deduction (W2-GA-03) — `src/ccaa/2026/galicia/galicia_birth_deduction.catala_en.md`
+
+Decreto Legislativo 1/2011 (Galicia), art. 5.Dos: deducción por nacimiento o adopción de hijos, con la
+cuantía escalonada por la base imponible total menos los mínimos, el incremento del 20 % de los
+residentes en municipios pequeños o fusionados, la duplicación por discapacidad del hijo y el reparto
+entre los progenitores.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Período respecto del nacimiento o adopción (0 el del hecho, 1 y 2 los dos siguientes) | `periods_since_birth_or_adoption` | CCAA_GALICIA 5.Dos.2 |
+| Parto múltiple | `multiple_birth` | CCAA_GALICIA 5.Dos.1.a) |
+| Posición del hijo entre los que generan el derecho (segundo hijo, tercero y siguientes) | `child_position_among_qualifying_children` | CCAA_GALICIA 5.Dos.1.b) y 2.b) |
+| Base imponible total menos los mínimos personal y familiar a efectos del IRPF | `tax_base_minus_personal_and_family_allowance` | CCAA_GALICIA 5.Dos.1; arts. 50 y 56.3 LIRPF |
+| Municipio resultante de procedimientos de fusión o incorporación | `municipality_from_merger_or_incorporation` | CCAA_GALICIA 5.Dos.1, último párrafo |
+| Número de declaraciones entre las que se reparte la deducción | `taxpayers_sharing_deduction` | CCAA_GALICIA 5.Dos.3; §7 |
+| Grado de discapacidad del nacido o adoptado | `child_disability_level` | CCAA_GALICIA 5.Dos.4; art. 60.3 LIRPF |
+| Cuantía base de la deducción antes del incremento, la duplicación y el reparto | `base_deduction_amount` | CCAA_GALICIA 5.Dos.1 y 2 |
+| Coeficiente del incremento del 20 % y de la duplicación, en `decimal` | `increment_coefficient` | CCAA_GALICIA 5.Dos.1, último párrafo y 5.Dos.4 |
+| Fracción del reparto entre declarantes, en `decimal` | `sharing_share` | CCAA_GALICIA 5.Dos.3; §7 |
+| Deducción por nacimiento o adopción de hijos (el `scope` se invoca una vez por hijo) | `birth_or_adoption_deduction` | CCAA_GALICIA 5.Dos.1 y 2; §7 |
+
+Etiquetas de regla locales: `amount_art_5_dos_uno_a`, `multiple_birth_amount_art_5_dos_uno_a`,
+`amount_art_5_dos_uno_b`, `second_child_amount_art_5_dos_uno_b`,
+`third_or_later_child_amount_art_5_dos_uno_b` e `income_limit_art_5_dos_dos`.
+
+Notas: `municipality_population` es de §7. `base_deduction_amount` no es la `base_amount` de §2 ni la
+`base_amount` que la propuesta de W2-AN-05 quería documentar (§7.2): es la cuantía de partida antes de
+los ajustes, y el nombre ya la distingue. Las decisiones de frontera de los dos tramos (22.000,01 y
+22.000; techo de 31.000 solo en los períodos 1 y 2; parto múltiple solo en el apartado 1) están en el
+módulo y en ADR 003 §1.1 y §1.2.
+
+### Galicia_family_deductions (W2-GA-04) — `src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md`
+
+Decreto Legislativo 1/2011 (Galicia), arts. 5.Tres y 5.Cuatro: deducción por dos descendientes y por
+familia numerosa, y deducción por acogimiento.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Descendientes que generan a su favor el derecho al mínimo por descendientes | `descendants_generating_allowance` | Art. 5.Tres.1 y art. 58 LIRPF |
+| Título de familia numerosa | `large_family_title` | Art. 5.Tres.2 y art. 3.Cuatro; §7 |
+| Título de familia numerosa de categoría especial | `large_family_special_category` | Art. 5.Tres.2.a); §7 |
+| Hijos e hijas de la unidad familiar a efectos de la letra b) del número 2 | `qualifying_children_count` | Art. 5.Tres.2.a) y b) |
+| Grado de discapacidad igual o superior al 65 % del contribuyente o de alguno de los descendientes con derecho | `taxpayer_or_descendant_disability_at_least_65` | Art. 5.Tres.1 y 5.Tres.2, párrafos segundos |
+| Más de un contribuyente con derecho a la deducción respecto de los mismos descendientes o menores | `taxpayers_sharing_deduction` | Arts. 5.Tres.3 y 5.Cuatro, párrafo tercero; §7 |
+| Prorrateo por partes iguales de la deducción | `sharing_share` | Arts. 5.Tres.3 y 5.Cuatro, párrafo tercero; §7 |
+| Duplicación de la deducción por grado de discapacidad del 65 % | `disability_coefficient` | Arts. 5.Tres.1 y 5.Tres.2, párrafos segundos |
+| Deducción para familias con hijos e hijas por dos descendientes | `two_descendants_family_deduction` | Art. 5.Tres.1 |
+| Deducción para familias con hijos e hijas por familia numerosa | `large_family_deduction` | Art. 5.Tres.2; §7 |
+| Menor en régimen de acogimiento familiar simple, permanente, provisional o preadoptivo, administrativo o judicial | `fostered_minors_count` | Art. 5.Cuatro, párrafo primero |
+| Menor acogido en régimen preadoptivo adoptado durante el período impositivo | `preadoptive_fostered_minors_adopted_in_period` | Art. 5.Cuatro, párrafo segundo |
+| Deducción por acogimiento | `foster_care_deduction` | Art. 5.Cuatro; §7 |
+
+Notas:
+
+1. La propuesta citaba el input de adopción como `adoption_of_fostered_minor_in_period`; el nombre que
+   declara la `catala-metadata` congelada es `preadoptive_fostered_minors_adopted_in_period` y aquí se
+   recoge ese.
+2. `large_family_title`, `large_family_special_category`, `qualifying_children_count`,
+   `taxpayers_sharing_deduction`, `sharing_share` y `fostered_minors_count` son términos compartidos con
+   la capa de Madrid y deben conservar el mismo significado (§7). Los que llevan el nombre de la
+   comunidad o del artículo (`two_descendants_family_deduction`, `large_family_deduction`,
+   `foster_care_deduction`) son salidas del `scope` gallego y no se reutilizan fuera de él.
+3. `disability_coefficient` **no** es un grado de discapacidad: es el factor 2 del párrafo segundo, ya
+   resuelto desde el hecho acreditado. El término del glosario de discapacidad sigue siendo
+   `DisabilityLevel` y su umbral `AtLeast65` (§1).
+
+### Galicia_school_materials_deduction (W2-GA-14) — `src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md`
+
+Decreto Legislativo 1/2011 (Galicia), art. 5.Veinticinco: deducción por libros de texto y material
+escolar. `scope` `GaliciaSchoolMaterialsDeduction` y estructura `GaliciaSchoolMaterialsExpense`.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Gasto del descendiente que corresponde al contribuyente, ya acotado por los límites de la Orden de 26 de marzo de 2026 y ya prorrateado (art. 5.Veinticinco.3) | `deductible_expense` | Art. 5.Veinticinco.1 y 3 |
+| Beca o ayuda pública percibida por el descendiente que cubre libros de texto y material escolar del mismo curso | `public_scholarship_for_same_school_year` | Art. 5.Veinticinco.5 |
+| Renta de la unidad familiar del ejercicio fiscal inmediatamente anterior | `family_income` | Art. 5.Veinticinco.4 |
+| Número de miembros computables de la unidad familiar, con los que acreditan discapacidad igual o superior al 33 % o pensión de incapacidad permanente computando por dos | `computable_family_members` | Art. 5.Veinticinco.4 |
+| Renta per cápita de la unidad familiar (cociente exacto en `decimal`) | `per_capita_family_income` | Art. 5.Veinticinco.4 |
+| Porcentaje de deducción del 15 por 100 | `coefficient` | Art. 5.Veinticinco.1; ver §7.1 |
+| Límite de la deducción por descendiente matriculado (105 euros) | `maximum_deduction` | Art. 5.Veinticinco.1; ver §7.1 |
+| Deducción por la adquisición de libros de texto y material escolar | `school_materials_deduction` | Art. 5.Veinticinco |
+
+Notas:
+
+1. **`descendants` cambia de tipo respecto de `Minimo_personal`.** Aquí es `list of
+   GaliciaSchoolMaterialsExpense` —un registro de gasto por descendiente— y en el mínimo por
+   descendientes es `list of Descendant`. El glosario recoge las dos lecturas para que no se fusionen:
+   el campo del mínimo describe a la persona, el de esta deducción describe su gasto en libros y
+   material escolar. El `scope` no consume `Minimo_personal`: el llamador filtra a los descendientes
+   del apartado 2.
+2. `coefficient` y `maximum_deduction` son los nombres genéricos del solapamiento (§7.1).
+   `maximum_deduction` es un tope de la **deducción**, no de la base, y el sufijo `_base` no le
+   corresponde; un nombre con la comunidad exigiría recongelar la `catala-metadata` (AGENTS.md §5.1).
+3. `deductible_expense` (singular) no es `deductible_expenses` de §5: el primero es el gasto
+   prorrateado de un descendiente en esta deducción y el segundo, la magnitud de los módulos de rentas.
+4. `GaliciaSchoolMaterialsExpense` lleva el prefijo de la comunidad a propósito: las deducciones por
+   estudios de Madrid no tienen por qué coincidir en campos ni en límites.
+
+### BalearicIslands_landlord_and_occupied_home_deductions (W2-IB-05) — `src/ccaa/2026/illes_balears/balearicislands_landlord_and_occupied_home_deductions.catala_en.md`
+
+Illes Balears, arts. 4 quater y 4 sexties: deducciones del arrendador de vivienda permanente y por los
+gastos de una vivienda ocupada ilegalmente. Cuatro `scope`; el único identificador que no estaba en el
+glosario es `period_days` (§7).
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Deducción por las primas de seguros que cubren el impago de las rentas del arrendamiento | `landlord_insurance_premium_deduction` | CCAA_ILLES_BALEARS 4 quater.1 |
+| Deducción por los demás gastos del arrendador de vivienda | `landlord_expenses_deduction` | CCAA_ILLES_BALEARS 4 quater.2 |
+| Deducción por la renovación temporal del arrendamiento de vivienda | `lease_renewal_deduction` | CCAA_ILLES_BALEARS 4 quater.3 |
+| Deducción por los gastos de una vivienda ocupada ilegalmente o con el lanzamiento suspendido | `illegally_occupied_home_deduction` | CCAA_ILLES_BALEARS 4 sexties.1 |
+| Primas de seguros satisfechas por el arrendador | `insurance_premiums_paid` | CCAA_ILLES_BALEARS 4 quater.1 |
+| Gastos deducibles del art. 4 quater.2 satisfechos por el arrendador | `expenses_paid` | CCAA_ILLES_BALEARS 4 quater.2 |
+| Vivienda arrendada a la Administración autonómica o a su sector público instrumental | `rented_to_public_administration` | CCAA_ILLES_BALEARS 4 quater.2, párrafo final |
+| Rendimiento neto del capital inmobiliario de los arrendamientos renovados | `net_rental_income` | CCAA_ILLES_BALEARS 4 quater.3 y art. 23 LIRPF |
+| Gastos de la vivienda ocupada, en la parte proporcional al tiempo de la ocupación o de la suspensión del lanzamiento | `deductible_expenses` | CCAA_ILLES_BALEARS 4 sexties.1 y 4 sexties.2; §5 |
+| Días del período impositivo, para la parte proporcional del máximo por vivienda | `period_days` | CCAA_ILLES_BALEARS 4 quater.3; art. 12 LIRPF; §7 |
+
+Etiquetas de regla locales (llevan el artículo y el apartado en el nombre):
+`no_right_to_landlord_insurance_premium_deduction_art_4_quater_1`,
+`landlord_insurance_premium_deduction_art_4_quater_1`,
+`no_right_to_landlord_expenses_deduction_art_4_quater_2`,
+`landlord_expenses_deduction_art_4_quater_2`, `no_right_to_lease_renewal_deduction_art_4_quater_3`,
+`lease_renewal_deduction_art_4_quater_3`,
+`no_right_to_illegally_occupied_home_deduction_art_4_sexties_3` e
+`illegally_occupied_home_deduction_art_4_sexties_1`.
+
+Notas: `general_tax_base`, `savings_tax_base`, `requirements_met` y `income_limit_met` llegan del
+glosario (§5 y §7); el divisor de `period_days` se blinda con `Integer.max of (period_days, 1)` y la
+parte proporcional se calcula sobre los 365 días del período impositivo del art. 12 LIRPF.
+
+### BalearicIslands_selfemployment_and_hard_to_fill_deductions (W2-IB-14) — `src/ccaa/2026/illes_balears/balearicislands_selfemployment_and_hard_to_fill_deductions.catala_en.md`
+
+Illes Balears, arts. 7 bis y 7 ter: deducción por autoocupación y por ocupación de puestos de trabajo de
+difícil cobertura.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Deducción para el fomento de la autoocupación | `selfemployment_startup_deduction` | CCAA_ILLES_BALEARS 7 bis, párrafo primero |
+| Alta por primera vez en el Censo de Empresarios, Profesionales y Retenedores | `first_time_census_registration` | CCAA_ILLES_BALEARS 7 bis, párrafo primero (RD 1065/2007) |
+| Actividad desarrollada principalmente en el territorio de las Illes Balears | `activity_mainly_in_the_balearic_islands` | CCAA_ILLES_BALEARS 7 bis, párrafo segundo |
+| Permanencia en el censo durante al menos un año desde el alta | `remains_in_census_at_least_one_year` | CCAA_ILLES_BALEARS 7 bis, párrafo segundo |
+| Base imponible total dentro del límite de renta | `income_limit_met` | CCAA_ILLES_BALEARS 7 bis, párrafo cuarto y 7 ter.3; §7 |
+| Deducción por ocupación de puestos de trabajo de difícil cobertura | `hard_to_fill_post_deduction` | CCAA_ILLES_BALEARS 7 ter |
+| Gastos satisfechos en vivienda o en transporte aéreo o marítimo interinsular | `eligible_expenses` | CCAA_ILLES_BALEARS 7 ter.1 y 7 ter.4 |
+| Isla de destino efectivo | `destination_island` | CCAA_ILLES_BALEARS 7 ter.5 |
+| Enumeración de la isla de destino | `BalearicIslandsDestinationIsland` (`Mallorca`, `Formentera`, `OtherIsland`) | CCAA_ILLES_BALEARS 7 ter.5 |
+| Días de destino en la isla y días del período impositivo | `days_at_destination`, `period_days` | CCAA_ILLES_BALEARS 7 ter.5, párrafo segundo; §7 |
+| Coeficiente de ajuste del límite máximo por isla de destino (70 %, 130 %, 100 %) | `island_adjustment_coefficient` | CCAA_ILLES_BALEARS 7 ter.5, párrafo primero |
+| Límite máximo anual de la deducción, ajustado por isla y prorrateado por días | `annual_cap` | CCAA_ILLES_BALEARS 7 ter.3 y 7 ter.5 |
+| Importe de la deducción antes de la conversión única a `money` | `deduction_amount` | CCAA_ILLES_BALEARS 7 ter.1; ver §7.1 |
+
+Notas:
+
+1. `general_tax_base`, `savings_tax_base` y `filing_mode` son de la Oleada 1 (`TaxableBases`, W1-14) y
+   se consumen sin variantes.
+2. `OtherIsland` no es un término del BOE: es el valor que el llamador entrega cuando el ajuste del
+   art. 7 ter.5 no procede —destino en islas distintas de Mallorca y Formentera, y contribuyentes del
+   art. 7 ter.1, a quienes el apartado 5 no alcanza— y lleva el coeficiente de la unidad.
+3. No se modelan el complemento de difícil o muy difícil cobertura del art. 7 ter.1 y el destino
+   efectivo de la Policía Nacional y la Guardia Civil del art. 7 ter.2, hechos que el llamador entrega
+   como `eligible_expenses` en `$0` cuando no concurren; la vivienda habitual y la separación de los
+   intereses hipotecarios del art. 7 ter.4, que llegan depurados (ADR 003 §4.2); el reparto del gasto
+   entre islas del art. 7 ter.5, que hace el llamador invocando el `scope` una vez por isla; y la suma
+   de las dos deducciones con la cuota líquida autonómica, que resuelve el ticket de cierre de la
+   comunidad.
+
+Etiquetas de regla locales (llevan el artículo y el apartado en el nombre):
+`no_right_to_selfemployment_startup_deduction_art_7_bis`,
+`selfemployment_startup_deduction_art_7_bis`, `no_right_to_hard_to_fill_post_deduction_art_7_ter` y
+`hard_to_fill_post_deduction_art_7_ter`.
+
+### Madrid_regional_gross_tax (W2-M-01) — `src/ccaa/2026/madrid/madrid_regional_gross_tax.catala_en.md`
+
+Escala y cuota íntegra autonómica de Madrid (Decreto Legislativo 1/2010) con la técnica del art. 75
+LIRPF. No propone términos nuevos: todos sus identificadores están ya en el glosario o en la
+`catala-metadata` congelada (`general_taxable_base`, `minimum_in_general_base`,
+`savings_taxable_base`, `minimum_in_savings_base`, `regional_general_scale`,
+`general_base_regional_gross_tax`, `savings_base_regional_gross_tax`, `general_average_tax_rate`,
+`regional_personal_and_family_allowance`, `regional_general_gross_tax`, `regional_savings_gross_tax` y
+`regional_gross_tax`).
+
+Lo que cambia es el alcance de dos filas de §5, ya aplicado aquí: `food_annuities_to_children` y
+`children_entitled_to_descendants_allowance` llegan también al art. 75 LIRPF y a la capa autonómica, con
+los módulos `Madrid_regional_gross_tax` y `Galicia_scale` (W2-GA-01 reproduce el mismo patrón).
+
+### Madrid_taxpayer_and_ascendants_minimum (W2-M-02) — `src/ccaa/2026/madrid/madrid_taxpayer_and_ascendants_minimum.catala_en.md`
+
+Mínimo del contribuyente y mínimo por ascendientes con las cuantías autonómicas de Madrid (Decreto
+Legislativo 1/2010, arts. 2 y 2 ter), con los nombres que Galicia usa para el mismo concepto.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Mínimo del contribuyente con las cuantías autonómicas de Madrid | `regional_taxpayer_personal_allowance` | CCAA_MADRID 2 a) y b); §7 |
+| Mínimo por ascendientes con las cuantías autonómicas de Madrid | `regional_ascendants_allowance` | CCAA_MADRID 2 ter a) y b); §7 |
+| Edad del contribuyente a la fecha de devengo | `taxpayer_age` | CCAA_MADRID 2 b) y 61.3.ª LIRPF; §5 |
+| Edad de cada ascendiente a la fecha de referencia | `ascendant_ages` | CCAA_MADRID 2 ter b), 61.3.ª y 61.4.ª LIRPF |
+| Cuantía prorrateada por ascendiente, en `decimal` hasta el redondeo final | `amount_per_ascendant` | CCAA_MADRID 2 ter y 61.1.ª LIRPF |
+| Ascendientes con derecho al mínimo, ya depurados por la Oleada 1 | `allowance_generating_ascendants` | Arts. 59.1, 61.2.ª y 61.5.ª LIRPF; §7 |
+
+Etiquetas de regla locales: `general_minimum_art_2_a`, `over_65_increase_art_2_b`,
+`over_75_additional_increase_art_2_b`, `ascendant_amount_art_2_ter_a` y
+`deceased_ascendant_amount_art_61_4`.
+
+No se modelan la convivencia, las rentas anuales excluidas las exentas y la presentación de declaración
+con rentas superiores a 1.800 euros (arts. 59.1, 61.2.ª y 61.5.ª LIRPF), que ya aplica
+`Minimo_personal.AllowanceGeneratingAscendants` y llegan como lista depurada; ni el prorrateo por grado
+de parentesco más cercano (art. 61.1.ª, segundo párrafo), que exigiría un modelo de parentescos fuera
+del alcance del ticket: el prorrateo por persona se aplica con `Ascendant.taxpayers_sharing_minimum`.
+
+### Madrid_disability_minimum (W2-M-04) — `src/ccaa/2026/madrid/madrid_disability_minimum.catala_en.md`
+
+Mínimo por discapacidad con las cuantías autonómicas de Madrid (art. 2 quater), siguiendo el patrón de
+`Galicia_minimum`.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Mínimo por discapacidad con las cuantías autonómicas (contribuyente, ascendientes y descendientes) | `regional_disability_allowance` | CCAA_MADRID 2 quater a), b), c) y d); §7 |
+| Cuantía del contribuyente por discapacidad antes del aumento por gastos de asistencia | `taxpayer_amount` | CCAA_MADRID 2 quater a) |
+| Aumento por gastos de asistencia del contribuyente | `taxpayer_assistance_increase` | CCAA_MADRID 2 quater b) |
+| Cuantía prorrateada de cada ascendiente o descendiente con discapacidad, en `decimal` hasta el redondeo final | `relative_amounts` | CCAA_MADRID 2 quater c) y d) y art. 61.1.ª LIRPF |
+| Grado de discapacidad acreditado por el contribuyente | `taxpayer_disability_level` | CCAA_MADRID 2 quater a) y b) y art. 60.3 LIRPF |
+| Ayuda de terceras personas o movilidad reducida del contribuyente | `taxpayer_requires_assistance_or_reduced_mobility` | CCAA_MADRID 2 quater b) y art. 60.1 LIRPF |
+| Ascendientes y descendientes con derecho al mínimo, ya depurados por la Oleada 1 | `allowance_generating_ascendants`, `allowance_generating_descendants` | Arts. 59.1 y 58.1, 61.2.ª y 61.5.ª LIRPF; §7 |
+
+Etiquetas de regla locales: `taxpayer_amount_art_2_quater_a`, `taxpayer_amount_art_2_quater_a_severe`,
+`taxpayer_assistance_increase_art_2_quater_b` y `taxpayer_assistance_increase_art_2_quater_b_severe`.
+
+Notas:
+
+1. `docs/GLOSSARY.md` ya registra `disability_allowance` como «Mínimo por discapacidad» del art. 60
+   (§5): esta fila añade la variante autonómica de la cuantía con la misma forma que las demás salidas
+   territoriales. `DisabilityLevel`, `requires_assistance_or_reduced_mobility` y
+   `taxpayers_sharing_minimum` son de `Fiscal_types` y de `Minimo_personal`.
+2. No se modelan los requisitos de derecho al mínimo de los arts. 58.1, 59.1, 61.2.ª y 61.5.ª LIRPF, que
+   llegan como listas depuradas; la cuantía del art. 61.4.ª para el descendiente o ascendiente
+   fallecido, que sustituye la cuantía de los arts. 58 y 59 y no la del art. 60.2 (W2-M-02 y W2-M-03,
+   ADR 004 §4); el prorrateo por grado de parentesco más cercano (art. 61.1.ª, segundo párrafo); ni
+   «persona con discapacidad» del art. 60.3 LIRPF, que es `Fiscal_types.DisabilityLevel` distinto de
+   `None`.
+
+### Madrid_birth_and_adoption_deductions (W2-M-05) — `src/ccaa/2026/madrid/madrid_birth_and_adoption_deductions.catala_en.md`
+
+Madrid, arts. 4 y 5: deducción por nacimiento o adopción de hijos y por adopción internacional.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Número de hijos nacidos o adoptados en el período impositivo | `children_count` | CCAA_MADRID 4.1 |
+| Parto o adopción múltiple | `multiple_birth_or_adoption` | CCAA_MADRID 4.2 |
+| Primer período impositivo en que se aplica la deducción | `first_period` | CCAA_MADRID 4.1 y 4.2 |
+| Convivencia de los hijos con ambos progenitores | `lives_with_both_parents` | CCAA_MADRID 4.3 |
+| Número de hijos adoptados internacionalmente en el período impositivo | `adopted_children_count` | CCAA_MADRID 5.1 |
+| Convivencia del niño adoptado con ambos padres adoptivos | `lives_with_both_adoptive_parents` | CCAA_MADRID 5.3 |
+| Contribuyentes con derecho a la deducción (prorrateo por partes iguales) | `taxpayers_sharing_deduction` | CCAA_MADRID 4.3 y 5.3 y art. 61.1.ª LIRPF; §7 |
+| Base imponible del contribuyente y suma de bases de la unidad familiar dentro del límite del art. 4 | `article_4_income_limit_met`, `family_unit_income_limit_met` | CCAA_MADRID 18.1, párrafos segundo y tercero; §7 |
+| Coeficiente que multiplica la cuantía legal (hijos, incremento y prorrateo, en `decimal`) | `amount_coefficient` | CCAA_MADRID 4.1 a 4.3 y 5.1 y 5.3 (ADR 003 §3.c.1) |
+| Deducción por nacimiento o adopción de hijos | `birth_or_adoption_deduction` | CCAA_MADRID 4; §7 |
+| Deducción por adopción internacional de niños | `international_adoption_deduction` | CCAA_MADRID 5 |
+
+Notas:
+
+1. **`taxpayers_sharing_deduction` frente a `taxpayers_sharing_minimum`.** Es el mismo concepto
+   —contribuyentes con derecho al prorrateo «por partes iguales» del art. 61.1.ª LIRPF— con el sufijo
+   del objeto prorrateado: `Minimo_personal` lo llama `taxpayers_sharing_minimum` y las deducciones de
+   Madrid, `taxpayers_sharing_deduction` (§7). El módulo no puede renombrarlo porque el nombre viene de
+   la spec congelada; la unificación, si procede, es del Planner (AGENTS.md §5.1).
+2. Etiquetas de regla locales: `amount_coefficient_art_4_1`,
+   `multiple_birth_or_adoption_increase_art_4_2`, `birth_or_adoption_deduction_art_4_1`,
+   `article_4_income_limit_art_18_1`, `family_unit_income_limit_art_18_1`,
+   `amount_coefficient_art_5_1` y `both_adoptive_parents_increase_art_5_3`.
+3. No se modelan el carácter internacional de la adopción (art. 5.1, párrafo segundo), que entra resuelto
+   en `adopted_children_count` (ADR 003 §4.2); la serie de tres ejercicios del art. 4.1, que encadena el
+   llamador marcando `first_period`; la compatibilidad con el art. 4 (art. 5.2), que no es una regla de
+   exclusión; ni los límites del art. 18.1, que publica `Madrid_deduction_limits` (W2-M-17).
+
+### Madrid_foster_care_deductions (W2-M-06) — `src/ccaa/2026/madrid/madrid_foster_care_deductions.catala_en.md`
+
+Madrid, arts. 6 y 7: deducción por acogimiento familiar de menores y por acogimiento no remunerado de
+mayores de 65 años y/o con discapacidad. Estructuras `MadridFosteredMinor` y `MadridFosteredPerson`.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Menor en régimen de acogimiento familiar | `MadridFosteredMinor` | CCAA_MADRID 6.1 |
+| Persona acogida en régimen de acogimiento no remunerado | `MadridFosteredPerson` | CCAA_MADRID 7.1 |
+| Días de convivencia con el menor o la persona acogida en el período impositivo | `foster_care_days` | CCAA_MADRID 6.1, 6.2 y 7.1 |
+| Menor adoptado por el contribuyente durante el período impositivo | `adopted_during_period` | CCAA_MADRID 6.2 y 6.3 |
+| Edad cumplida de la persona acogida a la fecha de devengo | `age` | CCAA_MADRID 7.1 y 7.2, art. 61.3.ª LIRPF |
+| Grado de discapacidad acreditado por la persona acogida | `disability_level` | CCAA_MADRID 7.1 y art. 60.3 LIRPF; §5 |
+| Ayudas o subvenciones de la Comunidad de Madrid obtenidas por el acogimiento | `received_regional_grants` | CCAA_MADRID 7.1 |
+| Grado de parentesco de consanguinidad o afinidad del acogido (0 = sin vínculo) | `relationship_degree` | CCAA_MADRID 7.2 |
+| Contribuyentes con derecho a la deducción (prorrateo por partes iguales) | `taxpayers_sharing_deduction` | CCAA_MADRID 6.4 y 7.3 y art. 61.1.ª LIRPF; §7 |
+| Menores en acogimiento familiar que entrega el llamador, ordenados por el número de orden del art. 6.1 | `fostered_minors` | CCAA_MADRID 6.1 y 6.2 |
+| Personas en acogimiento no remunerado que entrega el llamador | `fostered_persons` | CCAA_MADRID 7.1 |
+| Menores y personas acogidas con derecho a la deducción | `qualifying_minors`, `qualifying_persons` | CCAA_MADRID 6.1, 6.2, 7.1 y 7.2 |
+| Cuantía por menor y por persona acogida, en `decimal` | `amount_per_minor`, `amount_per_person` | CCAA_MADRID 6.1 a 6.4 y 7.1 y 7.3 |
+| Deducción por acogimiento familiar de menores | `family_foster_care_deduction` | CCAA_MADRID 6 |
+| Deducción por acogimiento no remunerado de mayores de 65 años y/o con discapacidad | `unpaid_elderly_foster_care_deduction` | CCAA_MADRID 7 |
+| Base imponible del contribuyente dentro del límite de los arts. 6, 7 y 8 | `articles_6_7_8_income_limit_met` | CCAA_MADRID 18.1, párrafo primero; §7 |
+
+Notas:
+
+1. **`disability_level`** se reutiliza con el nombre de §5: la fila admite como sujeto a la persona
+   acogida, igual que `Minimo_personal` la usa para descendientes y ascendientes. `age` no es
+   `taxpayer_age`: es la edad de la persona acogida, y la fixa la `catala-metadata` congelada.
+2. **`relationship_degree`** necesita una convención que la spec congelada no fija: el módulo interpreta
+   `0`, y cualquier grado mayor que 4, como «sin vínculo de consanguinidad o afinidad» a efectos del
+   art. 7.2. Cualquier otra convención del llamador tiene que respetar que solo los grados 1 a 4 activan
+   la exclusión.
+3. `taxpayers_sharing_deduction` mantiene el mismo criterio que W2-M-05 y W2-M-08 (ver §7).
+4. Etiquetas de regla locales: `qualifying_minors_art_6_1`, `family_foster_care_deduction_art_6_1`,
+   `qualifying_persons_art_7_1`, `unpaid_elderly_foster_care_deduction_art_7_1` y
+   `articles_6_7_8_income_limit_art_18_1`.
+5. No se modelan los regímenes de acogimiento del art. 6.1 y el «sin contraprestación» del art. 7.1,
+   condiciones del llamador sobre las listas; los certificados del art. 18.4.a y b), requisitos
+   documentales; los límites del art. 18.1, que llegan como booleanos de `Madrid_deduction_limits`
+   (W2-M-17); ni la deducción del art. 4 a la que remite el art. 6.3, que calcula W2-M-05.
+
+### Madrid_housing_lease_deductions (W2-M-07) — `src/ccaa/2026/madrid/madrid_housing_lease_deductions.catala_en.md`
+
+Madrid, arts. 8 y 8 bis: deducción por arrendamiento de vivienda habitual y por gastos derivados del
+arrendamiento de viviendas.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Cantidades satisfechas en el período por el arrendamiento de la vivienda habitual | `rent_amounts_paid` | CCAA_MADRID 8, párrafo primero |
+| Cantidades satisfechas por gastos de conservación y reparación, formalización de contratos, primas de seguros por daños e impagos y certificados de eficiencia energética | `lease_expenses_amount` | CCAA_MADRID 8 bis |
+| Edad cumplida del contribuyente a la fecha de devengo (menor de cuarenta años) | `taxpayer_age` | CCAA_MADRID 8 y art. 61.3.ª LIRPF; §5 |
+| Base imponible del contribuyente y suma de bases de la unidad familiar dentro del límite de los arts. 6, 7 y 8 | `articles_6_7_8_income_limit_met`, `family_unit_income_limit_met` | CCAA_MADRID 18.1, párrafos primero y tercero; §7 |
+| Condición de que lo abonado supere el 20 % de la base imponible | `rent_over_twenty_percent` | CCAA_MADRID 8, párrafo segundo |
+| Coeficiente porcentual de la deducción aplicado en `decimal` (30 % y 10 %) | `deduction_amount` | CCAA_MADRID 8 y 8 bis (ADR 003 §3.c.1); ver §7.1 |
+| Deducción por arrendamiento de vivienda habitual | `primary_residence_lease_deduction` | CCAA_MADRID 8 |
+| Deducción por gastos derivados del arrendamiento de viviendas | `lease_expenses_deduction` | CCAA_MADRID 8 bis |
+
+Notas: `deduction_amount` no es un término compartido —la spec lo repite en los dos `scope` y cada uno
+lo define con su porcentaje (30 % y 10 %)—; `general_tax_base` y `savings_tax_base` se consumen del
+glosario sin redefinirse. Etiquetas de regla locales:
+`no_right_to_primary_residence_lease_deduction_art_8` y `primary_residence_lease_deduction_art_8`. No se
+modelan «vivienda habitual» y la condición de arrendatario (art. 8, párrafo primero), porque `sources/`
+no contiene el concepto del art. 41 bis RIRPF y las cantidades llegan resueltas en `rent_amounts_paid`
+(ADR 003 §4.2); la condición de tener inmuebles arrendados del art. 8 bis, que no modula ningún importe;
+los límites del art. 18.1, que publica W2-M-17; el resguardo de la fianza del art. 18.4.c), requisito
+documental; ni el desglose del art. 8 bis por concepto de gasto, que entra agregado en
+`lease_expenses_amount`.
+
+### Madrid_ascendants_and_selfemployment_deductions (W2-M-08) — `src/ccaa/2026/madrid/madrid_ascendants_and_selfemployment_deductions.catala_en.md`
+
+Madrid, arts. 7 bis y 16: deducción por cuidado de ascendientes y por el fomento del autoempleo de
+jóvenes menores de treinta y cinco años.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Número de ascendientes con derecho al mínimo por ascendientes del art. 59 LIRPF | `entitled_ascendants_count` | CCAA_MADRID 7 bis.1 |
+| Contribuyentes con derecho a la deducción (prorrateo por partes iguales) | `taxpayers_sharing_deduction` | CCAA_MADRID 7 bis.2; §7 |
+| Cuantía por ascendiente y prorrateo, arrastrados en `decimal` | `deduction_amount` | CCAA_MADRID 7 bis.1 y 7 bis.2 (ADR 003 §3.c.1); ver §7.1 |
+| Deducción por cuidado de ascendientes | `ascendants_care_deduction` | CCAA_MADRID 7 bis |
+| Edad cumplida del contribuyente a la fecha de devengo | `taxpayer_age` | CCAA_MADRID 16 y art. 61.3.ª LIRPF (ADR 003 §1.3); §5 |
+| Alta por primera vez en el Censo de Empresarios, Profesionales y Retenedores | `first_census_registration` | CCAA_MADRID 16, párrafo primero |
+| Actividad desarrollada principalmente en el territorio de la Comunidad de Madrid | `activity_mainly_in_madrid` | CCAA_MADRID 16, párrafo segundo |
+| Permanencia de al menos un año en el censo desde el alta | `registered_for_one_year` | CCAA_MADRID 16, párrafo segundo |
+| Deducción para el fomento del autoempleo de jóvenes menores de treinta y cinco años | `young_selfemployment_deduction` | CCAA_MADRID 16 |
+
+Etiquetas de regla locales: `deduction_amount_art_7_bis_1` (cuantía y reparto por ascendiente,
+art. 7 bis.1) y `young_selfemployment_deduction_art_16` (deducción del art. 16). La propuesta de la tanda
+asignaba la segunda al cuidado de ascendientes; la etiqueta pertenece al *scope*
+`MadridYoungSelfEmploymentDeduction` y aquí se recoge con su término.
+
+No se modelan los requisitos del art. 59 LIRPF, que resuelve la Oleada 1 en
+`Minimo_personal.AllowanceGeneratingAscendants`; el Censo del RD 1065/2007, que entra como
+`first_census_registration` (ADR 003 §4.2); los criterios de «principalmente en Madrid» y de permanencia
+de un año, que entran resueltos como `activity_mainly_in_madrid` y `registered_for_one_year`; el
+ejercicio del alta, porque el llamador solo invoca el `scope` en ese período; ni los límites del
+art. 18.1, que el art. 18 no impone a estas deducciones.
+
+### Madrid_vacant_and_depopulation_housing_deductions (W2-M-09) — `src/ccaa/2026/madrid/madrid_vacant_and_depopulation_housing_deductions.catala_en.md`
+
+Madrid, arts. 8 ter y 10 bis: deducción por el arrendamiento de viviendas vacías y por el cambio de
+residencia a un municipio en riesgo de despoblación.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Bienes inmuebles destinados al arrendamiento de una vivienda formalizados en el ejercicio | `leased_dwellings_count` | CCAA_MADRID 8 ter.1 |
+| Porcentaje de participación en la propiedad del inmueble, como fracción en [0, 1] | `property_ownership_share` | CCAA_MADRID 8 ter.3; equivalente a `ownership_share` (§7) |
+| Inmuebles destinados a vivienda de los que el contribuyente es titular, excluidos garajes y trasteros | `owned_dwelling_count` | CCAA_MADRID 8 ter.4.c) |
+| Requisitos del contrato: vivienda vacía un año antes, formalización en el ejercicio, duración efectiva de tres años y arrendatario no cónyuge ni pariente hasta el tercer grado | `lease_requirements_met` | CCAA_MADRID 8 ter.1, 8 ter.2 y 8 ter.4.a) y b) |
+| Producto de la cuantía unitaria, el número de inmuebles y la cuota de propiedad, en `decimal` | `deduction_amount` | CCAA_MADRID 8 ter.1 y 8 ter.3 (ADR 003 §3.d.1); ver §7.1 |
+| Deducción por el arrendamiento de viviendas vacías | `vacant_housing_lease_deduction` | CCAA_MADRID 8 ter |
+| Edad cumplida del contribuyente a la fecha de devengo (menor de treinta y cinco años) | `taxpayer_age` | CCAA_MADRID 10 bis.1 y art. 61.3.ª LIRPF; §5 |
+| Población del municipio según el INE a 1 de enero del ejercicio anterior al del devengo | `municipality_population` | CCAA_MADRID 10 bis.1; §7 |
+| Permanencia de la residencia en el municipio el período del traslado y los tres siguientes | `residence_maintained` | CCAA_MADRID 10 bis.1 |
+| Base imponible dentro del límite de los arts. 10 a 13 bis | `articles_10_to_13_bis_income_limit_met` | CCAA_MADRID 18.2; §7 |
+| Deducción por cambio de residencia a un municipio en riesgo de despoblación | `depopulation_residence_change_deduction` | CCAA_MADRID 10 bis |
+
+Notas:
+
+1. **`property_ownership_share` no es `ownership_share`.** El dato es el mismo tipo (la fracción de
+   propiedad del art. 8 ter.3 y del art. 2.17.3 cántabro) y el glosario lo documenta en una sola fila
+   (§7), pero el identificador de cada módulo es el que fijó su spec congelada y no se renombra aquí.
+2. `taxpayer_age`, `deduction_amount` y `articles_10_to_13_bis_income_limit_met` son nombres que la spec
+   comparte con otros módulos de la tanda: cada *scope* los define con su propio perímetro.
+3. Etiquetas de regla locales: `no_right_to_vacant_housing_lease_deduction_art_8_ter`,
+   `vacant_housing_lease_deduction_art_8_ter`,
+   `no_right_to_depopulation_residence_change_deduction_art_10_bis` y
+   `depopulation_residence_change_deduction_art_10_bis`.
+4. No se modelan «vivienda vacía» (art. 8 ter.2) ni el año anterior al contrato, que llegan resueltos en
+   `lease_requirements_met` (ADR 003 §4.2); la duración efectiva de tres años y la salvedad de la
+   expectativa de alquiler con seis meses (art. 8 ter.4.a), que la spec no recibe como fechas; el
+   perímetro de los cinco inmuebles (art. 8 ter.4.c) según el Manual de ayuda Renta 2025, 10.12.20), que
+   entra ya contado; la regularización de los arts. 8 ter.5 y 10 bis.2, que es de ejercicios posteriores;
+   las declaraciones de compatibilidad de los arts. 8 ter.6 y 10 bis.3, que no excluyen nada; la fecha del
+   traslado y los datos del padrón, que llegan ya calculados con su fecha de referencia documentada en el
+   módulo; el límite del art. 18.2, que publica W2-M-17; ni el resguardo de la fianza del art. 18.4.c),
+   requisito documental.
+
+### Madrid_education_deductions (W2-M-11) — `src/ccaa/2026/madrid/madrid_education_deductions.catala_en.md`
+
+Madrid, arts. 11 y 11 bis: deducción por gastos educativos y por cuidado de hijos menores de tres años,
+mayores dependientes y personas con discapacidad. Estructura `MadridStudentEducationExpenses`.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Gastos educativos de un hijo o descendiente: escolaridad e idiomas, vestuario escolar, primer ciclo de Educación Infantil, becas y número de contribuyentes entre los que se prorratea | `MadridStudentEducationExpenses` | CCAA_MADRID 11.2, 11.4 y 11.5 |
+| Cantidades satisfechas por escolaridad y por enseñanza de idiomas | `schooling_and_languages_amount` | CCAA_MADRID 11.2 |
+| Cantidades satisfechas por adquisición de vestuario de uso exclusivo escolar | `school_uniform_amount` | CCAA_MADRID 11.2 |
+| Hijo o descendiente escolarizado en el primer ciclo de Educación Infantil (art. 14.1 de la Ley Orgánica 2/2006) | `first_cycle_infant_education` | CCAA_MADRID 11.2 y 11.4 |
+| Becas y ayudas de la Comunidad de Madrid o de cualquier otra Administración Pública que cubran todos o parte de los gastos | `grants_covering_expenses` | CCAA_MADRID 11.2 |
+| Número de contribuyentes entre los que se prorratea la deducción del hijo o descendiente (entero ≥ 1) | `taxpayers_sharing_deduction` | CCAA_MADRID 11.5; §7 |
+| Hijos o descendientes que generan el derecho a la deducción y con los que convive el contribuyente | `students` | CCAA_MADRID 11.1 y 11.5 |
+| Importe de la deducción de cada hijo, en `decimal`: porcentajes, tope y prorrateo antes del único redondeo | `amount_per_student` | CCAA_MADRID 11.3 a 11.5 (ADR 003 §3.d.1) |
+| Deducción por gastos educativos | `education_expenses_deduction` | CCAA_MADRID 11 |
+| Cuotas ingresadas por el Sistema Especial de Empleados de Hogar de los meses con alguna de las circunstancias del apartado 2 | `household_employee_contributions` | CCAA_MADRID 11 bis.1 y 11 bis.2; §7 |
+| Titular de una familia numerosa (elige el 40 % y el tope de 618,60 euros) | `large_family_titleholder` | CCAA_MADRID 11 bis.1, párrafo segundo |
+| Producto del porcentaje y de las cuotas ingresadas, en `decimal` | `deduction_amount` | CCAA_MADRID 11 bis.1 (ADR 003 §3.d.1); ver §7.1 |
+| Deducción por cuidado de hijos menores de tres años, mayores dependientes y personas con discapacidad | `household_employee_contributions_deduction` | CCAA_MADRID 11 bis |
+| Base imponible dentro del límite del art. 18.2 | `articles_10_to_13_bis_income_limit_met` | CCAA_MADRID 18.2; §7 |
+
+Notas:
+
+1. **`household_employee_contributions` tiene tres nombres en la capa autonómica.** Es la misma
+   magnitud del Sistema Especial de Empleados de Hogar que Andalucía llama
+   `social_security_household_employee_contributions` (W2-AN-08) y Cantabria y Castilla y León,
+   `household_employee_social_security_contributions` (W2-CB-08). El glosario los documenta en una sola
+   fila (§7) y el Planner debe unificar el nombre al recongelar; ningún módulo lo renombra aquí.
+2. Etiquetas de regla locales: `no_right_to_education_expenses_deduction_art_11`,
+   `education_expenses_deduction_art_11`,
+   `no_right_to_household_employee_contributions_deduction_art_11_bis` y
+   `household_employee_contributions_deduction_art_11_bis`.
+3. No se modelan las etapas educativas del art. 11.2 y los conceptos que no dan derecho (comedor,
+   transporte, libros, extranjero, campamentos), porque el llamador solo declara las cantidades que
+   cumplen el art. 11.2 (ADR 003 §4.2); la retribución en especie exenta por escolarización, que el
+   Manual práctico de Renta 2025 excluye de la base; el derecho al mínimo por descendientes y la
+   convivencia del art. 11.1 y 11.5, porque `students` solo lleva a quien cumple los dos; las
+   circunstancias de las letras a) a d) del art. 11 bis.2 y los requisitos de los apartados 3 y 4 (183
+   días, rentas no superiores a 8.000 euros, alta como empleador, 40 horas mensuales), que llegan
+   resueltos en `household_employee_contributions` (ADR 003 §2.3 y §4.2); el límite del art. 18.2, que
+   publica W2-M-17; ni la justificación documental del art. 18.4.d).
+
+### Madrid_investment_deductions (W2-M-15) — `src/ccaa/2026/madrid/madrid_investment_deductions.catala_en.md`
+
+Madrid, arts. 15, 17 y 17 bis: deducciones por inversión en nuevas entidades, en entidades del Mercado
+Alternativo Bursátil y por inversiones de nuevos contribuyentes procedentes del extranjero. Estructura
+`MadridEntityInvestment`.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Inversión del contribuyente en acciones, participaciones o aportaciones sociales de una entidad: cantidad invertida, si la crean o participan universidades o centros de investigación (o si es sociedad laboral o cooperativa) y si cumple los requisitos del precepto | `MadridEntityInvestment` | CCAA_MADRID 15.1, 15.3, 15.4 y 15.5 |
+| Cantidades invertidas durante el ejercicio en la adquisición de acciones y participaciones sociales | `investment_amount` | CCAA_MADRID 15.1, 17.1 y 17 bis.1 |
+| Inversiones del ejercicio en el tipo del 50 por 100 y el tope de 12.372,00 euros (sociedades creadas o participadas por universidades o centros de investigación, sociedades anónimas y limitadas laborales y sociedades cooperativas) | `university_or_research_entity` | CCAA_MADRID 15.4 y 15.5 |
+| Requisitos del precepto acreditados por el llamador para la inversión, la cantidad o el valor de que se trate | `requirements_met` | CCAA_MADRID 15.3, 17.2, 17.3 y 17 bis.2 a 17 bis.4; §5 |
+| Inversiones del ejercicio, una por adquisición, con su tipo y sus requisitos | `investments` | CCAA_MADRID 15.1 y 15.3 |
+| Importe de la deducción de cada inversión en el tipo general del art. 15.1, en `decimal` | `amount_per_investment` | CCAA_MADRID 15.1 y 15.2 (ADR 003 §3.d.1) |
+| Deducción por inversión en acciones y participaciones de nuevas entidades o de reciente creación | `new_entity_investment_deduction` | CCAA_MADRID 15 |
+| Producto del porcentaje y de las cantidades invertidas, en `decimal` | `deduction_amount` | CCAA_MADRID 17.1 y 17 bis.1 (ADR 003 §3.d.1); ver §7.1 |
+| Deducción por inversiones realizadas en entidades cotizadas en el Mercado Alternativo Bursátil | `mab_investment_deduction` | CCAA_MADRID 17 |
+| Valor de adquisición de los elementos patrimoniales, con los gastos y tributos inherentes y sin los intereses | `acquisition_value` | CCAA_MADRID 17 bis.1; §5 |
+| Deducciones de los arts. 15 y 17 aplicadas por el contribuyente sobre las mismas inversiones (art. 17 bis.5) | `articles_15_and_17_deductions_applied` | CCAA_MADRID 17 bis.5 |
+| Deducción por inversiones de nuevos contribuyentes procedentes del extranjero | `new_resident_investment_deduction` | CCAA_MADRID 17 bis |
+
+Etiquetas de regla locales: `new_entity_investment_deduction_art_15`,
+`no_right_to_mab_investment_deduction_art_17`, `mab_investment_deduction_art_17_1`,
+`no_right_to_new_resident_investment_deduction_art_17_bis`,
+`new_resident_investment_deduction_art_17_bis` y
+`new_resident_investment_deduction_precluded_by_articles_15_and_17_art_17_bis_5`.
+
+Notas:
+
+1. `acquisition_value` y `requirements_met` se reutilizan con el nombre de §5: el primero es el valor de
+   adquisición del art. 17 bis.1 y el segundo, el booleano genérico de requisitos acreditados; la fila de
+   §5 ya cita este módulo y el art. 17 bis.1.
+2. No se modelan el límite de participación del 40 y del 10 por 100, el mantenimiento de tres y dos años y
+   los requisitos de la entidad (domicilio en Madrid, actividad, plantilla media), porque la
+   `catala-metadata` congelada recibe un booleano por inversión (ADR 003 §4.2 y §4.4); la
+   incompatibilidad del art. 17.4 con la deducción del art. 15, que el llamador resuelve poniendo
+   `requirements_met` en `false`; el período de seis años, la reinversión en el plazo de un mes y la
+   pérdida de la deducción del art. 17 bis.2.b y 17 bis.4, que se verifican después del ejercicio; ni la
+   insuficiencia de cuota y el reparto plurianual del art. 17 bis.3, que resuelven `Madrid_regional_settlement`
+   (W2-M-18) y el llamador. Las sociedades laborales y cooperativas del art. 15.5 viajan en
+   `university_or_research_entity` porque comparten porcentaje y límite con el art. 15.4.
+
+### Madrid_donations_deduction (W2-M-16) — `src/ccaa/2026/madrid/madrid_donations_deduction.catala_en.md`
+
+Madrid, art. 9 y art. 18.3: deducción por donativos a fundaciones y a clubes deportivos.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Cantidades donadas a fundaciones inscritas en el Registro de Fundaciones de la Comunidad de Madrid que persigan fines culturales, asistenciales, educativos o sanitarios o análogos | `donations_to_foundations` | CCAA_MADRID 9.1 |
+| Cantidades donadas a clubes deportivos elementales y básicos inscritos en el Registro de Asociaciones Deportivas de la Comunidad de Madrid | `donations_to_sports_clubs` | CCAA_MADRID 9.2 |
+| Tope de la base de la deducción: el 10 por 100 de la base liquidable, general más ahorro | `donations_base_limit` | CCAA_MADRID 18.3; §7 |
+| Base de la deducción: suma de los dos donativos acotada por el tope del art. 18.3, en `decimal` | `donations_base` | CCAA_MADRID 9.1, 9.2 y 18.3 |
+| Producto del 15 por 100 y de la base, en `decimal`, antes del único redondeo | `deduction_amount` | CCAA_MADRID 9.1 y 9.2 (ADR 003 §3.d.1); ver §7.1 |
+| Deducción por donativos a fundaciones y a clubes deportivos | `donations_deduction` | CCAA_MADRID 9; §5 |
+
+Notas:
+
+1. **`donations_deduction` tiene dos sedes.** En `State_deductions` (W1-16) es la deducción estatal del
+   art. 68.3 LIRPF; aquí y en `Cantabria_donations_deduction` es la deducción autonómica por donativos.
+   La fila de §5 cita ya los tres módulos y las dos leyes: es el mismo concepto legal en dos
+   administraciones y no se renombra en esta tarea.
+2. `donations_base_limit` cruza el contrato `produces`/`consumes` de la tanda: lo publica
+   `Madrid_deduction_limits` (W2-M-17) y este módulo lo consume como `input`. Su unidad es el euro de
+   tope ya calculado —no el porcentaje ni la base liquidable—, así que el módulo no vuelve a aplicar el
+   10 por 100.
+3. El `scope` no tiene `label` ni `exception`: el art. 18.3 es aritmética —un tope— y no un supuesto
+   alternativo que pueda concurrir con otro sobre la misma salida.
+
+### Madrid_deduction_limits (W2-M-17) — `src/ccaa/2026/madrid/madrid_deduction_limits.catala_en.md`
+
+Madrid, art. 18: límites y requisitos formales de las deducciones. Es el **productor** de las cuatro
+salidas booleanas que consumen los tickets de los arts. 4, 6, 7, 8, 10 bis, 12 bis, 13 y 13 bis.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Suma de las bases imponibles general y del ahorro de todos los miembros de la unidad familiar de la que el contribuyente pueda formar parte (cada miembro una sola vez, contribuyente incluido) | `family_unit_tax_bases_sum` | CCAA_MADRID 18.1, párrafos primero y tercero, y 18.2; §7 |
+| Número de miembros de la unidad familiar (entero ≥ 1; el contribuyente computa como uno) | `family_unit_members` | CCAA_MADRID 18.2; §7 |
+| Derecho a las deducciones de los arts. 6, 7 y 8: base imponible no superior a 26.414,22 euros en individual o a 37.322,20 en conjunta | `articles_6_7_8_income_limit_met` | CCAA_MADRID 18.1, párrafo primero; §7 |
+| Derecho a la deducción del art. 4: base imponible no superior a 30.930 euros en individual o a 37.322,20 en conjunta | `article_4_income_limit_met` | CCAA_MADRID 18.1, párrafo segundo; §7 |
+| Derecho a las deducciones de los arts. 4 y 8: suma de las bases imponibles de la unidad familiar no superior a 61.860 euros | `family_unit_income_limit_met` | CCAA_MADRID 18.1, párrafo tercero; §7 |
+| Derecho a las deducciones de los arts. 10, 10 bis, 10 ter, 11, 11 bis, 13 y 13 bis: la suma familiar no supera 30.930 euros por miembro | `articles_10_to_13_bis_income_limit_met` | CCAA_MADRID 18.2; §7 |
+| Base máxima de la deducción del art. 9: el 10 por ciento de la base liquidable (general más ahorro), acotada en cero | `donations_base_limit` | CCAA_MADRID 18.3; §7 |
+
+Notas:
+
+1. `article_4_income_limit_met` y `family_unit_income_limit_met` figuran en §7 como salidas de este
+   productor y como entradas de `Madrid_birth_and_adoption_deductions` (W2-M-05) y
+   `Madrid_housing_lease_deductions` (W2-M-07): mismo nombre y mismo significado, una sola fila.
+2. `general_tax_base`, `savings_tax_base`, `general_taxable_base`, `savings_taxable_base` y `filing_mode`
+   se reutilizan del glosario y no se proponen.
+3. No se modelan «unidad familiar» como concepto del art. 82 LIRPF —el módulo recibe la suma de bases y
+   el número de miembros, y en tributación individual el contribuyente puede formar parte de más de una
+   unidad (ADR 003 §4.4)— ni los certificados y justificantes del art. 18.4 (acogimiento, ausencia de
+   ayudas, fianza, gastos, matrícula, destino del préstamo), que son atestaciones documentales y quedan
+   como precondiciones del llamador (ADR 003 §4.4).
+
+### Madrid_regional_settlement (W2-M-18) — `src/ccaa/2026/madrid/madrid_regional_settlement.catala_en.md`
+
+Cierre de Madrid: cuota líquida autonómica y modulación del mínimo (Decreto Legislativo 1/2010, arts. 4
+a 18, y arts. 56.3 y 77 LIRPF).
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Importe de las deducciones establecidas por la Comunidad de Madrid en el ejercicio de las competencias de la Ley 22/2009 | `total_regional_deductions` | LIRPF 77.1.b) |
+| Ajuste del mínimo personal y familiar por los importes aprobados por la Comunidad Autónoma | `regional_allowance_adjustment` | LIRPF 56.3; §7 |
+| El 50 por ciento del importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68, arrastrado en `decimal` | `half_of_article_68_2_to_68_5_deductions` | LIRPF 77.1.a) |
+| Suma de las dos minoraciones de la cuota íntegra autonómica, arrastrada en `decimal` hasta el único redondeo | `total_deductions_against_regional_gross_tax` | LIRPF 77.1.a) y b) |
+
+Ampliaciones aplicadas en §5: `article_68_2_to_68_5_deductions` añade el art. 77.1.a) y los módulos de
+cierre autonómicos; `regional_general_gross_tax`, `regional_savings_gross_tax` y
+`regional_net_tax_liability` suman la capa autonómica y este último deja de estar en «—» (cuota líquida
+autonómica, art. 77). `regional_gross_tax` (cuota íntegra autonómica, arts. 73 a 77) no se reutiliza con
+otro significado y no cambia.
+
+Notas: no se modelan los «límites y requisitos de situación patrimonial» de los arts. 69 y 70 a los que
+remite el art. 77.1.a), porque operan sobre la base de cada deducción y los aplica el *scope* que la
+calcula; las deducciones concretas de los arts. 4 a 18, que suman otros tickets (W2-M-05 a W2-M-17); las
+cuantías del mínimo autonómico de los arts. 2, 2 bis, 2 ter y 2 quater, que llegan ya sumadas de
+`Madrid_regional_gross_tax` (W2-M-01); ni la escala del art. 1, que aplica ese mismo módulo.
+
+### Murcia_household_care_deductions (W2-MU-12) — `src/ccaa/2026/murcia/murcia_household_care_deductions.catala_en.md`
+
+Murcia, art. 1.Once: deducciones por conciliación por el cuidado de descendientes menores y de mayores
+de sesenta y cinco años, con el tope conjunto del apartado 4.
+
+| Término BOE | Identificador Catala | Artículo |
+| :--- | :--- | :--- |
+| Cuotas ingresadas por la contratación de una persona para atender o cuidar a descendientes menores o a mayores de 65 años por el Sistema Especial de Empleados de Hogar del Régimen General | `household_employee_contributions` | CCAA_MURCIA 1.Once.1 y 1.Once.3; §7 |
+| Suma de la base imponible general y de la del ahorro de la unidad familiar (34.000 euros) | `family_unit_tax_bases_sum` | CCAA_MURCIA 1.Once.2.b); §7 |
+| Suma de las bases imponibles del contribuyente frente al umbral de 34.000 euros | `income_limit_met` | CCAA_MURCIA 1.Once.2.b) y 1.Once.3.b); §7 |
+| Concurrencia de los requisitos de las letras a) a d) del apartado 2 y de las letras a) y c) del apartado 3, acreditados por el llamador | `requirements_met` | CCAA_MURCIA 1.Once.2 y 1.Once.3; §5 |
+| Límite de deducción de 400 euros anuales del apartado 1 y del apartado 3 | `maximum_deduction` | CCAA_MURCIA 1.Once.1 y 1.Once.3; ver §7.1 |
+| Porcentaje del 20 por 100 aplicado en `decimal` | `coefficient` | CCAA_MURCIA 1.Once.1 y 1.Once.3 (ADR 003 §3.c.1); ver §7.1 |
+| Deducción por conciliación por el cuidado de descendientes menores | `childcare_reconciliation_deduction` | CCAA_MURCIA 1.Once.1 y 1.Once.2 |
+| Deducción por conciliación por el cuidado de mayores de sesenta y cinco años | `ascendant_care_reconciliation_deduction` | CCAA_MURCIA 1.Once.3 |
+| Contratación de personas distintas para el cuidado de descendientes y de ascendientes | `has_contracted_distinct_persons` | CCAA_MURCIA 1.Once.4 |
+| Suma de las dos deducciones por conciliación antes de aplicar el tope conjunto | `combined_deduction` | CCAA_MURCIA 1.Once.4 |
+| Deducciones por conciliación aplicables conjuntamente, con el límite de 800 euros anuales | `combined_household_care_deductions` | CCAA_MURCIA 1.Once.4 |
+
+Notas:
+
+1. **Unificación pendiente del nombre de las cuotas del Sistema Especial de Empleados de Hogar.** La
+   misma magnitud se llama `household_employee_contributions` en Murcia, Madrid y la Comunitat Valenciana
+   (§7), `social_security_household_employee_contributions` en Andalucía (W2-AN-08) y
+   `household_employee_social_security_contributions` en Cantabria (W2-CB-08) y Castilla y León. El
+   glosario documenta una sola fila y el Planner decide el nombre canónico al recongelar; ningún módulo
+   se renombra en esta tarea.
+2. Etiquetas de regla locales: `no_right_to_childcare_reconciliation_deduction_art_once_2`,
+   `childcare_reconciliation_deduction_art_once_1`,
+   `no_right_to_ascendant_care_reconciliation_deduction_art_once_3`,
+   `ascendant_care_reconciliation_deduction_art_once_3`,
+   `combined_household_care_deductions_without_simultaneous_contract` y
+   `combined_household_care_deductions_art_once_4`.
+3. No se modelan el hijo menor de 12 años por el que se aplica el mínimo por descendientes (apartado 1,
+   párrafo segundo) ni los mayores de 65 con derecho al mínimo por ascendientes (apartado 3): la edad y
+   el derecho llegan resueltos y el llamador entrega ya depuradas las cuotas de los meses con derecho
+   (ADR 003 §4.2), con el corte de las cotizaciones pagadas desde que el ascendiente cumple 65 años que
+   precisa el Manual 2025 (duda D-3 del Planner); el alta como empleador titular de un hogar familiar y
+   los rendimientos del trabajo o de actividades económicas de las letras a), c) y d), que llegan en
+   `requirements_met`; ni «persona para atender o cuidar» y «razones de conciliación», conceptos del
+   hecho de la contratación.
