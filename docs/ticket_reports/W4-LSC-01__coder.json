@@ -1,0 +1,136 @@
+{
+  "ticket_id": "W4-LSC-01",
+  "role": "coder",
+  "module": "Lsc_minimum_capital",
+  "thresholds_verified": [
+    "$0",
+    "$0.01",
+    "$0.99",
+    "$1.00",
+    "$1.01",
+    "$59,999.99",
+    "$60,000.00",
+    "$60,000.01",
+    "$2,999.99",
+    "$3,000.00",
+    "$3,000.01",
+    "20 %"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "decisions": [
+    {
+      "article": "4.1 y 4.2",
+      "summary": "El mínimo legal es la cifra exacta del texto: la sociedad de responsabilidad limitada «no podrá ser inferior a un euro» y la anónima «no podrá ser inferior a sesenta mil euros», de modo que `minimum_share_capital` publica `$1.00` o `$60,000.00` y no un margen. La frontera se prueba en el scope del art. 5, que es donde la cifra se compara con un capital suscrito.",
+      "adr": null
+    },
+    {
+      "article": "5",
+      "summary": "«Inferior a» y «por debajo de» son comparaciones estrictas: un capital igual al mínimo no está por debajo, así que `capital_below_legal_minimum` es `subscribed_capital < minimum_share_capital` y se prueba en el umbral, a un céntimo por debajo y a un céntimo por encima de los dos mínimos.",
+      "adr": null
+    },
+    {
+      "article": "5",
+      "summary": "La salvedad «salvo que sea consecuencia del cumplimiento de una ley» entra como hecho del llamador: el módulo no califica la escritura ni la norma que la ampara, solo dice si la cifra queda por debajo del mínimo, y la salida es `false` cuando el llamador acredita la excepción.",
+      "adr": null
+    },
+    {
+      "article": "4.1, párrafo segundo",
+      "summary": "Las reglas del párrafo segundo alcanzan solo a la sociedad de responsabilidad limitada y solo mientras su capital «no alcance la cifra de tres mil euros»: con `$3,000.00` exactos la cifra ya se alcanza y las reglas no proceden. `rules_apply` reúne el tipo social y la comparación estricta y alimenta las tres salidas del scope.",
+      "adr": null
+    },
+    {
+      "article": "4.1, párrafo segundo",
+      "summary": "La dotación obligatoria es el menor de los dos importes legales: el veinte por ciento del beneficio y lo que falta para que «dicha reserva junto con el capital social alcance el importe de tres mil euros». La obligación cesa al alcanzar el umbral, así que dotar por encima de la distancia sería obligar más allá de la letra. Los dos sumandos y el resultado entran acotados en `$0` para que el interno nunca salga del intervalo `[0, 3000]`.",
+      "adr": "003"
+    },
+    {
+      "article": "4.1, párrafo segundo",
+      "summary": "Un beneficio negativo no genera dotación: «el 20 por ciento del beneficio» supone un beneficio, y en un ejercicio con pérdida el veinte por ciento sería una cifra negativa que no puede «destinarse» a la reserva. El beneficio se acota en `$0` antes del porcentaje y la dotación se acota en `$0` después (suelo de toda deducción en cada sumando por separado).",
+      "adr": "003"
+    },
+    {
+      "article": "4.1, letra c)",
+      "summary": "La responsabilidad de los socios es la resta exacta entre los tres mil euros y la cifra del capital, acotada en `$0`: solo nace en la liquidación con patrimonio insuficiente y solo si las reglas del párrafo segundo se aplican, porque el precepto la enmarca en el mismo supuesto del capital inferior a tres mil euros.",
+      "adr": null
+    },
+    {
+      "article": "4.1, párrafo segundo y letra c)",
+      "summary": "La regla se aplica sin cadena de operaciones que redondee dos veces: el único producto es el veinte por ciento del beneficio, aplicado una sola vez sobre `money`, y la distancia al umbral y la responsabilidad de la letra c) son restas entre importes legales, que en `money` son exactas.",
+      "adr": "003"
+    },
+    {
+      "article": "4.1, párrafo segundo",
+      "summary": "`sub_minimum_capital_rules_apply` es cierto aunque la reserva ya cubra la distancia al umbral (capital de `$2,500.00` con reserva legal de `$500.00`): la condición literal del párrafo es solo que el capital no alcance los tres mil euros, y la regla de la letra c) sigue viva en ese supuesto aunque la dotación ya sea `$0.00`.",
+      "adr": null
+    },
+    {
+      "article": "4.1, párrafo segundo",
+      "summary": "El umbral de tres mil euros se publica como interno del scope (`sub_minimum_capital_threshold`), porque el párrafo lo nombra dos veces y la letra c) lo vuelve a usar: una sola constante para la condición, la distancia y la responsabilidad.",
+      "adr": null
+    },
+    {
+      "article": "4 bis",
+      "summary": "El régimen de formación sucesiva no se modela: está suprimido desde la Ley 18/2022 y de él solo sobreviven las reglas del párrafo segundo y de la letra c) del art. 4.1, que son las que este módulo calcula. El artículo suprimido se cita en el módulo y no se copia.",
+      "adr": "020"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "4.1, letra c)",
+      "summary": "La letra c) calcula la responsabilidad sobre «la cifra del capital suscrito» y el párrafo segundo habla de la cifra de capital social; la spec congelada da una sola entrada, `share_capital`, que el contrato del scope declara como la cifra de capital a la fecha del acuerdo. Las dos cifras coinciden cuando el capital suscrito es el desembolsado y registrado, pero un capital suscrito con desembolsos pendientes exigiría una entrada propia que la spec congelada no tiene.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.1, letra c)",
+      "summary": "La letra c) exige dos hechos —«en caso de liquidación, voluntaria o forzosa» y «si el patrimonio de la sociedad fuera insuficiente»— y la spec congelada da un solo booleano, `equity_insufficient_to_meet_social_obligations`. El contrato documenta que el llamador lo entrega cierto solo dentro de una liquidación, de modo que el módulo no puede distinguir una sociedad en liquidación con patrimonio insuficiente de una sociedad in liquida con patrimonio insuficiente si el llamador no respeta ese contrato.",
+      "severity": "baja",
+      "needs_adr": false
+    },
+    {
+      "article": "4.1, párrafo segundo",
+      "summary": "El párrafo dice que las reglas se aplican «mientras el capital … no alcance la cifra de tres mil euros», sin cerrar si la condición mira solo el capital o la suma de reserva y capital. Se lee solo el capital (es lo que el texto nombra) y por eso `sub_minimum_capital_rules_apply` sigue siendo cierto cuando la reserva ya cubre la distancia y la dotación es `$0.00`; si la lectura fuera la suma, la salida booleana cambiaría en ese supuesto, aunque ninguna de las dos salidas de importe cambiaría.",
+      "severity": "baja",
+      "needs_adr": false
+    }
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk test --backend interpret src/lsc/tests/test_lsc_minimum_capital.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 46.39
+    },
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh bash -euo pipefail -c 'clerk typecheck && clerk test --backend interpret src/lsc/tests/test_lsc_minimum_capital.catala_en.md'",
+      "status": "ok",
+      "duration_seconds": 362.0
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lsc/2026/lsc_minimum_capital.catala_en.md",
+      "status": "ok",
+      "duration_seconds": 1.9
+    },
+    {
+      "command": "python3 scripts/check_repo.py --skip-legal-text --skip-symbol-index --skip-wave2-closures",
+      "status": "ok",
+      "duration_seconds": 4.88
+    },
+    {
+      "command": "python3 scripts/check_contracts.py",
+      "status": "ok",
+      "duration_seconds": 0.71
+    },
+    {
+      "command": "python3 scripts/check_boundaries.py",
+      "status": "ok",
+      "duration_seconds": 1.01
+    },
+    {
+      "command": "python3 scripts/orchestrate_wave2.py verify-scope W4-LSC-01 --role coder",
+      "status": "ok",
+      "duration_seconds": 0.25
+    }
+  ]
+}
