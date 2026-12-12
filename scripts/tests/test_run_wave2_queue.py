@@ -1910,5 +1910,457 @@ class RunnerTest(QueueTestCase):
         self.assertTrue(rq.AgentRun(ok=False, exit_code=1, output="429").rate_limited)
 
 
+class WatchTest(QueueTestCase):
+    """Modo demonio (`--watch`): el bucle no muere cuando un ticket espera, y sale cuando acaba."""
+
+    def integrate_now(self, ticket: dict) -> None:
+        """Integra un ticket ajeno a la cola, como haría el Integrador entre dos ciclos.
+
+        Es el desbloqueo que el demonio tiene que detectar sin intervención humana: la fusión
+        (`docs/WAVE2_BACKLOG.json`) y el módulo con código efectivo aparecen en disco mientras el
+        proceso duerme.
+        """
+        path = self.root / rq.AGGREGATED_BACKLOG
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["tickets"] = [*(data.get("tickets") or []), ticket]
+        path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        _write_module(self.root, ticket, implemented=True)
+
+    def test_un_ticket_desbloqueado_en_el_segundo_ciclo_se_lanza_solo(self) -> None:
+        """El demonio duerme, recarga el estado y descubre el ticket que quedó libre."""
+        dependency = ticket_payload("W2-GA-01", "Galicia_scale")
+        tickets = [
+            dependency,
+            ticket_payload("W2-GA-02", "Galicia_minimum", depends_on=["W2-GA-01"]),
+        ]
+        self.repo({CCAA: fragment_payload(CCAA, tickets)})
+
+        def sleep_then_integrate(seconds: float) -> None:
+            self.sleeps.append(seconds)
+            self.integrate_now(dependency)
+
+        queue = self.make_queue(
+            watch=True, watch_interval=45.0, sleep=sleep_then_integrate, run=FakeGit()
+        )
+        outcomes = queue.run_queue(selected=["W2-GA-02"], max_watch_cycles=3)
+
+        self.assertEqual([outcome.ticket.id for outcome in outcomes], ["W2-GA-02"])
+        self.assertEqual(outcomes[0].status, "READY_TO_MERGE")
+        # Un solo ciclo de espera: el segundo descubrimiento ya encuentra la dependencia integrada.
+        self.assertEqual(self.sleeps, [45.0])
+        self.assertTrue(any("Bloqueados por depends_on: W2-GA-02" in line for line in self.logs))
+        self.assertTrue(
+            any("1 ticket(s) abiertos (PENDING: 1)" in line for line in self.logs), self.logs
+        )
+        self.assertEqual(self.state(queue)["tickets"]["W2-GA-02"]["status"], "READY_TO_MERGE")
+
+    def test_el_estado_se_recarga_y_un_escalado_reencolado_vuelve_a_la_cola(self) -> None:
+        """Opus saca un ticket de `ESCALATE_OPUS` editando el estado: el demonio lo relanza solo."""
+        self.single_ticket_repo()
+        ticket = self.ticket_of("W2-GA-01")
+        self.cross_reports = [cross_report(ticket.raw, ok=False, oracle_assertions=["no cuadra"])]
+
+        def sleep_then_requeue(seconds: float) -> None:
+            self.sleeps.append(seconds)
+            # Lo que hace Opus a mano entre dos ciclos, sin tocar el demonio.
+            path = self.root / rq.STATE_FILE
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["tickets"]["W2-GA-01"]["status"] = "PENDING"
+            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+        queue = self.make_queue(
+            watch=True, watch_interval=10.0, max_retries=0, sleep=sleep_then_requeue,
+            run=FakeGit(),
+        )
+        outcomes = queue.run_queue(max_watch_cycles=2)
+
+        self.assertEqual(
+            [outcome.status for outcome in outcomes], ["ESCALATE_OPUS", "READY_TO_MERGE"]
+        )
+        self.assertEqual(self.sleeps, [10.0])
+        self.assertEqual(self.state(queue)["tickets"]["W2-GA-01"]["status"], "READY_TO_MERGE")
+        self.assertEqual(len(self.runner.launched("coder")), 2)
+
+    def test_sale_limpio_cuando_no_quedan_tickets_pendientes(self) -> None:
+        """Sin nada abierto no hay ni un ciclo de espera: el demonio cierra en la primera pasada."""
+        self.single_ticket_repo()
+
+        queue = self.make_queue(watch=True, watch_interval=45.0, run=FakeGit())
+        outcomes = queue.run_queue(max_watch_cycles=1)
+
+        self.assertEqual([outcome.status for outcome in outcomes], ["READY_TO_MERGE"])
+        self.assertEqual(self.sleeps, [])
+        self.assertTrue(
+            any("no queda ningún ticket abierto" in line for line in self.logs), self.logs
+        )
+
+    def test_espera_a_opus_y_sale_al_agotar_los_ciclos(self) -> None:
+        """Un alcance que solo tiene escalados no gasta cuota: duerme y sale con `max_watch_cycles`."""
+        self.repo(
+            {
+                CCAA: fragment_payload(
+                    CCAA, [ticket_payload("W2-GA-01", "Galicia_scale", needs_adr=True)]
+                )
+            }
+        )
+
+        queue = self.make_queue(watch=True, watch_interval=10.0, run=FakeGit())
+        self.assertEqual(queue.run_queue(max_watch_cycles=2), [])
+        self.assertEqual(self.sleeps, [10.0, 10.0])
+        self.assertEqual(self.runner.calls, [])
+        self.assertTrue(
+            any("2 ciclo(s) de espera agotados" in line for line in self.logs), self.logs
+        )
+
+    def test_watch_fetch_actualiza_el_repo_en_cada_ciclo_de_espera(self) -> None:
+        """`--watch-fetch` hace un `git fetch origin` por ciclo, sin tocar el árbol de trabajo."""
+        self.repo(
+            {
+                CCAA: fragment_payload(
+                    CCAA, [ticket_payload("W2-GA-01", "Galicia_scale", needs_adr=True)]
+                )
+            }
+        )
+        git = FakeGit()
+
+        queue = self.make_queue(watch=True, watch_interval=5.0, watch_fetch=True, run=git)
+        queue.run_queue(max_watch_cycles=2)
+
+        self.assertEqual(git.commands_of("git", "fetch"), [["git", "fetch", "origin"]] * 2)
+        self.assertEqual(self.sleeps, [5.0, 5.0])
+        self.assertEqual(git.commands_of("git", "worktree"), [])
+
+    def test_un_fetch_fallido_solo_deja_aviso(self) -> None:
+        """Sin red el demonio sigue esperando: el fetch es de solo lectura y no escala nada."""
+        self.repo(
+            {
+                CCAA: fragment_payload(
+                    CCAA, [ticket_payload("W2-GA-01", "Galicia_scale", needs_adr=True)]
+                )
+            }
+        )
+
+        def fake_run(argv, cwd, stdin=None, env=None):
+            if list(argv)[:2] == ["git", "fetch"]:
+                return rq.CommandResult(128, "", "fatal: unable to access 'https://…'")
+            return rq.CommandResult(0, "", "")
+
+        queue = self.make_queue(watch=True, watch_interval=1.0, watch_fetch=True, run=fake_run)
+        queue.run_queue(max_watch_cycles=1)
+
+        self.assertTrue(any("`git fetch origin` falló" in line for line in self.logs), self.logs)
+
+    def test_ctrl_c_sale_con_el_estado_guardado_en_disco(self) -> None:
+        """Un SIGINT en el ciclo de espera no deja el estado a medias ni relanza lo entregado."""
+        tickets = [
+            ticket_payload("W2-GA-01", "Galicia_scale"),
+            ticket_payload("W2-GA-02", "Galicia_minimum", depends_on=["W2-GA-99"]),
+        ]
+        self.repo({CCAA: fragment_payload(CCAA, tickets)})
+
+        def interrupt(_seconds: float) -> None:
+            raise KeyboardInterrupt
+
+        queue = self.make_queue(watch=True, watch_interval=1.0, sleep=interrupt, run=FakeGit())
+        outcomes = queue.run_queue(max_watch_cycles=3)
+
+        # Lo que ya cruzó antes de la señal no se pierde ni se relanza.
+        self.assertEqual([outcome.ticket.id for outcome in outcomes], ["W2-GA-01"])
+        self.assertEqual(self.state(queue)["tickets"]["W2-GA-01"]["status"], "READY_TO_MERGE")
+        self.assertTrue(any("interrumpido por señal" in line for line in self.logs), self.logs)
+
+    def test_el_alcance_por_ccaa_deja_fuera_las_comunidades_de_la_otra_maquina(self) -> None:
+        """`--ccaa` reparte territorios: el demonio no toca los tickets de la otra máquina."""
+        self.repo(
+            {
+                CCAA: fragment_payload(CCAA, [ticket_payload("W2-GA-01", "Galicia_scale")]),
+                "navarra": fragment_payload(
+                    "navarra",
+                    [ticket_payload("W2-NA-01", "Navarra_scale", ccaa="navarra")],
+                ),
+            }
+        )
+
+        queue = self.make_queue(
+            watch=True, watch_interval=1.0, ccaa=["navarra"], run=FakeGit()
+        )
+        outcomes = queue.run_queue(max_watch_cycles=2)
+
+        self.assertEqual([outcome.ticket.id for outcome in outcomes], ["W2-NA-01"])
+        self.assertEqual(
+            {call["ticket"] for call in self.runner.launched()}, {"W2-NA-01"}
+        )
+        self.assertNotIn("W2-GA-01", self.state(queue)["tickets"])
+
+    def test_exclude_ccaa_no_duerme_por_los_territorios_ajenos(self) -> None:
+        self.repo(
+            {
+                CCAA: fragment_payload(CCAA, [ticket_payload("W2-GA-01", "Galicia_scale")]),
+                "navarra": fragment_payload(
+                    "navarra",
+                    [ticket_payload("W2-NA-01", "Navarra_scale", ccaa="navarra")],
+                ),
+            }
+        )
+
+        queue = self.make_queue(
+            watch=True, watch_interval=1.0, exclude_ccaa=["navarra"], run=FakeGit()
+        )
+        outcomes = queue.run_queue(max_watch_cycles=2)
+
+        self.assertEqual([outcome.ticket.id for outcome in outcomes], ["W2-GA-01"])
+        self.assertEqual(self.sleeps, [])
+
+    def test_los_tickets_filtrados_por_tickets_no_cuentan_como_abiertos(self) -> None:
+        """`--tickets` acota también lo que mantiene vivo al demonio."""
+        tickets = [
+            ticket_payload("W2-GA-01", "Galicia_scale"),
+            ticket_payload("W2-GA-02", "Galicia_minimum"),
+        ]
+        self.repo({CCAA: fragment_payload(CCAA, tickets)})
+
+        queue = self.make_queue(watch=True, watch_interval=1.0, run=FakeGit())
+        outcomes = queue.run_queue(selected=["W2-GA-01"], max_watch_cycles=2)
+
+        self.assertEqual([outcome.ticket.id for outcome in outcomes], ["W2-GA-01"])
+        self.assertEqual(self.sleeps, [])
+
+
+class AutoPushTest(QueueTestCase):
+    """Respaldo por lotes de la base (`--auto-push-every`) bajo el `flock` de integración."""
+
+    def five_tickets(self) -> None:
+        tickets = [
+            ticket_payload("W2-GA-01", "Galicia_scale"),
+            ticket_payload("W2-GA-02", "Galicia_minimum"),
+            ticket_payload("W2-GA-03", "Galicia_birth_deduction"),
+            ticket_payload("W2-GA-04", "Galicia_housing_deduction"),
+            ticket_payload("W2-GA-05", "Galicia_gross_tax"),
+        ]
+        self.repo({CCAA: fragment_payload(CCAA, tickets)})
+
+    def git_of(self, *, push_code: int = 0) -> tuple[list[list[str]], object]:
+        commands: list[list[str]] = []
+
+        def fake_run(argv, cwd, stdin=None, env=None):
+            commands.append([str(argument) for argument in argv])
+            if list(argv)[:2] == ["git", "push"]:
+                return rq.CommandResult(push_code, "", "fatal: could not read Username")
+            return rq.CommandResult(0, "", "")
+
+        return commands, fake_run
+
+    def test_empuja_cada_dos_fusiones_y_en_el_drenaje_final(self) -> None:
+        self.five_tickets()
+        commands, fake_run = self.git_of()
+
+        queue = self.make_queue(auto_merge=True, auto_push_every=2, run=fake_run)
+        outcomes = queue.run_queue()
+
+        self.assertEqual([outcome.status for outcome in outcomes], ["MERGED"] * 5)
+        pushes = [command for command in commands if command[:4] == ["git", "push", "origin", "main"]]
+        # Dos por umbral (fusiones 2 y 4) y uno más en el drenaje, que cierra el ticket 5.
+        self.assertEqual(len(pushes), 3)
+        self.assertEqual(pushes[0], ["git", "push", "origin", "main"])
+        self.assertEqual(queue.merges_since_push, 0)
+        self.assertTrue(
+            any("`git push origin main`: 2 fusión(es) empujadas" in line for line in self.logs),
+            self.logs,
+        )
+        self.assertEqual(len([c for c in commands if c[:2] == ["git", "merge"]]), 10)
+
+    def test_con_dos_fusiones_justas_solo_empuja_una_vez(self) -> None:
+        tickets = [
+            ticket_payload("W2-GA-01", "Galicia_scale"),
+            ticket_payload("W2-GA-02", "Galicia_minimum"),
+        ]
+        self.repo({CCAA: fragment_payload(CCAA, tickets)})
+        commands, fake_run = self.git_of()
+
+        queue = self.make_queue(auto_merge=True, auto_push_every=2, run=fake_run)
+        queue.run_queue()
+
+        self.assertEqual(len([c for c in commands if c[:2] == ["git", "push"]]), 1)
+        # El lote ya salió: el drenaje no empuja una segunda vez lo mismo.
+        self.assertEqual((queue.merges_since_push, queue.unpushed_merges), (0, 0))
+
+    def test_un_push_fallido_no_rompe_la_cola_ni_escala(self) -> None:
+        self.five_tickets()
+        commands, fake_run = self.git_of(push_code=1)
+
+        queue = self.make_queue(auto_merge=True, auto_push_every=2, run=fake_run)
+        outcomes = queue.run_queue()
+
+        # Los cinco siguen integrados: el push es respaldo, no la puerta de la fusión.
+        self.assertEqual([outcome.status for outcome in outcomes], ["MERGED"] * 5)
+        self.assertEqual(self.state(queue)["tickets"]["W2-GA-05"]["status"], "MERGED")
+        self.assertEqual(self.state(queue)["tickets"]["W2-GA-05"]["last_error"], "")
+        self.assertEqual([c for c in commands if c[:2] == ["git", "push"]].__len__(), 3)
+        # Ni un `git push` por fusión: el lote se reintenta cada N y en el drenaje, no en bucle.
+        self.assertEqual(queue.merges_since_push, 0)
+        # El lote no se descarta: quedan las cinco fusiones sin empujar para el ciclo siguiente.
+        self.assertEqual(queue.unpushed_merges, 5)
+        self.assertTrue(
+            any(
+                "`git push origin main` falló" in line and "sin empujar" in line
+                for line in self.logs
+            ),
+            self.logs,
+        )
+
+    def test_sin_auto_merge_no_empuja_nada(self) -> None:
+        self.single_ticket_repo()
+        commands, fake_run = self.git_of()
+
+        queue = self.make_queue(auto_push_every=2, run=fake_run)
+        self.assertEqual(queue.run_queue()[0].status, "READY_TO_MERGE")
+
+        self.assertEqual([c for c in commands if c[:2] == ["git", "push"]], [])
+        self.assertEqual((queue.merges_since_push, queue.unpushed_merges), (0, 0))
+
+    def test_el_push_va_dentro_del_flock_de_integracion(self) -> None:
+        """El push no puede adelantar a una fusión a medias: mismo cerrojo que `merge()`."""
+        import fcntl
+
+        tickets = [
+            ticket_payload("W2-GA-01", "Galicia_scale"),
+            ticket_payload("W2-GA-02", "Galicia_minimum"),
+        ]
+        self.repo({CCAA: fragment_payload(CCAA, tickets)})
+        lock_path = self.root / rq.LOCK_FILE
+        taken: list[bool] = []
+
+        def fake_run(argv, cwd, stdin=None, env=None):
+            if list(argv)[:2] == ["git", "push"]:
+                # Un `flock` exclusivo desde otro descriptor del mismo proceso falla si el
+                # cerrojo de integración está tomado: es exactamente lo que se quiere comprobar.
+                with open(lock_path, "r", encoding="utf-8") as handle:
+                    try:
+                        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        taken.append(True)
+                        return rq.CommandResult(0, "", "")
+                    taken.append(False)
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+            return rq.CommandResult(0, "", "")
+
+        queue = self.make_queue(auto_merge=True, auto_push_every=2, run=fake_run)
+        queue.run_queue()
+
+        self.assertEqual(taken, [True])
+
+
+class ArgumentosTest(QueueTestCase):
+    """Validación de `--watch*` y `--auto-push-every` en el CLI y en el constructor."""
+
+    def test_defaults_del_demonio(self) -> None:
+        args = rq.build_parser().parse_args(["run"])
+        self.assertEqual(
+            (args.watch, args.watch_interval, args.watch_fetch, args.auto_push_every),
+            (False, rq.DEFAULT_WATCH_INTERVAL, False, 0),
+        )
+        # El reparto por comunidad es el de `main` (`add_ccaa_arguments`): en el subcomando no pisa
+        # el valor del parser principal, que es una tupla vacía.
+        self.assertEqual((args.ccaa, args.exclude_ccaa), ((), ()))
+        self.assertEqual(rq.DEFAULT_WATCH_INTERVAL, 45.0)
+
+        args = rq.build_parser().parse_args(
+            ["run", "--watch", "--watch-interval", "90", "--watch-fetch",
+             "--auto-merge", "--auto-push-every", "6"]
+        )
+        self.assertEqual(
+            (args.watch, args.watch_interval, args.watch_fetch, args.auto_push_every),
+            (True, 90.0, True, 6),
+        )
+
+    def test_watch_interval_tiene_que_ser_positivo(self) -> None:
+        self.single_ticket_repo()
+        with self.assertRaises(ValueError):
+            self.make_queue(watch_interval=0)
+        with self.assertRaises(ValueError):
+            self.make_queue(watch_interval=-5.0)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = rq.main(
+                ["--root", str(self.root), "run", "--confirm", "--watch", "--watch-interval", "0"]
+            )
+        self.assertEqual(code, 2)
+        self.assertIn("--watch-interval", err.getvalue())
+
+    def test_auto_push_every_no_puede_ser_negativo(self) -> None:
+        self.single_ticket_repo()
+        with self.assertRaises(ValueError):
+            self.make_queue(auto_push_every=-1)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = rq.main(
+                ["--root", str(self.root), "run", "--confirm", "--auto-push-every", "-1"]
+            )
+        self.assertEqual(code, 2)
+        self.assertIn("--auto-push-every", err.getvalue())
+
+    def test_run_pasa_el_demonio_y_avisa_si_falta_auto_merge(self) -> None:
+        """`cmd_run` arma la cola con el demonio pedido y avisa de un `--auto-push-every` inútil."""
+        self.two_ccaa_repo()
+        captured: dict = {}
+
+        class FakeQueue:
+            def __init__(self, root, **kwargs):
+                captured.update(kwargs)
+
+            def resume(self) -> list[str]:
+                return []
+
+            def run_queue(self, selected=None, **_kwargs) -> list:
+                captured["selected"] = selected
+                return []
+
+        out, err = io.StringIO(), io.StringIO()
+        with unittest.mock.patch.object(rq, "Wave2Queue", FakeQueue):
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = rq.main(
+                    [
+                        "--root", str(self.root), "run", "--confirm",
+                        "--watch", "--watch-interval", "7", "--watch-fetch",
+                        "--auto-push-every", "3", "--ccaa", "galicia",
+                        "--exclude-ccaa", "cantabria", "--tickets", "W2-GA-01",
+                    ]
+                )
+        self.assertEqual(code, 0)
+        self.assertIn("sin --auto-merge", err.getvalue())
+        self.assertEqual(
+            (
+                captured["watch"],
+                captured["watch_interval"],
+                captured["watch_fetch"],
+                captured["auto_push_every"],
+                captured["ccaa"],
+                captured["exclude_ccaa"],
+                captured["selected"],
+            ),
+            (True, 7.0, True, 3, ("galicia",), ("cantabria",), ["W2-GA-01"]),
+        )
+
+
+    def test_la_orden_que_imprime_el_dry_run_se_puede_pegar_tal_cual(self) -> None:
+        """La línea de arranque que sugiere el plan tiene que pasar el propio `argparse`."""
+        import shlex
+
+        self.single_ticket_repo()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(
+                rq.main(["--root", str(self.root), "--dry-run", "--max-workers", "8"]), 0
+            )
+        hint = next(
+            line.strip()
+            for line in out.getvalue().splitlines()
+            if "run --confirm" in line and "run_wave2_queue.py" in line
+        )
+        argv = shlex.split(hint.removeprefix("python3 scripts/run_wave2_queue.py"))
+        parsed = rq.build_parser().parse_args(argv)
+        self.assertEqual((parsed.cmd, parsed.max_workers, parsed.confirm), ("run", 8, True))
+
+
 if __name__ == "__main__":
     unittest.main()
