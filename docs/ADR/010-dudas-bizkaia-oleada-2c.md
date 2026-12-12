@@ -2,16 +2,16 @@
 
 - **Fecha:** 2026-12-12
 - **Estado:** Aceptado (Opus integrador de la Oleada 2C)
-- **Ámbito:** `W2-BI-05`, `W2-BI-11`, `W2-BI-13`, `W2-BI-14`, `W2-BI-20`, `W2-BI-21`, `W2-BI-22` y
-  `W2-BI-24`
+- **Ámbito:** `W2-BI-05`, `W2-BI-11`, `W2-BI-13`, `W2-BI-14`, `W2-BI-20`, `W2-BI-21`, `W2-BI-22`,
+  `W2-BI-24`, `W2-BI-25` y `W2-BI-26`
 - **Fuente:** `sources/ccaa/2026/bizkaia/NF-13-2013.md` (Norma Foral 13/2013 de Bizkaia, ADR 008).
-- **Origen:** los cierres JSON de los Oracle de `W2-BI-05`, `W2-BI-11` y `W2-BI-21`, y de los
+- **Origen:** los cierres JSON de los Oracle de `W2-BI-05`, `W2-BI-11`, `W2-BI-21`, `W2-BI-25` y `W2-BI-26`, y de los
   auditores de `W2-BI-13`, `W2-BI-14`, `W2-BI-20`, `W2-BI-22` y `W2-BI-24` (ramas
   `wave-2c/<ticket>/<rol>`).
 
 ## Contexto
 
-El fragmento congelado de Bizkaia dejó a siete tickets sin las entradas que su texto exige: con la
+El fragmento congelado de Bizkaia dejó a nueve tickets sin las entradas que su texto exige: con la
 interfaz actual el Coder concede deducciones sin sus requisitos o no puede valorar una rama, y el
 Oracle no puede probarla. Este ADR fija la lectura y ordena un recongelado acotado
 (`R10-bizkaia:planner`, fase `REFREEZE`) solo de esos tickets. En `W2-BI-22` la interfaz basta y
@@ -117,10 +117,28 @@ financiada con préstamos de Fondos de las Administraciones Públicas vascas (89
 de 6.000 o 9.000). Cada una se calcula con su propio tope y luego se suman. Caso de control:
 20.000,00 propios y 80.000,00 financiados → 1.200,00 + 6.000,00 = 7.200,00.
 
+### 9. `W2-BI-25`, art. 91 bis: la base del apartado 2 es un campo propio
+
+El apartado 1 mide su porcentaje con el «conjunto de las aportaciones y contribuciones
+empresariales». La base del apartado 2 son solo «las aportaciones realizadas por la persona
+contribuyente que deriven de la negociación colectiva y hayan reducido la base imponible».
+**Recongelar** con dos campos: el conjunto del apartado 1, que sigue siendo
+`contributions_and_employer_contributions`, y la base de deducción del apartado 2, nueva. La
+deducción se calcula sobre la segunda, nunca sobre la primera.
+
+### 10. `W2-BI-26`, art. 91 quinquies.3: subvenciones y «una única compra»
+
+- La base se reduce «en el importe de dichas subvenciones». **Recongelar** con una entrada de
+  subvenciones exentas que minora la base, con suelo 0,00.
+- «Por una única compra» limita a una el número de adquisiciones que dan derecho a la deducción; no
+  anula la deducción cuando hay más de una compra. El recongelado **retira**
+  `number_of_purchases_in_the_year`: el scope recibe los datos de la compra por la que se deduce.
+
 ## Consecuencias
 
 - `R10-bizkaia:planner` (fase `REFREEZE`, aprobado y con destino `wave-2c/bizkaia`) enmienda solo
-  `W2-BI-05`, `W2-BI-11`, `W2-BI-13`, `W2-BI-14`, `W2-BI-20`, `W2-BI-21` y `W2-BI-24`. Copia las
+  `W2-BI-05`, `W2-BI-11`, `W2-BI-13`, `W2-BI-14`, `W2-BI-20`, `W2-BI-21`, `W2-BI-24`, `W2-BI-25` y
+  `W2-BI-26`. Copia las
   citas byte a byte, recalcula cada `catala_metadata_sha256` y pasa `wire_wave2.py bizkaia
   --typecheck`.
 - Tras el recongelado se reentregan el Coder y el Oracle de esos tickets, y después los auditores de
