@@ -43,10 +43,13 @@ en §2 (`Fuera_De_Concejo_Familia_Numerosa_Cuarenta_Anos` → `$0.00` y
 `En_El_Concejo_Familia_Numerosa_Cuarenta_Anos` → `$1.000.00`), y el tercero —30 años fuera de concejo
 con el valor exactamente en `$250,000.00` → `$500.00`— es el caso `Valor_En_El_Umbral`.
 
-El reparto del art. 14 undecies.2 en gananciales se prueba en el caso
-`Gananciales_Acota_Antes_De_Repartir`: las cantidades que recibe el *scope* son las del vehículo
+El reparto del art. 14 undecies.2 en gananciales se prueba en dos casos. En
+`Gananciales_Acota_Antes_De_Repartir` las cantidades que recibe el *scope* son las del vehículo
 completo y el tope del apartado 3 se aplica antes de repartir, de modo que un vehículo de 60.000,00
-euros da `$7,500.00` (3.750,00 por cónyuge) y no `$9,000.00` (ADR 007 §6).
+euros da `$7,500.00` (3.750,00 por cónyuge) y no `$9,000.00` (ADR 007 §6). En
+`Gananciales_Cuota_Por_Conyuge` el llamador ejecuta el *scope* una sola vez sobre la adquisición
+completa y divide la salida, y el caso fija las dos mitades: `$3,750.00` por cónyuge y `$7,500.00`
+por pareja, no los `$4,500.00` que daría repartir las cantidades antes de acotar la base.
 
 ## 1. Artículo 14 decies — porcentajes del 5 y del 10 por ciento (art. 14 decies.1 y .2)
 
@@ -696,6 +699,28 @@ scope Test_W2AS14_Undecies_Gananciales_Acota_Antes_De_Repartir:
   definition result.public_aid_for_vehicle equals $0.00
   definition result.acquisition_within_deduction_period equals true
   assertion result.electric_vehicle_deduction = $7,500.00
+
+#[test]
+declaration scope Test_W2AS14_Undecies_Gananciales_Cuota_Por_Conyuge:
+  output result scope Asturias_housing_and_vehicle_deductions.AsturiasElectricVehicleDeduction
+  internal deduction_per_spouse content money
+  internal couple_total content money
+
+scope Test_W2AS14_Undecies_Gananciales_Cuota_Por_Conyuge:
+  # Art. 14 undecies.2 y .3: el reparto potestativo por mitades del apartado 2 se aplica sobre la
+  # deducción ya acotada —el llamador ejecuta el *scope* una sola vez, con las cantidades del vehículo
+  # completo, y divide la salida—, de modo que un vehículo de 60.000,00 euros en gananciales sin
+  # comprador identificado da 7.500,00 euros de deducción y 3.750,00 por cónyuge, y no 4.500,00 a cada
+  # uno (9.000,00 por pareja), que es lo que saldría de repartir las cantidades antes de acotar
+  # (ADR 007 §6; regla 2 de la red de seguridad de la 2C).
+  definition result.vehicle_purchase_amount equals $60,000.00
+  definition result.public_aid_for_vehicle equals $0.00
+  definition result.acquisition_within_deduction_period equals true
+  definition deduction_per_spouse equals
+    $1.00 * (decimal of result.electric_vehicle_deduction / 2.0)
+  definition couple_total equals deduction_per_spouse + deduction_per_spouse
+  assertion deduction_per_spouse = $3,750.00
+  assertion couple_total = $7,500.00
 
 #[test]
 declaration scope Test_W2AS14_Undecies_Reduccion_Por_Ayudas:
