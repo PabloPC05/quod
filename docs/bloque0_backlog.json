@@ -33,13 +33,13 @@
     "Label propio: art_37_1_b_acquirer_acquisition_value, excepción de art_37_1_b_acquirer_not_applicable (Absent)."
    ],
    "boundary_thresholds": [
-    "/run/current-system/sw/bin/bash",
-    "9,999.99",
-    "00,000.00",
-    "00,000.01"
+    "$0",
+    "$99,999.99",
+    "$100,000.00",
+    "$100,000.01"
    ],
    "threshold_articles": {
-    "00,000.00": "art. 37.1.b), suelo del valor de transmisión (patrimonio neto de los valores transmitidos en los casos de control)"
+    "$100,000.00": "art. 37.1.b), suelo del valor de transmisión (patrimonio neto de los valores transmitidos en los casos de control)"
    },
    "edge_classes": [
     "negative_money"
@@ -79,13 +79,13 @@
     "Con el total de la sociedad (1.000.000,00) el suelo absorbería cualquier precio por debajo de 1.000.000,00: ese es el error silencioso que el contrato corregido evita."
    ],
    "boundary_thresholds": [
-    "/run/current-system/sw/bin/bash",
-    "9,999.99",
-    "00,000.00",
-    "00,000.01"
+    "$0",
+    "$99,999.99",
+    "$100,000.00",
+    "$100,000.01"
    ],
    "threshold_articles": {
-    "00,000.00": "art. 37.1.b), patrimonio neto que corresponde al 10 % transmitido en el caso de control"
+    "$100,000.00": "art. 37.1.b), patrimonio neto que corresponde al 10 % transmitido en el caso de control"
    },
    "edge_classes": [
     "negative_money"

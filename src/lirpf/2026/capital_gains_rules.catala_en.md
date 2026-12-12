@@ -7,7 +7,7 @@
 
 ## Alcance del módulo
 
-- `CapitalGainOrLoss` — importe de la ganancia o pérdida patrimonial: diferencia entre los valores de adquisición y de transmisión (art. 34.1.a) con las reglas de valoración de los arts. 35, 36, 37.1.a), 37.1.b) y 37.2; y valor de mercado en los supuestos sin transmisión (art. 34.1.b).
+- `CapitalGainOrLoss` — importe de la ganancia o pérdida patrimonial: diferencia entre los valores de adquisición y de transmisión (art. 34.1.a) con las reglas de valoración de los arts. 35, 36, 37.1.a), 37.1.b) y 37.2; y valor de mercado en los supuestos sin transmisión (art. 34.1.b). Publica además el valor de transmisión que el art. 37.1.b), párrafo quinto, manda tener en cuenta para el valor de adquisición del adquirente (B0-A).
 - `Over65PrimaryResidenceExemption` — exención de la ganancia obtenida al transmitir la vivienda habitual por mayores de 65 años o por personas en situación de dependencia severa o de gran dependencia (art. 33.4.b).
 - `WashSaleLossBlock` — pérdidas patrimoniales que no se computan por readquisición del mismo elemento dentro del año siguiente (art. 33.5.e) o por adquisición de valores homogéneos dentro de los dos meses (art. 33.5.f) o del año (art. 33.5.g) anterior o posterior.
 
@@ -19,7 +19,7 @@
 - Art. 36, párrafos segundo y tercero: subrogación en pactos sucesorios y en las adquisiciones lucrativas del art. 33.3.c.
 - Art. 37.1.c) a 37.1.n): reembolso de instituciones de inversión colectiva, aportaciones no dinerarias, disolución de sociedades, traspasos, indemnizaciones, permutas, rentas vitalicias, derechos reales de goce, incorporaciones, futuros y opciones y elementos afectos.
 - Art. 37.1.a), párrafos segundo y tercero: derechos de suscripción y acciones parcial o totalmente liberadas.
-- Art. 37.1.b), párrafo cuarto en adelante: derechos de suscripción y acciones liberadas de valores no admitidos a negociación.
+- Art. 37.1.b), los dos últimos párrafos de la letra: derechos de suscripción y acciones parcial o totalmente liberadas de valores no admitidos a negociación.
 - Art. 37.3: remisión al texto refundido de la Ley del Impuesto sobre Sociedades para el canje de valores.
 
 ## 1. Concepto de ganancia o pérdida patrimonial (art. 33.1)
@@ -94,6 +94,11 @@ El valor del patrimonio neto que corresponda a los valores transmitidos resultan
 
 El que resulte de capitalizar al tipo del 20 por ciento el promedio de los resultados de los tres ejercicios sociales cerrados con anterioridad a la fecha del devengo del Impuesto. A este último efecto, se computarán como beneficios los dividendos distribuidos y las asignaciones a reservas, excluidas las de regularización o de actualización de balances.
 
+El valor de transmisión así calculado se tendrá en cuenta para determinar el valor de adquisición de los valores o participaciones que corresponda al adquirente.
+
+- **Simetría del adquirente (B0-A, ADR 010 §4.1).** `CapitalGainOrLoss` publica `acquirer_acquisition_amount`: en la transmisión onerosa de valores no admitidos es `Present` del valor de transmisión calculado por este artículo, antes de restar los gastos y tributos del transmitente (que no satisface el adquirente); en cualquier otro supuesto es `Absent`. El llamador lo entrega como `acquisition_amount` del adquirente en su propio `CapitalGainOrLoss` (art. 35.1.a). Sin esta salida, una venta por debajo del suelo grava al transmitente por el suelo mientras el adquirente conserva el precio pactado como coste, y la operación parece neutra en la carga conjunta cuando no lo es.
+- **Parte de los valores transmitidos (B0-B, ADR 010 §4.2).** El patrimonio neto es el «que corresponda a los valores transmitidos», y la capitalización se aplica al promedio de resultados en esa misma parte: el *scope* no prorratea, lo hace el llamador. Con el total de la sociedad el suelo absorbe en silencio cualquier precio pactado inferior a él.
+
 2\. A efectos de lo dispuesto en las letras a), b) y c) del apartado anterior, cuando existan valores homogéneos se considerará que los transmitidos por el contribuyente son aquéllos que adquirió en primer lugar.
 
 - **Orden de lotes.** El art. 37.2 no se calcula aquí: ordena qué lote se considera transmitido cuando existen valores homogéneos, de modo que `CapitalGainOrLoss` recibe el valor de adquisición del lote que resulte de aplicar ese orden (el adquirido en primer lugar) al construir las entradas del *scope*. La contabilidad de lotes es materia de la fuente de renta que los aporta.
@@ -148,7 +153,12 @@ declaration scope CapitalGainOrLoss:
   input normal_market_value content money
   input transmission_expenses_and_taxes content money
   input quotation_value content money
+  # Art. 37.1.b), párrafo tercero: «El valor del patrimonio neto que corresponda a los valores
+  # transmitidos». El llamador entrega la parte de los valores transmitidos, nunca el total de
+  # la sociedad (B0-B).
   input net_equity_value content money
+  # Art. 37.1.b), párrafo cuarto: promedio de los resultados de los tres ejercicios sociales
+  # cerrados, en la parte que corresponda a los valores transmitidos (B0-B, ADR 010 §4.2).
   input three_year_average_results content money
   input independent_parties_price_evidence content boolean
   internal real_acquisition_amount content money
@@ -159,12 +169,17 @@ declaration scope CapitalGainOrLoss:
   internal gross_transmission_value content money
   internal transmission_value content money
   output capital_gain_or_loss content money
+  # Art. 37.1.b), párrafo quinto: «El valor de transmisión así calculado se tendrá en cuenta
+  # para determinar el valor de adquisición de los valores o participaciones que corresponda al
+  # adquirente» (B0-A). Presente solo en la transmisión onerosa de valores no admitidos.
+  output acquirer_acquisition_amount content optional of money
 ```
 
 - `isd_acquisition_value` y `isd_transmission_value` son los valores que resultan de las normas del Impuesto sobre Sucesiones y Donaciones (art. 36); solo se usan cuando el título correspondiente es lucrativo.
 - `normal_market_value` es el valor normal de mercado del elemento en la fecha de transmisión (art. 35.2, párrafo segundo, y art. 34.1.b).
 - `quotation_value` es la cotización en los mercados regulados de la Directiva 2004/39/CE en la fecha de la transmisión (art. 37.1.a).
-- `net_equity_value` y `three_year_average_results` son el valor del patrimonio neto del último ejercicio cerrado y el promedio de los resultados de los tres ejercicios sociales cerrados anteriores al devengo (art. 37.1.b).
+- `net_equity_value` es el valor del patrimonio neto **que corresponda a los valores transmitidos**, resultante del balance del último ejercicio cerrado antes del devengo (art. 37.1.b), párrafo tercero), y `three_year_average_results` es el promedio de los resultados de los tres ejercicios sociales cerrados antes del devengo **en la parte que corresponda a los valores transmitidos** (párrafo cuarto, ADR 010 §4.2). Los dos se entregan ya prorrateados por la fracción del capital transmitida; nunca el total de la sociedad.
+- `acquirer_acquisition_amount` es el valor de transmisión «así calculado» que el art. 37.1.b), párrafo quinto, manda tener en cuenta para el valor de adquisición del adquirente: `Present` solo en la transmisión onerosa de valores no admitidos.
 - `independent_parties_price_evidence` es la "prueba de que el importe efectivamente satisfecho se corresponde con el que habrían convenido partes independientes en condiciones normales de mercado" que exceptúa los mínimos del art. 37.1.b.
 
 ```catala
@@ -236,6 +251,20 @@ scope CapitalGainOrLoss:
   definition capital_gain_or_loss
   under condition is_transmission = false
   consequence equals normal_market_value
+
+  # Art. 37.1.b), párrafo quinto: fuera de la transmisión onerosa de valores no
+  # admitidos, el precepto no fija el valor de adquisición del adquirente.
+  label art_37_1_b_acquirer_not_applicable
+  definition acquirer_acquisition_amount equals Absent
+
+  # Art. 37.1.b), párrafo quinto: el valor de transmisión así calculado (antes de
+  # los gastos y tributos del transmitente) se tiene en cuenta para el valor de
+  # adquisición de los valores que corresponda al adquirente.
+  label art_37_1_b_acquirer_acquisition_value
+  exception art_37_1_b_acquirer_not_applicable
+  definition acquirer_acquisition_amount
+  under condition is_transmission and transmission_title = Onerous and asset_kind = UnlistedSecurity
+  consequence equals Present content gross_transmission_value
 ```
 
 ## 11. `Over65PrimaryResidenceExemption` — exención del art. 33.4.b)

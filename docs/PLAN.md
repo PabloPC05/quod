@@ -13,6 +13,14 @@ Catala es un motor de reglas computacionales con *default logic*, no un formaliz
 
 El orden combina **dependencias técnicas** (de abajo arriba, evitando duplicar tipos) con **valor comercial para asesorías** (originalmente, llegar a un producto vendible en la Oleada 3; desde el 2026-12-10 se prioriza formalizar todo el sistema y el motor de optimización de la carga total va al final, Oleada 7).
 
+> **Reordenación del 2026-12-12 (ADR 010).** La Oleada 2C queda **congelada** (scheduler parado y estado guardado en `_target/wave2c_status.json`) y el trabajo pasa a lo que necesita la función objetivo de la Oleada 7, en este orden:
+> - **Bloque 0:** B0-A y B0-B en `Capital_gains_rules`, art. 37.1.b LIRPF (`docs/bloque0_backlog.json`).
+> - **4B:** Sociedades, con spec congelada (`docs/wave4_backlog/sociedades.json`, ADR 011).
+> - **5B:** ISD, solo donaciones, con spec congelada (`docs/wave5_backlog/isd_donaciones.json`, ADR 012).
+> - **Contrato de carga total** de `engine/` (`engine/total_burden.py`).
+>
+> **4B y 5B pasan por delante de 5A.** Las secciones de cada oleada conservan su texto histórico.
+
 ### Oleada 0 — Cimientos inmutables (BLOQUEANTE · 1 solo agente, sin paralelismo)
 Nadie lanza flotas en paralelo hasta cerrar estos puntos:
 - [x] Estructura del repo, `clerk.toml`, `AGENTS.md` (`CLAUDE.md`) y `docs/GLOSSARY.md`.
@@ -95,7 +103,7 @@ Protocolo de ejecución fijado en `AGENTS.md` §5 y automatizado en `scripts/orc
    - Estado: **33 tickets auditados** (`W2-GA-01..15` y `W2-M-01..18`, cierre `coder` + `oracle` en `docs/ticket_reports/`) y **Wave Gate 2A en verde** sobre `f4711ef` (golden tests de Galicia y Madrid, 3 backends, fuzzing y `check_repo.py`). El patrón queda fijado para la 2B: `label`/`exception`, redondeo único y suelo en `$0` de las deducciones en cuota.
 2. **2B · Flota paralela de las 13 CCAA restantes de régimen común:**
    - [ ] 1 comunidad = 1 worktree = 1 agente. Si se usa pipeline semiautomático de extracción, solo se aprueba si reproduce el 100 % de los casos ciegos de Galicia y Madrid sin discrepancias.
-3. **2C · Regímenes forales (bloque independiente, 4 agentes en paralelo):**
+3. **2C · Regímenes forales (bloque independiente, 4 agentes en paralelo):** **congelada el 2026-12-12 (ADR 010)**; Navarra y Bizkaia quedan en sus ramas `wave-2c/*` sin integrar.
    - [ ] Navarra, Bizkaia, Gipuzkoa y Álava (leyes propias, no extensiones de la LIRPF estatal).
 
 #### Mejoras del flujo para la Oleada 2B (decididas por Pablo, 2026-12-10)
@@ -128,12 +136,12 @@ Reglas que no se recortan:
 
 ### Oleada 4 — Autónomos, Pyme y Retenciones (Sinergia directa con gestorías)
 1. **4A · Autónomos y retenciones:** RETA (cotización por ingresos reales), pagos fraccionados (Modelos 130/131) y retenciones de trabajo/profesionales/alquileres (Modelos 111, 115, 180, 190).
-2. **4B · Impuesto sobre Sociedades (LIS 27/2014) + IRNR:** Base imponible, tipos (general, micropymes, nueva creación), reservas de capitalización y nivelación. **Prerrequisito del optimizador cruzado Nómina vs. Dividendos en SL (`engine/`, Oleada 7).**
+2. **4B · Impuesto sobre Sociedades (LIS 27/2014) + IRNR:** *(adelantada por el ADR 010: spec congelada en `docs/wave4_backlog/sociedades.json`, ADR 011; IRNR fuera)* Base imponible, tipos (general, micropymes, nueva creación), reservas de capitalización y nivelación. **Prerrequisito del optimizador cruzado Nómina vs. Dividendos en SL (`engine/`, Oleada 7).**
 3. **4C · IVA e imposición indirecta (LIVA 37/1992):** Tipos, prorrata general/especial, recargo de equivalencia, regímenes especiales, Modelos 303/390 (posteriormente IGIC/IPSI si hay demanda).
 
 ### Oleada 5 — Patrimonio y Transmisiones (Alto valor patrimonial)
 1. **5A · IP + ITSGF (Modelos 714/718):** Escudo fiscal (límite conjunto IRPF + IP del 60 %, cruzando *scopes* con Oleada 1), mínimos y bonificaciones autonómicas.
-2. **5B · ISD e ITPAJD (Modelos 600, 620, 650, 651):** Estatal + normativa autonómica/foral en flota paralela (1 CCAA = 1 worktree).
+2. **5B · ISD e ITPAJD (Modelos 600, 620, 650, 651):** *(adelantada por delante de 5A por el ADR 010, solo donaciones: spec congelada en `docs/wave5_backlog/isd_donaciones.json`, ADR 012; mortis causa, ITPAJD y seguros, fuera)* Estatal + normativa autonómica/foral en flota paralela (1 CCAA = 1 worktree).
 
 ### Oleada 6 — LGT computacional y otros tributos (bajo demanda)
 1. **6A · Núcleo calculable de la LGT (Ley 58/2003):** Prescripción, recargos art. 27 (extemporánea), recargos art. 28 (período ejecutivo), intereses de demora art. 26 y cuantificación/reducciones de sanciones arts. 187–188.
@@ -151,7 +159,7 @@ Va al final (decisión de Pablo, 2026-12-10): una decisión que baja el IRPF pue
 
 Entregables:
 - [ ] Puente C (`bridge.py`) con evaluación en microsegundos, ampliando el puente mínimo de la Oleada 3 a todos los impuestos y cotizaciones formalizados.
-- [ ] **Función objetivo de carga total:** IRPF estatal + autonómico, cuotas RETA, IVA, Impuesto sobre Sociedades, IP/ITSGF, ISD/ITPAJD e impuestos locales afectados por cada palanca; ninguna recomendación se emite si mejora un impuesto a costa de empeorar la carga total.
+- [ ] **Función objetivo de carga total** (contrato y esquema del informe fijados en `engine/total_burden.py` y `engine/schema/total_burden_report.schema.json`, ADR 010 §6; cada término `catala`, `parametrico` o `fuera_de_alcance`): IRPF estatal + autonómico, cuotas RETA, IVA, Impuesto sobre Sociedades, IP/ITSGF, ISD/ITPAJD e impuestos locales afectados por cada palanca; ninguna recomendación se emite si mejora un impuesto a costa de empeorar la carga total.
 - [ ] **Nivel 1 (discreto exacto):** enumeración exhaustiva con poda (individual vs. conjunta art. 82, reparto de mínimos, compensación vs. diferimiento de pérdidas art. 49, reinversión art. 38).
 - [ ] **Nivel 2 (continuo por tramos):** rejilla inyectando puntos de ruptura legales + Brent/bisección (planes de pensiones art. 52, retribución flexible art. 42.3, amortización hipoteca pre-2013, *tax-loss harvesting*).
 - [ ] **Presupuesto de caja (ROI fiscal):** maximizar ahorro sujeto a `CosteCaja(u) <= liquidez_disponible`.

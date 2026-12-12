@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quod.local/schemas/total_burden_report.json",
+  "title": "Informe de carga total de Quod (Oleada 7, ADR 010 §6)",
+  "description": "Contrato del informe del motor de carga total. Cada término lleva su procedencia; el validador de engine/total_burden.py añade las reglas que el esquema no puede expresar: `catala` solo para impuestos con módulos validados al céntimo, Sociedades/ISD/cotizaciones paramétricos mientras 4B y 5B no estén implementadas, y rechazo de recomendaciones que mezclen procedencias sin mostrar el desglose.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["baseline", "candidate", "levers", "provenance_breakdown_shown", "affected_out_of_scope"],
+  "$defs": {
+    "tax": {"enum": ["irpf_estatal", "irpf_autonomico", "cotizaciones_ss", "iva", "impuesto_sociedades", "ip_itsgf", "isd", "itpajd", "tributos_locales"]},
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tax", "provenance", "amount_cents"],
+      "properties": {
+        "tax": {"$ref": "#/$defs/tax"},
+        "provenance": {"enum": ["catala", "parametrico", "fuera_de_alcance"]},
+        "amount_cents": {"type": ["integer", "null"]},
+        "catala": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["module", "scope", "output", "coverage_state", "golden_cases"],
+          "properties": {
+            "module": {"type": "string", "minLength": 1},
+            "scope": {"type": "string", "minLength": 1},
+            "output": {"type": "string", "minLength": 1},
+            "coverage_state": {"enum": ["pendiente", "en_curso", "auditado", "validado_aeat"]},
+            "golden_cases": {"type": "array", "items": {"type": "string", "minLength": 1}}
+          }
+        },
+        "parameter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "value", "unit", "source"],
+          "properties": {
+            "kind": {"enum": ["tipo_efectivo", "tipo_marginal", "cuota_fija", "porcentaje_sobre_base"]},
+            "value": {"type": "string", "minLength": 1},
+            "unit": {"type": "string", "minLength": 1},
+            "source": {"type": "string", "minLength": 1}
+          }
+        },
+        "out_of_scope_reason": {"type": "string"}
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "terms"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "terms": {"type": "array", "items": {"$ref": "#/$defs/term"}, "minItems": 9, "maxItems": 9}
+      }
+    }
+  },
+  "properties": {
+    "baseline": {"$ref": "#/$defs/scenario"},
+    "candidate": {"$ref": "#/$defs/scenario"},
+    "levers": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "provenance_breakdown_shown": {"type": "boolean"},
+    "affected_out_of_scope": {"type": "array", "items": {"$ref": "#/$defs/tax"}, "uniqueItems": true}
+  }
+}

@@ -549,6 +549,9 @@ _Sin identificadores compartidos con otros módulos: el inventario completo de e
 | Valor de adquisición | `acquisition_value` | `money` | Arts. 35.1 y 36 |
 | Valor de transmisión | `transmission_value` | `money` | Arts. 35.2 y 37 |
 | Importe de la ganancia o pérdida patrimonial | `capital_gain_or_loss` | `money` | Art. 34.1 |
+| Valor del patrimonio neto **que corresponda a los valores transmitidos** (balance del último ejercicio cerrado antes del devengo) | `net_equity_value` | `money` | Art. 37.1.b), párr. 3.º. Ya prorrateado por la fracción transmitida; nunca el total de la sociedad (B0-B, ADR 010 §4.2) |
+| Promedio de los resultados de los tres ejercicios sociales cerrados antes del devengo, en la parte que corresponda a los valores transmitidos | `three_year_average_results` | `money` | Art. 37.1.b), párr. 4.º. Mismo prorrateo que el patrimonio neto (B0-B, ADR 010 §4.2) |
+| Valor de transmisión «así calculado» que se tiene en cuenta para el valor de adquisición del adquirente | `acquirer_acquisition_amount` | `optional of money` | Art. 37.1.b), párr. 5.º. `Present` solo en la transmisión onerosa de valores no admitidos (B0-A, ADR 010 §4.1) |
 
 #### Campos de `Over65PrimaryResidenceExemption`
 

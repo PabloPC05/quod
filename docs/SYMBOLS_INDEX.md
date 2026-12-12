@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 59 |
 | Enumeraciones | 29 |
 | Variantes de enumeración | 119 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5482 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 5483 |
 
 ## 1. Resumen por módulo
 
@@ -5766,7 +5766,7 @@ Dependencias: `Fiscal_types`
 - entradas: `acquisition_amount` (money), `acquisition_expenses_and_taxes` (money), `acquisition_market_value` (money), `acquisition_title` (TransferTitle), `amortizations` (money), `asset_kind` (CapitalAssetKind), `independent_parties_price_evidence` (boolean), `investment_and_improvement_costs` (money), `is_transmission` (boolean), `isd_acquisition_value` (money), `isd_transmission_value` (money), `net_equity_value` (money), `normal_market_value` (money), `quotation_value` (money), `three_year_average_results` (money), `transmission_amount` (money), `transmission_expenses_and_taxes` (money), `transmission_title` (TransferTitle)
 - internos: `acquisition_value` (money), `capitalized_three_year_average` (money), `gross_transmission_value` (money), `real_acquisition_amount` (money), `real_transmission_amount` (money), `transmission_value` (money), `transmission_value_floor` (money)
 - sub-scopes: —
-- salidas: `capital_gain_or_loss` (money)
+- salidas: `acquirer_acquisition_amount` (optional of money), `capital_gain_or_loss` (money)
 
 **`Over65PrimaryResidenceExemption`**
 

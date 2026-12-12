@@ -1,0 +1,47 @@
+{
+  "ticket_id": "B0-B",
+  "decisions": [
+    {
+      "article": "37.1.b), párrafos tercero y cuarto",
+      "summary": "Las descripciones de net_equity_value y three_year_average_results exigen la parte que corresponda a los valores transmitidos, ya prorrateada por el llamador; el scope no prorratea. Test de frontera del prorrateo (10 % de 1.000.000,00) en sus 4 puntos y dos casos que documentan el error silencioso con el total de la sociedad.",
+      "adr": "010 §4.2"
+    }
+  ],
+  "open_doubts": [
+    {
+      "article": "37.1.b), párrafo cuarto",
+      "summary": "La capitalización no repite «que corresponda a los valores transmitidos»; se aplica la misma proporción por lectura sistemática (ADR 010 §4.2, objeción documentada).",
+      "severity": "media",
+      "needs_adr": false
+    }
+  ],
+  "role": "coder",
+  "module": "Capital_gains_rules",
+  "thresholds_verified": [
+    "$0",
+    "$99,999.99",
+    "$100,000.00",
+    "$100,000.01"
+  ],
+  "edge_classes_verified": [
+    "negative_money"
+  ],
+  "checks_run": [
+    {
+      "command": "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk typecheck",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend interpret src/lirpf/tests/test_capital_gains_rules_b0.catala_en.md src/lirpf/tests/test_capital_gains_rules.catala_en.md (47/47)",
+      "status": "ok"
+    },
+    {
+      "command": "clerk test --backend ocaml|python|c (mismos ficheros, 47/47 en cada backend)",
+      "status": "ok"
+    },
+    {
+      "command": "python3 scripts/check_legal_text.py --file src/lirpf/2026/capital_gains_rules.catala_en.md",
+      "status": "ok"
+    }
+  ]
+}
